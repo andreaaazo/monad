@@ -13,7 +13,7 @@ What the unit tests share, the levels and where each runs.
 | File | What it holds |
 | --- | --- |
 | `default.nix` | what builds a machine from the example host, and the list of `tests.nix`, by hand |
-| `host.nix` | the example host, a workstation |
+| `host.nix`, `person.nix` | the example host, a workstation, and `alice`, who uses it |
 | `slices.nix` | a slice that is off sets nothing outside `monad` |
 | `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes the kind of machine, read through nixpkgs |
@@ -48,14 +48,13 @@ What the unit tests share, the levels and where each runs.
 - A refusal is tested by its message; a new one is seen to fail without its rule.
 - A test covers a rule of ours, never what NixOS does, nor a setting word for word unless it
   is a decision of the owner that breaks in silence (the user decided).
-- Rejected: `lib.runTests`, which cannot check an error's message; a saved layout, red at
-  each intended change; coverage, which no tool measures for Nix.
-- The machine comes from `tests/host.nix` and a report of the test, never `hosts/`; each
-  test changes only what it is about.
-- With no `virtualisation` in the report, nixpkgs takes the machine for neither real nor
-  virtual: a real one gives `none`, a virtual one `kvm` (the user decided).
-- `evaluate` returns the `type` of the toplevel, so it checks only the assertions; `card`, a
-  card of the report, as `lspci -n` prints; `withoutThePerson`, settings with nobody.
+- Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
+  change; coverage, which no tool measures for Nix.
+- The machine comes from `tests/host.nix`, `tests/person.nix` and a report of the test, never
+  `hosts/` or `people/`; each test changes only what it is about.
+- With no `virtualisation` in the report, nixpkgs takes the machine for neither: a real one
+  gives `none`, a virtual one `kvm` (the user decided).
+- `evaluate` returns the `type` of the toplevel: the assertions, not a missing setting; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
 
 ## Tests in virtual machines
 

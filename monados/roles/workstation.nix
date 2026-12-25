@@ -10,6 +10,10 @@
 }:
 let
   cfg = config.monad.host.role.workstation or null;
+
+  inherit (options.monad.users) name;
+
+  person = config.monad.people.${cfg.user};
 in
 {
   options.monad.host = lib.mkOption {
@@ -17,7 +21,7 @@ in
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           workstation = lib.mkOption {
-            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `git`, `keyboard`, `repository`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall.";
+            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall.";
             type = lib.types.submodule {
               options = {
                 audio = lib.mkOption { inherit (options.monad.audio.mode) type description; };
@@ -37,26 +41,20 @@ in
                 desktop = lib.mkOption {
                   inherit (options.monad.desktop.compositor) type description;
                 };
-                git = {
-                  author = lib.mkOption {
-                    inherit (options.monad.home.git.author) type description;
-                  };
-                  email = lib.mkOption {
-                    inherit (options.monad.home.git.email) type description;
-                  };
-                };
-                keyboard = {
-                  byName = lib.mkOption {
-                    inherit (options.monad.home.keyboards) type description;
-                  };
-                  layout = lib.mkOption {
-                    inherit (options.monad.keyboard.layout) type description;
-                  };
+                keyboard.layout = lib.mkOption {
+                  inherit (options.monad.keyboard.layout) type description;
                 };
                 repository = lib.mkOption {
                   inherit (options.monad.nix.origin) type description;
                 };
-                user = lib.mkOption { inherit (options.monad.users.name) type description; };
+                user = lib.mkOption {
+                  type =
+                    lib.types.addCheck name.type (person: config.monad.people ? ${person})
+                    // {
+                      description = "name of a folder of people/, a ${name.type.description}";
+                    };
+                  description = "Person who uses the machine, by the name of their folder in `people/`, which is their login name. Before the first install, change it by renaming the folder too. Never change it on an installed machine: nobody could log in.";
+                };
                 wifi = lib.mkOption { inherit (options.monad.network.wifi) type description; };
               };
             };
@@ -93,8 +91,8 @@ in
       };
       home = {
         enable = true;
-        git = { inherit (cfg.git) author email; };
-        keyboards = cfg.keyboard.byName;
+        git = { inherit (person.git) author email; };
+        inherit (person) keyboards;
       };
       keyboard = {
         enable = true;

@@ -13,12 +13,15 @@ import (
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
-// Fields whose answer is a fact of the machine or of the ISO.
+// Fields whose answer is a fact of the machine, of the ISO or of the repository.
 const (
 	batteryField = "battery"
 	deviceField  = "device"
 	releaseField = "stateVersion"
 	typeField    = "type"
+	userField    = "user"
+
+	someoneNew = "someone new"
 )
 
 func (interview *Interview) battery(ctx context.Context, asked *question) (any, error) {
@@ -116,6 +119,26 @@ func (interview *Interview) diskType(ctx context.Context, asked *question) (any,
 
 func (interview *Interview) isTaken(disk machine.Disk) bool {
 	return slices.ContainsFunc(disk.Links, func(link string) bool { return interview.taken[link] })
+}
+
+func (interview *Interview) user(ctx context.Context, asked *question) (any, error) {
+	if asked.known {
+		return asked.current, nil
+	}
+	if len(interview.people) == 0 {
+		return interview.text(ctx, asked)
+	}
+
+	options := append([]string{someoneNew}, interview.people...)
+	chosen, askErr := interview.person.Choose(ctx, asked.String(), options)
+	if askErr != nil {
+		return nil, askErr
+	}
+	if chosen > 0 {
+		return options[chosen], nil
+	}
+
+	return interview.text(ctx, asked)
 }
 
 func describe(disk machine.Disk) string {

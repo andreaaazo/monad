@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  alice,
   evaluate,
   example,
   lib,
@@ -34,19 +35,19 @@ let
     settings: (homeOf settings).xdg.configFile."hypr/hyprland.lua".text;
 
   hyprlandSettingsWith =
-    byName:
+    keyboards:
     (machine {
-      host = workstation {
-        keyboard = {
-          inherit byName;
-          layout = "ch";
-        };
+      host = workstation { keyboard.layout = "ch"; };
+      person = alice // {
+        inherit keyboards;
       };
     }).config.home-manager.users.alice.wayland.windowManager.hyprland.settings;
 
   refusesInGit = setting: value: {
-    expr = evaluate { host = workstation { git.${setting} = value; }; };
-    expectedError.msg = "monad.host.role.workstation.git.${setting}' is not of type";
+    expr = evaluate {
+      person = lib.recursiveUpdate alice { git.${setting} = value; };
+    };
+    expectedError.msg = "monad.people.alice.git.${setting}' is not of type";
   };
 
   takes =
@@ -63,20 +64,9 @@ let
     expected = [ ];
   };
 
-  needs = path: {
-    expr = evaluate {
-      host = lib.updateManyAttrsByPath [
-        {
-          path = [
-            "role"
-            "workstation"
-            (lib.head path)
-          ];
-          update = group: removeAttrs group [ (lib.last path) ];
-        }
-      ] example;
-    };
-    expectedError.msg = "monad.host.role.workstation.${lib.concatStringsSep "." path}' was accessed but has no value defined";
+  needs = setting: person: {
+    expr = (machine { inherit person; }).config.system.build.toplevel.drvPath;
+    expectedError.msg = "monad.people.alice.${setting}' was accessed but has no value defined";
   };
 
   refusesTheName = name: {
@@ -201,14 +191,13 @@ let
       type = "hdd";
     };
     hibernation = true;
-    keyboard.byName."keychron-k3-keyboard" = "de";
     wifi = "fast";
   };
 
   setsAHomeFromOutside =
-    host:
+    settings:
     let
-      inherit ((machine { inherit host; }).options) home-manager;
+      inherit ((machine settings).options) home-manager;
 
       outside =
         folders:
@@ -300,7 +289,7 @@ in
     '';
   };
 
-  testGivesALayoutOnlyToTheKeyboardsThatTheHostLists = {
+  testGivesALayoutOnlyToTheKeyboardsThatThePersonLists = {
     expr = lib.mapAttrs (_: hyprlandSettingsWith) {
       full."keychron-k3-keyboard" = "de";
       empty = { };
@@ -322,22 +311,19 @@ in
     };
   };
 
-  testAsksTheHostForItsKeyboards = needs [
-    "keyboard"
-    "byName"
-  ];
+  testAsksThePersonForTheirKeyboards = needs "keyboards" { inherit (alice) git; };
 
-  testAsksTheHostForTheAuthorOfTheCommits = needs [
-    "git"
-    "author"
-  ];
+  testAsksThePersonForTheAuthorOfTheCommits = needs "git.author" {
+    inherit (alice) keyboards;
+    git = { inherit (alice.git) email; };
+  };
 
-  testAsksTheHostForTheEmailOfTheCommits = needs [
-    "git"
-    "email"
-  ];
+  testAsksThePersonForTheEmailOfTheCommits = needs "git.email" {
+    inherit (alice) keyboards;
+    git = { inherit (alice.git) author; };
+  };
 
-  testSignsTheCommitsAsTheHostSays = {
+  testSignsTheCommitsAsThePersonSays = {
     expr = (homeOf { }).xdg.configFile."git/config".text;
     expected = ''
       [user]
@@ -376,16 +362,16 @@ in
     (builtins.fromJSON ''"alice@example.org\u001b[D"'')
   ];
 
-  testNamesTheAuthorThatTheHostGetsWrong = refusesInGit "author" "";
+  testNamesTheAuthorThatThePersonGetsWrong = refusesInGit "author" "";
 
-  testNamesTheEmailThatTheHostGetsWrong = refusesInGit "email" "alice";
+  testNamesTheEmailThatThePersonGetsWrong = refusesInGit "email" "alice";
 
   testChecksTheSettingsOfHyprlandInTheBuild = {
     expr = map (check: check.name) (homeOf { }).home.checks;
     expected = [ "hyprland-settings" ];
   };
 
-  testChecksEachLayoutOfTheHostInTheBuild = {
+  testChecksEachLayoutInTheBuild = {
     expr =
       map (check: lib.hasInfix "for layout in ch de; do" check.buildCommand)
         (homeOf { monad.home.keyboards.keychron-k3-keyboard = "de"; }).home.checks;
@@ -406,9 +392,11 @@ in
 
   testRefusesAKeyboardLayoutThatCannotBeAName = {
     expr = evaluate {
-      host = workstation { keyboard.byName.keychron-k3 = "ch-de"; };
+      person = alice // {
+        keyboards.keychron-k3 = "ch-de";
+      };
     };
-    expectedError.msg = "monad.host.role.workstation.keyboard.byName.keychron-k3' is not of type";
+    expectedError.msg = "monad.people.alice.keyboards.keychron-k3' is not of type";
   };
 
   testRefusesAKeyboardWithACapitalLetter = refusesTheName "keychron-K3";
@@ -440,8 +428,13 @@ in
 
   testOnlyTheHomeSetsAHome = {
     expr = lib.concatMap setsAHomeFromOutside [
-      example
-      opposite
+      { host = example; }
+      {
+        host = opposite;
+        person = alice // {
+          keyboards."keychron-k3-keyboard" = "de";
+        };
+      }
     ];
     expected = [ ];
   };

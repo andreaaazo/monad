@@ -24,9 +24,11 @@ import (
 )
 
 const (
-	hostKey = "monados/hosts/trial/key.pub"
-	hostNix = "monados/hosts/trial/host.nix"
-	report  = `{"hardware": {"cpu": [{"model": 1, "model_name": "New"}],
+	hostKey  = "monados/hosts/trial/key.pub"
+	hostNix  = "monados/hosts/trial/host.nix"
+	aliceNix = "monados/people/alice/person.nix"
+	readNix  = "nix-instantiate --eval --strict --expr "
+	report   = `{"hardware": {"cpu": [{"model": 1, "model_name": "New"}],
 		"disk": [{"model": "Fast"}], "system": {"model": "PC"}}}`
 )
 
@@ -36,12 +38,21 @@ var (
 )
 
 type person struct {
-	agrees *bool
-	word   string
-	said   []string
+	agrees  *bool
+	picks   *int
+	word    string
+	offered []string
+	said    []string
 }
 
-func (*person) Choose(context.Context, string, []string) (int, error) { return 0, errTyped }
+func (human *person) Choose(_ context.Context, _ string, options []string) (int, error) {
+	human.offered = options
+	if human.picks == nil {
+		return 0, errTyped
+	}
+
+	return *human.picks, nil
+}
 
 func (*person) ChooseSome(context.Context, string, []string, int) ([]int, error) {
 	return nil, errTyped
@@ -62,7 +73,11 @@ func (human *person) Say(message string) error {
 	return nil
 }
 
-func (*person) Secret(context.Context, string) (string, error) { return "secret", nil }
+func (human *person) Secret(_ context.Context, question string) (string, error) {
+	human.said = append(human.said, question)
+
+	return "secret", nil
+}
 
 func (human *person) Text(
 	_ context.Context, question string, check func(answer string) error,
@@ -331,6 +346,12 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 	password := paths.Target + "/persist/passwords/alice"
 	if content := read(t, password); content != "$y$hash\n" {
 		t.Errorf("the password is %q", content)
+	}
+	if asked := "\nPassword of alice, for the login and for sudo"; !slices.Contains(
+		human.said,
+		asked,
+	) {
+		t.Errorf("Install() does not ask for the password of alice: %q", human.said)
 	}
 	if mode := modeOf(t, password); mode != 0o400 {
 		t.Errorf("the password has mode %v", mode)
@@ -623,6 +644,179 @@ func TestPrepareKeepsAHostThatIsRight(t *testing.T) {
 	}
 }
 
+func TestPrepareAsksForThePersonOfANewHost(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	people := filepath.Join(paths.Working+".iso", peopleFolder)
+	write(t, filepath.Join(people, "vader", personFile), "{ }")
+	write(t, filepath.Join(people, "nobody"), "")
+	first := 0
+	human.picks, human.word = &first, "alice"
+	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+	if prepareErr != nil {
+		t.Fatal(prepareErr)
+	}
+
+	if want := []string{"someone new", "vader"}; !slices.Equal(human.offered, want) {
+		t.Errorf("Prepare() offered %q, want %q", human.offered, want)
+	}
+	wrote := slices.DeleteFunc(slices.Clone(fake.ran), func(run string) bool {
+		return !strings.Contains(run, "--raw") && !strings.HasPrefix(run, nixProgram+" eval")
+	})
+	if len(wrote) != 3 || !strings.HasPrefix(wrote[2], nixProgram) ||
+		!strings.Contains(wrote[0], `--argstr host {"role":{"workstation":{"user":"alice"}}} `) ||
+		!strings.Contains(wrote[1], `--argstr host {"git":{"author":"alice"},"keyboards":{}} `) {
+		t.Errorf("Prepare() wrote and checked %q", wrote)
+	}
+	for _, name := range []string{hostNix, aliceNix} {
+		if content := read(t, filepath.Join(paths.Working, name)); content !=
+			header("")+"{ written = true; }\n" {
+			t.Errorf("%s is %q", name, content)
+		}
+	}
+}
+
+func TestPrepareRefusesANameThatItsFolderLacks(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	first := 0
+	human.picks, human.word = &first, "alice"
+	started := workstations(fake, human, paths)
+	started.image.Folders = map[string]string{"user": t.TempDir()}
+	prepareErr := started.Prepare(t.Context(), "trial")
+	if prepareErr == nil || !strings.Contains(prepareErr.Error(), "nothing with this name") {
+		t.Errorf("Prepare() = %v, want it to refuse alice", prepareErr)
+	}
+}
+
+func TestPrepareAsksOnlyForThePersonThatAStoppedRunLeftOut(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+	fake.answers[readNix+"the host"] = `{"role": {"workstation": {"user": "alice"}}}`
+	human.word = "Alice Rossi"
+	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+	if prepareErr != nil {
+		t.Fatal(prepareErr)
+	}
+
+	if host := read(t, filepath.Join(paths.Working, hostNix)); host != "the host" {
+		t.Errorf("the host file is now %q", host)
+	}
+	if content := read(t, filepath.Join(paths.Working, aliceNix)); content !=
+		header("")+"{ written = true; }\n" {
+		t.Errorf("the file of the person is %q", content)
+	}
+	if !slices.Contains(human.said, "\n"+aliceNix+" is new.") {
+		t.Errorf("Prepare() does not say that the person is new: %q", human.said)
+	}
+}
+
+func TestPrepareKeepsAPersonWhoIsThere(t *testing.T) {
+	t.Parallel()
+
+	for name, answered := range map[string]struct{ host, person string }{
+		"on a workstation, who is complete": {
+			host:   `{"role": {"workstation": {"user": "alice"}}}`,
+			person: `{"git": {"author": "Alice Rossi"}, "keyboards": {"k3": "de"}}`,
+		},
+		"on a server, who states nothing": {
+			host: `{"role": {"server": {"user": "alice"}}}`, person: `{}`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			fake, human, paths := trial(t)
+			write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+			write(t, filepath.Join(paths.Working+".iso", aliceNix), "the person")
+			fake.answers[readNix+"the host"] = answered.host
+			fake.answers[readNix+"the person"] = answered.person
+			prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+			if prepareErr != nil {
+				t.Fatal(prepareErr)
+			}
+
+			if content := read(t, filepath.Join(paths.Working, aliceNix)); content != "the person" {
+				t.Errorf("the file of the person is now %q", content)
+			}
+			if said := strings.Join(human.said, "\n"); strings.Contains(said, "Answer: ") {
+				t.Errorf("Prepare() asked something: %q", said)
+			}
+		})
+	}
+}
+
+func TestPrepareCompletesAPersonWhoLacksSomething(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+	write(t, filepath.Join(paths.Working+".iso", aliceNix), "# kept\n\nthe person")
+	fake.answers[readNix+"the host"] = `{"role": {"workstation": {"user": "alice"}}}`
+	fake.answers[readNix+"# kept"] = `{"keyboards": {"k3": "de"}}`
+	human.word = "Alice Rossi"
+	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+	if prepareErr != nil {
+		t.Fatal(prepareErr)
+	}
+
+	if !slices.ContainsFunc(fake.ran, func(run string) bool {
+		return strings.Contains(
+			run, `--argstr host {"git":{"author":"Alice Rossi"},"keyboards":{"k3":"de"}} `,
+		)
+	}) {
+		t.Errorf("Prepare() did not write what the person had: %q", fake.ran)
+	}
+	if content := read(t, filepath.Join(paths.Working, aliceNix)); content !=
+		"# kept\n\n{ written = true; }\n" {
+		t.Errorf("the file of the person is %q", content)
+	}
+}
+
+func TestPrepareStopsAtAPersonItCannotRead(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+	write(t, filepath.Join(paths.Working+".iso", aliceNix), "broken")
+	fake.answers[readNix+"the host"] = `{"role": {"workstation": {"user": "alice"}}}`
+	human.word = "Alice Rossi"
+	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+	if !errors.Is(prepareErr, errProgram) || !strings.Contains(prepareErr.Error(), aliceNix) {
+		t.Fatalf("Prepare() = %v, want it to name %s", prepareErr, aliceNix)
+	}
+	if content := read(t, filepath.Join(paths.Working, aliceNix)); content != "broken" {
+		t.Errorf("the file of the person is now %q", content)
+	}
+}
+
+func TestPrepareStopsWhenItCannotReadTheFolderOrTheFileOfAPerson(t *testing.T) {
+	t.Parallel()
+
+	for unreadable, host := range map[string]string{
+		peopleFolder:         `{"role": {"server": {}}}`,
+		aliceNix + "/folder": `{"role": {"workstation": {"user": "alice"}}}`,
+	} {
+		t.Run(unreadable, func(t *testing.T) {
+			t.Parallel()
+
+			fake, human, paths := trial(t)
+			write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+			write(t, filepath.Join(paths.Working+".iso", unreadable), "")
+			fake.answers[readNix+"the host"] = host
+			prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+			var pathErr *fs.PathError
+			if !errors.As(prepareErr, &pathErr) || strings.HasPrefix(pathErr.Op, "mkdir") {
+				t.Errorf("Prepare() = %v, want it to stop at %s", prepareErr, unreadable)
+			}
+		})
+	}
+}
+
 func TestThePlanReadsTheNamesThatNixGives(t *testing.T) {
 	t.Parallel()
 
@@ -699,6 +893,25 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 			"stateVersion": {Kind: schema.Text},
 		}},
 	}, paths, human, fake, slog.New(slog.DiscardHandler))
+}
+
+func workstations(fake *programs, human *person, paths Paths) *Installation {
+	started := installer(fake, human, paths)
+	started.image.Schema = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+		"role": {Kind: schema.Variant, Fields: map[string]*schema.Field{
+			"workstation": {Kind: schema.Group, Fields: map[string]*schema.Field{
+				"user": {Kind: schema.Text},
+			}},
+		}},
+	}}
+	started.image.Person = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+		"git": {Kind: schema.Group, Fields: map[string]*schema.Field{
+			"author": {Kind: schema.Text},
+		}},
+		"keyboards": {Kind: schema.Table},
+	}}
+
+	return started
 }
 
 func modeOf(t *testing.T, name string) fs.FileMode {

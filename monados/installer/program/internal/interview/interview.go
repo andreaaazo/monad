@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package interview asks the person what a host file does not say yet, and what
-// it says but does not match the machine.
+// Package interview asks the person what a file of a host, or of a person, does
+// not say yet, and what it says but does not match the machine.
 //
 //nolint:maintidx,wrapcheck // One explicit function for each kind of field; group names the field.
 package interview
@@ -21,6 +21,7 @@ import (
 var (
 	errNoDisk  = errors.New("there is no other disk to install on")
 	errPattern = errors.New("it must match")
+	errTaken   = errors.New("there is already a person with this name")
 	errUnknown = errors.New("there is nothing with this name")
 )
 
@@ -40,6 +41,7 @@ type Interview struct {
 	taken   map[string]bool
 	facts   *machine.Facts
 	release string
+	people  []string
 }
 
 type question struct {
@@ -52,29 +54,31 @@ type question struct {
 }
 
 // New returns an Interview. The folders hold, for some text fields, one file
-// for each answer that exists.
+// for each answer that exists; the people are those of the repository.
 func New(
 	person Questioner,
 	facts *machine.Facts,
 	release string,
 	folders map[string]string,
+	people []string,
 ) *Interview {
 	return &Interview{
 		facts:   facts,
 		folders: folders,
+		people:  people,
 		person:  person,
 		release: release,
 		taken:   make(map[string]bool),
 	}
 }
 
-// Complete returns the host with every field of the schema.
+// Complete returns the current answers with every field of the schema.
 func (interview *Interview) Complete(
 	ctx context.Context,
-	host *schema.Field,
+	asked *schema.Field,
 	current map[string]any,
 ) (map[string]any, error) {
-	return interview.group(ctx, "", host, current)
+	return interview.group(ctx, "", asked, current)
 }
 
 func (interview *Interview) answer(ctx context.Context, asked *question) (any, error) {
@@ -91,6 +95,8 @@ func (interview *Interview) answer(ctx context.Context, asked *question) (any, e
 		return asked.current, nil
 	case typeField:
 		return interview.diskType(ctx, asked)
+	case userField:
+		return interview.user(ctx, asked)
 	default:
 		return interview.choice(ctx, asked)
 	}

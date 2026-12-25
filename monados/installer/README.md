@@ -16,8 +16,8 @@ this page holds its ISO, and its own steps in its notes.
 
 1. Build the ISO, on a PC with Linux on x86_64 and [Nix](https://nixos.org/download). It
    takes long, and leaves the ISO in `result/iso/`. For a release, put its tag in place of
-   `stable`; for a host already in a fork, the `owner/name` of the fork in place of
-   `andreaaazo/monad`:
+   `stable`; for a host or a person already in a fork, the `owner/name` of the fork in
+   place of `andreaaazo/monad`:
 
    ```bash
    nix --extra-experimental-features 'nix-command flakes' build \
@@ -39,6 +39,13 @@ this page holds its ISO, and its own steps in its notes.
    none, it says so before it erases a disk, and asks whether to leave Secure Boot off.
 5. Restart, and run `sudo sbctl status`: it says whether Secure Boot is on. If it is not,
    turn it on in the settings of the firmware.
+
+A person lives once in `people/<name>/`, for all their machines, and `<name>` is their login
+name. For their next machine build a new ISO: an older one asks who they are again. To
+change the name before the first install, run `git mv people/<old> people/<new>` in
+`monados/`, and write the new one as `user` in each of their `hosts/<host>/host.nix`. On an
+installed machine nobody could then log in: start its older version from the boot menu, and
+put the old name back in both places. Only a new install takes the new name.
 
 The machines of a fork update from its branch `stable`, which it may lack and which nothing
 there moves. Turn on its workflows once, in its tab "Actions"; then, when CI and monadOS are

@@ -17,13 +17,8 @@
           type = "nvme";
         };
       };
-      git = {
-        author = "Alice Rossi";
-        email = "alice@example.org";
-      };
       hibernation = false;
       keyboard = {
-        byName = { };
         layout = "us";
       };
       repository = "rossi/hosts";

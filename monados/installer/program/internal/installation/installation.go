@@ -89,6 +89,7 @@ type job struct {
 	format     string
 	host       string
 	system     string
+	user       string
 	microsoft  []byte
 	opened     [][]string
 	password   []byte
@@ -236,6 +237,7 @@ func (todo *job) preparation() []step {
 		{name: "read the machine", run: todo.readMachine},
 		{name: "write the hardware report", run: todo.writeReport},
 		{name: "complete the host file", run: todo.completeHost},
+		{name: "complete the file of the person", run: todo.completePerson},
 		{name: "check the host", run: todo.evaluate},
 	}
 }

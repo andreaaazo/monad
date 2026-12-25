@@ -6,8 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # contracts
 
-The schema of the data of a host, `monad.host`, in `contracts/host/`: the innermost
-layer, which depends on `lib` only.
+The schema of the data of a host, `monad.host`, in `contracts/host/`, and of the people,
+`monad.people`, in `contracts/person/` (`claude_docs/code/people.md`): the innermost layer,
+which depends on `lib` only.
 
 ## Files
 
@@ -24,8 +25,7 @@ layer, which depends on `lib` only.
   `role`. Every option has a description, and the submodule is closed: a host file that
   sets anything else fails ("The option `monad.host.desktop' does not exist", a test).
 - The disks, the person and every other choice of a workstation are settings of its role
-  (`claude_docs/code/roles.md`): the server will have another structure (the user
-  decided for the disks), and the person is not a field of every host either.
+  (`claude_docs/code/roles.md`): the server will differ (the user decided for the disks).
 - There is no `system`: the facter module of NixOS sets `nixpkgs.hostPlatform` with
   `mkDefault` from the report.
 - `name`, `facter` and `recipient` come from the folder, by `flake-modules/hosts.nix`, all
@@ -54,7 +54,7 @@ layer, which depends on `lib` only.
   type is checked only when its value is read, so without it a setting that no module
   reads would pass unchecked. The example that first showed it, a `/dev/nvme0n1` as the
   main disk, is refused even without it on the pinned disko, which reads the device
-  through `disko.devices._config` (tried 2026-12-18).
+  through `disko.devices._config`.
 
 ## The filter of the report
 

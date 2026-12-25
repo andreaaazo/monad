@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0071. A secret belongs to the owner.pub of the host whose folder holds it
 
-- Status: Accepted
+- Status: Superseded by 0076
 - Date: 2026-12-24
 - Area: `modules/secrets`, `hosts`, `scripts/secrets`
 - Decided by: user

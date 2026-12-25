@@ -9,9 +9,22 @@
   ...
 }:
 let
-  hostNames = lib.attrNames (
-    lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../hosts)
-  );
+  namesIn =
+    folder:
+    lib.attrNames (
+      lib.filterAttrs (_: type: type == "directory") (builtins.readDir folder)
+    );
+
+  people = map (
+    name:
+    let
+      file = ../people + "/${name}/person.nix";
+    in
+    {
+      _file = toString file;
+      monad.people.${name} = import file;
+    }
+  ) (namesIn ../people);
 
   mkHost =
     name:
@@ -34,11 +47,12 @@ let
           };
           system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
         }
-      ];
+      ]
+      ++ people;
     };
 in
 {
-  flake.nixosConfigurations = lib.genAttrs hostNames mkHost;
+  flake.nixosConfigurations = lib.genAttrs (namesIn ../hosts) mkHost;
 
   perSystem.checks = lib.mapAttrs (
     _: host: host.config.system.build.toplevel

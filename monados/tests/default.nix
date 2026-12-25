@@ -11,9 +11,12 @@
 let
   example = import ./host.nix;
 
+  alice = import ./person.nix;
+
   machine =
     {
       host ? example,
+      person ? alice,
       cpus ? [ { features = [ "aes" ]; } ],
       memoryBytes ? 1073741824,
       hardware ? { },
@@ -63,12 +66,17 @@ let
           _file = toString ./host.nix;
           monad.host = host;
         }
+        {
+          _file = toString ./person.nix;
+          monad.people.alice = person;
+        }
         settings
       ];
     };
 
   arguments = {
     inherit
+      alice
       example
       lib
       machine
@@ -117,6 +125,7 @@ in
   network = import ../modules/network/tests.nix arguments;
   nix = import ../modules/nix/tests.nix arguments;
   persistence = import ../modules/persistence/tests.nix arguments;
+  person = import ../contracts/person/tests.nix arguments;
   power = import ../modules/power/tests.nix arguments;
   roles = import ../roles/tests.nix arguments;
   secrets = import ../modules/secrets/tests.nix arguments;

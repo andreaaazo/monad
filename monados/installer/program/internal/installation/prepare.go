@@ -20,12 +20,15 @@ import (
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 const (
 	hostFile     = "host.nix"
 	hostsFolder  = "monados/hosts"
 	keyFile      = "key.pub"
+	peopleFolder = "monados/people"
+	personFile   = "person.nix"
 	publicFile   = 0o644
 	publicFolder = 0o755
 	redactFile   = "monados/contracts/host/redact.nix"
@@ -56,42 +59,67 @@ type plan struct {
 	User        int      `json:"user"`
 }
 
-func (todo *job) completeHost(ctx context.Context) error {
-	name := path.Join(hostsFolder, todo.host, hostFile)
-
-	written, readErr := todo.repository.ReadFile(name)
-	if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
-		return readErr
+func (todo *job) complete(
+	ctx context.Context,
+	name string,
+	asked *schema.Field,
+) (map[string]any, error) {
+	current, written, readErr := todo.readAnswers(ctx, name)
+	if readErr != nil {
+		return nil, readErr
 	}
 
-	var current map[string]any
-	if readErr == nil {
-		decodeErr := todo.readNix(ctx, &current, "", expression(string(written)))
-		if decodeErr != nil {
-			return fmt.Errorf(readFormat, name, decodeErr)
-		}
+	people, listErr := todo.listPeople()
+	if listErr != nil {
+		return nil, listErr
 	}
 
-	asking := interview.New(todo.person, todo.facts, todo.image.Release, todo.image.Folders)
-	complete, askErr := asking.Complete(ctx, todo.image.Schema, current)
+	asking := interview.New(
+		todo.person, todo.facts, todo.image.Release, todo.image.Folders, people,
+	)
+	complete, askErr := asking.Complete(ctx, asked, current)
 	if askErr != nil {
-		return askErr
+		return nil, askErr
 	}
 	if reflect.DeepEqual(current, complete) {
-		return todo.person.Say(name + " is complete, and right for this machine.")
+		return complete, todo.person.Say(name + " is complete.")
 	}
 
-	formatted, formatErr := todo.formatHost(ctx, complete)
+	formatted, formatErr := todo.formatAnswers(ctx, complete)
 	if formatErr != nil {
-		return formatErr
+		return nil, formatErr
 	}
 
-	content := []byte(header(string(written)) + formatted)
+	if folderErr := todo.repository.MkdirAll(path.Dir(name), publicFolder); folderErr != nil {
+		return nil, folderErr
+	}
+	content := []byte(header(written) + formatted)
 	if writeErr := todo.repository.WriteFile(name, content, publicFile); writeErr != nil {
-		return writeErr
+		return nil, writeErr
 	}
 
-	return todo.person.Say("\nWrote " + name + ":\n\n" + formatted)
+	return complete, todo.person.Say("\nWrote " + name + ":\n\n" + formatted)
+}
+
+func (todo *job) completeHost(ctx context.Context) error {
+	host, completeErr := todo.complete(
+		ctx, path.Join(hostsFolder, todo.host, hostFile), todo.image.Schema,
+	)
+	todo.user = userOf(host)
+
+	return completeErr
+}
+
+func (todo *job) completePerson(ctx context.Context) error {
+	if todo.user == "" {
+		return nil
+	}
+
+	_, completeErr := todo.complete(
+		ctx, path.Join(peopleFolder, todo.user, personFile), todo.image.Person,
+	)
+
+	return completeErr
 }
 
 func (todo *job) evaluate(ctx context.Context) error {
@@ -116,8 +144,8 @@ func (todo *job) evaluate(ctx context.Context) error {
 	return nil
 }
 
-func (todo *job) formatHost(ctx context.Context, host map[string]any) (string, error) {
-	encoded, encodeErr := json.Marshal(host)
+func (todo *job) formatAnswers(ctx context.Context, answers map[string]any) (string, error) {
+	encoded, encodeErr := json.Marshal(answers)
 	if encodeErr != nil {
 		return "", fmt.Errorf("encode the answers: %w", encodeErr)
 	}
@@ -140,6 +168,42 @@ func (todo *job) formatHost(ctx context.Context, host map[string]any) (string, e
 	}
 
 	return string(formatted), nil
+}
+
+func (todo *job) listPeople() ([]string, error) {
+	entries, listErr := fs.ReadDir(todo.repository.FS(), peopleFolder)
+	if listErr != nil && !errors.Is(listErr, fs.ErrNotExist) {
+		return nil, listErr
+	}
+
+	people := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		if entry.IsDir() {
+			people = append(people, entry.Name())
+		}
+	}
+
+	return people, nil
+}
+
+func (todo *job) readAnswers(
+	ctx context.Context,
+	name string,
+) (current map[string]any, written string, err error) {
+	content, readErr := todo.repository.ReadFile(name)
+	if errors.Is(readErr, fs.ErrNotExist) {
+		return nil, "", todo.person.Say("\n" + name + " is new.")
+	}
+	if readErr != nil {
+		return nil, "", readErr
+	}
+
+	written = string(content)
+	if decodeErr := todo.readNix(ctx, &current, "", expression(written)); decodeErr != nil {
+		return nil, "", fmt.Errorf(readFormat, name, decodeErr)
+	}
+
+	return current, written, nil
 }
 
 func (todo *job) readMachine(ctx context.Context) error {
@@ -209,4 +273,21 @@ func (todo *job) saveReport(report []byte) error {
 	return todo.person.Say(
 		"Wrote " + name + ". The hardware changed:\n  " + strings.Join(changed, "\n  "),
 	)
+}
+
+func userOf(host map[string]any) string {
+	var found any = host
+	for _, name := range []string{"role", "workstation", "user"} {
+		group, isGroup := found.(map[string]any)
+		if !isGroup {
+			return ""
+		}
+		found = group[name]
+	}
+
+	if user, isText := found.(string); isText {
+		return user
+	}
+
+	return ""
 }

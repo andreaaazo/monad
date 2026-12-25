@@ -21,7 +21,7 @@
       type = lib.types.attrsOf options.monad.keyboard.layout.type // {
         emptyValue = { };
       };
-      description = "Layout printed on each keyboard of the person, by the name the desktop gives it, which `hyprctl devices` lists while it is connected. The desktop applies it whenever the keyboard connects, by USB or Bluetooth. A keyboard not listed has the layout of the machine: with an empty list, every keyboard has it. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both. Of two with the same name, the one connected second is listed with `-1` at the end, and has the layout of the machine unless that name is listed too. Before the desktop, every keyboard has the layout of the machine.";
+      description = "Layout printed on each keyboard of the person, by the name the desktop gives it, which `hyprctl devices` lists while it is connected. The desktop applies it whenever the keyboard connects, by USB or Bluetooth. A keyboard not listed has the layout of the machine: with an empty list, every keyboard has it. Leave out the built-in keyboard of a laptop: the list holds on every machine of the person, and another laptop can give its own the same name. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both. Of two with the same name, the one connected second is listed with `-1` at the end, and has the layout of the machine unless that name is listed too. Before the desktop, every keyboard has the layout of the machine.";
       example = {
         "keychron-k3-keyboard" = "ch";
       };

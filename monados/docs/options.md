@@ -816,7 +816,7 @@ string matching the pattern \[^\[:cntrl:]\[:space:]\<>@]+@\[^\[:cntrl:]\[:space:
 
 
 
-Layout printed on each keyboard of the person, by the name the desktop gives it, which ` hyprctl devices ` lists while it is connected\. The desktop applies it whenever the keyboard connects, by USB or Bluetooth\. A keyboard not listed has the layout of the machine: with an empty list, every keyboard has it\. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both\. Of two with the same name, the one connected second is listed with ` -1 ` at the end, and has the layout of the machine unless that name is listed too\. Before the desktop, every keyboard has the layout of the machine\.
+Layout printed on each keyboard of the person, by the name the desktop gives it, which ` hyprctl devices ` lists while it is connected\. The desktop applies it whenever the keyboard connects, by USB or Bluetooth\. A keyboard not listed has the layout of the machine: with an empty list, every keyboard has it\. Leave out the built-in keyboard of a laptop: the list holds on every machine of the person, and another laptop can give its own the same name\. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both\. Of two with the same name, the one connected second is listed with ` -1 ` at the end, and has the layout of the machine unless that name is listed too\. Before the desktop, every keyboard has the layout of the machine\.
 
 
 
@@ -942,7 +942,7 @@ submodule
 
 
 
-Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` git `, ` keyboard `, ` repository `, ` user ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\.
+Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard `, ` repository `, ` user ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\.
 
 
 
@@ -1172,38 +1172,6 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
-## monad\.host\.role\.workstation\.git\.author
-
-
-
-Name of the person in their commits\.
-
-
-
-*Type:*
-string matching the pattern \[^\[:cntrl:]\[:space:]\<>]+( \[^\[:cntrl:]\[:space:]\<>]+)\*
-
-*Declared by:*
- - [roles/workstation\.nix](../roles/workstation.nix)
-
-
-
-## monad\.host\.role\.workstation\.git\.email
-
-
-
-Email of the person in their commits\. It is public, in this repository and in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
-
-
-
-*Type:*
-string matching the pattern \[^\[:cntrl:]\[:space:]\<>@]+@\[^\[:cntrl:]\[:space:]\<>@]+
-
-*Declared by:*
- - [roles/workstation\.nix](../roles/workstation.nix)
-
-
-
 ## monad\.host\.role\.workstation\.hibernation
 
 
@@ -1214,22 +1182,6 @@ Whether to add a swap file twice as large as the RAM, to hibernate to\. The syst
 
 *Type:*
 boolean
-
-*Declared by:*
- - [roles/workstation\.nix](../roles/workstation.nix)
-
-
-
-## monad\.host\.role\.workstation\.keyboard\.byName
-
-
-
-Layout printed on each keyboard of the person, by the name the desktop gives it, which ` hyprctl devices ` lists while it is connected\. The desktop applies it whenever the keyboard connects, by USB or Bluetooth\. A keyboard not listed has the layout of the machine: with an empty list, every keyboard has it\. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both\. Of two with the same name, the one connected second is listed with ` -1 ` at the end, and has the layout of the machine unless that name is listed too\. Before the desktop, every keyboard has the layout of the machine\.
-
-
-
-*Type:*
-attribute set of string matching the pattern \[a-z]{2,}
 
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)
@@ -1272,12 +1224,12 @@ string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
 
 
 
-Login name of the person who uses the machine, the only member of ` wheel `\. The hash of the password is read at every boot from ` passwords/<name> ` under ` monad.persistence.root `\.
+Person who uses the machine, by the name of their folder in ` people/ `, which is their login name\. Before the first install, change it by renaming the folder too\. Never change it on an installed machine: nobody could log in\.
 
 
 
 *Type:*
-string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
+name of a folder of people/, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
 
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)
@@ -1553,6 +1505,71 @@ absolute path not in the Nix store *(read only)*
 
 *Declared by:*
  - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.people
+
+
+
+Data of each person, from their folder in ` people/ `, whose name is their login name\.
+
+
+
+*Type:*
+attribute set of (submodule)
+
+*Declared by:*
+ - [roles/people\.nix](../roles/people.nix)
+ - [contracts/person](../contracts/person)
+
+
+
+## monad\.people\.\<name>\.git\.author
+
+
+
+Name of the person in their commits\.
+
+
+
+*Type:*
+string matching the pattern \[^\[:cntrl:]\[:space:]\<>]+( \[^\[:cntrl:]\[:space:]\<>]+)\*
+
+*Declared by:*
+ - [roles/people\.nix](../roles/people.nix)
+
+
+
+## monad\.people\.\<name>\.git\.email
+
+
+
+Email of the person in their commits\. It is public, in this repository and in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
+
+
+
+*Type:*
+string matching the pattern \[^\[:cntrl:]\[:space:]\<>@]+@\[^\[:cntrl:]\[:space:]\<>@]+
+
+*Declared by:*
+ - [roles/people\.nix](../roles/people.nix)
+
+
+
+## monad\.people\.\<name>\.keyboards
+
+
+
+Layout printed on each keyboard of the person, by the name the desktop gives it, which ` hyprctl devices ` lists while it is connected\. The desktop applies it whenever the keyboard connects, by USB or Bluetooth\. A keyboard not listed has the layout of the machine: with an empty list, every keyboard has it\. Leave out the built-in keyboard of a laptop: the list holds on every machine of the person, and another laptop can give its own the same name\. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both\. Of two with the same name, the one connected second is listed with ` -1 ` at the end, and has the layout of the machine unless that name is listed too\. Before the desktop, every keyboard has the layout of the machine\.
+
+
+
+*Type:*
+attribute set of string matching the pattern \[a-z]{2,}
+
+*Declared by:*
+ - [roles/people\.nix](../roles/people.nix)
 
 
 

@@ -64,7 +64,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 - Workaround (principle 8): `system.build.image` is the ISO of NixOS rebuilt with
   `usbBootable`, under a `mkForce`: `makeUsbBootable` needs `makeBiosBootable`, whose
   Perl the perlless profile refuses (pinned source, `iso-image.nix`).
-- Without it a real firmware may not start it. It goes when `makeUsbBootable` works.
+- It goes when `makeUsbBootable` works.
 - Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on files that are the
   same, 1 ISO in 5 in CI; `squashfs.nix`, for the ISO only, adds its author's two fixes
   (trial); `../README.md` says until when.
@@ -109,11 +109,11 @@ steps (`installer/README.md`). It erases disks: a critical part
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to the person |
 | `default.nix` | the package, built with `CGO_ENABLED=0`; its build runs the Go tests |
-| `schema.nix` | the questions, derived from the types of `monad.host` |
+| `schema.nix` | the questions, derived from the types of `monad.host` and `monad.people` |
 | `tests.nix` | the unit tests of `schema.nix` and of the plan |
 
 - `installer install <host>` installs a new host or one in the repo;
-  `installer prepare <host>` stops once its two files are written and checked;
+  `installer prepare <host>` stops once its files are written and checked;
   `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
   name exits 64, as wrong arguments; any other failure 1.
 - The questions come from the schema: a new option needs no change; an unknown type fails
@@ -124,8 +124,8 @@ What it does, in order (`internal/installation/installation.go`):
 1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. `install` drops the host's `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`
    whole, and shows the changes.
-3. It checks `host.nix`, and rewrites it only when something is missing or does not match
-   this machine.
+3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
+   rewrites each only when something is missing or does not match this machine.
 4. It evaluates the host, before it touches a disk. `prepare` stops here: no key,
    `key.pub` kept. `install` reads the keys of the firmware (below).
 5. It builds the system and the script of disko in the RAM, then checks the room on the
@@ -184,11 +184,11 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
 - The repair and the way back are in `installer/README.md`; unit tests hold their
   commands but `loadkeys` (ADR 0067).
 
-How it treats `host.nix`:
+How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 
-- None: it asks everything, the role first, but the keyboards, whose
-  list starts empty (the user decided): the one table (a test). Complete and right: untouched. Something missing: it asks only that, and rewrites the file whole,
-  with its license.
+- None: it asks everything, the role first, but the keyboards, whose list starts empty (the
+  user decided): the one table (a test). Complete: untouched. Something missing: it asks
+  only that, and rewrites the file whole, with its license.
 - Valid but wrong for this machine, which evaluation cannot see: a `/dev/disk/by-id/…`
   missing here, or a disk already chosen, is asked again; a `type` or `battery` that does
   not match is written once the person agrees.

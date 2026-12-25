@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 )
 
 func (interview *Interview) text(ctx context.Context, asked *question) (any, error) {
@@ -19,25 +20,36 @@ func (interview *Interview) text(ctx context.Context, asked *question) (any, err
 		return nil, fmt.Errorf("read its pattern: %w", patternErr)
 	}
 
-	folder, hasFolder := interview.folders[asked.name]
-	check := func(typed string) error {
-		if asked.field.Pattern != "" && !pattern.MatchString(typed) {
-			return fmt.Errorf("%w %s", errPattern, asked.field.Pattern)
-		}
-		if !hasFolder {
-			return nil
-		}
-		if _, statErr := os.Stat(filepath.Join(folder, typed)); statErr != nil {
-			return errUnknown
-		}
-
-		return nil
-	}
-
-	answer, askErr := interview.person.Text(ctx, asked.String()+"Answer: ", check)
+	answer, askErr := interview.person.Text(
+		ctx, asked.String()+"Answer: ",
+		func(typed string) error { return interview.refuse(asked, pattern, typed) },
+	)
 	if askErr != nil {
 		return nil, askErr
 	}
 
 	return answer, nil
+}
+
+func (interview *Interview) refuse(
+	asked *question,
+	pattern *regexp.Regexp,
+	typed string,
+) error {
+	if asked.field.Pattern != "" && !pattern.MatchString(typed) {
+		return fmt.Errorf("%w %s", errPattern, asked.field.Pattern)
+	}
+	if asked.name == userField && slices.Contains(interview.people, typed) {
+		return errTaken
+	}
+
+	folder, hasFolder := interview.folders[asked.name]
+	if !hasFolder {
+		return nil
+	}
+	if _, statErr := os.Stat(filepath.Join(folder, typed)); statErr != nil {
+		return errUnknown
+	}
+
+	return nil
 }

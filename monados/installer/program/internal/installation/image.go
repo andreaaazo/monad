@@ -16,6 +16,7 @@ import (
 type Image struct {
 	Folders      map[string]string `json:"folders"`
 	Installed    *Installed        `json:"installed"`
+	Person       *schema.Field     `json:"person"`
 	Schema       *schema.Field     `json:"schema"`
 	KeyMap       string            `json:"keyMap"`
 	MicrosoftKEK string            `json:"microsoftKek"`
