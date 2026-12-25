@@ -68,11 +68,17 @@ their difference from the default of the same run, shown in brackets.
 
 ### 2026-12-25, `d797dcb1d459`
 
-Measured on `AMD EPYC 7763 64-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `INTEL(R) XEON(R) PLATINUM 8573C`: the speeds are not compared.
+
+No result moved clearly.
+
+### 2026-12-25, `045cf6990d82`
+
+Measured on `INTEL(R) XEON(R) PLATINUM 8573C` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
-| Losing the network: Silence while moving to another access point, median | `fast` | 255 ms | 144 ms | better |
+| Losing the network: Silence while moving to another access point, median | `fast` | 255 ms | 141 ms | better |
 
 ### 2026-12-25, `b723b4b91d50`
 
