@@ -56,13 +56,20 @@ func TestLcIsZeroUnderTheLimitOfTheSource(t *testing.T) {
 	}
 }
 
-func TestLcComparesTheLuminanceAndNotTheGreen(t *testing.T) {
+func TestLcComparesTheLuminanceAndNotOneChannel(t *testing.T) {
 	t.Parallel()
 
-	const want = -37.5
-
-	if got := math.Round(Lc(oklch.RGB{0xFF}, oklch.RGB{})*10) / 10; got != want {
-		t.Errorf("red on black is %v, want %v", got, want)
+	for _, pair := range []struct {
+		name          string
+		shape, ground oklch.RGB
+		want          float64
+	}{
+		{name: "red on black", shape: oklch.RGB{0xFF}, want: -37.5},
+		{name: "green on red", shape: oklch.RGB{0, 0xFF}, ground: oklch.RGB{0xFF}, want: -48.2},
+	} {
+		if got := math.Round(Lc(pair.shape, pair.ground)*10) / 10; got != pair.want {
+			t.Errorf("%s is %v, want %v", pair.name, got, pair.want)
+		}
 	}
 }
 

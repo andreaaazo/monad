@@ -96,23 +96,32 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
     a default that is no context, and a text in place of a color: they do not carry down the type of
     a group, so a text passes as a font family. The reader refuses each, and says where: a schema
     that refuses names only the file.
-- **`contrast_test.go` holds the 95 signed rows,** each with its use, size, weight, least contrast
-  and Lc in light, in dark and in Brand, and compares them whole with every view: 5580
-  measures, 93 in each, since two rows are of light alone and two of dark and Brand. On a sheet a
+- **`contrast_test.go` holds the 107 signed rows,** each with its use, size, weight, least contrast
+  and Lc in light, in dark and in Brand, and compares them whole with every view: 6300
+  measures, 105 in each, since two rows are of light alone and two of dark and Brand. On a sheet a
   state has the Lc of the ink of the text on the same ground, and a ground with no row of that ink
   is said by its name. The Lc are those the user signed; the least ones were worked out apart, from
   ARC's page. A row and its value changed together pass, as in the table of the colours.
-  - A sheet is measured at the size of a window, 18 px: right for a web page that is printed. The
-    smaller text of a sheet of A4 brings its own rows, with the foundations of the type.
+  - A sheet is measured at the size of a window, 18 px: right for a web page that is printed, until the
+    style sheet holds the styles. The 16 px of a sheet get no row: a test measures each style at its
+    own size, and comes with the styles (ADR 0124).
   - No pair is measured on white paper, where all but Brand stands once a browser leaves the grounds
     out. Tried by hand: there a state has Lc 104.8, and the ink of a filled button or of highlighted
     words 0, so both keep their ground (`README.md`, "On paper").
   - Every colour role of every view has a pair, as a token or as a ground: a new role fails until
     it has one.
-  - Nine seeded faults change one token in memory, and the test expects exactly the pairs and the
-    gaps they break: one that breaks nothing shows that the checks do not refuse too much. A fault
-    on a token that is missing says its name and fails alone: a panic there stops the program, and
-    hides the tests that had not ended, other ones at each run (tried).
+  - Twelve seeded faults change one token in memory, and the test expects exactly the pairs and the
+    gaps they break: one that breaks nothing shows that the checks do not refuse too much. Three hold
+    the weights: an error at 69.99 for 70, refused as a label alone, one at 59.77 for 60, refused as
+    a strong word too, and a destructive fill that leaves its label 69.87 for 70. A fault on a token
+    that is missing says its name and fails alone: a panic there stops the program, and hides the
+    tests that had not ended, other ones at each run (tried).
+  - The words of a role give the lightest weight of its use `text` at 18 px when it is over 400, and
+    no other "weight" with a number. On a sheet the words of a state give none: it has the ink of the
+    text there. The disabled ink is a `spot`: signed at 500, it says no weight.
+  - So a rule of a `text` at 500 taken away together with its rows is still seen, and the one of the
+    error at 600 too. Those at 600 of the other three states, and the one of the disabled ink, are
+    not (tried).
   - The choices the schema allows in `when` are those of the resolver document, both ways, but for
     `motion`, which no pair depends on: a new theme, context or medium is added to both.
 - **`constraints_test.go` holds the nine signed gaps** in every view. Brand takes those of dark,
