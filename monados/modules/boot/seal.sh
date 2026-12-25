@@ -28,9 +28,9 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--slots] [--esp DIR] [--keys DIR]
-                       [--store DIR] [--bootspec FILE] [--serial N] [--label NAME]
-                       [STEP...]
+Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--slots] [--esp DIR] [--from DIR]
+                       [--keys DIR] [--store DIR] [--bootspec FILE] [--serial N]
+                       [--label NAME] [STEP...]
 
 Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
   files    sbctl signs each kernel of kernels/ again from its store path, every
@@ -58,6 +58,10 @@ Options:
   --slots          Print the name, the serial and the version of each signed slot
                    and exit.
   --esp DIR        The ESP; default: ${MONAD_ESP}.
+  --from DIR       Another ESP: slot and image copy its files, with their
+                   signatures, and sign nothing. The newest slot goes first, each
+                   in the place of a damaged or an older one, once its copy reads
+                   back whole.
   --keys DIR       The keys; default: ${MONAD_KEYS}.
   --store DIR      The store kernels/ comes from; default: /nix/store.
   --bootspec FILE  The boot.json that slot copies.
@@ -81,6 +85,7 @@ die() {
 }
 
 esp=${MONAD_ESP}
+from=
 keys=${MONAD_KEYS}
 store=/nix/store
 bootspec=
@@ -106,6 +111,11 @@ while (($# > 0)); do
     --esp)
       (($# >= 2)) || die "${EX_USAGE}" "--esp needs a directory"
       esp=${2}
+      shift 2
+      ;;
+    --from)
+      (($# >= 2)) || die "${EX_USAGE}" "--from needs a directory"
+      from=${2}
       shift 2
       ;;
     --keys)
@@ -144,7 +154,7 @@ while (($# > 0)); do
   esac
 done
 
-readonly esp keys store bootspec serial label slots
+readonly esp from keys store bootspec serial label slots
 readonly gnupg=${keys}/gnupg
 work=$(mktemp --directory)
 readonly work
@@ -298,7 +308,7 @@ slot_whole() {
 }
 
 slot_field() {
-  local -r folder=${esp}/monados/${1} pattern=$'(^|\n)'${2}$'=([^\n]*)(\n|$)'
+  local -r folder=${3:-${esp}}/monados/${1} pattern=$'(^|\n)'${2}$'=([^\n]*)(\n|$)'
   local held
   if ! signed_gpg "${folder}/grub.cfg" || ! signed_gpg "${folder}/parameters"; then
     return 0
@@ -318,7 +328,7 @@ slot_holds() {
 
 slot_serial() {
   local held
-  held=$(slot_field "${1}" serial)
+  held=$(slot_field "${1}" serial "${2:-${esp}}")
   printf '%s' "${held:-0}"
 }
 
@@ -384,8 +394,55 @@ put_first() {
   keep_signed "${folder}/grub.cfg" slot_whole "${slot}"
 }
 
+copy_slot() {
+  local -r source=${from}/monados/${1} new=${esp}/monados/new
+  local slot file here there folder
+  [[ -f ${source}/grub.cfg.sig ]] || return 0
+  for slot in a b; do
+    if cmp --silent -- "${source}/parameters" "${esp}/monados/${slot}/parameters" && slot_whole "${slot}"; then
+      return 0
+    fi
+  done
+  slot=$(renewed_slot)
+  here=$(slot_serial "${slot}")
+  there=$(slot_serial "${1}" "${from}")
+  if ((here > there)) && slot_whole "${slot}"; then
+    return 0
+  fi
+  folder=${esp}/monados/${slot}
+  rm --recursive --force -- "${new}"
+  mkdir --parents -- "${new}"
+  for file in kernel initrd parameters grub.cfg; do
+    cp -- "${source}/${file}" "${source}/${file}.sig" "${new}"
+  done
+  sync --file-system -- "${esp}"
+  slot_whole new || die "${EX_SOFTWARE}" "the copy of ${source} does not read back whole: ${folder} stays as it was"
+  rm --force -- "${folder}/grub.cfg.sig"
+  sync --file-system -- "${esp}"
+  rm --recursive --force -- "${folder}"
+  mv --no-target-directory -- "${new}" "${folder}"
+  sync --file-system -- "${esp}"
+}
+
+copy_slots() {
+  local serial_a serial_b
+  serial_a=$(slot_serial a "${from}")
+  serial_b=$(slot_serial b "${from}")
+  if ((serial_a > serial_b)); then
+    copy_slot a
+    copy_slot b
+  else
+    copy_slot b
+    copy_slot a
+  fi
+}
+
 step_slot() {
   local toplevel kernel initrd init options slot next folder file
+  if [[ -n ${from} ]]; then
+    copy_slots
+    return 0
+  fi
   [[ -n ${bootspec} ]] || die "${EX_USAGE}" "slot needs --bootspec"
   toplevel=$(bootspec_field toplevel) || exit
   kernel=$(bootspec_field kernel) || exit
@@ -428,14 +485,22 @@ image_whole() {
 
 step_image() {
   local -r stamp=${esp}/EFI/monados/inputs image=${work}/grubx64.efi
-  local -r dispatcher=${MONAD_GRUB_FILES}/${MONAD_DISPATCHER}
+  local dispatcher=${MONAD_GRUB_FILES}/${MONAD_DISPATCHER} ready=${image}.signed
   local inputs held='' signed file
-  # shellcheck disable=SC2086 # MONAD_GRUB_MODULES is a list of module names, split on purpose.
-  grub-mkimage --format=x86_64-efi --output="${image}" --prefix=/grub \
-    --config="${MONAD_GRUB_FILES}/early.cfg" --pubkey="${keys}/grub.pub" \
-    --disable-shim-lock ${MONAD_GRUB_MODULES} \
-    || die "${EX_SOFTWARE}" "grub-mkimage could not build GRUB's image"
-  inputs=$(digest "${image}" "${dispatcher}" "${keys}/keys/db/db.pem")
+  if [[ -n ${from} ]]; then
+    dispatcher=${from}/monados/boot.cfg
+    ready=${from}/EFI/monados/grubx64.efi
+    signed=$(<"${from}/EFI/monados/inputs")
+    inputs=${signed%$'\n'*}
+    signed=${signed##*$'\n'}
+  else
+    # shellcheck disable=SC2086 # MONAD_GRUB_MODULES is a list of module names, split on purpose.
+    grub-mkimage --format=x86_64-efi --output="${image}" --prefix=/grub \
+      --config="${MONAD_GRUB_FILES}/early.cfg" --pubkey="${keys}/grub.pub" \
+      --disable-shim-lock ${MONAD_GRUB_MODULES} \
+      || die "${EX_SOFTWARE}" "grub-mkimage could not build GRUB's image"
+    inputs=$(digest "${image}" "${dispatcher}" "${keys}/keys/db/db.pem")
+  fi
   if [[ -f ${stamp} ]]; then
     held=$(<"${stamp}")
   fi
@@ -446,18 +511,24 @@ step_image() {
   rm --force -- "${stamp}"
   sync --file-system -- "${esp}"
   cp -- "${dispatcher}" "${esp}/monados/boot.cfg.new"
-  sign_gpg "${esp}/monados/boot.cfg.new"
+  if [[ -n ${from} ]]; then
+    cp -- "${dispatcher}.sig" "${esp}/monados/boot.cfg.new.sig"
+  else
+    sign_gpg "${esp}/monados/boot.cfg.new"
+  fi
   sync --file-system -- "${esp}"
   reads_signed "${esp}/monados/boot.cfg.new" \
     || die "${EX_SOFTWARE}" "${esp}/monados/boot.cfg.new does not read back as written"
   replace "${esp}/monados/boot.cfg"
   mv --force -- "${esp}/monados/boot.cfg.new.sig" "${esp}/monados/boot.cfg.sig"
   sync --file-system -- "${esp}"
-  sbctl --config "${config}" sign --output "${image}.signed" "${image}" >/dev/null \
-    || die "${EX_SOFTWARE}" "sbctl could not sign GRUB's image"
-  signed=$(digest "${image}.signed")
+  if [[ -z ${from} ]]; then
+    sbctl --config "${config}" sign --output "${ready}" "${image}" >/dev/null \
+      || die "${EX_SOFTWARE}" "sbctl could not sign GRUB's image"
+    signed=$(digest "${ready}")
+  fi
   for file in "${esp}/EFI/monados/grubx64.efi" "${esp}/EFI/BOOT/BOOTX64.EFI"; do
-    cp -- "${image}.signed" "${file}.new"
+    cp -- "${ready}" "${file}.new"
     sync --file-system -- "${esp}"
     reads_as "${file}.new" "${signed}" \
       || die "${EX_SOFTWARE}" "${file}.new does not read back as written"

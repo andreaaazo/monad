@@ -27,20 +27,29 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--roots DIR] VERSION
+       ${PROGRAM_NAME} [--roots DIR] --align PARTITION
 
 Write VERSION, the store path of a system, as the newest one on the EFI system
 partition of every disk, one at a time, each by a seal of its own:
   ${MONAD_ESPS[*]}
 Each takes the same serial. One that is not mounted, or fails, is named and left
 out, and its entry "monadOS <n>" leaves the firmware, so that no start begins from
-an old disk. Each version a partition holds is a root of the store.
+an old disk. Each version a partition holds is a root of the store, and so is the
+last one written, "newest-<serial>".
 
 Options:
-  -h, --help   Show this help and exit.
-  --roots DIR  Where the roots are; default: ${roots}.
+  -h, --help         Show this help and exit.
+  --roots DIR        Where the roots are; default: ${roots}.
+  --align PARTITION  Bring the partition of one disk in line with the last version
+                     this system wrote, once md holds the store whole on that disk:
+                     give it its entry and, for what is older, damaged or missing,
+                     the files of another partition with their signatures. Nothing
+                     is signed. A version this system does not know is named, and
+                     left alone.
 
-Exit status: 0 when at least one partition holds VERSION, 64 for a wrong
-argument, 70 when none does or a program it runs fails.
+Exit status: 0 when at least one partition holds VERSION, or PARTITION is in line,
+64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
+it runs fails.
 EOF
 }
 
@@ -53,6 +62,7 @@ die() {
 
 roots=/nix/var/nix/gcroots/monad-boot
 version=
+partition=
 
 while (($# > 0)); do
   case ${1} in
@@ -63,6 +73,11 @@ while (($# > 0)); do
     --roots)
       (($# >= 2)) || die "${EX_USAGE}" "--roots needs a directory"
       roots=${2}
+      shift 2
+      ;;
+    --align)
+      (($# >= 2)) || die "${EX_USAGE}" "--align needs a partition"
+      partition=${2}
       shift 2
       ;;
     /*)
@@ -76,15 +91,26 @@ while (($# > 0)); do
       ;;
   esac
 done
-[[ -n ${version} ]] || die "${EX_USAGE}" "VERSION is missing"
-readonly roots version
+[[ -n ${version}${partition} ]] || die "${EX_USAGE}" "VERSION is missing"
+[[ -z ${version} || -z ${partition} ]] || die "${EX_USAGE}" "VERSION or --align, not both"
+readonly roots version partition
 
 work=$(mktemp --directory)
 readonly work
 trap 'rm --recursive --force -- "${work}"' EXIT
 
+last_written() {
+  local last
+  find "${roots}" -mindepth 1 -maxdepth 1 -name 'newest-*' -printf '%f %l\n' >"${work}/records"
+  sort --numeric-sort --key=1.8 --output="${work}/records" -- "${work}/records"
+  last=$(tail --lines=1 -- "${work}/records")
+  printf '%s' "${last#newest-}"
+}
+
 next_serial() {
-  local n serial toplevel highest=0 newest=
+  local n serial toplevel highest newest
+  highest=$(last_written)
+  read -r highest newest <<<"${highest:-0}"
   for n in "${!MONAD_ESPS[@]}"; do
     "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots >"${work}/slots"
     while read -r _ serial toplevel; do
@@ -103,9 +129,13 @@ next_serial() {
   fi
 }
 
+mounted() {
+  findmnt --mountpoint "${MONAD_ESPS[${1}]}" >/dev/null
+}
+
 write() {
   local -r n=${1} serial=${2}
-  findmnt --mountpoint "${MONAD_ESPS[n]}" >/dev/null \
+  mounted "${n}" \
     && "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --serial "${serial}" --label "monadOS ${n}" \
       --bootspec "${version}/boot.json"
 }
@@ -135,23 +165,117 @@ forget_roots() {
   find "${roots}" -mindepth 1 -maxdepth 1 >"${work}/roots"
   while IFS= read -r file; do
     name=${file##*/}
-    [[ -n ${MONAD_ESPS[${name%-*}]:-} ]] || rm --force -- "${file}"
+    case ${name} in
+      "newest-${serial}") ;;
+      newest-*) rm --force -- "${file}" ;;
+      *) [[ -n ${MONAD_ESPS[${name%-*}]:-} ]] || rm --force -- "${file}" ;;
+    esac
   done <"${work}/roots"
 }
 
+compare() {
+  local -r n=${1} record=${2}
+  local serial toplevel
+  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots >"${work}/slots"
+  sort --numeric-sort --reverse --key=2 --output="${work}/slots" -- "${work}/slots"
+  while read -r _ serial toplevel; do
+    if [[ "${serial} ${toplevel}" == "${record}" ]]; then
+      printf 'in line'
+      return 0
+    fi
+    if ((serial >= ${record%% *})) || [[ ! -e ${toplevel} ]]; then
+      printf 'foreign %s' "${toplevel}"
+      return 0
+    fi
+  done <"${work}/slots"
+  printf 'older'
+}
+
+holds_store() {
+  local store part disk name member below state slot degraded
+  store=$(findmnt --noheadings --nofsroot --output SOURCE --target "${roots}")
+  part=$(findmnt --noheadings --output SOURCE --mountpoint "${MONAD_ESPS[${1}]}")
+  disk=$(lsblk --noheadings --nodeps --output PKNAME -- "${part}")
+  lsblk --noheadings --raw --inverse --output KNAME -- "${store}" >"${work}/stack"
+  while read -r name; do
+    [[ ! -d ${MONAD_BLOCKS}/${name}/md ]] || find "${MONAD_BLOCKS}/${name}/md" -maxdepth 1 -name 'dev-*'
+  done <"${work}/stack" >"${work}/members"
+  [[ -s ${work}/members ]] || die "${EX_SOFTWARE}" "no md array holds ${roots}, so nothing says which disks hold the store whole"
+  while read -r member; do
+    below=$(lsblk --noheadings --raw --inverse --output KNAME -- "/dev/${member##*/dev-}")
+    state=$(<"${member}/state")
+    slot=$(<"${member}/slot")
+    degraded=$(<"${member%/*}/degraded")
+    if [[ $'\n'${below}$'\n' == *$'\n'"${disk}"$'\n'* ]] \
+      && [[ ${state} == *in_sync* || "${state} ${slot} ${degraded}" == *"spare none 0" ]]; then
+      printf 'whole'
+      return 0
+    fi
+  done <"${work}/members"
+}
+
+take_lock() {
+  flock --timeout 600 "${lock}" || die "${EX_SOFTWARE}" "another run has held ${roots} for 10 minutes"
+}
+
+align() {
+  local n record state target='' sources=()
+  for n in "${!MONAD_ESPS[@]}"; do
+    [[ ${MONAD_ESPS[n]} != "${partition}" ]] || target=${n}
+  done
+  [[ -n ${target} ]] || die "${EX_USAGE}" "${partition} is no partition of this server"
+  mounted "${target}" || die "${EX_SOFTWARE}" "${partition} is not mounted"
+  record=$(last_written)
+  [[ -n ${record} ]] || die "${EX_SOFTWARE}" "${roots} does not say which version was written last: switch to one"
+  state=$(compare "${target}" "${record}")
+  [[ ${state} != foreign* ]] || die "${EX_SOFTWARE}" "disk ${target} is left alone: ${partition} holds ${state#* }, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, switch again."
+  state=$(holds_store "${target}")
+  if [[ ${state} != whole ]]; then
+    [[ -n ${waiting} ]] || printf '%s: disk %d waits until md holds the store whole on it: /proc/mdstat says how far it is\n' "${PROGRAM_NAME}" "${target}"
+    waiting=true
+    return 0
+  fi
+  for n in "${!MONAD_ESPS[@]}"; do
+    [[ ${n} == "${target}" ]] || sources+=("${n}")
+  done
+  for n in "${sources[@]}" "${target}"; do
+    mounted "${n}" || continue
+    state=$(compare "${n}" "${record}")
+    if [[ ${state} == "in line" ]] \
+      && "${MONAD_SEAL}" --esp "${partition}" --from "${MONAD_ESPS[n]}" --label "monadOS ${target}"; then
+      root "${target}"
+      exit 0
+    fi
+  done
+  root "${target}"
+  die "${EX_SOFTWARE}" "disk ${target} lacks a whole copy of ${record#* }, the last version written, or of the one before, and no mounted partition gave one: switch to a new version"
+}
+
+mkdir --parents -- "${roots}"
+exec {lock}<"${roots}"
+take_lock
+waiting=
+while [[ -n ${partition} ]]; do
+  align
+  flock --unlock "${lock}"
+  sleep 10
+  take_lock
+done
+
 serial=$(next_serial)
+ln --symbolic --force --no-dereference -- "${version}" "${roots}/newest-${serial}"
+sync --file-system -- "${roots}"
 written=()
 for n in "${!MONAD_ESPS[@]}"; do
   if write "${n}" "${serial}"; then
     written[n]=true
   else
-    printf '%s: warning: disk %d is left out: %s, for %s, is missing or failed. Once it is mounted there again, the next switch writes it.\n' \
+    printf '%s: warning: disk %d is left out: %s, for %s, is missing or failed. Once it is mounted there again, it takes this version.\n' \
       "${PROGRAM_NAME}" "${n}" "${MONAD_DEVICES[n]}" "${MONAD_ESPS[n]}" >&2
   fi
 done
 ((${#written[@]} > 0)) || die "${EX_SOFTWARE}" "no disk took ${version}: the server starts what it started before"
 
-mkdir --parents -- "${roots}"
 for n in "${!written[@]}"; do
   root "${n}"
 done

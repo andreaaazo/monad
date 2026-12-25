@@ -44,6 +44,89 @@ in
     };
   };
 
+  testBringsEachDiskInLineWhenItsPartitionIsMounted = {
+    expr =
+      let
+        disks = [
+          "/boot/esp-0"
+          "/boot/esp-1"
+        ];
+        inherit
+          ((machine (server {
+            fileSystems = lib.genAttrs disks (partition: {
+              device = "/dev/disk/by-id/${baseNameOf partition}-part1";
+              fsType = "vfat";
+            });
+            monad.boot.server.partitions = disks;
+          })).config.systemd
+          )
+          services
+          ;
+        unit = services.monad-boot-align-1;
+      in
+      {
+        units = lib.filter (lib.hasPrefix "monad-boot-align-") (lib.attrNames services);
+        inherit (unit)
+          after
+          requires
+          restartIfChanged
+          wantedBy
+          ;
+        serviceConfig = unit.serviceConfig // {
+          ExecStart = lib.last (lib.splitString "/bin/" unit.serviceConfig.ExecStart);
+        };
+      };
+    expected = {
+      units = [
+        "monad-boot-align-0"
+        "monad-boot-align-1"
+      ];
+      after = [
+        "boot-esp\\x2d0.mount"
+        "boot-esp\\x2d1.mount"
+      ];
+      requires = [ "boot-esp\\x2d1.mount" ];
+      restartIfChanged = false;
+      wantedBy = [ "boot-esp\\x2d1.mount" ];
+      serviceConfig = {
+        CapabilityBoundingSet = [ "CAP_LINUX_IMMUTABLE" ];
+        DeviceAllow = [ "block-* r" ];
+        DevicePolicy = "closed";
+        ExecStart = "monad-boot-mirror --align /boot/esp-1";
+        InaccessiblePaths = [
+          "/persist/keys/sbctl/gnupg/private-keys-v1.d"
+          "/persist/keys/sbctl/keys/KEK/KEK.key"
+          "/persist/keys/sbctl/keys/PK/PK.key"
+          "/persist/keys/sbctl/keys/db/db.key"
+        ];
+        LockPersonality = true;
+        MemoryDenyWriteExecute = true;
+        NoNewPrivileges = true;
+        PrivateNetwork = true;
+        PrivateTmp = true;
+        ProtectClock = true;
+        ProtectControlGroups = true;
+        ProtectHome = true;
+        ProtectHostname = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectSystem = "strict";
+        ReadWritePaths = [
+          "/persist/keys/sbctl/gnupg"
+          "/nix/var/nix/gcroots"
+          "/boot/esp-1"
+        ];
+        RestrictAddressFamilies = [ "AF_UNIX" ];
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        SystemCallArchitectures = "native";
+        SystemCallFilter = [ "@system-service" ];
+        Type = "exec";
+      };
+    };
+  };
+
   testLeavesTheStartOfAServerAloneWhileOff = {
     expr =
       let

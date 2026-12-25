@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  blocks ? "/sys/block",
   devices,
   keys,
   lib,
@@ -37,6 +38,7 @@ pkgs.writeShellApplication {
     pkgs.util-linux
   ];
   runtimeEnv = {
+    MONAD_BLOCKS = blocks;
     MONAD_DEVICES = devices;
     MONAD_ESPS = partitions;
     MONAD_SEAL = lib.getExe seal;

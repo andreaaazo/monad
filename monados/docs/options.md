@@ -184,7 +184,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing or fails is named, left out, and loses its firmware entry\. GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load\. Not set, the machine starts from one partition, with the menu of NixOS\.
+The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing or fails is named, left out, and loses its firmware entry\. Back, or a blank one in its place, it takes that version from another disk at the next start of the machine, once its copy of the system is whole; so does what is damaged\. A version this system never wrote is named by the failed unit ` monad-boot-align-<n> `, and left alone\. GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load\. Not set, the machine starts from one partition, with the menu of NixOS\.
 
 
 
