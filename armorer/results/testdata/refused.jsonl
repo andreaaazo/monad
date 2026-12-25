@@ -270,6 +270,7 @@
 {"name": "the unit before the word", "of": "read", "at": "/words/difference", "want": "place", "to": "{unit} {word} to read a file"}
 {"name": "a phrase with the figure of a condition", "of": "read", "at": "/phrase", "want": "typed", "to": "in the speed to read 4 files", "with": {"/conditions/0/short": "4 GiB"}, "alone": true}
 {"name": "a figure made of two of the measure", "of": "memory", "at": "/phrase", "want": "typed", "to": "99.100 reads end within", "alone": true}
+{"name": "a second figure, after one of the measure", "of": "memory", "at": "/phrase", "want": "typed", "to": "99 reads of 1,000 end within", "alone": true}
 {"name": "a long figure made of two of the measure", "of": "memory", "at": "/phrase", "want": "typed", "to": "99,100 reads end within", "alone": true}
 {"name": "a figure of another script", "of": "read", "at": "/phrase", "want": "typed", "to": "in the speed to read ９ files", "alone": true}
 {"name": "a rate in words that a cover leaves out", "of": "read", "at": "/unit", "want": "place", "to": "requests per second", "field": "/words/difference", "with": {"/words/difference": "{word} to read a file", "/words/whole": "{word} requests per second"}, "alone": true}

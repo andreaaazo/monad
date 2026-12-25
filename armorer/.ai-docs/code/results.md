@@ -26,9 +26,12 @@ one end to the other.
 | `schema_test.go` | holds the schema to its examples and to its cases, and has the helpers that edit a result |
 | `text_test.go` | tries each word and each character that a text refuses, each pair of a title with each unit, a value of another type at each place, and that the examples hold every member and `README.md` every kind, word and pair |
 | `agree_test.go`, `refusal_test.go` | hold the reader to the same examples and cases, and to the schema |
+| `random_test.go` | makes results at random, and reads those of `testdata/found.jsonl` |
+| `given_test.go` | reads a result apart from the reader, and says which rule it breaks of those that no schema can say |
 | `testdata/examples.json` | whole results, which the schema takes |
 | `testdata/refused.jsonl` | results that leave the contract |
 | `testdata/taken.jsonl` | results that only look as if they did |
+| `testdata/found.jsonl` | the results that a fault, real or planted, was seen on, whole, each with its fault |
 | `testdata/titles.jsonl` | the titles that the user signed with the pages, each in a whole result of its unit |
 
 ## How it works
@@ -152,6 +155,41 @@ what it proves is that edit alone.
   that the schema and the reader both lose for that kind is seen by those alone. Then the number in
   `TestSchemaTakesAnExampleOfEachKindAndNothingMore`, `README.md` and the changelog.
 
+## Random results
+
+`random_test.go` turns 96 bytes into a result: each choice takes one. `FuzzSchemaAndReaderAgree`
+gives 8,000 of them to the schema and to the reader, and wants both to take each one or both to
+refuse it. Nearly half are taken.
+
+The reader refuses more, by the rules that draft-07 cannot say. `breaks()` of `given_test.go` works
+out five of them again, from the result alone: a name that nobody can tell from another, a phrase
+that leaves its unit out, a pair with a run too many, a series with a value too few, a claim of what
+is not there. The reader must refuse a result that breaks one, and no other that the schema takes.
+No random result breaks the other rules of the reader alone, listed under "A case": one that does
+enters `found.jsonl` only with its rule in `breaks()`.
+
+- **They change at each run,** so that each run looks where none did. The design had chosen the
+  same 8,000 for ever, since a red that comes and goes is worse than a fault found later; the user's
+  delegate asked for others at each run on 2026-12-25, on two conditions, the next two points.
+- **A red says what to do:** the result, the line that does all of them again, `RESULTS_START=<n> go
+  test -run '^<the test>$' ./results`, and to try it on main, since the fault may be older than the
+  change under test. The start is good for one version of `random_test.go`: a choice more there
+  changes every result. The line is written as the test starts too: a fault that never ends stops it
+  at the time limit, where nothing else is said.
+- **What was found is tried for ever.** The fix of a fault adds the result that showed it to
+  `testdata/found.jsonl`, whole, with a `name` that says what was wrong. Those there today come from
+  faults planted by hand, most of them ones that 8,000 results meet fewer than ten times: each was
+  seen to stop the fault it is named after.
+- **To look for longer,** by hand and never in a check: `go test -run '^$'
+  -fuzz=FuzzSchemaAndReaderAgree -fuzztime=10m ./results`, which changes bytes as it learns, or the
+  same test again and again with `-count=1`, or Go answers from its cache. What `-fuzz` finds it
+  leaves in `testdata/fuzz/`, as bytes that mean another result at the next change of the generator:
+  the result goes to `found.jsonl`, and the file away.
+- **To add a rule, a word or a kind,** the generator types it, right and wrong: what it never types
+  is never tried. The test fails when no result reaches one of the kinds, or breaks one of those
+  five rules.
+- It takes about a second.
+
 ## What no test holds
 
 Each value of the schema was changed alone, 584 faults made from the schema itself: taken out,
@@ -183,16 +221,18 @@ pass every test:
 
 ## The lines of each piece
 
-The contract comes in twelve pull requests: the ten of
+The contract comes in thirteen pull requests: the ten of
 `.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", whose fourth was cut in two, the
-three kinds and then the trend (4b), and 5b, the verdict of a trend. A reader with an empty context
-found what their drafts leave out, each planted again. Who writes a piece takes its line, and then
-the line goes. The six drafts that are left are in the design.
+three kinds and then the trend (4b), as its sixth, the random results and then the general test
+(6b), and 5b, the verdict of a trend. A reader with an empty context found what their drafts leave
+out, each planted again. Who writes a piece takes its line, and then the line goes. The four drafts
+that are left are in the design.
 
 | With | It takes |
 | --- | --- |
 | 7, the sentence | its hunk of `answersOf` in `says_test.go` by hand: a refusal answers with its `line` too. the constants `slower` and `fewer`, which their first caller brings, and so what the verdict has and nobody read: `figure()`, `amount()`, `pointed()`, and `by` and `left` of a `Verdict`, what the rule asks and the unit that left the claim. `noPlus` is `plus` now, in 8 and 9 too. `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes. A trend has its verdict, and no draft from here on names one: it is refused by name, with a case, or it would be told as two things, and the foot of one that claims nothing would find no group and stop the program. Its words and its drawing stay with the increment 7 of the foundations, which takes the title of `Verdicts[0]` and puts the node on `Lead` |
-| 6, 8 | what waits for the next one is named in the text of the pull request: the texts that `given` does not read yet, and `Piece.Zero`. 8 refuses a trend by name, as 7 |
+| 6b, the general test | the verdicts, the levels and the refusals of `Judge()` read again from the numbers, on the random results of 6: its draft was one with that of 6, and passed a thousand lines once it read a trend and the levels |
+| 8 | what waits for the next one is named in the text of the pull request: `Piece.Zero`. It refuses a trend by name, as 7. Its hunks of `random_test.go` by hand: its `title()`, `pair()` and `titled()`, which name the things and choose words that go with the unit, take the place of the `title()` that stands there |
 | 9, the canvases | `number` and `share` of a `Verdict`, the claim with no sign and whether it is a share. A trend is refused by name, as in 7. The constant `wordPlace` and `holds()`, a word looked for in any case, which their first caller brings. Five of its signed answers, the rows 4, 33, 40, 41 and 44, copy the words of a refusal that changed since: "write {unit} after {word} in difference, or the unit in it as a word". One more, a cover that is refused for its decimals, says "digits that do not write the difference that holds", which is "digits that hide what was measured" now |
 | 10, the published results | the register of monados in the rows of `results/` in `CLAUDE.md`, `AGENTS.md` and the overview. A refusal says the measure only once the types are read, so who calls the reader adds which result of the file it was. Its test reads the results where they are, so `internal/result/testdata/published.jsonl`, a photo of them, goes |
 | each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
