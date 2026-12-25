@@ -143,23 +143,20 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   against `raid_disks`, and fails until each slot is taken again (trial).
 - `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, for any
   account. btrfs counts a repaired block as lost, so each error is a fault until a scrub
-  and a reset, stored by the next write (trial). Exit 3 is a set whole whose scrub or
-  check is missing, cut or older than 35 days (ADR 0074). With a disk missing it names no
-  scrub.
+  and a reset, stored by the next write (trial). Exit 3: ADR 0074.
 - Each month `btrfs-scrub@` of nixpkgs reads `/` and each set, and `record-scrub` keeps the
   result: btrfs's own is root's.
-  - A scrub is full when it exits 0 or 3 (a block with no good copy: not whole until the
-    next) with every disk in the btrfs: it exits 0 without one, 3 with one pulled (trial).
+  - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the
+    btrfs: it exits 0 without one, 3 with one pulled (trial).
   - A cut one keeps the last full date; a power cut, or `btrfs` by hand, records nothing.
 - A scrub reads one copy of an md mirror: each month `monad-disks-md-check@` reads both.
   `KillMode=mixed`, or a stop kills its `tee` to md (`unit.c`, 262.2; trial).
   - A check is full when `sync_max`, a number before, is `max` again, reset only at the
     end (`md.c:9916`), with two disks: a reduced mirror reads nothing.
-  - The sectors that differed: a bad copy, written again, or two good ones, kept, as freed
-    blocks whose TRIM md drops on an HDD partner (`raid1-10.c:125`).
+  - Good copies differ where md dropped a TRIM, on an HDD partner (`raid1-10.c:125`).
   - 64 KiB that no copy reads whole cut every check, and no spare takes a place until a disk
-    is added or a reboot (`raid1.c:2315`, `:1899`): the journal names the `dd` (trial).
-  - `join` and `replace` refuse during one, and drop the date of a mirror they add to.
+    is added or a reboot (`raid1.c:2315`): the journal names the `dd` (trial).
+  - `join` and `replace` refuse during one, and drop its date when they add a copy.
 - `sudo monad-disks join <disk>`: a disk declared last and deployed enters its sets. The
   JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
   `extraOpenArgs`, empty here.
@@ -173,8 +170,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
     table an old superblock comes back, and udev starts its array (trial).
-  - Once a set holds the disk, it goes on. A member not yet grown is added again: a reboot
-    changes which spare is the newest.
+  - A member not grown is added again: a reboot changes which spare is newest.
   - The new ESP mounts at the next boot.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
   and deployed, takes its copies, the data in use. Cut, it goes on.
@@ -199,7 +195,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - btrfs counts no block that it cannot read (`scrub.c`, v6.18): keep the old disk until
     `status` exits 0.
   - First it stops the scrub of each btrfs it copies, and drops its date, synced: none read
-    the new disk. One by hand makes the kernel refuse (`scrub.c:3112`): its cancel is named.
+    the new disk. The kernel refuses in one by hand (`scrub.c:3112`), its cancel named.
 - A disk put back waits for a reboot; md takes it, or needs `--re-add` when it opens first
   (trial).
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
@@ -221,8 +217,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   | game save after random writes, on the HDD | `autodefrag` |
   | large file and CPU per GiB | the cipher, its sectors and queues, `xxhash` |
 
-- The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES. The layouts run
-  in turns.
+- The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
 - `task bench:disks-server`, about 50 minutes (estimated): the server, against disko with
   copies and one disk; its page lists the losses. QEMU skips flushes: synced writes alone
   choose nothing. RAID5 is a candidate: `ppl` closes its write hole (`md.4`), with
@@ -243,7 +238,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 | `systemd.volatile`, an overlay, a partition with a random key, ZFS or bcachefs for `/` | in RAM; a fixed size; not in the kernel (the user decided) |
 | The old roots for 30 days | caches and downloads pile up (the user decided) |
 | `mdcheck` of mdadm | it marks an array checked when cut too (4.6) |
-| The state btrfs keeps | text only, still `finished` when the next scrub cannot start (`cmds/scrub.c`, 7.3) |
+| The state btrfs keeps | text only, still `finished` when the next cannot start (`cmds/scrub.c`, 7.3) |
 
 ## Open points
 
@@ -258,6 +253,10 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
   battery, Adiantum with the queues of AES.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
+- Data loss: two halves of `md_system` that ran apart join at the boot, or by `--re-add`,
+  in silence: files of both break, and `status` says whole (`Incremental.c:536`; trial).
+- `join` names a scrub with another disk missing, and keeps its old date. No `dd` mends a
+  page bad on both copies. A check stopped before its save is lost.
 - For the rest of increment C:
   - `join` makes no large set of two `none`.
   - Only the initrd opens integrity: a later member, as an HDD, stays out, named by
@@ -271,6 +270,6 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `mount` from an ISO stops.
 - After a restart of the ISO `format` stops, but `mount` puts wrong keys in
   `/persist/keys`; the passphrase opens them.
-- The installer formats no server yet (ADR 0039); it will need `boot.swraid`,
-  or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
+- The installer of the ISO formats no server yet (ADR 0039); it will need
+  `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
   meet the dead one at the deploy before `replace`.
