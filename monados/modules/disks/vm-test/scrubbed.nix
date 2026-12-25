@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib, slices, ... }:
+let
+  servers = import ./server-nodes.nix { inherit lib slices; };
+
+  sizes = {
+    a = 5120;
+    b = 5800;
+    c = 5120;
+  };
+
+  disk = type: set: serial: {
+    device = "/dev/disk/by-id/virtio-${serial}";
+    inherit type set;
+  };
+in
+{
+  name = "disks-scrubbed";
+
+  globalTimeout = 15 * 60;
+
+  qemu.forceAccel = true;
+
+  nodes = {
+    installer = servers.installer sizes;
+
+    monados = {
+      imports = [
+        (servers.server sizes {
+          disks = [
+            (disk "nvme" "fast" "a")
+            (disk "hdd" "large" "b")
+            (disk "hdd" "large" "c")
+          ];
+          systemSize = 512;
+          partner = "/dev/disk/by-id/virtio-b";
+          partnerSize = 600;
+          fastStack = "md";
+          alone = false;
+        })
+      ];
+
+      services.btrfs.autoScrub.limit = "16M";
+    };
+  };
+
+  testScript = { nodes, ... }: ''
+    ${builtins.readFile ./server.py}
+    scrubbed(
+        installer,
+        monados,
+        (
+            "${nodes.monados.system.build.diskoScript}",
+            "${nodes.monados.system.build.formatScript}",
+        ),
+        "${servers.stick}",
+    )
+  '';
+}
