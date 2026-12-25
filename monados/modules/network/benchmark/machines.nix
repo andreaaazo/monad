@@ -301,6 +301,7 @@ let
 
     monad.network = {
       enable = true;
+      clients = "anywhere";
       inherit wifi;
     };
   };
@@ -338,6 +339,7 @@ in
 
       monad.network = {
         enable = true;
+        clients = "anywhere";
         wifi = "saving";
       };
     };

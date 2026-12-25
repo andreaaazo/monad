@@ -16,15 +16,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `addresses.nix` | systemd-networkd and DHCP |
 | `dns.nix` | systemd-resolved and Quad9 |
 | `firewall.nix` | nftables |
+| `clients.nix` | who gets an answer: `claude_docs/code/modules/network/clients.md` |
 | `tcp.nix` | `bbr` and the send buffer |
 | `time.nix` | chrony, its state, and the servers it takes the time from |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
-| `tests.nix` | the unit tests of both modes of the Wi-Fi |
+| `tests.nix` | the unit tests |
 
 ## How it works
 
-- `monad.network.enable`, turned on by the workstation, which passes its setting `wifi`.
-  A slice and not part of `core/`, because a server may want another network; the VPN
+- `monad.network.enable`, turned on by both roles. A slice and not part of `core/`; the VPN
   will be a slice of its own.
 - Addresses: systemd-networkd owns the addresses and the routes of the cable and the
   Wi-Fi; NetworkManager is about 80 MiB more. Its state is in `/var/lib/systemd`, which
@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   as `wlan0` would skip `Anonymize` and the metric that puts the cable first.
 - Wi-Fi: iwd. `wheel` controls it through D-Bus (`iwctl`), without `sudo` or polkit
   (pinned source, `iwd-dbus.conf`); without a Wi-Fi card the service stays idle, so there
-  is no option for it.
+  is no option for it. It is off where only the wire answers, as on a server (`clients.md`).
 - The passwords of the networks are in `/var/lib/iwd`, kept through
   `monad.persistence.directories`.
 - `AddressRandomization = "network"`: the MAC is derived from the name of the network

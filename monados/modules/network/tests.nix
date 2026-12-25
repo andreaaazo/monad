@@ -2,7 +2,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ machine, workstation, ... }:
+{
+  example,
+  lib,
+  machine,
+  workstation,
+  ...
+}:
 let
   tuning =
     wifi:
@@ -10,8 +16,115 @@ let
       (machine { host = workstation { inherit wifi; }; })
       .config.networking.wireless.iwd.settings
       [ "General" ];
+
+  server = example // {
+    role.server.user = "alice";
+  };
+
+  answers =
+    host:
+    let
+      inherit ((machine { inherit host; }).config) networking systemd;
+      inherit (systemd.network) networks;
+      wired = networks."99-ethernet-default-dhcp";
+    in
+    {
+      announced = wired.ipv6AcceptRAConfig;
+      asked = networking.nftables.tables.clients or null;
+      groups = lib.mapAttrs (_: network: network.linkConfig.Group) (
+        lib.filterAttrs (_: network: network.linkConfig ? Group) networks
+      );
+      leased = removeAttrs wired.dhcpV4Config [ "SendHostname" ];
+      inherit (wired) routes routingPolicyRules;
+    };
 in
 {
+  testAnswersOnlyTheWire = {
+    expr =
+      let
+        found = answers server;
+      in
+      found
+      // {
+        asked = {
+          inherit (found.asked) family;
+          content = lib.splitString "\n" (lib.trim found.asked.content);
+        };
+      };
+    expected = {
+      announced = {
+        UseGateway = false;
+        UseRedirect = false;
+        UseRoutePrefix = false;
+      };
+      asked = {
+        content = [
+          "chain input {"
+          "  type filter hook input priority filter - 1; policy accept;"
+          "  iifname \"lo\" accept"
+          "  ct state != new accept"
+          "  iifgroup != 1 drop"
+          "  meta mark set 1 fib saddr . mark oif missing drop"
+          "}"
+        ];
+        family = "inet";
+      };
+      groups."99-ethernet-default-dhcp" = 1;
+      leased = {
+        RoutesToDNS = false;
+        RoutesToNTP = false;
+        UseGateway = false;
+        UseRoutes = false;
+      };
+      routes = [
+        {
+          Gateway = "_dhcp4";
+          Table = 100;
+        }
+        {
+          Gateway = "_ipv6ra";
+          Table = 100;
+        }
+      ];
+      routingPolicyRules = [
+        {
+          Family = "both";
+          FirewallMark = 1;
+          InvertRule = true;
+          Priority = 32767;
+          Table = 100;
+        }
+      ];
+    };
+  };
+
+  testAnswersAnywhere = {
+    expr = answers example;
+    expected = {
+      announced = { };
+      asked = null;
+      groups = { };
+      leased = { };
+      routes = [ ];
+      routingPolicyRules = [ ];
+    };
+  };
+
+  testTurnsTheWifiOffWhenOnlyTheWireAnswers = {
+    expr =
+      let
+        inherit ((machine { host = server; }).config) monad networking;
+      in
+      {
+        inherit (networking.wireless.iwd) enable;
+        kept = lib.elem "/var/lib/iwd" monad.persistence.directories;
+      };
+    expected = {
+      enable = false;
+      kept = false;
+    };
+  };
+
   testKeepsTheWifiAwakeAndSearchingWhenFast = {
     expr = tuning "fast";
     expected = {

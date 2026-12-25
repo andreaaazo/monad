@@ -13,14 +13,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | schema: the switch, the keys of the person, where the key of the machine is |
 | `login.nix` | who enters: the person of `monad.users`, by key alone |
 | `identity.nix` | the key of the machine, and its check before a switch |
-| `limits.nix` | how many connections still logging in one source may hold |
+| `limits.nix` | how many connections still logging in one source may hold, and what a source is |
 | `key.nix`, `key-test.nix` | the check and what it says; its test, with no virtual machine |
 | `tests.nix` | unit tests: what the types and the assertions refuse, and every value |
-| `vm-test/` | the server and another machine on its wire, in CI (`claude_docs/code/tests.md`) |
+| `vm-test/` | a server and a machine that plays every client, in CI; also what only a whole server shows of `network`, `awake`, `journal` |
 
 ## How it works
 
-- `modules/ssh/` is the one way into a machine from another, turned on by the server role. A
+- `modules/ssh/`: the one way into a machine from another, turned on by the server role. A
   slice, not `core/`: nobody enters a workstation.
 - It asserts `monad.users`, whose person is the only one in `AllowUsers`, and
   `monad.persistence`, where the key of the machine is. With no key of the person the
@@ -35,7 +35,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   would have none in silence, where every field of a person is stated.
 - systemd opens sockets of its own for SSH, a local one on every machine and one on vsock in a
   virtual one: `systemd-ssh-generator` is masked, so one door has one set of rules.
-- The port opens in the firewall by the default of `services.openssh`, on every card.
+- The port opens in the firewall by the default of `services.openssh`. Who gets an answer there is
+  of `monad.network.clients` (`claude_docs/code/modules/network/clients.md`), so it asserts
+  `monad.network`.
 
 ## The key of the machine
 
@@ -55,6 +57,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `PerSourceMaxStartups = 4`: a source holds four connections that have not logged in, under
   the ten where sshd starts to drop anyone's (`MaxStartups`, `10:30:100`). A machine with
   IPv4 and IPv6 is two sources, so eight.
+- With `clients = "anywhere"` a source is a whole `/64` of IPv6, which one client on the internet
+  holds. On a wire it stays one address: the house shares one `/64`, the owner too.
 - Wrong keys are slowed by `PerSourcePenalties`, on by default in OpenSSH: the VM test sees
   who insists refused, and the owner, from another address, in at each of eight tries.
 
@@ -69,16 +73,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `PerSourceMaxStartups = 5` | IPv4 and IPv6 of one machine reach the ten |
 | Fail2ban | OpenSSH does it, with no daemon that reads logs as root |
 
-## When another setting is worth it
-
-| Setting | When |
-| --- | --- |
-| `PerSourceNetBlockSize` with `/64` for IPv6 | a server on the internet, where one client holds a whole network |
-
 ## Open points
 
-- The port answers whoever reaches it: no server host exists before that is narrowed to the
-  wired network.
 - A server host and the installer do not make the key of the machine yet, nor copy it off the
   machine.
 - Three sources that hold their four connections reach the ten: not tried.

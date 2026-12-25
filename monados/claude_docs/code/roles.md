@@ -55,8 +55,8 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   formats; changing it later does not change the disk. The description of the workstation
   says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`,
   `user` and `wifi`), and they stay in `host.nix` with every other choice.
-- The server turns on network, with its Wi-Fi `saving`, persistence, ssh and users, and
-  passes `sshKeys` of the person to the ssh.
+- The server turns on awake, journal, network (answers for the wire alone, so no Wi-Fi),
+  persistence, users and ssh, which gets `sshKeys` of the person.
 - `keyboards` of the person alone gives a keyboard its own layout, stated even when empty
   (the user decided, ADR 0070).
 - `repository` is here and not in the contract: its type is the one of the Nix slice, which
