@@ -38,15 +38,28 @@ in
     expectedError.msg = "monad.host.role.workstation.battery' was accessed but has no value defined";
   };
 
+  testLetsAWorkstationAnswerAnywhere = {
+    expr = (machine { }).config.monad.network.clients;
+    expected = "anywhere";
+  };
+
   testMakesAServerOfOnePerson = {
     expr = {
-      inherit (server) network ssh users;
+      inherit (server)
+        awake
+        journal
+        ssh
+        users
+        ;
+      network = removeAttrs server.network [ "wifi" ];
       persistence = server.persistence.enable;
     };
     expected = {
+      awake.enable = true;
+      journal.enable = true;
       network = {
         enable = true;
-        wifi = "saving";
+        clients = "wired";
       };
       persistence = true;
       ssh = {

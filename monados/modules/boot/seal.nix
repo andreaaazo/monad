@@ -3,11 +3,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
-  entry,
+  dispatcher,
   esp,
   keys,
   lib,
   pkgs,
+  steps,
   timeout,
 }:
 let
@@ -32,12 +33,13 @@ pkgs.writeShellApplication {
     pkgs.util-linux
   ];
   runtimeEnv = {
-    MONAD_ENTRY = lib.boolToString entry;
+    MONAD_DISPATCHER = dispatcher;
     MONAD_ESP = esp;
     MONAD_KEYS = keys;
     MONAD_GRUB = "${grub}";
     MONAD_GRUB_FILES = "${./grub}";
     MONAD_GRUB_MODULES = lib.concatStringsSep " " modules;
+    MONAD_STEPS = steps;
     MONAD_TIMEOUT = if timeout == null then "-1" else toString timeout;
   };
   text = builtins.readFile ./seal.sh;

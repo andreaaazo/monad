@@ -16,7 +16,7 @@ theme, context, medium and motion: there are 60.
 - `tokens_test.go` holds the one table of the signed values, as literals: each primitive with its
   colour, each role with its primitive in light and in dark, and what Brand changes. It is compared
   whole with every view; on a sheet the four states take the ink of the text (ADR 0048), and each
-  canvas has its seven measures, which no window has. The motion has two columns, *still* and
+  canvas has its seven measures. The motion has two columns, *still* and
   *moving*, and not one for each context: Evidence and less motion are one dose by construction (ADR
   0060). The table is signed too: whoever edits a value and its row together changes the form, and
   no test can tell.
@@ -29,9 +29,10 @@ theme, context, medium and motion: there are 60.
   - a name follows the grammar, with its categories, variants and states as closed lists, and holds
     no colour word (ADRs 0009 and 0013). A new state is added to the list with its role. No name
     holds a theme, a context, a medium or a choice of `motion`, nor a face, a weight or a size of a
-    text. The parts of a measure are open, as the roles are, and its sides are a closed list; an event
-    of the motion is any word, and the parts of its lines are a closed list; so is a style any word,
-    and the number of a claim is 2, 3 or 4;
+    text, nor before `-small`, the one word that a dash adds, for the runs where they are many. The
+    parts of a measure are open, as the roles are, and its sides are a closed list; an event of the
+    motion is any word, and the parts of its lines are a closed list; so is a style any word, and the
+    number of a claim is 2, 3 or 4;
   - a chromatic name says the rounded hue and the exact lightness;
   - what a description promises of two tokens: the ring of the node is the page in dark and in
     Brand, and the ink in light; the fill at rest, hovered and pressed comes nearer the page in
@@ -58,10 +59,9 @@ theme, context, medium and motion: there are 60.
     node, the thick part of the line. They catch a measure changed together with its row. So do the
     shape of a slide, 16 by 9, and of A4 at 96 px to the inch. **The height of a cover follows from
     nothing:** changed with its row, it passes, and a review reads it;
-  - the file of each canvas holds the seven itself: once a window has a node, a canvas that forgot
-    its own would take that one, and where the values are equal nothing else would tell;
-  - a medium names one file at most, by its own name;
-  - a measure has the same words on each canvas;
+  - the file of each canvas holds the seven itself: a window has a node, and a canvas that forgot its
+    own would take that one; where the values are equal, as the ring of a sheet, nothing else tells;
+  - a medium names one file at most, by its own name; a measure has the same words on each canvas;
   - a narrow window, a slide and a cover have the colours of a wide window (ADRs 0054 and 0122). The
     generator leaves the last two out whole, so a colour that only they change would be dropped
     unseen; one that only a narrow window changes stops the style sheet too.
@@ -73,7 +73,8 @@ theme, context, medium and motion: there are 60.
     whole measure stand in the width there is (ADR 0087). At the seam the measure is the 32 rem of a
     wide window: that of a narrow one, 36 rem, is for one column. `page.widest` holds the same sum, and
     `window.stack` is under `window.seam`, and that under `window.wide`;
-  - a length has the same words in each view, but for `space.next` on a cover, whose words are signed;
+  - a length has the same words in each view, `mark.node` and those of the data too, but for
+    `space.next` and `data.run-small.thickness` on a cover;
   - `TestTheWordsSayWhereAWideWindowStarts` holds the 75 rem of each text to `window.wide`, and the
     1200 px too;
   - `README.md` names each property of the sheet, in its table, and no other; each group of the
@@ -81,6 +82,11 @@ theme, context, medium and motion: there are 60.
     media of `page.*` and the member that lists them, the three widths of a window with the side each
     is for, the margin of a sheet, and the length that a context changes. `CHANGELOG.md` names the
     same media and member, and in what is not released yet each property and file it names is there.
+- **The measures of a result** (`data_test.go`), each with its unit: a run is a third of
+  `type.body` on each medium, 18 px on a cover of 56; its cut and the step a third of it; a small run
+  two thirds, under half on a cover, its cut a sixth of a run, a whole pixel on a sheet; heights and
+  the gap of two groups are lines (ADR 0106). The two texts name those of a page alone, and the marks
+  of a window.
 - **`extensions_test.go`** holds each token to `extensions.schema.json`, as `schema_test.go` holds the
   other files, with the faults on both ends of each member; the media of the schema to the ones of the
   document; and the members that `CHANGELOG.md` names to those of the schema. The official schemas
@@ -96,8 +102,7 @@ theme, context, medium and motion: there are 60.
   - the nearest line rests as far as it is wide, the gaps narrow towards the edge, and a line travels
     in the moving dose alone, from 28 px at most (ADR 0056);
   - each motion names its curve, and writes none;
-  - each motion stands in one file, by a literal list: the views resolve the same with a token of
-    `constant` copied in a dose, and the signed table cannot tell which file gave a value;
+  - each motion stands in one file, by a literal list: the table cannot tell which file gave a value;
   - `reduced` is Evidence, on a trial slide that moves too: with `motion` before `medium` in the
     document it fails (ADR 0125);
   - **each limit is a function of its own, tried on literals on both sides of its edge:** read on the
@@ -187,15 +192,16 @@ theme, context, medium and motion: there are 60.
   the file passes, each edge passes, each fault is refused, and the schema describes each member. One
   test asks for the file and then for its edges, which start from it: it stops on the error of the
   file. Every fault changes one member of the real file, and stops the test when it changes nothing.
-- `sheet_test.go` reads the style sheet as text: its properties are the 32 roles and the 13 lengths
+- `sheet_test.go` reads the style sheet as text: its properties are the 32 roles and the 24 lengths
   and no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser
   shows that last one, since a browser always has a preference. It holds each `--color-` name in
   `README.md` to a property of the sheet, and the one that `README.md` says Brand leaves out to the
   block of Brand, and it closes the list of what the sheet does beside the roles: four plain
   properties, `!important` on a `color-scheme` with `only` alone, and two conditions of `@media`,
   print and a narrow window. A ground kept for the screen, or a role that a product cannot set,
-  passes in the browser. It holds the roles that print in the ink of the text to the ones
-  `README.md` names there, and that ink to the one it names.
+  passes in the browser. It holds the attributes of the two texts, and of the table that a product
+  copies, to those of the sheet, both ways. It holds the roles that print in the ink of the text to
+  the ones `README.md` names there, and that ink to the one it names.
 - **`TestReadmeLinksToWhatIsThere` holds every inline link of `README.md`,** `[words](path)`, to a
   file, a folder or a heading of its own: the forms that it has today. It refuses a web address, a
   heading of another file, a link with a title and a heading with a hyphen or a colon, as a path or
@@ -254,9 +260,8 @@ theme, context, medium and motion: there are 60.
     words "After the link".
   - Chromium draws a disabled `<select>` at an opacity of 0.7: its words had the right computed
     colour and were paler on the screen. A render showed it, and the test now reads `opacity`.
-  - No page can press or hover a button: `:active` and `:hover` are read as classes. The states that
-    the DevTools protocol forces, in the renders of the report of the change, gave the same buttons.
-    Chromium matches `:active` on a disabled button too.
+  - No page can press or hover a button: `:active` and `:hover` are read as classes. Chromium matches
+    `:active` on a disabled button too.
   - The ring of focus of each control is the one that the browser draws with no rule of ours, in
     each section. A filled button has the ring of `color.focus.ring`, with its gap: the one of the
     browser has the colour of the fill, and on dark 7 pixels changed, against 308 now.
@@ -273,8 +278,7 @@ theme, context, medium and motion: there are 60.
     on paper there too, in the same 117 combinations: the states print in the ink of the text also
     for a reader with forced colours. The native field is not: it stays in the palette of the
     system.
-- A role that is missing would take the ink of the page, which is the colour of some roles: the page
-  gives each one a red that no role has.
+- A missing role would take the ink of the page, as some roles do: the page gives each a red of its own.
 - It reads computed values, in OKLCH with six digits, as Chromium writes them. What a browser does
   after that, as it paints, it cannot see: an imposed dark over a chosen dark, a selection, and the
   sheet of paper itself. The digits past the sixth are held by the literal of `internal/css`.

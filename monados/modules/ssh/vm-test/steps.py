@@ -4,10 +4,11 @@
 
 import datetime as dt
 import re
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Sequence
 
     from test_driver.machine import QemuMachine
 
@@ -18,16 +19,18 @@ QUIET = (
     "-F none -o BatchMode=yes -o ConnectTimeout=3 -o IdentitiesOnly=yes"
     " -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
 )
-SWITCH = "/run/current-system/bin/switch-to-configuration test 2>&1"
+SWITCH = "/run/booted-system{}/bin/switch-to-configuration test 2>&1"
+CABLES = {"eth1": "virtio-net-pci.1", "eth3": "second"}
 HELD = 200
 HELD_BY_ONE = 4
 TRIES = 8
 
 HOLD = """
-import socket, sys, time
-source, target, wanted = sys.argv[1:]
+import itertools, socket, sys, time
+wanted, *pairs = sys.argv[1:]
 held = []
-while True:
+for pair in itertools.cycle(pairs):
+    source, target = pair.split(",")
     for one in held[:]:
         try:
             if not one.recv(4096):
@@ -45,6 +48,72 @@ while True:
             pass
     time.sleep(0.01)
 """
+
+ECHO = 4660
+
+FORGE = """
+import socket, struct, sys
+liar, server, victim, router, echo = sys.argv[1:]
+six = ":" in server
+family = socket.AF_INET6 if six else socket.AF_INET
+packed = lambda address: socket.inet_pton(family, address)
+protocol, request, too_big = (
+    (socket.IPPROTO_ICMPV6, "80", "0200000000000500")
+    if six
+    else (socket.IPPROTO_ICMP, "08", "0304000000000500")
+)
+header = "6000000000083a40" if six else "4500001c0000000040010000"
+quoted = (
+    bytes.fromhex(header) + packed(server) + packed(victim)
+    + bytes.fromhex(request + "000000") + struct.pack("!HH", int(echo), 1)
+)
+def send(source, message):
+    total = sum(struct.unpack(f"!{len(message) // 2}H", message))
+    while total > 0xFFFF:
+        total = (total >> 16) + (total & 0xFFFF)
+    summed = message[:2] + struct.pack("!H", 0xFFFF - total) + message[4:]
+    raw = socket.socket(family, socket.SOCK_RAW, protocol)
+    if six:
+        raw.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_UNICAST_HOPS, 255)
+    raw.bind(source)
+    raw.sendto(summed, (server, 0))
+if six:
+    card = socket.if_nametoindex("eth1")
+    redirect = (
+        bytes.fromhex("8900000000000000") + packed(router) + packed(victim)
+        + bytes.fromhex("0407000000000000") + quoted
+    )
+    send((router, 0, 0, card), redirect)
+send((liar, 0), bytes.fromhex(too_big) + quoted)
+"""
+
+LID = """
+import fcntl, os, struct, time
+SETTINGS = ((0x40045564, 5), (0x4004556D, 0))
+lid = os.open("/dev/uinput", os.O_WRONLY)
+for request, value in SETTINGS:
+    fcntl.ioctl(lid, request, value)
+fcntl.ioctl(lid, 0x405C5503, struct.pack("HHHH80sI", 0x19, 1, 1, 1, b"Lid", 0))
+fcntl.ioctl(lid, 0x5501)
+time.sleep(2)
+for kind, value in ((5, 1), (0, 0)):
+    os.write(lid, struct.pack("llHHi", 0, 0, kind, 0, value))
+time.sleep(60)
+"""
+
+
+@dataclass(frozen=True)
+class Clients:
+    machine: QemuMachine
+    person: str
+    router: Sequence[str]
+    near: Sequence[str]
+    holder: str
+    stranger: str
+    card: Sequence[str]
+    visitor: Sequence[str]
+    far: Sequence[str]
+    crowd: Sequence[str]
 
 
 def expect(name: str, found: object, expected: object) -> None:
@@ -69,7 +138,7 @@ def ssh(
     return lines[-1] if lines else ""
 
 
-def install(server: QemuMachine, person: str) -> None:
+def install(server: QemuMachine, person: str) -> str:
     server.start()
     server.wait_for_unit("multi-user.target", timeout=WAIT)
     server.wait_until_succeeds("systemctl is-failed sshd.service", timeout=WAIT)
@@ -78,30 +147,132 @@ def install(server: QemuMachine, person: str) -> None:
         f"mkdir --parents --mode 700 /persist/keys /persist/passwords"
         f" && mkpasswd {TYPED} > /persist/passwords/{person}"
     )
-    refused = server.fail(SWITCH)
+    refused = server.fail(SWITCH.format(""))
     if "monad-ssh: error: no key of this machine" not in refused:
         message = f"a switch with no key says {refused!r}"
         raise AssertionError(message)
     server.succeed(f"ssh-keygen -q -t ed25519 -N '' -C '' -f {HOST_KEY}")
+    server.succeed("logger before-the-restart && journalctl --sync")
+    server.wait_for_unit("systemd-machine-id-commit.service", timeout=WAIT)
+    identity = server.succeed(f"ssh-keygen -l -f {HOST_KEY}").split()[1]
+    server.shutdown()
+    return identity
 
 
-def start(server: QemuMachine) -> tuple[str, str]:
-    server.start()
-    server.wait_for_unit("multi-user.target", timeout=WAIT)
+def expect_the_same_machine(
+    server: QemuMachine, other: QemuMachine, address: str, identity: str
+) -> None:
+    server.succeed("journalctl --boot=-1 --quiet --grep before-the-restart")
+    shown = other.succeed(
+        f"ssh-keyscan {address} 2>/dev/null | ssh-keygen -l -f -"
+    )
+    expect("the identity", shown.split()[1], identity)
+
+
+def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
     server.wait_until_succeeds(
-        "ip -6 address show dev eth1 scope global | grep -q mngtmpaddr"
-        " && ! ip address show dev eth1 | grep -q tentative"
-        " && ip -4 address show dev eth1 | grep -q inet",
+        f"ip -6 address show dev {card} scope global | grep -q mngtmpaddr"
+        f" && ! ip address show dev {card} | grep -q tentative"
+        f" && ip -4 address show dev {card} | grep -q inet",
         timeout=WAIT,
     )
-    shown = server.succeed("ip address show dev eth1 scope global")
+    shown = server.succeed(f"ip address show dev {card} scope global")
     ipv4, ipv6 = re.findall(r"inet6? ([^/]+)/", shown)
     return ipv4, ipv6
 
 
-def expect_only_the_person(
-    other: QemuMachine, owner: str, stranger: str, person: str, server: str
+def link_address(machine: QemuMachine) -> str:
+    shown = machine.succeed("ip -6 address show dev eth1 scope link")
+    return re.findall(r"inet6 ([^/]+)/", shown)[0]
+
+
+def expect_answers(
+    clients: Clients, sources: Sequence[str], server: Sequence[str]
 ) -> None:
+    for source, address in zip(sources, server, strict=True):
+        clients.machine.succeed(f"ping -c 1 -W 3 -I {source} {address}")
+        account = f"{clients.person}@{address}"
+        expect(source, ssh(clients.machine, source, account), "in")
+
+
+def expect_silence(
+    clients: Clients, sources: Sequence[str], server: Sequence[str]
+) -> None:
+    for source, address in zip(sources, server, strict=True):
+        clients.machine.fail(f"ping -c 1 -W 1 -I {source} {address}")
+        account = f"{clients.person}@{address}"
+        silence = (
+            f"ssh: connect to host {address} port 22: Connection timed out"
+        )
+        expect(source, ssh(clients.machine, source, account), silence)
+
+
+def expect_only_the_near(clients: Clients, here: Sequence[str]) -> None:
+    expect_answers(clients, clients.near, here)
+    expect_silence(clients, clients.far, here)
+
+
+def reach_by(
+    card: str, server: QemuMachine, other: QemuMachine, here: Sequence[str]
+) -> None:
+    mac = server.succeed(f"cat /sys/class/net/{card}/address").strip()
+    for address in here:
+        other.succeed(
+            f"ip neighbour replace {address} lladdr {mac} dev eth1"
+            " nud reachable"
+        )
+
+
+def forge(
+    server: QemuMachine, other: QemuMachine, card: str, liar: str, victim: str
+) -> None:
+    here = addresses_of(server, card)[":" in victim]
+    reach_by(card, server, other, [here])
+    server.succeed(
+        f"ping -e {ECHO} -I {card} {victim} >/run/ping & echo $! >/run/pinging"
+    )
+    server.wait_until_succeeds("grep -q time= /run/ping", timeout=WAIT)
+    router = link_address(other)
+    other.succeed(
+        f"python3 -c '{FORGE}' {liar} {here} {victim} {router} {ECHO}"
+    )
+    server.wait_until_succeeds(
+        f"ip route get {victim} oif {card} | grep -q 'mtu 1280'", timeout=WAIT
+    )
+    if ":" in victim:
+        server.succeed("grep -qP 'Icmp6InRedirects\\s+[1-9]' /proc/net/snmp6")
+    server.succeed("kill $(cat /run/pinging)")
+
+
+def expect_nothing_back_to_a_liar(
+    server: QemuMachine, clients: Clients
+) -> None:
+    server.succeed("ip link set eth2 group 1")
+    expect_answers(clients, clients.visitor, clients.card)
+    for victim, address in zip(clients.near, clients.card, strict=True):
+        clients.machine.succeed(f"ping -c 1 -W 3 -I {victim} {address}")
+        clients.machine.fail(f"ping -c 1 -W 1 -I eth2 -I {victim} {address}")
+    server.succeed("ip link set eth2 group 0")
+
+
+def expect_only_the_cables(
+    server: QemuMachine, clients: Clients, here: Sequence[str]
+) -> None:
+    for card in reversed(CABLES):
+        reach_by(card, server, clients.machine, here)
+        expect_only_the_near(clients, here)
+    for sources in (clients.visitor, clients.near):
+        expect_silence(clients, sources, clients.card)
+    for card in CABLES:
+        for victims in (clients.far, clients.near):
+            for liar, victim in zip(clients.far, victims, strict=True):
+                forge(server, clients.machine, card, liar, victim)
+    expect_only_the_near(clients, here)
+
+
+def expect_only_the_person(clients: Clients, server: str) -> None:
+    other, person = clients.machine, clients.person
+    owner, stranger = clients.near[0], clients.stranger
     sudo = f'echo {TYPED} | sudo --stdin --prompt="" id --user'
     account = f"{person}@{server}"
     expect("who administers", ssh(other, owner, account, sudo), "0")
@@ -139,6 +310,16 @@ def expect_one_door(
     expect("the ports that answer", found.split(), ["22/tcp", "open"])
 
 
+def flood_of(pairs: Sequence[tuple[str, str]]) -> str:
+    named = " ".join(",".join(pair) for pair in pairs)
+    return f"python3 -c '{HOLD}' {HELD} {named}"
+
+
+def held_by(sources: int) -> str:
+    connected = "ss --numeric --no-header state established 'dport = :22'"
+    return f"test $({connected} | wc --lines) -ge {sources * HELD_BY_ONE}"
+
+
 def expect_in_during(
     other: QemuMachine, flood: str, reached: str, owner: str, account: str
 ) -> None:
@@ -149,39 +330,129 @@ def expect_in_during(
     expect(f"the owner during {flood[:40]}", answers, ["in"] * TRIES)
 
 
-def main(
-    server: QemuMachine,
-    other: QemuMachine,
-    person: str,
-    addresses: Mapping[str, str],
+def expect_in_during_the_floods_of_a_house(
+    clients: Clients, address: str
 ) -> None:
-    owner, stranger = addresses["owner"], addresses["stranger"]
-    other.start()
-    install(server, person)
-    identity = server.succeed(f"ssh-keygen -l -f {HOST_KEY}").split()[1]
-    server.shutdown()
-
-    here = start(server)
-    account = f"{person}@{here[0]}"
-    shown = other.succeed(
-        f"ssh-keyscan {here[0]} 2>/dev/null | ssh-keygen -l -f -"
-    )
-    expect("the identity", shown.split()[1], identity)
-    server.succeed(SWITCH)
-
-    expect_only_the_person(other, owner, stranger, person, here[0])
-    for address in here:
-        expect_one_door(server, other, address)
-
-    wrong = f"ssh {QUIET} -i /root/another -b {stranger} {account}"
+    account = f"{clients.person}@{address}"
+    wrong = f"ssh {QUIET} -i /root/another -b {clients.stranger} {account}"
     expect_in_during(
-        other,
+        clients.machine,
         f"until {wrong}; do :; done",
         f"grep -q 'Connection .* by' <({wrong} 2>&1)",
-        owner,
+        clients.near[0],
         account,
     )
-    held = f"python3 -c '{HOLD}' {addresses['holder']} {here[0]} {HELD}"
-    connected = "ss --numeric --no-header state established 'dport = :22'"
-    reached = f"test $({connected} | wc --lines) -ge {HELD_BY_ONE}"
-    expect_in_during(other, held, reached, owner, account)
+    expect_in_during(
+        clients.machine,
+        flood_of([(clients.holder, address)]),
+        held_by(1),
+        clients.near[0],
+        account,
+    )
+
+
+def expect_in_during_a_flood_of_the_internet(
+    clients: Clients, here: Sequence[str]
+) -> None:
+    ipv4, ipv6 = here
+    crowd = [(source, ipv6) for source in clients.crowd]
+    expect_in_during(
+        clients.machine,
+        flood_of([*crowd, (clients.holder, ipv4)]),
+        held_by(2),
+        clients.far[1],
+        f"{clients.person}@{ipv6}",
+    )
+
+
+def expect_awake(server: QemuMachine) -> None:
+    said = "journalctl --boot --unit systemd-logind --quiet --grep"
+    refused = f"{said} 'Requested suspend operation not supported'"
+    server.send_key("sleep")
+    server.wait_until_succeeds(refused, timeout=WAIT)
+    server.succeed(f"python3 -c '{LID}' >/dev/null 2>&1 &")
+    server.wait_until_succeeds(f"{said} 'Lid closed'", timeout=WAIT)
+    server.succeed("loginctl && loginctl && journalctl --sync")
+    expect("one refusal", server.succeed(f"{refused} | wc --lines"), "1\n")
+
+
+def plug(server: QemuMachine, *, cables: bool) -> None:
+    for card, name in CABLES.items():
+        server.send_monitor_command(
+            f"set_link {name} {'on' if cables else 'off'}"
+        )
+        server.wait_until_succeeds(
+            f"grep -qx {int(cables)} /sys/class/net/{card}/carrier",
+            timeout=WAIT,
+        )
+
+
+def expect_in_with_no_network(server: QemuMachine, clients: Clients) -> None:
+    other, person = clients.machine, clients.person
+    other.succeed(
+        "systemctl stop systemd-networkd.service systemd-networkd.socket"
+    )
+    plug(server, cables=False)
+    server.wait_until_fails(
+        "ip address show scope global dev eth1 | grep -q inet", timeout=WAIT
+    )
+    server.wait_until_tty_matches("1", "login: ", timeout=WAIT)
+    server.send_chars(f"{person}\n")
+    server.wait_until_tty_matches("1", "Password: ", timeout=WAIT)
+    server.send_chars(f"{TYPED}\n")
+    server.wait_until_succeeds(f"who | grep -q '^{person} *tty1'", timeout=WAIT)
+
+    plug(server, cables=True)
+    server.wait_until_succeeds(
+        "ip -6 address show dev eth1 scope link | grep -q inet6"
+        " && ! ip address show dev eth1 | grep -q tentative",
+        timeout=WAIT,
+    )
+    server.fail("ip address show scope global dev eth1 | grep inet")
+    source, address = (link_address(one) + "%eth1" for one in (other, server))
+    expect_answers(clients, [source], [address])
+    other.succeed("systemctl start systemd-networkd.service")
+
+
+def expect_a_journal_of_90_days(server: QemuMachine, person: str) -> None:
+    read = f"runuser -u {person} -- journalctl --quiet --grep"
+    server.succeed(f"runuser -u {person} -- logger the-first-line")
+    server.succeed("date --set '+7 days +1 hour' && logger a-week-later")
+    server.succeed("date --set '+82 days' && journalctl --sync")
+    server.succeed(f"{read} the-first-line")
+    server.succeed("date --set '+1 day' && logger the-last-line")
+    server.succeed("journalctl --sync")
+    server.fail(f"{read} the-first-line")
+    server.succeed(f"{read} a-week-later")
+
+
+def main(server: QemuMachine, clients: Clients) -> None:
+    other = clients.machine
+    other.start()
+    identity = install(server, clients.person)
+    server.start()
+    server.wait_for_unit("multi-user.target", timeout=WAIT)
+    here = addresses_of(server)
+    expect_the_same_machine(server, other, here[0], identity)
+
+    expect_only_the_cables(server, clients, here)
+    expect_nothing_back_to_a_liar(server, clients)
+    expect_only_the_person(clients, here[0])
+    for address in here:
+        expect_one_door(server, other, address)
+    expect_in_during_the_floods_of_a_house(clients, here[0])
+    expect_awake(server)
+
+    server.succeed(SWITCH.format("/specialisation/port"))
+    expect_only_the_near(clients, here)
+    expect_in_with_no_network(server, clients)
+
+    server.succeed(SWITCH.format("/specialisation/cloud"))
+    here = addresses_of(server)
+    expect_answers(clients, clients.far, here)
+    expect_answers(clients, clients.visitor, clients.card)
+    expect_in_during_a_flood_of_the_internet(clients, here)
+
+    server.succeed(SWITCH.format(""))
+    expect_only_the_near(clients, addresses_of(server))
+    expect_a_journal_of_90_days(server, clients.person)

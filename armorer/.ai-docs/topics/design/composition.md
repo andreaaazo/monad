@@ -107,25 +107,26 @@ are in the report's `source/B/`; its foundations correct them:
   50), `layout.thing` (1064, 366, 296), `mark.node` (24, 36, 12), `mark.ring` (3, 4, 2)
   and `mark.tie` (2, 3, 1).
 - They exist in the contexts slide, cover and sheet of `medium` and in no other, but for
-  `mark.node` and `mark.ring`: the data language, not built yet, gives them a value in a
-  window too. Each medium is one file of tokens (the user decided, ADR 0078).
+  `mark.node` and `mark.ring`: the data language gives them a value in a window
+  too. Each medium is one file of tokens (the user decided, ADR 0078).
 - A medium renamed after 1.0.0 keeps both names for one major version, over the same file:
   the format marks a token `$deprecated`, never a choice (the user decided, ADR 0078).
 - `layout.*` serves a page composed on a canvas; a page whose text flows, printed or not,
   takes the `page.*` of the space.
 - Computed and never written: the gutter is three nodes, the axis is margin, thing and
   gutter, the thick part is four ties (the user decided, ADR 0065).
-- The gap between two groups is `space.next`, 56 px on a slide and 25 on A4; a cover takes
-  `space.within`, 35 px, as a stated exception (ADR 0077).
+- The gap between two groups of the label is `space.next`, 56 px on a slide and 25 on A4; a cover
+  takes `space.within`, 35 px, as a stated exception (ADR 0077). Two groups of runs part by one empty
+  lane, which is computed (ADR 0072).
 - "Not clear" on a cover is `type.claim.unclear`, 112 px, in the context cover alone (the
   user decided, ADR 0076).
 - The title of an A4 page and its findings stand four lines apart.
 - The runs are the tokens of the data (ADR 0072).
-- The seven measures shipped first and alone (the user decided), then the space, and the styles of
-  the text with `type.claim.unclear`. The rest waits for the data.
-- The style sheet leaves out a slide, a cover and the measures of a sheet, by name, and the
-  resolved views leave out the measures of all three (`.ai-docs/code/cmd.md`): the increment that
-  draws the pieces gives them their form.
+- The seven measures shipped first and alone (the user decided), then the space, the styles of
+  the text with `type.claim.unclear`, and the measures of the data.
+- The style sheet leaves out a slide, a cover and, of a sheet, `layout.*` and `mark.tie`, by name,
+  and the resolved views leave out the measures of all three (`.ai-docs/code/cmd.md`): the
+  increment that draws the pieces gives them their form.
 - **What that increment takes over from the space** (decided by the manager session on the user's
   delegation, ADR 0121), none of it built:
   - the attribute `data-medium`, for a page that is a slide and for a slide inside a page;
@@ -137,7 +138,9 @@ are in the report's `source/B/`; its foundations correct them:
     it, with no error: `var()` takes its second value, or the property goes back to its default, a
     width to `auto` (tried).
 - Code that asks a view for a token it lacks is refused by name from the increment that
-  draws the pieces, the first that asks (the user decided).
+  draws the pieces, the first that asks (the user decided). So is one that the view has and a
+  canvas must not take, as `data.plot.height` or `page.margin`: on a slide, a cover and a composed
+  A4 page alike, a token whose list of media names `wide` (ADR 0132).
 
 ## Level references
 

@@ -21,6 +21,7 @@ var (
 	ErrMember = errors.New("result: a member that this kind does not have")
 	ErrNames  = errors.New("result: two things have one name")
 	ErrNumber = errors.New("result: a number that is negative, or that cannot be written")
+	ErrPlace  = errors.New("result: a text without the place that the data fills")
 	ErrRead   = errors.New("result: not readable")
 	ErrRule   = errors.New("result: a rule that asks nothing")
 	ErrTyped  = errors.New("result: typed by hand, and the data says it")
