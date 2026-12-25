@@ -274,6 +274,7 @@ let
         keyFile = stick;
         keyFileSize = 4096;
         keyFileTimeout = 10;
+        crypttabExtraOpts = [ "tries=0" ];
       };
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
@@ -443,6 +444,7 @@ let
       ) (part: partition part disk);
       table = table disk;
       format = steps disk;
+      start = startPartition disk;
       recovery =
         if onBtrfs disk then
           "cryptsetup luksAddKey --batch-mode ${unlocked disk} -"
@@ -607,7 +609,8 @@ in
               "dm_integrity"
               "usb_storage"
               "uas"
-            ];
+            ]
+            ++ import ./cards.nix;
 
             systemd = {
               additionalUpstreamUnits = [

@@ -34,8 +34,8 @@ const (
 	closeLarge  = "dmsetup remove --retry large-4"
 	closeSystem = "dmsetup remove --retry integrity-system-4"
 	convert     = "btrfs balance start -mconvert=raid1c3,soft /persist/large"
-	disks       = `{"stick": "5d4b", "disks": [{"device": "/disk/e", "table": "--new=2",
-		"format": ["make e"]}], "systemSize"`
+	disks       = `{"stick": "5d4b", "disks": [{"start": "/boot/esp-0"}, {"device": "/disk/e",
+		"table": "--new=2", "start": "/boot/esp-4", "format": ["make e"]}], "systemSize"`
 	growFast   = "mdadm --grow /dev/md_fast --raid-devices=3"
 	growSystem = "mdadm --grow /dev/md_system --raid-devices=3"
 	largest    = "Partition size: 256000 sectors (1000.0 MiB)\n"
@@ -45,6 +45,7 @@ const (
 	newFast    = "sys/block/md_fast/md/dev-dm-9/"
 	newSystem  = "sys/block/md_system/md/dev-dm-8/"
 	newLarge   = btrfs + "devices/dm-9"
+	newStart   = "systemctl start /boot/esp-4"
 	partitions = "sgdisk --new=2 /disk/e"
 	relocated  = "Done, had to relocate 3 out of 5 chunks\n"
 	signatures = "wipefs --noheadings --output TYPE /disk/e"
@@ -552,6 +553,7 @@ func gives(t *testing.T, gifts map[string]*gift) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
+			test.want = append(test.want, newStart)
 			done := map[string]string{"join": joined, "replace": renewed}[test.trial.words()[0]]
 			joins(t, &test.trial, 0, "/disk/e"+done, test.want)
 			for place, line := range test.want {

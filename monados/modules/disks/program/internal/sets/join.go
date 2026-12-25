@@ -84,8 +84,8 @@ func (reason RefusalError) Error() string {
 	return string(reason)
 }
 
-// Join adds a blank disk that the layout declares to each of its sets. When one
-// of them holds the disk already, it goes on with the others.
+// Join adds a blank disk that the layout declares to each of its sets, then mounts its
+// start partition. When one of the sets holds the disk already, it goes on with the others.
 func (host *Host) Join(ctx context.Context, layout *Layout, device string) error {
 	machine := look(host.Files, host.Namer)
 	held, parts, unfit := machine.owner(layout, device)
@@ -110,7 +110,11 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 		}
 	}
 
-	return host.spread(ctx, machine, parts)
+	if spreadErr := host.spread(ctx, machine, parts); spreadErr != nil {
+		return spreadErr
+	}
+
+	return host.each(ctx, [][]string{{systemctl, start, held.Start}})
 }
 
 func (host *Host) add(ctx context.Context, machine *server, held *part) error {

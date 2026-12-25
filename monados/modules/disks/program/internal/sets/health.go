@@ -86,6 +86,7 @@ type disk struct {
 	Device      string   `json:"device"`
 	Table       string   `json:"table"`
 	Recovery    string   `json:"recovery"`
+	Start       string   `json:"start"`
 	Format      []string `json:"format"`
 	WriteMostly bool     `json:"writeMostly"`
 }

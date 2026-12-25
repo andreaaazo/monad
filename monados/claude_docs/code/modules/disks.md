@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
-| `initrd.nix` | the Adiantum modules, loaded on demand |
+| `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of the disk cards, held by a test |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `monad-disks`, in Go: `status`, `join`, `replace`, `check-array`, `record-scrub`; in its tests, late changes follow `synctest.Wait` |
 | `tests.nix` | the unit tests |
@@ -126,7 +126,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   since disko would create it over them; `mkfs.btrfs`, with no `-f`, refuses a disk in use.
 - `--assume-clean`: the format wipes each member.
 - The system unlocks with the first 4096 bytes of the stick's partition, waiting 10 s,
-  then asks for the recovery passphrase (ADR 0037). The data open in stage 2 from
+  then asks for the recovery passphrase, with no limit (ADR 0037). The data open in stage 2 from
   `/persist/keys/<set>.key`: on `md` by crypttab, on btrfs by `unlock-<set>-<n>`.
 - `unlock-<set>-<n>` is crypttab's own unit with `Requires` for `BindsTo`: bound, a dead
   disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
@@ -171,7 +171,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
     table an old superblock comes back, and udev starts its array (trial).
   - A member not grown is added again: a reboot changes which spare is newest.
-  - The new ESP mounts at the next boot.
+  - Last, as `replace` does, it mounts the new ESP.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
   and deployed, takes its copies, the data in use. Cut, it goes on.
   - The deploy waits 90 s for the new ESP (trial).
@@ -249,11 +249,11 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   CI stops it, until `initrd.nix` drops it.
 - No VM boots an AES `ssd`: the benchmark opens one, a unit test holds its queues.
 - In a VM the watchdog (`iTCO_wdt`) restarts the machine within 20 seconds of a resume:
-  check a real one; `task run` cannot hibernate.
+  check a real one.
 - Not measured: a server on SATA SSDs, on HDDs alone, on three fast disks or without AES,
   `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
   battery, Adiantum with the queues of AES.
-- No VM stick is USB. Slices point programs to `@models`, `@vms`.
+- Slices point programs to `@models`, `@vms`.
 - Data loss: two halves of `md_system` that ran apart join at the boot, or by `--re-add`,
   in silence: files of both break, and `status` says whole (`Incremental.c:536`; trial).
 - `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
@@ -269,8 +269,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - mdadm refuses, once formatted, a disk smaller by less than its integrity takes.
 - A `partnerSize` too small stops the format after the wipe. With a system disk dead,
   `mount` from an ISO stops.
-- After a restart of the ISO `format` stops, but `mount` puts wrong keys in
-  `/persist/keys`; the passphrase opens them.
+- After a restart of the ISO `mount` puts wrong keys in `/persist/keys`.
 - The installer of the ISO formats no server yet (ADR 0039); it will need
   `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
   meet the dead one at the deploy before `replace`.

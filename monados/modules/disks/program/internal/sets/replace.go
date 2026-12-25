@@ -24,6 +24,7 @@ const (
 	chunkKind = 2
 	private   = "/run/monad-disks/"
 	replacing = "device replace"
+	soon      = ": right after a start, try again in a minute"
 	systemctl = "systemctl"
 	through   = "subvolid=5,nosuid,nodev,noexec"
 	umount    = "umount"
@@ -49,9 +50,10 @@ type renewal struct {
 }
 
 // Replace gives a blank disk that the layout declares the place of a dead one in each
-// of its sets, and ends once it holds their copies. When one of them holds the disk
-// already, it goes on with the others. A btrfs with no room for two copies of all it
-// holds is an error at the end, once its data are back in use.
+// of its sets, and ends once it holds their copies and its start partition is mounted.
+// When one of the sets holds the disk already, it goes on with the others. A btrfs with
+// no room for two copies of all it holds is an error at the end, once its data are back
+// in use.
 func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device string) error {
 	machine := look(host.Files, host.Namer)
 	held, parts, unfit := machine.owner(layout, device)
@@ -179,7 +181,7 @@ func (run *renewal) finish(ctx context.Context) error {
 		return machine.failure
 	}
 
-	return run.each(ctx, commands)
+	return run.each(ctx, append(commands, []string{systemctl, start, run.held.Start}))
 }
 
 func (run *renewal) fits(ctx context.Context, each *part) error {
@@ -453,7 +455,7 @@ func (machine *server) shut(held *part) []string {
 	for _, peer := range held.peers {
 		fault := machine.carrier(peer)
 		if _, present := machine.target(peer.Disk); present && fault != "" && peer != held.member {
-			faults = append(faults, fault)
+			faults = append(faults, fault+soon)
 		}
 	}
 
@@ -495,7 +497,7 @@ func (machine *server) unfilled(held *part) []string {
 
 func (machine *server) unrenewed(held *part) []string {
 	if machine.survivor(held) == (member{}) {
-		return []string{"no other disk of " + held.mount + " is open"}
+		return []string{"no other disk of " + held.mount + " is open" + soon}
 	}
 	folder := machine.mountedAs(held.peers)
 	if folder == "" {
@@ -513,7 +515,7 @@ func (machine *server) unrenewed(held *part) []string {
 func (machine *server) unvacant(held *part) []string {
 	folder := path.Join(arrays, held.array, "md")
 	if !machine.exists(folder) {
-		return []string{held.array + " does not run, and none of its disks is open"}
+		return []string{held.array + " does not run, and none of its disks is open" + soon}
 	}
 	switch work := machine.value(folder, syncAction); work {
 	case "", idle:

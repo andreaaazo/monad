@@ -594,6 +594,10 @@ def declare(machine: QemuMachine, old: str, new: str) -> None:
     machine.succeed(
         f"sed 's/virtio-{old}/virtio-{new}/g' {LAYOUT} > /run/layout.json",
         f"mount --bind /run/layout.json $(realpath {LAYOUT})",
+        "for unit in /run/systemd/generator/boot-esp*.mount; do"
+        f" sed 's/virtio-{old}/virtio-{new}/g' $unit"
+        " > /run/systemd/system/${unit##*/}; done",
+        "systemctl daemon-reload",
     )
 
 
@@ -626,7 +630,9 @@ def join(machine: QemuMachine) -> None:
     machine.succeed(
         wipe,
         f"monad-disks join {disk}",
+        "umount /boot/esp-1",
         f"monad-disks join {disk}",
+        "mountpoint -q /boot/esp-1",
     )
     for array in ("system", "fast"):
         whole(machine, array)
