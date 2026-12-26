@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 MODULE = Path(__file__).resolve().parents[2]
 HOSTS = (
-    '{"r2d2": "1"}',
+    '{"r2d2": "2"}',
     '{"r2d2": "1"}',
     '{"r2d2": "1"}',
     '{"r2d2": "2"}',
@@ -53,12 +53,9 @@ class ChangedTest(unittest.TestCase):
             file = self.module / name
             file.parent.mkdir(exist_ok=True, parents=True)
             shutil.copy(MODULE / name, file)
-        programs = self.work / "bin"
-        programs.mkdir()
-        nix = programs / "nix"
-        nix.write_text(NIX)
-        nix.chmod(0o755)
-        (programs / "nix-instantiate").symlink_to(
+        (self.work / "bin").mkdir()
+        self.program("nix", NIX)
+        (self.work / "bin/nix-instantiate").symlink_to(
             str(shutil.which("nix-instantiate"))
         )
         self.environment = {
@@ -72,15 +69,21 @@ class ChangedTest(unittest.TestCase):
             "GIT_COMMITTER_NAME": "a",
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
-            "PATH": f"{programs}:{os.environ['PATH']}",
+            "PATH": f"{self.work}/bin:{os.environ['PATH']}",
             "WORK": str(self.work),
             "XDG_CONFIG_HOME": "/dev/null",
         }
         self.git("init", "--quiet")
+        self.git("commit", "--allow-empty", "--quiet", "--message", "nothing")
         for hosts, slices in zip(HOSTS, SLICES, strict=True):
             self.write(hosts, slices)
             self.git("add", ".")
             self.git("commit", "--quiet", "--message", "entries")
+
+    def program(self, name: str, text: str) -> None:
+        program = self.work / "bin" / name
+        program.write_text(text)
+        program.chmod(0o755)
 
     def write(self, hosts: str, slices: str) -> None:
         (self.module / "host.json").write_text(hosts)
@@ -137,8 +140,24 @@ class ChangedTest(unittest.TestCase):
             {"hosts": {"r2d2": True}, "slices": {"boot": False}},
         )
 
-    def test_what_it_cannot_compare_is_no_answer(self) -> None:
-        self.assertEqual(self.ends(65, "HEAD~4"), "")
+    def test_with_nothing_to_compare_every_one_is_changed(self) -> None:
+        hosts = {"r2d2": True, "vader": True}
+        slices = {"boot": True, "disks": True, "home": True}
+        self.assertEqual(self.changed(""), {"hosts": hosts, "slices": slices})
+        self.assertEqual(
+            self.changed("HEAD~4"),
+            {"hosts": hosts | {"r2d2": False}, "slices": slices},
+        )
+        self.assertEqual(
+            self.changed("HEAD~5"), {"hosts": hosts, "slices": slices}
+        )
+        cut = f'#!/usr/bin/env bash\n"{shutil.which("tar")}" "$@"\nexit 2\n'
+        self.program("tar", cut)
+        self.assertEqual(
+            self.changed("HEAD"), {"hosts": hosts, "slices": slices}
+        )
+
+    def test_what_does_not_evaluate_now_is_no_answer(self) -> None:
         self.assertEqual(self.ends(64, "gone"), "")
         self.write("", SLICES[-1])
         self.assertEqual(self.ends(70, "HEAD"), "")

@@ -13,7 +13,7 @@ is set up, which job holds which key, and the architecture every workflow keeps.
 
 - `claude_docs/topics/ci/checks.md`: what the root `task check` runs on the whole repo;
 - `claude_docs/topics/ci/monad-yamlfmt.md`: the YAML formatter;
-- `claude_docs/topics/ci/slices.md`: the slices and hosts a pull request tests;
+- `claude_docs/topics/ci/slices.md`: the slices and hosts CI tests;
 - `claude_docs/topics/ci/alerts.md`: how a red workflow reaches the owner;
 - `claude_docs/topics/ci/renovate.md`: how Renovate keeps every pin up to date;
 - `claude_docs/topics/ci/github.md`: the settings of the repository on GitHub, its
@@ -98,8 +98,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 | Job, workflow | Credential |
 | --- | --- |
-| Checks, Commits, Lockfiles, Test (CI); each List, VM (slices), VM (hosts) (both); ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
-| Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs of CI and monadOS |
+| Checks, Commits, Lockfiles, Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
+| List (CI), Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the green runs |
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs and `issues: write` |
 | Label the merged pull request (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write`, to add a label |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
@@ -196,7 +196,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - The pull requests merged before Labels carry no label. The owner can label each:
   `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
   ../scripts/ci/label`.
-- Two pinned `gh`: the root `mise.toml`, for `../scripts/ci/alert` and
+- Two pinned `gh`: the root `mise.toml`, for `../scripts/ci/alert`, `last-tested` and
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
