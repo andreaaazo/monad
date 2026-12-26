@@ -2,18 +2,22 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package running holds what tells which versions a server may keep: whether the guard of its
-// start lives, and what its disks took since.
+// Package running holds what tells which versions a server may keep: which one the guard of
+// its start sees, since when, and what its disks took since.
 //
 //nolint:gosec,maintidx,wrapcheck // The files are its own, and the kernel's errors name them.
 package running
 
 import (
 	"errors"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
+	"unsafe"
 )
 
 const (
@@ -22,55 +26,96 @@ const (
 	kept    = folder + "/kept"
 	private = 0o700
 	secret  = 0o600
+
+	monotonic = 1
 )
 
 // ErrAlone says that no guard watches the version that runs.
 var ErrAlone = errors.New("the guard of the start does not run")
 
-// Hold makes the file that says the guard of root lives, as long as it is open.
-func Hold(root string) (*os.File, error) {
-	err := os.MkdirAll(filepath.Join(root, folder), private)
-	if err != nil {
-		return nil, err
-	}
-
-	file, err := os.OpenFile(filepath.Join(root, held), os.O_CREATE|os.O_RDWR, secret)
-	if err != nil {
-		return nil, err
-	}
-
-	return file, syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+// Record is the file that says the guard lives, as long as it is open, and what it sees.
+type Record struct {
+	file *os.File
+	last string
 }
 
-// Kept names each version that a disk took since the start.
-func Kept(root string) []string {
-	lines, err := os.ReadFile(filepath.Join(root, kept))
+// Hold makes the record of the guard of root.
+func Hold(root string) (*Record, error) {
+	err := os.MkdirAll(filepath.Join(root, folder), private)
 	if err != nil {
+		return &Record{}, err
+	}
+
+	file, err := os.OpenFile(filepath.Join(root, held), os.O_CREATE|os.O_WRONLY, secret)
+	if err != nil {
+		return &Record{}, err
+	}
+
+	return &Record{file: file}, syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+}
+
+// See writes that version runs since now, unless it is the last one written.
+func (record *Record) See(version string) error {
+	if version == record.last {
 		return nil
 	}
 
-	return strings.Fields(string(lines))
+	record.last = version
+	_, err := fmt.Fprintf(record.file, "%d %s\n", Now(), version)
+
+	return err
 }
 
-// Watched fails with ErrAlone when the guard of root does not live.
-func Watched(root string) error {
+// Kept names each version that a disk took since the start.
+func Kept(root string) ([]string, error) {
+	lines, err := os.ReadFile(filepath.Join(root, kept))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+
+	return strings.Fields(string(lines)), err
+}
+
+// Now is the time that logind stamps on a session: since the start, whatever the date says.
+func Now() time.Duration {
+	var now syscall.Timespec
+
+	//nolint:dogsled // The standard library has no other way to this clock.
+	_, _, failed := syscall.Syscall(syscall.SYS_CLOCK_GETTIME, monotonic,
+		uintptr(unsafe.Pointer(&now)), 0)
+	if failed != 0 {
+		panic(failed)
+	}
+
+	return time.Duration(now.Nano())
+}
+
+// Watched gives the version that the guard of root saw last, and since when it runs. It fails
+// with ErrAlone when that guard does not live.
+func Watched(root string) (version string, since time.Duration, failure error) {
 	file, err := os.Open(filepath.Join(root, held))
 	if errors.Is(err, os.ErrNotExist) {
-		return ErrAlone
+		return "", 0, ErrAlone
 	}
 
 	if err != nil {
-		return err
+		return "", 0, err
 	}
 
 	taken := syscall.Flock(int(file.Fd()), syscall.LOCK_SH|syscall.LOCK_NB)
-	if taken == nil {
-		taken = ErrAlone
+	text, err := io.ReadAll(file)
+
+	err = errors.Join(err, file.Close())
+	if err == nil && !errors.Is(taken, syscall.EWOULDBLOCK) {
+		err = ErrAlone
 	}
 
-	if errors.Is(taken, syscall.EWOULDBLOCK) {
-		taken = nil
+	if err != nil {
+		return "", 0, err
 	}
 
-	return errors.Join(taken, file.Close())
+	lines := strings.Split(strings.TrimSpace(string(text)), "\n")
+	_, err = fmt.Sscanf(lines[len(lines)-1], "%d %s", (*int64)(&since), &version)
+
+	return version, since, err
 }

@@ -30,7 +30,10 @@ let
   confirm = pkgs.writeShellApplication {
     name = "monad-boot";
     inheritPath = false;
-    runtimeInputs = [ mirror ];
+    runtimeInputs = [
+      mirror
+      config.systemd.package
+    ];
     text = ''exec ${
       lib.getExe' (pkgs.callPackage ./program { }) "monad-boot"
     } "$@"'';

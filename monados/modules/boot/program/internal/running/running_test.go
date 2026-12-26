@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:godoclint,gosec,maintidx // Names and fixtures are the specification.
+//nolint:dogsled,godoclint,gosec,maintidx // Names and fixtures are the specification.
 package running
 
 import (
@@ -13,31 +13,39 @@ import (
 	"slices"
 	"syscall"
 	"testing"
+	"time"
+	"unsafe"
 )
 
 const (
-	lock  = "guard"
-	place = "run/monad-boot"
+	lock   = "guard"
+	place  = "run/monad-boot"
+	second = "/nix/store/b"
 )
 
 func TestTheGuardIsSeenAsLongAsItLives(t *testing.T) {
 	t.Parallel()
 
-	root := t.TempDir()
-
-	err := Watched(root)
-	if !errors.Is(err, ErrAlone) {
-		t.Errorf("before the guard: %v", err)
-	}
+	root, before := t.TempDir(), Now()
+	alone(t, root)
 
 	guard, err := Hold(root)
+
+	err = errors.Join(err, guard.See("/nix/store/a"), guard.See(second), guard.See(second))
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	err = errors.Join(Watched(root), Watched(root))
-	if err != nil {
-		t.Errorf("while the guard lives: %v", err)
+	version, since, err := Watched(root)
+	if version != second || since <= before || since >= Now() || err != nil {
+		t.Errorf("while the guard lives: %s since %s, %v", version, since, err)
+	}
+
+	err = guard.See(second)
+
+	_, again, againErr := Watched(root)
+	if again != since || errors.Join(err, againErr) != nil {
+		t.Errorf("seen again, it runs since %s, not %s: %v, %v", again, since, err, againErr)
 	}
 
 	_, err = Hold(root)
@@ -47,15 +55,12 @@ func TestTheGuardIsSeenAsLongAsItLives(t *testing.T) {
 
 	other, err := os.Open(filepath.Join(root, place, lock))
 
-	err = errors.Join(err, guard.Close(), syscall.Flock(int(other.Fd()), syscall.LOCK_SH))
+	err = errors.Join(err, guard.file.Close(), syscall.Flock(int(other.Fd()), syscall.LOCK_SH))
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	err = Watched(root)
-	if !errors.Is(err, ErrAlone) {
-		t.Errorf("once the guard is dead, while another asks too: %v", err)
-	}
+	alone(t, root)
 }
 
 func TestOnlyRootTouchesWhatTheGuardHolds(t *testing.T) {
@@ -81,17 +86,50 @@ func TestTheVersionsADiskTookAreKept(t *testing.T) {
 
 	root := t.TempDir()
 
-	if got := Kept(root); got != nil {
-		t.Errorf("before any switch: %q", got)
+	got, err := Kept(root)
+	if got != nil || err != nil {
+		t.Errorf("before any switch: %q, %v", got, err)
 	}
 
-	err := errors.Join(os.MkdirAll(filepath.Join(root, place), private),
+	err = errors.Join(os.MkdirAll(filepath.Join(root, place), private),
 		os.WriteFile(filepath.Join(root, place, "kept"), []byte("a\nb\n"), secret))
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if got := Kept(root); !slices.Equal(got, []string{"a", "b"}) {
-		t.Errorf("after two switches: %q", got)
+	got, err = Kept(root)
+	if !slices.Equal(got, []string{"a", "b"}) || err != nil {
+		t.Errorf("after two switches: %q, %v", got, err)
+	}
+}
+
+func TestTheTimeIsThatOfLogind(t *testing.T) {
+	t.Parallel()
+
+	before, now, after := clock(t), Now(), clock(t)
+	if now < before || now > after {
+		t.Errorf("it is %s, not from %s to %s", now, before, after)
+	}
+}
+
+func clock(t *testing.T) time.Duration {
+	t.Helper()
+
+	var read syscall.Timespec
+
+	_, _, err := syscall.Syscall(syscall.SYS_CLOCK_GETTIME, 1, uintptr(unsafe.Pointer(&read)), 0)
+	if err != 0 {
+		t.Fatal(err)
+	}
+
+	return time.Duration(read.Nano())
+}
+
+func alone(t *testing.T, root string) {
+	t.Helper()
+
+	version, since, err := Watched(root)
+	if version != "" || since != 0 || !errors.Is(err, ErrAlone) {
+		t.Errorf("with no guard it told %q since %s, %v", version, since, err)
 	}
 }

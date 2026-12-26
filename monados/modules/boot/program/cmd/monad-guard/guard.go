@@ -21,7 +21,8 @@ import (
 )
 
 const (
-	interval = 5 * time.Second
+	brisk    = interval / 10
+	interval = time.Second
 	patience = 31 * time.Minute
 
 	locksFile   = "locks"
@@ -42,6 +43,17 @@ type machine struct {
 	limit   time.Duration
 }
 
+func (server machine) first() string {
+	for {
+		first := server.running()
+		if first != "" {
+			return first
+		}
+
+		time.Sleep(interval)
+	}
+}
+
 func (server machine) goBack(why string) {
 	server.say(fmt.Sprintf("%s in %s: the server restarts into the newest version on its disks.",
 		why, server.limit))
@@ -56,13 +68,10 @@ func (server machine) goBack(why string) {
 	server.force()
 }
 
-func (server machine) hold(root string) *os.File {
-	held, err := running.Hold(root)
+func (server machine) record(err error) {
 	if err != nil {
 		server.say(fmt.Sprintf("no other version can be written until the next start: %v.", err))
 	}
-
-	return held
 }
 
 func (server machine) running() string {
@@ -91,12 +100,7 @@ func (server machine) switching() bool {
 }
 
 func (server machine) watch() {
-	first := server.running()
-	for first == "" {
-		time.Sleep(interval)
-
-		first = server.running()
-	}
+	first := server.first()
 
 	server.say(fmt.Sprintf("the server started %s and stays on it, whatever fails. Another "+
 		"version that runs for %s goes back alone, unless a switch writes it on a disk.",
@@ -104,27 +108,35 @@ func (server machine) watch() {
 
 	root := filepath.Join(server.proc, rootFolder)
 
-	defer runtime.KeepAlive(server.hold(root))
+	seen, err := running.Hold(root)
+	server.record(err)
+
+	defer runtime.KeepAlive(seen)
 
 	version, why := first, ""
-	written, rested := time.Now(), time.Now()
+	written, rested, pause := time.Now(), time.Now(), interval
 
 	for since := time.Now(); time.Since(since) < server.limit; {
-		time.Sleep(interval)
+		time.Sleep(pause)
 
 		if now := server.running(); now != "" && now != version {
 			version, written = now, time.Now()
 		}
 
-		if version == first || slices.Contains(running.Kept(root), version) {
+		kept, unread := running.Kept(root)
+		if version == first || slices.Contains(kept, version) {
 			written = time.Now()
 		}
 
-		since, why = rested, "a switch did not end"
-		if !server.switching() {
-			rested = time.Now()
-			since, why = written, version+" runs, and no switch wrote it on a disk"
+		since, why, pause = rested, "a switch did not end", brisk
+		if server.switching() {
+			continue
 		}
+
+		rested, pause = time.Now(), interval
+		since, why = written, reason(version, unread)
+
+		server.record(seen.See(version))
 	}
 
 	server.goBack(why)
@@ -159,4 +171,12 @@ func minutes(line string) (time.Duration, error) {
 	}
 
 	return limit, nil
+}
+
+func reason(version string, unread error) string {
+	if unread != nil {
+		return fmt.Sprintf("%s runs, and what the disks took does not read, %v,", version, unread)
+	}
+
+	return version + " runs, and no switch wrote it on a disk"
 }

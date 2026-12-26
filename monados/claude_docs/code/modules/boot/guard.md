@@ -46,9 +46,10 @@ is on with `monad.boot.server`.
   force itself, the guard forces it, with 10 seconds to flush.
 - At most one restart for each start: whatever starts next stays. When it is broken too, the
   server stays as it is.
-- With no `/run/current-system` or no lock to read it never restarts; with no `kept`, no version
-  was written.
-- The guard reads `/proc/locks` and never tries the lock, which would fail a switch.
+- With no `/run/current-system` or no lock to read it never restarts; with no `kept`, or one that
+  does not read, no version was written.
+- The guard reads `/proc/locks` and never tries the lock, which would fail a switch: each second,
+  and each 100 ms during one, so that `nh os test && nh os switch` finds the version seen.
 
 ## Tests
 
@@ -72,5 +73,3 @@ is on with `monad.boot.server`.
 - A `switch` to a version with no `monad.boot.server`, or from before the guard, writes no `kept`:
   the server restarts once, `minutes` later.
 - A new guard takes effect one restart after its version.
-- A version from before a `monad-disks join` or `replace` starts with the data unmounted, as it
-  does not open the new disk (inferred): it blocks the first server until increment 4 tries it.
