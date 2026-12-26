@@ -34,17 +34,17 @@ LEFT_OUT = (
 MODULES = ("monados/installer/program", "monados/modules/disks/program")
 OTHERS = ("armorer", "monados/claude_docs/reports/a/source")
 BUILDS = (
-    "installer",
     "monad-disks",
+    "test-seal",
+    "installer",
     "monad-guard",
+    "test-installer-answers",
     "test-disk-readable",
+    "test-ssh-key",
+    "test-secrets-key",
     "test-disks-arrays",
     "test-disks-cards",
-    "test-installer-answers",
     "test-scrub-cancel",
-    "test-seal",
-    "test-secrets-key",
-    "test-ssh-key",
     "test-users-password",
 )
 AT_ONCE = 4
@@ -99,7 +99,7 @@ class Trial(unittest.TestCase):
 """
 
 
-class Unit(unittest.TestCase):
+class Trial(unittest.TestCase):
     def setUp(self) -> None:
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -191,6 +191,8 @@ class Unit(unittest.TestCase):
         self.assertEqual(first, "inputs")
         return sorted(parts)
 
+
+class Unit(Trial):
     def test_every_part_runs_once(self) -> None:
         self.assertEqual(self.ends(0, set()), sorted(PARTS))
         flake = f"git+file://{self.repo}?dir=monados&shallow=1"
@@ -246,6 +248,9 @@ echo -1 >>'{at}'
             stderr=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
         )
+        self.addCleanup(running.wait, 20)
+        self.addCleanup(running.terminate)
+        self.addCleanup(running.send_signal, signal.SIGCONT)
         self.within(20, lambda: len(at.read_text().split()) == AT_ONCE)
         running.send_signal(signal.SIGSTOP)
         go.touch()
@@ -254,6 +259,22 @@ echo -1 >>'{at}'
         self.assertEqual(running.wait(timeout=30), 0)
         steps = map(int, at.read_text().split())
         self.assertEqual(max(itertools.accumulate(steps)), AT_ONCE)
+
+    def test_the_longest_build_starts_first(self) -> None:
+        ran = self.work / "ran"
+        (self.work / "during").write_text(
+            f"""case $part in
+  nix-unit/* | {MODULES[-1]})
+    timeout 20 bash -c "until grep -qx '{BUILDS[-1]}' '{ran}'; do
+      sleep 0.05
+    done" || exit 1
+    ;;
+esac
+"""
+        )
+        self.ends(0, set())
+        builds = [part for part in ran.read_text().split() if part in BUILDS]
+        self.assertEqual(builds, list(BUILDS))
 
     def test_each_part_is_told_as_it_ends(self) -> None:
         said = self.work / "said"
@@ -341,6 +362,8 @@ wait
                     stderr=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                 )
+                self.addCleanup(running.wait, 20)
+                self.addCleanup(running.terminate)
                 self.within(
                     20, lambda: len(pids.read_text().split()) == 2 * AT_ONCE
                 )
@@ -378,6 +401,8 @@ fi
             stdout=subprocess.PIPE,
             text=True,
         )
+        self.addCleanup(running.wait, 20)
+        self.addCleanup(running.terminate)
         self.within(20, lambda: len(at.read_text().split()) == AT_ONCE)
         running.send_signal(signal.SIGTERM)
         said, _ = running.communicate(timeout=20)

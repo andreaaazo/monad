@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Unit tests
 
 - `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
-  TOML's and those of `../tools/maps/`, builds what `BUILDS` lists, runs nix-unit
+  TOML's and those of `../tools/maps/`, builds `BUILDS`, by hand longest first, runs nix-unit
   on `lib.tests`, four parts at once (ADR 0114), Go tests shuffled.
 - A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).

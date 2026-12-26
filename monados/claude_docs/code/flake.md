@@ -87,4 +87,6 @@ composition root; with them, how every Nix that does work is the pinned one.
 
 ## Open points
 
-- None.
+- The flake takes the whole monorepo, 243 MB, 217 of them `armorer/.ai-docs`: an evaluation of
+  an unsaved tree copies it, and the ISO carries it. `export-ignore` in `.gitattributes` with
+  `exportIgnore=1` in the address leaves 19 (trial, nix 2.34.3): a design first.
