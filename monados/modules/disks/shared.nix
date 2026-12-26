@@ -2,8 +2,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, aes }:
+{
+  lib,
+  aes,
+  pkgs,
+}:
 let
+  readable = devices: ''
+    ${lib.getExe (pkgs.callPackage ./readable.nix { })} ${devices}
+  '';
+
+  readsFirst = readable ''"$device"'';
+
   hardened = [
     "nosuid"
     "nodev"
@@ -16,7 +26,12 @@ let
     ++ lib.optional (disk.type == "hdd") "autodefrag";
 in
 {
-  inherit hardened btrfs;
+  inherit
+    hardened
+    btrfs
+    readable
+    readsFirst
+    ;
 
   bootSize = 4 * 1024;
 
@@ -35,10 +50,15 @@ in
       disk,
       battery,
       content,
+      prepare ? "",
     }:
     {
       type = "luks";
-      inherit name content;
+      inherit name;
+      preCreateHook = readsFirst + prepare;
+      content = lib.mapNullable (
+        held: { preCreateHook = readsFirst; } // held
+      ) content;
       extraFormatArgs =
         lib.optionals (!aes) [
           "--cipher"
