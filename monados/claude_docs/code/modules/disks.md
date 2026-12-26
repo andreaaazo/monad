@@ -98,7 +98,7 @@ What the layouts share, and the one of a workstation. Its parts:
 
 ## The tests of the server
 
-- VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
+- VM tests, two in `pieces`: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare, one unread; `grown.nix`: a third, replaced, each
   cut; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
   `halves.nix`, `spares.nix`. How they fill a btrfs, and what timing would decide there: `disks/room.md`.

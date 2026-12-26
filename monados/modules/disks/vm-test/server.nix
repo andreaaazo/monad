@@ -2,7 +2,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  choose,
+  config,
+  lib,
+  slices,
+  ...
+}:
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
@@ -30,6 +36,10 @@ let
 in
 {
   name = "disks-server";
+  passthru.pieces = {
+    disks-corrupted = "corrupted(installer, monados, scripts, stick)";
+    disks-server = "replaced(installer, monados, (renewed, deployed), scripts, stick)";
+  };
 
   globalTimeout = 15 * 60;
 
@@ -44,15 +54,12 @@ in
 
   testScript = { nodes, ... }: ''
     ${builtins.readFile ./server.py}
-    replaced(
-        installer,
-        monados,
-        (renewed, "${nodes.renewed.system.build.toplevel}"),
-        (
-            "${nodes.monados.system.build.diskoScript}",
-            "${nodes.monados.system.build.formatScript}",
-        ),
-        "${servers.stick}",
+    scripts = (
+        "${nodes.monados.system.build.diskoScript}",
+        "${nodes.monados.system.build.formatScript}",
     )
+    deployed = "${nodes.renewed.system.build.toplevel}"
+    stick = "${servers.stick}"
+    ${choose config}
   '';
 }

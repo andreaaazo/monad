@@ -561,9 +561,9 @@ def blank_disk_back(
     machine.shutdown()
 
 
-def servers(
+def installed(
     installer: QemuMachine, machine: QemuMachine, server: Server
-) -> None:
+) -> tuple[Path, str]:
     keys, recovery = install_server(installer, server)
     keep(installer.state_dir, machine.state_dir)
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
@@ -577,7 +577,18 @@ def servers(
     machine.shutdown()
     kept = machine.state_dir / "kept"
     keep(machine.state_dir, kept)
+    return kept, recovery
+
+
+def alone(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:
+    kept, _ = installed(installer, machine, server)
     start_from_each_disk(machine, server, kept)
+
+
+def servers(
+    installer: QemuMachine, machine: QemuMachine, server: Server
+) -> None:
+    kept, recovery = installed(installer, machine, server)
     update_without_a_disk(machine, server, kept)
     old_disk_back(machine, server)
     blank_disk_back(machine, server, recovery)
@@ -756,16 +767,22 @@ def starts(
     expect(machine, server, (version, True), moment)
 
 
-def running(
+def first_started(
     installer: QemuMachine, machine: QemuMachine, server: Server
-) -> None:
+) -> str:
     keys, _ = install_server(installer, server)
     keep(installer.state_dir, machine.state_dir)
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
     starts(machine, server, "first", "a server just installed")
-    third = machine.succeed(
+    return machine.succeed(
         f"readlink --canonicalize {server.first}/specialisation/third"
     ).strip()
+
+
+def running(
+    installer: QemuMachine, machine: QemuMachine, server: Server
+) -> None:
+    third = first_started(installer, machine, server)
     refused(machine, server.second, f"{server.first} runs, not")
     machine.succeed(
         f"test $(readlink /run/current-system) = {server.first}",
@@ -787,6 +804,14 @@ def running(
     switch(machine, third, "test")
     machine.crash()
     starts(machine, server, "second", "the power cut in a test")
+
+
+def hung(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:
+    third = first_started(installer, machine, server)
+    switch(machine, server.second, "test")
+    machine.succeed(WRITES.format(server.second))
+    machine.shutdown()
+    starts(machine, server, "second", "a version just written")
 
     machine.succeed(
         f"systemd-run {third}/bin/switch-to-configuration test",

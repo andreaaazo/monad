@@ -18,7 +18,7 @@ is on with `monad.boot.server`.
 | `program/cmd/monad-guard/main.go` | what touches the machine: the start, the journal, the restart |
 | `program/cmd/monad-guard/guard.go` | the rule, on a folder that stands for `/proc` |
 | `mirror.sh` | `/run/monad-boot/kept`, each version a disk took since the start; who may write one: `confirm.md` |
-| `vm-test/running.nix` | `test:slice`: `update-running` |
+| `vm-test/running.nix` | `test:slice`: `update-running`, `update-hung` |
 
 ## How it starts
 
@@ -58,8 +58,8 @@ is on with `monad.boot.server`.
 - `test-seal`: the archive, after the initrd; `kept` after a switch, with a disk out, with none.
 - `update-running`, with 1 minute: a version written stays; one with no `monad.boot`, only
   tested, goes back to the last written, once a slow service stopped; that one, with a
-  failed service, stays; a power cut in a test; a test that hangs; a version before that
-  does not start: one restart, then it stays stopped.
+  failed service, stays; a power cut in a test. `update-hung`: a test that hangs; a version
+  before that does not start: one restart, then it stays stopped.
 - By hand: no console, with and without `/dev/null`; a PID 1 that ignores the request, with
   `patience` cut to 20 seconds: forced.
 
