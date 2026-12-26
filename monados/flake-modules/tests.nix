@@ -19,6 +19,7 @@
   perSystem = { pkgs, ... }: {
     packages = {
       monad-disks = pkgs.callPackage ../modules/disks/program { };
+      monad-guard = pkgs.callPackage ../modules/boot/program { };
       test-disk-readable = import ../modules/disks/readable-test.nix {
         inherit lib pkgs;
         inherit (config.flake.nixosConfigurations.lando.config.system.build)

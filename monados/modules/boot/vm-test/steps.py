@@ -4,6 +4,7 @@
 
 import re
 import shutil
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -43,6 +44,8 @@ SSH = (
 )
 
 PROFILE = "/nix/var/nix/profiles/system"
+HUNG = "a switch did not end"
+UNWRITTEN = "{} runs, and no switch wrote it on a disk"
 
 
 @dataclass(frozen=True)
@@ -702,3 +705,79 @@ def parts(
     reach(changed, client, server)
     stop_and_choose(changed, server)
     restart_before_the_unlock(machine)
+
+
+def switch(machine: QemuMachine, version: str, *actions: str) -> None:
+    for action in actions:
+        machine.succeed(f"{version}/bin/switch-to-configuration {action}")
+
+
+def stays(machine: QemuMachine, version: str) -> None:
+    starts = machine.get_console_log().count("GNU GRUB")
+    time.sleep(80)
+    if machine.get_console_log().count("GNU GRUB") != starts:
+        message = f"the server restarted, with {version} to keep"
+        raise AssertionError(message)
+
+
+def warned(machine: QemuMachine, why: str) -> None:
+    machine.wait_for_console_text(
+        re.escape(f"{why} in 1m0s: the server restarts into the newest"),
+        timeout=90,
+    )
+    machine.connected = False
+
+
+def goes_back(machine: QemuMachine, server: Server, why: str) -> None:
+    warned(machine, why)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("second", True), why)
+    journal = "journalctl --quiet --identifier=monad-guard"
+    machine.succeed(
+        f"{journal} --boot=-1 --grep '{why} in 1m0s'",
+        f"{journal} --boot --grep 'started {server.second} and stays on it'",
+    )
+
+
+def running(
+    installer: QemuMachine, machine: QemuMachine, server: Server
+) -> None:
+    keys, _ = install_server(installer, server)
+    keep(installer.state_dir, machine.state_dir)
+    shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("first", True), "a server just installed")
+    third = machine.succeed(
+        f"readlink --canonicalize {server.first}/specialisation/third"
+    ).strip()
+    switch(machine, server.second, "test", "boot")
+    stays(machine, server.second)
+
+    machine.succeed("touch /persist/fault")
+    switch(machine, third, "test")
+    goes_back(machine, server, UNWRITTEN.format(third))
+    machine.succeed("test -e /persist/stopped", "systemctl is-failed broken")
+    stays(machine, server.second)
+
+    machine.succeed("rm /persist/fault")
+    switch(machine, third, "test")
+    machine.crash()
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("second", True), "the power cut in a test")
+
+    machine.succeed(
+        f"systemd-run {third}/bin/switch-to-configuration test",
+        "until [ $(systemctl is-active slow) = activating ]; do sleep .1; done",
+        "pkill --signal STOP --full switch-to-configuration",
+    )
+    goes_back(machine, server, HUNG)
+
+    lost = Path(server.second).name
+    machine.succeed(f"mknod /nix/.rw-store/upper/{lost} c 0 0", "sync")
+    switch(machine, server.first, "test")
+    warned(machine, UNWRITTEN.format(server.first))
+    machine.wait_for_console_text("a monadOS with another number", timeout=90)
+    stays(machine, server.second)
+    machine.crash()

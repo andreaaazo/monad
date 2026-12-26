@@ -41,6 +41,7 @@ readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 readonly -a BUILDS=(
   'installer: it does not build, or its tests failed'
   'monad-disks: it does not build, or its tests failed'
+  'monad-guard: it does not build, or its tests failed'
   'test-disk-readable: a disk that does not read passes for a blank one'
   'test-disks-arrays: a start gives mdadm a disk with no place, which may come back with old blocks'
   'test-disks-cards: a server does not start from the disks of a card of this kernel'
@@ -157,6 +158,7 @@ made, encrypts the secrets for their readers and is recovered, what monad-disks
 says of the disks of a server and does to join or to replace one, that a disk
 that does not read is not taken for blank, which commit is released, how long CI
 waits for a result to merge, and what both write on GitHub, a false one, and
+when the guard of a server restarts it, and that it does once, and
 what the benchmark of the disks of a server counts as lost, and that each script
 whose fault shows nowhere refuses what it must. No machine is built.
 

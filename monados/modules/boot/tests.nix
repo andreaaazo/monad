@@ -163,6 +163,41 @@ in
     };
   };
 
+  testGivesEachVersionOfAServerItsGuard = {
+    expr =
+      let
+        inherit ((machine (server { })).config.boot) bootspec kernelParams;
+      in
+      {
+        archive =
+          lib.hasSuffix "-monad-guard/initrd"
+            bootspec.extensions."org.monados.boot.v1".guard;
+        minutes = lib.filter (lib.hasPrefix "monad.minutes=") kernelParams;
+      };
+    expected = {
+      archive = true;
+      minutes = [ "monad.minutes=10" ];
+    };
+  };
+
+  testRefusesMinutesTheGuardDoesNotRead = {
+    expr = lib.genAttrs [ "0" "1" "65535" "65536" ] (
+      minutes:
+      let
+        set = machine (server {
+          monad.boot.server.minutes = lib.toInt minutes;
+        });
+      in
+      (builtins.tryEval set.config.monad.boot.server.minutes).success
+    );
+    expected = {
+      "0" = false;
+      "1" = true;
+      "65535" = true;
+      "65536" = false;
+    };
+  };
+
   testLeavesTheStartOfAServerAloneWhileOff = {
     expr =
       let
@@ -173,11 +208,13 @@ in
       in
       {
         external = off.boot.loader.external.enable;
+        guarded = off.boot.bootspec.extensions ? "org.monados.boot.v1";
         timeout = off.boot.loader.timeout == 30;
         versions = off.monad.boot.versions == 2;
       };
     expected = {
       external = false;
+      guarded = false;
       timeout = false;
       versions = false;
     };

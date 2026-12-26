@@ -36,6 +36,7 @@ OTHERS = ("armorer", "monados/claude_docs/reports/a/source")
 BUILDS = (
     "installer",
     "monad-disks",
+    "monad-guard",
     "test-disk-readable",
     "test-disks-arrays",
     "test-disks-cards",
