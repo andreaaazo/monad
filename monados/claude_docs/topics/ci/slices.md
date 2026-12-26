@@ -27,6 +27,8 @@ same tests after the merge: `claude_docs/topics/release.md`, "monadOS".
 - `changed` is a JSON boolean: in an `if`, the string `"false"` is true.
 - Both jobs read no cache and install no tool of a module, as those of monadOS (ADR 0057):
   they use only `task` and Nix.
+- A pull request that changes a slice waits 13.4 minutes at the median, 15.3 at p90 (47 runs of
+  24 and 25 December 2026).
 - A commit whose tests do not evaluate fails the list with 65, and is never read as
   "nothing changed". The Nix of the pull request evaluates it: when a newer Nix refuses the
   old code, a pull request that repairs the code goes first.
@@ -38,9 +40,9 @@ same tests after the merge: `claude_docs/topics/release.md`, "monadOS".
 
 ## Open points
 
-- Not yet seen on GitHub: the two jobs, and the 14 minutes a changed slice should take. The
-  pull request that adds them changes no slice, so the first one that does shows them; nor
-  does a change of `scripts/test/slice` alone run them.
+- VM (hosts) comes before the merge too, for a host a pull request changes (ADR 0127), not built
+  yet.
+- A change of `scripts/test/slice` alone runs no test of a slice before the merge.
 - No test breaks the last loop of `scripts/test/slice` and `scripts/test/host`, which makes
   a red machine a red job: it needs KVM, which the job Test does not open.
 - A pull request that renames the output `test-slice` fails the list, since `main` lacks the

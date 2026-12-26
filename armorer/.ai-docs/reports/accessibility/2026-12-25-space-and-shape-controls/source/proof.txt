@@ -1,0 +1,109 @@
+ok    light 1x Plain rest is 1@0 1@0
+ok    light 1x Plain hover is 2@0 2@0
+ok    light 1x Plain focus is 2@-4 + 1@0 2@-4 + 1@0
+ok    light 1x Plain pressed is 2@0 + 2@4 2@0 + 2@4
+ok    light 1x Off rest is 1@0 dashed 1@0 dashed
+ok    light 1x Full rest is none none
+ok    light 1x Full focus is 2@-4 2@-4
+ok    light 1x Full pressed is 2@2 2@2
+ok    light 1x Wrong rest is 2@0 2@0
+ok    light 1x First rest is 1@0 1@0
+ok    light 1x Second rest is 6@0 6@0
+ok    light 1x Deep hover is 2@0 2@0
+ok    light 1x Plain rest contrast is (58.9, 64.8) 58.9 64.8
+ok    light 1x Plain hover contrast is (96.8, 102.8) 96.8 102.8
+ok    light 1.5x Plain rest is 0.67@0 0.67@0
+ok    light 1.5x Plain hover is 2@0 2@0
+ok    light 1.5x Plain focus is 2@-4 + 0.67@0 2@-4 + 0.67@0
+ok    light 1.5x Plain pressed is 2@0 + 2@4 2@0 + 2@4
+ok    light 1.5x Off rest is 0.67@0 dashed 0.67@0 dashed
+ok    light 1.5x Full rest is none none
+ok    light 1.5x Full focus is 2@-4 2@-4
+ok    light 1.5x Full pressed is 2@2 2@2
+ok    light 1.5x Wrong rest is 2@0 2@0
+ok    light 1.5x First rest is 0.67@0 0.67@0
+ok    light 1.5x Second rest is 6@0 6@0
+ok    light 1.5x Deep hover is 2@0 2@0
+ok    light 1.5x Plain rest contrast is (58.9, 64.8) 58.9 64.8
+ok    light 1.5x Plain hover contrast is (96.8, 102.8) 96.8 102.8
+ok    light 2x Plain rest is 1@0 1@0
+ok    light 2x Plain hover is 2@0 2@0
+ok    light 2x Plain focus is 2@-4 + 1@0 2@-4 + 1@0
+ok    light 2x Plain pressed is 2@0 + 2@4 2@0 + 2@4
+ok    light 2x Off rest is 1@0 dashed 1@0 dashed
+ok    light 2x Full rest is none none
+ok    light 2x Full focus is 2@-4 2@-4
+ok    light 2x Full pressed is 2@2 2@2
+ok    light 2x Wrong rest is 2@0 2@0
+ok    light 2x First rest is 1@0 1@0
+ok    light 2x Second rest is 6@0 6@0
+ok    light 2x Deep hover is 2@0 2@0
+ok    light 2x Plain rest contrast is (58.9, 64.8) 58.9 64.8
+ok    light 2x Plain hover contrast is (96.8, 102.8) 96.8 102.8
+ok    dark 1x Plain rest is 1@0 1@0
+ok    dark 1x Plain hover is 2@0 2@0
+ok    dark 1x Plain focus is 2@-4 + 1@0 2@-4 + 1@0
+ok    dark 1x Plain pressed is 2@0 + 2@4 2@0 + 2@4
+ok    dark 1x Off rest is 1@0 dashed 1@0 dashed
+ok    dark 1x Full rest is none none
+ok    dark 1x Full focus is 2@-4 2@-4
+ok    dark 1x Full pressed is 2@2 2@2
+ok    dark 1x Wrong rest is 2@0 2@0
+ok    dark 1x First rest is 1@0 1@0
+ok    dark 1x Second rest is 6@0 6@0
+ok    dark 1x Deep hover is 2@0 2@0
+ok    dark 1x Plain rest contrast is (-49.1, -47.8) -49.1 -47.8
+ok    dark 1x Plain hover contrast is (-96.0, -94.7) -96.0 -94.7
+ok    dark 1.5x Plain rest is 0.67@0 0.67@0
+ok    dark 1.5x Plain hover is 2@0 2@0
+ok    dark 1.5x Plain focus is 2@-4 + 0.67@0 2@-4 + 0.67@0
+ok    dark 1.5x Plain pressed is 2@0 + 2@4 2@0 + 2@4
+ok    dark 1.5x Off rest is 0.67@0 dashed 0.67@0 dashed
+ok    dark 1.5x Full rest is none none
+ok    dark 1.5x Full focus is 2@-4 2@-4
+ok    dark 1.5x Full pressed is 2@2 2@2
+ok    dark 1.5x Wrong rest is 2@0 2@0
+ok    dark 1.5x First rest is 0.67@0 0.67@0
+ok    dark 1.5x Second rest is 6@0 6@0
+ok    dark 1.5x Deep hover is 2@0 2@0
+ok    dark 1.5x Plain rest contrast is (-49.1, -47.8) -49.1 -47.8
+ok    dark 1.5x Plain hover contrast is (-96.0, -94.7) -96.0 -94.7
+ok    dark 2x Plain rest is 1@0 1@0
+ok    dark 2x Plain hover is 2@0 2@0
+ok    dark 2x Plain focus is 2@-4 + 1@0 2@-4 + 1@0
+ok    dark 2x Plain pressed is 2@0 + 2@4 2@0 + 2@4
+ok    dark 2x Off rest is 1@0 dashed 1@0 dashed
+ok    dark 2x Full rest is none none
+ok    dark 2x Full focus is 2@-4 2@-4
+ok    dark 2x Full pressed is 2@2 2@2
+ok    dark 2x Wrong rest is 2@0 2@0
+ok    dark 2x First rest is 1@0 1@0
+ok    dark 2x Second rest is 6@0 6@0
+ok    dark 2x Deep hover is 2@0 2@0
+ok    dark 2x Plain rest contrast is (-49.1, -47.8) -49.1 -47.8
+ok    dark 2x Plain hover contrast is (-96.0, -94.7) -96.0 -94.7
+ok    alike shows as pressed-is-hover button at.btn plain; button at.btn.deep plain; button btn plain
+ok    bare-cover shows as cover-under-45 both #menu; menu #menu
+ok    blanked shows as blanked both
+ok    choice-lost shows as state-lost radio plain hover | radio selected hover; radio plain pressed | radio selected pressed
+ok    clip shows as clipped button at.btn plain focus+hover+pressed; button at.btn plain focus+pressed; button at.btn plain pressed; button at.btn.d
+ok    cut shows as cut menu
+ok    edgeless shows as no-edge button at.btn plain; button at.btn.deep plain; button at.btn.full plain; button btn plain
+ok    faint shows as edge-under-45 button at.btn plain; button at.btn.deep plain; button at.rail plain; button at.small plain; button btn plain; field at.i
+ok    focus-lost shows as focus-lost button at.btn plain focus+hover; button at.btn plain focus+hover+pressed; button at.btn.deep plain focus+hover; button a
+ok    ground shows as hover-hue-only button at.btn plain; button at.btn.deep plain; button btn plain
+ok    hue shows as states-alike field plain rest | field error rest
+ok    moved shows as shift button btn plain focus+hover; button btn plain focus+hover+pressed; button btn plain focus+pressed; button btn plain hov
+ok    ringless shows as focus-silent button at.btn plain; button at.btn.deep plain; button at.btn.full plain; button at.rail plain; button at.small plain; bu
+ok    shadow shows as cover-under-45 both #menu; menu #menu
+ok    shift shows as shift button at.btn plain focus+hover; button at.btn plain focus+hover+pressed; button at.btn plain hover; button at.btn plain
+ok    slow shows as moves button at.btn plain focus+hover; button at.btn plain focus+hover+pressed; button at.btn plain focus+pressed; button at.b
+ok    state-lost shows as state-lost field plain hover | field error hover; field plain pressed | field error pressed
+ok    target shows as target-under24Crowded 1440x900
+ok    twins shows as cover-twins both ['#dialog', '#menu']
+ok    unmarked shows as states-alike tab selected rest | tab plain rest
+ok    words shows as states-same-form button plain rest | button disabled rest
+ok    a sound page raises no false alarm
+ok    a line drawn as a shadow reads as a line
+ok    half a pixel reads as half a pixel at 2x 0.5@0
+0 wrong

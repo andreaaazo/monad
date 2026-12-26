@@ -1,0 +1,245 @@
+{
+  "blueprint": {
+    "d": {
+      "bd": "0px none rgb(28, 33, 39)",
+      "bf": "",
+      "bg": "rgb(246, 247, 249)",
+      "ol": "",
+      "pb": " | ",
+      "r": "4px",
+      "sh": "rgba(17, 20, 24, 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px"
+    },
+    "page": "rgba(0, 0, 0, 0)",
+    "v": {
+      "bd": "0px none rgb(28, 33, 39)",
+      "bf": "",
+      "bg": "color(srgb 0.0666667 0.0784314 0.0941176 / 0.7)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  },
+  "carbon": {
+    "d": {
+      "bd": "1px solid rgb(198, 198, 198)",
+      "bf": "",
+      "bg": "rgb(244, 244, 244)",
+      "ol": "3px solid rgba(0, 0, 0, 0)",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "m": {
+      "bd": "0px none rgb(22, 22, 22)",
+      "bf": "",
+      "bg": "rgb(244, 244, 244)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.3) 0px 2px 6px 0px"
+    },
+    "page": "rgb(255, 255, 255)",
+    "v": {
+      "bd": "0px none rgb(22, 22, 22)",
+      "bf": "",
+      "bg": "rgba(0, 0, 0, 0.6)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  },
+  "gitlab": {
+    "d": {
+      "bd": "0px solid rgba(5, 4, 8, 0.2)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "16px",
+      "sh": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(5, 5, 6, 0.16) 0px 0px 2px 0px, rgba(5, 5, 6, 0.16) 0px 0px 2px 0px, rgba(5, 5, 6, 0.16) 0px 4px 12px 0px"
+    },
+    "page": "rgb(255, 255, 255)",
+    "wrap": ""
+  },
+  "patternfly": {
+    "d": {
+      "bd": "0px solid rgba(255, 255, 255, 0)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "24px",
+      "sh": "rgba(41, 41, 41, 0.15) 0px 10px 20px 0px"
+    },
+    "m": {
+      "bd": "0px solid rgba(255, 255, 255, 0)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "10px",
+      "sh": "rgba(41, 41, 41, 0.15) 0px 4px 10px 0px"
+    },
+    "page": "rgba(0, 0, 0, 0)",
+    "v": {
+      "bd": "0px none rgb(21, 21, 21)",
+      "bf": "",
+      "bg": "rgba(21, 21, 21, 0.4)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  },
+  "radix": {
+    "d": {
+      "bd": "0px none rgb(28, 32, 36)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "12px",
+      "sh": "oklab(0.834355 -0.000572754 -0.0182446 / 0.294118) 0px 0px 0px 1px, rgba(0, 0, 0, 0.15) 0px 12px 60px 0px, rgba(0, 0, 85, 0.024) 0px 16px 64px 0px, rgba(0, 6, 46, 0.196) 0px 16px 36px -20px"
+    },
+    "m": {
+      "bd": "0px none rgb(28, 32, 36)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "8px",
+      "sh": "oklab(0.834355 -0.000572754 -0.0182446 / 0.294118) 0px 0px 0px 1px, rgba(0, 0, 0, 0.15) 0px 12px 60px 0px, rgba(0, 9, 50, 0.12) 0px 12px 32px -16px"
+    },
+    "page": "rgba(0, 0, 0, 0)",
+    "v": {
+      "bd": "0px none rgb(28, 32, 36)",
+      "bf": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "ol": "",
+      "pb": "rgba(0, 0, 0, 0.4) none 0px rgb(28, 32, 36) | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": "rgba(0, 0, 0, 0)"
+  },
+  "salt": {
+    "d": {
+      "bd": "1px solid rgb(206, 210, 217)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.2) 0px 6px 10px 0px"
+    },
+    "m": {
+      "bd": "1px solid rgb(21, 92, 147)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.2) 0px 6px 10px 0px"
+    },
+    "page": "rgba(0, 0, 0, 0)",
+    "v": {
+      "bd": "0px none rgb(22, 22, 22)",
+      "bf": "",
+      "bg": "rgba(255, 255, 255, 0.65)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": "rgba(0, 0, 0, 0)"
+  },
+  "slds": {
+    "d": {
+      "bd": "0px none rgb(24, 24, 24)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.16) 0px 2px 3px 0px"
+    },
+    "m": {
+      "bd": "1px solid rgb(116, 116, 116)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "4px",
+      "sh": "rgba(0, 0, 0, 0.16) 0px 2px 3px 0px"
+    },
+    "page": "rgba(0, 0, 0, 0)",
+    "v": {
+      "bd": "0px none rgb(24, 24, 24)",
+      "bf": "",
+      "bg": "rgba(24, 24, 24, 0.5)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  },
+  "uswds": {
+    "d": {
+      "bd": "0px none rgb(27, 27, 27)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "8px",
+      "sh": "none"
+    },
+    "page": "rgb(255, 255, 255)",
+    "v": {
+      "bd": "0px none rgb(27, 27, 27)",
+      "bf": "",
+      "bg": "rgba(0, 0, 0, 0.7)",
+      "ol": "",
+      "pb": "rgba(0, 0, 0, 0) none 0px rgb(27, 27, 27) | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  },
+  "vanilla": {
+    "d": {
+      "bd": "0px none rgb(0, 0, 0)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.15) 0px 1px 1px 0px, rgba(0, 0, 0, 0.15) 0px 2px 2px -1px, rgba(0, 0, 0, 0.2) 0px 0px 3px 0px"
+    },
+    "m": {
+      "bd": "0px none rgb(0, 0, 0)",
+      "bf": "",
+      "bg": "rgb(255, 255, 255)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.15) 0px 1px 1px 0px, rgba(0, 0, 0, 0.15) 0px 2px 2px -1px, rgba(0, 0, 0, 0.2) 0px 0px 3px 0px"
+    },
+    "page": "rgb(255, 255, 255)",
+    "v": {
+      "bd": "0px none rgb(0, 0, 0)",
+      "bf": "",
+      "bg": "rgba(17, 17, 17, 0.85)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  }
+}

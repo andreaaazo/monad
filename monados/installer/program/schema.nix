@@ -4,6 +4,8 @@
 
 { lib }:
 let
+  notYet = [ "server" ];
+
   group =
     options:
     lib.mapAttrs (_: field) (
@@ -11,6 +13,7 @@ let
         "_module"
         "facter"
         "name"
+        "placeholder"
         "recipient"
       ]
     );
@@ -38,7 +41,8 @@ let
     else if type.name == "attrTag" then
       {
         kind = "variant";
-        fields = lib.mapAttrs (_: field) type.functor.payload.tags;
+        fields = lib.mapAttrs (_: field) (removeAttrs type.functor.payload.tags notYet);
+        notYet = lib.filter (tag: type.functor.payload.tags ? ${tag}) notYet;
       }
     else if type.name == "nullOr" then
       element // { optional = true; }

@@ -1,0 +1,219 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-context="product">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings of atlas</title>
+<link rel="stylesheet" href="../fixed/fonts.css">
+<link rel="stylesheet" href="../fixed/colour.css">
+<link rel="stylesheet" href="../fixed/reset.css">
+<link rel="stylesheet" href="../fixed/type.css">
+<link rel="stylesheet" href="../fixed/paint.css">
+<link rel="stylesheet" href="../fixed/marks.css">
+<script src="../fixed/signs.js"></script>
+<script src="../fixed/set.js"></script>
+<script src="../fixed/case.js"></script>
+<script src="../layers.js"></script>
+</head>
+<body data-case="settings" data-views="full saved found nothing" data-hold="{&quot;switch&quot;: &quot;#awake&quot;, &quot;segment&quot;: &quot;.seg-item:has(input:not(:checked, :disabled))&quot;, &quot;field&quot;: &quot;#keyboard-2&quot;, &quot;row&quot;: &quot;.list .row + .row&quot;, &quot;quiet&quot;: &quot;.list .row + .row .btn.quiet&quot;, &quot;item&quot;: &quot;#keyboard-more .item&quot;, &quot;branch&quot;: &quot;.nav .row&quot;}">
+<p class="example">Fictitious examples, made only to compare rules. Not the design of any product or component: every real design starts from its own problem.</p>
+<div class="page">
+<header class="top">
+<nav class="crumbs" aria-label="Where you are"><ol><li><a href="#">Machines</a></li><li><a href="#">atlas</a></li><li><span aria-current="page">Settings</span></li></ol></nav>
+<div class="search"><span class="icon" data-icon="search" aria-hidden="true"></span><input class="in" type="search" aria-label="Find a setting" placeholder="Find a setting" data-in-found='{"value": "wi-fi"}' data-in-nothing='{"value": "wallpaper"}'></div>
+</header>
+<main>
+<div class="opening">
+<h1 class="t-title">Settings of atlas</h1>
+<p>A workstation with a battery. Each change is written in the folder of the machine, and starts with the next version of the system.</p>
+</div>
+<div class="tools" role="region" aria-label="Changes not applied" data-when="full">
+<p class="t-label">4 changes not applied, 1 to correct</p>
+<div class="tool-group"><button class="btn first" type="button" aria-disabled="true" aria-describedby="apply-why" data-tip="apply-why"><span class="word">Apply</span></button><button class="btn" type="button" commandfor="review" command="show-modal"><span class="word">Review the changes</span></button><button class="btn quiet" type="button"><span class="word">Discard</span></button></div>
+</div>
+<div class="notice" data-state="success" role="status" data-when="saved" hidden><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">The 4 changes are applied.</span></span><p>The passphrase of the disk is asked with the new layout from the next start.</p><p class="acts"><button class="btn" type="button"><span class="word">Start it again now</span></button><button class="btn quiet" type="button"><span class="word">Go back to the version before</span></button></p></div>
+<div class="beside">
+<nav class="nav" aria-label="Parts of the settings" data-when="full saved"><ul>
+<li><a class="row" href="#sound-and-bluetooth"><span class="word">Sound and Bluetooth</span></a></li>
+<li><a class="row" href="#network"><span class="word">Network</span></a></li>
+<li><a class="row" href="#power"><span class="word">Power</span></a></li>
+<li><a class="row" href="#keyboards" aria-current="true"><span class="word">Keyboards</span><span class="note">1 to correct</span></a></li>
+<li><a class="row" href="#start"><span class="word">Start</span></a></li>
+<li><a class="row" href="#what-survives-a-restart"><span class="word">What survives a restart</span></a></li>
+<li><a class="row" href="#disks"><span class="word">Disks</span><span class="note">Read only</span></a></li>
+<li><a class="row" href="#upkeep"><span class="word">Upkeep</span></a></li>
+<li><a class="row" href="#this-machine"><span class="word">This machine</span></a></li>
+</ul></nav>
+<div class="panel" data-when="full saved">
+<section class="group" aria-labelledby="sound-and-bluetooth">
+<div class="group-head"><h2 class="t-heading" id="sound-and-bluetooth">Sound and Bluetooth</h2></div>
+<div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="audio-label">Sound</span><p class="help" id="audio-help">Cards, microphones and headphones, with volumes that survive a restart.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="audio" type="checkbox" role="switch" aria-labelledby="audio-label" aria-describedby="audio-help" checked><span class="word">On</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="audio-mode-label">What the sound card favours</span><p class="help" id="audio-mode-help">Fast keeps it awake after the first sound, so the next one starts at once. Saving lets it sleep after 5 seconds of silence.</p></div>
+<div class="setting-control"><div class="seg" role="radiogroup" aria-labelledby="audio-mode-label" aria-describedby="audio-mode-help"><label class="seg-item" data-control><input type="radio" name="audio-mode" checked><span class="word">Fast</span></label><label class="seg-item" data-control><input type="radio" name="audio-mode"><span class="word">Saving</span></label></div></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="bluetooth-label">Bluetooth</span><p class="help" id="bluetooth-help">Devices stay paired after a restart.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="bluetooth" type="checkbox" role="switch" aria-labelledby="bluetooth-label" aria-describedby="bluetooth-help" checked><span class="word">On</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="bluetooth-mode-label">How often it listens for a device that comes back</span><p class="help" id="bluetooth-mode-help">Fast listens every 0.16 seconds, Saving every 1.28. It changes at the next start.</p></div>
+<div class="setting-control"><div class="seg" role="radiogroup" aria-labelledby="bluetooth-mode-label" aria-describedby="bluetooth-mode-help"><label class="seg-item" data-control><input type="radio" name="bluetooth-mode"><span class="word">Fast</span></label><label class="seg-item" data-control><input type="radio" name="bluetooth-mode" checked><span class="word">Saving</span></label></div></div></div>
+</div>
+</section>
+<section class="group" aria-labelledby="network">
+<div class="group-head"><h2 class="t-heading" id="network">Network</h2></div>
+<div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="network-on-label">Network</span><p class="help" id="network-on-help">Wired and Wi-Fi, with names asked over TLS and a firewall with no open port.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="network-on" type="checkbox" role="switch" aria-labelledby="network-on-label" aria-describedby="network-on-help" checked><span class="word">On</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="wifi-label">What the Wi-Fi card favours</span><p class="help" id="wifi-help">Fast looks for a lost network at least every minute, Saving waits up to five.</p></div>
+<div class="setting-control"><div class="seg" role="radiogroup" aria-labelledby="wifi-label" aria-describedby="wifi-help"><label class="seg-item" data-control><input type="radio" name="wifi" checked><span class="word">Fast</span></label><label class="seg-item" data-control><input type="radio" name="wifi"><span class="word">Saving</span></label></div></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="ssh-label">Way in from another machine</span><p class="help" id="ssh-help">SSH on port 22, for one person and by key alone.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="ssh" type="checkbox" role="switch" aria-labelledby="ssh-label" aria-describedby="ssh-help"><span class="word">Off</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="clients-label">Who gets an answer</span><p class="help" id="clients-help">Off with the way in. Only machines on its own cable, or the Internet too.</p></div>
+<div class="setting-control"><div class="seg" role="radiogroup" aria-labelledby="clients-label" aria-describedby="clients-help"><label class="seg-item" data-control><input type="radio" name="clients" disabled><span class="word">Its cable</span></label><label class="seg-item" data-control><input type="radio" name="clients" checked disabled><span class="word">Anywhere</span></label></div></div></div>
+</div>
+</section>
+<section class="group" aria-labelledby="power">
+<div class="group-head"><h2 class="t-heading" id="power">Power</h2></div>
+<div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="power-on-label">Two profiles, by the charger</span><p class="help" id="power-on-help">Performance on mains, power saver on battery.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="power-on" type="checkbox" role="switch" aria-labelledby="power-on-label" aria-describedby="power-on-help" checked><span class="word">On</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="awake-label">Never sleep</span><p class="help" id="awake-help">Not for a lid, a key or a program.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="awake" type="checkbox" role="switch" aria-labelledby="awake-label" aria-describedby="awake-help"><span class="word">Off</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="hibernation-label">Hibernation</span><p class="help" id="hibernation-help">It adds a swap file twice as large as the memory. It shapes the disk at install, so it changes only with a new install.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="hibernation" type="checkbox" role="switch" aria-labelledby="hibernation-label" aria-describedby="hibernation-help" checked disabled><span class="word">On</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="graphics-label">Drivers of the graphics cards</span><p class="help" id="graphics-help">Free ones for every card, and the one of NVIDIA from the GTX 16 on.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="graphics" type="checkbox" role="switch" aria-labelledby="graphics-label" aria-describedby="graphics-help" checked><span class="word">On</span></label></div></div>
+</div>
+</section>
+<section class="group" aria-labelledby="keyboards">
+<div class="group-head"><h2 class="t-heading" id="keyboards">Keyboards</h2></div>
+<div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="layout-label">Layout of the machine</span><p class="help" id="layout-help">The same at the passphrase of the disk and at the login.</p></div>
+<div class="setting-control"><span class="choice"><select class="select" id="layout" aria-labelledby="layout-label" aria-describedby="layout-help"><option selected>Swiss German, ch</option><option>English, us</option><option>Italian, it</option><option>French, fr</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div></div>
+<div class="setting" data-width="full"><div class="setting-words"><span class="t-label" id="own-label">Keyboards with a layout of their own</span><p class="help">The desktop applies it whenever the keyboard connects, by USB or Bluetooth.</p></div>
+<div class="setting-control"><div class="table-wrap"><table aria-labelledby="own-label"><thead><tr><th scope="col">Name the desktop gives it</th><th scope="col">Layout</th><td></td></tr></thead><tbody>
+<tr data-menu="keyboard-more" data-example><td><input class="in" aria-label="Name of the keyboard 1" value="keychron-k3-pro-keyboard" spellcheck="false"></td><td><span class="choice"><select class="select" aria-label="Layout of the keyboard 1"><option>English, us</option><option>Swiss German, ch</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></td><td><button class="btn quiet" type="button" popovertarget="keyboard-more" aria-haspopup="menu" aria-label="More about the keyboard 1"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></td></tr>
+<tr data-menu="keyboard-more"><td><input class="in" id="keyboard-2" aria-label="Name of the keyboard 2" value="logitech-ergo-k860" spellcheck="false" data-in-full='{"value": "Logitech ERGO K860", "aria-invalid": "true", "aria-describedby": "keyboard-2-error"}'><p class="error" id="keyboard-2-error" data-when="full"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">The desktop gives no name with a capital letter or a space: logitech-ergo-k860.</span></p></td><td><span class="choice"><select class="select" aria-label="Layout of the keyboard 2"><option>Swiss German, ch</option><option>English, us</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></td><td><button class="btn quiet" type="button" popovertarget="keyboard-more" aria-haspopup="menu" aria-label="More about the keyboard 2"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></td></tr>
+</tbody></table></div><p class="acts"><button class="btn" type="button"><span class="word">Add a keyboard</span></button></p></div></div>
+</div>
+</section>
+<section class="group" aria-labelledby="start">
+<div class="group-head"><h2 class="t-heading" id="start">Start</h2></div>
+<div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="signed-label">Signed start</span><p class="help" id="signed-help">GRUB is signed with keys of this machine alone, and asks for the passphrase of the disk.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="signed" type="checkbox" role="switch" aria-labelledby="signed-label" aria-describedby="signed-help" checked disabled><span class="word">On</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="keys-label">Where its keys live</span><p class="help" id="keys-help">Readable by root only. The installer makes them.</p></div>
+<div class="setting-control"><input class="in" id="keys" value="/persist/keys/sbctl" readonly aria-labelledby="keys-label" aria-describedby="keys-help"></div></div>
+<div class="setting"><div class="setting-words"><label class="t-label" for="versions">Versions in the menu</label><p class="help" id="versions-help">How many versions of the system the start can choose from.</p></div><div class="setting-control"><div class="pair"><input class="in num" id="versions" inputmode="numeric" value="3" aria-describedby="versions-help"><span class="unit-word">versions</span></div></div></div>
+</div>
+</section>
+<section class="group" aria-labelledby="what-survives-a-restart">
+<div class="group-head"><h2 class="t-heading" id="what-survives-a-restart">What survives a restart</h2><p class="help">Everything else is empty again at each start.</p></div>
+<div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="persistence-label">Keep only what is listed</span><p class="help" id="persistence-help">The disks empty the system at every start, so this cannot be off.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="persistence" type="checkbox" role="switch" aria-labelledby="persistence-label" aria-describedby="persistence-help" checked disabled><span class="word">On</span></label></div></div>
+<div class="setting" data-width="full"><div class="setting-words"><span class="t-label" id="kept-label">Directories kept</span></div><div class="setting-control"><ul class="list" aria-labelledby="kept-label">
+<li class="row" data-menu="kept-more"><code class="word">/var/lib/iwd</code><button class="btn quiet" type="button" popovertarget="kept-more" aria-haspopup="menu" aria-label="More about /var/lib/iwd"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></li>
+<li class="row" data-menu="kept-more"><code class="word">/var/lib/bluetooth</code><button class="btn quiet" type="button" popovertarget="kept-more" aria-haspopup="menu" aria-label="More about /var/lib/bluetooth"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></li>
+<li class="row" data-menu="kept-more" data-example><code class="word">/var/lib/systemd/backlight</code><button class="btn quiet" type="button" popovertarget="kept-more" aria-haspopup="menu" aria-label="More about /var/lib/systemd/backlight"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></li>
+<li class="row" data-menu="kept-more"><code class="word">Documents</code><button class="btn quiet" type="button" popovertarget="kept-more" aria-haspopup="menu" aria-label="More about Documents"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></li>
+<li class="row" data-menu="kept-more"><code class="word">Pictures</code><button class="btn quiet" type="button" popovertarget="kept-more" aria-haspopup="menu" aria-label="More about Pictures"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></li>
+<li class="row" data-menu="kept-more"><code class="word">.local/share/keyrings</code><button class="btn quiet" type="button" popovertarget="kept-more" aria-haspopup="menu" aria-label="More about .local/share/keyrings"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></li>
+</ul><p class="acts"><button class="btn" type="button"><span class="word">Add a directory</span></button></p></div></div>
+</div>
+</section>
+<section class="group" aria-labelledby="disks">
+<div class="group-head"><h2 class="t-heading" id="disks">Disks</h2><p class="help">They were shaped at install. To change them, install again.</p></div>
+<div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="main-disk-label">System disk</span><p class="help" id="main-disk-help">NVMe. It holds the system, the games and the local models.</p></div>
+<div class="setting-control"><input class="in" id="main-disk" value="/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_EXAMPLE0001" readonly aria-labelledby="main-disk-label" aria-describedby="main-disk-help"></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="bulk-disk-label">Second disk</span><p class="help" id="bulk-disk-help">HDD. The start never waits for it.</p></div>
+<div class="setting-control"><input class="in" id="bulk-disk" value="/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_EXAMPLE0003" readonly aria-labelledby="bulk-disk-label" aria-describedby="bulk-disk-help"></div></div>
+</div>
+</section>
+<section class="group" aria-labelledby="upkeep">
+<div class="group-head"><h2 class="t-heading" id="upkeep">Upkeep</h2></div>
+<div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="cleanup-label">Weekly cleanup</span><p class="help" id="cleanup-help">It keeps the versions in the menu, and the recent ones.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="cleanup" type="checkbox" role="switch" aria-labelledby="cleanup-label" aria-describedby="cleanup-help" checked><span class="word">On</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="journal-label">Journal that survives a restart</span><p class="help" id="journal-help">1 GiB and 90 days at most.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="journal" type="checkbox" role="switch" aria-labelledby="journal-label" aria-describedby="journal-help"><span class="word">Off</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="memory-label">Compress idle memory</span><p class="help" id="memory-help">Before it goes to the swap file.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="memory" type="checkbox" role="switch" aria-labelledby="memory-label" aria-describedby="memory-help" checked><span class="word">On</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="release-label">First release</span><p class="help" id="release-help">It never changes, not even when the system does.</p></div>
+<div class="setting-control"><input class="in" id="release" value="27.05" readonly aria-labelledby="release-label" aria-describedby="release-help"></div></div>
+</div>
+</section>
+<section class="group" aria-labelledby="this-machine">
+<div class="group-head"><h2 class="t-heading" id="this-machine">This machine</h2><p class="help">What cannot be undone.</p></div>
+<div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="new-keys-label">New keys for the start</span><p class="help" id="new-keys-help">The old ones stop working at once, so the next start asks for the menu of the firmware.</p></div>
+<div class="setting-control"><button class="btn" type="button"><span class="word">Make new keys</span></button></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="forget-label">Forget this machine</span><p class="help" id="forget-help">Its folder leaves the repository, and its secrets are written again without its key.</p></div>
+<div class="setting-control"><button class="btn danger" type="button" commandfor="forget-machine" command="show-modal"><span class="word">Forget atlas</span></button></div></div>
+</div>
+</section>
+</div>
+<div class="panel" data-when="found" hidden>
+<p class="help" role="status">2 settings with “wi-fi”</p>
+<section class="group" aria-labelledby="found-network"><div class="group-head"><h2 class="t-heading" id="found-network">Network</h2></div><div class="settings">
+<div class="setting"><div class="setting-words"><span class="t-label" id="found-network-on-label">Network</span><p class="help" id="found-network-on-help">Wired and Wi-Fi, with names asked over TLS and a firewall with no open port.</p></div>
+<div class="setting-control"><label class="opt"><input class="switch" id="found-network-on" type="checkbox" role="switch" aria-labelledby="found-network-on-label" aria-describedby="found-network-on-help" checked><span class="word">On</span></label></div></div>
+<div class="setting"><div class="setting-words"><span class="t-label" id="found-wifi-label">What the Wi-Fi card favours</span><p class="help" id="found-wifi-help">Fast looks for a lost network at least every minute, Saving waits up to five.</p></div>
+<div class="setting-control"><div class="seg" role="radiogroup" aria-labelledby="found-wifi-label" aria-describedby="found-wifi-help"><label class="seg-item" data-control><input type="radio" name="found-wifi" checked><span class="word">Fast</span></label><label class="seg-item" data-control><input type="radio" name="found-wifi"><span class="word">Saving</span></label></div></div></div>
+</div></section>
+</div>
+<div class="empty" data-when="nothing" hidden><p class="t-strong">No setting has “wallpaper” in its name.</p><p>The desktop keeps what belongs to the person, and not to the machine.</p><p class="acts"><button class="btn first" type="button"><span class="word">Show every setting</span></button><button class="btn" type="button"><span class="word">Open the desktop</span></button></p></div>
+</div>
+</main>
+</div>
+<div class="tip" id="apply-why" popover="manual" role="tooltip" data-layer="1">Correct the name of the keyboard 2 first.</div>
+<div class="menu" id="keyboard-more" popover role="menu" aria-label="More about this keyboard" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Copy its name</span></button>
+<button class="item" type="button" role="menuitem" aria-disabled="true"><span class="word">Try its layout</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Remove the keyboard</span><kbd>Del</kbd></button>
+</div>
+<div class="menu" id="kept-more" popover role="menu" aria-label="More about this directory" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Copy its path</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Show how large it is</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Remove the directory</span><kbd>Del</kbd></button>
+</div>
+<div class="veil" data-for="review" hidden></div>
+<dialog class="dialog" id="review" aria-labelledby="review-title" data-layer="1" data-size="l" data-subject="keyboards">
+<div class="dialog-head"><h2 class="t-heading" id="review-title">Four changes in two files</h2><button class="btn quiet icon-only" type="button" commandfor="review" command="close"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="dialog-body">
+<pre tabindex="0"><code>hosts/atlas/host.nix
+-    audio = "saving";
++    audio = "fast";
+-    keyboard.layout = "us";
++    keyboard.layout = "ch";
+-    wifi = "saving";
++    wifi = "fast";
+
+people/operator/person.nix
++    "Logitech ERGO K860" = "ch";</code></pre>
+<fieldset class="opts"><legend class="t-label">When they start</legend>
+<label class="opt"><input class="ring" type="radio" name="when" checked><span class="word">Now, without a restart</span></label>
+<label class="opt"><input class="ring" type="radio" name="when"><span class="word">At the next start of the machine</span></label>
+</fieldset>
+</div>
+<div class="dialog-foot acts"><button class="btn first" type="button" disabled><span class="word">Apply</span></button><button class="btn" type="button" popovertarget="review-more" aria-haspopup="menu"><span class="word">Copy</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button><button class="btn" type="button" commandfor="review" command="close"><span class="word">Go back</span></button></div>
+<div class="menu" id="review-more" popover role="menu" aria-label="Copy" data-layer="2">
+<button class="item" type="button" role="menuitem"><span class="word">As a patch</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">As the whole file</span></button>
+</div>
+</dialog>
+<div class="veil" data-for="forget-machine" hidden></div>
+<dialog class="dialog" id="forget-machine" aria-labelledby="forget-title" data-layer="1" data-subject="this-machine">
+<div class="dialog-head"><h2 class="t-heading" id="forget-title">Forget atlas?</h2></div>
+<div class="dialog-body"><p>Its folder leaves the repository, and it can no longer read a secret. What is on its disks stays there.</p><div class="field"><label for="forget-name">Type the name of the machine</label><input class="in" id="forget-name" autocomplete="off" spellcheck="false"></div></div>
+<div class="dialog-foot acts"><button class="btn danger first" type="button" disabled><span class="word">Forget atlas</span></button><button class="btn" type="button" commandfor="forget-machine" command="close"><span class="word">Keep it</span></button></div>
+</dialog>
+</body>
+</html>

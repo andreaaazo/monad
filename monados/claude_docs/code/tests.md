@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `default.nix` | what builds a machine, or one per role; the list of `tests.nix`, by hand |
-| `host.nix`, `person.nix` | the example host, a workstation, and `alice` |
+| `host.nix`, `server.nix`, `person.nix` | a workstation, a server, and `alice` |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
@@ -35,24 +35,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
   TOML's and those of `../tools/maps/`, builds what `BUILDS` lists, runs nix-unit
-  on `lib.tests`, names each red; Go tests run shuffled.
+  on `lib.tests`, four parts at once (ADR 0114), Go tests shuffled.
 - A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).
 - That of `scripts/secrets/` types into its own terminal (ADR 0050).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
-- Three unit tests read a pinned source, TLP's, sbctl's and nixos-facter's, never a module
-  (the user decided, ADR 0017; the last, ADR 0107).
+- Four unit tests read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
+  (the user decided, ADR 0017, 0107).
 - A refusal is tested by its message.
-- A test covers a rule of ours, not what NixOS does, nor a setting word for word unless it
-  is a decision of the owner that breaks in silence (the user decided).
+- A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless a
+  decision of the owner that breaks in silence (the user decided).
 - Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
-  change; coverage, which no tool measures for Nix.
-- The machine comes from `tests/host.nix`, `tests/person.nix` and a report of the test, never
+  change; coverage, unmeasured for Nix.
+- The machine comes from `tests/{host,server,person}.nix` and a report of the test, never
   `hosts/` or `people/`.
-- With no `virtualisation` in the report the machine is neither: a real one gives `none`, a
-  virtual one `kvm` (the user decided).
-- `evaluate` returns the `type` of the toplevel: assertions, not a missing setting; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
+- With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,
+  `kvm` (the user decided).
+- `evaluate` returns the `type` of the toplevel: assertions only; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
 
 ## Tests in virtual machines
 
@@ -72,21 +72,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A shutdown soon after a first boot loses the `machine-id`: wait for
   `systemd-machine-id-commit.service`. A switch soon after the last session of a person
   fails: `linger` keeps theirs.
-- After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
-- `test:host` starts the machine of `task run`, unlocks, logs in, checks:
+- After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
+- `test:host` starts the machine of `task run`, gets in, checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall loaded, no
-    port beyond the loopback, with the desktop too;
-  - the person: login, keyboard layout, fonts, Hyprland, kitty,
+    port out but SSH's;
+  - on a server: its services, each set whole, start partitions mounted;
+  - with the desktop: login, keyboard layout, fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
-  - after a reboot: `/` and the home empty again, the persistent files and
+  - after a reboot: the same, `/` and the home empty again, the persistent files and
     `machine-id` kept.
-- Only a workstation passes the steps of person and driver.
-- It types in US layout: QEMU sends key positions.
+- It enters by the console, or SSH if on, and types in US layout: QEMU sends key positions.
 - A VM has no Wi-Fi, Bluetooth or real card; QEMU cannot unplug its Q35's disks.
 
 ## Open points
 
-- Only after the merge: what only a build sees, as a wrong time zone, by `test:host`,
-  earlier not decided; a build tool the ISO lacks, by `test:iso` (the user decided).
+- Only after the merge: what a build sees, as a wrong time zone, by `test:host`;
+  a build tool the ISO lacks, by `test:iso` (the user decided).
+- Read once, perhaps too early: `mdadm --re-add`, `expect`, `answers`, `sound-server`.

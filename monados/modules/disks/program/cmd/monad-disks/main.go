@@ -64,9 +64,10 @@ md, when the monthly check last read both copies of each. Where they differed, a
 written again from the good one. Two good copies stay as they are, as in free space.
 
 join formats a blank disk, declared at the end of the list and deployed before, and adds
-it to its sets, which stay in use. It needs root. It writes whole each partition that md
-mirrors, and shows no progress; then md copies the data by itself. When it stops halfway,
-run it again. Once a disk of the data joins, a generation that does not declare it leaves
+it to its sets, which stay in use. It refuses a disk that does not read, which may hold
+data, and says what to do. It needs root. It writes whole each partition that md mirrors,
+and shows no progress; then md copies the data by itself. When it stops halfway, run it
+again. Once a disk of the data joins, a generation that does not declare it leaves
 those data unmounted.
 
 For a disk of a btrfs, which must be mounted, join asks the recovery passphrase, and ends
@@ -82,6 +83,10 @@ and those that a reboot left unmounted come back. The copy can take hours, and s
 the session: run it again, and it goes on. At its end it reads the sets as status does. A
 btrfs with no room for the copy stops it. One with no room for two copies of all it holds
 keeps the new disk and gives the data back, but ends in error. Both say how to make room.
+
+join and replace end by mounting the start partition of the new disk. When it does not mount,
+they fail, and say how to finish. The server starts from that disk alone once its start is
+written there, which waits for md to copy the system.
 
 check-array and record-scrub are for the units of the monthly check and scrub, which a
 person starts instead, by the name that status gives.

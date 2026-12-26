@@ -127,6 +127,42 @@ in
     };
   };
 
+  testRestartsAServerOnlyUntilItsDisksAreOpen = {
+    expr =
+      let
+        inherit
+          ((machine (server {
+            fileSystems."/nix".device = lib.mkForce "/dev/mapper/opened";
+          })).config
+          )
+          boot
+          systemd
+          ;
+        inherit (boot.initrd.systemd) services;
+      in
+      {
+        parameters = lib.filter (
+          word: lib.match ".*(panic|crash).*" word != null
+        ) boot.kernelParams;
+        opens = lib.hasInfix ''SYMLINK=="mapper/opened", SYSCTL{kernel/panic}="0"'' boot.initrd.services.udev.rules;
+        restarts = services.panic-on-fail.unitConfig.ConditionPathExists;
+        stops = services.monad-boot-stopped.unitConfig.ConditionPathExists;
+        console = systemd.enableEmergencyMode;
+        level = services.monad-boot-stopped.serviceConfig.SyslogLevel;
+      };
+    expected = {
+      parameters = [
+        "boot.panic_on_fail"
+        "panic=10"
+      ];
+      opens = true;
+      restarts = "!/dev/mapper/opened";
+      stops = "/dev/mapper/opened";
+      console = false;
+      level = "emerg";
+    };
+  };
+
   testLeavesTheStartOfAServerAloneWhileOff = {
     expr =
       let

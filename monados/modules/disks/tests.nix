@@ -7,6 +7,7 @@
   example,
   lib,
   machine,
+  serverHost,
   workstation,
   ...
 }:
@@ -85,36 +86,11 @@ let
     inherit set;
   };
 
-  serverSettings = changes: {
-    monad = {
-      disks = {
-        enable = true;
-        server = {
-          disks = [
-            (nvme "a")
-            (nvme "b")
-          ];
-          systemSize = 1536;
-          partner = null;
-          partnerSize = null;
-          fastStack = "btrfs";
-          alone = false;
-          inherit stick;
-        }
-        // changes;
-      };
-      persistence.enable = true;
-    };
-  };
+  serverDisks = changes: (serverHost { }).role.server.disks // changes;
 
-  server =
-    changes:
-    machine {
-      host = example // {
-        role.server.user = "alice";
-      };
-      settings = serverSettings changes;
-    };
+  serverWith = changes: serverHost { disks = serverDisks changes; };
+
+  server = changes: machine { host = serverWith changes; };
 
   alone = server {
     disks = [ (nvme "a") ];
@@ -281,11 +257,10 @@ in
 
   testNeedsPersistenceOnAServer = {
     expr = evaluate {
-      host = example // {
-        role.server.user = "alice";
-      };
-      settings = lib.recursiveUpdate (serverSettings { }) {
-        monad.persistence.enable = lib.mkForce false;
+      host = serverWith { };
+      settings.monad = {
+        persistence.enable = lib.mkForce false;
+        ssh.enable = lib.mkForce false;
       };
     };
     expectedError.msg = "monad.disks empties / at every boot";
@@ -683,7 +658,7 @@ in
   };
 
   testRefusesBothLayouts = {
-    expr = evaluate { settings = serverSettings { }; };
+    expr = evaluate { settings.monad.disks.server = serverDisks { }; };
     expectedError.msg = "monad.disks.server and monad.disks.main are two layouts";
   };
 
@@ -866,21 +841,9 @@ in
   testStatesThePartnerOfAServer = {
     expr =
       (machine {
-        host = example // {
-          role.server.user = "alice";
-        };
-        settings = lib.updateManyAttrsByPath [
-          {
-            path = [
-              "monad"
-              "disks"
-              "server"
-            ];
-            update = settings: removeAttrs settings [ "partner" ];
-          }
-        ] (serverSettings { });
+        host = serverHost { disks = removeAttrs (serverDisks { }) [ "partner" ]; };
       }).config.disko.devices;
-    expectedError.msg = "monad.disks.server.partner' was accessed but has no value defined";
+    expectedError.msg = "monad.host.role.server.disks.partner' was accessed but has no value defined";
   };
 
   testNamesTheLayoutOfAServer = {
@@ -1188,12 +1151,8 @@ in
   testRefusesOtherStartPartitionsOfAServer = {
     expr =
       (machine {
-        host = example // {
-          role.server.user = "alice";
-        };
-        settings = lib.recursiveUpdate (serverSettings { }) {
-          monad.disks.startPartitions = [ "/elsewhere" ];
-        };
+        host = serverWith { };
+        settings.monad.disks.startPartitions = [ "/elsewhere" ];
       }).config.monad.disks.startPartitions;
     expectedError.msg = "monad.disks.startPartitions' is read-only";
   };
@@ -1377,6 +1336,83 @@ in
     ];
   };
 
+  testReadsEachPlaceBeforeItFormatsIt =
+    let
+      below =
+        place:
+        lib.optionals (place != null) (
+          [ place ]
+          ++ below (place.content or null)
+          ++ lib.concatMap (part: below part.content) (
+            lib.attrValues (place.partitions or { })
+          )
+        );
+
+      formatted =
+        { config, ... }:
+        lib.filter
+          (
+            place:
+            lib.elem place.type [
+              "btrfs"
+              "disk"
+              "filesystem"
+              "luks"
+            ]
+          )
+          (
+            lib.concatMap below (
+              lib.concatMap lib.attrValues [
+                config.disko.devices.disk
+                config.disko.devices.mdadm
+              ]
+            )
+          );
+
+      first = place: lib.head (script place.preCreateHook ++ [ "" ]);
+    in
+    {
+      expr =
+        lib.mapAttrs
+          (_: built: {
+            places = lib.length (formatted built);
+            others = lib.unique (
+              lib.remove ''monad-disk-readable "$device"'' (map first (formatted built))
+            );
+          })
+          {
+            workstation = machine { host = disks { inherit bulk; }; };
+            inherit alone partnered tiered;
+          };
+      expected = {
+        workstation = {
+          places = 7;
+          others = [
+            "monad-disk-readable /dev/disk/by-id/nvme-example /dev/disk/by-id/ata-example"
+          ];
+        };
+        alone = {
+          places = 6;
+          others = [ "monad-disk-readable /dev/disk/by-id/nvme-a" ];
+        };
+        partnered = {
+          places = 15;
+          others = [
+            "monad-disk-readable /dev/disk/by-id/nvme-a /dev/disk/by-id/ata-b /dev/disk/by-id/ata-c /dev/disk/by-id/ata-d"
+            "monad-disk-readable /dev/mapper/large-1 /dev/mapper/large-2"
+          ];
+        };
+        tiered = {
+          places = 19;
+          others = [
+            "monad-disk-readable /dev/disk/by-id/nvme-a /dev/disk/by-id/nvme-b /dev/disk/by-id/ata-c /dev/disk/by-id/ata-d /dev/disk/by-id/ata-e"
+            "monad-disk-readable /dev/mapper/fast-0 /dev/mapper/fast-1"
+            "monad-disk-readable /dev/mapper/large-2 /dev/mapper/large-3 /dev/mapper/large-4"
+          ];
+        };
+      };
+    };
+
   testFormatsNothingTwiceOnAServer = {
     expr =
       let
@@ -1401,11 +1437,12 @@ in
       in
       lib.mapAttrs (_: script) {
         member = ''
+          monad-disk-readable /dev/disk/by-id/nvme-b-part2
           signature=$(head -c 7 /dev/disk/by-id/nvme-b-part2)
           if [ "$signature" = integrt ]; then
             [ -e /dev/mapper/integrity-system-1 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-b-part2 integrity-system-1
             mdadm --examine /dev/mapper/integrity-system-1 > /dev/null || {
-              echo "/dev/disk/by-id/nvme-b-part2: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+              echo "/dev/disk/by-id/nvme-b-part2: a format cut halfway, or blocks that do not read, so it was not formatted. If it may hold data, check its cable and its port, then try again. To give up all that every disk holds, destroy the layout and format it again." >&2
               exit 1
             }
           else
@@ -1414,20 +1451,27 @@ in
           fi
         '';
         array = ''
-          if [ ! -e /dev/md/system ] && { mdadm --examine /dev/mapper/integrity-system-0 || mdadm --examine /dev/mapper/integrity-system-1; } > /dev/null 2>&1; then
-            mdadm --assemble /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1
+          if [ ! -e /dev/md/system ]; then
+            monad-disk-readable /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1
+            if { mdadm --examine /dev/mapper/integrity-system-0 || mdadm --examine /dev/mapper/integrity-system-1; } > /dev/null 2>&1; then
+              mdadm --assemble /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1
+            fi
           fi
         '';
         remount = ''
           [ -e /dev/mapper/integrity-system-0 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0
           [ -e /dev/mapper/integrity-system-1 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-b-part2 integrity-system-1
         '';
-        inherit recovery;
+        recovery = ''
+          monad-disk-readable "$device"
+          ${recovery}
+        '';
         shown = ''
           (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat /tmp/recovery)")
           [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
         '';
         data = ''
+          monad-disk-readable "$device"
           [ -e /tmp/fast.key ] || (umask 077 && dd if=/dev/urandom of=/tmp/fast.key bs=64 count=1 status=none)
           ${recovery}
         '';
@@ -1483,6 +1527,7 @@ in
             "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0"
           ];
           recovery = null;
+          start = "/boot/esp-0";
           writeMostly = false;
         }
       ];
@@ -1556,11 +1601,19 @@ in
               aloneDevices.mdadm.fast.content
             ];
         fast = { inherit (fileSystems."/persist/fast") device options; };
-        modules = lib.subtractLists alone.config.boot.initrd.availableKernelModules [
-          "dm_integrity"
-          "usb_storage"
-          "uas"
-        ];
+        modules =
+          lib.subtractLists
+            (lib.intersectLists alone.config.boot.initrd.availableKernelModules
+              (server { }).config.boot.initrd.availableKernelModules
+            )
+            (
+              [
+                "dm_integrity"
+                "usb_storage"
+                "uas"
+              ]
+              ++ import ./cards.nix
+            );
       };
     expected =
       let
@@ -1650,6 +1703,7 @@ in
             keyFile = "/dev/disk/by-partuuid/${stick}";
             keyFileSize = 4096;
             keyFileTimeout = 10;
+            crypttabExtraOpts = [ "tries=0" ];
           }
           { keyFile = "/tmp/fast.key"; }
           { keyFile = "/tmp/fast.key"; }
@@ -1743,7 +1797,7 @@ in
   testGivesTheProgramTheStepsOfADiskOfABtrfs = {
     expr =
       let
-        settings = serverSettings {
+        host = serverWith {
           disks = [
             (nvme "a")
             (nvme "b")
@@ -1752,13 +1806,10 @@ in
             (nvme "e")
           ];
         };
-        host = example // {
-          role.server.user = "alice";
-        };
         layouts = map layoutOf [
-          (machine { inherit host settings; })
+          (machine { inherit host; })
           (machine {
-            inherit host settings;
+            inherit host;
             cpus = [ { features = [ ]; } ];
           })
         ];
@@ -1948,11 +1999,12 @@ in
     expected =
       let
         format = part: name: ''
+          monad-disk-readable ${part}
           signature=$(head -c 7 ${part})
           if [ "$signature" = integrt ]; then
             [ -e /dev/mapper/${name} ] || integritysetup open ${part} ${name}
             mdadm --examine /dev/mapper/${name} > /dev/null || {
-              echo "${part}: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+              echo "${part}: a format cut halfway, or blocks that do not read, so it was not formatted. If it may hold data, check its cable and its port, then try again. To give up all that every disk holds, destroy the layout and format it again." >&2
               exit 1
             }
           else
@@ -1961,6 +2013,7 @@ in
           fi
         '';
         spare = n: ''
+          monad-disk-readable /dev/mapper/integrity-system-${n}
           mdadm --examine /dev/mapper/integrity-system-${n} > /dev/null 2>&1 || mdadm /dev/md/system --add-spare /dev/mapper/integrity-system-${n}
           member=/sys/class/block/$(basename "$(realpath /dev/md/system)")/md/dev-$(basename "$(realpath /dev/mapper/integrity-system-${n})")
           echo writemostly > "$member/state"
@@ -1974,8 +2027,11 @@ in
         '';
         spare = format "/dev/disk/by-id/ata-d-part2" "integrity-system-3";
         array = ''
-          if [ ! -e /dev/md/fast ] && { mdadm --examine /dev/mapper/integrity-fast-0 || mdadm --examine /dev/mapper/integrity-fast-1; } > /dev/null 2>&1; then
-            mdadm --assemble /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+          if [ ! -e /dev/md/fast ]; then
+            monad-disk-readable /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+            if { mdadm --examine /dev/mapper/integrity-fast-0 || mdadm --examine /dev/mapper/integrity-fast-1; } > /dev/null 2>&1; then
+              mdadm --assemble /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+            fi
           fi
         '';
         remount = ''
@@ -1983,6 +2039,7 @@ in
           [ -e /dev/mapper/integrity-fast-1 ] || integritysetup open /dev/disk/by-id/ata-b-part4 integrity-fast-1
         '';
         mirrored = ''
+          monad-disk-readable /dev/mapper/integrity-fast-1
           mdadm --examine /dev/mapper/integrity-fast-1 > /dev/null 2>&1 || mdadm /dev/md/fast --add-spare /dev/mapper/integrity-fast-1
           member=/sys/class/block/$(basename "$(realpath /dev/md/fast)")/md/dev-$(basename "$(realpath /dev/mapper/integrity-fast-1)")
           echo writemostly > "$member/state"
@@ -2080,7 +2137,7 @@ in
         slots=(/sys/block/md_fast/md/rd*)
         read -r expected < /sys/block/md_fast/md/raid_disks
         if ((''${#slots[@]} != expected)); then
-          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Before mdadm --re-add, read Array State in mdadm --examine /dev/mapper/integrity-fast-*: when each disk marks the other with a dot, both were written apart, and --re-add erases what the added one holds." >&2
+          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Never use mdadm --re-add: it may copy too little. mdadm /dev/md/fast --add-spare writes over all of the disk it adds. That is safe only on a server with two disks, that never had another, when mdadm --examine /dev/mapper/integrity-fast-<n> of the one that was out says Array State : AA, and mdadm --examine-badblocks of the one in use says that its list is empty. Otherwise leave it out: it may hold writes that this one lacks." >&2
           exit 1
         fi
       '';
@@ -2133,7 +2190,7 @@ in
               (content three "disk-2").extraArgs
             ];
         hooks = lib.mapAttrs (_: script) {
-          key = lib.head (lib.splitString "\n" (data "disk-2").preCreateHook);
+          key = lib.elemAt (lib.splitString "\n" (data "disk-2").preCreateHook) 1;
           installed = (data "disk-2").content.postMountHook;
           inherit unlock;
         };

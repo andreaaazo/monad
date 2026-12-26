@@ -36,7 +36,9 @@ var (
 		"the name of a host has small letters, digits and dashes, and starts with a letter",
 	)
 
-	errStopped = errors.New("stopped")
+	errNotYet      = errors.New("this USB stick cannot install this role yet")
+	errPlaceholder = errors.New("the data of this host are invented")
+	errStopped     = errors.New("stopped")
 )
 
 const (
@@ -45,6 +47,7 @@ const (
 	prepareAction = "prepare"
 
 	checkFirmwareStep = "check the keys of the firmware"
+	checkHostStep     = "check that the host is a real one"
 	enrollKeysStep    = "enroll the keys of the boot"
 )
 
@@ -171,8 +174,10 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 func (installation *Installation) Install(ctx context.Context, host string) error {
 	return installation.work(ctx, installAction, host, func(todo *job) []step {
 		return append(
-			append([]step{{name: "forget the old key of the host", run: todo.forgetKey}},
-				todo.preparation()...),
+			append([]step{
+				{name: checkHostStep, run: todo.checkHost},
+				{name: "forget the old key of the host", run: todo.forgetKey},
+			}, todo.preparation()...),
 			step{name: checkFirmwareStep, run: todo.checkFirmware},
 			step{name: "build the system", run: todo.build},
 			step{name: "check the room on the disk", run: todo.checkRoom},
@@ -197,15 +202,18 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 // Prepare writes the files of a host, and checks that they make a system.
 func (installation *Installation) Prepare(ctx context.Context, host string) error {
 	return installation.work(ctx, prepareAction, host, func(todo *job) []step {
-		return append(todo.preparation(), step{
-			name: "say where the files are",
-			run: func(context.Context) error {
-				return todo.person.Say(
-					host + " is ready in " + todo.paths.Working +
-						".\nTo install it: installer install " + host,
-				)
+		return append(
+			append([]step{{name: checkHostStep, run: todo.checkHost}}, todo.preparation()...),
+			step{
+				name: "say where the files are",
+				run: func(context.Context) error {
+					return todo.person.Say(
+						host + " is ready in " + todo.paths.Working +
+							".\nTo install it: installer install " + host,
+					)
+				},
 			},
-		})
+		)
 	})
 }
 

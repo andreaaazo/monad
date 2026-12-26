@@ -1,0 +1,71 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --d-control-x: 0.875rem;
+  --d-control-h: 2.75rem;
+  --d-acts: 0.875rem;
+  --d-label: 0.875rem;
+  --d-help: 0.875rem;
+  --d-field: 1.75rem;
+  --d-choice-x: 0.875rem;
+  --d-choice-y: 0.875rem;
+  --d-para: 1.75rem;
+  --d-voice: 3.5rem;
+  --d-li: 1.75rem;
+  --d-sub: 3.5rem;
+  --d-subhead: 0.875rem;
+  --d-lead: 0.875rem;
+  --d-head: 0.875rem;
+  --d-block: 3.5rem;
+  --d-part: 7rem;
+  --d-proof: 0.875rem;
+  --d-unit: 1.75rem;
+  --d-tile: 3.5rem;
+  --d-tile-in: 0rem;
+  --d-tile-head: 0.875rem;
+  --d-cell-x: 1.75rem;
+  --d-cell-y: 0.875rem;
+  --d-row-x: 0.875rem;
+  --d-row-y: 0.875rem;
+  --d-item-x: 0.875rem;
+  --d-item-y: 0.5rem;
+  --d-menu: 0rem;
+  --d-cover: 1.75rem;
+  --d-cover-acts: 3.5rem;
+  --d-pane: 1.75rem;
+  --d-bar: 0.875rem;
+  --d-top: 1.75rem;
+  --d-links: 1.75rem;
+  --d-box: 0.875rem;
+  --d-tag: 0rem;
+  --d-col: 1.75rem;
+  --d-region: 3.5rem;
+  --d-near: 1.75rem;
+  --d-bullet: 1.75rem;
+  --d-tab-x: 0.875rem;
+  --d-tab-gap: 0rem;
+  --d-tab-out: 0.875rem;
+  --d-group-head: 0.875rem;
+  --d-quiet-x: 0.875rem;
+  --d-entry: 3.5rem;
+  --d-setting: 0rem;
+  --d-reach: 0.5rem;
+}
+.menu .item,
+.tip {
+  --d-item-x: calc(0.875rem - 2px);
+}
+:is(.dialog, .popover) {
+  padding: calc(var(--d-cover) - var(--e));
+}
+.link-alone {
+  min-height: 2.75rem;
+}
+:is(.link-alone, .crumbs a) {
+  min-width: 2.75rem;
+}
+@media (width < 23rem) {
+  .dialog {
+    --d-cover: 0.875rem;
+  }
+}

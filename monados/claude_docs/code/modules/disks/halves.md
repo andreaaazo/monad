@@ -37,20 +37,12 @@ of its rule is in `source/`. Its first increment is here: with two disks, nothin
   "is not in its array".
 - `--add-spare` writes over a leg with no check (`Manage.c:884`). So `replace` adds back only a
   spare that is still in the array, and `join` and `replace` refuse a disk whose leg is open, out,
-  and has a superblock or does not read. `wipefs` hides a read error: they read the leg.
+  and has a superblock or does not read (`unread.md`).
 
-## An old disk, by hand
+## A disk that was out
 
-A disk that was out while the server ran stays out, and is not written, until its owner adds it:
-
-1. `sudo mdadm --examine /dev/mapper/integrity-system-*`, and read `Array State`: a letter for
-   each place, a dot for one that was missing.
-2. Each of two disks marks the other with a dot: they ran apart. Do not add it: `--re-add`
-   writes over it, with no warning, and `status` says whole (trial).
-3. Only the one that runs marks the other: it is merely old. `sudo mdadm /dev/md/system --re-add
-   /dev/mapper/integrity-system-<n>`.
-4. When a spare took a place, the letters do not tell: a half with a spare has no dot. Leave it
-   out until increment 2.
+It stays out, and is not written, until its owner adds it: `return.md` says which one may come
+back, and how.
 
 To see the other half, start with its disks alone. Its counter grows: from then on it may win.
 
@@ -64,7 +56,7 @@ To see the other half, start with its disks alone. Its counter grows: from then 
 
 ## Open points
 
-- Until increment 2 an old disk does not come back alone.
+- Until its unit ships, an old disk does not come back alone (`return.md`).
 - Until increment 4 mdadm picks the half, by a counter that has no order between halves: it may
   not be the one used last, nor hold the version GRUB loaded, and then the start stops
   (inferred).

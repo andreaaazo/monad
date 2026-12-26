@@ -1,0 +1,1297 @@
+{
+  "branch": "main",
+  "from": "2026-12-22T18:00:00Z",
+  "jobs": {
+    "green": {
+      "commit": "f35276bb",
+      "jobs": [
+        {
+          "after": 0.0,
+          "minutes": 35.7,
+          "name": "ISO",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 6.1,
+          "name": "Benchmark (memory) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 4.5,
+          "name": "Benchmark (boot) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 10.5,
+          "name": "Benchmark (audio) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 5.8,
+          "name": "VM (hosts)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 29.1,
+          "name": "Benchmark (network) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 0.4,
+          "name": "List the slices",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 37.3,
+          "name": "Benchmark (disks-server) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 42.1,
+          "name": "Benchmark (disks) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 9.6,
+          "name": "VM (slices) (disks-grown)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 2.8,
+          "name": "VM (slices) (disks)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 10.8,
+          "name": "VM (slices) (boot-server)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 10.2,
+          "name": "VM (slices) (boot)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 12.8,
+          "name": "VM (slices) (disks-server)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 10.8,
+          "name": "VM (slices) (disks-halves)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 1.3,
+          "name": "VM (slices) (home)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 1.1,
+          "name": "VM (slices) (power)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 9.5,
+          "name": "VM (slices) (disks-scrubbed)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 1.5,
+          "name": "VM (slices) (persistence)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 10.5,
+          "name": "VM (slices) (disks-partner)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 3.2,
+          "name": "VM (slices) (ssh)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 3.5,
+          "name": "VM (slices) (secrets)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.6,
+          "minutes": 8.5,
+          "name": "VM (slices) (disks-joined)",
+          "outcome": "green"
+        },
+        {
+          "after": 4.6,
+          "minutes": 0.1,
+          "name": "Benchmark (boot) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 6.3,
+          "minutes": 0.1,
+          "name": "Benchmark (memory) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 10.7,
+          "minutes": 0.1,
+          "name": "Benchmark (audio) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 29.2,
+          "minutes": 0.1,
+          "name": "Benchmark (network) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 37.4,
+          "minutes": 0.1,
+          "name": "Benchmark (disks-server) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 42.3,
+          "minutes": 0.1,
+          "name": "Benchmark (disks) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 42.4,
+          "minutes": 0.1,
+          "name": "monadOS Gate",
+          "outcome": "green"
+        }
+      ]
+    },
+    "red": {
+      "commit": "93afa503",
+      "jobs": [
+        {
+          "after": 0.0,
+          "minutes": 5.0,
+          "name": "VM (hosts)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 40.6,
+          "name": "ISO",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 0.4,
+          "name": "List the slices",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 37.2,
+          "name": "Benchmark (disks-server) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 39.1,
+          "name": "Benchmark (disks) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 10.4,
+          "name": "Benchmark (audio) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 6.6,
+          "name": "Benchmark (memory) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 4.4,
+          "name": "Benchmark (boot) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.0,
+          "minutes": 32.8,
+          "name": "Benchmark (network) / Measure",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 1.5,
+          "name": "VM (slices) (home)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 10.2,
+          "name": "VM (slices) (boot-server)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 3.6,
+          "name": "VM (slices) (secrets)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 9.2,
+          "name": "VM (slices) (disks-scrubbed)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 1.0,
+          "name": "VM (slices) (power)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 5.8,
+          "name": "VM (slices) (disks-grown)",
+          "outcome": "red"
+        },
+        {
+          "after": 0.5,
+          "minutes": 7.1,
+          "name": "VM (slices) (disks-joined)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 11.5,
+          "name": "VM (slices) (boot)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 10.3,
+          "name": "VM (slices) (disks-partner)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 1.5,
+          "name": "VM (slices) (persistence)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 2.5,
+          "name": "VM (slices) (disks)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 3.5,
+          "name": "VM (slices) (ssh)",
+          "outcome": "green"
+        },
+        {
+          "after": 0.5,
+          "minutes": 12.6,
+          "name": "VM (slices) (disks-server)",
+          "outcome": "green"
+        },
+        {
+          "after": 4.5,
+          "minutes": 0.1,
+          "name": "Benchmark (boot) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 6.8,
+          "minutes": 0.1,
+          "name": "Benchmark (memory) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 10.6,
+          "minutes": 0.1,
+          "name": "Benchmark (audio) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 33.0,
+          "minutes": 0.1,
+          "name": "Benchmark (network) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 37.4,
+          "minutes": 0.1,
+          "name": "Benchmark (disks-server) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 39.2,
+          "minutes": 0.1,
+          "name": "Benchmark (disks) / Propose the result",
+          "outcome": "green"
+        },
+        {
+          "after": 40.7,
+          "minutes": 0.1,
+          "name": "monadOS Gate",
+          "outcome": "red"
+        },
+        {
+          "after": 40.9,
+          "minutes": 0.2,
+          "name": "Alert",
+          "outcome": "green"
+        }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "commit": "0aa66843",
+      "minutes": 8.4,
+      "outcome": "waiting",
+      "started": "2026-12-25T17:51:37Z",
+      "title": "chore(deps): update dependency jdx/mise to v2026.12.12 (#362)"
+    },
+    {
+      "commit": "debb0a9b",
+      "minutes": 15.9,
+      "outcome": "cancelled",
+      "started": "2026-12-25T17:35:45Z",
+      "title": "test(monados): install no documentation in the test machines (#360)"
+    },
+    {
+      "commit": "b935dc14",
+      "minutes": 40.6,
+      "outcome": "running",
+      "started": "2026-12-25T17:19:23Z",
+      "title": "ci(repo): close the issue of a red once its workflow is green again (#357)"
+    },
+    {
+      "commit": "2d14cae8",
+      "minutes": 11.8,
+      "outcome": "cancelled",
+      "started": "2026-12-25T17:07:35Z",
+      "title": "chore(deps): update actions/create-github-app-token action to v3.5.0 (#359)"
+    },
+    {
+      "commit": "e43ec821",
+      "minutes": 8.9,
+      "outcome": "cancelled",
+      "started": "2026-12-25T16:58:40Z",
+      "title": "chore(deps): update actions/create-github-app-token action to v3.5.0 (#358)"
+    },
+    {
+      "commit": "d146086f",
+      "minutes": 8.7,
+      "outcome": "cancelled",
+      "started": "2026-12-25T16:49:58Z",
+      "title": "feat(monados): fail the disks-server benchmark past its accepted losses (#353)"
+    },
+    {
+      "commit": "f35276bb",
+      "minutes": 59.7,
+      "outcome": "green",
+      "started": "2026-12-25T16:30:40Z",
+      "title": "test(armorer): read the claims of random results (#356)"
+    },
+    {
+      "commit": "ffceb0c7",
+      "minutes": 11.1,
+      "outcome": "cancelled",
+      "started": "2026-12-25T16:19:37Z",
+      "title": "test(armorer): try the schema and the reader on random results (#352)"
+    },
+    {
+      "commit": "c11891ee",
+      "minutes": 43.0,
+      "outcome": "green",
+      "started": "2026-12-25T16:04:44Z",
+      "title": "feat(monados): keep the halves of a server's disks apart at the start (#351)"
+    },
+    {
+      "commit": "0bd82f3e",
+      "minutes": 70.2,
+      "outcome": "green",
+      "started": "2026-12-25T14:47:58Z",
+      "title": "test(repo): break each script whose fault shows nowhere (#350)"
+    },
+    {
+      "commit": "727faead",
+      "minutes": 78.0,
+      "outcome": "green",
+      "started": "2026-12-25T13:58:22Z",
+      "title": "test(monados): wait for the resumed balance of a grown disk set (#348)"
+    },
+    {
+      "commit": "351ce23e",
+      "minutes": 74.0,
+      "outcome": "green",
+      "started": "2026-12-25T13:20:14Z",
+      "title": "feat(monados): name a disk by its model and serial (#346)"
+    },
+    {
+      "commit": "93afa503",
+      "minutes": 52.4,
+      "outcome": "red",
+      "started": "2026-12-25T12:59:20Z",
+      "title": "ci(repo): pin the toml schemas, and hold the copied scripts equal (#344)"
+    },
+    {
+      "commit": "503ee298",
+      "minutes": 11.3,
+      "outcome": "cancelled",
+      "started": "2026-12-25T12:48:02Z",
+      "title": "feat(monados): bring a disk that returns in line with the last version (#337)"
+    },
+    {
+      "commit": "95b46eb1",
+      "minutes": 21.0,
+      "outcome": "cancelled",
+      "started": "2026-12-25T12:27:04Z",
+      "title": "feat(armorer): judge what a trend claims (#343)"
+    },
+    {
+      "commit": "5163b24f",
+      "minutes": 63.0,
+      "outcome": "green",
+      "started": "2026-12-25T12:07:28Z",
+      "title": "feat(armorer): judge the difference of a result (#342)"
+    },
+    {
+      "commit": "2f9bf485",
+      "minutes": 9.7,
+      "outcome": "cancelled",
+      "started": "2026-12-25T11:57:50Z",
+      "title": "feat(monados): let only judged fields of a hardware report pass (#341)"
+    },
+    {
+      "commit": "36aa8b16",
+      "minutes": 7.7,
+      "outcome": "cancelled",
+      "started": "2026-12-25T11:50:10Z",
+      "title": "test(repo): shuffle the go tests, and shut out personal git settings (#340)"
+    },
+    {
+      "commit": "8c051e05",
+      "minutes": 9.8,
+      "outcome": "cancelled",
+      "started": "2026-12-25T11:40:21Z",
+      "title": "fix(monados): fit the disks-server benchmark in its 70 minutes (#338)"
+    },
+    {
+      "commit": "af641636",
+      "minutes": 14.0,
+      "outcome": "cancelled",
+      "started": "2026-12-25T11:26:24Z",
+      "title": "ci(monados): warn when a benchmark with no entry fails, with its log (#339)"
+    },
+    {
+      "commit": "2df331e9",
+      "minutes": 9.7,
+      "outcome": "cancelled",
+      "started": "2026-12-25T11:16:44Z",
+      "title": "feat(monados): check the md arrays of a server each month (#325)"
+    },
+    {
+      "commit": "5d48018c",
+      "minutes": 78.7,
+      "outcome": "green",
+      "started": "2026-12-25T10:56:41Z",
+      "title": "feat(armorer): add the trend of a result (#334)"
+    },
+    {
+      "commit": "359246a0",
+      "minutes": 86.6,
+      "outcome": "green",
+      "started": "2026-12-25T09:36:53Z",
+      "title": "chore(deps): update dependency uv to v0.14.0 (#294)"
+    },
+    {
+      "commit": "03378353",
+      "minutes": 12.9,
+      "outcome": "cancelled",
+      "started": "2026-12-25T09:23:57Z",
+      "title": "feat(monados): join the start of a server to its disks and its store (#333)"
+    },
+    {
+      "commit": "3a54f320",
+      "minutes": 13.9,
+      "outcome": "cancelled",
+      "started": "2026-12-25T09:10:06Z",
+      "title": "test(repo): run every unit test, name each red, and evaluate less (#330)"
+    },
+    {
+      "commit": "531d66c7",
+      "minutes": 8.4,
+      "outcome": "cancelled",
+      "started": "2026-12-25T09:01:43Z",
+      "title": "feat(monados): limit the network waits, and open no entry for noise (#324)"
+    },
+    {
+      "commit": "a76a48c7",
+      "minutes": 19.8,
+      "outcome": "cancelled",
+      "started": "2026-12-25T08:41:56Z",
+      "title": "feat(monados): start a server from any of its disks (#331)"
+    },
+    {
+      "commit": "f6d40f44",
+      "minutes": 91.2,
+      "outcome": "green",
+      "started": "2026-12-25T08:20:55Z",
+      "title": "feat(armorer): add three more kinds of a result (#332)"
+    },
+    {
+      "commit": "c62f175b",
+      "minutes": 15.8,
+      "outcome": "cancelled",
+      "started": "2026-12-25T08:05:07Z",
+      "title": "feat(armorer): add the measures of a result (#328)"
+    },
+    {
+      "commit": "7891d857",
+      "minutes": 9.4,
+      "outcome": "cancelled",
+      "started": "2026-12-25T07:55:43Z",
+      "title": "feat(armorer): hold the words of a result to its unit (#329)"
+    },
+    {
+      "commit": "0323cf76",
+      "minutes": 11.6,
+      "outcome": "cancelled",
+      "started": "2026-12-25T07:44:10Z",
+      "title": "feat(monados): answer only the wire, never sleep, bound the journal (#322)"
+    },
+    {
+      "commit": "50425b41",
+      "minutes": 81.1,
+      "outcome": "green",
+      "started": "2026-12-25T07:18:59Z",
+      "title": "test(monados): hold each layer that protects the accounts (#321)"
+    },
+    {
+      "commit": "1d644d06",
+      "minutes": 13.7,
+      "outcome": "cancelled",
+      "started": "2026-12-25T07:05:19Z",
+      "title": "feat(armorer): generate the ten families (#323)"
+    },
+    {
+      "commit": "5dc5d6e5",
+      "minutes": 8.4,
+      "outcome": "cancelled",
+      "started": "2026-12-25T06:56:56Z",
+      "title": "fix(monados): say what a stopped installer leaves on the disks (#312)"
+    },
+    {
+      "commit": "4a0f381b",
+      "minutes": 9.2,
+      "outcome": "cancelled",
+      "started": "2026-12-25T06:47:42Z",
+      "title": "feat(monados): measure the disks of a server (#309)"
+    },
+    {
+      "commit": "d797dcb1",
+      "minutes": 50.2,
+      "outcome": "green",
+      "started": "2026-12-25T06:38:31Z",
+      "title": "feat(monados): keep a start that works when the disk writes wrong (#320)"
+    },
+    {
+      "commit": "68d898e4",
+      "minutes": 13.7,
+      "outcome": "cancelled",
+      "started": "2026-12-25T06:24:51Z",
+      "title": "feat(armorer): add the styles of the text (#319)"
+    },
+    {
+      "commit": "57748ed2",
+      "minutes": 19.6,
+      "outcome": "cancelled",
+      "started": "2026-12-25T06:05:15Z",
+      "title": "fix(monados): wait for a result until it merges, and test the wait (#317)"
+    },
+    {
+      "commit": "412d52b8",
+      "minutes": 43.6,
+      "outcome": "green",
+      "started": "2026-12-25T05:58:44Z",
+      "title": "feat(armorer): add the tokens of space and shape (#314)"
+    },
+    {
+      "commit": "1d91c030",
+      "minutes": 15.8,
+      "outcome": "cancelled",
+      "started": "2026-12-25T05:43:00Z",
+      "title": "feat(armorer): derive a palette from a rule (#310)"
+    },
+    {
+      "commit": "bb50bdaa",
+      "minutes": 6.8,
+      "outcome": "cancelled",
+      "started": "2026-12-25T05:36:12Z",
+      "title": "feat(monados): let the person of a server in by key alone (#313)"
+    },
+    {
+      "commit": "45d4487f",
+      "minutes": 7.9,
+      "outcome": "cancelled",
+      "started": "2026-12-25T05:28:21Z",
+      "title": "test(maps): break each rule and close the ways past a gate (#307)"
+    },
+    {
+      "commit": "4974c4e6",
+      "minutes": 6.8,
+      "outcome": "cancelled",
+      "started": "2026-12-25T05:21:32Z",
+      "title": "feat(armorer): refuse a broken result by name (#311)"
+    },
+    {
+      "commit": "045cf699",
+      "minutes": 46.2,
+      "outcome": "green",
+      "started": "2026-12-25T05:13:39Z",
+      "title": "feat(armorer): add the contract of a result (#306)"
+    },
+    {
+      "commit": "a9add2ac",
+      "minutes": 8.5,
+      "outcome": "cancelled",
+      "started": "2026-12-25T05:05:12Z",
+      "title": "feat(armorer): hold each ink at the weights of the text (#303)"
+    },
+    {
+      "commit": "64c4153e",
+      "minutes": 8.0,
+      "outcome": "cancelled",
+      "started": "2026-12-25T04:57:14Z",
+      "title": "feat(monados): refuse a switch to a person with no password (#304)"
+    },
+    {
+      "commit": "98792e5c",
+      "minutes": 6.8,
+      "outcome": "cancelled",
+      "started": "2026-12-25T04:50:31Z",
+      "title": "fix(monados): make each benchmark result say what was measured (#301)"
+    },
+    {
+      "commit": "2bcd9361",
+      "minutes": 7.3,
+      "outcome": "cancelled",
+      "started": "2026-12-25T04:43:13Z",
+      "title": "fix(monad-yamlfmt): accept a file that ends with a block scalar (#300)"
+    },
+    {
+      "commit": "b723b4b9",
+      "minutes": 46.5,
+      "outcome": "green",
+      "started": "2026-12-25T04:32:09Z",
+      "title": "docs(monados): design the start of the server and cloud roles (#302)"
+    },
+    {
+      "commit": "06dd36c6",
+      "minutes": 7.0,
+      "outcome": "cancelled",
+      "started": "2026-12-25T04:25:12Z",
+      "title": "feat(monados): scrub the disks of a server each month (#293)"
+    },
+    {
+      "commit": "bc0afe2f",
+      "minutes": 23.9,
+      "outcome": "cancelled",
+      "started": "2026-12-25T04:01:22Z",
+      "title": "test(armorer): merge seven tests and hold the selectors and links of the readme (#298)"
+    },
+    {
+      "commit": "aee5b8d4",
+      "minutes": 42.5,
+      "outcome": "green",
+      "started": "2026-12-25T03:53:24Z",
+      "title": "docs(monados): audit the test suite and its pyramid (#297)"
+    },
+    {
+      "commit": "9ef8cf3b",
+      "minutes": 74.9,
+      "outcome": "green",
+      "started": "2026-12-25T02:21:08Z",
+      "title": "feat(monados): offer the repositories of the other hosts (#296)"
+    },
+    {
+      "commit": "964dca45",
+      "minutes": 46.7,
+      "outcome": "green",
+      "started": "2026-12-25T02:05:45Z",
+      "title": "docs(armorer): audit the test suite (#288)"
+    },
+    {
+      "commit": "509bfffc",
+      "minutes": 8.2,
+      "outcome": "cancelled",
+      "started": "2026-12-25T01:57:36Z",
+      "title": "docs(armorer): study the colours and the completeness of large design systems (#290)"
+    },
+    {
+      "commit": "a47a6b4e",
+      "minutes": 9.2,
+      "outcome": "cancelled",
+      "started": "2026-12-25T01:48:27Z",
+      "title": "docs(monados): plan the server and cloud roles (#292)"
+    },
+    {
+      "commit": "96651219",
+      "minutes": 6.5,
+      "outcome": "cancelled",
+      "started": "2026-12-25T01:41:56Z",
+      "title": "feat(monados): keep the secrets of a person in their folder (#291)"
+    },
+    {
+      "commit": "4f1d2c39",
+      "minutes": 7.9,
+      "outcome": "cancelled",
+      "started": "2026-12-25T01:34:04Z",
+      "title": "fix(monados): open encrypted disks after a change of processor (#286)"
+    },
+    {
+      "commit": "933f2e1e",
+      "minutes": 55.9,
+      "outcome": "green",
+      "started": "2026-12-25T01:12:58Z",
+      "title": "docs(monados): define the server role on every hardware (#289)"
+    },
+    {
+      "commit": "a1f75564",
+      "minutes": 6.8,
+      "outcome": "cancelled",
+      "started": "2026-12-25T01:06:14Z",
+      "title": "feat(armorer): add the motion tokens (#287)"
+    },
+    {
+      "commit": "8288abd6",
+      "minutes": 7.3,
+      "outcome": "cancelled",
+      "started": "2026-12-25T00:58:56Z",
+      "title": "docs(monados): define the cloud role (#285)"
+    },
+    {
+      "commit": "e4ceca14",
+      "minutes": 42.8,
+      "outcome": "green",
+      "started": "2026-12-25T00:45:13Z",
+      "title": "feat(monados): write each person once, apart from their machines (#284)"
+    },
+    {
+      "commit": "9f8b84ed",
+      "minutes": 18.1,
+      "outcome": "cancelled",
+      "started": "2026-12-25T00:27:10Z",
+      "title": "feat(armorer): name the narrow window (#283)"
+    },
+    {
+      "commit": "05650ed9",
+      "minutes": 7.6,
+      "outcome": "cancelled",
+      "started": "2026-12-25T00:19:37Z",
+      "title": "fix(monados): move the system chunk before the replace of a server disk (#282)"
+    },
+    {
+      "commit": "8abaad91",
+      "minutes": 57.7,
+      "outcome": "green",
+      "started": "2026-12-24T23:50:24Z",
+      "title": "docs(monados): define the server role (#280)"
+    },
+    {
+      "commit": "6559d93b",
+      "minutes": 19.8,
+      "outcome": "cancelled",
+      "started": "2026-12-24T23:30:36Z",
+      "title": "docs(monados): study what the server and cloud roles still lack (#279)"
+    },
+    {
+      "commit": "e673e84e",
+      "minutes": 61.3,
+      "outcome": "green",
+      "started": "2026-12-24T23:03:41Z",
+      "title": "docs(monados): add six rules to the skills from the last incidents (#278)"
+    },
+    {
+      "commit": "2a81c7d4",
+      "minutes": 16.6,
+      "outcome": "cancelled",
+      "started": "2026-12-24T22:47:08Z",
+      "title": "ci(monados): keep each entry of the benchmark histories (#277)"
+    },
+    {
+      "commit": "61256d5f",
+      "minutes": 57.1,
+      "outcome": "green",
+      "started": "2026-12-24T22:28:36Z",
+      "title": "feat(monados): say to compare each new key before the passphrase (#275)"
+    },
+    {
+      "commit": "dc3158de",
+      "minutes": 8.2,
+      "outcome": "cancelled",
+      "started": "2026-12-24T22:20:24Z",
+      "title": "feat(armorer): teach the style sheet lengths, lines and a narrow window (#274)"
+    },
+    {
+      "commit": "241ad194",
+      "minutes": 42.4,
+      "outcome": "green",
+      "started": "2026-12-24T22:02:08Z",
+      "title": "docs(armorer): add eight lines to the bars of the skills (#273)"
+    },
+    {
+      "commit": "4d7aef40",
+      "minutes": 13.1,
+      "outcome": "cancelled",
+      "started": "2026-12-24T21:49:01Z",
+      "title": "test(monados): name the type of the disks the boot test mounts (#271)"
+    },
+    {
+      "commit": "8fc753fb",
+      "minutes": 13.1,
+      "outcome": "cancelled",
+      "started": "2026-12-24T21:35:56Z",
+      "title": "chore(deps): update dependencies (#272)"
+    },
+    {
+      "commit": "8ddaa9cf",
+      "minutes": 7.9,
+      "outcome": "cancelled",
+      "started": "2026-12-24T21:28:03Z",
+      "title": "feat(armorer): write the resolved views of the colour roles (#270)"
+    },
+    {
+      "commit": "6e7612f1",
+      "minutes": 56.5,
+      "outcome": "green",
+      "started": "2026-12-24T21:05:55Z",
+      "title": "feat(armorer): read the times and the curves of a motion (#268)"
+    },
+    {
+      "commit": "330e21c1",
+      "minutes": 12.2,
+      "outcome": "cancelled",
+      "started": "2026-12-24T20:53:45Z",
+      "title": "feat(armorer): add the measures of a slide, a cover and a sheet (#267)"
+    },
+    {
+      "commit": "a5a3c5f3",
+      "minutes": 9.7,
+      "outcome": "cancelled",
+      "started": "2026-12-24T20:44:03Z",
+      "title": "feat(armorer): add the colour of the step (#266)"
+    },
+    {
+      "commit": "760cdc5a",
+      "minutes": 45.8,
+      "outcome": "red",
+      "started": "2026-12-24T20:34:25Z",
+      "title": "fix(monados): end the installation with secrets:check, not secrets:sync (#254)"
+    },
+    {
+      "commit": "ba4051f2",
+      "minutes": 8.2,
+      "outcome": "cancelled",
+      "started": "2026-12-24T20:26:14Z",
+      "title": "test(monados): keep the disk tests from missing the passphrase prompt (#257)"
+    },
+    {
+      "commit": "d359b8a7",
+      "minutes": 16.6,
+      "outcome": "cancelled",
+      "started": "2026-12-24T20:09:43Z",
+      "title": "test(monados): keep qemu from missing a disk read in the iso test (#260)"
+    },
+    {
+      "commit": "9d786ccc",
+      "minutes": 60.7,
+      "outcome": "green",
+      "started": "2026-12-24T19:36:25Z",
+      "title": "feat(armorer): read how a line is drawn (#264)"
+    },
+    {
+      "commit": "49c40ff4",
+      "minutes": 12.5,
+      "outcome": "cancelled",
+      "started": "2026-12-24T19:23:55Z",
+      "title": "docs(armorer): sign the data language and design the colour of its step (#263)"
+    },
+    {
+      "commit": "123ed705",
+      "minutes": 43.8,
+      "outcome": "green",
+      "started": "2026-12-24T19:10:52Z",
+      "title": "feat(armorer): read the type tokens and keep their extensions (#262)"
+    },
+    {
+      "commit": "d469602c",
+      "minutes": 15.3,
+      "outcome": "cancelled",
+      "started": "2026-12-24T18:55:33Z",
+      "title": "feat(armorer): print the states in the ink of the text (#261)"
+    },
+    {
+      "commit": "7d31fdef",
+      "minutes": 19.0,
+      "outcome": "cancelled",
+      "started": "2026-12-24T18:36:35Z",
+      "title": "feat(armorer): add the colour of the line that marks a change (#259)"
+    },
+    {
+      "commit": "39235b36",
+      "minutes": 51.3,
+      "outcome": "red",
+      "started": "2026-12-24T18:23:01Z",
+      "title": "docs(armorer): sign the foundations of the type and design the reader of their tokens (#258)"
+    },
+    {
+      "commit": "edc45ec0",
+      "minutes": 20.2,
+      "outcome": "cancelled",
+      "started": "2026-12-24T18:02:48Z",
+      "title": "feat(armorer): hold the order of the roles (#256)"
+    },
+    {
+      "commit": "00b136b5",
+      "minutes": 48.5,
+      "outcome": "green",
+      "started": "2026-12-24T17:44:58Z",
+      "title": "docs(armorer): sign the language of space and shape and design the reader of its line (#253)"
+    },
+    {
+      "commit": "1dd57ee5",
+      "minutes": 15.5,
+      "outcome": "cancelled",
+      "started": "2026-12-24T17:29:30Z",
+      "title": "docs(armorer): sign the composition of covers, slides and pages (#252)"
+    },
+    {
+      "commit": "cbfe1504",
+      "minutes": 39.8,
+      "outcome": "red",
+      "started": "2026-12-24T17:15:02Z",
+      "title": "test(monados): keep the fake kernel of the disks from racing a read (#251)"
+    },
+    {
+      "commit": "acc0f577",
+      "minutes": 70.5,
+      "outcome": "green",
+      "started": "2026-12-24T08:08:53Z",
+      "title": "chore(deps): lock file maintenance (#249)"
+    },
+    {
+      "commit": "48142df0",
+      "minutes": 39.4,
+      "outcome": "green",
+      "started": "2026-12-24T08:00:04Z",
+      "title": "chore(deps): update dependencies (#239)"
+    },
+    {
+      "commit": "7c5d8276",
+      "minutes": 38.6,
+      "outcome": "green",
+      "started": "2026-12-24T04:13:41Z",
+      "title": "docs(armorer): sign the language of motion and design the colour of its line (#247)"
+    },
+    {
+      "commit": "0179696e",
+      "minutes": 42.9,
+      "outcome": "red",
+      "started": "2026-12-24T03:29:00Z",
+      "title": "docs(armorer): sign the foundations of the icons and design one ink in print (#246)"
+    },
+    {
+      "commit": "69980906",
+      "minutes": 41.2,
+      "outcome": "red",
+      "started": "2026-12-24T02:03:52Z",
+      "title": "feat(monados): give the secrets of each host their own owner (#245)"
+    },
+    {
+      "commit": "213b7f16",
+      "minutes": 17.1,
+      "outcome": "cancelled",
+      "started": "2026-12-24T01:46:46Z",
+      "title": "feat(armorer): write the style sheet of the colour roles (#243)"
+    },
+    {
+      "commit": "a2e3e0d1",
+      "minutes": 21.1,
+      "outcome": "cancelled",
+      "started": "2026-12-24T01:25:40Z",
+      "title": "refactor(monados): drop the switch of the keyboard layouts (#242)"
+    },
+    {
+      "commit": "d2426cb3",
+      "minutes": 50.1,
+      "outcome": "red",
+      "started": "2026-12-24T01:14:10Z",
+      "title": "feat(armorer): add the four open font families (#241)"
+    },
+    {
+      "commit": "3d1dd035",
+      "minutes": 30.4,
+      "outcome": "cancelled",
+      "started": "2026-12-24T00:43:49Z",
+      "title": "feat(armorer): hold each pair of colours to its contrast (#238)"
+    },
+    {
+      "commit": "98139934",
+      "minutes": 66.7,
+      "outcome": "green",
+      "started": "2026-12-24T00:14:34Z",
+      "title": "feat(monados): keep the data of the person in the host (#236)"
+    },
+    {
+      "commit": "4c57408e",
+      "minutes": 69.4,
+      "outcome": "green",
+      "started": "2026-12-23T23:29:30Z",
+      "title": "test(armorer): validate the tokens with the official schemas (#234)"
+    },
+    {
+      "commit": "b6a0c2b5",
+      "minutes": 39.4,
+      "outcome": "green",
+      "started": "2026-12-23T23:14:17Z",
+      "title": "feat(monados): replace a dead disk of a server (#233)"
+    },
+    {
+      "commit": "e4bcc9b8",
+      "minutes": 63.6,
+      "outcome": "green",
+      "started": "2026-12-23T20:25:26Z",
+      "title": "chore(deps): update dependency pypi:clang-format to v23.1.8 (#230)"
+    },
+    {
+      "commit": "10dbc6fc",
+      "minutes": 9.2,
+      "outcome": "cancelled",
+      "started": "2026-12-23T20:16:14Z",
+      "title": "chore(deps): lock file maintenance (#231)"
+    },
+    {
+      "commit": "e4508d2c",
+      "minutes": 59.5,
+      "outcome": "green",
+      "started": "2026-12-23T19:46:42Z",
+      "title": "feat(monados): let nix and audio run without the person (#229)"
+    },
+    {
+      "commit": "d3f0c684",
+      "minutes": 42.1,
+      "outcome": "green",
+      "started": "2026-12-23T19:22:34Z",
+      "title": "feat(armorer): measure the contrast of two colours (#228)"
+    },
+    {
+      "commit": "d7e41ac4",
+      "minutes": 61.9,
+      "outcome": "green",
+      "started": "2026-12-23T18:15:38Z",
+      "title": "test(armorer): refuse every font in the repository (#224)"
+    },
+    {
+      "commit": "fc1fb5f5",
+      "minutes": 23.5,
+      "outcome": "cancelled",
+      "started": "2026-12-23T17:52:09Z",
+      "title": "feat(monados): publish the release without the iso (#223)"
+    },
+    {
+      "commit": "ef248d17",
+      "minutes": 76.1,
+      "outcome": "red",
+      "started": "2026-12-23T17:20:01Z",
+      "title": "feat(armorer): add the colour tokens (#222)"
+    },
+    {
+      "commit": "93365f30",
+      "minutes": 45.1,
+      "outcome": "red",
+      "started": "2026-12-23T17:06:29Z",
+      "title": "feat(monados): keep the steps of the installation beside the installer (#221)"
+    },
+    {
+      "commit": "ad134cd7",
+      "minutes": 42.7,
+      "outcome": "red",
+      "started": "2026-12-23T14:22:58Z",
+      "title": "chore(deps): update dependency jdx/mise to v2026.12.10 (#220)"
+    },
+    {
+      "commit": "6a841d76",
+      "minutes": 68.8,
+      "outcome": "red",
+      "started": "2026-12-23T06:38:04Z",
+      "title": "chore(deps): update dependency uv to v0.13.16 (#218)"
+    },
+    {
+      "commit": "bf58af63",
+      "minutes": 79.5,
+      "outcome": "red",
+      "started": "2026-12-23T05:43:23Z",
+      "title": "docs(armorer): sign the brief and the route of the type language (#215)"
+    },
+    {
+      "commit": "449e86fc",
+      "minutes": 63.9,
+      "outcome": "red",
+      "started": "2026-12-23T05:21:53Z",
+      "title": "feat(monados): join a new disk to the btrfs sets of a server (#213)"
+    },
+    {
+      "commit": "127a2a5d",
+      "minutes": 43.7,
+      "outcome": "red",
+      "started": "2026-12-23T04:57:50Z",
+      "title": "fix(monados): carry what makes the home in the iso (#212)"
+    },
+    {
+      "commit": "d1421414",
+      "minutes": 58.8,
+      "outcome": "red",
+      "started": "2026-12-23T03:44:21Z",
+      "title": "feat(monados): join a new disk to the md sets of a server (#210)"
+    },
+    {
+      "commit": "b58f4b56",
+      "minutes": 62.7,
+      "outcome": "red",
+      "started": "2026-12-23T02:58:49Z",
+      "title": "feat(monados): add kitty and make its font the only one of the home (#209)"
+    },
+    {
+      "commit": "cf65f9cc",
+      "minutes": 14.3,
+      "outcome": "cancelled",
+      "started": "2026-12-23T02:44:33Z",
+      "title": "feat(monados): give each keyboard its layout in hyprland by its name (#208)"
+    },
+    {
+      "commit": "f7914bde",
+      "minutes": 50.9,
+      "outcome": "green",
+      "started": "2026-12-23T02:29:58Z",
+      "title": "test(monados): leave room for the btrfs replace of the server's disks (#206)"
+    },
+    {
+      "commit": "da6e9637",
+      "minutes": 22.6,
+      "outcome": "cancelled",
+      "started": "2026-12-23T02:07:26Z",
+      "title": "feat(armorer): derive the steps of a ramp as design tokens (#205)"
+    },
+    {
+      "commit": "e31ba703",
+      "minutes": 9.7,
+      "outcome": "cancelled",
+      "started": "2026-12-23T01:57:46Z",
+      "title": "ci(monados): run the slice tests a pull request changes (#204)"
+    },
+    {
+      "commit": "9ed75737",
+      "minutes": 54.9,
+      "outcome": "green",
+      "started": "2026-12-23T01:42:12Z",
+      "title": "feat(monados): say whether each disk set of a server is whole (#202)"
+    },
+    {
+      "commit": "0a02e6a0",
+      "minutes": 8.8,
+      "outcome": "cancelled",
+      "started": "2026-12-23T01:33:24Z",
+      "title": "feat(monados): let the nvidia card of a notebook turn off in suspend (#201)"
+    },
+    {
+      "commit": "031a0060",
+      "minutes": 9.3,
+      "outcome": "cancelled",
+      "started": "2026-12-23T01:24:05Z",
+      "title": "feat(monados): enroll the keys of secure boot from the installer (#200)"
+    },
+    {
+      "commit": "1355feb4",
+      "minutes": 5.6,
+      "outcome": "cancelled",
+      "started": "2026-12-23T01:18:31Z",
+      "title": "chore(repo): remove the old logo and brand book (#199)"
+    },
+    {
+      "commit": "c306a345",
+      "minutes": 55.4,
+      "outcome": "green",
+      "started": "2026-12-23T00:59:07Z",
+      "title": "feat(armorer): derive the neutral steps from their rule (#198)"
+    },
+    {
+      "commit": "372c244f",
+      "minutes": 14.6,
+      "outcome": "cancelled",
+      "started": "2026-12-23T00:44:35Z",
+      "title": "ci(monados): give each slice test a job of its own (#197)"
+    },
+    {
+      "commit": "97dfb1ea",
+      "minutes": 63.6,
+      "outcome": "green",
+      "started": "2026-12-23T00:08:51Z",
+      "title": "feat(monados): turn the idle nvidia card of a notebook off (#195)"
+    },
+    {
+      "commit": "53590255",
+      "minutes": 6.1,
+      "outcome": "cancelled",
+      "started": "2026-12-23T00:02:45Z",
+      "title": "chore(deps): lock file maintenance (#187)"
+    },
+    {
+      "commit": "10edb652",
+      "minutes": 37.3,
+      "outcome": "green",
+      "started": "2026-12-22T23:50:50Z",
+      "title": "ci(repo): start renovate again after each merge of its own (#191)"
+    },
+    {
+      "commit": "3fc2de23",
+      "minutes": 45.2,
+      "outcome": "red",
+      "started": "2026-12-22T19:43:03Z",
+      "title": "chore(deps): update peter-evans/create-pull-request action to v8.1.4 (#169)"
+    }
+  ],
+  "to": "2026-12-25T18:00:00Z",
+  "workflow": "monadOS"
+}

@@ -1,0 +1,15 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:is(.btn, .select, .seg-item):is(:hover, [data-force~="hover"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"], .first, .danger:active, .danger[data-force~="pressed"], :has(:disabled)) {
+  background-color: var(--color-surface-pressed);
+}
+:is(.item, .row, .tab):is(:hover, [data-force~="hover"]):not(:disabled, [aria-disabled="true"], :active, [data-force~="pressed"]) {
+  background-color: var(--color-surface-raised);
+}
+.menu,
+.tip {
+  background-color: var(--color-surface-raised);
+}
+.menu .item:is(:hover, [data-force~="hover"]):not([aria-disabled="true"], :active, [data-force~="pressed"]) {
+  background-color: var(--color-surface-page);
+}

@@ -17,7 +17,7 @@ in
       }
       {
         assertion = cfg.keys != { };
-        message = "monad.ssh lets nobody in: ${users.name} has no key. Write one in sshKeys of their person.nix.";
+        message = "monad.ssh lets nobody in: ${users.name} has no key. Write one in people/${users.name}/person.nix, as sshKeys.laptop = \"ssh-ed25519 AAAA...\"; with the first two words of the .pub file that ssh-keygen -t ed25519 makes on their PC.";
       }
     ];
 

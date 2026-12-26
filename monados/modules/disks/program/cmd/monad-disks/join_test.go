@@ -34,8 +34,8 @@ const (
 	closeLarge  = "dmsetup remove --retry large-4"
 	closeSystem = "dmsetup remove --retry integrity-system-4"
 	convert     = "btrfs balance start -mconvert=raid1c3,soft /persist/large"
-	disks       = `{"stick": "5d4b", "disks": [{"device": "/disk/e", "table": "--new=2",
-		"format": ["make e"]}], "systemSize"`
+	disks       = `{"stick": "5d4b", "disks": [{"start": "/boot/esp-0"}, {"device": "/disk/e",
+		"table": "--new=2", "start": "/boot/esp-4", "format": ["make e"]}], "systemSize"`
 	growFast   = "mdadm --grow /dev/md_fast --raid-devices=3"
 	growSystem = "mdadm --grow /dev/md_system --raid-devices=3"
 	largest    = "Partition size: 256000 sectors (1000.0 MiB)\n"
@@ -45,10 +45,15 @@ const (
 	newFast    = "sys/block/md_fast/md/dev-dm-9/"
 	newSystem  = "sys/block/md_system/md/dev-dm-8/"
 	newLarge   = btrfs + "devices/dm-9"
+	mountE     = "systemctl start /boot/esp-4"
+	reload     = "systemctl daemon-reload"
 	partitions = "sgdisk --new=2 /disk/e"
 	mark       = "\xfc\x4e\x2b\xa9"
 	leftOut    = "integrity-system-4 was left out of md_system, and may hold writes that it " +
 		"lacks: restart, and if it stays out compare Array State in mdadm --examine of each disk\n"
+	readable   = "monad-disk-readable /disk/e"
+	readFast   = "monad-disk-readable /dev/mapper/integrity-fast-4"
+	readSystem = "monad-disk-readable /dev/mapper/integrity-system-4"
 	relocated  = "Done, had to relocate 3 out of 5 chunks\n"
 	signatures = "wipefs --noheadings --output TYPE /disk/e"
 	spreadData = "btrfs balance start -d /persist/large"
@@ -56,6 +61,11 @@ const (
 	tryFast    = "sgdisk --pretend --new=2 --info=3 /disk/e"
 	trySystem  = "sgdisk --pretend --new=2 --info=2 /disk/e"
 	unready    = "monad-disks: no disk can join now:\n  "
+	unreadLeg  = "/disk/e-part2, of md_system, cannot be read, and nothing was written to it: " +
+		"a step failed\n"
+	toFinish = "\nthis run has ended its copies, but the start partition of the new disk is " +
+		"not mounted: run sudo systemctl daemon-reload && sudo " + mountE + "\n" +
+		"Keep any disk it replaces until monad-disks status exits 0\n"
 )
 
 var errStep = errors.New("a step failed")
@@ -90,17 +100,17 @@ func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 	newFastCopy := []string{addFast, markFast, growFast}
 	newSystemCopy := append(unchecked("md_system"), addSystem, markSystem, growSystem)
 	mirrors := slices.Concat([]string{
-		signatures, tryFast, trySystem, partitions, "make e",
+		readable, signatures, tryFast, trySystem, partitions, "make e",
 	}, unchecked("md_fast"), newFastCopy, newSystemCopy)
 	gives(t, map[string]*gift{
 		"a copy of the system and of the fast data": {mirrors, trial{layout: copied()}},
 		"a spare of the system": {
-			[]string{signatures, trySystem, partitions, "make e", addSystem},
+			[]string{readable, signatures, trySystem, partitions, "make e", addSystem},
 			trial{layout: spare()},
 		},
 		"what a join cut before the sets left open": {
 			append([]string{
-				closeFast, closeSystem,
+				readFast, readSystem, closeFast, closeSystem,
 				"dmsetup remove --retry temporary-cryptsetup-1",
 			}, mirrors...),
 			trial{layout: copied(), changed: opened(map[string]string{
@@ -111,7 +121,10 @@ func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 			})},
 		},
 		"the sets that a join cut halfway left out": {
-			slices.Concat(unchecked("md_fast"), []string{takeFast}, newFastCopy, newSystemCopy),
+			slices.Concat(
+				[]string{readSystem}, unchecked("md_fast"), []string{takeFast}, newFastCopy,
+				newSystemCopy,
+			),
 			trial{layout: copied(), changed: opened(map[string]string{
 				newFast + "state": "spare,write_mostly", newFast + "slot": "none",
 			})},
@@ -139,8 +152,10 @@ func TestJoinRefusesADisk(t *testing.T) {
 		"/disk/e is the stick that unlocks this server\n": {changed: map[string]string{
 			"dev/disk/by-partuuid/5d4b": "->../../sde1", "sys/class/block/sde/sde1": "",
 		}},
-		"/disk/e is in use, see lsblk, or cannot be read: a step failed\n": {busy: errStep},
-		"/disk/e cannot be read: a step failed\n":                          {fails: signatures},
+		"/disk/e cannot be read, and nothing was written to it: a step failed\n": {
+			fails: readable,
+		},
+		"/disk/e cannot be searched: a step failed\n": {fails: signatures},
 		"/disk/e is not blank, it holds gpt, PMBR: if nothing on it counts, run wipefs --all " +
 			"/disk/e-part1 /disk/e-part2 /disk/e, then try again\n": {
 			prints: map[string]string{signatures: strings.Repeat("gpt\n", 2) + "PMBR\n"},
@@ -173,6 +188,9 @@ func TestJoinRefusesADisk(t *testing.T) {
 	} {
 		refuses(t, &test, 65, want)
 	}
+	joins(t, &trial{busy: errStep}, 65,
+		"monad-disks: /disk/e is in use, see lsblk, or cannot be read: a step failed\n",
+		[]string{readable})
 }
 
 func TestJoinNeedsRootAndAServer(t *testing.T) {
@@ -284,22 +302,26 @@ func TestJoinRefusesALegLeftOut(t *testing.T) {
 		{layout: spread(), changed: unlocked(map[string]string{newLarge: ""})},
 	} {
 		left.changed["dev/mapper/integrity-system-4"] = leg(mark)
-		joins(t, left, 65, unready+leftOut, nil)
+		joins(t, left, 65, unready+leftOut, []string{readSystem})
 		for head, fault := range map[string]string{
 			leg(""): "unexpected EOF",
 			erased:  "open dev/mapper/integrity-system-4: no such file or directory",
 		} {
 			left.changed["dev/mapper/integrity-system-4"] = head
-			joins(t, left, 70, "monad-disks: read the kernel: "+fault+"\n", nil)
+			joins(t, left, 70, "monad-disks: read the kernel: "+fault+"\n", []string{readSystem})
 		}
+		left.fails = readSystem
+		joins(t, left, 65, "monad-disks: "+unreadLeg, []string{readSystem})
 	}
 }
 
 func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {
 	t.Parallel()
 
-	added := slices.Concat([]string{signatures, tryFast, trySystem, partitions, "make e"},
-		unchecked("md_fast"), []string{addFast, markFast})
+	added := slices.Concat(
+		[]string{readable, signatures, tryFast, trySystem, partitions, "make e"},
+		unchecked("md_fast"), []string{addFast, markFast},
+	)
 	synctest.Test(t, func(t *testing.T) {
 		joins(
 			t,
@@ -339,7 +361,7 @@ func TestJoinStopsOnWhatItCannotRead(t *testing.T) {
 	joins(t, &trial{layout: spare(), effects: map[string]map[string]string{
 		"make e": opened(map[string]string{"sys/class/block/dm-10/dm/name": folder}),
 	}}, 70, "monad-disks: read the kernel: read sys/class/block/dm-10/dm/name: is a directory\n",
-		[]string{signatures, trySystem, partitions, "make e", addSystem})
+		[]string{readable, signatures, trySystem, partitions, "make e", addSystem})
 }
 
 func TestJoinSpreadsABtrfsOnTheDisk(t *testing.T) {
@@ -348,24 +370,24 @@ func TestJoinSpreadsABtrfsOnTheDisk(t *testing.T) {
 	gives(t, map[string]*gift{
 		"a spare of the system, and a disk of a btrfs": {
 			[]string{
-				signatures, trySystem, askKey, keyOpens, partitions, "make e", addKey,
-				addLarge, addSystem, spreadData, convert,
+				readable, signatures, trySystem, askKey, keyOpens, partitions, "make e",
+				addKey, addLarge, addSystem, spreadData, convert,
 			},
 			trial{layout: spread()},
 		},
 		"a disk of a btrfs that a join cut before the sets left open": {
 			[]string{
-				closeSystem, closeLarge, signatures, trySystem, askKey, keyOpens, partitions,
-				"make e", addKey, addLarge, addSystem, spreadData, convert,
+				readSystem, closeSystem, closeLarge, readable, signatures, trySystem, askKey,
+				keyOpens, partitions, "make e", addKey, addLarge, addSystem, spreadData, convert,
 			},
 			trial{layout: spread(), changed: unlocked(nil)},
 		},
 		"the btrfs that a join cut halfway did not spread": {
-			[]string{addSystem, spreadData, convert},
+			[]string{readSystem, addSystem, spreadData, convert},
 			trial{layout: spread(), changed: unlocked(map[string]string{newLarge: ""})},
 		},
 		"the btrfs of the fast data": {
-			[]string{addSystem, spreadData, convert},
+			[]string{readSystem, addSystem, spreadData, convert},
 			trial{
 				layout: strings.NewReplacer(`"fast":`, `"large":`, `"large":`, `"fast":`).
 					Replace(spread()),
@@ -391,6 +413,16 @@ func TestJoinSaysWhenTheDataAreNotSpread(t *testing.T) {
 	}
 }
 
+type ready func()
+
+func (stop ready) Write(said []byte) (int, error) {
+	if string(said) == "ready\n" {
+		stop()
+	}
+
+	return len(said), nil
+}
+
 func TestCommandsReachTheMachine(t *testing.T) {
 	t.Parallel()
 
@@ -400,10 +432,10 @@ func TestCommandsReachTheMachine(t *testing.T) {
 	if printed != "typed" || output.String() != said || runErr != nil {
 		t.Errorf("command() = %q, %v and says %q, want %q", printed, runErr, output, said)
 	}
-	limited, stop := context.WithTimeout(t.Context(), time.Second)
+	limited, stop := context.WithCancel(t.Context())
 	defer stop()
-	loop := "trap 'exit 7' TERM; while :; do sleep 0.1; done"
-	_, runErr = command(output)(limited, "", "sh", "-c", loop)
+	loop := "trap 'exit 7' TERM; echo ready >&2; while :; do sleep 0.1; done"
+	_, runErr = command(ready(stop))(limited, "", "sh", "-c", loop)
 	if runErr == nil || !strings.HasSuffix(runErr.Error(), "done: exit status 7") {
 		t.Errorf("command() = %v, want the program asked to end", runErr)
 	}
@@ -576,6 +608,7 @@ func gives(t *testing.T, gifts map[string]*gift) {
 
 			done := map[string]string{"join": joined, "replace": renewed}[test.trial.words()[0]]
 			joins(t, &test.trial, 0, "/disk/e"+done, test.want)
+			test.want = append(test.want, reload, mountE)
 			for place, line := range test.want {
 				if slices.Index(test.want, line) == place {
 					stops(t, test, place)
@@ -588,6 +621,9 @@ func gives(t *testing.T, gifts map[string]*gift) {
 func joins(t *testing.T, test *trial, want int, text string, lines []string) {
 	t.Helper()
 
+	if strings.HasPrefix(text, "/disk/e") || strings.Contains(text, oneCopy) {
+		lines = slices.Concat(lines, []string{reload, mountE})
+	}
 	code, said, seen := attempt(t, test)
 	if code != want || said != text || !slices.Equal(seen, lines) {
 		t.Errorf("run() = %d, %q, %q, want %d, %q, %q", code, said, seen, want, text, lines)
@@ -637,7 +673,8 @@ func refuses(t *testing.T, test *trial, want int, text string) {
 	}
 	for _, line := range seen {
 		if !slices.Contains([]string{
-			signatures, trySystem, tryFast, closeFast, askKey, keyOpens, reach, leave,
+			readable, readFast, readRest, readSystem, signatures, trySystem, tryFast, closeFast,
+			askKey, keyOpens, reach, leave,
 		}, line) {
 			t.Errorf("run() ran %q before it refused with %q", line, text)
 		}
@@ -715,11 +752,14 @@ func stops(t *testing.T, test *gift, place int) {
 	failing := test.trial
 	failing.fails = test.want[place]
 	code, text, seen := attempt(t, &failing)
-	after := []string{failing.fails, leave}
+	said, least, after := errStep.Error(), 65, []string{failing.fails, leave}
+	if place >= len(test.want)-2 {
+		said, least = said+toFinish, 70
+	}
 	if failing.fails == leave {
 		after = test.want[place:]
 	}
-	if code < 65 || !strings.Contains(text, errStep.Error()) || len(seen) <= place ||
+	if code < least || !strings.Contains(text, said) || len(seen) <= place ||
 		!slices.Equal(seen[:place+1], test.want[:place+1]) ||
 		slices.ContainsFunc(seen[place+1:], func(line string) bool {
 			return failing.fails == reach || !slices.Contains(after, line)

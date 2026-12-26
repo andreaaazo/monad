@@ -1,0 +1,39 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --cover-gap: 0.875rem;
+  --cover-edge: 1.125rem;
+  --cover-blanks: 1;
+  --dialog-at: subject;
+  --dialog-edge: 1.75rem;
+}
+:is(.menu, .popover, .dialog, .tip, .window) {
+  --e: 2px;
+  background-color: var(--color-surface-page);
+}
+:is(.menu, .popover, .tip) {
+  --cover-blanks: 1;
+}
+.dialog {
+  --cover-blanks: 0;
+  --e: 1px;
+  --edge: var(--color-border-structure);
+  box-shadow:
+    0 0 0 3px var(--color-surface-page),
+    0 0 0 4px var(--color-border-structure),
+    0 0 0 9px var(--color-surface-page),
+    0 0 0 10px var(--color-border-structure);
+}
+.veil {
+  background-color: color-mix(
+    in oklab,
+    var(--color-surface-page) 76%,
+    transparent
+  );
+}
+@media (forced-colors: active) {
+  .dialog {
+    outline: 1px solid CanvasText;
+    outline-offset: 3px;
+  }
+}

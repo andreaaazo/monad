@@ -1,0 +1,46 @@
+caught a tall: 500 px of nothing at the end of the page: 4288 to 4788
+caught a words: a paragraph of nine words hidden: 942 to 933
+caught a seen: the content pushed 700 px down: 182 to 12
+caught a lineLongest: a line of 120 characters: 76 to 120
+caught a lineMiddle: every text in a column of 9 rem: 34 to 13
+caught a sides: three boxes of four sides in the first window: 19 to 31
+caught a boxes: two closed boxes and one with an open side: 4 to 6
+caught a cutWords: four words, three of them past the edge of their box: 1 to 4
+caught a cutCode: a line of code with two words past its edge: 0 to 2
+caught a cutFields: a field with a value longer than itself: 0 to 1
+caught a overflow: a block of 2000 px at the edge of a window of 1440: 0 to 560
+caught a used: every part but the first hidden, in a page as tall as before: 28.4 to 5.6
+caught a textWide: the column of the text set to 300 px: 608 to 300
+caught a textAt: the text moved by 40 px: 50 to 90
+caught b tall: 500 px of nothing at the end of the page: 4262 to 4762
+caught b words: a paragraph of nine words hidden: 942 to 933
+caught b seen: the content pushed 700 px down: 182 to 12
+caught b lineLongest: a line of 120 characters: 78 to 120
+caught b lineMiddle: every text in a column of 9 rem: 37 to 13
+caught b sides: three boxes of four sides in the first window: 16 to 28
+caught b boxes: two closed boxes and one with an open side: 4 to 6
+caught b cutWords: four words, three of them past the edge of their box: 1 to 4
+caught b cutCode: a line of code with two words past its edge: 0 to 2
+caught b cutFields: a field with a value longer than itself: 0 to 1
+caught b overflow: a block of 2000 px at the edge of a window of 1440: 0 to 560
+caught b used: every part but the first hidden, in a page as tall as before: 26.9 to 5.6
+caught b textWide: the column of the text set to 300 px: 624 to 300
+caught b textAt: the text moved by 40 px: 58 to 98
+caught c tall: 500 px of nothing at the end of the page: 6184 to 6684
+caught c words: a paragraph of nine words hidden: 942 to 933
+caught c seen: the content pushed 700 px down: 142 to 12
+caught c lineLongest: a line of 120 characters: 65 to 120
+caught c lineMiddle: every text in a column of 9 rem: 59 to 13
+caught c sides: three boxes of four sides in the first window: 20 to 32
+caught c boxes: two closed boxes and one with an open side: 5 to 7
+caught c cutWords: four words, three of them past the edge of their box: 30 to 33
+caught c cutCode: a line of code with two words past its edge: 0 to 2
+caught c cutFields: a field with a value longer than itself: 0 to 1
+caught c overflow: a block of 2000 px at the edge of a window of 1440: 0 to 560
+caught c used: every part but the first hidden, in a page as tall as before: 18.3 to 3.8
+caught c textWide: the column of the text set to 300 px: 512 to 300
+caught c textAt: the text moved by 40 px: 598 to 638
+caught a jumps: the text cut to 200 px from a window of 1000: "" to "960-1000"
+caught b jumps: the text cut to 200 px from a window of 1000: "" to "960-1000"
+caught c jumps: the text cut to 200 px from a window of 1000: "" to "960-1000"
+0 missed of 45

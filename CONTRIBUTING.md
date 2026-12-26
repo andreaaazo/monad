@@ -151,9 +151,9 @@ A change reaches the machines through three workflows:
 1. **CI**: every pull request, about 4 minutes, or about 15 when it changes a slice with
    tests in virtual machines, or nixpkgs: it then runs those tests. Only its `Gate` can
    block a merge.
-2. **monadOS**: after a merge, about 45 minutes. In virtual machines it tests the slices,
-   the hosts and an installation from the ISO, and runs the benchmarks. Nothing is
-   published unless `monadOS Gate` is green.
+2. **monadOS**: after a merge, about 45 minutes, up to 85 when `disks-server` measures a
+   loss again. In virtual machines it tests the slices, the hosts and an installation from
+   the ISO, and runs the benchmarks. Nothing is published unless `monadOS Gate` is green.
 3. **monadOS Release**: a few minutes, no test. It publishes the last commit of `main`
    green in CI and monadOS, with no file, and moves `stable` there. It runs again on
    Monday, for a skipped Sunday or a commit green since.
@@ -183,9 +183,13 @@ Actions policies, the bypass lists of the rulesets and the merge settings:
 `task settings:check`, logged in as the owner, compares them too.
 
 A benchmark with a new entry in its history opens a pull request with it, even when
-another is red; its table is always in the summary of its run. These pull requests, and
-those of Renovate, merge by themselves once `Gate` passes. After each merge of its own
-Renovate starts again and updates the others; after any other merge its run is skipped.
+another is red. These pull requests, and those of Renovate, merge by themselves once
+`Gate` passes. After each merge of its own Renovate starts again and updates the others;
+after any other merge its run is skipped.
+
+The table of a benchmark is in the summary of its run, or in the log when it is red. Its
+samples stay 90 days in the artifact `<name>-run-<attempt>` of that run: `run.json`, or
+`run.json.red` when it is red; one that stops before its last measure leaves none.
 
 <!-- map: ci -->
 

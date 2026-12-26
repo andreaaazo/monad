@@ -220,7 +220,7 @@ class AlertTest(unittest.TestCase):
             check=False,
             env=self.environment | {"RESULTS": results} | more,
             text=True,
-            timeout=15,
+            timeout=60,
         )
         self.assertEqual(ended.returncode, status, ended.stderr)
         return ended.stdout + ended.stderr

@@ -184,7 +184,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing or fails is named, left out, and loses its firmware entry\. Back, or a blank one in its place, it takes that version from another disk at the next start of the machine, once its copy of the system is whole; so does what is damaged\. A version this system never wrote is named by the failed unit ` monad-boot-align-<n> `, and left alone\. GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load\. Not set, the machine starts from one partition, with the menu of NixOS\.
+The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing or fails is named, left out, and loses its firmware entry\. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as ` monad-disks ` mounts it, once its copy of the system is whole; so does what is damaged at the next start\. A version this system never wrote is named by the failed unit ` monad-boot-align-<n> `, and left alone\. GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load\. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit\. Once they are open, a panic stops it, and so does a start that fails, with what to do on the screen, off the network\. After it no failure waits at a console: what failed is left out\. Not set, the machine starts from one partition, with the menu of NixOS\.
 
 
 
@@ -570,7 +570,7 @@ positive integer, meaning >0 *(read only)*
 
 
 
-Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. ` monad-disks status `, for any account, says whether each of them is whole, names the disk that is not, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\.
+Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. ` monad-disks status `, for any account, says whether each of them is whole, names the disk that is not, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\.
 
 
 
@@ -1016,6 +1016,30 @@ string
 
 
 
+## monad\.host\.placeholder
+
+
+
+Whether the data of this host are invented, to be evaluated and started in a virtual machine only: the installer refuses it\. Remove it once every value is the one of a real machine\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [contracts/host](../contracts/host)
+
+
+
 ## monad\.host\.recipient
 
 
@@ -1054,12 +1078,226 @@ attribute-tagged union with choices: server, workstation
 
 
 
-Server\.
+Server at home, whole with these settings alone, whatever its hardware\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
 
 
 *Type:*
 submodule
+
+*Declared by:*
+ - [roles/server\.nix](../roles/server.nix)
+
+
+
+## monad\.host\.role\.server\.disks
+
+
+
+Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. ` monad-disks status `, for any account, says whether each of them is whole, names the disk that is not, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\.
+
+
+
+*Type:*
+submodule
+
+*Declared by:*
+ - [roles/server\.nix](../roles/server.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.alone
+
+
+
+Whether the server has one disk, whose death loses everything: true for one disk, refused for two or more\.
+
+
+
+*Type:*
+boolean
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.disks
+
+
+
+The disks, in their order at format: disk ` <n> ` holds the partitions ` esp-<n> `, ` system-<n> ` and ` data-<n> `, and the partner ` partner-<n> `\. A new disk is added at the end\.
+
+
+
+*Type:*
+non-empty (list of (submodule))
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.disks\.\*\.device
+
+
+
+Path of the whole disk in ` /dev/disk/by-id `, by its name with the model and the serial number, if it has one\.
+
+
+
+*Type:*
+path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
+
+
+
+*Example:*
+
+```nix
+"/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X"
+```
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.disks\.\*\.set
+
+
+
+Which data the partition ` data-<n> ` of the disk holds:
+
+ - ` fast `: services, builds and games, at ` /persist/fast `\. Disks of one kind, the fastest at format\.
+ - ` large `: archives, at ` /persist/large `, on two disks or more\. Each block has two copies: the space is half of the disks, or the sum of the others when one is larger than all of them\.
+ - ` none `: nothing, until a second disk makes the large data with it\.
+
+The system is mirrored on the ` fast ` disks and on the partner\. Every other disk holds a spare of it, which takes the place of a disk that dies\.
+
+
+
+*Type:*
+one of “fast”, “large”, “none”
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.disks\.\*\.type
+
+
+
+Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
+
+
+
+*Type:*
+one of “nvme”, “ssd”, “hdd”
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.fastStack
+
+
+
+How the fast data were formatted, which a disk that joins keeps: ` md `, RAID1 over dm-integrity under LUKS and btrfs; ` btrfs `, RAID1 of btrfs over LUKS on each disk\.
+
+
+
+*Type:*
+one of “md”, “btrfs”
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.partner
+
+
+
+Path of the disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. It is of another kind and out of ` fast `: each write waits for it, and reads avoid it when it is slower than the ` fast ` disk\.
+
+
+
+*Type:*
+null or path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
+
+
+
+*Example:*
+
+```nix
+"/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_WD-WX12D3000000"
+```
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.partnerSize
+
+
+
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB, or ` null ` without a partner\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\.
+
+
+
+*Type:*
+null or (positive integer, meaning >0)
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.stick
+
+
+
+PARTUUID of the GPT partition of the USB stick whose first 4096 bytes unlock the system\. Without the stick, the boot asks for the recovery passphrase\.
+
+
+
+*Type:*
+string matching the pattern \[0-9a-f]{8}-(\[0-9a-f]{4}-){3}\[0-9a-f]{12}
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.systemSize
+
+
+
+Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\.
+
+
+
+*Type:*
+positive integer, meaning >0
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.repository
+
+
+
+Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
+
+
+
+*Type:*
+string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
 
 *Declared by:*
  - [roles/server\.nix](../roles/server.nix)
@@ -1075,7 +1313,7 @@ Person who uses the machine, by the name of their folder in ` people/ `, which i
 
 
 *Type:*
-name of a folder of people/, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
+name of a folder of people/, which holds their person\.nix, written as people/luke/person\.nix, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
 
 *Declared by:*
  - [roles/server\.nix](../roles/server.nix)
@@ -1373,7 +1611,7 @@ Person who uses the machine, by the name of their folder in ` people/ `, which i
 
 
 *Type:*
-name of a folder of people/, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
+name of a folder of people/, which holds their person\.nix, written as people/luke/person\.nix, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
 
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)
@@ -1815,8 +2053,6 @@ true
 
 ## monad\.persistence\.directories
 
-
-
 Directories that survive a reboot, bound from the same path under ` monad.persistence.root `, which is ` noexec `, ` nosuid ` and ` nodev `: a directory that holds programs needs a file system of its own\.
 
 
@@ -2128,6 +2364,8 @@ absolute path
 
 
 ## monad\.secrets\.values\.\<name>\.path
+
+
 
 Where the value is, readable by ` user ` alone, once this machine decrypts it\. A service that reads it starts only when it exists, with ` ConditionPathExists= ` and ` After=sops-install-secrets.service `\.
 

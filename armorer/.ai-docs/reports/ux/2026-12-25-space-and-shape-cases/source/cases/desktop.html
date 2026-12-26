@@ -1,0 +1,285 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-context="product">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokens of Armorer</title>
+<link rel="stylesheet" href="../fixed/fonts.css">
+<link rel="stylesheet" href="../fixed/colour.css">
+<link rel="stylesheet" href="../fixed/reset.css">
+<link rel="stylesheet" href="../fixed/type.css">
+<link rel="stylesheet" href="../fixed/paint.css">
+<link rel="stylesheet" href="../fixed/marks.css">
+<script src="../fixed/signs.js"></script>
+<script src="../fixed/set.js"></script>
+<script src="../fixed/case.js"></script>
+<script src="../layers.js"></script>
+</head>
+<body data-case="desktop" data-views="full fault unchosen nomatch" data-hold="{&quot;row&quot;: &quot;.app-list .row[aria-selected=\&quot;true\&quot;] + .row&quot;, &quot;branch&quot;: &quot;.tree .row[aria-selected=\&quot;true\&quot;]&quot;, &quot;tab&quot;: &quot;.tab[aria-selected=\&quot;false\&quot;]&quot;, &quot;field&quot;: &quot;.app-side .area&quot;, &quot;button&quot;: &quot;#compare .btn&quot;, &quot;item&quot;: &quot;#token-more .item + .item&quot;}">
+<p class="example">Fictitious examples, made only to compare rules. Not the design of any product or component: every real design starts from its own problem.</p>
+<div class="app">
+<header class="app-bar">
+<h1 class="t-strong">Tokens</h1>
+<div class="tool-group" role="menubar" aria-label="Application">
+<button class="btn quiet" type="button" popovertarget="file-menu" aria-haspopup="menu"><span class="word">File</span></button><button class="btn quiet" type="button" popovertarget="edit-menu" aria-haspopup="menu"><span class="word">Edit</span></button><button class="btn quiet" type="button" popovertarget="view-menu" aria-haspopup="menu"><span class="word">View</span></button><button class="btn quiet" type="button" popovertarget="token-menu" aria-haspopup="menu"><span class="word">Token</span></button>
+</div>
+<div class="search"><span class="icon" data-icon="search" aria-hidden="true"></span><input class="in" type="search" aria-label="Find a token" placeholder="Find a token, Ctrl K"></div>
+<div class="seg" role="radiogroup" aria-label="Theme of the samples"><label class="seg-item" data-control><input type="radio" name="sample"><span class="word">Light</span></label><label class="seg-item" data-control><input type="radio" name="sample"><span class="word">Dark</span></label><label class="seg-item" data-control><input type="radio" name="sample" checked><span class="word">Both</span></label></div>
+<button class="btn first" type="button"><span class="word">Generate</span></button>
+</header>
+<nav class="app-nav" aria-label="Sets of tokens">
+<ul class="tree" role="tree" aria-label="Sets of tokens">
+<li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false" aria-expanded="true"><span class="word">color</span><span class="count">32</span></div><ul role="group"><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">action</span><span class="count">4</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="0" aria-selected="true"><span class="word">border</span><span class="count">4</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">data</span><span class="count">6</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">focus</span><span class="count">1</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">mark</span><span class="count">3</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">state</span><span class="count">4</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">surface</span><span class="count">4</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">text</span><span class="count">6</span></div></li></ul></li>
+<li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false" aria-expanded="true"><span class="word">primitive</span><span class="count">168</span></div><ul role="group"><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">neutral</span><span class="count">22</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false" aria-expanded="false"><span class="word">chromatic</span><span class="count">133</span></div><ul role="group" hidden><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 110</span><span class="count">13</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 150</span><span class="count">13</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 195</span><span class="count">13</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 245</span><span class="count">13</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 27</span><span class="count">15</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 274</span><span class="count">14</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 299</span><span class="count">13</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 340</span><span class="count">13</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 59</span><span class="count">13</span></div></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">hue 80</span><span class="count">13</span></div></li></ul></li><li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">brand</span><span class="count">13</span></div></li></ul></li>
+<li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">space, edge, page</span><span class="count">16</span></div></li>
+<li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">type</span><span class="count">13</span></div></li>
+<li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">data</span><span class="count">9</span></div></li>
+<li role="none"><div class="row" role="treeitem" tabindex="-1" aria-selected="false"><span class="word">mark</span><span class="count">2</span></div></li>
+</ul>
+</nav>
+<section class="app-list" aria-labelledby="list-title">
+<div class="part-head"><h2 class="t-strong" id="list-title">color</h2><p class="help"><span data-when="full fault unchosen">32 tokens</span><span data-when="nomatch" hidden role="status">None of 32</span></p></div>
+<div class="tools" role="toolbar" aria-label="The list">
+<div class="search"><input class="in" type="search" aria-label="Filter this list" placeholder="Filter" data-in-nomatch='{"value": "border.radius"}'></div>
+<button class="btn" type="button" popovertarget="sort" aria-haspopup="menu"><span class="word">Sort</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button>
+</div>
+<ul class="list" role="listbox" aria-label="Tokens of color" data-when="full fault unchosen">
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#773731"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#EABFB9"/></svg><span class="word">action.destructive.pressed</span><span class="note">chromatic.27.42</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F0EDF1"/></svg><span class="word">action.primary</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#2C2D36"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#DFDDE1"/></svg><span class="word">action.primary.hover</span><span class="note">neutral.30</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#41414C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#D2D0D5"/></svg><span class="word">action.primary.pressed</span><span class="note">neutral.38</span></li>
+<li class="row" role="option" tabindex="0" aria-selected="true" data-menu="token-more" data-example data-in-unchosen='{&quot;aria-selected&quot;: &quot;false&quot;}'><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg><span class="word">border.control</span><span class="note">neutral.60</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F0EDF1"/></svg><span class="word">border.control.hover</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F0EDF1"/></svg><span class="word">border.control.pressed</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#7883B2"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9AA3C5"/></svg><span class="word">border.structure</span><span class="note">brand.secondary</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#4A4954"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg><span class="word">data.series</span><span class="note">neutral.41</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#4A4954"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#D2D0D5"/></svg><span class="word">data.series.1</span><span class="note">neutral.41</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#63626C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#C2BFC6"/></svg><span class="word">data.series.2</span><span class="note">neutral.50</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#7B7982"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#B2B0B6"/></svg><span class="word">data.series.3</span><span class="note">neutral.58</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#939199"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg><span class="word">data.series.4</span><span class="note">neutral.66</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F0EDF1"/></svg><span class="word">data.step</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F0EDF1"/></svg><span class="word">focus.ring</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F0EDF1"/></svg><span class="word">mark.change</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#B184FF"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#B184FF"/></svg><span class="word">mark.node</span><span class="note">brand.primary</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#121319"/></svg><span class="word">mark.ring</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#8A423B"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#EABFB9"/></svg><span class="word">state.error</span><span class="note">chromatic.27.47</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F0EDF1"/></svg><span class="word">state.info</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#376040"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#ADD7B5"/></svg><span class="word">state.success</span><span class="note">chromatic.150.45</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#67522D"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#DCC8A6"/></svg><span class="word">state.warning</span><span class="note">chromatic.80.45</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F0EDF1"/></svg><span class="word">surface.highlight</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F3F1F4"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#121319"/></svg><span class="word">surface.page</span><span class="note">neutral.96</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#E9E7EB"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#0C0D12"/></svg><span class="word">surface.pressed</span><span class="note">neutral.93</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#FDFBFE"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#1E1F26"/></svg><span class="word">surface.raised</span><span class="note">neutral.99</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#696772"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#B5B3B9"/></svg><span class="word">text.disabled</span><span class="note">neutral.52</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#41414C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#DFDDE1"/></svg><span class="word">text.display</span><span class="note">neutral.38</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#FDFBFE"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#121319"/></svg><span class="word">text.inverse</span><span class="note">neutral.99</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#696772"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#B5B3B9"/></svg><span class="word">text.placeholder</span><span class="note">neutral.52</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#15161C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#F0EDF1"/></svg><span class="word">text.primary</span><span class="note">neutral.20</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false" data-menu="token-more"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#41414C"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#D2D0D5"/></svg><span class="word">text.secondary</span><span class="note">neutral.38</span></li>
+</ul>
+<div class="empty" data-when="nomatch" hidden><p class="t-strong">No token of color has “border.radius” in its name.</p><p>Armorer has no radius today.</p><p class="acts"><button class="btn" type="button"><span class="word">Clear the filter</span></button></p></div>
+</section>
+<main class="app-main">
+<div data-when="unchosen nomatch" class="empty" hidden><p class="t-strong">No token is open.</p><p>Choose one in the list, or find it by its name.</p></div>
+<div class="panel" data-when="full fault">
+<div class="part-head"><h2 class="t-heading">color.border.control</h2><p class="help">The neutral edge of a control, a list row or a table rule at rest.</p></div>
+<div class="tools" role="toolbar" aria-label="The open token">
+<div class="tool-group"><button class="btn" type="button" data-opens="ramp"><span class="word">Ramp</span></button><button class="btn" type="button" data-opens="compare"><span class="word">Compare</span></button></div>
+<div class="tool-group"><button class="btn" type="button"><span class="icon" data-icon="copy" aria-hidden="true"></span><span class="word">Copy the name</span></button><button class="btn quiet" type="button" popovertarget="token-more" aria-haspopup="menu" aria-label="More about color.border.control"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+</div>
+<div class="tabs" role="tablist" aria-label="Parts of the token"><button class="tab" type="button" role="tab" id="tab-values" aria-controls="values" aria-selected="true" tabindex="0">Values</button><button class="tab" type="button" role="tab" id="tab-contrast" aria-controls="contrast" aria-selected="false" tabindex="-1">Contrast</button><button class="tab" type="button" role="tab" id="tab-source" aria-controls="source" aria-selected="false" tabindex="-1">Source</button><button class="tab" type="button" role="tab" aria-selected="false" tabindex="-1" disabled>History</button></div>
+<div id="values" role="tabpanel" aria-labelledby="tab-values" tabindex="0">
+<div class="table-wrap"><table><thead><tr><th scope="col">Context and medium</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody>
+<tr><th scope="row">evidence, wide</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">evidence, narrow</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">evidence, slide</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">evidence, cover</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">evidence, sheet</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">product, wide</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">product, narrow</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">product, slide</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">product, cover</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">product, sheet</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg> <code>#817F88</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">brand, wide</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">brand, narrow</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">brand, slide</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">brand, cover</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+<tr><th scope="row">brand, sheet</th><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td><td><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>#9F9DA5</code></td></tr>
+</tbody></table></div>
+</div>
+<div id="contrast" role="tabpanel" aria-labelledby="tab-contrast" tabindex="0" hidden>
+<div class="table-wrap"><table><thead><tr><th scope="col">On</th><th scope="col" class="num">Light</th><th scope="col" class="num">Dark</th><th scope="col" class="num">Asked</th></tr></thead><tbody>
+<tr><th scope="row"><code>surface.page</code></th><td class="num">58.9</td><td class="num">49.1</td><td class="num">45</td></tr>
+<tr><th scope="row"><code>surface.raised</code></th><td class="num">64.8</td><td class="num">47.8</td><td class="num">45</td></tr>
+<tr><th scope="row"><code>surface.pressed</code></th><td class="num">53.1</td><td class="num">49.5</td><td class="num">45</td></tr>
+</tbody></table></div>
+<p class="help">Lightness contrast, Lc. The least for the edge of a control is 45.</p>
+</div>
+<div id="source" role="tabpanel" aria-labelledby="tab-source" tabindex="0" hidden>
+<pre tabindex="0"><code>{
+  &quot;control&quot;: {
+    &quot;$root&quot;: {
+      &quot;$description&quot;: &quot;The neutral edge of a control, a list row or a table rule at rest.&quot;,
+      &quot;$value&quot;: &quot;{primitive.neutral.60}&quot;
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</main>
+<aside class="app-side" aria-labelledby="inspector">
+<div class="part-head"><h2 class="t-strong" id="inspector">Inspector</h2></div>
+<div class="empty" data-when="unchosen nomatch" hidden><p>Its fields come with a token.</p></div>
+<form class="fields" data-when="full fault" novalidate>
+<div class="field"><label for="token-name">Name</label><input class="in" id="token-name" value="color.border.control" readonly></div>
+<div class="field"><label for="token-words">Description</label><textarea class="area" id="token-words" rows="4">The neutral edge of a control, a list row or a table rule at rest.</textarea></div>
+<div class="field"><span class="label" id="light-label">In light</span><button class="btn" type="button" popovertarget="light-step" aria-haspopup="listbox" aria-labelledby="light-label light-value"><span class="word" id="light-value">neutral.60</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+<div class="field"><label for="dark-step">In dark</label><input class="in" id="dark-step" value="neutral.70" spellcheck="false" data-in-fault='{"value": "neutral.71", "aria-invalid": "true", "aria-describedby": "dark-error"}'><p class="error" id="dark-error" data-when="fault" hidden><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">No step is called neutral.71. The nearest are 70 and 76.</span></p></div>
+<fieldset class="field"><legend>Written in</legend><div class="opts">
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">The style sheet</span></label>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">The resolved views</span></label>
+<label class="opt"><input class="tick" type="checkbox" disabled><span class="word">The printed sheet</span></label>
+</div></fieldset>
+<label class="opt"><input class="switch" type="checkbox" role="switch" checked><span class="word">Hold its contrast</span></label>
+<div class="acts"><button class="btn first" type="button" data-in-fault='{"aria-disabled": "true"}'><span class="word">Save</span></button><button class="btn" type="button" data-in-full='{"disabled": ""}'><span class="word">Undo</span></button><button class="btn danger" type="button" commandfor="delete-token" command="show-modal"><span class="icon" data-icon="delete" aria-hidden="true"></span><span class="word">Delete</span></button></div>
+</form>
+</aside>
+<footer class="app-status" role="status">
+<span data-when="full unchosen nomatch"><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">Generated files in line</span></span></span><span data-when="fault" hidden><span class="state" data-state="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">1 value to change</span></span></span>
+<span>32 roles of colour</span><span>30 views</span><span class="t-data">Line 41, column 9</span>
+</footer>
+<section class="window" id="ramp" data-layer="1" data-window="24% 16% 26rem 30rem" role="dialog" aria-labelledby="ramp-title" tabindex="-1" hidden>
+<div class="window-bar"><h2 class="t-strong" id="ramp-title">Ramp of neutral</h2><button class="btn quiet icon-only" type="button" data-closes="ramp"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="window-body"><ul class="list" role="listbox" aria-label="Steps of neutral">
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.16 0.0107 276.5)"/></svg><span class="word">neutral.16</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.19 0.0118 277.88)"/></svg><span class="word">neutral.19</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.2 0.0121 278.34)"/></svg><span class="word">neutral.20</span><span class="note">action.primary, border.control.hover, border.control.pressed, data.step, focus.ring, mark.change, mark.ring, state.info, surface.highlight, text.primary</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.24 0.0135 280.18)"/></svg><span class="word">neutral.24</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.3 0.0155 282.93)"/></svg><span class="word">neutral.30</span><span class="note">action.primary.hover</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.38 0.0183 286.61)"/></svg><span class="word">neutral.38</span><span class="note">action.primary.pressed, text.display, text.secondary</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.41 0.0188 287.99)"/></svg><span class="word">neutral.41</span><span class="note">data.series, data.series.1</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.5 0.0166 292.13)"/></svg><span class="word">neutral.50</span><span class="note">data.series.2</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.52 0.0161 293.05)"/></svg><span class="word">neutral.52</span><span class="note">text.disabled, text.placeholder</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.58 0.0146 295.81)"/></svg><span class="word">neutral.58</span><span class="note">data.series.3</span></li>
+<li class="row" role="option" tabindex="0" aria-selected="true"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.6 0.0141 296.73)"/></svg><span class="word">neutral.60</span><span class="note">border.control</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.66 0.0126 299.48)"/></svg><span class="word">neutral.66</span><span class="note">data.series.4</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.7 0.0117 301.32)"/></svg><span class="word">neutral.70</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.76 0.0102 304.08)"/></svg><span class="word">neutral.76</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.77 0.0099 304.54)"/></svg><span class="word">neutral.77</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.81 0.009 306.38)"/></svg><span class="word">neutral.81</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.86 0.0077 308.68)"/></svg><span class="word">neutral.86</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.9 0.0068 310.52)"/></svg><span class="word">neutral.90</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.93 0.006 311.9)"/></svg><span class="word">neutral.93</span><span class="note">surface.pressed</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.95 0.0055 312.81)"/></svg><span class="word">neutral.95</span><span class="note">in no role</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.96 0.0053 313.27)"/></svg><span class="word">neutral.96</span><span class="note">surface.page</span></li>
+<li class="row" role="option" tabindex="-1" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.99 0.0046 314.65)"/></svg><span class="word">neutral.99</span><span class="note">surface.raised, text.inverse</span></li>
+</ul></div>
+</section>
+<section class="window" id="compare" data-layer="2" data-window="42% 34% 36rem 20rem" role="dialog" aria-labelledby="compare-title" tabindex="-1" hidden>
+<div class="window-bar"><h2 class="t-strong" id="compare-title">Compare on the page</h2><button class="btn quiet" type="button" popovertarget="compare-more" aria-haspopup="menu" aria-label="More about the comparison"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button><button class="btn quiet icon-only" type="button" data-closes="compare"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="window-body"><div class="table-wrap"><table><thead><tr><th scope="col">Token</th><th scope="col" class="num">Light</th><th scope="col" class="num">Dark</th></tr></thead><tbody>
+<tr><th scope="row"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#817F88"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9F9DA5"/></svg> <code>border.control</code></th><td class="num">58.9</td><td class="num">49.1</td></tr>
+<tr><th scope="row"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#7883B2"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#9AA3C5"/></svg> <code>border.structure</code></th><td class="num">56.5</td><td class="num">52.3</td></tr>
+<tr><th scope="row"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#8A423B"/></svg><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="#EABFB9"/></svg> <code>state.error</code></th><td class="num">76.6</td><td class="num">73.1</td></tr>
+</tbody></table></div><p class="help">Lightness contrast, Lc, on surface.page.</p></div>
+</section>
+</div>
+<div class="menu" id="file-menu" popover role="menu" aria-label="File" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Open a folder…</span><kbd>Ctrl O</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Save</span><kbd>Ctrl S</kbd></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Export the style sheet…</span><kbd>Ctrl E</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Export the views…</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Close</span><kbd>Ctrl W</kbd></button>
+</div>
+<div class="menu" id="edit-menu" popover role="menu" aria-label="Edit" data-layer="1">
+<button class="item" type="button" role="menuitem" aria-disabled="true"><span class="word">Undo</span><kbd>Ctrl Z</kbd></button>
+<button class="item" type="button" role="menuitem" aria-disabled="true"><span class="word">Redo</span><kbd>Ctrl Shift Z</kbd></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Copy the name</span><kbd>Ctrl C</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Copy as CSS</span><kbd>Ctrl Shift C</kbd></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Find</span><kbd>Ctrl F</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Replace a reference…</span><kbd>Ctrl H</kbd></button>
+</div>
+<div class="menu" id="view-menu" popover role="menu" aria-label="View" data-layer="1">
+<button class="item" type="button" role="menuitemcheckbox" aria-checked="true"><span class="word">Sets of tokens</span><kbd>Ctrl 1</kbd></button>
+<button class="item" type="button" role="menuitemcheckbox" aria-checked="true"><span class="word">Inspector</span><kbd>Ctrl 2</kbd></button>
+<button class="item" type="button" role="menuitemcheckbox" aria-checked="true"><span class="word">Status bar</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Larger</span><kbd>Ctrl +</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Smaller</span><kbd>Ctrl -</kbd></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Full screen</span><kbd>F11</kbd></button>
+</div>
+<div class="menu" id="token-menu" popover role="menu" aria-label="Token" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">New token…</span><kbd>Ctrl N</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Duplicate</span><kbd>Ctrl D</kbd></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Go to its reference</span><kbd>F12</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Find every use</span><kbd>Shift F12</kbd></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Delete…</span><kbd>Del</kbd></button>
+</div>
+<div class="menu" id="sort" popover role="menu" aria-label="Sort" data-layer="1">
+<button class="item" type="button" role="menuitemradio" aria-checked="true"><span class="word">By name</span></button>
+<button class="item" type="button" role="menuitemradio" aria-checked="false"><span class="word">By lightness</span></button>
+<button class="item" type="button" role="menuitemradio" aria-checked="false"><span class="word">By number of uses</span></button>
+</div>
+<div class="menu" id="light-step" popover role="listbox" aria-labelledby="light-label" data-layer="1">
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.16 0.0107 276.5)"/></svg><span class="word">neutral.16</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.19 0.0118 277.88)"/></svg><span class="word">neutral.19</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.2 0.0121 278.34)"/></svg><span class="word">neutral.20</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.24 0.0135 280.18)"/></svg><span class="word">neutral.24</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.3 0.0155 282.93)"/></svg><span class="word">neutral.30</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.38 0.0183 286.61)"/></svg><span class="word">neutral.38</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.41 0.0188 287.99)"/></svg><span class="word">neutral.41</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.5 0.0166 292.13)"/></svg><span class="word">neutral.50</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.52 0.0161 293.05)"/></svg><span class="word">neutral.52</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.58 0.0146 295.81)"/></svg><span class="word">neutral.58</span></button>
+<button class="item" type="button" role="option" aria-selected="true"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.6 0.0141 296.73)"/></svg><span class="word">neutral.60</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.66 0.0126 299.48)"/></svg><span class="word">neutral.66</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.7 0.0117 301.32)"/></svg><span class="word">neutral.70</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.76 0.0102 304.08)"/></svg><span class="word">neutral.76</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.77 0.0099 304.54)"/></svg><span class="word">neutral.77</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.81 0.009 306.38)"/></svg><span class="word">neutral.81</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.86 0.0077 308.68)"/></svg><span class="word">neutral.86</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.9 0.0068 310.52)"/></svg><span class="word">neutral.90</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.93 0.006 311.9)"/></svg><span class="word">neutral.93</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.95 0.0055 312.81)"/></svg><span class="word">neutral.95</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.96 0.0053 313.27)"/></svg><span class="word">neutral.96</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><svg class="swatch" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect width="16" height="16" fill="oklch(0.99 0.0046 314.65)"/></svg><span class="word">neutral.99</span></button>
+</div>
+<div class="menu" id="token-more" popover role="menu" aria-label="More about this token" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Rename…</span><kbd>F2</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Duplicate</span><kbd>Ctrl D</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Copy as CSS</span><kbd>Ctrl Shift C</kbd></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Go to its reference</span><kbd>F12</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Find every use</span><kbd>Shift F12</kbd></button>
+<button class="item" type="button" role="menuitem" aria-disabled="true"><span class="word">Move to another set</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Delete…</span><kbd>Del</kbd></button>
+</div>
+<div class="menu" id="compare-more" popover role="menu" aria-label="More about the comparison" data-layer="3">
+<button class="item" type="button" role="menuitem"><span class="word">Add a token…</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Compare on surface.raised</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Compare on surface.pressed</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Copy as a table</span><kbd>Ctrl C</kbd></button>
+<button class="item" type="button" role="menuitem" aria-disabled="true"><span class="word">Send to the report</span></button>
+</div>
+<div class="veil" data-for="delete-token" hidden></div>
+<dialog class="dialog" id="delete-token" aria-labelledby="delete-token-title" data-layer="1" data-subject="inspector">
+<div class="dialog-head"><h2 class="t-heading" id="delete-token-title">Delete color.border.control?</h2></div>
+<div class="dialog-body"><p>Every control, row and table that draws its edge with it loses that edge. Say what takes its place first, or delete it everywhere.</p></div>
+<div class="dialog-foot acts"><button class="btn danger first" type="button" commandfor="delete-token" command="close"><span class="word">Delete it everywhere</span></button><button class="btn" type="button" commandfor="delete-token" command="close"><span class="word">Choose what replaces it</span></button><button class="btn" type="button" commandfor="delete-token" command="close"><span class="word">Keep it</span></button></div>
+</dialog>
+</body>
+</html>

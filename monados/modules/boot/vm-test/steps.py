@@ -34,6 +34,14 @@ BIOS_ONLY = frozenset({"vbe"})
 
 SIGNATURE = -1
 
+QUERY = "Starting password query on /dev/ttyS0"
+STICK_IMAGE = "empty2.qcow2"
+PERSON, TYPED = "alice", "trial"
+SSH = (
+    "ssh -n -F none -o BatchMode=yes -o ConnectTimeout=3 -o IdentitiesOnly=yes"
+    " -o StrictHostKeyChecking=no -i /etc/key"
+)
+
 PROFILE = "/nix/var/nix/profiles/system"
 
 
@@ -331,7 +339,9 @@ def main(installer: QemuMachine, monados: QemuMachine, boot: Boot) -> None:
         run(monados, boot, mode, variables, keys)
 
 
-def install_server(installer: QemuMachine, server: Server) -> tuple[Path, str]:
+def install_server(
+    installer: QemuMachine, server: Server, *prepared: str
+) -> tuple[Path, str]:
     installer.start()
     installer.wait_for_unit("multi-user.target")
     installer.succeed(
@@ -357,7 +367,7 @@ def install_server(installer: QemuMachine, server: Server) -> tuple[Path, str]:
             raise AssertionError(message)
     keys = make_keys(installer, server)
     installer.succeed(
-        f"{server.first}/bin/switch-to-configuration boot", "sync"
+        *prepared, f"{server.first}/bin/switch-to-configuration boot", "sync"
     )
     installer.shutdown()
     return keys, RECOVERY.findall(said)[0]
@@ -399,13 +409,17 @@ def damage(machine: QemuMachine, server: Server, disk: int) -> None:
     machine.succeed(f"echo X >>{slot_of(server, disk, server.second)}/initrd")
 
 
-def in_line(machine: QemuMachine, server: Server, disk: int) -> None:
-    for n in range(len(server.partitions)):
+def aligned(machine: QemuMachine, *disks: int) -> None:
+    for n in disks:
         machine.wait_until_succeeds(
             f"journalctl --boot --quiet --unit monad-boot-align-{n} --grep"
             " 'Deactivated successfully'",
             timeout=60,
         )
+
+
+def in_line(machine: QemuMachine, server: Server, disk: int) -> None:
+    aligned(machine, *range(len(server.partitions)))
     for version in (server.first, server.second):
         machine.succeed(
             f"slot={slot_of(server, disk, version)};"
@@ -477,7 +491,7 @@ def update_without_a_disk(
     if max(map(int, waits)) != server.wait:
         message = f"the menu waits {waits} s, not those of the newest version"
         raise AssertionError(message)
-    mounted(machine, newest)
+    aligned(machine, 1)
     entry = re.findall(
         r"^Boot(.{4})[* ] monadOS",
         machine.succeed(server.efibootmgr),
@@ -510,13 +524,19 @@ def blank_disk_back(
     machine.wait_until_succeeds("test -e /dev/mapper/fast-0", timeout=60)
     machine.succeed(
         f"echo {recovery} | script --quiet --return --command"
-        f" 'monad-disks replace {disk}dead {disk}b' /dev/null || test $? -eq 3",
-        f"systemctl start $(systemd-escape --path --suffix=mount {blank})",
+        f" 'monad-disks replace {disk}dead {disk}b' /dev/null || test $? -eq 3"
     )
     in_line(machine, server, 1)
     machine.succeed(f"rm --recursive {old}/EFI")
     damage(machine, server, 0)
     machine.shutdown()
+    (machine.state_dir / DISKS[0]).rename(aside := machine.state_dir / "aside")
+    shutil.copyfile(machine.state_dir / DISKS[1], machine.state_dir / "new")
+    start(machine)
+    expect(machine, server, ("second", True), "the blank disk, alone")
+    machine.crash()
+    aside.replace(machine.state_dir / DISKS[0])
+    (machine.state_dir / "new").replace(machine.state_dir / DISKS[1])
     start(machine)
     expect(machine, server, ("second", True), "started by the blank disk")
     mounted(machine, old, blank)
@@ -554,3 +574,130 @@ def servers(
     update_without_a_disk(machine, server, kept)
     old_disk_back(machine, server)
     blank_disk_back(machine, server, recovery)
+
+
+def typed_by_hand(machine: QemuMachine, server: Server, recovery: str) -> None:
+    stick = machine.state_dir / STICK_IMAGE
+    stick.rename(aside := machine.state_dir / "aside")
+    machine.start()
+    for typed in (*("wrong",) * 4, recovery):
+        machine.wait_for_console_text(QUERY, timeout=60)
+        machine.send_console(f"{typed}\n")
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("first", True), "the right passphrase, the fifth")
+    machine.shutdown()
+    aside.replace(stick)
+
+
+def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    machine.succeed(f"{server.second}/bin/switch-to-configuration boot", "sync")
+    machine.execute("echo c >/proc/sysrq-trigger", check_output=False)
+    machine.wait_for_console_text("end Kernel panic", timeout=60)
+    machine.crash()
+    start(machine)
+    expect(machine, server, ("second", True), "after a panic")
+    for fault in ("Dependency failed for /gone", "broken.service: Failed with"):
+        machine.wait_until_succeeds(
+            f"journalctl --boot --quiet --grep '{fault}'", timeout=60
+        )
+    machine.shutdown()
+
+
+def reach(machine: QemuMachine, client: QemuMachine, server: Server) -> None:
+    client.start()
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("second", True), "on other parts")
+    machine.succeed(
+        "journalctl --boot --dmesg --quiet --grep"
+        " 'md_system: active with 2 out of 2 mirrors'"
+    )
+    mounted(machine, *server.partitions)
+    machine.wait_until_succeeds(
+        "findmnt --mountpoint /persist/fast", timeout=60
+    )
+    address = machine.wait_until_succeeds(
+        "ip -4 -brief address show scope global | grep --only-matching"
+        " '192[^/]*'",
+        timeout=60,
+    ).strip()
+    client.wait_until_succeeds(
+        f"{SSH} {PERSON}@{address}"
+        f" 'echo {TYPED} | sudo --stdin --prompt= id --user' | grep -qx 0",
+        timeout=60,
+    )
+
+
+def stopped(machine: QemuMachine, failed: str) -> str:
+    before = len(machine.get_console_log())
+    machine.reboot()
+    machine.wait_for_console_text("a monadOS with another number", timeout=90)
+    machine.wait_for_console_text("Startup finished", timeout=60)
+    said = machine.get_console_log()[before:]
+    if not re.search(rf"{failed} +loaded +failed", said) or "sysrq" in said:
+        message = f"a start that stops without {failed}: {said}"
+        raise AssertionError(message)
+    return said
+
+
+def stop_and_choose(machine: QemuMachine, server: Server) -> None:
+    lost = Path(server.second).name
+    machine.succeed(f"mknod /nix/.rw-store/upper/{lost} c 0 0", "sync")
+    missing = stopped(machine, "initrd-find-nixos-closure.service")
+    machine.reboot()
+    machine.wait_for_console_text("GNU GRUB", timeout=60)
+    for key in ("down", "down", "ret"):
+        machine.send_key(key)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("first", True), "another number, chosen")
+    machine.succeed(
+        "mount --mkdir --options subvolid=5 /dev/mapper/system /run/top",
+        "mv /run/top/@nix /run/top/@gone",
+        "sync",
+    )
+    unmounted = stopped(machine, "sysroot-nix.mount")
+    blamed = "disks it opened: "
+    if blamed + server.second not in missing or blamed in unmounted:
+        message = "the version is blamed when it is there, or the reverse"
+        raise AssertionError(message)
+    machine.send_key("alt-sysrq-c")
+    machine.wait_for_console_text("end Kernel panic", timeout=60)
+    machine.crash()
+
+
+def restart_before_the_unlock(machine: QemuMachine) -> None:
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    machine.succeed("dd if=/dev/zero of=/dev/md/system bs=1M count=16", "sync")
+    machine.reboot()
+    for said in ("sysrq: Trigger a crash", "GNU GRUB"):
+        machine.wait_for_console_text(said, timeout=90)
+    machine.crash()
+
+
+def parts(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    changed: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+) -> None:
+    host_key = "/persist/keys/ssh_host_ed25519_key"
+    keys, recovery = install_server(
+        installer,
+        server,
+        "mkdir --parents --mode=0700 /persist/keys /persist/passwords",
+        f"mkpasswd {TYPED} >/persist/passwords/{PERSON}",
+        f"ssh-keygen -q -t ed25519 -N '' -C '' -f {host_key}",
+    )
+    for one in (machine, changed):
+        shutil.copyfile(keys / Path(ENROLLED).name, one.efi_vars_path)
+    keep(installer.state_dir, machine.state_dir)
+    typed_by_hand(machine, server, recovery)
+    panic_and_stay_off(machine, server)
+    keep(machine.state_dir, changed.state_dir)
+    reach(changed, client, server)
+    stop_and_choose(changed, server)
+    restart_before_the_unlock(machine)

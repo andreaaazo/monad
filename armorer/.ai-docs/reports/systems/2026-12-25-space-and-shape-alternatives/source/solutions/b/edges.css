@@ -1,0 +1,208 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --box-code: 1;
+  --box-entry: 1;
+  --box-notice: 1;
+  --box-tile: 1;
+  --line-setting: 1;
+  --quiet-bare: 1;
+  --seg-join: -1px;
+}
+:is(.btn, .in, .select, .area, .search, .tick, .ring, .switch, .seg-item) {
+  --e: 1px;
+}
+.seg {
+  background-color: transparent;
+}
+.search > .in,
+.btn.quiet {
+  --e: 0px;
+}
+:is(.seg-item, .tab, .item, .row:not(tr), tr.row > :first-child) {
+  position: relative;
+}
+:is(.btn, .select, .seg-item, .item):is(:hover, [data-force~="hover"]):not(:disabled, [aria-disabled="true"], .first, :has(:disabled)) {
+  --e: 1px;
+  --edge: var(--color-border-control-hover);
+  z-index: 1;
+}
+.btn.first:is(:hover, [data-force~="hover"]):not(:disabled, [aria-disabled="true"]) {
+  box-shadow: inset 0 -4px 0 var(--edge), inset 0 -6px 0 var(--color-text-inverse);
+}
+:is(.row, .tab):is(:hover, [data-force~="hover"]):not(:disabled, [aria-disabled="true"]) {
+  --edge: var(--color-border-control-hover);
+  box-shadow: inset 0 -1px 0 var(--color-border-control-hover);
+}
+:is(.btn, .select, .tick, .ring, .switch, .seg-item, .item):is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"], .first, :has(:disabled)),
+.opt:active > :is(.tick, .ring, .switch):enabled,
+:is(.btn, .select)[aria-expanded="true"] {
+  --e: 3px;
+  --edge: var(--color-border-control-pressed);
+}
+.btn.first:is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"]) {
+  box-shadow: inset 0 0 0 3px var(--edge), inset 0 0 0 6px var(--color-text-inverse);
+}
+:is(.row, .tab):is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"]) {
+  box-shadow: inset 0 0 0 3px var(--color-border-control-pressed);
+}
+.opt:is(:hover, [data-force~="hover"]) > :is(.tick, .ring, .switch):is(:checked, :indeterminate):enabled,
+:is(.tick, .ring, .switch):is(:checked, :indeterminate):enabled:is(:hover, [data-force~="hover"]) {
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.opt:active > :is(.tick, .ring, .switch):is(:checked, :indeterminate):enabled,
+:is(.tick, .ring, .switch):is(:checked, :indeterminate):enabled:is(:active, [data-force~="pressed"]) {
+  box-shadow: 0 0 0 3px var(--edge);
+}
+a:not(.btn, .row, .tab):hover {
+  text-decoration-thickness: 2px;
+}
+a:not(.btn, .row, .tab):active {
+  text-decoration-thickness: 3px;
+}
+:is(.item, .row:not(tr), .tab, .seg-item, .toc a)::after,
+tr.row > :first-child::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  pointer-events: none;
+}
+.tab.tab::after {
+  inset: auto 0 -1px;
+}
+.seg-item.seg-item::after {
+  inset: auto 0 0;
+}
+:is(.item[aria-checked="true"], .item[aria-selected="true"], .row:not(tr)[aria-selected="true"], .nav .row[aria-current])::after,
+tr.row[aria-selected="true"] > :first-child::after {
+  content: "";
+  --e-l: 4px;
+  --edge: var(--color-text-primary);
+}
+:is(.tab[aria-selected="true"], .seg-item:has(:checked))::after {
+  content: "";
+  --e-b: 4px;
+  --edge: var(--color-text-primary);
+}
+.tab[aria-selected="true"]:is(:hover, [data-force~="hover"])::after,
+.seg-item:has(:checked):is(:hover, [data-force~="hover"]):not(:has(:disabled))::after {
+  --e-b: 6px;
+}
+.seg-item:has(:checked):has(:disabled)::after {
+  --edge: var(--color-text-disabled);
+}
+.nav [aria-current]:not(.row) {
+  text-decoration: underline 3px;
+  text-underline-offset: 0.4em;
+}
+.nav .row[aria-current] {
+  text-decoration: none;
+}
+.item[aria-disabled="true"]::after {
+  --edge: var(--color-text-disabled);
+}
+.toc a {
+  --edge: var(--color-border-structure);
+  --e-l: 1px;
+  padding-inline-start: 0.75rem;
+}
+.toc ol ol {
+  padding: 0;
+}
+.toc ol ol a {
+  padding-inline-start: 1.75rem;
+}
+.toc [aria-current] {
+  --e-l: 4px;
+  --edge: var(--color-text-primary);
+}
+:is(.in, .area, .select, .tick, .ring, .switch, .search)[aria-invalid="true"],
+:is(.search, .seg-item):has([aria-invalid="true"]) {
+  --e: 2px;
+}
+.search > .in[aria-invalid="true"] {
+  --e: 0px;
+}
+:is(.in, .area, .select, .tick, .ring, .switch, .search)[aria-invalid="true"]:is(:hover, :active, [data-force]):not(:disabled) {
+  --edge: var(--color-state-error);
+}
+:is(.in, .area, .select, .tick, .ring, .switch, .search)[aria-invalid="true"]:is(:hover, [data-force~="hover"]):not(:disabled, [readonly]) {
+  --e: 3px;
+}
+:is(.select, .tick, .ring, .switch)[aria-invalid="true"]:is(:active, [data-force~="pressed"]):not(:disabled) {
+  --e: 3px;
+  box-shadow: 0 0 0 2px var(--edge);
+}
+:is(.in, .area)[readonly] {
+  --e: 0px;
+}
+:is(.in, .area)[readonly][aria-invalid="true"] {
+  --e-b: 2px;
+}
+:is(.btn, .in, .select, .area, .search):is(:disabled, [aria-disabled="true"]),
+.seg-item:has(:disabled) {
+  border-color: transparent transparent var(--edge);
+}
+.btn.quiet:is(:disabled, [aria-disabled="true"]) {
+  --e: 0px;
+}
+:is(.tick, .ring, .switch):disabled {
+  --e-style: dotted;
+}
+:is(.btn, .in, .select, .area, .search, .tick, .ring, .switch, .link-alone):focus-visible:not(.search > .in),
+.search:has(> .in:is(:focus-visible, [data-force~="focus"])),
+[data-force~="focus"]:not(.search > .in),
+.seg-item:has(:focus-visible),
+summary:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  z-index: 2;
+}
+:is(.item, .row:not(summary), .tab):focus-visible,
+:is(.item.item, .row.row, .tab.tab)[data-force~="focus"],
+.row:has(> .unseen:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -6px;
+}
+:is(tr, .tabs, .app .row, .fold, .app-bar, .window-bar) {
+  --e-b: 1px;
+}
+.tabs {
+  --edge: var(--color-border-structure);
+}
+tfoot tr:not(.row):not(.row) {
+  --e-b: 0px;
+}
+:is(pre, .notice, .tag, .tile, .entry) {
+  --e: 1px;
+}
+.setting + .setting {
+  --e-t: 1px;
+}
+.app-status {
+  --e-t: 1px;
+}
+:is(.app-nav, .app-list) {
+  --e-r: 1px;
+}
+.app-side {
+  --e-l: 1px;
+}
+@media (forced-colors: active) {
+  .opt:is(:hover, [data-force~="hover"]) > :is(.tick, .ring, .switch):checked:enabled:not(:focus-visible, [data-force~="focus"]) {
+    outline: 1px solid ButtonText;
+    outline-offset: 1px;
+  }
+  :is(.btn, .select, .in, .area, .tick, .ring, .switch, .search):is(:hover, [data-force~="hover"]):not(:disabled, [aria-disabled="true"], [readonly], :active, [data-force~="pressed"], :focus-visible, :has(:focus-visible), [data-force~="focus"], .search > .in) {
+    outline: 1px solid ButtonText;
+    outline-offset: 1px;
+  }
+  :is(.item, .seg-item, .row, .tab):is(:hover, [data-force~="hover"]):not(:focus-visible, :has(:focus-visible), [data-force~="focus"], [aria-disabled="true"], :disabled, :has(:disabled)) {
+    outline: 1px solid ButtonText;
+    outline-offset: -3px;
+  }
+  :is(.btn.first, .row, .tab):is(:active, [data-force~="pressed"]):not([aria-disabled="true"], :disabled) {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+}

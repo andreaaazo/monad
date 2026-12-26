@@ -50,6 +50,7 @@ func TestFieldReadsEveryKindThatTheISOWrites(t *testing.T) {
 			Description: "The variant.",
 			Fields:      map[string]*Field{"one": {Fields: make(map[string]*Field), Kind: Group}},
 			Kind:        Variant,
+			NotYet:      []string{"server"},
 		},
 	}
 	if read.Kind != Group || len(read.Fields) != len(want) {

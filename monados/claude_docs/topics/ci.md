@@ -65,6 +65,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - mise is installed by `../scripts/ci/install-mise`, pinned by version and sha256, and the
   cache keyed by `../scripts/ci/cache-key` (the user decided): `jdx/mise-action` is not
   proposed again.
+- A download of mise that fails, a 403 too, or stands still is tried up to six times more:
+  GitHub refused 3 of about 2,400 (December 2026). The sha256 is checked after.
 - Five kinds of job run no setup: the gates, which run only `exit 1`; Take the token,
   which runs one action; Renovate, which runs its image; Choose and Propose, which run the
   `gh` of the runner ("Open points").
@@ -87,10 +89,10 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   would run beside the key, or turn green what `stable` takes (ADR 0057). Its setup takes 8
   seconds, not 25.
 - Rejected: an input of the setup that skips the restore, since the token keeps its
-  access; a key for each job, since `main` still writes every key; no cache in CI, 50
-  seconds more a job.
-- The pinned `actions/cache` does not read the mode: GitHub refuses it, and it logs one
-  warning, `Failed to restore: ... cache read denied`, then goes on.
+  access; a key for each job, since `main` still writes every key; no cache, 50 seconds
+  more a job.
+- The pinned `actions/cache` does not read the mode: GitHub always refuses it, and it logs
+  one warning, `Failed to restore: ... cache read denied`, then goes on.
 
 ## Which job holds which key
 
@@ -141,9 +143,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   milestone and the assignees, which a token can refuse.
 - It reads the label before it adds it, so a type with no label fails and the job never
   creates one. A pull request left without its label lands in "Other changes".
-- One run at a time, by the group of the whole workflow with `queue: max`: a burst of
-  merges waits in line. Rejected: a group for each commit, which needs a second one for
-  its `alert` (`claude_docs/topics/ci/alerts.md`, "Order").
+- One run at a time, by the group of the whole workflow with `queue: max`. Rejected: a
+  group for each commit, which needs a second one for its `alert`
+  (`claude_docs/topics/ci/alerts.md`, "Order").
 - `tools/maps` compares whole its top, its trigger, its concurrency, its jobs and the
   steps of Label, its `if` with the one of monadOS Release Token, and fails on any secret.
 
@@ -153,15 +155,13 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   cheap, since GitHub retires its images and its versions of Node, and a pipeline nobody
   touches would stop.
 - Automatic: Renovate moves every version and commit. Small: a new slice, host, benchmark
-  or tool changes no CI file. Cheap: the logic lives in tasks and scripts, and the YAML is
-  a thin shell that another CI could replace.
+  or tool changes no CI file. Cheap: the logic lives in tasks and scripts, and the YAML,
+  the setup too, is a thin shell that another CI could replace.
 - The structure is over-engineered, never the quantity: a check for every rule, never a
   tool, a job or a service without a present use (principle 10). `/devops-analizza` audits
   it, and `/devops-implementa` applies what the user approves.
-- Ten invariants, each with its check, are the target architecture of ADR 0023 (the user
-  decided): small, thin YAML, automatic, pinned, least privilege, the settings of GitHub
-  in a file, a verifiable release, loud, local parity, and labels by type.
-- The setup stays in YAML as the seam to GitHub, the part another CI replaces.
+- Ten invariants, each with its check, are the target architecture (ADR 0023, the user
+  decided).
 - Each row of "When a Check Fails" of `../CONTRIBUTING.md` starts with a job and its
   workflow: `Checks, in the CI workflow`.
 
@@ -187,11 +187,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## Open points
 
-- The parts of `scripts/test/unit` at once wait for a measure: from 2027-01-04, the median
-  of the job Test over a week of green CI on `main`, from
-  `gh api repos/{owner}/{repo}/actions/runs/<run>/jobs` (363 to 599 s, median 494, on
-  2026-12-25). Over 330 s: `/implementa claude_docs/reports/quality/2026-12-25-all.md 5`,
-  part E, which stays if Test runs ten times with no red by chance.
+- The parts of `scripts/test/unit` run at once since 2026-12-25 (ADR 0114): ten runs of
+  Test, no red by chance, median 354 s, over the 330 s. Next: `test-seal` first of the
+  builds, then the other tasks of the root `test:unit` at once.
 - Until Label runs, the author of a merged pull request, or who can triage, can change its
   title, and so its label: it only moves in the notes.
 - A `run` can still hide its failure by a flag, or in a script of ours.
@@ -208,6 +206,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): `permission-workflows` asked with the key of
   `monad-release` would pass, and no file has the permissions of the Apps.
+- Nothing limits a stalled `git fetch`: 4 of 9,869 checkouts stood 8 to 10 minutes. Next:
+  git's low-speed limit in each workflow's `env`, which `tools/maps` refuses in `labels.yml`.
 - The rule of `modules: false` reads only the setup: a `task bootstrap` or `mise install`
   in a step beside a key passes.
 - zizmor and ShellCheck could do without actionlint, which mise marked deprecated: weighed

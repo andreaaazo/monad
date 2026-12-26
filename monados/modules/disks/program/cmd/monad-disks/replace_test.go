@@ -40,7 +40,10 @@ const (
 	makeCopy = "with /persist/large mounted, move files away and run btrfs balance start " +
 		"-dusage=90 /persist/large, until btrfs device usage /persist/large shows 2 GiB " +
 		"unallocated on each disk, then run the replace again"
-	makeRoom = "move files away, run btrfs balance start -dusage=90 "
+	makeRoom = "/run/monad-disks/large stays mounted until a restart, after which the replace " +
+		"mounts it again; with /run/monad-disks/large mounted, move files away and run btrfs " +
+		"balance start -dusage=90 /run/monad-disks/large, until btrfs device usage " +
+		"/run/monad-disks/large shows 2 GiB unallocated on each disk, then run the replace again"
 	mirrored = "btrfs balance start -dconvert=raid1,soft,profiles=single " +
 		"-mconvert=raid1,soft,profiles=single /run/monad-disks/large"
 	moveLarge = "dmsetup rename large-2 large-2-old"
@@ -49,6 +52,7 @@ const (
 		"which the death of a disk it had before can lose whole: "
 	reach = "mount --mkdir=0700 --types btrfs --options degraded,subvolid=5,nosuid,nodev," +
 		"noexec /dev/mapper/large-1 /run/monad-disks/large"
+	readRest   = "monad-disk-readable /dev/mapper/integrity-system-2"
 	renewed    = replaced + "fast: whole\nlarge: whole\nsystem: whole\n" + unread
 	reread     = "udevadm trigger --settle /dev/mapper/large-2"
 	restart    = "restart the server and run the replace again"
@@ -57,6 +61,7 @@ const (
 	shutRest   = "dmsetup remove --retry integrity-system-2"
 	shutRoot   = "dmsetup remove --retry integrity-system-0"
 	single     = btrfs + "allocation/system/single/total"
+	soon       = ": right after a start, try again in a minute"
 	startFast  = "systemctl start /persist/fast"
 	runFast    = "mdadm --assemble --run --name=fast /dev/md/fast /dev/mapper/integrity-fast-1"
 	startLarge = "systemctl start /persist/large"
@@ -76,10 +81,10 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 		unchecked("md_fast"), []string{enterFast}, unchecked("md_system"), []string{enterRoot},
 	)
 	mirrors := append([]string{
-		signatures, tryFast, trySystem, dropFast, shutFast, dropSystem, shutRoot, partitions,
-		"make e",
+		readable, signatures, tryFast, trySystem, dropFast, shutFast, dropSystem, shutRoot,
+		partitions, "make e",
 	}, newCopies...)
-	checks := []string{signatures, trySystem, askKey, keyOpens, reach, tryFast}
+	checks := []string{readable, signatures, trySystem, askKey, keyOpens, reach, tryFast}
 	formats := append([]string{partitions, "make e", addKey, enterRest}, begins()[1:]...)
 	copies := []string{copyLarge, emptied, mirrored, leave, reread}
 	running := slices.Concat(checks, []string{moveLarge, dropRest, shutRest}, formats, copies)
@@ -100,7 +105,7 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 		},
 		"the fast data that a reboot left closed": {
 			slices.Concat([]string{
-				signatures, tryFast, trySystem, runFast, tryFast, partitions, "make e",
+				readable, signatures, tryFast, trySystem, runFast, tryFast, partitions, "make e",
 			}, newCopies, []string{startFast}), *closed("1024000"),
 		},
 		"a disk of a btrfs, and a spare": {append(running, dropOld), *volume(nil)},
@@ -154,8 +159,7 @@ func TestReplaceOfAFullDiskEmptiesNoOtherChunk(t *testing.T) {
 		full, broken := volume(files), volume(files)
 		full.fails, full.how, broken.fails = line, syscall.ENOSPC, line
 		joins(t, full, 70, "monad-disks: no space left on device: the btrfs has no room for the "+
-			"copy: "+makeRoom+"/run/monad-disks/large, which stays mounted for it, then run the "+
-			"replace again\n", copies[:place+1])
+			"copy: "+makeRoom+"\n", copies[:place+1])
 		joins(t, broken, 70, "monad-disks: a step failed\n",
 			append(slices.Clone(copies[:place+1]), leave))
 	}
@@ -241,6 +245,10 @@ func TestReplaceSaysWhatKeepsOneCopy(t *testing.T) {
 		reach, stopScrub, dropDate, saveDate, syncDate, emptied, copyLarge, emptied, mirrored,
 		leave, anew, emptied, mirrored, leave, reread, dropOld,
 	})
+	refused.breaks = mountE
+	if _, text, _ := attempt(t, refused); !strings.Contains(text, toFinish+"no space left") {
+		t.Errorf("run() = %q, want both what does not mount and what has one copy", text)
+	}
 
 	packed := volume(entered(map[string]string{
 		single: "1", newLarge: "", "sys/class/block/dm-7/dm/name": "",
@@ -258,13 +266,13 @@ func TestReplaceSaysWhatKeepsOneCopy(t *testing.T) {
 	}
 	_, text, seen := attempt(t, shut)
 	if !strings.HasPrefix(text, noRoom+oneCopy+makeCopy) ||
-		!slices.Equal(seen[len(seen)-3:], []string{leave, reread, startLarge}) {
+		!slices.Equal(seen[len(seen)-5:], []string{leave, reread, startLarge, reload, mountE}) {
 		t.Errorf("run() = %q after %q, want the data in use at the end", text, seen)
 	}
 	shut.breaks = anew
 	_, text, seen = attempt(t, shut)
 	if !strings.HasPrefix(text, "monad-disks: a step failed: "+oneCopy+restart+"\n") ||
-		!slices.Equal(seen[len(seen)-3:], []string{anew, reread, startLarge}) {
+		!slices.Equal(seen[len(seen)-5:], []string{anew, reread, startLarge, reload, mountE}) {
 		t.Errorf("run() = %q after %q, want the data in use after no new mount", text, seen)
 	}
 
@@ -419,7 +427,7 @@ func TestReplaceGoesOnWhileASpareGivesItsPlaceBack(t *testing.T) {
 		}
 		_, text, seen := attempt(t, whole)
 		if text != "/disk/e"+renewed || !slices.Equal(
-			seen[len(seen)-4:], []string{swapSpare, takeRest, enterRest, markRest},
+			seen[len(seen)-6:], []string{swapSpare, takeRest, enterRest, markRest, reload, mountE},
 		) {
 			t.Errorf("run() = %q after %q, want the spare back at the end", text, seen)
 		}
@@ -469,7 +477,8 @@ func TestReplaceSaysWhatIsNotWhole(t *testing.T) {
 		code, text, seen := attempt(t, test.trial)
 		want := "/disk/e" + replaced + "fast: whole\nlarge: whole\nsystem: not whole\n  " +
 			fault + "\n" + unread
-		if code != 1 || text != want || seen[len(seen)-1] != test.last ||
+		if code != 1 || text != want ||
+			!slices.Equal(seen[len(seen)-3:], []string{test.last, reload, mountE}) ||
 			slices.ContainsFunc(seen, func(line string) bool {
 				return strings.Contains(line, "--with")
 			}) {
@@ -538,7 +547,7 @@ func TestReplaceRefusesADisk(t *testing.T) {
 	undeclared, unnamed := mirror(nil), volume(map[string]string{
 		"sys/class/block/dm-6/dm/name": "large-1",
 	})
-	undeclared.layout = declared
+	undeclared.layout, undeclared.old = declared, "/disk/b"
 	unnamed.gone = append(unnamed.gone, "sys/class/block/dm-7")
 	unsized := volume(nil)
 	unsized.gone = append(unsized.gone, btrfs+"devinfo/2")
@@ -569,7 +578,9 @@ func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 	pulled := closed("1024001")
 	delete(pulled.changed, "sys/class/block/dm-4/dm/name")
 	for _, test := range []*trial{closed("1024001"), pulled} {
-		joins(t, test, 65, short, []string{signatures, tryFast, trySystem, runFast, tryFast})
+		joins(t, test, 65, short, []string{
+			readable, signatures, tryFast, trySystem, runFast, tryFast,
+		})
 	}
 
 	three, runBoth := closed("1024001"), runFast+" /dev/mapper/integrity-fast-2"
@@ -580,7 +591,9 @@ func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 		"sys/class/block/dm-10/slaves/sdc4": "", "sys/class/block/sdc4/size": "4096000",
 	})
 	three.effects[runBoth] = three.effects[runFast]
-	joins(t, three, 65, short, []string{signatures, tryFast, trySystem, runBoth, tryFast})
+	joins(t, three, 65, short, []string{
+		readable, signatures, tryFast, trySystem, runBoth, tryFast,
+	})
 }
 
 func TestReplaceRefusesASet(t *testing.T) {
@@ -607,7 +620,7 @@ func TestReplaceRefusesASet(t *testing.T) {
 			newFast + "state":              "in_sync", newFast + "slot": "0",
 			newSystem + "state": "faulty",
 		})),
-		"no other disk of /persist/large is open\n": volume(map[string]string{
+		"no other disk of /persist/large is open" + soon + "\n": volume(map[string]string{
 			"sys/class/block/dm-6/dm/name": "",
 		}),
 		"/persist/large is at work: balance paused\n": volume(map[string]string{
@@ -625,17 +638,11 @@ func TestReplaceRefusesASet(t *testing.T) {
 	early := unmounted()
 	early.layout = strings.Replace(early.layout, `"/disk/e-part3"}`, `"/disk/e-part3"},
 		{"name": "large-3", "disk": "/disk/d", "partition": "/disk/d-part3"}`, 1)
-	refuses(t, early, 65, "no disk can be replaced now:\n  large-3 is not open\n")
+	refuses(t, early, 65, "no disk can be replaced now:\n  large-3 is not open"+soon+"\n")
 	stopped := mirror(map[string]string{"sys/class/block/dm-5/dm/name": ""})
 	stopped.gone = append(stopped.gone, fast)
 	refuses(t, stopped, 65, "no disk can be replaced now:\n  md_fast does not run, and none of "+
-		"its disks is open\n")
-	copied := volume(entered(map[string]string{newLarge: ""}))
-	delete(copied.changed, newSystem+"state")
-	delete(copied.changed, newSystem+"slot")
-	copied.changed["dev/mapper/integrity-system-2"] = leg(mark)
-	refuses(t, copied, 65, "no disk can be replaced now:\n  "+
-		strings.Replace(leftOut, "system-4", "system-2", 1))
+		"its disks is open"+soon+"\n")
 	healthy := volume(map[string]string{
 		"sys/class/block/dm-7/slaves/sdg3": "", "sys/class/block/sdg3/size": "1",
 		"sys/class/block/dm-7/dm/name": "home",
@@ -644,6 +651,21 @@ func TestReplaceRefusesASet(t *testing.T) {
 	maps.Copy(healthy.changed, entered(map[string]string{"sys/class/block/dm-7/dm/name": "home"}))
 	healthy.fails = leave
 	refuses(t, healthy, 65, "/persist/large misses no disk\na step failed\n")
+}
+
+func TestReplaceRefusesALegLeftOut(t *testing.T) {
+	t.Parallel()
+
+	copied := volume(entered(map[string]string{newLarge: ""}))
+	delete(copied.changed, newSystem+"state")
+	delete(copied.changed, newSystem+"slot")
+	copied.changed["dev/mapper/integrity-system-2"] = leg(mark)
+	refuses(t, copied, 65, "no disk can be replaced now:\n  "+
+		strings.Replace(leftOut, "system-4", "system-2", 1))
+	copied.fails = readRest
+	refuses(t, copied, 65, unreadLeg)
+	copied.old = "/disk/b"
+	refuses(t, copied, 65, "/disk/b is still declared: declare /disk/e in its place, and deploy\n")
 }
 
 func TestReplaceRefusesABtrfsThatMissesTwoDisks(t *testing.T) {
@@ -662,7 +684,7 @@ func TestReplaceRefusesABtrfsThatMissesTwoDisks(t *testing.T) {
 	third.effects[through] = third.effects[reach]
 	joins(t, third, 65, "monad-disks: /persist/large misses more than one disk: put back each one "+
 		"that still works, as replace needs every other disk\n",
-		[]string{signatures, trySystem, askKey, keyOpens, through, tryFast, leave})
+		[]string{readable, signatures, trySystem, askKey, keyOpens, through, tryFast, leave})
 }
 
 func chunks(kinds ...string) string {
@@ -740,8 +762,9 @@ func begins(more ...string) []string {
 
 func given(old, more string) string {
 	return strings.NewReplacer(
-		`{"systemSize"`, `{"stick": "5d4b", "disks": [{"device": "/disk/e", "table": "--new=2",
-			"format": ["make e"]`+more+`}, {"device": "/disk/b"}], "systemSize"`,
+		`{"systemSize"`, `{"stick": "5d4b", "disks": [{"device": "/disk/b",
+			"start": "/boot/esp-1"}, {"device": "/disk/e", "table": "--new=2",
+			"start": "/boot/esp-4", "format": ["make e"]`+more+`}], "systemSize"`,
 		"/disk/"+old, "/disk/e",
 	).Replace(declared)
 }

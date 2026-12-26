@@ -16,13 +16,13 @@ of the flake, and hold no logic.
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
 | `hosts.nix` | `nixosConfigurations.<name>` for every folder of `hosts/`, and `checks.<system>.<name>` |
-| `installer.nix` | `packages.<system>.installer`, `iso` and `test-iso` |
+| `installer.nix` | `packages.<system>.installer`, `iso`, `test-iso` and `test-installer-answers` |
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `packages.<system>.benchmark-<name>`, one for each benchmark of a slice |
 | `vm-tests.nix` | `packages.<system>.test-slice` and `test-host` |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output it does not declare |
 | `secrets.nix` | `lib.secrets.plan`, who owns, enters and leaves each secret |
-| `tests.nix` | `lib.tests`, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, `monad-disks`, the unit tests |
+| `tests.nix` | `lib.tests`, `test-disk-readable`, `test-disks-cards`, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, `monad-disks`, the unit tests |
 
 ## One list of modules
 
