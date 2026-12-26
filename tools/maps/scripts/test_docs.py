@@ -34,6 +34,7 @@ GONE = object()
 Edits = dict[str, object] | object
 Tree = dict | list
 FAILED = "${{ failure() }}"
+INSTALL = "../scripts/ci/raise-open-files 524288 -- task test:host"
 WITH_A_KEY = {"KEY": "${{ secrets.KEY }}"}
 RELOCK = "packageRules.postUpgradeTasks.postUpgradeTasks"
 
@@ -152,9 +153,13 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         (
             {"jobs.list": GONE, "jobs.gate.needs.list": GONE},
-            "ci.yml has no jobs list and slices",
+            "ci.yml has no jobs hosts, list and slices",
         ),
         ({"jobs.list.steps.0.with.fetch-depth": 1}, "the job list of ci.yml"),
+        ({"jobs.list.outputs.hosts": GONE}, "the job list of ci.yml"),
+        ({"jobs.hosts.strategy.fail-fast": True}, "the job hosts of ci.yml"),
+        ({"jobs.hosts.steps.0.if": GONE}, "the job hosts of ci.yml"),
+        ({"jobs.hosts.steps.2.run": "true"}, "the job hosts of ci.yml"),
         ({"jobs.slices.strategy.fail-fast": True}, "the job slices of ci.yml"),
         ({"jobs.slices.steps.2.run": "true"}, "step 3 of the job slices"),
     ),
@@ -241,6 +246,17 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"jobs.list.outputs": {}}, "does not hand on every test"),
         ({"jobs.slices.strategy.fail-fast": True}, "slices of monados.yml can"),
+        (
+            {"jobs.hosts": GONE, "jobs.gate.needs.hosts": GONE},
+            "has no job hosts",
+        ),
+        *(
+            (
+                {"jobs.hosts.steps.2.run": f"{INSTALL} {rest}"},
+                "the job hosts of monados.yml can be",
+            )
+            for rest in ("-- vader", "-- --help")
+        ),
         ({"jobs.iso": GONE, "jobs.gate.needs.iso": GONE}, "has no job iso"),
         ({"jobs.iso.env": {"A": "b"}}, "the job iso of monados.yml can be"),
         (

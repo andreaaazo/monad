@@ -80,11 +80,10 @@ composition root; with them, how every Nix that does work is the pinned one.
   only. The ISO needs it too: it holds the whole repo (`claude_docs/code/installer.md`).
 - `flake:check` also runs with `--store 'dummy://?read-only=false'`, an empty store in
   memory, so nothing an older evaluation left in the store of the PC helps it.
-- `docs`, `run`, `test:slice`, `test:host` and the benchmarks read `path:`, and `test:slice
-  --since` the other commit through `git+file:`, with `shallow=1`. For `run` it
-  is the point: through `path:` the flake has no commit, so
-  `system.configurationRevision` is `null` and the VM is not installed again at every
-  commit (`claude_docs/code/flake-modules.md`, `claude_docs/code/core.md`).
+- `docs`, `run`, `test:slice`, `test:host`, `test:changed` and the benchmarks read `path:`.
+  For `run` and `test:changed` it is the point: through `path:` the flake has no commit, so
+  `system.configurationRevision` is `null`, and no commit alone installs the VM again or
+  calls a host changed (`claude_docs/code/flake-modules.md`, `claude_docs/code/core.md`).
 
 ## Open points
 

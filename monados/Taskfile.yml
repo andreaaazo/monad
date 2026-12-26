@@ -161,10 +161,18 @@ tasks:
       - task: test:host
       - task: test:iso
     desc: Run every test. Long, so CI runs it before a release
+  test:changed:
+    cmds:
+      - "{{.SCRIPTS}}/test/changed {{.CLI_ARGS}}"
+    desc: >-
+      List the hosts and the slice tests, and which changed since a commit, e.g.
+      task test:changed -- origin/main
   test:host:
     cmds:
-      - "{{.SCRIPTS}}/test/host"
-    desc: Install every host in a VM and use it. Long, so CI runs it
+      - "{{.SCRIPTS}}/test/host {{.CLI_ARGS}}"
+    desc: >-
+      Install every host in a VM and use it, or one, e.g. task test:host --
+      vader. Long, so CI runs it
   test:iso:
     cmds:
       - "{{.SCRIPTS}}/test/iso"

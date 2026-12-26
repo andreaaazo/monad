@@ -13,7 +13,7 @@ is set up, which job holds which key, and the architecture every workflow keeps.
 
 - `claude_docs/topics/ci/checks.md`: what the root `task check` runs on the whole repo;
 - `claude_docs/topics/ci/monad-yamlfmt.md`: the YAML formatter;
-- `claude_docs/topics/ci/slices.md`: the tests of the slices a pull request changes;
+- `claude_docs/topics/ci/slices.md`: the slices and hosts a pull request tests;
 - `claude_docs/topics/ci/alerts.md`: how a red workflow reaches the owner;
 - `claude_docs/topics/ci/renovate.md`: how Renovate keeps every pin up to date;
 - `claude_docs/topics/ci/github.md`: the settings of the repository on GitHub, its
@@ -84,7 +84,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   entries of pull requests passed the 10 GB of GitHub.
 - A pull request that changes a file of mise installs its tools cold, about 70 seconds
   instead of 20. Rejected: a larger cache, which costs money.
-- A job that writes or holds a key, tests the slices or is in monadOS reads none:
+- A job that writes or holds a key, tests slices or hosts, or is in monadOS reads none:
   `cache-mode: none` takes it from its token, or a tool planted there by a job on `main`
   would run beside the key, or turn green what `stable` takes (ADR 0057). Its setup takes 8
   seconds, not 25.
@@ -98,7 +98,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 | Job, workflow | Credential |
 | --- | --- |
-| Checks, Commits, Lockfiles, Test (CI); List the slices, VM (slices) (both); VM (hosts), ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
+| Checks, Commits, Lockfiles, Test (CI); each List, VM (slices), VM (hosts) (both); ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
 | Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs of CI and monadOS |
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs and `issues: write` |
 | Label the merged pull request (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write`, to add a label |
@@ -176,8 +176,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   (ADR 0106).
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
-- Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits and the jobs of
-  the slices are compared whole.
+- Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits and those of
+  slices and hosts are compared whole.
 - The rule of `modules: false` skips each `alert`, held to the same by its own rule: an
   alert must not fail where the red it reports failed.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by

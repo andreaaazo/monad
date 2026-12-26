@@ -36,7 +36,7 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 | `outdated` | lists what has a newer release |
 | `history:add`, `history:check` | add a run to the history of a benchmark, or check that no entry is lost (`claude_docs/code/benchmarks.md`) |
 | `verify` | `check`, `history:check`, `lock:check` and `test:unit` |
-| `test:unit`, `test:slice -- [<test>]`, `test:host`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `--list` runs none (`claude_docs/topics/ci/slices.md`) |
+| `test:unit`, `test:slice -- [<test>]`, `test:host -- [<host>]`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `test:changed` and `--list`, none (`claude_docs/topics/ci/slices.md`) |
 | `secrets:owner`, `secrets:sync`, `secrets:check` | the key of the owner, and who reads each secret (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
 | `iso:build` | builds the ISO and prints its path (`claude_docs/code/installer.md`) |
@@ -49,8 +49,8 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
   `../tools/checks/Taskfile.go.yml`; the rest is checked by the root `task check`
   (`claude_docs/topics/ci/checks.md`).
 - The root `verify` adds `lint:commits` to that of each module: what CI runs on a pull
-  request, but the title, `task lint:title` with `PR_TITLE`, and the changed slices.
-- What only the root has: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
+  request, but `task lint:title` and the changed slices and hosts.
+- Only in the root: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
 - `update` checks each input it is given against the root inputs of `flake.lock`: the
   pinned Nix only warns about an unknown input and exits 0 (trial).
 - It reads the lock with `nix-instantiate`: `nix eval` applies no `--argstr` to an

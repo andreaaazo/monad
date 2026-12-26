@@ -25,9 +25,9 @@ Three speeds, so each new test has its place (the user decided):
 | monadOS Release | Sunday evening, again Monday morning, and by hand | nothing: it publishes, and `stable` stays where it is |
 
 - One rule says where a test goes: without a virtual machine in CI, with one in monadOS
-  (the user decided). A test of a slice also runs in CI, on the pull request that changes
-  it (`claude_docs/topics/ci/slices.md`). The price: a fault only the others show can enter
-  `main`. Rejected: all on each pull request, or in `task verify`.
+  (the user decided). A slice or a host is also tested in CI, on the pull request that
+  changes it (`claude_docs/topics/ci/slices.md`). The price: a fault only the others show can
+  enter `main`. Rejected: all on each pull request, or in `task verify`.
 - `stable` is the branch the machines update from: a pointer to the last release, on
   which nobody works. Work goes on a short branch and into `main`.
 - Renovate updates `main` only (`claude_docs/topics/ci/renovate.md`); `stable` takes all

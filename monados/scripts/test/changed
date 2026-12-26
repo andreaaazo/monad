@@ -1,0 +1,217 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'changed: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'changed: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
+readonly DERIVATIONS_EXPR='builtins.mapAttrs (_: test: test.drvPath)'
+
+readonly -a KINDS=(host slice)
+
+since=''
+work_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] COMMIT
+
+Say of every host of \`test:host\`, and of every test of \`test:slice\`, whether it
+changed since COMMIT, as the lines
+
+  hosts=[{"changed":true,"host":"a"}]
+  slices=[{"changed":false,"slice":"b"}]
+
+that a step of GitHub Actions takes as outputs. It changed when COMMIT gives its
+name another derivation, or none. Both sides are read as folders, with no
+commit: a host holds the commit it is built from, and would always change.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 64 when no commit is called COMMIT, and 65 when the tests of
+COMMIT do not evaluate; nothing is then printed.
+EOF
+}
+
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir:?}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        [[ -z ${since} ]] || usage_error "unexpected argument: ${1}"
+        [[ -n ${1} ]] || usage_error 'the name of the commit is empty'
+        since=${1}
+        shift
+        ;;
+    esac
+  done
+
+  [[ -n ${since} ]] || usage_error 'missing required argument: COMMIT'
+}
+
+compare() {
+  local -r nix_dir=${1}
+  local -r module_dir=${2}
+  local -r commit=${3}
+  local -r kind=${4}
+
+  local before
+  before=$("${nix_dir}/nix" "${NIX_FLAGS[@]}" eval --json --no-eval-cache --no-update-lock-file \
+    "path:${work_dir}/before#test-${kind}.entries" --apply "${DERIVATIONS_EXPR}") \
+    || die "${EX_DATAERR}" "test-${kind} does not evaluate at commit ${commit}"
+  readonly before
+
+  local now
+  now=$("${nix_dir}/nix" "${NIX_FLAGS[@]}" eval --json --no-eval-cache --no-update-lock-file \
+    "path:${module_dir}#test-${kind}.entries" --apply "${DERIVATIONS_EXPR}")
+  readonly now
+
+  local list
+  list=$("${nix_dir}/nix-instantiate" --eval --strict --json --argstr kind "${kind}" \
+    --argstr before "${before}" --argstr now "${now}" "${module_dir}/tests/changed.nix")
+  readonly list
+  printf '%ss=%s\n' "${kind}" "${list}"
+}
+
+main() {
+  parse_arguments "$@"
+  readonly since
+
+  local source_path script_dir module_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  root_dir=$(cd -- "${module_dir}/.." && pwd -P)
+  readonly script_dir module_dir root_dir
+
+  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
+    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local tar_bin
+  tar_bin=$(type -P tar) \
+    || die "${EX_UNAVAILABLE}" 'tar executable not found in PATH'
+  readonly tar_bin
+
+  local commit
+  commit=$("${git_bin}" -C "${root_dir}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
+    || usage_error "no commit is called ${since} in the clone of: ${root_dir}"
+  readonly commit
+
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly bootstrap_nix_bin
+
+  local pinned_nix
+  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
+  readonly pinned_nix
+
+  work_dir=$(mktemp --directory)
+  readonly work_dir
+
+  mkdir -- "${work_dir}/before"
+  "${git_bin}" -C "${root_dir}" archive --format=tar "${commit}:${module_dir##*/}" \
+    | "${tar_bin}" --extract --directory="${work_dir}/before" \
+    || die "${EX_DATAERR}" "git cannot read ${module_dir##*/} at commit ${commit}"
+
+  local kind pid status=0
+  local -a pids=()
+  for kind in "${KINDS[@]}"; do
+    compare "${pinned_nix}/bin" "${module_dir}" "${commit}" "${kind}" \
+      >"${work_dir}/${kind}" &
+    pids+=("$!")
+  done
+  for pid in "${pids[@]}"; do
+    wait "${pid}" || status=$?
+  done
+  ((status == 0)) || exit "${status}"
+
+  cat -- "${KINDS[@]/#/${work_dir}/}"
+}
+
+main "$@"
