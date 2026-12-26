@@ -20,13 +20,16 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
   commit, a host holds its hash, and would change at each pull request.
 - Both sides are evaluated at once, 3 groups of at most 5 names at a time: whole, they
   take 18 GB of a runner's 16. `--read-only` writes nothing to the store, and
-  `GC_INITIAL_HEAP_SIZE` frees no memory before 4 GB. On the PC limited as a runner, 62 s from
-  113.
+  `GC_INITIAL_HEAP_SIZE` frees no memory before 4 GB.
+- A time of the PC, even on 4 processors, does not hold for a runner. This list takes 62 s there,
+  and 70 on runners, the median of 13 runs, from 125.
+- `task check` in Checks takes 235 s at the median of 6 runs, from 390 (ADR 0148).
+- The quick keys (ADR 0143) took 19 s off the last job in one run: simulated, 92.
 - Rejected: keeping the evaluation of `main` for the next pull requests, late for 7 of the
   last 10 that tested something.
 - `../scripts/ci/last-tested` gives the commit. On a pull request it is `HEAD^`, the first
   parent of the merge commit that GitHub checks out. Rejected: `pull_request.base.sha`, which
-  can be older (seen on GitHub), so the merges of others would count.
+  can be older, so the merges of others would count.
 - On a push it is the nearest commit before it whose CI passed after a push to `main`. A run
   red, cancelled or not over does not count: a broken slice stays red until its cure, and
   what a cancelled run left is tested (`../scripts/ci/test_last_tested.py`). Nor does a
@@ -34,30 +37,27 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
 - The summary of that run names the merges since then, which a red covers.
 - With no such commit, no answer of GitHub in a minute, or a commit whose tests do not
   evaluate, all count as changed: a red list on `main` would never end.
-- After 34 of 121 merges something is tested: 5 jobs, 42 machine minutes, a `Gate` at 13.7 at
-  the median, from 7.2 (replayed).
+- After 34 of 121 merges something is tested: 5 jobs, 42 machine minutes, a median `Gate` of
+  13.7, from 7.2 (replayed).
 - VM (slices) and VM (hosts) are a matrix on every test and every host, never empty, whose
   steps have `if: matrix.changed`: a job skipped, or a matrix with no entry, would turn
-  `Gate` red. So one not changed is a green job of a few seconds that ran nothing.
+  `Gate` red. So one not changed is green, and ran nothing.
 - The name of the job tells them apart: `VM (slices) (true, boot)` ran, `(false, boot)` did
   not (runner's source, `MatrixBuilder.cs`).
 - VM (hosts) has a job for each host, by `task test:host -- <host>`, so a pull request waits
-  for the slowest, not for the sum; after the merge one job installs them all: 12.8
-  minutes on a runner, 3.4 of build and 4.5 a host.
-- So such a job lasts at most 8.3 minutes, that build whole and one host: after the list, 2
-  to 6 more than Test, and none beside a changed slice, whose `Gate` ends at 13 to 28.
+  for the slowest; after the merge one job installs them all: 12.8 minutes on
+  a runner, 3.4 of build and 4.5 a host, so one alone at most 8.3.
 - `changed` is a JSON boolean: in an `if`, the string `"false"` is true.
 - These jobs read no cache and install no tool of a module, as those of monadOS (ADR 0057).
-- A pull request that changes a slice waits 14.9 minutes at the median (15 runs, 26 December
-  2026), 5 s for one of the 40 jobs GitHub runs at once.
-- An edit of the title or the body runs these tests again: rare, mostly Renovate's, seconds
-  after its push.
+- A pull request that changes a slice waits 14.9 minutes at the median (15 runs), 5 s for one
+  of the 40 jobs at once.
+- An edit of the title or body runs these tests again: rare, mostly Renovate's.
 - `tools/maps` compares the three jobs whole, but for the minutes of their timeout, the steps
   of VM (slices) with those of monadOS, and VM (hosts) of monadOS, which must name no host.
 
 ## Open points
 
-- Three groups can hold 13 GB (10 seen); status 137 in the log of the list, memory over,
+- Three groups can hold 13 GB (10 seen); status 137 in the list's log, memory over,
   asks for a smaller `GROUP_SIZE`.
 - A change of `scripts/test/slice` or `scripts/test/host` alone runs no such test before the
   merge; a fault of `test:host -- <host>` shows only at the next changed host.

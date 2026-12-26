@@ -604,7 +604,7 @@ func (machine *server) unspread(held *part) []string {
 	faults := slices.Concat(
 		machine.closed(held.mount), machine.kinds(folder),
 		machine.devices(folder, held.mount, held.scrub.Unit, held.peers),
-		machine.members(machine.within(folder, held.peers), "", nil),
+		machine.members(machine.within(folder, held.peers), "", "", nil),
 	)
 	if work := machine.value(folder, exclusive); work != unplaced {
 		faults = append(faults, held.mount+" is at work: "+work)

@@ -26,6 +26,8 @@ import (
 )
 
 const (
+	again = "; if it gives none again, take it out and put a new one in its place: " +
+		"monad-disks --help says how"
 	allocation = "allocation"
 	blocks     = "sys/class/block"
 	checking   = "check"
@@ -37,6 +39,9 @@ const (
 	idle       = "idle"
 	inSync     = "in_sync"
 	layoutFile = "etc/monad-disks/layout.json"
+	leftOut    = "out"
+	reboot     = ", and each of its disks is back: run sudo systemctl reboot; if it still does " +
+		"not run, sudo journalctl --boot --unit=monad-arrays.service says why"
 	legs       = "/devices/"
 	missing    = "missing"
 	mountPoint = 4
@@ -44,6 +49,8 @@ const (
 	oneCopy    = " has one copy of what a missing disk did not get"
 	raidDisks  = "raid_disks"
 	role       = "state"
+	silence    = ", for its disk gave no answer at the last start"
+	silentFile = "monad-disks-silent"
 	single     = "single"
 	slaves     = "slaves"
 	slot       = "slot"
@@ -111,6 +118,7 @@ type server struct {
 	files   fs.FS
 	namer   Namer
 	opened  map[string]string
+	silent  map[string]string
 }
 
 // Declared reads the layout that the configuration wrote.
@@ -163,7 +171,10 @@ func NameDevice(mount, device string) (name string, size int) {
 // Read compares each declared set with what the kernel says in files, and with the results
 // of its scrub and of its check.
 func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
-	machine := look(files, namer)
+	machine, first := look(files, namer), layout.Sets[system]
+	maps.DeleteFunc(machine.silent, func(device, start string) bool {
+		return start == leftOut && machine.back(device, &first)
+	})
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.mount(name)
@@ -184,17 +195,32 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 func (machine *server) array(set *declared, mount string) []string {
 	folder := path.Join(arrays, set.Array, "md")
 	entries := folder + "/dev-"
-	copies := machine.mended(set.Return, machine.copyFault)
-	spares := machine.mended(set.Return, machine.spareFault)
+	copies, spares, work := machine.copyFault, machine.spareFault, machine.work(folder, set.Array)
 	if machine.value(folder, degraded) == "" {
 		copies, spares = nil, nil
+		if set.Return != "" && !slices.ContainsFunc(set.Members, machine.away) {
+			work[0] += reboot
+		}
 	}
 
 	return slices.Concat(
-		machine.closed(mount), machine.work(folder, set.Array),
-		machine.members(set.Members, entries, copies),
-		machine.members(set.Spares, entries, spares),
+		machine.closed(mount), work,
+		machine.members(set.Members, entries, set.Return, copies),
+		machine.members(set.Spares, entries, set.Return, spares),
 	)
+}
+
+func (machine *server) away(held member) bool {
+	return machine.carrier(held) != "" || machine.silent[held.Disk] != ""
+}
+
+func (machine *server) back(device string, set *declared) bool {
+	entries := path.Join(arrays, set.Array, "md") + "/dev-"
+
+	return slices.ContainsFunc(set.Members, func(held member) bool {
+		return held.Disk == device &&
+			broken(machine.value(entries+machine.opened[held.Name], role)) == ""
+	})
 }
 
 func (machine *server) carrier(held member) string {
@@ -312,12 +338,18 @@ func (machine *server) legFault(entry, name string) string {
 	return name + " is not in its btrfs"
 }
 
-func (machine *server) members(members []member, entries string, judged judge) []string {
+func (machine *server) members(
+	members []member, entries, unit string, judged judge,
+) []string {
 	var faults []string
 	for _, held := range members {
 		fault := machine.carrier(held)
 		if fault == "" && judged != nil {
-			fault = judged(entries+machine.opened[held.Name], held.Name)
+			entry := entries + machine.opened[held.Name]
+			fault = judged(entry, held.Name)
+			if unit != "" && machine.value(entry, role) == "" {
+				fault += machine.mend(unit, held.Disk)
+			}
 		}
 		if fault != "" {
 			faults = append(faults, held.Disk+": "+fault)
@@ -327,19 +359,18 @@ func (machine *server) members(members []member, entries string, judged judge) [
 	return faults
 }
 
-func (machine *server) mended(unit string, judged judge) judge {
-	return func(entry, name string) string {
-		fault := judged(entry, name)
-		if unit != "" && machine.value(entry, role) == "" {
-			fault += fmt.Sprintf(
-				": run sudo systemctl restart %s; if it stays out, sudo journalctl "+
-					"--unit=%s says why",
-				unit,
-				unit,
-			)
-		}
-
-		return fault
+func (machine *server) mend(unit, device string) string {
+	step := fmt.Sprintf(
+		": run sudo systemctl restart %s; if it stays out, sudo journalctl --unit=%s says why",
+		unit, unit,
+	)
+	switch machine.silent[device] {
+	case "":
+		return step
+	case leftOut:
+		return silence + step + again
+	default:
+		return silence + step
 	}
 }
 
@@ -437,7 +468,7 @@ func (machine *server) value(folder, name string) string {
 func (machine *server) volume(set *declared, mount string) []string {
 	folder := machine.mountedAs(set.Members)
 	if folder == "" {
-		return append([]string{unmounted + mount}, machine.members(set.Members, "", nil)...)
+		return append([]string{unmounted + mount}, machine.members(set.Members, "", "", nil)...)
 	}
 	unit := set.Scrub.Unit
 	if !machine.complete(set) {
@@ -447,7 +478,7 @@ func (machine *server) volume(set *declared, mount string) []string {
 	return slices.Concat(
 		machine.closed(mount), machine.kinds(folder), machine.narrower(folder, set.Metadata),
 		machine.devices(folder, mount, unit, set.Members),
-		machine.members(set.Members, folder+legs, machine.legFault),
+		machine.members(set.Members, folder+legs, "", machine.legFault),
 	)
 }
 
@@ -501,7 +532,16 @@ func clean(stats string) bool {
 }
 
 func look(files fs.FS, namer Namer) *server {
-	machine := &server{files: files, namer: namer, opened: make(map[string]string)}
+	machine := &server{
+		files:  files,
+		namer:  namer,
+		opened: make(map[string]string),
+		silent: make(map[string]string),
+	}
+	for line := range strings.Lines(machine.value("run", silentFile)) {
+		device, start, _ := strings.Cut(strings.TrimSpace(line), " ")
+		machine.silent[device] = start
+	}
 	for _, device := range machine.children(blocks) {
 		if name := machine.value(path.Join(blocks, device.Name()), "dm/name"); name != "" {
 			machine.opened[name] = device.Name()

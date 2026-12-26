@@ -7,6 +7,7 @@
   fast,
   lib,
   screen ? "/dev/kmsg",
+  silent ? "/run/monad-disks-silent",
   system,
 }:
 let
@@ -105,8 +106,10 @@ in
 
   for disk in "''${names[@]}"; do
     if [[ -n ''${used[$disk]:-} ]]; then
+      echo "$disk used" >>${silent}
       say "$disk gave no answer in 90 seconds on a part of it: this start uses the rest, which no other disk holds, so leave it in"
     elif [[ -n ''${mute[$disk]:-} ]]; then
+      echo "$disk out" >>${silent}
       say "$disk gave no answer in 90 seconds${out}"
     fi
   done

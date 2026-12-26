@@ -14,10 +14,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, and `alice`; the report of a laptop |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
-| `evaluated.nix` | what `nix-eval-jobs` evaluates |
+| `evaluated.nix` | what `nix-eval-jobs` evaluates, by `nodes.nix`'s rules |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
 | `keys.nix` | what may weaken a key (ADR 0143) |
-| `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN` |
+| `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `pieces.nix` | each piece of a test is in the list; its steps: `scripts/test/test_slice.py` |
 
 - A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
@@ -27,21 +27,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Level | What it catches | Task | Where |
 | --- | --- | --- | --- |
-| static | a linter's or parser's refusal, a stale generated file | the root `task check` | the PC, CI |
+| static | a linter's or parser's refusal, a stale generated file | the root `task check` (`claude_docs/topics/ci/checks.md`) | the PC, CI |
 | evaluation | an error, a failed assertion, a warning | `flake:check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
 | virtual machine | what only a machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): all in monadOS, those changed in CI |
-
-- Static: `claude_docs/topics/ci/checks.md`.
 
 ## Unit tests
 
 - `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
   TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, runs nix-unit
-  on `lib.tests`, four parts at once (ADR 0114), Go tests shuffled.
+  on pieces of `lib.tests` within a limit (ADR 0149), four parts at once (ADR 0114), Go tests
+  shuffled.
 - A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).
-- That of `scripts/secrets/` types into its own terminal (ADR 0050).
+- `scripts/secrets/`'s types into its own terminal (ADR 0050).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
 - Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
@@ -53,7 +52,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,
   `kvm` (the user decided).
-- `evaluate` returns the `type` of the toplevel: assertions only.
+- `evaluate` returns the toplevel's `type`: assertions only.
 
 ## Tests in virtual machines
 
@@ -91,4 +90,3 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Perhaps read too early: `expect`, `answers`, `sound-server`.
-- `nix-unit` has no limit: 4.1 and 4.6 GB.
