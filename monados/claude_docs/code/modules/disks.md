@@ -135,9 +135,15 @@ What the layouts share, and the one of a workstation. Its parts:
   only while measured, and each LUKS has one quick key, that of the tests:
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
   choose nothing. It fails on programs not compressed, or a loss off or past its limit twice in
-  three measures: that of `OWN_LIMITS` for its processor, else `LIMITS`; on one not there, the
-  widest less 10%. A new model takes its line there and its runs in `runs.csv` at once (unit
-  test; ADRs 0113, 0119, 0121, 0141).
+  three measures: that of `OWN_LIMITS` for its generation, else `LIMITS` (ADRs 0113, 0119, 0121).
+- A generation is `<CPU family>-<model>` of `/proc/cpuinfo`. One not in `OWN_LIMITS` is judged
+  only on that space: page and log say so, and the run is neutral (ADR 0153,
+  `claude_docs/topics/release.md`). It keeps the artifact `disks-server-not-judged-<generation>`.
+- At its third run, once a later commit is green with `Speed judged`, or a slowdown merged
+  meanwhile would set its limits, add it: for each, in `runs.csv`, the two columns
+  `<8 digits of the commit> <generation> <processor> plain` and `… monados`, the medians of its
+  `run.json`. The unit test then prints the line of `OWN_LIMITS`, from the first three; a later
+  run only adds its columns.
 
 ## Rejected
 
@@ -178,10 +184,12 @@ What the layouts share, and the one of a workstation. Its parts:
   system disk, wear, battery, Adiantum with the queues of AES.
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
-- The limits pass +65% CPU in four rows, to 233, or 270 on a processor never seen (one NVMe:
-  Xeon 96): 28 runs tighten none.
-- Two runs set the limits of the Xeon 8573C, none those of a processor never seen: at five of
-  either, set them again. Nothing counts them yet.
+- The limits pass +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 37 runs tighten none.
+- Nothing says yet that a generation has its three runs, and no task adds them.
+- Not yet seen on GitHub: a run not judged, whose `Speed judged` is skipped, and its artifact.
+- Older than ADR 0153: a red on an EPYC closes at the next run on a Xeon whose own limit is
+  looser, as synced writes on two NVMe between 35% and 50%, and `stable` takes it. What settles
+  it: a red whose next run, on another generation, closed it with no fix between.
 - The test machines read time from `acpi_pm` (`test-instrumentation.nix`, nixpkgs), out to QEMU at
   each read: not measured, how much of the waits and synced writes of both benchmarks it is.
 - `server.py`: a second `declare()` in one start empties its files.

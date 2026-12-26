@@ -122,7 +122,7 @@ func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
 		"the document":                documents.Modifiers["medium"].Description,
 		"the queries of README.md":    strings.Join(queries, " "),
 		"the schema of the views":     schema.Properties["medium"].Description,
-		"README.md, beside the views": readmeOfTheViews(t),
+		"README.md, beside the views": readmeOfTheChoices(t),
 	} {
 		said := regexp.MustCompile(`([0-9.]+) ?rem\b`).FindAllStringSubmatch(text, -1)
 		if len(said) == 0 {
@@ -137,7 +137,7 @@ func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
 	}
 
 	pixels := strconv.FormatFloat(wide*16, 'f', -1, 64)
-	if !strings.Contains(readmeOfTheViews(t), " "+pixels+" CSS pixels where that size is 16") {
+	if !strings.Contains(readmeOfTheChoices(t), " "+pixels+" CSS pixels where that size is 16") {
 		t.Errorf("README.md does not give the %s pixels of a wide window", pixels)
 	}
 }

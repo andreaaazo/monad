@@ -1,0 +1,320 @@
+[
+  [
+    "a role named in the page that is gone",
+    "docs/colour.md",
+    "`color.border.structure`",
+    "`color.border.frame`"
+  ],
+  [
+    "a role with an invented group",
+    "docs/colour.md",
+    "`color.text.primary`",
+    "`colour.text.primary`"
+  ],
+  [
+    "a role with a capital",
+    "docs/colour.md",
+    "`color.action.primary`",
+    "`color.Action.primary`"
+  ],
+  [
+    "a role one name shorter than none",
+    "docs/colour.md",
+    "`color.border.control`",
+    "`color.border.controls`"
+  ],
+  [
+    "the group of the primitives renamed",
+    "docs/colour.md",
+    "`primitive.`",
+    "`primitives.`"
+  ],
+  [
+    "a role gone from program.md",
+    "docs/program.md",
+    "`color.state.error`",
+    "`color.state.fault`"
+  ],
+  [
+    "the violet put on the lines",
+    "docs/colour.md",
+    "the node alone, `color.mark.node`",
+    "the lines alone, `color.border.structure`"
+  ],
+  [
+    "the violet put on the ring",
+    "docs/colour.md",
+    "the node alone, `color.mark.node`",
+    "the ring alone, `color.mark.ring`"
+  ],
+  [
+    "Ember given a role",
+    "docs/colour.md",
+    "violet | the artwork |",
+    "violet | the artwork alone, `color.mark.change` |"
+  ],
+  [
+    "the row of Flux Blue removed",
+    "docs/colour.md",
+    "| Flux Blue | the lines of structure alone, `color.border.structure` | a text, a link, the edge of a control, `color.border.control` |\n",
+    ""
+  ],
+  [
+    "a colour of the brand renamed",
+    "docs/colour.md",
+    "| Resonance Ember,",
+    "| Resonance Magenta,"
+  ],
+  [
+    "Lc 45 to 40",
+    "docs/colour.md",
+    "Lc 45",
+    "Lc 40"
+  ],
+  [
+    "Lc 45 to 46",
+    "docs/colour.md",
+    "Lc 45",
+    "Lc 46"
+  ],
+  [
+    "the least contrast of the data changed",
+    "tokens/contrast.json",
+    "\"nontext\": 45",
+    "\"nontext\": 44"
+  ],
+  [
+    "a link of colour.md to a file that is gone",
+    "docs/colour.md",
+    "(program.md)",
+    "(programs.md)"
+  ],
+  [
+    "a link of colour.md to a heading that is gone",
+    "docs/colour.md",
+    "#on-paper",
+    "#on-a-paper"
+  ],
+  [
+    "the heading of the README renamed",
+    "README.md",
+    "### On paper",
+    "### In print"
+  ],
+  [
+    "the heading of the choices renamed",
+    "README.md",
+    "### Choose the view",
+    "### Choose a view"
+  ],
+  [
+    "a link of the list to a page that is gone",
+    "tokens/generated/roles.md",
+    "../../docs/colour.md",
+    "../docs/colour.md"
+  ],
+  [
+    "the README does not lead to program.md",
+    "README.md",
+    "](docs/program.md)",
+    "](docs/)"
+  ],
+  [
+    "the README does not lead to colour.md",
+    "README.md",
+    "](docs/colour.md)",
+    "](docs/)"
+  ],
+  [
+    "the README does not lead to the list",
+    "README.md",
+    "](tokens/generated/roles.md)",
+    "](tokens/generated/)"
+  ],
+  [
+    "a HEX of the list changed",
+    "tokens/generated/roles.md",
+    "`#8A423B`",
+    "`#8A423C`"
+  ],
+  [
+    "a row of the list removed",
+    "tokens/generated/roles.md",
+    "| `color.mark.change` | The line that shows where something has just changed: it passes, and is gone. | `#15161C` | `#F0EDF1` | `#F0EDF1` |\n",
+    ""
+  ],
+  [
+    "the words of Brand taken out of the list",
+    "tokens/generated/roles.md",
+    " In the Brand context the ground itself holds the node.",
+    ""
+  ],
+  [
+    "a description changed and not generated",
+    "tokens/theme/light.tokens.json",
+    "Success ink:",
+    "Success colour:"
+  ],
+  [
+    "a colour of product alone",
+    "tokens/context/product.tokens.json",
+    "{\n",
+    "{\n  \"color\": {\"text\": {\"primary\": {\"$type\": \"color\", \"$description\": \"x.\", \"$value\": \"{primitive.brand.primary}\"}}},\n"
+  ],
+  [
+    "Brand not dark in both, README",
+    "README.md",
+    "Brand is dark in both themes.",
+    "Brand is light in both themes."
+  ],
+  [
+    "the choice of the medium cut",
+    "README.md",
+    "in a window of any width. A page",
+    "in a wide window. A page"
+  ],
+  [
+    "the HEX that program.md looks up",
+    "docs/program.md",
+    "#EABFB9",
+    "#EABFB8"
+  ],
+  [
+    "the view that program.md looks up",
+    "docs/program.md",
+    "\"theme\": \"dark\"",
+    "\"theme\": \"light\""
+  ],
+  [
+    "a sentence of program.md turned round",
+    "docs/program.md",
+    "never by its place",
+    "or by its place"
+  ],
+  [
+    "a sentence more in program.md",
+    "docs/program.md",
+    "Nothing checks what your",
+    "Take the first. Nothing checks what your"
+  ],
+  [
+    "the last sentence of program.md removed",
+    "docs/program.md",
+    "It may still\n  change, with its line in the [changelog](../CHANGELOG.md).",
+    ""
+  ],
+  [
+    "the 1200 pixels of the README",
+    "README.md",
+    "1200 CSS pixels",
+    "1280 CSS pixels"
+  ],
+  [
+    "the data-context row gone",
+    "README.md",
+    "| `data-context` |",
+    "| `data-contexts` |"
+  ],
+  [
+    "the script without the list",
+    "scripts/generate",
+    "  generated/roles.md\n",
+    ""
+  ],
+  [
+    "the script writes the list first",
+    "scripts/generate",
+    "GENERATED_FILES=(\n",
+    "GENERATED_FILES=(\n  generated/roles.md\n"
+  ],
+  [
+    "the columns Light and Dark swapped",
+    "cmd/generate/main.go",
+    "column(\"Light\", lightName, usual)",
+    "column(\"Light\", darkName, usual)"
+  ],
+  [
+    "Brand read in the usual context",
+    "cmd/generate/main.go",
+    "column(\"Brand\", lightName, brandName)",
+    "column(\"Brand\", lightName, usual)"
+  ],
+  [
+    "a rule in words turned round (words)",
+    "docs/colour.md",
+    "**Words are in ink.**",
+    "**Words are in colour.**"
+  ],
+  [
+    "the ring of focus (words)",
+    "docs/colour.md",
+    "Never take away the ring",
+    "Take away the ring"
+  ],
+  [
+    "the notice taken off a page (words)",
+    "docs/colour.md",
+    "Nothing checks these rules on your work.\n",
+    ""
+  ],
+  [
+    "a slide told to take a window (words)",
+    "README.md",
+    "Take their own from",
+    "Do not take their own from"
+  ],
+  [
+    "Never of the violet cut (words)",
+    "docs/colour.md",
+    "a text, a fill, a button, a link |",
+    "a text, a fill |"
+  ],
+  [
+    "critic: a file between backticks alone",
+    "docs/colour.md",
+    "Contrast is measured in Lc",
+    "The pairs are in `tokens/missing.json`. Contrast is measured in Lc"
+  ],
+  [
+    "critic: two names in one code, one of them gone",
+    "docs/colour.md",
+    "as `color.text.primary` or",
+    "as `color.text.primary, color.text.nope` or"
+  ],
+  [
+    "critic: a link by reference to nothing",
+    "docs/colour.md",
+    "Nothing checks these rules on your work.",
+    "Nothing checks these rules on your work. See [the web][web].\n\n[web]: web.md"
+  ],
+  [
+    "critic: the violet on a button too",
+    "docs/colour.md",
+    "inside `color.mark.ring`",
+    "and `color.action.primary`"
+  ],
+  [
+    "critic: a token that is gone as the words of a link",
+    "docs/colour.md",
+    "[Colours in a web page]",
+    "[`color.text.nope`]"
+  ],
+  [
+    "critic: a row more in the choices",
+    "README.md",
+    "which is 1200 CSS pixels where that size is 16: then take narrow. |\n",
+    "which is 1200 CSS pixels where that size is 16: then take narrow. |\n| `density` | Take compact on a slide. |\n"
+  ],
+  [
+    "critic: a sentence more beside the choices (words)",
+    "README.md",
+    "\nBrand is dark in both themes.\n",
+    "\nBrand is dark in both themes. A program finds a view by its place in the list.\n"
+  ],
+  [
+    "critic: the style sheet knows it (words)",
+    "README.md",
+    "The style sheet cannot know it:",
+    "The style sheet knows it:"
+  ]
+]

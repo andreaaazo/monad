@@ -1,0 +1,205 @@
+--- armorer/README.md
++++ armorer/README.md
+@@ -34,6 +34,34 @@
+ These are contexts of use. Light and dark are separate appearance choices. The
+ default appearance for Product is open.
+ 
++## Use it
++
++### Choose the view
++
++A *view* is one choice of context, theme and medium. Every colour, size and distance follows it.
++
++| Choice | What to take |
++| --- | --- |
++| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
++| `context` | Take evidence, unless the work is a product or carries the brand. |
++| `medium` | A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow. |
++
++A slide drawn in a web page is still a slide. The style sheet cannot know it, and gives it the values of a
++window: take those of a slide from its tokens.
++
++### Find the rule
++
++The rules are in the data. Each group and token in [`tokens/`](tokens/), and each member of
++[`result.schema.json`](results/result.schema.json), says in its description what it is for, what it is not
++for, and how it is used with the others. [`REFERENCE.md`](REFERENCE.md) holds every description in one
++place: search in it the name of what you draw.
++
++| You make | Its values and its rules |
++| --- | --- |
++| a slide with a result | `layout` and `mark` in [`tokens/medium/slide.tokens.json`](tokens/medium/slide.tokens.json), `data` in [`tokens/data.tokens.json`](tokens/data.tokens.json), the description of [`result.schema.json`](results/result.schema.json) |
++| anything with a colour | `color` in [`tokens/theme/`](tokens/theme/) |
++| a web page, or an interface | the same, and the rules to copy, below |
++
+ ## Foundations
+ 
+ - The colours are data in the Design Tokens format, 2025.10, in [`tokens/`](tokens/):
+@@ -398,12 +426,6 @@
+ Find a view by its whole `input`, never by its place in the list. Two views that are equal today
+ may differ tomorrow.
+ 
+-| Choice | What to take |
+-| --- | --- |
+-| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
+-| `context` | Take evidence, unless the work is a product or carries the brand. |
+-| `medium` | A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow. |
+-
+ | Member of a colour | What it holds |
+ | --- | --- |
+ | `components` | The exact colour, in OKLCH: lightness, chroma, and hue in degrees. |
+--- armorer/results/result.schema.json
++++ armorer/results/result.schema.json
+@@ -1,4 +1,5 @@
+ {
++  "description": "What a comparison, a trend, a row of the results table and a canvas are given. Everything they say is computed from it. - Claim only what holds. A result holds when it passes a rule that the study wrote, such as \"at least 10%, and every run of one past every run of the other\". Only then does it take a claim, a step and the violet node. With no rule, or with one run for each thing, it takes none of the three. - Show the spread. Draw every run, or write its range. A median alone hides whether the runs agree: when the page you read gives only the median, find the runs before you draw. - When it does not hold, say so as loudly. \"Not clear\" has the size, the weight and the place of a win, and no node and no step. - The claim is the difference, never one of the two values: they stand on the drawing. - In per cent while it rounds to less than 100, from there in its unit. 151 against 298 Mbit/s is \"97%\"; 395 against 1,291 MiB/s is \"896 MiB/s\", not \"227%\". - The direction is a word on a slide, a cover and a sheet, a sign on a page and in a table: \"97% faster\", \"+97%\". - Then what it is compared with, and both values: \"faster to upload to a far server with monados than with NixOS: 298 Mbit/s, not 151. No run of NixOS is as fast.\"",
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "allOf": [
+     {
+@@ -328,7 +329,7 @@
+     },
+     "claims": {
+       "description": "A word that compares, or one of half, all, every and most, which the data says and nobody types. It counts whole: a letter, a figure or a hyphen beside it makes another word.",
+-      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Tt][Hh][Aa][Nn]|[Hh][Aa][Ll][Ff]|[Aa][Ll][Ll]|[Ee][Vv][Ee][Rr][Yy]|[Mm][Oo][Ss][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++      "pattern": "(^|[^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-])([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Tt][Hh][Aa][Nn]|[Hh][Aa][Ll][Ff]|[Aa][Ll][Ll]|[Ee][Vv][Ee][Rr][Yy]|[Mm][Oo][Ss][Tt])([^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-]|$)"
+     },
+     "code": {
+       "description": "The name is a value one types.",
+@@ -426,15 +427,15 @@
+     },
+     "judges": {
+       "description": "A word that compares, which the data says and nobody types. It counts whole, as the words that count do.",
+-      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Tt][Hh][Aa][Nn])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++      "pattern": "(^|[^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-])([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Tt][Hh][Aa][Nn])([^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-]|$)"
+     },
+     "lasting": {
+       "description": "A word of time, for a unit of time alone.",
+-      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Tt][Ii][Mm][Ee]|[Ww][Aa][Ii][Tt]|[Dd][Ee][Ll][Aa][Yy]|[Ll][Aa][Tt][Ee][Nn][Cc][Yy]|[Dd][Uu][Rr][Aa][Tt][Ii][Oo][Nn]|[Ss][Ee][Cc][Oo][Nn][Dd][Ss]|[Mm][Ii][Nn][Uu][Tt][Ee][Ss]|[Hh][Oo][Uu][Rr][Ss])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++      "pattern": "(^|[^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-])([Tt][Ii][Mm][Ee]|[Ww][Aa][Ii][Tt]|[Dd][Ee][Ll][Aa][Yy]|[Ll][Aa][Tt][Ee][Nn][Cc][Yy]|[Dd][Uu][Rr][Aa][Tt][Ii][Oo][Nn]|[Ss][Ee][Cc][Oo][Nn][Dd][Ss]|[Mm][Ii][Nn][Uu][Tt][Ee][Ss]|[Hh][Oo][Uu][Rr][Ss])([^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-]|$)"
+     },
+     "line": {
+       "description": "A text on one line, with no space at its ends, no character that nobody sees, and each letter with its accent as one character. The pattern is read by whole characters of Unicode: in JavaScript, with the flag u.",
+-      "pattern": "^[^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]([^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff]*[^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000])?$"
++      "pattern": "^[^\u0000-\u001f-­̀-ͯ؜ᅟᅠ឴឵᠋-᠏​-‏ -‮⁠-⁯⠀゙゚ㅤ︀-️﻿ﾠ￰-￻𛲠-𛲣𝅙𝅳-𝅺󠀀-󠿿    -   　]([^\u0000-\u001f-­̀-ͯ؜ᅟᅠ឴឵᠋-᠏​-‏ -‮⁠-⁯⠀゙゚ㅤ︀-️﻿ﾠ￰-￻𛲠-𛲣𝅙𝅳-𝅺󠀀-󠿿]*[^\u0000-\u001f-­̀-ͯ؜ᅟᅠ឴឵᠋-᠏​-‏ -‮⁠-⁯⠀゙゚ㅤ︀-️﻿ﾠ￰-￻𛲠-𛲣𝅙𝅳-𝅺󠀀-󠿿    -   　])?$"
+     },
+     "mark": {
+       "additionalProperties": false,
+@@ -654,7 +655,7 @@
+     },
+     "rate": {
+       "description": "A unit of a rate, as MiB/s or per second. A higher value is faster.",
+-      "pattern": "(/|^per | per )(ns|[\u00b5\u03bc]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
++      "pattern": "(/|^per | per )(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
+     },
+     "rule": {
+       "additionalProperties": false,
+@@ -785,7 +786,7 @@
+     },
+     "shares": {
+       "description": "A sign or a word that says a share, which the reading writes.",
+-      "pattern": "%|\uff05|(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++      "pattern": "%|％|(^|[^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-]|$)"
+     },
+     "short": {
+       "allOf": [
+@@ -808,7 +809,7 @@
+     },
+     "speeds": {
+       "description": "A word of speed, for the unit of a rate alone.",
+-      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Ss][Pp][Ee][Ee][Dd]|[Rr][Aa][Tt][Ee]|[Tt][Hh][Rr][Oo][Uu][Gg][Hh][Pp][Uu][Tt]|[Bb][Aa][Nn][Dd][Ww][Ii][Dd][Tt][Hh]|[Pp][Aa][Cc][Ee])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++      "pattern": "(^|[^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-])([Ss][Pp][Ee][Ee][Dd]|[Rr][Aa][Tt][Ee]|[Tt][Hh][Rr][Oo][Uu][Gg][Hh][Pp][Uu][Tt]|[Bb][Aa][Nn][Dd][Ww][Ii][Dd][Tt][Hh]|[Pp][Aa][Cc][Ee])([^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-]|$)"
+     },
+     "statistic": {
+       "description": "What the study compares: a level stands on it, and the claim is computed from it.",
+@@ -965,7 +966,7 @@
+     },
+     "time": {
+       "description": "A unit of time. A higher value takes longer.",
+-      "pattern": "^(ns|[\u00b5\u03bc]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
++      "pattern": "^(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
+     },
+     "title": {
+       "additionalProperties": false,
+@@ -982,7 +983,7 @@
+           ],
+           "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Of two things it names, before the two words, only the one that the difference is of, and after them only the first. In a trend the two say how the last values of the first series claimed stand to its first ones, so it names no mark between the two ends.",
+           "not": {
+-            "pattern": "(^|\\])([^\\[]*[^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-][^\\[]*)?(\\[|$)"
++            "pattern": "(^|\\])([^\\[]*[^\\[\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\[\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-][^\\[]*)?(\\[|$)"
+           },
+           "type": "string"
+         },
+@@ -996,7 +997,7 @@
+           "not": {
+             "anyOf": [
+               {
+-                "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++                "pattern": "(^|[^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-])([Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-]|$)"
+               },
+               {
+                 "$ref": "#/definitions/places"
+@@ -1036,7 +1037,7 @@
+                 "properties": {
+                   "holds": {
+                     "not": {
+-                      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])[Mm][Oo][Ss][Tt]([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++                      "pattern": "(^|[^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-])[Mm][Oo][Ss][Tt]([^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-]|$)"
+                     }
+                   }
+                 }
+@@ -1172,7 +1173,7 @@
+             "pattern": "^\\d"
+           },
+           {
+-            "pattern": "%.|.%|\uff05|(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++            "pattern": "%.|.%|％|(^|[^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\wÀ-ÖØ-öø-ԯḀ-῿‐‑Ω-Å-]|$)"
+           }
+         ]
+       },
+@@ -1307,7 +1308,6 @@
+       "type": "object"
+     }
+   },
+-  "description": "What a comparison, a trend, a row of the results table and a canvas are given. Everything they say is computed from it.",
+   "oneOf": [
+     {
+       "$ref": "#/definitions/things"
+--- armorer/tokens/data.tokens.json
++++ armorer/tokens/data.tokens.json
+@@ -1,6 +1,7 @@
+ {
+   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+   "data": {
++    "$description": "- One zero for all, and it is drawn. Never cut the scale. Over the line of zero stand the unit and which way is better: \"0 Mbit/s, more is better\". - A run is a level line at the height of its value, and not a bar that stands on zero. The runs of one thing stand end to end, from the lowest to the highest. - The step joins the two levels that the claim compares: the medians, or the means. - The value stands over its line, the name of the thing under its lowest run. Both are nearer to their own line than to any other, and cover no run. So there is no legend. - Both things look alike. Neither is brighter because it won. A run takes color.data.series; the step color.data.step; the line of zero, a grid and the line of a level on a canvas color.border.structure; the node color.mark.node and its ring color.mark.ring.",
+     "$type": "dimension",
+     "group": {
+       "gap": {
+--- armorer/tokens/medium/slide.tokens.json
++++ armorer/tokens/medium/slide.tokens.json
+@@ -45,6 +45,7 @@
+     }
+   },
+   "layout": {
++    "$description": "The claim starts at the left margin, with the top of its letters on the top margin. No title stands over it. It stays in that place from slide to slide. The drawing is under the claim, in the column of the claim, down to the bottom margin. The two groups are parted by one empty lane: three runs and three runs make seven lanes. The label is one column at the right of the axis, from the top margin. It keeps this order, with one line of space between two parts: what against what, and the two values; how many runs, and what a line and a value are; the conditions that make it true; where the numbers come from, and their date; at the bottom margin, \"Monad\", and under it the name of who signs.  One subject for each slide. A slide holds the whole claim, with its conditions, or none of it. What does not fit leaves in this order: the artwork, the drawing, how it was measured. A slide takes no measure of a page whose text flows, such as `page.margin` or `data.plot.height`. When the claim does not fit its column with its word, \"97% faster\", the word goes to the label: \"97%\", then \"faster to upload\".",
+     "$type": "dimension",
+     "canvas": {
+       "height": {
+@@ -94,7 +95,7 @@
+       }
+     },
+     "tie": {
+-      "$description": "The hairline from the claim to the two levels its number names; four times as wide between them.",
++      "$description": "The hairline from the claim to the two levels its number names; four times as wide between them. The tie is a thin line, `mark.tie`, from the claim to the node, at the foot of the claim, then down to the two levels. Between the two levels it is four times as wide: that is the step. Each level reaches it with a thin line of `color.border.structure`.",
+       "$value": {
+         "unit": "px",
+         "value": 2
+--- armorer/tokens/theme/light.tokens.json
++++ armorer/tokens/theme/light.tokens.json
+@@ -1,6 +1,7 @@
+ {
+   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+   "color": {
++    "$description": "- Name the role, such as `color.text.primary`. A role changes with the theme, the context and the paper; a value, and a name that starts with `primitive.`, do not. - A role stands only on the grounds it was measured on. They are in `contrast.json`, each pair with its use. - No product has a colour of its own. It differs by what it holds and by its name.    Signal Violet is the node alone, color.mark.node, and never a text, a fill, a button, a link, the ring of focus or a state. Flux Blue is the lines of structure alone, color.border.structure, and never a text, a control, a link or a state. Resonance Ember is for the artwork of a brand moment, and never for anything that is read or pressed.  A glow and a gradient stay in the artwork. It starts from Void Black, keeps the violet for its crests and each halo near its line. Logos, text, icons, controls, states and charts are flat. - Words are in ink, a link too: its underline says what it is. Only the word that names a state takes the colour of the state. - The primary action is ink, not violet, and Delete is ink too, with an edge in the ink of the error. - A state is told by its icon and its word, and never by its colour alone. The same holds for a motion and for a sound. - Never take away the ring of focus.  Contrast is measured in Lc, by APCA. A text has what ARC Gold asks for its size and its weight; the ring of focus, an icon and each part of a drawing have Lc 45 or more against what is next to them. The pairs of `contrast.json` already do.",
+     "$type": "color",
+     "action": {
+       "destructive": {

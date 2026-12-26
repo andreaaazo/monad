@@ -31,7 +31,7 @@ Nothing writes how many they are: a test compares the two.
   `components` stays the exact color.
 - It holds no alias, no description and no default. Where a color comes from belongs to the
   provenance (ADR 0024); a default would let a reader skip the preference of the system, so the
-  schema and `README.md` say the order instead.
+  schema and `README.md`, "Choose the view", say the order instead.
 - **The bytes** are those of RFC 8785 with an indent, made as in `internal/dtcg`
   (`.ai-docs/code/internal/dtcg.md`): the order of the members never depends on a map.
 
@@ -60,9 +60,9 @@ Nothing writes how many they are: a test compares the two.
     validator: a test failed each time (2026-12-24).
   - What a reader is told is held too, word for word: which view to take, for each modifier, in the
     schema and in `README.md`, tied to the values of that modifier in the document; every
-    description of the schema; and the whole section of `README.md`, sentence by sentence. Held in
+    description of the schema; and the whole of `docs/program.md`, sentence by sentence. Held in
     pieces, what stood between two of them, or after the last, was free. So are held the sentences
-    of "On paper" that the section sends to. These copies are from before 2026-12-25, and no
+    of "On paper" of `README.md` that the page sends to. These copies are from before 2026-12-25, and no
     pattern: a new sentence gets none (`.ai-docs/code/tokens/tests.md`, "Words get no test of
     their own"). The color that it looks up is in the file, and `$schema` leads to the schema.
 
