@@ -56,6 +56,19 @@ let
     lib.concatStringsSep ", " ([ "the disks" ] ++ lib.attrNames accounts)
   }: ${password}";
 
+  diskNames = lib.concatStrings (
+    lib.zipListsWith (
+      letter: disk:
+      let
+        name = lib.removePrefix "/dev/" disk.device;
+      in
+      ''
+        KERNEL=="vd${letter}", SYMLINK+="${name}"
+        KERNEL=="vd${letter}[0-9]*", SYMLINK+="${name}-part%n"
+      ''
+    ) lib.lowerChars (lib.attrValues disks)
+  );
+
   guest = extendModules {
     modules = [
       {
@@ -72,6 +85,7 @@ let
             '';
           };
         };
+        services.udev.extraRules = diskNames;
       }
     ];
   };
@@ -79,6 +93,7 @@ in
 {
   system.build.vm = pkgs.writeShellApplication {
     name = "run-${hostName}-vm";
+    passthru = { inherit guest; };
     runtimeInputs = [
       pkgs.coreutils
       pkgs.gnupg
