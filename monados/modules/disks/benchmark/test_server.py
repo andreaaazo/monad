@@ -601,13 +601,18 @@ class Judged(unittest.TestCase):
                     [(loss, past)],
                 )
 
-    def test_a_loss_on_its_limit_is_within(self) -> None:
-        ((loss, past),) = judged_losses(
-            server.SYNCED, 100.0, 75.0, "One NVMe", EPYC
-        )
+    def test_a_loss_on_the_limit_is_within(self) -> None:
         said = "its limit, 75% of the speed of plain NixOS, the common one"
-        self.assertIn(f"{MINUS}25%: within {said}: a second", loss)
-        self.assertFalse(past)
+        for processor, side in (
+            (EPYC, f"within {said}"),
+            (UNSEEN, "not judged"),
+        ):
+            with self.subTest(processor=processor):
+                ((loss, past),) = judged_losses(
+                    server.SYNCED, 100.0, 75.0, "One NVMe", processor
+                )
+                self.assertIn(f"{MINUS}25%: {side}: a second", loss)
+                self.assertFalse(past)
 
     def test_a_loss_nobody_accepted_is_past_but_on_a_processor_with_no_limits(
         self,
