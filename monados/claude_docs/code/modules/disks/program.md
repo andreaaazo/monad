@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, and each
   ESP's mount, for any account. btrfs counts a repaired block as lost, so each error is a
   fault until a scrub and a reset, stored by the next write (trial). Exit 3: ADR 0074. A disk
-  that gave no answer: `disks/mute.md`.
+  that gave no answer: `disks/mute.md`; how it reaches each leg: `disks/names.md`.
 - Each month `btrfs-scrub@` of nixpkgs reads `/` and each set, and `record-scrub` keeps the
   result: btrfs's own is root's.
   - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the
@@ -36,8 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     does not open the system.
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
     no room it stops, the metadata untouched, until some is freed (trial).
-  - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount
-    resumes a cut one without waiting.
+  - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
   - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
     table an old superblock comes back (trial).

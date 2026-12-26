@@ -30,6 +30,7 @@ const (
 	mapper   = "dmsetup"
 	mdadm    = "mdadm"
 	mebibyte = 1 << 20
+	named    = "dm/name"
 	patience = 30 * time.Second
 	pause    = 100 * time.Millisecond
 	readable = "monad-disk-readable"
@@ -43,6 +44,8 @@ const (
 )
 
 var (
+	errMoved = errors.New("gave its number to another device: nothing was written on that one, " +
+		"run this again")
 	errNoPlace = errors.New("the new disk is not a copy yet")
 	errStopped = errors.New("the balance was stopped before its end: run monad-disks again")
 )
@@ -139,11 +142,7 @@ func (host *Host) add(ctx context.Context, machine *server, held *part) error {
 			return forgetErr
 		}
 	}
-	commands := make([][]string, 0, len(steps))
-	for _, step := range steps {
-		commands = append(commands, []string{mdadm, "/dev/" + held.array, step, mapped + held.Name})
-	}
-	if stepErr := host.each(ctx, commands); stepErr != nil {
+	if stepErr := host.move(ctx, machine, held, steps); stepErr != nil {
 		return stepErr
 	}
 
@@ -357,6 +356,17 @@ func (host *Host) mount(ctx context.Context, partition string) error {
 	return nil
 }
 
+func (host *Host) move(ctx context.Context, machine *server, held *part, steps []string) error {
+	names, array := []string{held.Name}, "/dev/"+held.array
+	for _, step := range steps {
+		if stepErr := host.touch(ctx, machine, names, mdadm, array, step); stepErr != nil {
+			return stepErr
+		}
+	}
+
+	return nil
+}
+
 func (host *Host) room(ctx context.Context, machine *server, held *disk, each *part) error {
 	if each.array == "" {
 		return nil
@@ -393,13 +403,28 @@ func (host *Host) strays(ctx context.Context, machine *server, parts []*part) er
 		if !machine.stray(held) {
 			continue
 		}
-		if _, readErr := host.Run(ctx, "", readable, mapped+held.Name); readErr != nil {
+		if readErr := host.touch(ctx, machine, []string{held.Name}, readable); readErr != nil {
 			return refuse("%s, of %s, cannot be read, and nothing was written to it: %v",
 				held.Partition, held.array, readErr)
 		}
 	}
 
 	return nil
+}
+
+func (host *Host) touch(
+	ctx context.Context, machine *server, names []string, words ...string,
+) error {
+	for _, name := range names {
+		leg, movedErr := machine.node(name)
+		if movedErr != nil {
+			return movedErr
+		}
+		words = append(words, leg)
+	}
+	_, runErr := host.Run(ctx, "", words...)
+
+	return runErr
 }
 
 func (layout *Layout) parts(owner *disk) []*part {
@@ -453,7 +478,12 @@ func (machine *server) apart(held *part) []string {
 	if !machine.stray(held) {
 		return nil
 	}
-	leg, openErr := machine.files.Open(strings.TrimPrefix(mapped, "/") + held.Name)
+	node, openErr := machine.node(held.Name)
+	machine.remember(openErr)
+	if openErr != nil {
+		return nil
+	}
+	leg, openErr := machine.files.Open(strings.TrimPrefix(node, "/"))
 	machine.remember(openErr)
 	if openErr != nil {
 		return nil
@@ -546,6 +576,14 @@ func (machine *server) owner(
 	}
 
 	return &layout.Disks[place], layout.parts(&layout.Disks[place]), nil
+}
+
+func (machine *server) node(name string) (string, error) {
+	if machine.value(path.Join(blocks, machine.opened[name]), named) != name {
+		return "", fmt.Errorf("%s %w", name, errMoved)
+	}
+
+	return "/dev/" + machine.opened[name], nil
 }
 
 func (machine *server) placed(entry string) bool {
