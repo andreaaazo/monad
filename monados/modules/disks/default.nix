@@ -11,5 +11,6 @@
     ./options.nix
     ./root.nix
     ./server.nix
+    ./virtual.nix
   ];
 }

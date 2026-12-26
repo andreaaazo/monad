@@ -107,6 +107,8 @@ let
 
   mirror = mirrorOf partitions;
 
+  oneDisk = mirrorOf [ "server/0" ];
+
   threeDisks = mirrorOf (partitions ++ [ "server/2" ]);
 
   twoPartitions = pkgs.symlinkJoin {
@@ -906,6 +908,19 @@ pkgs.runCommand "test-seal"
     align 1 70
     equal "a store that md does not hold" "$(slots 1) $(said | head --lines=1)" \
       "2:2 1:1  no md array holds roots, so nothing says which disks hold the store whole"
+    align 0 70
+
+    ENTRIES=$windows
+    : >"$CALLS"
+    ${lib.getExe oneDisk} --roots roots --align server/0
+    equal "the only disk, with no md" "$(slots 0) $(<"$CALLS")" \
+      "4:4 3:3  --create --disk /dev/disk-0 --part 1 --label monadOS 0 --loader \EFI\monados\grubx64.efi"
+
+    behind
+    echo spare >blocks/md_system/md/dev-dm-0/state
+    equal "the only disk declared, on a mirror that still writes it" \
+      "$(timeout 3 ${lib.getExe oneDisk} --roots roots --align server/0 2>&1)" \
+      "monad-boot-mirror: disk 0 waits until md holds the store whole on it: /proc/mdstat says how far it is"
 
     behind
     touch roots.unmounted

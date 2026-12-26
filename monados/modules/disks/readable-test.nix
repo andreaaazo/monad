@@ -2,7 +2,11 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, pkgs }:
+{
+  formatScript,
+  lib,
+  pkgs,
+}:
 let
   readable = pkgs.callPackage ./readable.nix {
     seconds = 2;
@@ -99,5 +103,19 @@ pkgs.runCommandCC "test-disk-readable" { } ''
     ! grep --quiet blkdiscard said || fail 'it erases what is in use'
   done
   reads 64 ""
+
+  sed "s|/dev/disk/by-path/[^\" ]*|$disk|g; s|/nix/store/[^ ]*/monad-disk-readable|${lib.getExe readable}|" ${formatScript} >format
+  formats() {
+    truncate --size=0 "$disk"
+    truncate --size="$size" "$disk"
+    env LD_PRELOAD="$PWD/bad.so" $1 bash format >said 2>&1 || true
+  }
+  for at in 0 $((size - 1)); do
+    formats BAD=$at
+    says "$disk does not read"
+    cmp --bytes="$size" "$disk" /dev/zero || fail 'a format writes on a disk that does not read'
+  done
+  formats ""
+  ! cmp --quiet --bytes="$size" "$disk" /dev/zero || fail 'a format leaves a disk that reads as it was'
   touch "$out"
 ''

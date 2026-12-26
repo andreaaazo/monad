@@ -110,19 +110,33 @@ in
     };
   };
 
-  testTurnsTheWifiOffWhenOnlyTheWireAnswers = {
-    expr =
+  testKeepsTheWifiToAWorkstation = {
+    expr = onEachRole (config: {
+      inherit (config.networking.wireless.iwd) enable;
+      kept = lib.elem "/var/lib/iwd" config.monad.persistence.directories;
+    });
+    expected =
       let
-        inherit ((machine { host = server; }).config) monad networking;
+        off = {
+          enable = false;
+          kept = false;
+        };
       in
       {
-        inherit (networking.wireless.iwd) enable;
-        kept = lib.elem "/var/lib/iwd" monad.persistence.directories;
+        cloud = off;
+        server = off;
+        workstation = {
+          enable = true;
+          kept = true;
+        };
       };
-    expected = {
-      enable = false;
-      kept = false;
-    };
+  };
+
+  testTurnsTheWifiOffWhenOnlyTheWireAnswers = {
+    expr =
+      (machine { settings.monad.network.clients = lib.mkForce "wired"; })
+      .config.networking.wireless.iwd.enable;
+    expected = false;
   };
 
   testKeepsTheWifiAwakeAndSearchingWhenFast = {
@@ -167,6 +181,9 @@ in
         };
       in
       {
+        cloud = closed // {
+          allowedTCPPorts = [ 22 ];
+        };
         server = closed // {
           allowedTCPPorts = [ 22 ];
         };

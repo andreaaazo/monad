@@ -1,0 +1,84 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# The cloud role
+
+A server on a virtual machine of any provider with a screen console (ADR 0083): the server
+at home, less what only the home has.
+
+## Files
+
+| File | What it holds |
+| --- | --- |
+| `roles/cloud.nix` | its three settings, and what differs from the server at home |
+| `roles/base.nix` | what both turn on: a value, not a module |
+| `modules/disks/virtual.nix` | the layout of its one disk |
+| `hosts/lando/` | the placeholder, the example to copy; its report is written by hand after a real one of QEMU |
+
+## How it works
+
+- `disk`, `repository` and `user` make the whole machine (tests). The submodule is closed: a
+  stick, a second disk or an address is refused by name.
+- A service is a slice, turned on in `cloud.nix`, or in `base.nix` for both servers. It opens
+  its own port; its data go in `monad.disks.data.fast`, `/persist/fast` as at home, here a
+  subvolume of the one disk.
+- It differs from the server at home in five things: the disk, the menu of 30 seconds, in
+  time for a web console, the answers to the whole Internet, no `firmware`, since from its
+  report NixOS puts no `linux-firmware` on a virtual machine, and no `power.server`, since
+  the host rules the processor.
+
+## What the Internet reaches
+
+- One port, TCP 22, by which the owner works: OpenSSH takes the keys of the person alone, and
+  counts who fails by network (`claude_docs/code/modules/ssh.md`). No UDP port.
+- Also the answers of NixOS's firewall to `ping`, and to DHCPv6 from the same link.
+- Nothing before the disk is open: the initrd has no network.
+
+## The disk
+
+- Named by its place, `/dev/disk/by-path/pci-…`: a number would tell the machine from the
+  others in a public repo. The names of systemd 262.2 (`udev-builtin-path_id.c`) for a disk
+  on the PCI bus itself, SCSI, SATA and NVMe pass; an iSCSI one holds an address: refused.
+- The format reads both ends of the disk first, and stops when one does not read; an install
+  has erased its signatures by then (`claude_docs/code/modules/disks/unread.md`).
+- Only the format reads the place. The start finds the partitions by the labels `monad-part1`
+  and `monad-part2` (ADR 0085): the end `-part1` is what the boot slice asks.
+- A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with
+  the subvolumes of every machine. Nothing follows it, so a larger disk can be filled.
+- LUKS lets no discard through, so btrfs sends none, and the weekly `fstrim` skips it: only
+  the start partition is trimmed.
+- A copy of the disk shows the header of the encryption, the start files with the name of
+  the host, and how much was ever written. Nothing else (C7).
+- Its kind, `virtual`, is neither an SSD nor an HDD: Linux says some virtual disks rotate.
+
+## The start
+
+- After every restart, one by the provider too, the machine stands still and answers nothing
+  until its owner types the passphrase on the console, with no limit of time or of attempts
+  (`tries=0`; ADR 0084). The description of the role says it first.
+- Nothing of ours restarts it but a fault: a switch changes the running system, and a new
+  kernel waits for the restart the owner chooses, when they are at the console.
+
+## In a virtual machine
+
+- `core/vm.nix` gives it a disk on virtio SCSI and not the drivers of `qemu-guest.nix`: it
+  starts with those of its report alone, as at a provider.
+- `test:host` starts it with 2 GiB, the least of its spec, then restarts it: wrong passphrases
+  for more than the 90 seconds that systemd waits for a device, with SSH silent; then the
+  right one, SSH, and the services as before.
+- The test of the ssh slice, open to the Internet: the key enters from far; a scan of every port, a
+  password, another key and root come from its own cable.
+
+## Open points
+
+- The installer refuses it (`notYet`): no real one before increments 11 to 13 of the plan.
+- The passphrase made of letters that every console types: increment 12.
+- BIOS, static addresses, a disk of Hyper-V or Xen, which has no place on PCI: 13.
+- A copy of the disk attached beside it has the same labels: the start may open either
+  (inferred). Detach it before a restart.
+- No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
+  block of the data.
+- Not tried: a provider, less than 2 GiB.

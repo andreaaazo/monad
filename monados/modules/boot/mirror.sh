@@ -41,12 +41,13 @@ Options:
   -h, --help         Show this help and exit.
   --roots DIR        Where the roots are; default: ${roots}.
   --align PARTITION  Bring the partition of one disk in line with the last version
-                     this system wrote, once md holds the store whole on that disk:
-                     give it its entry and, for what is older, damaged or missing,
-                     the files of another partition with their signatures. Nothing
-                     is signed. A version this system does not know is named, and
-                     left alone; so is a partition that cannot be read, when it
-                     shows fewer than two versions.
+                     this system wrote, once md holds the store whole on that disk,
+                     or at once when it is the only one and on no md: give it its
+                     entry and, for what is older, damaged or missing, the files of
+                     another partition with their signatures. Nothing is signed. A
+                     version this system does not know is named, and left alone; so
+                     is a partition that cannot be read, when it shows fewer than two
+                     versions.
 
 Exit status: 0 when at least one partition holds VERSION, or PARTITION is in line,
 64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
@@ -201,7 +202,11 @@ holds_store() {
   while read -r name; do
     [[ ! -d ${MONAD_BLOCKS}/${name}/md ]] || find "${MONAD_BLOCKS}/${name}/md" -maxdepth 1 -name 'dev-*'
   done <"${work}/stack" >"${work}/members"
-  [[ -s ${work}/members ]] || die "${EX_SOFTWARE}" "no md array holds ${roots}, so nothing says which disks hold the store whole"
+  if [[ ! -s ${work}/members ]]; then
+    ((${#MONAD_ESPS[@]} == 1)) || die "${EX_SOFTWARE}" "no md array holds ${roots}, so nothing says which disks hold the store whole"
+    printf 'whole'
+    return 0
+  fi
   while read -r member; do
     below=$(lsblk --noheadings --raw --inverse --output KNAME -- "/dev/${member##*/dev-}")
     state=$(<"${member}/state")

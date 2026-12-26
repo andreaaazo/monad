@@ -16,7 +16,16 @@ let
 
   isServer = options.monad.disks.server.isDefined;
 
+  isVirtual = options.monad.disks.virtual.isDefined;
+
   disks = config.disko.devices.disk;
+
+  drive =
+    disk:
+    if isVirtual then
+      "-device virtio-scsi-pci -device scsi-hd,drive=${disk} -drive if=none,id=${disk},format=qcow2,file=${disk}.qcow2"
+    else
+      "-drive if=virtio,format=qcow2,file=${disk}.qcow2";
 
   accounts = lib.filterAttrs (
     _: user: user.hashedPasswordFile != null
@@ -87,7 +96,7 @@ let
     modules = [
       {
         _file = toString ./vm.nix;
-        imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
+        imports = lib.optional (!isVirtual) (modulesPath + "/profiles/qemu-guest.nix");
         disko = {
           testMode = true;
           memSize = 4096;
@@ -169,9 +178,9 @@ in
         -drive if=pflash,format=raw,unit=0,readonly=on,file=${pkgs.OVMF.firmware} \
         -drive if=pflash,format=raw,unit=1,file=efivars.fd \
         ${
-          lib.concatMapStringsSep " " (
-            disk: "-drive if=virtio,format=qcow2,file=${disk}.qcow2"
-          ) (lib.attrNames guest.config.disko.devices.disk)
+          lib.concatMapStringsSep " " drive (
+            lib.attrNames guest.config.disko.devices.disk
+          )
         } \
         -nic user,model=virtio-net-pci \
         -vga virtio \

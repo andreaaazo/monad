@@ -36,6 +36,12 @@ let
       description = "path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui., nvme-uuid., wwn-), which equal disks can share";
     };
 
+  place =
+    types.strMatching "/dev/disk/by-path/pci-[0-9a-f]{4}(:[0-9a-f]{2}){2}[.][0-7](-scsi-[0-9]+(:[0-9]+){3}|-ata-[0-9]+([.][0-9]+)?|-nvme-[0-9]+)?"
+    // {
+      description = "path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which holds no number or address of its machine";
+    };
+
   diskType = types.enum [
     "nvme"
     "ssd"
@@ -232,6 +238,11 @@ in
       );
       apply = refuse;
       description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`. `monad-disks status`, for any account, says whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies. `sudo monad-disks join <disk>` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it. It makes no new set. `sudo monad-disks replace <old> <new>` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error. Both say how to make room. `join` and `replace` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, `replace` may ask to try again in a minute.";
+    };
+    virtual = lib.mkOption {
+      type = place;
+      description = "Path of the one disk of a virtual machine at a provider, in `/dev/disk/by-path`, by its place and not by a name that holds the number of the machine, since the host is public. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk. Not with `main` or `server`. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones. The disk is never told which of the encrypted space is free, so a copy of it does not show it either.";
+      example = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
     };
     data = lib.mkOption {
       type = types.attrsOf types.path;

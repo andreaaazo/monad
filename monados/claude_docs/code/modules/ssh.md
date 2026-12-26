@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `modules/ssh/`: the one way into a machine from another, turned on by the server role. A
+- `modules/ssh/`: the one way into a machine from another, turned on by the server roles. A
   slice, not `core/`: nobody enters a workstation.
 - It asserts `monad.users`, whose person is the only one in `AllowUsers`, and
   `monad.persistence`, where the key of the machine is. With no key of the person the

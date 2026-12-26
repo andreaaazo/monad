@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloudHost,
   evaluate,
   keyed,
   lib,
@@ -63,6 +64,7 @@ let
       [
         twoDisks
         server
+        (machine { host = cloudHost { }; })
       ];
 
   rulesOf = config: lib.splitString "\n" config.services.udev.extraRules;
@@ -90,11 +92,14 @@ let
     in
     if partition == null then name else "${lib.head partition}%n";
 
-  serverScript =
+  vm =
+    host:
     (machine {
-      host = serverHost { };
+      inherit host;
       person = keyed;
-    }).config.system.build.vm.text;
+    }).config.system.build.vm;
+
+  serverScript = (vm (serverHost { })).text;
 
   disksOf = (serverHost { }).role.server.disks;
 
@@ -137,6 +142,73 @@ in
   testGivesThePasswordToEveryAccountOfTheVm = {
     expr = lib.hasInfix " /persist/passwords/alice " script;
     expected = true;
+  };
+
+  testGivesTheCloudAloneTheDiskAndTheDriversOfAProvider = {
+    expr =
+      lib.mapAttrs
+        (_: host: {
+          onScsi = lib.hasInfix "-device scsi-hd,drive=main " (vm host).text;
+          qemuDrivers = lib.elem "virtio_balloon" (vm host)
+          .guest.config.boot.initrd.kernelModules;
+        })
+        {
+          cloud = cloudHost { };
+          server = serverHost { };
+          workstation = workstation { };
+        };
+    expected =
+      let
+        home = {
+          onScsi = false;
+          qemuDrivers = true;
+        };
+      in
+      {
+        cloud = {
+          onScsi = true;
+          qemuDrivers = false;
+        };
+        server = home;
+        workstation = home;
+      };
+  };
+
+  testTriesEachHostWithItsMemoryAndItsLock = {
+    expr =
+      lib.mapAttrs
+        (
+          _: host:
+          let
+            built = machine {
+              inherit host;
+              person = keyed;
+              settings = { pkgs, ... }: { system.build.vm = lib.mkForce pkgs.hello; };
+            };
+            test = import ./vm-test/machines.nix {
+              inherit lib;
+              host = built;
+              hostPkgs = built.pkgs;
+            };
+          in
+          lib.filter (part: lib.hasInfix part test.testScript) [
+            "/hello -m 2048\""
+            "asks=True"
+          ]
+        )
+        {
+          cloud = cloudHost { };
+          server = serverHost { };
+          workstation = workstation { };
+        };
+    expected = {
+      cloud = [
+        "/hello -m 2048\""
+        "asks=True"
+      ];
+      server = [ ];
+      workstation = [ "asks=True" ];
+    };
   };
 
   testStartsTheVmOfAServerWithItsStickAndItsKey = {
@@ -230,6 +302,10 @@ in
         reads = true;
         withoutRule = [ "/dev/disk/by-partuuid/5d4b1808-be76-774d-88af-03c4c3a41761" ];
       }
+      {
+        reads = true;
+        withoutRule = [ ];
+      }
     ];
   };
 
@@ -268,6 +344,14 @@ in
           disk-2 = "/dev/vdc";
           stick = "/dev/vdd";
         };
+        lost = [ ];
+      }
+      {
+        added = [
+          "KERNEL==\"vda\", SYMLINK+=\"disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0\""
+          "KERNEL==\"vda[0-9]*\", SYMLINK+=\"disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0-part%n\""
+        ];
+        drives.main = "/dev/vda";
         lost = [ ];
       }
     ];

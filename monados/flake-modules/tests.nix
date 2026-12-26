@@ -21,6 +21,9 @@
       monad-disks = pkgs.callPackage ../modules/disks/program { };
       test-disk-readable = import ../modules/disks/readable-test.nix {
         inherit lib pkgs;
+        inherit (config.flake.nixosConfigurations.lando.config.system.build)
+          formatScript
+          ;
       };
       test-disks-cards = import ../modules/disks/cards-test.nix { inherit lib pkgs; };
       test-scrub-cancel = import ../modules/disks/cancel-test.nix {

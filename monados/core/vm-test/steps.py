@@ -5,6 +5,7 @@
 import datetime as dt
 import os
 import re
+import socket
 import subprocess  # ruff: ignore[S404] # The way in is the SSH of this PC.
 import time
 from contextlib import suppress
@@ -30,6 +31,7 @@ ROOT = f"echo {TYPED} | sudo --stdin"
 ANSWER = dt.timedelta(minutes=3)
 ATTEMPT = dt.timedelta(seconds=5)
 ATTEMPTS = 60
+LOCKED = dt.timedelta(seconds=180)
 SILENT = "no answer"
 UNREACHABLE = 255
 
@@ -45,6 +47,8 @@ class Host:
     desktop: bool
     key: str
     ssh: str
+    memory: int
+    asks: bool
 
 
 def within(seconds: int, condition: str) -> str:
@@ -180,6 +184,17 @@ DESKTOP = {
         "0",
     ),
 }
+LOCK = {
+    "wrong-passphrases-for-90-seconds": (
+        (
+            f"{ROOT} journalctl --boot --output short-unix"
+            " --unit systemd-cryptsetup@system.service 2>/dev/null"
+            " | awk '/Passphrase incorrect/ { if (!n++) first = $1; last = $1 }"
+            " END { print (n >= 4 && last - first > 90) }'"
+        ),
+        "1",
+    ),
+}
 DRIVER = {
     "abm-level-of-amdgpu": (
         f"{ROOT} modprobe amdgpu; cat /sys/module/amdgpu/parameters/abmlevel",
@@ -224,13 +239,15 @@ def on_the_console(machine: QemuMachine) -> Read:
     return read
 
 
-def over_ssh(machine: QemuMachine, host: Host) -> Read:
+def forward_ssh(machine: QemuMachine) -> str:
     machine.send_monitor_command("hostfwd_add tcp:127.0.0.1:0-:22")
-    port = re.findall(
+    return re.findall(
         r"HOST_FORWARD\S*\s+\S+\s+127\.0\.0\.1\s+(\d+)",
         machine.send_monitor_command("info usernet"),
     )[-1]
 
+
+def over_ssh(port: str, host: Host) -> Read:
     state = Path(os.environ["XDG_CACHE_HOME"], "monados/vm", host.name)
     identity = state / "trial_key"
     identity.write_bytes(Path(host.key).read_bytes())
@@ -262,14 +279,39 @@ def over_ssh(machine: QemuMachine, host: Host) -> Read:
     return read
 
 
-def wait_for_a_start(read: Read, before: str) -> str:
+def wait_for_a_start(
+    read: Read, before: str, unlock: Callable[[], None]
+) -> str:
     for _ in range(ATTEMPTS):
+        unlock()
         found = read("start", "cat /proc/sys/kernel/random/boot_id")
         if found not in {before, SILENT}:
             return found
         time.sleep(1)
     message = "nobody gets in over SSH"
     raise AssertionError(message)
+
+
+def answers(port: str) -> bool:
+    address = ("127.0.0.1", int(port))
+    with (
+        suppress(OSError),
+        socket.create_connection(address, ATTEMPT.seconds) as connection,
+    ):
+        return connection.recv(4) == b"SSH-"
+    return False
+
+
+def stay_locked(machine: QemuMachine, port: str) -> None:
+    while answers(port):
+        time.sleep(1)
+    end = time.monotonic() + LOCKED.total_seconds()
+    while time.monotonic() < end:
+        machine.send_chars("wrong\n")
+        if answers(port):
+            message = "SSH answers before the disk is open"
+            raise AssertionError(message)
+        time.sleep(ATTEMPT.seconds)
 
 
 def log_in(machine: QemuMachine, person: str) -> None:
@@ -307,12 +349,22 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
     if not host.key:
         return on_the_console(machine), lambda: log_in(machine, host.person)
 
-    read = over_ssh(machine, host)
+    port = forward_ssh(machine)
+    read = over_ssh(port, host)
     started = SILENT
+
+    def unlock() -> None:
+        if host.asks:
+            machine.send_chars(f"{TYPED}\n")
 
     def get_in() -> None:
         nonlocal started
-        started = wait_for_a_start(read, started)
+        if host.asks and started != SILENT:
+            stay_locked(machine, port)
+        started = wait_for_a_start(read, started, unlock)
+        if not answers(port):
+            message = "SSH is open, but the probe does not hear it"
+            raise AssertionError(message)
 
     return read, get_in
 
@@ -326,6 +378,13 @@ def main(
         "owner-of-the-home": (
             "stat --format '%U %a' ~",
             f"{host.person} 700",
+        ),
+        "memory-within-the-stated": (
+            (
+                f"awk '/MemTotal/ {{ print $2 <= {host.memory} * 1024 }}'"
+                " /proc/meminfo"
+            ),
+            "1",
         ),
     }
     marks = {
@@ -374,7 +433,7 @@ def main(
                 "1",
             ),
             "machine-id": ("cat /etc/machine-id", identity),
-        }
+        } | (LOCK if host.key and host.asks else {})
         wrong += [
             f"after a reboot, {difference}"
             for difference in compare(read, always | after)

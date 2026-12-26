@@ -57,7 +57,10 @@ in
       offered = lib.attrNames host.role.fields;
     };
     expected = {
-      notYet = [ "server" ];
+      notYet = [
+        "cloud"
+        "server"
+      ];
       offered = [ "workstation" ];
     };
   };

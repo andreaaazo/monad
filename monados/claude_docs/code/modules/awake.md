@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `modules/awake/`: turned on by the server role, whose machine is of no use asleep. A slice,
+- `modules/awake/`: turned on by the server roles, whose machine is of no use asleep. A slice,
   since a workstation sleeps.
 - `systemd-sleep` refuses, so one setting holds for whoever asks: the lid, the sleep key, a
   program, `systemctl suspend`. With suspension and hibernation refused, their two mixed kinds

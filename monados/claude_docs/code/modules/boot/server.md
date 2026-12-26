@@ -20,7 +20,7 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0
 
 ## How it works
 
-- `server.partitions`, set, turns NixOS's menu and Plymouth off. The server passes it
+- `server.partitions`, set, turns NixOS's menu and Plymouth off. Both servers pass
   `monad.disks.startPartitions`.
 - `monad.boot.versions` is 2, the slots of a disk, which the Nix slice reads.
 - The hook, at the installation and each switch, gives every disk one serial: the highest
@@ -42,7 +42,8 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0
 - With fewer than two signed slots it reads the partition whole, past the cache, before and
   after its wait: on a FAT an unread slot looks missing, also once it reads again,
   until `ls -l` asks each name anew (trial).
-- It waits until the md member of that disk is `in_sync`, or a free spare of a whole array.
+- It waits until the md member of that disk is `in_sync`, or a free spare of a whole array,
+  unless alone.
 - Then it gives the disk its firmware entry and, for what is older, damaged or missing, the
   files of a disk whose newest slot is the record. With none whole, it fails. It never signs.
 
