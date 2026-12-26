@@ -1,0 +1,216 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-context="product">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a server</title>
+<link rel="stylesheet" href="../fixed/fonts.css">
+<link rel="stylesheet" href="../fixed/colour.css">
+<link rel="stylesheet" href="../fixed/reset.css">
+<link rel="stylesheet" href="../fixed/type.css">
+<link rel="stylesheet" href="../fixed/paint.css">
+<link rel="stylesheet" href="../fixed/marks.css">
+<script src="../fixed/signs.js"></script>
+<script src="../fixed/set.js"></script>
+<script src="../fixed/case.js"></script>
+<script src="../layers.js"></script>
+</head>
+<body data-case="form" data-views="errors full empty sending done" data-hold="{&quot;field&quot;: &quot;#disk-3-device&quot;, &quot;segment&quot;: &quot;#disk-1-set + .seg .seg-item:has(input:not(:checked))&quot;, &quot;quiet&quot;: &quot;.entry[data-example] .btn.quiet&quot;, &quot;tick&quot;: &quot;#erase&quot;, &quot;row&quot;: &quot;#find-disk tr[aria-selected=\&quot;true\&quot;] + tr&quot;, &quot;item&quot;: &quot;#disk-more .item + .item&quot;, &quot;first&quot;: &quot;.btn.first&quot;}">
+<p class="example">Fictitious examples, made only to compare rules. Not the design of any product or component: every real design starts from its own problem.</p>
+<div class="page">
+<header class="top">
+<nav class="crumbs" aria-label="Where you are"><ol><li><a href="#">Machines</a></li><li><a href="#">Servers</a></li><li><span aria-current="page">Add a server</span></li></ol></nav>
+<p class="help" data-when="errors full" role="status">Draft kept at 18:04</p>
+</header>
+<main>
+<div class="opening">
+<h1 class="t-title">Add a server</h1>
+<p data-when="errors full empty sending">The answers become the folder of the machine in <code>hosts/</code>. Nothing is erased now: the installer asks again, on the machine, before it writes on a disk.</p>
+</div>
+<div class="notice" id="faults" data-state="error" role="alert" tabindex="-1" data-when="errors" hidden>
+<span class="state" data-state="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">Seven answers to change before the server is added.</span></span>
+<ol>
+<li><a href="#host-name">The name of the machine</a></li>
+<li><a href="#facter">The report of the hardware</a></li>
+<li><a href="#disk-1-set">The data of the disk 1</a></li>
+<li><a href="#disk-2-set">The data of the disk 2</a></li>
+<li><a href="#disk-3-device">The path of the disk 3</a></li>
+<li><a href="#stick-id">The partition of the USB stick</a></li>
+<li><a href="#erase">The disks that can be erased</a></li>
+</ol>
+</div>
+<form data-when="errors full empty sending" novalidate>
+<fieldset class="answers" data-in-sending='{"disabled": ""}'>
+<legend class="unseen">The server</legend>
+<section class="group" aria-labelledby="machine">
+<div class="group-head"><h2 class="t-heading" id="machine">The machine</h2><p class="help">Its name and its place in time.</p></div>
+<div class="fields">
+<div class="field" data-width="half"><label for="host-name">Name</label><input class="in" id="host-name" value="atlas" autocomplete="off" spellcheck="false" aria-describedby="host-name-help" data-in-errors='{"value": "Atlas_01", "aria-invalid": "true", "aria-describedby": "host-name-error host-name-help"}' data-in-empty='{"value": ""}'><p class="help" id="host-name-help">Small letters, digits and dashes. It starts with a letter.</p><p class="error" id="host-name-error" data-when="errors" hidden><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">“Atlas_01” has a capital letter and a low dash.</span></p></div>
+<div class="field" data-width="half"><span class="label" id="zone-label">Time zone</span><button class="btn" type="button" popovertarget="zone" aria-haspopup="listbox" aria-labelledby="zone-label zone-value"><span class="word" id="zone-value">Europe/Zurich</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+<div class="field" data-width="short"><label for="release">First release</label><input class="in" id="release" value="27.05" readonly aria-describedby="release-help"><p class="help" id="release-help">It never changes, not even when the system does.</p></div>
+<div class="field" data-width="full"><label for="facter">Report of the hardware</label><div class="pair"><input class="in" id="facter" value="hosts/atlas/facter.json" readonly aria-describedby="facter-help" data-in-errors='{"aria-invalid": "true", "aria-describedby": "facter-error facter-help"}' data-in-empty='{"value": ""}'><button class="btn" type="button"><span class="word">Read it again</span></button></div><p class="help" id="facter-help">The installer writes it on the machine.</p><p class="error" id="facter-error" data-when="errors" hidden><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">The report tells this machine from another of the same model, by a serial number or a name. Read it again: the installer leaves them out.</span></p></div>
+</div>
+</section>
+<section class="group" aria-labelledby="disks">
+<div class="group-head"><h2 class="t-heading" id="disks">Disks</h2><p class="help">In their order at format. The system is mirrored on the fast ones; every other disk holds a spare of it.</p></div>
+<div class="group-body">
+<ol class="entries">
+<li class="entry" role="group" aria-labelledby="disk-0" data-menu="disk-more" data-subject="disk-0">
+<div class="entry-head"><h3 class="t-strong" id="disk-0">Disk 0</h3><button class="btn quiet" type="button" popovertarget="disk-more" aria-haspopup="menu" aria-label="More about the disk 0"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+<div class="fields"><div class="field" data-width="full"><label for="disk-0-device">Path of the whole disk</label><div class="pair"><input class="in" id="disk-0-device" value="/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_EXAMPLE0001" spellcheck="false" data-in-empty='{&quot;value&quot;: &quot;&quot;}'><button class="btn" type="button" commandfor="find-disk" command="show-modal" data-subject="disk-0-device" aria-label="Choose the disk 0 among those of the machine"><span class="word">Choose</span></button></div></div>
+<div class="field" data-width="half"><label for="disk-0-kind">Kind</label><span class="choice"><select class="select" id="disk-0-kind"><option value="nvme" selected>NVMe</option><option value="ssd">SSD, or eMMC</option><option value="hdd">HDD</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+<div class="field" data-width="half"><span class="label" id="disk-0-set">Data it holds</span><div class="seg" role="radiogroup" aria-labelledby="disk-0-set"><label class="seg-item" data-control><input type="radio" name="disk-0-set" value="fast" checked><span class="word">Fast</span></label><label class="seg-item" data-control><input type="radio" name="disk-0-set" value="large"><span class="word">Large</span></label><label class="seg-item" data-control><input type="radio" name="disk-0-set" value="none"><span class="word">None</span></label></div></div></div></li>
+<li class="entry" role="group" aria-labelledby="disk-1" data-menu="disk-more" data-subject="disk-1" data-example data-when="full errors sending">
+<div class="entry-head"><h3 class="t-strong" id="disk-1">Disk 1</h3><button class="btn quiet" type="button" popovertarget="disk-more" aria-haspopup="menu" aria-label="More about the disk 1"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+<div class="fields"><div class="field" data-width="full"><label for="disk-1-device">Path of the whole disk</label><div class="pair"><input class="in" id="disk-1-device" value="/dev/disk/by-id/nvme-WD_BLACK_SN850X_2000GB_EXAMPLE0002" spellcheck="false" data-in-empty='{&quot;value&quot;: &quot;&quot;}'><button class="btn" type="button" commandfor="find-disk" command="show-modal" data-subject="disk-1-device" aria-label="Choose the disk 1 among those of the machine"><span class="word">Choose</span></button></div></div>
+<div class="field" data-width="half"><label for="disk-1-kind">Kind</label><span class="choice"><select class="select" id="disk-1-kind" data-in-errors='{&quot;value&quot;: &quot;ssd&quot;}'><option value="nvme" selected>NVMe</option><option value="ssd">SSD, or eMMC</option><option value="hdd">HDD</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+<div class="field" data-width="half"><span class="label" id="disk-1-set">Data it holds</span><div class="seg" role="radiogroup" aria-labelledby="disk-1-set"><label class="seg-item" data-control><input type="radio" name="disk-1-set" value="fast" checked data-in-errors='{&quot;checked&quot;: true, &quot;aria-invalid&quot;: &quot;true&quot;, &quot;aria-describedby&quot;: &quot;disk-1-set-error&quot;}'><span class="word">Fast</span></label><label class="seg-item" data-control><input type="radio" name="disk-1-set" value="large" data-in-errors='{&quot;checked&quot;: false}'><span class="word">Large</span></label><label class="seg-item" data-control><input type="radio" name="disk-1-set" value="none" data-in-errors='{&quot;checked&quot;: false}'><span class="word">None</span></label></div><p class="error" id="disk-1-set-error" data-when="errors" hidden><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">The fast disks are of two kinds, NVMe and SSD. Give this one to the large data, or to none.</span></p></div></div></li>
+<li class="entry" role="group" aria-labelledby="disk-2" data-menu="disk-more" data-subject="disk-2" data-when="full errors sending">
+<div class="entry-head"><h3 class="t-strong" id="disk-2">Disk 2</h3><button class="btn quiet" type="button" popovertarget="disk-more" aria-haspopup="menu" aria-label="More about the disk 2"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+<div class="fields"><div class="field" data-width="full"><label for="disk-2-device">Path of the whole disk</label><div class="pair"><input class="in" id="disk-2-device" value="/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_EXAMPLE0003" spellcheck="false" data-in-empty='{&quot;value&quot;: &quot;&quot;}'><button class="btn" type="button" commandfor="find-disk" command="show-modal" data-subject="disk-2-device" aria-label="Choose the disk 2 among those of the machine"><span class="word">Choose</span></button></div></div>
+<div class="field" data-width="half"><label for="disk-2-kind">Kind</label><span class="choice"><select class="select" id="disk-2-kind"><option value="nvme">NVMe</option><option value="ssd">SSD, or eMMC</option><option value="hdd" selected>HDD</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+<div class="field" data-width="half"><span class="label" id="disk-2-set">Data it holds</span><div class="seg" role="radiogroup" aria-labelledby="disk-2-set"><label class="seg-item" data-control><input type="radio" name="disk-2-set" value="fast" data-in-errors='{&quot;checked&quot;: false}'><span class="word">Fast</span></label><label class="seg-item" data-control><input type="radio" name="disk-2-set" value="large" checked data-in-errors='{&quot;checked&quot;: true, &quot;aria-invalid&quot;: &quot;true&quot;, &quot;aria-describedby&quot;: &quot;disk-2-set-error&quot;}'><span class="word">Large</span></label><label class="seg-item" data-control><input type="radio" name="disk-2-set" value="none" data-in-errors='{&quot;checked&quot;: false}'><span class="word">None</span></label></div><p class="error" id="disk-2-set-error" data-when="errors" hidden><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">The large data has one disk, so it would have no copy. Choose none until a second one joins.</span></p></div></div></li>
+<li class="entry" role="group" aria-labelledby="disk-3" data-menu="disk-more" data-subject="disk-3" data-when="full errors sending">
+<div class="entry-head"><h3 class="t-strong" id="disk-3">Disk 3</h3><button class="btn quiet" type="button" popovertarget="disk-more" aria-haspopup="menu" aria-label="More about the disk 3"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+<div class="fields"><div class="field" data-width="full"><label for="disk-3-device">Path of the whole disk</label><div class="pair"><input class="in" id="disk-3-device" value="/dev/disk/by-id/ata-ST4000VN006-3CW104_EXAMPLE0004" spellcheck="false" data-in-errors='{&quot;value&quot;: &quot;/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_EXAMPLE0003&quot;, &quot;aria-invalid&quot;: &quot;true&quot;, &quot;aria-describedby&quot;: &quot;disk-3-device-error&quot;}' data-in-empty='{&quot;value&quot;: &quot;&quot;}'><button class="btn" type="button" commandfor="find-disk" command="show-modal" data-subject="disk-3-device" data-example aria-label="Choose the disk 3 among those of the machine"><span class="word">Choose</span></button></div><p class="error" id="disk-3-device-error" data-when="errors" hidden><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">Disk 2 already has this name.</span></p></div>
+<div class="field" data-width="half"><label for="disk-3-kind">Kind</label><span class="choice"><select class="select" id="disk-3-kind"><option value="nvme">NVMe</option><option value="ssd">SSD, or eMMC</option><option value="hdd" selected>HDD</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+<div class="field" data-width="half"><span class="label" id="disk-3-set">Data it holds</span><div class="seg" role="radiogroup" aria-labelledby="disk-3-set"><label class="seg-item" data-control><input type="radio" name="disk-3-set" value="fast" data-in-errors='{&quot;checked&quot;: false}'><span class="word">Fast</span></label><label class="seg-item" data-control><input type="radio" name="disk-3-set" value="large" checked data-in-errors='{&quot;checked&quot;: false}'><span class="word">Large</span></label><label class="seg-item" data-control><input type="radio" name="disk-3-set" value="none" data-in-errors='{&quot;checked&quot;: true}'><span class="word">None</span></label></div></div></div></li>
+</ol>
+<p class="acts"><button class="btn" type="button" commandfor="find-disk" command="show-modal"><span class="word">Add a disk</span></button></p>
+</div>
+</section>
+<section class="group" aria-labelledby="together">
+<div class="group-head"><h2 class="t-heading" id="together">How the disks work together</h2></div>
+<div class="fields">
+<fieldset class="field" data-width="full"><legend>Copies of the fast data</legend>
+<div class="opts">
+<label class="opt"><input class="ring" type="radio" name="stack" checked aria-describedby="stack-md"><span class="word">md</span></label><p class="help" id="stack-md">RAID1 over dm-integrity, under LUKS and btrfs. A single disk can take a partner of another kind.</p>
+<label class="opt"><input class="ring" type="radio" name="stack" aria-describedby="stack-btrfs"><span class="word">btrfs</span></label><p class="help" id="stack-btrfs">RAID1 of btrfs, over LUKS on each disk. Less work for the processor on two NVMe.</p>
+</div></fieldset>
+<div class="field" data-width="half"><label for="system-size">Room for the system on each disk</label><div class="pair"><input class="in num" id="system-size" inputmode="numeric" value="131072"><span class="unit-word">MiB</span></div></div>
+<div class="field" data-width="half"><label for="partner">Partner of the fast disk</label><span class="choice"><select class="select" id="partner" disabled aria-describedby="partner-why"><option>No partner</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span><p class="help" id="partner-why">Only for a fast disk that is alone: this server has two.</p></div>
+<label class="opt"><input class="switch" id="stick" type="checkbox" role="switch" checked data-in-empty='{"checked": false}'><span class="word">A USB stick unlocks the disks at the start</span></label>
+<div class="field" data-width="full"><label for="stick-id">PARTUUID of the partition of the stick</label><input class="in" id="stick-id" value="3f2a91c0-5b7e-4d1c-9a46-0e8d7c61b2a4" spellcheck="false" aria-describedby="stick-help" data-in-errors='{"value": "3f2a91c0-5b7e-4d1c-9a46-0e8d7c61b2", "aria-invalid": "true", "aria-describedby": "stick-error stick-help"}' data-in-empty='{"value": "", "disabled": ""}'><p class="help" id="stick-help">Without the stick, the start asks for the recovery passphrase.</p><p class="error" id="stick-error" data-when="errors" hidden><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">The last part has 10 characters of 12.</span></p></div>
+</div>
+</section>
+<section class="group" aria-labelledby="reach">
+<div class="group-head"><h2 class="t-heading" id="reach">Who reaches it</h2></div>
+<div class="fields">
+<fieldset class="field" data-width="full"><legend>The network that gets an answer</legend>
+<div class="opts">
+<label class="opt"><input class="ring" type="radio" name="clients" checked><span class="word">Only machines on its own cable</span></label>
+<label class="opt"><input class="ring" type="radio" name="clients"><span class="word">Anyone, the Internet too</span></label>
+</div></fieldset>
+<div class="field" data-width="full"><span class="label" id="keys-label">Public SSH keys</span>
+<div class="table-wrap"><table aria-labelledby="keys-label"><thead><tr><th scope="col">Device</th><th scope="col">Key, Ed25519 only</th><td></td></tr></thead><tbody>
+<tr><td><input class="in" aria-label="Device 1" value="laptop"></td><td><input class="in" aria-label="Key of the device 1" value="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExampleExample0" spellcheck="false"></td><td><button class="btn quiet" type="button" aria-label="Remove the device 1"><span class="word">Remove</span></button></td></tr>
+<tr><td><input class="in" aria-label="Device 2" value="tablet"></td><td><input class="in" aria-label="Key of the device 2" value="" placeholder="ssh-ed25519 …" spellcheck="false"></td><td><button class="btn quiet" type="button" aria-label="Remove the device 2"><span class="word">Remove</span></button></td></tr>
+</tbody></table></div>
+<p class="acts"><button class="btn" type="button"><span class="word">Add a device</span></button></p></div>
+<div class="field" data-width="full"><label for="note">Note for who comes after you</label><textarea class="area" id="note" rows="3" data-in-empty='{"value": ""}'>The two large disks come from the old archive. Disk 3 was replaced in November.</textarea></div>
+</div>
+</section>
+<section class="group" aria-labelledby="before">
+<div class="group-head"><h2 class="t-heading" id="before">Before it is added</h2></div>
+<div class="fields">
+<div class="field" data-width="full"><label class="opt"><input class="tick" id="erase" type="checkbox" checked data-in-errors='{"checked": false, "aria-invalid": "true", "aria-describedby": "erase-error"}' data-in-empty='{"checked": false}'><span class="word">The four disks can be erased, with all they hold</span></label><p class="error" id="erase-error" data-when="errors" hidden><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">The installer erases them all. Say that it can, or take out of the list the ones to keep.</span></p></div>
+<label class="opt"><input class="tick" type="checkbox" checked disabled aria-describedby="scrub-why"><span class="word">Read every disk whole each month</span></label><p class="help" id="scrub-why">Always on for a server: it finds a bad block while the other copy is good.</p>
+</div>
+</section>
+</fieldset>
+<div class="acts" data-when="errors full empty">
+<button class="btn first" type="button"><span class="word">Add the server</span></button>
+<button class="btn" type="button"><span class="word">Keep as a draft</span></button>
+<button class="btn danger" type="button" commandfor="discard" command="show-modal"><span class="word">Discard the answers</span></button>
+</div>
+<div class="acts" data-when="sending" hidden><button class="btn first" type="button" aria-busy="true" aria-disabled="true"><span class="word">Adding the server…</span></button><button class="btn" type="button"><span class="word">Stop</span></button><p class="help" role="status">Checking the four disks against each other</p></div>
+</form>
+<section class="part" data-when="done" hidden>
+<div class="part-head"><h2 class="t-heading">atlas is ready to install</h2></div>
+<div class="part-body">
+<div class="notice" data-state="success" role="status"><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">The server was added, in hosts/atlas/.</span></span></div>
+<dl class="facts"><div><dt>Fast data</dt><dd>1.8&nbsp;TB, on 2 NVMe</dd></div><div><dt>Large data</dt><dd>4.0&nbsp;TB, on 2 HDDs</dd></div><div><dt>Time zone</dt><dd>Europe/Zurich</dd></div></dl>
+<p>Start the machine from the USB stick, then answer its questions with the name <code>atlas</code>.</p>
+<p class="acts"><button class="btn first" type="button"><span class="word">Open its page</span></button><button class="btn" type="button"><span class="word">Add another server</span></button></p>
+</div>
+</section>
+</main>
+</div>
+<div class="menu" id="zone" popover role="listbox" aria-labelledby="zone-label" data-layer="1">
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">America/New_York</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">America/Sao_Paulo</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">Asia/Tokyo</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">Australia/Sydney</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">Europe/Lisbon</span></button>
+<button class="item" type="button" role="option" aria-selected="true"><span class="word">Europe/Zurich</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">UTC</span></button>
+</div>
+<div class="menu" id="disk-more" popover role="menu" aria-label="More about this disk" data-layer="1">
+<button class="item" type="button" role="menuitem" commandfor="find-disk" command="show-modal"><span class="word">Choose another disk</span></button>
+<button class="item" type="button" role="menuitem" popovertarget="disk-set" aria-haspopup="menu"><span class="word">Give it to</span><span class="icon" data-icon="next" aria-hidden="true"></span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Move up</span><kbd>Alt ↑</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Move down</span><kbd>Alt ↓</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Copy its path</span><kbd>Ctrl C</kbd></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem" commandfor="remove-disk" command="show-modal"><span class="word">Remove the disk</span><kbd>Del</kbd></button>
+<div class="menu" id="disk-set" popover role="menu" aria-label="Give it to" data-layer="2">
+<button class="item" type="button" role="menuitemradio" aria-checked="true"><span class="word">The fast data</span></button>
+<button class="item" type="button" role="menuitemradio" aria-checked="false"><span class="word">The large data</span></button>
+<button class="item" type="button" role="menuitemradio" aria-checked="false"><span class="word">None, until a second disk joins</span></button>
+</div>
+</div>
+<div class="veil" data-for="find-disk" hidden></div>
+<dialog class="dialog" id="find-disk" aria-labelledby="find-title" data-layer="1" data-size="l" data-subject="disk-3-device">
+<div class="dialog-head"><h2 class="t-heading" id="find-title">Choose a disk</h2><button class="btn quiet icon-only" type="button" commandfor="find-disk" command="close"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="dialog-body">
+<div class="filters">
+<div class="field" data-width="half"><label for="find-words">Name</label><div class="search"><span class="icon" data-icon="search" aria-hidden="true"></span><input class="in" id="find-words" type="search" placeholder="990_PRO"></div></div>
+<div class="field"><span class="label" id="find-kind-label">Kind</span><button class="btn" type="button" popovertarget="find-kind" aria-haspopup="listbox" aria-labelledby="find-kind-label find-kind-value"><span class="word" id="find-kind-value">Every kind</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+</div>
+<div class="table-wrap" role="region" aria-label="Disks of the machine" tabindex="0"><table>
+<thead><tr><td></td><th scope="col">Name</th><th scope="col">Kind</th><th scope="col" class="num">Size</th><th scope="col">What it holds</th><td></td></tr></thead>
+<tbody>
+<tr aria-selected="false" data-menu="found-more"><td><label class="opt"><input class="ring" type="radio" name="found" aria-labelledby="found-0001" disabled></label></td><th scope="row" id="found-0001"><code>nvme-Samsung_SSD_990_PRO_2TB_EXAMPLE0001</code></th><td>NVMe</td><td class="num">2.0&nbsp;TB</td><td>Already in the list</td><td><button class="btn quiet" type="button" popovertarget="found-more" aria-haspopup="menu" aria-label="More about nvme-Samsung_SSD_990_PRO_2TB_EXAMPLE0001"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></td></tr>
+<tr aria-selected="false" data-menu="found-more"><td><label class="opt"><input class="ring" type="radio" name="found" aria-labelledby="found-0002" disabled></label></td><th scope="row" id="found-0002"><code>nvme-WD_BLACK_SN850X_2000GB_EXAMPLE0002</code></th><td>NVMe</td><td class="num">2.0&nbsp;TB</td><td>Already in the list</td><td><button class="btn quiet" type="button" popovertarget="found-more" aria-haspopup="menu" aria-label="More about nvme-WD_BLACK_SN850X_2000GB_EXAMPLE0002"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></td></tr>
+<tr aria-selected="false" data-menu="found-more"><td><label class="opt"><input class="ring" type="radio" name="found" aria-labelledby="found-0003" disabled></label></td><th scope="row" id="found-0003"><code>ata-WDC_WD40EFPX-68C6CN0_EXAMPLE0003</code></th><td>HDD</td><td class="num">4.0&nbsp;TB</td><td>Already in the list</td><td><button class="btn quiet" type="button" popovertarget="found-more" aria-haspopup="menu" aria-label="More about ata-WDC_WD40EFPX-68C6CN0_EXAMPLE0003"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></td></tr>
+<tr aria-selected="true" data-menu="found-more"><td><label class="opt"><input class="ring" type="radio" name="found" aria-labelledby="found-0004" checked></label></td><th scope="row" id="found-0004"><code>ata-ST4000VN006-3CW104_EXAMPLE0004</code></th><td>HDD</td><td class="num">4.0&nbsp;TB</td><td><span class="state" data-state="warning"><span class="icon" data-icon="warning" aria-hidden="true"></span><span class="word">Holds partitions of a monadOS</span></span></td><td><button class="btn quiet" type="button" popovertarget="found-more" aria-haspopup="menu" aria-label="More about ata-ST4000VN006-3CW104_EXAMPLE0004"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></td></tr>
+<tr aria-selected="false" data-menu="found-more"><td><label class="opt"><input class="ring" type="radio" name="found" aria-labelledby="found-0005"></label></td><th scope="row" id="found-0005"><code>ata-CT2000MX500SSD1_EXAMPLE0005</code></th><td>SSD</td><td class="num">2.0&nbsp;TB</td><td><span class="state" data-state="warning"><span class="icon" data-icon="warning" aria-hidden="true"></span><span class="word">Holds one partition of 2.0 TB, exFAT</span></span></td><td><button class="btn quiet" type="button" popovertarget="found-more" aria-haspopup="menu" aria-label="More about ata-CT2000MX500SSD1_EXAMPLE0005"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></td></tr>
+<tr aria-selected="false" data-menu="found-more"><td><label class="opt"><input class="ring" type="radio" name="found" aria-labelledby="found-0006" disabled></label></td><th scope="row" id="found-0006"><code>usb-SanDisk_Ultra_Fit_EXAMPLE0006-0:0</code></th><td>SSD</td><td class="num">62&nbsp;GB</td><td>Not a disk to install on</td><td><button class="btn quiet" type="button" popovertarget="found-more" aria-haspopup="menu" aria-label="More about usb-SanDisk_Ultra_Fit_EXAMPLE0006-0:0"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></td></tr>
+</tbody></table></div>
+<div class="notice" data-state="warning"><span class="state" data-state="warning"><span class="icon" data-icon="warning" aria-hidden="true"></span><span class="word">This disk held another monadOS.</span></span><p>Adding the server erases nothing. The installer does, once you type the name of the disk.</p></div>
+</div>
+<div class="dialog-foot acts"><button class="btn first" type="button" commandfor="find-disk" command="close"><span class="word">Use this disk</span></button><button class="btn" type="button" commandfor="find-disk" command="close"><span class="word">Cancel</span></button></div>
+<div class="menu" id="find-kind" popover role="listbox" aria-labelledby="find-kind-label" data-layer="2">
+<button class="item" type="button" role="option" aria-selected="true"><span class="word">Every kind</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">NVMe</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">SSD, or eMMC</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">HDD</span></button>
+</div>
+<div class="menu" id="found-more" popover role="menu" aria-label="More about this disk of the machine" data-layer="2">
+<button class="item" type="button" role="menuitem"><span class="word">Show its partitions</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Read its health</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Blink its light</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Copy its name</span><kbd>Ctrl C</kbd></button>
+</div>
+</dialog>
+<div class="veil" data-for="remove-disk" hidden></div>
+<dialog class="dialog" id="remove-disk" aria-labelledby="remove-title" data-layer="1" data-subject="disk-1">
+<div class="dialog-head"><h2 class="t-heading" id="remove-title">Remove <span data-named>Disk 1</span> from the list?</h2></div>
+<div class="dialog-body"><p>The other three stay, and what they hold may need another copy. The disk itself is not touched.</p></div>
+<div class="dialog-foot acts"><button class="btn danger first" type="button" commandfor="remove-disk" command="close"><span class="word">Remove the disk</span></button><button class="btn" type="button" commandfor="remove-disk" command="close"><span class="word">Keep it</span></button></div>
+</dialog>
+<div class="veil" data-for="discard" hidden></div>
+<dialog class="dialog" id="discard" aria-labelledby="discard-title" data-layer="1" data-subject="before">
+<div class="dialog-head"><h2 class="t-heading" id="discard-title">Discard every answer?</h2></div>
+<div class="dialog-body"><p>The draft goes too. What you typed cannot be brought back.</p></div>
+<div class="dialog-foot acts"><button class="btn danger first" type="button" commandfor="discard" command="close"><span class="word">Discard the answers</span></button><button class="btn" type="button" commandfor="discard" command="close"><span class="word">Keep writing</span></button></div>
+</dialog>
+</body>
+</html>

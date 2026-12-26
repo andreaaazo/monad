@@ -1,0 +1,8 @@
+7 'with both' of two equal levels alone: FuzzEveryWordIsTrue
+7 'with both' of two equal levels alone, the listed cases alone: green
+7 'with both' of two equal levels alone, the random results alone: green 0 times of 6
+16 one space in 'fails to': green
+16 one space in 'stops being': green
+16 one space in 'instead of': green
+16 one space in 'a third': green
+16 a name that the title does not say: green

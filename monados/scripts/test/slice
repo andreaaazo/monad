@@ -28,7 +28,6 @@ shopt -s inherit_errexit
 unset CDPATH
 
 readonly EX_USAGE=64
-readonly EX_DATAERR=65
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
 readonly EX_CONFIG=78
@@ -37,10 +36,7 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
-readonly DERIVATIONS_EXPR='builtins.mapAttrs (_: test: test.drvPath)'
-
 list_only=false
-since=''
 slice=''
 work_dir=''
 
@@ -58,24 +54,19 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--list [--since COMMIT] | TEST]
+Usage: ${PROGRAM_NAME} [-h | --help] [--list | TEST]
 
 Run the tests of single slices that need a whole machine, in virtual machines
 without a window: what survives a reboot, and what reaches the hardware. They
 need KVM. With TEST, build and run that one alone.
 
 Options:
-  --list          Run nothing: print the name of every test, as the line
-                  slices=["a","b"] that a step of GitHub Actions takes as
-                  output.
-  --since COMMIT  With --list, say of every test whether it changed since
-                  COMMIT, as slices=[{"changed":true,"slice":"a"}]. It changed
-                  when COMMIT gives its name another derivation, or none.
-  -h, --help      Show this help and exit.
+  --list      Run nothing: print the name of every test, as the line
+              slices=["a","b"] that a step of GitHub Actions takes as output.
+  -h, --help  Show this help and exit.
 
 Exit status is 1 when a test fails: the log of its machines is then printed. It
-is 64 when no test is called TEST or no commit COMMIT, and 65 when the tests of
-COMMIT do not evaluate.
+is 64 when no test is called TEST.
 EOF
 }
 
@@ -117,13 +108,6 @@ parse_arguments() {
         shift
         ;;
 
-      --since)
-        (($# > 1)) || usage_error 'missing value for: --since'
-        [[ -n ${2} ]] || usage_error 'the commit of --since is empty'
-        since=${2}
-        shift 2
-        ;;
-
       -*)
         usage_error "unknown option: ${1}"
         ;;
@@ -139,55 +123,17 @@ parse_arguments() {
 
   [[ ${list_only} != true || -z ${slice} ]] \
     || usage_error "--list takes no test: ${slice}"
-
-  [[ ${list_only} == true || -z ${since} ]] \
-    || usage_error '--since needs --list'
-}
-
-list_since() {
-  local -r nix_dir=${1}
-  local -r root_dir=${2}
-  local -r module_dir=${3}
-
-  local git_bin
-  git_bin=$(type -P git) \
-    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
-  readonly git_bin
-
-  local commit
-  commit=$("${git_bin}" -C "${module_dir}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
-    || usage_error "no commit is called ${since} in the clone of: ${module_dir}"
-  readonly commit
-
-  local before
-  before=$("${nix_dir}/nix" "${NIX_FLAGS[@]}" eval --json --no-update-lock-file \
-    "git+file://${root_dir}?dir=${module_dir##*/}&rev=${commit}&shallow=1#test-slice.entries" \
-    --apply "${DERIVATIONS_EXPR}") \
-    || die "${EX_DATAERR}" "the tests of the slices do not evaluate at commit ${commit}"
-  readonly before
-
-  local now
-  now=$("${nix_dir}/nix" "${NIX_FLAGS[@]}" eval --json --no-update-lock-file \
-    "path:${module_dir}#test-slice.entries" --apply "${DERIVATIONS_EXPR}")
-  readonly now
-
-  local list
-  list=$("${nix_dir}/nix-instantiate" --eval --strict --json \
-    --argstr before "${before}" --argstr now "${now}" "${module_dir}/tests/changed.nix")
-  readonly list
-  printf 'slices=%s\n' "${list}"
 }
 
 main() {
   parse_arguments "$@"
-  readonly list_only since slice
+  readonly list_only slice
 
-  local source_path script_dir module_dir root_dir
+  local source_path script_dir module_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
   script_dir=$(cd -- "${source_path}" && pwd -P)
   module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
-  root_dir=$(cd -- "${module_dir}/.." && pwd -P)
-  readonly script_dir module_dir root_dir
+  readonly script_dir module_dir
 
   [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
     || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
@@ -209,11 +155,6 @@ main() {
   local -r nix_bin=${pinned_nix}/bin/nix
 
   local -r suite="path:${module_dir}#test-slice"
-
-  if [[ -n ${since} ]]; then
-    list_since "${pinned_nix}/bin" "${root_dir}" "${module_dir}"
-    return
-  fi
 
   if [[ ${list_only} == true ]]; then
     local list

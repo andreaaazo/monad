@@ -21,13 +21,21 @@ import (
 )
 
 const (
-	btrfs  = "sys/fs/btrfs/1b4e28ba/"
-	clean  = "write_errs 0\nread_errs 0\nflush_errs 0\ncorruption_errs 0\ngeneration_errs 0"
-	fast   = "sys/block/md_fast/md/"
-	erased = "nothing, as the file goes away"
-	folder = "a folder, which cannot be read as a file"
-	layout = "etc/monad-disks/layout.json"
-	system = "sys/block/md_system/md/"
+	btrfs    = "sys/fs/btrfs/1b4e28ba/"
+	clean    = "write_errs 0\nread_errs 0\nflush_errs 0\ncorruption_errs 0\ngeneration_errs 0"
+	fast     = "sys/block/md_fast/md/"
+	erased   = "nothing, as the file goes away"
+	folder   = "a folder, which cannot be read as a file"
+	layout   = "etc/monad-disks/layout.json"
+	restarts = ", and each of its disks is back: run sudo systemctl reboot; if it still does " +
+		"not run, sudo journalctl --boot --unit=monad-arrays.service says why\n"
+	silentDisks = "run/monad-disks-silent"
+	starts      = "31 21 8:1 / /boot/esp-1 rw - vfat /dev/sdb1 rw,fmask=0077\n" +
+		"32 21 8:2 / /boot/esp-2 rw - vfat /dev/sdc1 rw,fmask=0077\n" +
+		"33 21 8:3 / /boot/esp-3 rw - vfat /dev/sdd1 rw,fmask=0077\n" +
+		"34 21 8:4 / /boot/esp-4 rw - vfat /dev/sde1 rw,fmask=0077\n"
+	stopped = "fast: not whole\n  md_fast does not run\nlarge: whole\nsystem: whole\n"
+	system  = "sys/block/md_system/md/"
 )
 
 const declared = `{"systemSize": 512,
@@ -35,7 +43,8 @@ const declared = `{"systemSize": 512,
 		"fast": {"check": {"unit": "monad-disks-md-check@md_fast.service",
 			"result": "/var/lib/monad-disks/md_fast.json"},
 			"scrub": {"unit": "btrfs-scrub@persist-fast.service",
-			"result": "/var/lib/monad-disks/fast.json"}, "array": "md_fast", "members": [
+			"result": "/var/lib/monad-disks/fast.json"},
+			"return": "monad-disks-return.service", "array": "md_fast", "members": [
 			{"name": "integrity-fast-0", "disk": "/disk/a", "partition": "/disk/a-part3"},
 			{"name": "integrity-fast-1", "disk": "/disk/b", "partition": "/disk/b-part4"}]},
 		"large": {"scrub": {"unit": "btrfs-scrub@persist-large.service",
@@ -45,7 +54,8 @@ const declared = `{"systemSize": 512,
 		"system": {"check": {"unit": "monad-disks-md-check@md_system.service",
 			"result": "/var/lib/monad-disks/md_system.json"},
 			"scrub": {"unit": "btrfs-scrub@-.service",
-			"result": "/var/lib/monad-disks/system.json"}, "array": "md_system", "members": [
+			"result": "/var/lib/monad-disks/system.json"},
+			"return": "monad-disks-return.service", "array": "md_system", "members": [
 			{"name": "integrity-system-0", "disk": "/disk/a", "partition": "/disk/a-part2"},
 			{"name": "integrity-system-1", "disk": "/disk/b", "partition": "/disk/b-part2"}
 		], "spares": [
@@ -111,15 +121,72 @@ system: whole
 				btrfs + "devices/dm-6", fast + "dev-dm-5/", system + "dev-dm-3/",
 			},
 			want: `fast: not whole
-  /disk/b: integrity-fast-1 is not in its array
-large: not whole
+  /disk/b: integrity-fast-1` + strayed + `large: not whole
   its data has one copy of what a missing disk did not get
   its metadata has one copy of what a missing disk did not get
   its system has one copy of what a missing disk did not get
   device 1 is gone
   /disk/b: large-1 is not in its btrfs
 system: not whole
-  /disk/d: integrity-system-3 is not in its array
+  /disk/d: integrity-system-3` + strayed,
+		},
+		"legs out of their arrays, one of a disk that gave no answer at the start": {
+			files: map[string]string{silentDisks: "/disk/c out\n/disk/b out"},
+			gone:  []string{fast + "dev-dm-5/", system + "dev-dm-1/", system + "dev-dm-3/"},
+			want: `fast: not whole
+  /disk/b: integrity-fast-1` + silent + changing + `large: whole
+system: not whole
+  /disk/b: integrity-system-1` + silent + changing + `  /disk/d: integrity-system-3` + strayed,
+		},
+		"a leg out of its array, of a disk with a silent part that the start uses": {
+			files: map[string]string{silentDisks: "/disk/b used"},
+			gone:  []string{system + "dev-dm-1/"},
+			want: `fast: whole
+large: whole
+system: not whole
+  /disk/b: integrity-system-1` + silent + "\n",
+		},
+		"an array that did not start, whose disk is back": {
+			files: map[string]string{silentDisks: "/disk/b out"},
+			gone:  []string{fast + "degraded"},
+			want: `fast: not whole
+  md_fast does not run` + restarts + `large: whole
+system: whole
+`,
+		},
+		"an array that did not start, whose disk is still silent": {
+			files: map[string]string{
+				silentDisks: "/disk/b out", system + "dev-dm-1/state": "faulty",
+			},
+			gone: []string{fast + "degraded"},
+			want: `fast: not whole
+  md_fast does not run
+large: whole
+system: not whole
+  /disk/b: integrity-system-1 is faulty
+`,
+		},
+		"an array that did not start, whose disk has a silent part": {
+			files: map[string]string{silentDisks: "/disk/b used"},
+			gone:  []string{fast + "degraded"},
+			want:  stopped,
+		},
+		"an array that did not start, on a server where no unit adds its disks": {
+			files: map[string]string{
+				layout: strings.ReplaceAll(declared, "monad-disks-return.service", ""),
+			},
+			gone: []string{fast + "degraded"},
+			want: stopped,
+		},
+		"a leg out of its array, on a server where no unit adds it": {
+			files: map[string]string{
+				layout: strings.ReplaceAll(declared, "monad-disks-return.service", ""),
+			},
+			gone: []string{system + "dev-dm-1/"},
+			want: `fast: whole
+large: whole
+system: not whole
+  /disk/b: integrity-system-1 is not in its array
 `,
 		},
 		"a btrfs whose join was cut before its end": {
@@ -186,6 +253,79 @@ system: not whole
 			t.Parallel()
 
 			answers(t, "status", server(t, test.files, test.gone...), 1, test.want)
+		})
+	}
+}
+
+func TestStatusNamesEachStartThatIsNotMounted(t *testing.T) {
+	t.Parallel()
+
+	const sound = "fast: whole\nlarge: whole\nsystem: "
+	lines := strings.SplitAfter(starts, "\n")
+	first, last := lines[0], lines[3]
+	data := mounted("/", "/persist/fast", "/persist/large")
+	booting := strings.Replace(declared, `{"systemSize"`,
+		`{"disks": [{`+starting(1)+`}, {`+starting(4)+`}], "systemSize"`, 1)
+	for name, test := range map[string]struct {
+		files map[string]string
+		want  string
+		gone  []string
+		code  int
+	}{
+		"each mounted": {want: sound + "whole\n"},
+		"one not mounted": {
+			files: map[string]string{
+				"proc/self/mountinfo": data + last,
+			},
+			want: sound + "not whole\n  /disk/b: not mounted at /boot/esp-1\n", code: 1,
+		},
+		"one that the kernel made read-only": {
+			files: map[string]string{
+				"proc/self/mountinfo": strings.Replace(whole(), "rw,fmask", "ro,fmask", 1),
+			},
+			want: sound + "not whole\n  /disk/b: /boot/esp-1 is read-only\n", code: 1,
+		},
+		"one of a disk that went away, below that of its successor, and the reverse": {
+			files: map[string]string{
+				"proc/self/mountinfo": strings.Replace(first, "8:1", "8:9", 1) + whole() +
+					strings.Replace(last, "8:4", "8:9", 1),
+			},
+			want: sound + "not whole\n  /disk/e: another disk is mounted at /boot/esp-4\n",
+			code: 1,
+		},
+		"a blank disk": {
+			files: map[string]string{"proc/self/mountinfo": data + first},
+			gone:  []string{"disk/e-part1"},
+			want:  sound + "not whole\n  /disk/e: not mounted at /boot/esp-4\n", code: 1,
+		},
+		"a blank disk below the mount of the dead one": {
+			files: map[string]string{
+				"proc/self/mountinfo": data + first + strings.Replace(last, "8:4", "8:9", 1),
+			},
+			gone: []string{"disk/e-part1"},
+			want: sound + "not whole\n  /disk/e: another disk is mounted at /boot/esp-4\n",
+			code: 1,
+		},
+		"one not mounted beside a dead disk": {
+			files: map[string]string{"proc/self/mountinfo": data},
+			gone:  []string{"disk/b"},
+			want: strings.ReplaceAll("fast?large?system?", "?",
+				": not whole\n  /disk/b: the disk is missing\n") +
+				"  /disk/e: not mounted at /boot/esp-4\n",
+			code: 1,
+		},
+		"a dead disk": {
+			files: map[string]string{"proc/self/mountinfo": data + first},
+			gone:  []string{"disk/e"},
+			want:  sound + "whole\n",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			files := map[string]string{layout: booting}
+			maps.Copy(files, test.files)
+			answers(t, "status", server(t, files, test.gone...), test.code, test.want)
 		})
 	}
 }
@@ -314,12 +454,19 @@ func server(t *testing.T, changed map[string]string, gone ...string) fs.FS {
 	return os.DirFS(tree(t, changed, gone...))
 }
 
+func starting(number int) string {
+	disk := "/disk/" + "abcde"[number:number+1]
+
+	return fmt.Sprintf(`"device": %q, "start": "/boot/esp-%d", "partitions": {"esp": %q}`,
+		disk, number, disk+"-part1")
+}
+
 func tree(t *testing.T, changed map[string]string, gone ...string) string {
 	t.Helper()
 
 	files := map[string]string{
 		layout:                                declared,
-		"proc/self/mountinfo":                 mounted("/", "/persist/fast", "/persist/large"),
+		"proc/self/mountinfo":                 whole(),
 		btrfs + "allocation/global_size":      "1",
 		btrfs + "allocation/data/raid1/total": "1",
 		btrfs + "allocation/metadata/raid1":   folder,
@@ -337,9 +484,13 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		name, partition, _ := strings.Cut(held, " ")
 		block := fmt.Sprintf("sys/class/block/dm-%d/", device)
 		files[block+"dm/name"], files[block+"slaves/"+partition] = name, ""
-		files["disk/"+partition[2:3]] = "->../dev/" + partition[:3]
 		files["disk/"+partition[2:3]+"-part"+partition[3:]] = "->../dev/" + partition
 		files["sys/class/block/"+partition+"/size"] = "2048000"
+	}
+	for number, disk := range []string{"a", "b", "c", "d", "e"} {
+		files["disk/"+disk] = "->../dev/sd" + disk
+		files["disk/"+disk+"-part1"] = "->../dev/sd" + disk + "1"
+		files["sys/class/block/sd"+disk+"1/dev"] = fmt.Sprintf("8:%d", number)
 	}
 	for member, held := range map[string][2]string{
 		fast + "dev-dm-4/":   {"in_sync", "0"},

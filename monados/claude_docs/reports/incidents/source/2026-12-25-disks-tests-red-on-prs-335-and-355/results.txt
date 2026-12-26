@@ -1,0 +1,388 @@
+# One section a run: the script, the kernel (old 6.18.68, new 6.18.71) and its results.
+# Room is the MiB unallocated on each disk; a chunk is its kind and MiB, * with one copy.
+# tight is the function of limit.py; layout.py printed the end of a chunk, not its size.
+
+## new-layout
+@@ kernel 6.18.71
+@@ empty 1639/1559 S29@0.00 M285@0.00 D492@0.00
+@@ layout flag=none 0 room 807/727 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00 D1324@0.00
+@@ layout flag=none 1 room 807/727 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00 D1324@0.00
+@@ layout flag=none 2 room 807/727 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00 D1324@0.00
+@@ layout flag=none 3 room 807/727 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00 D1324@0.00
+@@ layout flag=none 4 room 807/727 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00 D1324@0.00
+@@ layout flag=none 5 room 807/727 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00 D1324@0.00
+@@ layout flag=none 6 room 807/727 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00 D1324@0.00
+@@ layout flag=none 7 room 807/727 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00 D1324@0.00
+@@ layout flag=none 8 room 807/727 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00 D1324@0.00
+@@ layout flag=oflag=direct 0 room 1223/1143 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00
+@@ layout flag=oflag=direct 1 room 1223/1143 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00
+@@ layout flag=oflag=direct 2 room 1223/1143 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00
+@@ layout flag=oflag=direct 3 room 1223/1143 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00
+@@ layout flag=oflag=direct 4 room 1223/1143 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00
+@@ layout flag=oflag=direct 5 room 1223/1143 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00
+@@ layout flag=oflag=direct 6 room 1223/1143 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00
+@@ layout flag=oflag=direct 7 room 1223/1143 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00
+@@ layout flag=oflag=direct 8 room 1223/1143 chunks S29@0.00 M285@0.00 D492@0.00 D908@0.00
+
+## new-spread-80000000
+@@ kernel 6.18.71
+@@ 14 x 807/727 [S8 M256 D207 D416 D416]
+@@ 3 x 1223/1143 [S8 M256 D207 D416]
+
+## new-spread-140000000
+@@ kernel 6.18.71
+@@ 19 x 807/727 [S8 M256 D207 D416 D416]
+@@ 1 x 1223/1143 [S8 M256 D207 D416]
+
+## new-none
+@@ kernel 6.18.71
+@@ trial flag=none wait=29 written 807/727 [S8 M256 D207 D416 D416] | first EINPROGRESS 783/703 [M256 D207 D416 D416 S32] | ready 783/703 [M256 D207 D416 D416 S32] | replace OK | after 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ trial flag=none wait=29 written 807/727 [S8 M256 D207 D416 D416] | first EINPROGRESS 783/703 [M256 D207 D416 D416 S32] | ready 783/703 [M256 D207 D416 D416 S32] | replace OK | after 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ trial flag=none wait=29 written 807/727 [S8 M256 D207 D416 D416] | first EINPROGRESS 783/703 [M256 D207 D416 D416 S32] | ready 783/703 [M256 D207 D416 D416 S32] | replace OK | after 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+
+## new-none2
+@@ kernel 6.18.71
+@@ trial flag=none wait=29 written 807/727 [S8 M256 D207 D416 D416] | first EINPROGRESS 783/703 [M256 D207 D416 D416 S32] | ready 783/703 [M256 D207 D416 D416 S32] | replace OK | after 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ trial flag=none wait=29 written 807/727 [S8 M256 D207 D416 D416] | first EINPROGRESS 783/703 [M256 D207 D416 D416 S32] | ready 783/703 [M256 D207 D416 D416 S32] | replace OK | after 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ trial flag=none wait=29 written 807/727 [S8 M256 D207 D416 D416] | first EINPROGRESS 783/703 [M256 D207 D416 D416 S32] | ready 783/703 [M256 D207 D416 D416 S32] | replace OK | after 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+
+## new-tight-0
+@@ kernel 6.18.71
+@@ shrink 0 written 391/311 [S8 M256 D207 D416 D416 D416] | replace 1 again 1 | left 135/55 [S8 M256 D207 D416 D416 D416 M256] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+
+## new-watch
+@@ kernel 6.18.71
+@@ shrink 300 written 807/427 [S8 M256 D207 D416 D416] | replace 0  | left 751/371 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 300 written 391/11 [S8 M256 D207 D416 D416 D416] | replace 1 again 1 | left 381/1 [S8 M256 D207 D416 D416 D416 M10] | data whole
+@@ shrink 500 written 807/227 [S8 M256 D207 D416 D416] | replace 0  | left 751/171 [M256 D207 D416 D416 S32 S32] | data whole
+
+## old-loop1
+@@ kernel 6.18.68
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 124 again 1 | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole space_info SYSTEM (sub-group id 0) has 0 free, is not full /
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 1223/1143 [S8 M256 D207 D416] | replace 0  | left 1167/1087 [M256 D207 D416 S32 S32] | data whole
+
+## new-loop1
+@@ kernel 6.18.71
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 124 again 1 | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole space_info SYSTEM (sub-group id 0) has 0 free, is not full /
+
+## old-loop2
+@@ kernel 6.18.68
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 124 again 1 | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole space_info SYSTEM (sub-group id 0) has 0 free, is not full /
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+
+## new-loop2
+@@ kernel 6.18.71
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 124 again 1 | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole space_info SYSTEM (sub-group id 0) has 0 free, is not full /
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+
+## new-limit
+@@ kernel 6.18.71
+@@ by hand: limit 0 MiB/s | replace 0 after 0.3 s | Started on 25.Dec 19:06:09, finished on
+@@ by hand: limit 16 MiB/s | replace 0 after 15.5 s | Started on 25.Dec 19:06:11, finished on
+@@ by hand: limit 1 MiB/s | replace 124 after 25.4 s | Started on 25.Dec 19:06:28, finished on
+@@ limits before the copy 0 0 | replace 0 after 1.1 s
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ limits before the copy 0 0 | replace 0 after 1.2 s
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ limits before the copy 0 0 | replace 0 after 1.1 s
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ limits before the copy 0 0 | replace 0 after 1.0 s
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ limits before the copy 0 0 | replace 0 after 1.2 s
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+@@ limits before the copy 0 0 | replace 0 after 1.1 s
+@@ shrink 0 written 807/727 [S8 M256 D207 D416 D416] | replace 0  | left 751/671 [M256 D207 D416 D416 S32 S32] | data whole
+
+## pair-OLD
+@@ kernel 6.18.68
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+
+## pair-NEW
+@@ kernel 6.18.71
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+@@ pad 0 written 1223/1143 [S8 M256 D207 D416] | limits 0 0 | replace 0  | data whole
+@@ pad 620 written 391/311 [S8 M256 D207 D416 D416 D416] | limits 0 0 | replace 1 no space | data whole
+
+## new-real-room
+@@ kernel 6.18.71
+@@ target None at the pull 4856/4856 | before the replace 4856/4856 [S8 M256 D1024 D1024] | replace 0 | data whole | after 4824/4824
+@@ target 2100 at the pull 2100/2100 | before the replace 2100/2100 [S8 M256 D1024 D1024] | replace 0 | data whole | after 2068/2068
+@@ target 1500 at the pull 1500/1500 | before the replace 1500/1500 [S8 M256 D1024 D1024] | replace 0 | data whole | after 1468/1468
+@@ target 1100 at the pull 1100/1100 | before the replace 1100/1100 [S8 M256 D1024 D1024] | replace 0 | data whole | after 1068/1068
+@@ target 1000 at the pull 1000/1000 | before the replace 1000/1000 [S8 M256 D1024 D1024] | replace 0 | data whole | after 968/968
+@@ target 700 at the pull 700/700 | before the replace 700/700 [S8 M256 D1024 D1024] | replace 0 | data whole | after 668/668
+
+## new-real-full2
+@@ kernel 6.18.71
+@@ 1100, 1 file of none gone: 1100/1100 [D20 S8 M256 D1024 D1024 D1024 D1024 D1024 D195] used 83% | replace 0 at 1100/1100 | data whole, writable True
+@@ 900, 1 file of none gone: 900/900 [D20 S8 M256 D1024 D1024 D1024 D1024 D1024 D195] used 85% | replace 1 at 900/900 | the balance alone: exit 0, room 21/21, then | 1 at 21/21 | 1.5 GiB moved away and the balance: exit 0, room 1944/1944, then | 0 at 1944/1944 | data whole, writable True
+@@ 200, 1 file of none gone: 200/200 [D20 S8 M256 D1024 D1024 D1024 D1024 D1024 D195] used 96% | replace 1 at 200/200 | the balance alone: exit 0, room 21/21, then | 1 at 21/21 | 1.5 GiB moved away and the balance: exit 0, room 1244/1244, then | 0 at 1244/1244 | data whole, writable True
+@@ 200, 1 file of 3 gone: 200/200 [D20 S8 M256 D1024 D1024 D1024 D1024 D1024 D195] used 66% | replace 1 at 220/220 | the balance alone: exit 0, room 1025/1025, then | 0 at 1045/1045 | data whole, writable True
+
+## old-meta
+@@ kernel 6.18.68
+@@ pause 'sleep 0.1' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 719/719 [M256 D254 D512 D512 M256 S32] | metadata chunks 2
+@@ pause 'sleep 0.1' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ pause 'sleep 0.1' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ pause 'sleep 0.1' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 719/719 [M256 D254 D512 D512 M256 S32] | metadata chunks 2
+@@ pause 'sleep 0.1' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ pause 'sleep 0.1' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 719/719 [M256 D254 D512 D512 M256 S32] | metadata chunks 2
+
+## new-settle
+@@ kernel 6.18.71
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ today's step gives [M256 D254 D512 D512 S32] | with 0 metadata balances first [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 719/719 [M256 D254 D512 D512 M256 S32] | metadata chunks 2
+@@ today's step gives [M256 D254 D512 D512 S32 M256] | with 1 metadata balances first [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ today's step gives [M256 D254 D512 D512 S32] | with 0 metadata balances first [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 719/719 [M256 D254 D512 D512 M256 S32] | metadata chunks 2
+@@ today's step gives [M256 D254 D512 D512 S32 M256] | with 1 metadata balances first [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ pause ':' before 975/975 [M256 D254 D512 D512 S32] | replace 0 | after 975/975 [M256 D254 D512 D512 S32] | metadata chunks 1
+@@ today's step gives [M256 D254 D512 D512 S32] | with 0 metadata balances first [M256 D254 D512 D512 S32] room 975/975 | data whole
+
+## new-last
+@@ kernel 6.18.71
+@@ last None data 900: dead disk DSM, room 5856/5856 | OK | data whole | S*32 D1024 M256 D*720 M*256
+@@ last 4000 data 900: dead disk DSM, room 4000/4000 | OK | data whole | S*32 D1024 M256 D*544 M*256
+@@ last 2100 data 900: dead disk DSM, room 2100/2100 | OK | data whole | S*32 D1024 M256 D*352 M*256
+@@ last 1100 data 900: dead disk DSM, room 1100/1100 | OK | data whole | S*32 D1024 M256 D*256 M*256
+@@ last 700 data 900: dead disk DSM, room 700/700 | OK | data whole | S*32 M*208 D1024 M256 D*208
+
+## new-last3
+@@ kernel 6.18.71
+@@ last 2100 data 2300: dead disk DDDSM, room 2100/2100 | OK | data whole | S*32 M*252 D1024 D1024 D1024 M256 D*560 D*560 D*560
+@@ last 1100 data 2300: dead disk DDDSM, room 1100/1100 | OK | data whole | S*32 D*252 D1024 D1024 D1024 M*64 M256 D*448 D*335
+@@ last 700 data 2300: dead disk DDDSM, room 700/700 | refused:  No space left on device | the balance of the message: exit 0, room 1089/1756, order DDM, then OK | data whole | S*32 D*252 D1024 D1024 D*416 D*416 M*256 M256 D*383
+
+## new-last-small
+@@ kernel 6.18.71
+@@ last None data 1024: dead disk DDDSM, room 975/975 | OK | data whole | S*32 D*252 D254 D512 D512 M256 D*256 D*256 M*146
+@@ last 720 data 1024: dead disk DDDSM, room 720/720 | OK | data whole | S*32 D*240 D254 D512 D512 M*64 M256 D*240 D*163
+@@ last None data 1024: dead disk DDDSM, room 975/975 | OK | data whole | S*32 D*252 D254 D512 D512 M256 D*256 D*256 M*146
+@@ last 720 data 1024: dead disk DDDSM, room 720/720 | OK | data whole | S*32 D*240 D254 D512 D512 M*64 M256 D*240 D*163
+@@ last None data 1024: dead disk DDDSM, room 975/975 | OK | data whole | S*32 D*252 D254 D512 D512 M256 D*256 D*256 M*146
+@@ last 720 data 1024: dead disk DDDSM, room 720/720 | OK | data whole | S*32 D*240 D254 D512 D512 M*64 M256 D*240 D*163
+
+## new-settle again, by the shipped run.sh: 2 of 4 replaces left a second METADATA chunk
+@@ today's step gives [M256 D254 D512 D512 S32 M256] | with 1 metadata balances first [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ today's step gives [M256 D254 D512 D512 S32 M256] | with 1 metadata balances first [M256 D254 D512 D512 S32] room 975/975 | data whole
+
+# slow-scrub.py builds the second METADATA chunk on purpose. Its label "2 s later" is 1 s.
+# "without action 2" is one more balance of SYSTEM; "with N" adds N balances of METADATA.
+
+## new-slow-scrub, SYSTEM still first at the start (6.18.71)
+@@ kernel 6.18.71
+@@ build: writes 0 limits 0 0
+@@ turn 0: [S8 M256 D254 D512 D512] built [S8 M256 D254 D512 D512 S32 M256] 2 s later [S8 M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 1: [S8 M256 D254 D512 D512] built [S8 M256 D254 D512 D512 S32 M256] 2 s later [S8 M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 0 limits 0 0
+@@ turn 2: [S8 M256 D254 D512 D512] built [S8 M256 D254 D512 D512 S32 M256] 2 s later [S8 M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 3: [S8 M256 D254 D512 D512] built [S8 M256 D254 D512 D512 S32 M256] 2 s later [S8 M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 4: [S8 M256 D254 D512 D512] built [S8 M256 D254 D512 D512 S32 M256] 2 s later [S8 M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 5: [S8 M256 D254 D512 D512] built [S8 M256 D254 D512 D512 S32 M256] 2 s later [S8 M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 6: [S8 M256 D254 D512 D512] built [S8 M256 D254 D512 D512 S32 M256] 2 s later [S8 M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+
+## slow-scrub-NEW, SYSTEM last at the start, as in the test (6.18.71)
+@@ kernel 6.18.71
+@@ build: writes 1 limits 0 0
+@@ turn 0: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 1: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 2: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 3: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 4: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 5: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 6: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+
+## slow-scrub-OLD, the same (6.18.68)
+@@ kernel 6.18.68
+@@ build: writes 1 limits 0 0
+@@ turn 0: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 1: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 2: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 3: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 4: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 5: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 6: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+@@ build: writes 1 limits 0 0
+@@ turn 7: [M256 D254 D512 D512 S32] built [M256 D254 D512 D512 S32 M256] 2 s later [M256 D254 D512 D512 S32 M256] | without action 2 [M256 D254 D512 D512 M256 S32] | with 1 [M256 D254 D512 D512 S32] room 975/975 | data whole
+
+# many.py: METADATA last on the dead disk, more data chunks than there is room for.
+
+## new-many, 5900 MiB of data (6.18.71)
+@@ kernel 6.18.71
+@@ many 2100 data 5900 start 1: order DDDDDDSM room 2100/2100 | refused:  No space left on device | after it room 1/2132 [S*32 D*252 D1024 D1024 D1024 D1024 D1024 D1024 D*64 M256 D*864 D*864 D*55]
+@@   balance 1: exit 0, room 2260/3156, order DDDDDM [S*32 D1024 D1024 D1024 D1024 D1024 M256 D*864]
+@@ many 2100 data 5900 start 2: order DDDDDM room 2260/3156 | OK | after it room 1/3156 [S*32 D*252 D1024 D1024 D1024 D1024 D1024 D*864 D*224 M256 D*864 D*864 D*55]
+@@   data whole
+
+## old-many2, 4200 MiB of data (6.18.68)
+@@ kernel 6.18.68
+@@ many 2100 data 4200 start 1: order DDDDDSM room 2100/2100 | refused:  No space left on device | after it room 1/2132 [S*32 D*252 D1024 D1024 D1024 D1024 D1024 D*64 M256 D*752 D*752 D*279]
+@@   balance 1: exit 0, room 2372/3156, order DDDDM [S*32 D1024 D1024 D1024 D1024 M256 D*752]
+@@ many 2100 data 4200 start 2: order DDDDM room 2372/3156 | OK | after it room 1/3156 [S*32 M*252 D1024 D1024 D1024 D1024 D*752 D*336 M256 D*752 D*752 D*279]
+@@   data whole
+
+# CI: job, commit, seconds, result, start. The step is replace_during_a_scrub.
+
+## disks-scrubbed, every finished job listed since 2026-12-25 04:13 UTC
+159892803801 8f3af036 406 success 2026-12-25T04:13:04Z
+159902383554 b723b4b9 380 success 2026-12-25T04:36:54Z
+159919501836 045cf699 414 success 2026-12-25T05:19:25Z
+159935781461 412d52b8 417 success 2026-12-25T06:00:31Z
+159953458534 d797dcb1 388 success 2026-12-25T06:43:02Z
+159959695965 81b68d32 372 failure 2026-12-25T06:57:58Z
+159965650434 ffd7df65 386 failure 2026-12-25T07:12:07Z
+159972886404 50425b41 413 success 2026-12-25T07:29:16Z
+159979193737 93ad6a3f 513 success 2026-12-25T07:44:24Z
+160002762474 f6d40f44 391 success 2026-12-25T08:40:54Z
+160023418534 4d2795f2 543 success 2026-12-25T09:30:47Z
+160027868750 5439b049 415 success 2026-12-25T09:41:45Z
+160032244754 359246a0 424 success 2026-12-25T09:52:43Z
+160060263530 424f46e0 565 success 2026-12-25T11:03:21Z
+160060569123 5d48018c 394 success 2026-12-25T11:04:07Z
+160088393941 5163b24f 533 success 2026-12-25T12:16:07Z
+160109774139 93afa503 555 success 2026-12-25T13:11:09Z
+160122900626 9ff64626 529 success 2026-12-25T13:44:48Z
+160125815066 351ce23e 557 success 2026-12-25T13:52:26Z
+160142442684 727faead 553 success 2026-12-25T14:34:54Z
+160158942934 0bd82f3e 550 success 2026-12-25T15:16:55Z
+160172303835 9a8e5c0d 583 success 2026-12-25T15:50:52Z
+160177980480 c11891ee 593 success 2026-12-25T16:05:22Z
+160208504560 d4b09c3d 550 success 2026-12-25T16:18:21Z
+160183234213 971c7eb9 599 failure 2026-12-25T16:18:31Z
+160195072603 f35276bb 571 success 2026-12-25T16:48:29Z
+160204312544 8bf07176 538 success 2026-12-25T17:12:08Z
+160205559762 3c06227f 574 success 2026-12-25T17:15:17Z
+160208386457 56c8c529 559 success 2026-12-25T17:22:26Z
+160211700362 b935dc14 569 success 2026-12-25T17:31:00Z
+160213950259 caed44ab 517 success 2026-12-25T17:36:59Z
+160214676422 8f7501a2 573 success 2026-12-25T17:38:52Z
+160221621623 d40deabd 525 success 2026-12-25T17:39:10Z
+160216238244 ef17b128 570 success 2026-12-25T17:42:47Z
+160221349558 adc28d9c 561 failure 2026-12-25T17:56:01Z
+
+## disks-server, does the commit hold crossed, result, job, end
+crossed success 159919502044 2026-12-25T05:32:22Z
+crossed success 160158942883 2026-12-25T15:28:43Z
+before success 159656545731 2026-12-24T19:26:54Z
+before success 159684585504 2026-12-24T20:25:24Z
+before success 159735917234 2026-12-24T22:14:47Z
+crossed success 159821477795 2026-12-25T01:32:57Z
+before success 159625334657 2026-12-24T18:25:25Z
+crossed success 160125815104 2026-12-25T14:05:21Z
+crossed success 160032244890 2026-12-25T10:05:26Z
+before failure 159636008015 2026-12-24T18:45:00Z
+crossed success 160205559881 2026-12-25T17:28:06Z
+crossed success 159815523959 2026-12-25T01:17:24Z
+crossed success 159935781630 2026-12-25T06:13:42Z
+crossed success 160060263518 2026-12-25T11:15:03Z
+crossed success 159839921140 2026-12-25T02:17:59Z
+crossed success 160023418559 2026-12-25T09:43:49Z
+crossed success 159972886457 2026-12-25T07:40:59Z
+crossed success 160088393978 2026-12-25T12:27:42Z
+crossed success 160027868747 2026-12-25T09:54:34Z
+crossed success 160208386485 2026-12-25T17:34:38Z
+crossed success 160060569147 2026-12-25T11:16:47Z
+before success 159754986504 2026-12-24T22:57:40Z
+before success 159716630079 2026-12-24T21:32:31Z
+crossed success 160142442732 2026-12-25T14:47:57Z
+before failure 159696476936 2026-12-24T20:50:14Z
+crossed success 159959696022 2026-12-25T07:09:49Z
+crossed success 159789449521 2026-12-25T00:18:47Z
+before success 159789524352 2026-12-25T00:18:09Z
+crossed success 160204312203 2026-12-25T17:25:18Z
+crossed success 159892803833 2026-12-25T04:24:19Z
+crossed success 160214676390 2026-12-25T17:50:59Z
+crossed success 159825105770 2026-12-25T01:41:21Z
+crossed success 159979193803 2026-12-25T07:57:07Z
+crossed success 160109774211 2026-12-25T13:23:42Z
+crossed success 159842027755 2026-12-25T02:22:28Z
+crossed success 160183234117 2026-12-25T16:30:44Z
+crossed success 160172303765 2026-12-25T16:02:27Z
+before success 159676173174 2026-12-24T20:06:41Z
+crossed success 159860234140 2026-12-25T03:05:48Z
+crossed success 160122901250 2026-12-25T13:57:28Z
+crossed failure 159832680763 2026-12-25T02:02:19Z
+crossed success 160221349570 2026-12-25T18:07:22Z
+crossed success 159885171607 2026-12-25T04:07:12Z
+crossed success 159902383506 2026-12-25T04:49:16Z
+crossed success 160211700447 2026-12-25T17:43:47Z
+crossed success 160177980537 2026-12-25T16:16:57Z
+crossed success 160213950279 2026-12-25T17:49:33Z
+crossed success 160221620680 2026-12-25T17:50:33Z
+crossed success 160208504752 2026-12-25T16:30:18Z
+crossed success 159953458529 2026-12-25T06:55:19Z
+crossed success 159808140360 2026-12-25T01:01:34Z
+before success 159772988699 2026-12-24T23:38:57Z
+crossed success 160195072566 2026-12-25T17:01:15Z
+crossed success 160002762426 2026-12-25T08:53:29Z
+before success 159644834380 2026-12-24T19:04:15Z
+crossed success 159965650514 2026-12-25T07:23:53Z
+crossed failure 160222568277 the red of #355, not in the list of the forge above

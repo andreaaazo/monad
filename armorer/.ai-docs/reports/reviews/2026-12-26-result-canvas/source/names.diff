@@ -1,0 +1,16 @@
+diff --git a/armorer/internal/result/words.go b/armorer/internal/result/words.go
+index e88b0e2a..854726f6 100644
+--- a/armorer/internal/result/words.go
++++ b/armorer/internal/result/words.go
+@@ -323,6 +323,11 @@ func (result *Result) checkPhrases() error {
+ 			return refuse(ErrTyped, phrase.field, found[2],
+ 				"say what was measured, with no word that denies or multiplies, and no amount")
+ 		}
++
++		if result.namesIn(phrase.words) {
++			return refuse(ErrTyped, phrase.field, phrase.words,
++				"write what was measured without the names of the things: the reading says both")
++		}
+ 	}
+ 
+ 	return nil

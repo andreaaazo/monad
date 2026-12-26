@@ -1,0 +1,66 @@
+{
+  "pages": [
+    {
+      "layers": [
+        {
+          "covers": [
+            "#menu"
+          ],
+          "name": "menu",
+          "open": [
+            "#opens-menu"
+          ]
+        },
+        {
+          "covers": [
+            "#dialog",
+            "#menu"
+          ],
+          "name": "both",
+          "open": [
+            "#opens-dialog",
+            "#more"
+          ]
+        }
+      ],
+      "name": "known",
+      "path": "known.html",
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        }
+      ]
+    }
+  ],
+  "solutions": {
+    "alike": "fault=alike",
+    "bare-cover": "fault=bare-cover",
+    "blanked": "fault=blanked",
+    "choice-lost": "fault=choice-lost",
+    "clip": "fault=clip",
+    "cut": "fault=cut",
+    "edgeless": "fault=edgeless",
+    "faint": "fault=faint",
+    "focus-lost": "fault=focus-lost",
+    "ground": "fault=ground",
+    "hue": "fault=hue",
+    "line-by-shadow": "fault=line-by-shadow",
+    "moved": "fault=moved",
+    "ringless": "fault=ringless",
+    "shadow": "fault=shadow",
+    "shift": "fault=shift",
+    "slow": "fault=slow",
+    "sound": "",
+    "state-lost": "fault=state-lost",
+    "target": "fault=target",
+    "thin": "fault=thin",
+    "twins": "fault=twins",
+    "unmarked": "fault=unmarked",
+    "words": "fault=words"
+  }
+}

@@ -60,8 +60,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Confirmation
 
-- A test that the installer stops on a placeholder before it asks or erases: none exists
-  yet, it comes with the placeholder.
+- `TestNothingStartsForAHostThatCannotBeInstalled`: the installer reads the host, then stops
+  before any other program, question or change of its files.
 
 ## Critique
 

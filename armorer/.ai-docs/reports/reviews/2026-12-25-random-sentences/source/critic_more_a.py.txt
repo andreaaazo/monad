@@ -1,0 +1,51 @@
+import subprocess,os,re
+S=os.environ['LAB']; C=S+'/critic'
+P=C+'/internal/result/page.go'; D=C+'/internal/result/digits.go'; R=C+'/results/random_test.go'; T=C+'/results/page_test.go'; L=C+'/results/levels_test.go'
+def run(seeds,edits,tail=False):
+    old={}
+    try:
+        for f,a,b in edits:
+            s=open(f).read(); old.setdefault(f,s); assert s.count(a)==1,(a,s.count(a)); open(f,'w').write(s.replace(a,b))
+        out=[]
+        for x in seeds:
+            p=subprocess.run([S+'/gt',C,'-count=1','-timeout','60s','-run','^FuzzEveryWordIsTrue$','./results']+(['-v'] if tail else []),env=dict(os.environ,RESULTS_START=str(x)),capture_output=True,text=True); o=p.stdout+p.stderr
+            if 'build failed' in o: return o[:600]
+            if tail:
+                m=re.search(r'map\[.*\]',o); out.append({k:int(v) for k,v in re.findall(r'(zz[^:]*):(\d+)',m.group(0))})
+            else:
+                f=re.findall(r'page_test|truth_test.go:\d+: (.* at ".*)',o); out.append(('green' if p.returncode==0 else 'RED',len(re.findall(r'^\s+--- FAIL: \S+/',o,re.M)),([y for y in f if y][:1])))
+        return out
+    finally:
+        for f,s in old.items(): open(f,'w').write(s)
+one=[1,900001]
+each=(R,'members{"one": noun, "many": noun + "s"}','members{"one": noun, "many": from.word("runs", "runs", "runs", "results")}')
+mix=(P,'reading.Result.Each.Many + " mix."','reading.Result.Each.One + "s mix."')
+print('baseline',run(range(10000000,10160000,8000),[]))
+print('old each alone',run(one,[each])); print('old each + mix',run(one,[each,mix]))
+z=[1+8000*i for i in range(12)]
+cnt=[(T,'text.wants(" before rounding")','text.wants(" before rounding"); zz("zzbefore")'),
+(T,'if none || text.Unit == "%" {','if none { zz("zzfromnone") }; if none || text.Unit == "%" {'),
+(T,'text.wants("the two " + text.Statistic + "s are equal")','zz("zzequal"); text.wants("the two " + text.Statistic + "s are equal")'),
+(T,'\tcase text.asksShare(&found):','\tcase text.asksShare(&found):\n\t\tzz("zzmisspart")'),
+(T,'text.wants("no result")','zz("zznoresult"); text.wants("no result")'),
+(T,'\tif text.takes("each ") {','\tif text.takes("each ") {\n\t\tzz("zzeach")'),
+(T,'\t\ttext.wants(" Only one " + text.Each.One + " each of "','\t\tzz("zzonlytwo"); text.wants(" Only one " + text.Each.One + " each of "'),
+(T,'\tcase text.Basis != "":\n\t\treturn','\tcase text.Basis != "":\n\t\tzz("zzbasisone")\n\t\treturn'),
+(T,'// Agrees wants','var zz func(string)\n\n// Agrees wants'),
+(T,'\ttally.add(text.form(reading))','\tzl.Lock(); zz = tally.add; f := text.form(reading); zl.Unlock(); tally.add(f)'),
+(T,'\t"strings"\n','\t"strings"\n\t"sync"\n'),
+(T,'var (\n\tendsInFigure','var zl sync.Mutex\n\nvar (\n\tendsInFigure')]
+print('counts',run(z,cnt,True))
+nb=(P,'if under(part, &reading.Result.Rule.Percent.Rat) {','if false && under(part, &reading.Result.Rule.Percent.Rat) {')
+print('never before rounding, 12 starts',run(z,[nb]))
+W='value := reading.written(group)'
+z0=(P,W,W+'\n\t\tif reading.Lead == noVerdict || (reading.Verdicts[reading.Lead].Why != Holds && reading.Verdicts[reading.Lead].Why != TooLittle) {\n\t\t\tvalue = signed(group.Level, 0)\n\t\t}')
+z1=(z0[0],z0[1],z0[2].replace('Level, 0','Level, reading.digits+1'))
+fix=(T,'\t\ttext.says(len(values) == 0 || values[0]','\t\ttext.says(value.Sign() == levelOf(text.Statistic, thing.values()).Sign(), "measured, and it is none")\n\t\ttext.says(text.Digits == nil || value.digits == *text.Digits, "not the digits asked")\n\t\ttext.says(len(values) == 0 || values[0]')
+print('fix alone',run(one,[fix])); print('fix + 0 digits',run(one,[fix,z0])); print('fix + one more',run(one,[fix,z1]))
+fw=(D,'if reading.hides() && !reading.fewer(start) {','if reading.hides() {')
+old=(L,'for digits := whole.fewest(); digits','for digits := whole.places() + 1; digits')
+print('no fewer()',run(one,[fw])); print('no fewer(), old wouldAny',run(one,[fw,old]))
+print('no fewer, start past',run(one,[(D,'!reading.fewer(start)','!reading.fewer(start+1)')]))
+cap=(P,'capital >= 0 && !strings.Contains(text[:capital], " ")','capital >= 0')
+print('cap + "in eMMC"',run(one,[cap,(R,'"eMMC, in", "état, in"','"eMMC, in", "in eMMC, in"')]))

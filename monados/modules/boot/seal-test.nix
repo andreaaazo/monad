@@ -56,14 +56,26 @@ let
       '')
       (pkgs.writeShellScriptBin "sync" ''
         if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
-        if [[ -n ''${SYNCED:-} ]]; then echo "''${!#}" >>"$SYNCED"; fi
+        if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
         exec ${pkgs.coreutils}/bin/sync "$@"
       '')
       (pkgs.writeShellScriptBin "dd" ''
+        if [[ $* == "if=/dev/part-"?" of=/dev/null bs=1M iflag=direct status=none" ]]; then
+          disk=server/''${1##*-}
+          if [[ -e $disk.missed ]]; then mv "$disk.missed" "$disk.read"; fi
+          [[ ! -e $disk.unread ]]
+          exit
+        fi
         if [[ -n ''${BAD:-} && $* == "if=$BAD iflag=nocache count=0 "* ]] && cmp --silent "$BAD" "$TMPDIR/on-disk"; then
           ${lib.getExe flip} "$BAD" 100
         fi
         exec ${pkgs.coreutils}/bin/dd "$@"
+      '')
+      (pkgs.writeShellScriptBin "ls" ''
+        if [[ $* == "-l --recursive -- server/"? && -e ''${!#}.read ]]; then
+          mv "''${!#}.read" "''${!#}/monados/a/grub.cfg.sig"
+        fi
+        exec ${pkgs.coreutils}/bin/ls "$@"
       '')
       (pkgs.writeShellScriptBin "sleep" ''
         echo >>"$TMPDIR/polls"
@@ -85,6 +97,7 @@ let
         efibootmgr = firmware;
         util-linux = twoPartitions;
       };
+      state = "state";
       timeout = 2;
     };
 
@@ -95,7 +108,15 @@ let
 
   mirror = mirrorOf partitions;
 
+  oneDisk = mirrorOf [ "server/0" ];
+
   threeDisks = mirrorOf (partitions ++ [ "server/2" ]);
+
+  hook = import ./hook.nix {
+    inherit lib pkgs;
+    booted = "booted";
+    mirror = pkgs.writeShellScriptBin "mirror" ''echo "$@ is written"'';
+  };
 
   twoPartitions = pkgs.symlinkJoin {
     name = "two-partitions";
@@ -148,18 +169,23 @@ pkgs.runCommand "test-seal"
     nativeBuildInputs = [
       flip
       pkgs.coreutils
+      pkgs.cpio
       pkgs.diffutils
       pkgs.gnugrep
       pkgs.gnupg
       pkgs.grub2_efi
+      pkgs.jq
       pkgs.sbctl
       pkgs.sbsigntool
       pkgs.util-linux
+      pkgs.zstd
     ];
   }
   ''
     set -o errexit -o nounset -o pipefail
-    export HOME=$TMPDIR
+    TMPDIR=$(mktemp --directory --tmpdir=/dev/shm)
+    export TMPDIR HOME=$TMPDIR
+    cd "$TMPDIR"
     first_seal=${seal { timeout = 7; }}/bin/monad-boot-seal
     other_seal=${seal { timeout = 8; }}/bin/monad-boot-seal
     null_seal=${seal { timeout = null; }}/bin/monad-boot-seal
@@ -195,8 +221,9 @@ pkgs.runCommand "test-seal"
       mkdir --parents "$store/k''${n}x-linux" "$store/i''${n}x-initrd"
       grub-mkimage --format=x86_64-efi --output="$store/k''${n}x-linux/bzImage" --prefix="/v$n" normal
       head --bytes=4096 /dev/urandom >"$store/i''${n}x-initrd/initrd"
-      printf '{"org.nixos.bootspec.v1":{"toplevel":"/nix/store/v%s","kernel":"%s","initrd":"%s","init":"/nix/store/v%s/init","kernelParams":["quiet"]}}' \
-        "$n" "$store/k''${n}x-linux/bzImage" "$store/i''${n}x-initrd/initrd" "$n" >"$store/v$n.json"
+      printf '{"org.nixos.bootspec.v1":{"toplevel":"/nix/store/v%s","kernel":"%s","initrd":"%s","init":"/nix/store/v%s/init","kernelParams":["quiet"]},"org.monados.boot.v1":{"guard":"%s","disks":[{"partition":"server/0","device":"/dev/esp-0"},{"partition":"server/1","device":"/dev/esp-1"}]}}' \
+        "$n" "$store/k''${n}x-linux/bzImage" "$store/i''${n}x-initrd/initrd" "$n" "$store/guard-$n" >"$store/v$n.json"
+      echo "guard $n" >"$store/guard-$n"
     }
 
     install_grub() {
@@ -304,7 +331,11 @@ pkgs.runCommand "test-seal"
     first=$TMPDIR/first/esp
     mkdir --parents "$first"
     install_grub "$first" 1 remove
-    seal "$first_seal" "$first" 1
+    SYNCED=$TMPDIR/sealed seal "$first_seal" "$first" 1
+    if [[ $(head --lines=1 "$TMPDIR/sealed") != "--file-system -- $store" ]]; then
+      echo "the seal runs sync $(head --lines=1 "$TMPDIR/sealed") before that of the store" >&2
+      exit 1
+    fi
     expect "$first" 1 "the first version, sealed whole"
     if ! grub-editenv "$first/monados/a/parameters" list | grep --quiet --line-regexp 'timeout=7'; then
       echo "the slot holds no timeout=7, the one of the seal" >&2
@@ -674,6 +705,9 @@ pkgs.runCommand "test-seal"
     roots() {
       find roots -type l -printf '%f:%l ' | sed "s|$store/||g" | tr ' ' '\n' | sort | xargs printf '%s '
     }
+    kept() {
+      sed "s|$store/||" state/kept | tr '\n' ' '
+    }
     starts() {
       local serial slot version
       while read -r serial slot; do
@@ -699,6 +733,14 @@ pkgs.runCommand "test-seal"
     done)"
     equal "the roots" "$(roots)" "0-a:v1 0-b:v2 1-a:v1 1-b:v2 newest-2:v2 "
     equal "the wait of the menu" "$(grub-editenv server/1/monados/b/parameters list | grep '^timeout=')" "timeout=2"
+    equal "a machine that is no server" "$(grep --count rdinit "$first/monados/a/parameters")" "0"
+    equal "the start of the guard" "$(grub-editenv server/1/monados/b/parameters list | grep '^parameters=')" "parameters=init=/nix/store/v2/init quiet rdinit=/monad-guard"
+    cat "$store/i2x-initrd/initrd" "$store/guard-2" | cmp - server/1/monados/b/initrd
+    equal "what the archive of the guard adds" "$(zstd --decompress --stdout ${
+      pkgs.callPackage ./program/archive.nix { }
+    }/initrd | cpio --list --quiet | grep --extended-regexp '^(dev/null|monad-guard)$' | xargs)" "dev/null monad-guard"
+    equal "what the guard lets run" "$(kept)" "v1 v2 "
+    equal "who reads what the guard lets run" "$(stat --format=%a state)" "700"
     equal "where the roots are" "$(${lib.getExe mirror} --help | grep --count 'default: /nix/var/nix/gcroots/monad-boot\.')" "1"
     cp --recursive server roots mirrored
 
@@ -709,10 +751,25 @@ pkgs.runCommand "test-seal"
     done
 
     chmod --recursive a-w "$store"/v?
+    hooked() {
+      local status=0
+      NIXOS_INSTALL_BOOTLOADER=$1 ${lib.getExe hook} "$store/v3" >"$TMPDIR/hook.log" 2>&1 || status=$?
+      echo "$status $(sed "s|$store/||g" "$TMPDIR/hook.log")"
+    }
+    disks
+    for check in "" 0; do
+      equal "a version with nobody to ask, NIXOS_INSTALL_BOOTLOADER='$check'" "$(hooked "$check")" "65 monad-boot-hook: error: nothing was written: the version that started has no monad-boot, which says what the disks may take. To write v3 with no check, type nh os boot --install-bootloader."
+    done
+    mkdir --parents booted/sw/bin
+    printf '#!%s\necho "$@"\nexit 7\n' "$SHELL" >booted/sw/bin/monad-boot
+    chmod u+x booted/sw/bin/monad-boot
+    equal "a version, asked to the one that started" "$(hooked "")" "7 confirm v3"
+    equal "a version nobody may refuse" "$(hooked 1)" "0 v3 is written"
+
     disks
     SYNCED=$TMPDIR/synced mirror 2
     equal "the same version again" "$(slots 0)$(slots 1)" "2:2 1:1 2:2 1:1 "
-    equal "what a switch puts on the disk first" "$(head --lines=1 "$TMPDIR/synced")" "roots"
+    equal "what a switch puts on the disk first" "$(head --lines=1 "$TMPDIR/synced")" "--file-system -- roots"
 
     disks
     touch server/1.unmounted
@@ -723,9 +780,21 @@ pkgs.runCommand "test-seal"
     equal "a disk out" "$(slots 0)$(slots 1)" "3:3 2:2 2:2 1:1 "
     equal "the entries of a disk out" "$(<"$CALLS")" "--bootnum 0002 --delete-bootnum"$'\n'"--bootnum 0003 --delete-bootnum"
     equal "the roots of a disk out" "$(roots)" "0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3 "
+    equal "a disk out, for the guard" "$(tail --lines=1 state/kept)" "$store/v3"
     rm server/1.unmounted
     mirror 4
     equal "the disk back, then a version" "$(slots 0)$(slots 1)" "4:4 3:3 4:4 2:2 "
+
+    disks
+    mkdir server/2 "$store/v5"
+    jq --compact-output '."org.nixos.bootspec.v1".toplevel = $version | ."org.monados.boot.v1".disks += [{partition: "server/2", device: "/dev/esp-2"}]' \
+      --arg version "$store/v5" "$store/v5.json" >"$store/v5/boot.json"
+    mirror 5
+    equal "a disk that the version declares and the writer does not" "$(slots 1)$(slots 2)$(roots)" "3:5 2:2 3:5 0-a:v5 0-b:v2 1-a:v5 1-b:v2 2-a:v5 newest-3:v5 "
+    jq --compact-output 'del(."org.monados.boot.v1".disks)' "$store/v5.json" >"$store/v5/boot.json"
+    mirror 5 70
+    equal "a version that names no disks" "$(said)" "v5/boot.json names no disks"
+    rm --recursive "$store/v5"
 
     mkdir away split late
     disks
@@ -780,8 +849,15 @@ pkgs.runCommand "test-seal"
 
     disks
     touch server/0.unmounted server/1.unmounted
+    rm state/kept
     mirror 3 70
     equal "no disk" "$(slots 0)$(slots 1)" "2:2 1:1 2:2 1:1 "
+    equal "no disk, for the guard" "$(ls state)" ""
+    disks
+    jq --compact-output 'del(."org.monados.boot.v1")' "$store/v3/boot.json" >"$TMPDIR/unguarded.json"
+    status=0
+    "$server_seal" --esp server/0 --bootspec "$TMPDIR/unguarded.json" slot 2>"$TMPDIR/mirror.log" || status=$?
+    equal "a version with no guard" "$status $(slots 0)" "65 2:2 1:1 "
 
     while read -r file wanted; do
       disks
@@ -835,13 +911,20 @@ pkgs.runCommand "test-seal"
     same() {
       equal "$1: what differs from the disk in line" "$(diff <(files 0) <(files 1))" ""
     }
-    waits() {
-      timeout 60 ${lib.getExe mirror} --roots roots --align server/1 >waits 2>&1 &
+    polls() {
       : >"$TMPDIR/polls"
       while kill -0 $! 2>/dev/null && (($(wc --lines <"$TMPDIR/polls") < 3)); do sleep 0.1; done
-      flock --timeout 5 roots true
-      equal "$1: what the disk holds" "$(slots 1) $(<waits)" \
+    }
+
+    waits() {
+      timeout 60 ${lib.getExe mirror} --roots roots --align server/1 >"$TMPDIR/mirror.log" 2>&1 &
+      polls
+      flock roots true
+      equal "$1: what the disk holds" "$(slots 1) $(<"$TMPDIR/mirror.log")" \
         "2:2 1:1  monad-boot-mirror: disk 1 waits until md holds the store whole on it: /proc/mdstat says how far it is"
+    }
+    ends() {
+      wait $! || equal "$1: the exit status" "$?" 0
     }
 
     behind
@@ -867,8 +950,8 @@ pkgs.runCommand "test-seal"
       member "$state" "$slot" "$degraded"
       waits "$what"
       member "$then" none
-      wait $!
-      equal "$what, then $then" "$(slots 1) $(grep --count "waits until" waits)" "4:4 3:3  1"
+      ends "$what, then $then"
+      equal "$what, then $then" "$(slots 1) $(grep --count "waits until" "$TMPDIR/mirror.log")" "4:4 3:3  1"
     done <<'END'
     write_mostly,spare 1 1 in_sync,write_mostly a disk its mirror still writes
     spare none 1 spare a disk its mirror has not begun to write
@@ -880,7 +963,7 @@ pkgs.runCommand "test-seal"
     rm --recursive blocks/md_system/md/dev-dm-1
     waits "a disk out of the mirror"
     member in_sync 1
-    wait $!
+    ends "a disk out of the mirror, then in"
     equal "a disk out of the mirror, then in" "$(slots 1)" "4:4 3:3 "
 
     behind
@@ -890,6 +973,22 @@ pkgs.runCommand "test-seal"
     align 1 70
     equal "a store that md does not hold" "$(slots 1) $(said | head --lines=1)" \
       "2:2 1:1  no md array holds roots, so nothing says which disks hold the store whole"
+    align 0 70
+
+    ENTRIES=$windows
+    : >"$CALLS"
+    ${lib.getExe oneDisk} --roots roots --align server/0
+    equal "the only disk, with no md" "$(slots 0) $(<"$CALLS")" \
+      "4:4 3:3  --create --disk /dev/disk-0 --part 1 --label monadOS 0 --loader \EFI\monados\grubx64.efi"
+
+    behind
+    echo spare >blocks/md_system/md/dev-dm-0/state
+    timeout 60 ${lib.getExe oneDisk} --roots roots --align server/0 >"$TMPDIR/mirror.log" 2>&1 &
+    polls
+    equal "the only disk declared, on a mirror that still writes it" "$(<"$TMPDIR/mirror.log")" \
+      "monad-boot-mirror: disk 0 waits until md holds the store whole on it: /proc/mdstat says how far it is"
+    echo in_sync >blocks/md_system/md/dev-dm-0/state
+    ends "the only disk declared, once its mirror wrote it"
 
     behind
     touch roots.unmounted
@@ -925,7 +1024,7 @@ pkgs.runCommand "test-seal"
     align 1 70
     rm server/0.unmounted
     equal "a damaged version on the only disk" "$(said)" \
-      "disk 1 lacks a whole copy of v4, the last version written, or of the one before, and no mounted partition gave one: switch to a new version"
+      "disk 1 lacks a whole copy of v4, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
 
     disks
     touch server/0.unmounted
@@ -952,7 +1051,7 @@ pkgs.runCommand "test-seal"
     chmod --recursive u+w server/0
     align 1 70
     equal "a switch cut before its first slot" "$(said)" \
-      "disk 1 lacks a whole copy of v1, the last version written, or of the one before, and no mounted partition gave one: switch to a new version"
+      "disk 1 lacks a whole copy of v1, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
 
     behind
     touch server/{0,1}.unmounted
@@ -991,7 +1090,7 @@ pkgs.runCommand "test-seal"
     disks split
     align 1 70
     equal "a version of the other half, of the same serial" "$(slots 1) $(said)" \
-      "3:4 2:2  disk 1 is left alone: server/1 holds v4, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, switch again."
+      "3:4 2:2  disk 1 is left alone: server/1 holds v4, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, type nh os switch --continue-on-activation-failure."
     mirror 1
     align 1
     equal "a version of the other half, then a switch" "$(starts 0) $(starts 1)" "4:1 4:1"
@@ -1036,10 +1135,60 @@ pkgs.runCommand "test-seal"
     cp --recursive server/1 server/0
     align 1 70
     equal "no disk in line" "$(slots 1) $(said)" \
-      "2:2 1:1  disk 1 lacks a whole copy of v4, the last version written, or of the one before, and no mounted partition gave one: switch to a new version"
+      "2:2 1:1  disk 1 lacks a whole copy of v4, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
     rm roots/newest-*
     align 1 70
     equal "no version written" "$(said)" "roots does not say which version was written last: switch to one"
+
+    unread="disk 1 is left alone: server/1 cannot be read, and nothing was written to it. It may hold a version that this system did not write, and a switch would write over it. Check its cable and its port, then restart. If it still does not read, replace the disk."
+    behind
+    touch server/1.unread
+    align 1
+    equal "a disk whose two versions read" "$(slots 1)" "4:4 3:3 "
+    rm server/1/monados/b/grub.cfg.sig
+    files 1 >kept-files
+    align 1 70
+    equal "a disk in line, whose other slot does not read" "$(said) $(files 1 | diff kept-files -)" "$unread "
+    rm server/1.unread
+    align 1
+    equal "a disk in line, whose other slot is damaged" "$(slots 1)" "4:4 3:3 "
+
+    behind
+    touch server/1.unread
+    rm server/1/monados/?/grub.cfg.sig
+    align 1 70
+    equal "an old disk that does not read" "$(slots 1) $(said)" " $unread"
+    rm server/1.unread
+
+    behind
+    member "spare" none 1
+    waits "a disk that reads, before its mirror writes it"
+    rm server/1/monados/b/grub.cfg.sig
+    touch server/1.unread
+    polls
+    equal "a disk that no longer reads while it waits" "$(slots 1) $(grep --count "cannot be read" "$TMPDIR/mirror.log")" "1:1  0"
+    member in_sync 1
+    wait $! || true
+    equal "a disk that no longer reads once its mirror wrote it" "$(slots 1) $(grep --count "cannot be read" "$TMPDIR/mirror.log")" "1:1  1"
+    rm server/1.unread
+
+    behind
+    chmod 0 server/1/monados/b
+    align 1 70
+    chmod 700 server/1/monados/b
+    equal "an old disk with a folder that does not open" "$(slots 1) $(said)" "2:2 1:1  $unread"
+
+    disks split
+    mv server/1/monados/a/grub.cfg.sig server/1.missed
+    align 1 70
+    equal "a version of the other half that is missed once" "$(slots 1) $(foreign)" \
+      "3:4 2:2  disk 1 is left alone: server/1 holds v4"
+    rm server/1/monados/b/grub.cfg.sig
+    touch server/1.unread
+    align 1 70
+    equal "a version of the other half beside a slot that does not read" "$(slots 1) $(foreign)" \
+      "3:4  disk 1 is left alone: server/1 holds v4"
+    rm server/1.unread
 
     behind
     touch server/1.unmounted

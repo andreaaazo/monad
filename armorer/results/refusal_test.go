@@ -103,7 +103,7 @@ func TestReaderTakesEachValueThatTheSchemaLists(t *testing.T) {
 func TestRefusalSaysWhatWhereAndWhatToWrite(t *testing.T) {
 	t.Parallel()
 
-	late := []string{"choice", "count", "names", "rule", "typed"}
+	late := []string{"choice", "count", "names", "rule", "stop", "typed"}
 
 	for _, one := range edits(t, "refused") {
 		content := string(one.content(t))

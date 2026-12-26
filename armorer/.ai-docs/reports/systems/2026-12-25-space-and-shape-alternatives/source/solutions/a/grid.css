@@ -1,0 +1,352 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --widest: 100rem;
+  --margin: clamp(1.125rem, 3.5cqi, 3.5rem);
+  --rail: 13rem;
+  --measure: 38rem;
+  --field-half: 17rem;
+  --dialog-min: 24rem;
+  --dialog-w: 44rem;
+  --dialog-l: 64rem;
+}
+.dialog[data-size="l"]:has(table) {
+  width: min(var(--dialog-l), 100vw - 2 * var(--cover-edge));
+}
+.page {
+  --margin: clamp(1.125rem, 3.5cqi, 3.5rem);
+}
+:is(.text, .notice, .empty, .proof, .field, .entries) > *,
+:is(.help, .aside, figcaption, .opening > p, .part-body > p) {
+  max-width: var(--measure);
+}
+.opening > .t-title {
+  max-width: 52rem;
+}
+.part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--d-head) var(--d-col);
+}
+.part > .part-head {
+  flex: 1 1 var(--rail);
+  min-width: 0;
+}
+.part-body {
+  flex: 999 1 44rem;
+  min-width: min(100%, 44rem);
+}
+.part-body.units {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.part-body.units > .unit {
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+.part-body.units > .unit > :is(h2, h3) {
+  align-self: end;
+}
+.part-body:has(> .group + .group) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--d-block) var(--d-col);
+}
+.part-body:has(> .group + .group) > .group {
+  margin-top: 0;
+}
+.facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  column-gap: var(--d-col);
+}
+.facts > div {
+  grid-template-columns: 9rem minmax(0, 1fr);
+  column-gap: var(--d-col);
+}
+.table-wrap {
+  container: table / inline-size;
+}
+@container table (width < 56rem) {
+  .table-wrap table:has(thead :nth-child(6)) {
+    &,
+    :is(tbody, tfoot, tr, th, td) {
+      display: block;
+    }
+    :is(thead, caption) {
+      display: none;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+      gap: var(--d-subhead) var(--d-cell-x);
+      padding-block: var(--d-subhead);
+    }
+    tr > * {
+      padding: 0;
+      text-align: start;
+    }
+    tr > :empty {
+      display: none;
+    }
+    :is(th, td:first-child:has(> .in)) {
+      grid-column: 1 / -1;
+    }
+    tr:has(> td:first-child > .opt) {
+      td:first-child + td {
+        grid-row: 1;
+        grid-column: 1;
+        margin-inline-start: calc(1em + var(--d-choice-x));
+      }
+      td:first-child {
+        grid-row: 1;
+        grid-column: 1;
+      }
+    }
+    tbody td:not([data-of=""])::before {
+      content: attr(data-of);
+      display: block;
+      color: var(--color-text-secondary);
+    }
+  }
+}
+@container table (width < 34rem) {
+  .table-wrap table:has(thead :nth-child(3)) {
+    &,
+    :is(tbody, tfoot, tr, th, td) {
+      display: block;
+    }
+    :is(thead, caption) {
+      display: none;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+      gap: var(--d-subhead) var(--d-cell-x);
+      padding-block: var(--d-subhead);
+    }
+    tr > * {
+      padding: 0;
+      text-align: start;
+    }
+    tr > :empty {
+      display: none;
+    }
+    :is(th, td:first-child:has(> .in)) {
+      grid-column: 1 / -1;
+    }
+    tr:has(> td:first-child > .opt) {
+      td:first-child + td {
+        grid-row: 1;
+        grid-column: 1;
+        margin-inline-start: calc(1em + var(--d-choice-x));
+      }
+      td:first-child {
+        grid-row: 1;
+        grid-column: 1;
+      }
+    }
+    tbody td:not([data-of=""])::before {
+      content: attr(data-of);
+      display: block;
+      color: var(--color-text-secondary);
+    }
+  }
+}
+@container table (width >= 68rem) {
+  .table-wrap tbody th {
+    min-width: 14.5rem;
+  }
+}
+.tiles.part-body {
+  display: flex;
+  flex-wrap: wrap;
+}
+.tiles > .tile {
+  flex: 1 1 15rem;
+  min-width: min(100%, 15rem);
+}
+.tiles > .tile[data-size="m"] {
+  flex-basis: 30rem;
+  min-width: min(100%, 24rem);
+}
+.tiles > .tile[data-size="l"] {
+  flex-basis: 100%;
+}
+.part:has(> .tiles),
+[data-context="product"] .part:has(> .part-body > .table-wrap) {
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+.part:has(> .tiles) > *,
+[data-context="product"] .part:has(> .part-body > .table-wrap) > * {
+  flex: none;
+}
+@container page (width >= 56rem) {
+  form .group {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    column-gap: var(--d-col);
+  }
+  form .group > :not(.group-head) {
+    grid-column: 2;
+  }
+  form .group > .group-head {
+    grid-row: 1;
+  }
+}
+form .group .fields,
+form .entries,
+form:has(.group) > .acts {
+  max-width: 44rem;
+}
+@container page (width >= 56rem) {
+  form:has(.group) > .acts {
+    margin-inline-start: calc(var(--rail) + var(--d-col));
+  }
+}
+.fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.fields > * {
+  grid-column: 1 / -1;
+}
+.fields > .field:is([data-width="half"], [data-width="short"]) {
+  grid-column: auto;
+}
+.field[data-width="short"] > .in {
+  max-width: 10rem;
+}
+.field > :is(.pair, .table-wrap, .in, .area) {
+  max-width: none;
+}
+.app {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container page (width >= 48rem) {
+  .app {
+    grid-template:
+      "bar bar" auto
+      "nav main" minmax(0, 2fr)
+      "list main" minmax(0, 3fr)
+      "status status" auto / minmax(0, 20rem) minmax(0, 1fr);
+  }
+  .app:has(> .app-side) {
+    grid-template:
+      "bar bar" auto
+      "nav main" minmax(0, 1fr)
+      "list main" minmax(0, 1fr)
+      "list side" minmax(0, 1fr)
+      "status status" auto / minmax(0, 20rem) minmax(0, 1fr);
+  }
+  .app-bar {
+    grid-area: bar;
+  }
+  .app-nav {
+    grid-area: nav;
+  }
+  .app-list {
+    grid-area: list;
+  }
+  .app-main {
+    grid-area: main;
+  }
+  .app-side {
+    grid-area: side;
+  }
+  .app-status {
+    grid-area: status;
+  }
+}
+@container page (width >= 76rem) {
+  .app:has(> .app-side) {
+    grid-template:
+      "bar bar bar" auto
+      "nav main side" minmax(0, 1fr)
+      "list main side" minmax(0, 2fr)
+      "status status status" auto / 21rem minmax(0, 1fr) 20rem;
+  }
+}
+@container page (width >= 96rem) {
+  .app:has(> .app-side) {
+    grid-template:
+      "bar bar bar bar" auto
+      "nav list main side" minmax(0, 1fr)
+      "status status status status" auto / 14rem 22rem minmax(0, 1fr) 24rem;
+  }
+}
+.panel > .group {
+  max-width: 52rem;
+}
+.setting:not([data-width="full"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container page (width >= 40rem) {
+  .setting:not([data-width="full"]) {
+    grid-template-columns: minmax(0, 1fr) fit-content(22rem);
+    column-gap: var(--d-col);
+    align-items: start;
+  }
+  .setting-control:has(> :is(.in, .pair, .choice)) {
+    width: 22rem;
+  }
+  .setting:not([data-width="full"]) > .setting-control {
+    margin-block: calc((1lh - var(--d-control-h)) / 2);
+    justify-self: end;
+  }
+}
+@container page (width >= 56rem) {
+  .beside {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    column-gap: calc(2 * var(--d-col));
+    align-items: start;
+  }
+  .beside > .nav {
+    position: sticky;
+    top: var(--d-near);
+  }
+}
+.opening > .figure {
+  max-width: 44rem;
+}
+.opening .facts,
+.panel .facts {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container page (width >= 56rem) {
+  .beside > :is(.nav, .toc) {
+    position: sticky;
+    top: var(--d-near);
+    max-height: calc(100dvh - 2 * var(--d-near));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .panel > .part {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  .panel > .part > * {
+    flex: none;
+  }
+}
+.part-body.units:has(.t-claim-4) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+.unit:has(> .t-claim-4) {
+  grid-column: 1 / -1;
+}
+@container page (width < 78rem) {
+  .part:has(> .part-body thead tr > :nth-child(6)) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  .part:has(> .part-body thead tr > :nth-child(6)) > * {
+    flex: none;
+  }
+}
+.toc {
+  margin-inline-start: -0.875rem;
+  padding-inline-start: 0.875rem;
+}

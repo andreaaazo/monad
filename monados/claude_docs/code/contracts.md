@@ -21,8 +21,8 @@ which depends on `lib` only.
 ## What the contract holds
 
 - Only what every host has, a server too, so a field here is a field of every machine
-  (the user decided): `name`, `facter`, `recipient`, `stateVersion`, `timeZone` and
-  `role`. Every option has a description, and the submodule is closed: a host file that
+  (the user decided): `name`, `facter`, `placeholder`, `recipient`, `stateVersion`,
+  `timeZone` and `role`. Every option has a description, and the submodule is closed: a host file that
   sets anything else fails ("The option `monad.host.desktop' does not exist", a test).
 - The disks, the person and every other choice of a workstation are settings of its role
   (`claude_docs/code/roles.md`): the server will differ (the user decided for the disks).
@@ -35,12 +35,13 @@ which depends on `lib` only.
   enforces it.
 - `stateVersion` is the release of the first install, so its type refuses one newer than
   `lib.trivial.release` of the pinned nixpkgs (27.05 on 2026-12-18); NixOS checks its
-  format only. It is a type, since home-manager reads the value too, and its own error,
-  without the name of our field, came first (seen once).
+  format only. It is a type, since home-manager reads the value too, and its error came
+  first.
 - `timeZone` is in the contract because it depends on where the machine is, and every
   machine has one, a server too (the user decided). Its type, `UTC` or `Area/City`,
   refuses a name that cannot be a zone (`Zurich`, a test); a well-formed one that does not
   exist is caught when the toplevel is built (`claude_docs/code/core.md`).
+- `placeholder` marks invented data: the installer refuses it (ADR 0079).
 - `role` is an `attrTag` with no variant: each file of `roles/` adds its own
   (`claude_docs/code/roles.md`).
 - `recipient` (ADR 0028): `null` in `tests/default.nix` and `installer/iso/reference.nix`;

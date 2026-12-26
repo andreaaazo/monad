@@ -2,12 +2,19 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  options,
+  ...
+}:
 let
   cfg = config.monad.network;
+
+  wanted = cfg.clients == "anywhere" && options.monad.network.wifi.isDefined;
 in
 {
-  config = lib.mkIf (cfg.enable && cfg.clients == "anywhere") {
+  config = lib.mkIf (cfg.enable && wanted) {
     monad.persistence.directories = [ "/var/lib/iwd" ];
 
     networking.wireless.iwd = {

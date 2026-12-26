@@ -101,7 +101,7 @@ func (result *Result) checkAsked() error {
 
 	if !*result.Rule.Apart {
 		return refuse(ErrChoice, memberRule+"/"+memberApart, "false",
-			"write true: a claim holds only where no value of one end passes one of the other")
+			"write true: a claim holds only where no value of one end reaches one of the other")
 	}
 
 	if result.Claims.Most && len(result.Series) == 1 {

@@ -1,0 +1,27 @@
+"""For each refusal that says write N: does N do, and does any smaller one? Usage: make OUT DATA FILE | read OUT DATA FILE.out"""
+import sys,json,re
+mode,out,data,f=sys.argv[1:5]
+ref={}
+lines=open(data).read().split('\n')
+for l in open(out):
+    p=l.rstrip('\n').split('\t')
+    if p[0].isdigit() and 'JUDGE REFUSED' in p[1]:
+        m=re.search(r'write (\d)$',p[2]); ref[int(p[0])]=int(m[1]) if m else None
+keys=[k for k in sorted(ref) if ref[k] is not None]
+def strip(s): return re.sub(r', ?"digits": ?\d+','',s)
+if mode=='make':
+    with open(f,'w') as g:
+        for k in keys:
+            s=strip(lines[k-1])
+            for d in range(5): g.write(s[:-1]+',"digits":%d}\n'%d)
+else:
+    ok={}
+    for l in open(f):
+        p=l.split('\t')
+        if p[0].isdigit(): n=int(p[0])-1; ok.setdefault(keys[n//5],{})[n%5]='REFUSED' not in p[1]
+    bad=[k for k in keys if not ok[k][ref[k]]]
+    less=[k for k in keys if any(ok[k][d] for d in range(ref[k]))]
+    print(len(keys),'say write N; N does not do in',len(bad),'; a smaller one does in',len(less))
+    typed=[k for k in less if '"digits"' in lines[k-1]]
+    print('of these typed',len(typed),'free',len(less)-len(typed))
+    for k in [k for k in less if k not in typed][:4]+typed[:3]: print(k,'N',ref[k],ok[k],lines[k-1][:420])

@@ -1,0 +1,114 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@layer fixed.type {
+  body,
+  .t-body {
+    font: 400 1.125rem/1.5556 "Inter", sans-serif;
+    letter-spacing: 0;
+  }
+  body {
+    overflow-wrap: break-word;
+    font-synthesis: none;
+    text-size-adjust: none;
+  }
+  .t-title {
+    font: 500 1.875rem/1.2 "Barlow", sans-serif;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  [data-context="product"] .t-title,
+  .t-title[data-context="brand"],
+  [data-context="brand"] .t-title {
+    font-size: 3.625rem;
+    line-height: 1.1034;
+    letter-spacing: -0.03625rem;
+  }
+  .t-heading {
+    font: 500 1.5rem/1.1667 "Barlow", sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .t-claim-2,
+  .t-claim-3,
+  .t-claim-4 {
+    font: 500 3.625rem/1 "Barlow", sans-serif;
+    letter-spacing: -0.03625rem;
+    font-variant-numeric: proportional-nums;
+    text-box: trim-both cap alphabetic;
+  }
+  .t-claim-3 {
+    font-size: 6.125rem;
+    letter-spacing: -0.1225rem;
+  }
+  .t-claim-4 {
+    font-size: 8.625rem;
+    letter-spacing: -0.1725rem;
+  }
+  .t-voice {
+    font: 400 1.5rem/1.5 "Literata", serif;
+  }
+  .t-strong,
+  strong {
+    font-weight: 600;
+  }
+  .t-label,
+  .btn,
+  .item,
+  .tab,
+  .seg-item,
+  .tag,
+  .opt,
+  .state,
+  .error,
+  .field > label,
+  .field > .label,
+  legend,
+  th,
+  dt {
+    font: 500 1.125rem/1.5556 "Inter", sans-serif;
+  }
+  legend.t-heading {
+    font: 500 1.5rem/1.1667 "Barlow", sans-serif;
+  }
+  .t-data,
+  table,
+  .plot,
+  dd,
+  time {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .t-code,
+  code,
+  pre,
+  kbd,
+  samp {
+    font: 400 1.125rem/1.5556 "JetBrains Mono", monospace;
+    font-variant-ligatures: none;
+  }
+  :is(p, li, dd, dt, td, th, label, .t-heading, .item, .row, .btn) > :is(code, kbd, samp) {
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  :is(.top, .nav, .toc, .crumbs, .app-nav, .pager) a,
+  a:is(.btn, .item, .tab, .row) {
+    text-decoration: none;
+  }
+  @media screen and (width < 75rem) {
+    [data-context="product"] .t-title,
+    .t-title[data-context="brand"],
+    [data-context="brand"] .t-title {
+      font-size: 1.875rem;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    .t-claim-3,
+    .t-claim-4 {
+      font-size: 3.625rem;
+      letter-spacing: -0.03625rem;
+    }
+  }
+}

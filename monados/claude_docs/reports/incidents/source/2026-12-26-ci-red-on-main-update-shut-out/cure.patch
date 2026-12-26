@@ -1,0 +1,59 @@
+--- a/monados/modules/boot/vm-test/shut-out.nix
++++ b/monados/modules/boot/vm-test/shut-out.nix
+@@ -28,7 +28,7 @@
+       cable.configuration.systemd.services.cable = {
+         wantedBy = [ "multi-user.target" ];
+         serviceConfig = {
+-          ExecStart = "${lib.getExe' pkgs.iproute2 "ip"} link set eth1 down";
++          ExecStart = "${lib.getExe' pkgs.iproute2 "ip"} link set cable down";
+           Type = "oneshot";
+         };
+       };
+@@ -38,7 +38,7 @@
+       sudo.configuration.users.users.alice.extraGroups = lib.mkForce [ ];
+     };
+ 
+-    virtualisation.vlans = lib.mkForce [ 1 ];
++    virtualisation.interfaces.cable.vlan = 1;
+   };
+ 
+   testScript = lib.mkOverride 40 (
+--- a/monados/modules/boot/vm-test/steps.py
++++ b/monados/modules/boot/vm-test/steps.py
+@@ -863,13 +863,14 @@
+     written = f"{server.second}/bin/switch-to-configuration switch"
+     client.succeed(entry.format(f"systemd-run --wait {written}"))
+     stays(machine, server.second)
++    machine.succeed("ip -4 address show dev cable | grep --quiet 'inet 192'")
+     for fault, why in FAULTS.items():
+         broken = machine.succeed(
+             f"readlink --canonicalize {server.first}/specialisation/{fault}"
+         ).strip()
+         entry = update_whole(machine, client, broken)
+-        said = client.fail(entry.format("id --user") + " 2>&1")
+-        if why not in said:
++        code, said = client.execute(entry.format("id --user") + " 2>&1")
++        if code == 0 or why not in said:
+             message = f"{fault} shuts nobody out as it should: {said}"
+             raise AssertionError(message)
+         goes_back(machine, server, UNWRITTEN.format(broken))
+--- a/monados/tests/nodes.nix
++++ b/monados/tests/nodes.nix
+@@ -48,6 +48,17 @@
+     expected = { };
+   };
+ 
++  testNoServerOfATestNamesACardByItsOrder = {
++    expr = nodesThat (
++      { boot, virtualisation, ... }:
++      lib.elem "module.async_probe=1" boot.kernelParams
++      && lib.any (card: lib.match "eth[0-9]+" card.name != null) (
++        lib.attrValues virtualisation.allInterfaces
++      )
++    );
++    expected = { };
++  };
++
+   testNoMachineOfATestBuildsAnImageOfItsSystem = {
+     expr = nodesThat (
+       { virtualisation, ... }:

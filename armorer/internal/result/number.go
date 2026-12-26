@@ -43,6 +43,11 @@ func exact(numbers []*Number) []*big.Rat {
 	return runs
 }
 
+// InFull writes a number of the rule with all its decimals.
+func inFull(number *big.Rat) string {
+	return written(number, places(number))
+}
+
 // Level gives the one value that stands for the runs.
 func level(statistic string, runs []*big.Rat) *big.Rat {
 	if statistic == mean {

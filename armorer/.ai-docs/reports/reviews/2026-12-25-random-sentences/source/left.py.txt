@@ -1,0 +1,34 @@
+"""Give the faults that the random results miss to the listed cases. left.py <armorer> <trial> <commit> <out>"""
+import importlib.util,pathlib,sys,subprocess,shutil,queue,re,concurrent.futures as cf
+arm,trial=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2]); commit=sys.argv[3]
+src=arm/'.ai-docs/reports/reviews/2026-12-25-implementation-random-sentences/source'
+sp=importlib.util.spec_from_file_location('mine',src/'faults.py'); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+every=m.verdicts.planted(arm)+m.verdicts.faults_of(arm,commit)
+said=(src/'faults.txt').read_text().splitlines()[1:]
+print(len(every),len(said))
+assert len(every)==len(said) and all(s.startswith(f[1]+': ') for f,s in zip(every,said))
+left=[f for f,s in zip(every,said) if s.endswith(': MISSED')]
+print(len(left),'missed by the random results')
+GT=str(pathlib.Path(__file__).parent/'gt')
+q=queue.Queue()
+for w in range(2):
+    d=trial/f'w{w}'; shutil.rmtree(d,ignore_errors=True); shutil.copytree(arm,d,ignore=shutil.ignore_patterns('.*')); q.put(d)
+def run(d,*a):
+    r=subprocess.run([GT,str(d),'-count=1','-timeout','60s',*a],capture_output=True,text=True); o=r.stdout+r.stderr
+    if 'build failed' in o or 'setup failed' in o: return ['BUILD '+o[-300:]]
+    if r.returncode==0: return []
+    return sorted(set(re.findall(r'--- FAIL: (\S+)',o))) or ['RED '+o[-200:]]
+def one(f):
+    name,words,source=f; d=q.get(); p=d/name; right=p.read_text()
+    try:
+        p.write_text(source); a=run(d,'./internal/result'); b=[]
+        if not a: b=run(d,'-run','^Test','./results')
+        return words,a,b
+    finally: p.write_text(right); q.put(d)
+d=q.get(); assert run(d,'./internal/result','./results')==[]; q.put(d)
+with cf.ThreadPoolExecutor(2) as ex, open(sys.argv[4],'w') as out:
+    n={'listed':0,'results':0,'nothing':0}
+    for w,a,b in ex.map(one,left):
+        k='listed' if a else 'results' if b else 'nothing'; n[k]+=1
+        print(k,w,'|',' '.join(a or b)[:260],file=out,flush=True)
+    print(n,file=out,flush=True)

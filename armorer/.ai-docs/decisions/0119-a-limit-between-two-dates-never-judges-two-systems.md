@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Chosen: two systems of monados are judged by runs that lie apart and a difference of 10% at least, and by nothing else. `least` stays in the contract for a study that sets one between two things.
 - Why it wins: on both drivers. The third option asks for numbers that nobody has measured.
-- Details: `.ai-docs/topics/design/data.md`, "The contract".
+- Details: `.ai-docs/topics/design/data/contract.md`.
 
 ## Rejected
 

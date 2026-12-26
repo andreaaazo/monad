@@ -1,0 +1,241 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-context="product">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every control in every state</title>
+<link rel="stylesheet" href="../fixed/fonts.css">
+<link rel="stylesheet" href="../fixed/colour.css">
+<link rel="stylesheet" href="../fixed/reset.css">
+<link rel="stylesheet" href="../fixed/type.css">
+<link rel="stylesheet" href="../fixed/paint.css">
+<link rel="stylesheet" href="../fixed/marks.css">
+<script src="../fixed/signs.js"></script>
+<script src="../fixed/set.js"></script>
+<script src="../fixed/case.js"></script>
+<script src="../layers.js"></script>
+</head>
+<body data-case="controls" data-views="full" data-hold="{&quot;item&quot;: &quot;#more .item&quot;}">
+<p class="example">Fictitious examples, made only to compare rules. Not the design of any product or component: every real design starts from its own problem.</p>
+<div class="page">
+<main>
+<div class="opening">
+<h1 class="t-title">Every control in every state</h1>
+<p>A specimen beside the seven cases: the same markup, held in each state by <code>data-force</code> or by its own attribute.</p>
+</div>
+<section class="part"><div class="part-head"><h2 class="t-heading">What acts</h2></div>
+<div class="part-body">
+<section class="group"><div class="group-head"><h3 class="t-heading">Button</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><button class="btn" type="button"><span class="word">Copy the result</span></button></div>
+<div class="field"><span class="label">hover</span><button class="btn" type="button" data-force="hover"><span class="word">Copy the result</span></button></div>
+<div class="field"><span class="label">pressed</span><button class="btn" type="button" data-force="hover pressed"><span class="word">Copy the result</span></button></div>
+<div class="field"><span class="label">focus</span><button class="btn" type="button" data-force="focus"><span class="word">Copy the result</span></button></div>
+<div class="field"><span class="label">disabled</span><button class="btn" type="button" disabled><span class="word">Copy the result</span></button></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">First button</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><button class="btn first" type="button"><span class="word">Compare the runs</span></button></div>
+<div class="field"><span class="label">hover</span><button class="btn first" type="button" data-force="hover"><span class="word">Compare the runs</span></button></div>
+<div class="field"><span class="label">pressed</span><button class="btn first" type="button" data-force="hover pressed"><span class="word">Compare the runs</span></button></div>
+<div class="field"><span class="label">focus</span><button class="btn first" type="button" data-force="focus"><span class="word">Compare the runs</span></button></div>
+<div class="field"><span class="label">disabled</span><button class="btn first" type="button" disabled><span class="word">Compare the runs</span></button></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Quiet button</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><button class="btn quiet" type="button"><span class="word">Show the log</span></button></div>
+<div class="field"><span class="label">hover</span><button class="btn quiet" type="button" data-force="hover"><span class="word">Show the log</span></button></div>
+<div class="field"><span class="label">pressed</span><button class="btn quiet" type="button" data-force="hover pressed"><span class="word">Show the log</span></button></div>
+<div class="field"><span class="label">focus</span><button class="btn quiet" type="button" data-force="focus"><span class="word">Show the log</span></button></div>
+<div class="field"><span class="label">disabled</span><button class="btn quiet" type="button" disabled><span class="word">Show the log</span></button></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Button that deletes</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><button class="btn danger" type="button"><span class="icon" data-icon="delete" aria-hidden="true"></span><span class="word">Delete 23 results</span></button></div>
+<div class="field"><span class="label">hover</span><button class="btn danger" type="button" data-force="hover"><span class="icon" data-icon="delete" aria-hidden="true"></span><span class="word">Delete 23 results</span></button></div>
+<div class="field"><span class="label">pressed</span><button class="btn danger" type="button" data-force="hover pressed"><span class="icon" data-icon="delete" aria-hidden="true"></span><span class="word">Delete 23 results</span></button></div>
+<div class="field"><span class="label">focus</span><button class="btn danger" type="button" data-force="focus"><span class="icon" data-icon="delete" aria-hidden="true"></span><span class="word">Delete 23 results</span></button></div>
+<div class="field"><span class="label">disabled</span><button class="btn danger" type="button" disabled><span class="icon" data-icon="delete" aria-hidden="true"></span><span class="word">Delete 23 results</span></button></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Button that confirms a deletion</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><button class="btn danger first" type="button"><span class="word">Delete 23 results</span></button></div>
+<div class="field"><span class="label">hover</span><button class="btn danger first" type="button" data-force="hover"><span class="word">Delete 23 results</span></button></div>
+<div class="field"><span class="label">pressed</span><button class="btn danger first" type="button" data-force="hover pressed"><span class="word">Delete 23 results</span></button></div>
+<div class="field"><span class="label">focus</span><button class="btn danger first" type="button" data-force="focus"><span class="word">Delete 23 results</span></button></div>
+<div class="field"><span class="label">disabled</span><button class="btn danger first" type="button" disabled><span class="word">Delete 23 results</span></button></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Button of an icon alone</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><button class="btn icon-only" type="button"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="field"><span class="label">hover</span><button class="btn icon-only" type="button" data-force="hover"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="field"><span class="label">pressed</span><button class="btn icon-only" type="button" data-force="hover pressed"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="field"><span class="label">focus</span><button class="btn icon-only" type="button" data-force="focus"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="field"><span class="label">disabled</span><button class="btn icon-only" type="button" disabled><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+</div></section>
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What is chosen</h2></div>
+<div class="part-body">
+<section class="group"><div class="group-head"><h3 class="t-heading">One of many, not chosen</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><label class="opt"><input class="ring" type="radio" name="ring-not-chosen-at-rest"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">hover</span><label class="opt"><input class="ring" type="radio" name="ring-not-chosen-hover" data-force="hover"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">pressed</span><label class="opt"><input class="ring" type="radio" name="ring-not-chosen-pressed" data-force="hover pressed"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">focus</span><label class="opt"><input class="ring" type="radio" name="ring-not-chosen-focus" data-force="focus"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">disabled</span><label class="opt"><input class="ring" type="radio" name="ring-not-chosen-disabled" disabled><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">in error</span><label class="opt"><input class="ring" type="radio" aria-invalid="true" aria-describedby="ring-not-chosen-error"><span class="word">Keep every sample</span></label><p class="error" id="ring-not-chosen-error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">There is no room for the samples: 209 MiB are free.</span></p></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">One of many, chosen</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><label class="opt"><input class="ring" type="radio" name="ring-chosen-at-rest" checked><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">hover</span><label class="opt"><input class="ring" type="radio" name="ring-chosen-hover" checked data-force="hover"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">pressed</span><label class="opt"><input class="ring" type="radio" name="ring-chosen-pressed" checked data-force="hover pressed"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">focus</span><label class="opt"><input class="ring" type="radio" name="ring-chosen-focus" checked data-force="focus"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">disabled</span><label class="opt"><input class="ring" type="radio" name="ring-chosen-disabled" checked disabled><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">in error</span><label class="opt"><input class="ring" type="radio" aria-invalid="true" aria-describedby="ring-chosen-error" checked><span class="word">Keep every sample</span></label><p class="error" id="ring-chosen-error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">There is no room for the samples: 209 MiB are free.</span></p></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Yes or no, not chosen</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><label class="opt"><input class="tick" type="checkbox"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">hover</span><label class="opt"><input class="tick" type="checkbox" data-force="hover"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">pressed</span><label class="opt"><input class="tick" type="checkbox" data-force="hover pressed"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">focus</span><label class="opt"><input class="tick" type="checkbox" data-force="focus"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">disabled</span><label class="opt"><input class="tick" type="checkbox" disabled><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">in error</span><label class="opt"><input class="tick" type="checkbox" aria-invalid="true" aria-describedby="tick-not-chosen-error"><span class="word">Keep every sample</span></label><p class="error" id="tick-not-chosen-error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">There is no room for the samples: 209 MiB are free.</span></p></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Yes or no, chosen</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><label class="opt"><input class="tick" type="checkbox" checked><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">hover</span><label class="opt"><input class="tick" type="checkbox" checked data-force="hover"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">pressed</span><label class="opt"><input class="tick" type="checkbox" checked data-force="hover pressed"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">focus</span><label class="opt"><input class="tick" type="checkbox" checked data-force="focus"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">disabled</span><label class="opt"><input class="tick" type="checkbox" checked disabled><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">in error</span><label class="opt"><input class="tick" type="checkbox" aria-invalid="true" aria-describedby="tick-chosen-error" checked><span class="word">Keep every sample</span></label><p class="error" id="tick-chosen-error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">There is no room for the samples: 209 MiB are free.</span></p></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">On or off, not chosen</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><label class="opt"><input class="switch" type="checkbox" role="switch"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">hover</span><label class="opt"><input class="switch" type="checkbox" role="switch" data-force="hover"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">pressed</span><label class="opt"><input class="switch" type="checkbox" role="switch" data-force="hover pressed"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">focus</span><label class="opt"><input class="switch" type="checkbox" role="switch" data-force="focus"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">disabled</span><label class="opt"><input class="switch" type="checkbox" role="switch" disabled><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">in error</span><label class="opt"><input class="switch" type="checkbox" role="switch" aria-invalid="true" aria-describedby="switch-not-chosen-error"><span class="word">Keep every sample</span></label><p class="error" id="switch-not-chosen-error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">There is no room for the samples: 209 MiB are free.</span></p></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">On or off, chosen</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><label class="opt"><input class="switch" type="checkbox" role="switch" checked><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">hover</span><label class="opt"><input class="switch" type="checkbox" role="switch" checked data-force="hover"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">pressed</span><label class="opt"><input class="switch" type="checkbox" role="switch" checked data-force="hover pressed"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">focus</span><label class="opt"><input class="switch" type="checkbox" role="switch" checked data-force="focus"><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">disabled</span><label class="opt"><input class="switch" type="checkbox" role="switch" checked disabled><span class="word">Keep every sample</span></label></div>
+<div class="field"><span class="label">in error</span><label class="opt"><input class="switch" type="checkbox" role="switch" aria-invalid="true" aria-describedby="switch-chosen-error" checked><span class="word">Keep every sample</span></label><p class="error" id="switch-chosen-error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">There is no room for the samples: 209 MiB are free.</span></p></div>
+</div></section>
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What is typed</h2></div>
+<div class="part-body">
+<section class="group"><div class="group-head"><h3 class="t-heading">Text field</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><input class="in" aria-label="Host name, at rest" value="atlas"></div>
+<div class="field"><span class="label">hover</span><input class="in" aria-label="Host name, hover" value="atlas" data-force="hover"></div>
+<div class="field"><span class="label">pressed</span><input class="in" aria-label="Host name, pressed" value="atlas" data-force="hover pressed"></div>
+<div class="field"><span class="label">focus</span><input class="in" aria-label="Host name, focus" value="atlas" data-force="focus"></div>
+<div class="field"><span class="label">disabled</span><input class="in" aria-label="Host name, disabled" value="atlas" disabled></div>
+<div class="field"><span class="label">read only</span><input class="in" aria-label="Host name, read only" value="atlas" readonly></div>
+<div class="field"><span class="label">in error</span><input class="in" aria-label="Host name, in error" value="atlas" aria-invalid="true"><p class="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">Another machine is already called “atlas”.</span></p></div>
+<div class="field"><span class="label">in error, read only</span><input class="in" aria-label="Host name, in error, read only" value="atlas" readonly aria-invalid="true"><p class="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">Another machine is already called “atlas”.</span></p></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Text area</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><textarea class="area" rows="3" aria-label="Note, at rest">Rebuilt after the second disk was replaced.</textarea></div>
+<div class="field"><span class="label">hover</span><textarea class="area" rows="3" aria-label="Note, hover" data-force="hover">Rebuilt after the second disk was replaced.</textarea></div>
+<div class="field"><span class="label">pressed</span><textarea class="area" rows="3" aria-label="Note, pressed" data-force="hover pressed">Rebuilt after the second disk was replaced.</textarea></div>
+<div class="field"><span class="label">focus</span><textarea class="area" rows="3" aria-label="Note, focus" data-force="focus">Rebuilt after the second disk was replaced.</textarea></div>
+<div class="field"><span class="label">disabled</span><textarea class="area" rows="3" aria-label="Note, disabled" disabled>Rebuilt after the second disk was replaced.</textarea></div>
+<div class="field"><span class="label">read only</span><textarea class="area" rows="3" aria-label="Note, read only" readonly>Rebuilt after the second disk was replaced.</textarea></div>
+<div class="field"><span class="label">in error</span><textarea class="area" rows="3" aria-label="Note, in error" aria-invalid="true">Rebuilt after the second disk was replaced.</textarea><p class="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">Another machine is already called “atlas”.</span></p></div>
+<div class="field"><span class="label">in error, read only</span><textarea class="area" rows="3" aria-label="Note, in error, read only" readonly aria-invalid="true">Rebuilt after the second disk was replaced.</textarea><p class="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">Another machine is already called “atlas”.</span></p></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Empty text field</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><input class="in" aria-label="Host name, empty, at rest" placeholder="atlas"></div>
+<div class="field"><span class="label">hover</span><input class="in" aria-label="Host name, empty, hover" placeholder="atlas" data-force="hover"></div>
+<div class="field"><span class="label">pressed</span><input class="in" aria-label="Host name, empty, pressed" placeholder="atlas" data-force="hover pressed"></div>
+<div class="field"><span class="label">focus</span><input class="in" aria-label="Host name, empty, focus" placeholder="atlas" data-force="focus"></div>
+<div class="field"><span class="label">disabled</span><input class="in" aria-label="Host name, empty, disabled" placeholder="atlas" disabled></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Choice from a list, native</h3></div>
+<div class="fields">
+<div class="field"><span class="label">at rest</span><span class="choice"><select class="select" aria-label="Role, at rest"><option>Workstation</option><option>Server</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+<div class="field"><span class="label">hover</span><span class="choice"><select class="select" aria-label="Role, hover" data-force="hover"><option>Workstation</option><option>Server</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+<div class="field"><span class="label">pressed</span><span class="choice"><select class="select" aria-label="Role, pressed" data-force="hover pressed"><option>Workstation</option><option>Server</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+<div class="field"><span class="label">focus</span><span class="choice"><select class="select" aria-label="Role, focus" data-force="focus"><option>Workstation</option><option>Server</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+<div class="field"><span class="label">disabled</span><span class="choice"><select class="select" aria-label="Role, disabled" disabled><option>Workstation</option><option>Server</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+<div class="field"><span class="label">in error</span><span class="choice"><select class="select" aria-label="Role, in error" aria-invalid="true"><option>Workstation</option><option>Server</option></select><span class="icon" data-icon="expand" aria-hidden="true"></span></span></div>
+</div></section>
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What comes in sets</h2></div>
+<div class="part-body">
+<section class="group"><div class="group-head"><h3 class="t-heading">A set of choices side by side</h3></div>
+<div class="fields">
+<div class="field"><span class="label">mode</span><div class="seg" role="radiogroup" aria-label="Mode"><label class="seg-item" data-control><input type="radio" name="seg" checked><span class="word">Fast</span></label><label class="seg-item" data-control data-force="hover"><input type="radio" name="seg"><span class="word">Balanced</span></label><label class="seg-item" data-control data-force="hover pressed"><input type="radio" name="seg"><span class="word">Saving</span></label><label class="seg-item" data-control data-force="focus"><input type="radio" name="seg"><span class="word">Quiet</span></label><label class="seg-item" data-control><input type="radio" name="seg"><span class="word">Slow</span></label><label class="seg-item" data-control><input type="radio" name="seg" disabled><span class="word">Off</span></label></div></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Tabs</h3></div>
+<div class="fields">
+<div class="field"><span class="label">parts of a machine</span><div class="tabs" role="tablist" aria-label="Parts of a machine"><button class="tab" type="button" role="tab" aria-selected="true" tabindex="0">Overview</button><button class="tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-force="hover">Disks</button><button class="tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-force="focus">Network</button><button class="tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-force="hover pressed">Keyboard</button><button class="tab" type="button" role="tab" aria-selected="false" tabindex="-1">Start</button><button class="tab" type="button" role="tab" aria-selected="false" tabindex="-1" disabled>Secrets</button></div></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Rows to choose from</h3></div>
+<div class="fields">
+<div class="field"><span class="label">layout</span><ul class="list" role="listbox" aria-label="Layout"><li class="row" role="option" tabindex="-1" aria-selected="false"><span class="word">One NVMe</span></li><li class="row" role="option" tabindex="0" aria-selected="true"><span class="word">Two NVMe, the system</span></li><li class="row" role="option" tabindex="-1" aria-selected="false" data-force="hover"><span class="word">Two NVMe, the fast data</span></li><li class="row" role="option" tabindex="-1" aria-selected="false" data-force="hover pressed"><span class="word">One NVMe and its partner, an HDD</span></li><li class="row" role="option" tabindex="-1" aria-selected="false" data-force="focus"><span class="word">Three HDDs, the large data</span></li><li class="row" role="option" tabindex="0" aria-selected="true" aria-disabled="true"><span class="word">Three HDDs, the large data on RAID5</span></li></ul></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Tags and states</h3></div>
+<div class="fields">
+<div class="field"><span class="label">tags</span><span class="tag">nixpkgs</span> <span class="tag">aarch64</span></div>
+<div class="field"><span class="label">states</span><span class="state" data-state="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">Failed</span></span> <span class="state" data-state="warning"><span class="icon" data-icon="warning" aria-hidden="true"></span><span class="word">Slower</span></span> <span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">Passed</span></span> <span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Queued</span></span></div>
+</div></section>
+<section class="group"><div class="group-head"><h3 class="t-heading">Links</h3></div>
+<div class="fields">
+<div class="field"><span class="label">in a sentence</span><p>The disks are <a href="#">measured in a virtual machine</a>, three times each.</p></div>
+<div class="field"><span class="label">alone</span><a class="link-alone" href="#">Every benchmark</a></div>
+</div></section>
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What says something</h2></div>
+<div class="part-body">
+<div class="notice" data-state="error" role="alert"><span class="state" data-state="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">The disks were not erased.</span></span><p>The second NVMe is still part of an array. Stop the array, then try again.</p></div>
+<div class="notice" data-state="warning"><span class="state" data-state="warning"><span class="icon" data-icon="warning" aria-hidden="true"></span><span class="word">The server restarts when you save.</span></span><p>It asks for its passphrase on the console of its provider.</p></div>
+<div class="notice" data-state="success" role="status"><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">The host was added.</span></span><p>Its files are in <code>hosts/atlas/</code>.</p></div>
+<div class="notice" data-state="info"><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">The first run has nothing to compare with.</span></span></div>
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What covers</h2></div>
+<div class="part-body">
+<p class="acts" id="what-covers"><button class="btn" type="button" popovertarget="more" aria-haspopup="menu"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button><button class="btn" type="button" popovertarget="legend"><span class="word">What the columns say</span></button><button class="btn" type="button" data-tip="tip" aria-describedby="tip"><span class="word">Retry</span></button><button class="btn danger" type="button" commandfor="confirm" command="show-modal"><span class="icon" data-icon="delete" aria-hidden="true"></span><span class="word">Delete 23 results</span></button></p>
+</div></section>
+</main>
+</div>
+<div class="menu" id="more" popover role="menu" aria-label="More" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Copy the result</span><kbd>Ctrl C</kbd></button>
+<button class="item" type="button" role="menuitem" data-force="hover"><span class="word">Copy the command</span></button>
+<button class="item" type="button" role="menuitem" data-force="hover pressed"><span class="word">Copy as a table</span></button>
+<button class="item" type="button" role="menuitem" data-force="focus"><span class="word">Open its page</span></button>
+<button class="item" type="button" role="menuitemcheckbox" aria-checked="true"><span class="word">Show every run</span></button>
+<button class="item" type="button" role="menuitem" aria-disabled="true"><span class="word">Compare with the entry before</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Delete the result</span><kbd>Del</kbd></button>
+</div>
+<div class="popover" id="legend" popover role="dialog" aria-label="What the columns say" data-layer="1">
+<p class="t-strong">Share of one disk</p>
+<p>The speed of the layout as a part of that of one of its disks alone. For a wait or for the processor, less than 100% is better.</p>
+</div>
+<div class="tip" id="tip" popover="manual" role="tooltip" data-layer="1">Runs the three boots again, about 2 minutes</div>
+<div class="veil" data-for="confirm" hidden></div>
+<dialog class="dialog" id="confirm" aria-labelledby="confirm-title" data-layer="1" data-subject="what-covers">
+<div class="dialog-head"><h2 class="t-heading" id="confirm-title">Delete the 23 results of this machine?</h2><button class="btn quiet icon-only" type="button" commandfor="confirm" command="close"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="dialog-body"><p>They cannot be brought back. The pages that show them keep their numbers.</p></div>
+<div class="dialog-foot acts"><button class="btn danger first" type="button" commandfor="confirm" command="close"><span class="word">Delete 23 results</span></button><button class="btn" type="button" commandfor="confirm" command="close"><span class="word">Keep them</span></button></div>
+</dialog>
+</body>
+</html>

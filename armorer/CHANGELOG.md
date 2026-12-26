@@ -100,6 +100,14 @@ released yet.
   each thing. All have their conditions, and all but the answers a unit. Where the kind has them,
   `title` and `words` hold what a slide, a sheet and a cover say of it, and the unit decides which
   words may compare. A title that compares asks for two things, or for a trend that claims a change.
+  Before its two words it names only the thing that the difference is of, and after them only the
+  first, beside that one: a title that names a thing elsewhere is refused, and so is one that
+  compares with a thing before the two, as after unlike or compared with, and one with a word of a
+  closed list that denies or multiplies them, as not, hardly or times, or that gives an amount, as a
+  third. No phrase takes one either, nor the name of a thing, and each of those of `words` starts
+  with the word that the data chooses. A number of times, as x or tenfold, is no unit.
+  A text that ends a sentence, as a condition or a reason, has no full stop of its own, and neither
+  has a phrase. A slide and a sheet say the `basis` of a run, as a page does.
   Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the four faces
   and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper

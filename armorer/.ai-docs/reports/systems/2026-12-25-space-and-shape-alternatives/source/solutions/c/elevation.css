@@ -1,0 +1,36 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --cover-gap: 0.875rem;
+  --cover-edge: 1.125rem;
+  --cover-blanks: 1;
+  --dialog-at: subject;
+  --dialog-edge: 1.75rem;
+}
+:is(.menu, .popover, .dialog, .tip, .window) {
+  --e: 2px;
+  background-color: var(--color-surface-page);
+}
+html:has(.dialog:modal) :is(.page, .page [data-context], .app, .window) {
+  --color-text-primary: var(--color-text-disabled);
+  --color-text-secondary: var(--color-text-disabled);
+  --color-text-display: var(--color-text-disabled);
+  --color-text-placeholder: var(--color-text-disabled);
+  --color-state-error: var(--color-text-disabled);
+  --color-state-warning: var(--color-text-disabled);
+  --color-state-success: var(--color-text-disabled);
+  --color-mark-node: var(--color-text-disabled);
+  --color-mark-ring: var(--color-text-disabled);
+  --color-action-primary: var(--color-text-disabled);
+  --color-surface-raised: transparent;
+  color: var(--color-text-disabled);
+}
+html:has(.dialog:modal) :is(.page, .app, .window) :is(.btn, .in, .select, .area, .search, .tick, .ring:not(:checked), .switch, .seg-item) {
+  --e-style: dashed;
+  --edge: var(--color-border-control);
+  background-color: transparent;
+  color: var(--color-text-disabled);
+}
+html:has(.dialog:modal) :is(.page, .app, .window) :is(.tick, .switch)::before {
+  border-color: var(--color-text-disabled);
+}

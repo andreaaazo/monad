@@ -151,9 +151,9 @@ A change reaches the machines through three workflows:
 1. **CI**: every pull request, about 4 minutes, or about 15 when it changes a slice with
    tests in virtual machines, or nixpkgs: it then runs those tests. Only its `Gate` can
    block a merge.
-2. **monadOS**: after a merge, about 45 minutes. In virtual machines it tests the slices,
-   the hosts and an installation from the ISO, and runs the benchmarks. Nothing is
-   published unless `monadOS Gate` is green.
+2. **monadOS**: after a merge, about 45 minutes, up to 85 when `disks-server` measures a
+   loss again. In virtual machines it tests the slices, the hosts and an installation from
+   the ISO, and runs the benchmarks. Nothing is published unless `monadOS Gate` is green.
 3. **monadOS Release**: a few minutes, no test. It publishes the last commit of `main`
    green in CI and monadOS, with no file, and moves `stable` there. It runs again on
    Monday, for a skipped Sunday or a commit green since.
@@ -177,15 +177,24 @@ fails, its **Alert** job opens an issue labelled `red` that names the failed job
 comments on the open one. The next green run there closes it, and so does the end of its
 pull request. A red Alert says which issue it left open, and never holds `stable`.
 
+On `main` the issue also names the merges that can have broken each test, the first one
+first. A test that failed with no merge changing it is intermittent: it has an issue of its
+own, commented at each failure, that a green run does not close. Close it from the pull
+request of its cure, with `Closes #<number>`.
+
 **Settings** compares the settings on GitHub with
 [`.github/settings.json`](.github/settings.json). Its token only reads, so it skips the
 Actions policies, the bypass lists of the rulesets and the merge settings:
 `task settings:check`, logged in as the owner, compares them too.
 
 A benchmark with a new entry in its history opens a pull request with it, even when
-another is red; its table is always in the summary of its run. These pull requests, and
-those of Renovate, merge by themselves once `Gate` passes. After each merge of its own
-Renovate starts again and updates the others; after any other merge its run is skipped.
+another is red. These pull requests, and those of Renovate, merge by themselves once
+`Gate` passes. After each merge of its own Renovate starts again and updates the others;
+after any other merge its run is skipped.
+
+The table of a benchmark is in the summary of its run, or in the log when it is red. Its
+samples stay 90 days in the artifact `<name>-run-<attempt>` of that run: `run.json`, or
+`run.json.red` when it is red; one that stops before its last measure leaves none.
 
 <!-- map: ci -->
 
@@ -196,7 +205,8 @@ flowchart TD
         ci_check["Checks<br/>task check"]
         ci_commits["Commits<br/>task lint:commits<br/>task lint:title<br/>task history:check"]
         ci_gate["Gate"]
-        ci_list["List the slices<br/>task test:slice"]
+        ci_hosts["VM (hosts)<br/>task test:host"]
+        ci_list["List the hosts and the slices<br/>task test:changed"]
         ci_lock["Lockfiles<br/>task lock:check"]
         ci_slices["VM (slices)<br/>task test:slice"]
         ci_test["Test<br/>task test:unit"]
@@ -206,10 +216,12 @@ flowchart TD
     pr --> ci_commits
     ci_check --> ci_gate
     ci_commits --> ci_gate
+    ci_hosts --> ci_gate
     ci_list --> ci_gate
     ci_lock --> ci_gate
     ci_slices --> ci_gate
     ci_test --> ci_gate
+    ci_list --> ci_hosts
     pr --> ci_list
     pr --> ci_lock
     ci_list --> ci_slices
@@ -311,18 +323,21 @@ for monadOS to be green, then start monadOS Release from the Actions tab.
 ## When a Check Fails
 
 A job fails where its task fails: run that task locally. A job that holds a key only CI
-has shows the cause in its log. Read the message first: many say what to do. VM (slices)
-and the jobs of monadOS need KVM; those of monadOS run after the merge, so their fix is a
-new pull request. After a fix outside the repository, press "Re-run failed jobs". Each job
-but the gates and the alerts needs a row here, or `task check` fails.
+has shows the cause in its log. Read the message first: many say what to do. VM (hosts),
+VM (slices) and the jobs of monadOS need KVM; those of monadOS run after the merge, so
+their fix is a new pull request. The summary of a CI run on `main` names the merges that a
+red covers. After a fix outside the repository, press "Re-run failed jobs"; also when the
+checkout is what failed, with "Operation too slow": GitHub sent nothing three times. Each
+job but the gates and the alerts needs a row here, or `task check` fails.
 
 | CI job | Run | Usual fix |
 | --- | --- | --- |
-| Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file |
+| Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file. `out of memory`, or a memory budget: a limit in `monados/scripts/flake/check` |
 | Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub. "Lost, changed or moved": "A Result That Cannot Merge", below |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names |
-| List the slices, in the CI workflow | `task test:slice -- --list --since origin/main` in `monados/` | the flake does not evaluate: `task check` says where. "at commit": the error above says what `main` lacks |
+| List the hosts and the slices, in the CI workflow | `task test:changed -- origin/main` in `monados/` | the flake does not evaluate: `task check` says where. nix killed: the memory of the runner ran out, so lower `GROUP_SIZE` in `monados/scripts/test/changed` |
+| VM (hosts), in the CI workflow | `task test:host -- <host>` in `monados/`, with the host in the name of the job | the message names each failed check; an install that stopped prints its log |
 | VM (slices), in the CI workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |
 | List the slices, in the monadOS workflow | `task test:slice -- --list` in `monados/` | the flake does not evaluate: `task check` says where |
 | VM (slices), in the monadOS workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |

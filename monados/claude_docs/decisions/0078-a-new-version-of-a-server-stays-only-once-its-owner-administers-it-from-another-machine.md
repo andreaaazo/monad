@@ -66,7 +66,7 @@ The user starts each update: `system.autoUpgrade` is rejected.
 
 ## Confirmation
 
-- The tests of S8: none exists yet.
+- `update-shut-out`; none yet for a restart.
 
 ## Critique
 

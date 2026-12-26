@@ -4,6 +4,7 @@
 
 import re
 import shutil
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -34,7 +35,28 @@ BIOS_ONLY = frozenset({"vbe"})
 
 SIGNATURE = -1
 
+QUERY = "Starting password query on /dev/ttyS0"
+STICK_IMAGE = "empty2.qcow2"
+PERSON, TYPED = "alice", "trial"
+PERSISTED = (
+    "mkdir --parents --mode=0700 /persist/keys /persist/passwords",
+    f"mkpasswd {TYPED} >/persist/passwords/{PERSON}",
+    "ssh-keygen -qt ed25519 -N '' -C '' -f /persist/keys/ssh_host_ed25519_key",
+)
+SSH = (
+    "ssh -n -F none -o BatchMode=yes -o ConnectTimeout=3 -o IdentitiesOnly=yes"
+    " -o StrictHostKeyChecking=no -i /etc/key"
+)
+
+WRITES = "NIXOS_INSTALL_BOOTLOADER=1 {}/bin/switch-to-configuration boot"
 PROFILE = "/nix/var/nix/profiles/system"
+HUNG = "a switch did not end"
+UNWRITTEN = "{} runs, and no switch wrote it on a disk"
+FAULTS = {
+    "cable": "Connection timed out",
+    "key": "Permission denied (publickey)",
+    "sudo": "sudo must be owned by uid 0",
+}
 
 
 @dataclass(frozen=True)
@@ -331,7 +353,9 @@ def main(installer: QemuMachine, monados: QemuMachine, boot: Boot) -> None:
         run(monados, boot, mode, variables, keys)
 
 
-def install_server(installer: QemuMachine, server: Server) -> tuple[Path, str]:
+def install_server(
+    installer: QemuMachine, server: Server, *prepared: str
+) -> tuple[Path, str]:
     installer.start()
     installer.wait_for_unit("multi-user.target")
     installer.succeed(
@@ -356,9 +380,7 @@ def install_server(installer: QemuMachine, server: Server) -> tuple[Path, str]:
             message = f"the disk of {partition} has partitions at {starts}"
             raise AssertionError(message)
     keys = make_keys(installer, server)
-    installer.succeed(
-        f"{server.first}/bin/switch-to-configuration boot", "sync"
-    )
+    installer.succeed(*prepared, WRITES.format(server.first), "sync")
     installer.shutdown()
     return keys, RECOVERY.findall(said)[0]
 
@@ -399,13 +421,17 @@ def damage(machine: QemuMachine, server: Server, disk: int) -> None:
     machine.succeed(f"echo X >>{slot_of(server, disk, server.second)}/initrd")
 
 
-def in_line(machine: QemuMachine, server: Server, disk: int) -> None:
-    for n in range(len(server.partitions)):
+def aligned(machine: QemuMachine, *disks: int) -> None:
+    for n in disks:
         machine.wait_until_succeeds(
             f"journalctl --boot --quiet --unit monad-boot-align-{n} --grep"
             " 'Deactivated successfully'",
             timeout=60,
         )
+
+
+def in_line(machine: QemuMachine, server: Server, disk: int) -> None:
+    aligned(machine, *range(len(server.partitions)))
     for version in (server.first, server.second):
         machine.succeed(
             f"slot={slot_of(server, disk, version)};"
@@ -414,12 +440,8 @@ def in_line(machine: QemuMachine, server: Server, disk: int) -> None:
     entries(machine, server, "0", "1")
 
 
-def whole(machine: QemuMachine, disk: int) -> None:
+def whole(machine: QemuMachine) -> None:
     state = "/sys/block/md_system/md"
-    machine.succeed(
-        "mdadm /dev/md/system --re-add"
-        f" /dev/mapper/integrity-system-{disk} || true"
-    )
     machine.wait_until_succeeds(
         f"grep -qx 0 {state}/degraded && grep -qx idle {state}/sync_action",
         timeout=120,
@@ -432,9 +454,7 @@ def update_with_a_dead_disk(machine: QemuMachine, server: Server) -> None:
         "echo 1 > /sys/block/$(basename $(realpath"
         " /dev/disk/by-id/virtio-a))/device/../remove",
     )
-    said = machine.succeed(
-        f"{server.second}/bin/switch-to-configuration boot 2>&1"
-    )
+    said = machine.succeed(WRITES.format(server.second) + " 2>&1")
     if "disk 0 is left out: /dev/" not in said or "disk 1 is left" in said:
         message = f"the update names no disk, or the wrong one: {said}"
         raise AssertionError(message)
@@ -477,7 +497,7 @@ def update_without_a_disk(
     if max(map(int, waits)) != server.wait:
         message = f"the menu waits {waits} s, not those of the newest version"
         raise AssertionError(message)
-    mounted(machine, newest)
+    aligned(machine, 1)
     entry = re.findall(
         r"^Boot(.{4})[* ] monadOS",
         machine.succeed(server.efibootmgr),
@@ -494,7 +514,7 @@ def update_without_a_disk(
 def old_disk_back(machine: QemuMachine, server: Server) -> None:
     start(machine)
     expect(machine, server, ("second", True), "started by the old disk")
-    whole(machine, 0)
+    whole(machine)
     in_line(machine, server, 0)
     machine.shutdown()
     (machine.state_dir / DISKS[1]).unlink()
@@ -510,13 +530,19 @@ def blank_disk_back(
     machine.wait_until_succeeds("test -e /dev/mapper/fast-0", timeout=60)
     machine.succeed(
         f"echo {recovery} | script --quiet --return --command"
-        f" 'monad-disks replace {disk}dead {disk}b' /dev/null || test $? -eq 3",
-        f"systemctl start $(systemd-escape --path --suffix=mount {blank})",
+        f" 'monad-disks replace {disk}dead {disk}b' /dev/null || test $? -eq 3"
     )
     in_line(machine, server, 1)
     machine.succeed(f"rm --recursive {old}/EFI")
     damage(machine, server, 0)
     machine.shutdown()
+    (machine.state_dir / DISKS[0]).rename(aside := machine.state_dir / "aside")
+    shutil.copyfile(machine.state_dir / DISKS[1], machine.state_dir / "new")
+    start(machine)
+    expect(machine, server, ("second", True), "the blank disk, alone")
+    machine.crash()
+    aside.replace(machine.state_dir / DISKS[0])
+    (machine.state_dir / "new").replace(machine.state_dir / DISKS[1])
     start(machine)
     expect(machine, server, ("second", True), "started by the blank disk")
     mounted(machine, old, blank)
@@ -535,9 +561,9 @@ def blank_disk_back(
     machine.shutdown()
 
 
-def servers(
+def installed(
     installer: QemuMachine, machine: QemuMachine, server: Server
-) -> None:
+) -> tuple[Path, str]:
     keys, recovery = install_server(installer, server)
     keep(installer.state_dir, machine.state_dir)
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
@@ -545,12 +571,309 @@ def servers(
     secure_boot(machine, "on")
     expect(machine, server, ("first", True), "a server just installed")
     mounted(machine, *server.partitions)
+    aligned(machine, *range(len(server.partitions)))
     machine.succeed(f"{server.first}/bin/switch-to-configuration boot")
     entries(machine, server, "0", "1")
     machine.shutdown()
     kept = machine.state_dir / "kept"
     keep(machine.state_dir, kept)
+    return kept, recovery
+
+
+def alone(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:
+    kept, _ = installed(installer, machine, server)
     start_from_each_disk(machine, server, kept)
+
+
+def servers(
+    installer: QemuMachine, machine: QemuMachine, server: Server
+) -> None:
+    kept, recovery = installed(installer, machine, server)
     update_without_a_disk(machine, server, kept)
     old_disk_back(machine, server)
     blank_disk_back(machine, server, recovery)
+
+
+def typed_by_hand(machine: QemuMachine, server: Server, recovery: str) -> None:
+    stick = machine.state_dir / STICK_IMAGE
+    stick.rename(aside := machine.state_dir / "aside")
+    machine.start()
+    for typed in (*("wrong",) * 4, recovery):
+        machine.wait_for_console_text(QUERY, timeout=60)
+        machine.send_console(f"{typed}\n")
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("first", True), "the right passphrase, the fifth")
+    machine.shutdown()
+    aside.replace(stick)
+
+
+def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    machine.succeed(WRITES.format(server.second), "sync")
+    machine.execute("echo c >/proc/sysrq-trigger", check_output=False)
+    machine.wait_for_console_text("end Kernel panic", timeout=60)
+    machine.crash()
+    start(machine)
+    expect(machine, server, ("second", True), "after a panic")
+    for fault in ("Dependency failed for /gone", "broken.service: Failed with"):
+        machine.wait_until_succeeds(
+            f"journalctl --boot --quiet --grep '{fault}'", timeout=60
+        )
+    machine.shutdown()
+
+
+def enter(machine: QemuMachine, client: QemuMachine) -> str:
+    address = machine.wait_until_succeeds(
+        "ip -4 -brief address show scope global | grep --only-matching"
+        " '192[^/]*'",
+        timeout=60,
+    ).strip()
+    entry = (
+        f"{SSH} {PERSON}@{address} 'echo {TYPED} | sudo --stdin --prompt= {{}}'"
+    )
+    client.wait_until_succeeds(
+        entry.format("id --user") + " | grep -qx 0", timeout=60
+    )
+    return entry
+
+
+def reach(machine: QemuMachine, client: QemuMachine, server: Server) -> None:
+    client.start()
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("second", True), "on other parts")
+    machine.succeed(
+        "journalctl --boot --dmesg --quiet --grep"
+        " 'md_system: active with 2 out of 2 mirrors'"
+    )
+    mounted(machine, *server.partitions)
+    machine.wait_until_succeeds(
+        "findmnt --mountpoint /persist/fast", timeout=60
+    )
+    enter(machine, client)
+
+
+def stopped(machine: QemuMachine, failed: str) -> str:
+    before = len(machine.get_console_log())
+    machine.reboot()
+    machine.wait_for_console_text("a monadOS with another number", timeout=90)
+    machine.wait_for_console_text("Startup finished", timeout=60)
+    said = machine.get_console_log()[before:]
+    if not re.search(rf"{failed} +loaded +failed", said) or "sysrq" in said:
+        message = f"a start that stops without {failed}: {said}"
+        raise AssertionError(message)
+    return said
+
+
+def stop_and_choose(machine: QemuMachine, server: Server) -> None:
+    lost = Path(server.second).name
+    machine.succeed(f"mknod /nix/.rw-store/upper/{lost} c 0 0", "sync")
+    missing = stopped(machine, "initrd-find-nixos-closure.service")
+    machine.reboot()
+    machine.wait_for_console_text("GNU GRUB", timeout=60)
+    for key in ("down", "down", "ret"):
+        machine.send_key(key)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("first", True), "another number, chosen")
+    machine.succeed(
+        "mount --mkdir --options subvolid=5 /dev/mapper/system /run/top",
+        "mv /run/top/@nix /run/top/@gone",
+        "sync",
+    )
+    unmounted = stopped(machine, "sysroot-nix.mount")
+    blamed = "disks it opened: "
+    if blamed + server.second not in missing or blamed in unmounted:
+        message = "the version is blamed when it is there, or the reverse"
+        raise AssertionError(message)
+    machine.send_key("alt-sysrq-c")
+    machine.wait_for_console_text("end Kernel panic", timeout=60)
+    machine.crash()
+
+
+def restart_before_the_unlock(machine: QemuMachine) -> None:
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    machine.succeed("dd if=/dev/zero of=/dev/md/system bs=1M count=16", "sync")
+    machine.reboot()
+    for said in ("sysrq: Trigger a crash", "GNU GRUB"):
+        machine.wait_for_console_text(said, timeout=90)
+    machine.crash()
+
+
+def parts(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    changed: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+) -> None:
+    keys, recovery = install_server(installer, server, *PERSISTED)
+    for one in (machine, changed):
+        shutil.copyfile(keys / Path(ENROLLED).name, one.efi_vars_path)
+    keep(installer.state_dir, machine.state_dir)
+    typed_by_hand(machine, server, recovery)
+    panic_and_stay_off(machine, server)
+    keep(machine.state_dir, changed.state_dir)
+    reach(changed, client, server)
+    stop_and_choose(changed, server)
+    restart_before_the_unlock(machine)
+
+
+def switch(machine: QemuMachine, version: str, *actions: str) -> None:
+    for action in actions:
+        machine.succeed(f"{version}/bin/switch-to-configuration {action}")
+
+
+def refused(machine: QemuMachine, version: str, why: str) -> None:
+    said = machine.fail(f"{version}/bin/switch-to-configuration switch 2>&1")
+    if f"nothing was written: {why}" not in said:
+        message = f"{version} is refused for another reason: {said}"
+        raise AssertionError(message)
+
+
+def stays(machine: QemuMachine, version: str) -> None:
+    starts = machine.get_console_log().count("GNU GRUB")
+    time.sleep(80)
+    if machine.get_console_log().count("GNU GRUB") != starts:
+        message = f"the server restarted, with {version} to keep"
+        raise AssertionError(message)
+
+
+def warned(machine: QemuMachine, why: str) -> None:
+    machine.wait_for_console_text(
+        re.escape(f"{why} in 1m0s: the server restarts into the newest"),
+        timeout=90,
+    )
+    machine.connected = False
+
+
+def goes_back(machine: QemuMachine, server: Server, why: str) -> None:
+    warned(machine, why)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, ("second", True), why)
+    journal = "journalctl --quiet --identifier=monad-guard"
+    machine.succeed(
+        f"{journal} --boot=-1 --grep '{why} in 1m0s'",
+        f"{journal} --boot --grep 'started {server.second} and stays on it'",
+    )
+
+
+def starts(
+    machine: QemuMachine, server: Server, version: str, moment: str
+) -> None:
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, (version, True), moment)
+
+
+def first_started(
+    installer: QemuMachine, machine: QemuMachine, server: Server
+) -> str:
+    keys, _ = install_server(installer, server)
+    keep(installer.state_dir, machine.state_dir)
+    shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
+    starts(machine, server, "first", "a server just installed")
+    return machine.succeed(
+        f"readlink --canonicalize {server.first}/specialisation/third"
+    ).strip()
+
+
+def running(
+    installer: QemuMachine, machine: QemuMachine, server: Server
+) -> None:
+    third = first_started(installer, machine, server)
+    refused(machine, server.second, f"{server.first} runs, not")
+    machine.succeed(
+        f"test $(readlink /run/current-system) = {server.first}",
+        "test ! -e /run/monad-boot/kept",
+    )
+    switch(machine, server.second, "test")
+    machine.succeed(WRITES.format(server.second))
+    stays(machine, server.second)
+
+    machine.succeed("touch /persist/fault")
+    switch(machine, third, "test")
+    goes_back(machine, server, UNWRITTEN.format(third))
+    machine.succeed("test -e /persist/stopped", "systemctl is-failed broken")
+    stays(machine, server.second)
+
+    machine.succeed("rm /persist/fault", "pkill --full @monad-guard")
+    switch(machine, server.first, "test")
+    refused(machine, server.first, "the guard of the start does not run")
+    switch(machine, third, "test")
+    machine.crash()
+    starts(machine, server, "second", "the power cut in a test")
+
+
+def hung(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:
+    third = first_started(installer, machine, server)
+    switch(machine, server.second, "test")
+    machine.succeed(WRITES.format(server.second))
+    machine.shutdown()
+    starts(machine, server, "second", "a version just written")
+
+    machine.succeed(
+        f"systemd-run {third}/bin/switch-to-configuration test",
+        "until [ $(systemctl is-active slow) = activating ]; do sleep .1; done",
+        "pkill --signal STOP --full switch-to-configuration",
+    )
+    goes_back(machine, server, HUNG)
+
+    lost = Path(server.second).name
+    machine.succeed(f"mknod /nix/.rw-store/upper/{lost} c 0 0", "sync")
+    switch(machine, server.first, "test")
+    warned(machine, UNWRITTEN.format(server.first))
+    machine.wait_for_console_text("a monadOS with another number", timeout=90)
+    stays(machine, server.second)
+    machine.crash()
+
+
+def update_whole(
+    machine: QemuMachine, client: QemuMachine, version: str
+) -> str:
+    entry = enter(machine, client)
+    switch = f"{version}/bin/switch-to-configuration"
+    seen = f"tail -n 1 /run/monad-boot/guard | grep --quiet {version}"
+    whole = (
+        f'systemd-run --wait sh -lc "{switch} test;'
+        f' until {seen}; do sleep 0.1; done; {switch} boot"'
+    )
+    client.succeed(f"{entry.format(whole)} >/dev/null 2>&1 &")
+    machine.wait_until_succeeds(
+        "journalctl --boot --quiet --grep"
+        f" 'nobody entered from another machine since {version} runs'",
+        timeout=60,
+    )
+    return entry
+
+
+def shut_out(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+) -> None:
+    keys, _ = install_server(installer, server, *PERSISTED)
+    keep(installer.state_dir, machine.state_dir)
+    shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
+    client.start()
+    machine.start(allow_reboot=True)
+    machine.wait_until_succeeds(
+        "ip -4 address show dev cable | grep --quiet 'inet 192'", timeout=60
+    )
+    entry = update_whole(machine, client, server.second)
+    written = f"{server.second}/bin/switch-to-configuration switch"
+    client.succeed(entry.format(f"systemd-run --wait {written}"))
+    stays(machine, server.second)
+    for fault, why in FAULTS.items():
+        broken = machine.succeed(
+            f"readlink --canonicalize {server.first}/specialisation/{fault}"
+        ).strip()
+        entry = update_whole(machine, client, broken)
+        code, said = client.execute(entry.format("id --user") + " 2>&1")
+        if code == 0 or why not in said:
+            message = f"{fault} shuts nobody out as it should: {said}"
+            raise AssertionError(message)
+        goes_back(machine, server, UNWRITTEN.format(broken))
+    enter(machine, client)

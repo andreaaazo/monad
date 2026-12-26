@@ -1,0 +1,593 @@
+diff --git armorer/internal/result/canvas.go armorer/internal/result/canvas.go
+--- armorer/internal/result/canvas.go
++++ armorer/internal/result/canvas.go
+@@ -5,7 +5,10 @@
+ //nolint:maintidx,wrapcheck // Checks stay linear; every error here already wraps a refusal.
+ package result
+ 
+-import "errors"
++import (
++	"errors"
++	"strings"
++)
+ 
+ // The refusals of a piece that a result cannot fill.
+ var (
+@@ -74,21 +77,55 @@ func (reading *Reading) image() ([]Piece, error) {
+ 		claim += "not clear, "
+ 	}
+ 
+-	claim += verdict.Short
++	if reading.judged() {
++		claim += verdict.Short
++	} else {
++		claim += reading.notCompared()
++	}
+ 
+-	compares := verdict.Why == Holds || verdict.Why == Mixed || verdict.Why == TooLittle
+-	if compares && len(reading.Groups) > twoThings {
+-		claim += with + reading.Groups[reading.Lead+1].Thing.says()
++	if reading.judged() && len(reading.Groups) > twoThings {
++		claim += with + reading.Groups[reading.Lead+1].Thing.typed()
+ 	}
+ 
+-	foot := reading.under(reading.countAlone())
++	foot := reading.under(reading.countAlone(), reading.Groups[0].Thing.typed())
+ 	if limits := reading.Result.limits(); limits != "" {
+-		foot += stop + reading.Result.opens(limits)
++		foot = strings.TrimSuffix(foot, ".") + stop + reading.Result.opens(limits)
+ 	}
+ 
+ 	return []Piece{{Claim: claim, Proof: []string{foot}, Label: reading.labels()}}, nil
+ }
+ 
++// NotCompared says of which things there is no result, or else only one run, as a row names them.
++func (reading *Reading) notCompared() string {
++	gone, alone := make([]string, 0), make([]string, 0)
++
++	for index := range reading.Groups {
++		group := &reading.Groups[index]
++		switch len(group.Runs) {
++		case 0:
++			gone = append(gone, group.Thing.typed())
++		case 1:
++			alone = append(alone, group.Thing.typed())
++		default:
++		}
++	}
++
++	all, one := len(reading.Groups), "one "+reading.Result.Each.One
++
++	switch {
++	case len(gone) == all:
++		return "no result"
++	case len(gone) != 0:
++		return "no result" + with + strings.Join(gone, and)
++	case len(alone) == all:
++		return one + eachOne
++	case len(alone) == 1:
++		return "only " + one + " of " + alone[0]
++	default:
++		return "only " + one + " each of " + strings.Join(alone, and)
++	}
++}
++
+ func (reading *Reading) labels() []string {
+ 	labels := make([]string, 0, len(reading.Groups))
+ 
+@@ -98,6 +135,9 @@ func (reading *Reading) labels() []string {
+ 		value := string(Missing)
+ 		if group.Level != nil {
+ 			value = reading.written(group)
++			if reading.Result.Unit == percent {
++				value = reading.amount(value)
++			}
+ 		}
+ 
+ 		labels = append(labels, group.Thing.typed()+": "+value)
+diff --git armorer/internal/result/foot.go armorer/internal/result/foot.go
+--- armorer/internal/result/foot.go
++++ armorer/internal/result/foot.go
+@@ -12,6 +12,8 @@ import (
+ 	"strings"
+ )
+ 
++const lowestFirst = "lowest first"
++
+ // ErrFoot refuses the foot of a kind that has none.
+ var ErrFoot = errors.New("result: a kind that no foot is written for")
+ 
+@@ -28,7 +30,7 @@ func (reading *Reading) Foot() (string, error) {
+ 	case Pairs:
+ 		return reading.footOfPairs(), nil
+ 	case Outcomes, Things:
+-		return reading.under(reading.count()), nil
++		return reading.under(reading.count(), reading.Groups[0].Thing.says()), nil
+ 	default:
+ 		return "", about(ErrKind, string(result.Kind))
+ 	}
+@@ -43,8 +45,8 @@ func (result *Result) ofEach(counts []int) string {
+ 	return result.Each.counted(counts[0]) + eachOne
+ }
+ 
+-// Count says how many runs an outcome has, or each thing. Where they differ the sentence says it,
+-// unless it judges nothing.
++// Count says how many runs an outcome has, or each thing. Where they differ the sentence says it of
++// the two that it judges, so the foot says it of three, and where nothing is judged.
+ func (reading *Reading) count() string {
+ 	counts := reading.counts()
+ 
+@@ -53,7 +55,7 @@ func (reading *Reading) count() string {
+ 		return reading.Result.Each.counted(len(reading.Result.Thing.Runs))
+ 	case len(counts) != 0 && slices.Min(counts) == slices.Max(counts):
+ 		return reading.Result.ofEach(counts)
+-	case !reading.judged():
++	case !reading.judged() || len(counts) > twoThings:
+ 		return reading.countAlone()
+ 	default:
+ 		return ""
+@@ -90,10 +92,10 @@ func (reading *Reading) counts() []int {
+ }
+ 
+ // Under gives the foot of things or of an outcome, with the count of its runs as it is given.
+-func (reading *Reading) under(count string) string {
++func (reading *Reading) under(count, first string) string {
+ 	foot := joined(reading.amount("0"), reading.Result.wish(), count, reading.order())
+ 	if len(reading.Groups) > twoThings && reading.hasStep() {
+-		foot += stop + "Each step is from " + reading.Groups[0].Thing.says()
++		foot += stop + "Each step is from " + first
+ 	}
+ 
+ 	return foot
+@@ -103,34 +105,39 @@ func (reading *Reading) footOfPairs() string {
+ 	runs, things := sorted(reading.Groups[0].Runs), reading.Result.Things
+ 	low, high := reading.gap(runs[0]), reading.gap(runs[len(runs)-1])
+ 
+-	gaps, count := low+" to "+reading.pointed(high), strconv.Itoa(len(runs))+noBreak+string(Pairs)
++	order, count := reading.order(), strconv.Itoa(len(runs))+noBreak+string(Pairs)
++	gaps := reading.pointed(low + " to " + high)
+ 
+ 	switch {
+ 	case len(runs) == 1:
+ 		gaps, count = reading.pointed(low), onePair
+ 	case low == high:
+-		gaps = "each " + reading.pointed(low)
++		gaps, order = "each "+reading.pointed(low), ""
+ 	default:
+ 	}
+ 
+ 	return things[1].says() + " less " + things[0].says() + ": " +
+-		joined(gaps, count, reading.Result.wish(), reading.order())
++		joined(gaps, count, reading.Result.wish(), order)
+ }
+ 
+ // HasStep says whether a drawing has a step: a difference that holds, or one that is too little,
+ // whose step goes as far as the rule asks.
+ func (reading *Reading) hasStep() bool {
+ 	return slices.ContainsFunc(reading.Verdicts, func(verdict Verdict) bool {
+-		return verdict.Why == Holds || verdict.Why == TooLittle
++		return verdict.Why == Holds || verdict.Why == TooLittle && verdict.change.Sign() != 0
+ 	})
+ }
+ 
+ func (reading *Reading) order() string {
++	if reading.Result.Kind == Outcomes {
++		return lowestFirst
++	}
++
+ 	for index := range reading.Groups {
+ 		runs := reading.Groups[index].Runs
+ 		for _, run := range runs {
+ 			if run.Cmp(runs[0]) != 0 {
+-				return "lowest first"
++				return lowestFirst
+ 			}
+ 		}
+ 	}
+diff --git armorer/internal/result/testdata/pieces.jsonl armorer/internal/result/testdata/pieces.jsonl
+--- armorer/internal/result/testdata/pieces.jsonl
++++ armorer/internal/result/testdata/pieces.jsonl
+@@ -84,8 +84,8 @@
+ {"name": "a foot of three, the last of which is too little", "of": "wait", "runs": "100,101|90,110|104,104", "says": {"foot": "0 ms, less is better, 2 runs each, lowest first. Each step is from one"}}
+ {"name": "a foot of three that all mix", "of": "wait", "runs": "10,20|15,18|15,18", "says": {"foot": "0 ms, less is better, 2 runs each, lowest first"}}
+ {"name": "a foot of pairs", "of": "outcomes", "runs": "5,6,7|4,8,10", "more": {"kind": "pairs", "statistic": "median", "better": "less", "conditions": [{"long": "on a test bench", "short": "bench"}, {"long": "in a virtual machine", "short": "VM"}]}, "says": {"foot": "two less one: −1 to +3 ms, 3 pairs, less is better, lowest first"}}
+-{"name": "a foot of pairs of shares", "of": "outcomes", "runs": "5,6|4,7", "more": {"kind": "pairs", "statistic": "median", "unit": "%"}, "says": {"foot": "two less one: −1 to +1 point, 2 pairs, lowest first"}}
+-{"name": "a foot of pairs that differ by as much as they are written", "of": "outcomes", "runs": "5,6|5.011,6.012", "more": {"kind": "pairs", "statistic": "median", "digits": 2}, "says": {"foot": "two less one: each +0.01 ms, 2 pairs, lowest first"}}
++{"name": "a foot of pairs of shares", "of": "outcomes", "runs": "5,6|4,7", "more": {"kind": "pairs", "statistic": "median", "unit": "%"}, "says": {"foot": "two less one: −1 to +1 points, 2 pairs, lowest first"}}
++{"name": "a foot of pairs that differ by as much as they are written", "of": "outcomes", "runs": "5,6|5.011,6.012", "more": {"kind": "pairs", "statistic": "median", "digits": 2}, "says": {"foot": "two less one: each +0.01 ms, 2 pairs"}}
+ {"name": "a foot of one pair", "of": "outcomes", "runs": "5|7", "more": {"kind": "pairs", "statistic": "median"}, "says": {"foot": "two less one: +2 ms, one pair"}}
+ {"name": "a foot of one pair of shares", "of": "outcomes", "runs": "5|7", "more": {"kind": "pairs", "statistic": "median", "unit": "%"}, "says": {"foot": "two less one: +2 points, one pair"}}
+ {"name": "a foot of pairs that all differ by as much", "of": "outcomes", "runs": "5,6,7|7,8,9", "more": {"kind": "pairs", "statistic": "median"}, "says": {"foot": "two less one: each +2 ms, 3 pairs"}}
+@@ -95,22 +95,22 @@
+ {"name": "an image by the mean", "of": "read", "runs": "100,100|80,80", "more": {"statistic": "mean"}, "says": {"image": [{"claim": "m: −20%", "proof": ["0 MiB/s, more is better, mean of 2 runs each"], "label": ["one: 100", "two: 80"]}]}}
+ {"name": "an image of what is too little", "of": "read", "runs": "100,100|108,108", "says": {"image": [{"claim": "m: not clear, +8%", "proof": ["0 MiB/s, more is better, median of 2 runs each"], "label": ["one: 100", "two: 108"]}]}}
+ {"name": "an image of runs that mix", "of": "read", "runs": "1,5,9|6,7,8", "says": {"image": [{"claim": "m: not clear", "proof": ["0 MiB/s, more is better, median of 3 runs each, lowest first"], "label": ["one: 5", "two: 7"]}]}}
+-{"name": "an image of points", "of": "read", "runs": "40,40|20,20", "more": {"unit": "%", "better": "less", "words": null}, "says": {"image": [{"claim": "m: −20 points", "proof": ["0%, less is better, median of 2 runs each"], "label": ["one: 40", "two: 20"]}]}}
++{"name": "an image of points", "of": "read", "runs": "40,40|20,20", "more": {"unit": "%", "better": "less", "words": null}, "says": {"image": [{"claim": "m: −20 points", "proof": ["0%, less is better, median of 2 runs each"], "label": ["one: 40%", "two: 20%"]}]}}
+ {"name": "an image of a long unit", "of": "fragments", "runs": "86778,86778|2,2", "more": {"rule": {"apart": true, "least": 5}, "words": null}, "says": {"image": [{"claim": "m: −86,776 fragments", "proof": ["0 fragments, less is better, median of 2 runs each"], "label": ["one: 86,778", "two: 2"]}]}}
+ {"name": "an image of three", "of": "read", "runs": "100,100|100,100|200,200", "says": {"image": [{"claim": "m: +100 MiB/s with three", "proof": ["0 MiB/s, more is better, median of 2 runs each. Each step is from one"], "label": ["one: 100", "two: 100", "three: 200"]}]}}
+-{"name": "an image of three, of what is too little", "of": "read", "more": {"things": [{"name": "one", "runs": [100, 100]}, {"name": "two", "runs": [100]}, {"name": "three", "said": "the third", "runs": [108, 108]}]}, "says": {"image": [{"claim": "m: not clear, +8% with the third", "proof": ["0 MiB/s, more is better, medians of 2 runs, of one and of 2. Each step is from one"], "label": ["one: 100", "two: 100", "three: 108"]}]}}
++{"name": "an image of three, of what is too little", "of": "read", "more": {"things": [{"name": "one", "runs": [100, 100]}, {"name": "two", "runs": [100]}, {"name": "three", "said": "the third", "runs": [108, 108]}]}, "says": {"image": [{"claim": "m: not clear, +8% with three", "proof": ["0 MiB/s, more is better, medians of 2 runs, of one and of 2. Each step is from one"], "label": ["one: 100", "two: 100", "three: 108"]}]}}
+ {"name": "an image of three that mix", "of": "read", "runs": "10,20|15,17|15,17", "says": {"image": [{"claim": "m: not clear with two", "proof": ["0 MiB/s, more is better, median of 2 runs each, lowest first"], "label": ["one: 15", "two: 16", "three: 16"]}]}}
+-{"name": "an image of three, of which one is typed", "of": "read", "more": {"things": [{"name": "default", "said": "the default", "runs": [100, 100]}, {"name": "fast", "code": true, "said": "no", "runs": [200, 200]}, {"name": "saving", "runs": [100, 100]}]}, "says": {"image": [{"claim": "m: +100 MiB/s with `fast`", "proof": ["0 MiB/s, more is better, median of 2 runs each. Each step is from the default"], "label": ["default: 100", "`fast`: 200", "saving: 100"]}]}}
+-{"name": "an image of one run", "of": "read", "runs": "1|2", "says": {"image": [{"claim": "m: one run", "proof": ["0 MiB/s, more is better, one run each"], "label": ["one: 1", "two: 2"]}]}}
+-{"name": "an image of three, of one run", "of": "read", "runs": "1|2|3", "says": {"image": [{"claim": "m: one run", "proof": ["0 MiB/s, more is better, one run each"], "label": ["one: 1", "two: 2", "three: 3"]}]}}
+-{"name": "an image of one run of the first", "of": "read", "runs": "1|2,2,2", "says": {"image": [{"claim": "m: one run", "proof": ["0 MiB/s, more is better, medians of one run and of 3"], "label": ["one: 1", "two: 2"]}]}}
+-{"name": "an image of one run of the second", "of": "read", "runs": "1,1,1|2", "says": {"image": [{"claim": "m: one run", "proof": ["0 MiB/s, more is better, medians of 3 runs and of one"], "label": ["one: 1", "two: 2"]}]}}
++{"name": "an image of three, of which one is typed", "of": "read", "more": {"things": [{"name": "default", "said": "the default", "runs": [100, 100]}, {"name": "fast", "code": true, "said": "no", "runs": [200, 200]}, {"name": "saving", "runs": [100, 100]}]}, "says": {"image": [{"claim": "m: +100 MiB/s with `fast`", "proof": ["0 MiB/s, more is better, median of 2 runs each. Each step is from default"], "label": ["default: 100", "`fast`: 200", "saving: 100"]}]}}
++{"name": "an image of one run", "of": "read", "runs": "1|2", "says": {"image": [{"claim": "m: one run each", "proof": ["0 MiB/s, more is better, one run each"], "label": ["one: 1", "two: 2"]}]}}
++{"name": "an image of three, of one run", "of": "read", "runs": "1|2|3", "says": {"image": [{"claim": "m: one run each", "proof": ["0 MiB/s, more is better, one run each"], "label": ["one: 1", "two: 2", "three: 3"]}]}}
++{"name": "an image of one run of the first", "of": "read", "runs": "1|2,2,2", "says": {"image": [{"claim": "m: only one run of one", "proof": ["0 MiB/s, more is better, medians of one run and of 3"], "label": ["one: 1", "two: 2"]}]}}
++{"name": "an image of one run of the second", "of": "read", "runs": "1,1,1|2", "says": {"image": [{"claim": "m: only one run of two", "proof": ["0 MiB/s, more is better, medians of 3 runs and of one"], "label": ["one: 1", "two: 2"]}]}}
+ {"name": "an image of more runs of one", "of": "read", "runs": "100,100|200,200,200", "says": {"image": [{"claim": "m: +100 MiB/s", "proof": ["0 MiB/s, more is better, medians of 2 runs and of 3"], "label": ["one: 100", "two: 200"]}]}}
+ {"name": "an image of three, with more runs of each", "of": "read", "runs": "100,100|200,200,200|300,300,300,300", "says": {"image": [{"claim": "m: +100 MiB/s with two", "proof": ["0 MiB/s, more is better, medians of 2 runs, of 3 and of 4. Each step is from one"], "label": ["one: 100", "two: 200", "three: 300"]}]}}
+-{"name": "an image of what is missing", "of": "read", "runs": "100,100|", "says": {"image": [{"claim": "m: missing", "proof": ["0 MiB/s, more is better, median of 2 runs"], "label": ["one: 100", "two: missing"]}]}}
+-{"name": "an image of one run, and one missing", "of": "read", "runs": "100|", "says": {"image": [{"claim": "m: missing", "proof": ["0 MiB/s, more is better, one run"], "label": ["one: 100", "two: missing"]}]}}
++{"name": "an image of what is missing", "of": "read", "runs": "100,100|", "says": {"image": [{"claim": "m: no result with two", "proof": ["0 MiB/s, more is better, median of 2 runs"], "label": ["one: 100", "two: missing"]}]}}
++{"name": "an image of one run, and one missing", "of": "read", "runs": "100|", "says": {"image": [{"claim": "m: no result with two", "proof": ["0 MiB/s, more is better, one run"], "label": ["one: 100", "two: missing"]}]}}
+ {"name": "an image of three, one of them missing", "of": "read", "runs": "100,100||300,300", "says": {"image": [{"claim": "m: +200 MiB/s with three", "proof": ["0 MiB/s, more is better, median of 2 runs each. Each step is from one"], "label": ["one: 100", "two: missing", "three: 300"]}]}}
+-{"name": "an image of nothing", "of": "read", "more": {"things": [{"name": "one", "missing": "it crashed"}, {"name": "two", "missing": "it crashed"}]}, "says": {"image": [{"claim": "m: missing", "proof": ["0 MiB/s, more is better"], "label": ["one: missing", "two: missing"]}]}}
++{"name": "an image of nothing", "of": "read", "more": {"things": [{"name": "one", "missing": "it crashed"}, {"name": "two", "missing": "it crashed"}]}, "says": {"image": [{"claim": "m: no result", "proof": ["0 MiB/s, more is better"], "label": ["one: missing", "two: missing"]}]}}
+ {"name": "an image of names that end in a figure", "of": "read", "more": {"things": [{"name": "Fedora 42", "short": "F42", "said": "the old one", "runs": [38, 38]}, {"name": "Fedora 43", "runs": [25, 25]}]}, "says": {"image": [{"claim": "m: −34%", "proof": ["0 MiB/s, more is better, median of 2 runs each"], "label": ["Fedora 42: 38", "Fedora 43: 25"]}]}}
+ {"name": "an image of one thing", "of": "wait", "runs": "1,1", "says": {"image": "refused: nothing that an image compares: /things: add the thing that this one is compared with, or write a page, which has a sentence"}}
+ {"name": "an image of an outcome", "of": "outcomes", "more": {"thing": {"name": "fast", "runs": [1, 2, 1, 9, 8, 9]}}, "says": {"image": "refused: nothing that an image compares: /kind: only things have one: outcomes and pairs have a page, a yes or a no is a row of a table, and a trend has none yet"}}
+@@ -119,3 +119,12 @@
+ {"name": "a page of three, of which the third leads", "of": "read", "runs": "100,100|80,110|200,200", "says": {"pages": [{"claim": "+100 MiB/s", "label": [], "proof": ["in the load: 200 MiB/s with three, 100 with one. Medians of 2 runs each. It holds."]}, {"claim": "+100 MiB/s", "label": [], "proof": ["in the load: 200 MiB/s with three, 100 with one. Medians of 2 runs each. It holds: no run of one reaches a run of the other, and the difference is 10% or more."]}]}}
+ {"name": "a page of one thing", "of": "wait", "runs": "1,1", "says": {"pages": [{"claim": "", "label": [], "proof": ["In the load: 1 ms with one. Median of 2 runs."]}, {"claim": "", "label": [], "proof": ["In the load: 1 ms with one. Median of 2 runs."]}]}}
+ {"name": "a page with no phrase", "of": "wait", "runs": "1,1|2,2", "more": {"phrase": null}, "says": {"pages": "refused: no phrase for a sentence: /phrase: add it: what was measured, as \"in the load\" after the claim"}}
++{"name": "a foot of three, the last of which has one run", "of": "wait", "runs": "10,10,11|5,5,6|20", "says": {"foot": "0 ms, less is better, medians of 3 runs, of 3 and of one, lowest first. Each step is from one"}}
++{"name": "a foot of an outcome of two values alone", "of": "outcomes", "more": {"thing": {"name": "fast", "runs": [5, 9, 5, 9, 5, 9]}}, "says": {"foot": "0 ms, 6 results, lowest first"}}
++{"name": "an image whose first name ends with a full stop", "of": "read, two conditions", "more": {"things": [{"name": "Acme Inc.", "runs": [100, 100]}, {"name": "two", "runs": [200, 200]}, {"name": "three", "runs": [100, 100]}]}, "says": {"image": [{"claim": "m: +100 MiB/s with two", "proof": ["0 MiB/s, more is better, median of 2 runs each. Each step is from Acme Inc. On a test bench, in a virtual machine"], "label": ["Acme Inc.: 100", "two: 200", "three: 100"]}]}}
++{"name": "an image of shares with a decimal", "of": "read", "runs": "95,96|75,76", "more": {"unit": "%", "words": null}, "says": {"image": [{"claim": "m: −20.0 points", "proof": ["0%, more is better, median of 2 runs each, lowest first"], "label": ["one: 95.5%", "two: 75.5%"]}]}}
++{"name": "no title for what is missing", "of": "wait", "runs": "1,1|", "more": {"title": {"holds": "two is [slower|faster]"}}, "says": {"title": "refused: no title for how it ends: /title/unclear: add it: nothing is compared"}}
++{"name": "a foot of three whose levels are all one", "of": "wait", "runs": "10,10|10,10|10,10", "says": {"foot": "0 ms, less is better, 2 runs each"}}
++{"name": "a foot of pairs with decimals", "of": "outcomes", "runs": "1,1,1|2.8,3.0,3.3", "more": {"kind": "pairs", "statistic": "median"}, "says": {"foot": "two less one: +1.8 to +2.3 ms, 3 pairs, lowest first"}}
++{"name": "no title for one run", "of": "wait", "runs": "1|2", "more": {"title": {"holds": "two is [slower|faster]"}}, "says": {"title": "refused: no title for how it ends: /title/unclear: add it: nothing is compared"}}
++{"name": "an image of three, one of them missing and one of one run", "of": "read", "runs": "100,100|100|", "says": {"image": [{"claim": "m: no result with three", "proof": ["0 MiB/s, more is better, medians of 2 runs and of one"], "label": ["one: 100", "two: 100", "three: missing"]}]}}
+diff --git armorer/internal/result/title.go armorer/internal/result/title.go
+--- armorer/internal/result/title.go
++++ armorer/internal/result/title.go
+@@ -57,7 +57,7 @@ func (reading *Reading) checkTitle() error {
+ 	case title == nil:
+ 		return nil
+ 	case !reading.holds() && title.Unclear == "":
+-		return refuse(ErrTitle, memberTitle+"/unclear", "", addIt+": the difference does not hold")
++		return refuse(ErrTitle, memberTitle+"/unclear", "", addIt+": "+reading.unheld())
+ 	case !reading.holds():
+ 		return nil
+ 	case title.Holds == "":
+@@ -74,6 +74,15 @@ func (reading *Reading) checkTitle() error {
+ 	return nil
+ }
+ 
++// Unheld says why the title that holds is not the one.
++func (reading *Reading) unheld() string {
++	if reading.judged() {
++		return "the difference does not hold"
++	}
++
++	return "nothing is compared"
++}
++
+ func (reading *Reading) holds() bool {
+ 	return reading.Lead != noVerdict && reading.Verdicts[reading.Lead].Why == Holds
+ }
+diff --git armorer/results/canvas_test.go armorer/results/canvas_test.go
+--- armorer/results/canvas_test.go
++++ armorer/results/canvas_test.go
+@@ -83,13 +83,18 @@ func (whole *given) head(facts []fact, claim string, values []shown) *scan {
+ 	}
+ 
+ 	if compares(why) && len(whole.Things) > 2 {
+-		said, is := strings.CutSuffix(head.rest, " with "+whole.Things[place].said())
++		said, is := strings.CutSuffix(head.rest, " with "+whole.Things[place].typed())
+ 		head.says(is, "it does not say whose it is")
+ 		head.rest = said
+ 	}
+ 
+ 	said := head.rest
+-	head.short(place)
++	if compares(why) {
++		head.short(place)
++	} else {
++		head.wants(whole.notCompared())
++		head.ends()
++	}
+ 
+ 	if place < len(values) && (why == result.Holds || why == result.TooLittle) {
+ 		head.agrees(strings.TrimSuffix(said, "\u00a0"+whole.Unit), values[0], values[place])
+@@ -98,6 +103,39 @@ func (whole *given) head(facts []fact, claim string, values []shown) *scan {
+ 	return head
+ }
+ 
++// Typed is the name as it stands beside the value of its row.
++func (one *measured) typed() string {
++	if one.Code {
++		return "`" + one.Name + "`"
++	}
++
++	return one.Name
++}
++
++// NotCompared writes by hand of which things an image has no result, or one run alone.
++func (whole *given) notCompared() string {
++	names := map[int][]string{}
++	for _, thing := range whole.Things {
++		size := len(thing.values())
++		names[size] = append(names[size], thing.typed())
++	}
++
++	gone, alone, one := names[0], names[1], whole.Each.One
++
++	switch all := len(whole.Things); {
++	case len(gone) == all:
++		return "no result"
++	case len(gone) > 0:
++		return "no result with " + strings.Join(gone, " and ")
++	case len(alone) == all:
++		return "one " + one + "\u00a0each"
++	case len(alone) == 1:
++		return "only one " + one + " of " + alone[0]
++	default:
++		return "only one " + one + " each of " + strings.Join(alone, " and ")
++	}
++}
++
+ func (whole *given) limited() string {
+ 	limits := make([]string, 1, 1+len(whole.Conditions))
+ 	for _, condition := range whole.Conditions {
+@@ -144,11 +182,7 @@ func (whole *given) rows(facts []fact, labels []string) (rows []*scan, values []
+ 		row, thing := whole.reads(facts, label), whole.Things[index]
+ 		value := shown{Rat: new(big.Rat)}
+ 
+-		if thing.Code {
+-			row.wants("`" + thing.Name + "`: ")
+-		} else {
+-			row.wants(thing.Name + ": ")
+-		}
++		row.wants(thing.typed() + ": ")
+ 
+ 		if runs := thing.values(); len(runs) == 0 {
+ 			row.wants("missing")
+@@ -157,6 +191,10 @@ func (whole *given) rows(facts []fact, labels []string) (rows []*scan, values []
+ 			value = row.level()
+ 			digits = row.digits
+ 
++			if whole.Unit == "%" {
++				row.unit()
++			}
++
+ 			row.decimals()
+ 			row.says(value.is(levelOf(whole.Statistic, runs)), "no level of it")
+ 		}
+@@ -212,16 +250,24 @@ func (text *scan) foot() {
+ 		text.zero()
+ 	}
+ 
++	alike := text.Kind == "pairs" && strings.Contains(text.rest, ": each ")
++
+ 	runs()
+ 
+-	if slices.ContainsFunc(order, func(one group) bool { return !allOne(one.runs) }) {
++	if text.Kind == "outcomes" || !alike &&
++		slices.ContainsFunc(order, func(one group) bool { return !allOne(one.runs) }) {
+ 		text.wants(", lowest first")
+ 	}
+ 
+ 	if len(text.Things) > 2 && slices.ContainsFunc(text.facts, func(one fact) bool {
+-		return one.why == result.Holds || one.why == result.TooLittle
++		return one.why == result.Holds || one.why == result.TooLittle && one.way != 0
+ 	}) {
+-		text.wants(". Each step is from " + text.Things[0].said())
++		first := text.Things[0].said()
++		if text.alone {
++			first = text.Things[0].typed()
++		}
++
++		text.wants(". Each step is from " + first)
+ 	}
+ }
+ 
+@@ -243,7 +289,7 @@ func (text *scan) footOfPairs() {
+ 		text.wants(" to ")
+ 
+ 		high := text.gap(most)
+-		text.gapUnit(high)
++		text.spanUnit()
+ 		text.says(low.Cmp(high.Rat) != 0, "a span of one value")
+ 	}
+ 
+@@ -258,6 +304,15 @@ func (text *scan) footOfPairs() {
+ 	text.better()
+ }
+ 
++// SpanUnit reads the unit of a span of differences: from three to one, two shares are points apart.
++func (text *scan) spanUnit() {
++	if text.Unit == "%" {
++		text.wants("\u00a0points")
++	} else {
++		text.unit()
++	}
++}
++
+ func (text *scan) better() {
+ 	if text.Better != "" {
+ 		text.wants(", " + text.Better + " is better")
+@@ -276,7 +331,7 @@ func (text *scan) runsOfEach() {
+ 	same := slices.Min(sizes) == slices.Max(sizes)
+ 
+ 	if !same {
+-		if text.alone || !compares(text.facts[lead(text.facts)].why) {
++		if text.alone || len(sizes) > 2 || !compares(text.facts[lead(text.facts)].why) {
+ 			text.wants(", " + text.Statistic + "s of ")
+ 			text.count(sizes[0])
+ 			text.wants(others(sizes[1:]))
+diff --git armorer/results/false_test.go armorer/results/false_test.go
+--- armorer/results/false_test.go
++++ armorer/results/false_test.go
+@@ -70,6 +70,117 @@ func faultOf(t *testing.T, whole []byte, part, instead string) string {
+ 	return text.fault
+ }
+ 
++// TestAFalsePieceIsSeen does the same with a title, a foot, and the claim and the rows of an image.
++func TestAFalsePieceIsSeen(t *testing.T) {
++	t.Parallel()
++
++	for name, slip := range pieceSlips() {
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++
++			whole := fmt.Appendf(nil, `{"measure":"Wait","unit":"ms","phrase":"in the load",`+
++				`"each":{"one":"run","many":"runs"},"conditions":[],"statistic":"median",%s}`,
++				slip.more)
++
++			for _, one := range []struct{ part, seen string }{
++				{slip.right, ""}, {slip.wrong, slip.seen},
++			} {
++				fault := pieceFaultOf(t, whole, slip.first, slip.right, one.part)
++				if fault != one.seen && (one.seen == "" || !strings.Contains(fault, one.seen)) {
++					t.Errorf("%q instead of %q: got %q, want %q",
++						one.part, slip.right, fault, one.seen)
++				}
++			}
++		})
++	}
++}
++
++// PieceFaultOf reads one text of a piece with another text in place of one of its parts.
++func pieceFaultOf(t *testing.T, whole []byte, piece, part, instead string) string {
++	t.Helper()
++
++	read, err := result.Read(whole)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	reading, err := read.Judge()
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	held := decoded(t, whole)
++	facts, slipped := held.facts(), func(text string) string {
++		return strings.Replace(text, part, instead, 1)
++	}
++
++	switch piece {
++	case "title":
++		title, _ := reading.Title()
++		text := held.reads(facts, slipped(title))
++		text.chosen(facts[lead(facts)].way > 0)
++
++		return text.fault
++	case "foot":
++		foot, _ := reading.Foot()
++		text := held.reads(facts, slipped(foot))
++		text.foot()
++		text.ends()
++
++		return text.fault
++	default:
++	}
++
++	images, err := reading.Pieces(result.Image)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	rows, values := held.rows(facts, images[0].Label)
++	if piece == "claim" {
++		return held.head(facts, slipped(images[0].Claim), values).fault
++	}
++
++	rows, _ = held.rows(facts, append([]string{slipped(images[0].Label[0])}, images[0].Label[1:]...))
++
++	return rows[0].fault
++}
++
++func pieceSlips() map[string]slip {
++	const (
++		rule = `"kind":"things","rule":{"apart":true,"percent":10},"things":[{"name":"one",`
++		rise = rule + `"runs":[10,10]},{"name":"two","runs":[20,20]}]`
++		miss = rule + `"runs":[100,100]},{"name":"two","runs":[108,108]}]`
++	)
++
++	return map[string]slip{
++		"a title that says the contrary": {
++			first: "title", more: rise + `,"title":{"holds":"two is [slower|faster]"}`,
++			right: "slower", wrong: "faster", seen: `it is not "faster"`,
++		},
++		"a row of another level": {
++			first: "row", more: rise, right: "10", wrong: "11", seen: "no level of it",
++		},
++		"a claim that its rows do not give": {
++			first: "claim", more: rise, right: "+10", wrong: "+11", seen: "+11",
++		},
++		"a miss that says nothing of it": {
++			first: "claim", more: miss, right: "not clear, ", wrong: "", seen: `no "not clear, "`,
++		},
++		"a foot with no step": {
++			first: "foot", more: rule + `"runs":[10,10]},{"name":"two","runs":[20,20]},` +
++				`{"name":"three","runs":[30,30]}]`,
++			right: ". Each step is from one", wrong: "", seen: "Each step is from one",
++		},
++		"a foot of other decimals than those asked for": {
++			first: "foot", more: `"kind":"pairs","things":[{"name":"one","runs":[1,1,1]},` +
++				`{"name":"two","runs":[1.02,1.03,1.04]}],"digits":2`,
++			right: "+0.02 to +0.04", wrong: "+0.020 to +0.040",
++			seen: "not the decimals asked for",
++		},
++	}
++}
++
+ func slips() map[string]slip {
+ 	return map[string]slip{
+ 		"levels that are none": {
+diff --git armorer/results/random_test.go armorer/results/random_test.go
+--- armorer/results/random_test.go
++++ armorer/results/random_test.go
+@@ -514,6 +514,7 @@ func (from *choices) spoil(whole members) {
+ 	}
+ }
+ 
++// Starts gives the first words of a phrase, now and then a name, or a unit, whose letters stay.
+ func (from *choices) starts(unit string) string {
+ 	return from.word(
+ 		"in",
+@@ -545,8 +546,6 @@ func (from *choices) sums(named []members, sums ...int) {
+ 	}
+ }
+ 
+-// Starts gives the first words of a phrase, now and then a name, or a unit, whose letters stay.
+-
+ func (from *choices) thing(one [3]string) members {
+ 	thing := members{"name": one[0]}
+ 
+diff --git armorer/results/truth_test.go armorer/results/truth_test.go
+--- armorer/results/truth_test.go
++++ armorer/results/truth_test.go
+@@ -126,12 +126,21 @@ func textsOf(t *testing.T, whole []byte, tally *counts) []*scan {
+ 		return []*scan{{given: held, fault: "it has one group"}}
+ 	}
+ 
++	pages, foot := held.pages(reading, tally), held.foots(reading, tally)
++	drawn := append(held.image(reading, tally), foot)
++
++	for _, one := range drawn {
++		one.says(one.digits == noDigits || pages[0].digits == noDigits ||
++			one.digits == pages[0].digits, "%d decimals, and the sentence has %d",
++			one.digits, pages[0].digits)
++	}
++
+ 	return slices.Concat(
+ 		held.verdicts(reading, tally),
+ 		held.levels(read, reading, tally),
+-		held.pages(reading, tally),
+-		held.image(reading, tally),
+-		[]*scan{held.titled(reading, tally), held.foots(reading, tally), held.pieces(reading)},
++		pages,
++		drawn,
++		[]*scan{held.titled(reading, tally), held.pieces(reading)},
+ 	)
+ }
+ 

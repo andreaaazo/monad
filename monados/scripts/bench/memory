@@ -63,11 +63,14 @@ benchmarks/results/memory.jsonl. It takes about 4 minutes and needs KVM and
 2 GiB of free memory.
 
 Options:
-  --run FILE  Write the run to FILE too, for task history:add.
+  --run FILE  Write the run to FILE too, for task history:add, or to FILE.red
+              when it ends red. The FILE and FILE.red of an earlier run go
+              first.
   -h, --help  Show this help and exit.
 
 Exit status is 0 when the settings still have their effect, and 1 when a
-measure is out of its limit: the result is then printed and not written.
+measure is out of its limit: the result is then printed, and only FILE.red is
+written. It is 1 too when a machine fails before the last measure, with no file.
 EOF
 }
 
@@ -126,6 +129,10 @@ parse_arguments() {
 main() {
   parse_arguments "$@"
   readonly run_file
+
+  if [[ -n ${run_file} ]]; then
+    rm -f -- "${run_file}" "${run_file}.red"
+  fi
 
   local source_path script_dir module_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -192,6 +199,11 @@ main() {
   if ((run_status != 0)); then
     if [[ -f ${report} ]]; then
       cat -- "${report}" >&2
+    fi
+    [[ -f ${work_dir}/memory.run.json ]] \
+      || die 1 'the memory benchmark stopped before its last measure, and leaves no run'
+    if [[ -n ${run_file} ]]; then
+      install -m 0644 -- "${work_dir}/memory.run.json" "${run_file}.red"
     fi
     die 1 'the memory benchmark failed'
   fi

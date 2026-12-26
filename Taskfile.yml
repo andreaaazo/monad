@@ -160,7 +160,7 @@ tasks:
       Run what CI runs on a pull request: checks, commit messages, histories of
       the benchmarks, lockfiles and unit tests, but the title of the pull
       request: PR_TITLE='<title>' task lint:title, and the tests of the slices
-      it changes: task test:slice in monados
+      and the hosts it changes: task test:slice and test:host in monados
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"

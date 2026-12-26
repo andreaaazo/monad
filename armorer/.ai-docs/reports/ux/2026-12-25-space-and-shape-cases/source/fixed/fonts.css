@@ -1,0 +1,22 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@font-face {
+  font-family: "Barlow";
+  font-weight: 500;
+  src: url("../../../../../../fonts/barlow/Barlow-Medium.woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  src: url("../../../../../../fonts/inter/InterVariable.woff2");
+}
+@font-face {
+  font-family: "Literata";
+  font-weight: 200 900;
+  src: url("../../../../../../fonts/literata/Literata[opsz,wght].woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  src: url("../../../../../../fonts/jetbrains-mono/JetBrainsMono[wght].ttf");
+}

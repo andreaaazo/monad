@@ -51,6 +51,7 @@ in
   testLocksRoot = {
     expr = onEachRole (config: config.users.users.root.hashedPassword);
     expected = {
+      cloud = "!";
       server = "!";
       workstation = "!";
     };
@@ -77,6 +78,7 @@ in
         };
       in
       {
+        cloud = thePerson;
         server = thePerson;
         workstation = thePerson;
       };
@@ -128,6 +130,7 @@ in
         };
       in
       {
+        cloud = everywhere;
         server = everywhere;
         workstation = everywhere // {
           fusermount3 = asRoot;
@@ -156,6 +159,7 @@ in
         };
       in
       {
+        cloud = nobody;
         server = nobody;
         workstation = nobody;
       };

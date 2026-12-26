@@ -84,26 +84,39 @@ let
       packages
       ;
 
+    laptop = import ./laptop.nix;
+
     card = vendor: device: {
       vendor.hex = vendor;
       device.value = lib.fromHexString device;
     };
 
+    serverHost =
+      changes:
+      let
+        base = import ./server.nix;
+      in
+      base // { role.server = base.role.server // changes; };
+
+    cloudHost =
+      changes:
+      let
+        base = import ./cloud.nix;
+      in
+      base // { role.cloud = base.role.cloud // changes; };
+
     workstation =
       changes: lib.recursiveUpdate example { role.workstation = changes; };
+
+    keyed = alice // {
+      sshKeys.laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "A"}";
+    };
 
     onEachRole =
       see:
       lib.mapAttrs (_: changes: see (machine changes).config) {
-        server = {
-          host = example // {
-            role.server.user = "alice";
-          };
-          settings.fileSystems."/persist" = {
-            device = "/dev/disk/by-id/example";
-            fsType = "ext4";
-          };
-        };
+        cloud.host = import ./cloud.nix;
+        server.host = import ./server.nix;
         workstation = { };
       };
 
@@ -131,18 +144,22 @@ in
   contract = import ../contracts/host/tests.nix arguments;
   core = import ../core/tests.nix arguments;
   disks = import ../modules/disks/tests.nix arguments;
+  evaluated = import ./evaluated-test.nix arguments;
   graphics = import ../modules/graphics/tests.nix arguments;
+  headless = import ../modules/headless/tests.nix arguments;
   home = import ../modules/home/tests.nix arguments;
   installer = import ../installer/program/tests.nix arguments;
   iso = import ../installer/iso/tests.nix arguments;
   journal = import ../modules/journal/tests.nix arguments;
   keyboard = import ../modules/keyboard/tests.nix arguments;
+  keys = import ./keys.nix arguments;
   machine = import ./machine.nix arguments;
   memory = import ../modules/memory/tests.nix arguments;
   network = import ../modules/network/tests.nix arguments;
   nix = import ../modules/nix/tests.nix arguments;
   nodes = import ./nodes.nix arguments;
   persistence = import ../modules/persistence/tests.nix arguments;
+  pieces = import ./pieces.nix arguments;
   person = import ../contracts/person/tests.nix arguments;
   power = import ../modules/power/tests.nix arguments;
   roles = import ../roles/tests.nix arguments;

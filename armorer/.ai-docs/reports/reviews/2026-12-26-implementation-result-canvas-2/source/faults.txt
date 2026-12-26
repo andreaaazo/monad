@@ -1,0 +1,1100 @@
+planted, on the code as it ships
+
+trial, a unit takes a capital, as before: listed red
+trial, the sign of another time takes a capital: listed red
+trial, a title may name another thing before the two words: listed red
+trial, the shortest name is found first: listed red
+trial, what is too little has the title of what holds: listed red
+trial, runs that differ stand under each sentence: listed red
+trial, runs that are all alike have an order: listed red
+trial, T1, a typed thing is not known by what is said of it: listed red
+trial, T5, the spaces of a title are not one: listed red
+trial, an image does not say that a miss is not clear, as signed: listed red
+trial, a page has the short words of an image: listed red
+trial, 1, the first name of a thing alone is looked for: listed green, general red
+trial, 3, a title compares first with its own thing, as before: listed red
+trial, 3, or alone goes on past a comma: listed green, general green, results red
+trial, 3, a comma that no word follows closes nothing: listed red
+trial, 3, versus passes: listed red
+trial, 4, times is a unit: listed green, general green, results red
+trial, 4, a word that holds fold is no unit: listed green, general green, results red
+trial, C3, every word has the way out of what is not there: listed red
+trial, 5, stop being passes, as before: listed green, general green, results red
+trial, 6, a word that ends in fold has the way out of the others: listed green, general green, results red
+trial, 8, a phrase may hold no full stop: listed green, general green, results red
+trial, 9, a cover says its unit twice, as before: listed red
+trial, C2, no value says the unit of a cover: listed red
+trial, 11, a thing whose name holds without is named again: listed green, general green, results red
+trial, 12, the closest form is the one to which least is added: listed red
+trial, 16, one space in a third: listed green, general green, results red
+trial, the numbers of runs are named in the order of the data: listed red
+trial, the zero of a slide stands beside a level that is none: listed red
+trial, the way of a reason is that of the lower value: listed red
+trial, a cover has five rows: listed red
+trial, a canvas is written of one run: listed red
+trial, a sheet has the headings of each other: listed red
+trial, a piece in another order is taken: listed red
+trial, three things of one run and more say it twice: listed red
+trial, the numbers of a foot of three have no name: listed red
+trial, what a title does without goes on to the two words: listed green, general green, results red
+trial, another apostrophe hides a word that denies: listed green, general green, results red
+trial, a claim is compared with no commas: listed red
+trial, a claim is compared by its length: listed red
+trial, a word that denies in two needs a plain space: listed green, general green, results red
+trial, a space that does not break parts per from cent: listed green, general green, results red
+trial, V2, one pair of shares is one points apart: listed red
+trial, 1, the runs of two are told twice: listed red
+trial, 2, Q, the same where nothing is judged: listed red
+trial, 3, one run of each, as a page says: listed red
+trial, 3, what is missing has the name of a sentence: listed red
+trial, 4, the step of a page has the name of a row: listed red
+trial, 7, an outcome of flat groups has no order: listed red
+trial, 8, two full stops of a miss: listed red
+trial, 8, two full stops of one run: listed red
+trial, 10, B5, an empty title where nothing is judged: listed red
+trial, 12, a step where nothing changed: listed red
+trial, a capital anywhere keeps the phrase: listed red
+trial, a unit that is no time takes a capital: listed red
+trial, a title speaks of the second thing, whichever leads: listed red
+trial, the names are looked for in the order of the things: listed red
+trial, where a result is missing the foot has no runs, as before: listed red
+trial, a step is said of two things: listed red
+trial, a pair of shares differs by per cent, as signed: listed red
+trial, T2, the way out names the second thing, whichever leads: listed red
+trial, T6, pairs are alike by their runs, not as written: listed red
+trial, a row says a name as a sentence does: listed red
+trial, 1, a phrase may name a thing: listed green, general green, results red
+trial, 1, the first thing alone is looked for: listed red
+trial, 3, a title compares after its two words with no thing: listed red
+trial, 3, and alone goes on past a comma: listed red
+trial, 3, compared to passes: listed red
+trial, 3, vs passes: listed red
+trial, 4, x is a unit: listed green, general green, results red
+trial, C7, ten-times is a unit: listed green, general green, results red
+trial, 5, fail to passes, as before: listed green, general green, results red
+trial, 5, stops being passes: listed green, general green, results red
+trial, 6, a phrase has no way out, as before: listed green, general green, results red
+trial, 8, a phrase may hold two spaces, as before: listed green, general green, results red
+trial, 9, a cover leaves out a unit that starts with per: listed red
+trial, C2, the name of the first thing says the unit: listed red
+trial, 12, a piece does not say what it adds, as before: listed red
+trial, 16, one space in fails to: listed green, general green, results red
+trial, 16, a name that the title does not say is to be another: listed green, general green, results red
+trial, a cover has no colon before a value, as signed: listed red
+trial, a difference of shares is a share of them: listed red
+trial, two levels that are equal are less than the rule asks: listed red
+trial, a cover has a full proof in three rows alone: listed red
+trial, a canvas is written of the first two of three: listed red
+trial, a page over a foot is taken with no foot: listed red
+trial, beside a missing result a page alone does not say what its numbers are: listed red
+trial, the numbers of one run and more stand in the order of the data: listed red
+trial, a foot of two says its numbers in the order of the data: listed red
+trial, a phrase may start with another word: listed green, general green, results red
+trial, the conditions of a result are written over: listed red
+trial, a claim is compared with one sign for two: listed red
+trial, a claim is compared in any case: listed red
+trial, a part in words passes past a hyphen: listed green, general green, results red
+trial, a name that holds the word has no other name offered: listed green, general green, results red
+trial, V2, pairs of shares are each one points apart: listed red
+trial, 1, the runs are told of three, one of them missing: listed red
+trial, 3, one run or missing, of the whole measure: listed red
+trial, 3, the first of one run alone: listed red
+trial, 3, what has one run has the name of a sentence: listed red
+trial, 5, what is missing does not hold: listed red
+trial, 8, two full stops, everywhere: listed red
+trial, 8, two full stops beside no result: listed red
+trial, 8, two full stops of two groups: listed red
+trial, 10, an empty title of one run: listed red
+trial, 14, a share with no sign in its row: listed red
+trial, a capital past the second letter is not seen: listed red
+trial, a word that starts as the unit does keeps its letters: listed red
+trial, the first may stand alone after the two words: listed red
+trial, the two words are turned round: listed red
+trial, runs that differ are left out where nothing is compared, as signed: listed red
+trial, a step is said of runs that all mix: listed red
+trial, pairs that differ by as much have a span, as signed: listed red
+trial, T3, a thing with no result is not looked for: listed red
+trial, an image does not say whose the difference is, as signed: listed red
+trial, an image leaves its conditions out: listed red
+trial, C1, a thing may not be called as the place of the unit: listed green, general green, results red
+trial, 1, the phrase of a page is not looked at: listed green, general red
+trial, 3, the first comparison alone is read: listed red
+trial, 3, or in capitals closes: listed green, general green, results red
+trial, 3, compared with passes: listed red
+trial, 3, compared with needs a plain space: listed red
+trial, 4, the sign of times is a unit: listed green, general green, results red
+trial, C3, what fails has the way out of what is not there: listed red
+trial, 5, fails to passes: listed green, general red
+trial, 5, stopped being passes, as before: listed green, general green, results red
+trial, 7, with both is of two equal levels alone: listed red
+trial, 8, two spaces of two sorts pass: listed green, general green, results red
+trial, 9, a unit in other spaces is not found in its claim: listed red
+trial, C2, the name of the second thing says the unit: listed red
+trial, 12, a piece says what it adds where nothing is left out alone: listed red
+trial, 16, one space in stops being: listed green, general green, results red
+trial, the numbers of runs of a slide change places: listed red
+trial, a cover with nothing that says how it was measured is written, as signed: listed red
+trial, a difference in the unit takes the words of the study on a cover: listed red
+trial, a rule that is met before rounding does not say so: listed red
+trial, a typed name has no backquotes on a canvas, as signed: listed red
+trial, a slide says which way is better twice: listed red
+trial, a page does not carry its foot: listed red
+trial, of one run a page alone does not say what its numbers are: listed red
+trial, where each has one run a page alone with a basis claims in silence: listed red
+trial, a title may deny its two words: listed green, general red
+trial, a unit is joined to the word: listed green, general green, results red
+trial, a cover has one form twice: listed red
+trial, a proof is compared in any case: listed red
+trial, the zero is compared by its length: listed red
+trial, an amount in words passes: listed green, general red
+trial, a foot of three that are all missing stops the reader: listed red
+trial, V3, a step is said of the difference that leads alone: listed red
+trial, 2, A, a decimal more in a foot of pairs: listed red
+trial, 3, no result with each, where none has one: listed red
+trial, 3, what has one run is told before what is missing: listed red
+trial, 4, a claim has the name of a sentence: listed red
+trial, 5, what does not hold is not compared: listed red
+trial, 8, no full stop: listed red
+trial, 8, two full stops of one alone: listed red
+trial, 8, two full stops of an image: listed red
+trial, 10, an empty title of what is missing: listed red
+trial, 14, each unit in its row: listed red
+trial, a space that does not break joins two words, as before: listed red
+trial, than is looked for after the two words too: listed red
+trial, any thing may stand after the two words: listed red
+trial, the way is that of the first difference: listed red
+trial, runs that differ are said for want of a result alone: listed red
+trial, a step is said of what holds alone: listed red
+trial, the two signs of micro are two: listed red
+trial, T4, than is looked for with a plain space after it: listed red
+trial, an image gives the difference to the second thing: listed red
+trial, a page claims the first difference: listed red
+trial, C1, a thing may not be called as the place of the word: listed green, general green, results red
+trial, 2, a slide does not say what a run is made of, as before: listed red
+trial, 3, a comma closes what a title does without, whatever follows: listed red
+trial, 3, a word that starts as or does goes on: listed green, general green, results red
+trial, 3, unlike passes: listed red
+trial, 4, a number of times is a unit, as before: listed green, general green, results red
+trial, 4, tenfold is a unit: listed green, general green, results red
+trial, C3, what stops has no way out: listed red
+trial, 5, failed to passes, as before: listed green, general green, results red
+trial, 6, times has the way out of the others: listed red
+trial, 8, a phrase may end with a full stop, as before: listed green, general green, results red
+trial, 8, three spaces alone are refused: listed green, general green, results red
+trial, C2, the name of a thing says the unit of a cover: listed red
+trial, 9, a cover has the unit that one of its proofs leaves out in each: listed red
+trial, 12, the closest form is the one of which least is left out, as before: listed red
+trial, 16, one space in instead of: listed green, general green, results red
+trial, the numbers of runs of a slide have no name, as signed: listed red
+trial, a cover whose unit alone says how it was measured is written: listed red
+trial, what is counted is less, and not fewer: listed red
+trial, a slide reads its rule of a difference in the unit: listed red
+trial, a canvas says a name as a sentence does: listed red
+trial, the second value of a share has no sign, as signed: listed red
+trial, a page with no foot has the sentence of one with a foot: listed red
+trial, two things of one run and more do not say it over a foot: listed red
+trial, a unit that starts with per keeps its letters: listed red
+trial, a title says what is done without a thing: listed green, general green, results red
+trial, times passes behind a hyphen: listed green, general green, results red
+trial, the rows of a label may be cut elsewhere: listed red
+trial, rather than needs a plain space: listed green, general green, results red
+trial, points are never said to be before rounding: listed red
+trial, a phrase that denies passes: listed green, general red
+trial, V1, a name loses its three full stops: listed red
+trial, 1, a run too few of three is not told: listed red
+trial, 2, P, the decimals of the runs in the rows, where they mix: listed red
+trial, 3, the first that is missing alone: listed red
+trial, 3, two runs are one: listed red
+trial, 4, the step of an image has the name of a sentence: listed red
+trial, 5, a name out of its place is no title: listed red
+trial, 8, two full stops of a difference: listed red
+trial, 8, two full stops of its runs: listed red
+trial, 8, two full stops before the step: listed red
+trial, 11, a span of shares is one point: listed red
+trial, 15, an order of what is all alike: listed red
+
+lines, before the critic
+
+internal/result/canvas.go:54: without lost, added := forms[0].lost(piece), piece.lost(&forms[0]): listed does not build
+internal/result/canvas.go:73: without instead += "; it adds " + quoted(added): listed red
+internal/result/canvas.go:54: 0 is 1: listed red
+internal/result/canvas.go:62: if len(out)+len(over) < len(lost)+len(added): false: listed red
+internal/result/canvas.go:68: != is ==: listed red
+internal/result/canvas.go:72: if len(added) != 0: false: listed red
+internal/result/canvas.go:72: 0 is -1: listed red
+internal/result/canvas.go:54: 0 is oneMore, at 1647: listed red
+internal/result/canvas.go:62: < is >, at 1858: listed red
+internal/result/canvas.go:72: 0 is oneMore, at 2071: listed red
+internal/result/canvas.go:274: comma is andThen, at 7135: listed red
+internal/result/spoken.go:137: without measured := said.measured(): listed does not build
+internal/result/spoken.go:156: without bare, full := said.cuts(items), said.cuts(append([]string{sa: listed does not build
+internal/result/spoken.go:173: without return pieces: listed does not build
+internal/result/spoken.go:221: without return rate(unit) && standing(folded(strings.Join(proof, " ": listed does not build
+internal/result/spoken.go:244: without measured := [][]string{last}: listed does not build
+internal/result/spoken.go:251: without last,: listed red
+internal/result/spoken.go:155: 0 is 1: listed red
+internal/result/spoken.go:165: if index < len(labels) && len(proof)+len(labels[index]) <= most: false: listed red
+internal/result/spoken.go:207: ", from the lowest; each value is the " with zz: listed red
+internal/result/spoken.go:221: == is !=: listed red
+internal/result/spoken.go:238: 0 is -1: listed does not build
+internal/result/spoken.go:246: 1 is 2: listed red
+internal/result/spoken.go:255: == is !=: listed red
+internal/result/spoken.go:155: 0 is oneMore, at 4584: listed red
+internal/result/spoken.go:165: <= is <, at 4876: listed red
+internal/result/spoken.go:207: One is Many, at 6207: listed red
+internal/result/spoken.go:208: + is -, at 6277: listed does not build
+internal/result/spoken.go:237: runs is levels, at 7369: listed does not build
+internal/result/spoken.go:241: Short is Claim, at 7526: listed does not build
+internal/result/spoken.go:247: runs is levels, at 7631: listed does not build
+internal/result/spoken.go:247: Many is One, at 7662: listed red
+internal/result/spoken.go:140: measured read to its first item: listed red
+internal/result/spoken.go:158: full read to its first two: listed red
+internal/result/spoken.go:159: said.proofs() read to all but its first: listed red
+internal/result/title.go:71: without instead := "name " + reading.Groups[reading.Lead+1].Thing.Na: listed does not build
+internal/result/title.go:100: without "how much"+reworded(word[2], "Without a network, "))): listed does not build
+internal/result/title.go:148: without return name.words: listed red
+internal/result/title.go:164: without return strings.TrimSpace(part[2] + part[3]): listed red
+internal/result/title.go:71: 1 is 0: listed red
+internal/result/title.go:72: 0 is -1: listed does not build
+internal/result/title.go:78: if other != "": true: listed red
+internal/result/title.go:100: 2 is 3: listed green
+internal/result/title.go:111: if result.nameIn(found) != "": true: listed green
+internal/result/title.go:112: 2 is 1: listed green
+internal/result/title.go:147: if name.words != "" && standing(folded(words), folded(name.word: false: listed red
+internal/result/title.go:147: != is ==: listed red
+internal/result/title.go:162: 1 is 0: listed red
+internal/result/title.go:163: 3 is 2: listed red
+internal/result/title.go:164: 3 is 4: listed red
+internal/result/title.go:71: + is -, at 1953: listed red
+internal/result/title.go:72: + is -, at 2012: listed does not build
+internal/result/title.go:72: + is -, at 2043: listed does not build
+internal/result/title.go:112: part is change, at 3462: listed does not build
+internal/result/title.go:159: Holds is TooLittle, at 4960: listed does not build
+internal/result/title.go:162: - is +, at 5086: listed red
+internal/result/title.go:164: 2 is oneMore, at 5169: listed red
+internal/result/title.go:145: result.all() read to its first item: listed red
+internal/result/title.go:146: thing.names() read to its first two: listed green
+internal/result/title.go:162: comparedWith.FindAllStringSubmatch(befor read to all but its first: listed red
+internal/result/words.go:42: without `](times|(third|quarter|fifth|tenth)s?))`: listed does not build
+internal/result/words.go:72: without byHand        = regexp.MustCompile(edge + outside + `|` + ex: listed does not build
+internal/result/words.go:76: without denied        = regexp.MustCompile(edge + denying + edgeEnd): listed does not build
+internal/result/words.go:80: without gaps          = regexp.MustCompile(`^/series/\d+/runs/\d+$`): listed does not build
+internal/result/words.go:84: without ofTime        = regexp.MustCompile(edge + lasting + edgeEnd): listed does not build
+internal/result/words.go:88: without severalSpaces = regexp.MustCompile(`\p{Zs}{2}`): listed does not build
+internal/result/words.go:92: without without       = regexp.MustCompile(edge + "without" + upTo +: listed does not build
+internal/result/words.go:247: without case multiplies.MatchString(result.Unit):: listed green
+internal/result/words.go:285: without texts := result.phrases(): listed does not build
+internal/result/words.go:337: without strconv.Quote(name)+", the name of a thing: the reading says: listed does not build
+internal/result/words.go:371: without return append(result.Words.phrases(), text{field: memberPhra: listed does not build
+internal/result/words.go:646: without return `. Write another word for one that only ends in fold,: listed does not build
+internal/result/words.go:39: 'hardly|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'seldom|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'thrice|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:40: '?' always there of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:40: 's|' out of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:40: 'instead\\p{Zs}+of|' out of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:41: `]*n['‘’´ʼ′＇\x60]t|[` with zz: listed green
+internal/result/words.go:41: `]*(fold|[` with zz: listed green
+internal/result/words.go:42: 'quarter|' out of `](times|(third|quar: listed green
+internal/result/words.go:42: '|(third|quarter|fifth|tenth)s?' out of `](times|(third|quar: listed green
+internal/result/words.go:43: 'compared\\p{Zs}+(?:with|to)|' out of `compared\p{Zs}+(?:w: listed red
+internal/result/words.go:58: `)([^,\[` with zz: listed green
+internal/result/words.go:58: '|and' out of `](?:[^,\[]|,\p{Zs}*: listed green
+internal/result/words.go:72: edge is "(^| )((?i)": listed green
+internal/result/words.go:72: '|' out of `|`: listed green
+internal/result/words.go:73: edge is "(^| )((?i)": listed green
+internal/result/words.go:74: edgeEnd is ")( |$)": listed red
+internal/result/words.go:77: `(^|/)(basis|long|missing)$` with zz: listed green
+internal/result/words.go:77: 'long|' out of `(^|/)(basis|long|mi: listed green
+internal/result/words.go:78: edgeEnd is ")( |$)": listed green
+internal/result/words.go:81: '%.|' out of "%.|.%|％|": listed green
+internal/result/words.go:82: edge is "(^| )((?i)": listed green
+internal/result/words.go:82: '\xd7|' out of `times|x|×|[`: listed green
+internal/result/words.go:82: edgeEnd is ")( |$)": listed green
+internal/result/words.go:84: ofTime is ofSpeed: listed does not build
+internal/result/words.go:85: "([^" with zz: listed red
+internal/result/words.go:86: `(/|^per | per )` with zz: listed red
+internal/result/words.go:87: "%|％|" with zz: listed green
+internal/result/words.go:88: `\p{Zs}{2}` with zz: listed green
+internal/result/words.go:89: '|$' out of `)([^\p{L}\p{N}]|$)`: listed red
+internal/result/words.go:91: "most" with zz: listed green
+internal/result/words.go:92: `(\[|)` with zz: listed green
+internal/result/words.go:93: `^\{word\} ` with zz: listed red
+internal/result/words.go:247: case multiplies.MatchString(result.Unit): false: listed green
+internal/result/words.go:331: ErrTyped is ErrRead: listed green
+internal/result/words.go:332: "that denies or multiplies, and no amount" with zz: listed green
+internal/result/words.go:335: if name != "": false: listed green
+internal/result/words.go:336: "say what was measured without " with zz: listed green
+internal/result/words.go:341: ErrEmpty is ErrRead: listed green
+internal/result/words.go:344: "." with zz: listed green
+internal/result/words.go:643: "times" with zz: listed green
+internal/result/words.go:646: `. Write another word for one that only ends in fold, as "sc with zz: listed green
+internal/result/words.go:41: + is -, at 1015: listed does not build
+internal/result/words.go:41: + is -, at 1072: listed does not build
+internal/result/words.go:58: + is -, at 1823: listed does not build
+internal/result/words.go:72: + is -, at 2481: listed does not build
+internal/result/words.go:74: + is -, at 2608: listed does not build
+internal/result/words.go:76: + is -, at 2730: listed does not build
+internal/result/words.go:81: + is -, at 3049: listed does not build
+internal/result/words.go:82: + is -, at 3137: listed does not build
+internal/result/words.go:84: + is -, at 3260: listed does not build
+internal/result/words.go:85: + is -, at 3335: listed does not build
+internal/result/words.go:87: + is -, at 3464: listed does not build
+internal/result/words.go:91: + is -, at 3687: listed does not build
+internal/result/words.go:92: + is -, at 3767: listed does not build
+internal/result/words.go:331: 2 is oneMore, at 10437: listed green
+internal/result/words.go:336: + is -, at 10716: listed does not build
+internal/result/words.go:329: result.phrases() read to its first two: listed green
+internal/result/title.go:100: 2 is 3: results red
+internal/result/title.go:111: if result.nameIn(found) != "": true: results red
+internal/result/title.go:112: 2 is 1: results red
+internal/result/title.go:146: thing.names() read to its first two: results red
+internal/result/words.go:247: without case multiplies.MatchString(result.Unit):: results red
+internal/result/words.go:39: 'hardly|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'seldom|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'thrice|' out of `hardly|barely|scarc: results red
+internal/result/words.go:40: '?' always there of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:40: 's|' out of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:40: 'instead\\p{Zs}+of|' out of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:41: `]*n['‘’´ʼ′＇\x60]t|[` with zz: results green
+internal/result/words.go:41: `]*(fold|[` with zz: results green
+internal/result/words.go:42: 'quarter|' out of `](times|(third|quar: results red
+internal/result/words.go:42: '|(third|quarter|fifth|tenth)s?' out of `](times|(third|quar: results red
+internal/result/words.go:58: `)([^,\[` with zz: results green
+internal/result/words.go:58: '|and' out of `](?:[^,\[]|,\p{Zs}*: results red
+internal/result/words.go:72: edge is "(^| )((?i)": results red
+internal/result/words.go:72: '|' out of `|`: results red
+internal/result/words.go:73: edge is "(^| )((?i)": results red
+internal/result/words.go:77: `(^|/)(basis|long|missing)$` with zz: results red
+internal/result/words.go:77: 'long|' out of `(^|/)(basis|long|mi: results red
+internal/result/words.go:78: edgeEnd is ")( |$)": results red
+internal/result/words.go:81: '%.|' out of "%.|.%|％|": results red
+internal/result/words.go:82: edge is "(^| )((?i)": results red
+internal/result/words.go:82: '\xd7|' out of `times|x|×|[`: results red
+internal/result/words.go:82: edgeEnd is ")( |$)": results red
+internal/result/words.go:87: "%|％|" with zz: results green
+internal/result/words.go:88: `\p{Zs}{2}` with zz: results red
+internal/result/words.go:91: "most" with zz: results red
+internal/result/words.go:92: `(\[|)` with zz: results red
+internal/result/words.go:247: case multiplies.MatchString(result.Unit): false: results red
+internal/result/words.go:331: ErrTyped is ErrRead: results red
+internal/result/words.go:332: "that denies or multiplies, and no amount" with zz: results green
+internal/result/words.go:335: if name != "": false: results red
+internal/result/words.go:336: "say what was measured without " with zz: results red
+internal/result/words.go:341: ErrEmpty is ErrRead: results red
+internal/result/words.go:344: "." with zz: results red
+internal/result/words.go:643: "times" with zz: results red
+internal/result/words.go:646: `. Write another word for one that only ends in fold, as "sc with zz: results green
+internal/result/words.go:331: 2 is oneMore, at 10437: results red
+internal/result/words.go:329: result.phrases() read to its first two: results red
+internal/result/canvas.go:61: without out, over := forms[index].lost(piece), piece.lost(&forms[ind: listed does not build
+internal/result/canvas.go:269: without list := make([]string, 0, len(words)): listed does not build
+internal/result/canvas.go:54: 0 is -1: listed does not build
+internal/result/canvas.go:62: if len(out)+len(over) < len(lost)+len(added): true: listed red
+internal/result/canvas.go:68: 0 is 1: listed red
+internal/result/canvas.go:72: if len(added) != 0: true: listed red
+internal/result/canvas.go:73: "; it adds " with zz: listed red
+internal/result/canvas.go:54: 0 is oneMore, at 1681: listed red
+internal/result/canvas.go:62: + is -, at 1869: listed red
+internal/result/canvas.go:73: + is -, at 2101: listed does not build
+internal/result/canvas.go:270: words read to its first item: listed red
+internal/result/spoken.go:138: without pieces := make([]Piece, 0, len(measured)): listed does not build
+internal/result/spoken.go:160: without labels := bare: listed does not build
+internal/result/spoken.go:207: without return closed("Each line is a "+result.Each.One+", from the : listed does not build
+internal/result/spoken.go:237: without runs, limits := len(said.Groups[0].Runs), said.limits(): listed does not build
+internal/result/spoken.go:247: without count := strconv.Itoa(runs) + " " + said.Result.Each.Many: listed does not build
+internal/result/spoken.go:255: without return slices.DeleteFunc(measured, func(items []string) bool: listed does not build
+internal/result/spoken.go:155: 0 is -1: listed does not build
+internal/result/spoken.go:165: if index < len(labels) && len(proof)+len(labels[index]) <= most: true: listed red
+internal/result/spoken.go:208: " of " with zz: listed red
+internal/result/spoken.go:237: 0 is 1: listed red
+internal/result/spoken.go:246: if runs == len(said.Groups[1].Runs): false: listed red
+internal/result/spoken.go:246: 1 is 0: listed red
+internal/result/spoken.go:255: 0 is 1: listed red
+internal/result/spoken.go:165: < is <=, at 4829: listed red
+internal/result/spoken.go:165: <= is >=, at 4876: listed red
+internal/result/spoken.go:207: + is -, at 6210: listed does not build
+internal/result/spoken.go:208: runs is levels, at 6278: listed does not build
+internal/result/spoken.go:237: Groups is Verdicts, at 7394: listed does not build
+internal/result/spoken.go:241: Short is Long, at 7526: listed red
+internal/result/spoken.go:247: + is -, at 7637: listed does not build
+internal/result/spoken.go:249: + is -, at 7733: listed does not build
+internal/result/spoken.go:140: measured read to its first two: listed red
+internal/result/spoken.go:158: full read to all but its first: listed red
+internal/result/spoken.go:240: limits read to its first item: listed red
+internal/result/title.go:72: without "only " + reading.Groups[0].Thing.Name + " after them": listed does not build
+internal/result/title.go:112: without return refuse(ErrTyped, titleHolds, found, result.renamed(pa: listed does not build
+internal/result/title.go:153: without return "": listed does not build
+internal/result/title.go:168: without return "": listed does not build
+internal/result/title.go:71: " before the two words, and " with zz: listed red
+internal/result/title.go:72: " after them" with zz: listed red
+internal/result/title.go:78: != is ==: listed red
+internal/result/title.go:100: 2 is 1: listed green
+internal/result/title.go:111: != is ==: listed green
+internal/result/title.go:112: "say it by its " with zz: listed green
+internal/result/title.go:147: if name.words != "" && standing(folded(words), folded(name.word: true: listed red
+internal/result/title.go:160: 0 is 1: listed green
+internal/result/title.go:163: if reading.Result.nameIn(part[3]) != "": false: listed red
+internal/result/title.go:163: != is ==: listed red
+internal/result/title.go:164: 3 is 2: listed red
+internal/result/title.go:71: Name is Said, at 1963: listed red
+internal/result/title.go:72: Groups is Verdicts, at 2022: listed does not build
+internal/result/title.go:80: + is -, at 2273: listed does not build
+internal/result/title.go:112: 2 is oneMore, at 3467: listed green
+internal/result/title.go:159: Holds is Missing, at 4960: listed does not build
+internal/result/title.go:163: part is change, at 5119: listed does not build
+internal/result/title.go:164: + is -, at 5172: listed does not build
+internal/result/title.go:145: result.all() read to its first two: listed green
+internal/result/title.go:146: thing.names() read to all but its first: listed red
+internal/result/words.go:39: without `hardly|barely|scarcely|rarely|seldom|almost|nearly|times|th: listed green
+internal/result/words.go:43: without beside  = `compared\p{Zs}+(?:with|to)|unlike|versus|vs`: listed does not build
+internal/result/words.go:73: without claimed       = regexp.MustCompile(edge + comparing + counti: listed does not build
+internal/result/words.go:77: without ending        = regexp.MustCompile(`(^|/)(basis|long|missing: listed does not build
+internal/result/words.go:81: without inShares      = regexp.MustCompile("%.|.%|％|" + perCent): listed does not build
+internal/result/words.go:85: without oneLine       = regexp.MustCompile("^" + seen + "([^" + unse: listed does not build
+internal/result/words.go:89: without signs         = regexp.MustCompile(`^(` + ticks + `)([^\p{L}: listed does not build
+internal/result/words.go:93: without wordAlone     = regexp.MustCompile(`^\{word\} ` + rest + "$": listed does not build
+internal/result/words.go:248: without return refuse(ErrChoice, memberUnit, result.Unit,: listed does not build
+internal/result/words.go:331: without return refuse(ErrTyped, phrase.field, found[2], "say what wa: listed does not build
+internal/result/words.go:341: without return refuse(ErrEmpty, phrase.field, phrase.words, "write o: listed green
+internal/result/words.go:643: without case strings.HasSuffix(word, "times"):: listed does not build
+internal/result/words.go:647: without default:: listed does not build
+internal/result/words.go:39: 'barely|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'almost|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'half|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:40: '?' always there of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:40: '|ped' out of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:40: 'rather\\p{Zs}+than|' out of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:41: "]*n['\u2018\u2019\xb4\u02bc\u2032\uff07\\x60]t|" out of `]*n['‘’´ʼ′＇\x60]t|[: listed red
+internal/result/words.go:42: `](times|(third|quarter|fifth|tenth)s?))` with zz: listed green
+internal/result/words.go:42: 'fifth|' out of `](times|(third|quar: listed green
+internal/result/words.go:43: `compared\p{Zs}+(?:with|to)|unlike|versus|vs` with zz: listed red
+internal/result/words.go:43: 'unlike|' out of `compared\p{Zs}+(?:w: listed red
+internal/result/words.go:58: inWord is "\\w-": listed green
+internal/result/words.go:58: inWord is "\\w-": listed green
+internal/result/words.go:72: outside is comparing: listed red
+internal/result/words.go:72: extreme is counting: listed red
+internal/result/words.go:73: edgeEnd is ")( |$)": listed green
+internal/result/words.go:75: edge is "(^| )((?i)": listed green
+internal/result/words.go:77: '^|' out of `(^|/)(basis|long|mi: listed green
+internal/result/words.go:77: '|missing' out of `(^|/)(basis|long|mi: listed green
+internal/result/words.go:79: `\p{Nd}+([.,]\p{Nd}+)*` with zz: listed green
+internal/result/words.go:81: '.%|' out of "%.|.%|％|": listed green
+internal/result/words.go:82: `times|x|×|[` with zz: listed green
+internal/result/words.go:82: '|[' out of `times|x|×|[`: listed green
+internal/result/words.go:83: ofSpeed is ofTime: listed does not build
+internal/result/words.go:84: edge is "(^| )((?i)": listed green
+internal/result/words.go:85: "]*" with zz: listed red
+internal/result/words.go:86: '/|' out of `(/|^per | per )`: listed red
+internal/result/words.go:87: '%|' out of "%|％|": listed green
+internal/result/words.go:89: `^(` with zz: listed red
+internal/result/words.go:90: times is rates: listed does not build
+internal/result/words.go:91: edgeEnd is ")( |$)": listed green
+internal/result/words.go:92: '\\[|' out of `(\[|)`: listed green
+internal/result/words.go:93: "$" with zz: listed red
+internal/result/words.go:248: ErrChoice is ErrRead: listed green
+internal/result/words.go:331: 2 is 3: listed green
+internal/result/words.go:332: 2 is 3: listed green
+internal/result/words.go:335: if name != "": true: listed red
+internal/result/words.go:337: ", the name of a thing: the reading says the names" with zz: listed green
+internal/result/words.go:341: "write one space between two words" with zz: listed green
+internal/result/words.go:345: ErrStop is ErrRead: listed green
+internal/result/words.go:644: `. A time is said in the singular, as "response time"` with zz: listed green
+internal/result/words.go:648: ". What was not there is said with without, as " with zz: listed green
+internal/result/words.go:41: + is -, at 1039: listed does not build
+internal/result/words.go:58: + is -, at 1765: listed does not build
+internal/result/words.go:72: + is -, at 2455: listed does not build
+internal/result/words.go:73: + is -, at 2533: listed does not build
+internal/result/words.go:74: + is -, at 2620: listed does not build
+internal/result/words.go:76: + is -, at 2740: listed does not build
+internal/result/words.go:82: + is -, at 3101: listed does not build
+internal/result/words.go:83: + is -, at 3189: listed does not build
+internal/result/words.go:85: + is -, at 3311: listed does not build
+internal/result/words.go:85: + is -, at 3342: listed does not build
+internal/result/words.go:89: + is -, at 3565: listed does not build
+internal/result/words.go:91: + is -, at 3696: listed does not build
+internal/result/words.go:93: + is -, at 3827: listed does not build
+internal/result/words.go:331: + is -, at 10479: listed does not build
+internal/result/words.go:337: + is -, at 10741: listed does not build
+internal/result/words.go:329: result.phrases() read to all but its first: listed green
+internal/result/title.go:100: 2 is 1: results red
+internal/result/title.go:111: != is ==: results red
+internal/result/title.go:112: "say it by its " with zz: results red
+internal/result/title.go:160: 0 is 1: results green
+internal/result/title.go:112: 2 is oneMore, at 3467: results red
+internal/result/title.go:145: result.all() read to its first two: results red
+internal/result/words.go:39: without `hardly|barely|scarcely|rarely|seldom|almost|nearly|times|th: results red
+internal/result/words.go:341: without return refuse(ErrEmpty, phrase.field, phrase.words, "write o: results red
+internal/result/words.go:39: 'barely|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'almost|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'half|' out of `hardly|barely|scarc: results red
+internal/result/words.go:40: '?' always there of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:40: '|ped' out of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:40: 'rather\\p{Zs}+than|' out of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:42: `](times|(third|quarter|fifth|tenth)s?))` with zz: results red
+internal/result/words.go:42: 'fifth|' out of `](times|(third|quar: results red
+internal/result/words.go:58: inWord is "\\w-": results green
+internal/result/words.go:58: inWord is "\\w-": results green
+internal/result/words.go:73: edgeEnd is ")( |$)": results red
+internal/result/words.go:75: edge is "(^| )((?i)": listed red, on a row added after
+internal/result/words.go:77: '^|' out of `(^|/)(basis|long|mi: results red
+internal/result/words.go:77: '|missing' out of `(^|/)(basis|long|mi: results red
+internal/result/words.go:79: `\p{Nd}+([.,]\p{Nd}+)*` with zz: results red
+internal/result/words.go:81: '.%|' out of "%.|.%|％|": results red
+internal/result/words.go:82: `times|x|×|[` with zz: results green
+internal/result/words.go:82: '|[' out of `times|x|×|[`: results red
+internal/result/words.go:84: edge is "(^| )((?i)": results red
+internal/result/words.go:87: '%|' out of "%|％|": results red
+internal/result/words.go:91: edgeEnd is ")( |$)": results red
+internal/result/words.go:92: '\\[|' out of `(\[|)`: results red
+internal/result/words.go:248: ErrChoice is ErrRead: results red
+internal/result/words.go:331: 2 is 3: results red
+internal/result/words.go:332: 2 is 3: results red
+internal/result/words.go:337: ", the name of a thing: the reading says the names" with zz: results green
+internal/result/words.go:341: "write one space between two words" with zz: results green
+internal/result/words.go:345: ErrStop is ErrRead: results red
+internal/result/words.go:644: `. A time is said in the singular, as "response time"` with zz: results green
+internal/result/words.go:648: ". What was not there is said with without, as " with zz: results red
+internal/result/words.go:329: result.phrases() read to all but its first: results red
+internal/result/canvas.go:63: without lost, added = out, over: listed red
+internal/result/canvas.go:271: without list = append(list, strconv.Quote(word)): listed does not build
+internal/result/canvas.go:54: 0 is 1: listed red
+internal/result/canvas.go:68: if len(lost) != 0: false: listed red
+internal/result/canvas.go:68: 0 is -1: listed red
+internal/result/canvas.go:72: != is ==: listed red
+internal/result/canvas.go:269: 0 is 1: listed red
+internal/result/canvas.go:62: + is -, at 1847: listed red
+internal/result/canvas.go:68: 0 is oneMore, at 1998: listed red
+internal/result/canvas.go:269: 0 is oneMore, at 7016: listed red
+internal/result/canvas.go:270: words read to its first two: listed red
+internal/result/spoken.go:141: without pieces = append(pieces, said.coversWith(items)...): listed does not build
+internal/result/spoken.go:162: without labels = full: listed red
+internal/result/spoken.go:208: without result.Statistic+" of "+runs) + result.based(): listed does not build
+internal/result/spoken.go:238: without last := make([]string, 0, len(limits)): listed does not build
+internal/result/spoken.go:249: without append([]string{said.Result.Statistic + " of " + count}, las: listed red
+internal/result/spoken.go:138: 0 is 1: listed red
+internal/result/spoken.go:161: if said.leavesRate(proof): false: listed red
+internal/result/spoken.go:165: && is ||: listed red
+internal/result/spoken.go:221: && is ||: listed red
+internal/result/spoken.go:237: 0 is -1: listed does not build
+internal/result/spoken.go:246: if runs == len(said.Groups[1].Runs): true: listed red
+internal/result/spoken.go:247: " " with zz: listed red
+internal/result/spoken.go:255: 0 is -1: listed red
+internal/result/spoken.go:165: < is >, at 4829: listed red
+internal/result/spoken.go:167: Claim is Short, at 4930: listed does not build
+internal/result/spoken.go:207: + is -, at 6250: listed does not build
+internal/result/spoken.go:208: + is -, at 6284: listed does not build
+internal/result/spoken.go:237: 0 is oneMore, at 7401: listed red
+internal/result/spoken.go:246: runs is levels, at 7572: listed does not build
+internal/result/spoken.go:247: " " is noBreak, at 7639: listed red
+internal/result/spoken.go:249: + is -, at 7742: listed does not build
+internal/result/spoken.go:140: measured read to all but its first: listed red
+internal/result/spoken.go:159: said.proofs() read to its first item: listed red
+internal/result/spoken.go:240: limits read to its first two: listed red
+internal/result/title.go:75: without return refuse(ErrOther, titleHolds, other, instead): listed red
+internal/result/title.go:113: without "name of the thing that the difference is of: without one, i: listed green
+internal/result/title.go:159: without title := reading.Result.Title.Holds: listed does not build
+internal/result/title.go:71: "name " with zz: listed red
+internal/result/title.go:72: "only " with zz: listed red
+internal/result/title.go:75: ErrOther is ErrRead: listed red
+internal/result/title.go:80: ": what it is compared with stands there" with zz: listed red
+internal/result/title.go:100: "Without a network, " with zz: listed green
+internal/result/title.go:112: ErrTyped is ErrRead: listed green
+internal/result/title.go:113: "name of the thing that the difference is of: without one, i with zz: listed green
+internal/result/title.go:147: != is ==: listed red
+internal/result/title.go:160: 0 is -1: listed does not build
+internal/result/title.go:163: if reading.Result.nameIn(part[3]) != "": true: listed red
+internal/result/title.go:164: 2 is 3: listed red
+internal/result/title.go:71: + is -, at 1924: listed does not build
+internal/result/title.go:71: + is -, at 1968: listed does not build
+internal/result/title.go:72: 0 is oneMore, at 2029: listed red
+internal/result/title.go:100: + is -, at 2928: listed does not build
+internal/result/title.go:112: + is -, at 3487: listed does not build
+internal/result/title.go:160: 0 is oneMore, at 5016: listed green
+internal/result/title.go:163: 3 is mostDigits, at 5124: listed red
+internal/result/title.go:164: part is change, at 5174: listed does not build
+internal/result/title.go:145: result.all() read to all but its first: listed green
+internal/result/title.go:162: comparedWith.FindAllStringSubmatch(befor read to its first item: listed red
+internal/result/words.go:40: without `fail(s|ed)?\p{Zs}+to|stop(s|ped)?\p{Zs}+being|instead\p{Zs}: listed green
+internal/result/words.go:58: without upTo    = `)([^,\[` + inWord + `](?:[^,\[]|,\p{Zs}*(?i:or|an: listed does not build
+internal/result/words.go:74: without compared      = regexp.MustCompile(edge + comparing + edgeEn: listed does not build
+internal/result/words.go:78: without extremes      = regexp.MustCompile(edge + extreme + edgeEnd): listed does not build
+internal/result/words.go:82: without multiplies    = regexp.MustCompile(edge + `times|x|×|[` + in: listed does not build
+internal/result/words.go:86: without rates         = regexp.MustCompile(`(/|^per | per )` + clock: listed does not build
+internal/result/words.go:90: without times         = regexp.MustCompile("^" + clock): listed does not build
+internal/result/words.go:94: without wordThenUnit  = regexp.MustCompile(: listed does not build
+internal/result/words.go:249: without "write the size in its unit, as MiB, or as a share, in %: fr: listed green
+internal/result/words.go:332: without "that denies or multiplies, and no amount"+reworded(found[2]: listed does not build
+internal/result/words.go:345: without return refuse(ErrStop, phrase.field, phrase.words,: listed does not build
+internal/result/words.go:644: without return `. A time is said in the singular, as "response time": listed does not build
+internal/result/words.go:648: without return ". What was not there is said with without, as " + st: listed does not build
+internal/result/words.go:39: 'scarcely|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'nearly|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: '|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:40: 's|' out of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:40: 'fail(s|ed)?\\p{Zs}+to|' out of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:40: '|[' out of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:41: '|[' out of `]*n['‘’´ʼ′＇\x60]t|[: listed green
+internal/result/words.go:42: '?' always there of `](times|(third|quar: listed green
+internal/result/words.go:42: '|tenth' out of `](times|(third|quar: listed green
+internal/result/words.go:43: '?:with|' out of `compared\p{Zs}+(?:w: listed red
+internal/result/words.go:43: 'versus|' out of `compared\p{Zs}+(?:w: listed red
+internal/result/words.go:58: `](?:[^,\[]|,\p{Zs}*(?i:or|and)[^,\[` with zz: listed green
+internal/result/words.go:58: `])*)?` with zz: listed red
+internal/result/words.go:72: `|` with zz: listed green
+internal/result/words.go:72: edgeEnd is ")( |$)": listed green
+internal/result/words.go:74: compared is claimed: listed does not build
+internal/result/words.go:76: edge is "(^| )((?i)": listed green
+internal/result/words.go:77: '|/' out of `(^|/)(basis|long|mi: listed green
+internal/result/words.go:78: edge is "(^| )((?i)": listed green
+internal/result/words.go:80: `^/series/\d+/runs/\d+$` with zz: listed red
+internal/result/words.go:81: '\uff05|' out of "%.|.%|％|": listed green
+internal/result/words.go:82: 'times|' out of `times|x|×|[`: listed green
+internal/result/words.go:82: inWord is "\\w-": listed green
+internal/result/words.go:83: edge is "(^| )((?i)": listed green
+internal/result/words.go:84: edgeEnd is ")( |$)": listed green
+internal/result/words.go:85: ")?$" with zz: listed red
+internal/result/words.go:86: '^per |' out of `(/|^per | per )`: listed red
+internal/result/words.go:87: '\uff05|' out of "%|％|": listed green
+internal/result/words.go:89: `)([^\p{L}\p{N}]|$)` with zz: listed red
+internal/result/words.go:90: "^" with zz: listed red
+internal/result/words.go:92: edge is "(^| )((?i)": listed green
+internal/result/words.go:92: '|' out of `(\[|)`: listed green
+internal/result/words.go:94: wordThenUnit is wordAlone: listed does not build
+internal/result/words.go:249: "write the size in its unit, as MiB, or as a share, in %: fr with zz: listed green
+internal/result/words.go:331: 2 is 1: listed green
+internal/result/words.go:332: 2 is 1: listed green
+internal/result/words.go:335: != is ==: listed red
+internal/result/words.go:340: if severalSpaces.MatchString(phrase.words): false: listed green
+internal/result/words.go:344: if strings.HasSuffix(phrase.words, "."): false: listed green
+internal/result/words.go:346: "leave out the full stop at its end: its sentence goes on" with zz: listed green
+internal/result/words.go:645: case strings.HasSuffix(word, "fold"): false: listed green
+internal/result/words.go:39: + is -, at 915: listed does not build
+internal/result/words.go:41: + is -, at 1048: listed does not build
+internal/result/words.go:58: + is -, at 1774: listed does not build
+internal/result/words.go:72: + is -, at 2465: listed does not build
+internal/result/words.go:73: + is -, at 2545: listed does not build
+internal/result/words.go:75: + is -, at 2672: listed does not build
+internal/result/words.go:78: + is -, at 2858: listed does not build
+internal/result/words.go:82: + is -, at 3117: listed does not build
+internal/result/words.go:83: + is -, at 3198: listed does not build
+internal/result/words.go:85: + is -, at 3318: listed does not build
+internal/result/words.go:85: + is -, at 3349: listed does not build
+internal/result/words.go:89: + is -, at 3573: listed does not build
+internal/result/words.go:92: + is -, at 3748: listed does not build
+internal/result/words.go:93: + is -, at 3834: listed does not build
+internal/result/words.go:332: + is -, at 10527: listed does not build
+internal/result/words.go:648: + is -, at 19636: listed does not build
+internal/result/title.go:113: without "name of the thing that the difference is of: without one, i: results red
+internal/result/title.go:100: "Without a network, " with zz: results red
+internal/result/title.go:112: ErrTyped is ErrRead: results red
+internal/result/title.go:113: "name of the thing that the difference is of: without one, i with zz: results green
+internal/result/title.go:160: 0 is oneMore, at 5016: results green
+internal/result/title.go:145: result.all() read to all but its first: results red
+internal/result/words.go:40: without `fail(s|ed)?\p{Zs}+to|stop(s|ped)?\p{Zs}+being|instead\p{Zs}: results red
+internal/result/words.go:249: without "write the size in its unit, as MiB, or as a share, in %: fr: results red
+internal/result/words.go:39: 'scarcely|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'nearly|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: '|' out of `hardly|barely|scarc: results red
+internal/result/words.go:40: 's|' out of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:40: 'fail(s|ed)?\\p{Zs}+to|' out of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:40: '|[' out of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:41: '|[' out of `]*n['‘’´ʼ′＇\x60]t|[: results red
+internal/result/words.go:42: '?' always there of `](times|(third|quar: results red
+internal/result/words.go:42: '|tenth' out of `](times|(third|quar: results red
+internal/result/words.go:58: `](?:[^,\[]|,\p{Zs}*(?i:or|and)[^,\[` with zz: results green
+internal/result/words.go:72: `|` with zz: results red
+internal/result/words.go:72: edgeEnd is ")( |$)": results red
+internal/result/words.go:76: edge is "(^| )((?i)": results red
+internal/result/words.go:77: '|/' out of `(^|/)(basis|long|mi: results red
+internal/result/words.go:78: edge is "(^| )((?i)": results red
+internal/result/words.go:81: '\uff05|' out of "%.|.%|％|": results red
+internal/result/words.go:82: 'times|' out of `times|x|×|[`: results red
+internal/result/words.go:82: inWord is "\\w-": results green
+internal/result/words.go:83: edge is "(^| )((?i)": results red
+internal/result/words.go:84: edgeEnd is ")( |$)": results red
+internal/result/words.go:87: '\uff05|' out of "%|％|": results red
+internal/result/words.go:92: edge is "(^| )((?i)": results red
+internal/result/words.go:92: '|' out of `(\[|)`: results red
+internal/result/words.go:249: "write the size in its unit, as MiB, or as a share, in %: fr with zz: results red
+internal/result/words.go:331: 2 is 1: results red
+internal/result/words.go:332: 2 is 1: results red
+internal/result/words.go:340: if severalSpaces.MatchString(phrase.words): false: results red
+internal/result/words.go:344: if strings.HasSuffix(phrase.words, "."): false: results red
+internal/result/words.go:346: "leave out the full stop at its end: its sentence goes on" with zz: results green
+internal/result/words.go:645: case strings.HasSuffix(word, "fold"): false: results red
+internal/result/canvas.go:69: without instead += "; it leaves out " + quoted(lost): listed red
+internal/result/canvas.go:274: without return strings.Join(list, comma): listed does not build
+internal/result/canvas.go:54: 0 is -1: listed does not build
+internal/result/canvas.go:68: if len(lost) != 0: true: listed red
+internal/result/canvas.go:69: "; it leaves out " with zz: listed red
+internal/result/canvas.go:72: 0 is 1: listed red
+internal/result/canvas.go:269: 0 is -1: listed does not build
+internal/result/canvas.go:62: < is <=, at 1858: listed red
+internal/result/canvas.go:69: + is -, at 2034: listed does not build
+internal/result/canvas.go:274: comma is stop, at 7135: listed red
+internal/result/canvas.go:270: words read to all but its first: listed red
+internal/result/spoken.go:155: without zero, pieces := said.zeros("", said.order(), ""), make([]Pie: listed does not build
+internal/result/spoken.go:167: without Claim: said.claim(), Proof: proof, Label: labels[index], Zer: listed does not build
+internal/result/spoken.go:219: without unit := said.Result.Unit: listed does not build
+internal/result/spoken.go:241: without last = append(last, limit.Short): listed does not build
+internal/result/spoken.go:250: without append([]string{count}, last...),: listed red
+internal/result/spoken.go:138: 0 is -1: listed does not build
+internal/result/spoken.go:161: if said.leavesRate(proof): true: listed red
+internal/result/spoken.go:207: "Each line is a " with zz: listed red
+internal/result/spoken.go:221: " " with zz: listed green
+internal/result/spoken.go:238: 0 is 1: listed red
+internal/result/spoken.go:246: == is !=: listed red
+internal/result/spoken.go:249: " of " with zz: listed red
+internal/result/spoken.go:138: 0 is oneMore, at 4015: listed red
+internal/result/spoken.go:165: + is -, at 4856: listed red
+internal/result/spoken.go:207: + is -, at 6194: listed does not build
+internal/result/spoken.go:208: + is -, at 6270: listed does not build
+internal/result/spoken.go:221: " " is noBreak, at 6798: listed green
+internal/result/spoken.go:238: 0 is oneMore, at 7449: listed red
+internal/result/spoken.go:246: Groups is Verdicts, at 7589: listed does not build
+internal/result/spoken.go:247: + is -, at 7643: listed does not build
+internal/result/spoken.go:255: 0 is oneMore, at 7901: listed red
+internal/result/spoken.go:158: full read to its first item: listed red
+internal/result/spoken.go:159: said.proofs() read to its first two: listed red
+internal/result/spoken.go:240: limits read to all but its first: listed red
+internal/result/title.go:80: without instead+": what it is compared with stands there"): listed does not build
+internal/result/title.go:114: without "other")): listed does not build
+internal/result/title.go:160: without before := title[:bothWays.FindStringIndex(title)[0]]: listed does not build
+internal/result/title.go:71: 1 is 2: listed red
+internal/result/title.go:72: 0 is 1: listed red
+internal/result/title.go:78: if other != "": false: listed red
+internal/result/title.go:100: "how much" with zz: listed green
+internal/result/title.go:111: if result.nameIn(found) != "": false: listed green
+internal/result/title.go:112: 2 is 3: listed green
+internal/result/title.go:114: "other" with zz: listed green
+internal/result/title.go:147: && is ||: listed red
+internal/result/title.go:162: 1 is 2: listed green
+internal/result/title.go:163: 3 is 4: listed red
+internal/result/title.go:164: 2 is 1: listed red
+internal/result/title.go:71: Groups is Verdicts, at 1934: listed does not build
+internal/result/title.go:71: + is -, at 2000: listed does not build
+internal/result/title.go:72: Name is Said, at 2038: listed red
+internal/result/title.go:100: 2 is oneMore, at 2943: listed green
+internal/result/title.go:113: + is -, at 3571: listed does not build
+internal/result/title.go:162: part is change, at 5029: listed does not build
+internal/result/title.go:164: part is change, at 5164: listed does not build
+internal/result/title.go:164: 3 is mostDigits, at 5179: listed red
+internal/result/title.go:146: thing.names() read to its first item: listed green
+internal/result/title.go:162: comparedWith.FindAllStringSubmatch(befor read to its first two: listed green
+internal/result/words.go:41: without inWord + `]*n['‘’´ʼ′＇\x60]t|[` + inWord + `]*(fold|[` + hyph: listed red
+internal/result/words.go:71: without bothWays      = regexp.MustCompile(`\[([^\[|\]]+)\|([^\[|\]]: listed does not build
+internal/result/words.go:75: without comparedWith  = regexp.MustCompile(edge + beside + upTo): listed does not build
+internal/result/words.go:79: without figures       = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`): listed does not build
+internal/result/words.go:83: without ofSpeed       = regexp.MustCompile(edge + speeds + edgeEnd): listed does not build
+internal/result/words.go:87: without shares        = regexp.MustCompile("%|％|" + perCent): listed does not build
+internal/result/words.go:91: without utmost        = regexp.MustCompile(edge + "most" + edgeEnd): listed does not build
+internal/result/words.go:184: without err := refuseFigures(result.phrases(), measured, "the measur: listed does not build
+internal/result/words.go:250: without `"3 times more"`): listed does not build
+internal/result/words.go:336: without return refuse(ErrTyped, phrase.field, phrase.words, "say wha: listed does not build
+internal/result/words.go:346: without "leave out the full stop at its end: its sentence goes on"): listed does not build
+internal/result/words.go:645: without case strings.HasSuffix(word, "fold"):: listed green
+internal/result/words.go:39: `hardly|barely|scarcely|rarely|seldom|almost|nearly|times|th with zz: listed green
+internal/result/words.go:39: 'rarely|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'times|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:40: `fail(s|ed)?\p{Zs}+to|stop(s|ped)?\p{Zs}+being|instead\p{Zs} with zz: listed green
+internal/result/words.go:40: '|ed' out of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:40: 'stop(s|ped)?\\p{Zs}+being|' out of `fail(s|ed)?\p{Zs}+t: listed green
+internal/result/words.go:41: inWord is "\\w-": listed green
+internal/result/words.go:41: inWord is "\\w-": listed green
+internal/result/words.go:42: 'third|' out of `](times|(third|quar: listed green
+internal/result/words.go:42: 'times|' out of `](times|(third|quar: listed green
+internal/result/words.go:43: '|to' out of `compared\p{Zs}+(?:w: listed red
+internal/result/words.go:43: '|vs' out of `compared\p{Zs}+(?:w: listed red
+internal/result/words.go:58: '?i:or|' out of `](?:[^,\[]|,\p{Zs}*: listed red
+internal/result/words.go:71: `\[([^\[|\]]+)\|([^\[|\]]+)\]` with zz: listed red
+internal/result/words.go:72: '|' out of `|`: listed green
+internal/result/words.go:73: claimed is compared: listed does not build
+internal/result/words.go:74: edge is "(^| )((?i)": listed green
+internal/result/words.go:76: edgeEnd is ")( |$)": listed green
+internal/result/words.go:77: 'basis|' out of `(^|/)(basis|long|mi: listed green
+internal/result/words.go:78: extreme is counting: listed red
+internal/result/words.go:81: "%.|.%|％|" with zz: listed green
+internal/result/words.go:81: '|' out of "%.|.%|％|": listed green
+internal/result/words.go:82: 'x|' out of `times|x|×|[`: listed green
+internal/result/words.go:82: `]*fold` with zz: listed green
+internal/result/words.go:83: edgeEnd is ")( |$)": listed green
+internal/result/words.go:85: "^" with zz: listed red
+internal/result/words.go:86: rates is times: listed does not build
+internal/result/words.go:86: '| per ' out of `(/|^per | per )`: listed green
+internal/result/words.go:87: '|' out of "%|％|": listed green
+internal/result/words.go:89: '[^\\p{L}\\p{N}]|' out of `)([^\p{L}\p{N}]|$)`: listed red
+internal/result/words.go:91: edge is "(^| )((?i)": listed green
+internal/result/words.go:92: "without" with zz: listed green
+internal/result/words.go:93: wordAlone is wordThenUnit: listed does not build
+internal/result/words.go:184: "the measure" with zz: listed green
+internal/result/words.go:250: `"3 times more"` with zz: listed green
+internal/result/words.go:331: "say what was measured, with no word " with zz: listed green
+internal/result/words.go:332: "without a network" with zz: listed green
+internal/result/words.go:336: ErrTyped is ErrRead: listed green
+internal/result/words.go:340: if severalSpaces.MatchString(phrase.words): true: listed red
+internal/result/words.go:344: if strings.HasSuffix(phrase.words, "."): true: listed red
+internal/result/words.go:643: case strings.HasSuffix(word, "times"): false: listed green
+internal/result/words.go:645: "fold" with zz: listed green
+internal/result/words.go:40: + is -, at 1004: listed does not build
+internal/result/words.go:41: + is -, at 1062: listed does not build
+internal/result/words.go:58: + is -, at 1814: listed does not build
+internal/result/words.go:72: + is -, at 2471: listed does not build
+internal/result/words.go:73: + is -, at 2556: listed does not build
+internal/result/words.go:75: + is -, at 2681: listed does not build
+internal/result/words.go:78: + is -, at 2868: listed does not build
+internal/result/words.go:82: + is -, at 3126: listed does not build
+internal/result/words.go:84: + is -, at 3250: listed does not build
+internal/result/words.go:85: + is -, at 3326: listed does not build
+internal/result/words.go:86: + is -, at 3412: listed does not build
+internal/result/words.go:90: + is -, at 3637: listed does not build
+internal/result/words.go:92: + is -, at 3760: listed does not build
+internal/result/words.go:249: + is -, at 8032: listed does not build
+internal/result/words.go:332: 2 is oneMore, at 10543: listed green
+internal/result/words.go:329: result.phrases() read to its first item: listed green
+internal/result/spoken.go:221: " " with zz: results green
+internal/result/spoken.go:221: " " is noBreak, at 6798: results green
+internal/result/title.go:100: "how much" with zz: results green
+internal/result/title.go:111: if result.nameIn(found) != "": false: results red
+internal/result/title.go:112: 2 is 3: results red
+internal/result/title.go:114: "other" with zz: results green
+internal/result/title.go:162: 1 is 2: results green
+internal/result/title.go:100: 2 is oneMore, at 2943: results red
+internal/result/title.go:146: thing.names() read to its first item: results red
+internal/result/title.go:162: comparedWith.FindAllStringSubmatch(befor read to its first two: listed red, on a row added after
+internal/result/words.go:645: without case strings.HasSuffix(word, "fold"):: results red
+internal/result/words.go:39: `hardly|barely|scarcely|rarely|seldom|almost|nearly|times|th with zz: results red
+internal/result/words.go:39: 'rarely|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'times|' out of `hardly|barely|scarc: results red
+internal/result/words.go:40: `fail(s|ed)?\p{Zs}+to|stop(s|ped)?\p{Zs}+being|instead\p{Zs} with zz: results green
+internal/result/words.go:40: '|ed' out of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:40: 'stop(s|ped)?\\p{Zs}+being|' out of `fail(s|ed)?\p{Zs}+t: results red
+internal/result/words.go:41: inWord is "\\w-": results green
+internal/result/words.go:41: inWord is "\\w-": results red
+internal/result/words.go:42: 'third|' out of `](times|(third|quar: results red
+internal/result/words.go:42: 'times|' out of `](times|(third|quar: results red
+internal/result/words.go:72: '|' out of `|`: results red
+internal/result/words.go:74: edge is "(^| )((?i)": results red
+internal/result/words.go:76: edgeEnd is ")( |$)": results red
+internal/result/words.go:77: 'basis|' out of `(^|/)(basis|long|mi: results red
+internal/result/words.go:81: "%.|.%|％|" with zz: results red
+internal/result/words.go:81: '|' out of "%.|.%|％|": results red
+internal/result/words.go:82: 'x|' out of `times|x|×|[`: results red
+internal/result/words.go:82: `]*fold` with zz: results red
+internal/result/words.go:83: edgeEnd is ")( |$)": results red
+internal/result/words.go:86: '| per ' out of `(/|^per | per )`: results red
+internal/result/words.go:87: '|' out of "%|％|": results red
+internal/result/words.go:91: edge is "(^| )((?i)": results red
+internal/result/words.go:92: "without" with zz: results red
+internal/result/words.go:184: "the measure" with zz: results green
+internal/result/words.go:250: `"3 times more"` with zz: results green
+internal/result/words.go:331: "say what was measured, with no word " with zz: results red
+internal/result/words.go:332: "without a network" with zz: results red
+internal/result/words.go:336: ErrTyped is ErrRead: results red
+internal/result/words.go:643: case strings.HasSuffix(word, "times"): false: results red
+internal/result/words.go:645: "fold" with zz: results red
+internal/result/words.go:332: 2 is oneMore, at 10543: results red
+internal/result/words.go:329: result.phrases() read to its first item: results red
+
+lines that the fixes of the critic changed
+
+internal/result/spoken.go:219: without names := strings.NewReplacer(said.first+": ", "", said.secon: listed does not build
+internal/result/spoken.go:220: without told := proof[0] + " " + names.Replace(strings.Join(proof[1:: listed does not build
+internal/result/spoken.go:222: without return rate(said.Result.Unit) && standing(folded(told), fold: listed does not build
+internal/result/spoken.go:219: ": " with zz: listed red
+internal/result/spoken.go:219: ": " with zz: listed red
+internal/result/spoken.go:220: 0 is 1: listed red
+internal/result/spoken.go:220: 0 is -1: listed does not build
+internal/result/spoken.go:220: " " with zz: listed green
+internal/result/spoken.go:220: 1 is 2: listed green
+internal/result/spoken.go:220: 1 is 0: listed green
+internal/result/spoken.go:220: " " with zz: listed green
+internal/result/spoken.go:222: && is ||: listed red
+internal/result/spoken.go:222: == is !=: listed red
+internal/result/spoken.go:219: first is second, at 6796: listed red
+internal/result/spoken.go:219: + is -, at 6801: listed does not build
+internal/result/spoken.go:219: second is first, at 6817: listed red
+internal/result/spoken.go:219: + is -, at 6823: listed does not build
+internal/result/spoken.go:220: 0 is oneMore, at 6849: listed red
+internal/result/spoken.go:220: + is -, at 6852: listed does not build
+internal/result/spoken.go:220: " " is noBreak, at 6854: listed green
+internal/result/spoken.go:220: + is -, at 6858: listed does not build
+internal/result/spoken.go:220: " " is noBreak, at 6898: listed green
+internal/result/title.go:112: without return refuse(ErrTyped, titleHolds, found, result.renamed(pa: listed does not build
+internal/result/title.go:113: without "name of the thing that the difference is of: without one, i: listed green
+internal/result/title.go:114: without "other. What else was not there may stand after the two word: listed green
+internal/result/title.go:115: without "beside it")): listed does not build
+internal/result/title.go:112: ErrTyped is ErrRead: listed green
+internal/result/title.go:112: 2 is 3: listed green
+internal/result/title.go:112: 2 is 1: listed green
+internal/result/title.go:112: "say it by its " with zz: listed green
+internal/result/title.go:113: "name of the thing that the difference is of: without one, i with zz: listed green
+internal/result/title.go:114: "other. What else was not there may stand after the two word with zz: listed green
+internal/result/title.go:115: "beside it" with zz: listed green
+internal/result/title.go:112: part is change, at 3462: listed does not build
+internal/result/title.go:112: 2 is oneMore, at 3467: listed green
+internal/result/title.go:112: + is -, at 3487: listed does not build
+internal/result/title.go:113: + is -, at 3571: listed does not build
+internal/result/title.go:114: + is -, at 3655: listed does not build
+internal/result/words.go:36: without absence   = `no|not|never|nor|none|neither|nobody|nothing|no: listed does not build
+internal/result/words.go:39: without denying = amounts + `|` + absence + `|cannot|` +: listed does not build
+internal/result/words.go:72: without absent       = regexp.MustCompile(`^(` + absence + `|.*n.t)$: listed does not build
+internal/result/words.go:84: without multiplies   = regexp.MustCompile(edge + `times|x|×|[` + inW: listed does not build
+internal/result/words.go:85: without `]times)` + edgeEnd): listed does not build
+internal/result/words.go:252: without "write the size in its unit, as MiB, as a share, in %, or a : listed green
+internal/result/words.go:253: without `as GB-seconds: from 3 times to 6 is not "3 times more"`): listed does not build
+internal/result/words.go:333: without places := strings.NewReplacer(wordPlace, "", unitPlace, ""): listed does not build
+internal/result/words.go:343: without strconv.Quote(name)+", the name of a thing, or give the thin: listed green
+internal/result/words.go:344: without "reading says the names"): listed does not build
+internal/result/words.go:653: without return ". A word that only ends in fold, as scaffold, needs : listed does not build
+internal/result/words.go:654: without case strings.HasPrefix(word, "fail"), strings.HasPrefix(word: listed red
+internal/result/words.go:655: without return `. What failed is said before its noun, as "failed bu: listed does not build
+internal/result/words.go:656: without case !absent.MatchString(word):: listed red
+internal/result/words.go:657: without return "": listed does not build
+internal/result/words.go:36: `no|not|never|nor|none|neither|nobody|nothing|nowhere` with zz: listed red
+internal/result/words.go:36: 'no|' out of `no|not|never|nor|no: listed red
+internal/result/words.go:36: 'not|' out of `no|not|never|nor|no: listed green
+internal/result/words.go:36: 'never|' out of `no|not|never|nor|no: listed red
+internal/result/words.go:36: 'nor|' out of `no|not|never|nor|no: listed red
+internal/result/words.go:36: 'none|' out of `no|not|never|nor|no: listed red
+internal/result/words.go:36: 'neither|' out of `no|not|never|nor|no: listed red
+internal/result/words.go:36: 'nobody|' out of `no|not|never|nor|no: listed red
+internal/result/words.go:36: 'nothing|' out of `no|not|never|nor|no: listed red
+internal/result/words.go:36: '|nowhere' out of `no|not|never|nor|no: listed red
+internal/result/words.go:39: `|` with zz: listed green
+internal/result/words.go:39: '|' out of `|`: listed green
+internal/result/words.go:39: '|' out of `|`: listed green
+internal/result/words.go:39: `|cannot|` with zz: listed green
+internal/result/words.go:39: '|' out of `|cannot|`: listed green
+internal/result/words.go:39: 'cannot|' out of `|cannot|`: listed green
+internal/result/words.go:39: '|' out of `|cannot|`: listed green
+internal/result/words.go:72: `^(` with zz: listed red
+internal/result/words.go:72: `|.*n.t)$` with zz: listed red
+internal/result/words.go:72: '|' out of `|.*n.t)$`: listed red
+internal/result/words.go:72: '|.*n.t)$' out of `|.*n.t)$`: listed red
+internal/result/words.go:84: edge is "(^| )((?i)": listed green
+internal/result/words.go:84: `times|x|×|[` with zz: listed green
+internal/result/words.go:84: 'times|' out of `times|x|×|[`: listed green
+internal/result/words.go:84: 'x|' out of `times|x|×|[`: listed green
+internal/result/words.go:84: '\xd7|' out of `times|x|×|[`: listed green
+internal/result/words.go:84: '|[' out of `times|x|×|[`: listed green
+internal/result/words.go:84: inWord is "\\w-": listed green
+internal/result/words.go:84: `]*(fold|[` with zz: listed green
+internal/result/words.go:85: `]times)` with zz: listed green
+internal/result/words.go:85: edgeEnd is ")( |$)": listed green
+internal/result/words.go:252: "write the size in its unit, as MiB, as a share, in %, or a  with zz: listed green
+internal/result/words.go:253: `as GB-seconds: from 3 times to 6 is not "3 times more"` with zz: listed green
+internal/result/words.go:341: if name != "": false: listed green
+internal/result/words.go:341: if name != "": true: listed red
+internal/result/words.go:341: != is ==: listed red
+internal/result/words.go:343: ", the name of a thing, or give the thing another name: the  with zz: listed green
+internal/result/words.go:344: "reading says the names" with zz: listed green
+internal/result/words.go:653: ". A word that only ends in fold, as scaffold, needs another with zz: listed green
+internal/result/words.go:654: case strings.HasPrefix(word, "fail"), strings.HasPrefix(word, "st: false: listed does not build
+internal/result/words.go:654: "fail" with zz: listed red
+internal/result/words.go:654: "stop" with zz: listed red
+internal/result/words.go:655: `. What failed is said before its noun, as "failed builds"` with zz: listed green
+internal/result/words.go:656: case !absent.MatchString(word): false: listed red
+internal/result/words.go:656: ! left out: listed red
+internal/result/words.go:39: + is -, at 841: listed does not build
+internal/result/words.go:39: + is -, at 847: listed does not build
+internal/result/words.go:39: + is -, at 857: listed does not build
+internal/result/words.go:39: + is -, at 870: listed does not build
+internal/result/words.go:72: + is -, at 2417: listed does not build
+internal/result/words.go:72: + is -, at 2427: listed does not build
+internal/result/words.go:84: + is -, at 3184: listed does not build
+internal/result/words.go:84: + is -, at 3200: listed does not build
+internal/result/words.go:84: + is -, at 3209: listed does not build
+internal/result/words.go:84: + is -, at 3223: listed does not build
+internal/result/words.go:84: + is -, at 3233: listed does not build
+internal/result/words.go:85: + is -, at 3247: listed does not build
+internal/result/words.go:252: + is -, at 8142: listed does not build
+internal/result/words.go:343: + is -, at 11036: listed does not build
+internal/result/words.go:343: + is -, at 11098: listed does not build
+internal/result/spoken.go:220: " " with zz: results green
+internal/result/spoken.go:220: 1 is 2: results green
+internal/result/spoken.go:220: 1 is 0: results green
+internal/result/spoken.go:220: " " with zz: results green
+internal/result/spoken.go:220: " " is noBreak, at 6854: results green
+internal/result/spoken.go:220: " " is noBreak, at 6898: results green
+internal/result/title.go:113: without "name of the thing that the difference is of: without one, i: results red
+internal/result/title.go:114: without "other. What else was not there may stand after the two word: results red
+internal/result/title.go:112: ErrTyped is ErrRead: results red
+internal/result/title.go:112: 2 is 3: results red
+internal/result/title.go:112: 2 is 1: results red
+internal/result/title.go:112: "say it by its " with zz: results red
+internal/result/title.go:113: "name of the thing that the difference is of: without one, i with zz: results green
+internal/result/title.go:114: "other. What else was not there may stand after the two word with zz: results red
+internal/result/title.go:115: "beside it" with zz: results green
+internal/result/title.go:112: 2 is oneMore, at 3467: results red
+internal/result/words.go:252: without "write the size in its unit, as MiB, as a share, in %, or a : results red
+internal/result/words.go:343: without strconv.Quote(name)+", the name of a thing, or give the thin: results red
+internal/result/words.go:36: 'not|' out of `no|not|never|nor|no: results red
+internal/result/words.go:39: `|` with zz: results red
+internal/result/words.go:39: '|' out of `|`: results red
+internal/result/words.go:39: '|' out of `|`: results red
+internal/result/words.go:39: `|cannot|` with zz: results red
+internal/result/words.go:39: '|' out of `|cannot|`: results red
+internal/result/words.go:39: 'cannot|' out of `|cannot|`: results red
+internal/result/words.go:39: '|' out of `|cannot|`: results red
+internal/result/words.go:84: edge is "(^| )((?i)": results red
+internal/result/words.go:84: `times|x|×|[` with zz: results green
+internal/result/words.go:84: 'times|' out of `times|x|×|[`: results red
+internal/result/words.go:84: 'x|' out of `times|x|×|[`: results red
+internal/result/words.go:84: '\xd7|' out of `times|x|×|[`: results red
+internal/result/words.go:84: '|[' out of `times|x|×|[`: results red
+internal/result/words.go:84: inWord is "\\w-": results green
+internal/result/words.go:84: `]*(fold|[` with zz: results green
+internal/result/words.go:85: `]times)` with zz: results red
+internal/result/words.go:85: edgeEnd is ")( |$)": results red
+internal/result/words.go:252: "write the size in its unit, as MiB, as a share, in %, or a  with zz: results red
+internal/result/words.go:253: `as GB-seconds: from 3 times to 6 is not "3 times more"` with zz: results green
+internal/result/words.go:341: if name != "": false: results red
+internal/result/words.go:343: ", the name of a thing, or give the thing another name: the  with zz: results red
+internal/result/words.go:344: "reading says the names" with zz: results green
+internal/result/words.go:653: ". A word that only ends in fold, as scaffold, needs another with zz: results green
+internal/result/words.go:655: `. What failed is said before its noun, as "failed builds"` with zz: results green
+
+checks
+
+off, what a run is made of: general green, results red
+off, a title that compares first: general red
+off, a list without a thing: general green, results red
+off, a phrase that names a thing, of a result that the reader takes: general green, results red
+off, the order of the runs: general red
+off, the numbers of runs by name: general green, results red
+off, what the numbers alone are: general red
+off, the words of a canvas: general green, results red
+off, the reason of a slide: general green, results red
+off, the decimals of a canvas: general green, results red
+off, the figure of a canvas: general green, results red
+off, where a claim ends: general green, results red
+off, the rows of a cover: general green, results red
+off, a piece that leaves its words out: general green, results green
+off, a title that denies its words: general green, results red
+off, which way is better, on a slide: general green, results red
+off, a miss that the rule would take: general green, results red
+off, one form twice: general green, results green
+off, nobody reads a cover: general green, results red
+off, nobody reads a slide: general green, results red
+off, nobody reads a sheet: general green, results red
+off, 2, the decimals are not those of the sentence: general green, results red
+off, 9, the level of a row: general green, results red
+off, 9, the claim agrees with the rows: general green, results red
+off, 9, not clear: general green, results red
+off, 9, the step: general red
+off, 9, the decimals of a foot of pairs: general green, results red
+off, 9, the word of a title: general green, results red
+off, 8, a full stop after another: general green, results red
+off, trial, the full stops of a name are a fault: general red
+off, trial, the full stops of a name are not looked at: general green, results red
+off, trial, nobody reads a foot: general green, results red
+off, trial, nobody reads an image: general green, results red
+off, trial, nobody reads whether a page is its claim and its sentence: general green, results red
+off, trial, nobody compares the decimals of two texts: general green, results red
+off, trial, a refused result is not counted: general red
+off, trial, no two things have other runs: general red
+off, 8, a full stop at the end: general green, results red
+off, a unit said twice: general red
+off, a unit that a name holds: general red
+off, how a cover was measured: general green, results red

@@ -1,0 +1,99 @@
+listed trial, a miss in points is not held to what was measured | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed trial, the levels go down to none | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed trial, a share that no digits write is held by the rule | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed trial, a capital anywhere keeps the phrase | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed trial, M3, a byte is taken for a letter | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed trial, M6, before rounding is said only where the percent asks more | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed trial, the fewest digits, whatever they make of a difference, as the review tried | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed trial, the levels go back to digits that blur, as before | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/claim.go:47: " " is noBreak, at 1225 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/verdicts
+listed internal/result/claim.go:73: minus is plus, at 2009 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:63: without case verdict.Why == TooLittle: | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:149: without return "write 0: whole numbers do not hide it" | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:201: without reading.digits = start | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/drawn TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:63: case verdict.Why == TooLittle: false | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:77: case share && verdict.neverReaches(): false | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:115: if verdict.Why != Holds: true | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:121: ! left out | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:121: && is || | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:121: ! left out | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:137: ! left out | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:148: if digits == 0: false | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:148: 0 is -1 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:149: "write 0: whole numbers do not hide it" with zz | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:222: > is >= | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:236: if reading.Result.Unit == percent || !reading.strays(): false | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/drawn TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:236: if reading.Result.Unit == percent || !reading.strays(): true | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:236: == is != | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:236: || is && | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/drawn TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:236: ! left out | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/drawn TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:281: case verdict.Why == Holds: false | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:281: == is != | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:292: 1 is 2 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:292: 1 is 0 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:294: if part != nil && !under(part, verdict.asks): true | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:294: && is || | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:294: ! left out | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:317: == is != | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/drawn TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:317: && is || | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/drawn TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:63: TooLittle is Mixed, at 1878 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:64: change is from, at 1942 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/digits.go:64: needs is asks, at 1958 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/digits.go:115: Holds is TooLittle, at 3673 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:121: change is from, at 3786 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:236: percent is points, at 7264 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:281: Holds is TooLittle, at 8646 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:281: Holds is Missing, at 8646 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:292: mostDigits is 3, at 8984 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:292: mostDigits is 5, at 8984 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:294: asks is needs, at 9097 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:316: part is change, at 9814 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/drawn TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:316: asks is needs, at 9851 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:317: Holds is TooLittle, at 9879 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/drawn TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:317: Holds is Missing, at 9879 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:317: asks is needs, at 9908 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/drawn TestReadingSaysWhatIsListed/published TestReadingSaysWhatIsListed/sentences TestReadingSaysWhatIsListed/verdicts
+nothing internal/result/digits.go:133: []bool{false, true} read to its first two | 
+listed internal/result/digits.go:133: []bool{false, true} read to all but its first | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:134: mostDigits + 1 read to all but its first | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/digits.go:292: mostDigits + 1 read to all but its first | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/verdicts
+listed internal/result/page.go:104: without case verdict.Why != TooLittle: | TestWhatIsNotJudgedIsNotClaimed
+listed internal/result/page.go:146: without return " before rounding" | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/page.go:321: without "pairs have one: leave the sentence out: a yes or a no is a  | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/page.go:20: "result: no phrase for a sentence" with zz | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/page.go:21: "result: a kind that no sentence is written for" with zz | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/page.go:104: case verdict.Why != TooLittle: false | TestWhatIsNotJudgedIsNotClaimed
+listed internal/result/page.go:105: "Nothing is claimed." with zz | TestWhatIsNotJudgedIsNotClaimed
+listed internal/result/page.go:145: if under(part, &reading.Result.Rule.Percent.Rat): false | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/page.go:146: " before rounding" with zz | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/page.go:320: "only things, outcomes and " with zz | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/page.go:321: "pairs have one: leave the sentence out: a yes or a no is a  with zz | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/page.go:322: "trend has none yet" with zz | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+listed internal/result/page.go:325: `: what was measured, as "in the load" after the claim` with zz | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+nothing internal/result/page.go:332: 1 is 2 | 
+nothing internal/result/page.go:382: 0 is 1 | 
+listed internal/result/page.go:382: " " with zz | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+nothing internal/result/page.go:48: Groups is Verdicts, at 1367 | 
+nothing internal/result/page.go:206: Groups is Verdicts, at 6127 | 
+nothing internal/result/page.go:226: Groups is Verdicts, at 6626 | 
+nothing internal/result/page.go:382: >= is >, at 11113 | 
+nothing internal/result/page.go:382: 0 is oneMore, at 11116 | 
+listed internal/result/page.go:382: " " is noBreak, at 11155 | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+nothing internal/result/page.go:228: reading.Groups read to its first two | 
+listed internal/result/page.go:333: result.Conditions read to its first two | TestReadingSaysWhatIsListed TestReadingSaysWhatIsListed/sentences
+nothing internal/result/page.go:265: Outcomes and Answers too | 
+nothing internal/result/page.go:265: Outcomes and Trend too | 
+nothing internal/result/page.go:267: Pairs and Answers too | 
+nothing internal/result/page.go:267: Pairs and Outcomes too | 
+nothing internal/result/page.go:267: Pairs and Trend too | 
+listed internal/result/page.go:319: Answers and Trend too | BUILD FAIL	github.com/andreaaazo/monad/armorer/internal/result [build failed]
+FAIL
+# github.com/andreaaazo/monad/armorer/internal/result
+# [github.com/andreaaazo/monad/armorer/internal/result]
+internal/result/page.go:319:34: redundant or: result.Kind == Trend 
+listed internal/result/page.go:319: Trend and Answers too | BUILD FAIL	github.com/andreaaazo/monad/armorer/internal/result [build failed]
+FAIL
+# github.com/andreaaazo/monad/armorer/internal/result
+# [github.com/andreaaazo/monad/armorer/internal/result]
+internal/result/page.go:319:7: redundant or: result.Kind == Answers
+nothing internal/result/trend.go:104: "write true: a claim holds only where no value of one end re with zz | 
+{'listed': 75, 'results': 0, 'nothing': 15}

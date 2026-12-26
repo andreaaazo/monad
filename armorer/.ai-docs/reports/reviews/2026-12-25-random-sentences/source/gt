@@ -1,0 +1,6 @@
+#!/bin/sh
+# gt LAB args... : go test in a lab, with a ceiling. GO is the Go of the project.
+# It stands in the folder LAB, beside the copies of armorer that the scripts name.
+lab=$1
+shift
+exec env GOTOOLCHAIN=local GOFLAGS= GOENV=off systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 timeout 120 nice "${GO:-go}" -C "$lab" test "$@"

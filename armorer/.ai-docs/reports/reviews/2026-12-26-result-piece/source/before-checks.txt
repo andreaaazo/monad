@@ -1,0 +1,7 @@
+the tree as it is | green green
+1: the level of a row | random, starts 1 to 3: green green green | all of results/: green | listed: green
+2: the claim agrees with the rows | random, starts 1 to 3: green green green | all of results/: green | listed: green
+3: not clear | random, starts 1 to 3: green green green | all of results/: green | listed: green
+4: the step | random, starts 1 to 3: green green green | all of results/: green | listed: green
+5: the decimals of a foot of pairs | random, starts 1 to 3: green green green | all of results/: green | listed: green
+6: the word of a title | random, starts 1 to 3: green green green | all of results/: green | listed: green
