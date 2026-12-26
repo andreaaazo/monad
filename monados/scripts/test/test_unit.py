@@ -37,6 +37,7 @@ BUILDS = (
     "installer",
     "monad-disks",
     "test-disks-cards",
+    "test-installer-answers",
     "test-seal",
     "test-secrets-key",
     "test-ssh-key",
