@@ -394,7 +394,7 @@ func (run *renewal) wake(ctx context.Context, each *part) error {
 		if run.machine.carrier(peer) != "" {
 			continue
 		}
-		said, readErr := run.examine(ctx, examined, peer.Name)
+		said, readErr := run.examine(ctx, mdadm, "--examine", mapped+peer.Name)
 		failure = errors.Join(failure, readErr)
 		if readErr == nil && strings.Contains(said[placing], " device ") {
 			legs = append(legs, mapped+peer.Name)

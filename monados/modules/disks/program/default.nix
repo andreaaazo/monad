@@ -27,6 +27,7 @@ buildGoModule {
     wrapProgram $out/bin/monad-disks --set PATH ${
       lib.makeBinPath [
         btrfs-progs
+        (callPackage ../answers.nix { })
         (callPackage ../readable.nix { })
         coreutils
         cryptsetup

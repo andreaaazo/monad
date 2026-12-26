@@ -22,6 +22,32 @@ in
     expected = { };
   };
 
+  testNoServerOfATestNamesADiskByItsLetter = {
+    expr = nodesThat (
+      {
+        boot,
+        services,
+        virtualisation,
+        ...
+      }:
+      lib.elem "module.async_probe=1" boot.kernelParams
+      &&
+        lib.any
+          (
+            text:
+            lib.match ".*(/dev/|KERNEL==\"[^\"]*)([sv]d[[a-z]|nvme[0-9[]).*" text != null
+          )
+          (
+            lib.mapAttrsToList (_: held: toString held.device) virtualisation.fileSystems
+            ++ lib.concatMap (lib.splitString "\n") [
+              boot.initrd.services.udev.rules
+              services.udev.extraRules
+            ]
+          )
+    );
+    expected = { };
+  };
+
   testNoMachineOfATestBuildsAnImageOfItsSystem = {
     expr = nodesThat (
       { virtualisation, ... }:

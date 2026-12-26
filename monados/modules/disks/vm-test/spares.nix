@@ -62,7 +62,10 @@ in
         monad-arrays = {
           inherit (boot.initrd.systemd.services.monad-arrays) script serviceConfig;
           enableStrictShellChecks = true;
-          path = [ pkgs.mdadm ];
+          path = [
+            pkgs.mdadm
+            (pkgs.callPackage ../answers.nix { })
+          ];
         };
       }
       // lib.genAttrs [ "monad-disks-md-check@" "monad-disks-return" ] (name: {

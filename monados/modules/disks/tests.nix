@@ -1080,12 +1080,18 @@ in
         (
           serverMachine:
           let
-            unit = serverMachine.config.boot.initrd.systemd.services.monad-arrays;
+            inherit (serverMachine.config.boot) initrd kernelParams;
+            inherit (initrd.systemd) extraBin services;
+            unit = services.monad-arrays;
           in
           {
             inherit (unit) script wantedBy before;
             inherit (unit.unitConfig) DefaultDependencies;
-            inherit (unit.serviceConfig) Type RemainAfterExit;
+            service = removeAttrs unit.serviceConfig [ "ExecStart" ];
+            udev = services.systemd-udevd.serviceConfig;
+            word = lib.filter (lib.hasPrefix "module.") kernelParams;
+            blockdev = builtins.match ".*-(util-linux)-.*/bin/(.*)" extraBin.blockdev;
+            answers = baseNameOf extraBin.monad-disk-answers;
           }
         )
         [
@@ -1114,8 +1120,20 @@ in
           wantedBy = [ "initrd.target" ];
           before = [ "initrd.target" ];
           DefaultDependencies = false;
-          Type = "oneshot";
-          RemainAfterExit = true;
+          service = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            KillMode = "process";
+            RuntimeDirectory = "monad-arrays";
+            TimeoutStartSec = 120;
+          };
+          udev.TimeoutStopSec = 5;
+          word = [ "module.async_probe=1" ];
+          blockdev = [
+            "util-linux"
+            "blockdev"
+          ];
+          answers = "monad-disk-answers";
         };
         four = [
           (disk "nvme-a" "fast-0 system-0")
@@ -1553,6 +1571,7 @@ in
       DeviceAllow=block-md rw
       DevicePolicy=closed
       ExecStart=monad-disks return-disks
+      KillMode=process
       LockPersonality=true
       MemoryDenyWriteExecute=true
       NoNewPrivileges=true
@@ -1958,7 +1977,7 @@ in
             keyFileTimeout = 10;
             crypttabExtraOpts = [
               "tries=0"
-              "x-systemd.device-timeout=120"
+              "x-systemd.device-timeout=150"
             ];
           }
           { keyFile = "/tmp/fast.key"; }

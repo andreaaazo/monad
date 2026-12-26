@@ -31,17 +31,36 @@ readonly EX_USAGE=64
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
 readonly EX_CONFIG=78
+readonly EX_KILLED=137
 
 readonly PROGRAM_NAME=${0##*/}
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
-readonly DERIVATIONS_EXPR='builtins.mapAttrs (_: test: test.drvPath)'
+readonly AT_ONCE=3
+readonly GROUP_SIZE=5
+readonly FIRST_HEAP=4G
+
+readonly COUNT_EXPR='tests: builtins.length (builtins.attrNames tests)'
+readonly GROUP_EXPR='
+  groups: place: tests:
+  let
+    names = builtins.attrNames tests;
+  in
+  builtins.listToAttrs (
+    builtins.genList (step: rec {
+      name = builtins.elemAt names (step * groups + place);
+      value = (builtins.getAttr name tests).drvPath;
+    }) ((builtins.length names - place + groups - 1) / groups)
+  )
+'
 
 readonly -a KINDS=(host slice)
 
 since=''
 work_dir=''
+failed=0
+running=()
 
 on_error() {
   local -r status=${1}
@@ -69,6 +88,10 @@ that a step of GitHub Actions takes as outputs. It changed when COMMIT gives its
 name another derivation, or none; with no COMMIT, or one whose tests do not
 evaluate, every one has changed. Both sides are read as folders, with no commit: a
 host holds the commit it is built from, and would always change.
+
+Both sides are evaluated at once, in groups of at most ${GROUP_SIZE} names, ${AT_ONCE} groups at a
+time. Nix writes nothing to its store, and frees no memory before it holds ${FIRST_HEAP}, which
+is faster; the groups bound what the evaluations hold together.
 
 Options:
   -h, --help  Show this help and exit.
@@ -124,32 +147,102 @@ parse_arguments() {
   done
 }
 
-compare() {
-  local -r nix_dir=${1}
-  local -r module_dir=${2}
-  local -r commit=${3}
+evaluate() {
+  local -r nix_bin=${1}
+  local -r side=${2}
+  local -r folder=${3}
   local -r kind=${4}
+  local -r answer=${5}
+  local -r expression=${6}
 
-  local before='{}'
-  if [[ -n ${commit} ]] \
-    && ! before=$("${nix_dir}/nix" "${NIX_FLAGS[@]}" eval --json --no-eval-cache --no-update-lock-file \
-      "path:${work_dir}/before#test-${kind}.entries" --apply "${DERIVATIONS_EXPR}"); then
-    before='{}'
-    printf '%s: test-%s does not evaluate at commit %s: each %s counts as changed\n' \
-      "${PROGRAM_NAME}" "${kind}" "${commit}" "${kind}" >&2
+  local found='' status=0
+  found=$(GC_INITIAL_HEAP_SIZE=${FIRST_HEAP} "${nix_bin}" "${NIX_FLAGS[@]}" eval --json --no-eval-cache --no-update-lock-file \
+    --read-only \
+    "path:${folder}#test-${kind}.entries" --apply "${expression}") || status=$?
+  if ((status == 0)) && [[ -n ${found} ]]; then
+    printf '%s\n' "${found}" >"${work_dir}/${answer}"
+    return
   fi
-  readonly before
 
-  local now
-  now=$("${nix_dir}/nix" "${NIX_FLAGS[@]}" eval --json --no-eval-cache --no-update-lock-file \
-    "path:${module_dir}#test-${kind}.entries" --apply "${DERIVATIONS_EXPR}")
-  readonly now
+  local end="nix ended with status ${status}"
+  ((status != EX_KILLED)) || end+=', killed: the memory ran out'
+  readonly end
+  [[ ${side} == before ]] \
+    || die "${EX_SOFTWARE}" "test-${kind} does not evaluate in ${folder}: ${end}"
+  printf '%s: test-%s does not evaluate at commit %s, so each %s counts as changed: %s\n' \
+    "${PROGRAM_NAME}" "${kind}" "${since}" "${kind}" "${end}" >&2
+  : >"${work_dir}/before-${kind}"
+}
 
-  local list
-  list=$("${nix_dir}/nix-instantiate" --eval --strict --json --argstr kind "${kind}" \
-    --argstr before "${before}" --argstr now "${now}" "${module_dir}/tests/changed.nix")
-  readonly list
-  printf '%ss=%s\n' "${kind}" "${list}"
+collect() {
+  wait -n || true
+
+  local pid
+  for pid in "${!running[@]}"; do
+    ! kill -0 -- "${pid}" 2>/dev/null || continue
+    unset "running[${pid}]"
+    wait "${pid}" || failed=$?
+  done
+}
+
+start() {
+  while ((${#running[@]} >= AT_ONCE)); do
+    collect
+  done
+
+  evaluate "$@" &
+  running[$!]=${2}
+}
+
+finish() {
+  while ((${#running[@]} > 0)); do
+    collect
+  done
+  ((failed == 0)) || exit "${failed}"
+}
+
+groups_of() {
+  local -r tests=${1}
+
+  local count
+  count=$(<"${work_dir}/${tests}")
+  printf '%d\n' "$(((count + GROUP_SIZE - 1) / GROUP_SIZE))"
+}
+
+count_side() {
+  local -r nix_bin=${1}
+  local -r side=${2}
+  local -r folder=${3}
+
+  local kind
+  for kind in "${KINDS[@]}"; do
+    start "${nix_bin}" "${side}" "${folder}" "${kind}" "${side}-${kind}" "${COUNT_EXPR}"
+  done
+}
+
+evaluate_side() {
+  local -r nix_bin=${1}
+  local -r side=${2}
+  local -r folder=${3}
+
+  local kind groups place
+  for kind in "${KINDS[@]}"; do
+    groups=$(groups_of "${side}-${kind}")
+    for ((place = 0; place < groups; place++)); do
+      start "${nix_bin}" "${side}" "${folder}" "${kind}" "${side}-${kind}-${place}" \
+        "(${GROUP_EXPR}) ${groups} ${place}"
+    done
+  done
+}
+
+known() {
+  local -r tests=${1}
+
+  local groups place
+  groups=$(groups_of "${tests}")
+  for ((place = 0; place < groups; place++)); do
+    cat -- "${work_dir}/${tests}-${place}"
+  done
 }
 
 main() {
@@ -206,19 +299,31 @@ main() {
   fi
   readonly commit
 
-  local kind pid status=0
-  local -a pids=()
-  for kind in "${KINDS[@]}"; do
-    compare "${pinned_nix}/bin" "${module_dir}" "${commit}" "${kind}" \
-      >"${work_dir}/${kind}" &
-    pids+=("$!")
-  done
-  for pid in "${pids[@]}"; do
-    wait "${pid}" || status=$?
-  done
-  ((status == 0)) || exit "${status}"
+  local -r nix_bin=${pinned_nix}/bin/nix
+  local kind
+  if [[ -n ${commit} ]]; then
+    count_side "${nix_bin}" before "${work_dir}/before"
+  else
+    for kind in "${KINDS[@]}"; do
+      : >"${work_dir}/before-${kind}"
+    done
+  fi
+  count_side "${nix_bin}" now "${module_dir}"
+  finish
 
-  cat -- "${KINDS[@]/#/${work_dir}/}"
+  evaluate_side "${nix_bin}" before "${work_dir}/before"
+  evaluate_side "${nix_bin}" now "${module_dir}"
+  finish
+
+  local before now list lines=''
+  for kind in "${KINDS[@]}"; do
+    before=$(known "before-${kind}")
+    now=$(known "now-${kind}")
+    list=$("${pinned_nix}/bin/nix-instantiate" --eval --strict --json --argstr kind "${kind}" \
+      --argstr before "${before}" --argstr now "${now}" "${module_dir}/tests/changed.nix")
+    lines+="${kind}s=${list}"$'\n'
+  done
+  printf '%s' "${lines}"
 }
 
 main "$@"

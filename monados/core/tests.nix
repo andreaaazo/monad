@@ -69,6 +69,12 @@ let
 
   rulesOf = config: lib.splitString "\n" config.services.udev.extraRules;
 
+  rulesFor = letter: serial: link: [
+    "KERNEL==\"vd${letter}*\", ENV{ID_SERIAL}==\"\", ENV{ID_SERIAL}=\"${serial}\""
+    "ENV{DEVTYPE}==\"disk\", ENV{ID_SERIAL}==\"${serial}\", SYMLINK+=\"${link}\""
+    "ENV{DEVTYPE}==\"partition\", ENV{ID_SERIAL}==\"${serial}\", SYMLINK+=\"${link}-part%n\""
+  ];
+
   found =
     pattern: text:
     map lib.head (lib.filter lib.isList (builtins.split pattern text));
@@ -128,11 +134,17 @@ in
     expected = "derivation";
   };
 
-  testInstallsTheVmOnEveryDisk = {
-    expr = lib.filter (disk: lib.hasInfix "file=${disk}.qcow2" script) [
-      "bulk"
-      "main"
-    ];
+  testInstallsTheVmOnEveryDiskAndGivesEachItsSerial = {
+    expr =
+      lib.filter
+        (
+          disk:
+          lib.hasInfix "id=${disk},format=qcow2,file=${disk}.qcow2 -device virtio-blk-pci,drive=${disk},serial=${disk} " script
+        )
+        [
+          "bulk"
+          "main"
+        ];
     expected = [
       "bulk"
       "main"
@@ -213,17 +225,17 @@ in
 
   testStartsTheVmOfAServerWithItsStickAndItsKey = {
     expr = lib.filter (part: lib.hasInfix part serverScript) [
-      "file=disk-0.qcow2"
-      "file=disk-1.qcow2"
-      "file=stick.qcow2"
+      "drive=disk-0,serial=disk-0"
+      "drive=disk-1,serial=disk-1"
+      "drive=stick,serial=stick"
       "--post-format-files \"$state/ssh_host_key\" /persist/keys/ssh_host_ed25519_key"
       "-f ssh_host_key"
       "'Password of alice: disko'"
     ];
     expected = [
-      "file=disk-0.qcow2"
-      "file=disk-1.qcow2"
-      "file=stick.qcow2"
+      "drive=disk-0,serial=disk-0"
+      "drive=disk-1,serial=disk-1"
+      "drive=stick,serial=stick"
       "--post-format-files \"$state/ssh_host_key\" /persist/keys/ssh_host_ed25519_key"
       "-f ssh_host_key"
       "'Password of alice: disko'"
@@ -236,11 +248,14 @@ in
         inherit (vmOf { }) boot disko;
       in
       {
-        initrd = lib.hasInfix "KERNEL==\"vdb\", SYMLINK+=\"disk/by-id/nvme-b\"" boot.initrd.services.udev.rules;
+        initrd = lib.splitString "\n" boot.initrd.services.udev.rules;
         inherit (disko.devices.disk.stick.content.partitions.key) uuid;
       };
     expected = {
-      initrd = true;
+      initrd =
+        rulesFor "a" "disk-0" "disk/by-id/nvme-a"
+        ++ rulesFor "b" "disk-1" "disk/by-id/nvme-b"
+        ++ [ "" ];
       uuid = disksOf.stick;
     };
   };
@@ -309,7 +324,7 @@ in
     ];
   };
 
-  testNamesTheDisksOfTheVmInTheOrderOfItsDrives = {
+  testNamesTheDisksOfTheVmByTheSerialOfItsDrives = {
     expr = map ({ image, real }: {
       added = lib.subtractLists (rulesOf real) (rulesOf image);
       drives = lib.mapAttrs (_: disk: disk.device) image.disko.devices.disk;
@@ -317,12 +332,9 @@ in
     }) hosts;
     expected = [
       {
-        added = [
-          "KERNEL==\"vda\", SYMLINK+=\"disk/by-id/ata-example\""
-          "KERNEL==\"vda[0-9]*\", SYMLINK+=\"disk/by-id/ata-example-part%n\""
-          "KERNEL==\"vdb\", SYMLINK+=\"disk/by-id/nvme-example\""
-          "KERNEL==\"vdb[0-9]*\", SYMLINK+=\"disk/by-id/nvme-example-part%n\""
-        ];
+        added =
+          rulesFor "a" "bulk" "disk/by-id/ata-example"
+          ++ rulesFor "b" "main" "disk/by-id/nvme-example";
         drives = {
           bulk = "/dev/vda";
           main = "/dev/vdb";
@@ -330,14 +342,10 @@ in
         lost = [ ];
       }
       {
-        added = [
-          "KERNEL==\"vda\", SYMLINK+=\"disk/by-id/nvme-c\""
-          "KERNEL==\"vda[0-9]*\", SYMLINK+=\"disk/by-id/nvme-c-part%n\""
-          "KERNEL==\"vdb\", SYMLINK+=\"disk/by-id/nvme-a\""
-          "KERNEL==\"vdb[0-9]*\", SYMLINK+=\"disk/by-id/nvme-a-part%n\""
-          "KERNEL==\"vdc\", SYMLINK+=\"disk/by-id/nvme-b\""
-          "KERNEL==\"vdc[0-9]*\", SYMLINK+=\"disk/by-id/nvme-b-part%n\""
-        ];
+        added =
+          rulesFor "a" "disk-0" "disk/by-id/nvme-c"
+          ++ rulesFor "b" "disk-1" "disk/by-id/nvme-a"
+          ++ rulesFor "c" "disk-2" "disk/by-id/nvme-b";
         drives = {
           disk-0 = "/dev/vda";
           disk-1 = "/dev/vdb";
@@ -347,10 +355,7 @@ in
         lost = [ ];
       }
       {
-        added = [
-          "KERNEL==\"vda\", SYMLINK+=\"disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0\""
-          "KERNEL==\"vda[0-9]*\", SYMLINK+=\"disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0-part%n\""
-        ];
+        added = rulesFor "a" "main" "disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
         drives.main = "/dev/vda";
         lost = [ ];
       }

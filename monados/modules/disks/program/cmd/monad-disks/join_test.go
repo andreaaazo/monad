@@ -88,6 +88,7 @@ type trial struct {
 	late    time.Duration
 	leaves  time.Duration
 	times   int
+	ended   bool
 }
 
 type gift struct {
@@ -566,8 +567,21 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Run: step,
 		Say: func(message ...any) { seen = append(seen, fmt.Sprint(message...)) },
 	}, 0)
+	test.goesOn(t)
 
 	return code, unscrubbed(text), seen
+}
+
+func (test *trial) goesOn(t *testing.T) {
+	t.Helper()
+
+	if test.hangs == "" {
+		return
+	}
+	synctest.Wait()
+	if !test.ended {
+		t.Error("a question goes on once nobody waits for it, and writes when the disk wakes")
+	}
 }
 
 func (test *trial) stops(seen []string, line string) bool {
@@ -773,6 +787,7 @@ func stops(t *testing.T, test *gift, place int) {
 func (test *trial) waits(ctx context.Context, line string) {
 	if line == test.hangs {
 		<-ctx.Done()
+		test.ended = true
 	}
 }
 

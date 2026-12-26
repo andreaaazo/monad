@@ -46,7 +46,7 @@ Design: `claude_docs/reports/designs/2026-12-26-a-disk-that-gives-no-answer.md`.
 - udev in the initrd stops in 5 seconds; the unit, with 120, and the return leave a stuck process alone
   (`KillMode=process`). The return asks the same.
 - Why it wins: driver 1.
-- Details: `claude_docs/code/modules/disks/halves.md`.
+- Details: `claude_docs/code/modules/disks/mute.md`.
 
 ## Rejected
 
