@@ -59,22 +59,30 @@ ANSWERS: Answers = (
 )
 
 COPIED = 900
+CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
+DISKS = "/dev/disk/by-id"
 EFIVARS = "/sys/firmware/efi/efivars"
+ECHO = 'echo "installer ended: $?"'
 ENDED = r"installer ended: (\d+)"
-INSTALL = f'installer install {HOST}; echo "installer ended: $?"'
+INSTALL = f"installer install {HOST}; {ECHO}"
 GROUP = r"From your paper, group (\d) of the recovery passphrase"
 KEYS = "/persist/keys/sbctl"
 LAST_LINES = 40
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
 NOTHING = "No bootable option or device was found"
+OTHER = "nvme-QEMU_NVMe_Ctrl_other_1"
 PORT = 2222
+QUICK = "QEMU NVMe Ctrl, 42 GB, NVMe SSD, nvme-QEMU_NVMe_Ctrl_quick_1"
 REFUSED = r'"monadOS" from (?:(?!BdsDxe).)*Access Denied'
 SECOND = "/persist/second"
 SLOWED = 20000
+SLOW = "QEMU HARDDISK"
 STICK = "Not in this list: the stick of this ISO"
 STATUS = "sudo sbctl status | grep --count 'Secure Boot:.*Enabled'"
 SWITCH = "SecureBootEnable"
 SYSTEM = f"path:.#nixosConfigurations.{HOST}.config.system.build.toplevel"
+UNPLUGGED = "This one stopped answering"
+USB = "QEMU_QEMU_HARDDISK"
 WORDS = r"(?:[cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}"
 
 KEY = (
@@ -230,12 +238,21 @@ def command(folder: Path, paths: dict[str, str], *, stick: bool) -> str:
 
 def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
     machine.wait_for_console_text(f"{text}|{ENDED}", timeout)
-    log = machine.get_console_log()
+    log = machine.get_console_log().rpartition(ECHO)[2]
     ended = re.search(ENDED, log)
     if ended and (ended[1] != "0" or not re.search(text, log)):
         lines = log[: ended.end()].splitlines()[-LAST_LINES:]
         message = "\n".join((f"no {text}: the installer ended, after", *lines))
         raise AssertionError(message)
+
+
+def stops(machine: QemuMachine, *told: str) -> None:
+    machine.wait_for_console_text(ENDED, BUILD)
+    log = machine.get_console_log().rpartition(ECHO)[2]
+    differ(re.findall(ENDED, log), ["1"])
+    for text in told:
+        _, found, log = log.partition(text)
+        differ(found, text)
 
 
 def answer(
@@ -663,13 +680,18 @@ def keep_passphrase(machine: QemuMachine) -> str:
     return passphrase
 
 
-def install_pair(machine: QemuMachine) -> str:
-    machine.succeed(
-        "echo kept > /dev/disk/by-id/virtio-other",
-        "modprobe md_mod",
-        f"sysctl --write dev.raid.speed_limit_max={SLOWED}",
-    )
-    machine.send_console(f"{INSTALL.replace(HOST, 'pair')}\n")
+def mark(machine: QemuMachine, disk: str) -> None:
+    machine.succeed(f"echo kept > {DISKS}/{disk}")
+
+
+def check_mark(machine: QemuMachine, disk: str) -> None:
+    line = machine.succeed(f"head --bytes=5 {DISKS}/{disk}")
+    differ(line, "kept\n")
+
+
+def reach_erase(machine: QemuMachine, host: str, answers: Answers = ()) -> str:
+    machine.send_console(f"{INSTALL.replace(HOST, host)}\n")
+    interview(machine, answers)
     answer(machine, "Start from this USB stick again", "y", BUILD)
     follow(machine, STICK, QUESTION)
     time.sleep(1)
@@ -677,7 +699,23 @@ def install_pair(machine: QemuMachine) -> str:
     answer(machine, "it would be another password", "us", BUILD)
     give_password(machine, "alice")
     passphrase = keep_passphrase(machine)
-    answer(machine, "BECOMES THE KEY", "erase")
+    follow(machine, "BECOMES THE KEY", QUESTION)
+    time.sleep(1)
+    return passphrase
+
+
+def slow_copies(machine: QemuMachine) -> None:
+    machine.succeed(
+        "modprobe md_mod",
+        f"sysctl --write dev.raid.speed_limit_max={SLOWED}",
+    )
+
+
+def install_pair(machine: QemuMachine) -> str:
+    mark(machine, OTHER)
+    slow_copies(machine)
+    passphrase = reach_erase(machine, "pair")
+    machine.send_console("erase\n")
     answer(machine, "still copying one disk to the other", "\x03", BUILD)
     follow(machine, "You stopped waiting", QUESTION)
     follow(machine, "Done", QUESTION)
@@ -693,9 +731,8 @@ def check_pair(machine: QemuMachine, passphrase: str) -> None:
         differ(
             slow, {f"integrity-{array}-0": True, f"integrity-{array}-1": False}
         )
+    check_mark(machine, OTHER)
     machine.succeed(
-        "grep --quiet --line-regexp kept"
-        " <(head --lines=1 /dev/disk/by-id/virtio-other)",
         "for i in system fast; do"
         f" printf %s {passphrase} | cryptsetup open --test-passphrase"
         " --key-file - /dev/md/$i; done",
@@ -712,30 +749,43 @@ def check_pair(machine: QemuMachine, passphrase: str) -> None:
     )
 
 
-def start_pair(
+def make_server(
     installer: QemuMachine,
     create_machine: Callable[..., QemuMachine],
     paths: dict[str, str],
-) -> None:
+    *,
+    keep: bool = True,
+) -> QemuMachine:
     folder = installer.state_dir
     for name in ("key", "variables"):
         (folder / name).write_bytes(Path(paths[name]).read_bytes())
         (folder / name).chmod(0o600)
     flash = "-drive if=pflash,format=raw,unit"
-    installed = create_machine(
+    image = "file" if keep else "snapshot=on,file.locking=off,file"
+    return create_machine(
         f"{paths['emulator']} -machine q35,accel=kvm -smp 2 -m 4096"
         f" {flash}=0,readonly=on,file={paths['firmware']}"
-        f" {flash}=1,file={folder}/variables"
-        f" {paths['disks'].replace('file=', f'file={folder}/')}"
-        f" -nic user,model=e1000e,hostfwd=tcp:127.0.0.1:{PORT}-:22"
+        f" {flash}=1,{image}={folder}/variables"
+        f" {paths['disks'].replace('file=', f'{image}={folder}/')}"
+        f" -netdev user,id=lan,hostfwd=tcp:127.0.0.1:{PORT}-:22"
+        " -device e1000e,netdev=lan,romfile="
         f" -smbios type=11,value={SERIAL_LOGIN}",
         name="installed",
     )
+
+
+def enter_server(
+    installer: QemuMachine,
+    installed: QemuMachine,
+    paths: dict[str, str],
+    served: dict[str, str],
+) -> None:
     installed.start()
     try:
         installed.wait_for_console_text("Welcome to NixOS", BOOT)
-        for run, wanted in SERVED.items():
-            differ(enter_pair(paths["ssh"], folder / "key", run), wanted)
+        for run, wanted in served.items():
+            found = enter_pair(paths["ssh"], installer.state_dir / "key", run)
+            differ(found, wanted)
     finally:
         installed.crash()
 
@@ -760,6 +810,12 @@ def enter_pair(ssh: str, key: Path, run: str) -> str:
         time.sleep(1)
 
 
+def make_disks(machine: QemuMachine, sizes: dict[str, int]) -> None:
+    for name, size in sizes.items():
+        with (machine.state_dir / name).open("wb") as image:
+            image.truncate(size << 20)
+
+
 def install_servers(
     machine: QemuMachine,
     create_machine: Callable[..., QemuMachine],
@@ -767,15 +823,12 @@ def install_servers(
     pair: dict,
     paths: dict[str, str],
 ) -> None:
-    for name, size in sizes.items():
-        with (machine.state_dir / name).open("wb") as image:
-            image.truncate(size << 20)
-    quick, slow = ("QEMU NVMe Ctrl", "QEMU HARDDISK")
+    make_disks(machine, sizes)
     machine.start()
     answer(machine, "Welcome to NixOS", "installer prepare least", BOOT)
-    interview(machine, serve("rossi/hosts", (slow,)))
+    interview(machine, serve("rossi/hosts", (SLOW,)))
     answer(machine, "least is ready in", "installer prepare pair", BUILD)
-    interview(machine, serve(("rossi/hosts",), (quick, slow)))
+    interview(machine, serve(("rossi/hosts",), (QUICK, SLOW)))
     machine.wait_for_console_text("pair is ready in", BUILD)
     differ("luke" in machine.get_console_log(), wanted=False)
 
@@ -789,7 +842,143 @@ def install_servers(
     differ(disks_of(machine, "pair"), pair)
     check_pair(machine, install_pair(machine))
     machine.shutdown()
-    start_pair(machine, create_machine, paths)
+    installed = make_server(machine, create_machine, paths)
+    enter_server(machine, installed, paths, SERVED)
+
+
+def written(machine: QemuMachine, disk: str) -> int:
+    return (machine.state_dir / disk).stat().st_blocks
+
+
+def begin_twins(
+    machine: QemuMachine, see_slow: Callable[[QemuMachine, str], None]
+) -> None:
+    machine.start()
+    follow(machine, "was cut short", BOOT)
+    time.sleep(1)
+    see_slow(machine, "ata-QEMU_HARDDISK_slow")
+    disks = (QUICK, QUICK.replace("quick", "other"))
+    reach_erase(machine, "twins", serve("rossi/hosts", disks))
+    machine.send_console("erase\n")
+
+
+def check_dead(
+    machine: QemuMachine, installed: QemuMachine, reached: str
+) -> None:
+    follow(machine, reached, BUILD)
+    switch(machine, "stop", "paused")
+    installed.start()
+    installed.wait_for_console_text(NOTHING, BOOT)
+    installed.crash()
+
+
+def cut_format(
+    machine: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    sizes: dict[str, int],
+    paths: dict[str, str],
+) -> None:
+    make_disks(machine, sizes)
+    installed = make_server(machine, create_machine, paths, keep=False)
+    begin_twins(machine, mark)
+    check_dead(machine, installed, "part2: 100% written")
+    machine.crash()
+
+    begin_twins(machine, check_mark)
+    check_dead(machine, installed, "copying path")
+    switch(machine, "cont", "running")
+    follow(machine, ENDED, BUILD)
+    check_mark(machine, "ata-QEMU_HARDDISK_slow")
+    machine.shutdown()
+    whole = {CHECKS["state"]: "running", CHECKS["host"]: "twins"}
+    enter_server(machine, installed, paths, whole)
+
+
+def plug(machine: QemuMachine, name: str, image: str) -> None:
+    drive = f"if=none,id={name},format=raw,file={machine.state_dir / image}"
+    machine.send_monitor_command(f"drive_add 0 {drive}")
+    machine.send_monitor_command(
+        f"device_add usb-storage,drive={name},serial={image},id={name}"
+    )
+    machine.wait_until_succeeds(f"test -e {DISKS}/usb-{USB}_{image}-0:0")
+
+
+def unplug(machine: QemuMachine, name: str, image: str) -> None:
+    machine.send_monitor_command(f"device_del {name}")
+    machine.wait_until_fails(f"test -e {DISKS}/usb-{USB}_{image}-0:0")
+
+
+def pull_medium(machine: QemuMachine, host: str, answers: Answers = ()) -> None:
+    make_disks(machine, {"medium": 128})
+    plug(machine, "medium", "medium")
+    medium = f"{DISKS}/usb-{USB}_medium-0:0"
+    machine.succeed(
+        f"mkfs.vfat -I {medium} && mount --mkdir {medium} /iso",
+        "cp $(command -v installer) /iso && umount /iso",
+        f"mount {medium} /iso && mkdir /cut && ln -s /iso/installer /cut",
+        "echo '#!/iso/installer' > /cut/sfdisk && chmod +x /cut/sfdisk",
+    )
+    machine.send_console("PATH=/cut:$PATH\n")
+    reach_erase(machine, host, answers)
+    unplug(machine, "medium", "medium")
+    machine.succeed("echo 3 > /proc/sys/vm/drop_caches")
+    machine.send_console("erase\n")
+    stops(machine, "The USB stick of this ISO is not plugged in any more")
+    machine.succeed("rm -r /cut && umount --lazy /iso")
+
+
+def pull_stick(machine: QemuMachine, sizes: dict[str, int]) -> None:
+    reach_erase(machine, "pair")
+    unplug(machine, "key", "stick")
+    machine.succeed("sync")
+    before = [written(machine, name) for name in sizes]
+    machine.send_console("erase\n")
+    number = "serial number: stick"
+    stops(machine, UNPLUGGED, number, "The disks of the server are whole")
+    machine.succeed("sync")
+    differ([written(machine, name) for name in sizes], before)
+
+    plug(machine, "back", "stick")
+
+
+def lose_disk(machine: QemuMachine) -> None:
+    follow(machine, "copying path", BUILD)
+    machine.succeed(
+        "echo 1 > /sys/block/$(basename $(realpath"
+        f" {DISKS}/nvme-QEMU_NVMe_Ctrl_quick_1))/device/device/remove"
+    )
+    number = "serial number: quick"
+    stops(machine, UNPLUGGED, number, "installed and starts, but one of")
+
+
+def cut_starts(
+    machine: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    sizes: dict[str, int],
+    paths: dict[str, str],
+) -> None:
+    make_disks(machine, sizes)
+    machine.start()
+    follow(machine, "Welcome to NixOS", BOOT)
+    time.sleep(1)
+    mark(machine, OTHER)
+    slow_copies(machine)
+    pull_medium(machine, "pair", serve("rossi/hosts", (QUICK, SLOW)))
+    pull_stick(machine, sizes)
+
+    reach_erase(machine, "pair")
+    machine.send_console("erase\n")
+    lose_disk(machine)
+    check_mark(machine, OTHER)
+    machine.shutdown()
+
+    installed = make_server(machine, create_machine, paths)
+    for reached, seconds in CUTS:
+        installed.start()
+        installed.wait_for_console_text(reached, BOOT)
+        time.sleep(seconds)
+        installed.crash()
+    enter_server(machine, installed, paths, SERVED)
 
 
 def main(

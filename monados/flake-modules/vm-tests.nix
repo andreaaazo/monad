@@ -20,18 +20,20 @@
           defaults.documentation.enable = false;
         }).driver;
 
+      choose = test: ''
+        import os
+        {
+        ${lib.concatStrings (
+          lib.mapAttrsToList (name: call: ''
+            "${name}": lambda: ${call},
+          '') test.passthru.pieces
+        )}
+        }[os.environ.get("PIECE", "${test.name}")]()
+      '';
+
       slice = driver {
+        inherit choose;
         inherit (config.flake.nixosModules) slices;
-        choose = test: ''
-          import os
-          {
-          ${lib.concatStrings (
-            lib.mapAttrsToList (name: call: ''
-              "${name}": lambda: ${call},
-            '') test.passthru.pieces
-          )}
-          }[os.environ.get("PIECE", "${test.name}")]()
-        '';
       };
 
       tests = self'.legacyPackages.test-slice.entries;
@@ -74,9 +76,11 @@
           disks-spares = slice ../modules/disks/vm-test/spares.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
           home = slice ../modules/home/vm-test/machines.nix;
+          inherit (pieces tests.installer-server) installer-cut installer-cut-start;
           installer-server = driver (
             offline
             // {
+              inherit choose;
               inherit (self'.packages) installer;
               inherit (config.flake.nixosModules) slices;
             }

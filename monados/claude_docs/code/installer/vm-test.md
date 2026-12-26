@@ -39,3 +39,21 @@ whole ISO: `claude_docs/code/installer.md`.
   nothing to the ISO that a server would lack.
 - A disk is a sparse file that QEMU keeps so (`detect-zeroes=unmap`): dm-integrity writes 66 GiB,
   nearly all zeros.
+
+## installer-cut, installer-cut-start
+
+The same machine and steps, as pieces of `installer-server` (`passthru.pieces`, `PIECE`): each its own
+job of CI.
+
+- `installer-cut` installs to two equal NVMe disks, the third kept: the power goes with the first one
+  formatted, and the same command then ends in a server that starts. A second machine starts from those
+  disks as they are in the format, and while the system is copied: nothing starts. The driver reads the
+  console once a second, too late to stop inside the seal: `test-seal` cuts there.
+- `installer-cut-start` runs the installer from a USB stick and pulls it, then the stick of the key,
+  each just before `erase` is typed: the screen names it, and for the key no image grew. The disk copied
+  to then dies while the system is copied: the installer goes on to the end and says what to do, three
+  power cuts hit the first starts, and the owner enters all the same, with both copies whole.
+- `machine.crash()` is a power cut with a disk that kept each write it had acknowledged.
+- The second machine's card has no ROM (`romfile=`): with one, the firmware looks for the network, a
+  minute at a time, before it says that nothing starts.
+- A stick that the test plugged in (`plug`) can be pulled; a disk dies by `device/remove` of sysfs.

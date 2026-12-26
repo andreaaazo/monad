@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  choose,
+  config,
   hostPkgs,
   installer,
   lib,
@@ -47,13 +49,19 @@ let
     "-device ich9-ahci,id=sata"
     "-device ide-hd,drive=slow,bus=sata.0,serial=slow,rotation_rate=1"
     "-device nvme,drive=quick,serial=quick"
-    "-device virtio-blk-pci,drive=other,serial=other"
+    "-device nvme,drive=other,serial=other"
     "-device qemu-xhci"
-    "-device usb-storage,drive=stick,serial=stick"
+    "-device usb-storage,drive=stick,serial=stick,id=key"
   ];
 in
 {
   name = "installer-server";
+
+  passthru.pieces = {
+    installer-cut = "cut_format(installer, create_machine, sizes, paths)";
+    installer-cut-start = "cut_starts(installer, create_machine, sizes, paths)";
+    installer-server = "install_servers(installer, create_machine, sizes, pair, paths)";
+  };
 
   globalTimeout = 25 * 60;
 
@@ -96,12 +104,9 @@ in
     in
     ''
       ${builtins.readFile ./steps.py}
-      install_servers(
-          installer,
-          create_machine,
-          ${builtins.toJSON sizes},
-          json.loads("""${builtins.readFile ./pair.json}"""),
-          ${builtins.toJSON paths},
-      )
+      sizes = ${builtins.toJSON sizes}
+      pair = json.loads("""${builtins.readFile ./pair.json}""")
+      paths = ${builtins.toJSON paths}
+      ${choose config}
     '';
 }

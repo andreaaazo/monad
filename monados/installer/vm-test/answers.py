@@ -236,6 +236,7 @@ def end(shell: str) -> None:
     lines = "\n".join(str(line) for line in range(50))
     expect(follow(f"{lines}\nDone"), "went on")
     expect(follow("Done\ninstaller ended: 0"), "went on")
+    expect(follow(f"installer ended: 1\n{steps.INSTALL}\nDone"), "went on")
     expect(follow("installer ended: 0\nlogin"), f"{ended}installer ended: 0")
     expect(
         follow("Done\ninstaller ended: 12"),
