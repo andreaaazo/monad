@@ -183,7 +183,9 @@ pkgs.runCommand "test-seal"
   }
   ''
     set -o errexit -o nounset -o pipefail
-    export HOME=$TMPDIR
+    TMPDIR=$(mktemp --directory --tmpdir=/dev/shm)
+    export TMPDIR HOME=$TMPDIR
+    cd "$TMPDIR"
     first_seal=${seal { timeout = 7; }}/bin/monad-boot-seal
     other_seal=${seal { timeout = 8; }}/bin/monad-boot-seal
     null_seal=${seal { timeout = null; }}/bin/monad-boot-seal
@@ -915,11 +917,14 @@ pkgs.runCommand "test-seal"
     }
 
     waits() {
-      timeout 60 ${lib.getExe mirror} --roots roots --align server/1 >waits 2>&1 &
+      timeout 60 ${lib.getExe mirror} --roots roots --align server/1 >"$TMPDIR/mirror.log" 2>&1 &
       polls
-      flock --timeout 5 roots true
-      equal "$1: what the disk holds" "$(slots 1) $(<waits)" \
+      flock roots true
+      equal "$1: what the disk holds" "$(slots 1) $(<"$TMPDIR/mirror.log")" \
         "2:2 1:1  monad-boot-mirror: disk 1 waits until md holds the store whole on it: /proc/mdstat says how far it is"
+    }
+    ends() {
+      wait $! || equal "$1: the exit status" "$?" 0
     }
 
     behind
@@ -945,8 +950,8 @@ pkgs.runCommand "test-seal"
       member "$state" "$slot" "$degraded"
       waits "$what"
       member "$then" none
-      wait $!
-      equal "$what, then $then" "$(slots 1) $(grep --count "waits until" waits)" "4:4 3:3  1"
+      ends "$what, then $then"
+      equal "$what, then $then" "$(slots 1) $(grep --count "waits until" "$TMPDIR/mirror.log")" "4:4 3:3  1"
     done <<'END'
     write_mostly,spare 1 1 in_sync,write_mostly a disk its mirror still writes
     spare none 1 spare a disk its mirror has not begun to write
@@ -958,7 +963,7 @@ pkgs.runCommand "test-seal"
     rm --recursive blocks/md_system/md/dev-dm-1
     waits "a disk out of the mirror"
     member in_sync 1
-    wait $!
+    ends "a disk out of the mirror, then in"
     equal "a disk out of the mirror, then in" "$(slots 1)" "4:4 3:3 "
 
     behind
@@ -978,9 +983,12 @@ pkgs.runCommand "test-seal"
 
     behind
     echo spare >blocks/md_system/md/dev-dm-0/state
-    equal "the only disk declared, on a mirror that still writes it" \
-      "$(timeout 3 ${lib.getExe oneDisk} --roots roots --align server/0 2>&1)" \
+    timeout 60 ${lib.getExe oneDisk} --roots roots --align server/0 >"$TMPDIR/mirror.log" 2>&1 &
+    polls
+    equal "the only disk declared, on a mirror that still writes it" "$(<"$TMPDIR/mirror.log")" \
       "monad-boot-mirror: disk 0 waits until md holds the store whole on it: /proc/mdstat says how far it is"
+    echo in_sync >blocks/md_system/md/dev-dm-0/state
+    ends "the only disk declared, once its mirror wrote it"
 
     behind
     touch roots.unmounted
@@ -1158,10 +1166,10 @@ pkgs.runCommand "test-seal"
     rm server/1/monados/b/grub.cfg.sig
     touch server/1.unread
     polls
-    equal "a disk that no longer reads while it waits" "$(slots 1) $(grep --count "cannot be read" waits)" "1:1  0"
+    equal "a disk that no longer reads while it waits" "$(slots 1) $(grep --count "cannot be read" "$TMPDIR/mirror.log")" "1:1  0"
     member in_sync 1
     wait $! || true
-    equal "a disk that no longer reads once its mirror wrote it" "$(slots 1) $(grep --count "cannot be read" waits)" "1:1  1"
+    equal "a disk that no longer reads once its mirror wrote it" "$(slots 1) $(grep --count "cannot be read" "$TMPDIR/mirror.log")" "1:1  1"
     rm server/1.unread
 
     behind
