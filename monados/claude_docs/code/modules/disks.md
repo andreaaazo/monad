@@ -162,4 +162,6 @@ What the layouts share, and the one of a workstation. Its parts:
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
 - `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 14 runs tighten none.
+- The test machines read time from `acpi_pm` (`test-instrumentation.nix`, nixpkgs), out to QEMU at
+  each read: not measured, how much of the waits and synced writes of both benchmarks it is.
 - `server.py`: a second `declare()` in one start empties its files.
