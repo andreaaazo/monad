@@ -63,9 +63,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     `status` exits 0.
   - First it stops the scrub of each btrfs it copies, and drops its date, synced: none read
     the new disk. The kernel refuses in one by hand (`scrub.c:3112`), its cancel named.
-- A disk put back: `disks/return.md`. `return-disks` follows its rule, for spares only. It reads
-  each superblock once, for 15 seconds, with `dd iflag=direct`: md writes past the cache. A disk in
-  use counts when `in_sync` before and after: md leaves that of a faulty one whole (`md_update_sb`).
+- A disk put back: `disks/return.md`. `return-disks` follows its rule, for spares only, with no sign
+  of a cut copy. It reads each superblock once, for 15 seconds, with `dd iflag=direct`: md writes past
+  the cache. A disk in use counts when `in_sync` before and after: md leaves that of a faulty one whole (`md_update_sb`).
   It names one that does not read, and fails when no other vouches.
 
 ## Open points

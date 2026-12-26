@@ -1310,7 +1310,7 @@ def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
         " blkdiscard --force --zeroout $leg; done",
         f"mdadm --create /dev/md/{array} --run --force --name={array}"
         f" --homehost=any --level=1 --raid-devices={places} --assume-clean"
-        f" --bitmap=internal {held}",
+        f" --bitmap=internal --bitmap-chunk=1M {held}",
         *(f"mdadm /dev/md/{array} --add-spare {leg(array, n)}" for n in spares),
     )
 
@@ -1424,12 +1424,17 @@ def tears_a_copy(machine: QemuMachine) -> None:
             f" oflag=direct conv=notrunc {QUIET}"
         )
     starts(machine)
-    holds(machine, "system", data["system"], TAKEN)
+    holds(machine, "system", data["system"], TWO)
     unhealthy(machine, "md_fast does not run")
     machine.fail("grep md_fast /proc/mdstat")
     assemble(machine, "fast", 0)
     machine.execute(f"systemctl restart {RETURN}")
-    holds(machine, "fast", data["fast"], TWO)
+    holds(machine, "fast", data["fast"], {0: "in_sync"})
+    for name in ("system-3", "fast-2"):
+        machine.succeed(
+            f"journalctl --unit={RETURN}"
+            f" | grep 'integrity-{name} .* it had a place, so it may hold'"
+        )
     stop(machine, *CHECKS)
     for array in CHECKS:
         reopen(machine, array, 1)
@@ -1457,6 +1462,65 @@ def grows_from_one_disk(machine: QemuMachine) -> None:
         f"journalctl --unit={RETURN}"
         " | grep 'integrity-system-1 .* no disk in use shows that it holds'"
     )
+    stop(machine, *CHECKS)
+
+
+def turns_a_copy_back(machine: QemuMachine) -> None:
+    array, state = "/dev/md/system", "/sys/block/md_system/md"
+    make(machine, "system", 2, 2)
+    fill(machine, "system")
+    machine.succeed(f"echo 1 >{state}/bitmap/time_base")
+    machine.wait_until_succeeds(
+        f"mdadm --examine-bitmap {leg('system', 1)} | grep ', 0 dirty'",
+        timeout=WAIT,
+    )
+    machine.succeed(f"mdadm {array} --fail {leg('system', 0)}")
+    whole(machine, "system")
+    machine.succeed(
+        f"mdadm {array} --add-spare {leg('system', 3)}",
+        f"echo 1 | tee {state}/sync_speed_min {state}/sync_speed_max",
+        f"mdadm {array} --fail {leg('system', 1)}",
+    )
+    machine.wait_until_succeeds(f"grep -qx recover {state}/sync_action")
+    machine.succeed(
+        f"dd if=/dev/urandom of={array} bs=4K count=1 oflag=direct {QUIET}",
+        "dmsetup wipe_table --noflush integrity-system-2",
+        f"echo 200000 | tee {state}/sync_speed_min {state}/sync_speed_max",
+    )
+    machine.wait_until_succeeds(
+        f"mdadm --examine {leg('system', 3)} | grep 'Device Role : spare'",
+        timeout=WAIT,
+    )
+    stop(machine, "system")
+    reopen(machine, "system", 2)
+    machine.succeed(f"blkdiscard --force --zeroout {leg('system', 2)}")
+
+
+def keeps_a_cut_copy(machine: QemuMachine) -> None:
+    held = leg("system", 3)
+    make(machine, "fast", 2, 2)
+    turns_a_copy_back(machine)
+    assemble(machine, "system", 1)
+    machine.succeed(f"mdadm /dev/md/system --add-spare {leg('system', 2)}")
+    whole(machine, "system")
+    data, cut = fill(machine, "system"), digest(machine, held)
+    stop(machine, *CHECKS)
+    starts(machine)
+    pair = {1: "in_sync", 2: "in_sync"}
+    holds(machine, "system", data, pair)
+    if digest(machine, held) != cut:
+        message = "the start wrote over a copy that was cut"
+        raise AssertionError(message)
+    machine.succeed(
+        f"mdadm --examine-bitmap {held}"
+        " | grep -E 'Bitmap : 63 bits [(]chunks[)], [1-9] dirty'",
+        f"journalctl --unit={RETURN} --output=cat"
+        " | sed -n 's/.*system-3 .* lists an array not whole.*: sudo/sudo/p'"
+        " | tail -n 1 >/run/by-hand",
+        "grep -q add-spare /run/by-hand",
+        "sh -e /run/by-hand",
+    )
+    holds(machine, "system", data, {**pair, 3: SPARE})
     stop(machine, *CHECKS)
 
 
@@ -1498,4 +1562,5 @@ def returned(machine: QemuMachine) -> None:
     resumes_a_copy(machine)
     tears_a_copy(machine)
     grows_from_one_disk(machine)
+    keeps_a_cut_copy(machine)
     says_that_the_return_hangs(machine)
