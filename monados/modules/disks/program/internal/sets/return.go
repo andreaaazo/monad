@@ -22,7 +22,6 @@ const (
 	answers   = 15 * time.Second
 	badBlocks = "bad_blocks"
 	dirtied   = "%d bits (chunks), %d dirty"
-	examined  = "--examine"
 	last      = ". Last, as it erases this one for good: "
 	placing   = "Device Role"
 	present   = "AR"
@@ -46,6 +45,11 @@ var (
 	errWrote     = errors.New("it had a place, and may hold writes that the disks in use lack")
 )
 
+type answer struct {
+	said    map[string]string
+	failure error
+}
+
 type returning struct {
 	*Host
 
@@ -58,19 +62,18 @@ type witness struct {
 	failure error
 }
 
-// ReturnDisks adds again each disk that the start left out of its array, when a disk in use
-// shows that it holds nothing of its own, and, for a spare, no copy on it was cut: md copies
-// all of it when it takes a place. Any other disk that is out stays as it is.
+// ReturnDisks adds again each disk that the start left out of its array, when all of it
+// answers, when a disk in use shows that it holds nothing of its own, and, for a spare, no copy
+// on it was cut: md copies all of it when it takes a place. Any other disk that is out stays as
+// it is.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	run := &returning{
 		Host: host, machine: look(host.Files, host.Namer), heard: make(map[string]*witness),
 	}
 	var stayed error
 	for place := range layout.Disks {
-		for _, each := range layout.parts(&layout.Disks[place]) {
-			if !run.tried(ctx, each) {
-				stayed = errStayed
-			}
+		if !run.tried(ctx, layout.parts(&layout.Disks[place])) {
+			stayed = errStayed
 		}
 	}
 
@@ -81,11 +84,30 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	return nil
 }
 
-func (run *returning) back(ctx context.Context, held *part) error {
-	said, readErr := run.examine(ctx, examined, held.Name)
-	var doubt error
+func (run *returning) ask(ctx context.Context, legs []*part) map[string]answer {
+	heard := make(map[string]answer)
+	for _, each := range legs {
+		if each.array == "" {
+			continue
+		}
+		said, failure := run.examine(ctx, "monad-disk-answers", mapped+each.Name)
+		heard[each.Name] = answer{said: said, failure: failure}
+		if errors.Is(failure, errSilent) {
+			for _, other := range legs {
+				heard[other.Name] = heard[each.Name]
+			}
+
+			return heard
+		}
+	}
+
+	return heard
+}
+
+func (run *returning) back(ctx context.Context, held *part, heard answer) error {
+	doubt, readErr := error(nil), heard.failure
 	if readErr == nil {
-		doubt, readErr = run.doubt(ctx, held, said)
+		doubt, readErr = run.doubt(ctx, held, heard.said)
 	}
 	stays := held.Name + " stays out of " + held.array + ", as it is: "
 	switch {
@@ -202,7 +224,7 @@ func (run *returning) signs(
 	if said["Internal Bitmap"] == "" {
 		return errUnclear, nil
 	}
-	said, failure = run.examine(ctx, "--examine-bitmap", held.Name)
+	said, failure = run.examine(ctx, mdadm, "--examine-bitmap", mapped+held.Name)
 	if failure != nil {
 		return nil, failure
 	}
@@ -218,16 +240,23 @@ func (run *returning) signs(
 	}
 }
 
-func (run *returning) tried(ctx context.Context, held *part) bool {
-	if !run.machine.stray(held) || !run.machine.runs(held.array) {
-		return true
-	}
-	failure := run.back(ctx, held)
-	if failure != nil {
-		run.Say(failure)
+func (run *returning) tried(ctx context.Context, legs []*part) bool {
+	var heard map[string]answer
+	back := true
+	for _, each := range legs {
+		if !run.machine.stray(each) || !run.machine.runs(each.array) {
+			continue
+		}
+		if heard == nil {
+			heard = run.ask(ctx, legs)
+		}
+		if failure := run.back(ctx, each, heard[each.Name]); failure != nil {
+			run.Say(failure)
+			back = false
+		}
 	}
 
-	return failure == nil
+	return back
 }
 
 func (run *returning) witnesses(
@@ -253,10 +282,8 @@ func (run *returning) witnesses(
 	return inside, doubt, failure
 }
 
-func (host *Host) examine(
-	ctx context.Context, option, name string,
-) (map[string]string, error) {
-	printed, readErr := host.answer(ctx, mdadm, option, mapped+name)
+func (host *Host) examine(ctx context.Context, words ...string) (map[string]string, error) {
+	printed, readErr := host.answer(ctx, words...)
 	said := make(map[string]string)
 	for line := range strings.Lines(printed) {
 		key, value, _ := strings.Cut(line, " : ")
@@ -267,6 +294,8 @@ func (host *Host) examine(
 }
 
 func (host *Host) answer(ctx context.Context, words ...string) (string, error) {
+	ctx, end := context.WithCancel(ctx)
+	defer end()
 	var printed string
 	given := make(chan error, 1)
 	go func() {

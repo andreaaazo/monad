@@ -66,6 +66,7 @@
           disks-grown = slice ../modules/disks/vm-test/grown.nix;
           disks-halves = slice ../modules/disks/vm-test/halves.nix;
           disks-joined = slice ../modules/disks/vm-test/joined.nix;
+          disks-mute = slice ../modules/disks/vm-test/mute.nix;
           disks-partner = slice ../modules/disks/vm-test/partner.nix;
           inherit (pieces tests.disks-partner) disks-promoted;
           disks-scrubbed = slice ../modules/disks/vm-test/scrubbed.nix;

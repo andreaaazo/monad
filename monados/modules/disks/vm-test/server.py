@@ -5,8 +5,9 @@
 import datetime as dt
 import re
 import shutil
+import time
 from itertools import starmap
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -29,6 +30,7 @@ SMALL = 512
 FULL = 16
 SHORT = 766
 ROOM = 1024
+MUTE = {"bps_rd": 1, "bps_rd_max": 24 << 20}
 METADATA = "Metadata/RAID1"
 LOG = ("/persist/r2", f"{FAST}/r2")
 LOGS = (*LOG, f"{LARGE}/r2")
@@ -41,12 +43,13 @@ UNSCRUBBED = 3
 UNITS_FAILED = 4
 QUIET = "status=none"
 SLOW = dt.timedelta(seconds=45)
+ASLEEP = 70
 TIMER = dt.timedelta(seconds=45)
 WAIT = dt.timedelta(minutes=5)
 PROMPT = dt.timedelta(minutes=2)
 QUERY = "Starting password query on /dev/ttyS0"
 STATUS = "runuser --user nobody -- monad-disks status"
-WAITING = "monad-disks: waiting up to a minute for"
+WAITING = "monad-disks: waiting up to 90 seconds for"
 RETURN = "monad-disks-return.service"
 STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
 TWO = {0: "in_sync", 2: "in_sync"}
@@ -1663,3 +1666,84 @@ def returned(machine: QemuMachine) -> None:
     keeps_a_cut_copy(machine)
     leaves_the_other_half(machine)
     says_that_the_return_hangs(machine)
+
+
+def limit(machine: QemuMachine, **rates: int) -> None:
+    if machine.qmp_client is None:
+        message = "the machine is not started"
+        raise AssertionError(message)
+    names = ("bps", "bps_rd", "bps_wr", "iops", "iops_rd", "iops_wr")
+    limits: dict[str, Any] = {
+        "id": "/machine/peripheral/b/virtio-backend",
+        **dict.fromkeys(names, 0),
+        **rates,
+    }
+    machine.qmp_client.send("block_set_io_throttle", limits)
+
+
+def goes_mute(machine: QemuMachine) -> None:
+    machine.start()
+    limit(machine, **MUTE)
+    machine.wait_for_console_text(WAITING)
+
+
+def goes_on(machine: QemuMachine, fault: str) -> None:
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, "system", {0: "in_sync"})
+    machine.fail("grep -q '^md_fast : active' /proc/mdstat")
+    unhealthy(machine, f"virtio-b: {fault}")
+
+
+def left_out(machine: QemuMachine) -> None:
+    goes_on(machine, f"integrity-system-1{STRAYED}")
+    machine.succeed(
+        "dmesg | grep 'virtio-b gave no answer in 90 seconds: .*"
+        f" sudo systemctl restart {RETURN} brings it back'"
+    )
+
+
+def unwritten(machine: QemuMachine) -> str:
+    limit(machine)
+    return machine.succeed(
+        "sha256sum /dev/mapper/integrity-system-1 /dev/mapper/integrity-fast-1"
+    )
+
+
+def muted(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    install(installer, machine, scripts, stick)
+
+    goes_mute(machine)
+    limit(machine, bps_wr=1)
+    left_out(machine)
+    legs = unwritten(machine)
+    machine.crash()
+
+    machine.start()
+    limit(machine, bps_rd=1)
+    goes_on(machine, "the disk is missing")
+    machine.crash()
+
+    goes_mute(machine)
+    left_out(machine)
+    machine.wait_until_fails("systemctl list-jobs | grep -q persist-fast.mount")
+    machine.fail(f"mountpoint -q {FAST}")
+    if unwritten(machine) != legs:
+        message = "a start wrote on the disk that it left out"
+        raise AssertionError(message)
+    machine.succeed(f"systemctl restart {RETURN}")
+    copied_whole(machine, "integrity-system-1")
+    machine.shutdown()
+
+    goes_mute(machine)
+    time.sleep(ASLEEP)
+    limit(machine)
+    boot(machine)
+    for array in CHECKS:
+        whole(machine, array)
+    healthy(machine)
+    machine.fail("dmesg | grep 'gave no answer'")
