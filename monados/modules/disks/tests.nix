@@ -7,6 +7,7 @@
   example,
   lib,
   machine,
+  serverHost,
   workstation,
   ...
 }:
@@ -85,36 +86,11 @@ let
     inherit set;
   };
 
-  serverSettings = changes: {
-    monad = {
-      disks = {
-        enable = true;
-        server = {
-          disks = [
-            (nvme "a")
-            (nvme "b")
-          ];
-          systemSize = 1536;
-          partner = null;
-          partnerSize = null;
-          fastStack = "btrfs";
-          alone = false;
-          inherit stick;
-        }
-        // changes;
-      };
-      persistence.enable = true;
-    };
-  };
+  serverDisks = changes: (serverHost { }).role.server.disks // changes;
 
-  server =
-    changes:
-    machine {
-      host = example // {
-        role.server.user = "alice";
-      };
-      settings = serverSettings changes;
-    };
+  serverWith = changes: serverHost { disks = serverDisks changes; };
+
+  server = changes: machine { host = serverWith changes; };
 
   alone = server {
     disks = [ (nvme "a") ];
@@ -281,11 +257,10 @@ in
 
   testNeedsPersistenceOnAServer = {
     expr = evaluate {
-      host = example // {
-        role.server.user = "alice";
-      };
-      settings = lib.recursiveUpdate (serverSettings { }) {
-        monad.persistence.enable = lib.mkForce false;
+      host = serverWith { };
+      settings.monad = {
+        persistence.enable = lib.mkForce false;
+        ssh.enable = lib.mkForce false;
       };
     };
     expectedError.msg = "monad.disks empties / at every boot";
@@ -683,7 +658,7 @@ in
   };
 
   testRefusesBothLayouts = {
-    expr = evaluate { settings = serverSettings { }; };
+    expr = evaluate { settings.monad.disks.server = serverDisks { }; };
     expectedError.msg = "monad.disks.server and monad.disks.main are two layouts";
   };
 
@@ -866,21 +841,9 @@ in
   testStatesThePartnerOfAServer = {
     expr =
       (machine {
-        host = example // {
-          role.server.user = "alice";
-        };
-        settings = lib.updateManyAttrsByPath [
-          {
-            path = [
-              "monad"
-              "disks"
-              "server"
-            ];
-            update = settings: removeAttrs settings [ "partner" ];
-          }
-        ] (serverSettings { });
+        host = serverHost { disks = removeAttrs (serverDisks { }) [ "partner" ]; };
       }).config.disko.devices;
-    expectedError.msg = "monad.disks.server.partner' was accessed but has no value defined";
+    expectedError.msg = "monad.host.role.server.disks.partner' was accessed but has no value defined";
   };
 
   testNamesTheLayoutOfAServer = {
@@ -1188,12 +1151,8 @@ in
   testRefusesOtherStartPartitionsOfAServer = {
     expr =
       (machine {
-        host = example // {
-          role.server.user = "alice";
-        };
-        settings = lib.recursiveUpdate (serverSettings { }) {
-          monad.disks.startPartitions = [ "/elsewhere" ];
-        };
+        host = serverWith { };
+        settings.monad.disks.startPartitions = [ "/elsewhere" ];
       }).config.monad.disks.startPartitions;
     expectedError.msg = "monad.disks.startPartitions' is read-only";
   };
@@ -1838,7 +1797,7 @@ in
   testGivesTheProgramTheStepsOfADiskOfABtrfs = {
     expr =
       let
-        settings = serverSettings {
+        host = serverWith {
           disks = [
             (nvme "a")
             (nvme "b")
@@ -1847,13 +1806,10 @@ in
             (nvme "e")
           ];
         };
-        host = example // {
-          role.server.user = "alice";
-        };
         layouts = map layoutOf [
-          (machine { inherit host settings; })
+          (machine { inherit host; })
           (machine {
-            inherit host settings;
+            inherit host;
             cpus = [ { features = [ ]; } ];
           })
         ];

@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `default.nix` | what builds a machine, or one per role; the list of `tests.nix`, by hand |
-| `host.nix`, `person.nix` | the example host, a workstation, and `alice` |
+| `host.nix`, `server.nix`, `person.nix` | a workstation, a server, and `alice` |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
@@ -48,7 +48,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   is a decision of the owner that breaks in silence (the user decided).
 - Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
   change; coverage, which no tool measures for Nix.
-- The machine comes from `tests/host.nix`, `tests/person.nix` and a report of the test, never
+- The machine comes from `tests/{host,server,person}.nix` and a report of the test, never
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither: a real one gives `none`, a
   virtual one `kvm` (the user decided).

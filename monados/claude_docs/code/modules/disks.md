@@ -185,10 +185,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     disk held. `x-systemd.device-bound=no` does nothing: btrfs names `/dev/dm-<n>`.
   - btrfs tells udev of the old disk only (`volumes.c:2282`): without `udevadm trigger` the
     mount waits for the new one.
-  - No space: ADR 0059, 0072. With one writable disk, btrfs forces an empty chunk for each
-    it copies (`btrfs_inc_block_group_ro`), so SYSTEM, when last, moves first. Its second
-    copy needs room on each disk (`calc_available_free_space`, v6.18.68), and a new mount,
-    which counts the new disk (trial): a restart, with the data mounted elsewhere.
+  - No space, and why SYSTEM moves first: `disks/room.md`.
   - btrfs counts no block that it cannot read (`scrub.c`, v6.18): keep the old disk until
     `status` exits 0.
   - First it stops the scrub of each btrfs it copies, and drops its date, synced: none read
@@ -197,8 +194,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare, one unread; `grown.nix`: a third, replaced, each
   cut; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
-  `halves.nix`. A full disk has `commit=600`: btrfs drops empty chunks within 30 seconds
-  (trial).
+  `halves.nix`. How they fill a btrfs, and what timing would decide there: `disks/room.md`.
 
 ## Benchmark
 
