@@ -1,0 +1,816 @@
+diff --git a/armorer/README.md b/armorer/README.md
+index f61ee61..32ee6e0 100644
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -355,6 +355,94 @@ The same file gives each style of the text a class: `type.body` is `.type-body`.
+   text a height, or it is cut when the reader enlarges it.
+ - The file names no value of a size, as a property would: a text takes the whole style or none.
+ 
++### A result beside its proof
++
++A claim is never taller than the lines that prove it. The three classes see to it where the claim
++stands in a box of its own, beside the proof or over it. Here `.result` holds the two, and `.value`
++is the box:
++
++```html
++<div class="result type-proof">
++  <div class="value"><strong class="type-claim-2">7.34 s</strong></div>
++  <p>Median of 3 boots of a virtual machine, from its start to the prompt for the passphrase.</p>
++</div>
++```
++
++```css
++.result {
++  display: grid;
++  grid-template-columns: var(--page-names) minmax(0, var(--page-measure));
++  column-gap: var(--space-within);
++}
++
++.result > * {
++  margin: 0;
++}
++
++.value {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  align-content: start;
++  padding-top: calc((1lh - 1cap) / 2);
++  text-align: end;
++}
++
++@media screen and (width >= 75rem) {
++  .value {
++    align-content: center;
++    padding-top: 0;
++    container-type: size;
++  }
++}
++
++@media screen and (width < 75rem) {
++  .result {
++    grid-template-columns: var(--page-names) minmax(0, 28rem);
++  }
++
++  .value {
++    container-type: inline-size;
++  }
++}
++
++@media screen and (width < 56rem) {
++  .result {
++    grid-template-columns: minmax(0, 28rem);
++    row-gap: var(--space-within);
++  }
++
++  .value {
++    padding-top: 0;
++    text-align: start;
++  }
++}
++```
++
++- The number of a class is the lines of its proof in a wide window, and no size. Count them as the
++  page draws them, and again after a translation: the proof above has two, so `.type-claim-3` would be
++  wrong there. Where the proof has fewer, the claim shrinks to them; where it has more, the claim
++  stays small, and nothing says it.
++- A proof of one line has no claim: leave the value in the text or in a table. Never add words to a
++  proof to earn a size.
++- Keep `.type-proof` on `.result`: the claim is measured on the line of the text around it.
++- Choose a step whose column holds the value, too. A wider value shrinks until it fits, so it is
++  never cut, but it is then smaller than another claim of the same class. In a wide window:
++
++  | Class | Evidence and Brand, 33 rem | Product, 20 rem |
++  | --- | --- | --- |
++  | `.type-claim-2` | `+1,234 MiB/s` | `+1,234 MiB/s` |
++  | `.type-claim-3` | `+1,234 MiB/s` | `−7.66 s`, not `123 Mbit/s` |
++  | `.type-claim-4` | `−7.66 s`, not `123 Mbit/s` | `−51%`, not `−7.66 s` |
++
++- That shrink is `text-fit`, which Chrome has from 150. Elsewhere, as in Firefox and Safari, a claim
++  has a limit by the width of its column. In a wide window `.type-claim-3` and `.type-claim-4` are
++  drawn there at 74 px at the most, and in Product all three at 45.
++- Write no value wider than `+1,234 MiB/s`, nor longer: 12 characters, with one space. Choose a larger
++  unit or fewer digits. It is the widest that stays on one line on every screen, also for a reader who
++  sets more space between the letters. In a browser without `text-fit` another can break on two lines,
++  over the text around it.
++- On paper a claim has one size, for two lines, and its box is no container.
++
+ ## Space and shape in a web page
+ 
+ The same file gives the distances, the edges and the place of the text. `space.next` is
+diff --git a/armorer/cmd/generate/main.go b/armorer/cmd/generate/main.go
+index 9b4c5f9..df067ab 100644
+--- a/armorer/cmd/generate/main.go
++++ b/armorer/cmd/generate/main.go
+@@ -53,6 +53,11 @@ const (
+ 	viewsSchema      = "../armorer.views.schema.json"
+ )
+ 
++const (
++	barlowCapital = 0.7
++	widestClaim   = 7.1
++)
++
+ var (
+ 	errChoice  = errors.New("no view that is kept holds the same")
+ 	errDefault = errors.New("the choice has no default")
+@@ -168,6 +173,7 @@ func deriveSheet(dir string) ([]byte, error) {
+ 			"type.code":   {"font-size", "font-weight", "letter-spacing", "line-height"},
+ 			"type.strong": {"font-size", "letter-spacing", "line-height"},
+ 		},
++		Fitted: "type.claim.", Capital: barlowCapital, Widest: widestClaim,
+ 	}
+ 
+ 	content, err := sheet.Write(permutations)
+diff --git a/armorer/internal/css/css.go b/armorer/internal/css/css.go
+index 50675b1..ac67560 100644
+--- a/armorer/internal/css/css.go
++++ b/armorer/internal/css/css.go
+@@ -75,6 +75,9 @@ type Sheet struct {
+ 
+ 	Extension string
+ 	Inner     map[string][]string
++	Fitted    string
++	Capital   float64
++	Widest    float64
+ }
+ 
+ type (
+diff --git a/armorer/internal/css/styles.go b/armorer/internal/css/styles.go
+index e9aeaf5..ad8f277 100644
+--- a/armorer/internal/css/styles.go
++++ b/armorer/internal/css/styles.go
+@@ -18,7 +18,10 @@ import (
+ 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+ )
+ 
+-const taken = "inherit"
++const (
++	noFit = "@supports not (text-fit: shrink per-line-all)"
++	taken = "inherit"
++)
+ 
+ type aspects struct {
+ 	Figures   string `json:"figures"`
+@@ -28,6 +31,52 @@ type aspects struct {
+ 	Wrap      string `json:"wrap"`
+ }
+ 
++func (sheet *Sheet) fit(path, size, medium string) string {
++	if sheet.Fitted == "" || !strings.HasPrefix(path, sheet.Fitted) {
++		return size
++	}
++
++	line := " / " + number(sheet.Capital) + "))"
++
++	switch medium {
++	case sheet.Screen:
++		return "max(1em, min(" + size + ", (100cqh - 1lh + 1cap)" + line
++	case sheet.Narrow:
++		return "max(1em, min(" + size + ", (1lh + 1cap)" + line
++	default:
++		return size
++	}
++}
++
++func (sheet *Sheet) limitedRules(written []rule, medium string) []rule {
++	var limited []rule
++
++	if medium == sheet.Paper {
++		return nil
++	}
++
++	for _, style := range written {
++		if sheet.Fitted == "" || !strings.HasPrefix(style.Selector, class(sheet.Fitted)) {
++			continue
++		}
++
++		for _, value := range style.Values {
++			if value.Name == "font-size" {
++				value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
++				own := rule{Within: noFit, Selector: style.Selector, Values: []declaration{value}}
++
++				if medium == sheet.Screen {
++					own.Values = append(own.Values, declaration{Name: "white-space", Value: "normal"})
++				}
++
++				limited = append(limited, own)
++			}
++		}
++	}
++
++	return limited
++}
++
+ func (sheet *Sheet) readAspects(token dtcg.Token, tokens []dtcg.Token) (aspects, error) {
+ 	extensions := make(map[string]aspects)
+ 
+@@ -65,13 +114,17 @@ func (sheet *Sheet) readStyle(
+ 	shown := values{
+ 		"color":          "var(" + property(asked.Ink) + ")",
+ 		"font-family":    families(style.FontFamily),
+-		"font-size":      text(size),
++		"font-size":      sheet.fit(token.Path, text(size), permutation.Input[sheet.Medium]),
+ 		"font-weight":    number(float64(style.FontWeight)),
+ 		"letter-spacing": number(math.Round(tracking.Value/size.Value*1e6)/1e6) + "em",
+ 		"line-height":    number(style.LineHeight),
+ 		"overflow-wrap":  "break-word",
+ 	}
+ 
++	if sheet.Fitted != "" && strings.HasPrefix(token.Path, sheet.Fitted) {
++		shown["text-fit"], shown["white-space"] = "shrink per-line-all", "nowrap"
++	}
++
+ 	if asked.Ink == sheet.Ink {
+ 		shown["color"] = taken
+ 	}
+@@ -159,11 +212,13 @@ func (sheet *Sheet) styleRules(styles media, medium string, changed []string) []
+ 		}
+ 	}
+ 
++	limited := sheet.limitedRules(written, medium)
++
+ 	if medium == sheet.Screen {
+ 		written = append(written, sheet.innerRules(written)...)
+ 	}
+ 
+-	return written
++	return append(written, limited...)
+ }
+ 
+ func (held media) leaveOwnInk() {
+diff --git a/armorer/internal/css/styles_test.go b/armorer/internal/css/styles_test.go
+index 212a02c..33bf152 100644
+--- a/armorer/internal/css/styles_test.go
++++ b/armorer/internal/css/styles_test.go
+@@ -40,13 +40,15 @@ const (
+   .t-sum-2 {
+     color: var(--a-mark);
+     font-family: "One", sans-serif;
+-    font-size: 3rem;
++    font-size: max(1em, min(3rem, (100cqh - 1lh + 1cap) / 0.75));
+     font-variant-numeric: proportional-nums;
+     font-weight: 500;
+     letter-spacing: -0.01em;
+     line-height: 1;
+     overflow-wrap: break-word;
+     text-box: trim-both cap alphabetic;
++    text-fit: shrink per-line-all;
++    white-space: nowrap;
+   }
+ 
+   @scope ([data-place]) { .t-sign {
+@@ -66,6 +68,11 @@ const (
+     font-weight: inherit;
+   }
+ 
++  @supports not (text-fit: shrink per-line-all) { .t-sum-2 {
++    font-size: min(max(1em, min(3rem, (100cqh - 1lh + 1cap) / 0.75)), 100cqi / 4.5);
++    white-space: normal;
++  } }
++
+   @media screen and (width < 75.5rem) {
+     .t-sign {
+       color: inherit;
+@@ -73,11 +80,19 @@ const (
+       letter-spacing: 0em;
+     }
+ 
++    .t-sum-2 {
++      font-size: max(1em, min(3rem, (1lh + 1cap) / 0.75));
++    }
++
+     @scope ([data-place]) { .t-sign {
+       color: inherit;
+       font-size: 2rem;
+       letter-spacing: 0em;
+     } }
++
++    @supports not (text-fit: shrink per-line-all) { .t-sum-2 {
++      font-size: min(max(1em, min(3rem, (1lh + 1cap) / 0.75)), 100cqi / 4.5);
++    } }
+   }
+ 
+   @media print {
+@@ -261,8 +276,9 @@ func set(
+ 
+ func styled() *Sheet {
+ 	own := windowed()
+-	own.Extension = "org.example"
++	own.Extension, own.Fitted = "org.example", "t.sum."
+ 	own.Inner = map[string][]string{"t.key": {"font-size", "font-weight"}}
++	own.Capital, own.Widest = 0.75, 4.5
+ 
+ 	return own
+ }
+diff --git a/armorer/tokens/claim_test.go b/armorer/tokens/claim_test.go
+new file mode 100644
+index 0000000..d2c5ed2
+--- /dev/null
++++ b/armorer/tokens/claim_test.go
+@@ -0,0 +1,327 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package tokens
++
++import (
++	"bytes"
++	"encoding/json/v2"
++	"fmt"
++	"math"
++	"net/url"
++	"os/exec"
++	"path/filepath"
++	"regexp"
++	"strconv"
++	"strings"
++	"testing"
++)
++
++const barlowCapital = 0.7
++
++type (
++	claim struct {
++		Claim   string  `json:"claim"`
++		Context string  `json:"context"`
++		Text    string  `json:"text"`
++		Column  float64 `json:"column"`
++		Height  float64 `json:"height"`
++		Left    float64 `json:"left"`
++		Natural float64 `json:"natural"`
++		Offset  float64 `json:"offset"`
++		Over    float64 `json:"over"`
++		Proof   float64 `json:"proof"`
++		Read    float64 `json:"read"`
++		Right   float64 `json:"right"`
++		Seam    float64 `json:"seam"`
++		Start   float64 `json:"start"`
++		Lines   int     `json:"lines"`
++		Window  int     `json:"window"`
++	}
++	claims struct {
++		Example claim   `json:"example"`
++		Paper   []claim `json:"paper"`
++		Screen  []claim `json:"screen"`
++	}
++)
++
++func TestAClaimIsWholeAndNeverTallerThanItsProof(t *testing.T) {
++	t.Parallel()
++
++	for name, run := range map[string]struct {
++		size     int
++		canFit   bool
++		isSpaced bool
++		options  []string
++	}{
++		"text at 100%":                   {size: 16, canFit: true},
++		"text at 200%":                   {size: 32, canFit: true},
++		"letters on whole pixels":        {size: 16, canFit: true, options: []string{"--font-render-hinting=full"}},
++		"letters near whole pixels":      {size: 16, canFit: true, options: []string{"--font-render-hinting=medium"}},
++		"text at 100%, without text-fit": {size: 16, options: []string{withoutFit}},
++		"text at 200%, without text-fit": {size: 32, options: []string{withoutFit}},
++		"the spacing of the reader":      {size: 16, canFit: true, isSpaced: true},
++		"the spacing of the reader, without text-fit": {
++			size: 16, isSpaced: true, options: []string{withoutFit},
++		},
++	} {
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++
++			seen := measureClaims(t, run.size, run.isSpaced, run.options...)
++			if len(seen.Screen) != 5*len(seen.Paper) || len(seen.Paper) != 108 {
++				t.Fatalf("got %d claims, %d on paper", len(seen.Screen), len(seen.Paper))
++			}
++
++			if want := fmt.Sprintf("type-claim-%d", seen.Example.Lines); run.size == 16 &&
++				!run.isSpaced && seen.Example.Claim != want {
++				t.Errorf("README.md gives %s to a proof of %d lines", seen.Example.Claim, seen.Example.Lines)
++			}
++
++			for index := range seen.Screen {
++				seen.Screen[index].checkWhole(t, float64(run.size)/16)
++				seen.Screen[index].checkPlace(t, float64(run.size)/16)
++
++				if !run.isSpaced || !run.canFit {
++					seen.Screen[index].checkSize(t, float64(run.size)/16, run.canFit)
++				}
++			}
++
++			if run.isSpaced {
++				return
++			}
++
++			if run.canFit {
++				checkTheTable(t, seen.Screen, float64(run.size)/16)
++			}
++
++			for index := range seen.Paper {
++				shown := &seen.Paper[index]
++				if shown.Left < shown.Start-0.5 || shown.Right > shown.Start+shown.Column+0.5 {
++					t.Errorf("%s on paper leaves its column", shown.place())
++				}
++
++				if math.Abs(shown.Height-52*barlowCapital) > 1 {
++					t.Errorf("%s on paper is %.1f px tall", shown.place(), shown.Height)
++				}
++			}
++		})
++	}
++}
++
++const withoutFit = "--disable-blink-features=CssTextFit"
++
++func checkTheTable(t *testing.T, seen []claim, scale float64) {
++	t.Helper()
++
++	rows := regexp.MustCompile("(?m)^ *\\| `\\.(type-claim-([234]))` \\| (`[^|]*) \\| (`[^|]*) \\|$").
++		FindAllStringSubmatch(readReadme(t), -1)
++	if len(rows) != 3 {
++		t.Fatalf("README.md says what fits %d classes, want 3", len(rows))
++	}
++
++	for _, row := range rows {
++		for column, context := range []string{"evidence", "product"} {
++			fits, not, _ := strings.Cut(row[3+column], ", not ")
++
++			for index := range seen {
++				shown := &seen[index]
++				if shown.Claim != row[1] || shown.Context != context ||
++					strconv.Itoa(shown.Lines) != row[2] || shown.Window != seen[0].Window {
++					continue
++				}
++
++				isWhole := shown.Height > steps()[shown.Claim]*scale*barlowCapital-1
++				if "`"+shown.Text+"`" == fits && !isWhole || "`"+shown.Text+"`" == not && isWhole {
++					t.Errorf("README.md says that %s holds %s", shown.place(), row[3+column])
++				}
++			}
++		}
++	}
++}
++
++func (shown *claim) place() string {
++	return fmt.Sprintf(
++		"%q in %s, %s beside %d lines at %d",
++		shown.Text, shown.Context, shown.Claim, shown.Lines, shown.Window,
++	)
++}
++
++func (shown *claim) checkPlace(t *testing.T, scale float64) {
++	t.Helper()
++
++	place, window := shown.place(), float64(shown.Window)/scale
++	isWide, isStacked := window >= 1200, window < 896
++
++	if shown.Height > shown.Proof+0.5 {
++		t.Errorf("%s is %.1f px tall, its proof %.1f", place, shown.Height, shown.Proof)
++	}
++
++	if isWide && math.Abs(2*shown.Offset+shown.Height-shown.Proof) > 1 {
++		t.Errorf("%s starts %.1f px under its proof", place, shown.Offset)
++	}
++
++	if !isWide && !isStacked && math.Abs(shown.Offset) > 1 {
++		t.Errorf("%s starts %.1f px from the first line", place, shown.Offset)
++	}
++
++}
++
++func (shown *claim) checkSize(t *testing.T, scale float64, canFit bool) {
++	t.Helper()
++
++	room := 1.0
++	if canFit && shown.Natural > shown.Column {
++		room = 2.5 * scale
++	}
++
++	if want := shown.wanted(scale, canFit); math.Abs(shown.Height-want) > room {
++		t.Errorf("%s is %.1f px tall, want %.1f", shown.place(), shown.Height, want)
++	}
++}
++
++func (shown *claim) checkWhole(t *testing.T, scale float64) {
++	t.Helper()
++
++	place, window := shown.place(), float64(shown.Window)/scale
++	isWide, isStacked := window >= 1200, window < 896
++
++	if shown.Left < 0 || shown.Right > float64(shown.Window) || shown.Over > 0 {
++		t.Errorf("%s runs from %.1f to %.1f px, %.1f px over the window",
++			place, shown.Left, shown.Right, shown.Over)
++	}
++
++	if !isStacked && shown.Right > shown.Seam {
++		t.Errorf("%s covers its proof", place)
++	}
++
++	gap := shown.Start + shown.Column - shown.Right
++	if isStacked {
++		gap = shown.Left - shown.Start
++	}
++
++	if math.Abs(gap) > 3*scale {
++		t.Errorf("%s stands %.1f px from its edge", place, gap)
++	}
++
++	if !isWide && shown.Read > 28*16*scale {
++		t.Errorf("%s has a proof of %.0f px, want 28 rem at the most", place, shown.Read)
++	}
++}
++
++func (shown *claim) wanted(scale float64, canFit bool) float64 {
++	step := 58.0
++	if float64(shown.Window)/scale >= 1200 {
++		step = steps()[shown.Claim]
++	}
++
++	height := min(step*scale*barlowCapital, shown.Proof)
++	if !canFit {
++		height = min(height, shown.Column/7.1*barlowCapital)
++	}
++
++	if canFit {
++		height *= min(1, shown.Column/shown.Natural)
++	}
++
++	return height
++}
++
++func measureClaims(t *testing.T, size int, isSpaced bool, options ...string) *claims {
++	t.Helper()
++
++	reader := ""
++	if isSpaced {
++		reader = "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; " +
++			"word-spacing: 0.16em !important }"
++	}
++
++	path, err := filepath.Abs("testdata/browser/claims.html")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	asked := url.Values{
++		"claim":   {"type-claim-2", "type-claim-3", "type-claim-4"},
++		"context": {"evidence", "product"},
++		"reader":  {reader},
++		"example": {readmeExampleOf(t, "result")},
++		"rules":   {readmeRuleOf(t, ".result")},
++		"value":   {"−51%", "7.34 s", "−7.66 s", "123 Mbit/s", "+896 MiB/s", "+1,234 MiB/s"},
++	}
++	for _, window := range []int{1200, 1199, 896, 800} {
++		asked.Add("window", strconv.Itoa(window*size/16))
++	}
++
++	asked.Add("window", "320")
++
++	address := url.URL{Scheme: "file", Path: path, RawQuery: asked.Encode()}
++	folder := t.TempDir()
++
++	var said bytes.Buffer
++
++	//nolint:gosec // The program is the pinned browser, and the page is ours.
++	command := exec.CommandContext(t.Context(), "chrome-headless-shell", append(
++		append([]string{"--font-render-hinting=none"}, options...),
++		"--no-sandbox", "--host-resolver-rules=MAP * ~NOTFOUND",
++		"--user-data-dir="+filepath.Join(folder, "profile"),
++		"--blink-settings=defaultFontSize="+strconv.Itoa(size),
++		"--window-size=1500,900", "--enable-logging=stderr",
++		"--print-to-pdf="+filepath.Join(folder, "page.pdf"), address.String(),
++	)...)
++	command.Stderr = &said
++
++	err = command.Run()
++	if err != nil {
++		t.Fatalf("%v: %s", err, &said)
++	}
++
++	message := regexp.MustCompile(`:CONSOLE:\d+\] "(\{.*\})", source: `).FindSubmatch(said.Bytes())
++	if message == nil {
++		t.Fatalf("no report: %s", &said)
++	}
++
++	seen := new(claims)
++
++	err = json.Unmarshal(message[1], seen)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return seen
++}
++
++func steps() map[string]float64 {
++	return map[string]float64{"type-claim-2": 58, "type-claim-3": 98, "type-claim-4": 138}
++}
++
++func readmeExampleOf(t *testing.T, class string) string {
++	t.Helper()
++
++	for _, block := range regexp.MustCompile("(?s)```html\n(.*?)```").
++		FindAllStringSubmatch(readReadme(t), -1) {
++		if strings.HasPrefix(block[1], `<div class="`+class) {
++			return block[1]
++		}
++	}
++
++	t.Fatalf("README.md has no example of %s", class)
++
++	return ""
++}
++
++func readmeRuleOf(t *testing.T, selector string) string {
++	t.Helper()
++
++	for _, block := range regexp.MustCompile("(?s)```css\n(.*?)```").
++		FindAllStringSubmatch(readReadme(t), -1) {
++		if strings.HasPrefix(block[1], selector+" {") {
++			return block[1]
++		}
++	}
++
++	t.Fatalf("README.md gives no rule for %s", selector)
++
++	return ""
++}
+diff --git a/armorer/tokens/sheet_test.go b/armorer/tokens/sheet_test.go
+index bf1c206..cfdca8c 100644
+--- a/armorer/tokens/sheet_test.go
++++ b/armorer/tokens/sheet_test.go
+@@ -59,7 +59,7 @@ func TestSheetSetsNothingElse(t *testing.T) {
+ 	for pattern, want := range map[string]string{
+ 		`(?m)^ *([a-z][a-z-]*): `: "background-color, color, color-scheme, " +
+ 			"font-family, font-size, font-variant-ligatures, font-variant-numeric, font-weight, " +
+-			"letter-spacing, line-height, overflow-wrap, print-color-adjust, text-box, text-wrap",
++			"letter-spacing, line-height, overflow-wrap, print-color-adjust, text-box, text-fit, text-wrap, white-space",
+ 		`(?m)^ *(.*) !important`: "color-scheme: only dark, color-scheme: only light",
+ 		`(?m)^ *(@media.*) \{`:   "@media print, @media screen and (width < 75rem)",
+ 	} {
+@@ -180,7 +180,8 @@ func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
+ 
+ 	const want = "@media screen and (forced-colors: active), " +
+ 		"@media print and (forced-colors: active), @layer armorer.paper, @media print, " +
+-		"@media screen and (width >= 75rem)"
++		"@media screen and (width >= 75rem), @media screen and (width < 75rem), " +
++		"@media screen and (width < 56rem), @media screen and (width >= 75rem)"
+ 
+ 	conditions := regexp.MustCompile(`@[^{;]*[^{; ]`).FindAllString(readmeRules(t), -1)
+ 	if got := strings.Join(conditions, ", "); got != want {
+diff --git a/armorer/tokens/space_test.go b/armorer/tokens/space_test.go
+index c6771c0..63423f4 100644
+--- a/armorer/tokens/space_test.go
++++ b/armorer/tokens/space_test.go
+@@ -106,7 +106,8 @@ func TestLengthsMeanTheSameInEachView(t *testing.T) {
+ func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
+ 	t.Parallel()
+ 
+-	wide := lengthsOf(t, view{"light", "evidence", "wide", "full"})["window.wide"].Value
++	shown := lengthsOf(t, view{"light", "evidence", "wide", "full"})
++	wide, seam := shown["window.wide"].Value, shown["window.seam"].Value
+ 	schema := resolvedFile().readSchema(t).Properties["views"].Items.Properties["input"]
+ 	documents := new(struct {
+ 		Modifiers map[string]struct {
+@@ -116,11 +117,12 @@ func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
+ 	decodeFile(t, documentName, documents)
+ 
+ 	queries := regexp.MustCompile(`@media.*`).FindAllString(readmeRules(t), -1)
++	stacked := "(width < " + strconv.FormatFloat(seam, 'f', -1, 64) + "rem)"
+ 
+ 	for name, text := range map[string]string{
+ 		"the changelog":               strings.Join(strings.Fields(changelog(t)), " "),
+ 		"the document":                documents.Modifiers["medium"].Description,
+-		"the queries of README.md":    strings.Join(queries, " "),
++		"the queries of README.md":    strings.ReplaceAll(strings.Join(queries, " "), stacked, ""),
+ 		"the schema of the views":     schema.Properties["medium"].Description,
+ 		"README.md, beside the views": readmeOfTheViews(t),
+ 	} {
+diff --git a/armorer/tokens/testdata/browser/claims.html b/armorer/tokens/testdata/browser/claims.html
+new file mode 100644
+index 0000000..561b11d
+--- /dev/null
++++ b/armorer/tokens/testdata/browser/claims.html
+@@ -0,0 +1,14 @@
++<!doctype html>
++<!--
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
++-->
++<html lang="en">
++  <head>
++    <meta charset="utf-8" />
++    <title>Claims beside their proofs</title>
++    <script src="claims.js"></script>
++  </head>
++  <body></body>
++</html>
+diff --git a/armorer/tokens/testdata/browser/claims.js b/armorer/tokens/testdata/browser/claims.js
+new file mode 100644
+index 0000000..e186cd7
+--- /dev/null
++++ b/armorer/tokens/testdata/browser/claims.js
+@@ -0,0 +1,102 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++const asked = new URLSearchParams(location.search);
++const proof = [
++  "Median of",
++  "three boots",
++  "of a virtual",
++  "machine",
++];
++const pair = (context, claim, lines, value) =>
++  `<div class="result type-proof" data-context="${context}" data-lines="${lines}"><div class="value"><strong class="${claim}">${value}</strong></div><p>${proof.slice(0, lines).join("<br>")}</p></div>`;
++const pairs = asked.getAll("context").flatMap((context) =>
++  asked.getAll("claim").flatMap((claim) =>
++    [
++      2,
++      3,
++      4,
++    ].flatMap((lines) =>
++      asked.getAll("value").map((value) => pair(context, claim, lines, value)),
++    ),
++  ),
++);
++const text = `<!doctype html><link rel="stylesheet" href="../../generated/armorer.css"><link rel="stylesheet" href="../../../fonts/fonts.css"><style>html { scrollbar-width: none } body { margin: 0 var(--page-margin) } ${asked.get("rules")} ${asked.get("reader")}</style><body class="type-body">${pairs.join("")}<i style="display: block; height: 1cap"></i><div id="example">${asked.get("example")}</div>`;
++
++const measure = (view) => {
++  const { body, documentElement } = view.document;
++  const cap = body.querySelector("i").getBoundingClientRect().height;
++  return [
++    ...body.querySelectorAll("[data-lines]"),
++  ].map((shown) => {
++    const claim = shown.querySelector("strong");
++    const free = claim.cloneNode(true);
++    free.style = "position: absolute; text-fit: none; width: max-content";
++    claim.after(free);
++    const natural = free.getBoundingClientRect().width;
++    free.remove();
++    const words = view.document.createRange();
++    words.selectNodeContents(claim);
++    const drawn = words.getBoundingClientRect();
++    const box = claim.getBoundingClientRect();
++    const column = shown.querySelector(".value").getBoundingClientRect();
++    const read = shown.querySelector("p").getBoundingClientRect();
++    const line = read.height / shown.dataset.lines;
++    return {
++      claim: claim.className,
++      column: column.width,
++      context: shown.dataset.context,
++      height: box.height,
++      left: drawn.left,
++      lines: Number(shown.dataset.lines),
++      natural,
++      offset: box.top - read.top - (line - cap) / 2,
++      over: documentElement.scrollWidth - view.innerWidth,
++      proof: read.height - line + cap,
++      read: read.width,
++      right: drawn.right,
++      seam: read.left,
++      start: column.left,
++      text: claim.textContent,
++      window: view.innerWidth,
++    };
++  });
++};
++
++document.write(text);
++addEventListener("DOMContentLoaded", () => {
++  for (const width of asked.getAll("window")) {
++    const frame = document.createElement("iframe");
++    frame.width = width;
++    frame.style.border = "0";
++    frame.srcdoc = text;
++    document.body.append(frame);
++  }
++});
++let example = {};
++let screen = [];
++addEventListener("load", () => {
++  const shown = document.querySelector("iframe").contentDocument.querySelector("#example");
++  const words = document.createRange();
++  words.selectNodeContents(shown.querySelector("p"));
++  example = {
++    claim: shown.querySelector("strong").className,
++    lines: words.getClientRects().length,
++  };
++  screen = [
++    ...document.querySelectorAll("iframe"),
++  ].flatMap((frame) => measure(frame.contentWindow));
++});
++matchMedia("print").addEventListener("change", ({ matches }) => {
++  if (matches) {
++    // biome-ignore lint/suspicious/noConsole: the test reads the report there, since no other way out is open while the browser prints
++    console.log(
++      JSON.stringify({
++        example,
++        paper: measure(window),
++        screen,
++      }),
++    );
++  }
++});

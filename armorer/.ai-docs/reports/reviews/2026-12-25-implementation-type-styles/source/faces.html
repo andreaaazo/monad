@@ -1,0 +1,58 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The faces, their substitutes, and a page without them</title>
+    <link rel="stylesheet" href="../../../../../fonts/fonts.css" />
+    <style>
+      body { margin: 32px; width: 1376px; background: #fff; color: #111; }
+      table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+      th, td { padding: 12px 24px 12px 0; text-align: left; vertical-align: top; }
+      th { font: 500 16px/24px "Inter", sans-serif; }
+      tr + tr > * { border-top: 1px solid #999; }
+      .barlow { font: 500 30px/36px var(--of-barlow); }
+      .inter { font: 400 18px/28px var(--of-inter); }
+      .strong { font: 600 18px/28px var(--of-inter); }
+      .mono { font: 400 18px/28px var(--of-mono); }
+      .literata { font: 400 24px/36px var(--of-literata); }
+      .face { --of-barlow: "Barlow"; --of-inter: "Inter"; --of-mono: "JetBrains Mono"; --of-literata: "Literata"; }
+      .substitute { --of-barlow: "Barlow fallback"; --of-inter: "Inter fallback"; --of-mono: "JetBrains Mono fallback"; --of-literata: "Literata fallback"; }
+      .without { --of-barlow: sans-serif; --of-inter: sans-serif; --of-mono: monospace; --of-literata: serif; }
+      .bold { font-weight: 700; }
+      .italic { font-style: italic; }
+    </style>
+  </head>
+  <body>
+    <table>
+      <thead><tr><th>The face</th><th>Its substitute, until the face arrives</th><th>Before: no face, no substitute</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <script>
+      const rows = [
+        ["barlow", "The disks of a server answer in half the time under a full load"],
+        ["inter", "Eight runs of each system, on the same eight cores, with nothing else at work. The wait of a read under load falls in every run, and no run of one stands among those of the other."],
+        ["strong", "Eight runs of each system, on the same eight cores, with nothing else at work."],
+        ["mono", "nixos-rebuild switch --flake .#server"],
+        ["literata", "A result that nobody can repeat is an opinion with a number beside it, and I would rather show the lines that prove it."],
+        ["barlow bold", "Barlow at 700, an imitation"],
+        ["barlow italic", "Barlow in italic, an imitation"],
+      ];
+      for (const [name, words] of rows) {
+        const row = document.querySelector("tbody").insertRow();
+        for (const kind of ["face", "substitute", "without"]) {
+          const cell = row.insertCell();
+          cell.className = kind;
+          const text = document.createElement("div");
+          text.className = name;
+          text.textContent = words;
+          cell.append(text);
+        }
+      }
+    </script>
+  </body>
+</html>

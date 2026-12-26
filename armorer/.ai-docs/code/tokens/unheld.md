@@ -58,7 +58,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
     that a proof of one line has no claim, which window the first file is for, a style named for another
     that exists, as `type.heading` for `type.title`, a link whose words are right and whose target is
     another file that exists, that the last file that holds a style gives the whole of it, that the
-    generated files do not hold them yet, and the name that the files of Inter give it. **A test holds**
+    generated files do not hold them yet. **A test holds**
     that each name, choice and file there exists, the pixels, the lines of a claim, and which contexts
     have a larger title in which window;
   - of the limits told there, which text, which fill, which theme and which advice each number goes
@@ -70,6 +70,20 @@ before, and stay, since each is the only one to see a sentence of its own turned
     `proportional` swapped, and the 40 px of `type.claim.unclear`, which the composition gives;
   - a value moved with its row inside its limits, as the 112 px of that claim to 113, or the line of a
     label, which stands on one line.
+- **The faces of a page:** in `fonts/fonts.css`, a value written wrong there and in the literal of its
+  test alike: the `size-adjust`, the three heights and the `local()` of a substitute, one of the two
+  rules of `Inter fallback` left out, the weight where the second takes over, `swap`, a weight that no
+  style takes, and a line more, as a `unicode-range` that leaves letters out. In `README.md`,
+  `Inter Variable`, the name inside the files of Inter, and that a page never asks for it, that the
+  folder is taken whole, that the names of the files may change, where the four are and how the list
+  writes them, what another origin and a policy refuse, that a file which did not arrive is a
+  `NetworkError`, that the sheet is never pasted, nor linked beside a face of one's own,
+  that only the console tells of a lost face, `type="module"`, when to run the code and that the
+  command line of a browser does not wait for it, that the sheet holds the upright faces alone, at which
+  sizes a substitute is as wide as its face, that who writes their own `@font-face` uses the same
+  names, that a program leaves out the names that a test reads there, and what a browser draws of an
+  italic or of a bolder Barlow. In `CHANGELOG.md`, that the substitute comes after the face, which the
+  signed table of the primitives holds in the data.
 - **What `README.md` tells a product:**
   - of its rules, the ones that only pixels show: the ground of `@page`, and a visited link, whose colour
     a browser hides from a page. A render of the report of a change draws them. The `opacity` of the

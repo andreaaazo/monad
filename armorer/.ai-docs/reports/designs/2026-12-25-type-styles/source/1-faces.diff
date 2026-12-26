@@ -1,0 +1,207 @@
+diff --git a/armorer/fonts/faces_test.go b/armorer/fonts/faces_test.go
+new file mode 100644
+index 0000000..3783d84
+--- /dev/null
++++ b/armorer/fonts/faces_test.go
+@@ -0,0 +1,54 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package fonts
++
++import (
++	"os"
++	"regexp"
++	"slices"
++	"strings"
++	"testing"
++)
++
++func TestTheFacesAreTheseAlone(t *testing.T) {
++	t.Parallel()
++
++	text, err := os.ReadFile("fonts.css")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	got := make([]string, 0)
++
++	for _, face := range regexp.MustCompile(`(?s)@font-face \{\n(.*?)\n\}`).
++		FindAllStringSubmatch(string(text), -1) {
++		got = append(got, strings.Join(strings.Fields(face[1]), " "))
++	}
++
++	want := []string{
++		`font-family: "Barlow"; font-weight: 500; font-display: swap; ` +
++			`src: url("barlow/Barlow-Medium.woff2") format("woff2");`,
++		`font-family: "Barlow fallback"; size-adjust: 97%; ` +
++			`src: local("Arial"), local("Liberation Sans");`,
++		`font-family: "Inter"; font-weight: 100 900; font-display: swap; ` +
++			`src: url("inter/InterVariable.woff2") format("woff2");`,
++		`font-family: "Inter fallback"; font-weight: 100 599; size-adjust: 105%; ` +
++			`src: local("Arial"), local("Liberation Sans");`,
++		`font-family: "Inter fallback"; font-weight: 600 900; ` +
++			`src: local("Arial Bold"), local("Liberation Sans Bold");`,
++		`font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; ` +
++			`src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype");`,
++		`font-family: "JetBrains Mono fallback"; ` +
++			`src: local("Courier New"), local("Liberation Mono");`,
++		`font-family: "Literata"; font-weight: 200 900; font-display: swap; ` +
++			`src: url("literata/Literata[opsz,wght].woff2") format("woff2");`,
++		`font-family: "Literata fallback"; size-adjust: 117%; ` +
++			`src: local("Times New Roman"), local("Liberation Serif");`,
++	}
++
++	if !slices.Equal(got, want) {
++		t.Errorf("the faces are %q, want %q", got, want)
++	}
++}
+diff --git a/armorer/fonts/fonts.css b/armorer/fonts/fonts.css
+new file mode 100644
+index 0000000..0a73c99
+--- /dev/null
++++ b/armorer/fonts/fonts.css
+@@ -0,0 +1,63 @@
++/*
++ * SPDX-FileCopyrightText: 2026 Andrea Zorzi
++ *
++ * SPDX-License-Identifier: AGPL-3.0-or-later
++ */
++
++@font-face {
++  font-family: "Barlow";
++  font-weight: 500;
++  font-display: swap;
++  src: url("barlow/Barlow-Medium.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Barlow fallback";
++  size-adjust: 97%;
++  src: local("Arial"), local("Liberation Sans");
++}
++
++@font-face {
++  font-family: "Inter";
++  font-weight: 100 900;
++  font-display: swap;
++  src: url("inter/InterVariable.woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Inter fallback";
++  font-weight: 100 599;
++  size-adjust: 105%;
++  src: local("Arial"), local("Liberation Sans");
++}
++
++@font-face {
++  font-family: "Inter fallback";
++  font-weight: 600 900;
++  src: local("Arial Bold"), local("Liberation Sans Bold");
++}
++
++@font-face {
++  font-family: "JetBrains Mono";
++  font-weight: 100 800;
++  font-display: swap;
++  src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype");
++}
++
++@font-face {
++  font-family: "JetBrains Mono fallback";
++  src: local("Courier New"), local("Liberation Mono");
++}
++
++@font-face {
++  font-family: "Literata";
++  font-weight: 200 900;
++  font-display: swap;
++  src: url("literata/Literata[opsz,wght].woff2") format("woff2");
++}
++
++@font-face {
++  font-family: "Literata fallback";
++  size-adjust: 117%;
++  src: local("Times New Roman"), local("Liberation Serif");
++}
+diff --git a/armorer/tokens/primitive.tokens.json b/armorer/tokens/primitive.tokens.json
+index 99dd895..92d7ed0 100644
+--- a/armorer/tokens/primitive.tokens.json
++++ b/armorer/tokens/primitive.tokens.json
+@@ -79,6 +79,7 @@
+         "$description": "The face that names.",
+         "$value": [
+           "Barlow",
++          "Barlow fallback",
+           "sans-serif"
+         ]
+       },
+@@ -86,6 +87,7 @@
+         "$description": "The face that explains, and that holds what is measured.",
+         "$value": [
+           "Inter",
++          "Inter fallback",
+           "sans-serif"
+         ]
+       },
+@@ -93,6 +95,7 @@
+         "$description": "The face of what a machine reads.",
+         "$value": [
+           "JetBrains Mono",
++          "JetBrains Mono fallback",
+           "monospace"
+         ]
+       },
+@@ -100,6 +103,7 @@
+         "$description": "The face of a person who speaks.",
+         "$value": [
+           "Literata",
++          "Literata fallback",
+           "serif"
+         ]
+       }
+diff --git a/armorer/tokens/type_test.go b/armorer/tokens/type_test.go
+index 18fdc72..c15bdcb 100644
+--- a/armorer/tokens/type_test.go
++++ b/armorer/tokens/type_test.go
+@@ -671,8 +671,8 @@ func pixels(length dtcg.Dimension) float64 {
+ }
+ 
+ func signedFaces() []signedFace {
+-	barlow := dtcg.FontFamily{"Barlow", "sans-serif"}
+-	inter := dtcg.FontFamily{"Inter", "sans-serif"}
++	barlow := dtcg.FontFamily{"Barlow", "Barlow fallback", "sans-serif"}
++	inter := dtcg.FontFamily{"Inter", "Inter fallback", "sans-serif"}
+ 
+ 	return []signedFace{
+ 		{
+@@ -685,9 +685,9 @@ func signedFaces() []signedFace {
+ 		{roles: "data", family: inter, weight: 400, before: `"figures":"tabular",`},
+ 		{roles: "label", family: inter, weight: 500},
+ 		{roles: "strong", family: inter, weight: 600},
+-		{roles: "voice", family: dtcg.FontFamily{"Literata", "serif"}, weight: 400},
++		{roles: "voice", family: dtcg.FontFamily{"Literata", "Literata fallback", "serif"}, weight: 400},
+ 		{
+-			roles: "code", family: dtcg.FontFamily{"JetBrains Mono", "monospace"}, weight: 400,
++			roles: "code", family: dtcg.FontFamily{"JetBrains Mono", "JetBrains Mono fallback", "monospace"}, weight: 400,
+ 			after: `,"ligatures":"none"`,
+ 		},
+ 	}
+@@ -695,10 +695,10 @@ func signedFaces() []signedFace {
+ 
+ func signedFonts() map[string]dtcg.Value {
+ 	return map[string]dtcg.Value{
+-		"primitive.family.barlow":         dtcg.FontFamily{"Barlow", "sans-serif"},
+-		"primitive.family.inter":          dtcg.FontFamily{"Inter", "sans-serif"},
+-		"primitive.family.jetbrains-mono": dtcg.FontFamily{"JetBrains Mono", "monospace"},
+-		"primitive.family.literata":       dtcg.FontFamily{"Literata", "serif"},
++		"primitive.family.barlow":         dtcg.FontFamily{"Barlow", "Barlow fallback", "sans-serif"},
++		"primitive.family.inter":          dtcg.FontFamily{"Inter", "Inter fallback", "sans-serif"},
++		"primitive.family.jetbrains-mono": dtcg.FontFamily{"JetBrains Mono", "JetBrains Mono fallback", "monospace"},
++		"primitive.family.literata":       dtcg.FontFamily{"Literata", "Literata fallback", "serif"},
+ 		"primitive.weight.medium":         dtcg.FontWeight(500),
+ 		"primitive.weight.regular":        dtcg.FontWeight(400),
+ 		"primitive.weight.semibold":       dtcg.FontWeight(600),

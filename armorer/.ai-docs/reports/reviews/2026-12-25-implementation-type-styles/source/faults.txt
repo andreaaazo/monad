@@ -1,0 +1,366 @@
+alone | CHANGELOG.md | ...ains Mono fallback` and `Literata fallback` -> `Literata fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | ...k`, `Inter fallback`, `JetBrains Mono fallback` -> `JetBrains Mono fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | ...the text in a web page, `fonts/fonts.css` -> `fonts/fonts.cssx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | ...until the face arrives: `Barlow fallback` -> `Barlow fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | ...ves: `Barlow fallback`, `Inter fallback` -> `Inter fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | item deleted | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ..., and asks for Inter as `Inter Variable` -> `Inter Variablex` | SURVIVED
+alone | README.md | .... If you write your own `@font-face` -> `@font-facex` | SURVIVED
+alone | README.md | ...ack`, `Inter fallback`, `JetBrains Mono fallback` -> `JetBrains Mono fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...e, and Barlow at weight 500 -> 600 | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...k, to [`fonts/fonts.css`](fonts/fonts.css) -> ](fonts/fonts.cssx) | TestReadmeLinksToThePathsThatItShows, TestReadmeLinksToWhatIsThere
+alone | README.md | ...lback`, which that file alone -> only | SURVIVED
+alone | README.md | ...lds the upright faces alone -> only | SURVIVED
+alone | README.md | ...nd Barlow at weight 500 alone -> only | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...ns Mono fallback` and `Literata fallback` -> `Literata fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...the names that end in `fallback` -> `fallbackx` | TestReadersWithNoPageAreToldWhichNamesToLeaveOut
+alone | README.md | ...use, and a substitute: `Barlow fallback` -> `Barlow fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...ute: `Barlow fallback`, `Inter fallback` -> `Inter fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...with a second link, to [`fonts/fonts.css` -> `fonts/fonts.cssx` | TestReadersOfTheFacesAreToldTheirNames, TestReadmeLinksToThePathsThatItShows
+alone | README.md | item deleted | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | item deleted | TestReadersWithNoPageAreToldWhichNamesToLeaveOut
+alone | fonts/fonts.css | Barlow fallback: a hard space in font-family: "Barlow fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: a hard space in size-adjust: 97%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: a hard space in src: local("Arial"), local("Liberation Sans"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: deleted font-family: "Barlow fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: deleted size-adjust: 97%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: deleted src: local("Arial"), local("Liberation Sans"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: font-family: "Barlow fallback"; -> "Barlow fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: font-family: "Barlow fallback"; -> "barlow fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: rule twice | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: size-adjust: 97%; -> 96 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: size-adjust: 97%; -> 98 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> "Arialx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> "arialx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> without , local("Liberation Sans") | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: a hard space in font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: a hard space in font-family: "Barlow"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: a hard space in font-weight: 500; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: a hard space in src: url("barlow/Barlow-Medium.woff2") format("woff2"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: deleted font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: deleted font-family: "Barlow"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: deleted font-weight: 500; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: deleted src: url("barlow/Barlow-Medium.woff2") format("woff2"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: font-display: swap; -> block | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: font-family: "Barlow"; -> "Barlowx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: font-family: "Barlow"; -> "barlowx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: font-weight: 500; -> 499 | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: font-weight: 500; -> 501 | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: rule twice | TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "barlow/Barlow-Medium.woff2x" | TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList
+alone | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "barlow/barlow-medium.woff2x" | TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList
+alone | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "woff2x" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "woff2x" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: a hard space in font-family: "Inter fallback"; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: a hard space in font-family: "Inter fallback"; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: a hard space in font-weight: 100 599; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: a hard space in font-weight: 600 900; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: a hard space in size-adjust: 105%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: a hard space in src: local("Arial Bold"), local("Liberation Sans Bold"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: a hard space in src: local("Arial"), local("Liberation Sans"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted font-family: "Inter fallback"; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted font-family: "Inter fallback"; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted font-weight: 100 599; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted font-weight: 600 900; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted size-adjust: 105%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted src: local("Arial Bold"), local("Liberation Sans Bold"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted src: local("Arial"), local("Liberation Sans"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "Inter fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "Inter fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "inter fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "inter fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 101 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 598 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 600 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 99 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 599 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 601 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 899 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 901 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: rule deleted | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: rule deleted | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: rule twice | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: rule twice | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: size-adjust: 105%; -> 104 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: size-adjust: 105%; -> 106 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> "Arial Boldx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> "arial boldx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> without , local("Liberation Sans Bold") | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> "Arialx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> "arialx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> without , local("Liberation Sans") | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: a hard space in font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: a hard space in font-family: "Inter"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: a hard space in font-weight: 100 900; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: a hard space in src: url("inter/InterVariable.woff2") format("woff2"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: deleted font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: deleted font-family: "Inter"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: deleted font-weight: 100 900; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: deleted src: url("inter/InterVariable.woff2") format("woff2"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-display: swap; -> block | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-family: "Inter"; -> "Interx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-family: "Inter"; -> "interx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-weight: 100 900; -> 101 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-weight: 100 900; -> 899 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-weight: 100 900; -> 901 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-weight: 100 900; -> 99 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: rule twice | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "inter/InterVariable.woff2x" | TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList
+alone | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "inter/intervariable.woff2x" | TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList
+alone | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "woff2x" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "woff2x" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: a hard space in font-family: "JetBrains Mono fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: a hard space in src: local("Courier New"), local("Liberation Mono"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: deleted font-family: "JetBrains Mono fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: deleted src: local("Courier New"), local("Liberation Mono"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: font-family: "JetBrains Mono fallback"; -> "JetBrains Mono fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: font-family: "JetBrains Mono fallback"; -> "jetbrains mono fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: rule twice | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> "Courier Newx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> "courier newx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> without , local("Liberation Mono") | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: a hard space in font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: a hard space in font-family: "JetBrains Mono"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: a hard space in font-weight: 100 800; | TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: a hard space in src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: deleted font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: deleted font-family: "JetBrains Mono"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: deleted font-weight: 100 800; | TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: deleted src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-display: swap; -> block | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-family: "JetBrains Mono"; -> "JetBrains Monox" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-family: "JetBrains Mono"; -> "jetbrains monox" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 101 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 799 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 801 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 99 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: rule twice | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); -> "jetbrains-mono/JetBrainsMono[wght].ttfx" | TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList
+alone | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); -> "jetbrains-mono/jetbrainsmono[wght].ttfx" | TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList
+alone | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); -> "truetypex" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); -> "truetypex" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: a hard space in font-family: "Literata fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: a hard space in size-adjust: 117%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: a hard space in src: local("Times New Roman"), local("Liberation Serif"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: deleted font-family: "Literata fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: deleted size-adjust: 117%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: deleted src: local("Times New Roman"), local("Liberation Serif"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: font-family: "Literata fallback"; -> "Literata fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: font-family: "Literata fallback"; -> "literata fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: rule twice | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: size-adjust: 117%; -> 116 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: size-adjust: 117%; -> 118 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> "Times New Romanx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> "times new romanx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> without , local("Liberation Serif") | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: a hard space in font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: a hard space in font-family: "Literata"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: a hard space in font-weight: 200 900; | TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: a hard space in src: url("literata/Literata[opsz,wght].woff2") format("woff2"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: deleted font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: deleted font-family: "Literata"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: deleted font-weight: 200 900; | TestReadersOfTheFacesAreToldTheirNames, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: deleted src: url("literata/Literata[opsz,wght].woff2") format("woff2"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-display: swap; -> block | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-family: "Literata"; -> "Literatax" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-family: "Literata"; -> "literatax" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-weight: 200 900; -> 199 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-weight: 200 900; -> 201 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-weight: 200 900; -> 899 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-weight: 200 900; -> 901 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: rule twice | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: src: url("literata/Literata[opsz,wght].woff2") format("woff2"); -> "literata/Literata[opsz,wght].woff2x" | TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList
+alone | fonts/fonts.css | Literata: src: url("literata/Literata[opsz,wght].woff2") format("woff2"); -> "literata/literata[opsz,wght].woff2x" | TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList
+alone | fonts/fonts.css | Literata: src: url("literata/Literata[opsz,wght].woff2") format("woff2"); -> "woff2x" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: src: url("literata/Literata[opsz,wght].woff2") format("woff2"); -> "woff2x" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | end: a rule more | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | header: a rule after it | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | header: a second line that closes it | TestTheFacesAreTheseAlone
+alone | tokens/primitive.tokens.json | Barlow fallback before its face | TestEachStyleHasAFaceOfItsWeight, TestFacesAreTheOnesOfTheProject, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Barlow fallback deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Barlow fallback renamed | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Barlow fallback twice | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Inter fallback before its face | TestFacesAreTheOnesOfTheProject, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Inter fallback deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Inter fallback renamed | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Inter fallback twice | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | JetBrains Mono fallback before its face | TestFacesAreTheOnesOfTheProject, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | JetBrains Mono fallback deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | JetBrains Mono fallback renamed | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | JetBrains Mono fallback twice | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Literata fallback before its face | TestFacesAreTheOnesOfTheProject, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Literata fallback deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Literata fallback renamed | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+alone | tokens/primitive.tokens.json | Literata fallback twice | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames, TestReadersWithNoPageAreToldWhichNamesToLeaveOut, TestTokensAreTheSignedOnes
+with its row | fonts/fonts.css | Barlow fallback: a hard space in font-family: "Barlow fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Barlow fallback: a hard space in size-adjust: 97%; | SURVIVED
+with its row | fonts/fonts.css | Barlow fallback: a hard space in src: local("Arial"), local("Liberation Sans"); | SURVIVED
+with its row | fonts/fonts.css | Barlow fallback: deleted font-family: "Barlow fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Barlow fallback: deleted size-adjust: 97%; | SURVIVED
+with its row | fonts/fonts.css | Barlow fallback: deleted src: local("Arial"), local("Liberation Sans"); | SURVIVED
+with its row | fonts/fonts.css | Barlow fallback: font-family: "Barlow fallback"; -> "Barlow fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow fallback: font-family: "Barlow fallback"; -> "barlow fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow fallback: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Barlow fallback: rule twice | SURVIVED
+with its row | fonts/fonts.css | Barlow fallback: size-adjust: 97%; -> 96 | SURVIVED
+with its row | fonts/fonts.css | Barlow fallback: size-adjust: 97%; -> 98 | SURVIVED
+with its row | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> "Arialx" | SURVIVED
+with its row | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> "arialx" | SURVIVED
+with its row | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> without , local("Liberation Sans") | SURVIVED
+with its row | fonts/fonts.css | Barlow: a hard space in font-display: swap; | SURVIVED
+with its row | fonts/fonts.css | Barlow: a hard space in font-family: "Barlow"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: a hard space in font-weight: 500; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: a hard space in src: url("barlow/Barlow-Medium.woff2") format("woff2"); | SURVIVED
+with its row | fonts/fonts.css | Barlow: deleted font-display: swap; | SURVIVED
+with its row | fonts/fonts.css | Barlow: deleted font-family: "Barlow"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: deleted font-weight: 500; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: deleted src: url("barlow/Barlow-Medium.woff2") format("woff2"); | SURVIVED
+with its row | fonts/fonts.css | Barlow: font-display: swap; -> block | SURVIVED
+with its row | fonts/fonts.css | Barlow: font-family: "Barlow"; -> "Barlowx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: font-family: "Barlow"; -> "barlowx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: font-weight: 500; -> 499 | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: font-weight: 500; -> 501 | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: rule twice | TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "barlow/Barlow-Medium.woff2x" | TestTheFacesTakeTheFilesOfTheList
+with its row | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "barlow/barlow-medium.woff2x" | TestTheFacesTakeTheFilesOfTheList
+with its row | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "woff2x" | SURVIVED
+with its row | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "woff2x" | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: a hard space in font-family: "Inter fallback"; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: a hard space in font-family: "Inter fallback"; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: a hard space in font-weight: 100 599; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: a hard space in font-weight: 600 900; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: a hard space in size-adjust: 105%; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: a hard space in src: local("Arial Bold"), local("Liberation Sans Bold"); | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: a hard space in src: local("Arial"), local("Liberation Sans"); | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: deleted font-family: "Inter fallback"; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: deleted font-family: "Inter fallback"; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: deleted font-weight: 100 599; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: deleted font-weight: 600 900; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: deleted size-adjust: 105%; | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: deleted src: local("Arial Bold"), local("Liberation Sans Bold"); | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: deleted src: local("Arial"), local("Liberation Sans"); | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "Inter fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "Inter fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "inter fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "inter fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 101 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 598 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 600 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 99 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 599 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 601 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 899 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 901 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: rule deleted | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: rule deleted | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: rule twice | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: rule twice | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: size-adjust: 105%; -> 104 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: size-adjust: 105%; -> 106 | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> "Arial Boldx" | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> "arial boldx" | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> without , local("Liberation Sans Bold") | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> "Arialx" | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> "arialx" | SURVIVED
+with its row | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> without , local("Liberation Sans") | SURVIVED
+with its row | fonts/fonts.css | Inter: a hard space in font-display: swap; | SURVIVED
+with its row | fonts/fonts.css | Inter: a hard space in font-family: "Inter"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Inter: a hard space in font-weight: 100 900; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Inter: a hard space in src: url("inter/InterVariable.woff2") format("woff2"); | SURVIVED
+with its row | fonts/fonts.css | Inter: deleted font-display: swap; | SURVIVED
+with its row | fonts/fonts.css | Inter: deleted font-family: "Inter"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Inter: deleted font-weight: 100 900; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Inter: deleted src: url("inter/InterVariable.woff2") format("woff2"); | SURVIVED
+with its row | fonts/fonts.css | Inter: font-display: swap; -> block | SURVIVED
+with its row | fonts/fonts.css | Inter: font-family: "Inter"; -> "Interx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Inter: font-family: "Inter"; -> "interx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Inter: font-weight: 100 900; -> 101 | SURVIVED
+with its row | fonts/fonts.css | Inter: font-weight: 100 900; -> 899 | SURVIVED
+with its row | fonts/fonts.css | Inter: font-weight: 100 900; -> 901 | SURVIVED
+with its row | fonts/fonts.css | Inter: font-weight: 100 900; -> 99 | SURVIVED
+with its row | fonts/fonts.css | Inter: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Inter: rule twice | SURVIVED
+with its row | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "inter/InterVariable.woff2x" | TestTheFacesTakeTheFilesOfTheList
+with its row | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "inter/intervariable.woff2x" | TestTheFacesTakeTheFilesOfTheList
+with its row | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "woff2x" | SURVIVED
+with its row | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "woff2x" | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono fallback: a hard space in font-family: "JetBrains Mono fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | JetBrains Mono fallback: a hard space in src: local("Courier New"), local("Liberation Mono"); | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono fallback: deleted font-family: "JetBrains Mono fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | JetBrains Mono fallback: deleted src: local("Courier New"), local("Liberation Mono"); | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono fallback: font-family: "JetBrains Mono fallback"; -> "JetBrains Mono fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | JetBrains Mono fallback: font-family: "JetBrains Mono fallback"; -> "jetbrains mono fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | JetBrains Mono fallback: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | JetBrains Mono fallback: rule twice | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> "Courier Newx" | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> "courier newx" | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> without , local("Liberation Mono") | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: a hard space in font-display: swap; | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: a hard space in font-family: "JetBrains Mono"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | JetBrains Mono: a hard space in font-weight: 100 800; | TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | JetBrains Mono: a hard space in src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: deleted font-display: swap; | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: deleted font-family: "JetBrains Mono"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | JetBrains Mono: deleted font-weight: 100 800; | TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | JetBrains Mono: deleted src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: font-display: swap; -> block | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: font-family: "JetBrains Mono"; -> "JetBrains Monox" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | JetBrains Mono: font-family: "JetBrains Mono"; -> "jetbrains monox" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 101 | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 799 | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 801 | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 99 | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | JetBrains Mono: rule twice | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); -> "jetbrains-mono/JetBrainsMono[wght].ttfx" | TestTheFacesTakeTheFilesOfTheList
+with its row | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); -> "jetbrains-mono/jetbrainsmono[wght].ttfx" | TestTheFacesTakeTheFilesOfTheList
+with its row | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); -> "truetypex" | SURVIVED
+with its row | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono[wght].ttf") format("truetype"); -> "truetypex" | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: a hard space in font-family: "Literata fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Literata fallback: a hard space in size-adjust: 117%; | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: a hard space in src: local("Times New Roman"), local("Liberation Serif"); | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: deleted font-family: "Literata fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Literata fallback: deleted size-adjust: 117%; | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: deleted src: local("Times New Roman"), local("Liberation Serif"); | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: font-family: "Literata fallback"; -> "Literata fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Literata fallback: font-family: "Literata fallback"; -> "literata fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Literata fallback: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute
+with its row | fonts/fonts.css | Literata fallback: rule twice | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: size-adjust: 117%; -> 116 | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: size-adjust: 117%; -> 118 | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> "Times New Romanx" | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> "times new romanx" | SURVIVED
+with its row | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> without , local("Liberation Serif") | SURVIVED
+with its row | fonts/fonts.css | Literata: a hard space in font-display: swap; | SURVIVED
+with its row | fonts/fonts.css | Literata: a hard space in font-family: "Literata"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Literata: a hard space in font-weight: 200 900; | TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Literata: a hard space in src: url("literata/Literata[opsz,wght].woff2") format("woff2"); | SURVIVED
+with its row | fonts/fonts.css | Literata: deleted font-display: swap; | SURVIVED
+with its row | fonts/fonts.css | Literata: deleted font-family: "Literata"; | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Literata: deleted font-weight: 200 900; | TestReadersOfTheFacesAreToldTheirNames
+with its row | fonts/fonts.css | Literata: deleted src: url("literata/Literata[opsz,wght].woff2") format("woff2"); | SURVIVED
+with its row | fonts/fonts.css | Literata: font-display: swap; -> block | SURVIVED
+with its row | fonts/fonts.css | Literata: font-family: "Literata"; -> "Literatax" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Literata: font-family: "Literata"; -> "literatax" | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Literata: font-weight: 200 900; -> 199 | SURVIVED
+with its row | fonts/fonts.css | Literata: font-weight: 200 900; -> 201 | SURVIVED
+with its row | fonts/fonts.css | Literata: font-weight: 200 900; -> 899 | SURVIVED
+with its row | fonts/fonts.css | Literata: font-weight: 200 900; -> 901 | SURVIVED
+with its row | fonts/fonts.css | Literata: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute, TestEachStyleHasAFaceOfItsWeight
+with its row | fonts/fonts.css | Literata: rule twice | SURVIVED
+with its row | fonts/fonts.css | Literata: src: url("literata/Literata[opsz,wght].woff2") format("woff2"); -> "literata/Literata[opsz,wght].woff2x" | TestTheFacesTakeTheFilesOfTheList
+with its row | fonts/fonts.css | Literata: src: url("literata/Literata[opsz,wght].woff2") format("woff2"); -> "literata/literata[opsz,wght].woff2x" | TestTheFacesTakeTheFilesOfTheList
+with its row | fonts/fonts.css | Literata: src: url("literata/Literata[opsz,wght].woff2") format("woff2"); -> "woff2x" | SURVIVED
+with its row | fonts/fonts.css | Literata: src: url("literata/Literata[opsz,wght].woff2") format("woff2"); -> "woff2x" | SURVIVED
+with its row | fonts/fonts.css | end: a rule more | SURVIVED
+with its row | fonts/fonts.css | header: a rule after it | SURVIVED
+with its row | fonts/fonts.css | header: a second line that closes it | SURVIVED
+365 faults

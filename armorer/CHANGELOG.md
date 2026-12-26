@@ -7,8 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Changelog
 
 Every change to a name, a value or a meaning of the tokens of Armorer, to the shape of the
-files that a product reads or writes, and to the CSS rules that its `README.md` gives a product
-to copy.
+files that a product reads or writes, to the name of a font file in `fonts/`, and to the code
+that its `README.md` gives a product to copy.
 The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is
 released yet.
 
@@ -68,6 +68,12 @@ released yet.
     `data.run-small.gap`; and the line of zero and of a grid: `data.scale.thickness`;
   - for `wide`, `narrow` and `sheet` alone: `data.step.thickness`, `data.plot.height`,
     `data.row.height`, `data.group.gap`.
+- The faces of the text in a web page, `fonts/fonts.css`, for a page that links it: the upright faces
+  of the four families, and for each a substitute from the fonts of the machine, as tall and, at the
+  sizes of a window and of a sheet, about as wide, until the face arrives: `Barlow fallback`,
+  `Inter fallback`, `JetBrains Mono fallback` and `Literata fallback`. Each family of the primitives
+  names its substitute after its face. `README.md` gives a page the code that fails when a face
+  is missing.
 - The member `media` in the `$extensions` of a token, for the media that its value is for, and five
   for a style: `figures`, `ink`, `ligatures`, `trim` and `wrap`. The shape is in
   `tokens/extensions.schema.json`.

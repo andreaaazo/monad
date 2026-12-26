@@ -2043,8 +2043,6 @@ string matching the pattern \[a-z]{2,}
 
 ## monad\.memory\.enable
 
-
-
 Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
 
 
@@ -2106,6 +2104,8 @@ true
 
 
 ## monad\.network\.clients
+
+
 
 Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too\. The console of the machine never depends on it\.
 

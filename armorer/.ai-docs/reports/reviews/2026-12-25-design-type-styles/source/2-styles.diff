@@ -1,0 +1,1036 @@
+diff --git a/armorer/CHANGELOG.md b/armorer/CHANGELOG.md
+index 33a37de..eed7556 100644
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -61,7 +61,10 @@ released yet.
+   `type.claim.4`, `type.voice`, `type.proof`, `type.body`, `type.strong`, `type.label`,
+   `type.data` and `type.code`, each with a value for each `medium`, and `type.claim.unclear`, on
+   a cover alone. The number of a claim is the lines of its proof. Product and Brand have a larger
+-  title in a wide window. The style sheet and the views do not hold the styles yet.
++  title in a wide window. The views do not hold the styles yet.
++- A class of the style sheet for each style of a page: `.type-name`, `.type-title`,
++  `.type-heading`, `.type-claim-2`, `.type-claim-3`, `.type-claim-4`, `.type-voice`,
++  `.type-proof`, `.type-body`, `.type-strong`, `.type-label`, `.type-data` and `.type-code`.
+ - The measures of a drawn result, which the views do not hold yet:
+   - in every medium, the line of a run and the space to the next: `data.run.thickness`,
+     `data.run.gap`; the same where runs are many: `data.run-small.thickness`,
+diff --git a/armorer/README.md b/armorer/README.md
+index 8d6a8da..f61ee61 100644
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -94,7 +94,8 @@ default appearance for Product is open.
+   the 36 px in the words of two inks are of that size. What the format has no member for, as the
+   ink, stands beside each style, and
+   [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means. The style
+-  sheet and the JSON file do not hold the styles yet.
++  sheet gives each a class: [Text in a web page](#text-in-a-web-page). The JSON file does not hold
++  them yet.
+ 
+ ## Colours in a web page
+ 
+@@ -311,6 +312,49 @@ Here `.part` is that part:
+ }
+ ```
+ 
++## Text in a web page
++
++The same file gives each style of the text a class: `type.body` is `.type-body`.
++
++| Class | What the text is |
++| --- | --- |
++| `.type-body` | Running text: what explains. |
++| `.type-strong` | The words a reader looks for inside running text, and the name of a part inside a part. A word that names a state may take its ink. |
++| `.type-code` | Commands, paths, names and values as a machine writes them. |
++| `.type-title` | The name of a whole: a page, a task, a work. |
++| `.type-heading` | The name of a part of a page, of a group or of a row. |
++| `.type-name` | The name that opens a page of Brand or a CV: of a person or of an idea. |
++| `.type-claim-2` | A measured result, or what a slide decides, with a proof of two lines: never taller than they are. |
++| `.type-claim-3` | A measured result with a proof of three lines: never taller than they are. |
++| `.type-claim-4` | A measured result with a proof of four lines: never taller than they are. |
++| `.type-proof` | What a claim rests on: what was measured, on how many samples, in which conditions and with which limits. |
++| `.type-voice` | The author in person: a quote, a thesis, an opening, a judgement. |
++| `.type-label` | The name of a small thing: a control, a column, a state, a byline. It may also take color.text.secondary, color.text.disabled, color.text.inverse or the ink of a state. |
++| `.type-data` | Figures to compare: tables and dates, each digit as wide as the next. |
++
++- A class says what a text is, whatever its element: an `<h2>` that names the page takes
++  `.type-title`. It sets no margin: the distances are above.
++- Put `.type-body` on `<body>`, and the rest of the page takes it; never on `<html>`, where it would
++  change every distance.
++- One class for each element: two of them on one give a third style, which nobody chose. A strong
++  word in a command is a `.type-code` inside a `.type-strong`.
++- `.type-name` opens a page, at 138 px in a wide window. Never use it for the name of a person, of a
++  file or of a type in a list or in a table: there it is a `.type-strong`.
++- A `::before` takes the style of its element and can take no other. Where a narrow table repeats
++  the name of a column in each cell, write it in a `<span class="type-label" aria-hidden="true">`
++  that a wide window hides.
++- The class of a text over 36 px sets its colour. Every other takes the colour of the text around it,
++  so a label on a filled button and a strong word in a highlight stay legible.
++- A larger title is for Product and Brand, in a wide window: the class changes by itself, and with
++  the nearest `data-context` above the text. Put that attribute on the page or on a section, never
++  on the title.
++- `.type-code` and `.type-strong` inside another of these take its size and its line, and
++  `.type-code` its weight too. In `<pre><code>` the class goes on the `<code>`: the browser gives that
++  element a face of its own.
++- The sizes follow the text size of the browser, and a word longer than its line breaks. Give no
++  text a height, or it is cut when the reader enlarges it.
++- The file names no value of a size, as a property would: a text takes the whole style or none.
++
+ ## Space and shape in a web page
+ 
+ The same file gives the distances, the edges and the place of the text. `space.next` is
+diff --git a/armorer/cmd/generate/main.go b/armorer/cmd/generate/main.go
+index 65d344f..9b4c5f9 100644
+--- a/armorer/cmd/generate/main.go
++++ b/armorer/cmd/generate/main.go
+@@ -164,6 +164,10 @@ func deriveSheet(dir string) ([]byte, error) {
+ 		Default: defaultOf(document, contextName), Screen: defaultOf(document, mediumName),
+ 		Narrow: narrowName, Width: "window.wide", Paper: paperName,
+ 		Ground: "color.surface.page", Ink: "color.text.primary",
++		Extension: "io.github.andreaaazo.armorer", Inner: map[string][]string{
++			"type.code":   {"font-size", "font-weight", "letter-spacing", "line-height"},
++			"type.strong": {"font-size", "letter-spacing", "line-height"},
++		},
+ 	}
+ 
+ 	content, err := sheet.Write(permutations)
+@@ -201,7 +205,7 @@ func isUndrawn(permutation dtcg.Permutation) bool {
+ 
+ func isLeftOut(file, path, medium string) bool {
+ 	groups := map[string][]string{
+-		sheetName: {primitivePrefix, motionPrefix, typePrefix, "window.seam", "window.stack"},
++		sheetName: {primitivePrefix, motionPrefix, "window.seam", "window.stack"},
+ 		viewsName: {
+ 			primitivePrefix, motionPrefix, typePrefix,
+ 			"data.", "edge.", "mark.", "page.", "space.", "target.", "window.",
+diff --git a/armorer/cmd/generate/main_test.go b/armorer/cmd/generate/main_test.go
+index d08b604..3db602e 100644
+--- a/armorer/cmd/generate/main_test.go
++++ b/armorer/cmd/generate/main_test.go
+@@ -187,7 +187,7 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
+ 		},
+ 		{
+ 			name: "a style in a group of another name", file: sheetFile, want: css.ErrForm,
+-			step: "write the style sheet: quote.base holds ",
++			step: `write the style sheet: quote.base: "" is no ink, `,
+ 			change: replace("colors.json", `{"primitive"`, `{"quote": {"base": {
+ 				"$type": "typography", "$value": {"fontFamily": ["serif"], "fontWeight": 400,
+ 				"fontSize": {"value": 1, "unit": "rem"}, "lineHeight": 1,
+diff --git a/armorer/internal/css/css.go b/armorer/internal/css/css.go
+index 5ce1acd..50675b1 100644
+--- a/armorer/internal/css/css.go
++++ b/armorer/internal/css/css.go
+@@ -72,6 +72,9 @@ type Sheet struct {
+ 	Paper   string
+ 	Ground  string
+ 	Ink     string
++
++	Extension string
++	Inner     map[string][]string
+ }
+ 
+ type (
+@@ -99,17 +102,24 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
+ 		return nil, err
+ 	}
+ 
+-	held, err := sheet.hold(permutations)
++	held, err := sheet.hold(permutations, sheet.readValues)
++	if err != nil {
++		return nil, err
++	}
++
++	styles, err := sheet.hold(permutations, sheet.readStyles)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
++	styles.leaveOwnInk()
++
+ 	err = sheet.checkMedia(media)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
+-	blocks, err := sheet.blocks(held)
++	blocks, err := sheet.blocks(held, styles)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/armorer/internal/css/css_test.go b/armorer/internal/css/css_test.go
+index 5b11ea8..8b22add 100644
+--- a/armorer/internal/css/css_test.go
++++ b/armorer/internal/css/css_test.go
+@@ -381,7 +381,7 @@ func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
+ 		},
+ 		{
+ 			name: "a style among the colors", want: ErrForm,
+-			says:   "a.ink.hover holds a value with no form in the sheet",
++			says:   `a.ink.hover: "" is no ink, a value with no form in the sheet`,
+ 			change: revalue(4, 2, dtcg.Typography{}),
+ 		},
+ 		{
+diff --git a/armorer/internal/css/sheet.css.tmpl b/armorer/internal/css/sheet.css.tmpl
+index 0c8e30d..093c1a4 100644
+--- a/armorer/internal/css/sheet.css.tmpl
++++ b/armorer/internal/css/sheet.css.tmpl
+@@ -69,11 +69,11 @@
+ {{- end }}
+ {{- range $index, $rule := .Rules }}{{ if $index }}
+ {{ end }}
+-  {{ $in }}{{ .Selector }} {
++  {{ $in }}{{ with .Within }}{{ . }} { {{ end }}{{ .Selector }} {
+ {{- range .Values }}
+     {{ $in }}{{ .Name }}: {{ .Value }};
+ {{- end }}
+-  {{ $in }}}
++  {{ $in }}}{{ if .Within }} }{{ end }}
+ {{- end }}
+ {{- with .Query }}
+   }
+diff --git a/armorer/internal/css/styles.go b/armorer/internal/css/styles.go
+new file mode 100644
+index 0000000..e9aeaf5
+--- /dev/null
++++ b/armorer/internal/css/styles.go
+@@ -0,0 +1,234 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:wrapcheck // Every error here already names its cause.
++package css
++
++import (
++	"encoding/json/v2"
++	"fmt"
++	"maps"
++	"math"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++const taken = "inherit"
++
++type aspects struct {
++	Figures   string `json:"figures"`
++	Ink       string `json:"ink"`
++	Ligatures string `json:"ligatures"`
++	Trim      string `json:"trim"`
++	Wrap      string `json:"wrap"`
++}
++
++func (sheet *Sheet) readAspects(token dtcg.Token, tokens []dtcg.Token) (aspects, error) {
++	extensions := make(map[string]aspects)
++
++	if token.Extensions != nil {
++		err := json.Unmarshal(token.Extensions, &extensions, json.RejectUnknownMembers(true))
++		if err != nil {
++			return aspects{}, fmt.Errorf("%s: %w: %w", token.Path, ErrForm, err)
++		}
++	}
++
++	asked := extensions[sheet.Extension]
++	isInk := func(other dtcg.Token) bool {
++		_, isColor := other.Value.(dtcg.Color)
++
++		return isColor && strings.TrimSuffix(other.Path, root) == asked.Ink
++	}
++
++	if !slices.ContainsFunc(tokens, isInk) {
++		return aspects{}, fmt.Errorf("%s: %q is no ink, %w", token.Path, asked.Ink, ErrForm)
++	}
++
++	return asked, nil
++}
++
++func (sheet *Sheet) readStyle(
++	token dtcg.Token, style dtcg.Typography, permutation dtcg.Permutation,
++) (values, error) {
++	asked, err := sheet.readAspects(token, permutation.Tokens)
++	if err != nil {
++		return nil, err
++	}
++
++	size, tracking := style.FontSize, style.LetterSpacing
++
++	shown := values{
++		"color":          "var(" + property(asked.Ink) + ")",
++		"font-family":    families(style.FontFamily),
++		"font-size":      text(size),
++		"font-weight":    number(float64(style.FontWeight)),
++		"letter-spacing": number(math.Round(tracking.Value/size.Value*1e6)/1e6) + "em",
++		"line-height":    number(style.LineHeight),
++		"overflow-wrap":  "break-word",
++	}
++
++	if asked.Ink == sheet.Ink {
++		shown["color"] = taken
++	}
++
++	if shown["font-family"] == "" || size.Value <= 0 || size.Unit != tracking.Unit {
++		return nil, fmt.Errorf("%s holds %w", token.Path, ErrForm)
++	}
++
++	for _, aspect := range []struct {
++		property, asked string
++		forms           map[string]string
++	}{
++		{"font-variant-ligatures", asked.Ligatures, map[string]string{"none": "none"}},
++		{"font-variant-numeric", asked.Figures, map[string]string{
++			"proportional": "proportional-nums", "tabular": "tabular-nums",
++		}},
++		{"text-box", asked.Trim, map[string]string{"cap alphabetic": "trim-both cap alphabetic"}},
++		{"text-wrap", asked.Wrap, map[string]string{"balance": "balance"}},
++	} {
++		if aspect.asked == "" {
++			continue
++		}
++
++		form, isKnown := aspect.forms[aspect.asked]
++		if !isKnown {
++			return nil, fmt.Errorf("%s asks for %q, %w", token.Path, aspect.asked, ErrForm)
++		}
++
++		shown[aspect.property] = form
++	}
++
++	return shown, nil
++}
++
++func (sheet *Sheet) readStyles(permutation dtcg.Permutation) (values, error) {
++	shown := make(values)
++
++	for _, token := range permutation.Tokens {
++		style, isStyle := token.Value.(dtcg.Typography)
++		if !isStyle {
++			continue
++		}
++
++		token.Path = strings.TrimSuffix(token.Path, root)
++
++		err := checkName(token.Path)
++		if err != nil {
++			return nil, err
++		}
++
++		declared, err := sheet.readStyle(token, style, permutation)
++		if err != nil {
++			return nil, err
++		}
++
++		for name, value := range declared {
++			shown[class(token.Path)+" "+name] = value
++		}
++	}
++
++	return shown, nil
++}
++
++func (sheet *Sheet) styleRules(styles media, medium string, changed []string) []rule {
++	var written []rule
++
++	for _, shared := range sheet.rules(styles, medium, changed) {
++		for _, value := range shared.Values {
++			selector, name, _ := strings.Cut(value.Name, " ")
++			own := rule{Within: "@scope (" + shared.Selector + ")", Selector: selector}
++
++			if shared.Selector == ":root" {
++				own.Within = ""
++			}
++
++			last := len(written) - 1
++			if last < 0 || written[last].Within != own.Within || written[last].Selector != selector {
++				written = append(written, own)
++				last++
++			}
++
++			written[last].Values = append(
++				written[last].Values, declaration{Name: name, Value: value.Value},
++			)
++		}
++	}
++
++	if medium == sheet.Screen {
++		written = append(written, sheet.innerRules(written)...)
++	}
++
++	return written
++}
++
++func (held media) leaveOwnInk() {
++	own := make(map[string]bool)
++
++	for _, contexts := range held {
++		for _, shown := range contexts {
++			for name, value := range shown {
++				own[name] = own[name] || value != taken
++			}
++		}
++	}
++
++	for _, contexts := range held {
++		for _, shown := range contexts {
++			maps.DeleteFunc(shown, func(name, _ string) bool { return !own[name] })
++		}
++	}
++}
++
++func (sheet *Sheet) innerRules(written []rule) []rule {
++	rules := make([]rule, 0, len(sheet.Inner))
++
++	for _, path := range slices.Sorted(maps.Keys(sheet.Inner)) {
++		var around []string
++
++		for _, style := range written {
++			if style.Within == "" && style.Selector != class(path) {
++				around = append(around, style.Selector)
++			}
++		}
++
++		own := rule{Selector: ":is(" + strings.Join(around, ", ") + ") " + class(path)}
++		for _, name := range sheet.Inner[path] {
++			own.Values = append(own.Values, declaration{Name: name, Value: taken})
++		}
++
++		rules = append(rules, own)
++	}
++
++	return rules
++}
++
++func class(path string) string {
++	return "." + strings.TrimPrefix(property(path), "--")
++}
++
++func families(names dtcg.FontFamily) string {
++	written := make([]string, 0, len(names))
++
++	for _, name := range names {
++		if !regexp.MustCompile(`^[A-Za-z0-9]+([ -][A-Za-z0-9]+)*$`).MatchString(name) {
++			return ""
++		}
++
++		if !slices.Contains([]string{"monospace", "sans-serif", "serif"}, name) {
++			name = `"` + name + `"`
++		}
++
++		written = append(written, name)
++	}
++
++	return strings.Join(written, ", ")
++}
++
++func number(value float64) string {
++	return strconv.FormatFloat(value, 'f', -1, 64)
++}
+diff --git a/armorer/internal/css/styles_test.go b/armorer/internal/css/styles_test.go
+new file mode 100644
+index 0000000..212a02c
+--- /dev/null
++++ b/armorer/internal/css/styles_test.go
+@@ -0,0 +1,268 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:godoclint // The sheet, whole, is the specification.
++package css
++
++import (
++	"errors"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++const (
++	stylesOfASheet = `
++  .t-key {
++    font-family: "Two Words", monospace;
++    font-size: 1rem;
++    font-variant-ligatures: none;
++    font-weight: 400;
++    letter-spacing: 0em;
++    line-height: 1.5;
++    overflow-wrap: break-word;
++  }
++
++  .t-sign {
++    color: inherit;
++    font-family: "One", serif;
++    font-size: 2rem;
++    font-weight: 500;
++    letter-spacing: 0em;
++    line-height: 1.25;
++    overflow-wrap: break-word;
++    text-wrap: balance;
++  }
++
++  .t-sum-2 {
++    color: var(--a-mark);
++    font-family: "One", sans-serif;
++    font-size: 3rem;
++    font-variant-numeric: proportional-nums;
++    font-weight: 500;
++    letter-spacing: -0.01em;
++    line-height: 1;
++    overflow-wrap: break-word;
++    text-box: trim-both cap alphabetic;
++  }
++
++  @scope ([data-place]) { .t-sign {
++    color: inherit;
++    font-size: 2rem;
++    letter-spacing: 0em;
++  } }
++
++  @scope ([data-place="cave"]) { .t-sign {
++    color: var(--a-mark);
++    font-size: 4rem;
++    letter-spacing: -0.02em;
++  } }
++
++  :is(.t-sign, .t-sum-2) .t-key {
++    font-size: inherit;
++    font-weight: inherit;
++  }
++
++  @media screen and (width < 75.5rem) {
++    .t-sign {
++      color: inherit;
++      font-size: 2rem;
++      letter-spacing: 0em;
++    }
++
++    @scope ([data-place]) { .t-sign {
++      color: inherit;
++      font-size: 2rem;
++      letter-spacing: 0em;
++    } }
++  }
++
++  @media print {
++    .t-key {
++      font-size: 12px;
++    }
++
++    .t-sign {
++      color: inherit;
++      font-size: 24px;
++      letter-spacing: 0em;
++    }
++
++    .t-sum-2 {
++      font-size: 36px;
++    }
++
++    @scope ([data-place]) { .t-sign {
++      color: inherit;
++      font-size: 24px;
++      letter-spacing: 0em;
++    } }
++  }
++}
++`
++)
++
++func TestWriteGivesEachStyleAClass(t *testing.T) {
++	t.Parallel()
++
++	checkValues(t, styled(), signs(), stylesOfASheet)
++}
++
++func TestWriteRefusesAStyleWithNoForm(t *testing.T) {
++	t.Parallel()
++
++	const noForm = "holds a value with no form in the sheet"
++
++	key := signs()[0].Tokens[4]
++
++	for name, fault := range map[string]struct {
++		edit func(token *dtcg.Token, style *dtcg.Typography)
++		want error
++		says string
++	}{
++		"no ink": {
++			edit: func(token *dtcg.Token, _ *dtcg.Typography) {
++				token.Extensions = []byte(`{"org.example":{"figures":"tabular"}}`)
++			}, want: ErrForm, says: `t.key: "" is no ink, ` + noForm[6:],
++		},
++		"an ink that is no color": {
++			edit: func(token *dtcg.Token, _ *dtcg.Typography) {
++				token.Extensions = []byte(`{"org.example":{"ink":"b.far"}}`)
++			}, want: ErrForm, says: `t.key: "b.far" is no ink, ` + noForm[6:],
++		},
++		"a member that nobody knows": {
++			edit: func(token *dtcg.Token, _ *dtcg.Typography) {
++				token.Extensions = []byte(`{"org.example":{"ink":"a.ink","slant":"1"}}`)
++			}, want: ErrForm, says: `unknown object member name "slant"`,
++		},
++		"no extensions": {
++			edit: func(token *dtcg.Token, _ *dtcg.Typography) { token.Extensions = nil },
++			want: ErrForm, says: `t.key: "" is no ink`,
++		},
++		"figures that nobody knows": {
++			edit: func(token *dtcg.Token, _ *dtcg.Typography) {
++				token.Extensions = []byte(`{"org.example":{"ink":"a.ink","figures":"old"}}`)
++			}, want: ErrForm, says: `t.key asks for "old", ` + noForm[6:],
++		},
++		"a size of zero": {
++			edit: func(_ *dtcg.Token, style *dtcg.Typography) { style.FontSize.Value = 0 },
++			want: ErrForm, says: "t.key " + noForm,
++		},
++		"a spacing in another unit": {
++			edit: func(_ *dtcg.Token, style *dtcg.Typography) { style.LetterSpacing.Unit = dtcg.Pixel },
++			want: ErrForm, says: "t.key " + noForm,
++		},
++		"a face that is no plain name": {
++			edit: func(_ *dtcg.Token, style *dtcg.Typography) { style.FontFamily = dtcg.FontFamily{`a"b`} },
++			want: ErrForm, says: "t.key " + noForm,
++		},
++		"no face": {
++			edit: func(_ *dtcg.Token, style *dtcg.Typography) { style.FontFamily = nil },
++			want: ErrForm, says: "t.key " + noForm,
++		},
++		"a name for no class": {
++			edit: func(token *dtcg.Token, _ *dtcg.Typography) { token.Path = "t.Key" },
++			want: ErrName, says: "t.Key: ",
++		},
++	} {
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++
++			permutations := signs()
++			for _, permutation := range permutations {
++				token := key
++				style, _ := permutation.Tokens[4].Value.(dtcg.Typography)
++				fault.edit(&token, &style)
++				token.Value = style
++				permutation.Tokens[4] = token
++			}
++
++			got, err := styled().Write(permutations)
++			if !errors.Is(err, fault.want) || !strings.Contains(err.Error(), fault.says) || got != nil {
++				t.Errorf("got %s and %v, want %s", got, err, fault.says)
++			}
++		})
++	}
++}
++
++func TestWriteRefusesAStyleThatAViewLacksOrATheme(t *testing.T) {
++	t.Parallel()
++
++	lacking := signs()
++	for index := range lacking[2:4] {
++		lacking[2+index].Tokens = slices.Delete(slices.Clone(lacking[2+index].Tokens), 4, 5)
++	}
++
++	followed := signs()
++	style, _ := followed[1].Tokens[4].Value.(dtcg.Typography)
++	style.LineHeight = 2
++	followed[1].Tokens[4].Value = style
++
++	for name, permutations := range map[string][]dtcg.Permutation{
++		".t-key font-family": lacking, ".t-key line-height": followed,
++	} {
++		got, err := styled().Write(permutations)
++		if err == nil || !strings.Contains(err.Error(), name) || got != nil {
++			t.Errorf("got %s and %v, want a refusal of %s", got, err, name)
++		}
++	}
++}
++
++func signs() []dtcg.Permutation {
++	permutations := choices()
++
++	for _, permutation := range choices()[:8] {
++		permutation.Input["surface"] = "slit"
++		permutations = append(permutations, permutation)
++	}
++
++	for index, permutation := range permutations {
++		sign, sum := `"ink":"a.ink"`, `{"org.example":{"figures":"proportional","ink":"a.mark",`+
++			`"trim":"cap alphabetic"}}`
++		sizes := [3]float64{1, 2, 3}
++		tracking, unit := 0.0, dtcg.Rem
++
++		switch permutation.Input["place"] + " on " + permutation.Input["surface"] {
++		case "cave on glass":
++			sizes[1], tracking, sign = 4, -0.08, `"ink":"a.mark"`
++		case "cave on leaf", "home on leaf", "same on leaf", "snow on leaf":
++			sizes, unit = [3]float64{12, 24, 36}, dtcg.Pixel
++		default:
++		}
++
++		one, two := dtcg.FontFamily{"One", "serif"}, dtcg.FontFamily{"Two Words", "monospace"}
++		permutations[index].Tokens = append(permutation.Tokens,
++			set("t.key", `{"org.example":{"ink":"a.ink","ligatures":"none"}}`,
++				two, 400, 1.5, sizes[0], 0, unit),
++			set("t.sign.$root", `{"org.example":{`+sign+`,"wrap":"balance"}}`,
++				one, 500, 1.25, sizes[1], tracking, unit),
++			set("t.sum.2", sum,
++				dtcg.FontFamily{"One", "sans-serif"}, 500, 1, sizes[2], -sizes[2]/100, unit),
++			dtcg.Token{Path: "b.far", Value: dtcg.Dimension{Value: 75.5, Unit: dtcg.Rem}},
++		)
++	}
++
++	return permutations
++}
++
++func set(
++	path, extensions string, family dtcg.FontFamily, weight dtcg.FontWeight,
++	line, size, tracking float64, unit dtcg.Unit,
++) dtcg.Token {
++	return dtcg.Token{Path: path, Extensions: []byte(extensions), Value: dtcg.Typography{
++		FontFamily: family, FontWeight: weight, LineHeight: line,
++		FontSize:      dtcg.Dimension{Value: size, Unit: unit},
++		LetterSpacing: dtcg.Dimension{Value: tracking, Unit: unit},
++	}}
++}
++
++func styled() *Sheet {
++	own := windowed()
++	own.Extension = "org.example"
++	own.Inner = map[string][]string{"t.key": {"font-size", "font-weight"}}
++
++	return own
++}
+diff --git a/armorer/internal/css/values.go b/armorer/internal/css/values.go
+index 4364541..8347845 100644
+--- a/armorer/internal/css/values.go
++++ b/armorer/internal/css/values.go
+@@ -9,7 +9,6 @@ import (
+ 	"fmt"
+ 	"maps"
+ 	"slices"
+-	"strconv"
+ 	"strings"
+ 
+ 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+@@ -22,16 +21,19 @@ type (
+ 	}
+ 	media map[string]map[string]values
+ 	rule  struct {
++		Within   string
+ 		Selector string
+ 		Values   []declaration
+ 	}
+ 	values map[string]string
+ )
+ 
+-func (sheet *Sheet) blocks(held media) ([]block, error) {
+-	err := held.compare(sheet.Screen, sheet.Default)
+-	if err != nil {
+-		return nil, err
++func (sheet *Sheet) blocks(held, styles media) ([]block, error) {
++	for _, shown := range []media{held, styles} {
++		err := shown.compare(sheet.Screen, sheet.Default)
++		if err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	width, err := sheet.takeWidth(held)
+@@ -42,8 +44,17 @@ func (sheet *Sheet) blocks(held media) ([]block, error) {
+ 	blocks := make([]block, 0, len(held))
+ 
+ 	for _, medium := range sheet.drawn() {
+-		changed := held.changed(medium, sheet.Screen)
+-		if len(changed) == 0 {
++		var rules []rule
++
++		if changed := held.changed(medium, sheet.Screen); len(changed) > 0 {
++			rules = sheet.rules(held, medium, changed)
++		}
++
++		if changed := styles.changed(medium, sheet.Screen); len(changed) > 0 {
++			rules = append(rules, sheet.styleRules(styles, medium, changed)...)
++		}
++
++		if len(rules) == 0 {
+ 			continue
+ 		}
+ 
+@@ -57,7 +68,7 @@ func (sheet *Sheet) blocks(held media) ([]block, error) {
+ 		default:
+ 		}
+ 
+-		blocks = append(blocks, block{Query: query, Rules: sheet.rules(held, medium, changed)})
++		blocks = append(blocks, block{Query: query, Rules: rules})
+ 	}
+ 
+ 	return blocks, nil
+@@ -71,11 +82,13 @@ func (sheet *Sheet) drawn() []string {
+ 	return []string{sheet.Screen, sheet.Narrow, sheet.Paper}
+ }
+ 
+-func (sheet *Sheet) hold(permutations []dtcg.Permutation) (media, error) {
++func (sheet *Sheet) hold(
++	permutations []dtcg.Permutation, read func(dtcg.Permutation) (values, error),
++) (media, error) {
+ 	held := make(media)
+ 
+ 	for _, permutation := range permutations {
+-		shown, err := sheet.readValues(permutation.Tokens)
++		shown, err := read(permutation)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -99,12 +112,15 @@ func (sheet *Sheet) hold(permutations []dtcg.Permutation) (media, error) {
+ 	return held, nil
+ }
+ 
+-func (sheet *Sheet) readValues(tokens []dtcg.Token) (values, error) {
++func (sheet *Sheet) readValues(permutation dtcg.Permutation) (values, error) {
+ 	shown := make(values)
+ 
+-	for _, token := range tokens {
+-		if _, isColor := token.Value.(dtcg.Color); isColor {
++	for _, token := range permutation.Tokens {
++		//nolint:exhaustive // Another writer takes these two.
++		switch token.Value.(type) {
++		case dtcg.Color, dtcg.Typography:
+ 			continue
++		default:
+ 		}
+ 
+ 		path := strings.TrimSuffix(token.Path, root)
+@@ -249,7 +265,7 @@ func text(value dtcg.Value) string {
+ 	//nolint:exhaustive // The rest is refused by name, and nobody makes a pointer to one.
+ 	switch value := value.(type) {
+ 	case dtcg.Dimension:
+-		return strconv.FormatFloat(value.Value, 'f', -1, 64) + string(value.Unit)
++		return number(value.Value) + string(value.Unit)
+ 	case dtcg.StrokeStyle:
+ 		return string(value)
+ 	default:
+diff --git a/armorer/internal/css/values_test.go b/armorer/internal/css/values_test.go
+index 2d495fe..22b0478 100644
+--- a/armorer/internal/css/values_test.go
++++ b/armorer/internal/css/values_test.go
+@@ -505,12 +505,12 @@ func TestWriteRefusesANarrowWindowWithNoWidth(t *testing.T) {
+ func blocksOf(t *testing.T, permutations []dtcg.Permutation) []block {
+ 	t.Helper()
+ 
+-	held, err := windowed().hold(permutations)
++	held, err := windowed().hold(permutations, windowed().readValues)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 
+-	blocks, err := windowed().blocks(held)
++	blocks, err := windowed().blocks(held, nil)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/armorer/tokens/browser_test.go b/armorer/tokens/browser_test.go
+index 7a76b82..940640f 100644
+--- a/armorer/tokens/browser_test.go
++++ b/armorer/tokens/browser_test.go
+@@ -262,6 +262,7 @@ func (seen *report) check(t *testing.T, chosen system) {
+ 	for _, shown := range seen.Dressed {
+ 		want := (&look{Section: shown.Section}).expected(chosen)
+ 		parts := readmeParts()
++		maps.Copy(parts, want.styleParts())
+ 
+ 		if want.context == "product" && want.medium == "wide" {
+ 			parts["a --page-names"] = "25rem"
+@@ -340,6 +341,7 @@ func (seen *report) checkRulesOnPaper(t *testing.T, parts map[string]string) {
+ 
+ 	for _, shown := range seen.DressedOnPaper {
+ 		want := (&look{Section: shown.Section}).onPaper()
++		maps.Copy(parts, want.styleParts())
+ 		shown.check(t, "on paper", parts, want.colors())
+ 	}
+ }
+@@ -509,6 +511,7 @@ func pageAddress(t *testing.T) string {
+ 
+ 	parts := paperParts()
+ 	maps.Copy(parts, forcedParts())
++	maps.Copy(parts, view{context: "evidence", medium: "wide"}.styleParts())
+ 
+ 	asked := url.Values{
+ 		"kept":   {readmeKeptStates(t)},
+@@ -524,6 +527,71 @@ func pageAddress(t *testing.T) string {
+ 	return address.String()
+ }
+ 
++func quoted(families []string) string {
++	written := slices.Clone(families)
++
++	for index, name := range written {
++		if strings.Contains(name, " ") {
++			written[index] = `"` + name + `"`
++		}
++	}
++
++	return strings.Join(written, ", ")
++}
++
++func (shown view) styleParts() map[string]string {
++	parts := make(map[string]string)
++
++	for path, token := range shown.signedStyles() {
++		style, _ := token.Value.(dtcg.Typography)
++		size, tracking := pixels(style.FontSize), pixels(style.LetterSpacing)
++		selector := "." + strings.TrimPrefix(propertyName(path), "--") + " "
++		held := string(token.Extensions)
++
++		for property, value := range map[string]string{
++			"color":                  "--color-text-primary",
++			"font-family":            quoted(style.FontFamily),
++			"font-size":              fmt.Sprintf("%.6gpx", size),
++			"font-variant-ligatures": "normal",
++			"font-variant-numeric":   "normal",
++			"font-weight":            fmt.Sprint(style.FontWeight),
++			"letter-spacing":         fmt.Sprintf("%.6gpx", tracking),
++			"line-height":            fmt.Sprintf("%.6gpx", size*style.LineHeight),
++			"text-box-trim":          "none",
++			"text-wrap-style":        "auto",
++		} {
++			parts[selector+property] = value
++		}
++
++		for member, drawn := range map[string][2]string{
++			`"color.text.display"`: {"color", "--color-text-display"},
++			`"ligatures":"none"`:   {"font-variant-ligatures", "none"},
++			`"proportional"`:       {"font-variant-numeric", "proportional-nums"},
++			`"tabular"`:            {"font-variant-numeric", "tabular-nums"},
++			`"trim":"cap`:          {"text-box-trim", "trim-both"},
++			`"wrap":"balance"`:     {"text-wrap-style", "balance"},
++		} {
++			if strings.Contains(held, member) {
++				parts[selector+drawn[0]] = drawn[1]
++			}
++		}
++
++		if tracking == 0 {
++			parts[selector+"letter-spacing"] = "normal"
++		}
++
++	}
++
++	parts[".inside font-size"] = parts[".type-voice font-size"]
++	parts[".inside font-weight"] = "600"
++
++	for _, property := range []string{"color", "font-size", "font-weight", "line-height"} {
++		parts[".inner "+property] = parts[".type-title "+property]
++	}
++
++	return parts
++}
++
+ func forcedParts() map[string]string {
+ 	parts := map[string]string{
+ 		".bar background-color":          "CanvasText",
+diff --git a/armorer/tokens/sheet_test.go b/armorer/tokens/sheet_test.go
+index fa5c3a6..bf1c206 100644
+--- a/armorer/tokens/sheet_test.go
++++ b/armorer/tokens/sheet_test.go
+@@ -7,6 +7,7 @@ package tokens
+ 
+ import (
+ 	"io/fs"
++	"maps"
+ 	"os"
+ 	"regexp"
+ 	"slices"
+@@ -56,9 +57,11 @@ func TestSheetSetsNothingElse(t *testing.T) {
+ 	sheet := readSheet(t)
+ 
+ 	for pattern, want := range map[string]string{
+-		`(?m)^ *([a-z][a-z-]*): `: "background-color, color, color-scheme, print-color-adjust",
+-		`(?m)^ *(.*) !important`:  "color-scheme: only dark, color-scheme: only light",
+-		`(?m)^ *(@media.*) \{`:    "@media print, @media screen and (width < 75rem)",
++		`(?m)^ *([a-z][a-z-]*): `: "background-color, color, color-scheme, " +
++			"font-family, font-size, font-variant-ligatures, font-variant-numeric, font-weight, " +
++			"letter-spacing, line-height, overflow-wrap, print-color-adjust, text-box, text-wrap",
++		`(?m)^ *(.*) !important`: "color-scheme: only dark, color-scheme: only light",
++		`(?m)^ *(@media.*) \{`:   "@media print, @media screen and (width < 75rem)",
+ 	} {
+ 		matches := regexp.MustCompile(pattern).FindAllStringSubmatch(sheet, -1)
+ 
+@@ -93,6 +96,27 @@ func TestSheetHoldsTheRolesAndTheLengthsAlone(t *testing.T) {
+ 	}
+ }
+ 
++func TestSheetHoldsAClassForEachStyleOfAPage(t *testing.T) {
++	t.Parallel()
++
++	const class = `\.(type-[a-z0-9-]+)`
++
++	want := make([]string, 0)
++	for path := range (view{context: "evidence", medium: "wide"}).signedStyles() {
++		want = append(want, strings.TrimPrefix(propertyName(path), "--"))
++	}
++
++	slices.Sort(want)
++
++	for place, text := range map[string]string{
++		"the sheet": readSheet(t), "README.md": readReadme(t), "CHANGELOG.md": changelog(t),
++	} {
++		if got := attributesIn(text, class); !slices.Equal(got, want) {
++			t.Errorf("%s names the classes %q, want %q", place, got, want)
++		}
++	}
++}
++
+ func TestBrandWritesEveryRoleButTheOneTheReadmeNames(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -298,3 +322,24 @@ func attributesIn(text, form string) []string {
+ 
+ 	return slices.Compact(names)
+ }
++
++func TestReadmeSaysOfEachClassTheWordsOfItsStyle(t *testing.T) {
++	t.Parallel()
++
++	want := make(map[string]string)
++	for _, token := range resolve(t, nil) {
++		if strings.HasPrefix(token.Path, "type.") {
++			want[strings.TrimPrefix(propertyName(token.Path), "--")] = token.Description
++		}
++	}
++
++	got := make(map[string]string)
++	for _, row := range regexp.MustCompile("(?m)^\\| `\\.(type-[a-z0-9-]+)` \\| ([^|]+) \\|$").
++		FindAllStringSubmatch(readReadme(t), -1) {
++		got[row[1]] = row[2]
++	}
++
++	if !maps.Equal(got, want) {
++		t.Errorf("README.md says %q, the tokens %q", got, want)
++	}
++}
+diff --git a/armorer/tokens/testdata/browser/page.html b/armorer/tokens/testdata/browser/page.html
+index 0042a75..a8afcf5 100644
+--- a/armorer/tokens/testdata/browser/page.html
++++ b/armorer/tokens/testdata/browser/page.html
+@@ -64,6 +64,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
+         <span class="warning">A warning</span>
+       </div>
+       <div class="part own">A part with a colour of the product for its error</div>
++      <p class="type-body">Text with <strong class="type-strong">strong</strong> words</p>
++      <div class="type-proof">
++        <p class="type-claim-2">12 ms</p>
++        <p class="type-claim-3">12 ms</p>
++        <p class="type-claim-4">12 ms</p>
++      </div>
++      <pre class="type-code">true</pre>
++      <p class="type-data">12</p>
++      <h2 class="type-heading">A part</h2>
++      <span class="type-label">A label</span>
++      <h1 class="type-name">A name</h1>
++      <p class="type-proof">What was measured</p>
++      <h1 class="type-title">A title with <code class="type-code inner">true</code></h1>
++      <p class="type-voice">A voice with <strong class="type-strong inside">strong</strong> words</p>
+     </section>
+     <script src="page.js"></script>
+   </body>

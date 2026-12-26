@@ -79,6 +79,7 @@
         "$description": "The face that names.",
         "$value": [
           "Barlow",
+          "Barlow fallback",
           "sans-serif"
         ]
       },
@@ -86,6 +87,7 @@
         "$description": "The face that explains, and that holds what is measured.",
         "$value": [
           "Inter",
+          "Inter fallback",
           "sans-serif"
         ]
       },
@@ -93,6 +95,7 @@
         "$description": "The face of what a machine reads.",
         "$value": [
           "JetBrains Mono",
+          "JetBrains Mono fallback",
           "monospace"
         ]
       },
@@ -100,6 +103,7 @@
         "$description": "The face of a person who speaks.",
         "$value": [
           "Literata",
+          "Literata fallback",
           "serif"
         ]
       }

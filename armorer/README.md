@@ -109,9 +109,15 @@ What one role is for is in that list. What one distance, style or measure is for
   The style sheet and the JSON file do not hold them yet.
 - Barlow sets titles, Inter text and labels, Literata the passages where a person
   speaks, JetBrains Mono code, commands and identifiers. Their files are in
-  [`fonts/`](fonts/), each family with its open licence beside it. The files of Inter call it
-  Inter Variable. In a page, name it `Inter` in your `@font-face`, as the tokens do; a program
-  that finds a font by the name it is installed with needs the name of the files.
+  [`fonts/`](fonts/), each family with its open licence beside it.
+  A web page takes them as "Fonts in a web page" says.
+- A program that finds a font by the name it is installed with leaves out the names that end in
+  `fallback`, which [`fonts/fonts.css`](fonts/fonts.css) alone defines, and asks for Inter as
+  `Inter Variable`, the name inside its files. One that loads a font by the name of its file finds
+  them all in [`fonts/fonts.json`](fonts/fonts.json), each by its path at its origin, whose last
+  part is its name here; the four that the styles take are in `fonts/fonts.css`, written as
+  addresses. The names of the files may change, and each change is a line of the
+  [changelog](CHANGELOG.md).
 - The styles of the text are data there too.
   [`tokens/type.tokens.json`](tokens/type.tokens.json) holds each for a wide window. What
   `context` and `medium` change, its size above all, is in
@@ -339,6 +345,50 @@ Here `.part` is that part:
   }
 }
 ```
+
+## Fonts in a web page
+
+A page takes the four families with a link of its own, to [`fonts/fonts.css`](fonts/fonts.css):
+
+```html
+<link rel="stylesheet" href="fonts/fonts.css">
+```
+
+It gives each family its face, under the name that the tokens use, and a substitute that holds the
+place until the face arrives: `Barlow fallback`, `Inter fallback`, `JetBrains Mono fallback` and
+`Literata fallback` are fonts of the machine, where it has them.
+
+- Take the folder [`fonts/`](fonts/) whole, and name the style sheet alone: it reads the files from
+  the folders beside it, and their names may change.
+- Link the style sheet or bundle it, and never paste it in a page: its addresses would start from
+  the page. A browser refuses all four faces from another origin, unless that one answers with the
+  header `Access-Control-Allow-Origin`, and under a content policy that leaves them out of its
+  `font-src`, or of its `default-src` when it has no other.
+- Name a family whole, its substitute too: `font-family: "Inter", "Inter fallback", sans-serif`. In a
+  page Inter is `Inter`, never `Inter Variable`.
+- If you write your own `@font-face` instead, use these names, and never beside this style sheet: a
+  browser would mix the two.
+- The style sheet holds the upright faces alone, and Barlow at weight 500 alone: of an italic, or of
+  a bolder Barlow, a browser draws an imitation.
+- At the sizes of a window and of a sheet a substitute is about as wide as its face, so that lines
+  break about where they will when it arrives. At those of a slide or a cover the one of Inter is
+  wider.
+
+When a face does not arrive its substitute stays, and only the console of the browser says so. Worse,
+a browser may draw the Inter installed on your machine: the page then looks right to you, and not to
+your readers. So let each page run this, in a `<script type="module">`, or in a file of its own where
+a content policy forbids a script inside the page. It waits for the four faces, and fails when one
+is missing, with a `NetworkError` when its file did not arrive:
+
+```js
+const faces = ["500 1em Barlow", "1em Inter", '1em "JetBrains Mono"', "1em Literata"];
+const found = await Promise.all(faces.map((face) => document.fonts.load(face)));
+if (found.some((face) => face.length === 0)) throw new Error("no fonts/fonts.css");
+```
+
+What saves a page to a file, as a PDF or an image, runs this in the page first, and saves nothing
+when it fails. The command line of a browser does not wait for it: it saves the page all the same,
+in the substitutes.
 
 ## Space and shape in a web page
 

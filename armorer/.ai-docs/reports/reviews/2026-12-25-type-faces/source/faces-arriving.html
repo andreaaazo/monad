@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The letters before and after the face arrives</title>
+    <link rel="stylesheet" href="../../../../../fonts/fonts.css" />
+    <style>
+      @font-face { font-family: "Barlow held"; size-adjust: 97%; ascent-override: 103.1%; descent-override: 20.6%; line-gap-override: 0%; src: local("Arial"), local("Liberation Sans"); }
+      @font-face { font-family: "Inter held"; size-adjust: 105%; ascent-override: 92.3%; descent-override: 23%; line-gap-override: 0%; src: local("Arial"), local("Liberation Sans"); }
+      @font-face { font-family: "JetBrains Mono held"; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; src: local("Courier New"), local("Liberation Mono"); }
+      body { margin: 32px; width: 1376px; background: #fff; color: #111; }
+      main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
+      h2 { font: 500 16px/24px "Inter", sans-serif; margin: 0 0 16px; }
+      section { position: relative; }
+      section::before, section::after { content: ""; position: absolute; left: 0; right: 0; border-top: 1px solid #c2255c; }
+      section::before { top: 125px; }
+      section::after { top: 195px; }
+      .name { font: 500 138px/140px var(--title); }
+      .title { font: 500 58px/64px var(--title); margin: 0; }
+      .name + .title { position: absolute; top: 140px; }
+      .body { font: 400 18px/28px var(--text); margin: 24px 0 0; padding-top: 64px; background: linear-gradient(#0000 64px, #eee 64px); }
+      code { font-family: var(--code); font-size: 18px; }
+      .now { --title: "Barlow fallback"; --text: "Inter fallback"; --code: "JetBrains Mono fallback"; }
+      .face { --title: "Barlow"; --text: "Inter"; --code: "JetBrains Mono"; }
+      .held { --title: "Barlow held"; --text: "Inter held"; --code: "JetBrains Mono held"; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h2>The substitute today</h2>
+      <h2>The face, once it arrives</h2>
+      <h2>The substitute with the heights of the face</h2>
+    </main>
+    <script>
+      for (const kind of ["now", "face", "held"]) {
+        const shown = document.createElement("section");
+        shown.className = kind;
+        shown.innerHTML = '<div class="name">Monad</div><p class="title">Half the time</p><p class="body">Run <code>nixos-rebuild switch</code> on the server, then read what it says. Run <code>systemctl status</code> on the client, and keep the lines that prove it. Then run <code>journalctl -b</code> on both.</p>';
+        document.querySelector("main").append(shown);
+      }
+    </script>
+  </body>
+</html>

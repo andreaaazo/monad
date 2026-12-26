@@ -39,7 +39,7 @@ validator and a browser. Its one program derives each generated file, and nothin
 | `docs/` | how to use Armorer, a page for what one makes and one for a subject, with the test of what they take from the data | `.ai-docs/code/docs.md` |
 | `results/` | the contract of a result, which says what a chart, a table and a canvas are given: its schema, with the cases it takes and refuses | `.ai-docs/code/results.md` |
 | `cmd/generate/` | prints one generated file: the neutral tokens, the chromatic families, the style sheet, the resolved views, or the list of the roles | `.ai-docs/code/cmd.md` |
-| `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
+| `fonts/` | the files of the four open families, with their origins and SHA-256, and `fonts.css`, written by hand, which gives a page their faces; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme, context, medium and motion, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
 | `internal/css/` | writes the style sheet: the roles, for every theme and context, and the values that are no colour, on a screen, in a narrow window and on paper | `.ai-docs/code/internal/css.md` |
 | `internal/views/` | writes the roles resolved in JSON, one view for each theme, context and medium, in OKLCH and in HEX | `.ai-docs/code/internal/views.md` |
@@ -56,8 +56,8 @@ validator and a browser. Its one program derives each generated file, and nothin
   (principle 12). `ramp`, `contrast`, `views` and `roles` use `oklch`; `css` and all five use the types
   of `dtcg`, which imports none. `cmd/generate` wires `ramp`, `css`, `views` and `roles` to the files,
   and alone knows their names; the pairs and the constraints are read by the tests of `tokens/`.
-  `result` and `browser` stand alone, and only tests call them yet: those of `results/`, and the
-  test of the style sheet in `tokens/`.
+  `result` and `browser` stand alone, and only tests call them yet: those of `results/`, the
+  test of the style sheet in `tokens/` and those of the faces in `fonts/`.
 - **The root knows it by name** in `../Taskfile.yml`, `../mise.toml`,
   `../.github/renovate.json`, the allowed commands of
   `../.github/workflows/renovate.yml`, and the scopes of

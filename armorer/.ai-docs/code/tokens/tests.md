@@ -133,6 +133,12 @@ theme, context, medium and motion: there are 60.
     changes none, or another schema, is refused. A larger title is told for each context and window
     that has one, and for no other;
   - a style writes neither a face nor a weight, and the faces are the four of `fonts/fonts.json`.
+- **The faces of a page,** in `faces_test.go`: the families of the tokens, each with its substitute,
+  are those of `fonts/fonts.css`, both ways; each style has a face of its weight in each view, by a
+  limit tried on literals; `README.md` and `CHANGELOG.md` name the file and the four substitutes, and
+  the first the one weight of Barlow and how the names end that a program with no page leaves out.
+  The family that `README.md` shows whole is one of the tokens, and its code asks for each face that
+  a style takes, by a weight of a style; that the code works is a test of `fonts/`.
 - The defaults are a literal (ADR 0025), and no input at all resolves as they do.
 - Every `.tokens.json` in the folder is a source that the document names, and the other way round.
 - **`schemas_test.go` holds each file to the official schema that its `$schema` names** (ADR 0023),

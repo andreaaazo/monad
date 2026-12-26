@@ -185,8 +185,10 @@ files say them.
 - **`type.tokens.json` is the set `type`, for a wide window,** before every choice. A context changes
   its title alone, and a medium comes after it: so a narrow window writes the smaller title again.
 - **A style names its face and its weight as primitives,** and writes its size, its line and its
-  spacing itself, since a primitive of size would be used with no role (ADR 0097). The face is `Inter`,
-  and its files say "Inter Variable": `README.md` tells who must know (`.ai-docs/code/fonts.md`).
+  spacing itself, since a primitive of size would be used with no role (ADR 0097).
+- **A family is three names:** the face, its substitute, which only `fonts/fonts.css` defines, and a
+  generic one. A program with no page skips the second, and the files of Inter say "Inter Variable":
+  `README.md` tells both, `.ai-docs/code/fonts.md` why.
 - **What the format has no member for stands in `$extensions`** (ADR 0123), a map that the official
   schema leaves open. `extensions.schema.json` closes it, and says what each member means. The ink is a
   path with no braces, since an alias has no form there: a test holds it to the two inks of a text.

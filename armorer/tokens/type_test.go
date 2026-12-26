@@ -671,8 +671,8 @@ func pixels(length dtcg.Dimension) float64 {
 }
 
 func signedFaces() []signedFace {
-	barlow := dtcg.FontFamily{"Barlow", "sans-serif"}
-	inter := dtcg.FontFamily{"Inter", "sans-serif"}
+	barlow := dtcg.FontFamily{"Barlow", "Barlow fallback", "sans-serif"}
+	inter := dtcg.FontFamily{"Inter", "Inter fallback", "sans-serif"}
 
 	return []signedFace{
 		{
@@ -685,23 +685,41 @@ func signedFaces() []signedFace {
 		{roles: "data", family: inter, weight: 400, before: `"figures":"tabular",`},
 		{roles: "label", family: inter, weight: 500},
 		{roles: "strong", family: inter, weight: 600},
-		{roles: "voice", family: dtcg.FontFamily{"Literata", "serif"}, weight: 400},
 		{
-			roles: "code", family: dtcg.FontFamily{"JetBrains Mono", "monospace"}, weight: 400,
-			after: `,"ligatures":"none"`,
+			roles:  "voice",
+			family: dtcg.FontFamily{"Literata", "Literata fallback", "serif"},
+			weight: 400,
+		},
+		{
+			roles:  "code",
+			family: dtcg.FontFamily{"JetBrains Mono", "JetBrains Mono fallback", "monospace"},
+			weight: 400,
+			after:  `,"ligatures":"none"`,
 		},
 	}
 }
 
 func signedFonts() map[string]dtcg.Value {
 	return map[string]dtcg.Value{
-		"primitive.family.barlow":         dtcg.FontFamily{"Barlow", "sans-serif"},
-		"primitive.family.inter":          dtcg.FontFamily{"Inter", "sans-serif"},
-		"primitive.family.jetbrains-mono": dtcg.FontFamily{"JetBrains Mono", "monospace"},
-		"primitive.family.literata":       dtcg.FontFamily{"Literata", "serif"},
-		"primitive.weight.medium":         dtcg.FontWeight(500),
-		"primitive.weight.regular":        dtcg.FontWeight(400),
-		"primitive.weight.semibold":       dtcg.FontWeight(600),
+		"primitive.family.barlow": dtcg.FontFamily{
+			"Barlow",
+			"Barlow fallback",
+			"sans-serif",
+		},
+		"primitive.family.inter": dtcg.FontFamily{"Inter", "Inter fallback", "sans-serif"},
+		"primitive.family.jetbrains-mono": dtcg.FontFamily{
+			"JetBrains Mono",
+			"JetBrains Mono fallback",
+			"monospace",
+		},
+		"primitive.family.literata": dtcg.FontFamily{
+			"Literata",
+			"Literata fallback",
+			"serif",
+		},
+		"primitive.weight.medium":   dtcg.FontWeight(500),
+		"primitive.weight.regular":  dtcg.FontWeight(400),
+		"primitive.weight.semibold": dtcg.FontWeight(600),
 	}
 }
 

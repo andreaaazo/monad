@@ -7,9 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # internal/browser
 
 Opens a page in the pinned browser, reads what it holds and prints it (ADR 0140). It names no
-theme, look or path of Armorer (principle 12). Today only the test of the style sheet uses it:
-`.ai-docs/code/tokens/tests.md`. The pin of the browser, its libraries and what it costs are in
-`.ai-docs/code/scripts.md`.
+theme, look or path of Armorer (principle 12). Today two tests use it, of the style sheet and
+of the faces: `.ai-docs/code/tokens/tests.md` and `.ai-docs/code/fonts.md`. The pin of the browser,
+its libraries and what it costs are in `.ai-docs/code/scripts.md`.
 
 ## How it works
 

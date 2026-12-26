@@ -154,16 +154,28 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 ## Open points
 
 - **To build,** by the report of 2026-12-24, in five increments. The reader and the tokens are built
-  (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`). Next the style sheet, then the check
-  of the pages and the resolved views.
-- **The yes of the user is due before 1.0.0** on three one-way doors, answered so far by the
+  (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`). Of the style sheet the
+  faces are built, `fonts/fonts.css` (`.ai-docs/code/fonts.md`); the classes and the claim are designed,
+  not built: `.ai-docs/reports/designs/2026-12-25-type-styles.md`. Then the check of the pages and the
+  resolved views.
+- **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the
   manager session on the user's delegation: the names `type.*`, the five members of `$extensions`
-  (`ink`, `figures`, `ligatures`, `trim`, `wrap`), and `narrow`. The user also confirms that
+  (`ink`, `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the
+  style sheet (ADR 0133), with two choices that only the user can make: `name` or `opening`, and three
+  classes for a claim or one: until they say otherwise, the ones they signed stay. With them go the
+  address `fonts/fonts.css` and the names of its fonts, and not the names of the files (ADR 0133). The user also confirms that, in a
+  browser without `text-fit`, their sizes of a claim are ceilings: in a wide window 138 and 98 px are
+  drawn at 71 in Evidence and Brand, and all three at 43 in Product; at 320 px, 58 at 38 (ADR 0134). The user also confirms that
   `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124).
-  Before 1.0.0 the schema of those members also needs a version of its own.
-- **The style sheet waits for a form of its own:** a style is several declarations, and its ink, trim,
-  figures and wrap are in `$extensions`. The width of a narrow window, where a claim changes, is
-  there: `window.wide`. A claim stands 14 px from its proof, `space.within` (ADR 0083).
+  Before 1.0.0 the schema of those members also needs a version of its own, and a renamed style needs
+  its way back: today the reader refuses `$deprecated`, and an alias of a style stops the generator.
+- **In the style sheet, not built yet,** a page asks for a style with one class, `.type-body`, which
+  holds all of it; a style with the ink of the page takes that of the text around it (ADR 0133). A
+  claim takes the least of its step, of the letters of its proof and of its column: it shrinks before
+  it is cut (ADR 0134). It stands 14 px from its proof, `space.within` (ADR 0083). Until the check of
+  the pages is built, nobody refuses a claim that shrank to its column, nor a value wider or
+  longer than "+1,234 MiB/s". Its section of `README.md` names both links: with
+  `armorer.css` alone a style is drawn in another font, with no error.
 - **The text of an empty field, `color.text.placeholder`, has no style** (ADR 0124).
   `/sistema-progetta` decides which one it takes, and whether it prints: at 16 px on a sheet it
   misses its Lc, 69.8 for 70 in light and 59.7 for 70 in Brand. On a screen, at 18 px, it holds
@@ -182,7 +194,7 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   asked how they read. Its task test waits for the user, as every study with people.
 - The insight of the brief of the foundations is assumed too: whoever makes a page would make a
   size out of words. It is tested on the first ten pages made with them.
-- One miss is accepted by the user: at 320 px, with the reader's own spacing, "123 Mbit/s"
-  breaks on two lines and stands 5 px over its proof.
+- The miss that the user accepted at 320 px, "123 Mbit/s" on two lines with the reader's own spacing,
+  is gone on a screen by ADR 0134.
 - Not tried: Firefox, Safari, a screen reader, a printed sheet, a projector, and forced colours,
   which ask a computer with a contrast theme.

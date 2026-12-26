@@ -1,0 +1,395 @@
+alone | CHANGELOG.md | ...ains Mono fallback` and `Literata fallback` -> `Literata fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | ...k`, `Inter fallback`, `JetBrains Mono fallback` -> `JetBrains Mono fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | ...s: `Barlow fallback`, `Inter fallback` -> `Inter fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | ...stitute after its face. `README.md` -> `README.mdx` | SURVIVED
+alone | CHANGELOG.md | ...the text in a web page, `fonts/fonts.css` -> `fonts/fonts.cssx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | ...until the face arrives: `Barlow fallback` -> `Barlow fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | CHANGELOG.md | all of it deleted | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | "1em Inter" -> "1em Inter Variable" | TestAPageDrawsWithEachFile
+alone | README.md | "1em Inter" -> "900 1em Inter" | TestThePageCheckAsksForEachFaceOfAStyle
+alone | README.md | "1em Inter",  -> nothing | TestAPageDrawsWithEachFile, TestThePageCheckStopsWithoutAFace
+alone | README.md | "1em Literata" -> "1em Literata fallback" | TestAPageDrawsWithEachFile, TestThePageCheckStopsWithoutAFace
+alone | README.md | "Inter", "Inter fallback", sans-serif -> "Inter fallback", "Inter", sans-serif | TestReadersOfAPageAreToldAFamilyOfTheTokens
+alone | README.md | "Inter", "Inter fallback", sans-serif -> "Inter", "Inter fallback" | TestReadersOfAPageAreToldAFamilyOfTheTokens
+alone | README.md | "Inter", "Inter fallback", sans-serif -> "Inter", sans-serif | TestReadersOfAPageAreToldAFamilyOfTheTokens
+alone | README.md | '1em "JetBrains Mono"' -> "1em JetBrains" | TestAPageDrawsWithEachFile
+alone | README.md | , "1em Literata" -> nothing | TestAPageDrawsWithEachFile, TestThePageCheckStopsWithoutAFace
+alone | README.md | ...- If you write your own `@font-face` -> `@font-facex` | SURVIVED
+alone | README.md | ....css`](fonts/fonts.css) alone -> only | SURVIVED
+alone | README.md | ...Inter is `Inter`, never `Inter Variable` -> `Inter Variablex` | SURVIVED
+alone | README.md | ...`. In a page Inter is `Inter` -> `Interx` | SURVIVED
+alone | README.md | ...```js const faces = ["500 -> 600 | TestThePageCheckAsksForEachFaceOfAStyle
+alone | README.md | ...`font-src`, or of its `default-src` -> `default-srcx` | SURVIVED
+alone | README.md | ...a link of its own, to [`fonts/fonts.css` -> `fonts/fonts.cssx` | TestReadersOfTheFacesAreToldTheirNames, TestReadmeLinksToThePathsThatItShows
+alone | README.md | ...ace) => face.length === 0 -> 100 | TestThePageCheckStopsWithoutAFace
+alone | README.md | ...ach page run this, in a `<script type="module">` -> `<script type="module">x` | SURVIVED
+alone | README.md | ...ack`, `Inter fallback`, `JetBrains Mono fallback` -> `JetBrains Mono fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...ains Mono fallback` and `Literata fallback` -> `Literata fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...ake the folder [`fonts/`](fonts/) -> ](fonts/x) | TestReadmeLinksToThePathsThatItShows
+alone | README.md | ...and asks for Inter as `Inter Variable` -> `Inter Variablex` | SURVIVED
+alone | README.md | ...e, and Barlow at weight 500 -> 600 | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...eaves them out of its `font-src` -> `font-srcx` | SURVIVED
+alone | README.md | ...em. - Take the folder [`fonts/` -> `fonts/x` | TestReadmeLinksToThePathsThatItShows
+alone | README.md | ...holds the upright faces alone -> only | SURVIVED
+alone | README.md | ...in `fallback`, which [`fonts/fonts.css` -> `fonts/fonts.cssx` | TestReadmeLinksToThePathsThatItShows
+alone | README.md | ...l in [`fonts/fonts.json`](fonts/fonts.json) -> ](fonts/fonts.jsonx) | TestReadmeLinksToThePathsThatItShows
+alone | README.md | ...le finds them all in [`fonts/fonts.json` -> `fonts/fonts.jsonx` | TestReadmeLinksToThePathsThatItShows
+alone | README.md | ...le, its substitute too: `font-family: "Inter", "Inter fallback", sans-serif` -> `font-family: "Inter", "Inter fallback", sans-serifx` | TestReadersOfAPageAreToldAFamilyOfTheTokens
+alone | README.md | ...line of the [changelog](CHANGELOG.md) -> ](CHANGELOG.mdx) | SURVIVED
+alone | README.md | ...n, to [`fonts/fonts.css`](fonts/fonts.css) -> ](fonts/fonts.cssx) | TestReadmeLinksToThePathsThatItShows
+alone | README.md | ...nd Barlow at weight 500 alone -> only | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...nd name the style sheet alone -> only | SURVIVED
+alone | README.md | ...one is missing, with a `NetworkError` -> `NetworkErrorx` | SURVIVED
+alone | README.md | ...swers with the header `Access-Control-Allow-Origin` -> `Access-Control-Allow-Originx` | SURVIVED
+alone | README.md | ...the names that end in `fallback` -> `fallbackx` | TestReadersWithNoPageAreToldWhichNamesToLeaveOut
+alone | README.md | ...the styles take are in `fonts/fonts.css` -> `fonts/fonts.cssx` | SURVIVED
+alone | README.md | ...until the face arrives: `Barlow fallback` -> `Barlow fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...ves: `Barlow fallback`, `Inter fallback` -> `Inter fallbackx` | TestReadersOfTheFacesAreToldTheirNames
+alone | README.md | ...which [`fonts/fonts.css`](fonts/fonts.css) -> ](fonts/fonts.cssx) | TestReadmeLinksToThePathsThatItShows
+alone | README.md | .length -> nothing | TestThePageCheckStopsWithoutAFace
+alone | README.md | 0) -> 1) | TestAPageDrawsWithEachFile
+alone | README.md | 500 1em Barlow -> 1em Barlow | TestThePageCheckAsksForEachFaceOfAStyle
+alone | README.md | 500 1em Barlow -> 600 1em Barlow | TestThePageCheckAsksForEachFaceOfAStyle
+alone | README.md | === -> !== | TestAPageDrawsWithEachFile
+alone | README.md | === -> < | TestThePageCheckStopsWithoutAFace
+alone | README.md | === -> > | TestAPageDrawsWithEachFile
+alone | README.md | Promise.all -> Promise.allSettled | TestThePageCheckStopsWithoutAFace
+alone | README.md | Promise.all -> Promise.race | TestThePageCheckStopsWithoutAFace
+alone | README.md | all of it deleted | TestAPageDrawsWithEachFile, TestThePageCheckStopsWithoutAFace
+alone | README.md | all of it deleted | TestReadersWithNoPageAreToldWhichNamesToLeaveOut
+alone | README.md | await  -> nothing | TestAPageDrawsWithEachFile, TestThePageCheckStopsWithoutAFace
+alone | README.md | font-family: "Inter" -> family: "Inter" | TestReadersOfAPageAreToldAFamilyOfTheTokens
+alone | README.md | fonts.load -> fonts.check | TestAPageDrawsWithEachFile, TestThePageCheckStopsWithoutAFace
+alone | README.md | no fonts -> none, fonts | TestThePageCheckStopsWithoutAFace
+alone | README.md | some -> every | TestThePageCheckStopsWithoutAFace
+alone | README.md | throw  -> nothing | TestThePageCheckStopsWithoutAFace
+alone | fonts/ | Barlow: its file holds barlow/Barlow-SemiBold.woff2 | TestAPageDrawsWithEachFile, TestEachFileIsTheOneRecorded
+alone | fonts/ | Barlow: its file is missing | TestAPageDrawsWithEachFile, TestEachFileIsTheOneRecorded, TestThePageCheckStopsWithoutAFace
+alone | fonts/ | Inter: its file holds inter/InterVariable-Italic.woff2 | TestAPageDrawsWithEachFile, TestEachFileIsTheOneRecorded
+alone | fonts/ | Inter: its file is missing | TestAPageDrawsWithEachFile, TestEachFileIsTheOneRecorded, TestThePageCheckStopsWithoutAFace
+alone | fonts/ | JetBrains Mono: its file holds jetbrains-mono/JetBrainsMono-Italic[wght].ttf | TestAPageDrawsWithEachFile, TestEachFileIsTheOneRecorded
+alone | fonts/ | JetBrains Mono: its file is missing | TestAPageDrawsWithEachFile, TestEachFileIsTheOneRecorded, TestThePageCheckStopsWithoutAFace
+alone | fonts/ | Literata: its file holds literata/Literata-Italic[opsz,wght].woff2 | TestAPageDrawsWithEachFile, TestEachFileIsTheOneRecorded
+alone | fonts/ | Literata: its file is missing | TestAPageDrawsWithEachFile, TestEachFileIsTheOneRecorded, TestThePageCheckStopsWithoutAFace
+alone | fonts/fonts.css | Barlow fallback: ascent-override: 103.1%; -> 0 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: ascent-override: 103.1%; -> 102 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: ascent-override: 103.1%; -> 104 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: ascent-override: 103.1%; -> 2 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: deleted ascent-override: 103.1%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: deleted descent-override: 20.6%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: deleted font-family: "Barlow fallback"; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: deleted line-gap-override: 0%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: deleted size-adjust: 97%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: deleted src: local("Arial"), local("Liberation Sans"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: descent-override: 20.6%; -> 19 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: descent-override: 20.6%; -> 21 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: descent-override: 20.6%; -> 5 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: descent-override: 20.6%; -> 7 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: font-family: "Barlow fallback"; -> "Barlow fallbackx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: line-gap-override: 0%; -> -1 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: line-gap-override: 0%; -> 1 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: rule deleted | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: size-adjust: 97%; -> 96 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: size-adjust: 97%; -> 98 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> "Arialx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> "Liberation Sansx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: deleted font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: deleted font-family: "Barlow"; | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: deleted font-weight: 500; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: deleted src: url("barlow/Barlow-Medium.woff2") format("woff2"); | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: font-display: swap; -> block | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: font-family: "Barlow"; -> "Barlowx" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: font-weight: 500; -> 499 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: font-weight: 500; -> 501 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: rule deleted | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "barlow/Barlow-Medium.woff2x" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+alone | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "woff2x" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: ascent-override: 92.3%; -> 2 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: ascent-override: 92.3%; -> 4 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: ascent-override: 92.3%; -> 91 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: ascent-override: 92.3%; -> 93 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: ascent-override: 96.9%; -> 10 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: ascent-override: 96.9%; -> 8 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: ascent-override: 96.9%; -> 95 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: ascent-override: 96.9%; -> 97 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted ascent-override: 92.3%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted ascent-override: 96.9%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted descent-override: 23%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted descent-override: 24.1%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted font-family: "Inter fallback"; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted font-weight: 100 599; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted font-weight: 600 900; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted line-gap-override: 0%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted size-adjust: 105%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted src: local("Arial Bold"), local("Liberation Sans Bold"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: deleted src: local("Arial"), local("Liberation Sans"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: descent-override: 23%; -> 22 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: descent-override: 23%; -> 24 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: descent-override: 24.1%; -> 0 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: descent-override: 24.1%; -> 2 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: descent-override: 24.1%; -> 23 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: descent-override: 24.1%; -> 25 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "Inter fallbackx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 101 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 598 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 600 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 99 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 599 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 601 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 899 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 901 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: line-gap-override: 0%; -> -1 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: line-gap-override: 0%; -> 1 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: rule deleted | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: size-adjust: 105%; -> 104 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: size-adjust: 105%; -> 106 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> "Arial Boldx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> "Liberation Sans Boldx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> "Arialx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> "Liberation Sansx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: deleted font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: deleted font-family: "Inter"; | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: deleted font-weight: 100 900; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: deleted src: url("inter/InterVariable.woff2") format("woff2"); | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-display: swap; -> block | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-family: "Inter"; -> "Interx" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-weight: 100 900; -> 101 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-weight: 100 900; -> 899 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-weight: 100 900; -> 901 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: font-weight: 100 900; -> 99 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: rule deleted | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "inter/InterVariable.woff2x" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+alone | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "woff2x" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: ascent-override: 102%; -> 101 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: ascent-override: 102%; -> 103 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: deleted ascent-override: 102%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: deleted descent-override: 30%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: deleted font-family: "JetBrains Mono fallback"; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: deleted line-gap-override: 0%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: deleted src: local("Courier New"), local("Liberation Mono"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: descent-override: 30%; -> 29 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: descent-override: 30%; -> 31 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: font-family: "JetBrains Mono fallback"; -> "JetBrains Mono fallbackx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: line-gap-override: 0%; -> -1 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: line-gap-override: 0%; -> 1 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: rule deleted | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> "Courier Newx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> "Liberation Monox" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: deleted font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: deleted font-family: "JetBrains Mono"; | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: deleted font-weight: 100 800; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: deleted src: url("jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-display: swap; -> block | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-family: "JetBrains Mono"; -> "JetBrains Monox" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 101 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 799 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 801 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 99 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: rule deleted | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); -> "jetbrains-mono/JetBrainsMono%5Bwght%5D.ttfx" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+alone | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); -> "truetypex" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: ascent-override: 100.6%; -> 101 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: ascent-override: 100.6%; -> 5 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: ascent-override: 100.6%; -> 7 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: ascent-override: 100.6%; -> 99 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: deleted ascent-override: 100.6%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: deleted descent-override: 26.3%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: deleted font-family: "Literata fallback"; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: deleted line-gap-override: 0%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: deleted size-adjust: 117%; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: deleted src: local("Times New Roman"), local("Liberation Serif"); | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: descent-override: 26.3%; -> 2 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: descent-override: 26.3%; -> 25 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: descent-override: 26.3%; -> 27 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: descent-override: 26.3%; -> 4 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: font-family: "Literata fallback"; -> "Literata fallbackx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: line-gap-override: 0%; -> -1 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: line-gap-override: 0%; -> 1 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: rule deleted | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: size-adjust: 117%; -> 116 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: size-adjust: 117%; -> 118 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> "Liberation Serifx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> "Times New Romanx" | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: deleted font-display: swap; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: deleted font-family: "Literata"; | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: deleted font-weight: 200 900; | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: deleted src: url("literata/Literata%5Bopsz,wght%5D.woff2") format("woff2"); | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-display: swap; -> block | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-family: "Literata"; -> "Literatax" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-weight: 200 900; -> 199 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-weight: 200 900; -> 201 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-weight: 200 900; -> 899 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: font-weight: 200 900; -> 901 | TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: rule deleted | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+alone | fonts/fonts.css | Literata: src: url("literata/Literata%5Bopsz,wght%5D.woff2") format("woff2"); -> "literata/Literata%5Bopsz,wght%5D.woff2x" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+alone | fonts/fonts.css | Literata: src: url("literata/Literata%5Bopsz,wght%5D.woff2") format("woff2"); -> "woff2x" | TestAPageDrawsWithEachFile, TestTheFacesAreTheseAlone
+both | README.md | trial M1 | TestThePageCheckStopsWithoutAFace
+both | README.md | trial M2 | TestAPageDrawsWithEachFile, TestThePageCheckStopsWithoutAFace
+both | README.md | trial M6 | TestAPageDrawsWithEachFile, TestThePageCheckStopsWithoutAFace
+both | README.md | trial a return | TestAPageDrawsWithEachFile, TestThePageCheckStopsWithoutAFace
+both | fonts/fonts.css | Barlow fallback: ascent-override: 103.1%; -> 0 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: ascent-override: 103.1%; -> 102 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: ascent-override: 103.1%; -> 104 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: ascent-override: 103.1%; -> 2 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: deleted ascent-override: 103.1%; | SURVIVED
+both | fonts/fonts.css | Barlow fallback: deleted descent-override: 20.6%; | SURVIVED
+both | fonts/fonts.css | Barlow fallback: deleted font-family: "Barlow fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute
+both | fonts/fonts.css | Barlow fallback: deleted line-gap-override: 0%; | SURVIVED
+both | fonts/fonts.css | Barlow fallback: deleted size-adjust: 97%; | SURVIVED
+both | fonts/fonts.css | Barlow fallback: deleted src: local("Arial"), local("Liberation Sans"); | SURVIVED
+both | fonts/fonts.css | Barlow fallback: descent-override: 20.6%; -> 19 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: descent-override: 20.6%; -> 21 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: descent-override: 20.6%; -> 5 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: descent-override: 20.6%; -> 7 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: font-family: "Barlow fallback"; -> "Barlow fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames
+both | fonts/fonts.css | Barlow fallback: line-gap-override: 0%; -> -1 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: line-gap-override: 0%; -> 1 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute
+both | fonts/fonts.css | Barlow fallback: size-adjust: 97%; -> 96 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: size-adjust: 97%; -> 98 | SURVIVED
+both | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> "Arialx" | SURVIVED
+both | fonts/fonts.css | Barlow fallback: src: local("Arial"), local("Liberation Sans"); -> "Liberation Sansx" | SURVIVED
+both | fonts/fonts.css | Barlow: a wrong address | TestAPageDrawsWithEachFile, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+both | fonts/fonts.css | Barlow: deleted font-display: swap; | SURVIVED
+both | fonts/fonts.css | Barlow: deleted font-family: "Barlow"; | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Barlow: deleted font-weight: 500; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+both | fonts/fonts.css | Barlow: deleted src: url("barlow/Barlow-Medium.woff2") format("woff2"); | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Barlow: font-display: swap; -> block | SURVIVED
+both | fonts/fonts.css | Barlow: font-family: "Barlow"; -> "Barlowx" | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Barlow: font-weight: 500; -> 499 | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+both | fonts/fonts.css | Barlow: font-weight: 500; -> 501 | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+both | fonts/fonts.css | Barlow: rule deleted | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "barlow/Barlow-Medium.woff2x" | TestAPageDrawsWithEachFile, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+both | fonts/fonts.css | Barlow: src: url("barlow/Barlow-Medium.woff2") format("woff2"); -> "woff2x" | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Barlow: the address of another file | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Inter fallback: ascent-override: 92.3%; -> 2 | SURVIVED
+both | fonts/fonts.css | Inter fallback: ascent-override: 92.3%; -> 4 | SURVIVED
+both | fonts/fonts.css | Inter fallback: ascent-override: 92.3%; -> 91 | SURVIVED
+both | fonts/fonts.css | Inter fallback: ascent-override: 92.3%; -> 93 | SURVIVED
+both | fonts/fonts.css | Inter fallback: ascent-override: 96.9%; -> 10 | SURVIVED
+both | fonts/fonts.css | Inter fallback: ascent-override: 96.9%; -> 8 | SURVIVED
+both | fonts/fonts.css | Inter fallback: ascent-override: 96.9%; -> 95 | SURVIVED
+both | fonts/fonts.css | Inter fallback: ascent-override: 96.9%; -> 97 | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted ascent-override: 92.3%; | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted ascent-override: 96.9%; | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted descent-override: 23%; | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted descent-override: 24.1%; | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted font-family: "Inter fallback"; | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted font-weight: 100 599; | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted font-weight: 600 900; | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted line-gap-override: 0%; | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted size-adjust: 105%; | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted src: local("Arial Bold"), local("Liberation Sans Bold"); | SURVIVED
+both | fonts/fonts.css | Inter fallback: deleted src: local("Arial"), local("Liberation Sans"); | SURVIVED
+both | fonts/fonts.css | Inter fallback: descent-override: 23%; -> 22 | SURVIVED
+both | fonts/fonts.css | Inter fallback: descent-override: 23%; -> 24 | SURVIVED
+both | fonts/fonts.css | Inter fallback: descent-override: 24.1%; -> 0 | SURVIVED
+both | fonts/fonts.css | Inter fallback: descent-override: 24.1%; -> 2 | SURVIVED
+both | fonts/fonts.css | Inter fallback: descent-override: 24.1%; -> 23 | SURVIVED
+both | fonts/fonts.css | Inter fallback: descent-override: 24.1%; -> 25 | SURVIVED
+both | fonts/fonts.css | Inter fallback: font-family: "Inter fallback"; -> "Inter fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute
+both | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 101 | SURVIVED
+both | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 598 | SURVIVED
+both | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 600 | SURVIVED
+both | fonts/fonts.css | Inter fallback: font-weight: 100 599; -> 99 | SURVIVED
+both | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 599 | SURVIVED
+both | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 601 | SURVIVED
+both | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 899 | SURVIVED
+both | fonts/fonts.css | Inter fallback: font-weight: 600 900; -> 901 | SURVIVED
+both | fonts/fonts.css | Inter fallback: line-gap-override: 0%; -> -1 | SURVIVED
+both | fonts/fonts.css | Inter fallback: line-gap-override: 0%; -> 1 | SURVIVED
+both | fonts/fonts.css | Inter fallback: rule deleted | SURVIVED
+both | fonts/fonts.css | Inter fallback: size-adjust: 105%; -> 104 | SURVIVED
+both | fonts/fonts.css | Inter fallback: size-adjust: 105%; -> 106 | SURVIVED
+both | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> "Arial Boldx" | SURVIVED
+both | fonts/fonts.css | Inter fallback: src: local("Arial Bold"), local("Liberation Sans Bold"); -> "Liberation Sans Boldx" | SURVIVED
+both | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> "Arialx" | SURVIVED
+both | fonts/fonts.css | Inter fallback: src: local("Arial"), local("Liberation Sans"); -> "Liberation Sansx" | SURVIVED
+both | fonts/fonts.css | Inter: a wrong address | TestAPageDrawsWithEachFile, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+both | fonts/fonts.css | Inter: deleted font-display: swap; | SURVIVED
+both | fonts/fonts.css | Inter: deleted font-family: "Inter"; | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Inter: deleted font-weight: 100 900; | TestEachStyleHasAFaceOfItsWeight, TestReadersOfTheFacesAreToldTheirNames
+both | fonts/fonts.css | Inter: deleted src: url("inter/InterVariable.woff2") format("woff2"); | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Inter: font-display: swap; -> block | SURVIVED
+both | fonts/fonts.css | Inter: font-family: "Inter"; -> "Interx" | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Inter: font-weight: 100 900; -> 101 | SURVIVED
+both | fonts/fonts.css | Inter: font-weight: 100 900; -> 899 | SURVIVED
+both | fonts/fonts.css | Inter: font-weight: 100 900; -> 901 | SURVIVED
+both | fonts/fonts.css | Inter: font-weight: 100 900; -> 99 | SURVIVED
+both | fonts/fonts.css | Inter: rule deleted | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "inter/InterVariable.woff2x" | TestAPageDrawsWithEachFile, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+both | fonts/fonts.css | Inter: src: url("inter/InterVariable.woff2") format("woff2"); -> "woff2x" | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Inter: the address of another file | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | JetBrains Mono fallback: ascent-override: 102%; -> 101 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: ascent-override: 102%; -> 103 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: deleted ascent-override: 102%; | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: deleted descent-override: 30%; | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: deleted font-family: "JetBrains Mono fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute
+both | fonts/fonts.css | JetBrains Mono fallback: deleted line-gap-override: 0%; | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: deleted src: local("Courier New"), local("Liberation Mono"); | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: descent-override: 30%; -> 29 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: descent-override: 30%; -> 31 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: font-family: "JetBrains Mono fallback"; -> "JetBrains Mono fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames
+both | fonts/fonts.css | JetBrains Mono fallback: line-gap-override: 0%; -> -1 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: line-gap-override: 0%; -> 1 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute
+both | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> "Courier Newx" | SURVIVED
+both | fonts/fonts.css | JetBrains Mono fallback: src: local("Courier New"), local("Liberation Mono"); -> "Liberation Monox" | SURVIVED
+both | fonts/fonts.css | JetBrains Mono: a wrong address | TestAPageDrawsWithEachFile, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+both | fonts/fonts.css | JetBrains Mono: deleted font-display: swap; | SURVIVED
+both | fonts/fonts.css | JetBrains Mono: deleted font-family: "JetBrains Mono"; | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | JetBrains Mono: deleted font-weight: 100 800; | TestReadersOfTheFacesAreToldTheirNames
+both | fonts/fonts.css | JetBrains Mono: deleted src: url("jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | JetBrains Mono: font-display: swap; -> block | SURVIVED
+both | fonts/fonts.css | JetBrains Mono: font-family: "JetBrains Mono"; -> "JetBrains Monox" | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 101 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 799 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 801 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono: font-weight: 100 800; -> 99 | SURVIVED
+both | fonts/fonts.css | JetBrains Mono: rule deleted | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); -> "jetbrains-mono/JetBrainsMono%5Bwght%5D.ttfx" | TestAPageDrawsWithEachFile, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+both | fonts/fonts.css | JetBrains Mono: src: url("jetbrains-mono/JetBrainsMono%5Bwght%5D.ttf") format("truetype"); -> "truetypex" | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | JetBrains Mono: the address of another file | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Literata fallback: ascent-override: 100.6%; -> 101 | SURVIVED
+both | fonts/fonts.css | Literata fallback: ascent-override: 100.6%; -> 5 | SURVIVED
+both | fonts/fonts.css | Literata fallback: ascent-override: 100.6%; -> 7 | SURVIVED
+both | fonts/fonts.css | Literata fallback: ascent-override: 100.6%; -> 99 | SURVIVED
+both | fonts/fonts.css | Literata fallback: deleted ascent-override: 100.6%; | SURVIVED
+both | fonts/fonts.css | Literata fallback: deleted descent-override: 26.3%; | SURVIVED
+both | fonts/fonts.css | Literata fallback: deleted font-family: "Literata fallback"; | TestEachFamilyHasItsFaceAndItsSubstitute
+both | fonts/fonts.css | Literata fallback: deleted line-gap-override: 0%; | SURVIVED
+both | fonts/fonts.css | Literata fallback: deleted size-adjust: 117%; | SURVIVED
+both | fonts/fonts.css | Literata fallback: deleted src: local("Times New Roman"), local("Liberation Serif"); | SURVIVED
+both | fonts/fonts.css | Literata fallback: descent-override: 26.3%; -> 2 | SURVIVED
+both | fonts/fonts.css | Literata fallback: descent-override: 26.3%; -> 25 | SURVIVED
+both | fonts/fonts.css | Literata fallback: descent-override: 26.3%; -> 27 | SURVIVED
+both | fonts/fonts.css | Literata fallback: descent-override: 26.3%; -> 4 | SURVIVED
+both | fonts/fonts.css | Literata fallback: font-family: "Literata fallback"; -> "Literata fallbackx" | TestEachFamilyHasItsFaceAndItsSubstitute, TestReadersOfTheFacesAreToldTheirNames
+both | fonts/fonts.css | Literata fallback: line-gap-override: 0%; -> -1 | SURVIVED
+both | fonts/fonts.css | Literata fallback: line-gap-override: 0%; -> 1 | SURVIVED
+both | fonts/fonts.css | Literata fallback: rule deleted | TestEachFamilyHasItsFaceAndItsSubstitute
+both | fonts/fonts.css | Literata fallback: size-adjust: 117%; -> 116 | SURVIVED
+both | fonts/fonts.css | Literata fallback: size-adjust: 117%; -> 118 | SURVIVED
+both | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> "Liberation Serifx" | SURVIVED
+both | fonts/fonts.css | Literata fallback: src: local("Times New Roman"), local("Liberation Serif"); -> "Times New Romanx" | SURVIVED
+both | fonts/fonts.css | Literata: a wrong address | TestAPageDrawsWithEachFile, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+both | fonts/fonts.css | Literata: deleted font-display: swap; | SURVIVED
+both | fonts/fonts.css | Literata: deleted font-family: "Literata"; | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Literata: deleted font-weight: 200 900; | TestReadersOfTheFacesAreToldTheirNames
+both | fonts/fonts.css | Literata: deleted src: url("literata/Literata%5Bopsz,wght%5D.woff2") format("woff2"); | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Literata: font-display: swap; -> block | SURVIVED
+both | fonts/fonts.css | Literata: font-family: "Literata"; -> "Literatax" | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Literata: font-weight: 200 900; -> 199 | SURVIVED
+both | fonts/fonts.css | Literata: font-weight: 200 900; -> 201 | SURVIVED
+both | fonts/fonts.css | Literata: font-weight: 200 900; -> 899 | SURVIVED
+both | fonts/fonts.css | Literata: font-weight: 200 900; -> 901 | SURVIVED
+both | fonts/fonts.css | Literata: rule deleted | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Literata: src: url("literata/Literata%5Bopsz,wght%5D.woff2") format("woff2"); -> "literata/Literata%5Bopsz,wght%5D.woff2x" | TestAPageDrawsWithEachFile, TestTheFacesTakeTheFilesOfTheList, TestThePageCheckStopsWithoutAFace
+both | fonts/fonts.css | Literata: src: url("literata/Literata%5Bopsz,wght%5D.woff2") format("woff2"); -> "woff2x" | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | Literata: the address of another file | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | format truetype -> woff3 | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | format woff2 -> woff3 | TestAPageDrawsWithEachFile
+both | fonts/fonts.css | trial M3 | SURVIVED
+both | fonts/fonts.css | trial M4 | SURVIVED
+both | fonts/fonts.css | trial two rules of one style | TestEachStyleHasAFaceOfItsWeight
+394 faults, 129 survived

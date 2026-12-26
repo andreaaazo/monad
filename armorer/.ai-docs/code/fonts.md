@@ -6,8 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # fonts
 
-The font files of the four families, byte for byte as their projects published them, and
-the test that refuses every other font it knows (ADR 0028, ADR 0033). The
+The font files of the four families, byte for byte as their projects published them, the
+style sheet that gives a page their faces, and the test that refuses every other font it knows
+(ADR 0028, ADR 0033). The
 repository is public: what a push publishes cannot be called back.
 
 ## Files
@@ -17,18 +18,65 @@ repository is public: what a push publishes cannot be called back.
 | `fonts/<family>/` | the 24 fonts and the 4 licence texts, each with its name at the origin: `barlow`, `inter`, `jetbrains-mono`, `literata` |
 | `fonts/fonts.json` | the list: for each family its repository, tag and commit, and the SHA-256 of each file by its path there |
 | `fonts/fonts.schema.json` | the shape of the list, and the only four families it takes |
+| `fonts/fonts.css` | the faces of a page, written by hand: four of the files, and a substitute for each family |
+| `fonts/faces_test.go` | the tests of the faces |
 | `fonts/fonts_test.go` | the tests of the files, of their licences and of the list, and the *guard*, which refuses any other font in the whole repository |
 
-- Nothing reads the fonts yet but their tests.
+- `fonts/fonts.css` alone names the fonts, and no page of Armorer links it yet but the trials.
 - WOFF2, the form browsers load; TTF for JetBrains Mono, whose tag has no variable WOFF2.
   Barlow is one file for each weight; the other three are variable, one file for all.
 - The names of JetBrains Mono and of Literata hold brackets and commas. In a shell they are
-  a pattern: quote them. In a page, write the address in quotes, `url("…")`.
+  a pattern: quote them. In an address, write `%5B` and `%5D` for the brackets: a strict server, as
+  the one of the JDK, answers 400 to the bare ones, and the face never loads (tried).
 - **The two files of Inter call the family "Inter Variable"** (read with `fc-scan` 2.17), and the
-  token says `Inter`: a page gives the name in its `@font-face`, and a program that finds a font by
-  the name it is installed with must be told the other. The other three have the name of their token.
+  token says `Inter`: `fonts/fonts.css` gives a page the name of the token, and `README.md` tells the
+  other to a program that finds a font by the name it is installed with. The other three have the name
+  of their token. In a page with the sheet `Inter Variable` draws another font, with no error.
 - The place of a file here is made from the list: the name of the family, then the last
   part of the path at the origin. Two paths that end alike turn the test red.
+
+## The faces of a page
+
+- **A file of its own, by hand, that a page takes with a second link.** Inside `armorer.css` it would
+  need a data file, its schema and a writer, and a product that hosts its fonts could not leave it out.
+- **From 1.0.0 the address `fonts/fonts.css` is a one-way door, and so are the names of its fonts,**
+  `Inter fallback` too, for who hosts the files alone (ADR 0133).
+- It holds what a style takes and no more: the upright files, Barlow at 500, and the other three with
+  every weight that their file declares. No signed style has an italic: of one a browser draws an
+  imitation, as of a bolder Barlow, and `README.md` says so. A style with a weight that no face has
+  turns a test red.
+- The addresses start from the folder of the file, so the families stay beside it, and the sheet is
+  never pasted in a page. Another origin without its header, and a policy without `font-src`, refuse
+  all four faces: `README.md` says so.
+- **A page is not told that it lost a face:** the console alone says so. With no file
+  `document.fonts.ready` resolves, and `document.fonts.check()` is true. Where Inter is installed, Chrome 159 draws that one and not
+  `Inter fallback`, though CSS Fonts 4 forbids it: the page looks right to its author alone. So
+  `README.md` gives a page the code that fails then, which reads the empty list too, since a wrong
+  address of the sheet refuses nothing. It stops the script, not a browser that prints from its
+  command line: that one writes the PDF in Liberation Sans and exits 0 (tried).
+- **The text is drawn at once in a substitute** (`font-display: swap`), a font of the machine made
+  wider or narrower by `size-adjust`, so that lines break about where they will. It is Arial, Times
+  New Roman or Courier New, or the Liberation font of the same widths. `local()` finds a font by its
+  full name, so the bold one has a rule of its own. With neither there, the family ends in a generic
+  one.
+- **Each `size-adjust` is a measure:** the width of texts in English, German and French in the face,
+  over their width in the Liberation font, in the pinned browser without the fitting of letters to
+  pixels. No rule has one where the two are as wide. On three texts more, at the sizes of a window and
+  of a sheet, each face was from 99.2 to 101.2% of its substitute. A new version of a font asks for the
+  measure again: no test does it. On a plain screen of Linux, where letters are fitted to whole
+  pixels, Inter at 18 px is 95 to 96% of its substitute.
+- **Each substitute is as tall as its face:** `ascent-override`, `descent-override` and
+  `line-gap-override` are the heights inside the file of the face, over the `size-adjust` of the rule.
+  Without them the letters jumped down when the face arrived, by 9 px in `type.name`. The box of a
+  claim still grows, by 2 to 5 px: `text-box` reads the height of the capitals, which no rule sets.
+- **It holds for a page, not for a slide or a cover:** the letters of Inter get narrower up to 32 px, by
+  the axis `opsz` of its file, so at 36 and 56 px Inter is 92 to 94% of its substitute; Literata is 98%.
+  `size-adjust` has one value for every size. Who writes a slide to a file waits for the faces, as
+  `README.md` says; one shown on a screen changes its lines as Inter arrives.
+- **The test compares the whole file, each line and its header:** a space that cannot be broken after
+  `src:`, or a `*/` inside the header, takes a face away with nothing to see in the diff (tried).
+- Not tried: Arial, Times New Roman and Courier New themselves, Windows, macOS, a phone, Firefox and
+  Safari. They have each part by their documents (MDN, browser-compat-data, read on 2026-12-25).
 
 ## The licences
 
@@ -54,6 +102,9 @@ repository is public: what a push publishes cannot be called back.
   door. No tool proposes one: it would offer Barlow 1.422, whose figures do not line up.
 - Download each file from its address in the list, never from the fonts of a machine, into
   a new, empty folder; then change the list, the files and the block of `../REUSE.toml`.
+- `fonts/fonts.css` names the files, so a new name of one turns its test red, and is a line of
+  `CHANGELOG.md`, as `README.md` promises. The width and the heights of its substitute are measured
+  again, and so are the two numbers of `TestAPageDrawsWithEachFile`.
 - A red SHA-256 means that the file is not the one of the list: take the file from its
   origin again. Changing the hash to make the test green hides the fault from every check
   but the one against the origin.
@@ -170,6 +221,13 @@ git fetch --prune origin &&
   the task, never `go test` by hand: Go keeps the result of a test and does not see the
   files outside the module, so it answers `(cached)` to a new font in `../monados/`. The
   task runs with `-count=1`.
+- **Two open a page in the pinned browser** (`.ai-docs/code/internal/browser.md`), with a copy of this
+  folder beside it. They take the link and the code from `README.md`, and run the code as a module, as
+  it says. One wants it to go on, then draws an `&` with each face: its width and its right edge
+  differ in all 24 files, so a missing file, a wrong address and the file of another font are each red
+  (tried on the four). The other wants it to stop, with one face at a time out of the sheet, and then
+  with files that hold no font: a missing one would prove nothing, since the browser package turns it
+  into an error by itself.
 - They need `git`, and a checkout: outside a repository they fail. A linked worktree and one
   of a bare repository both work.
 - When the guard is red, take the file out before the push. If a commit of the branch holds
