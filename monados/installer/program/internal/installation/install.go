@@ -22,7 +22,7 @@ import (
 const (
 	ageKeygen       = "age-keygen"
 	eraseWord       = "erase"
-	gibibyte        = 1 << 30
+	gigabyte        = 1_000_000_000
 	logFile         = 0o600
 	mebibyte        = 1 << 20
 	outputFlag      = "--output"
@@ -62,7 +62,7 @@ const notMountedFormat = `%w %s: the password and the key would stay on the root
 which the first boot erases`
 
 const tooSmallFormat = `%w: %s.
-This host needs %d GiB for its system, /boot and the swap file, which takes twice
+This host needs %d GB for its system, /boot and the swap file, which takes twice
 the RAM with hibernation. %s`
 
 const chooseAgainFormat = `To choose other disks, remove this file:
@@ -161,7 +161,7 @@ func (todo *job) checkRoom(ctx context.Context) error {
 	}
 
 	return fmt.Errorf(
-		tooSmallFormat, errTooSmall, disk, (needed+gibibyte-1)/gibibyte, todo.chooseAgain(),
+		tooSmallFormat, errTooSmall, disk, (needed+gigabyte-1)/gigabyte, todo.chooseAgain(),
 	)
 }
 

@@ -203,12 +203,12 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 
 How it reads the machine:
 
-- The type of a disk, from `lsblk`: transport `nvme` is `nvme`, another rotating one
-  `hdd`, the rest `ssd`. The stick is not listed.
+- The type of a disk, from `lsblk`: `nvme` by its transport, `hdd` when it rotates, else
+  `ssd`. The stick is not listed.
 - The battery: a `Battery` in `/sys/class/power_supply` whose `scope` is not `Device`.
-- A disk is a name in `/dev/disk/by-id` that no other disk here claims (`udevadm info`),
-  the serial's first: `ata-`, `nvme-`, `mmc-` (ADR 0109). The menu shows it, what the
-  disk holds, and the disks left out. Never the maker's number or `lvm-pv-uuid-`,
+- A disk is a name in `/dev/disk/by-id` that no other here claims (`udevadm`),
+  the serial's first: `ata-`, `nvme-`, `mmc-` (ADR 0109). The menu shows it, its place
+  (`ID_PATH`), what the disk holds, and the disks left out. Never the maker's number or `lvm-pv-uuid-`,
   which the format erases.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
