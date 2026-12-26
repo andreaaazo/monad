@@ -72,6 +72,7 @@ MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
 NOTHING = "No bootable option or device was found"
 OTHER = "nvme-QEMU_NVMe_Ctrl_other_1"
 PORT = 2222
+PRIVATE_FACTS = r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|10\.0\.2\.\d+|\"serial\""
 QUICK = "QEMU NVMe Ctrl, 42 GB, NVMe SSD, nvme-QEMU_NVMe_Ctrl_quick_1"
 REFUSED = r'"monadOS" from (?:(?!BdsDxe).)*Access Denied'
 SECOND = "/persist/second"
@@ -80,6 +81,10 @@ SLOW = "QEMU HARDDISK"
 STICK = "Not in this list: the stick of this ISO"
 STATUS = "sudo sbctl status | grep --count 'Secure Boot:.*Enabled'"
 SWITCH = "SecureBootEnable"
+TRUSTING = (
+    *("-o", "StrictHostKeyChecking=no"),
+    *("-o", "UserKnownHostsFile=/dev/null"),
+)
 SYSTEM = f"path:.#nixosConfigurations.{HOST}.config.system.build.toplevel"
 UNPLUGGED = "This one stopped answering"
 USB = "QEMU_QEMU_HARDDISK"
@@ -779,6 +784,7 @@ def enter_server(
     installed: QemuMachine,
     paths: dict[str, str],
     served: dict[str, str],
+    then: Callable[..., None] | None = None,
 ) -> None:
     installed.start()
     try:
@@ -786,21 +792,61 @@ def enter_server(
         for run, wanted in served.items():
             found = enter_pair(paths["ssh"], installer.state_dir / "key", run)
             differ(found, wanted)
+        if then:
+            then(installer, installed, paths)
     finally:
         installed.crash()
 
 
-def enter_pair(ssh: str, key: Path, run: str) -> str:
+def follow_last_screen(
+    installer: QemuMachine, installed: QemuMachine, paths: dict[str, str]
+) -> None:
+    said = installer.get_console_log()
+    key = installer.state_dir / "key"
+    entered = enter_pair(paths["ssh"], key, "-tt", "exit\n").splitlines()
+    differ(entered[0].partition(",")[0], "disks: whole")
+    source = re.findall(r"scp -r alice@ADDRESS:(\S+) hosts/\s", said)[-1]
+    bring_files(paths["ssh"], key, source)
+
+    facts = r"identity of pair: (SHA256:\S{43})\s+network card \S+: (MAC \S+)"
+    shown = installed.get_console_log()
+    told = (*re.findall(facts, said)[-1], ": 10.0.2.15")
+    differ([fact for fact in told if fact not in shown], [])
+
+
+def bring_files(ssh: str, key: Path, source: str) -> None:
+    hosts = key.with_name("hosts")
+    hosts.mkdir()
+    for _ in range(2):
+        subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+            (
+                *(str(Path(ssh).with_name("scp")), *TRUSTING),
+                *("-i", str(key), "-P", str(PORT)),
+                *("-r", f"alice@127.0.0.1:{source}", f"{hosts}/"),
+            ),
+            check=True,
+        )
+    files = {
+        str(file.relative_to(hosts)): file.read_text()
+        for file in hosts.rglob("*")
+        if file.is_file()
+    }
+    names = ("facter.json", "host.nix", "key.pub")
+    differ(sorted(files), [f"pair/{name}" for name in names])
+    told = re.findall(PRIVATE_FACTS, "\n".join(files.values()), re.IGNORECASE)
+    differ(told, [])
+
+
+def enter_pair(ssh: str, key: Path, run: str, typed: str = "") -> str:
     end = time.monotonic() + QUESTION.total_seconds()
     while True:
         done = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
             (
                 *(ssh, "-i", str(key), "-p", str(PORT)),
-                *("-o", "StrictHostKeyChecking=no"),
-                *("-o", "UserKnownHostsFile=/dev/null"),
-                *("alice@127.0.0.1", run),
+                *(*TRUSTING, "alice@127.0.0.1", run),
             ),
             check=False,
+            input=typed,
             stdout=subprocess.PIPE,
             text=True,
         )
@@ -843,7 +889,7 @@ def install_servers(
     check_pair(machine, install_pair(machine))
     machine.shutdown()
     installed = make_server(machine, create_machine, paths)
-    enter_server(machine, installed, paths, SERVED)
+    enter_server(machine, installed, paths, SERVED, follow_last_screen)
 
 
 def written(machine: QemuMachine, disk: str) -> int:

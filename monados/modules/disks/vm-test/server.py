@@ -49,6 +49,7 @@ WAIT = dt.timedelta(minutes=5)
 PROMPT = dt.timedelta(minutes=2)
 QUERY = "Starting password query on /dev/ttyS0"
 STATUS = "runuser --user nobody -- monad-disks status"
+ENTER = "echo exit | script --quiet --command 'login -f root' /dev/null"
 WAITING = "monad-disks: waiting up to 90 seconds for"
 RETURN = "monad-disks-return.service"
 STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
@@ -247,6 +248,13 @@ def answers(machine: QemuMachine, expected: int, *lines: str) -> None:
     code, said = machine.execute(STATUS)
     if code != expected or not all(line in said for line in lines):
         message = f"status exits {code}, not {expected} with {lines}: {said}"
+        raise AssertionError(message)
+
+
+def greets(machine: QemuMachine, told: str) -> None:
+    said = machine.succeed(ENTER).replace("\r", "")
+    if told not in said or said.count("whole") != told.count("whole"):
+        message = f"who enters reads {said!r}, not {told!r}"
         raise AssertionError(message)
 
 
@@ -1173,6 +1181,8 @@ def miss_a_disk(machine: QemuMachine) -> None:
         "large: not whole\n  nothing changes on these files",
         "\n  never mount them by hand with the option degraded",
     )
+    _, large, rest = machine.execute(STATUS)[1].partition("large: not whole\n")
+    greets(machine, large + rest)
     machine.wait_until_succeeds("test -e /dev/mapper/large-1", timeout=WAIT)
     machine.succeed(
         f"mount -o degraded,subvol=@large /dev/mapper/large-1 {LARGE}"
@@ -1221,6 +1231,9 @@ def scrubbed(
 
     boot_whole(machine)
     answers(machine, UNSCRUBBED, *(never(unit) for unit in units))
+    greets(
+        machine, "\ndisks: whole, but not all read in the last 35 days: run "
+    )
     machine.succeed("date --set='+40 days'")
     machine.wait_until_succeeds(STATUS, timeout=WAIT)
     machine.shutdown()
@@ -1229,6 +1242,7 @@ def scrubbed(
     boot_whole(machine)
     machine.succeed(*(start(unit) for unit in units))
     answers(machine, 0, *(f"by {unit}" for unit in units))
+    greets(machine, "\ndisks: whole\n")
     machine.succeed(
         f"systemd-analyze security --threshold=50 {CHECKS['system']}"
     )

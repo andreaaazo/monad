@@ -215,7 +215,7 @@ Disks not seen: this USB stick has no driver for PCI card 1000:0097, 8086:9a0b
 			facts *machine.Facts,
 		) {
 			facts.Processor = machine.Processor{Maker: "CentaurHauls", Name: "VIA Nano", Threads: 1}
-			facts.Memory, facts.Wired, facts.Disks = 5<<29, 0, here[3:]
+			facts.Memory, facts.Wired, facts.Disks = 5<<29, nil, here[3:]
 			facts.DiskCards = []string{"1000:0097", "8086:9a0b"}
 			facts.WiredCards = []string{"8086:15f3"}
 		},
@@ -226,7 +226,7 @@ Disks not seen: this USB stick has no driver for PCI card 1000:0097, 8086:9a0b
 			facts.Processor = machine.Processor{Maker: "GenuineIntel", Name: "Intel N", Threads: 1}
 		},
 		"\n- a network card for a cable: there is none": func(facts *machine.Facts) {
-			facts.Wired = 0
+			facts.Wired = nil
 		},
 	} {
 		for _, current := range []any{nil, map[string]any{"alone": true}} {
@@ -299,7 +299,7 @@ func askServer(t *testing.T, human *person, disks []machine.Disk, current any) a
 
 func ready(disks []machine.Disk) *machine.Facts {
 	return &machine.Facts{
-		Disks: disks, Memory: 5<<29 + 1, Wired: 1,
+		Disks: disks, Memory: 5<<29 + 1, Wired: []string{"eno1"},
 		Processor: machine.Processor{Maker: "AuthenticAMD", Name: "AMD Ryzen", Threads: 2},
 	}
 }

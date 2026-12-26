@@ -75,7 +75,7 @@ One layout for all, decided by the user.
 - `benchmark/` measures what the settings gain: `machines.nix` is a NixOS test, listed
   in `flake-modules/benchmarks.nix`, and `measures.py` what is measured
   (`claude_docs/code/benchmarks.md`).
-- The descriptions of the options become `docs/options.md` (`claude_docs/code/docs.md`).
+- What a slice says to who enters a server: `claude_docs/code/modules/login.md`.
 
 ## The switch
 

@@ -122,6 +122,21 @@ def expect(name: str, found: object, expected: object) -> None:
         raise AssertionError(message)
 
 
+def printed_by_ssh(
+    other: QemuMachine,
+    source: str,
+    account: str,
+    command: str = "echo in",
+    key: str = "/etc/key",
+) -> list[str]:
+    _, printed = other.execute(
+        f"ssh {QUIET} -i {key} -b {source} {account} {command!r} 2>&1"
+    )
+    return [
+        line for line in printed.splitlines() if "Permanently added" not in line
+    ]
+
+
 def ssh(
     other: QemuMachine,
     source: str,
@@ -129,13 +144,7 @@ def ssh(
     command: str = "echo in",
     key: str = "/etc/key",
 ) -> str:
-    _, printed = other.execute(
-        f"ssh {QUIET} -i {key} -b {source} {account} {command!r} 2>&1"
-    )
-    lines = [
-        line for line in printed.splitlines() if "Permanently added" not in line
-    ]
-    return lines[-1] if lines else ""
+    return "".join(printed_by_ssh(other, source, account, command, key)[-1:])
 
 
 def install(server: QemuMachine, person: str) -> str:
@@ -167,6 +176,41 @@ def expect_the_same_machine(
         f"ssh-keyscan {address} 2>/dev/null | ssh-keygen -l -f -"
     )
     expect("the identity", shown.split()[1], identity)
+
+
+def expect_on_the_screen(
+    server: QemuMachine, here: Sequence[str], identity: str
+) -> None:
+    lines = [
+        "The first time, answer yes to ssh only if it shows this identity:",
+        identity,
+    ]
+    for card in map("eth{}".format, range(4)):
+        mac = server.succeed(f"cat /sys/class/net/{card}/address").strip()
+        kept = "for the router to keep its address."
+        lines.append(f"Network card {card}: MAC {mac}, {kept}")
+    server.wait_until_tty_matches(
+        "1", re.escape(f"eth1: {' '.join(here)}") + r"\s", WAIT
+    )
+    shown = server.get_tty_text("1").rpartition("Other machines reach")[2]
+    found = [
+        line.strip()
+        for line in shown.splitlines()
+        if line.startswith(("The first", "SHA256:", "Network"))
+    ]
+    expect("on the screen", found, lines)
+
+    drawn_again = "/run/agetty.reload"
+    server.succeed(
+        f"touch --date=@0 {drawn_again}",
+        "systemctl restart sshd.service",
+        f"test $(stat --format=%Y {drawn_again}) -gt 0",
+    )
+    server.succeed("ip link add name dummy0 type dummy", "udevadm settle")
+    written = server.succeed("ls /run/issue.d").split()
+    server.succeed("ip link delete dummy0")
+    cards = [f"network-eth{card}.issue" for card in range(4)]
+    expect("written for the screen", written, ["identity.issue", *cards])
 
 
 def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
@@ -288,12 +332,16 @@ def expect_refusals(clients: Clients, server: str) -> None:
     for name, refused, key in (
         ("root", "root", "/etc/key"),
         ("another person", "bob", "/etc/key"),
-        ("the key in the home", person, "/root/another"),
         ("a password", person, "/dev/null"),
     ):
         answer = ssh(other, clients.stranger, f"{refused}@{server}", key=key)
         expected = f"{refused}@{server}: Permission denied (publickey)."
         expect(name, answer, expected)
+
+    account = f"{person}@{server}"
+    told = printed_by_ssh(other, clients.stranger, account, key="/root/another")
+    denied = f"{account}: Permission denied (publickey)."
+    expect("all that the key in the home reads", told, [denied])
 
 
 def expect_one_door(
@@ -437,6 +485,7 @@ def main(server: QemuMachine, clients: Clients) -> None:
     server.wait_for_unit("multi-user.target", timeout=WAIT)
     here = addresses_of(server)
     expect_the_same_machine(server, other, here[0], identity)
+    expect_on_the_screen(server, here, identity)
 
     expect_only_the_cables(server, clients, here)
     expect_nothing_back_to_a_liar(server, clients)

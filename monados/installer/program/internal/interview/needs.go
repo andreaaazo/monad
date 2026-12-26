@@ -41,7 +41,7 @@ func (interview *Interview) lacks() error {
 	if len(disks) == 0 {
 		lines = append(lines, "a disk of 40 GB or more: there is none"+leftOut)
 	}
-	if facts.Wired == 0 {
+	if len(facts.Wired) == 0 {
 		found := "there is none"
 		if len(facts.WiredCards) > 0 {
 			found = undriven(facts.WiredCards)

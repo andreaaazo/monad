@@ -35,6 +35,7 @@ const (
 	gnupgProgram    = "gpg"
 	grubKey         = "grub.pub"
 	keyLoader       = "loadkeys"
+	keyMaker        = "ssh-keygen"
 	wholeHash       = `^\$y\$[./A-Za-z0-9]+\$[./A-Za-z0-9]{0,86}\$[./A-Za-z0-9]{43}\n$`
 )
 
@@ -363,7 +364,7 @@ func (installation *Installation) openRepository() (*os.Root, error) {
 func (todo *job) sayNext(context.Context) error {
 	if todo.plan.Server != nil {
 		return todo.person.Say(
-			fmt.Sprintf(nextServerFormat, todo.plan.Log, todo.plan.Repository),
+			fmt.Sprintf(nextServerFormat, todo.plan.Log, todo.reach()),
 		)
 	}
 

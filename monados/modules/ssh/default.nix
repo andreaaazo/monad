@@ -8,5 +8,6 @@
     ./limits.nix
     ./login.nix
     ./options.nix
+    ./screen.nix
   ];
 }

@@ -13,6 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | schema: the switch, the keys of the person, where the key of the machine is |
 | `login.nix` | who enters: the person of `monad.users`, by key alone |
 | `identity.nix` | the key of the machine, and its check before a switch |
+| `screen.nix` | what its own screen shows: `claude_docs/code/modules/login.md` |
 | `limits.nix` | how many connections still logging in one source may hold, and what a source is |
 | `key.nix`, `key-test.nix` | the check and what it says; its test, with no virtual machine |
 | `tests.nix` | unit tests: what the types and the assertions refuse, and every value |
@@ -33,8 +34,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   private key, which would enter a public repository.
 - That type has no empty value (`emptyValue = { }`), or a person who leaves `sshKeys` out
   would have none in silence, where every field of a person is stated.
-- systemd opens sockets of its own for SSH, a local one on every machine and one on vsock in a
-  virtual one: `systemd-ssh-generator` is masked, so one door has one set of rules.
+- systemd opens sockets of its own for SSH, one on vsock in a virtual machine:
+  `systemd-ssh-generator` is masked, so one door has one set of rules.
 - The port opens in the firewall by the default of `services.openssh`. Who gets an answer there is
   of `monad.network.clients` (`claude_docs/code/modules/network/clients.md`), so it asserts
   `monad.network`.
@@ -76,7 +77,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Neither a server nor the installer makes the key of the machine yet, or copies it off.
+- Nothing copies the key of the machine off it.
 - Three sources of four connections reach the ten: not tried.
 - `NIXOS_NO_CHECK=1` skips the check, as every one of `system.preSwitchChecks`.
 - Not tested: real hardware, the mask on vsock, a client other than OpenSSH.

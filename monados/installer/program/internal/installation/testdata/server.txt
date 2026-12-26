@@ -79,9 +79,22 @@ time: every 30 seconds a line says how far the part is.
 The firmware now holds the keys of this machine. If its settings show Secure Boot off,
 turn it on.
 
-Done. Take out the USB stick of this ISO, leave the one of the key in the server, and run:
-reboot
-The server then starts by itself each time, with nobody there. You enter from your own
-computer, with your SSH key.
-The log of this installation is kept at /persist/installer.log.
-The files of this host are in /persist/monad.
+Done. The log of this installation is kept at /persist/installer.log.
+
+Before you turn it off, take a photo of this. Your own computer needs it, once the server is on:
+  identity of trial: SHA256:abcdefghijklmnopqrstuvwxyz+/0123456789ABCDE
+  network card eno1: MAC 52:54:00:12:34:56
+  network card eno2: MAC 52:54:00:12:34:57
+1. Find the address of trial: its screen shows it, and so does your router, beside that MAC.
+2. Run: ssh alice@ADDRESS
+   Answer yes only if it shows the identity above. If it warns that the identification has
+   changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
+3. In your copy of https://github.com/alice/digit, on a new branch, run in monados/:
+     scp -r alice@ADDRESS:/persist/monad/monados/hosts/trial hosts/
+     git add hosts/trial
+     task secrets:check
+   When trial reads a secret, the last one says what to run next. Then commit, and open a pull
+   request. Until it is in the branch stable, no update of trial works.
+
+Take out the USB stick of this ISO, leave the one of the key in the server, and run: reboot
+The server then starts by itself each time, with nobody there.

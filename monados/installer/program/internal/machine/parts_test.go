@@ -26,7 +26,11 @@ func TestReadKnowsThePartsOfTheMachine(t *testing.T) {
 		DiskCards:  []string{"1000:0097", "8086:9a0b", "1095:3132"},
 		WiredCards: []string{"8086:15f3"},
 		Memory:     3957764 << 10,
-		Wired:      3,
+		Wired: []string{
+			"eno1: MAC 52:54:00:12:34:56",
+			"eno2: MAC 52:54:00:12:34:57",
+			"eno3: MAC 52:54:00:12:34:58",
+		},
 	}
 	if readErr != nil || !reflect.DeepEqual(facts, want) {
 		t.Errorf("Read() = %+v, %v, want %+v", facts, readErr, want)
@@ -43,6 +47,9 @@ func TestReadFailsOnAPartItCannotRead(t *testing.T) {
 		"read the memory: open it: ":                {"proc/meminfo": folder},
 		"read the memory: decode it: ":              {"proc/meminfo": {Data: []byte("4 GB")}},
 		"look for the network cards: read a card: ": {"sys/class/net/eno1/type": folder},
+		"look for the network cards: read a card: read sys/class/net/eno2/address: ": {
+			"sys/class/net/eno2/address": folder,
+		},
 		noDriver: {cards + "0000:03:00.0/vendor": folder},
 	} {
 		_, readErr := Read(t.Context(), programs{listing: "{}"}, tower(changed), isoLabel)
@@ -96,15 +103,20 @@ func tower(changed map[string]*fstest.MapFile) fs.FS {
 		"sys/class/net/lo/type":            "772\n",
 		"sys/class/net/docker0/type":       "1\n",
 		"sys/class/net/eno1/type":          "1\n",
+		"sys/class/net/eno1/address":       "52:54:00:12:34:56\n",
 		"sys/class/net/eno1/device/x":      "",
 		"sys/class/net/eno2/type":          "1\n",
+		"sys/class/net/eno2/address":       "52:54:00:12:34:57\n",
 		"sys/class/net/eno2/device/x":      "",
 		"sys/class/net/eno3/type":          "1\n",
+		"sys/class/net/eno3/address":       "52:54:00:12:34:58\n",
 		"sys/class/net/eno3/device/x":      "",
 		"sys/class/net/wlan0/type":         "1\n",
+		"sys/class/net/wlan0/address":      "52:54:00:12:34:59\n",
 		"sys/class/net/wlan0/device/x":     "",
 		"sys/class/net/wlan0/phy80211/x":   "",
 		"sys/class/net/wwan0/type":         "65534\n",
+		"sys/class/net/wwan0/address":      "\n",
 		"sys/class/net/wwan0/device/x":     "",
 		cards + "0000:00:17.0/driver/bind": "",
 	} {

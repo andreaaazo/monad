@@ -73,7 +73,7 @@ It begins again from the first question, and what the disks held is lost.`
 
 	leftHalf = `the log is kept on the disk
 trial is installed and starts, but one of its disks was left out.
-Take out the USB stick of this ISO, leave the one of the key in the server, and run: poweroff
+` + reached + takeOut + `poweroff
 Check the cable of that disk, then start the server: it takes the disk back, and goes on with
 the copy, by itself. If the disk stops again, replace it. Until the copy is whole, if another
 disk dies, all may be lost.`
@@ -91,12 +91,30 @@ is whole, if one of the two disks dies, all may be lost.`
 	askedErase = "\nType erase to go on"
 
 	nextOfServer = `
-Done. Take out the USB stick of this ISO, leave the one of the key in the server, and run:
-reboot
-The server then starts by itself each time, with nobody there. You enter from your own
-computer, with your SSH key.
-The log of this installation is kept at /persist/installer.log.
-The files of this host are in /persist/monad.`
+Done. The log of this installation is kept at /persist/installer.log.
+` + reached + takeOut + `reboot
+The server then starts by itself each time, with nobody there.`
+
+	identity = "SHA256:abcdefghijklmnopqrstuvwxyz+/0123456789ABCDE"
+	takeOut  = "Take out the USB stick of this ISO, " +
+		"leave the one of the key in the server, and run: "
+	reached = `
+Before you turn it off, take a photo of this. Your own computer needs it, once the server is on:
+  identity of trial: ` + identity + `
+  network card eno1: MAC 52:54:00:12:34:56
+  network card eno2: MAC 52:54:00:12:34:57
+1. Find the address of trial: its screen shows it, and so does your router, beside that MAC.
+2. Run: ssh alice@ADDRESS
+   Answer yes only if it shows the identity above. If it warns that the identification has
+   changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
+3. In your copy of https://github.com/alice/digit, on a new branch, run in monados/:
+     scp -r alice@ADDRESS:/persist/monad/monados/hosts/trial hosts/
+     git add hosts/trial
+     task secrets:check
+   When trial reads a secret, the last one says what to run next. Then commit, and open a pull
+   request. Until it is in the branch stable, no update of trial works.
+
+`
 
 	leftKeyOnStick = `
 The key was being written on the USB stick: what the stick held may be lost.
@@ -104,7 +122,7 @@ The disks of the server are whole. Once the cause is gone, run again: installer 
 
 	leftServerWhole = `
 trial is installed, and starts from its disks.
-Take out the USB stick of this ISO, leave the one of the key in the server, and run: reboot`
+` + reached + takeOut + `reboot`
 )
 
 func TestInstallOfAServerWritesTheStickBeforeItErasesADisk(t *testing.T) {
@@ -123,6 +141,7 @@ func TestInstallOfAServerWritesTheStickBeforeItErasesADisk(t *testing.T) {
 		"age-keygen -pq --output " + tried.paths.Target + "/persist/keys/age.txt",
 		"age-keygen -y " + tried.paths.Target + "/persist/keys/age.txt",
 		"ssh-keygen -q -t ed25519 -N  -C  -f " + key,
+		"ssh-keygen -l -f " + key,
 	}
 	from := slices.Index(tried.fake.ran, wanted[0])
 	if tried.failure != nil || from < 0 ||
@@ -136,6 +155,23 @@ func TestInstallOfAServerWritesTheStickBeforeItErasesADisk(t *testing.T) {
 	}
 	if len(tried.fake.key) != 4096 || strings.Count(tried.fake.key, "\x00") > 100 {
 		t.Errorf("the key has %d bytes, and is no random one", len(tried.fake.key))
+	}
+}
+
+func TestInstallOfAServerStopsWithoutAnIdentityToCompare(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range []string{
+		"", "256 MD5:00:11 no comment (ED25519)\n", "256 " + identity[:49] + " (ED25519)\n",
+	} {
+		tried := serve(t, func(tried *attempt) {
+			tried.fake.answers["ssh-keygen -l"] = shown
+		})
+		failure := fmt.Sprint(tried.failure)
+		if !strings.Contains(failure, "ssh-keygen shows no identity of it") ||
+			!strings.HasSuffix(failure, tried.erasedServer()) {
+			t.Errorf("Install() = %q when ssh-keygen shows %q", failure, shown)
+		}
 	}
 }
 
@@ -823,6 +859,14 @@ func arrayFiles(position int, told string) fstest.MapFS {
 	return files
 }
 
+func wiredCards() fstest.MapFS {
+	return filesOf(map[string]string{
+		"sys/class/net/eno1/address": "52:54:00:12:34:56\n", "sys/class/net/eno1/type": "1\n",
+		"sys/class/net/eno2/address": "52:54:00:12:34:57\n", "sys/class/net/eno2/type": "1\n",
+		"sys/class/net/eno1/device/any": "", "sys/class/net/eno2/device/any": "",
+	})
+}
+
 func (tried *attempt) leftOfServer(stopped string) (left string, rest []string) {
 	switch {
 	case !tried.ranOne("sfdisk "):
@@ -918,6 +962,7 @@ func (tried *attempt) becomeServer(t *testing.T) {
 	partner, copied := "/dev/disk/by-id/ata-SDA", uint64(884172)
 	decided.Disks = []string{"/dev/disk/by-id/nvme-Fast_1", partner}
 	decided.MainDisk, decided.Reserved = "", 0
+	decided.Origin = "https://github.com/alice/digit.git"
 	decided.Server = &server{
 		Arrays:   []string{"/dev/md/fast", "/dev/md/system"},
 		Identity: "/persist/keys/ssh_host_ed25519_key",
@@ -956,6 +1001,8 @@ func (tried *attempt) becomeServer(t *testing.T) {
 		tried.fake.answers[program] = ""
 	}
 	tried.fake.answers["blkid"] = "/dev/sdb1\n"
+	tried.fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
+	maps.Copy(tried.system(t), wiredCards())
 	tried.human.types = tried.typed
 	tried.human.chooses = func(question string, options []string) int {
 		tried.human.said = append(tried.human.said, question+strings.Join(options, "\n"))

@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -57,15 +58,28 @@ Formatting the disks. Some parts are written to their last byte, which takes mos
 time: every 30 seconds a line says how far the part is.`
 
 const nextServerFormat = `
-Done. Take out the USB stick of this ISO, leave the one of the key in the server, and run:
-reboot
-The server then starts by itself each time, with nobody there. You enter from your own
-computer, with your SSH key.
-The log of this installation is kept at %s.
-The files of this host are in %s.`
+Done. The log of this installation is kept at %s.
+%sTake out the USB stick of this ISO, leave the one of the key in the server, and run: reboot
+The server then starts by itself each time, with nobody there.`
+
+const reachFormat = `
+Before you turn it off, take a photo of this. Your own computer needs it, once the server is on:
+  identity of %[1]s: %[2]s
+%[3]s1. Find the address of %[1]s: its screen shows it, and so does your router, beside that MAC.
+2. Run: ssh %[4]s@ADDRESS
+   Answer yes only if it shows the identity above. If it warns that the identification has
+   changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
+3. In your copy of %[5]s, on a new branch, run in monados/:
+     scp -r %[4]s@ADDRESS:%[6]s hosts/
+     git add hosts/%[1]s
+     task secrets:check
+   When %[1]s reads a secret, the last one says what to run next. Then commit, and open a pull
+   request. Until it is in the branch stable, no update of %[1]s works.
+
+`
 
 const halfServerFormat = `%s is installed and starts, but one of its disks was left out.
-Take out the USB stick of this ISO, leave the one of the key in the server, and run: poweroff
+%sTake out the USB stick of this ISO, leave the one of the key in the server, and run: poweroff
 Check the cable of that disk, then start the server: it takes the disk back, and goes on with
 the copy, by itself. If the disk stops again, replace it. Until the copy is whole, if another
 disk dies, all may be lost.`
@@ -80,9 +94,10 @@ Check the cables of its disks, then run again: installer install %[1]s
 It begins again, and erases the disks. If this happens again, one of them is broken: replace it.`
 
 const wholeServerFormat = `%s is installed, and starts from its disks.
-Take out the USB stick of this ISO, leave the one of the key in the server, and run: reboot`
+%sTake out the USB stick of this ISO, leave the one of the key in the server, and run: reboot`
 
 var (
+	errNoIdentity  = errors.New("ssh-keygen shows no identity of it")
 	errNoKeyboard  = errors.New("there is no keyboard with this name")
 	errSmallSystem = errors.New("the system is larger than its part of the disks")
 	errShared      = errors.New(
@@ -199,6 +214,19 @@ func (todo *job) copyHost(context.Context) error {
 	return todo.giveRepository(target)
 }
 
+func (todo *job) reach() string {
+	cards := make([]string, 0, len(todo.facts.Wired))
+	for _, card := range todo.facts.Wired {
+		cards = append(cards, "  network card "+card+"\n")
+	}
+
+	return fmt.Sprintf(
+		reachFormat, todo.host, todo.identity, strings.Join(cards, ""), todo.plan.Name,
+		strings.TrimSuffix(todo.plan.Origin, ".git"),
+		path.Join(todo.plan.Repository, hostsFolder, todo.host),
+	)
+}
+
 func (todo *job) readEnds(ctx context.Context) error {
 	arguments := make([]string, 0, len(todo.plan.Disks)+1)
 	arguments = append(arguments, todo.plan.Disks...)
@@ -212,9 +240,23 @@ func (todo *job) readEnds(ctx context.Context) error {
 func (todo *job) writeIdentity(ctx context.Context) error {
 	key := filepath.Join(todo.paths.Target, todo.plan.Server.Identity)
 
-	return todo.programs.Run(
-		ctx, "ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", key,
+	makeErr := todo.programs.Run(
+		ctx, keyMaker, "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", key,
 	)
+	if makeErr != nil {
+		return makeErr
+	}
+
+	shown, showErr := todo.programs.Read(ctx, "", keyMaker, "-l", "-f", key)
+	if showErr != nil {
+		return showErr
+	}
+	todo.identity = regexp.MustCompile(`SHA256:[A-Za-z0-9+/]{43}`).FindString(string(shown))
+	if todo.identity == "" {
+		return errNoIdentity
+	}
+
+	return nil
 }
 
 func number(name string, disk *machine.Disk) string {

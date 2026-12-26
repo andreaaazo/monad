@@ -37,7 +37,7 @@ func (facts *Facts) readParts(root fs.FS) error {
 	if memoryErr := facts.readMemory(root); memoryErr != nil {
 		return fmt.Errorf("read the memory: %w", memoryErr)
 	}
-	if wiredErr := facts.countWired(root); wiredErr != nil {
+	if wiredErr := facts.findWired(root); wiredErr != nil {
 		return fmt.Errorf("look for the network cards: %w", wiredErr)
 	}
 	if undrivenErr := facts.findUndriven(root); undrivenErr != nil {
@@ -69,7 +69,7 @@ func (facts *Facts) addCard(root fs.FS, folder string) error {
 	return nil
 }
 
-func (facts *Facts) countWired(root fs.FS) error {
+func (facts *Facts) findWired(root fs.FS) error {
 	cards, globErr := fs.Glob(root, "sys/class/net/*/device")
 	if globErr != nil {
 		return fmt.Errorf("list them: %w", globErr)
@@ -77,16 +77,19 @@ func (facts *Facts) countWired(root fs.FS) error {
 
 	for _, card := range cards {
 		folder := path.Dir(card)
-		kind, kindErr := fs.ReadFile(root, folder+"/type")
-		if kindErr != nil {
-			return fmt.Errorf(cardFormat, kindErr)
-		}
 		isRadio, radioErr := exists(root, folder+"/phy80211")
 		if radioErr != nil {
 			return radioErr
 		}
+		kind, kindErr := fs.ReadFile(root, folder+"/type")
+		address, addressErr := fs.ReadFile(root, folder+"/address")
+		if readErr := errors.Join(kindErr, addressErr); readErr != nil {
+			return fmt.Errorf(cardFormat, readErr)
+		}
 		if strings.TrimSpace(string(kind)) == ethernet && !isRadio {
-			facts.Wired++
+			facts.Wired = append(
+				facts.Wired, path.Base(folder)+": MAC "+strings.TrimSpace(string(address)),
+			)
 		}
 	}
 

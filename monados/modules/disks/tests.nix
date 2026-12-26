@@ -1363,6 +1363,54 @@ in
     expectedError.msg = "monad.disks.startPartitions' is read-only";
   };
 
+  testShowsTheDisksOfAServerToWhoEnters =
+    let
+      session =
+        built: service: built.config.security.pam.services.${service}.rules.session;
+      services = lib.genAttrs [
+        "login"
+        "sshd"
+      ];
+      greeting = (alone.pkgs.callPackage ./greeting.nix { monad-disks = null; }).text;
+    in
+    {
+      expr = {
+        server = services (
+          service:
+          let
+            inherit (session alone service) monad-disks motd;
+          in
+          {
+            inherit (monad-disks) control;
+            after = monad-disks.order - motd.order;
+            module = baseNameOf monad-disks.modulePath;
+            program = baseNameOf (lib.last monad-disks.args);
+            words = lib.init monad-disks.args;
+          }
+        );
+        workstation = session (machine { }) "login" ? monad-disks;
+        asks = lib.hasInfix "hear /run/current-system/sw/bin/monad-boot stays" greeting;
+        inherits = lib.hasInfix ":$PATH" greeting;
+      };
+      expected = {
+        server = services (_: {
+          control = "optional";
+          after = 20;
+          module = "pam_exec.so";
+          program = "monad-disks-greeting";
+          words = [
+            "quiet"
+            "quiet_log"
+            "stdout"
+            "type=open_session"
+          ];
+        });
+        workstation = false;
+        asks = true;
+        inherits = false;
+      };
+    };
+
   testKeepsADeadDiskOfTheDataReadyForSystemd = {
     expr =
       lib.all

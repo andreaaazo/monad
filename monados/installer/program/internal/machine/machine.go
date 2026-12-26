@@ -74,8 +74,8 @@ type Facts struct {
 	Unnamed    []Disk
 	DiskCards  []string
 	WiredCards []string
+	Wired      []string
 	Memory     uint64
-	Wired      int
 	Battery    bool
 }
 

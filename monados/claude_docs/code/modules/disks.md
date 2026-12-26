@@ -37,6 +37,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `server.nix`, `arrays.nix` | `disks/server.md`: the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab, `layout.json`, the monthly scrubs and checks |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
+| `login.nix`, `greeting.nix`, `greeting-test.nix` | the state of a server's disks, to who enters: `claude_docs/code/modules/login.md` |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
 | `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |

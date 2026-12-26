@@ -118,6 +118,7 @@ type job struct {
 	host       string
 	system     string
 	user       string
+	identity   string
 	microsoft  []byte
 	opened     [][]string
 	password   []byte

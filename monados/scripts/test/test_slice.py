@@ -21,18 +21,18 @@ TESTS = [
 ]
 
 
-def called(code: ast.AST) -> set[str]:
+def named(code: ast.AST) -> set[str]:
     return {
-        call.func.id
-        for call in ast.walk(code)
-        if isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+        name.id
+        for name in ast.walk(code)
+        if isinstance(name, ast.Name) and isinstance(name.ctx, ast.Load)
     }
 
 
 def unrun(file: Path) -> set[str]:
     code = ast.parse(file.read_text(encoding="utf-8")).body
     steps = {
-        step.name: called(step)
+        step.name: named(step)
         for step in code
         if isinstance(step, ast.FunctionDef)
     }
@@ -40,7 +40,7 @@ def unrun(file: Path) -> set[str]:
         name
         for test in file.parent.glob("*.nix")
         for name in CALL.findall(test.read_text(encoding="utf-8"))
-    }.union(*(called(it) for it in code if not isinstance(it, ast.FunctionDef)))
+    }.union(*(named(it) for it in code if not isinstance(it, ast.FunctionDef)))
     left = set(steps)
     while found := asked & left:
         left -= found

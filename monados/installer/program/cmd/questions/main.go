@@ -130,6 +130,6 @@ func facts() *machine.Facts {
 		},
 		Memory:    memory,
 		Processor: machine.Processor{Maker: "GenuineIntel", Name: "Intel", Threads: threads},
-		Wired:     1,
+		Wired:     []string{"eth0: MAC 52:54:00:12:34:56"},
 	}
 }

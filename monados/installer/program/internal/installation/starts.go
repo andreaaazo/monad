@@ -42,7 +42,7 @@ func (todo *job) readStarts(ctx context.Context) error {
 	)
 	if todo.plan.Server != nil {
 		todo.isReadBack = true
-		todo.state = stateError(fmt.Sprintf(wholeServerFormat, todo.host))
+		todo.state = stateError(fmt.Sprintf(wholeServerFormat, todo.host, todo.reach()))
 	}
 
 	return nil

@@ -53,7 +53,7 @@ func (todo *job) judgeCopies(ctx context.Context, failure error) {
 	case errors.Is(copyErr, errLostCopy):
 		todo.kept, todo.state = nil, stateError(fmt.Sprintf(lostServerFormat, todo.host))
 	case errors.Is(copyErr, errHalfCopied):
-		todo.state = stateError(fmt.Sprintf(halfServerFormat, todo.host))
+		todo.state = stateError(fmt.Sprintf(halfServerFormat, todo.host, todo.reach()))
 	case errors.Is(copyErr, errUnread):
 		todo.state = stateError(fmt.Sprintf(unreadServerFormat, todo.host))
 	default:

@@ -189,6 +189,27 @@ in
     };
   };
 
+  testShowsWhoTheMachineIsOnItsScreenAlone = {
+    expr = {
+      inherit (whole.config.environment.etc."issue.d/addresses.issue") text;
+      banner = services.openssh.settings.Banner;
+      cards = lib.hasInfix ''ATTR{type}=="1", ENV{DEVTYPE}!="wlan", RUN+='' services.udev.extraRules;
+      names = lib.hasInfix ''$name $attr{address}"'' services.udev.extraRules;
+      ends = lib.hasPrefix "-" systemd.services.sshd.serviceConfig.ExecStartPost;
+      elsewhere = lib.filter (lib.hasPrefix "issue") (
+        lib.attrNames (machine { }).config.environment.etc
+      );
+    };
+    expected = {
+      text = "Other machines reach this one by ssh, at these addresses once a cable is in:\n\\a\n";
+      banner = null;
+      cards = true;
+      names = true;
+      ends = true;
+      elsewhere = [ "issue" ];
+    };
+  };
+
   testLetsInThePersonOfTheHostAlone = {
     expr = {
       inherit (services.openssh) authorizedKeysInHomedir enable generateHostKeys;

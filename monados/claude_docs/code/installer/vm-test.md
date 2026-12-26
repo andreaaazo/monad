@@ -33,7 +33,10 @@ whole ISO: `claude_docs/code/installer.md`.
   first bytes, the passphrase opens both arrays and is in no file kept, and the server holds the
   folder of its own host alone.
 - A second machine then starts from those disks and that stick, with the ISO gone, and the owner
-  enters by SSH: every service runs, and both arrays become whole by themselves.
+  enters by SSH: every service runs, and both arrays become whole by themselves. Its screen shows
+  the identity and the MAC that the installer gave, and a login the state of the disks. The `scp`
+  that the installer printed then runs twice, the second time over the folder of the first, and what
+  it brings holds no MAC, address or serial.
 - Its steps end as soon as the installer does (`follow`).
 - Without the rules of md in the ISO this format stops at the first array (seen): its node adds
   nothing to the ISO that a server would lack.
