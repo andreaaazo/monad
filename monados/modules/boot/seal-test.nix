@@ -130,8 +130,8 @@ let
         part=''${!#}
         case "$*" in
           *" --inverse "*" /dev/part-roots") printf '%s\n' dm-9 md_system dm-0 disk-0 ;;
-          *" --inverse "*" /dev/dm-"*) printf '%s\n' "dm-''${part##*-}" "part-''${part##*-}" "disk-''${part##*-}" ;;
-          *" --output PKNAME "*) echo "disk-''${part##*-}" ;;
+          *" --inverse "*" /dev/dm-"*) [[ ! -e unlisted-''${part##*/} ]] && printf '%s\n' "dm-''${part##*-}" "part-''${part##*-}" "disk-''${part##*-}" ;;
+          *" --output PKNAME "*) [[ ! -e gone-''${part##*/} ]] && echo "disk-''${part##*-}" ;;
           *" --output PARTN "*) echo 1 ;;
           *) echo "uuid-''${part##*-}" ;;
         esac
@@ -664,9 +664,26 @@ pkgs.runCommand "test-seal"
         exit 1
       fi
     }
+    member() {
+      local -r array=blocks/md_system/md
+      local field
+      rm --recursive --force blocks/new
+      mkdir --parents blocks/dm-9 blocks/new "$array/dev-dm-0"
+      echo in_sync >"$array/dev-dm-0/state"
+      echo 0 >"$array/dev-dm-0/slot"
+      echo "''${3:-0}" >"$array/degraded"
+      echo "$1" >blocks/new/state
+      echo "$2" >blocks/new/slot
+      if [[ -d $array/dev-dm-1 ]]; then
+        for field in slot state; do mv "blocks/new/$field" "$array/dev-dm-1/$field"; done
+      else
+        mv blocks/new "$array/dev-dm-1"
+      fi
+    }
     disks() {
-      rm --recursive --force -- server roots
+      rm --recursive --force -- server roots blocks
       cp --recursive "''${1:-mirrored}"/. .
+      member in_sync 1
       ENTRIES=$windows
       : >"$CALLS"
     }
@@ -686,8 +703,11 @@ pkgs.runCommand "test-seal"
     said() {
       sed --quiet 's/^monad-boot-mirror: error: //p' "$TMPDIR/mirror.log" | sed "s|$store/||g"
     }
+    told() {
+      sed --quiet --regexp-extended 's/^monad-boot-mirror: (error: )?//p' "$TMPDIR/mirror.log" | sed "s|$store/||g"
+    }
     foreign() {
-      said | sed 's/, which .*//'
+      told | sed --quiet 's/, which .*//p'
     }
     by_serial() {
       local slot
@@ -723,6 +743,7 @@ pkgs.runCommand "test-seal"
       sed "s|/nix/store/v$n\"|$store/v$n\"|; s|i4x|i2x|" "$store/v$n.json" >"$store/v$n/boot.json"
     done
     mkdir --parents server/0 server/1 mirrored
+    member in_sync 1
     ENTRIES=$windows
     : >"$CALLS"
     mirror 1
@@ -776,7 +797,7 @@ pkgs.runCommand "test-seal"
     ln --symbolic "$store/v1" roots/2-a
     ENTRIES+=$'\nBoot0001* monadOS 0\tuuid-0\nBoot0002* monadOS 1\tuuid-1\nBoot0003  monadOS 7\tuuid-7'
     mirror 3
-    equal "a disk out, its warning" "$(grep warning "$TMPDIR/mirror.log")" "monad-boot-mirror: warning: disk 1 is left out: /dev/esp-1, for server/1, is missing or failed. Once it is mounted there again, it takes this version."
+    equal "a disk out, its warning" "$(grep --invert-match monad-boot-seal "$TMPDIR/mirror.log")" "monad-boot-mirror: warning: disk 1 is left out: /dev/esp-1, for server/1, is missing or failed. Once it is mounted there again, it takes this version."
     equal "a disk out" "$(slots 0)$(slots 1)" "3:3 2:2 2:2 1:1 "
     equal "the entries of a disk out" "$(<"$CALLS")" "--bootnum 0002 --delete-bootnum"$'\n'"--bootnum 0003 --delete-bootnum"
     equal "the roots of a disk out" "$(roots)" "0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3 "
@@ -789,6 +810,7 @@ pkgs.runCommand "test-seal"
     mkdir server/2 "$store/v5"
     jq --compact-output '."org.nixos.bootspec.v1".toplevel = $version | ."org.monados.boot.v1".disks += [{partition: "server/2", device: "/dev/esp-2"}]' \
       --arg version "$store/v5" "$store/v5.json" >"$store/v5/boot.json"
+    cp --recursive blocks/md_system/md/dev-dm-{1,2}
     mirror 5
     equal "a disk that the version declares and the writer does not" "$(slots 1)$(slots 2)$(roots)" "3:5 2:2 3:5 0-a:v5 0-b:v2 1-a:v5 1-b:v2 2-a:v5 newest-3:v5 "
     jq --compact-output 'del(."org.monados.boot.v1".disks)' "$store/v5.json" >"$store/v5/boot.json"
@@ -813,10 +835,104 @@ pkgs.runCommand "test-seal"
     mirror 3
     equal "one serial for two versions, then the first" "$(slots 0)$(slots 1)" "4:3 2:2 4:3 3:4 "
 
+    lacks="monad-boot-mirror: warning: disk 1 is left out: md does not hold the store whole on it, so alone it could not start this version. sudo monad-disks status says how it is. Once md does, monad-boot-align-1 writes this version there, or says why not."
+    while read -r state slot degraded what; do
+      disks
+      ENTRIES+=$'\nBoot0001* monadOS 0\tuuid-0\nBoot0002* monadOS 1\tuuid-1'
+      if [[ $state == out ]]; then
+        rm --recursive blocks/md_system/md/dev-dm-1
+      else
+        member "$state" "$slot" "$degraded"
+      fi
+      find server/1 -exec touch --date=@1 {} +
+      mirror 3
+      equal "a switch, $what" "$(slots 0)$(slots 1) $(grep warning "$TMPDIR/mirror.log")" "3:3 2:2 2:2 1:1  $lacks"
+      equal "a switch, $what: what it wrote there" "$(find server/1 -newermt @1)$(<"$CALLS")" "--bootnum 0002 --delete-bootnum"
+      equal "a switch, $what: the roots" "$(roots)" "0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3 "
+      member in_sync 1
+      align 1
+      equal "a switch, $what, then in" "$(slots 1)" "3:3 2:2 "
+    done <<'END'
+    write_mostly,spare 1 1 a disk its mirror still writes
+    spare none 1 a disk its mirror has not begun to write
+    spare 1 0 a disk its mirror copies another onto
+    faulty none 1 a disk its mirror left
+    out - - a disk out of the mirror
+    END
+
+    disks
+    member spare none 0
+    mirror 3
+    equal "a switch, a spare of a whole mirror" "$(slots 0)$(slots 1)" "3:3 2:2 3:3 2:2 "
+
+    for n in 0 1; do
+      disks
+      rm "blocks/md_system/md/dev-dm-$n/state"
+      mirror 3
+      equal "a switch that cannot read what md holds of disk $n" "$(slots $((1 - n)))$(slots "$n") $(grep --only-matching "warning: disk . is left out: /dev/esp-." "$TMPDIR/mirror.log")" \
+        "3:3 2:2 2:2 1:1  warning: disk $n is left out: /dev/esp-$n"
+    done
+
+    disks
+    touch gone-part-1
+    find server/1 -exec touch --date=@1 {} +
+    mirror 3
+    rm gone-part-1
+    equal "a switch with a disk that died: what it wrote there" "$(find server/1 -newermt @1)" ""
+    equal "a switch with a disk that died" "$(slots 0)$(slots 1) $(grep --only-matching "warning: disk 1 is left out: /dev/esp-1" "$TMPDIR/mirror.log")" \
+      "3:3 2:2 2:2 1:1  warning: disk 1 is left out: /dev/esp-1"
+
+    disks
+    touch roots.unmounted
+    mirror 3 70
+    rm roots.unmounted
+    equal "a switch with a store on no device" "$(slots 0)$(slots 1) $(said | tail --lines=1)" \
+      "2:2 1:1 2:2 1:1  no disk took v3: the server starts what it started before"
+
+    disks
+    touch unlisted-dm-1
+    mirror 3
+    rm unlisted-dm-1
+    equal "a switch with the disk of a member gone" "$(slots 0)$(slots 1) $(grep warning "$TMPDIR/mirror.log")" "3:3 2:2 2:2 1:1  $lacks"
+
+    disks
+    rm state/kept
+    member spare 1 1
+    echo faulty >blocks/md_system/md/dev-dm-0/state
+    mirror 3 70
+    equal "a switch with the store whole on no disk" "$(slots 0)$(slots 1) $(said) $(ls state)" \
+      "2:2 1:1 2:2 1:1  no disk took v3: the server starts what it started before "
+
+    disks
+    rm --recursive blocks/md_system
+    mirror 3 70
+    equal "a switch on a store that md does not hold" "$(slots 0)$(slots 1) $(said | sort --unique)" \
+      "2:2 1:1 2:2 1:1  no disk took v3: the server starts what it started before"$'\n'"no md array holds roots, so nothing says which disks hold the store whole"
+    mkdir "$store/v6"
+    jq --compact-output '."org.monados.boot.v1".disks |= .[:1]' "$store/v3/boot.json" >"$store/v6/boot.json"
+    mirror 6
+    equal "a switch of the only disk, with no md" "$(slots 0)" "4:3 2:2 "
+    rm --recursive "$store/v6"
+
+    disks
+    ENTRIES+=$'\nBoot0001* monadOS 0\tuuid-0\nBoot0002* monadOS 1\tuuid-1'
+    echo spare >blocks/md_system/md/dev-dm-0/state
+    mirror 3
+    equal "a switch that leaves the first disk out" "$(slots 0)$(slots 1) $(<"$CALLS")" "2:2 1:1 3:3 2:2  --bootnum 0001 --delete-bootnum"
+
+    disks
+    mkdir server/10 "$store/v7"
+    jq --compact-output '."org.monados.boot.v1".disks += [{partition: "server/10", device: "/dev/esp-10"}]' "$store/v3/boot.json" >"$store/v7/boot.json"
+    cp --recursive blocks/md_system/md/dev-dm-{1,10}
+    member spare 1 1
+    mirror 7
+    equal "a disk whose name begins the name of another" "$(slots 1)" "2:2 1:1 "
+    rm --recursive "$store/v7"
+
     disks
     BAD=server/0/monados/a/initrd mirror 3
-    equal "a wrong byte on the first disk" "$(grep --only-matching 'disk [0-9] is left out' "$TMPDIR/mirror.log") $(slots 1)" \
-      "disk 0 is left out 3:3 2:2 "
+    equal "a wrong byte on the first disk" "$(grep --only-matching 'disk [0-9] is left out: /dev/esp-[0-9]' "$TMPDIR/mirror.log") $(slots 1)" \
+      "disk 0 is left out: /dev/esp-0 3:3 2:2 "
 
     disks
     grub-editenv server/0/monados/b/parameters set serial=9
@@ -885,26 +1001,7 @@ pkgs.runCommand "test-seal"
     mirror 4
     rm server/1.unmounted server/1/EFI/monados/inputs
     cp --recursive server roots late
-    behind() {
-      disks late
-      member in_sync 1
-    }
-    member() {
-      local -r array=blocks/md_system/md
-      local field
-      rm --recursive --force blocks/new
-      mkdir --parents blocks/dm-9 blocks/new "$array/dev-dm-0"
-      echo in_sync >"$array/dev-dm-0/state"
-      echo 0 >"$array/dev-dm-0/slot"
-      echo "''${3:-0}" >"$array/degraded"
-      echo "$1" >blocks/new/state
-      echo "$2" >blocks/new/slot
-      if [[ -d $array/dev-dm-1 ]]; then
-        for field in slot state; do mv "blocks/new/$field" "$array/dev-dm-1/$field"; done
-      else
-        mv blocks/new "$array/dev-dm-1"
-      fi
-    }
+    behind() { disks late; }
     files() {
       (cd "server/$1" && find . -type f -exec sha256sum {} + | sed 's|monados/[ab]/|monados/|' | sort)
     }
@@ -1089,11 +1186,40 @@ pkgs.runCommand "test-seal"
 
     disks split
     align 1 70
-    equal "a version of the other half, of the same serial" "$(slots 1) $(said)" \
-      "3:4 2:2  disk 1 is left alone: server/1 holds v4, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, type nh os switch --continue-on-activation-failure."
+    equal "a version of the other half, of the same serial" "$(slots 1) $(told)" \
+      "3:4 2:2  disk 1 is left alone: server/1 holds v4, which this system did not write, so that disk has worked without the others."$'\n'"before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, type nh os switch --continue-on-activation-failure."
     mirror 1
     align 1
     equal "a version of the other half, then a switch" "$(starts 0) $(starts 1)" "4:1 4:1"
+
+    apart="disk 1 is left alone: server/1 holds v4, which this system did not write, so that disk has worked without the others."$'\n'
+    look="To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone."
+    while read -r state slot what; do
+      disks split
+      member "$state" "$slot" 1
+      align 1 70
+      equal "a version of the other half, $what" "$(slots 1) $(told)" \
+        "3:4 2:2  ''${apart}before any restart, type nh os switch --continue-on-activation-failure: it writes a newer version on the other disks, and nothing on that one. $look"
+      mirror 1
+      equal "a version of the other half, $what, then a switch" "$(starts 0) $(slots 1)" "4:1 3:4 2:2 "
+      mv "$store/v4" "$store/away"
+      align 1 70
+      equal "a version of the other half, $what, after a switch" "$(slots 1) $(told)" \
+        "3:4 2:2  ''${apart}the other disks hold a newer version, so a restart starts them. Nothing more to do until that disk is back in the mirror, or replaced. $look"
+      member in_sync 1
+      align 1 70
+      mv "$store/away" "$store/v4"
+      equal "a version of the other half, $what, a switch, then in" "$(slots 1) $(told)" \
+        "3:4 2:2  ''${apart}before any restart, choose. $look To give them up, type nh os switch --continue-on-activation-failure."
+    done <<'END'
+    faulty none out of the mirror
+    spare 1 copied onto
+    END
+
+    disks split
+    rm blocks/md_system/md/dev-dm-1/state
+    align 1 70
+    equal "a version of the other half, when md cannot be read" "$(slots 1) $(told | sed '/^line /d')" "3:4 2:2  disk 1 is left alone: server/1 holds v4, which this system did not write, so that disk has worked without the others."
 
     disks split
     "$server_seal" --esp server/1 --serial 5 --bootspec "$store/v2/boot.json" slot
@@ -1140,7 +1266,7 @@ pkgs.runCommand "test-seal"
     align 1 70
     equal "no version written" "$(said)" "roots does not say which version was written last: switch to one"
 
-    unread="disk 1 is left alone: server/1 cannot be read, and nothing was written to it. It may hold a version that this system did not write, and a switch would write over it. Check its cable and its port, then restart. If it still does not read, replace the disk."
+    unread="disk 1 is left alone: server/1 cannot be read, and nothing was written to it. It may hold a version that this system did not write, and a switch may write over it. Check its cable and its port, then restart. If it still does not read, replace the disk."
     behind
     touch server/1.unread
     align 1
