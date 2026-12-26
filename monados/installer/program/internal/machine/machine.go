@@ -166,6 +166,20 @@ func (disk Disk) Link() string { //nolint:gocritic // A disk is a value, as its 
 	return disk.Links[0]
 }
 
+// Locks says that the disk holds what cannot be read without its key, a part of a set maybe.
+func (details *Details) Locks() bool {
+	return slices.ContainsFunc(details.Holds, func(held string) bool {
+		return strings.HasPrefix(held, lockedFiles)
+	})
+}
+
+// Shares says that both disks are part of one set, which erasing either of them breaks.
+func (details *Details) Shares(other *Details) bool {
+	return slices.ContainsFunc(details.Sets, func(set string) bool {
+		return slices.Contains(other.Sets, set)
+	})
+}
+
 // String describes the disk to the person, with its place in the machine when it is known.
 func (disk Disk) String() string {
 	told := disk.Model + ", " + Amount(disk.Size) + ", " + Kind(disk.Type)

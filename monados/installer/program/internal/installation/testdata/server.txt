@@ -1,0 +1,87 @@
+Wrote monados/hosts/trial/facter.json.
+
+monados/hosts/trial/host.nix is new.
+
+Wrote monados/hosts/trial/host.nix:
+
+{ written = true; }
+
+Checking trial.
+
+The firmware is in Setup Mode: at the end it takes the keys of this machine, beside its own.
+
+The USB stick that will open the disks of the server at each start. It stays in the server,
+and is erased whole. Not in this list: the stick of this ISO.
+SanDisk Ultra, 32 GB, on USB, holds partitions
+Plain, 16 GB, on USB
+none of these: I have plugged in another one now
+
+Building trial.
+Checking the files of the USB stick: it can take some minutes.
+
+The keyboard you type on, as us, uk, it, de, fr, es or de_CH-latin1: the password comes
+next, and typed as on another keyboard it would be another password.
+Answer:
+
+Password of alice, for the login and for sudo
+
+The recovery passphrase of this server. It opens the disks when the USB stick is lost or
+broken: with neither of them nobody can, and all they hold is gone.
+Write it on paper now, and keep it away from the server. It is never shown again.
+
+  PASSPHRASE
+
+Press Enter once it is written. The screen is then cleared, and two of its eight groups are
+asked:
+ESC[HESC[2JESC[3J
+
+From your paper, group N of the recovery passphrase.
+Answer:
+
+From your paper, group N of the recovery passphrase.
+Answer:
+
+ERASED, with every file on it:
+  Disk 1: Fast, 1.0 TB, NVMe SSD
+     serial number: NVME0N1
+     holds now: ntfs "Windows", vfat "EFI"
+     becomes: the system and the fast data
+  Disk 2: Wide, 4.0 TB, hard disk, SATA port 2 of controller 00:17.0
+     serial number: SDA
+     holds now: a monadOS: vfat
+     becomes: a copy of the system and of the fast data
+BECOMES THE KEY, erased too:
+  SanDisk Ultra, 32 GB, on USB
+     serial number: SDB
+     holds now: vfat "PHOTOS"
+NOT TOUCHED:
+  Films, 8.0 TB, hard disk
+     serial number: SDC
+     holds now: partitions of an unknown kind
+  Plain, 16 GB, SSD or hard disk, on USB
+     holds now: nothing recognized
+  the USB stick of this ISO
+
+If one disk dies, any of them, nothing is lost and the server goes on. After a restart
+the data of that disk stay closed until you replace it.
+If a second one dies before you replace it, these are lost:
+  the system and the fast data, if they are disks 1 and 2
+Two copies are no backup: a mistake, a theft or a fire takes both. Keep one elsewhere.
+
+The format takes about 3 hours. Then the server fills the copy by itself,
+for about 3 hours: until it ends, a disk that dies can take data with it.
+The installation asks nothing more: leave the server on until this says Done.
+Type erase to go on; anything else stops here, and nothing has changed:
+
+Formatting the disks. Some parts are written to their last byte, which takes most of the
+time: every 30 seconds a line says how far the part is.
+
+The firmware now holds the keys of this machine. If its settings show Secure Boot off,
+turn it on.
+
+Done. Take out the USB stick of this ISO, leave the one of the key in the server, and run:
+reboot
+The server then starts by itself each time, with nobody there. You enter from your own
+computer, with your SSH key.
+The log of this installation is kept at /persist/installer.log.
+The files of this host are in /persist/monad.

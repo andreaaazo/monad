@@ -6,6 +6,7 @@
 package installation
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -17,6 +18,9 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/fstest"
+	"testing/synctest"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/layout"
 )
@@ -39,7 +43,26 @@ const (
 		{"name": "sdd", "type": "disk", "tran": "usb", "size": 16000000000, "model": "Plain"}
 	]}`
 
+	noDisk = "check what the disks share: no disk of this machine has, for itself alone, the name "
+
 	groupStart = "\nFrom your paper, group "
+
+	lockedAway = `
+Locked files cannot be read from here: a disk to erase holds some, and so does one that is
+not touched. If the two worked together, as in a server, the second loses its files too.
+`
+
+	halfCopied = "fast: the copy stopped before it was whole: one of the disks may be broken"
+
+	copying = `
+The server is installed. It is still copying one disk to the other: leave it on until this
+says that the copy is whole. Until then, if one of the two disks dies, all may be lost.
+To stop waiting, press Ctrl+C: once it starts, the server goes on with the copy by itself.
+`
+
+	stopped = `
+You stopped waiting. Once it starts, the server goes on with the copy by itself: until that
+is whole, if one of the two disks dies, all may be lost.`
 
 	askedErase = "\nType erase to go on"
 
@@ -66,6 +89,7 @@ func TestInstallOfAServerWritesTheStickBeforeItErasesADisk(t *testing.T) {
 	tried := serve(t)
 	stick, key := "/dev/disk/by-id/ata-SDB", tried.paths.Target+"/persist/keys/ssh_host_ed25519_key"
 	wanted := []string{
+		"/readable /dev/disk/by-id/nvme-Fast_1 /dev/disk/by-id/ata-SDA " + stick,
 		"sfdisk --wipe=always --wipe-partitions=always " + stick,
 		"udevadm settle",
 		"blkid --cache-file /dev/null --output=device --match-token PARTUUID=" + stickNumber,
@@ -145,12 +169,44 @@ func TestInstallOfAServerErasesNothingWhenSomethingIsWrong(t *testing.T) {
 				return strings.Replace(types(question), eraseWord, "Erase", 1)
 			}
 		},
+		noDisk: func(
+			tried *attempt,
+		) {
+			tried.replace("lsblk", `"name": "sda"`, `"name": "sdd"`)
+		},
 		"check the room on the disk: the system is larger than its part of the disks:" +
 			" 68 GB, and host.nix has 68 GB for it": func(tried *attempt) {
 			tried.replace("nix path-info", "1048576", "68719476736")
 		},
 		"check the room on the disk: measure the system: ": func(tried *attempt) {
 			tried.fake.answers["nix path-info"] = "{}"
+		},
+		"read both ends of each disk: ": func(tried *attempt) { tried.fake.failing = "/readable" },
+		"check what the disks share: these two hold parts of the same data, and only the" +
+			" first is erased:\n  Wide, 4.0 TB, hard disk, SATA port 2 of controller 00:17.0\n" +
+			"  Films, 8.0 TB, hard disk\nThey were joined by RAID, LVM, btrfs or ZFS, and to" +
+			" erase the first would break what the\nsecond keeps. If you need nothing of it," +
+			" unplug the second or choose both. To choose other disks": func(tried *attempt) {
+			tried.replace("lsblk", `"model": "Films", "children": [{}]`,
+				`"model": "Films", "fstype": "btrfs", "uuid": "1"`)
+			tried.replace("lsblk", `"partlabel": "system-1", "fstype": "vfat"`,
+				`"fstype": "btrfs", "uuid": "1"`)
+		},
+		"check what the disks share: these two hold parts of the same data, and only the" +
+			" first is erased:\n  SanDisk Ultra, ": func(tried *attempt) {
+			tried.replace("lsblk", `"model": "Films", "children": [{}]`,
+				`"model": "Films", "fstype": "btrfs", "uuid": "1"`)
+			tried.replace("lsblk", `"fstype": "vfat", "label": "PHOTOS"`,
+				`"fstype": "btrfs", "uuid": "1"`)
+		},
+		"check what the disks share: these two hold parts of the same data, and only the" +
+			" first is erased:\n  Fast, ": func(tried *attempt) {
+			tried.replace("lsblk", `"model": "Films", "children": [{}]`,
+				`"model": "Films", "fstype": "btrfs", "uuid": "1"`)
+			tried.replace("lsblk", `"fstype": "ntfs", "label": "Windows"`,
+				`"fstype": "btrfs", "uuid": "1"`)
+			tried.fake.answers["udevadm info --query=property --property=DEVLINKS,ID_PATH,"+
+				"ID_SERIAL_SHORT --name=/dev/sdc"] = "DEVLINKS=\n"
 		},
 	} {
 		tried := serve(t, change)
@@ -161,6 +217,20 @@ func TestInstallOfAServerErasesNothingWhenSomethingIsWrong(t *testing.T) {
 		if tried.ranOne("sfdisk ") || tried.ranOne("env ") {
 			t.Errorf("after %q, Install() erased: %q", told, tried.fake.ran)
 		}
+	}
+}
+
+func TestInstallOfAServerTakesDisksThatShareOnlyWithEachOther(t *testing.T) {
+	t.Parallel()
+
+	tried := serve(t, func(tried *attempt) {
+		tried.replace("lsblk", `"partlabel": "system-1", "fstype": "vfat"`,
+			`"fstype": "btrfs", "uuid": "1"`)
+		tried.replace("lsblk", `{"fstype": "ntfs", "label": "Windows"}`,
+			`{"fstype": "btrfs", "uuid": "1"}`)
+	})
+	if tried.failure != nil {
+		t.Errorf("Install() = %v", tried.failure)
 	}
 }
 
@@ -183,6 +253,62 @@ func TestInstallErasesNoDiskWithoutOneKeyThatCanBeRead(t *testing.T) {
 		if fmt.Sprint(tried.failure) != told || tried.ranOne("env ") {
 			t.Errorf("Install() = %q, want %q", tried.failure, told)
 		}
+	}
+}
+
+func TestInstallSaysThatLockedFilesMayBelongTogether(t *testing.T) {
+	t.Parallel()
+
+	const (
+		erased    = `{"fstype": "ntfs", "label": "Windows"}`
+		key       = `"fstype": "vfat", "label": "PHOTOS"`
+		untouched = `"model": "Films", "children": [{}]`
+	)
+	locked := map[string]string{
+		erased:    `{"fstype": "DM_integrity"}`,
+		key:       `"fstype": "crypto_LUKS"`,
+		untouched: `"model": "Films", "fstype": "crypto_LUKS"`,
+	}
+	for _, test := range []struct {
+		held []string
+		told bool
+	}{
+		{held: []string{erased, key}},
+		{held: []string{untouched}},
+		{held: []string{erased, untouched}, told: true},
+		{held: []string{key, untouched}, told: true},
+	} {
+		tried := serve(t, func(tried *attempt) {
+			for _, before := range test.held {
+				tried.replace("lsblk", before, locked[before])
+			}
+		})
+		if told := tried.says(lockedAway); told != test.told ||
+			tried.failure != nil || !tried.says("holds now: locked files") {
+			t.Errorf(
+				"with %q locked, Install() = %v, and warns: %t",
+				test.held,
+				tried.failure,
+				told,
+			)
+		}
+	}
+}
+
+func TestInstallTalksToTheOwnerOfAServerInTheseWords(t *testing.T) {
+	t.Parallel()
+
+	tried := serve(t)
+	said := strings.Join(tried.human.said, "\n")
+	for before, after := range map[string]string{
+		tried.passphrases()[0]: "PASSPHRASE", tried.paths.Working: "WORKING", "\x1b": "ESC",
+	} {
+		said = strings.ReplaceAll(said, before, after)
+	}
+	said = regexp.MustCompile(`group \d`).ReplaceAllString(said, "group N")
+	said = regexp.MustCompile(` +\n`).ReplaceAllString(said, "\n")
+	if want := read(t, "testdata/server.txt"); said+"\n" != want {
+		t.Errorf("Install() says\n%s\nwant\n%s", said, want)
 	}
 }
 
@@ -368,6 +494,142 @@ func TestInstallStopsWhenAServerDoesNotGetTheFilesOfItsHost(t *testing.T) {
 	}
 }
 
+func TestInstallWaitsUntilTheCopyIsWhole(t *testing.T) {
+	t.Parallel()
+
+	const whole, none = "0 idle none", "<nil>"
+	for name, test := range map[string]struct {
+		told   string
+		states [][2]string
+		said   []string
+	}{
+		"nothing to copy": {states: [][2]string{{whole, whole}}, told: none},
+		"two copies": {
+			states: [][2]string{
+				{"1 recover 25 / 100", "1 recover delayed"},
+				{"1 recover 25 / 100", "1 recover none"},
+				{"1 recover 999 / 1000", "1 recover 1 / 1000"},
+				{whole, "1 recover 500 / 1000"},
+				{whole, whole},
+			},
+			said: []string{
+				copying + "system 25%, fast waiting", "system 99%, fast 0%", "fast 50%",
+				"The copy is whole.",
+			},
+			told: none,
+		},
+		"a copy that stops": {
+			states: [][2]string{{whole, "1 recover 1 / 2"}, {whole, "1 idle none"}},
+			said:   []string{copying + "fast 50%"},
+			told:   halfCopied,
+		},
+		"a block that does not read": {
+			states: [][2]string{{whole, "1 recover 1 / 2"}, {whole, whole + "; 128 8"}},
+			said:   []string{copying + "fast 50%"},
+			told:   halfCopied,
+		},
+		"no answer": {
+			states: [][2]string{{whole, ""}},
+			told:   "fast: readlink dev/md/fast: file does not exist",
+		},
+		"half an answer": {
+			states: [][2]string{{"0 idle", whole}},
+			told:   "system: open sys/block/md0/md/sync_completed: file does not exist",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				said, told := waits(t.Context(), t, test.states)
+				if told != test.told || !slices.Equal(said, test.said) {
+					t.Errorf("waitForCopies() = %s, and says %q, want %q", told, said, test)
+				}
+			})
+		})
+	}
+}
+
+func TestInstallSaysWhatToDoWhenTheCopyOfAServerStops(t *testing.T) {
+	t.Parallel()
+
+	tried := serve(t, func(tried *attempt) {
+		tried.addArrays(t, "1 idle none")
+	})
+	told := "wait for the copy of the disks: " + halfCopied + `
+the log is kept on the disk
+trial is installed, but without the second copy of what it holds.
+Check the cables of its disks, then run again: installer install trial
+If the copy stops again, one of the two disks is broken: replace it.`
+	if fmt.Sprint(tried.failure) != told {
+		t.Errorf("Install() = %q, want %q", tried.failure, told)
+	}
+}
+
+func TestInstallStopsToWaitWhenTheOwnerDoes(t *testing.T) {
+	t.Parallel()
+
+	ctx, stop := context.WithCancel(t.Context())
+	stop()
+	want := []string{copying + "system 50%, fast waiting", stopped}
+	said, told := waits(ctx, t, [][2]string{{"1 recover 1 / 2", "1 recover none"}})
+	if told != "<nil>" || !slices.Equal(said, want) {
+		t.Errorf("waitForCopies() = %s, and says %q, want %q", told, said, want)
+	}
+}
+
+func waits(ctx context.Context, t *testing.T, states [][2]string) (said []string, told string) {
+	t.Helper()
+
+	fake, human, paths := trial(t)
+	paths.System = copies{since: time.Now(), states: states}
+	todo := &job{
+		Installation: installer(fake, human, paths),
+		plan:         &plan{Server: &server{Arrays: []string{"/dev/md/system", "/dev/md/fast"}}},
+	}
+	told = fmt.Sprint(todo.waitForCopies(ctx))
+
+	return human.said, told
+}
+
+type copies struct {
+	since  time.Time
+	states [][2]string
+}
+
+//nolint:wrapcheck // The trial hands on what the files say.
+func (now copies) Lstat(name string) (fs.FileInfo, error) { return now.files().Lstat(name) }
+
+//nolint:wrapcheck // The trial hands on what the files say.
+func (now copies) Open(name string) (fs.File, error) { return now.files().Open(name) }
+
+//nolint:wrapcheck // The trial hands on what the files say.
+func (now copies) ReadLink(name string) (string, error) { return now.files().ReadLink(name) }
+
+func (now copies) files() fstest.MapFS {
+	files := make(fstest.MapFS)
+	turn := min(int(time.Since(now.since)/(5*time.Second)), len(now.states)-1)
+	for position, told := range now.states[turn] {
+		state, unread, _ := strings.Cut(told, "; ")
+		if state == "" {
+			continue
+		}
+
+		device := fmt.Sprintf("md%d", position)
+		files["dev/md/"+[]string{"system", "fast"}[position]] = &fstest.MapFile{
+			Data: []byte("../" + device), Mode: fs.ModeSymlink,
+		}
+		folder := "sys/block/" + device + "/md/"
+		files[folder+"dev-dm-0/bad_blocks"] = &fstest.MapFile{}
+		files[folder+"dev-dm-1/bad_blocks"] = &fstest.MapFile{Data: []byte(unread)}
+		names := []string{"degraded", "sync_action", "sync_completed"}
+		for place, field := range strings.SplitN(state, " ", len(names)) {
+			files[folder+names[place]] = &fstest.MapFile{Data: []byte(field + "\n")}
+		}
+	}
+
+	return files
+}
+
 func (tried *attempt) leftOfServer(stopped string) (left string, rest []string) {
 	switch {
 	case !tried.ranOne("sfdisk "):
@@ -391,6 +653,10 @@ func (tried *attempt) leftOfServer(stopped string) (left string, rest []string) 
 func (tried *attempt) passphrases() []string {
 	return regexp.MustCompile(`(?:[cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}`).
 		FindAllString(strings.Join(tried.human.said, "\n"), -1)
+}
+
+func (tried *attempt) says(words string) bool {
+	return strings.Contains(strings.Join(tried.human.said, "\n"), words)
 }
 
 func (tried *attempt) ranOne(program string) bool {
@@ -478,7 +744,7 @@ func (tried *attempt) becomeServer(t *testing.T) {
 		tried.fake.answers["udevadm info --query=property --property=DEVLINKS,ID_PATH,"+
 			"ID_SERIAL_SHORT --name=/dev/"+name] = "DEVLINKS=" + told + number + "\n"
 	}
-	for _, program := range []string{"loadkeys", "sfdisk", writeKeyRun} {
+	for _, program := range []string{"/readable", "loadkeys", "sfdisk", writeKeyRun} {
 		tried.fake.answers[program] = ""
 	}
 	tried.fake.answers["blkid"] = "/dev/sdb1\n"
@@ -487,5 +753,23 @@ func (tried *attempt) becomeServer(t *testing.T) {
 		tried.human.said = append(tried.human.said, question+strings.Join(options, "\n"))
 
 		return 0
+	}
+
+	tried.addArrays(t, "0 idle none")
+}
+
+func (tried *attempt) addArrays(t *testing.T, fast string) {
+	t.Helper()
+
+	system, isMap := tried.paths.System.(fstest.MapFS)
+	if !isMap {
+		t.Fatal("the system of the trial is not a map")
+	}
+	arrays := copies{since: time.Now(), states: [][2]string{{"0 idle none", fast}}}
+	maps.Copy(system, arrays.files())
+	for name, page := range map[string]string{
+		"sda": "\x00\xb1\x00\x3c\x15\x18", "sdc": "\x00\xb1\x00\x3c\x15\x18",
+	} {
+		system["sys/block/"+name+"/device/vpd_pgb1"] = &fstest.MapFile{Data: []byte(page)}
 	}
 }

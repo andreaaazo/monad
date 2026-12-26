@@ -116,8 +116,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
   files are written and checked; `enroll` adds the keys of an installed one to the firmware.
   A bad name exits 64, as wrong arguments; other failures 1.
-- `notYet` of `schema.nix` lists the roles it cannot install, and never offers: a server's
-  owner does not see yet what each disk holds and becomes.
+- `notYet` of `schema.nix` lists the roles it never offers: a server waits for the owner's
+  yes on a real one.
 - A new option needs its answer in `steps.py` and `answers.py`; an unknown type fails the ISO's
   evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `program.nix` goes by the last name (a test).
 

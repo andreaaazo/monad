@@ -121,6 +121,8 @@ type job struct {
 	microsoft  []byte
 	opened     [][]string
 	password   []byte
+	erased     []machine.Disk
+	untouched  []machine.Disk
 }
 
 type stateError string
@@ -179,12 +181,14 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			}, todo.preparation()...),
 			step{name: checkFirmwareStep, run: todo.checkFirmware},
 			step{name: "choose the USB stick of the key", run: todo.onServer(todo.chooseStick)},
+			step{name: "check what the disks share", run: todo.onServer(todo.checkShared)},
 			step{name: "build the system", run: todo.build},
 			step{name: "check the room on the disk", run: todo.checkRoom},
 			step{name: "check the USB stick", run: todo.checkStick},
 			step{name: "load the keyboard layout", run: todo.loadKeys},
 			step{name: "ask for the password", run: todo.askPassword},
 			step{name: "give the recovery passphrase", run: todo.onServer(todo.givePassphrase)},
+			step{name: "read both ends of each disk", run: todo.onServer(todo.readEnds)},
 			step{name: "ask before erasing", run: todo.confirm},
 			step{name: "write the key on the USB stick", run: todo.onServer(todo.writeStick)},
 			step{name: "format the disks", run: todo.eraseDisks},
@@ -198,6 +202,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "read the start back", run: todo.readStarts},
 			step{name: enrollKeysStep, run: todo.enrollKeys, late: true},
 			step{name: "keep the log", run: todo.keepLog},
+			step{name: "wait for the copy of the disks", run: todo.onServer(todo.waitForCopies)},
 			step{name: "say what comes next", run: todo.sayNext},
 		)
 	})

@@ -12,6 +12,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/layout"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
@@ -30,6 +32,26 @@ The keyboard you type on, as us, uk, it, de, fr, es or de_CH-latin1: the passwor
 next, and typed as on another keyboard it would be another password.
 Answer: `
 
+const sharedFormat = `%w:
+  %s
+  %s
+They were joined by RAID, LVM, btrfs or ZFS, and to erase the first would break what the
+second keeps. If you need nothing of it, unplug the second or choose both. %s`
+
+const lastFormat = `
+ERASED, with every file on it:
+%sBECOMES THE KEY, erased too:
+%sNOT TOUCHED:
+%s  the USB stick of this ISO
+%s%s
+The installation asks nothing more: leave the server on until this says Done.
+Type erase to go on; anything else stops here, and nothing has changed: `
+
+const lockedText = `
+Locked files cannot be read from here: a disk to erase holds some, and so does one that is
+not touched. If the two worked together, as in a server, the second loses its files too.
+`
+
 const formatText = `
 Formatting the disks. Some parts are written to their last byte, which takes most of the
 time: every 30 seconds a line says how far the part is.`
@@ -42,12 +64,19 @@ computer, with your SSH key.
 The log of this installation is kept at %s.
 The files of this host are in %s.`
 
+const halfServerFormat = `%[1]s is installed, but without the second copy of what it holds.
+Check the cables of its disks, then run again: installer install %[1]s
+If the copy stops again, one of the two disks is broken: replace it.`
+
 const wholeServerFormat = `%s is installed, and starts from its disks.
 Take out the USB stick of this ISO, leave the one of the key in the server, and run: reboot`
 
 var (
 	errNoKeyboard  = errors.New("there is no keyboard with this name")
 	errSmallSystem = errors.New("the system is larger than its part of the disks")
+	errShared      = errors.New(
+		"these two hold parts of the same data, and only the first is erased",
+	)
 )
 
 func (todo *job) onServer(run func(ctx context.Context) error) func(ctx context.Context) error {
@@ -75,6 +104,36 @@ func (todo *job) askKeyboard(ctx context.Context) error {
 	return askErr
 }
 
+func (todo *job) checkShared(context.Context) error {
+	for _, held := range todo.plan.Server.Layout.Disks {
+		disk, findErr := todo.find(held.Device)
+		if findErr != nil {
+			return findErr
+		}
+		todo.erased = append(todo.erased, disk)
+	}
+	chosen := append([]machine.Disk{*todo.stick}, todo.erased...)
+
+	for _, other := range slices.Concat(todo.facts.Disks, todo.facts.Unnamed) {
+		if slices.ContainsFunc(chosen, func(disk machine.Disk) bool {
+			return disk.Link() == other.Link()
+		}) {
+			continue
+		}
+		todo.untouched = append(todo.untouched, other)
+		position := slices.IndexFunc(chosen, func(disk machine.Disk) bool {
+			return disk.Shares(other.Details)
+		})
+		if position >= 0 {
+			return fmt.Errorf(
+				sharedFormat, errShared, chosen[position], other, todo.chooseAgain(),
+			)
+		}
+	}
+
+	return nil
+}
+
 func (todo *job) checkSystemRoom(size uint64) error {
 	if room := todo.plan.Server.Layout.SystemSize * mebibyte; size >= room {
 		return fmt.Errorf(
@@ -84,6 +143,36 @@ func (todo *job) checkSystemRoom(size uint64) error {
 	}
 
 	return nil
+}
+
+func (todo *job) confirmServer(ctx context.Context) error {
+	plan := todo.plan.Server.Layout
+	becoming := make([]string, 0, len(todo.erased))
+	for position, disk := range todo.erased {
+		becoming = append(
+			becoming, tell(fmt.Sprintf("Disk %d: %s", position+1, disk), &disk),
+			"     becomes: "+plan.Becomes(position)+"\n",
+		)
+	}
+	locked := ""
+	holdsLocked := func(disk machine.Disk) bool { return disk.Locks() }
+	if slices.ContainsFunc(todo.untouched, holdsLocked) &&
+		slices.ContainsFunc(append(todo.erased, *todo.stick), holdsLocked) {
+		locked = lockedText
+	}
+	left := make([]string, 0, len(todo.untouched))
+	for _, disk := range todo.untouched {
+		left = append(left, tell(disk.String(), &disk))
+	}
+
+	return todo.askErase(ctx, fmt.Sprintf(
+		lastFormat,
+		strings.Join(becoming, ""),
+		tell(nameStick(todo.stick), todo.stick),
+		strings.Join(left, ""),
+		locked,
+		plan.Ends(todo.erased),
+	))
 }
 
 func (todo *job) copyHost(context.Context) error {
@@ -99,10 +188,40 @@ func (todo *job) copyHost(context.Context) error {
 	return todo.giveRepository(target)
 }
 
+func (todo *job) readEnds(ctx context.Context) error {
+	arguments := make([]string, 0, len(todo.plan.Disks)+1)
+	arguments = append(arguments, todo.plan.Disks...)
+	_, readErr := todo.programs.Read(
+		ctx, "", todo.plan.Server.Readable, append(arguments, todo.stick.Link())...,
+	)
+
+	return readErr
+}
+
 func (todo *job) writeIdentity(ctx context.Context) error {
 	key := filepath.Join(todo.paths.Target, todo.plan.Server.Identity)
 
 	return todo.programs.Run(
 		ctx, "ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", key,
 	)
+}
+
+func tell(name string, disk *machine.Disk) string {
+	told := "  " + name + "\n"
+	if disk.Number != "" {
+		told += "     serial number: " + disk.Number + "\n"
+	}
+
+	holds := strings.Join(disk.Holds, ", ")
+	switch {
+	case disk.Monados:
+		holds = "a monadOS: " + holds
+	case holds == "" && disk.Parted:
+		holds = "partitions of an unknown kind"
+	case holds == "":
+		holds = "nothing recognized"
+	default:
+	}
+
+	return told + "     holds now: " + holds + "\n"
 }

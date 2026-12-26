@@ -26,6 +26,7 @@ HOST = "trial"
 PERSON = "tester"
 SERIAL_LOGIN = "io.systemd.credential:getty.ttys.serial=ttyS0"
 TYPED = "nixos"
+UNREACHED = 255
 WWN = "0x5254000000000002"
 
 BOOT = dt.timedelta(minutes=5)
@@ -57,18 +58,24 @@ ANSWERS: Answers = (
     (r"git\.email", "alice@example.org"),
 )
 
+COPIED = 900
 EFIVARS = "/sys/firmware/efi/efivars"
 ENDED = r"installer ended: (\d+)"
 INSTALL = f'installer install {HOST}; echo "installer ended: $?"'
+GROUP = r"From your paper, group (\d) of the recovery passphrase"
 KEYS = "/persist/keys/sbctl"
 LAST_LINES = 40
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
 NOTHING = "No bootable option or device was found"
+PORT = 2222
 REFUSED = r'"monadOS" from (?:(?!BdsDxe).)*Access Denied'
 SECOND = "/persist/second"
+SLOWED = 20000
+STICK = "Not in this list: the stick of this ISO"
 STATUS = "sudo sbctl status | grep --count 'Secure Boot:.*Enabled'"
 SWITCH = "SecureBootEnable"
 SYSTEM = f"path:.#nixosConfigurations.{HOST}.config.system.build.toplevel"
+WORDS = r"(?:[cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}"
 
 KEY = (
     'test "$(age-keygen -y /mnt/persist/keys/age.txt)" = "$(cat "$(nix eval'
@@ -91,6 +98,16 @@ CHECKS = {
     "log": "stat --format '%U %a' /persist/installer.log",
     "bound": "test /var/log -ef /persist/var/log && echo bound",
     "bulk": "findmnt --noheadings --output FSTYPE /persist/bulk/data",
+}
+
+SERVED = {
+    CHECKS["state"]: "running",
+    CHECKS["failed"]: "0",
+    CHECKS["host"]: "pair",
+    CHECKS["log"]: "root 600",
+    CHECKS["repository"]: "alice 700",
+    f"timeout {COPIED} sh -c 'until [ $(grep --count UU /proc/mdstat) = 2 ];"
+    " do sleep 1; done' && echo whole": "whole",
 }
 
 STARTED = {
@@ -303,8 +320,8 @@ def build_others(machine: QemuMachine) -> None:
     machine.wait_for_console_text("others: built", BUILD)
 
 
-def give_password(machine: QemuMachine) -> None:
-    answer(machine, f"Password of {PERSON}", TYPED, BUILD)
+def give_password(machine: QemuMachine, person: str = PERSON) -> None:
+    answer(machine, f"Password of {person}", TYPED, BUILD)
     time.sleep(1)
     machine.send_console(f"{TYPED}\n")
 
@@ -633,42 +650,122 @@ def differ(found: object, wanted: object) -> None:
         raise AssertionError(message)
 
 
-def whole(machine: QemuMachine, array: str) -> None:
-    state = f"/sys/block/$(basename $(readlink -f /dev/md/{array}))/md"
-    machine.wait_until_succeeds(
-        f"grep -qx 0 {state}/degraded && grep -qx idle {state}/sync_action",
-        BUILD,
-    )
+def keep_passphrase(machine: QemuMachine) -> str:
+    follow(machine, "Press Enter once it is written", BUILD)
+    passphrase = re.findall(WORDS, machine.get_console_log())[-1]
+    time.sleep(1)
+    machine.send_console("\n")
+    for _ in range(2):
+        follow(machine, GROUP, QUESTION)
+        asked = re.findall(GROUP, machine.get_console_log())[-1]
+        time.sleep(1)
+        machine.send_console(f"{passphrase.split('-')[int(asked) - 1]}\n")
+    return passphrase
 
 
-def format_pair(machine: QemuMachine, script: str, stick: str) -> None:
+def install_pair(machine: QemuMachine) -> str:
     machine.succeed(
         "echo kept > /dev/disk/by-id/virtio-other",
-        f"printf 'label: gpt\\nsize=1MiB, uuid={stick}\\n'"
-        " | sfdisk /dev/disk/by-id/virtio-stick",
-        "udevadm settle",
-        f"dd if=/dev/urandom of=/dev/disk/by-partuuid/{stick} bs=1M count=1",
-        f"IN_DISKO_TEST=1 {script}",
-        "sysctl --write dev.raid.speed_limit_max=2000000",
+        "modprobe md_mod",
+        f"sysctl --write dev.raid.speed_limit_max={SLOWED}",
+    )
+    machine.send_console(f"{INSTALL.replace(HOST, 'pair')}\n")
+    answer(machine, "Start from this USB stick again", "y", BUILD)
+    follow(machine, STICK, QUESTION)
+    time.sleep(1)
+    machine.send_console(f"{choose(machine, STICK, ('QEMU HARDDISK',))}\n")
+    answer(machine, "it would be another password", "us", BUILD)
+    give_password(machine, "alice")
+    passphrase = keep_passphrase(machine)
+    answer(machine, "BECOMES THE KEY", "erase")
+    answer(machine, "still copying one disk to the other", "\x03", BUILD)
+    follow(machine, "You stopped waiting", QUESTION)
+    follow(machine, "Done", QUESTION)
+    return passphrase
+
+
+def check_pair(machine: QemuMachine, passphrase: str) -> None:
+    for array in ("system", "fast"):
+        slow = {
+            leg: "write_mostly" in role
+            for leg, role in roles(machine, array).items()
+        }
+        differ(
+            slow, {f"integrity-{array}-0": True, f"integrity-{array}-1": False}
+        )
+    machine.succeed(
         "grep --quiet --line-regexp kept"
         " <(head --lines=1 /dev/disk/by-id/virtio-other)",
+        "for i in system fast; do"
+        f" printf %s {passphrase} | cryptsetup open --test-passphrase"
+        " --key-file - /dev/md/$i; done",
     )
-    for array in ("system", "fast"):
-        whole(machine, array)
-        differ(
-            roles(machine, array),
-            {
-                f"integrity-{array}-0": "in_sync,write_mostly",
-                f"integrity-{array}-1": "in_sync",
-            },
+    machine.fail(
+        f"grep --quiet --recursive --fixed-strings {passphrase}"
+        " /mnt/persist /mnt/boot /var/log"
+    )
+    kept = machine.succeed("cd /mnt/persist/monad && find -type f | sort")
+    folder = "./monados/hosts/pair"
+    differ(
+        kept.split(),
+        [f"{folder}/{name}" for name in ("facter.json", "host.nix", "key.pub")],
+    )
+
+
+def start_pair(
+    installer: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    paths: dict[str, str],
+) -> None:
+    folder = installer.state_dir
+    for name in ("key", "variables"):
+        (folder / name).write_bytes(Path(paths[name]).read_bytes())
+        (folder / name).chmod(0o600)
+    flash = "-drive if=pflash,format=raw,unit"
+    installed = create_machine(
+        f"{paths['emulator']} -machine q35,accel=kvm -smp 2 -m 4096"
+        f" {flash}=0,readonly=on,file={paths['firmware']}"
+        f" {flash}=1,file={folder}/variables"
+        f" {paths['disks'].replace('file=', f'file={folder}/')}"
+        f" -nic user,model=e1000e,hostfwd=tcp:127.0.0.1:{PORT}-:22"
+        f" -smbios type=11,value={SERIAL_LOGIN}",
+        name="installed",
+    )
+    installed.start()
+    try:
+        installed.wait_for_console_text("Welcome to NixOS", BOOT)
+        for run, wanted in SERVED.items():
+            differ(enter_pair(paths["ssh"], folder / "key", run), wanted)
+    finally:
+        installed.crash()
+
+
+def enter_pair(ssh: str, key: Path, run: str) -> str:
+    end = time.monotonic() + QUESTION.total_seconds()
+    while True:
+        done = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+            (
+                *(ssh, "-i", str(key), "-p", str(PORT)),
+                *("-o", "StrictHostKeyChecking=no"),
+                *("-o", "UserKnownHostsFile=/dev/null"),
+                *("alice@127.0.0.1", run),
+            ),
+            check=False,
+            stdout=subprocess.PIPE,
+            text=True,
         )
+        if done.returncode != UNREACHED or time.monotonic() > end:
+            done.check_returncode()
+            return done.stdout.strip()
+        time.sleep(1)
 
 
-def prepare_servers(
+def install_servers(
     machine: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
     sizes: dict[str, int],
     pair: dict,
-    formatted: tuple[str, str],
+    paths: dict[str, str],
 ) -> None:
     for name, size in sizes.items():
         with (machine.state_dir / name).open("wb") as image:
@@ -690,7 +787,9 @@ def prepare_servers(
     }
     differ(disks_of(machine, "least"), pair | alone)
     differ(disks_of(machine, "pair"), pair)
-    format_pair(machine, *formatted)
+    check_pair(machine, install_pair(machine))
+    machine.shutdown()
+    start_pair(machine, create_machine, paths)
 
 
 def main(

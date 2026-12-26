@@ -8,7 +8,6 @@
   lib,
   reference,
   server,
-  slices,
   sources,
   ...
 }:
@@ -24,39 +23,33 @@ let
       ;
   };
 
-  stick = "5d4b1808-be76-774d-88af-03c4c3a41761";
+  keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
 
   person = data: builtins.toFile "person.nix" (lib.generators.toPretty { } data);
 
-  sshKeys.laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBsYWNlaG9sZGVyOiBub2JvZHkgaGFzIHRoaXMga2V5";
+  sshKeys.laptop = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
 
   sizes = {
     other = 40960;
     quick = 40960;
     slow = 38147;
+    stick = 1024;
   };
 
-  pair = hostPkgs.nixos [
-    slices
-    {
-      hardware.facter.report = {
-        version = 1;
-        system = "x86_64-linux";
-        hardware = {
-          cpu = [ { features = [ ]; } ];
-          memory = [ ];
-        };
-      };
-      monad = {
-        disks = {
-          enable = true;
-          server = lib.importJSON ./pair.json // {
-            inherit stick;
-          };
-        };
-        persistence.enable = true;
-      };
-    }
+  disks = [
+    "-cpu max,-aes"
+  ]
+  ++ map (
+    name:
+    "-drive if=none,id=${name},format=raw,file=${name},discard=unmap,detect-zeroes=unmap"
+  ) (lib.attrNames sizes)
+  ++ [
+    "-device ich9-ahci,id=sata"
+    "-device ide-hd,drive=slow,bus=sata.0,serial=slow,rotation_rate=1"
+    "-device nvme,drive=quick,serial=quick"
+    "-device virtio-blk-pci,drive=other,serial=other"
+    "-device qemu-xhci"
+    "-device usb-storage,drive=stick,serial=stick"
   ];
 in
 {
@@ -80,38 +73,35 @@ in
 
     virtualisation = {
       cores = 2;
-      emptyDiskImages = [
-        {
-          size = 64;
-          driveConfig.deviceExtraOpts.serial = "stick";
-        }
-      ];
+      efi.keepVariables = false;
       qemu = {
         networkingOptions = lib.mkForce [ "-nic none -device e1000e,romfile=" ];
-        options = [
-          "-cpu max,-aes"
-        ]
-        ++ map (
-          name:
-          "-drive if=none,id=${name},format=raw,file=${name},discard=unmap,detect-zeroes=unmap"
-        ) (lib.attrNames sizes)
-        ++ [
-          "-device ich9-ahci,id=sata"
-          "-device ide-hd,drive=slow,bus=sata.0,serial=slow,rotation_rate=1"
-          "-device nvme,drive=quick,serial=quick"
-          "-device virtio-blk-pci,drive=other,serial=other"
-        ];
+        options = disks;
       };
+      useEFIBoot = true;
     };
   };
 
-  testScript = ''
-    ${builtins.readFile ./steps.py}
-    prepare_servers(
-        installer,
-        ${builtins.toJSON sizes},
-        json.loads("""${builtins.readFile ./pair.json}"""),
-        ("${pair.config.system.build.diskoScript}", "${stick}"),
-    )
-  '';
+  testScript =
+    { nodes, ... }:
+    let
+      inherit (nodes.installer.virtualisation) efi;
+      paths = {
+        inherit (efi) firmware variables;
+        disks = toString disks;
+        emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
+        key = keys.snakeOilEd25519PrivateKey;
+        ssh = lib.getExe hostPkgs.openssh;
+      };
+    in
+    ''
+      ${builtins.readFile ./steps.py}
+      install_servers(
+          installer,
+          create_machine,
+          ${builtins.toJSON sizes},
+          json.loads("""${builtins.readFile ./pair.json}"""),
+          ${builtins.toJSON paths},
+      )
+    '';
 }

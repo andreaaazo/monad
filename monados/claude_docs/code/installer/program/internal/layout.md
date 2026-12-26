@@ -7,8 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The disks of a server, worked out
 
 What each disk holds follows from the disks its owner chose, by one rule, and the owner reads
-in plain words what that keeps and what it loses (ADR 0130, 0136, 0138). No installation reaches it yet:
-`notYet` of `schema.nix` still leaves the role out.
+in plain words what that keeps and what it loses (ADR 0130, 0136, 0138). `notYet` of `schema.nix`
+still leaves the role out.
 
 ## The rule (`layout.go`)
 
@@ -38,7 +38,8 @@ in plain words what that keeps and what it loses (ADR 0130, 0136, 0138). No inst
 
 - `Words` says what each disk holds, the room, what stays unused and why, and which two
   deaths lose which data. The interview (`internal/interview/server.go`) shows them, and
-  asks for a yes or another choice.
+  asks for a yes or another choice. `Becomes` and `Ends` say the same of a written layout, before
+  the erase.
 - Room is what the data can fill: a mirror counts once, and what btrfs cannot copy is unused:
   one line for each disk that leaves 1 GiB or more.
 - Sizes are as sold, 1.0 TB and never larger than they are, and kinds as a shop writes them:

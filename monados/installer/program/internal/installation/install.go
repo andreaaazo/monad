@@ -188,6 +188,10 @@ func (todo *job) checkStick(ctx context.Context) error {
 }
 
 func (todo *job) confirm(ctx context.Context) error {
+	if todo.plan.Server != nil {
+		return todo.confirmServer(ctx)
+	}
+
 	lines := make([]string, 0, len(todo.plan.Disks))
 	for _, link := range todo.plan.Disks {
 		disk, findErr := todo.find(link)
@@ -197,12 +201,14 @@ func (todo *job) confirm(ctx context.Context) error {
 		lines = append(lines, "  "+disk.String()+disk.Contents()+"\n    "+link+"\n")
 	}
 
-	answer, askErr := todo.person.Text(
-		ctx,
-		"\nEverything on these disks will be lost:\n"+strings.Join(lines, "")+
+	return todo.askErase(
+		ctx, "\nEverything on these disks will be lost:\n"+strings.Join(lines, "")+
 			"Type "+eraseWord+" to go on, anything else to stop: ",
-		func(string) error { return nil },
 	)
+}
+
+func (todo *job) askErase(ctx context.Context, question string) error {
+	answer, askErr := todo.person.Text(ctx, question, func(string) error { return nil })
 	if askErr != nil {
 		return askErr
 	}

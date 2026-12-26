@@ -70,8 +70,24 @@ func (plan *Layout) Words(disks []machine.Disk) string {
 	}
 	lines = append(lines, plan.unused()...)
 
-	return strings.Join(lines, "\n") + "\n" + plan.losses() +
-		"\n\nThe format takes about " + plan.time() + "." + plan.after()
+	return strings.Join(lines, "\n") + "\n" + plan.end()
+}
+
+// Becomes says what a disk of a written layout becomes, by its position.
+func (plan *Layout) Becomes(position int) string { return plan.uses(plan.Disks[position]) }
+
+// Ends says what is lost when a disk of a written layout dies, and how long its format
+// takes on these disks, in its order.
+func (plan *Layout) Ends(disks []machine.Disk) string {
+	for position, held := range plan.Disks {
+		plan.rooms = append(plan.rooms, end(disks[position].Size)-plan.taken(held))
+	}
+
+	return plan.end()
+}
+
+func (plan *Layout) end() string {
+	return plan.losses() + "\n\nThe format takes about " + plan.time() + "." + plan.after()
 }
 
 func (plan *Layout) gives() string {
