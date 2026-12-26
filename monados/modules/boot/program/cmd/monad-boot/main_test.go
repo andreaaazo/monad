@@ -8,6 +8,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"os"
 	"os/exec"
@@ -39,12 +40,14 @@ const (
 		"nobody has tried it. Try it, by nh os test for the same commit or by sudo " + tried +
 		"/bin/switch-to-configuration test, then type the same command again, over a new " +
 		"connection from another machine.\n"
-	nobody = "monad-boot: nothing was written: nobody entered from another machine since " +
-		tried + " runs, so nothing says that you still can. From there, type the same command " +
-		"again over a new connection: nh os switch --target-host opens one, and in a shell on " +
-		"the server log out and in first, never in a root shell already open. The server " +
-		"itself, and a tunnel that ends on it, do not count: with no other machine, nh os boot " +
-		"--install-bootloader writes with no check. Otherwise the server goes back alone.\n"
+	nobody = "monad-boot: nothing was written: no sudo of a connection opened from another " +
+		"machine since " + tried + " runs asks for this, so nothing says that you can still " +
+		"repair the server. From there, type the same command again over a new connection: nh " +
+		"os switch --target-host opens one, and in a shell on the server log out and " +
+		"in first. A root shell or a tmux opened before, a service that nobody waits for, " +
+		"the server itself and a tunnel that ends on it do not count: with no other machine, " +
+		"nh os boot --install-bootloader writes with no check. Otherwise the server goes back " +
+		"alone.\n"
 
 	client = "192.0.2.1"
 	own    = "192.0.2.77"
@@ -52,6 +55,19 @@ const (
 	guards = "guard"
 	path   = "PATH"
 	asks   = "loginctl"
+
+	differs = "%s: %v, %v"
+	help    = "--help"
+	stay    = "stays"
+	unlike  = "%s: %v, %d: %s"
+	fails   = "exit 1"
+	person  = `{"data":[{"ProcessID":{"data":71},"UnixUserID":{"data":1000}}]}`
+	proc    = "proc"
+	refs    = `echo ":1.42"`
+	unset   = "4294967295"
+	unit    = "0::/system.slice/nixos-rebuild-switch-to-configuration.service\n"
+	who     = `{"type":"a{sv}","data":[{"ProcessID":{"type":"u","data":71},` +
+		`"UnixUserID":{"type":"u","data":0},"UnixGroupIDs":{"type":"au","data":[0,1]}}]}`
 )
 
 var errFull = errors.New("no disk took it")
@@ -130,14 +146,58 @@ func TestOnlyAnotherMachineProvesThatOneStillEnters(t *testing.T) {
 	}
 }
 
+func TestAVersionStaysOnceADiskTookIt(t *testing.T) {
+	t.Parallel()
+
+	const unwritten = "/nix/store/d-unwritten"
+
+	for runs, want := range map[string]string{
+		started: "", tried: "", other: "",
+		unwritten: "monad-boot: on trial: no disk took " + unwritten + ", which runs, so the " +
+			"server may restart without it at any time.\n",
+	} {
+		host, _ := serves(t, runs, tried+"\n"+other, "")
+
+		said, code := run([]string{stay}, host)
+		if said != want || (code == 65) != (want != "") {
+			t.Errorf("%s: %d, %s", runs, code, said)
+		}
+	}
+
+	for said, breaks := range unread() {
+		host, _ := serves(t, tried, tried, "")
+		err := breaks(&host)
+
+		got, code := run([]string{stay}, host)
+		if err != nil || code != exitSoftware || !strings.HasPrefix(got, prefix+said) {
+			t.Errorf(unlike, said, err, code, got)
+		}
+	}
+}
+
+func TestTheVersionThatStartedNeedsNoRecord(t *testing.T) {
+	t.Parallel()
+
+	for runs, want := range map[string]int{started: 0, tried: exitSoftware} {
+		host, _ := serves(t, runs, "", "")
+		host.write = func(string) error { return nil }
+		err := folds(disks)(&host)
+
+		for _, words := range [][]string{{stay}, {word, runs}} {
+			said, code := run(words, host)
+			if err != nil || code != want {
+				t.Errorf(unlike, words, err, code, said)
+			}
+		}
+	}
+}
+
 func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 	t.Parallel()
 
-	for said, breaks := range map[string]func(host *server) error{
-		"read which version started: readlink ": loses(bootedPath),
-		"read which version runs: readlink ":    loses(currentPath),
-		"read which versions the disks took: ":  folds(disks),
-		"read what the guard saw: read ":        folds(guards),
+	facts := unread()
+	maps.Copy(facts, map[string]func(host *server) error{
+		"read what the guard saw: read ": folds(guards),
 		"read what the guard saw: EOF": func(host *server) error {
 			return os.Truncate(filepath.Join(host.root, state, guards), 0)
 		},
@@ -146,12 +206,14 @@ func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 
 			return nil
 		},
-		"ask logind who is in: no disk ": func(host *server) error {
+		"find whose sudo asks: no disk ": func(host *server) error {
 			host.sessions = func() ([]session, error) { return nil, errFull }
 
 			return nil
 		},
-	} {
+	})
+
+	for said, breaks := range facts {
 		host, since := serves(t, tried, "", tried)
 		host.sessions = sees(session{client, since + 1})
 		host.write = func(version string) error {
@@ -164,7 +226,7 @@ func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 
 		got, code := run([]string{word, tried}, host)
 		if err != nil || code != exitSoftware || !strings.HasPrefix(got, prefix+said) {
-			t.Errorf("%s: %v, %d: %s", said, err, code, got)
+			t.Errorf(unlike, said, err, code, got)
 		}
 	}
 }
@@ -172,7 +234,7 @@ func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 func TestTheWordsAnotherVersionTypes(t *testing.T) {
 	t.Parallel()
 
-	if !strings.Contains(usage, "over a connection from another machine, opened since it runs") {
+	if !strings.Contains(usage, "of a connection from another machine, opened since it runs") {
 		t.Errorf("the help says %s", usage)
 	}
 
@@ -184,11 +246,12 @@ func TestTheWordsAnotherVersionTypes(t *testing.T) {
 		code int
 	}{
 		"confirm /nix/store/a-started":      {"monad-boot: no disk took it.\n", 70},
-		"--help":                            {usage, 0},
+		help:                                {usage, 0},
 		"":                                  {usage, 64},
 		"confirm":                           {usage, 64},
 		"confirm /nix/store/a-started more": {usage, 64},
 		"write /nix/store/a-started":        {usage, 64},
+		"stays /nix/store/a-started":        {usage, 64},
 	} {
 		text, code := run(strings.Fields(words), host)
 		if text != want.text || code != want.code {
@@ -197,56 +260,115 @@ func TestTheWordsAnotherVersionTypes(t *testing.T) {
 	}
 }
 
-func TestTheServerKnowsItsAddresses(t *testing.T) {
+func TestTheServerReadsItself(t *testing.T) {
 	t.Parallel()
 
 	found, err := here().addresses()
 	if err != nil || !strings.Contains(fmt.Sprint(found), "127.0.0.1/8") {
 		t.Errorf("found %v, %v", found, err)
 	}
+
+	_, err = here().sessions()
+	if errors.Is(err, os.ErrNotExist) || here().root != "/" {
+		t.Errorf("no login of its own: %v", err)
+	}
 }
 
-func TestLogindSaysWhoIsIn(t *testing.T) {
-	folder := t.TempDir()
-	t.Setenv(path, folder)
+//nolint:paralleltest // It sets PATH.
+func TestTheSudoThatAsksIsFound(t *testing.T) {
+	entered := []session{{client, 7 * time.Microsecond}}
 
-	for answer, want := range map[string][]session{
-		"echo RemoteHost=192.0.2.1; echo TimestampMonotonic=7": {
-			{client, 7 * time.Microsecond}, {client, 7 * time.Microsecond},
+	sleep, lookErr := exec.LookPath("sleep")
+	if lookErr != nil {
+		t.Fatal(lookErr)
+	}
+
+	for name, test := range map[string]struct {
+		login, refs, who string
+		want             []session
+	}{
+		"its own shell":                 {"4", fails, fails, entered},
+		"a shell whose login is over":   {"9", fails, fails, nil},
+		"a service, and nobody waits":   {unset, "echo", fails, nil},
+		"a service that a sudo waits":   {unset, refs, answers(who), entered},
+		"a service that a person waits": {unset, refs, answers(who, ":0}", ":1000}"), nil},
+		"a server that answers slowly":  {unset, sleep + " 0.3\n" + refs, answers(who), entered},
+		"a service that three wait for": {
+			unset, `echo ":1.41 :1.42 :1.43"`, answers(who), entered,
 		},
-		"[ $5 = c2 ] || exit 1; echo TimestampMonotonic=7; echo RemoteHost=": {
-			{"", 7 * time.Microsecond},
-		},
-		"echo RemoteHost=192.0.2.1": nil,
+		"a service with no user told": {unset, refs, answers(who, "UnixUserID", "User"), nil},
 	} {
-		text := `#!/bin/sh
-case "$*" in
-  "list-sessions --json=short") echo '[{"session":"4","uid":1000},{"session":"c2"}]' ;;
-  "show-session --property=RemoteHost --property=TimestampMonotonic -- "*) ` + answer + ` ;;
-  *) exit 1 ;;
-esac
-`
-
-		err := os.WriteFile(filepath.Join(folder, asks), []byte(text), 0o700)
-		if err != nil {
-			t.Fatal(err)
+		got, err := asking(tells(t, test.login, test.refs, test.who))
+		if !slices.Equal(got, test.want) || err != nil {
+			t.Errorf(differs, name, got, err)
 		}
+	}
+}
 
-		got, err := sessions()
-		if !slices.Equal(got, want) || (err == nil) != (want != nil) {
-			t.Errorf("%s: %v, %v", answer, got, err)
+//nolint:paralleltest // It sets PATH.
+func TestASudoThatCannotBeFoundIsAnError(t *testing.T) {
+	for said, test := range map[string][3]string{
+		"systemctl show --property=Refs --value -- nixos-rebuild-switch-to-configuration" +
+			".service: exit status 1": {unset, fails, fails},
+		"busctl --json=short call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop." +
+			"DBus GetConnectionCredentials s :1.42: exit status 1": {unset, refs, fails},
+		"who is :1.42: the bus does not say\ninvalid": {unset, refs, answers("no")},
+		"who is :1.42: the bus does not say":          {unset, refs, answers("{}")},
+		"when a session opened: ":                     {"5", fails, fails},
+		"loginctl show-session --property=RemoteHost --property=TimestampMonotonic -- 6: " +
+			"exit status 1": {"6", fails, fails},
+		"open ": {unset, refs, answers(who, "71", "72")},
+	} {
+		got, err := asking(tells(t, test[0], test[1], test[2]))
+		if err == nil || !strings.HasPrefix(err.Error(), said) {
+			t.Errorf(differs, said, got, err)
 		}
 	}
 
-	for text, want := range map[string]string{
-		"#!/bin/sh\nexit 1":  "loginctl list-sessions --json=short: exit status 1",
-		"#!/bin/sh\necho no": "the sessions: ",
-	} {
-		err := os.WriteFile(filepath.Join(folder, asks), []byte(text), 0o700)
+	folder := tells(t, unset, refs, fails)
+	for _, file := range []string{"cgroup", "sessionid"} {
+		err := os.Remove(filepath.Join(folder, "self", file))
+		_, failure := asking(folder)
 
-		_, failure := sessions()
-		if err != nil || failure == nil || !strings.HasPrefix(failure.Error(), want) {
-			t.Errorf("%s says %v, %v", text, err, failure)
+		if err != nil || !errors.Is(failure, os.ErrNotExist) {
+			t.Errorf(differs, file, err, failure)
+		}
+	}
+}
+
+//nolint:paralleltest // It sets PATH.
+func TestALogindThatDoesNotAnswerIsAnError(t *testing.T) {
+	for answer, said := range map[string]string{
+		fails:     "loginctl list-sessions --json=short: exit status 1",
+		"echo no": "the sessions: ",
+	} {
+		folder := tells(t, "4", fails, fails)
+		err := os.WriteFile(filepath.Join(folder, "..", asks), []byte("#!/bin/sh\n"+answer), 0o700)
+		_, failure := asking(folder)
+
+		if err != nil || failure == nil || !strings.HasPrefix(failure.Error(), said) {
+			t.Errorf(differs, said, err, failure)
+		}
+	}
+}
+
+func TestTheProgramExitsAsItSays(t *testing.T) {
+	t.Parallel()
+
+	if words := os.Getenv(writes); words != "" {
+		os.Args = append(os.Args[:1], strings.Fields(words)...)
+
+		main()
+		t.Fatal("it did not exit")
+	}
+
+	for words, want := range map[string]int{help: 0, "stays more": exitUsage} {
+		program := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
+		program.Env = append(os.Environ(), writes+"="+words)
+
+		said, err := program.Output()
+		if program.ProcessState.ExitCode() != want || (string(said) == usage) != (want == 0) {
+			t.Errorf(unlike, words, err, want, said)
 		}
 	}
 }
@@ -288,6 +410,64 @@ func loses(link string) func(host *server) error {
 
 func sees(found ...session) func() ([]session, error) {
 	return func() ([]session, error) { return found, nil }
+}
+
+func unread() map[string]func(host *server) error {
+	return map[string]func(host *server) error{
+		"read which version started: readlink ": loses(bootedPath),
+		"read which version runs: readlink ":    loses(currentPath),
+		"read which versions the disks took: ":  folds(disks),
+	}
+}
+
+func answers(text string, changes ...string) string {
+	return "echo '" + strings.NewReplacer(changes...).Replace(text) + "'"
+}
+
+func tells(t *testing.T, login, refs, who string) string {
+	t.Helper()
+
+	folder := t.TempDir()
+	t.Setenv(path, folder)
+
+	for file, text := range map[string]string{
+		asks: `#!/bin/sh
+if [ "$*" = "list-sessions --json=short" ]; then
+  echo '[{"session":"4","uid":1000},{"session":"5"},{"session":"6"}]'
+  exit
+fi
+[ "$*" = "show-session --property=RemoteHost --property=TimestampMonotonic -- $5" ] || exit 1
+case "$5" in
+  4) echo RemoteHost=192.0.2.1; echo TimestampMonotonic=7 ;;
+  5) echo RemoteHost=192.0.2.1 ;;
+  *) exit 1 ;;
+esac`,
+		"systemctl": `#!/bin/sh
+[ "$*" = "show --property=Refs --value -- nixos-rebuild-switch-to-configuration.service" ] || exit 2
+` + refs,
+		"busctl": `#!/bin/sh
+bus=org.freedesktop.DBus
+call="--json=short call $bus /org/freedesktop/DBus $bus GetConnectionCredentials s"
+case "$*" in
+  "$call :1.41" | "$call :1.43") ` + answers(person) + `; exit ;;
+  "$call :1.42") ;;
+  *) exit 2 ;;
+esac
+` + who,
+		"proc/self/cgroup":    unit,
+		"proc/self/sessionid": login,
+		"proc/71/sessionid":   "4",
+	} {
+		file = filepath.Join(folder, file)
+
+		err := errors.Join(os.MkdirAll(filepath.Dir(file), 0o700),
+			os.WriteFile(file, []byte(text), 0o700))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	return filepath.Join(folder, proc)
 }
 
 func serves(t *testing.T, runs, kept, seen string) (server, time.Duration) {

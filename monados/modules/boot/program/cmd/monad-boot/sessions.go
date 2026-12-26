@@ -2,24 +2,37 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Each fact is read by one explicit function, which names it.
+//nolint:gosec,maintidx,wrapcheck // Each fact is read by one function, from the kernel's files.
 package main
 
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/netip"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 )
 
-const timeout = 30 * time.Second
+const (
+	administrator = "0"
+	asJSON        = "--json=short"
+	bus           = "org.freedesktop.DBus"
+	logind        = "loginctl"
+	loginFile     = "sessionid"
+	noLogin       = "4294967295"
+	self          = "self"
+	timeout       = 30 * time.Second
+)
+
+var errAnswer = errors.New("the bus does not say")
 
 type session struct {
 	host   string
@@ -36,44 +49,43 @@ func (one session) proves(since time.Duration, own []net.Addr) bool {
 		})
 }
 
-func loginctl(arguments ...string) ([]byte, error) {
+func ask(name string, arguments ...string) ([]byte, error) {
 	ctx, stop := context.WithTimeout(context.Background(), timeout)
 	defer stop()
 
-	//nolint:gosec // The words are those of this file, and the names that logind gave.
-	program := exec.CommandContext(ctx, "loginctl", arguments...)
+	program := exec.CommandContext(ctx, name, arguments...)
 	program.Stderr = os.Stderr
 
 	text, err := program.Output()
 	if err != nil {
-		return nil, fmt.Errorf("loginctl %s: %w", strings.Join(arguments, " "), err)
+		return nil, fmt.Errorf("%s %s: %w", name, strings.Join(arguments, " "), err)
 	}
 
 	return text, nil
 }
 
-func sessions() ([]session, error) {
-	text, err := loginctl("list-sessions", "--json=short")
+func asking(proc string) ([]session, error) {
+	logins, err := logins(proc)
 	if err != nil {
 		return nil, err
 	}
 
-	var listed []struct {
-		Session string `json:"session"`
-	}
-
-	err = json.Unmarshal(text, &listed)
+	open, err := listed()
 	if err != nil {
-		return nil, fmt.Errorf("the sessions: %w", err)
+		return nil, err
 	}
 
-	found := make([]session, 0, len(listed))
+	found := make([]session, 0, len(logins))
 
-	for _, one := range listed {
-		text, err = loginctl("show-session", "--property=RemoteHost",
-			"--property=TimestampMonotonic", "--", one.Session)
-		if err != nil {
+	for _, login := range logins {
+		if !slices.Contains(open, login) {
 			continue
+		}
+
+		text, showErr := ask(logind, "show-session", "--property=RemoteHost",
+			"--property=TimestampMonotonic", "--", login)
+		if showErr != nil {
+			return nil, showErr
 		}
 
 		opened, parseErr := parse(string(text))
@@ -82,6 +94,60 @@ func sessions() ([]session, error) {
 		}
 
 		found = append(found, opened)
+	}
+
+	return found, nil
+}
+
+func listed() ([]string, error) {
+	text, err := ask(logind, "list-sessions", asJSON)
+	if err != nil {
+		return nil, err
+	}
+
+	var sessions []struct {
+		Session string `json:"session"`
+	}
+
+	err = json.Unmarshal(text, &sessions)
+	if err != nil {
+		return nil, fmt.Errorf("the sessions: %w", err)
+	}
+
+	names := make([]string, 0, len(sessions))
+	for _, one := range sessions {
+		names = append(names, one.Session)
+	}
+
+	return names, nil
+}
+
+func logins(proc string) ([]string, error) {
+	login, err := os.ReadFile(filepath.Join(proc, self, loginFile))
+	if string(login) != noLogin {
+		return []string{string(login)}, err
+	}
+
+	group, err := os.ReadFile(filepath.Join(proc, self, "cgroup"))
+	if err != nil {
+		return nil, err
+	}
+
+	names, err := ask("systemctl", "show", "--property=Refs", "--value", "--",
+		filepath.Base(strings.TrimSpace(string(group))))
+	if err != nil {
+		return nil, err
+	}
+
+	var found []string
+
+	for name := range strings.FieldsSeq(string(names)) {
+		one, waitErr := waits(proc, name)
+		if waitErr != nil {
+			return nil, waitErr
+		}
+
+		found = append(found, one)
 	}
 
 	return found, nil
@@ -101,4 +167,32 @@ func parse(text string) (session, error) {
 	}
 
 	return session{fields["RemoteHost"], time.Duration(opened) * time.Microsecond}, nil
+}
+
+func waits(proc, name string) (string, error) {
+	text, err := ask("busctl", asJSON, "call", bus, "/org/freedesktop/DBus", bus,
+		"GetConnectionCredentials", "s", name)
+	if err != nil {
+		return "", err
+	}
+
+	var answer struct {
+		Data []map[string]struct {
+			Data json.RawMessage `json:"data"`
+		} `json:"data"`
+	}
+
+	err = json.Unmarshal(text, &answer)
+	if len(answer.Data) != 1 {
+		return "", fmt.Errorf("who is %s: %w", name, errors.Join(errAnswer, err))
+	}
+
+	who := answer.Data[0]
+	if string(who["UnixUserID"].Data) != administrator {
+		return noLogin, nil
+	}
+
+	login, err := os.ReadFile(filepath.Join(proc, string(who["ProcessID"].Data), loginFile))
+
+	return string(login), err
 }

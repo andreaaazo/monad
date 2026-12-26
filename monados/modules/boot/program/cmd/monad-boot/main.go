@@ -34,34 +34,44 @@ const (
 
 	alone = "%w: %w, so nothing would take the server back from %s. Restart the server: it " +
 		"starts the last version written, with a guard. Then update it again"
-	again = "%w: nobody entered from another machine since %s runs, so nothing says that you " +
-		"still can. From there, type the same command again over a new connection: nh os " +
-		"switch --target-host opens one, and in a shell on the server log out and in first, " +
-		"never in a root shell already open. The server itself, and a tunnel that ends on it, " +
-		"do not count: with no other machine, nh os boot --install-bootloader writes with no " +
-		"check. Otherwise the server goes back alone"
+	again = "%w: no sudo of a connection opened from another machine since %s runs asks for " +
+		"this, so nothing says that you can still repair the server. From there, type the same " +
+		"command again over a new connection: nh os switch --target-host opens one, and in a " +
+		"shell on the server log out and in first. A root shell or a tmux opened before, a " +
+		"service that nobody waits for, the server itself and a tunnel that ends on it do not " +
+		"count: with no other machine, nh os boot --install-bootloader writes with no check. " +
+		"Otherwise the server goes back alone"
+	leaves  = "%w: no disk took %s, which runs, so the server may restart without it at any time"
 	untried = "%w: %s runs, not %s, so nobody has tried it. Try it, by nh os test for the " +
 		"same commit or by sudo %[3]s/bin/switch-to-configuration test, then type the same " +
 		"command again, over a new connection from another machine"
 
 	usage = `Usage: monad-boot confirm <version>
+       monad-boot stays
 
 Write <version>, the store path of a system, on the disks of this server, as the one that
 starts next. Each switch runs this command, from the version that started the server: type
 nh os test, then nh os switch, instead.
 
 That version, and each one written since it started, are written at once. Any other one must
-run, with the guard of the start alive to take the server back from it, and someone must have
-entered it: over a connection from another machine, opened since it runs. nh os boot
+run, with the guard of the start alive to take the server back from it, and the sudo that asks
+must be one of a connection from another machine, opened since it runs. nh os boot
 --install-bootloader, which sets NIXOS_INSTALL_BOOTLOADER=1, writes with none of these
 checks: a version that shuts you out then stays.
 
-Exit status: that of monad-boot-mirror, which writes: 0 when a disk took the version; 64 for
-wrong arguments; 65 when the version is refused; 70 when a fact cannot be read.
+stays says whether the version that runs is one of the first two, which the server never
+leaves alone.
+
+Exit status: 0 when a disk took the version, or it stays; 64 for wrong arguments; 65 when it
+is refused, or does not stay; 70 when a fact cannot be read; else that of monad-boot-mirror,
+which writes.
 `
 )
 
-var errRefused = errors.New("nothing was written")
+var (
+	errRefused = errors.New("nothing was written")
+	errTrial   = errors.New("on trial")
+)
 
 type server struct {
 	addresses func() ([]net.Addr, error)
@@ -99,6 +109,15 @@ func (server server) confirm(version string) error {
 	return server.write(version)
 }
 
+func (server server) current() (string, error) {
+	version, err := os.Readlink(filepath.Join(server.root, currentLink))
+	if err != nil {
+		return "", fmt.Errorf("read which version runs: %w", err)
+	}
+
+	return version, nil
+}
+
 func (server server) entered(since time.Duration) (bool, error) {
 	own, err := server.addresses()
 	if err != nil {
@@ -107,7 +126,7 @@ func (server server) entered(since time.Duration) (bool, error) {
 
 	found, err := server.sessions()
 	if err != nil {
-		return false, fmt.Errorf("ask logind who is in: %w", err)
+		return false, fmt.Errorf("find whose sudo asks: %w", err)
 	}
 
 	return slices.ContainsFunc(found, func(one session) bool { return one.proves(since, own) }), nil
@@ -132,9 +151,9 @@ func (server server) keeps(version string) (bool, error) {
 }
 
 func (server server) proved(version string) error {
-	current, err := os.Readlink(filepath.Join(server.root, currentLink))
+	current, err := server.current()
 	if err != nil {
-		return fmt.Errorf("read which version runs: %w", err)
+		return err
 	}
 
 	if version != current {
@@ -162,27 +181,50 @@ func (server server) proved(version string) error {
 	return nil
 }
 
+func (server server) stays() error {
+	current, err := server.current()
+	if err != nil {
+		return err
+	}
+
+	kept, err := server.keeps(current)
+	if err == nil && !kept {
+		err = fmt.Errorf(leaves, errTrial, current)
+	}
+
+	return err
+}
+
 func here() server {
-	return server{net.InterfaceAddrs, sessions, write, "/"}
+	return server{
+		net.InterfaceAddrs,
+		func() ([]session, error) { return asking("/proc") },
+		write,
+		"/",
+	}
 }
 
 func run(words []string, server server) (text string, code int) {
-	if slices.Equal(words, []string{"--help"}) {
-		return usage, 0
-	}
+	var err error
 
-	if len(words) != confirmWords || words[0] != "confirm" {
+	switch {
+	case slices.Equal(words, []string{"--help"}):
+		return usage, 0
+	case slices.Equal(words, []string{"stays"}):
+		err = server.stays()
+	case len(words) == confirmWords && words[0] == "confirm":
+		err = server.confirm(words[1])
+	default:
 		return usage, exitUsage
 	}
 
-	err := server.confirm(words[1])
-	if err == nil {
+	switch {
+	case err == nil:
 		return "", 0
-	}
-
-	code = exitSoftware
-	if errors.Is(err, errRefused) {
+	case errors.Is(err, errRefused), errors.Is(err, errTrial):
 		code = exitRefused
+	default:
+		code = exitSoftware
 	}
 
 	return prefix + err.Error() + ".\n", code

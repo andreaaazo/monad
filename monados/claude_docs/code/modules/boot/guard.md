@@ -39,6 +39,8 @@ is on with `monad.boot.server`.
   `kept`: `switch` and `boot` write one there once a disk took it, `test` never does.
 - The server restarts after `minutes` of another version that runs, or of one switch that holds
   its lock. While a switch works the first count waits for its end, so that it is never cut.
+- A start takes nothing from the minutes, however long a silent disk makes it: they count from
+  the moment another version runs.
 - The hook waits 5 minutes for `monad-boot-align`, then fails by itself, before the 10 of the
   guard.
 - The guard says why, never into which version: GRUB starts the newest on the disks. Systemd

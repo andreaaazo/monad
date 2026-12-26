@@ -13,6 +13,8 @@ import (
 	"io/fs"
 	"maps"
 	"os"
+	"os/exec"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -57,6 +59,7 @@ const (
 	relocated  = "Done, had to relocate 3 out of 5 chunks\n"
 	signatures = "wipefs --noheadings --output TYPE /disk/e"
 	spreadData = "btrfs balance start -d /persist/large"
+	asksTrial  = "read | /run/booted-system/sw/bin/monad-boot stays"
 	takeFast   = "mdadm /dev/md_fast --remove /dev/dm-9"
 	tryFast    = "sgdisk --pretend --new=2 --info=3 /disk/e"
 	trySystem  = "sgdisk --pretend --new=2 --info=2 /disk/e"
@@ -131,6 +134,10 @@ func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 				newFast + "state": "spare,write_mostly", newFast + "slot": "none",
 			})},
 		},
+		"a disk of a server whose version stays": {
+			append([]string{asksTrial}, mirrors...),
+			trial{layout: copied(), changed: map[string]string{boots: ""}},
+		},
 		"nothing, once each copy has its place": {
 			nil, trial{layout: copied(), changed: opened(map[string]string{
 				newFast + "state": "write_mostly", newFast + "slot": "2", fast + "degraded": "1",
@@ -203,6 +210,50 @@ func TestJoinNeedsRootAndAServer(t *testing.T) {
 	answers(t, "join /disk/e /disk/f", nil, 64, usage)
 	refuses(t, &trial{gone: []string{layout}}, 78,
 		"read the layout: open "+layout+": no such file or directory\n")
+}
+
+func TestNoDiskEntersDuringATrial(t *testing.T) {
+	t.Parallel()
+
+	for exit, want := range map[int]string{
+		65: "no disk can enter now: the version that runs is on trial: the server may restart " +
+			"without it, in the middle of the copy. Type nh os switch " +
+			"--continue-on-activation-failure over a new connection from another machine, then " +
+			"this command again\n",
+		64: "no disk can enter now: the version that started the server cannot say whether the " +
+			"one that runs stays. Restart the server, then type this command again\n",
+		70: "find whether the version that runs stays: exit status 70\n",
+	} {
+		//nolint:gosec // The exit is one of these three.
+		left := exec.CommandContext(t.Context(), "sh", "-c", fmt.Sprint("exit ", exit)).Run()
+		for _, old := range []string{"", "/disk/b"} {
+			code, said, seen := attempt(t, &trial{
+				fails: asksTrial, how: left, old: old, changed: map[string]string{boots: ""},
+			})
+			if code != max(exit, exitRefused) || said != prefix+want ||
+				!slices.Equal(seen, []string{asksTrial}) {
+				t.Errorf("run() = %d, %q after %q, want %d, %q", code, said, seen, exit, want)
+			}
+		}
+	}
+}
+
+func TestOnlyADiskThatEntersAsksForATrial(t *testing.T) {
+	t.Parallel()
+
+	for words, want := range map[string]bool{
+		"join /disk/e": true, "replace /disk/b /disk/e": true, "check-array md_fast": false,
+		"record-scrub /persist/fast 0": false, "return-disks": false,
+	} {
+		for name, files := range map[string]map[string]string{
+			"a program": {boots: ""}, "what cannot be read": {path.Dir(path.Dir(boots)): ""},
+		} {
+			_, _, seen := attempt(t, &trial{asked: words, fails: asksTrial, changed: files})
+			if slices.Contains(seen, asksTrial) != want {
+				t.Errorf("%s, with %s: it ran %q", words, name, seen)
+			}
+		}
+	}
 }
 
 func TestJoinRefusesASet(t *testing.T) {

@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"os"
 	"os/exec"
@@ -34,12 +35,18 @@ const (
 	exitUsage    = 64
 	exitWhole    = 0
 
-	checkName    = "check-array"
-	joined       = " is in its sets. monad-disks status shows what is still being copied.\n"
-	joinName     = "join"
-	joinWords    = 2
-	prefix       = "monad-disks: "
-	noSpace      = "No space left on device"
+	boots     = "run/booted-system/sw/bin/monad-boot"
+	checkName = "check-array"
+	joined    = " is in its sets. monad-disks status shows what is still being copied.\n"
+	joinName  = "join"
+	joinWords = 2
+	prefix    = "monad-disks: "
+	noSpace   = "No space left on device"
+	onTrial   = "the version that runs is on trial: the server may restart without it, in " +
+		"the middle of the copy. Type nh os switch --continue-on-activation-failure over a " +
+		"new connection from another machine, then this command again"
+	tooOld = "the version that started the server cannot say whether the one that runs stays. " +
+		"Restart the server, then type this command again"
 	recordName   = "record-scrub"
 	replaced     = " took the place of the disk it replaces.\n"
 	replaceName  = "replace"
@@ -102,8 +109,10 @@ room.
 
 Both start from a deploy that fails, on the start partition of a disk still blank: type nh
 os test, then, over a new connection from another machine, nh os switch
---continue-on-activation-failure. Without the second, nothing is written, and the server goes
-back alone to the version before, in the middle of the copy.
+--continue-on-activation-failure. Without the second, the version is on trial, and the server
+goes back alone to the one before: join and replace refuse until a disk takes it. Start no
+update while one of them runs: the server may restart in the middle of the copy, and the same
+command must then be run again.
 
 join and replace end by mounting the start partition of the new disk. When it does not mount,
 they fail, and say how to finish. The server starts from that disk alone once its start is
@@ -162,7 +171,13 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 		replaceName: func() error { return host.Replace(ctx, layout, words[1], device) },
 		returnName:  func() error { return host.ReturnDisks(ctx, layout) },
 	}[words[0]]
-	changeErr := enter()
+	changeErr := error(nil)
+	if slices.Contains([]string{joinName, replaceName}, words[0]) {
+		changeErr = stays(ctx, host)
+	}
+	if changeErr == nil {
+		changeErr = enter()
+	}
 	if refusal := sets.RefusalError(""); errors.As(changeErr, &refusal) {
 		return prefix + changeErr.Error() + "\n", exitRefused
 	}
@@ -261,6 +276,25 @@ func run(ctx context.Context, words []string, host *sets.Host, user int) (text s
 	default:
 		return change(ctx, host, words)
 	}
+}
+
+func stays(ctx context.Context, host *sets.Host) error {
+	if _, findErr := fs.Stat(host.Files, boots); errors.Is(findErr, fs.ErrNotExist) {
+		return nil
+	}
+	_, trialErr := host.Read(ctx, "", "/"+boots, "stays")
+	why, exit := sets.RefusalError(""), &exec.ExitError{}
+	if errors.As(trialErr, &exit) {
+		why = map[int]sets.RefusalError{exitRefused: onTrial, exitUsage: tooOld}[exit.ExitCode()]
+	}
+	if why != "" {
+		return fmt.Errorf("no disk can enter now: %w", why)
+	}
+	if trialErr != nil {
+		return fmt.Errorf("find whether the version that runs stays: %w", trialErr)
+	}
+
+	return nil
 }
 
 func status(host *sets.Host) (text string, code int) {

@@ -31,15 +31,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sudo monad-disks join <disk>`: a disk declared last and deployed enters its sets. The
   JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
   `extraOpenArgs`, empty here.
-  - Before it writes, it refuses a set not whole, at work or with disks not declared; a
-    disk in use, unread, signed or too small for md; a member open elsewhere; a passphrase that
-    does not open the system.
+  - Before it writes, it refuses a trial (`boot/confirm.md`), a set not whole, at work or with
+    disks not declared; a disk in use, unread, signed or too small for md; a member open
+    elsewhere; a passphrase that does not open the system.
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
     no room it stops, the metadata untouched, until some is freed (trial).
   - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
   - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
-    The next join closes them, then asks for a `wipefs`, the partitions first: under a new
-    table an old superblock comes back (trial).
+    The next join closes them, then asks a `wipefs`, the partitions first: under a new
+    table an old superblock returns (trial).
   - A member not grown is added again: a reboot changes which spare is newest.
   - Last, as `replace` does, it reloads systemd (a deploy can be cut) and mounts the new ESP.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one

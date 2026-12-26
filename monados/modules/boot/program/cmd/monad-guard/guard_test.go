@@ -213,14 +213,14 @@ func TestAGuardThatNobodyCanSeeSaysSo(t *testing.T) {
 	})
 }
 
-func TestAStartThatNeverRunsASystemIsLeftAlone(t *testing.T) {
+func TestALongStartTakesNothingFromTheMinutes(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
-		events := []event{{runs(before), day}, {runs(second), 2 * day}}
+		events := []event{{runs(before), 12 * time.Minute}, {runs(second), 13 * time.Minute}}
 
 		said, asked := watched(t, events, syscall.EPERM)
-		if asked < 2*day {
-			t.Errorf("restarted after %s, with no version tested", asked)
+		if (asked - 23*time.Minute).Abs() > 2*interval {
+			t.Errorf("restarted after %s, not 10 minutes after the test", asked)
 		}
 
 		if !slices.Contains(said, "systemd cannot be asked to restart: operation not permitted.") {
