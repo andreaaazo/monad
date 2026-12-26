@@ -69,6 +69,5 @@ Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Man
 - The unit checks the bad blocks itself: a person should not have to.
 - With three disks or more, a chain of faults loses a write (seen in a VM): md turns a copy back into a
   spare, its source dies, a stale disk starts, and gives a number that the spare lists to another disk.
-- **The unit that will call the rule waits for a start that names no spare to mdadm**, held by the test
-  `test-disks-arrays` of that work. Today an old spare whose number was given again, or one cut while it takes
-  a place, starts as whole with no copy (VM: 61440 sectors differ), so it proves nothing.
+- The rule holds only with a start that names no spare to mdadm (ADR 0124, `test-disks-arrays`): an old spare
+  whose number was given again would start as whole with no copy (VM: 61440 sectors differ), and prove nothing.

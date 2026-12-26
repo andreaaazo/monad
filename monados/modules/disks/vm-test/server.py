@@ -40,11 +40,17 @@ UNREAD = 74
 UNSCRUBBED = 3
 UNITS_FAILED = 4
 QUIET = "status=none"
+SLOW = dt.timedelta(seconds=45)
 TIMER = dt.timedelta(seconds=45)
 WAIT = dt.timedelta(minutes=5)
 PROMPT = dt.timedelta(minutes=2)
 QUERY = "Starting password query on /dev/ttyS0"
 STATUS = "runuser --user nobody -- monad-disks status"
+WAITING = "monad-disks: waiting up to a minute for"
+RETURN = "monad-disks-return.service"
+STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
+TWO = {0: "in_sync", 2: "in_sync"}
+TAKEN = {**TWO, 3: "in_sync,write_mostly"}
 LAYOUT = "/etc/monad-disks/layout.json"
 SCRUBS = {
     path: f"btrfs-scrub@{name}.service"
@@ -1239,3 +1245,257 @@ def halved(
     machine.shutdown()
     boot(machine, fast=False)
     runs(machine, "a")
+
+
+def leg(array: str, n: int) -> str:
+    return f"/dev/mapper/integrity-{array}-{n}"
+
+
+def legs(array: str, *numbers: int) -> str:
+    return " ".join(leg(array, n) for n in numbers)
+
+
+def open_leg(
+    machine: QemuMachine, array: str, n: int, *, reads: bool = True
+) -> None:
+    device = partition("abcd"[n], {"system": 2, "fast": 3}[array])
+    head = f"linear {device} 0" if reads else "error"
+    machine.succeed(
+        f"printf '0 64 {head}\\n64 %d linear {device} 64\\n'"
+        f" $(($(blockdev --getsz {device}) - 64))"
+        f" | dmsetup create integrity-{array}-{n}",
+        "udevadm settle",
+    )
+
+
+def reopen(
+    machine: QemuMachine, array: str, *numbers: int, reads: bool = True
+) -> None:
+    for n in numbers:
+        machine.succeed(f"dmsetup remove --retry integrity-{array}-{n}")
+        open_leg(machine, array, n, reads=reads)
+
+
+def assemble(machine: QemuMachine, array: str, *numbers: int) -> None:
+    machine.succeed(
+        f"mdadm --assemble --run --name={array} /dev/md/{array}"
+        f" {legs(array, *numbers)}"
+    )
+
+
+def digest(machine: QemuMachine, device: str, skip: str = "0") -> str:
+    return machine.succeed(
+        f"dd if={device} bs=4096 count=8192 skip={skip} iflag=direct {QUIET}"
+        " | sha256sum"
+    )
+
+
+def fill(machine: QemuMachine, array: str) -> str:
+    device = f"/dev/md/{array}"
+    machine.succeed(
+        f"dd if=/dev/urandom of={device} bs=1M count=32 oflag=direct {QUIET}"
+    )
+    return digest(machine, device)
+
+
+def stop(machine: QemuMachine, *arrays: str) -> None:
+    for array in arrays:
+        machine.succeed(f"mdadm --stop /dev/md_{array}", "udevadm settle")
+
+
+def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
+    held = legs(array, *range(places))
+    machine.succeed(
+        f"for leg in /dev/mapper/integrity-{array}-*; do"
+        " blkdiscard --force --zeroout $leg; done",
+        f"mdadm --create /dev/md/{array} --run --force --name={array}"
+        f" --homehost=any --level=1 --raid-devices={places} --assume-clean"
+        f" --bitmap=internal {held}",
+        *(f"mdadm /dev/md/{array} --add-spare {leg(array, n)}" for n in spares),
+    )
+
+
+def starts(machine: QemuMachine, verb: str = "restart") -> int:
+    machine.execute(f"systemctl {verb} monad-arrays")
+    code, _ = machine.execute(f"systemctl restart {RETURN}")
+    machine.succeed("udevadm settle")
+    return code
+
+
+def holds(
+    machine: QemuMachine, array: str, data: str, roles: dict[int, str]
+) -> None:
+    state = f"/sys/block/md_{array}/md"
+    machine.wait_until_succeeds(
+        f"grep -qx idle {state}/sync_action", timeout=WAIT
+    )
+    for name, role in members(machine, array).items():
+        skip = f"$(($(cat {entry(machine, name)}/offset) / 8))"
+        if "in_sync" in role and data != digest(
+            machine, f"/dev/mapper/{name}", skip
+        ):
+            message = f"{name} counts as whole, with old blocks"
+            raise AssertionError(message)
+    expect(machine, array, roles)
+
+
+def waits_for_a_slow_disk(machine: QemuMachine) -> None:
+    make(machine, "system", 3, 3)
+    make(machine, "fast", 2, 2)
+    data = {array: fill(machine, array) for array in CHECKS}
+    stop(machine, *CHECKS)
+    for array in CHECKS:
+        machine.succeed(f"dmsetup remove --retry integrity-{array}-1")
+    machine.succeed("systemctl start --no-block monad-arrays")
+    machine.sleep(duration=SLOW)
+    for array in CHECKS:
+        open_leg(machine, array, 1)
+    starts(machine, "start")
+    pair = dict.fromkeys(range(2), "in_sync")
+    holds(machine, "system", data["system"], {**pair, **TWO, 3: SPARE})
+    holds(machine, "fast", data["fast"], {**pair, 2: "spare"})
+    machine.fail("dmesg | grep 'recover of RAID array'")
+    machine.succeed(f"dmesg | grep -q '{WAITING} /dev/disk/by-id/virtio-b[.]'")
+    stop(machine, *CHECKS)
+
+
+def gives_a_number_again(machine: QemuMachine) -> None:
+    make(machine, "fast", 2, 2)
+    make(machine, "system", 3, 3)
+    stop(machine, *CHECKS)
+    assemble(machine, "system", 0, 2)
+    machine.succeed(f"mdadm /dev/md/system --add-spare {leg('system', 1)}")
+    whole(machine, "system")
+    data = fill(machine, "system")
+    stop(machine, "system")
+    reopen(machine, "system", 1, reads=False)
+    if starts(machine) == 0:
+        message = "a disk that does not read came back with no word"
+        raise AssertionError(message)
+    holds(machine, "system", data, TAKEN)
+    unhealthy(machine, f"virtio-b: integrity-system-1{STRAYED}")
+    machine.succeed(
+        f"journalctl --unit={RETURN}"
+        " | grep 'integrity-system-1 stays out of md_system, as it is'"
+    )
+    stop(machine, *CHECKS)
+    reopen(machine, "system", 1)
+
+
+def cuts_a_copy(machine: QemuMachine) -> dict[str, str]:
+    data = {}
+    for array, places in (("system", 3), ("fast", 2)):
+        state, spare = f"/sys/block/md_{array}/md", leg(array, places)
+        make(machine, array, places, places)
+        stop(machine, array)
+        assemble(machine, array, *range(0, places, 2))
+        data[array] = fill(machine, array)
+        machine.succeed(
+            f"dd if={spare} of=/run/{array} bs=4096 skip=1 count=1"
+            f" iflag=direct {QUIET}",
+            f"echo 1 | tee {state}/sync_speed_min {state}/sync_speed_max",
+            f"mdadm /dev/md/{array} --add-spare {spare}",
+        )
+        machine.wait_until_succeeds(f"grep -qx recover {state}/sync_action")
+        stop(machine, array)
+        reopen(machine, array, 1, reads=False)
+    return data
+
+
+def resumes_a_copy(machine: QemuMachine) -> None:
+    data = cuts_a_copy(machine)
+    starts(machine)
+    holds(machine, "system", data["system"], {**TWO, 3: "in_sync"})
+    holds(machine, "fast", data["fast"], TWO)
+    stop(machine, *CHECKS)
+    reopen(machine, "system", 0, 2, reads=False)
+    starts(machine)
+    holds(machine, "system", data["system"], {3: "in_sync"})
+    stop(machine, *CHECKS)
+    reopen(machine, "system", *range(3))
+    reopen(machine, "fast", 1)
+
+
+def tears_a_copy(machine: QemuMachine) -> None:
+    data = cuts_a_copy(machine)
+    for array, n in (("system", 3), ("fast", 2)):
+        machine.succeed(
+            f"dd if=/run/{array} of={leg(array, n)} bs=4096 seek=1 count=1"
+            f" oflag=direct conv=notrunc {QUIET}"
+        )
+    starts(machine)
+    holds(machine, "system", data["system"], TAKEN)
+    unhealthy(machine, "md_fast does not run")
+    machine.fail("grep md_fast /proc/mdstat")
+    assemble(machine, "fast", 0)
+    machine.execute(f"systemctl restart {RETURN}")
+    holds(machine, "fast", data["fast"], TWO)
+    stop(machine, *CHECKS)
+    for array in CHECKS:
+        reopen(machine, array, 1)
+
+
+def grows_from_one_disk(machine: QemuMachine) -> None:
+    array = "/dev/md/system"
+    make(machine, "fast", 2, 2)
+    make(machine, "system", 1)
+    machine.succeed(f"mdadm {array} --add-spare {leg('system', 1)}")
+    stop(machine, *CHECKS)
+    assemble(machine, "system", 0)
+    machine.succeed(
+        f"mdadm {array} --add-spare {leg('system', 2)}",
+        f"mdadm --grow {array} --raid-devices=2",
+    )
+    whole(machine, "system")
+    data = fill(machine, "system")
+    stop(machine, "system")
+
+    starts(machine)
+    holds(machine, "system", data, {0: "in_sync", 2: "in_sync"})
+    unhealthy(machine, f"virtio-b: integrity-system-1{STRAYED}")
+    machine.succeed(
+        f"journalctl --unit={RETURN}"
+        " | grep 'integrity-system-1 .* no disk in use shows that it holds'"
+    )
+    stop(machine, *CHECKS)
+
+
+def says_that_the_return_hangs(machine: QemuMachine) -> None:
+    make(machine, "system", 2, 2, 3)
+    make(machine, "fast", 2, 2)
+    machine.succeed(
+        f"mdadm /dev/md/system --remove {legs('system', 2, 3)}",
+        "dmsetup suspend integrity-system-2",
+    )
+    machine.fail(f"systemctl restart {RETURN}")
+    pair = dict.fromkeys(range(2), "in_sync")
+    expect(machine, "system", {**pair, 3: SPARE})
+    unhealthy(machine, f"virtio-c: integrity-system-2{STRAYED}")
+    machine.succeed(
+        "dmsetup resume integrity-system-2", f"systemctl restart {RETURN}"
+    )
+    expect(machine, "system", {**pair, 2: "spare", 3: SPARE})
+    stop(machine, *CHECKS)
+
+
+def returned(machine: QemuMachine) -> None:
+    machine.start()
+    machine.wait_for_unit("multi-user.target")
+    machine.succeed(
+        "modprobe btrfs",
+        *(
+            "sgdisk --new=1:0:+1M --new=2:0:+64M --new=3:0:+64M"
+            f" /dev/disk/by-id/virtio-{serial}"
+            for serial in "abcd"
+        ),
+        "udevadm settle",
+    )
+    for array, count in (("system", 4), ("fast", 3)):
+        for n in range(count):
+            open_leg(machine, array, n)
+    waits_for_a_slow_disk(machine)
+    gives_a_number_again(machine)
+    resumes_a_copy(machine)
+    tears_a_copy(machine)
+    grows_from_one_disk(machine)
+    says_that_the_return_hangs(machine)

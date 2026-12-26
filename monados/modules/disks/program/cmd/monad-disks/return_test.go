@@ -32,6 +32,8 @@ const (
 	raw        = "read | dd if=/dev/mapper/integrity-"
 	returnLast = "mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-3"
 	slower     = "2 && echo writemostly | sudo tee /sys/block/md_system/md/dev-dm-2/state"
+	strayed    = " is not in its array: run sudo systemctl restart monad-disks-return.service; " +
+		"if it stays out, sudo journalctl --unit=monad-disks-return.service says why\n"
 
 	superblock = `/dev/mapper/integrity-system-2:
    Device Role : spare

@@ -30,14 +30,14 @@ What the layouts share, and the one of a workstation. Its parts:
 | `virtual.nix` | the layout of the cloud: `claude_docs/code/roles/cloud.md` |
 | `readable.nix`, `readable-test.nix` | `disks/unread.md` |
 | `cancel.nix`, `cancel-test.nix` | the end of a scrub, in Bash: that of nixpkgs brings Python, 138 MiB |
-| `server.nix` | `disks/server.md`: the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab, `layout.json`, the monthly scrubs and checks |
+| `server.nix`, `arrays.nix` | `disks/server.md`: the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab, `layout.json`, the monthly scrubs and checks |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
 | `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `disks/program.md` |
-| `tests.nix` | the unit tests |
+| `tests.nix`, `arrays-test.nix` | the unit tests |
 | `vm-test/` | `machines.nix`: the workstation, on Adiantum with AES in the report; the others: the server, on AES |
 
 ## How it works
@@ -101,7 +101,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare, one unread; `grown.nix`: a third, replaced, each
   cut; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
-  `halves.nix`. How they fill a btrfs, and what timing would decide there: `disks/room.md`.
+  `halves.nix`, `spares.nix`. How they fill a btrfs, and what timing would decide there: `disks/room.md`.
 
 ## Benchmark
 

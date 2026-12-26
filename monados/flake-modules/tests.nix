@@ -25,6 +25,9 @@
           formatScript
           ;
       };
+      test-disks-arrays = import ../modules/disks/arrays-test.nix {
+        inherit lib pkgs;
+      };
       test-disks-cards = import ../modules/disks/cards-test.nix { inherit lib pkgs; };
       test-scrub-cancel = import ../modules/disks/cancel-test.nix {
         inherit lib pkgs;

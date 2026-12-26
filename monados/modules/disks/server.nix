@@ -59,6 +59,8 @@ let
 
   check = "monad-disks-md-check@";
 
+  returning = "monad-disks-return";
+
   md = server.fastStack == "md";
 
   mirrors = lib.optionals (!server.alone) (
@@ -110,6 +112,9 @@ let
     system = disks;
   }
   // lib.optionalAttrs md { fast = fast ++ partners; };
+
+  setsOf =
+    disk: lib.filter (set: lib.elem disk members.${set}) (lib.attrNames members);
 
   integrity = set: disk: "integrity-${set}-${disk.n}";
 
@@ -274,7 +279,10 @@ let
         keyFile = stick;
         keyFileSize = 4096;
         keyFileTimeout = 10;
-        crypttabExtraOpts = [ "tries=0" ];
+        crypttabExtraOpts = [
+          "tries=0"
+          "x-systemd.device-timeout=120"
+        ];
       };
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
@@ -414,6 +422,29 @@ let
       ))
     ];
 
+  confined = {
+    Type = "oneshot";
+    StateDirectory = results;
+    CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
+    LockPersonality = true;
+    MemoryDenyWriteExecute = true;
+    NoNewPrivileges = true;
+    PrivateNetwork = true;
+    PrivateTmp = true;
+    ProtectClock = true;
+    ProtectControlGroups = true;
+    ProtectHome = true;
+    ProtectHostname = true;
+    ProtectKernelLogs = true;
+    ProtectKernelModules = true;
+    ProtectSystem = "strict";
+    RestrictNamespaces = true;
+    RestrictRealtime = true;
+    RestrictSUIDSGID = true;
+    SystemCallArchitectures = "native";
+    SystemCallFilter = [ "@system-service" ];
+  };
+
   steps =
     disk:
     [
@@ -423,7 +454,7 @@ let
     ++ lib.concatMap (set: [
       "integritysetup ${formatting (partition (part set disk) disk)}"
       "integritysetup ${opening set disk}"
-    ]) (lib.filter (set: lib.elem disk members.${set}) (lib.attrNames members))
+    ]) (setsOf disk)
     ++ lib.optionals (onBtrfs disk) (encryption disk);
 
   layout = {
@@ -459,6 +490,7 @@ let
         array = "md_system";
         members = map (integrityOf "system") (fast ++ partners);
         spares = map (integrityOf "system") spares;
+        return = "${returning}.service";
         scrub = scrub "system" "/";
       }
       // checkOf "md_system";
@@ -467,6 +499,7 @@ let
           {
             array = "md_fast";
             members = map (integrityOf "fast") members.fast;
+            return = "${returning}.service";
             scrub = scrub "fast" mounts.fast;
           }
           // checkOf "md_fast"
@@ -627,15 +660,15 @@ in
                   Type = "oneshot";
                   RemainAfterExit = true;
                 };
-                script = ''
-                  udevadm wait --timeout=30 ${
-                    lib.concatMapStringsSep " " every (lib.attrNames members)
-                  } || true
-                  ${lib.concatMapStringsSep " ||\n  " (
-                    legs: "mdadm --assemble --run --name=system /dev/md/system ${legs}"
-                  ) (lib.unique ([ (every "system") ] ++ map (opened "system") members.system))}
-                  ${lib.optionalString md "mdadm --assemble --name=fast /dev/md/fast ${every "fast"}"}
-                '';
+                script = import ./arrays.nix {
+                  inherit lib;
+                  disks = map (disk: {
+                    inherit (disk) device;
+                    legs = map (set: opened set disk) (setsOf disk);
+                  }) disks;
+                  fast = map (opened "fast") (members.fast or [ ]);
+                  system = map (opened "system") members.system;
+                };
               };
             };
           };
@@ -656,31 +689,30 @@ in
               ${check} = {
                 description = "Read both copies of each block of %i";
                 restartIfChanged = false;
-                serviceConfig = {
-                  Type = "oneshot";
+                serviceConfig = confined // {
                   ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
                   KillMode = "mixed";
-                  StateDirectory = results;
-                  CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
-                  LockPersonality = true;
-                  MemoryDenyWriteExecute = true;
-                  NoNewPrivileges = true;
                   PrivateDevices = true;
-                  PrivateNetwork = true;
-                  PrivateTmp = true;
-                  ProtectClock = true;
-                  ProtectControlGroups = true;
-                  ProtectHome = true;
-                  ProtectHostname = true;
-                  ProtectKernelLogs = true;
-                  ProtectKernelModules = true;
-                  ProtectSystem = "strict";
                   RestrictAddressFamilies = "none";
-                  RestrictNamespaces = true;
-                  RestrictRealtime = true;
-                  RestrictSUIDSGID = true;
-                  SystemCallArchitectures = "native";
-                  SystemCallFilter = [ "@system-service" ];
+                };
+              };
+              ${returning} = {
+                description = "Add again the spares that the start left out of their arrays";
+                wantedBy = [ "multi-user.target" ];
+                before = [ "systemd-user-sessions.service" ];
+                restartIfChanged = false;
+                serviceConfig = confined // {
+                  ExecStart = "${lib.getExe' program "monad-disks"} return-disks";
+                  RemainAfterExit = true;
+                  TimeoutStartSec = 50;
+                  TimeoutStopSec = 10;
+                  DeviceAllow = [
+                    "block-device-mapper rw"
+                    "block-md rw"
+                  ];
+                  DevicePolicy = "closed";
+                  ReadWritePaths = [ "-/run/mdadm" ];
+                  RestrictAddressFamilies = "AF_UNIX";
                 };
               };
             }

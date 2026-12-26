@@ -42,6 +42,7 @@ readonly -a BUILDS=(
   'installer: it does not build, or its tests failed'
   'monad-disks: it does not build, or its tests failed'
   'test-disk-readable: a disk that does not read passes for a blank one'
+  'test-disks-arrays: a start gives mdadm a disk with no place, which may come back with old blocks'
   'test-disks-cards: a server does not start from the disks of a card of this kernel'
   'test-installer-answers: the test of the ISO does not answer what its installer asks'
   'test-scrub-cancel: the end of a scrub fails, or hides why it was not cancelled'
