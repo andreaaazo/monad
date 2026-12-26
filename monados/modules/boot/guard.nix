@@ -19,5 +19,8 @@ in
       bootspec.extensions."org.monados.boot.v1".guard = "${archive}/initrd";
       kernelParams = [ "monad.minutes=${toString cfg.server.minutes}" ];
     };
+
+    systemd.tmpfiles.settings.monad-guard."/run/nixos/switch-to-configuration.lock".f.mode =
+      "0600";
   };
 }

@@ -22,8 +22,9 @@ never run together, nor with a switch. The second stops at once (65) and names t
   the server in the middle of a copy of hours. It never reads the turn (`boot/guard.md`).
 - `flock`, tried and never waited for: the kernel frees it when the program ends, however it
   ends. No command that the program starts inherits it (`O_CLOEXEC`).
-- Only root opens the turn, or any account could stop every update. NixOS's lock any account can
-  hold (`main.rs`): only a process of the owner of the file counts, found by `/proc/locks`.
+- Only root opens the turn, or any account could stop every update. NixOS's lock is root's alone only
+  with `monad.boot.server` (`boot/guard.md`): a process of another account than the file's does not
+  count.
 - The first is named by its number and its words in `/proc`, unprintable bytes left out.
 - No message says to kill the first: `btrfs replace` ends only with its copy (`scrub.c`, v6.18).
 - What does not read stops a disk, and only warns an update.
@@ -33,6 +34,8 @@ never run together, nor with a switch. The second stops at once (65) and names t
 - `check`, `test` and `dry-activate` look too: the last one stops for nothing (accepted). Refused,
   a `nh os switch` typed on the server has moved the system profile: type it again after.
 - `status`, `check-array`, `record-scrub` and `return-disks` take no turn.
+- With no `monad.boot.server`, an account can still stop a `join`: it locks, and a child outlives the
+  process that `/proc/locks` names.
 
 ## Tests
 

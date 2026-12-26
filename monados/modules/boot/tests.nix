@@ -315,6 +315,19 @@ in
     };
   };
 
+  testLetsOnlyRootHoldASwitch = {
+    expr =
+      (machine (server { })).config.systemd.tmpfiles.settings.monad-guard or { };
+    expected."/run/nixos/switch-to-configuration.lock".f = {
+      age = "-";
+      argument = "";
+      group = "-";
+      mode = "0600";
+      type = "f";
+      user = "-";
+    };
+  };
+
   testRefusesMinutesTheGuardDoesNotRead = {
     expr = lib.genAttrs [ "0" "1" "65535" "65536" ] (
       minutes:

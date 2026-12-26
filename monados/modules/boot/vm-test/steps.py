@@ -55,6 +55,7 @@ SSH = (
 
 WRITES = "NIXOS_INSTALL_BOOTLOADER=1 {}/bin/switch-to-configuration boot"
 PROFILE = "/nix/var/nix/profiles/system"
+LOCK = "/run/nixos/switch-to-configuration.lock"
 HUNG = "a switch did not end"
 UNWRITTEN = "{} runs, and no switch wrote it on a disk"
 FAULTS = {
@@ -1010,6 +1011,7 @@ def running(
     machine.succeed(
         f"test $(readlink /run/current-system) = {server.first}",
         "test ! -e /run/monad-boot/kept",
+        f"test $(stat --format=%U%a {LOCK}) = root600",
     )
     switch(machine, server.second, "test")
     machine.succeed(WRITES.format(server.second))
