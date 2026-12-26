@@ -99,11 +99,10 @@ with what can hide a red or make it green on other code: a continue-on-error, de
 an if but the guard of main, a shell, a checkout with a ref or a repository, or more
 than one command in what a step runs, but a pipe, save the exceptions that workflows.tmpl
 lists, each with its reason;
-an alert in each workflow that runs on main or on a schedule, which runs when the jobs it
-needs all succeeded or one failed, in ci.yml only for a push or a bot, and runs
-scripts/ci/alert with their results and the tools of the root only, an input that the
-setup action honours, and with the permissions to read actions and contents and to
-write issues alone; the job slices of
+an alert in each workflow that runs on main or on a schedule, which needs its gate, or
+else every other job, and is, but for its name, image and versions, the one that
+workflows.tmpl holds whole, with a concurrency at the top of its workflow that never cancels
+a push; the job slices of
 monados.yml, one for each test that task test:slice -- --list prints in the job list,
 with none left out; in ci.yml the job list, which says with task test:changed what
 changed since the last tested commit, the job slices, with the steps of the one of monados.yml, run only

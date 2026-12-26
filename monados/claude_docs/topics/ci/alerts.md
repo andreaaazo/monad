@@ -12,7 +12,8 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 ## The job alert
 
 - Each workflow that runs on `main` or a schedule has a job `alert`, for a green or red
-  run, never one cancelled or skipped; `tools/maps` compares its `if` and its step.
+  run, never one cancelled or skipped; `tools/maps` compares it whole, but its name, image
+  and versions, and wants a `concurrency` of its workflow that cancels no push.
 - In CI it runs only on a push to `main` or a bot's pull request: a person sees their own red.
 - Why: GitHub notifies only who started a run, or last changed a schedule
   (`notifications-for-workflow-runs.md` of `github/docs`), so nobody for a run of a bot.
@@ -61,8 +62,8 @@ closes it, and a later failure opens it again.
 
 ## The token
 
-- The job writes with the `GITHUB_TOKEN`, `actions: read` and `issues: write`, compared by
-  `tools/maps`: an exception to one App for each job that writes
+- The job writes with the `GITHUB_TOKEN`, `actions: read` and `issues: write`: an
+  exception to one App for each job that writes
   (`claude_docs/topics/ci.md`), whose environment a pull request cannot reach.
 - In CI the job runs as the pull request defines it, and checks out `main` for its script.
   A pull request that changes the job is bound: one from a fork gets no write
@@ -72,7 +73,7 @@ closes it, and a later failure opens it again.
 ## Order
 
 - In CI each push has a concurrency group of its own, so the `alert` of `ci.yml` has a group
-  for each ref, held by `tools/maps`, with `queue: max`: without it two reds open two issues,
+  for each ref, with `queue: max`: without it two reds open two issues,
   or GitHub drops one that waits (`actions-group-concurrency.md` of `github/docs`).
 
 ## Open points
@@ -85,4 +86,3 @@ closes it, and a later failure opens it again.
 - An older red of CI, ending after a newer green, opens an issue until the next.
 - Two hanging installs read the same.
 - A line `<name>: failed` in an error is taken for a test.
-- `tools/maps` accepts in an `alert` a `strategy`, an `env`, another step.
