@@ -93,6 +93,7 @@ LIMITS = [
     ),
     ("One NVMe and its partner, an HDD", "programs read", 0.55, REPAIR),
     ("One NVMe and its partner, an HDD", "large write", 0.25, TWICE),
+    ("One NVMe and its partner, an HDD", "large read", 0.7, REPAIR),
     ("One NVMe and its partner, an HDD", "write cpu", 0.45, REPAIR),
     ("One NVMe and its partner, an HDD", "read cpu", 0.45, REPAIR),
     ("One NVMe and its partner, an HDD", "random read", 0.55, REPAIR),
@@ -102,6 +103,12 @@ LIMITS = [
     ("Three HDDs, the large data", "read cpu", 0.61, PROCESSOR),
     ("Three HDDs, the large data", "random read", 0.55, CHECKSUMS),
 ]
+
+LIMITS_ON_A_XEON = {
+    ("One NVMe", "read cpu"): 0.6,
+    ("Two NVMe, the system", "programs written"): 0.5,
+    ("Two NVMe, the system", "read cpu"): 0.5,
+}
 
 SMALLEST_GAINS = {
     "programs space": (1.25, "the programs are no longer compressed")
@@ -243,13 +250,17 @@ def run_layouts(
     return runs
 
 
-def measure_layouts(machine: QemuMachine, data: Mapping[str, Any]) -> Samples:
+def measure_layouts(
+    machine: QemuMachine, data: Mapping[str, Any], processor: str
+) -> Samples:
     layouts, held = data["layouts"], data["held"]
     runs = run_layouts(machine, layouts, held)
     doubted = {
         loss: table["columns"][-2:]
         for table in data["tables"]
-        for loss, past in losses(table, measures_of(table, layouts, runs))
+        for loss, past in losses(
+            table, measures_of(table, layouts, runs), processor
+        )
         if past
     }
     for loss in doubted:
@@ -319,12 +330,22 @@ def kept(measure: Measure) -> float:
     return share if measure.better == "more" else 1 / share
 
 
+def limit_used(
+    cell: tuple[str, str], limit: float, processor: str
+) -> tuple[float, str]:
+    if cell not in LIMITS_ON_A_XEON:
+        return limit, ""
+    if "xeon" in processor.lower():
+        return LIMITS_ON_A_XEON[cell], ", that of a Xeon, whose runs lost more"
+    return limit, ", that of any processor but a Xeon"
+
+
 def losses(
-    table: Table, found: Mapping[str, Measure]
+    table: Table, found: Mapping[str, Measure], processor: str
 ) -> list[tuple[str, bool]]:
     title = table["title"]
     accepted = {
-        ALL_MEASURES[key][0]: (limit, gain)
+        ALL_MEASURES[key][0]: (*limit_used((name, key), limit, processor), gain)
         for name, key, limit, gain in LIMITS
         if name == title
     }
@@ -337,11 +358,14 @@ def losses(
     for label, measure in found.items():
         if kept(measure) >= 1:
             continue
-        limit, reason = accepted.get(label, (1, "nobody accepted it"))
+        limit, whose, reason = accepted.get(
+            label, (1, "", "nobody accepted it")
+        )
         past = kept(measure) < limit
-        if past and label in accepted:
+        if whose or (past and label in accepted):
+            side = "past" if past else "within"
             speed = f"{limit:.0%} of the speed of plain NixOS"
-            reason = f"past its limit, {speed}: {reason}"
+            reason = f"{side} its limit, {speed}{whose}: {reason}"
         difference = against_plain(measure)
         listed.append((f"{title}: {label}, {difference}: {reason}", past))
     return listed
@@ -413,18 +437,26 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     versions: dict[str, str] = {}
     lost: list[tuple[str, bool]] = []
     held: dict[str, dict[str, int]] = {}
+    processor = history.this_processor()
     for machine in machines:
         data = start(machine)
         versions = data["versions"]
         held |= data["held"]
-        runs = measure_layouts(machine, data)
+        runs = measure_layouts(machine, data, processor)
         machine.shutdown()
         for table in data["tables"]:
-            title = table["title"]
-            results[title] = measures_of(table, data["layouts"], runs)
-            settings[title] = {**table["settings"], "held": data["held"]}
-            lost += losses(table, results[title])
-    run = Run(versions=versions, settings=settings, results=results)
+            results[table["title"]] = measures_of(table, data["layouts"], runs)
+            settings[table["title"]] = {
+                **table["settings"],
+                "held": data["held"],
+            }
+            lost += losses(table, results[table["title"]], processor)
+    run = Run(
+        processor=processor,
+        versions=versions,
+        settings=settings,
+        results=results,
+    )
     where = processors(run, driver.out_dir)
     history.record(
         driver.out_dir,

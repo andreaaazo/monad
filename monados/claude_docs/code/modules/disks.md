@@ -17,6 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `report.nix` | `aes` and `memoryBytes`, from the facter report |
 | `keys.nix` | where the keys of the data are |
 | `shared.nix` | what both layouts share; as the two above and `system.nix`, a value, not a module |
+| `readable.nix`, `readable-test.nix` | `disks/unread.md` |
 | `server.nix` | the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab, `layout.json`, the monthly scrubs and checks |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
@@ -117,9 +118,9 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - `--add-spare`, then `writemostly` in sysfs: with `--write-mostly`, mdadm 4.3 to 4.6
     writes the new member as faulty (`Manage.c:1004`; trial).
   - `--grow`, then a wait for the partner's slot: the newest spare takes it (trial).
-- A second `format` loses nothing: a member with integrity's signature and no md
-  superblock was cut halfway, and stops it; an array whose members hold one is assembled,
-  since disko would create it over them; `mkfs.btrfs`, with no `-f`, refuses a disk in use.
+- A second `format` keeps what is there, and stops on what does not read (`disks/unread.md`) or
+  was cut halfway: a member with integrity's signature and no md superblock. An array whose
+  members hold one is assembled, since disko would create it over them.
 - `--assume-clean`: the format wipes each member.
 - The system unlocks with the first 4096 bytes of the stick's partition, waiting 10 s,
   then asks for the recovery passphrase (ADR 0037). The data open in stage 2 from
@@ -157,7 +158,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
   `extraOpenArgs`, empty here.
   - Before it writes, it refuses a set not whole, at work or with disks not declared; a
-    disk in use, signed or too small for md; a member open elsewhere; a passphrase that
+    disk in use, unread, signed or too small for md; a member open elsewhere; a passphrase that
     does not open the system.
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
     no room it stops, the metadata untouched, until some is freed (trial).
@@ -184,19 +185,16 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     disk held. `x-systemd.device-bound=no` does nothing: btrfs names `/dev/dm-<n>`.
   - btrfs tells udev of the old disk only (`volumes.c:2282`): without `udevadm trigger` the
     mount waits for the new one.
-  - No space: ADR 0059, 0072. With one writable disk, btrfs forces an empty chunk for each
-    it copies (`btrfs_inc_block_group_ro`), so SYSTEM, when last, moves first. Its second
-    copy needs room on each disk (`calc_available_free_space`, v6.18.68), and a new mount,
-    which counts the new disk (trial): a restart, with the data mounted elsewhere.
+  - No space, and why SYSTEM moves first: `disks/room.md`.
   - btrfs counts no block that it cannot read (`scrub.c`, v6.18): keep the old disk until
     `status` exits 0.
   - First it stops the scrub of each btrfs it copies, and drops its date, synced: none read
     the new disk. The kernel refuses in one by hand (`scrub.c:3112`), its cancel named.
-- A disk put back: `disks/halves.md`, before any `--re-add`.
+- A disk put back: `disks/return.md`.
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
-  `joined.nix`: a second disk, a spare; `grown.nix`: a third, replaced, each cut;
-  `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, a replace; `halves.nix`.
-  A full disk has `commit=600`: btrfs drops empty chunks within 30 seconds (trial).
+  `joined.nix`: a second disk, a spare, one unread; `grown.nix`: a third, replaced, each
+  cut; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
+  `halves.nix`. How they fill a btrfs, and what timing would decide there: `disks/room.md`.
 
 ## Benchmark
 
@@ -214,7 +212,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   only while measured, and each LUKS has one quick key, on no machine (unit test):
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
   choose nothing. It fails on programs not compressed, or a loss off or past `LIMITS` twice in
-  three measures; `runs.csv` holds each cell (unit test; ADRs 0113, 0119, 0121).
+  three measures, on a Xeon `LIMITS_ON_A_XEON` first; `runs.csv` holds each cell (unit test;
+  ADRs 0113, 0119, 0121, 0126).
 
 ## Rejected
 
@@ -255,12 +254,10 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   system disk, wear, battery, Adiantum with the queues of AES.
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
-- `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96). Ten runs set it,
-  each kept 90 days.
+- `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 14 runs tighten none.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - `status` names no unmounted ESP.
-- `wipefs` hides a read error: a disk with no leg open, whose reads fail, looks blank to
-  `join` and `replace`.
+- Disks that ran apart, three or more: `disks/halves.md`.
 - `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
   page bad on both. A check stopped before its save is lost.
 - For the rest of increment C:
@@ -276,6 +273,6 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `mount` from an ISO stops.
 - After an ISO restart `format` stops, but `mount` puts wrong keys in
   `/persist/keys`; the passphrase opens them.
-- The installer of the ISO formats no server yet (ADR 0039); it will need
+- The installer of the ISO formats no server yet (ADR 0117); it will need
   `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
   meet the dead one at the deploy before `replace`.

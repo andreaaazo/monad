@@ -7,11 +7,14 @@
   extendModules,
   lib,
   modulesPath,
+  options,
   pkgs,
   ...
 }:
 let
   inherit (config.networking) hostName;
+
+  isServer = options.monad.disks.server.isDefined;
 
   disks = config.disko.devices.disk;
 
@@ -27,7 +30,7 @@ let
         mkpasswd --method=yescrypt --salt='$y$j9T$monadosv' ${password} >"$out"
       '';
 
-  boot = config.monad.boot;
+  inherit (config.monad) boot ssh;
 
   bootKeys = lib.optionalString boot.enable ''
     if [[ ! -d keys ]]; then
@@ -52,9 +55,33 @@ let
 
   bootKeysCopy = lib.optionalString boot.enable "--post-format-files \"$state/keys\" ${lib.escapeShellArg boot.keys}";
 
+  sshKey = lib.optionalString ssh.enable ''
+    if [[ ! -f ssh_host_key.pub ]]; then
+      rm --force -- ssh_host_key
+      ssh-keygen -q -t ed25519 -N "" -C "" -f ssh_host_key
+    fi
+  '';
+
+  sshKeyCopy = lib.optionalString ssh.enable "--post-format-files \"$state/ssh_host_key\" ${lib.escapeShellArg ssh.hostKey}";
+
   notice = "Password of ${
-    lib.concatStringsSep ", " ([ "the disks" ] ++ lib.attrNames accounts)
+    lib.concatStringsSep ", " (
+      lib.optional (!isServer) "the disks" ++ lib.attrNames accounts
+    )
   }: ${password}";
+
+  diskNames = lib.concatStrings (
+    lib.zipListsWith (
+      letter: disk:
+      let
+        name = lib.removePrefix "/dev/" disk.device;
+      in
+      ''
+        KERNEL=="vd${letter}", SYMLINK+="${name}"
+        KERNEL=="vd${letter}[0-9]*", SYMLINK+="${name}-part%n"
+      ''
+    ) lib.lowerChars (lib.attrValues disks)
+  );
 
   guest = extendModules {
     modules = [
@@ -64,7 +91,9 @@ let
         disko = {
           testMode = true;
           memSize = 4096;
-          devices.disk = lib.mapAttrs (_: _: { imageSize = "1T"; }) disks;
+          devices.disk = lib.mkIf (!isServer) (
+            lib.mapAttrs (_: _: { imageSize = "1T"; }) disks
+          );
           imageBuilder = {
             imageFormat = "qcow2";
             extraPostVM = ''
@@ -72,16 +101,20 @@ let
             '';
           };
         };
+        services.udev.extraRules = diskNames;
       }
-    ];
+    ]
+    ++ lib.optional isServer (import ./vm-server.nix { inherit config lib pkgs; });
   };
 in
 {
   system.build.vm = pkgs.writeShellApplication {
     name = "run-${hostName}-vm";
+    passthru = { inherit guest; };
     runtimeInputs = [
       pkgs.coreutils
       pkgs.gnupg
+      pkgs.openssh
       pkgs.qemu_kvm
       pkgs.sbctl
       pkgs.util-linux
@@ -100,6 +133,7 @@ in
       fi
 
       ${bootKeys}
+      ${sshKey}
       if [[ ! -f installed || $(<installed) != "$installer" ]]; then
         rm --force -- installed efivars.fd ./*.qcow2
 
@@ -114,7 +148,7 @@ in
               user.hashedPasswordFile
             ]) (lib.attrValues accounts)
           )
-        } ${bootKeysCopy} >install.log 2>&1; then
+        } ${bootKeysCopy} ${sshKeyCopy} >install.log 2>&1; then
           printf 'The install of ${hostName} failed. Log: %s\n' "$state/install.log" >&2
           exit 1
         fi
@@ -137,7 +171,7 @@ in
         ${
           lib.concatMapStringsSep " " (
             disk: "-drive if=virtio,format=qcow2,file=${disk}.qcow2"
-          ) (lib.attrNames disks)
+          ) (lib.attrNames guest.config.disko.devices.disk)
         } \
         -nic user,model=virtio-net-pci \
         -vga virtio \

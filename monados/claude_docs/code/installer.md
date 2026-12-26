@@ -8,21 +8,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Budget: 2300 words (the user decided, 2026-12-19)
 
-The ISO that installs every host without a network (`installer/iso/`), the Go program it
-runs (`installer/program/`), the test that installs from it (`installer/vm-test/`), and the
-steps (`installer/README.md`).
+The ISO that installs every host offline (`installer/iso/`), its Go program
+(`installer/program/`), its test (`installer/vm-test/`) and the steps
+(`installer/README.md`).
 
 ## Files of the ISO
 
 | File | What it holds |
 | --- | --- |
 | `default.nix` | the modules of the ISO, by hand |
-| `hardware.nix` | the drivers and the firmware |
-| `image.nix` | the format of the image |
+| `hardware.nix` | drivers and firmware |
+| `image.nix` | the image's format |
 | `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
 | `network.nix` | the cable, with DHCP by networkd, and nftables |
 | `nix.nix` | Nix with flakes and no registry, and Git |
-| `offline.nix` | what a host needs to be built without a network |
+| `offline.nix` | what a host needs to be built offline |
 | `program.nix` | the installer, and what it must know, in `/etc/installer.json` |
 | `recovery.nix` | what opens the disks of a machine that does not start |
 | `reference.nix` | the machine whose system is in the ISO; not a module of the ISO |
@@ -33,8 +33,8 @@ steps (`installer/README.md`).
 
 ## The ISO
 
-- One ISO holds the system of a reference machine, a workstation with most of what a host
-  can have, and installs every host (the user decided).
+- One ISO, with the system of a reference machine, a workstation with most of what a host
+  can have, installs every host (the user decided).
 - Rejected by the user: an ISO that downloads the system; a second, small one. Rejected
   too: a copy of each host; `image.repart`, not built on Ubuntu; `zstd`, too large.
 - `task iso:build` reads the flake through `git+file://`: no untracked file is in the ISO.
@@ -49,8 +49,7 @@ steps (`installer/README.md`).
   the cores of its builder: another count, another ISO (the user decided).
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
   again (pinned source, `nixos-install.sh`).
-- No Wi-Fi (the user decided). `root` has an empty password, and no service lets the
-  network in.
+- No Wi-Fi (the user decided). `root` has an empty password; no service lets the network in.
 - `hardware.enableAllHardware` brings the drivers of every disk and all the firmware,
   which `mkForce false` takes back: the ISO keeps that of AMD and Intel graphics and
   of Realtek network cards.
@@ -69,7 +68,7 @@ steps (`installer/README.md`).
 ## The test of the ISO
 
 - `task test:iso`: the real ISO, from a virtual USB stick, in a machine with 4 GiB of RAM,
-  no network card, an NVMe disk and a rotating disk.
+  no network card, an NVMe and a rotating disk.
 - It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with the
   cards its machine lacks, is interrupted while it copies the system, installs again, and
   checks the result.
@@ -81,13 +80,14 @@ steps (`installer/README.md`).
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
 - Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), and never type
   ahead: sudo-rs and cryptsetup drop it (trial).
+- They answer a list by name, never number; `answers.py`, in `test:unit`, gives the same
+  answers to the real interview, with the ISO's questions and invented disks.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
 
 ## The program
 
-- One program in Go, with no library but the standard one, built in the ISO (the user
-  decided).
+- One program in Go, with only the standard library, built in the ISO (the user decided).
 - Rejected: `disko-install`, which fills the RAM first; `nixos-anywhere`, which needs a
   second PC; a library of menus; `nixos-install --flake`, which builds after the format;
   Bash; Python (the user decided).
@@ -95,26 +95,26 @@ steps (`installer/README.md`).
 | Path | What it holds |
 | --- | --- |
 | `cmd/installer/` | the command, and where everything is on the ISO |
-| `internal/command/` | how it runs another program, and logs it |
-| `internal/firmware/` | the keys that the firmware holds |
-| `internal/installation/` | the steps, in order; `nix/` has the two expressions it gives to Nix |
+| `cmd/questions/` | the interview alone, for `answers.py`; not in the ISO |
+| `internal/command/` | how it runs and logs another program |
+| `internal/firmware/` | the keys the firmware holds |
+| `internal/installation/` | the steps, in order; `nix/`, its two Nix expressions |
 | `internal/interview/` | what it asks, and what it can tell by itself |
 | `internal/machine/` | the disks and the battery of the machine |
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to the person |
-| `default.nix` | the package, `CGO_ENABLED=0`; its build runs its tests |
+| `default.nix` | the package of one `command`, `CGO_ENABLED=0`; its build runs its tests |
 | `schema.nix` | the questions, from the types of `monad.host` and `monad.people` |
-| `tests.nix` | the unit tests of `schema.nix` and of the plan |
+| `tests.nix` | the unit tests of `schema.nix` and the plan |
 
-- `installer install <host>` installs a new host or one in the repo;
-  `installer prepare <host>` stops once its files are written and checked;
-  `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
-  name exits 64, as wrong arguments; other failures 1.
+- `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
+  files are written and checked; `enroll` adds the keys of an installed one to the firmware.
+  A bad name exits 64, as wrong arguments; other failures 1.
 - `notYet` of `schema.nix` lists the roles it cannot install, and never offers: a server
   without its SSH key would stop after the erase.
-- A new option needs no change; an unknown type fails the ISO's evaluation; a new kind goes
-  into `testdata/questions.json`, whose tests are red until it is asked. `folders` of
-  `program.nix` goes by the last name (a test).
+- A new option needs its answer in `steps.py` and `answers.py`; an unknown type fails the ISO's
+  evaluation; a new kind goes into `testdata/questions.json`, whose tests are red until it
+  is asked. `folders` of `program.nix` goes by the last name (a test).
 
 What it does, in order (`internal/installation/installation.go`):
 
@@ -132,7 +132,7 @@ What it does, in order (`internal/installation/installation.go`):
    (`nix store verify`).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
-7. It shows every disk it will erase, and goes on only after the word `erase`.
+7. It shows each disk it erases, and goes on only after the word `erase`.
 8. It asks for the password twice; only its hash is written, in `passwords/<name>` under
    `/persist`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
@@ -145,15 +145,14 @@ What it does, in order (`internal/installation/installation.go`):
 - The machine key (ADR 0028), at `monad.secrets.keyFile`: `age-keygen -pq`, never
   overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
 - It sets `keys/` to 0o700: the format makes it 0o755, for `bulk.key`.
-- The copy of the repo is at `/persist/monad`, on a subvolume of its own, `@monad` (the
-  user decided): `@persist` is `noexec`.
+- The copy of the repo is at `/persist/monad`, on its own subvolume, `@monad` (the user
+  decided): `@persist` is `noexec`.
 - An error stops it: only the log and the last message follow a key not enrolled. Unit
   tests fail each program and question in turn, but no write to a full disk.
-- It says what the disks hold and what to run (`stateError`). Installed without the whole
-  repository, it names first the way that keeps the system. The script of disko first
-  closes what was left open.
-- The log is `/var/log/installer.log` on the ISO, readable by `root` only; it holds
-  neither the password nor what the script of disko prints, the recovery keys.
+- It says what the disks hold and what to run (`stateError`): without the whole repository,
+  first the way that keeps the system. The script of disko first closes what was left open.
+- The log is `/var/log/installer.log` on the ISO, for `root` only, without the password and
+  what the script of disko prints, the recovery keys.
 - A finished installation copies it to `/persist/installer.log`, 0o600, of `root` (the user
   decided, ADR 0011).
 - It lies in no folder of its own: impermanence copies the mode of a folder and its parents
@@ -174,10 +173,10 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
   `install` alone keeps its log.
 - sbctl 0.18 refuses a list but of X.509 or SHA-256, and cuts one of external keys as it
   writes it back (trial).
-- `installer enroll` opens the disk that `/etc/installer.json` names, checks the host by the
-  name of its current system, skips a key of its own already there, and closes the disk at
-  every exit, or says to restart: `cryptsetup` opens no disk twice (trial). The ISO first
-  clears a hibernation (trial).
+- `installer enroll` opens the disk that `/etc/installer.json` names, checks the host by its
+  current system, skips its own keys already there, and closes the disk at every exit, or
+  says to restart: `cryptsetup` opens no disk twice (trial). The ISO first clears a
+  hibernation (trial).
 - `enroll` cannot load the layout of the host, which is on that disk: it says the stick's,
   `keyMap` of `installer.json`, and names `loadkeys`.
 - Not in Setup Mode, with both keys of this machine, Secure Boot works beside any list.
@@ -194,8 +193,8 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
   missing: it asks only that, and rewrites the file whole, with its license.
 - Valid but wrong here: a name of no disk, or of one already chosen, is asked again; a
   `type` or `battery` that does not match is written once the person agrees.
-- It never asks what it can tell: `type`, `battery`, and the `stateVersion` of
-  a new host, the release of the ISO. One already there is kept.
+- It never asks `type`, `battery`, or the `stateVersion` of a new host, the release of the
+  ISO; one already there is kept.
 
 How it reads the machine:
 

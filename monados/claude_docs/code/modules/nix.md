@@ -96,5 +96,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Not tested: an installed machine, with the real menu of GRUB.
 - The installer still needs the person: without the users slice its plan stops, before the
-  erase, on a missing attribute (`installation/nix/plan.nix`). For the first role without one
-  (ADR 0039).
+  erase, on a missing attribute (`installation/nix/plan.nix`).

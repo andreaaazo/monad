@@ -39,14 +39,20 @@ let
 
   installKey = "/tmp/bulk.key";
 
-  inherit (import ./shared.nix { inherit lib aes; })
+  inherit (import ./shared.nix { inherit lib aes pkgs; })
     bootSize
     espOptions
     hardened
     btrfs
     luks
+    readable
+    readsFirst
     subvolumes
     ;
+
+  readsEveryDisk = readable (
+    toString ([ main.device ] ++ lib.optional (bulk != null) bulk.device)
+  );
 
   kinds = {
     ai = {
@@ -142,6 +148,7 @@ in
             main = {
               type = "disk";
               inherit (main) device;
+              preCreateHook = readsEveryDisk;
               content = {
                 type = "gpt";
                 partitions = {
@@ -151,6 +158,7 @@ in
                     content = {
                       type = "filesystem";
                       format = "vfat";
+                      preCreateHook = readsFirst;
                       extraArgs = [
                         "-F"
                         "32"
@@ -197,6 +205,7 @@ in
             bulk = {
               type = "disk";
               inherit (bulk) device;
+              preCreateHook = readsEveryDisk;
               content = {
                 type = "gpt";
                 partitions.bulk = {
@@ -207,6 +216,9 @@ in
                       name = "bulk";
                       disk = bulk;
                       inherit battery;
+                      prepare = ''
+                        [ -e ${installKey} ] || (umask 077 && dd if=/dev/urandom of=${installKey} bs=64 count=1 status=none)
+                      '';
                       content = {
                         type = "btrfs";
                         extraArgs = [
@@ -225,9 +237,6 @@ in
                     }
                     // {
                       initrdUnlock = false;
-                      preCreateHook = ''
-                        [ -e ${installKey} ] || (umask 077 && dd if=/dev/urandom of=${installKey} bs=64 count=1 status=none)
-                      '';
                       additionalKeyFiles = [ installKey ];
                     };
                 };

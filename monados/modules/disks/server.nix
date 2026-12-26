@@ -19,12 +19,14 @@ let
 
   inherit (import ./report.nix { inherit config lib; }) aes;
 
-  inherit (import ./shared.nix { inherit lib aes; })
+  inherit (import ./shared.nix { inherit lib aes pkgs; })
     bootSize
     espOptions
     hardened
     btrfs
     luks
+    readable
+    readsFirst
     subvolumes
     ;
 
@@ -137,11 +139,12 @@ let
       held = partition (part set disk) disk;
     in
     ''
+      ${readable held}
       signature=$(head -c 7 ${held})
       if [ "$signature" = integrt ]; then
         ${reopen set disk}
         mdadm --examine ${opened set disk} > /dev/null || {
-          echo "${held}: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+          echo "${held}: a format cut halfway, or blocks that do not read, so it was not formatted. If it may hold data, check its cable and its port, then try again. To give up all that every disk holds, destroy the layout and format it again." >&2
           exit 1
         }
       else
@@ -163,6 +166,7 @@ let
     ++ lib.optional (isPartner disk) "fast";
 
   spare = set: disk: ''
+    ${readable (opened set disk)}
     mdadm --examine ${opened set disk} > /dev/null 2>&1 || mdadm /dev/md/${set} --add-spare ${opened set disk}
     member=/sys/class/block/$(basename "$(realpath /dev/md/${set})")/md/dev-$(basename "$(realpath ${opened set disk})")
     ${lib.optionalString (slower disk) ''echo writemostly > "$member/state"''}
@@ -182,12 +186,15 @@ let
       "--bitmap=internal"
     ];
     preCreateHook = ''
-      if [ ! -e /dev/md/${set} ] && { ${
-        lib.concatMapStringsSep " || " (
-          disk: "mdadm --examine ${opened set disk}"
-        ) members.${set}
-      }; } > /dev/null 2>&1; then
-        mdadm --assemble /dev/md/${set} ${every set}
+      if [ ! -e /dev/md/${set} ]; then
+        ${readable (every set)}
+        if { ${
+          lib.concatMapStringsSep " || " (
+            disk: "mdadm --examine ${opened set disk}"
+          ) members.${set}
+        }; } > /dev/null 2>&1; then
+          mdadm --assemble /dev/md/${set} ${every set}
+        fi
       fi
     '';
     postCreateHook =
@@ -215,6 +222,10 @@ let
       base = luks {
         inherit name disk content;
         battery = false;
+        prepare = ''
+          [ -e ${installKey set} ] || (umask 077 && dd if=/dev/urandom of=${installKey set} bs=64 count=1 status=none)
+          ${recoverable}
+        '';
       };
     in
     base
@@ -225,10 +236,6 @@ let
       initrdUnlock = false;
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
-      preCreateHook = ''
-        [ -e ${installKey set} ] || (umask 077 && dd if=/dev/urandom of=${installKey set} bs=64 count=1 status=none)
-        ${recoverable}
-      '';
     };
 
   filesystem = set: extraArgs: {
@@ -255,6 +262,7 @@ let
         name = "system";
         disk = kind;
         battery = false;
+        prepare = recoverable;
         content = {
           type = "btrfs";
           extraArgs = [
@@ -278,7 +286,6 @@ let
       };
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
-      preCreateHook = recoverable;
       postCreateHook = ''
         (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat ${recovery})")
         [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
@@ -364,6 +371,9 @@ let
             )
             // {
               device = "/dev/mapper/${leg (lib.head legs)}";
+              preCreateHook = readable (
+                lib.concatMapStringsSep " " (other: "/dev/mapper/${leg other}") legs
+              );
             }
           else
             null;
@@ -536,6 +546,9 @@ in
               lib.nameValuePair (diskName disk) {
                 type = "disk";
                 inherit (disk) device;
+                preCreateHook = readable (
+                  lib.concatMapStringsSep " " (other: other.device) disks
+                );
                 postCreateHook = lib.concatMapStrings (set: format set disk) (joins disk);
                 content = {
                   type = "gpt";
@@ -549,6 +562,7 @@ in
                       content = {
                         type = "filesystem";
                         format = "vfat";
+                        preCreateHook = readsFirst;
                         extraArgs = [
                           "-F"
                           "32"
@@ -705,7 +719,7 @@ in
                   slots=(/sys/block/md_fast/md/rd*)
                   read -r expected < /sys/block/md_fast/md/raid_disks
                   if ((''${#slots[@]} != expected)); then
-                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Before mdadm --re-add, read Array State in mdadm --examine /dev/mapper/integrity-fast-*: when each disk marks the other with a dot, both were written apart, and --re-add erases what the added one holds." >&2
+                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Never use mdadm --re-add: it may copy too little. mdadm /dev/md/fast --add-spare writes over all of the disk it adds. That is safe only on a server with two disks, that never had another, when mdadm --examine /dev/mapper/integrity-fast-<n> of the one that was out says Array State : AA, and mdadm --examine-badblocks of the one in use says that its list is empty. Otherwise leave it out: it may hold writes that this one lacks." >&2
                     exit 1
                   fi
                 '';

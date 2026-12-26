@@ -5,6 +5,7 @@
 import datetime as dt
 import re
 import shutil
+from itertools import starmap
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -27,12 +28,15 @@ DATA = 2500
 SMALL = 512
 FULL = 16
 SHORT = 766
+ROOM = 1024
+METADATA = "Metadata/RAID1"
 LOG = ("/persist/r2", f"{FAST}/r2")
 LOGS = (*LOG, f"{LARGE}/r2")
 MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
 SPARE = "write_mostly,spare"
 REFUSED = 65
 STOPPED = 70
+UNREAD = 74
 UNSCRUBBED = 3
 UNITS_FAILED = 4
 QUIET = "status=none"
@@ -352,11 +356,17 @@ def fast_set(machine: QemuMachine) -> str:
     return f"/sys/fs/btrfs/{uuid}"
 
 
+def filling(path: str, size: int) -> str:
+    return (
+        f"dd if=/dev/urandom of={path} bs=1M count={size} oflag=direct {QUIET}"
+    )
+
+
 def crowd(machine: QemuMachine, dropped: str) -> None:
     machine.succeed(
         f"mount -o remount,commit=600 {FAST}",
-        f"i=0; while dd if=/dev/urandom of={FAST}/full$i bs=1M count=32"
-        f" oflag=direct {QUIET}; do i=$((i + 1)); done; sync",
+        f"i=0; while {filling(f'{FAST}/full$i', 32)}; do i=$((i + 1)); done;"
+        " sync",
         f"rm $(ls -v {FAST}/full* | {dropped})",
         f"btrfs filesystem sync {FAST}",
     )
@@ -369,6 +379,23 @@ def unallocated(machine: QemuMachine, path: str) -> int:
             " | sed -n '/, ID: 2$/,/Unallocated/s/.*Unallocated: *//p'"
         )
     ) // (1 << 20)
+
+
+def chunks(machine: QemuMachine, path: str) -> list[str]:
+    return machine.succeed(
+        f"btrfs inspect-internal list-chunks --raw {path}"
+        " | awk '$1 == 1 { print $3 }'"
+    ).split()
+
+
+def scrub_slowly(machine: QemuMachine, path: str) -> None:
+    machine.succeed(f"btrfs scrub start --limit 1M {path} >&2")
+
+
+def end_scrub(machine: QemuMachine, path: str) -> None:
+    limits = "/sys/fs/btrfs/*/devinfo/*/scrub_speed_max"
+    machine.succeed(f"btrfs scrub cancel {path}")
+    machine.wait_until_succeeds(f'test "$(sort --unique {limits})" = 0')
 
 
 def degrade(machine: QemuMachine) -> None:
@@ -445,11 +472,7 @@ def changes(
 ) -> list[int]:
     before = [hashes(machine, leg, size) for leg, size, _ in legs]
     machine.succeed(
-        *(
-            f"dd if=/dev/urandom of={path} bs=1M count={size}"
-            f" oflag=direct {QUIET}"
-            for path, size in files
-        ),
+        *starmap(filling, files),
         "sync",
     )
     return [
@@ -458,15 +481,32 @@ def changes(
     ]
 
 
+def split_metadata(machine: QemuMachine) -> None:
+    scrub_slowly(machine, FAST)
+    for _ in range(WRITES):
+        if chunks(machine, FAST).count(METADATA) > 1:
+            break
+        machine.succeed(f"echo >> {FAST}/steady && sync {FAST}/steady")
+    end_scrub(machine, FAST)
+    if (order := chunks(machine, FAST)).count(METADATA) == 1:
+        message = f"no write during a scrub split the metadata: {order}"
+        raise AssertionError(message)
+
+
+def merge_metadata(machine: QemuMachine) -> None:
+    extra = chunks(machine, FAST).count(METADATA) - 1
+    machine.succeed(*[f"btrfs balance start -mlimit=1 {FAST}"] * extra)
+
+
 def crossed(machine: QemuMachine, path: str) -> None:
-    order = machine.succeed(
-        f"btrfs inspect-internal list-chunks --raw {path}"
-        " | awk '$1 == 1 { print $3 }'"
-    ).split()
+    order = chunks(machine, path)
     room = unallocated(machine, path)
-    first = ["Metadata/RAID1", "Data/RAID1", "Data/RAID1"]
+    first = [METADATA, "Data/RAID1", "Data/RAID1"]
     if order[:3] != first or order[-1] != "System/RAID1":
         message = f"the dead disk does not end with its SYSTEM chunk: {order}"
+        raise AssertionError(message)
+    if order.count(METADATA) != 1:
+        message = f"the metadata of the dead disk are split: {order}"
         raise AssertionError(message)
     if room >= SHORT:
         message = f"the replace has room for three chunks more: {room} MiB"
@@ -493,8 +533,7 @@ def reduce(machine: QemuMachine, recovery: str) -> None:
     degrade(machine)
     machine.succeed(
         f"i=0; until ls -d {fast_set(machine)}/allocation/*/single; do"
-        f" dd if=/dev/urandom of={FAST}/degraded$i bs=1M count=64"
-        f" oflag=direct {QUIET} || exit; i=$((i + 1)); done",
+        f" {filling(f'{FAST}/degraded$i', 64)} || exit; i=$((i + 1)); done",
     )
     machine.succeed(
         f"umount {FAST}",
@@ -569,6 +608,8 @@ def replaced(
     written(renewed)
     healthy(renewed)
     renewed.wait_until_succeeds("mountpoint -q /boot/esp-0", timeout=WAIT)
+    split_metadata(renewed)
+    merge_metadata(renewed)
     renewed.succeed(f"btrfs balance start --force -s {FAST}")
     renewed.shutdown()
     moved.rename(renewed.state_dir / STICK)
@@ -617,7 +658,47 @@ def refused(
         raise AssertionError(message)
 
 
-def join(machine: QemuMachine) -> None:
+def unreadable(machine: QemuMachine, disk: str, again: str) -> None:
+    formats = "/dev/disk/by-id/virtio-a"
+    good = machine.succeed(f"realpath {disk} {formats}").split()
+    blocks = 64 * 256
+    machine.succeed(
+        "echo -n kept | cryptsetup luksFormat --batch-mode --pbkdf pbkdf2"
+        f" --pbkdf-force-iterations 1000 {disk} -",
+        "udevadm settle",
+        f"dmsetup create bad --table '0 {blocks * 8} dust {good[0]} 0 4096'",
+        "dmsetup message bad 0 enable",
+        f"ln --symbolic --force $(realpath /dev/mapper/bad) {disk}",
+        f"ln --symbolic --force $(realpath /dev/mapper/bad) {formats}",
+    )
+    for block in (blocks - 1, 1):
+        machine.succeed(
+            "dmsetup message bad 0 clearbadblocks",
+            f"dmsetup message bad 0 addbadblock {block}",
+            "echo 3 > /proc/sys/vm/drop_caches",
+            f'test -z "$(wipefs --noheadings {disk})"',
+        )
+        refused(machine, f"monad-disks join {disk} 2>&1", "does not read")
+        refused(machine, f"{again} 2>&1", "does not read", UNREAD)
+    machine.fail(f"cryptsetup isLuks {disk}")
+    machine.succeed(
+        f"dd if={disk} bs=16K skip=1 count=1 {QUIET} | grep -qa SKUL",
+        "dmsetup message bad 0 clearbadblocks",
+    )
+    opens(machine, "kept", disk)
+    machine.succeed("dmsetup suspend bad")
+    refused(machine, f"monad-disk-readable {disk} 2>&1", "no answer", UNREAD)
+    machine.succeed(
+        "dmsetup resume bad",
+        f"blkdiscard --force --zeroout {disk}",
+        f"monad-disk-readable {disk}",
+        "dmsetup remove bad",
+        f"ln --symbolic --force {good[0]} {disk}",
+        f"ln --symbolic --force {good[1]} {formats}",
+    )
+
+
+def join(machine: QemuMachine, again: str) -> None:
     disk = "/dev/disk/by-id/virtio-b"
     refused(machine, joining("stick", "wrong"), "is not a disk of this server")
     machine.fail(
@@ -637,6 +718,7 @@ def join(machine: QemuMachine) -> None:
     for array in ("system", "fast"):
         whole(machine, array)
     spare = "/dev/disk/by-id/virtio-c"
+    unreadable(machine, spare, again)
     machine.succeed(f"dmsetup create held --table '0 8 linear {spare} 0'")
     refused(machine, joining("c", "wrong"), "is in use")
     machine.succeed(
@@ -667,7 +749,7 @@ def joined(
         "virtio-b: integrity-fast-1 is not open",
         "virtio-b: integrity-system-1 is not open",
     )
-    join(machine)
+    join(machine, scripts[1])
     healthy(machine)
     machine.shutdown()
 
@@ -741,10 +823,7 @@ def grown(
     recovery = install(installer, machine, scripts, stick)
 
     boot(machine)
-    machine.succeed(
-        f"dd if=/dev/urandom of={FAST}/grown bs=1M count=1024"
-        f" oflag=direct {QUIET}"
-    )
+    machine.succeed(filling(f"{FAST}/grown", 1024))
     digest = machine.succeed(f"sha256sum {FAST}/grown")
     grow(machine, recovery)
     if machine.succeed(f"sha256sum {FAST}/grown") != digest:
@@ -996,7 +1075,7 @@ def cut_checks(machine: QemuMachine) -> None:
 def cut_short(machine: QemuMachine) -> None:
     unit = SCRUBS[LARGE]
     machine.succeed(
-        f"dd if=/dev/urandom of={LARGE}/r3 bs=1M count=256 {QUIET}",
+        filling(f"{LARGE}/r3", 256),
         "sync",
         f"systemctl start --no-block {unit}",
     )
@@ -1033,18 +1112,18 @@ def miss_a_disk(machine: QemuMachine) -> None:
 
 def replace_during_a_scrub(machine: QemuMachine, recovery: str) -> None:
     unit, command = SCRUBS[LARGE], replacing("c", "d", recovery)
-    machine.succeed(
-        f"dd if=/dev/urandom of={LARGE}/r3 bs=1M count=256 {QUIET}", "sync"
-    )
+    machine.succeed(filling(f"{LARGE}/r3", 256), "sync")
     digest = machine.succeed(f"sha256sum {LARGE}/r3")
+    if (room := unallocated(machine, LARGE)) < ROOM:
+        order = chunks(machine, LARGE)
+        message = f"the replace meets {room} MiB, not {ROOM}, after {order}"
+        raise AssertionError(message)
     pull(machine, "c")
     declare(machine, "c", "d")
-    machine.succeed(f"btrfs scrub start --limit 1M {LARGE} >&2")
+    scrub_slowly(machine, LARGE)
     refused(machine, command, f"run btrfs scrub cancel {LARGE},", STOPPED)
-    machine.succeed(
-        f"btrfs scrub cancel {LARGE}",
-        f"systemctl start --no-block {unit}",
-    )
+    end_scrub(machine, LARGE)
+    machine.succeed(f"systemctl start --no-block {unit}")
     machine.wait_until_succeeds(f"btrfs scrub status {LARGE} | grep -q running")
     machine.succeed(
         ends_whole(command),
