@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, machine, ... }:
+{
+  lib,
+  machine,
+  onEachRole,
+  ...
+}:
 let
   inherit (machine { }) config options;
 
@@ -216,6 +221,45 @@ in
     expected = {
       key = "/persist/keys/age.txt";
       persistence = "/persist";
+    };
+  };
+
+  testReadsBackEachPartitionThatStartsAMachine = {
+    expr =
+      onEachRole (config: {
+        inherit ((plan config)) menu starts;
+      })
+      // {
+        unsigned = {
+          inherit
+            (plan (machine { settings.monad.boot.enable = lib.mkForce false; }).config)
+            keys
+            menu
+            starts
+            ;
+        };
+      };
+    expected = {
+      cloud = {
+        menu = false;
+        starts = [ "/boot" ];
+      };
+      server = {
+        menu = false;
+        starts = [
+          "/boot/esp-0"
+          "/boot/esp-1"
+        ];
+      };
+      unsigned = {
+        keys = null;
+        menu = false;
+        starts = [ ];
+      };
+      workstation = {
+        menu = true;
+        starts = [ "/boot" ];
+      };
     };
   };
 }

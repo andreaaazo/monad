@@ -311,11 +311,16 @@ in
     };
   };
 
-  testRemovesTheSignatureOfTheMenuBeforeNixOSWritesIt = {
-    expr = lib.any (lib.hasSuffix "/bin/rm --force -- @bootPath@/grub/grub.cfg.sig") (
-      lib.splitString "\n" boot.loader.grub.extraPrepareConfig
+  testReadiesTheDisksBeforeNixOSWritesTheMenu = {
+    expr = map (line: lib.last (lib.splitString "/bin/" line)) (
+      lib.filter (lib.hasInfix "/bin/") (
+        lib.splitString "\n" boot.loader.grub.extraPrepareConfig
+      )
     );
-    expected = true;
+    expected = [
+      "sync --file-system -- /nix/store"
+      "rm --force -- @bootPath@/grub/grub.cfg.sig"
+    ];
   };
 
   testSealsTheVersionNixOSMakesTheDefault = {

@@ -6,6 +6,7 @@
   config,
   inputs,
   lib,
+  offline,
   ...
 }:
 let
@@ -23,6 +24,13 @@ let
   );
 in
 {
+  _module.args.offline = {
+    inherit reference;
+    sources = map (input: input.outPath) (
+      lib.attrValues (removeAttrs inputs [ "self" ])
+    );
+  };
+
   perSystem =
     {
       config,
@@ -37,12 +45,10 @@ in
           {
             _file = toString ./installer.nix;
             _module.args = {
-              inherit reference revision;
+              inherit revision;
               inherit (config.packages) installer;
+              inherit (offline) reference sources;
               repository = inputs.self.sourceInfo.outPath;
-              sources = map (input: input.outPath) (
-                lib.attrValues (removeAttrs inputs [ "self" ])
-              );
             };
             nixpkgs.hostPlatform = system;
           }

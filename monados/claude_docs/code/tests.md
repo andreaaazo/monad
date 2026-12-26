@@ -43,7 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   not Nix's daemon, dead proxies.
 - Four unit tests read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
-- A refusal is tested by message.
+- A refusal: by message.
 - A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless a
   decision of the owner that breaks in silence (the user decided).
 - Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
@@ -56,9 +56,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Tests in virtual machines
 
-- Three jobs (the user decided): `test:slice`, a job per test, in
-  `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
-  `test:iso`, the installation, in `installer/vm-test/`.
+- Three jobs (the user decided): `test:slice`, a job per test, in `vm-test/` of a slice or
+  of `installer/`; `test:host`, every host, in `core/vm-test/`; `test:iso`, in
+  `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py`; a slice adds its line to
   `flake-modules/vm-tests.nix`, a host none.
 - They run outside the Nix build, which may lack `/dev/kvm`; a `globalTimeout` under the job's

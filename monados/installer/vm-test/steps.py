@@ -52,8 +52,12 @@ ANSWERS = (
 )
 
 EFIVARS = "/sys/firmware/efi/efivars"
+ENDED = r"installer ended: (\d+)"
+INSTALL = f'installer install {HOST}; echo "installer ended: $?"'
 KEYS = "/persist/keys/sbctl"
+LAST_LINES = 40
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
+NOTHING = "No bootable option or device was found"
 REFUSED = r'"monadOS" from (?:(?!BdsDxe).)*Access Denied'
 SECOND = "/persist/second"
 STATUS = "sudo sbctl status | grep --count 'Secure Boot:.*Enabled'"
@@ -127,6 +131,15 @@ KEPT = {
     f" - {KEYS}/backup/1/KEK.esl && echo same",
 }
 
+FIRST = (
+    'test "$(stat --format %W /persist/monad/monados)" -lt'
+    ' "$(stat --format %W /nix/var/nix/profiles/system)" && echo first'
+)
+
+WHOLE = (
+    "nix store verify --recursive --no-trust /run/current-system && echo whole"
+)
+
 
 def firmware(paths: dict[str, str], *arguments: str) -> str:
     return subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
@@ -192,13 +205,23 @@ def command(folder: Path, paths: dict[str, str], *, stick: bool) -> str:
     )
 
 
+def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
+    machine.wait_for_console_text(f"{text}|{ENDED}", timeout)
+    log = machine.get_console_log()
+    ended = re.search(ENDED, log)
+    if ended and (ended[1] != "0" or not re.search(text, log)):
+        lines = log[: ended.end()].splitlines()[-LAST_LINES:]
+        message = "\n".join((f"no {text}: the installer ended, after", *lines))
+        raise AssertionError(message)
+
+
 def answer(
     machine: QemuMachine,
     question: str,
     text: str,
     timeout: dt.timedelta = QUESTION,
 ) -> None:
-    machine.wait_for_console_text(question, timeout)
+    follow(machine, question, timeout)
     time.sleep(1)
     machine.send_console(f"{text}\n")
 
@@ -241,7 +264,8 @@ def interview(machine: QemuMachine) -> None:
 def prepare(machine: QemuMachine) -> None:
     answer(machine, "Welcome to NixOS", f"installer install {HOST}", BOOT)
     interview(machine)
-    answer(machine, "will be lost", "no", BUILD)
+    give_password(machine)
+    answer(machine, "will be lost", "no")
     machine.wait_for_console_text("no disk was touched", QUESTION)
 
 
@@ -259,20 +283,28 @@ def build_others(machine: QemuMachine) -> None:
     machine.wait_for_console_text("others: built", BUILD)
 
 
+def give_password(machine: QemuMachine) -> None:
+    answer(machine, f"Password of {PERSON}", TYPED, BUILD)
+    time.sleep(1)
+    machine.send_console(f"{TYPED}\n")
+
+
+def erase(machine: QemuMachine, disks: int) -> None:
+    give_password(machine)
+    answer(machine, "will be lost", "erase")
+    for _ in range(disks):
+        answer(machine, "attempts=0", TYPED)
+        answer(machine, "Enter password for", TYPED)
+        answer(machine, "recovery key enrolled", "", BUILD)
+
+
 def format_disks(machine: QemuMachine) -> None:
     machine.send_console(f"installer install {HOST}\n")
     machine.wait_for_console_text("the same hardware as before", QUESTION)
     machine.wait_for_console_text(r"host\.nix is complete", QUESTION)
     machine.wait_for_console_text(r"person\.nix is complete", QUESTION)
     machine.wait_for_console_text("The firmware is in Setup Mode", QUESTION)
-    answer(machine, "will be lost", "erase", BUILD)
-    answer(machine, f"Password of {PERSON}", TYPED)
-    time.sleep(1)
-    machine.send_console(f"{TYPED}\n")
-    for _ in DISKS:
-        answer(machine, "attempts=0", TYPED)
-        answer(machine, "Enter password for", TYPED)
-        answer(machine, "recovery key enrolled", "", BUILD)
+    erase(machine, len(DISKS))
 
 
 def interrupt(machine: QemuMachine) -> None:
@@ -498,6 +530,61 @@ def leave_and_return(
     log_in(machine)
     started(machine, "second")
     expect(machine, "backups", f"echo $(ls {KEYS}/backup)", "1 2")
+
+
+def switch(machine: QemuMachine, command: str, state: str) -> None:
+    machine.send_monitor_command(command)
+    status = machine.send_monitor_command("info status")
+    if f"VM status: {state}" not in status:
+        message = f"QEMU does not obey {command}: {status}"
+        raise AssertionError(message)
+
+
+def check_cuts(installer: QemuMachine, installed: QemuMachine) -> None:
+    follow(installer, "updating GRUB 2 menu", BUILD)
+    switch(installer, "stop", "paused")
+    installed.start()
+    installed.wait_for_console_text(NOTHING, BOOT)
+    installed.crash()
+    switch(installer, "cont", "running")
+
+    follow(installer, "monad-boot-seal: entry", BUILD)
+    switch(installer, "stop", "paused")
+    installed.start()
+    log_in(installed)
+    expect(installed, "state", CHECKS["state"], "running")
+    expect(installed, "repository", FIRST, "first")
+    expect(installed, "store", WHOLE, "whole")
+    installed.crash()
+    switch(installer, "cont", "running")
+
+
+def cut_and_install(
+    installer: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    emulator: str,
+    firmware: str,
+) -> None:
+    read_only = "snapshot=on,file.locking=off,file"
+    flash = "-drive if=pflash,format=raw,unit"
+    installed = create_machine(
+        f"{emulator} -machine q35,accel=kvm -cpu host -smp 4 -m 4096 -nic none"
+        f" {flash}=0,readonly=on,file={firmware}"
+        f" {flash}=1,{read_only}={installer.efi_vars_path}"
+        " -drive if=virtio,format=qcow2,"
+        f"{read_only}={installer.state_dir}/empty0.qcow2"
+        f" -smbios type=11,value={SERIAL_LOGIN}",
+        name="installed",
+    )
+    installer.start()
+    answer(installer, "Welcome to NixOS", INSTALL, BOOT)
+    answer(installer, "Start from this USB stick again", "y", BUILD)
+    erase(installer, 1)
+    try:
+        check_cuts(installer, installed)
+    finally:
+        installed.crash()
+    follow(installer, "Done", BUILD)
 
 
 def main(

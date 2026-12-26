@@ -56,7 +56,7 @@ let
       '')
       (pkgs.writeShellScriptBin "sync" ''
         if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
-        if [[ -n ''${SYNCED:-} ]]; then echo "''${!#}" >>"$SYNCED"; fi
+        if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
         exec ${pkgs.coreutils}/bin/sync "$@"
       '')
       (pkgs.writeShellScriptBin "dd" ''
@@ -329,7 +329,11 @@ pkgs.runCommand "test-seal"
     first=$TMPDIR/first/esp
     mkdir --parents "$first"
     install_grub "$first" 1 remove
-    seal "$first_seal" "$first" 1
+    SYNCED=$TMPDIR/sealed seal "$first_seal" "$first" 1
+    if [[ $(head --lines=1 "$TMPDIR/sealed") != "--file-system -- $store" ]]; then
+      echo "the seal runs sync $(head --lines=1 "$TMPDIR/sealed") before that of the store" >&2
+      exit 1
+    fi
     expect "$first" 1 "the first version, sealed whole"
     if ! grub-editenv "$first/monados/a/parameters" list | grep --quiet --line-regexp 'timeout=7'; then
       echo "the slot holds no timeout=7, the one of the seal" >&2
@@ -763,7 +767,7 @@ pkgs.runCommand "test-seal"
     disks
     SYNCED=$TMPDIR/synced mirror 2
     equal "the same version again" "$(slots 0)$(slots 1)" "2:2 1:1 2:2 1:1 "
-    equal "what a switch puts on the disk first" "$(head --lines=1 "$TMPDIR/synced")" "roots"
+    equal "what a switch puts on the disk first" "$(head --lines=1 "$TMPDIR/synced")" "--file-system -- roots"
 
     disks
     touch server/1.unmounted

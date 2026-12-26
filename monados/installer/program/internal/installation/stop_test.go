@@ -6,6 +6,7 @@
 package installation
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -28,14 +29,6 @@ The erase of the disks had started: what they held may be lost.
 trial is not installed. Once the cause is gone, run again: installer install trial
 It finds the files of this host in WORKING, until this machine turns off.
 Of the recovery keys, only those that the last run shows open its disks.`
-	leftInstalled = `
-trial is installed, and starts from its disks.
-Its repository is not whole there.
-The files of this host are in WORKING alone, until this machine turns off.
-To keep the system as it is, copy them to a disk, then run: reboot
-To have it whole, once the cause is gone, run again: installer install trial
-It erases the disks once more. Of the recovery keys, only those that the last run
-shows open its disks.`
 	leftWhole = `
 trial is installed, and starts from its disks.
 Remove the USB stick and run: reboot
@@ -50,6 +43,8 @@ key.pub: send it with a pull request, and on its branch, on your PC, in monados/
 task secrets:check: when this machine reads a secret, it says what to run next.
 Once the branch stable there has it, nh os switch updates this machine.`
 )
+
+const typedTwice = "same\n" + "same\n"
 
 type fault struct {
 	at    string
@@ -151,8 +146,6 @@ func TestInstallSaysWhyItTouchedNoDisk(t *testing.T) {
 	for told, change := range map[string]func(tried *attempt){
 		`ask before erasing: stopped. To choose other disks, remove this file:
   WORKING/monados/hosts/trial/host.nix`: func(tried *attempt) { tried.human.word = "y" },
-		"check the USB stick: the USB stick is damaged: write the ISO again, on another stick:" +
-			" the program failed": func(tried *attempt) { tried.fake.failing = "nix store" },
 		`check the room on the disk: the main disk is too small: Fast, 1024 GiB, nvme.
 This host needs 1025 GiB for its system, /boot and the swap file, which takes twice
 the RAM with hibernation. To choose other disks, remove this file:
@@ -166,6 +159,26 @@ the RAM with hibernation. To choose other disks, remove this file:
 		want := strings.Replace(told, "WORKING", tried.paths.Working, 1) + leftUntouched
 		if failure := fmt.Sprint(tried.failure); failure != want {
 			t.Errorf("Install() = %q, want %q", failure, want)
+		}
+	}
+}
+
+func TestInstallCallsTheStickDamagedOnlyWhenAFileOfItIs(t *testing.T) {
+	t.Parallel()
+
+	const damaged = "is damaged: write the ISO again, on another stick"
+	for said, told := range map[string]string{
+		"path '/nix/store/a' was modified! expected hash":   damaged,
+		"error: reading '/nix/store/a': Input/output error": damaged,
+		"error: opening '/nix/store/a': Too many open files": "could not be checked:" +
+			" if it keeps failing, write the ISO on another stick",
+	} {
+		tried := install(t, func(tried *attempt) {
+			tried.fake.failing, tried.fake.failure = "nix store", stateError(said)
+		})
+		want := "check the USB stick: the USB stick " + told + ": " + said + leftUntouched
+		if got := fmt.Sprint(tried.failure); got != want {
+			t.Errorf("Install() = %q, want %q", got, want)
 		}
 	}
 }
@@ -207,9 +220,9 @@ func TestInstallErasesNoTwinOfADiskThatIsUnplugged(t *testing.T) {
 	t.Parallel()
 
 	for typed, told := range map[string]string{
-		"\n":           "Number: type one of the numbers",
-		"1\nno\n":      "Everything on these disks will be lost",
-		"\n2\n1\nno\n": "Everything on these disks will be lost",
+		"\n":                             "Number: type one of the numbers",
+		"1\n" + typedTwice + "no\n":      "Everything on these disks will be lost",
+		"\n2\n1\n" + typedTwice + "no\n": "Everything on these disks will be lost",
 	} {
 		fake, _, paths := trial(t)
 		write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
@@ -219,7 +232,9 @@ func TestInstallErasesNoTwinOfADiskThatIsUnplugged(t *testing.T) {
 		var shown strings.Builder
 		started := installer(fake, nil, paths)
 		started.image.Schema.Fields["role"] = withADisk()
-		started.person = terminal.New(strings.NewReader(typed), &shown, nil)
+		started.person = terminal.New(
+			strings.NewReader(typed), &shown, func(context.Context, bool) error { return nil },
+		)
 		failure := fmt.Sprint(started.Install(t.Context(), "trial"))
 		if slices.Contains(fake.ran, "/format") || !strings.HasSuffix(failure, leftUntouched) {
 			t.Errorf("after %q, Install() = %q, and ran %q", typed, failure, fake.ran)
@@ -326,7 +341,7 @@ func TestInstallCopiesTheRepositoryAgainAfterACut(t *testing.T) {
 	}
 }
 
-func TestInstallSaysThatItsRepositoryIsNotWhole(t *testing.T) {
+func TestInstallWritesNoStartWithoutTheWholeRepository(t *testing.T) {
 	t.Parallel()
 
 	for told, change := range map[string]func(tried *attempt){
@@ -341,9 +356,14 @@ func TestInstallSaysThatItsRepositoryIsNotWhole(t *testing.T) {
 		},
 	} {
 		tried := install(t, change)
-		failure, left := fmt.Sprint(tried.failure), tried.named(leftInstalled)
+		failure, left := fmt.Sprint(tried.failure), tried.erased()
 		if !strings.HasPrefix(failure, told) || !strings.HasSuffix(failure, left) {
 			t.Errorf("Install() = %q, want %q and %q", failure, told, left)
+		}
+		if slices.ContainsFunc(tried.fake.ran, func(run string) bool {
+			return strings.HasPrefix(run, "nixos-install ")
+		}) {
+			t.Errorf("without the whole repository, Install() ran %q", tried.fake.ran)
 		}
 	}
 }
@@ -379,7 +399,7 @@ func TestInstallStopsWhenItCannotWriteWhatTheSystemNeeds(t *testing.T) {
 		},
 	} {
 		tried := install(t, change)
-		left := tried.named(leftErased)
+		left := tried.erased()
 		if !strings.HasSuffix(fmt.Sprint(tried.failure), left) {
 			t.Errorf("with %s, Install() = %v, want %q", name, tried.failure, left)
 		}
@@ -485,17 +505,15 @@ func (tried *attempt) left(stopped string) string {
 	switch {
 	case !slices.Contains(tried.fake.ran, "/format"):
 		return leftUntouched
-	case !done("nixos-install "):
-		return tried.named(leftErased)
-	case !done("git -C " + tried.paths.Target + "/persist/monad config set "):
-		return tried.named(leftInstalled)
+	case !done(tried.verifies("/boot", "kernels/linux")):
+		return tried.erased()
 	default:
 		return leftWhole
 	}
 }
 
-func (tried *attempt) named(told string) string {
-	return strings.ReplaceAll(told, "WORKING", tried.paths.Working)
+func (tried *attempt) erased() string {
+	return strings.ReplaceAll(leftErased, "WORKING", tried.paths.Working)
 }
 
 func eachStop(t *testing.T, try func(stop *fault) error) {

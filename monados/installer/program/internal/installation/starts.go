@@ -1,0 +1,123 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx // Each check of a start stays explicit.
+package installation
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+const signature = ".sig"
+
+var (
+	errNotKept   = errors.New("the disk does not give back what was written on it")
+	errOtherHash = errors.New("GRUB is not the one that was signed, in")
+)
+
+func (todo *job) readStarts(ctx context.Context) error {
+	_, forgetErr := todo.programs.Read(ctx, "", "sysctl", "--write", "vm.drop_caches=3")
+	if forgetErr != nil {
+		return fmt.Errorf("forget what the memory holds of the disks: %w", forgetErr)
+	}
+
+	for _, start := range todo.plan.Starts {
+		folder := filepath.Join(todo.paths.Target, start)
+		startErr := checkLoaders(os.DirFS(folder))
+		if startErr == nil {
+			startErr = todo.checkSigned(ctx, folder)
+		}
+		if startErr != nil {
+			return fmt.Errorf("%w, in %s: %w", errNotKept, start, startErr)
+		}
+	}
+	todo.state = stateError(
+		fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting),
+	)
+
+	return nil
+}
+
+func (todo *job) checkSigned(ctx context.Context, folder string) error {
+	names := []string{
+		"monados/boot.cfg", "monados/a/grub.cfg", "monados/a/initrd", "monados/a/kernel",
+		"monados/a/parameters",
+	}
+	if todo.plan.Menu {
+		names = append(names, "grub/grub.cfg")
+	}
+	found, listErr := listSigned(os.DirFS(folder))
+	if listErr != nil {
+		return fmt.Errorf("list it: %w", listErr)
+	}
+	for _, name := range found {
+		if !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+
+	keyring := filepath.Join(todo.paths.Target, *todo.plan.Keys, grubKey)
+	for _, name := range names {
+		file := filepath.Join(folder, name)
+		_, verifyErr := todo.programs.Read(
+			ctx, "", "gpgv", "--keyring", keyring, file+signature, file,
+		)
+		if verifyErr != nil {
+			return fmt.Errorf("verify %s: %w", name, verifyErr)
+		}
+	}
+
+	return nil
+}
+
+func listSigned(start fs.FS) ([]string, error) {
+	var names []string
+	listErr := fs.WalkDir(
+		start, ".", func(file string, entry fs.DirEntry, walkErr error) error {
+			if file == "EFI" {
+				return fs.SkipDir
+			}
+			if walkErr == nil && !entry.IsDir() {
+				names = append(names, strings.TrimSuffix(file, signature))
+			}
+
+			return walkErr
+		},
+	)
+	if listErr != nil {
+		return nil, fmt.Errorf("walk: %w", listErr)
+	}
+
+	return names, nil
+}
+
+func checkLoaders(start fs.FS) error {
+	inputs, readErr := fs.ReadFile(start, "EFI/monados/inputs")
+	if readErr != nil {
+		return fmt.Errorf("read the hash of GRUB: %w", readErr)
+	}
+	wanted := string(inputs[bytes.LastIndexByte(inputs, '\n')+1:])
+
+	for _, name := range []string{"EFI/BOOT/BOOTX64.EFI", "EFI/monados/grubx64.efi"} {
+		loader, loaderErr := fs.ReadFile(start, name)
+		if loaderErr != nil {
+			return fmt.Errorf("read GRUB: %w", loaderErr)
+		}
+		if sum := sha256.Sum256(loader); hex.EncodeToString(sum[:]) != wanted {
+			return fmt.Errorf(aboutFormat, errOtherHash, name)
+		}
+	}
+
+	return nil
+}

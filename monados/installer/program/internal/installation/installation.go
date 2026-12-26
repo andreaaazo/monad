@@ -62,14 +62,6 @@ const erasedFormat = `The erase of the disks had started: what they held may be 
 It finds the files of this host in %[2]s, until this machine turns off.
 Of the recovery keys, only those that the last run shows open its disks.`
 
-const installedFormat = `%[1]s is installed, and starts from its disks.
-Its repository is not whole there.
-The files of this host are in %[2]s alone, until this machine turns off.
-To keep the system as it is, copy them to a disk, then run: reboot
-To have it whole, once the cause is gone, run again: installer install %[1]s
-It erases the disks once more. Of the recovery keys, only those that the last run
-shows open its disks.`
-
 const wholeFormat = `%s is installed, and starts from its disks.
 Remove the USB stick and run: reboot
 ` + tieFormat
@@ -183,15 +175,16 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "check the room on the disk", run: todo.checkRoom},
 			step{name: "check the USB stick", run: todo.checkStick},
 			step{name: "load the keyboard layout", run: todo.loadKeys},
-			step{name: "ask before erasing", run: todo.confirm},
 			step{name: "ask for the password", run: todo.askPassword},
+			step{name: "ask before erasing", run: todo.confirm},
 			step{name: "format the disks", run: todo.eraseDisks},
 			step{name: "check the persistence root is mounted", run: todo.checkMounted},
 			step{name: "write the password", run: todo.writePassword},
 			step{name: "write the machine key", run: todo.writeKey},
 			step{name: "make the keys of the boot", run: todo.makeBootKeys},
-			step{name: "install the system", run: todo.installSystem},
 			step{name: "copy the repository", run: todo.copyRepository},
+			step{name: "install the system", run: todo.installSystem},
+			step{name: "read the start back", run: todo.readStarts},
 			step{name: enrollKeysStep, run: todo.enrollKeys, late: true},
 			step{name: "keep the log", run: todo.keepLog},
 			step{name: "say what comes next", run: todo.sayNext},

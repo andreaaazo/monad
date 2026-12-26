@@ -35,12 +35,11 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 
 - One ISO, with the system of a reference machine, a workstation with most of what a host
   can have, installs every host (the user decided).
-- Rejected by the user: an ISO that downloads the system; a second, small one. Rejected
-  too: a copy of each host; `image.repart`, not built on Ubuntu; `zstd`, too large.
+- Rejected by the user: an ISO that downloads the system; a second, small one. Also
+  rejected: a copy of each host; `image.repart`, not built on Ubuntu; `zstd`, too large.
 - `task iso:build` reads the flake through `git+file://`: no untracked file is in the ISO.
 - `xz` with a dictionary of the whole block and the x86 filter, and only some firmware,
   were for a 2 GiB release (ADR 0066); a faster one is not measured.
-- `zram-generator` is for a host without swap file.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - `offline.nix` puts in the ISO the system and the format script of the reference, the
   source of every flake input, what makes its home, built again for each person, and the
@@ -60,8 +59,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   Perl the perlless profile refuses (pinned source, `iso-image.nix`), until that works.
 - Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on files that are the
   same, 1 ISO in 5 in CI; `squashfs.nix`, for the ISO only, adds its author's two fixes
-  (trial); `../README.md` says until when.
-- Rejected: `-no-duplicates`, larger; `-mem` and `-processors`, only rarer.
+  (trial); `../README.md` says until when. Rejected: `-no-duplicates`, larger; `-mem`
+  and `-processors`, only rarer.
 - `services.lvm` stays on: without the rules of its package `cryptsetup` waits forever
   (trial).
 
@@ -80,6 +79,10 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
 - Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), and never type
   ahead: sudo-rs and cryptsetup drop it (trial).
+- `installer-workstation`, in `test:slice`, before the merge: the modules of the ISO with
+  no image, the real program, a host with nothing to ask. Cut before GRUB, nothing
+  starts; right after it, the system does, repository and store whole. It fails once
+  the installer ends, `test:iso` 15 minutes later.
 - They answer a list by name, never number; `answers.py`, in `test:unit`, gives the same
   answers to the real interview, with the ISO's questions and invented disks.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
@@ -128,35 +131,36 @@ What it does, in order (`internal/installation/installation.go`):
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
    the keys of the firmware (below).
 5. It builds the system and the script of disko in the RAM, then checks the room on the
-   main disk (`monad.disks.reservedSize`) and every file on the USB stick
-   (`nix store verify`).
+   main disk (`monad.disks.reservedSize`) and every file on the USB stick (`nix store
+   verify`): damaged by its words: exit 1 has other causes (trial).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
-7. It shows each disk it erases, and goes on only after the word `erase`.
-8. It asks for the password twice, and stops unless its hash is a whole yescrypt one;
+7. It asks for the password twice, and stops unless its hash is a whole yescrypt one;
    only that is written, `/persist/passwords/<name>`.
+8. It shows each disk it erases, and goes on only after the word `erase`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
-   boot's keys, runs `nixos-install --system`.
-10. It copies the repo to `monad.nix.repository`, gives it to the person, enrolls the
-    boot's keys, keeps the log, and prints how to tie the copy to the host's
-    repository, at `monad.revision`, then `secrets:check`, since the owner may have no key.
+   boot's keys, copies the repo to `monad.nix.repository` and gives it to the person.
+10. `nixos-install --system` writes the start last: cut before, nothing starts, and the
+    same command begins again (ADR 0130).
+11. It reads each start back, the cache dropped: every file outside `EFI/` by its
+    signature, GRUB by the seal's hash: `sbctl verify` exits 0 on an unsigned file.
+12. It enrolls the boot's keys, keeps the log, prints how to tie the copy to the host's
+    repository, at `monad.revision`, then `secrets:check`: the owner may have no key.
 
 - The machine key (ADR 0028), at `monad.secrets.keyFile`: `age-keygen -pq`, never
   overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
 - It sets `keys/` to 0o700: the format makes it 0o755, for `bulk.key`.
 - The copy of the repo is at `/persist/monad`, on its own subvolume, `@monad` (the user
   decided): `@persist` is `noexec`.
-- An error stops it: only the log and the last message follow a key not enrolled. Unit
-  tests fail each program and question in turn, but no write to a full disk.
-- It says what the disks hold and what to run (`stateError`): without the whole repository,
-  first the way that keeps the system. The script of disko first closes what was left open.
+- An error stops it: only the log and the last message follow a key not enrolled. No
+  test fills the disk.
+- It says what the disks hold and what to run (`stateError`). The script of disko first
+  closes what was left open.
 - The log is `/var/log/installer.log` on the ISO, for `root` only, without the password and
   what the script of disko prints, the recovery keys.
-- A finished installation copies it to `/persist/installer.log`, 0o600, of `root` (the user
-  decided, ADR 0011).
-- It lies in no folder of its own: impermanence copies the mode of a folder and its parents
-  onto the root (trial; ADRs 0009 and 0011).
+- A finished installation copies it to `/persist/installer.log`, 0o600, of `root`, in no
+  folder, whose mode impermanence copies onto the root (ADR 0011).
 
 How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052, 0061, 0062):
 
@@ -207,22 +211,18 @@ How it reads the machine:
   which the format erases.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
-(`claude_docs/code/hosts.md`), load the keyboard's layout and write the hash of the
-password, the key and the boot's keys by hand, `keys/` at 0o700.
+(`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key
+and the boot's keys, `keys/` at 0o700.
 
 ## Open points
 
 - The ISO lacks the tools of a file inside a derivation, as a user unit, or made from
   another one: `task test:iso` sees it.
-- The refusals of a small disk and a damaged USB stick have unit tests only.
-- Not tested: a real machine or stick. For a black screen: "Options", "No modesetting".
-- Two machines stop at the build, and need a network: a guest of
-  VirtualBox, and the laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).
+- Unit tests only: a small disk, a damaged stick.
+- Not tested: real machine or stick. For a black screen: "Options", "No modesetting".
+- Two machines stop at the build, for lack of a network: a VirtualBox guest, and the
+  laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).
 - An old monadOS disk added later has the same labels: either may open (inferred).
-- `mkForce` of `services.getty.helpLine` overrides nothing.
 - `nixos-install` hides an activation that fails (pinned source, `nixos-enter.sh`).
-- The `//nolint:gosec` of `keepLog`, there for G703, hides G306 too (trial);
-  `TestInstallLeavesThePasswordAndTheRepository` holds the mode of the log instead.
 - No test holds "keep the log" before "say what comes next" (the user decided).
-- The last message does not say that only `root` reads the log.
 - Ctrl+C at a passphrase kills cryptsetup before it turns the echo on again (trial).
