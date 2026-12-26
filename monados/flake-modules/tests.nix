@@ -9,12 +9,19 @@
   ...
 }:
 {
-  flake.lib.tests = import ../tests {
-    inherit lib;
-    inherit (inputs.nixpkgs.lib) nixosSystem;
-    module = config.flake.nixosModules.default;
-    packages =
-      config.flake.packages.x86_64-linux // config.flake.legacyPackages.x86_64-linux;
+  flake.lib = {
+    evaluated = import ../tests/evaluated.nix {
+      inherit lib;
+      tests = config.flake.legacyPackages.x86_64-linux;
+    };
+
+    tests = import ../tests {
+      inherit lib;
+      inherit (inputs.nixpkgs.lib) nixosSystem;
+      module = config.flake.nixosModules.default;
+      packages =
+        config.flake.packages.x86_64-linux // config.flake.legacyPackages.x86_64-linux;
+    };
   };
 
   perSystem = { pkgs, ... }: {

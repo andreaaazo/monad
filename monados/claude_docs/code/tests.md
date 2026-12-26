@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, and `alice`; the report of a laptop |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
-| `evaluated.nix` | what `nix-eval-jobs` evaluates, by `nodes.nix`'s rules |
+| `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
