@@ -43,6 +43,7 @@ SSH = (
     " -o StrictHostKeyChecking=no -i /etc/key"
 )
 
+WRITES = "NIXOS_INSTALL_BOOTLOADER=1 {}/bin/switch-to-configuration boot"
 PROFILE = "/nix/var/nix/profiles/system"
 HUNG = "a switch did not end"
 UNWRITTEN = "{} runs, and no switch wrote it on a disk"
@@ -369,9 +370,7 @@ def install_server(
             message = f"the disk of {partition} has partitions at {starts}"
             raise AssertionError(message)
     keys = make_keys(installer, server)
-    installer.succeed(
-        *prepared, f"{server.first}/bin/switch-to-configuration boot", "sync"
-    )
+    installer.succeed(*prepared, WRITES.format(server.first), "sync")
     installer.shutdown()
     return keys, RECOVERY.findall(said)[0]
 
@@ -449,9 +448,7 @@ def update_with_a_dead_disk(machine: QemuMachine, server: Server) -> None:
         "echo 1 > /sys/block/$(basename $(realpath"
         " /dev/disk/by-id/virtio-a))/device/../remove",
     )
-    said = machine.succeed(
-        f"{server.second}/bin/switch-to-configuration boot 2>&1"
-    )
+    said = machine.succeed(WRITES.format(server.second) + " 2>&1")
     if "disk 0 is left out: /dev/" not in said or "disk 1 is left" in said:
         message = f"the update names no disk, or the wrong one: {said}"
         raise AssertionError(message)
@@ -596,7 +593,7 @@ def typed_by_hand(machine: QemuMachine, server: Server, recovery: str) -> None:
 def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
     machine.start(allow_reboot=True)
     machine.wait_for_unit("multi-user.target")
-    machine.succeed(f"{server.second}/bin/switch-to-configuration boot", "sync")
+    machine.succeed(WRITES.format(server.second), "sync")
     machine.execute("echo c >/proc/sysrq-trigger", check_output=False)
     machine.wait_for_console_text("end Kernel panic", timeout=60)
     machine.crash()
@@ -712,6 +709,13 @@ def switch(machine: QemuMachine, version: str, *actions: str) -> None:
         machine.succeed(f"{version}/bin/switch-to-configuration {action}")
 
 
+def refused(machine: QemuMachine, version: str, why: str) -> None:
+    said = machine.fail(f"{version}/bin/switch-to-configuration switch 2>&1")
+    if f"nothing was written: {why}" not in said:
+        message = f"{version} is refused for another reason: {said}"
+        raise AssertionError(message)
+
+
 def stays(machine: QemuMachine, version: str) -> None:
     starts = machine.get_console_log().count("GNU GRUB")
     time.sleep(80)
@@ -739,18 +743,29 @@ def goes_back(machine: QemuMachine, server: Server, why: str) -> None:
     )
 
 
+def starts(
+    machine: QemuMachine, server: Server, version: str, moment: str
+) -> None:
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, (version, True), moment)
+
+
 def running(
     installer: QemuMachine, machine: QemuMachine, server: Server
 ) -> None:
     keys, _ = install_server(installer, server)
     keep(installer.state_dir, machine.state_dir)
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
-    machine.start(allow_reboot=True)
-    machine.wait_for_unit("multi-user.target")
-    expect(machine, server, ("first", True), "a server just installed")
+    starts(machine, server, "first", "a server just installed")
     third = machine.succeed(
         f"readlink --canonicalize {server.first}/specialisation/third"
     ).strip()
+    refused(machine, server.second, f"{server.first} runs, not")
+    machine.succeed(
+        f"test $(readlink /run/current-system) = {server.first}",
+        "test ! -e /run/monad-boot/kept",
+    )
     switch(machine, server.second, "test", "boot")
     stays(machine, server.second)
 
@@ -760,12 +775,12 @@ def running(
     machine.succeed("test -e /persist/stopped", "systemctl is-failed broken")
     stays(machine, server.second)
 
-    machine.succeed("rm /persist/fault")
+    machine.succeed("rm /persist/fault", "pkill --full @monad-guard")
+    switch(machine, server.first, "test")
+    refused(machine, server.first, "the guard of the start does not run")
     switch(machine, third, "test")
     machine.crash()
-    machine.start(allow_reboot=True)
-    machine.wait_for_unit("multi-user.target")
-    expect(machine, server, ("second", True), "the power cut in a test")
+    starts(machine, server, "second", "the power cut in a test")
 
     machine.succeed(
         f"systemd-run {third}/bin/switch-to-configuration test",

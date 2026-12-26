@@ -15,11 +15,25 @@ let
 
   inherit (cfg.server) partitions;
 
+  disks = map (partition: {
+    inherit partition;
+    inherit (config.fileSystems.${partition}) device;
+  }) partitions;
+
   mirror = import ./mirror.nix {
     inherit lib partitions pkgs;
     inherit (cfg) keys;
     inherit (config.boot.loader) timeout;
-    devices = map (partition: config.fileSystems.${partition}.device) partitions;
+    devices = map (disk: disk.device) disks;
+  };
+
+  confirm = pkgs.writeShellApplication {
+    name = "monad-boot";
+    inheritPath = false;
+    runtimeInputs = [ mirror ];
+    text = ''exec ${
+      lib.getExe' (pkgs.callPackage ./program { }) "monad-boot"
+    } "$@"'';
   };
 
   mount = partition: "${utils.escapeSystemdPath partition}.mount";
@@ -72,10 +86,15 @@ let
 in
 {
   config = lib.mkIf (cfg.enable && options.monad.boot.server.isDefined) {
-    boot.loader.external = {
-      enable = true;
-      installHook = lib.getExe mirror;
+    boot = {
+      bootspec.extensions."org.monados.boot.v1" = { inherit disks; };
+      loader.external = {
+        enable = true;
+        installHook = lib.getExe (import ./hook.nix { inherit lib mirror pkgs; });
+      };
     };
+
+    environment.systemPackages = [ confirm ];
 
     systemd.services = lib.listToAttrs (lib.imap0 align partitions);
   };

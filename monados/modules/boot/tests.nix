@@ -24,9 +24,11 @@ in
   testStartsAServerWithNothingOfNixOSsMenu = {
     expr =
       let
-        inherit ((machine (server { })).config.boot) loader plymouth;
+        inherit ((machine (server { })).config) boot environment;
+        inherit (boot) loader plymouth;
       in
       {
+        confirms = lib.elem "monad-boot" (map lib.getName environment.systemPackages);
         hook = lib.last (lib.splitString "/" (toString loader.external.installHook));
         external = loader.external.enable;
         firmware = loader.efi.canTouchEfiVariables;
@@ -35,12 +37,39 @@ in
         inherit (loader) timeout;
       };
     expected = {
-      hook = "monad-boot-mirror";
+      confirms = true;
+      hook = "monad-boot-hook";
       external = true;
       firmware = true;
       grub = false;
       plymouth = false;
       timeout = 30;
+    };
+  };
+
+  testAsksTheVersionThatStartedWhichOneTheDisksTake = {
+    expr =
+      let
+        set = machine (server { });
+        hook = import ./hook.nix {
+          inherit lib;
+          inherit (set) pkgs;
+          mirror = set.pkgs.hello;
+        };
+        confirm = lib.findFirst (
+          one: lib.getName one == "monad-boot"
+        ) null set.config.environment.systemPackages;
+      in
+      {
+        asks = lib.last (lib.splitString "\n" (lib.trim hook.text));
+        writes =
+          lib.match ".*PATH=\"[^:]*-monad-boot-mirror/bin\".*" (
+            lib.replaceStrings [ "\n" ] [ " " ] confirm.text
+          ) != null;
+      };
+    expected = {
+      asks = ''exec /run/booted-system/sw/bin/monad-boot confirm "$1"'';
+      writes = true;
     };
   };
 
@@ -172,10 +201,17 @@ in
         archive =
           lib.hasSuffix "-monad-guard/initrd"
             bootspec.extensions."org.monados.boot.v1".guard;
+        inherit (bootspec.extensions."org.monados.boot.v1") disks;
         minutes = lib.filter (lib.hasPrefix "monad.minutes=") kernelParams;
       };
     expected = {
       archive = true;
+      disks = [
+        {
+          device = "/dev/disk/by-partlabel/disk-main-ESP";
+          partition = "/boot";
+        }
+      ];
       minutes = [ "monad.minutes=10" ];
     };
   };
@@ -207,12 +243,16 @@ in
           })).config;
       in
       {
+        confirms = lib.elem "monad-boot" (
+          map lib.getName off.environment.systemPackages
+        );
         external = off.boot.loader.external.enable;
         guarded = off.boot.bootspec.extensions ? "org.monados.boot.v1";
         timeout = off.boot.loader.timeout == 30;
         versions = off.monad.boot.versions == 2;
       };
     expected = {
+      confirms = false;
       external = false;
       guarded = false;
       timeout = false;

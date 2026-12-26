@@ -10,21 +10,24 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/boot/program/internal/running"
 )
 
 const (
 	interval = 5 * time.Second
 	patience = 31 * time.Minute
 
-	keptFile    = "1/root/run/monad-boot/kept"
-	lockFile    = "1/root/run/nixos/switch-to-configuration.lock"
 	locksFile   = "locks"
-	runningLink = "1/root/run/current-system"
+	rootFolder  = "1/root"
+	lockFile    = rootFolder + "/run/nixos/switch-to-configuration.lock"
+	runningLink = rootFolder + "/run/current-system"
 
 	minutesWord = "monad.minutes="
 )
@@ -53,13 +56,13 @@ func (server machine) goBack(why string) {
 	server.force()
 }
 
-func (server machine) kept() []string {
-	lines, err := os.ReadFile(filepath.Join(server.proc, keptFile))
+func (server machine) hold(root string) *os.File {
+	held, err := running.Hold(root)
 	if err != nil {
-		return nil
+		server.say(fmt.Sprintf("no other version can be written until the next start: %v.", err))
 	}
 
-	return strings.Fields(string(lines))
+	return held
 }
 
 func (server machine) running() string {
@@ -99,6 +102,10 @@ func (server machine) watch() {
 		"version that runs for %s goes back alone, unless a switch writes it on a disk.",
 		first, server.limit))
 
+	root := filepath.Join(server.proc, rootFolder)
+
+	defer runtime.KeepAlive(server.hold(root))
+
 	version, why := first, ""
 	written, rested := time.Now(), time.Now()
 
@@ -109,7 +116,7 @@ func (server machine) watch() {
 			version, written = now, time.Now()
 		}
 
-		if version == first || slices.Contains(server.kept(), version) {
+		if version == first || slices.Contains(running.Kept(root), version) {
 			written = time.Now()
 		}
 

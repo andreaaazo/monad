@@ -365,15 +365,19 @@ in
     expected = {
       etc = [
         "crypttab"
+        "dbus-"
         "fstab"
         "monad-disks/layout.json"
         "systemd/system"
+        "systemd/user"
+        "terminfo"
       ];
-      programs = [ ];
+      programs = [ "monad-boot" ];
       start = [ "monad-arrays.service" ];
       startModules = [ ];
       startParameters = [ ];
       units = [
+        "dbus-broker.service"
         "monad-boot-align-.service"
         "systemd-cryptsetup@fast.service"
         "timers.target"

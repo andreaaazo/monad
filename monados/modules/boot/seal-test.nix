@@ -112,6 +112,12 @@ let
 
   threeDisks = mirrorOf (partitions ++ [ "server/2" ]);
 
+  hook = import ./hook.nix {
+    inherit lib pkgs;
+    booted = "booted";
+    mirror = pkgs.writeShellScriptBin "mirror" ''echo "$@ is written"'';
+  };
+
   twoPartitions = pkgs.symlinkJoin {
     name = "two-partitions";
     paths = [
@@ -213,7 +219,7 @@ pkgs.runCommand "test-seal"
       mkdir --parents "$store/k''${n}x-linux" "$store/i''${n}x-initrd"
       grub-mkimage --format=x86_64-efi --output="$store/k''${n}x-linux/bzImage" --prefix="/v$n" normal
       head --bytes=4096 /dev/urandom >"$store/i''${n}x-initrd/initrd"
-      printf '{"org.nixos.bootspec.v1":{"toplevel":"/nix/store/v%s","kernel":"%s","initrd":"%s","init":"/nix/store/v%s/init","kernelParams":["quiet"]},"org.monados.boot.v1":{"guard":"%s"}}' \
+      printf '{"org.nixos.bootspec.v1":{"toplevel":"/nix/store/v%s","kernel":"%s","initrd":"%s","init":"/nix/store/v%s/init","kernelParams":["quiet"]},"org.monados.boot.v1":{"guard":"%s","disks":[{"partition":"server/0","device":"/dev/esp-0"},{"partition":"server/1","device":"/dev/esp-1"}]}}' \
         "$n" "$store/k''${n}x-linux/bzImage" "$store/i''${n}x-initrd/initrd" "$n" "$store/guard-$n" >"$store/v$n.json"
       echo "guard $n" >"$store/guard-$n"
     }
@@ -739,6 +745,21 @@ pkgs.runCommand "test-seal"
     done
 
     chmod --recursive a-w "$store"/v?
+    hooked() {
+      local status=0
+      NIXOS_INSTALL_BOOTLOADER=$1 ${lib.getExe hook} "$store/v3" >"$TMPDIR/hook.log" 2>&1 || status=$?
+      echo "$status $(sed "s|$store/||g" "$TMPDIR/hook.log")"
+    }
+    disks
+    for check in "" 0; do
+      equal "a version with nobody to ask, NIXOS_INSTALL_BOOTLOADER='$check'" "$(hooked "$check")" "65 monad-boot-hook: error: nothing was written: the version that started has no monad-boot, which says what the disks may take. To write v3 with no check, type nh os boot --install-bootloader."
+    done
+    mkdir --parents booted/sw/bin
+    printf '#!%s\necho "$@"\nexit 7\n' "$SHELL" >booted/sw/bin/monad-boot
+    chmod u+x booted/sw/bin/monad-boot
+    equal "a version, asked to the one that started" "$(hooked "")" "7 confirm v3"
+    equal "a version nobody may refuse" "$(hooked 1)" "0 v3 is written"
+
     disks
     SYNCED=$TMPDIR/synced mirror 2
     equal "the same version again" "$(slots 0)$(slots 1)" "2:2 1:1 2:2 1:1 "
@@ -757,6 +778,17 @@ pkgs.runCommand "test-seal"
     rm server/1.unmounted
     mirror 4
     equal "the disk back, then a version" "$(slots 0)$(slots 1)" "4:4 3:3 4:4 2:2 "
+
+    disks
+    mkdir server/2 "$store/v5"
+    jq --compact-output '."org.nixos.bootspec.v1".toplevel = $version | ."org.monados.boot.v1".disks += [{partition: "server/2", device: "/dev/esp-2"}]' \
+      --arg version "$store/v5" "$store/v5.json" >"$store/v5/boot.json"
+    mirror 5
+    equal "a disk that the version declares and the writer does not" "$(slots 1)$(slots 2)$(roots)" "3:5 2:2 3:5 0-a:v5 0-b:v2 1-a:v5 1-b:v2 2-a:v5 newest-3:v5 "
+    jq --compact-output 'del(."org.monados.boot.v1".disks)' "$store/v5.json" >"$store/v5/boot.json"
+    mirror 5 70
+    equal "a version that names no disks" "$(said)" "v5/boot.json names no disks"
+    rm --recursive "$store/v5"
 
     mkdir away split late
     disks
@@ -980,7 +1012,7 @@ pkgs.runCommand "test-seal"
     align 1 70
     rm server/0.unmounted
     equal "a damaged version on the only disk" "$(said)" \
-      "disk 1 lacks a whole copy of v4, the last version written, or of the one before, and no mounted partition gave one: switch to a new version"
+      "disk 1 lacks a whole copy of v4, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
 
     disks
     touch server/0.unmounted
@@ -1007,7 +1039,7 @@ pkgs.runCommand "test-seal"
     chmod --recursive u+w server/0
     align 1 70
     equal "a switch cut before its first slot" "$(said)" \
-      "disk 1 lacks a whole copy of v1, the last version written, or of the one before, and no mounted partition gave one: switch to a new version"
+      "disk 1 lacks a whole copy of v1, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
 
     behind
     touch server/{0,1}.unmounted
@@ -1046,7 +1078,7 @@ pkgs.runCommand "test-seal"
     disks split
     align 1 70
     equal "a version of the other half, of the same serial" "$(slots 1) $(said)" \
-      "3:4 2:2  disk 1 is left alone: server/1 holds v4, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, switch again."
+      "3:4 2:2  disk 1 is left alone: server/1 holds v4, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, type nh os switch --continue-on-activation-failure."
     mirror 1
     align 1
     equal "a version of the other half, then a switch" "$(starts 0) $(starts 1)" "4:1 4:1"
@@ -1091,7 +1123,7 @@ pkgs.runCommand "test-seal"
     cp --recursive server/1 server/0
     align 1 70
     equal "no disk in line" "$(slots 1) $(said)" \
-      "2:2 1:1  disk 1 lacks a whole copy of v4, the last version written, or of the one before, and no mounted partition gave one: switch to a new version"
+      "2:2 1:1  disk 1 lacks a whole copy of v4, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
     rm roots/newest-*
     align 1 70
     equal "no version written" "$(said)" "roots does not say which version was written last: switch to one"
