@@ -154,6 +154,28 @@ func (run *renewal) every(ctx context.Context, steps ...func(context.Context, *p
 	return run.machine.failure
 }
 
+func (run *renewal) evict(ctx context.Context, held *part) error {
+	if run.machine.opened[held.Name] == "" {
+		return nil
+	}
+	command := unmap(held.Name)
+	if held.array == "" {
+		command = []string{mapper, "rename", held.Name, held.Name + aside}
+	} else if run.machine.exists(run.machine.entry(held.array, held.Name)) {
+		leg, movedErr := run.machine.node(held.Name)
+		if movedErr != nil {
+			return movedErr
+		}
+		drop := []string{mdadm, "/dev/" + held.array, "--fail", leg, detach, leg}
+		if _, dropErr := run.Run(ctx, "", drop...); dropErr != nil {
+			return dropErr
+		}
+	}
+	_, shutErr := run.Run(ctx, "", command...)
+
+	return shutErr
+}
+
 func (run *renewal) fill(ctx context.Context, held *part) error {
 	if held.array != "" {
 		return nil
@@ -334,12 +356,18 @@ func (run *renewal) seat(ctx context.Context, held *part) error {
 	if waitErr != nil || placed() {
 		return waitErr
 	}
-	if used := run.machine.used(held); len(used) > 0 {
-		_, waitErr = run.Run(ctx, "", mdadm, "/dev/"+held.array,
-			"--replace", mapped+used[0], "--with", mapped+held.Name)
+	used := run.machine.used(held)
+	if len(used) == 0 {
+		return nil
 	}
+	old, oldErr := run.machine.node(used[0])
+	fresh, freshErr := run.machine.node(held.Name)
+	if movedErr := errors.Join(oldErr, freshErr); movedErr != nil {
+		return movedErr
+	}
+	_, swapErr := run.Run(ctx, "", mdadm, "/dev/"+held.array, "--replace", old, "--with", fresh)
 
-	return waitErr
+	return swapErr
 }
 
 func (run *renewal) settle(ctx context.Context, held *part) error {
@@ -370,42 +398,40 @@ func (run *renewal) vacate(ctx context.Context) error {
 	if reachErr := run.reach(ctx); reachErr != nil {
 		return reachErr
 	}
-	var commands [][]string
 	for _, each := range run.parts {
 		check := run.fits
 		if each.array != "" {
 			check = run.wake
 		}
-		commands = append(commands, run.machine.evicts(each)...)
 		if checkErr := check(ctx, each); checkErr != nil {
 			return checkErr
 		}
 	}
 
-	return run.each(ctx, commands)
+	return run.every(ctx, run.evict)
 }
 
 func (run *renewal) wake(ctx context.Context, each *part) error {
 	if run.machine.value(path.Join(arrays, each.array, "md"), degraded) != "" {
 		return run.machine.failure
 	}
-	legs, failure := make([]string, 0, len(each.peers)), error(nil)
+	placed, failure := make([]string, 0, len(each.peers)), error(nil)
 	for _, peer := range each.peers {
 		if run.machine.carrier(peer) != "" {
 			continue
 		}
-		said, readErr := run.examine(ctx, mdadm, "--examine", mapped+peer.Name)
+		said, readErr := run.examine(ctx, run.machine, peer.Name, mdadm, "--examine")
 		failure = errors.Join(failure, readErr)
 		if readErr == nil && strings.Contains(said[placing], " device ") {
-			legs = append(legs, mapped+peer.Name)
+			placed = append(placed, peer.Name)
 		}
 	}
-	if len(legs) == 0 {
+	if len(placed) == 0 {
 		return errors.Join(fmt.Errorf("%w: %s", errNoCopy, each.array), failure)
 	}
 	name := strings.TrimPrefix(each.array, "md_")
 	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
-	if _, runErr := run.Run(ctx, "", slices.Concat(command, legs)...); runErr != nil {
+	if runErr := run.touch(ctx, run.machine, placed, command...); runErr != nil {
 		return runErr
 	}
 
@@ -431,22 +457,6 @@ func (machine *server) dead(device string) bool {
 	return !slices.ContainsFunc(carriers, func(carrier fs.DirEntry) bool {
 		return machine.exists(path.Join(blocks, carrier.Name()))
 	})
-}
-
-func (machine *server) evicts(held *part) [][]string {
-	var commands [][]string
-	if machine.exists(machine.entry(held.array, held.Name)) {
-		name := mapped + held.Name
-		commands = [][]string{{mdadm, "/dev/" + held.array, "--fail", name, detach, name}}
-	}
-	switch {
-	case machine.opened[held.Name] == "":
-		return nil
-	case held.array == "":
-		return [][]string{{mapper, "rename", held.Name, held.Name + aside}}
-	default:
-		return append(commands, unmap(held.Name))
-	}
 }
 
 func (machine *server) gone(held *part) (number string, size int, refusal error) {
