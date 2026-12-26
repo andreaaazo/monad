@@ -21,17 +21,21 @@ import (
 )
 
 const (
-	btrfs  = "sys/fs/btrfs/1b4e28ba/"
-	clean  = "write_errs 0\nread_errs 0\nflush_errs 0\ncorruption_errs 0\ngeneration_errs 0"
-	fast   = "sys/block/md_fast/md/"
-	erased = "nothing, as the file goes away"
-	folder = "a folder, which cannot be read as a file"
-	layout = "etc/monad-disks/layout.json"
-	starts = "31 21 8:1 / /boot/esp-1 rw - vfat /dev/sdb1 rw,fmask=0077\n" +
+	btrfs    = "sys/fs/btrfs/1b4e28ba/"
+	clean    = "write_errs 0\nread_errs 0\nflush_errs 0\ncorruption_errs 0\ngeneration_errs 0"
+	fast     = "sys/block/md_fast/md/"
+	erased   = "nothing, as the file goes away"
+	folder   = "a folder, which cannot be read as a file"
+	layout   = "etc/monad-disks/layout.json"
+	restarts = ", and each of its disks is back: run sudo systemctl reboot; if it still does " +
+		"not run, sudo journalctl --boot --unit=monad-arrays.service says why\n"
+	silentDisks = "run/monad-disks-silent"
+	starts      = "31 21 8:1 / /boot/esp-1 rw - vfat /dev/sdb1 rw,fmask=0077\n" +
 		"32 21 8:2 / /boot/esp-2 rw - vfat /dev/sdc1 rw,fmask=0077\n" +
 		"33 21 8:3 / /boot/esp-3 rw - vfat /dev/sdd1 rw,fmask=0077\n" +
 		"34 21 8:4 / /boot/esp-4 rw - vfat /dev/sde1 rw,fmask=0077\n"
-	system = "sys/block/md_system/md/"
+	stopped = "fast: not whole\n  md_fast does not run\nlarge: whole\nsystem: whole\n"
+	system  = "sys/block/md_system/md/"
 )
 
 const declared = `{"systemSize": 512,
@@ -125,6 +129,54 @@ system: whole
   /disk/b: large-1 is not in its btrfs
 system: not whole
   /disk/d: integrity-system-3` + strayed,
+		},
+		"legs out of their arrays, one of a disk that gave no answer at the start": {
+			files: map[string]string{silentDisks: "/disk/c out\n/disk/b out"},
+			gone:  []string{fast + "dev-dm-5/", system + "dev-dm-1/", system + "dev-dm-3/"},
+			want: `fast: not whole
+  /disk/b: integrity-fast-1` + silent + changing + `large: whole
+system: not whole
+  /disk/b: integrity-system-1` + silent + changing + `  /disk/d: integrity-system-3` + strayed,
+		},
+		"a leg out of its array, of a disk with a silent part that the start uses": {
+			files: map[string]string{silentDisks: "/disk/b used"},
+			gone:  []string{system + "dev-dm-1/"},
+			want: `fast: whole
+large: whole
+system: not whole
+  /disk/b: integrity-system-1` + silent + "\n",
+		},
+		"an array that did not start, whose disk is back": {
+			files: map[string]string{silentDisks: "/disk/b out"},
+			gone:  []string{fast + "degraded"},
+			want: `fast: not whole
+  md_fast does not run` + restarts + `large: whole
+system: whole
+`,
+		},
+		"an array that did not start, whose disk is still silent": {
+			files: map[string]string{
+				silentDisks: "/disk/b out", system + "dev-dm-1/state": "faulty",
+			},
+			gone: []string{fast + "degraded"},
+			want: `fast: not whole
+  md_fast does not run
+large: whole
+system: not whole
+  /disk/b: integrity-system-1 is faulty
+`,
+		},
+		"an array that did not start, whose disk has a silent part": {
+			files: map[string]string{silentDisks: "/disk/b used"},
+			gone:  []string{fast + "degraded"},
+			want:  stopped,
+		},
+		"an array that did not start, on a server where no unit adds its disks": {
+			files: map[string]string{
+				layout: strings.ReplaceAll(declared, "monad-disks-return.service", ""),
+			},
+			gone: []string{fast + "degraded"},
+			want: stopped,
 		},
 		"a leg out of its array, on a server where no unit adds it": {
 			files: map[string]string{

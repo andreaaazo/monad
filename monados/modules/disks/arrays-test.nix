@@ -52,7 +52,7 @@ let
         text = import ./arrays.nix {
           inherit lib;
           disks = lib.genList (n: {
-            device = "disk-${toString n}";
+            device = "by-id/disk-${toString n}";
             legs = [
               (leg "fast" n)
               (leg "system" n)
@@ -60,6 +60,7 @@ let
           }) amount;
           inherit fast;
           screen = "\"$TMPDIR/screen\"";
+          silent = "\"$TMPDIR/silent\"";
           system = lib.genList (leg "system") amount;
         };
       }
@@ -84,7 +85,7 @@ pkgs.runCommand "test-disks-arrays" { } ''
   says() { printf '    Device Role : %s\n' "$2" >"$TMPDIR/$1"; }
 
   begin() {
-    rm --recursive --force "$TMPDIR"/{fast,system}-* "$TMPDIR"/{asked,ran,read,refuses,said}
+    rm --recursive --force "$TMPDIR"/{fast,system}-* "$TMPDIR"/{asked,ran,read,refuses,said,silent}
     : >"$TMPDIR/screen"
   }
 
@@ -121,6 +122,10 @@ pkgs.runCommand "test-disks-arrays" { } ''
   END
   done
   expect screen "a disk that answers with an error is called mute" </dev/null
+  if [[ -e $TMPDIR/silent ]]; then
+    echo "a disk that answers with an error is left to the status as mute" >&2
+    exit 1
+  fi
 
   begin
   for each in system fast; do
@@ -138,10 +143,11 @@ pkgs.runCommand "test-disks-arrays" { } ''
   mdadm --assemble --name=fast /dev/md/fast fast-0 fast-4
   END
   expect screen "the screen does not name each mute disk once, or its step" <<END
-  <3>monad-disks: waiting up to 90 seconds for disk-1 disk-3. Leave the server on: it then starts without.
-  <3>monad-disks: disk-1 gave no answer in 90 seconds${step}
-  <3>monad-disks: disk-3 gave no answer in 90 seconds${step}
+  <3>monad-disks: waiting up to 90 seconds for by-id/disk-1 by-id/disk-3. Leave the server on: it then starts without.
+  <3>monad-disks: by-id/disk-1 gave no answer in 90 seconds${step}
+  <3>monad-disks: by-id/disk-3 gave no answer in 90 seconds${step}
   END
+  expect silent "the status does not know which disks gave no answer" <<<$'by-id/disk-1 out\nby-id/disk-3 out'
   sort --output="$TMPDIR/asked" "$TMPDIR/asked"
   expect asked "a disk is not asked, or has another time" <<END
   sleep 5
@@ -168,10 +174,11 @@ pkgs.runCommand "test-disks-arrays" { } ''
   mdadm --assemble --name=fast /dev/md/fast fast-1
   END
   expect screen "a disk that the start uses is said out" <<END
-  <3>monad-disks: waiting up to 90 seconds for disk-0 disk-1. Leave the server on: it then starts without.
-  <3>monad-disks: disk-0 ${used}
-  <3>monad-disks: disk-1 ${used}
+  <3>monad-disks: waiting up to 90 seconds for by-id/disk-0 by-id/disk-1. Leave the server on: it then starts without.
+  <3>monad-disks: by-id/disk-0 ${used}
+  <3>monad-disks: by-id/disk-1 ${used}
   END
+  expect silent "the status does not know that a disk that gave no answer is in use" <<<$'by-id/disk-0 used\nby-id/disk-1 used'
 
   begin
   for each in system fast; do
@@ -184,8 +191,8 @@ pkgs.runCommand "test-disks-arrays" { } ''
   mdadm --assemble --name=fast /dev/md/fast fast-0
   END
   expect screen "a server of two disks does not say the step" <<END
-  <3>monad-disks: waiting up to 90 seconds for disk-1. Leave the server on: it then starts without.
-  <3>monad-disks: disk-1 gave no answer in 90 seconds${step}
+  <3>monad-disks: waiting up to 90 seconds for by-id/disk-1. Leave the server on: it then starts without.
+  <3>monad-disks: by-id/disk-1 gave no answer in 90 seconds${step}
   END
 
   begin
@@ -219,15 +226,15 @@ pkgs.runCommand "test-disks-arrays" { } ''
   mdadm --assemble --run --name=system /dev/md/system system-0
   END
   expect screen "a server of one disk gets a step that it does not have" <<END
-  <3>monad-disks: waiting up to 90 seconds for disk-0. Leave the server on.
-  <3>monad-disks: disk-0 ${used}
+  <3>monad-disks: waiting up to 90 seconds for by-id/disk-0. Leave the server on.
+  <3>monad-disks: by-id/disk-0 ${used}
   END
   echo mute >>"$TMPDIR/system-0"
   : >"$TMPDIR/screen"
   ! ${alone} || exit 1
   expect screen "a server of one disk gets a step that it does not have" <<END
-  <3>monad-disks: waiting up to 90 seconds for disk-0. Leave the server on.
-  <3>monad-disks: disk-0 gave no answer in 90 seconds.
+  <3>monad-disks: waiting up to 90 seconds for by-id/disk-0. Leave the server on.
+  <3>monad-disks: by-id/disk-0 gave no answer in 90 seconds.
   $none
   END
 

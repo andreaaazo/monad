@@ -52,6 +52,11 @@ STATUS = "runuser --user nobody -- monad-disks status"
 WAITING = "monad-disks: waiting up to 90 seconds for"
 RETURN = "monad-disks-return.service"
 STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
+
+SILENT = (
+    " is not in its array, for its disk gave no answer at the last start:"
+    f" run sudo systemctl restart {RETURN}"
+)
 TWO = {0: "in_sync", 2: "in_sync"}
 TAKEN = {**TWO, 3: "in_sync,write_mostly"}
 LAYOUT = "/etc/monad-disks/layout.json"
@@ -1730,7 +1735,7 @@ def goes_on(machine: QemuMachine, fault: str) -> None:
 
 
 def left_out(machine: QemuMachine) -> None:
-    goes_on(machine, f"integrity-system-1{STRAYED}")
+    goes_on(machine, f"integrity-system-1{SILENT}")
     machine.succeed(
         "dmesg | grep 'virtio-b gave no answer in 90 seconds: .*"
         f" sudo systemctl restart {RETURN} brings it back'"
@@ -1772,6 +1777,14 @@ def muted(
         raise AssertionError(message)
     machine.succeed(f"systemctl restart {RETURN}")
     copied_whole(machine, "integrity-system-1")
+    unhealthy(
+        machine,
+        "md_fast does not run, and each of its disks is back:"
+        " run sudo systemctl reboot",
+    )
+    machine.succeed(
+        "journalctl --boot --unit=monad-arrays.service | grep 'mdadm: .*fast'"
+    )
     machine.shutdown()
 
     goes_mute(machine)
