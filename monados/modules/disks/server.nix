@@ -269,7 +269,10 @@ let
         btrfs (if set == "fast" then kind else slowest (inSet set)) false
         ++ hardened
         ++ [ "nofail" ]
-        ++ lib.optional (set == "fast" && md) "x-systemd.device-timeout=180";
+        ++ lib.optionals (set == "fast" && md) [
+          "x-systemd.device-timeout=180"
+          "x-systemd.requires=systemd-cryptsetup@fast.service"
+        ];
     };
   };
 

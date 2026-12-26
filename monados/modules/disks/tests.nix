@@ -1256,36 +1256,59 @@ in
               ) config.fileSystems
             );
             crypttab = config.environment.etc.crypttab.text or null;
-            limit =
-              lib.filter (lib.hasPrefix "x-systemd.device-timeout=")
-                config.fileSystems."/persist/fast".options;
+            inherit (config.fileSystems."/persist/fast") options;
           }
         )
         [
           (server { })
           alone
+          (server { fastStack = "md"; })
         ];
-    expected = [
-      {
+    expected =
+      let
+        onArrays = {
+          crypttab = ''
+            fast /dev/md/fast /persist/keys/fast.key nofail,password-cache=yes
+          '';
+          options = [
+            "noatime"
+            "nosuid"
+            "nodev"
+            "nofail"
+            "x-systemd.device-timeout=180"
+            "x-systemd.requires=systemd-cryptsetup@fast.service"
+            "subvol=@fast"
+          ];
+        };
         mounts = {
           "/boot/esp-0" = true;
           "/boot/esp-1" = true;
           "/persist/fast" = true;
         };
-        crypttab = null;
-        limit = [ ];
-      }
-      {
-        mounts = {
-          "/boot/esp-0" = true;
-          "/persist/fast" = true;
-        };
-        crypttab = ''
-          fast /dev/md/fast /persist/keys/fast.key nofail,password-cache=yes
-        '';
-        limit = [ "x-systemd.device-timeout=180" ];
-      }
-    ];
+      in
+      [
+        {
+          inherit mounts;
+          crypttab = null;
+          options = [
+            "noatime"
+            "nosuid"
+            "nodev"
+            "nofail"
+            "subvol=@fast"
+          ];
+        }
+        (
+          onArrays
+          // {
+            mounts = {
+              "/boot/esp-0" = true;
+              "/persist/fast" = true;
+            };
+          }
+        )
+        (onArrays // { inherit mounts; })
+      ];
   };
 
   testNamesTheDataOfEachRole = {
