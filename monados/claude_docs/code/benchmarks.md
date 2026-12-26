@@ -115,9 +115,8 @@ in `claude_docs/topics/release.md`.
 - Measure adds its run to the history of the latest `main`, not of the commit it measured.
   An entry gets its own pull request, which merges by itself: a worse result is seen
   after its merge (`claude_docs/topics/release.md`).
-- The samples of each run, red too, stay 90 days in its artifact
-  `<name>-run-<attempt>-<processor>`: green runs miss the worst (ADR 0120). One red before
-  its last measure leaves none.
+- The samples of each run, red too, stay 90 days in its artifact `<name>-run-<attempt>`: limits
+  set on green runs miss the worst (ADR 0120). One red before its last measure leaves none.
 
 ## Open points
 

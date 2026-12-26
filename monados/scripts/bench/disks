@@ -70,8 +70,9 @@ Options:
               that nobody accepted, or past its limit, is out of it, once it is
               measured twice more: up to 82 minutes.
   --run FILE  Write the run to FILE too, for task history:add, or to FILE.red
-              when it ends red. The FILE and FILE.red of an earlier run go
-              first.
+              when it ends red. FILE.not-judged comes beside FILE when the
+              processor has too few runs to set its limits. Those of an earlier
+              run go first.
   -h, --help  Show this help and exit.
 
 Exit status is 0 when the settings still have their effect, and 1 when a
@@ -142,7 +143,7 @@ main() {
   readonly benchmark run_file
 
   if [[ -n ${run_file} ]]; then
-    rm -f -- "${run_file}" "${run_file}.red"
+    rm -f -- "${run_file}" "${run_file}.not-judged" "${run_file}.red"
   fi
 
   local source_path script_dir module_dir
@@ -224,6 +225,9 @@ main() {
 
   if [[ -n ${run_file} ]]; then
     install -m 0644 -- "${work_dir}/${benchmark}.run.json" "${run_file}"
+    if [[ -f ${work_dir}/${benchmark}.not-judged ]]; then
+      install -m 0644 -- "${work_dir}/${benchmark}.not-judged" "${run_file}.not-judged"
+    fi
   fi
 }
 

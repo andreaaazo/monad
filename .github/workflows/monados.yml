@@ -20,6 +20,7 @@ jobs:
     name: Alert
     needs:
       - gate
+      - judged
     permissions:
       actions: read  # zizmor: ignore[undocumented-permissions] # Reads which jobs of the run failed.
       contents: read
@@ -42,14 +43,6 @@ jobs:
           Open or comment the issue that says the gate is red, or close it once
           green
         run: scripts/ci/alert
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        name: >-
-          Open an issue once the runs on a processor can set the limits of
-          disks-server
-        run: >-
-          scripts/ci/count-runs disks-server
-          monados/modules/disks/benchmark/runs.csv
     timeout-minutes: 10
   benchmark:
     name: Benchmark
@@ -119,6 +112,16 @@ jobs:
         run: task test:iso
         working-directory: monados
     timeout-minutes: 120
+  judged:
+    if: ${{ !needs.benchmark.outputs.unjudged }}
+    name: Speed judged
+    needs:
+      - benchmark
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Say that no benchmark left its speed without a judgement
+        run: echo "Each benchmark judged its speed"
+    timeout-minutes: 5
   list:
     name: List the slices
     outputs:

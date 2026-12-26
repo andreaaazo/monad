@@ -16,6 +16,7 @@ jobs:
     name: Measure
     outputs:
       entry: ${{ steps.history.outputs.changed }}
+      unjudged: ${{ steps.judged.outputs.unjudged }}
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -43,6 +44,12 @@ jobs:
       - if: steps.run.outcome == 'failure'
         name: Say that it was not measured
         run: scripts/ci/missed-measure "${BENCHMARK}" "${RUNNER_TEMP}/run.log"
+      - id: judged
+        if: steps.run.outcome == 'success'
+        name: Tell whether its processor has too few runs to be judged
+        run: >-
+          if [[ -e "${RUNNER_TEMP}/run.json.not-judged" ]]; then echo
+          "unjudged=true" >>"${GITHUB_OUTPUT}"; fi
       - if: steps.run.outcome == 'success'
         name: Check out the latest main beside it
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -78,20 +85,12 @@ jobs:
             latest/monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
             latest/monados/docs/benchmarks/${{ inputs.benchmark }}.md
           retention-days: 1
-      - id: processor
-        if: ${{ !cancelled() }}
-        name: Tell the processor that measured it
-        run: >-
-          sed --quiet '/^model name/{s/^[^:]*: *//;s/[^A-Za-z0-9
-          @().-]/-/g;s/^/name=/p;q}' /proc/cpuinfo >>"${GITHUB_OUTPUT}"
       - if: ${{ !cancelled() }}
         name: Keep the run, a red one too
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           if-no-files-found: warn
-          name: >-
-            ${{ inputs.benchmark }}-run-${{ github.run_attempt }}-${{
-            steps.processor.outputs.name }}
+          name: ${{ inputs.benchmark }}-run-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/run.json
             ${{ runner.temp }}/run.json.red
@@ -171,6 +170,12 @@ name: monadOS Benchmarks
         description: The benchmark to run
         required: true
         type: string
+    outputs:
+      unjudged:
+        description: >-
+          true when the processor has too few runs to judge its speed, else
+          empty
+        value: ${{ jobs.measure.outputs.unjudged }}
     secrets:
       BENCHMARK_APP_PRIVATE_KEY:
         description: >-

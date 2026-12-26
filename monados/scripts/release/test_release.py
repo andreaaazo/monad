@@ -122,6 +122,7 @@ class GitHub(UnixStreamServer):
         self.immutable = True
         self.refused = ""
         self.runs: dict[str, list[dict[str, str]]] = {}
+        self.speeds: dict[str, str] = {}
 
     @override
     def handle_error(self, request: object, client_address: object) -> None:
@@ -142,6 +143,16 @@ class GitHub(UnixStreamServer):
         if folder == "/actions/workflows":
             number = list(self.runs).index(name) + 1
             return 200, {"id": number, "name": name, "state": "active"}
+        if name == "jobs":
+            number = int(folder.rpartition("/")[2])
+            commit = self.runs["monados.yml"][number]["head_sha"]
+            speed = self.speeds.get(commit, "success")
+            jobs = [("monadOS Gate", "success"), ("Speed judged", speed)]
+            return 200, {
+                "jobs": [
+                    {"conclusion": end, "name": job} for job, end in jobs if end
+                ]
+            }
         if name == "runs":
             number = int(folder.rpartition("/")[2])
             return 200, {"workflow_runs": self.found(number, query)}
@@ -154,8 +165,8 @@ class GitHub(UnixStreamServer):
             "status": "conclusion",
         }
         return [
-            run
-            for run in list(self.runs.values())[number - 1]
+            {**run, "id": id_}
+            for id_, run in enumerate(list(self.runs.values())[number - 1])
             if all(
                 run[field] == query.get(asked, run[field])
                 for asked, field in fields.items()
@@ -329,9 +340,23 @@ class ChooseTest(ReleaseTest):
         said = self.ends("choose", 0, "stable is already on the last green")
         self.assertEqual(said, "")
 
+    def test_a_run_that_did_not_judge_its_speed_is_not_chosen(self) -> None:
+        for speed in ("skipped", ""):
+            with self.subTest(speed=speed):
+                self.github.speeds = {GREEN: speed}
+                said = f"{GREEN} is not chosen"
+                self.assertEqual(self.ends("choose", 0, said), "")
+                self.github.refs["heads/stable"] = SIDE
+                self.assertEqual(self.ends("choose", 0), f"commit={OLD}\n")
+                self.github.refs["heads/stable"] = OLD
+
     def test_no_green_commit_stops_it(self) -> None:
         self.github.runs["monados.yml"] = [finished(RED, conclusion="failure")]
         self.assertEqual(self.ends("choose", 69, "no commit of main"), "")
+
+    def test_no_judged_commit_stops_it(self) -> None:
+        self.github.speeds = {GREEN: "skipped", OLD: "skipped"}
+        self.assertEqual(self.ends("choose", 69, "with its speed judged"), "")
 
 
 if __name__ == "__main__":

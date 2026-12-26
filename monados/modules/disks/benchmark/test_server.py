@@ -33,7 +33,6 @@ RUN: dict[str, float] = dict.fromkeys(server.ALL_MEASURES, 100.0)
 OURS: dict[str, float] = {**RUN, "programs space": 50.0}
 XEON = "Intel(R) Xeon(R) 6975P-C"
 EMERALD = "INTEL(R) XEON(R) PLATINUM 8573C"
-TURIN = "AMD EPYC 9V45 96-Core Processor"
 UNSEEN = "Intel(R) Xeon(R) 6972P"
 EPYC = "AMD EPYC 7763 64-Core Processor"
 SPEED = {"bytes": 209715200, "operations": 120}
@@ -297,16 +296,6 @@ def limit_of(runs: Sequence[float]) -> float:
     return max(0.25, math.floor((worst - (best - worst)) * 20) / 20)
 
 
-def generation_runs(
-    generation: server.Generation, runs: Mapping[str, float]
-) -> list[float]:
-    return [
-        share
-        for run, share in runs.items()
-        if any(model in run for model in generation.models)
-    ]
-
-
 def limit_from(
     origin: str, cell: tuple[str, str], runs: Mapping[str, float]
 ) -> float | None:
@@ -355,74 +344,76 @@ class WhereEachLimitComesFrom(unittest.TestCase):
             with self.subTest(cell=cell):
                 runs = shares(row)
                 limit = self.limits.get(cell)
-                self.assertIn(len(runs), {0, 35})
+                self.assertIn(len(runs), {0, 37})
                 self.assertEqual(
                     limit, limit_from(row["limit from"], cell, runs)
                 )
+                for run, share in runs.items():
+                    used, _ = server.limit_used(cell, limit or 0, run)
+                    self.assertGreaterEqual(share, used)
 
-    def test_no_run_of_a_judged_generation_is_past(self) -> None:
-        judged_ones = [
-            each
-            for each in server.GENERATIONS
-            if each.runs >= server.NEEDED_RUNS
-        ]
-        self.assertEqual(len(judged_ones), 3)
-        for cell, limit in self.limits.items():
-            for generation in judged_ones:
-                with self.subTest(cell=cell, models=generation.models):
-                    used, _ = server.limit_used(cell, limit, generation)
-                    runs = generation_runs(generation, shares(self.rows[cell]))
-                    self.assertGreaterEqual(min(runs), used)
-
-    def test_each_generation_counts_its_runs_and_no_run_is_of_none(
+    def test_a_processor_has_limits_from_the_third_run_of_its_generation(
         self,
     ) -> None:
         for runs in filter(None, map(shares, self.rows.values())):
-            processors = [run.partition(" ")[2] for run in runs]
-            counted = collections.Counter(
-                server.generation_of(processor).models
-                for processor in processors
+            generations = collections.Counter(
+                id(server.OWN_LIMITS[model]) if "EPYC" not in model else model
+                for run in runs
+                for model in server.OWN_LIMITS
+                if model in run
             )
-            self.assertEqual(
-                counted,
-                {each.models: each.runs for each in server.GENERATIONS},
+            self.assertEqual(generations.total(), len(runs))
+            self.assertEqual(len(generations), 5)
+            self.assertGreaterEqual(
+                min(generations.values()), server.NEEDED_RUNS
             )
-            for processor in processors:
-                models = [
-                    model
-                    for generation in server.GENERATIONS
-                    for model in generation.models
-                    if model in processor
-                ]
-                self.assertEqual(len(models), 1, processor)
 
     def test_a_generation_has_its_own_limit_where_a_run_came_near_the_common(
         self,
     ) -> None:
-        for generation in server.GENERATIONS:
+        for models, limits in (
+            (("6973P-C", "6975P-C"), server.GRANITE_RAPIDS),
+            (("8573C",), server.EMERALD_RAPIDS),
+        ):
             own = {}
-            keeps_the_common = "EPYC" in generation.models[0]
             for cell, limit in self.limits.items():
-                runs = generation_runs(generation, shares(self.rows[cell]))
+                runs = [
+                    share
+                    for run, share in shares(self.rows[cell]).items()
+                    if any(model in run for model in models)
+                ][: server.NEEDED_RUNS]
                 if min(runs) < 1.1 * limit and limit_of(runs) < limit:
                     own[cell] = limit_of(runs)
-            with self.subTest(models=generation.models):
-                if keeps_the_common or generation.runs < server.NEEDED_RUNS:
-                    own = {}
-                self.assertEqual(generation.limits, own)
+            with self.subTest(models=models):
+                self.assertEqual(limits, own)
+
+    def test_a_model_has_the_limits_of_its_generation_and_an_epyc_none(
+        self,
+    ) -> None:
+        self.assertEqual(
+            server.OWN_LIMITS,
+            {
+                "EPYC 7763": {},
+                "EPYC 9V74": {},
+                "EPYC 9V45": {},
+                "6973P-C": server.GRANITE_RAPIDS,
+                "6975P-C": server.GRANITE_RAPIDS,
+                "8573C": server.EMERALD_RAPIDS,
+            },
+        )
 
     def test_a_run_that_costs_more_is_past_most_of_all_on_an_epyc(
         self,
     ) -> None:
         one, two = "One NVMe", "Two NVMe, the system"
         for title, key, costs in (
-            (one, "read cpu", {1: (0, 0), 1.3: (22, 3), 1.6: (22, 6)}),
-            (two, "read cpu", {1: (0, 0), 1.3: (22, 0), 1.6: (22, 3)}),
-            (one, server.SYNCED, {1: (0, 0), 1.3: (22, 6), 1.6: (22, 6)}),
+            (one, "read cpu", {1: (0, 0), 1.3: (25, 5), 1.6: (25, 8)}),
+            (two, "read cpu", {1: (0, 0), 1.3: (25, 0), 1.6: (25, 5)}),
+            (one, server.SYNCED, {1: (0, 0), 1.3: (25, 8), 1.6: (25, 8)}),
             (
                 two,
                 server.SYNCED,
-                {1: (0, 0), 1.3: (0, 0), 1.6: (21, 0), 2: (22, 2)},
+                {1: (0, 0), 1.3: (0, 0), 1.6: (24, 2), 2: (25, 7)},
             ),
         ):
             less = server.ALL_MEASURES[key][2] == "less"
@@ -546,6 +537,7 @@ class Judged(unittest.TestCase):
                 {
                     XEON: (1.66, 1.67),
                     EPYC: (1.33, 1.34),
+                    EMERALD: (1.33, 1.34),
                 },
             ),
             (
@@ -570,6 +562,7 @@ class Judged(unittest.TestCase):
                 server.SYNCED,
                 "One NVMe",
                 {
+                    EMERALD: (0.6, 0.59),
                     XEON: (0.75, 0.74),
                     EPYC: (0.75, 0.74),
                 },
@@ -578,7 +571,8 @@ class Judged(unittest.TestCase):
                 server.SYNCED,
                 "Two NVMe, the system",
                 {
-                    XEON: (0.3, 0.29),
+                    EMERALD: (0.25, 0.24),
+                    XEON: (0.35, 0.34),
                     EPYC: (0.5, 0.49),
                 },
             ),
@@ -595,12 +589,9 @@ class Judged(unittest.TestCase):
 
     def test_a_loss_says_whose_limit_it_had(self) -> None:
         speed = "of the speed of plain NixOS"
-        generation = (
-            "that of the generation of 6973P-C and 6975P-C, which lost more"
-        )
+        generation = "that of the generation of 6975P-C, which lost more"
         own = f"its limit, 60% {speed}, {generation}"
         common = f"its limit, 75% {speed}, the common one"
-        beyond = "not judged, past the common limit, 75%"
         between = ", and past the common one, 75%"
         buys = "a second disk of any kind joins with no reformat"
         for processor, ours, said, past in (
@@ -609,9 +600,13 @@ class Judged(unittest.TestCase):
             (XEON, 1.7, f"+70%: past {own}", True),
             (EPYC, 1.2, f"+20%: within {common}", False),
             (EPYC, 1.5, f"+50%: past {common}", True),
-            (EMERALD, 1.3, "+30%: not judged", False),
             (UNSEEN, 1.3, "+30%: not judged", False),
-            (UNSEEN, 9, f"+800%: {beyond}", False),
+            (
+                UNSEEN,
+                9,
+                "+800%: not judged, past the common limit, 75%",
+                False,
+            ),
         ):
             with self.subTest(processor=processor, ours=ours):
                 loss = f"One NVMe: CPU to read 1 GiB, {said}: {buys}"
@@ -622,21 +617,20 @@ class Judged(unittest.TestCase):
 
     def test_a_loss_on_its_limit_is_within(self) -> None:
         ((loss, past),) = judged_losses(
-            server.SYNCED, 100.0, 50.0, "Two NVMe, the system", EPYC
+            server.SYNCED, 100.0, 75.0, "One NVMe", EPYC
         )
-        said = "its limit, 50% of the speed of plain NixOS, the common one"
-        self.assertIn(f"{MINUS}50%: within {said}: a bad block", loss)
+        said = "its limit, 75% of the speed of plain NixOS, the common one"
+        self.assertIn(f"{MINUS}25%: within {said}: a second", loss)
         self.assertFalse(past)
 
-    def test_a_loss_nobody_accepted_is_past_only_where_runs_set_limits(
+    def test_a_loss_nobody_accepted_is_past_but_on_a_processor_with_no_limits(
         self,
     ) -> None:
         title = "Two NVMe, the system"
         for processor, said, past in (
             (EPYC, "", True),
             (XEON, "", True),
-            (TURIN, "not judged: ", False),
-            (EMERALD, "not judged: ", False),
+            (EMERALD, "", True),
             (UNSEEN, "not judged: ", False),
         ):
             loss = f"{MINUS}90%: {said}nobody accepted it"
@@ -644,25 +638,6 @@ class Judged(unittest.TestCase):
                 self.assertEqual(
                     judged_losses("random write", 100, 10, title, processor),
                     [(f"{title}: 4 KiB random writes, {loss}", past)],
-                )
-
-    def test_a_processor_is_judged_from_its_fifth_run(self) -> None:
-        for runs, said in (
-            (4, [f"Speed not judged: {UNSEEN} has 4 of the 5 runs that set"]),
-            (5, []),
-        ):
-            generations = (server.Generation(("6972P",), runs, {}),)
-            with (
-                self.subTest(runs=runs),
-                mock.patch.object(server, "GENERATIONS", generations),
-            ):
-                self.assertEqual(
-                    judged("read cpu", 1.0, 1.4, "One NVMe", UNSEEN),
-                    [runs == server.NEEDED_RUNS],
-                )
-                self.assertEqual(
-                    server.not_judged(UNSEEN),
-                    [f"{line} a limit" for line in said],
                 )
 
     def test_the_space_of_the_programs_is_judged_on_any_processor(self) -> None:
@@ -676,7 +651,7 @@ class Judged(unittest.TestCase):
                     )
 
     def test_the_loss_of_the_xeon_of_run_51855001133_is_accepted(self) -> None:
-        for processor, past in ((XEON, False), (EPYC, True)):
+        for processor, past in ((XEON, False), (EMERALD, True), (EPYC, True)):
             with self.subTest(processor=processor):
                 self.assertEqual(
                     judged("read cpu", 1.32, 1.77, "One NVMe", processor),
@@ -1096,7 +1071,9 @@ def page_of(
     return page
 
 
-def measured_on(processor: str) -> tuple[str, list[str], str]:
+def measured_on(
+    processor: str,
+) -> tuple[str, list[str], str, list[tuple[str, str]]]:
     runs = {
         "one.fast": [RUN] * 3,
         "ours.fast": [{**OURS, "latency": 200.0}] * 3,
@@ -1108,15 +1085,11 @@ def measured_on(processor: str) -> tuple[str, list[str], str]:
         "held": {},
     }
     limits = [("Two NVMe", "latency", 0.6, "it is worth it")]
-    generations = (
-        server.Generation(("EPYC 7763",), 5, {}),
-        server.Generation(("6975P-C",), 5, {("Two NVMe", "latency"): 0.5}),
-        server.Generation(("8573C",), 4, {}),
-    )
-    driver = mock.Mock()
+    own = {"EPYC 7763": {}, "6975P-C": {("Two NVMe", "latency"): 0.5}}
     with (
+        tempfile.TemporaryDirectory() as folder,
         mock.patch.object(server, "LIMITS", limits),
-        mock.patch.object(server, "GENERATIONS", generations),
+        mock.patch.object(server, "OWN_LIMITS", own),
         mock.patch.object(history, "this_processor", return_value=processor),
         mock.patch.object(server, "start", return_value=started),
         mock.patch.object(
@@ -1130,9 +1103,14 @@ def measured_on(processor: str) -> tuple[str, list[str], str]:
         mock.patch.object(server, "processors", return_value="here"),
         mock.patch.object(history, "record") as record,
     ):
+        driver = mock.Mock(out_dir=Path(folder))
         stopped_by = stopped(server.measure_server, driver, [mock.Mock()])
+        files = [
+            (file.name, file.read_text(encoding="utf-8"))
+            for file in Path(folder).iterdir()
+        ]
     logged = [call.args[0] for call in driver.logger.log.call_args_list]
-    return stopped_by, logged, record.call_args.args[2]
+    return stopped_by, logged, record.call_args.args[2], files
 
 
 class Page(unittest.TestCase):
@@ -1260,33 +1238,30 @@ class Page(unittest.TestCase):
                 f"within its limit, 50% {speed}{own_and_common}",
             ),
             (EPYC, loss, f"past its limit, 60% {speed}, the common one"),
-            (
-                EMERALD,
-                "not stopped",
-                "not judged, past the common limit, 60%",
-            ),
+            (UNSEEN, "not stopped", "not judged, past the common limit, 60%"),
         ):
             with self.subTest(processor=processor):
-                stopped_by, logged, _ = measured_on(processor)
+                stopped_by, logged, _, _ = measured_on(processor)
                 self.assertIn(stop, stopped_by)
                 self.assertEqual(logged[-1], f"{loss}: {said}: it is worth it")
 
-    def test_log_and_page_say_first_that_the_speed_is_not_judged(self) -> None:
-        for processor, first in (
-            (EPYC, []),
-            (XEON, []),
+    def test_log_page_and_file_say_that_a_speed_is_not_judged(self) -> None:
+        fewer = f"{UNSEEN} has fewer than the 3 runs that set its limits"
+        for processor, first, left in (
+            (EPYC, [], []),
+            (XEON, [], []),
             (
-                EMERALD,
-                ["Speed not judged: {} has 4 of the 5 runs that set a limit"],
+                UNSEEN,
+                [f"Speed not judged: {fewer}"],
+                [("disks-server.not-judged", f"Speed not judged: {fewer}\n")],
             ),
         ):
             with self.subTest(processor=processor):
-                _, logged, page = measured_on(processor)
-                self.assertEqual(
-                    logged[:-1], [line.format(processor) for line in first]
-                )
+                _, logged, page, files = measured_on(processor)
+                self.assertEqual(logged[:-1], first)
                 listed = "".join(f"- {line}\n" for line in logged)
                 self.assertIn(f"\n\n{listed}\n", page)
+                self.assertEqual(files, left)
 
     def test_the_losses_are_listed_or_none(self) -> None:
         runs = {"one.fast": [RUN] * 3, "ours.fast": [RUN] * 3}

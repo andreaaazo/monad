@@ -106,7 +106,8 @@ Three speeds, so each new test has its place (the user decided):
   schedule of GitHub drops runs. Monday chooses as Sunday does, and does nothing when
   `stable` is already on the last green commit.
 - Choose, only on `main` of `andreaaazo/monad`, runs `scripts/release/choose`: the last
-  commit of `main` green in both CI and monadOS, among their last 50 runs of a push.
+  commit of `main` green in both CI and monadOS, whose `Speed judged` passed (ADR 0153), among
+  their last 50 runs of a push.
 - Only of a push: `--branch main` also takes the pull request of a fork whose branch is
   `main` (trial), and nothing after `choose` would stop its release.
 - A commit that is red, still runs or was not tested does not keep back the one before.

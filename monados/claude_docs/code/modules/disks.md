@@ -135,13 +135,13 @@ What the layouts share, and the one of a workstation. Its parts:
   only while measured, and each LUKS has one quick key, that of the tests:
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
   choose nothing. It fails on programs not compressed, or a loss off or past its limit twice in
-  three measures: that of its generation in `GENERATIONS`, else `LIMITS` (ADRs 0113, 0119, 0121).
-- A generation with fewer than five runs in `runs.csv`, or none, is not judged but on that
-  space: page and log say so (ADR 0153). The last step of the `alert` of monadOS,
-  `../scripts/ci/count-runs`, counts the runs of the processor of that run by the names of
-  their artifacts, and at five opens an issue with those to add.
-- To add runs: their columns in `runs.csv`, `<8 digits of the commit> <processor>` as
-  `run.json` names it, and the count in `GENERATIONS`; the unit test then says the limits.
+  three measures: that of `OWN_LIMITS` for its processor, else `LIMITS` (ADRs 0113, 0119, 0121).
+- A processor not in `OWN_LIMITS` is judged only on that space: page and log say so, and the run
+  is neutral (ADR 0153, `claude_docs/topics/release.md`).
+- At the third run of a generation, add it: a column `<8 digits of the commit> <processor>` for
+  each in `runs.csv`, from its `run.json`, and its models in `OWN_LIMITS`. The unit test says the
+  limits of the first three; a later run only adds its column, and a new model of a known
+  generation its line.
 
 ## Rejected
 
@@ -182,11 +182,9 @@ What the layouts share, and the one of a workstation. Its parts:
   system disk, wear, battery, Adiantum with the queues of AES.
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
-- The limits pass +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 35 runs tighten none.
-- Not judged yet: the Xeon 8573C, with four runs, and the EPYC 9V45, with three. No task adds
-  a run to `runs.csv`.
-- Not yet seen on GitHub: the count, and its issue. It counts by model, not by generation: two more
-  runs of a 6973P-C or a 6975P-C, already judged, open a false issue.
+- The limits pass +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 37 runs tighten none.
+- Nothing says yet that a processor not judged has its three runs, and no task adds them.
+- Not yet seen on GitHub: a run not judged, whose `Speed judged` is skipped.
 - The test machines read time from `acpi_pm` (`test-instrumentation.nix`, nixpkgs), out to QEMU at
   each read: not measured, how much of the waits and synced writes of both benchmarks it is.
 - `server.py`: a second `declare()` in one start empties its files.

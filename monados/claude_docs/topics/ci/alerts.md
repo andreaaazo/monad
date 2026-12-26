@@ -12,10 +12,8 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 ## The job alert
 
 - Each workflow that runs on `main` or a schedule has a job `alert`, for a green or red
-  run, never one cancelled or skipped; `tools/maps` compares its `if` and its step. That of
-  monadOS then counts runs (`claude_docs/code/modules/disks.md`).
-- In CI it runs only on a push to `main` or on the pull request of a bot: a person sees their
-  own red.
+  run, never one cancelled or skipped; `tools/maps` compares its `if` and its step.
+- In CI it runs only on a push to `main` or a bot's pull request: a person sees their own red.
 - Why: GitHub notifies only who started a run, or last changed a schedule
   (`notifications-for-workflow-runs.md` of `github/docs`), so nobody for a run of a bot.
 
@@ -33,7 +31,7 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 On a red gate of `main`, from the checks of the last 50 merges and their pull requests (ADR
 0131):
 
-- The merges the run covers: those since the last green gate.
+- The merges the run covers: those since the last green gate whose speed was judged.
 - For each other job, the merges since it last passed that changed it, the first one first:
   a pull request says it in the name of its job, `VM (slices) (true, boot)`.
 - "Not known", with every merge named, when one says nothing (always for the ISO and the
@@ -51,15 +49,15 @@ closes it, and a later failure opens it again.
 ## How it closes
 
 - A green run closes the issue of its workflow and place, and names itself there (ADR
-  0115). Green is `success` for each job that `alert` needs.
+  0115). Green is `success` for each job that `alert` needs: `Speed judged` too, skipped when
+  a benchmark did not judge it (ADR 0153).
 - Not when the issue names a run with a higher id: the CI of an older commit can end green
   after a newer one is red. So a red names merges, never another run.
 - Each run also closes the issues of the pull requests merged or closed.
 - The pull request of the fix may close it first (the user decided); a later red opens a
   new issue.
 - When GitHub refuses, `alert` is red, and logs the command to run.
-- In CI and monadOS `alert` has `continue-on-error`: an issue left open must not hold
-  `stable`; the gate still turns red.
+- In CI and monadOS `alert` has `continue-on-error`: an issue left open must not hold `stable`.
 
 ## The token
 
@@ -79,12 +77,12 @@ closes it, and a later failure opens it again.
 
 ## Open points
 
-- Not yet seen on GitHub: a red that names its merges; two red pushes in a row; a red
-  `alert` in a green run.
+- Not yet seen on GitHub: a red that names its merges, whose token must read the checks of a
+  pull request; two red pushes in a row; a red `alert` in a green run.
 - CI and monadOS red on one intermittent test in the same second open two issues.
 - Intermittent tests of pull requests are not counted: 5 of 11 since 24 December.
 - The anchor `#when-a-check-fails` of the script has no check.
 - An older red of CI, ending after a newer green, opens an issue until the next.
-- Read the same: two installs that hang, two messages alike for 10,000 characters.
+- Read the same: two installs that hang.
 - A line `<name>: failed` in an error is taken for a test.
 - `tools/maps` accepts in an `alert` a `strategy`, an `env`, another step.
