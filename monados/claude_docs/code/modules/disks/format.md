@@ -1,0 +1,34 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# The format of the disks of a server
+
+How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
+
+## How it works
+
+- disko makes a btrfs set on its last disk, all open, and mounts the first.
+- disko has no dm-integrity type, so a workaround (principle 8): each member's hook
+  formats and opens it, and its `device` names it.
+- disko creates an array with every member active, so another: it lists the fast disks,
+  and the array's `postCreateHook` joins the others, the partner first:
+  - `--add-spare`, then `writemostly` in sysfs: with `--write-mostly`, mdadm 4.3 to 4.6
+    writes the new member as faulty (`Manage.c:1004`; trial).
+  - `--grow`, then a wait for the partner's slot: the newest spare takes it (trial).
+- A second `format` keeps what is there, and stops on what does not read (`disks/unread.md`) or
+  was cut halfway: a member with integrity's signature and no md superblock. An array whose
+  members hold one is assembled, since disko would create it over them.
+- `--assume-clean`: the format wipes each member.
+
+## Open points
+
+- A `partnerSize` too small stops the format after the wipe. With a system disk dead,
+  `mount` from an ISO stops.
+- After an ISO restart `format` stops, but `mount` puts wrong keys in
+  `/persist/keys`; the passphrase opens them.
+- The installer of the ISO formats no server yet (ADR 0117); it will need
+  `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
+  meet the dead one at the deploy before `replace`.

@@ -76,6 +76,7 @@ type trial struct {
 	busy    error
 	changed map[string]string
 	cut     string
+	hangs   string
 	effects map[string]map[string]string
 	prints  map[string]string
 	fails   string
@@ -538,6 +539,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		if line == test.breaks {
 			return "", errStep
 		}
+		test.waits(ctx, line)
 		if line == test.cut {
 			cancel()
 		}
@@ -765,6 +767,12 @@ func stops(t *testing.T, test *gift, place int) {
 			return failing.fails == reach || !slices.Contains(after, line)
 		}) {
 		t.Errorf("run() = %d, %q after %q, want it to stop at %q", code, text, seen, failing.fails)
+	}
+}
+
+func (test *trial) waits(ctx context.Context, line string) {
+	if line == test.hangs {
+		<-ctx.Done()
 	}
 }
 

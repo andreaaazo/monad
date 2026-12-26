@@ -38,7 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Chosen: monthly, 35 days from the end of the last full scrub.
 - Why it wins: the design accepts a month between two scrubs, so 4 days more cost little on
   the first driver, and it is the only monthly one with no false alarm.
-- Details: `claude_docs/code/modules/disks.md`.
+- Details: `claude_docs/code/modules/disks/program.md`.
 
 ## Rejected
 

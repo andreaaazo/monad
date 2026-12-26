@@ -237,7 +237,7 @@ func (machine *server) copyFault(folder, name string) string {
 		return name + " is a spare, not a copy"
 	case !strings.Contains(state, inSync):
 		return name + " is being rebuilt"
-	case machine.value(folder, "bad_blocks") != "":
+	case machine.value(folder, badBlocks) != "":
 		return name + " has blocks that it could not write"
 	default:
 		return ""

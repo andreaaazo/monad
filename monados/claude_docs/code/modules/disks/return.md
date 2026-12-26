@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The rule for a leg that was out of its array while the others ran (ADR 0108, 0123; the words, in
 `halves.md`): `program/internal/halves`. `Read` decodes a superblock; `Return` gives the option of mdadm
-that brings the leg back, or why it stays out. It writes on no disk, and nothing calls it yet.
+that brings the leg back, or why it stays out. It writes on no disk, and `return-disks` calls it.
 
 ## The rule
 
@@ -67,7 +67,7 @@ Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Man
   `systemd-cryptsetup@fast` names: both ship with the unit, in a VM. Until then `vm-test/server.py` and
   `modules/boot/vm-test/steps.py` mend `md_system` by `--re-add`: right there, as nobody took the place.
 - The unit checks the bad blocks itself: a person should not have to.
-- With three disks or more, a chain of faults loses a write (read, not tried): md turns a copy back into a
+- With three disks or more, a chain of faults loses a write (seen in a VM): md turns a copy back into a
   spare, its source dies, a stale disk starts, and gives a number that the spare lists to another disk.
 - **The unit that will call the rule waits for a start that names no spare to mdadm**, held by the test
   `test-disks-arrays` of that work. Today an old spare whose number was given again, or one cut while it takes

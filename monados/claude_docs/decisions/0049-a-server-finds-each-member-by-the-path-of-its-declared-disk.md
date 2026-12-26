@@ -41,7 +41,7 @@ another (`claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`, 
   data, read from the declared `device` in `/dev/disk/by-id`.
 - Why it wins: on driver 1, at the cost of one number per partition; the labels stay as
   names.
-- Details: `claude_docs/code/modules/disks.md`, "The server".
+- Details: `claude_docs/code/modules/disks/server.md`.
 
 ## Rejected
 

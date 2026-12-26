@@ -44,6 +44,7 @@ const (
 	replaced     = " took the place of the disk it replaces.\n"
 	replaceName  = "replace"
 	replaceWords = 3
+	returnName   = "return-disks"
 	scrubbing    = "scrub is in progress"
 	unread       = "A btrfs skips what it cannot read: keep the old disk until monad-disks " +
 		"status exits 0.\n"
@@ -53,6 +54,7 @@ const (
        monad-disks replace <old> <new>
        monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
+       monad-disks return-disks
 
 status says whether each set of the disks of this server is whole: the system, with the
 start partition of each disk mounted, the fast data and the large data. Under a set that is
@@ -91,7 +93,9 @@ they fail, and say how to finish. The server starts from that disk alone once it
 written there, which waits for md to copy the system.
 
 check-array and record-scrub are for the units of the monthly check and scrub, which a
-person starts instead, by the name that status gives.
+person starts instead, by the name that status gives. return-disks adds again each spare
+that the start left out, once a disk in use shows that it holds nothing of its own. Any
+other disk that is out stays as it is, and it says why.
 
 Exit status: 0 when every set is whole and was read in the last 35 days, or the disk is in
 its sets; 1 when a set is not whole; 3 when every set is whole, and a scrub or a check is
@@ -138,6 +142,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 		joinName:    func() error { return host.Join(ctx, layout, device) },
 		recordName:  func() error { return host.RecordScrub(ctx, layout, words[1], device) },
 		replaceName: func() error { return host.Replace(ctx, layout, words[1], device) },
+		returnName:  func() error { return host.ReturnDisks(ctx, layout) },
 	}[words[0]]
 	changeErr := enter()
 	if refusal := sets.RefusalError(""); errors.As(changeErr, &refusal) {
@@ -146,7 +151,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
 		return prefix + changeErr.Error() + "\n", exitSoftware
 	}
-	if words[0] == checkName || words[0] == recordName {
+	if slices.Contains([]string{checkName, recordName, returnName}, words[0]) {
 		return "", exitWhole
 	}
 	if words[0] == joinName {
@@ -224,7 +229,7 @@ func quiet(output io.Writer) sets.Runner {
 func run(ctx context.Context, words []string, host *sets.Host, user int) (text string, code int) {
 	takes := map[string]int{
 		checkName: joinWords, joinName: joinWords, recordName: replaceWords,
-		replaceName: replaceWords,
+		replaceName: replaceWords, returnName: 1,
 	}
 	switch {
 	case slices.Equal(words, []string{"--help"}):

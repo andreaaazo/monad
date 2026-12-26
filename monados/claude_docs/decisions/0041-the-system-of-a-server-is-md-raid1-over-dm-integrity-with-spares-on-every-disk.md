@@ -48,7 +48,7 @@ Constraint of the owner: never lose data.
 - Integrity in the initrd follows nixpkgs's `dm-verity.nix` pattern until NixOS has a
   module (principle 8).
 - Why it wins: on all three drivers; it costs the journal's writes and initrd units.
-- Details: the design, choices 2 and 3; `claude_docs/code/modules/disks.md`.
+- Details: the design, choices 2 and 3; `claude_docs/code/modules/disks/server.md`.
 
 ## Rejected
 

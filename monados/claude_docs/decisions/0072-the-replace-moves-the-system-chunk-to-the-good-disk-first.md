@@ -46,7 +46,7 @@ In VMs, from 1 GiB unallocated.
   the risk, the steps and `status`.
 - Why it wins: 2 and 3. It loses on 1: SYSTEM keeps one copy when a disk has less unallocated than
   a tenth of the btrfs, 1 GiB at most, so the steps ask for 2; that disk dying first loses all.
-- Details: `claude_docs/code/modules/disks.md`.
+- Details: `claude_docs/code/modules/disks/room.md`.
 
 ## Rejected
 

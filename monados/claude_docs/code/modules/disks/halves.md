@@ -32,7 +32,7 @@ of its rule is in `source/`. Its first increment is here: with two disks, nothin
 - `md_fast` has no `--run`: with a declared disk missing it does not run, and leaves no array
   behind. One that ran reduced before does, and `systemd-cryptsetup@fast` keeps it closed.
 - So no `mdadm-last-resort` timer ever starts: udev leaves no array waiting.
-- `replace` starts `md_fast` by name, with every open leg.
+- `replace` starts `md_fast`, naming open legs with a place.
 - What opens after `monad-arrays`, a spare too, stays out until the next start; `status` says
   "is not in its array".
 - `--add-spare` writes over a leg with no check (`Manage.c:884`). So `replace` adds back only a

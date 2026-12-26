@@ -63,6 +63,7 @@ const (
 	single     = btrfs + "allocation/system/single/total"
 	soon       = ": right after a start, try again in a minute"
 	startFast  = "systemctl start /persist/fast"
+	askFast    = "read | mdadm --examine /dev/mapper/integrity-fast-1"
 	runFast    = "mdadm --assemble --run --name=fast /dev/md/fast /dev/mapper/integrity-fast-1"
 	startLarge = "systemctl start /persist/large"
 	stopScrub  = "systemctl stop " + largeScrub
@@ -105,7 +106,8 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 		},
 		"the fast data that a reboot left closed": {
 			slices.Concat([]string{
-				readable, signatures, tryFast, trySystem, runFast, tryFast, partitions, "make e",
+				readable, signatures, tryFast, trySystem, askFast, runFast, tryFast,
+				partitions, "make e",
 			}, newCopies, []string{startFast}), *closed("1024000"),
 		},
 		"a disk of a btrfs, and a spare": {append(running, dropOld), *volume(nil)},
@@ -578,9 +580,8 @@ func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 	pulled := closed("1024001")
 	delete(pulled.changed, "sys/class/block/dm-4/dm/name")
 	for _, test := range []*trial{closed("1024001"), pulled} {
-		joins(t, test, 65, short, []string{
-			readable, signatures, tryFast, trySystem, runFast, tryFast,
-		})
+		joins(t, test, 65, short,
+			[]string{readable, signatures, tryFast, trySystem, askFast, runFast, tryFast})
 	}
 
 	three, runBoth := closed("1024001"), runFast+" /dev/mapper/integrity-fast-2"
@@ -591,9 +592,19 @@ func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 		"sys/class/block/dm-10/slaves/sdc4": "", "sys/class/block/sdc4/size": "4096000",
 	})
 	three.effects[runBoth] = three.effects[runFast]
-	joins(t, three, 65, short, []string{
-		readable, signatures, tryFast, trySystem, runBoth, tryFast,
-	})
+	askThird := strings.Replace(askFast, "fast-1", "fast-2", 1)
+	three.prints[askThird] = "   Device Role : Replacement device 1\n"
+	joins(t, three, 65, short,
+		[]string{readable, signatures, tryFast, trySystem, askFast, askThird, runBoth, tryFast})
+	three.fails = askThird
+	joins(t, three, 65, short,
+		[]string{readable, signatures, tryFast, trySystem, askFast, askThird, runFast, tryFast})
+	three.prints[askThird], three.fails = superblock, ""
+	joins(t, three, 65, short,
+		[]string{readable, signatures, tryFast, trySystem, askFast, askThird, runFast, tryFast})
+	three.prints[askFast] = superblock
+	joins(t, three, 70, "monad-disks: no open disk has a place in the array: md_fast\n",
+		[]string{readable, signatures, tryFast, trySystem, askFast, askThird})
 }
 
 func TestReplaceRefusesASet(t *testing.T) {
@@ -709,6 +720,7 @@ func closed(size string) *trial {
 		"sys/class/block/dm-0/dm/name": "", "sys/class/block/dm-4/dm/name": "",
 	})
 	test.gone = append(test.gone, fast)
+	test.prints = map[string]string{askFast: strings.Replace(superblock, "spare", active, 1)}
 	test.effects[startFast] = map[string]string{"proc/self/mountinfo": whole()}
 	test.effects[runFast] = map[string]string{
 		fast + "degraded": "1", fast + "raid_disks": "2", fast + "sync_action": "idle",
