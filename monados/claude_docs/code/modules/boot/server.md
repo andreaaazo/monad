@@ -7,15 +7,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The start of a server
 
 What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0095; its way back
-is in `guard.md`.
+is in `guard.md`, who writes in `confirm.md`.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
 | `server.nix` | the assertions; what a failed start does |
-| `menu.nix` | the hook, in place of NixOS's menu, and `monad-boot-align-<n>` for each disk |
-| `mirror.nix`, `mirror.sh` | the hook; with `--align`, what the unit runs |
+| `menu.nix` | no menu of NixOS, `monad-boot-align-<n>` for each disk |
+| `mirror.nix`, `mirror.sh` | what the hook runs; with `--align`, the unit |
 | `grub/server.cfg` | the menu |
 | `vm-test/{server,parts}.nix` | `test:slice`: `boot-server`, `boot-parts` |
 

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:funlen,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:funlen,godoclint,maintidx,revive // Names and fixtures are the specification.
 package main
 
 import (
@@ -10,17 +10,25 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
+	"strings"
 	"syscall"
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/boot/program/internal/running"
 )
 
 const (
 	before = "/nix/store/a-before"
 	second = "/nix/store/b-second"
 	third  = "/nix/store/c-third"
+
+	keptPath    = "1/root/run/monad-boot/kept"
+	lockPath    = "1/root/run/nixos/switch-to-configuration.lock"
+	runningPath = "1/root/run/current-system"
 
 	day      = 24 * time.Hour
 	forced   = "systemd did not restart the server in 31m0s: it restarts now."
@@ -103,7 +111,7 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 			why: third + unwritten,
 		},
 		"its link lost while it runs": {
-			events: []event{{runs(second), time.Minute}, {loses(runningLink), 2 * time.Minute}},
+			events: []event{{runs(second), time.Minute}, {loses(runningPath), 2 * time.Minute}},
 			at:     11 * time.Minute,
 			why:    second + unwritten,
 		},
@@ -143,6 +151,44 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestTheGuardIsSeenAliveAsLongAsItWatches(t *testing.T) {
+	t.Parallel()
+
+	proc := t.TempDir()
+	runs(before)(t, proc)
+
+	go machine{say: func(string) {}, proc: proc, limit: day}.watch()
+
+	for range 20 {
+		time.Sleep(interval / 100)
+		runtime.GC()
+	}
+
+	err := running.Watched(filepath.Join(proc, rootFolder))
+	if err != nil {
+		t.Error(err)
+	}
+}
+
+func TestAGuardThatNobodyCanSeeSaysSo(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		said, _ := watched(t, []event{
+			{func(t *testing.T, proc string) {
+				t.Helper()
+				write(t, proc, "1/root/run/monad-boot", "")
+				runs(before)(t, proc)
+			}, 0},
+			{runs(second), time.Minute},
+		}, nil)
+
+		wanted := "no other version can be written until the next start: mkdir "
+		if len(said) != 4 || !strings.HasPrefix(said[1], wanted) {
+			t.Errorf("a guard with no file said %q", said)
+		}
+	})
 }
 
 func TestAStartThatNeverRunsASystemIsLeftAlone(t *testing.T) {
@@ -264,7 +310,7 @@ func runs(version string) func(*testing.T, string) {
 	return func(t *testing.T, proc string) {
 		t.Helper()
 
-		link := filepath.Join(proc, runningLink)
+		link := filepath.Join(proc, runningPath)
 
 		err := errors.Join(os.MkdirAll(filepath.Dir(link), private),
 			os.RemoveAll(link), os.Symlink(version, link))
@@ -277,17 +323,17 @@ func runs(version string) func(*testing.T, string) {
 func writes(versions string) func(*testing.T, string) {
 	return func(t *testing.T, proc string) {
 		t.Helper()
-		write(t, proc, keptFile, versions)
+		write(t, proc, keptPath, versions)
 	}
 }
 
 func switches(t *testing.T, proc string) {
 	t.Helper()
-	write(t, proc, lockFile, "")
+	write(t, proc, lockPath, "")
 
 	var file syscall.Stat_t
 
-	err := syscall.Stat(filepath.Join(proc, lockFile), &file)
+	err := syscall.Stat(filepath.Join(proc, lockPath), &file)
 	if err != nil {
 		t.Fatal(err)
 	}

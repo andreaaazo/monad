@@ -37,6 +37,7 @@ pkgs.writeShellApplication {
     pkgs.coreutils
     pkgs.efibootmgr
     pkgs.findutils
+    pkgs.jq
     pkgs.util-linux
   ];
   runtimeEnv = {

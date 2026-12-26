@@ -17,7 +17,7 @@ is on with `monad.boot.server`.
 | `program/archive.nix` | the archive |
 | `program/cmd/monad-guard/main.go` | what touches the machine: the start, the journal, the restart |
 | `program/cmd/monad-guard/guard.go` | the rule, on a folder that stands for `/proc` |
-| `mirror.sh` | `/run/monad-boot/kept`, each version a disk took since the start |
+| `mirror.sh` | `/run/monad-boot/kept`, each version a disk took since the start; who may write one: `confirm.md` |
 | `vm-test/running.nix` | `test:slice`: `update-running` |
 
 ## How it starts
@@ -66,13 +66,11 @@ is on with `monad.boot.server`.
 
 - Started from an older entry of the menu, the server still goes back to the newest: `switch` to
   the older one first, which makes it the newest. Increment 4 gives a test a slot of its own.
-- `switch` writes a version, and so keeps it, before anyone proves they can still enter: who may
-  confirm is the rest of increment 3.
 - Once root kills the guard, or its copy fails, no version goes back: then
   `journalctl --boot --identifier=monad-guard` is empty, or its process is gone.
 - A start from the NixOS menu, or a `kexec`, has no guard: the seal alone adds it.
-- A `switch` to a version with no `monad.boot.server`, or from before the guard, writes no `kept`,
-  and one of `nh` to a specialisation writes its base: the server restarts once, `minutes` later.
+- A `switch` to a version with no `monad.boot.server`, or from before the guard, writes no `kept`:
+  the server restarts once, `minutes` later.
 - A new guard takes effect one restart after its version.
 - A version from before a `monad-disks join` or `replace` starts with the data unmounted, as it
   does not open the new disk (inferred): it blocks the first server until increment 4 tries it.

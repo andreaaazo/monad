@@ -43,12 +43,12 @@ in
           };
           menu = lib.mkOption {
             type = types.ints.unsigned;
-            description = "How many seconds the menu waits before the newest version starts.";
+            description = "How many seconds the menu waits before the newest version starts. The version that started writes the next one: a change is seen from the version after.";
           };
           minutes = lib.mkOption {
             type = types.ints.between 1 65535;
             default = 10;
-            description = "How many minutes a version may run with no switch writing it on a disk, as `nh os test` leaves it, and how many a switch may last. Past them a process of the version that started, which no switch touches, restarts the server into the newest version on its disks, and forces it when systemd does not in 31 minutes. It never restarts for the version that started: when that one is broken too, the server stays as it is. Started from an older entry of the menu, switch to that version before you test another, or the newest comes back. `journalctl --identifier=monad-guard` says what it did.";
+            description = "How many minutes a version may run with no switch writing it on a disk, as `nh os test` leaves it, and how many a switch may last. Past them a process of the version that started, which no switch touches, restarts the server into the newest version on its disks, and forces it when systemd does not in 31 minutes. It never restarts for the version that started: when that one is broken too, the server stays as it is. Started from an older entry of the menu, switch to that version before you test another, or the newest comes back. A switch writes a version only while it runs and that process lives, the one that started, or one written since: type `nh os test`, then `nh os switch`. `nh os boot`, `nh os rollback` and `nixos-rebuild switch` are refused until it runs, and `nh os boot --install-bootloader` writes with no check. On the server itself `nh os switch` stops while any unit is failed, before it writes, unless `--continue-on-activation-failure`. `journalctl --identifier=monad-guard` says what it did.";
           };
         };
       };

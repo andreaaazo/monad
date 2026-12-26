@@ -30,10 +30,9 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--roots DIR] VERSION
        ${PROGRAM_NAME} [--roots DIR] --align PARTITION
 
 Write VERSION, the store path of a system, as the newest one on the EFI system
-partition of every disk, one at a time, each by a seal of its own:
-  ${MONAD_ESPS[*]}
-Each takes the same serial. One that is not mounted, or fails, is named and left
-out, and its entry "monadOS <n>" leaves the firmware, so that no start begins from
+partition of every disk that its boot.json names, one at a time, each by a seal
+of its own. Each takes the same serial. One that is not mounted, or fails, is named
+and left out, and its entry "monadOS <n>" leaves the firmware, so that no start begins from
 an old disk. Each version a partition holds is a root of the store, and so is the
 last one written, "newest-<serial>". ${MONAD_STATE}/kept names each version that
 a disk took since the start: the guard of the start lets it run.
@@ -101,6 +100,18 @@ readonly roots version partition
 work=$(mktemp --directory)
 readonly work
 trap 'rm --recursive --force -- "${work}"' EXIT
+
+read_disks() {
+  local esp device
+  jq --exit-status --raw-output '."org.monados.boot.v1".disks[] | [.partition, .device] | @tsv' \
+    "${version}/boot.json" >"${work}/disks" || die "${EX_SOFTWARE}" "${version}/boot.json names no disks"
+  MONAD_ESPS=()
+  MONAD_DEVICES=()
+  while IFS=$'\t' read -r esp device; do
+    MONAD_ESPS+=("${esp}")
+    MONAD_DEVICES+=("${device}")
+  done <"${work}/disks"
+}
 
 last_written() {
   local last
@@ -225,7 +236,7 @@ refuse_foreign() {
   local -r n=${1} record=${2}
   local state
   state=$(compare "${n}" "${record}")
-  [[ ${state} != foreign* ]] || die "${EX_SOFTWARE}" "disk ${n} is left alone: ${MONAD_ESPS[n]} holds ${state#* }, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, switch again."
+  [[ ${state} != foreign* ]] || die "${EX_SOFTWARE}" "disk ${n} is left alone: ${MONAD_ESPS[n]} holds ${state#* }, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, type nh os switch --continue-on-activation-failure."
 }
 
 refuse_unknown() {
@@ -276,7 +287,7 @@ align() {
     fi
   done
   root "${target}"
-  die "${EX_SOFTWARE}" "disk ${target} lacks a whole copy of ${record#* }, the last version written, or of the one before, and no mounted partition gave one: switch to a new version"
+  die "${EX_SOFTWARE}" "disk ${target} lacks a whole copy of ${record#* }, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
 }
 
 mkdir --parents -- "${roots}"
@@ -290,6 +301,7 @@ while [[ -n ${partition} ]]; do
   take_lock
 done
 
+read_disks
 serial=$(next_serial)
 ln --symbolic --force --no-dereference -- "${version}" "${roots}/newest-${serial}"
 sync --file-system -- "${roots}"
