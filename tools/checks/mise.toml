@@ -30,7 +30,7 @@ actionlint = "1.7.12"
 "pypi:zizmor" = "1.33.1"
 
 [tools."http:mise-schema"]
-version = "2026.12.12"
+version = "2026.12.13"
 url = "https://raw.githubusercontent.com/jdx/mise/v{{ version }}/schema/mise.json"
 
 [tools."http:ruff-schema"]
