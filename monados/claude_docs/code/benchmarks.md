@@ -97,7 +97,7 @@ in `claude_docs/topics/release.md`.
 - The other results never open an entry: they are compared with the default of the same
   run, and only with a run on the same processor (trial).
 - The limits of `lost_effects` in each `measures.py` fail the run; in `server.py`,
-  a loss off its limits too (ADRs 0113, 0141), twice in three (ADR 0121).
+  a loss off its limits too (ADRs 0113, 0153), twice in three (ADR 0121).
 - Settings and kernel changed together both show, not which one moved a result.
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
@@ -115,8 +115,9 @@ in `claude_docs/topics/release.md`.
 - Measure adds its run to the history of the latest `main`, not of the commit it measured.
   An entry gets its own pull request, which merges by itself: a worse result is seen
   after its merge (`claude_docs/topics/release.md`).
-- The samples of each run, red too, stay 90 days in its artifact `<name>-run-<attempt>`: limits
-  set on green runs miss the worst (ADR 0120). One red before its last measure leaves none.
+- The samples of each run, red too, stay 90 days in its artifact
+  `<name>-run-<attempt>-<processor>`: green runs miss the worst (ADR 0120). One red before
+  its last measure leaves none.
 
 ## Open points
 

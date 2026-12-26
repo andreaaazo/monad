@@ -239,6 +239,8 @@ steps:
 {{- test.Assert "monados.yml has no job iso: add it back, or nobody tries the ISO that a person builds from stable" (has $monados.jobs "iso") }}
 {{- $iso := $monados.jobs.iso }}
 {{- test.Assert "the job iso of monados.yml can be skipped, hide its red, or do more than install a host from the ISO: give it name, runs-on, steps and timeout-minutes, nothing else, and three steps: a checkout with persist-credentials: false alone, the setup with kvm: true and modules: false alone, and task test:iso, in monados" (and (eq (coll.Sort (coll.Keys $iso) | data.ToJSON) `["name","runs-on","steps","timeout-minutes"]`) (eq (len $iso.steps) 3) (tmpl.Exec "checkout" (index $iso.steps 0)) (eq (coll.Omit "name" (index $iso.steps 1) | data.ToJSON) `{"uses":"./.github/actions/setup","with":{"kvm":true,"modules":false}}`) (eq (coll.Omit "name" (index $iso.steps 2) | data.ToJSON) `{"run":"task test:iso","working-directory":"monados"}`)) }}
+{{- $last := index $monados.jobs.alert.steps (sub (len $monados.jobs.alert.steps) 1) }}
+{{- test.Assert "the alert of monados.yml does not count the runs that set the limits of disks-server, or a count that fails skips the alert: make its last step scripts/ci/count-runs disks-server monados/modules/disks/benchmark/runs.csv, with GH_TOKEN alone in its env" (eq (coll.Omit "name" $last | data.ToJSON) `{"env":{"GH_TOKEN":"${{ github.token }}"},"run":"scripts/ci/count-runs disks-server monados/modules/disks/benchmark/runs.csv"}`) }}
 {{- $release := ds "workflows" "monados-release.yml" }}
 {{- test.Assert "monados-release.yml starts on more than its schedule and a start by hand: drop the rest, since each run can publish a release that nobody can take back" (eq (coll.Sort (coll.Keys (index $release "on")) | data.ToJSON) `["schedule","workflow_dispatch"]`) }}
 {{- test.Assert "no workflow monados-release-token.yml takes the token of the release after a merge: add it back, or a permission that GitHub refuses shows only at the next release" (has (ds "workflows") "monados-release-token.yml") }}
@@ -359,11 +361,17 @@ steps:
         latest/monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
         latest/monados/docs/benchmarks/${{ inputs.benchmark }}.md
       retention-days: 1
+  - id: processor
+    if: ${{ !cancelled() }}
+    run: >-
+      sed --quiet '/^model name/{s/^[^:]*: *//;s/[^A-Za-z0-9 @().-]/-/g;s/^/name=/p;q}'
+      /proc/cpuinfo >>"${GITHUB_OUTPUT}"
   - if: ${{ !cancelled() }}
     uses: actions/upload-artifact
     with:
       if-no-files-found: warn
-      name: ${{ inputs.benchmark }}-run-${{ github.run_attempt }}
+      name: >-
+        ${{ inputs.benchmark }}-run-${{ github.run_attempt }}-${{ steps.processor.outputs.name }}
       path: |
         ${{ runner.temp }}/run.json
         ${{ runner.temp }}/run.json.red

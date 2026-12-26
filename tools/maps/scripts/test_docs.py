@@ -208,6 +208,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             "says that a benchmark with no entry failed",
         ),
         ({"jobs.measure.steps.4": GONE}, "or it can miss it"),
+        ({"jobs.measure.steps.-2": GONE}, "the job measure of"),
         (
             {"jobs.measure.steps.3.run": 'a | tee "${RUNNER_TEMP}/run.log"'},
             "does not keep its whole log",
@@ -254,6 +255,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"jobs.alert.if": "${{ cancelled() }}"}, "alert of monados.yml can"),
         ({"jobs.alert.continue-on-error": False}, "turns a green run red"),
+        ({"jobs.alert.steps.-1": GONE}, "does not count the runs that set"),
         ({"jobs.gate.steps.0.run": "exit 0"}, "the gate of monados.yml can be"),
         (
             {"jobs.slices": GONE, "jobs.gate.needs.slices": GONE},

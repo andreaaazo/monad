@@ -1,0 +1,271 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'count-runs: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'count-runs: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_NOINPUT=66
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly APP=github-actions
+readonly NEEDED_RUNS=5
+
+benchmark=''
+runs_file=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] BENCHMARK RUNS
+
+Say when the runs of BENCHMARK that GitHub keeps can set the limits of a
+processor: at ${NEEDED_RUNS} runs, while RUNS holds fewer. RUNS is the table of the runs that
+set its limits, where each run has a column "<8 digits of the commit>
+<processor> plain".
+
+It counts, for the processor of this run alone, the runs of RUNS and those of
+the artifacts BENCHMARK-run-1-<processor>, each commit once: a run measured only
+at a second attempt counts when it is this one. The count goes to the log. At ${NEEDED_RUNS}
+it opens one issue with the runs to add, and none while that one is open.
+
+It reads the run from the variables that GitHub Actions sets (GITHUB_REPOSITORY,
+GITHUB_RUN_ID, GITHUB_SERVER_URL, GITHUB_SHA), and needs GH_TOKEN, with the
+permissions to read actions and to write issues. It uses the gh pinned in the
+root mise configuration.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 0 also when this run kept no result of BENCHMARK, 66 without
+RUNS, 69 when GitHub does not answer or refuses the issue, and 78 when a variable
+is missing.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} < 2)); then
+    usage_error 'missing required argument: BENCHMARK and RUNS'
+  fi
+
+  if ((${#operands[@]} > 2)); then
+    usage_error "unexpected argument: ${operands[2]}"
+  fi
+
+  benchmark=${operands[0]}
+  runs_file=${operands[1]}
+
+  [[ ${benchmark} =~ ^[a-z][a-z0-9-]*$ ]] \
+    || usage_error 'BENCHMARK is not the name of a benchmark'
+}
+
+find_issue() {
+  local -r title=${1}
+  local -r issues=${2}
+
+  local number candidate
+  while IFS=$'\t' read -r number candidate; do
+    if [[ ${candidate} == "${title}" ]]; then
+      printf '%s\n' "${number}"
+      return
+    fi
+  done <<<"${issues}"
+}
+
+count_runs() {
+  local -r processor=${1}
+
+  local -A known=() missing=()
+  local column
+  for column in "${columns[@]}"; do
+    if [[ ${column} == ????????" ${processor} plain" ]]; then
+      known[${column%% *}]=true
+    fi
+  done
+
+  local kept commit run
+  kept=$("${gh_bin}" api --method GET --paginate "repos/${repository}/actions/artifacts" \
+    -f "name=${benchmark}-run-1-${processor}" -F per_page=100 \
+    --jq '.artifacts[] | select(.expired | not) | .workflow_run | "\(.head_sha[:8])\t\(.id)"') \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the runs of ${benchmark} on: ${processor}"
+  kept+=$'\n'${commit_sha:0:8}$'\t'${run_id}
+  readonly kept
+  while IFS=$'\t' read -r commit run; do
+    if [[ -n ${commit} && -z ${known[${commit}]:-} ]]; then
+      missing[${commit}]=${run}
+    fi
+  done <<<"${kept}"
+
+  local -r total=$((${#known[@]} + ${#missing[@]}))
+  printf '%s has run %d times on %s, %d of them in %s\n' \
+    "${benchmark}" "${total}" "${processor}" "${#known[@]}" "${runs_file}"
+  if ((total < NEEDED_RUNS || ${#known[@]} >= NEEDED_RUNS)); then
+    return
+  fi
+
+  local -r title="${benchmark} has the runs to set its limits on ${processor}"
+  local issues number
+  issues=$("${gh_bin}" api --method GET --paginate \
+    "repos/${repository}/issues?creator=${APP}%5Bbot%5D&state=open&per_page=100" \
+    --jq '.[] | select(.pull_request | not) | "\(.number)\t\(.title)"') \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the open issues of: ${repository}"
+  number=$(find_issue "${title}" "${issues}")
+  readonly issues number
+  if [[ -n ${number} ]]; then
+    printf 'Issue %s, still open, asks to set its limits.\n' "${number}"
+    return
+  fi
+
+  local sorted added=''
+  sorted=$(printf '%s\n' "${!missing[@]}" | sort)
+  readonly sorted
+  while IFS='' read -r commit; do
+    added+=$'\n'"- \`${commit}\`: ${server}/${repository}/actions/runs/${missing[${commit}]}"
+  done <<<"${sorted}"
+  readonly added
+
+  "${gh_bin}" issue create --repo "${repository}" --title "${title}" --body \
+    "\`${benchmark}\` has run ${total} times on ${processor}, and ${NEEDED_RUNS} runs set a limit, but \`${runs_file}\` holds ${#known[@]} of them. Nothing is red. Add these, each from the artifact \`${benchmark}-run-<attempt>-${processor}\` of its run, which GitHub deletes after 90 days; the unit tests beside that file then say which limits they give."$'\n'"${added}"$'\n\n'"The pull request that adds them closes this issue." \
+    || die "${EX_UNAVAILABLE}" "GitHub refused the issue in: ${repository}"
+}
+
+main() {
+  parse_arguments "$@"
+  readonly benchmark runs_file
+
+  local variable
+  for variable in GH_TOKEN GITHUB_REPOSITORY GITHUB_RUN_ID GITHUB_SERVER_URL GITHUB_SHA; do
+    [[ -n ${!variable:-} ]] \
+      || die "${EX_CONFIG}" "${variable} is missing: only a run of GitHub Actions has runs to count"
+  done
+
+  local -r commit_sha=${GITHUB_SHA:-}
+  local -r repository=${GITHUB_REPOSITORY:-}
+  local -r run_id=${GITHUB_RUN_ID:-}
+  local -r server=${GITHUB_SERVER_URL:-}
+
+  local source_path script_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  root_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir root_dir
+
+  [[ -f ${runs_file} && -r ${runs_file} ]] \
+    || die "${EX_NOINPUT}" "readable file not found: ${runs_file}"
+  local -a columns
+  IFS=',' read -r -a columns <"${runs_file}"
+  readonly columns
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local gh_bin
+  gh_bin=$("${mise_bin}" -C "${root_dir}" which gh) \
+    || die "${EX_UNAVAILABLE}" "gh is not pinned or not installed for: ${root_dir}"
+  readonly gh_bin
+
+  local names name
+  names=$("${gh_bin}" api --method GET --paginate \
+    "repos/${repository}/actions/runs/${run_id}/artifacts?per_page=100" --jq '.artifacts[].name') \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the results of run: ${run_id}"
+  readonly names
+
+  local -A processors=()
+  while IFS='' read -r name; do
+    if [[ ${name} =~ ^"${benchmark}"-run-[0-9]+-(.+)$ ]]; then
+      processors[${BASH_REMATCH[1]}]=true
+    fi
+  done <<<"${names}"
+
+  if ((${#processors[@]} == 0)); then
+    printf 'This run kept no result of %s that names its processor.\n' "${benchmark}"
+    return
+  fi
+
+  local processor
+  for processor in "${!processors[@]}"; do
+    count_runs "${processor}"
+  done
+}
+
+main "$@"

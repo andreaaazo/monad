@@ -12,7 +12,8 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 ## The job alert
 
 - Each workflow that runs on `main` or a schedule has a job `alert`, for a green or red
-  run, never one cancelled or skipped; `tools/maps` compares its `if` and its step.
+  run, never one cancelled or skipped; `tools/maps` compares its `if` and its step. That of
+  monadOS then counts runs (`claude_docs/code/modules/disks.md`).
 - In CI it runs only on a push to `main` or on the pull request of a bot: a person sees their
   own red.
 - Why: GitHub notifies only who started a run, or last changed a schedule
@@ -78,8 +79,8 @@ closes it, and a later failure opens it again.
 
 ## Open points
 
-- Not yet seen on GitHub: a red that names its merges, whose token must read the checks of a
-  pull request; two red pushes in a row; a red `alert` in a green run.
+- Not yet seen on GitHub: a red that names its merges; two red pushes in a row; a red
+  `alert` in a green run.
 - CI and monadOS red on one intermittent test in the same second open two issues.
 - Intermittent tests of pull requests are not counted: 5 of 11 since 24 December.
 - The anchor `#when-a-check-fails` of the script has no check.

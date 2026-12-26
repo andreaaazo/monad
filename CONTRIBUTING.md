@@ -193,8 +193,10 @@ another is red. These pull requests, and those of Renovate, merge by themselves 
 after any other merge its run is skipped.
 
 The table of a benchmark is in the summary of its run, or in the log when it is red. Its
-samples stay 90 days in the artifact `<name>-run-<attempt>` of that run: `run.json`, or
-`run.json.red` when it is red; one that stops before its last measure leaves none.
+samples stay 90 days in the artifact `<name>-run-<attempt>-<processor>` of that run:
+`run.json`, or `run.json.red` when it is red; one that stops before its last measure leaves
+none. An issue of the **Alert** of monadOS says when a processor has the runs that set its
+limits.
 
 <!-- map: ci -->
 

@@ -5,7 +5,7 @@
 import json
 import statistics
 from itertools import batched
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
 import history
 import measures
@@ -104,25 +104,31 @@ LIMITS = [
     ("Three HDDs, the large data", "random read", 0.55, CHECKSUMS),
 ]
 
-GRANITE_RAPIDS = {
-    ("One NVMe", "read cpu"): 0.6,
-    ("Two NVMe, the system", "programs written"): 0.5,
-    ("Two NVMe, the system", "read cpu"): 0.5,
-    ("Two NVMe, the system", SYNCED): 0.3,
-}
-EMERALD_RAPIDS = {
-    ("One NVMe", SYNCED): 0.6,
-    ("Two NVMe, the system", SYNCED): 0.25,
-}
-OWN_LIMITS: dict[str, dict[tuple[str, str], float]] = {
-    "EPYC 7763": {},
-    "EPYC 9V74": {},
-    "EPYC 9V45": {},
-    "6973P-C": GRANITE_RAPIDS,
-    "6975P-C": GRANITE_RAPIDS,
-    "8573C": EMERALD_RAPIDS,
-}
-ROOM_WHEN_UNSEEN = 0.1
+NEEDED_RUNS = 5
+
+
+class Generation(NamedTuple):
+    models: tuple[str, ...]
+    runs: int
+    limits: dict[tuple[str, str], float]
+
+
+GENERATIONS = (
+    Generation(("EPYC 7763",), 13, {}),
+    Generation(("EPYC 9V74",), 9, {}),
+    Generation(("EPYC 9V45",), 3, {}),
+    Generation(
+        ("6973P-C", "6975P-C"),
+        6,
+        {
+            ("One NVMe", "read cpu"): 0.6,
+            ("Two NVMe, the system", "programs written"): 0.5,
+            ("Two NVMe, the system", "read cpu"): 0.5,
+            ("Two NVMe, the system", SYNCED): 0.3,
+        },
+    ),
+    Generation(("8573C",), 4, {}),
+)
 
 SMALLEST_GAINS = {
     "programs space": (1.25, "the programs are no longer compressed")
@@ -131,7 +137,8 @@ SMALLEST_GAINS = {
 LOSSES = """\
 What is 10% or more worse than plain NixOS, with what it buys. The benchmark
 fails on a loss past its limit, on one that nobody accepted, and when the
-programs take more than 80% of the space they take on plain NixOS."""
+programs take more than 80% of the space they take on plain NixOS. On a
+processor with too few runs to set a limit, it fails only on the space."""
 
 
 def measure_area(
@@ -344,21 +351,23 @@ def kept(measure: Measure) -> float:
     return share if measure.better == "more" else 1 / share
 
 
+def generation_of(processor: str) -> Generation:
+    for generation in GENERATIONS:
+        if any(model in processor for model in generation.models):
+            return generation
+    return Generation((processor,), 0, {})
+
+
 def limit_used(
-    cell: tuple[str, str], limit: float, processor: str
+    cell: tuple[str, str], limit: float, generation: Generation
 ) -> tuple[float, str]:
-    others = [own[cell] for own in OWN_LIMITS.values() if cell in own]
-    for model, own in OWN_LIMITS.items():
-        if model in processor:
-            if cell in own:
-                whose = f", that of the generation of {model}, which lost more"
-                return own[cell], whose
-            return limit, ", the common one" if others else ""
-    whose = (
-        f", {ROOM_WHEN_UNSEEN:.0%} under the widest known, as no run on"
-        f" {processor} set a limit"
-    )
-    return min([limit, *others]) * (1 - ROOM_WHEN_UNSEEN), whose
+    if cell in generation.limits:
+        models = " and ".join(generation.models)
+        whose = f"that of the generation of {models}"
+        return generation.limits[cell], f", {whose}, which lost more"
+    if any(cell in other.limits for other in GENERATIONS):
+        return limit, ", the common one"
+    return limit, ""
 
 
 def against_limit(share: float, limit: float, whose: str, common: float) -> str:
@@ -369,13 +378,28 @@ def against_limit(share: float, limit: float, whose: str, common: float) -> str:
     return f"{side} its limit, {speed}{whose}{beyond}"
 
 
+def not_judged(processor: str) -> list[str]:
+    runs = generation_of(processor).runs
+    if runs >= NEEDED_RUNS:
+        return []
+    needed = f"{runs} of the {NEEDED_RUNS} runs that set a limit"
+    return [f"Speed not judged: {processor} has {needed}"]
+
+
+def beside_common(share: float, common: float) -> str:
+    beyond = f", past the common limit, {common:.0%}"
+    return f"not judged{beyond if share < common < 1 else ''}"
+
+
 def losses(
     table: Table, found: Mapping[str, Measure], processor: str
 ) -> list[tuple[str, bool]]:
     title = table["title"]
+    generation = generation_of(processor)
+    unjudged = not_judged(processor)
     accepted = {
         ALL_MEASURES[key][0]: (
-            *limit_used((name, key), limit, processor),
+            *limit_used((name, key), limit, generation),
             limit,
             gain,
         )
@@ -394,11 +418,14 @@ def losses(
         limit, whose, common, reason = accepted.get(
             label, (1, "", 1, "nobody accepted it")
         )
-        past = share < limit
-        if whose or (past and label in accepted):
+        past = share < limit and not unjudged
+        if unjudged:
+            reason = f"{beside_common(share, common)}: {reason}"
+        elif whose or (past and label in accepted):
             reason = f"{against_limit(share, limit, whose, common)}: {reason}"
-        difference = against_plain(measure)
-        listed.append((f"{title}: {label}, {difference}: {reason}", past))
+        listed.append(
+            (f"{title}: {label}, {against_plain(measure)}: {reason}", past)
+        )
     return listed
 
 
@@ -466,9 +493,9 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     results: history.Results = {}
     settings: dict[str, Any] = {}
     versions: dict[str, str] = {}
-    lost: list[tuple[str, bool]] = []
     held: dict[str, dict[str, int]] = {}
     processor = history.this_processor()
+    lost = [(said, False) for said in not_judged(processor)]
     for machine in machines:
         data = start(machine)
         versions = data["versions"]

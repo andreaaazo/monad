@@ -78,12 +78,20 @@ jobs:
             latest/monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
             latest/monados/docs/benchmarks/${{ inputs.benchmark }}.md
           retention-days: 1
+      - id: processor
+        if: ${{ !cancelled() }}
+        name: Tell the processor that measured it
+        run: >-
+          sed --quiet '/^model name/{s/^[^:]*: *//;s/[^A-Za-z0-9
+          @().-]/-/g;s/^/name=/p;q}' /proc/cpuinfo >>"${GITHUB_OUTPUT}"
       - if: ${{ !cancelled() }}
         name: Keep the run, a red one too
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           if-no-files-found: warn
-          name: ${{ inputs.benchmark }}-run-${{ github.run_attempt }}
+          name: >-
+            ${{ inputs.benchmark }}-run-${{ github.run_attempt }}-${{
+            steps.processor.outputs.name }}
           path: |
             ${{ runner.temp }}/run.json
             ${{ runner.temp }}/run.json.red

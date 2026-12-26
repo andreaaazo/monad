@@ -42,6 +42,14 @@ jobs:
           Open or comment the issue that says the gate is red, or close it once
           green
         run: scripts/ci/alert
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        name: >-
+          Open an issue once the runs on a processor can set the limits of
+          disks-server
+        run: >-
+          scripts/ci/count-runs disks-server
+          monados/modules/disks/benchmark/runs.csv
     timeout-minutes: 10
   benchmark:
     name: Benchmark
