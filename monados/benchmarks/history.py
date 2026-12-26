@@ -8,6 +8,7 @@ import json
 import math
 import os
 import statistics
+import sys
 from dataclasses import asdict, dataclass, field, replace
 from itertools import pairwise
 from pathlib import Path
@@ -295,14 +296,22 @@ def read(line: str) -> Run:
     return Run(**fields)
 
 
-def add(kept: Path, shown_on: Path, page: str, run: Run) -> None:
+def add(kept: Path, shown_on: Path, page: str, run: Run) -> list[str]:
     lines = kept.read_text(encoding="utf-8").splitlines()
     entries = [read(line) for line in lines]
+    worse = []
     if not entries or opens(entries[-1], run):
+        worse = [
+            row
+            for before in entries[-1:]
+            for row in results_changes(before, run)
+            if row.endswith("| worse |")
+        ]
         entries.append(run)
         with kept.open("a", encoding="utf-8") as file:
             file.write(written(run))
     shown_on.write_text(f"{page}\n{history(entries)}", encoding="utf-8")
+    return worse
 
 
 def record(directory: Path, name: str, page: str, run: Run) -> None:
@@ -320,7 +329,11 @@ def main() -> None:
     if not found:
         parser.error(f"no history in the page: {given.page}")
     run = read(given.run.read_text(encoding="utf-8"))
-    add(given.kept, given.shown_on, tables, run)
+    if worse := add(given.kept, given.shown_on, tables, run):
+        rows = "%0A".join(row.replace("%", "%25") for row in worse)
+        sys.stdout.write(
+            f"::warning title={given.kept.stem} got worse::{rows}\n"
+        )
 
 
 if __name__ == "__main__":

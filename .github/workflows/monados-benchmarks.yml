@@ -152,10 +152,11 @@ jobs:
           body: >-
             A new entry in the history of `task bench:${{ inputs.benchmark }}`,
             measured on `main` at ${{ github.sha }}. It merges by itself once CI
-            passes: never turn its auto-merge off and on by hand, or it waits
-            for a review. When it stays behind `main`, press "Update branch";
-            when it is red or in conflict, "A Result That Cannot Merge" of
-            `CONTRIBUTING.md` says what to do.
+            passes, or closes while a pull request of a person is up to date
+            with `main`: never turn its auto-merge off and on by hand, or it
+            waits for a review. When it stays behind `main`, press "Update
+            branch"; when it is red or in conflict, "A Result That Cannot Merge"
+            of `CONTRIBUTING.md` says what to do.
           branch: benchmarks/${{ inputs.benchmark }}-${{ github.sha }}
           commit-message: >-
             docs(monados): update the ${{ inputs.benchmark }} benchmark
@@ -169,7 +170,7 @@ jobs:
           ${{ needs.measure.outputs.entry == 'true' &&
           contains(fromJSON('["created", "updated"]'),
           steps.proposal.outputs.pull-request-operation) }}
-        name: Merge it once CI passes, and wait until it is merged
+        name: Merge it once CI passes, or close it to give way to a person
         run: scripts/ci/auto-merge "${PR_NUMBER}"
     timeout-minutes: 30
 name: monadOS Benchmarks

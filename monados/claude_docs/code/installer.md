@@ -79,11 +79,11 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
 - Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), and never type
   ahead: sudo-rs and cryptsetup drop it (trial).
-- `installer-workstation`, in `test:slice`, before the merge: the modules of the ISO with
-  no image, the real program, a host with nothing to ask. Cut before GRUB, nothing
-  starts; right after it, the system does, repository and store whole. It fails once
-  the installer ends, `test:iso` 15 minutes later.
-- They answer a list by name, never number; `answers.py`, in `test:unit`, gives the same
+- `installer-workstation`, in `test:slice`, before the merge: the ISO's modules with no
+  image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
+  right after, the system does, repository and store whole. It fails 15 minutes before
+  `test:iso`. `copied.nix` leaves out the slices' tests but Go's.
+- They answer a list by its names; `answers.py`, in `test:unit`, gives the same
   answers to the real interview, with the ISO's questions and invented disks.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.

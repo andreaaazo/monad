@@ -37,7 +37,14 @@ readonly PROGRAM_NAME=${0##*/}
 readonly WAIT_SECONDS=1500
 readonly POLL_SECONDS=10
 
+readonly UP_TO_DATE='map(
+  select(.author.is_bot or .isCrossRepository or .isDraft | not)
+  | select(.mergeStateStatus | IN("BLOCKED", "CLEAN", "HAS_HOOKS", "UNSTABLE"))
+  | .number
+) | first // empty'
+
 number=''
+gh_bin=''
 
 on_error() {
   local -r status=${1}
@@ -62,6 +69,13 @@ date, and the auto-merge of GitHub does not update it. A pull request still
 open at the end gets a warning in the run, not a failure: "Update branch"
 merges it, unless its checks fail, it conflicts with main, or a person turned
 its auto-merge off and on, which then waits for a review.
+
+It gives way to a person: while a pull request of theirs, from a branch of this
+repository and no draft, is up to date with main, a merge would start its
+checks again. So NUMBER is closed, its branch deleted, and a comment names what
+got worse and says that the next run of monadOS opens the result again. A
+warning says when GitHub did not list the pull requests at the last look, or
+refused that comment.
 
 It needs GH_TOKEN, with the permission to write contents and pull requests,
 and uses the gh of the machine.
@@ -129,6 +143,21 @@ parse_arguments() {
     || usage_error "not the number of a pull request: ${number}"
 }
 
+say_why_it_closed() {
+  local -r person=${1}
+
+  local worse
+  worse=$("${gh_bin}" pr diff -- "${number}" | sed --quiet 's/^+\(.*| worse |\)$/\1/p') \
+    || worse='GitHub did not say: the run that opened it has a warning when it does.'
+
+  local body
+  body="Closed, not merged: #${person} is up to date with \`main\`, and this merge would start its checks again. The next run of monadOS compares with the history on \`main\`, and opens this result again if it still differs."
+  [[ -z ${worse} ]] || body+=$'\n\nWhat got worse:\n\n| Measure | Where | Before | After | |\n| --- | --- | --- | --- | --- |\n'${worse}
+
+  "${gh_bin}" pr comment --body "${body}" -- "${number}" \
+    || printf '::warning::Pull request %s closed to give way to #%s, and GitHub refused the comment that says so\n' "${number}" "${person}"
+}
+
 main() {
   parse_arguments "$@"
   readonly number
@@ -136,7 +165,6 @@ main() {
   [[ -n ${GH_TOKEN:-} ]] \
     || die "${EX_CONFIG}" 'GH_TOKEN is missing: only the job that proposes a result merges it'
 
-  local gh_bin
   gh_bin=$(type -P gh) || die "${EX_UNAVAILABLE}" 'gh executable not found in PATH'
   readonly gh_bin
 
@@ -147,14 +175,29 @@ main() {
   "${gh_bin}" pr merge --auto --squash -- "${number}" \
     || die "${EX_UNAVAILABLE}" "GitHub refused the auto-merge of pull request ${number}"
 
-  local state=OPEN
+  local state=OPEN person='' listed=''
   while ((SECONDS <= WAIT_SECONDS)); do
     state=$("${gh_bin}" pr view --json state --jq .state -- "${number}") || state=OPEN
     [[ ${state} == OPEN ]] || break
+    listed=yes
+    person=$("${gh_bin}" pr list --base main --limit 1000 \
+      --json author,isCrossRepository,isDraft,mergeStateStatus,number --jq "${UP_TO_DATE}") || listed=no
+    if [[ -n ${person} ]] && "${gh_bin}" pr close --delete-branch -- "${number}"; then
+      state=CLOSED
+      break
+    fi
     "${sleep_bin}" "${POLL_SECONDS}"
     "${gh_bin}" pr update-branch -- "${number}" || true
   done
-  readonly state
+  readonly state person listed
+
+  if [[ ${listed} == no ]]; then
+    printf '::warning::GitHub did not list the pull requests: %s could not give way to one of a person\n' "${number}"
+  fi
+
+  if [[ ${state} == CLOSED && -n ${person} ]]; then
+    say_why_it_closed "${person}"
+  fi
 
   if [[ ${state} == OPEN ]]; then
     printf '::warning::Pull request %s is still open: see why, since no later result replaces it\n' "${number}"
