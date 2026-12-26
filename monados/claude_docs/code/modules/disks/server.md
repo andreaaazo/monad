@@ -52,6 +52,12 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
   against `raid_disks`, and fails until each slot is taken again (trial). It starts after
   `monad-disks-return`, which puts an old disk back (`disks/return.md`).
+- On `md`, the mount of `/persist/fast` asks for that unit too (`x-systemd.requires`), not only
+  for `/dev/mapper/fast`, which stays when LUKS cannot close: with the device there, systemd
+  mounted past the guard (trial). So the two stop in order. A stop of LUKS, which systemd binds
+  to `/dev/md/fast`, now stops the mount too, with each service that needs it: a disk that dies
+  in use, a switch, `join` and `replace` do not (trial). The mount alone, stopped and started
+  with a disk out, meets no guard: LUKS is still up, as when a disk dies in use (ADR 0035).
 
 ## Open points
 

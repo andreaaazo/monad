@@ -1250,15 +1250,16 @@ def brings_an_old_disk_back(machine: QemuMachine) -> None:
     machine.fail("journalctl --boot | grep 'ordering cycle'")
 
 
-def opens_the_data_again(machine: QemuMachine) -> None:
+def opens_the_data_again(machine: QemuMachine, *, held: bool) -> None:
     out = "/dev/mapper/integrity-fast-0"
     machine.succeed(
         "systemctl stop persist-fast.mount systemd-cryptsetup@fast",
+        f"test {'' if held else '!'} -e /dev/mapper/fast",
         f"mdadm /dev/md/fast --fail {out} --remove {out}",
     )
     machine.fail(f"systemctl start {FAST}")
     machine.wait_until_succeeds(
-        "journalctl --boot --unit=systemd-cryptsetup@fast"
+        "journalctl --boot --unit=systemd-cryptsetup@fast | tail --lines=8"
         f" | grep 'holds 1 of its 2 disks.* sudo systemctl start {FAST} opens'"
     )
     machine.succeed(
@@ -1267,7 +1268,6 @@ def opens_the_data_again(machine: QemuMachine) -> None:
     )
     written(machine)
     whole(machine, "fast")
-    machine.shutdown()
 
 
 def halved(
@@ -1279,7 +1279,13 @@ def halved(
     install(installer, machine, scripts, stick)
 
     brings_an_old_disk_back(machine)
-    opens_the_data_again(machine)
+    opens_the_data_again(machine, held=False)
+    machine.succeed(
+        "systemd-run --property=Type=exec"
+        " --property=StandardInput=file:/dev/mapper/fast sleep infinity"
+    )
+    opens_the_data_again(machine, held=True)
+    machine.shutdown()
 
     run_apart(machine, "b", FIRST, writes=25)
     run_apart(machine, "a", PULLED, writes=1)

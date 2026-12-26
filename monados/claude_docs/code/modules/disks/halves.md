@@ -49,8 +49,8 @@ To see the other half, start with its disks alone. Its counter grows: from then 
 
 - `test-disks-arrays`: which legs the start names. nix-unit: the units.
 - `vm-test/halves.nix`: a disk merely old, back in both arrays; the data opened by the step that
-  `systemd-cryptsetup@fast` names; two halves, six starts, the checksum of the leg left out; a
-  leg of another array.
+  `systemd-cryptsetup@fast` names, LUKS closed or held open; two halves, six starts, the checksum
+  of the leg left out; a leg of another array.
 - `vm-test/spares.nix`, the real script and unit: a number given again, a copy cut, torn or given
   up by md, one disk grown to two, a late disk, a mute one, two halves of each array.
 - `disks-server`, `boot-server`: an old disk back alone. `disks-joined`: `replace` with `md_fast` closed.
