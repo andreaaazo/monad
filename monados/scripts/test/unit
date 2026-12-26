@@ -48,7 +48,7 @@ readonly -a BUILDS=(
   'test-disk-readable: a disk that does not read passes for a blank one'
   'test-ssh-key: a switch is let through with no key of the machine, or refused with one'
   'test-secrets-key: the check of the key of the secrets takes one key for another'
-  'test-disks-arrays: a start gives mdadm a disk with no place, which may come back with old blocks'
+  'test-disks-arrays: a start waits for a mute disk, or gives mdadm one with no place, which may come back with old blocks'
   'test-disks-cards: a server does not start from the disks of a card of this kernel'
   'test-scrub-cancel: the end of a scrub fails, or hides why it was not cancelled'
   'test-users-password: a switch is let through with no password, or refused with one'

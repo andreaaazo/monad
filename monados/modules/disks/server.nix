@@ -55,6 +55,8 @@ let
 
   program = pkgs.callPackage ./program { };
 
+  answers = pkgs.callPackage ./answers.nix { };
+
   results = "monad-disks";
 
   check = "monad-disks-md-check@";
@@ -291,7 +293,7 @@ let
         keyFileTimeout = 10;
         crypttabExtraOpts = [
           "tries=0"
-          "x-systemd.device-timeout=120"
+          "x-systemd.device-timeout=150"
         ];
       };
       enrollRecovery = false;
@@ -633,6 +635,8 @@ in
         };
 
         boot = {
+          kernelParams = [ "module.async_probe=1" ];
+
           swraid.mdadmConf = ''
             AUTO -all
             CREATE names=yes
@@ -665,24 +669,36 @@ in
                 '') members.${set}
               ) ([ "system" ] ++ lib.optional md "fast");
 
-              services.monad-arrays = {
-                description = "Start each array from the disks that ran together";
-                wantedBy = [ "initrd.target" ];
-                before = [ "initrd.target" ];
-                unitConfig.DefaultDependencies = false;
-                enableStrictShellChecks = true;
-                serviceConfig = {
-                  Type = "oneshot";
-                  RemainAfterExit = true;
-                };
-                script = import ./arrays.nix {
-                  inherit lib;
-                  disks = map (disk: {
-                    inherit (disk) device;
-                    legs = map (set: opened set disk) (setsOf disk);
-                  }) disks;
-                  fast = map (opened "fast") (members.fast or [ ]);
-                  system = map (opened "system") members.system;
+              extraBin = {
+                blockdev = lib.getExe' pkgs.util-linux "blockdev";
+                monad-disk-answers = lib.getExe answers;
+              };
+
+              services = {
+                systemd-udevd.serviceConfig.TimeoutStopSec = 5;
+
+                monad-arrays = {
+                  description = "Start each array from the disks that ran together";
+                  wantedBy = [ "initrd.target" ];
+                  before = [ "initrd.target" ];
+                  unitConfig.DefaultDependencies = false;
+                  enableStrictShellChecks = true;
+                  serviceConfig = {
+                    Type = "oneshot";
+                    RemainAfterExit = true;
+                    KillMode = "process";
+                    RuntimeDirectory = "monad-arrays";
+                    TimeoutStartSec = 120;
+                  };
+                  script = import ./arrays.nix {
+                    inherit lib;
+                    disks = map (disk: {
+                      inherit (disk) device;
+                      legs = map (set: opened set disk) (setsOf disk);
+                    }) disks;
+                    fast = map (opened "fast") (members.fast or [ ]);
+                    system = map (opened "system") members.system;
+                  };
                 };
               };
             };
@@ -724,6 +740,7 @@ in
                 serviceConfig = confined // {
                   ExecStart = "${lib.getExe' program "monad-disks"} return-disks";
                   RemainAfterExit = true;
+                  KillMode = "process";
                   TimeoutStartSec = 50;
                   TimeoutStopSec = 10;
                   DeviceAllow = [

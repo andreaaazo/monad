@@ -18,11 +18,11 @@ increment: with two disks, nothing is written over.
 - `AUTO -all` in `mdadm.conf`: udev's `mdadm --incremental` takes no leg, in either stage. It
   joined two halves (trial). Legs named on the command line skip it (`Assemble.c:311`).
 - `monad-arrays` (`arrays.nix`), in the initrd, waits 60 seconds at most for every declared
-  leg; after 5 the screen names the disks it waits for. It names to mdadm only the legs whose
+  leg to open, and 90 in all for its answer (`mute.md`). It names to mdadm only the legs whose
   own superblock gives them a place (ADR 0124). mdadm takes the one with the highest counter,
   leaves out, unwritten, each one that this one does not count or reports as failed
   (`Assemble.c:1662`): the same half starts (trial), until the other one runs alone again.
-  - `--run`: the system starts reduced. systemd gives it 120 seconds.
+  - `--run`: the system starts reduced.
   - A leg of another array, or from before a `--grow`, makes mdadm refuse them all: then each
     leg alone, until one runs.
   - `Before=initrd.target`, or the switch to stage 2 could cut the second array.
@@ -57,10 +57,7 @@ To see the other half, start with its disks alone. Its counter grows: from then 
 
 ## Open points
 
-- **An open leg that gives no answer stops every start, on whole mirrors too. No server goes into
-  use before this ends, nor before increment 4** (the manager session, delegated by the user).
-  Mute as the kernel reads its partitions, a disk keeps the good ones closed too (VM). ADR 0133
-  ends both, once it ships.
+- **No server goes into use before increment 4** (the manager session, delegated by the user).
 - Until increment 4 mdadm picks the half, by a counter with no order between halves: it may lack
   the version GRUB loaded, and then the start stops (inferred).
 - With three or more disks, spares counted, two halves whose counters differ by one at most join,

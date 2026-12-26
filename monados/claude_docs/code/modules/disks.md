@@ -14,6 +14,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/format.md`: how disko makes it;
 - `claude_docs/code/modules/disks/program.md`: `monad-disks`, which reads, checks and replaces its disks;
 - `claude_docs/code/modules/disks/halves.md`: its disks when they did not all run together;
+- `claude_docs/code/modules/disks/mute.md`: a disk that opens and gives no answer;
 - `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs.
@@ -29,6 +30,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `shared.nix` | what the layouts share; as the two above and `system.nix`, values, not modules |
 | `virtual.nix` | the layout of the cloud: `claude_docs/code/roles/cloud.md` |
 | `readable.nix`, `readable-test.nix` | `disks/unread.md` |
+| `answers.nix` | `disks/mute.md` |
 | `cancel.nix`, `cancel-test.nix` | the end of a scrub, in Bash: that of nixpkgs brings Python, 138 MiB |
 | `server.nix`, `arrays.nix` | `disks/server.md`: the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab, `layout.json`, the monthly scrubs and checks |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
@@ -101,7 +103,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - VM tests, two in `pieces`: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare, one unread; `grown.nix`: a third, replaced, each
   cut; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
-  `halves.nix`, `spares.nix`. How they fill a btrfs, and what timing would decide there: `disks/room.md`.
+  `halves.nix`, `spares.nix`, `mute.nix`. How they fill a btrfs, and what timing would decide there: `disks/room.md`.
 
 ## Benchmark
 

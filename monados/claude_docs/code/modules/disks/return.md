@@ -45,8 +45,8 @@ Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Man
 
 ## What the start does
 
-- `return-disks` adds back each leg that the rule lets in, and waits 5 seconds for its place: then
-  `systemd-cryptsetup@fast`, ordered after it, opens the data. It names one with no place yet, as when md copies
+- `return-disks` asks each disk (`mute.md`), adds back each leg the rule lets in, and waits 5 seconds for its place:
+  then `systemd-cryptsetup@fast`, ordered after it, opens the data. It names one with no place yet, as when md copies
   another: the data stay closed until a person mounts them.
 - The journal names one that stays out, and why; `status` exits 1. The unit fails only when a read or mdadm does,
   and says how to update meanwhile: `nh` writes nothing with a unit failed. A disk that had a place, maybe a half,

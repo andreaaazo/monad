@@ -46,7 +46,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `md_fast`; `PROGRAM` is `logger` by its store path, as mdmonitor uses `execl`.
 - Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
   `systemd-integritysetup` and its generator.
-- A disk missing, `md_system` starts reduced after 60 s; the data stay unmounted (ADR
+- A disk missing, `md_system` starts reduced after 60 s, or 90 when it is mute (`disks/mute.md`); the data stay unmounted (ADR
   0035): `md_fast` does not start, and btrfs does not mount reduced.
 - That is not enough: md starts `md_fast` reduced after a disk that died running.
   `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
