@@ -34,7 +34,10 @@ const (
 	out2       = "integrity-system-2 stays out of md_system, as it is: "
 	raw        = "read | dd if=/dev/mapper/integrity-"
 	returnLast = "mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-3"
-	slower     = "2 && echo writemostly | sudo tee /sys/block/md_system/md/" +
+	silent     = " is not in its array, for its disk gave no answer at the last start: " +
+		"run sudo systemctl restart monad-disks-return.service; if it stays out, sudo " +
+		"journalctl --unit=monad-disks-return.service says why"
+	slower = "2 && echo writemostly | sudo tee /sys/block/md_system/md/" +
 		"dev-$(basename $(realpath /dev/mapper/integrity-system-2))/state"
 	strayed = " is not in its array: run sudo systemctl restart monad-disks-return.service; " +
 		"if it stays out, sudo journalctl --unit=monad-disks-return.service says why\n"
@@ -51,6 +54,8 @@ Internal Bitmap : 8 sectors from superblock
            State : OK
           Bitmap : 63 bits (chunks), 63 dirty (100.0%)
 `
+	changing = "; if it gives none again, take it out and put a new one in its place: " +
+		"monad-disks --help says how\n"
 	copiedBits = "63 bits (chunks), 1 dirty (1.6%)"
 	fullBits   = "63 bits (chunks), 63 dirty (100.0%)"
 	fullState  = "Array State : AA ("

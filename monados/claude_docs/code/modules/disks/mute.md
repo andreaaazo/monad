@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # A disk that gives no answer
 
 A server starts from its good disks when another one opens and then never answers (ADR 0133).
-Design: `claude_docs/reports/designs/2026-12-26-a-disk-that-gives-no-answer.md`, its increment 1.
+Design: `claude_docs/reports/designs/2026-12-26-a-disk-that-gives-no-answer.md`, its increments 1 and 2.
 
 ## How it works
 
@@ -19,12 +19,16 @@ Design: `claude_docs/reports/designs/2026-12-26-a-disk-that-gives-no-answer.md`,
 - **The disk fails, not the leg.** With one open leg silent, all its legs stay out, unless no other disk holds the
   array: the start then uses what answers, and the screen says to leave the disk in. A leg that does not open in 60
   seconds is missing alone.
-- The start (`arrays.nix`) asks every leg at once, for 90 seconds from the start of the unit, the 60 for a leg to open
+- The start (`arrays.nix`) asks every leg at once, for 90 seconds from the start of the unit, the 60 to open a leg
   included. After 5 the screen names the disks it waits for; once it has chosen, each silent one, and the step.
-- The step, `sudo systemctl restart monad-disks-return.service`, asks every leg of the disk again, 15 seconds each,
-  after which the question ends, and adds it back by the rule of `return.md`. A restart of the server does not end
-  while the disk is mute.
-- With no disk that holds the system, the screen says so, and the server restarts by itself until one answers.
+- The step, `sudo systemctl restart monad-disks-return.service`, asks every leg of the disk again, 15 seconds each at
+  most, and adds it back by the rule of `return.md`. A restart of the server does not end while the disk is mute.
+- `monad-disks status` names each leg of a silent disk out of a running array, with the reason and the step. The unit
+  leaves the names in `/run/monad-disks-silent`, until a restart, each `out` or `used`. Only for one left out, and
+  still silent, it says to put a new disk in: one in use may hold the only copy.
+- Once a disk left out is back in the system, the status asks for the restart that starts the fast array; never before.
+  For one in use it never asks: without root nothing says whether it answers again.
+- With no disk that holds the system, the screen says so, and the server restarts until one answers.
 
 ## The limits
 
@@ -41,12 +45,16 @@ Design: `claude_docs/reports/designs/2026-12-26-a-disk-that-gives-no-answer.md`,
 
 - `module.async_probe=1` leaves the order of disks and cards to chance: a test names a disk by its serial, and a card
   with `virtualisation.interfaces`, by its MAC address (`tests/nodes.nix`).
-- `test-disks-arrays`: what is asked, for how long, which disks stay out, each line of the screen.
-- `return_test.go`: a disk with one silent leg stays out whole. nix-unit: the units and the kernel's line.
+- `test-disks-arrays`: what is asked, for how long, which disks stay out, each line of the screen, the names for the
+  status.
+- `return_test.go`: a disk with one silent leg stays out whole. `main_test.go`: what the status says of one. nix-unit:
+  the units and the kernel's line.
 - `disks-mute`: a disk mute once open, from its first read, to writes alone, nothing written on it; the step brings it
   back; one asleep for 70 seconds stays in. `MUTE` is a count of bytes, past what the opening reads (14 MiB, both
-  legs) and before the last question (48): so the speed of the machine does not move the silence. One more question,
-  or another layout, moves it: read `query-blockstats` again.
+  legs) and before the last question (48), so the machine's speed does not move it. One more question, or another
+  layout, does: read `query-blockstats` again.
+- In the test servers a start partition has 30 seconds to appear (`server-nodes.nix`), 90 on a real one: a
+  sound one took 1.5 to over 10 at load 35 (tried), and a deploy to a blank disk waits them all.
 
 ## Open points
 

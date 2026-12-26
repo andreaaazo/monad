@@ -1116,6 +1116,7 @@ in
               system
               ;
             screen = "/dev/kmsg";
+            silent = "/run/monad-disks-silent";
           };
           wantedBy = [ "initrd.target" ];
           before = [ "initrd.target" ];
