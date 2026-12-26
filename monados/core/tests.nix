@@ -67,6 +67,13 @@ let
         (machine { host = cloudHost { }; })
       ];
 
+  quick = machine {
+    host = serverHost { };
+    person = keyed;
+    settings.disko.devices.mdadm.system.content =
+      import ../modules/disks/vm-test/quick-keys.nix;
+  };
+
   rulesOf = config: lib.splitString "\n" config.services.udev.extraRules;
 
   rulesFor = letter: serial: link: [
@@ -150,31 +157,57 @@ in
           ).success
         )
         {
+          crowded.extraFormatArgs = [ "-qvi 1" ];
+          equals.extraFormatArgs = [ "--iter-time=1" ];
           grouped.extraFormatArgs = [ "-qi 1" ];
           hook.postCreateHook = "sed -i s/a/b/ file";
           joined.extraFormatArgs = [ "-i1" ];
           label.extraFormatArgs = [ "--label monad" ];
           long.extraFormatArgs = [ "--iter-time 1" ];
           pbkdf.extraFormatArgs = [ "--pbkdf pbkdf2" ];
+          rounds.extraFormatArgs = [ "--pbkdf-force-iterations 1000" ];
         };
     expected = {
+      crowded = false;
+      equals = false;
       grouped = false;
       hook = true;
       joined = false;
       label = true;
       long = false;
       pbkdf = false;
+      rounds = false;
     };
   };
 
-  testRefusesTheQuickKeysOfTheTests = {
-    expr =
-      (machine {
-        host = serverHost { };
-        settings.disko.devices.mdadm.system.content =
-          import ../modules/disks/vm-test/quick-keys.nix;
-      }).config.disko.devices._create;
+  testBuildsNoMachineWithTheQuickKeysOfTheTests = {
+    expr = quick.config.system.build.toplevel.drvPath;
     expectedError.msg = "its key is quick to guess";
+  };
+
+  testLeavesAQuickKeyOnlyTheScriptsThatFormatNothing = {
+    expr = lib.attrNames (
+      lib.filterAttrs (_: script: (builtins.tryEval script.drvPath).success) (
+        quick.config.disko.devices._scripts { inherit (quick) pkgs; }
+      )
+    );
+    expected = [
+      "destroy"
+      "destroyNoDeps"
+      "destroyScript"
+      "destroyScriptNoDeps"
+      "mount"
+      "mountNoDeps"
+      "mountScript"
+      "mountScriptNoDeps"
+      "unmount"
+      "unmountNoDeps"
+    ];
+  };
+
+  testReadsTheDisksWithoutTheScriptThatFormatsThem = {
+    expr = lib.attrNames quick.config.disko.devices.mdadm;
+    expected = [ "system" ];
   };
 
   testInstallsTheVmOnEveryDiskAndGivesEachItsSerial = {
