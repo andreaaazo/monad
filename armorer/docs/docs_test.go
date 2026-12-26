@@ -1,0 +1,307 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:godoclint,maintidx // Test names are the executable specification.
+package docs
+
+import (
+	"encoding/json/v2"
+	"maps"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+	"github.com/andreaaazo/monad/armorer/internal/oklch"
+)
+
+const (
+	colorPage = "colour.md"
+	folder    = "docs"
+	listName  = "../tokens/generated/roles.md"
+)
+
+func TestTheReadmeLeadsToEachPage(t *testing.T) {
+	t.Parallel()
+
+	readme := read(t, "../README.md")
+
+	for name := range pages(t) {
+		if link := "](" + path.Join(folder, name) + ")"; !strings.Contains(readme, link) {
+			t.Errorf("README.md does not lead to %s", name)
+		}
+	}
+}
+
+func TestPagesLinkToWhatIsThere(t *testing.T) {
+	t.Parallel()
+
+	for name, page := range pages(t) {
+		links := link().FindAllStringSubmatch(page, -1)
+		if len(links) == 0 {
+			t.Errorf("%s leads nowhere", name)
+		}
+
+		for _, found := range links {
+			follow(t, name, found[2])
+			showsItsTarget(t, name, found[1], found[2])
+		}
+
+		if rest := link().ReplaceAllString(page, ""); strings.ContainsAny(rest, "[]") {
+			t.Errorf("%s has a link that is no [words](path)", name)
+		}
+	}
+}
+
+func TestPagesNameTokensThatAreThere(t *testing.T) {
+	t.Parallel()
+
+	paths := pathsOf(t)
+
+	for name, page := range pages(t) {
+		named := namesIn(link().ReplaceAllString(page, ""))
+		if len(named) == 0 {
+			t.Errorf("%s names no token", name)
+		}
+
+		for _, token := range named {
+			if !paths[strings.TrimSuffix(token, ".")] {
+				t.Errorf("%s names %s, which is no token", name, token)
+			}
+		}
+	}
+}
+
+func TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo(t *testing.T) {
+	t.Parallel()
+
+	got := make(map[string]string)
+
+	for _, row := range regexp.MustCompile(`(?m)^\| ([A-Z][a-z]+ [A-Z][a-z]+)[^|]*\|([^|]*)\|`).
+		FindAllStringSubmatch(pages(t)[colorPage], -1) {
+		stands := strings.Replace(row[2], ", inside `color.mark.ring`", "", 1)
+		got[row[1]] = strings.Join(namesIn(stands), " ")
+	}
+
+	want := map[string]string{
+		"Signal Violet":   rolesIn(t, "primitive.brand.primary"),
+		"Flux Blue":       rolesIn(t, "primitive.brand.secondary"),
+		"Resonance Ember": rolesIn(t, "primitive.brand.accent"),
+	}
+	if !maps.Equal(got, want) {
+		t.Errorf("%s puts the colors of the brand in %q, the roles in %q", colorPage, got, want)
+	}
+}
+
+func TestThePageOfColorGivesTheLeastContrast(t *testing.T) {
+	t.Parallel()
+
+	pairs := new(struct {
+		Nontext float64 `json:"nontext"`
+	})
+
+	err := json.Unmarshal([]byte(read(t, "../tokens/contrast.json")), pairs)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	said := regexp.MustCompile(`Lc ([0-9.]+)`).FindAllStringSubmatch(pages(t)[colorPage], -1)
+	want := strconv.FormatFloat(pairs.Nontext, 'f', -1, 64)
+
+	if len(said) != 1 || said[0][1] != want {
+		t.Errorf("%s gives the least contrasts %q, want %s", colorPage, said, want)
+	}
+}
+
+func TestTheListOfTheRolesHoldsEachLookOfAScreen(t *testing.T) {
+	t.Parallel()
+
+	rows, shown := rowsOf(pages(t)[listName]), make(map[string]bool)
+
+	for _, permutation := range permutations(t) {
+		for name, look := range looksIn(permutation) {
+			shown[name] = true
+
+			row := rows[name]
+			if !strings.Contains(row[0], look[0]) || row[columnOf(permutation.Input)] != look[1] {
+				t.Errorf("the list has %q for %s, not %q", row, name, look)
+			}
+		}
+	}
+
+	if len(shown) != len(rows) {
+		t.Errorf("the list has %d roles, the tokens %d", len(rows), len(shown))
+	}
+}
+
+func columnOf(input dtcg.Input) int {
+	if input["context"] == "brand" {
+		return 3
+	}
+
+	return map[string]int{"light": 1, "dark": 2}[input["theme"]]
+}
+
+func follow(t *testing.T, name, link string) {
+	t.Helper()
+
+	file, heading, hasHeading := strings.Cut(link, "#")
+	target := path.Join(path.Dir(name), file)
+
+	if file == "" {
+		target = name
+	}
+
+	_, err := os.Stat(target)
+	if err != nil {
+		t.Errorf("%s: %v", name, err)
+
+		return
+	}
+
+	words := "# " + strings.ReplaceAll(heading, "-", " ") + "\n"
+	if hasHeading && !strings.Contains(strings.ToLower(read(t, target)), words) {
+		t.Errorf("%s links to %s, which has no such heading", name, link)
+	}
+}
+
+func showsItsTarget(t *testing.T, name, words, address string) {
+	t.Helper()
+
+	shown, isPath := strings.CutPrefix(words, "`")
+	target := path.Join(folder, path.Dir(name), address)
+
+	if isPath && path.Clean(strings.TrimSuffix(shown, "`")) != target {
+		t.Errorf("%s shows %s and links to %s", name, words, target)
+	}
+}
+
+func link() *regexp.Regexp {
+	return regexp.MustCompile(`\[([^]]*)\]\(([^)]*)\)`)
+}
+
+func looksIn(permutation dtcg.Permutation) map[string][2]string {
+	looks := make(map[string][2]string)
+
+	if permutation.Input["medium"] == "sheet" {
+		return looks
+	}
+
+	for _, token := range permutation.Tokens {
+		color, isColor := token.Value.(dtcg.Color)
+		if isColor && strings.HasPrefix(token.Path, "color.") {
+			shown, _ := oklch.ToRGB(color)
+			name := strings.TrimSuffix(token.Path, ".$root")
+			looks[name] = [2]string{token.Description, "`" + shown.Hex() + "`"}
+		}
+	}
+
+	return looks
+}
+
+func namesIn(text string) []string {
+	codes := regexp.MustCompile("`[^`]*`").FindAllString(text, -1)
+	names := make([]string, 0, len(codes))
+
+	for _, code := range codes {
+		names = append(names, regexp.MustCompile(`[^\s/,"`+"`"+`]*\.[^\s/,"`+"`"+`]*`).
+			FindAllString(code, -1)...)
+	}
+
+	return names
+}
+
+func pages(t *testing.T) map[string]string {
+	t.Helper()
+
+	names, err := filepath.Glob("*.md")
+	if err != nil || len(names) == 0 {
+		t.Fatalf("no page: %v", err)
+	}
+
+	found := make(map[string]string)
+	for _, name := range append(names, listName) {
+		found[name] = read(t, name)
+	}
+
+	return found
+}
+
+func pathsOf(t *testing.T) map[string]bool {
+	t.Helper()
+
+	paths := make(map[string]bool)
+
+	for _, permutation := range permutations(t) {
+		for _, token := range permutation.Tokens {
+			names := strings.Split(token.Path, ".")
+			for last := range names {
+				paths[strings.Join(names[:last+1], ".")] = true
+			}
+		}
+	}
+
+	return paths
+}
+
+func permutations(t *testing.T) []dtcg.Permutation {
+	t.Helper()
+
+	document, err := dtcg.Load("../tokens", "armorer.resolver.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	all, err := document.Permutations()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return all
+}
+
+func read(t *testing.T, name string) string {
+	t.Helper()
+
+	content, err := os.ReadFile(filepath.Clean(name))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return string(content)
+}
+
+func rolesIn(t *testing.T, brand string) string {
+	t.Helper()
+
+	roles := make([]string, 0, 1)
+
+	for _, permutation := range permutations(t) {
+		for _, token := range permutation.Tokens {
+			if token.Alias == brand && !slices.Contains(roles, token.Path) {
+				roles = append(roles, token.Path)
+			}
+		}
+	}
+
+	return strings.Join(roles, " ")
+}
+
+func rowsOf(page string) map[string][4]string {
+	rows := make(map[string][4]string)
+
+	cells := strings.Repeat(` \| (.*)`, 4)
+
+	for _, row := range regexp.MustCompile("(?m)^\\| `([^`]+)`"+cells+` \|$`).
+		FindAllStringSubmatch(page, -1) {
+		rows[row[1]] = [4]string(row[2:])
+	}
+
+	return rows
+}
