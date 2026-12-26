@@ -63,13 +63,13 @@ Three speeds, so each new test has its place (the user decided):
   run (ADR 0073). A fault of these steps holds `stable` back, as one of the measure does.
 - Propose has a branch for each commit, `benchmarks/<name>-<commit>`: on one for each
   benchmark, the next result would replace one still open. One that cannot merge waits for
-  the owner, by `../CONTRIBUTING.md`, "A Result That Cannot Merge".
-- While it waits, the next run is compared without it: it may open one in conflict with it,
-  or none, which the first run after it merges opens.
-- So `../scripts/ci/auto-merge` updates it for 25 minutes; then nobody does. The gate and
-  the next run wait too, even for a red one.
-- Rejected: the next run takes up one left open: 60 lines and a token in each Propose, when
-  this leaves none (replayed).
+  the owner (`../CONTRIBUTING.md`).
+- While it waits, the next run is compared without it: it may open one in conflict, or
+  none, which the first run after it merges opens.
+- So `../scripts/ci/auto-merge` updates it for 25 minutes; the gate and the next run
+  wait too, even for a red one.
+- It closes the result while a pull request of a person is up to date (ADR 0154): the next
+  run opens it again if it still differs. Its line is lost: 8 of the last 11.
 - When `main` moves again before Propose, `history:check` turns the pull request red.
 - `monadOS Gate` is green only when all the others are (the user decided): one name says
   that a commit can be published (`claude_docs/topics/ci.md`, "The gates"). It stops no
@@ -103,15 +103,15 @@ Three speeds, so each new test has its place (the user decided):
 - Rejected: the jobs of the release inside monadOS; `release-please` or
   `semantic-release`, for a program others depend on.
 - It runs on Sunday at 20:17 and on Monday at 08:17, Europe/Zurich, and by hand: the
-  schedule of GitHub drops runs. Monday chooses as Sunday does, and does nothing when
-  `stable` is already on the last green commit.
+  schedule of GitHub drops runs. Monday chooses as Sunday does.
 - Choose, only on `main` of `andreaaazo/monad`, runs `scripts/release/choose`: the last
-  commit of `main` green in both CI and monadOS, among their last 50 runs of a push.
+  commit of `main` green in both CI and monadOS, whose `Speed judged` passed (ADR 0153),
+  among their last 50 runs of a push.
 - Only of a push: `--branch main` also takes the pull request of a fork whose branch is
   `main` (trial), and nothing after `choose` would stop its release.
 - A commit that is red, still runs or was not tested does not keep back the one before.
-  When `stable` is already there, Publish is skipped; when no commit is green, Choose
-  fails.
+  When `stable` is already there, Publish is skipped; when no commit is green, or each one
+  after `stable` waits for its speed to be judged, Choose fails: known within a week.
 - monadOS Release Token (`../.github/workflows/monados-release-token.yml`) takes the token
   of `monad-release` after each merge into `main` that changes `monados-release.yml` or
   itself, and publishes nothing: its one step is the one of Publish, but for its `id`.

@@ -11,18 +11,21 @@ review reads it. How the rest is held: `.ai-docs/code/tokens/tests.md`.
 
 ## Why
 
-**Words get no test of their own:** a copy of a text turns red at each rewording, right or wrong, and
-says nothing of its meaning (the session `manager-sessioni-claude` decided on 2026-12-25, delegated by
-the user). A test holds the names, the values, the lists, the links and the selectors that a sentence
-takes from the data or the code. Six tests that compare whole sentences of `README.md`, of the schema
-of the views or of the resolver document are from before, and stay, since each is the only one to see a
-sentence of its own turned round: `TestReadmeTellsAProgramWhatTheFileCannot`,
-`TestReadmeOfPaperSaysWhatTheViewsSendTo`, `TestReadersOfTheTokensAreToldTheThemeOfASheet`,
-`TestReadersOfTheViewsAreToldEachChoice`, `TestViewsSchemaSaysHowAViewIsFound` and
-`TestViewsSchemaSaysWhatAColorHolds`.
+**Words get no test of their own:** a copy of a text turns red at each rewording, right or wrong,
+and says nothing of its meaning (the session `manager-sessioni-claude` decided on 2026-12-25,
+delegated by the user). A test holds the names, the values, the lists, the links and the selectors
+that a sentence takes from the data or the code. Six tests that compare whole sentences of
+`README.md`, of `docs/program.md`, of the schema of the views or of the resolver document are from
+before, and stay, since each is the only one to see a sentence of its own turned round:
+`TestThePageOfAProgramTellsWhatTheFileCannot`, `TestReadmeOfPaperSaysWhatTheViewsSendTo`,
+`TestReadersOfTheTokensAreToldTheThemeOfASheet`, `TestReadersOfTheViewsAreToldEachChoice`,
+`TestViewsSchemaSaysHowAViewIsFound` and `TestViewsSchemaSaysWhatAColorHolds`.
 
 ## The list
 
+- **"Choose the view" of `README.md`,** the sentences beside its table, but for the one on Brand. Until
+  2026-12-25 they stood in the section on the views, which a test read whole: a sentence more failed
+  there, and passes now. The rows of the table are held both ways.
 - **The colours:**
   - the meaning of a role changed in both themes: a test only asks the same words in light and in
     dark;
@@ -35,7 +38,7 @@ sentence of its own turned round: `TestReadmeTellsAProgramWhatTheFileCannot`,
   and what `README.md` says of them: where the node and the line stand, and the two sums.
 - **The space:** what each token and its groups say it is for, which of two edges a description names,
   the words of its set and of `media` in the schema, and in `README.md` what each property is for, that
-  a slide takes the distances of a window and its PDF those of A4, that a page never changes the text
+  a slide in a web page is still a slide and takes its own distances, that a page never changes the text
   size of `html`, that a query on a width asks for `screen`, that the margin of paper is on `@page`
   alone, and how far a value of a product reaches, on `:root` and on a context.
 - **A drawn result:** the words of its measures, and in `README.md` what each property is for, the
@@ -74,12 +77,13 @@ sentence of its own turned round: `TestReadmeTellsAProgramWhatTheFileCannot`,
     button the grey of the system in forced colours;
   - the advice in "Colours in a web page", and in the lists beside its rules, but for each name, value,
     link and selector in it: that nothing goes inside a Brand section, that a theme is never chosen with
-    `color-scheme`, that a ring of focus is never taken away;
+    `color-scheme`;
   - of paper, beside what the tests read: that a PDF is a print; that a state colour of a product prints
     as it was set, and wants `light-dark()`, both true in the browser test; what a part sets, its
     `color`, its ink and its four states, and for which medium; that the lines of a PDF go in the
     document of the slides alone, and are copied again when one changes;
   - in its first lines, which groups `tokens/` holds and which of them each generated file has.
+- **The pages of `docs/`:** `.ai-docs/code/docs.md`.
 - **The other texts:**
   - what `CHANGELOG.md` says of `medium`, but for where `narrow` starts, which a test holds to
     `window.wide`; and its sentences around the names, as the one that says the style sheet and the

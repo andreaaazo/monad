@@ -1,0 +1,223 @@
+internal/roles/roles.go:12 | longer text | "errors" | does not build
+internal/roles/roles.go:12 | shorter text | "errors" | does not build
+internal/roles/roles.go:13 | longer text | "fmt" | does not build
+internal/roles/roles.go:13 | shorter text | "fmt" | does not build
+internal/roles/roles.go:14 | longer text | "maps" | does not build
+internal/roles/roles.go:14 | shorter text | "maps" | does not build
+internal/roles/roles.go:15 | longer text | "slices" | does not build
+internal/roles/roles.go:15 | shorter text | "slices" | does not build
+internal/roles/roles.go:16 | longer text | "strings" | does not build
+internal/roles/roles.go:16 | shorter text | "strings" | does not build
+internal/roles/roles.go:23 | longer text | betweenCells = " | " | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:23 | shorter text | betweenCells = " | " | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:23 | no line | betweenCells = " | " | does not build
+internal/roles/roles.go:24 | longer text | ofName       = "%s: %w" | seen: TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:24 | shorter text | ofName       = "%s: %w" | does not build
+internal/roles/roles.go:29 | longer text | ErrColor = errors.New("a value that is no color") | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:29 | shorter text | ErrColor = errors.New("a value that is no color") | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:29 | no line | ErrColor = errors.New("a value that is no color") | does not build
+internal/roles/roles.go:31 | longer text | ErrGamut = errors.New("color outside sRGB") | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:31 | shorter text | ErrGamut = errors.New("color outside sRGB") | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:31 | no line | ErrGamut = errors.New("color outside sRGB") | does not build
+internal/roles/roles.go:33 | longer text | ErrRoles = errors.New("other roles than the first column") | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:33 | shorter text | ErrRoles = errors.New("other roles than the first column") | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:33 | no line | ErrRoles = errors.New("other roles than the first column") | does not build
+internal/roles/roles.go:35 | longer text | ErrView = errors.New("not one view") | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:35 | shorter text | ErrView = errors.New("not one view") | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:35 | no line | ErrView = errors.New("not one view") | does not build
+internal/roles/roles.go:38 | longer text | ErrWords = errors.New("no words that a row can hold") | seen: TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:38 | shorter text | ErrWords = errors.New("no words that a row can hold") | seen: TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:38 | no line | ErrWords = errors.New("no words that a row can hold") | does not build
+internal/roles/roles.go:58 | number +1 | names := make([]string, 0, len(page.Columns)) | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:58 | number -1 | names := make([]string, 0, len(page.Columns)) | does not build
+internal/roles/roles.go:59 | number +1 | views := make([][]dtcg.Token, 0, len(page.Columns)) | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:59 | number -1 | views := make([][]dtcg.Token, 0, len(page.Columns)) | does not build
+internal/roles/roles.go:63 | != to == | if err != nil { | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:64 | no line | return nil, err | seen: TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:69 | number +1 | if !slices.Equal(pathsOf(views[0]), pathsOf(tokens)) { | seen: TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:69 | number -1 | if !slices.Equal(pathsOf(views[0]), pathsOf(tokens)) { | does not build
+internal/roles/roles.go:69 | ! to nothing | if !slices.Equal(pathsOf(views[0]), pathsOf(tokens)) { | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:70 | no line | return nil, fmt.Errorf(ofName, column.Name, ErrRoles) | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:74 | longer text | head := "| Role | What it is for | " + strings.Join(names, betweenCells) + " |\n" + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:74 | shorter text | head := "| Role | What it is for | " + strings.Join(names, betweenCells) + " |\n" + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:74 | longer text | head := "| Role | What it is for | " + strings.Join(names, betweenCells) + " |\n" + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:74 | shorter text | head := "| Role | What it is for | " + strings.Join(names, betweenCells) + " |\n" + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:75 | longer text | "| --- | --- |" + strings.Repeat(" --- |", len(names)) + "\n" | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:75 | shorter text | "| --- | --- |" + strings.Repeat(" --- |", len(names)) + "\n" | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:75 | longer text | "| --- | --- |" + strings.Repeat(" --- |", len(names)) + "\n" | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:75 | shorter text | "| --- | --- |" + strings.Repeat(" --- |", len(names)) + "\n" | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:75 | longer text | "| --- | --- |" + strings.Repeat(" --- |", len(names)) + "\n" | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:75 | shorter text | "| --- | --- |" + strings.Repeat(" --- |", len(names)) + "\n" | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:77 | longer text | last := "" | NOT SEEN
+internal/roles/roles.go:79 | number +1 | for index, path := range pathsOf(views[0]) { | NOT SEEN
+internal/roles/roles.go:79 | number -1 | for index, path := range pathsOf(views[0]) { | does not build
+internal/roles/roles.go:80 | longer text | name := strings.TrimSuffix(path, ".$root") | seen: TestGeneratedFilesAreInLine, TestWriteGivesTheWholePage, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:80 | shorter text | name := strings.TrimSuffix(path, ".$root") | seen: TestGeneratedFilesAreInLine, TestWriteGivesTheWholePage, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:82 | != to == | if group := groupOf(name); group != last { | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:83 | longer text | text = append(text, "\n## `"+group+"`\n\n"+head...) | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:83 | shorter text | text = append(text, "\n## `"+group+"`\n\n"+head...) | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:83 | longer text | text = append(text, "\n## `"+group+"`\n\n"+head...) | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:83 | shorter text | text = append(text, "\n## `"+group+"`\n\n"+head...) | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:83 | no line | text = append(text, "\n## `"+group+"`\n\n"+head...) | does not build
+internal/roles/roles.go:84 | no line | last = group | seen: TestGeneratedFilesAreInLine, TestWriteGivesTheWholePage
+internal/roles/roles.go:88 | != to == | if err != nil { | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:89 | no line | return nil, err | seen: TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:92 | no line | text = append(text, row...) | does not build
+internal/roles/roles.go:99 | number +1 | colors := make([]string, 0, len(views)) | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:99 | number -1 | colors := make([]string, 0, len(views)) | does not build
+internal/roles/roles.go:100 | number +1 | words := make([]string, 0, len(views)) | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:100 | number -1 | words := make([]string, 0, len(views)) | does not build
+internal/roles/roles.go:103 | longer text | token, place := &tokens[index], name+" in "+page.Columns[at].Name | seen: TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:103 | shorter text | token, place := &tokens[index], name+" in "+page.Columns[at].Name | seen: TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:105 | longer text | if strings.TrimSpace(token.Description) == "" || | seen: TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:105 | == to != | if strings.TrimSpace(token.Description) == "" || | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:105 | || to && | if strings.TrimSpace(token.Description) == "" || | seen: TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:106 | longer text | strings.ContainsAny(token.Description, "|<\r\n") || | seen: TestGeneratedFilesAreInLine
+internal/roles/roles.go:106 | shorter text | strings.ContainsAny(token.Description, "|<\r\n") || | seen: TestWriteRefusesTheSignsThatBreakItsTable
+internal/roles/roles.go:106 | || to && | strings.ContainsAny(token.Description, "|<\r\n") || | seen: TestWriteRefusesTheSignsThatBreakItsTable
+internal/roles/roles.go:107 | longer text | strings.ContainsAny(name, "|`\r\n") { | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+internal/roles/roles.go:107 | shorter text | strings.ContainsAny(name, "|`\r\n") { | seen: TestWriteRefusesTheSignsThatBreakItsTable
+internal/roles/roles.go:108 | longer text | return "", fmt.Errorf(ofName, place, ErrWords) | NOT SEEN
+internal/roles/roles.go:108 | no line | return "", fmt.Errorf(ofName, place, ErrWords) | seen: TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:112 | ! to nothing | if !isColor { | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:113 | longer text | return "", fmt.Errorf("%s holds %w", place, ErrColor) | NOT SEEN
+internal/roles/roles.go:113 | longer text | return "", fmt.Errorf("%s holds %w", place, ErrColor) | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:113 | shorter text | return "", fmt.Errorf("%s holds %w", place, ErrColor) | does not build
+internal/roles/roles.go:113 | no line | return "", fmt.Errorf("%s holds %w", place, ErrColor) | seen: TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:117 | ! to nothing | if !held { | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:118 | longer text | return "", fmt.Errorf(ofName, place, ErrGamut) | NOT SEEN
+internal/roles/roles.go:118 | no line | return "", fmt.Errorf(ofName, place, ErrGamut) | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:121 | longer text | colors = append(colors, "`"+shown.Hex()+"`") | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:121 | shorter text | colors = append(colors, "`"+shown.Hex()+"`") | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:121 | longer text | colors = append(colors, "`"+shown.Hex()+"`") | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:121 | shorter text | colors = append(colors, "`"+shown.Hex()+"`") | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:121 | no line | colors = append(colors, "`"+shown.Hex()+"`") | does not build
+internal/roles/roles.go:123 | ! to nothing | if !slices.Contains(words, token.Description) { | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:124 | no line | words = append(words, token.Description) | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:128 | longer text | return "| `" + name + "` | " + strings.Join(words, " ") + betweenCells + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:128 | shorter text | return "| `" + name + "` | " + strings.Join(words, " ") + betweenCells + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:128 | longer text | return "| `" + name + "` | " + strings.Join(words, " ") + betweenCells + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:128 | shorter text | return "| `" + name + "` | " + strings.Join(words, " ") + betweenCells + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:128 | longer text | return "| `" + name + "` | " + strings.Join(words, " ") + betweenCells + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:128 | shorter text | return "| `" + name + "` | " + strings.Join(words, " ") + betweenCells + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:129 | longer text | strings.Join(colors, betweenCells) + " |\n", nil | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:129 | shorter text | strings.Join(colors, betweenCells) + " |\n", nil | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:133 | number +1 | found := make([][]dtcg.Token, 0, 1) | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:133 | number -1 | found := make([][]dtcg.Token, 0, 1) | does not build
+internal/roles/roles.go:133 | number +1 | found := make([][]dtcg.Token, 0, 1) | NOT SEEN
+internal/roles/roles.go:133 | number -1 | found := make([][]dtcg.Token, 0, 1) | NOT SEEN
+internal/roles/roles.go:137 | no line | found = append(found, permutation.Tokens) | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:141 | number +1 | if len(found) != 1 { | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:141 | number -1 | if len(found) != 1 { | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:141 | != to == | if len(found) != 1 { | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholePage, TestWriteRefusesTheSignsThatBreakItsTable, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:142 | longer text | return nil, fmt.Errorf("%s, %v: %w", column.Name, column.Input, ErrView) | seen: TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:142 | shorter text | return nil, fmt.Errorf("%s, %v: %w", column.Name, column.Input, ErrView) | does not build
+internal/roles/roles.go:142 | no line | return nil, fmt.Errorf("%s, %v: %w", column.Name, column.Input, ErrView) | seen: TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatThePageCannotSay
+internal/roles/roles.go:145 | number +1 | return found[0], nil | seen: TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:145 | number -1 | return found[0], nil | does not build
+internal/roles/roles.go:149 | longer text | group, rest, _ := strings.Cut(name, ".") | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:149 | shorter text | group, rest, _ := strings.Cut(name, ".") | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:150 | longer text | second, _, isLonger := strings.Cut(rest, ".") | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:150 | shorter text | second, _, isLonger := strings.Cut(rest, ".") | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:152 | ! to nothing | if !isLonger { | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:156 | longer text | return group + "." + second | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:156 | shorter text | return group + "." + second | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestWriteGivesTheWholePage
+internal/roles/roles.go:160 | number +1 | paths := make([]string, 0, len(tokens)) | seen: TestRunListsTheRolesInTheirThreeLooks, TestWriteRefusesTheSignsThatBreakItsTable
+internal/roles/roles.go:160 | number -1 | paths := make([]string, 0, len(tokens)) | does not build
+internal/roles/roles.go:162 | no line | paths = append(paths, tokens[index].Path) | does not build
+cmd/generate/main.go:30 | longer text | brandName            = "brand" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:30 | shorter text | brandName            = "brand" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:38 | longer text | darkName           = "dark" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:38 | shorter text | darkName           = "dark" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:40 | longer text | lightName          = "light" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:40 | shorter text | lightName          = "light" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:47 | longer text | neutralName     = "generated/neutral.tokens.json" | seen: TestGeneratedFilesAreInLine, TestRunNamesTheFaultOfToken, TestRunNeverReadsTheFileItMakes, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:47 | shorter text | neutralName     = "generated/neutral.tokens.json" | seen: TestGeneratedFilesAreInLine, TestRunNamesTheFaultOfToken, TestRunNeverReadsTheFileItMakes, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:48 | longer text | neutralRule     = "rules/neutral.json" | seen: TestGeneratedFilesAreInLine, TestRunNamesTheFaultOfToken, TestRunNeverReadsTheFileItMakes, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:48 | shorter text | neutralRule     = "rules/neutral.json" | seen: TestGeneratedFilesAreInLine, TestRunNamesTheFaultOfToken, TestRunNeverReadsTheFileItMakes, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:49 | longer text | paperName       = "sheet" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:49 | shorter text | paperName       = "sheet" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:50 | longer text | primitivePrefix = "primitive." | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:50 | shorter text | primitivePrefix = "primitive." | seen: TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:50 | no line | primitivePrefix = "primitive." | does not build
+cmd/generate/main.go:51 | longer text | rolesName       = "generated/roles.md" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunRefusesLessMotionThatChangesMore, TestRunReportsOutputItCannotWrite, TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:51 | shorter text | rolesName       = "generated/roles.md" | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunRefusesLessMotionThatChangesMore, TestRunReportsOutputItCannotWrite, TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:53 | < to <= | rolesOpening = `<!-- Generated by task generate from the descriptions of the tokens: ` + | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks
+cmd/generate/main.go:53 | no line | rolesOpening = `<!-- Generated by task generate from the descriptions of the tokens: ` + | does not build
+cmd/generate/main.go:77 | longer text | neutralName + ", " + chromaticName + ", " + sheetName + ", " + rolesName + | seen: TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:77 | shorter text | neutralName + ", " + chromaticName + ", " + sheetName + ", " + rolesName + | seen: TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:77 | longer text | neutralName + ", " + chromaticName + ", " + sheetName + ", " + rolesName + | seen: TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:77 | shorter text | neutralName + ", " + chromaticName + ", " + sheetName + ", " + rolesName + | seen: TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:77 | longer text | neutralName + ", " + chromaticName + ", " + sheetName + ", " + rolesName + | seen: TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:77 | shorter text | neutralName + ", " + chromaticName + ", " + sheetName + ", " + rolesName + | seen: TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:78 | longer text | " or " + viewsName) | seen: TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:78 | shorter text | " or " + viewsName) | seen: TestRunTakesOneFolderAndOneFileItMakes
+cmd/generate/main.go:171 | != to == | if err != nil { | seen: TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesLessMotionThatChangesMore
+cmd/generate/main.go:172 | no line | return nil, err | seen: TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:182 | longer text | column("Light", lightName, usual), | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:182 | shorter text | column("Light", lightName, usual), | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:183 | longer text | column("Dark", darkName, usual), | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:183 | shorter text | column("Dark", darkName, usual), | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:184 | longer text | column("Brand", lightName, brandName), | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:184 | shorter text | column("Brand", lightName, brandName), | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:188 | != to == | if err != nil { | seen: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+cmd/generate/main.go:189 | longer text | return nil, fmt.Errorf("write the roles: %w", err) | NOT SEEN
+cmd/generate/main.go:189 | shorter text | return nil, fmt.Errorf("write the roles: %w", err) | does not build
+cmd/generate/main.go:189 | no line | return nil, fmt.Errorf("write the roles: %w", err) | seen: TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:311 | != to == | if err != nil { | seen: TestRunListsTheRolesInTheirThreeLooks
+cmd/generate/main.go:312 | no line | return nil, nil, err | seen: TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go:316 | != to == | if err != nil { | seen: TestRunListsTheRolesInTheirThreeLooks
+cmd/generate/main.go:317 | no line | return nil, nil, err | seen: TestRunRefusesLessMotionThatChangesMore
+docs/colour.md | a role named in the page that is gone | seen: TestPagesNameTokensThatAreThere, TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo
+docs/colour.md | a role with an invented group | seen: TestPagesNameTokensThatAreThere
+docs/colour.md | a role with a capital | seen: TestPagesNameTokensThatAreThere
+docs/colour.md | a role one name shorter than none | seen: TestPagesNameTokensThatAreThere
+docs/colour.md | the group of the primitives renamed | seen: TestPagesNameTokensThatAreThere
+docs/program.md | a role gone from program.md | seen: TestPagesNameTokensThatAreThere, TestThePageOfAProgramLooksUpAColorThatTheViewsHold, TestThePageOfAProgramTellsWhatTheFileCannot
+docs/colour.md | the violet put on the lines | seen: TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo
+docs/colour.md | the violet put on the ring | seen: TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo
+docs/colour.md | Ember given a role | seen: TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo
+docs/colour.md | the row of Flux Blue removed | seen: TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo
+docs/colour.md | a colour of the brand renamed | seen: TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo
+docs/colour.md | Lc 45 to 40 | seen: TestThePageOfColorGivesTheLeastContrast
+docs/colour.md | Lc 45 to 46 | seen: TestThePageOfColorGivesTheLeastContrast
+tokens/contrast.json | the least contrast of the data changed | seen: TestThePageOfColorGivesTheLeastContrast
+docs/colour.md | a link of colour.md to a file that is gone | seen: TestPagesLinkToWhatIsThere
+docs/colour.md | a link of colour.md to a heading that is gone | seen: TestPagesLinkToWhatIsThere
+README.md | the heading of the README renamed | seen: TestPagesLinkToWhatIsThere, TestReadmeOfPaperSaysWhatTheViewsSendTo
+README.md | the heading of the choices renamed | seen: TestPagesLinkToWhatIsThere, TestReadersOfTheViewsAreToldEachChoice, TestTheWordsSayWhereAWideWindowStarts
+tokens/generated/roles.md | a link of the list to a page that is gone | seen: TestGeneratedFilesAreInLine, TestPagesLinkToWhatIsThere
+README.md | the README does not lead to program.md | seen: TestTheReadmeLeadsToEachPage
+README.md | the README does not lead to colour.md | seen: TestTheReadmeLeadsToEachPage
+README.md | the README does not lead to the list | seen: TestTheReadmeLeadsToEachPage
+tokens/generated/roles.md | a HEX of the list changed | seen: TestGeneratedFilesAreInLine, TestTheListOfTheRolesHoldsEachLookOfAScreen
+tokens/generated/roles.md | a row of the list removed | seen: TestGeneratedFilesAreInLine, TestTheListOfTheRolesHoldsEachLookOfAScreen
+tokens/generated/roles.md | the words of Brand taken out of the list | seen: TestGeneratedFilesAreInLine, TestTheListOfTheRolesHoldsEachLookOfAScreen
+tokens/theme/light.tokens.json | a description changed and not generated | seen: TestGeneratedFilesAreInLine, TestTheListOfTheRolesHoldsEachLookOfAScreen
+tokens/context/product.tokens.json | a colour of product alone | seen: TestGeneratedFilesAreInLine, TestTheListOfTheRolesHoldsEachLookOfAScreen, TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo
+README.md | Brand not dark in both, README | seen: TestReadersOfTheViewsAreToldEachChoice
+README.md | the choice of the medium cut | seen: TestReadersOfTheViewsAreToldEachChoice
+docs/program.md | the HEX that program.md looks up | seen: TestThePageOfAProgramLooksUpAColorThatTheViewsHold, TestThePageOfAProgramTellsWhatTheFileCannot
+docs/program.md | the view that program.md looks up | seen: TestThePageOfAProgramLooksUpAColorThatTheViewsHold, TestThePageOfAProgramTellsWhatTheFileCannot
+docs/program.md | a sentence of program.md turned round | seen: TestThePageOfAProgramTellsWhatTheFileCannot
+docs/program.md | a sentence more in program.md | seen: TestThePageOfAProgramTellsWhatTheFileCannot
+docs/program.md | the last sentence of program.md removed | seen: TestThePageOfAProgramTellsWhatTheFileCannot
+README.md | the 1200 pixels of the README | seen: TestReadersOfTheViewsAreToldEachChoice, TestTheWordsSayWhereAWideWindowStarts
+README.md | the data-context row gone | seen: TestTheTextsNameTheAttributesOfTheSheet
+scripts/generate | the script without the list | seen: TestScriptWritesEveryGeneratedFileInOrder
+scripts/generate | the script writes the list first | seen: TestScriptWritesEveryGeneratedFileInOrder
+cmd/generate/main.go | the columns Light and Dark swapped | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go | Brand read in the usual context | seen: TestGeneratedFilesAreInLine, TestRunListsTheRolesInTheirThreeLooks, TestRunRefusesFaultsAndWritesNothing
+docs/colour.md | a rule in words turned round (words) | NOT SEEN
+docs/colour.md | the ring of focus (words) | NOT SEEN
+docs/colour.md | the notice taken off a page (words) | NOT SEEN
+README.md | a slide told to take a window (words) | NOT SEEN
+docs/colour.md | Never of the violet cut (words) | NOT SEEN
+docs/colour.md | critic: a file between backticks alone | seen: TestPagesNameTokensThatAreThere
+docs/colour.md | critic: two names in one code, one of them gone | seen: TestPagesNameTokensThatAreThere
+docs/colour.md | critic: a link by reference to nothing | seen: TestPagesLinkToWhatIsThere
+docs/colour.md | critic: the violet on a button too | seen: TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo
+docs/colour.md | critic: a token that is gone as the words of a link | seen: TestPagesLinkToWhatIsThere
+README.md | critic: a row more in the choices | seen: TestReadersOfTheViewsAreToldEachChoice
+README.md | critic: a sentence more beside the choices (words) | NOT SEEN
+README.md | critic: the style sheet knows it (words) | NOT SEEN

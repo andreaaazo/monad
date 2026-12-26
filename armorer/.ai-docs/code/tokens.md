@@ -41,6 +41,7 @@ changelog are here, in "The changelog".
 | `generated/neutral.tokens.json` | the neutral steps that the roles name | by `task generate` |
 | `generated/chromatic.tokens.json` | the 133 steps of the ten families, with a role or without | by `task generate` |
 | `generated/armorer.css` | the roles, the distances, the edges, the place of the text and the measures of a result as custom properties, for a web page (`.ai-docs/code/internal/css.md`) | by `task generate` |
+| `generated/roles.md` | the list of the roles of colour, to read: the description of each and its HEX in light, in dark and in Brand (`.ai-docs/code/internal/roles.md`) | by `task generate` |
 | `generated/armorer.views.json`, `armorer.views.schema.json` | the roles resolved, a list with one view for each choice, and their shape (`.ai-docs/code/internal/views.md`) | by `task generate`; the schema by hand |
 | `testdata/browser/` | the page of the browser test, and its script | by hand |
 | `testdata/dtcg-2025.10/` | the two official schemas of DTCG, byte for byte | by the authors of the format (`.ai-docs/sources.md`) |

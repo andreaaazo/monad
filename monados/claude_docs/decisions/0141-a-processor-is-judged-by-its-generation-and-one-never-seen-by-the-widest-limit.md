@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0141. `disks-server` judges a processor by its generation, and one never seen by the widest limit
 
-- Status: Accepted
+- Status: Superseded by 0153
 - Supersedes: 0126
 - Date: 2026-12-26
 - Area: `modules/disks`, `benchmarks`

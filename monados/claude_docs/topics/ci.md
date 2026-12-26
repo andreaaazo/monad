@@ -39,7 +39,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 ## The gates
 
 - `Gate` in CI and `monadOS Gate` in monadOS need every other job of their workflow but
-  `alert`, run `always()`, and fail unless each one succeeded.
+  `alert` and `Speed judged`, run `always()`, and fail unless each one succeeded.
 - No other job may hide a red, or be green on other code: `tools/maps` refuses a
   `continue-on-error`, `defaults`, an `if` but the guard of `main`, a `shell`, a `ref` or
   `repository`, and a `run` of more than one command but a pipe: a `|| true`, a `set +e` or
@@ -61,7 +61,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   cache, the tools of the root (`task`, `gh`, `jq`), then the tools of every module unless
   `modules: false`, and Nix unless `nix: false`, with KVM when `kvm: true`.
 - The automatic installs of mise are off, so a tool the setup did not install fails
-  instead of being fetched; Nix is not installed as a trusted user.
+  instead of being fetched; Nix is no trusted user.
 - mise is installed by `../scripts/ci/install-mise`, pinned by version and sha256, and the
   cache keyed by `../scripts/ci/cache-key` (the user decided): `jdx/mise-action` is not
   proposed again.
