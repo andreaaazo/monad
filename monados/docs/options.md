@@ -212,6 +212,30 @@ unsigned integer, meaning >=0
 
 
 
+## monad\.boot\.server\.minutes
+
+
+
+How many minutes a version may run with no switch writing it on a disk, as ` nh os test ` leaves it, and how many a switch may last\. Past them a process of the version that started, which no switch touches, restarts the server into the newest version on its disks, and forces it when systemd does not in 31 minutes\. It never restarts for the version that started: when that one is broken too, the server stays as it is\. Started from an older entry of the menu, switch to that version before you test another, or the newest comes back\. ` journalctl --identifier=monad-guard ` says what it did\.
+
+
+
+*Type:*
+integer between 1 and 65535 (both inclusive)
+
+
+
+*Default:*
+
+```nix
+10
+```
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
 ## monad\.boot\.server\.partitions
 
 
@@ -1136,7 +1160,7 @@ attribute-tagged union with choices: cloud, server, workstation
 
 
 
-Server on a virtual machine of a provider, whole with these settings alone: of any provider with a screen console, a start by UEFI, an address by DHCP, a disk on the PCI bus and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update restarts it: a new kernel waits for the restart you choose, when you are at the console\. The Internet reaches one port, 22, for the keys of ` user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+Server on a virtual machine of a provider, whole with these settings alone: of any provider with a screen console, a start by UEFI, an address by DHCP, a disk on the PCI bus and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One only tested, as ` nh os test ` leaves it, restarts it after the minutes of ` monad.boot.server.minutes `\. The Internet reaches one port, 22, for the keys of ` user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
 
 
 
@@ -2022,8 +2046,6 @@ true
 
 ## monad\.nix\.origin
 
-
-
 Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
 
 
@@ -2045,6 +2067,8 @@ string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
 
 
 ## monad\.nix\.repository
+
+
 
 Where the repository of this flake is kept, owned by the person who uses the machine, or by ` root ` without ` monad.users `\. The disk layout mounts a file system of its own here, where its scripts can run\.
 

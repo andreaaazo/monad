@@ -5,6 +5,7 @@
 {
   dispatcher,
   esp,
+  guarded ? false,
   keys,
   lib,
   pkgs,
@@ -39,6 +40,7 @@ pkgs.writeShellApplication {
     MONAD_GRUB = "${grub}";
     MONAD_GRUB_FILES = "${./grub}";
     MONAD_GRUB_MODULES = lib.concatStringsSep " " modules;
+    MONAD_GUARDED = lib.boolToString guarded;
     MONAD_STEPS = steps;
     MONAD_TIMEOUT = if timeout == null then "-1" else toString timeout;
   };

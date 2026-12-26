@@ -45,6 +45,11 @@ in
             type = types.ints.unsigned;
             description = "How many seconds the menu waits before the newest version starts.";
           };
+          minutes = lib.mkOption {
+            type = types.ints.between 1 65535;
+            default = 10;
+            description = "How many minutes a version may run with no switch writing it on a disk, as `nh os test` leaves it, and how many a switch may last. Past them a process of the version that started, which no switch touches, restarts the server into the newest version on its disks, and forces it when systemd does not in 31 minutes. It never restarts for the version that started: when that one is broken too, the server stays as it is. Started from an older entry of the menu, switch to that version before you test another, or the newest comes back. `journalctl --identifier=monad-guard` says what it did.";
+          };
         };
       };
       description = "The start of a server, from any of its disks. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing or fails is named, left out, and loses its firmware entry. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as `monad-disks` mounts it, once its copy of the system is whole; so does what is damaged at the next start. A version this system never wrote, and a start partition that cannot be read, are named by the failed unit `monad-boot-align-<n>`, and left alone until a switch writes over them. GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit. Once they are open, a panic stops it, and so does a start that fails, with what to do on the screen, off the network. After it no failure waits at a console: what failed is left out. Not set, the machine starts from one partition, with the menu of NixOS.";

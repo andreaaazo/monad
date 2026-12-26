@@ -1,0 +1,302 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:funlen,godoclint,maintidx // Names and fixtures are the specification.
+package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"syscall"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+const (
+	before = "/nix/store/a-before"
+	second = "/nix/store/b-second"
+	third  = "/nix/store/c-third"
+
+	day      = 24 * time.Hour
+	forced   = "systemd did not restart the server in 31m0s: it restarts now."
+	noSwitch = "1: POSIX  ADVISORY  WRITE 7 00:1a:1 0 EOF\n"
+	started  = "the server started " + before + " and stays on it, whatever fails. Another " +
+		"version that runs for 10m0s goes back alone, unless a switch writes it on a disk."
+	hung      = "a switch did not end"
+	restarts  = " in 10m0s: the server restarts into the newest version on its disks."
+	unwritten = " runs, and no switch wrote it on a disk"
+)
+
+type event struct {
+	change func(t *testing.T, proc string)
+	at     time.Duration
+}
+
+func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		why    string
+		events []event
+		at     time.Duration
+	}{
+		"tested and left": {
+			events: []event{{runs(second), time.Minute}},
+			at:     11 * time.Minute,
+			why:    second + unwritten,
+		},
+		"written in time, then a third one tested": {
+			events: []event{
+				{runs(second), time.Minute},
+				{writes(second + "\n" + before + "\n"), 10 * time.Minute},
+				{runs(third), day},
+			},
+			at:  day + 10*time.Minute,
+			why: third + unwritten,
+		},
+		"undone by hand, then tested again": {
+			events: []event{
+				{runs(second), time.Minute},
+				{runs(before), 10 * time.Minute},
+				{runs(second), day},
+			},
+			at:  day + 10*time.Minute,
+			why: second + unwritten,
+		},
+		"another one tested over it": {
+			events: []event{{runs(second), time.Minute}, {runs(third), 10 * time.Minute}},
+			at:     20 * time.Minute,
+			why:    third + unwritten,
+		},
+		"switched to again in the meantime": {
+			events: []event{
+				{runs(second), time.Minute},
+				{switches, 5 * time.Minute},
+				{ends, 6 * time.Minute},
+			},
+			at:  11 * time.Minute,
+			why: second + unwritten,
+		},
+		"switched to again at its end": {
+			events: []event{
+				{runs(second), time.Minute},
+				{switches, 10 * time.Minute},
+				{ends, 12 * time.Minute},
+			},
+			at:  12 * time.Minute,
+			why: second + unwritten,
+		},
+		"written at its end, then a third one tested": {
+			events: []event{
+				{runs(second), time.Minute},
+				{switches, 10 * time.Minute},
+				{writes(second + "\n"), 12 * time.Minute},
+				{ends, 19 * time.Minute},
+				{runs(third), day},
+			},
+			at:  day + 10*time.Minute,
+			why: third + unwritten,
+		},
+		"its link lost while it runs": {
+			events: []event{{runs(second), time.Minute}, {loses(runningLink), 2 * time.Minute}},
+			at:     11 * time.Minute,
+			why:    second + unwritten,
+		},
+		"a switch that hangs, after one that ended": {
+			events: []event{
+				{switches, time.Minute}, {ends, 10 * time.Minute}, {switches, day},
+			},
+			at:  day + 10*time.Minute - interval,
+			why: hung,
+		},
+		"a test that hangs": {
+			events: []event{{switches, time.Minute}, {runs(second), 2 * time.Minute}},
+			at:     11*time.Minute - interval,
+			why:    hung,
+		},
+		"a lock that does not read, then a version tested": {
+			events: []event{
+				{switches, time.Minute}, {loses(locksFile), 2 * time.Minute}, {runs(second), day},
+			},
+			at:  day + 10*time.Minute,
+			why: second + unwritten,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				events := append([]event{{runs(before), 0}}, test.events...)
+
+				said, asked := watched(t, events, nil)
+				if asked != test.at+interval {
+					t.Errorf("restarted after %s, not %s", asked, test.at+interval)
+				}
+
+				if !slices.Equal(said, []string{started, test.why + restarts, forced}) {
+					t.Errorf("it said %q", said)
+				}
+			})
+		})
+	}
+}
+
+func TestAStartThatNeverRunsASystemIsLeftAlone(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		events := []event{{runs(before), day}, {runs(second), 2 * day}}
+
+		said, asked := watched(t, events, syscall.EPERM)
+		if asked < 2*day {
+			t.Errorf("restarted after %s, with no version tested", asked)
+		}
+
+		if !slices.Contains(said, "systemd cannot be asked to restart: operation not permitted.") {
+			t.Errorf("said %q", said)
+		}
+	})
+}
+
+func TestALockIsThatOfItsFileAlone(t *testing.T) {
+	t.Parallel()
+
+	const locks = "1: FLOCK  ADVISORY  WRITE 812 103:1ff:70 0 EOF\n" +
+		"2: FLOCK  ADVISORY  WRITE 812 00:0a:9 0 EOF\n"
+
+	for file, want := range map[[2]uint64]bool{
+		{0x0a, 9}:      true,
+		{0x1103ff, 70}: true,
+		{0x1103ff, 7}:  false,
+		{0x0103ff, 70}: false,
+		{0x1003ff, 70}: false,
+	} {
+		if holds(locks, file[0], file[1]) != want {
+			t.Errorf("%x is held: %t", file, !want)
+		}
+	}
+}
+
+func TestTheMinutesAreThoseOfTheLastWord(t *testing.T) {
+	t.Parallel()
+
+	for line, want := range map[string]time.Duration{
+		"init=/x monad.minutes=10 quiet\n":    10 * time.Minute,
+		"monad.minutes=10 monad.minutes=1":    time.Minute,
+		"quiet":                               0,
+		"monad.minutes=0":                     0,
+		"monad.minutes=-1":                    0,
+		"monad.minutes=ten":                   0,
+		"xmonad.minutes=3 monad.minutes":      0,
+		"monad.minutes=3 monad.minutes=65536": 0,
+	} {
+		got, err := minutes(line)
+		if got != want || (err == nil) != (want > 0) {
+			t.Errorf("%q gives %s, %v", line, got, err)
+		}
+	}
+}
+
+func watched(t *testing.T, events []event, refused error) ([]string, time.Duration) {
+	t.Helper()
+
+	var (
+		asked, ended time.Duration
+		said         []string
+	)
+
+	proc, start := t.TempDir(), time.Now()
+
+	go machine{
+		say: func(message string) { said = append(said, message) },
+		restart: func() error {
+			asked = time.Since(start)
+
+			return refused
+		},
+		force: func() { ended = time.Since(start) },
+		proc:  proc,
+		limit: 10 * time.Minute,
+	}.watch()
+
+	for _, one := range events {
+		time.Sleep(one.at + time.Second - time.Since(start))
+		one.change(t, proc)
+	}
+
+	time.Sleep(time.Hour)
+	synctest.Wait()
+
+	if ended-asked != 31*time.Minute {
+		t.Errorf("forced %s after it asked", ended-asked)
+	}
+
+	return said, asked
+}
+
+func write(t *testing.T, proc, file, text string) {
+	t.Helper()
+
+	file = filepath.Join(proc, file)
+
+	err := errors.Join(os.MkdirAll(filepath.Dir(file), private),
+		os.WriteFile(file, []byte(text), 0o600))
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func loses(file string) func(*testing.T, string) {
+	return func(t *testing.T, proc string) {
+		t.Helper()
+
+		err := os.Remove(filepath.Join(proc, file))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func runs(version string) func(*testing.T, string) {
+	return func(t *testing.T, proc string) {
+		t.Helper()
+
+		link := filepath.Join(proc, runningLink)
+
+		err := errors.Join(os.MkdirAll(filepath.Dir(link), private),
+			os.RemoveAll(link), os.Symlink(version, link))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func writes(versions string) func(*testing.T, string) {
+	return func(t *testing.T, proc string) {
+		t.Helper()
+		write(t, proc, keptFile, versions)
+	}
+}
+
+func switches(t *testing.T, proc string) {
+	t.Helper()
+	write(t, proc, lockFile, "")
+
+	var file syscall.Stat_t
+
+	err := syscall.Stat(filepath.Join(proc, lockFile), &file)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	write(t, proc, locksFile, fmt.Sprintf("%s2: FLOCK  ADVISORY  WRITE 812 %02x:%02x:%d 0 EOF\n",
+		noSwitch, file.Dev>>8, file.Dev&0xff, file.Ino))
+}
+
+func ends(t *testing.T, proc string) {
+	t.Helper()
+	write(t, proc, locksFile, noSwitch)
+}

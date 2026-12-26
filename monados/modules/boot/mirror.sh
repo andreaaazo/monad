@@ -35,7 +35,8 @@ partition of every disk, one at a time, each by a seal of its own:
 Each takes the same serial. One that is not mounted, or fails, is named and left
 out, and its entry "monadOS <n>" leaves the firmware, so that no start begins from
 an old disk. Each version a partition holds is a root of the store, and so is the
-last one written, "newest-<serial>".
+last one written, "newest-<serial>". ${MONAD_STATE}/kept names each version that
+a disk took since the start: the guard of the start lets it run.
 
 Options:
   -h, --help         Show this help and exit.
@@ -242,7 +243,7 @@ refuse_unknown() {
 }
 
 take_lock() {
-  flock --timeout 600 "${lock}" || die "${EX_SOFTWARE}" "another run has held ${roots} for 10 minutes"
+  flock --timeout 300 "${lock}" || die "${EX_SOFTWARE}" "another run has held ${roots} for 5 minutes"
 }
 
 align() {
@@ -302,6 +303,8 @@ for n in "${!MONAD_ESPS[@]}"; do
   fi
 done
 ((${#written[@]} > 0)) || die "${EX_SOFTWARE}" "no disk took ${version}: the server starts what it started before"
+install --directory --mode=0700 -- "${MONAD_STATE}"
+printf '%s\n' "${version}" >>"${MONAD_STATE}/kept"
 
 for n in "${!written[@]}"; do
   root "${n}"

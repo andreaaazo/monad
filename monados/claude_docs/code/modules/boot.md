@@ -16,6 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `keys.nix` | the keys |
 | `loader.nix` | GRUB as NixOS writes it, the entries, the hooks of the seal, the assertions |
 | `server.nix`, `menu.nix`, `mirror.*` | `claude_docs/code/modules/boot/server.md` |
+| `guard.nix`, `program/` | `claude_docs/code/modules/boot/guard.md` |
 | `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg` |

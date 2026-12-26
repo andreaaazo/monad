@@ -97,6 +97,7 @@ let
         efibootmgr = firmware;
         util-linux = twoPartitions;
       };
+      state = "state";
       timeout = 2;
     };
 
@@ -162,13 +163,16 @@ pkgs.runCommand "test-seal"
     nativeBuildInputs = [
       flip
       pkgs.coreutils
+      pkgs.cpio
       pkgs.diffutils
       pkgs.gnugrep
       pkgs.gnupg
       pkgs.grub2_efi
+      pkgs.jq
       pkgs.sbctl
       pkgs.sbsigntool
       pkgs.util-linux
+      pkgs.zstd
     ];
   }
   ''
@@ -209,8 +213,9 @@ pkgs.runCommand "test-seal"
       mkdir --parents "$store/k''${n}x-linux" "$store/i''${n}x-initrd"
       grub-mkimage --format=x86_64-efi --output="$store/k''${n}x-linux/bzImage" --prefix="/v$n" normal
       head --bytes=4096 /dev/urandom >"$store/i''${n}x-initrd/initrd"
-      printf '{"org.nixos.bootspec.v1":{"toplevel":"/nix/store/v%s","kernel":"%s","initrd":"%s","init":"/nix/store/v%s/init","kernelParams":["quiet"]}}' \
-        "$n" "$store/k''${n}x-linux/bzImage" "$store/i''${n}x-initrd/initrd" "$n" >"$store/v$n.json"
+      printf '{"org.nixos.bootspec.v1":{"toplevel":"/nix/store/v%s","kernel":"%s","initrd":"%s","init":"/nix/store/v%s/init","kernelParams":["quiet"]},"org.monados.boot.v1":{"guard":"%s"}}' \
+        "$n" "$store/k''${n}x-linux/bzImage" "$store/i''${n}x-initrd/initrd" "$n" "$store/guard-$n" >"$store/v$n.json"
+      echo "guard $n" >"$store/guard-$n"
     }
 
     install_grub() {
@@ -688,6 +693,9 @@ pkgs.runCommand "test-seal"
     roots() {
       find roots -type l -printf '%f:%l ' | sed "s|$store/||g" | tr ' ' '\n' | sort | xargs printf '%s '
     }
+    kept() {
+      sed "s|$store/||" state/kept | tr '\n' ' '
+    }
     starts() {
       local serial slot version
       while read -r serial slot; do
@@ -713,6 +721,14 @@ pkgs.runCommand "test-seal"
     done)"
     equal "the roots" "$(roots)" "0-a:v1 0-b:v2 1-a:v1 1-b:v2 newest-2:v2 "
     equal "the wait of the menu" "$(grub-editenv server/1/monados/b/parameters list | grep '^timeout=')" "timeout=2"
+    equal "a machine that is no server" "$(grep --count rdinit "$first/monados/a/parameters")" "0"
+    equal "the start of the guard" "$(grub-editenv server/1/monados/b/parameters list | grep '^parameters=')" "parameters=init=/nix/store/v2/init quiet rdinit=/monad-guard"
+    cat "$store/i2x-initrd/initrd" "$store/guard-2" | cmp - server/1/monados/b/initrd
+    equal "what the archive of the guard adds" "$(zstd --decompress --stdout ${
+      pkgs.callPackage ./program/archive.nix { }
+    }/initrd | cpio --list --quiet | grep --extended-regexp '^(dev/null|monad-guard)$' | xargs)" "dev/null monad-guard"
+    equal "what the guard lets run" "$(kept)" "v1 v2 "
+    equal "who reads what the guard lets run" "$(stat --format=%a state)" "700"
     equal "where the roots are" "$(${lib.getExe mirror} --help | grep --count 'default: /nix/var/nix/gcroots/monad-boot\.')" "1"
     cp --recursive server roots mirrored
 
@@ -737,6 +753,7 @@ pkgs.runCommand "test-seal"
     equal "a disk out" "$(slots 0)$(slots 1)" "3:3 2:2 2:2 1:1 "
     equal "the entries of a disk out" "$(<"$CALLS")" "--bootnum 0002 --delete-bootnum"$'\n'"--bootnum 0003 --delete-bootnum"
     equal "the roots of a disk out" "$(roots)" "0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3 "
+    equal "a disk out, for the guard" "$(tail --lines=1 state/kept)" "$store/v3"
     rm server/1.unmounted
     mirror 4
     equal "the disk back, then a version" "$(slots 0)$(slots 1)" "4:4 3:3 4:4 2:2 "
@@ -794,8 +811,15 @@ pkgs.runCommand "test-seal"
 
     disks
     touch server/0.unmounted server/1.unmounted
+    rm state/kept
     mirror 3 70
     equal "no disk" "$(slots 0)$(slots 1)" "2:2 1:1 2:2 1:1 "
+    equal "no disk, for the guard" "$(ls state)" ""
+    disks
+    jq --compact-output 'del(."org.monados.boot.v1")' "$store/v3/boot.json" >"$TMPDIR/unguarded.json"
+    status=0
+    "$server_seal" --esp server/0 --bootspec "$TMPDIR/unguarded.json" slot 2>"$TMPDIR/mirror.log" || status=$?
+    equal "a version with no guard" "$status $(slots 0)" "65 2:2 1:1 "
 
     while read -r file wanted; do
       disks

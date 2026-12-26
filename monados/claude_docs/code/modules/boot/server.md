@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The start of a server
 
-What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0095.
+What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0095; its way back
+is in `guard.md`.
 
 ## Files
 
@@ -54,7 +55,7 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0
 - Once they are open both stop (ADR 0112): a udev rule sets `kernel.panic` to 0, and
   `monad-boot-stopped` says on the screen what is missing, and to choose another number: the
   next entry may be the same version on another disk. It stays off the network.
-- After the initrd no console waits: what fails is left out, and the person logs in.
+- After the initrd what fails is left out, and the person logs in.
 
 ## The menu
 
@@ -88,5 +89,5 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0
 - A damaged `boot.cfg` falls to its slot `a`, maybe the older: accepted, as in ADR 0048.
 - A `boot.json` lacking a field leaves every disk out.
 - After some errors GRUB waits 10 s (trial).
-- A disk behind a RAID card changes its name (inferred).
+- A RAID card renames disks (inferred).
 - Not tested: hardware, three disks, `mpt3sas`, `megaraid_sas`.

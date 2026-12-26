@@ -9,6 +9,7 @@
   lib,
   partitions,
   pkgs,
+  state ? "/run/monad-boot",
   timeout,
 }:
 let
@@ -21,6 +22,7 @@ let
       ;
     dispatcher = "server.cfg";
     esp = lib.head partitions;
+    guarded = true;
     steps = [
       "image"
       "entry"
@@ -42,6 +44,7 @@ pkgs.writeShellApplication {
     MONAD_DEVICES = devices;
     MONAD_ESPS = partitions;
     MONAD_SEAL = lib.getExe seal;
+    MONAD_STATE = state;
   };
   text = builtins.readFile ./mirror.sh;
 }

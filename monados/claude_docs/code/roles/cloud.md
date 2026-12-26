@@ -59,8 +59,9 @@ at home, less what only the home has.
 - After every restart, one by the provider too, the machine stands still and answers nothing
   until its owner types the passphrase on the console, with no limit of time or of attempts
   (`tries=0`; ADR 0084). The description of the role says it first.
-- Nothing of ours restarts it but a fault: a switch changes the running system, and a new
-  kernel waits for the restart the owner chooses, when they are at the console.
+- A switch changes the running system; a new kernel waits for the restart the owner chooses, at
+  the console. Of ours only a fault restarts it, or the guard, 10 minutes into a version no
+  switch wrote, until increment 6 (`claude_docs/code/modules/boot/guard.md`).
 
 ## In a virtual machine
 

@@ -41,7 +41,8 @@ Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
   slot     a slot that is not whole, else the one of the lower serial, takes the
            version of --bootspec, the boot.json of the one that starts first, signed
            whole with the next serial; one that holds it whole only takes the
-           next serial
+           next serial. On a server the archive of its guard follows the initrd,
+           and the kernel starts the guard
   image    GRUB's image, signed, at EFI/monados and at the removable path, and
            the dispatcher monados/boot.cfg, when their content or a key changed
            or one of them on the ESP is not as written
@@ -294,7 +295,7 @@ step_commit() {
 }
 
 bootspec_field() {
-  jq --exit-status --raw-output ".\"org.nixos.bootspec.v1\".${1}" "${bootspec}" \
+  jq --exit-status --raw-output ".\"${2:-org.nixos.bootspec.v1}\".${1}" "${bootspec}" \
     || die "${EX_DATAERR}" "${bootspec} holds no ${1}"
 }
 
@@ -438,7 +439,7 @@ copy_slots() {
 }
 
 step_slot() {
-  local toplevel kernel initrd init options slot next folder file
+  local toplevel kernel initrd init options guard='' slot next folder file
   if [[ -n ${from} ]]; then
     copy_slots
     return 0
@@ -449,6 +450,10 @@ step_slot() {
   initrd=$(bootspec_field initrd) || exit
   init=$(bootspec_field init) || exit
   options=$(bootspec_field 'kernelParams | join(" ")') || exit
+  if [[ ${MONAD_GUARDED} == true ]]; then
+    guard=$(bootspec_field guard org.monados.boot.v1) || exit
+    options+=" rdinit=/monad-guard"
+  fi
   for slot in a b; do
     if slot_holds "${slot}" "${toplevel}"; then
       put_first "${slot}"
@@ -464,7 +469,7 @@ step_slot() {
   mkdir --parents -- "${folder}"
   sbctl --config "${config}" sign --output "${folder}/kernel" "${kernel}" >/dev/null \
     || die "${EX_SOFTWARE}" "sbctl could not sign ${kernel} into ${folder}"
-  cp -- "${initrd}" "${folder}/initrd"
+  cat -- "${initrd}" ${guard:+"${guard}"} >"${folder}/initrd"
   grub-editenv "${folder}/parameters" create
   grub-editenv "${folder}/parameters" set "parameters=init=${init} ${options}" \
     "serial=${next}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}"

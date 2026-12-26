@@ -1,0 +1,155 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx // Each fact is read by one explicit function.
+package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+)
+
+const (
+	interval = 5 * time.Second
+	patience = 31 * time.Minute
+
+	keptFile    = "1/root/run/monad-boot/kept"
+	lockFile    = "1/root/run/nixos/switch-to-configuration.lock"
+	locksFile   = "locks"
+	runningLink = "1/root/run/current-system"
+
+	minutesWord = "monad.minutes="
+)
+
+var errMinutes = errors.New("the kernel's line holds no " + minutesWord + "<1 or more>")
+
+type machine struct {
+	say     func(message string)
+	restart func() error
+	force   func()
+	proc    string
+	limit   time.Duration
+}
+
+func (server machine) goBack(why string) {
+	server.say(fmt.Sprintf("%s in %s: the server restarts into the newest version on its disks.",
+		why, server.limit))
+
+	err := server.restart()
+	if err != nil {
+		server.say(fmt.Sprintf("systemd cannot be asked to restart: %v.", err))
+	}
+
+	time.Sleep(patience)
+	server.say(fmt.Sprintf("systemd did not restart the server in %s: it restarts now.", patience))
+	server.force()
+}
+
+func (server machine) kept() []string {
+	lines, err := os.ReadFile(filepath.Join(server.proc, keptFile))
+	if err != nil {
+		return nil
+	}
+
+	return strings.Fields(string(lines))
+}
+
+func (server machine) running() string {
+	version, err := os.Readlink(filepath.Join(server.proc, runningLink))
+	if err != nil {
+		return ""
+	}
+
+	return version
+}
+
+func (server machine) switching() bool {
+	var lock syscall.Stat_t
+
+	err := syscall.Stat(filepath.Join(server.proc, lockFile), &lock)
+	if err != nil {
+		return false
+	}
+
+	locks, err := os.ReadFile(filepath.Join(server.proc, locksFile))
+	if err != nil {
+		return false
+	}
+
+	return holds(string(locks), lock.Dev, lock.Ino)
+}
+
+func (server machine) watch() {
+	first := server.running()
+	for first == "" {
+		time.Sleep(interval)
+
+		first = server.running()
+	}
+
+	server.say(fmt.Sprintf("the server started %s and stays on it, whatever fails. Another "+
+		"version that runs for %s goes back alone, unless a switch writes it on a disk.",
+		first, server.limit))
+
+	version, why := first, ""
+	written, rested := time.Now(), time.Now()
+
+	for since := time.Now(); time.Since(since) < server.limit; {
+		time.Sleep(interval)
+
+		if now := server.running(); now != "" && now != version {
+			version, written = now, time.Now()
+		}
+
+		if version == first || slices.Contains(server.kept(), version) {
+			written = time.Now()
+		}
+
+		since, why = rested, "a switch did not end"
+		if !server.switching() {
+			rested = time.Now()
+			since, why = written, version+" runs, and no switch wrote it on a disk"
+		}
+	}
+
+	server.goBack(why)
+}
+
+func holds(locks string, device, inode uint64) bool {
+	//nolint:mnd // The two halves of a device, as the kernel packs them for stat.
+	major, minor := device>>8&0xfff, device&0xff|device>>12&0xfff00
+
+	return strings.Contains(locks, fmt.Sprintf(" %02x:%02x:%d ", major, minor, inode))
+}
+
+func minutes(line string) (time.Duration, error) {
+	limit := time.Duration(0)
+
+	for word := range strings.FieldsSeq(line) {
+		value, found := strings.CutPrefix(word, minutesWord)
+		if !found {
+			continue
+		}
+
+		count, err := strconv.ParseUint(value, 10, 16)
+		if err != nil {
+			return 0, fmt.Errorf("%w: %w", errMinutes, err)
+		}
+
+		limit = time.Duration(count) * time.Minute
+	}
+
+	if limit == 0 {
+		return 0, errMinutes
+	}
+
+	return limit, nil
+}
