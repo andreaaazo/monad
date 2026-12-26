@@ -59,8 +59,8 @@ To see the other half, start with its disks alone. Its counter grows: from then 
 
 - **An open leg that gives no answer stops every start, on whole mirrors too. No server goes into
   use before this ends, nor before increment 4** (the manager session, delegated by the user).
-  No signal ends `mdadm --examine`. Needed: a limit on each read in the initrd, and a VM start
-  with a leg suspended.
+  Mute as the kernel reads its partitions, a disk keeps the good ones closed too (VM). ADR 0133
+  ends both, once it ships.
 - Until increment 4 mdadm picks the half, by a counter with no order between halves: it may lack
   the version GRUB loaded, and then the start stops (inferred).
 - With three or more disks, spares counted, two halves whose counters differ by one at most join,
