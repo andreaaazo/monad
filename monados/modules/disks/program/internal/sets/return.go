@@ -30,10 +30,9 @@ const (
 	renew     = "; or take this one out, and put a new one in its place"
 	rescue    = ". It may be the only copy of the last writes, so leave it. First connect each " +
 		"disk that monad-disks status calls missing, and restart"
-	seating  = 5 * time.Second
-	then     = "; then do what it says"
-	updating = ". Until this unit succeeds, update by nh os switch --continue-on-activation-failure"
-	waiting  = ", with no place yet: md gives it one, and copies it, when it ends its other work"
+	seating = 5 * time.Second
+	then    = "; then do what it says"
+	waiting = ", with no place yet: md gives it one, and copies it, when it ends its other work"
 )
 
 var (
@@ -83,11 +82,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 		}
 	}
 
-	if failure := errors.Join(markErr, stayed, run.machine.failure, run.list(ctx)); failure != nil {
-		return fmt.Errorf("%w%s", failure, updating)
-	}
-
-	return nil
+	return errors.Join(markErr, stayed, run.machine.failure, run.list(ctx))
 }
 
 func (run *returning) ask(ctx context.Context, legs []*part) map[string]answer {

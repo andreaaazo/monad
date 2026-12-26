@@ -9,6 +9,7 @@
     ./loader.nix
     ./menu.nix
     ./options.nix
+    ./restarts.nix
     ./server.nix
     ./splash.nix
   ];

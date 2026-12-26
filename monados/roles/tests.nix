@@ -412,6 +412,7 @@ in
         "/var/lib/chrony"
         "/var/lib/btrfs"
         "/var/lib/monad-disks"
+        "/var/lib/monad-boot"
       ];
       files = [ ];
       users = [ ];

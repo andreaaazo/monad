@@ -18,7 +18,7 @@ import (
 
 const (
 	again = "\nfast: whole\nlarge: not whole\n  its system has one copy of what a missing disk " +
-		"did not get\nsystem: whole\n" + unread
+		"did not get\nsystem: whole\n" + unread + warning
 	anew = "mount --mkdir=0700 --types btrfs --options subvolid=5,nosuid,nodev,noexec " +
 		"/dev/mapper/large-2 /run/monad-disks/large"
 	advanced   = "btrfs balance start --force -s /run/monad-disks/large"
@@ -47,7 +47,7 @@ const (
 		"which the death of a disk it had before can lose whole: "
 	reach = "mount --mkdir=0700 --types btrfs --options degraded,subvolid=5,nosuid,nodev," +
 		"noexec /dev/mapper/large-1 /run/monad-disks/large"
-	renewed    = replaced + "fast: whole\nlarge: whole\nsystem: whole\n" + unread
+	renewed    = replaced + "fast: whole\nlarge: whole\nsystem: whole\n" + unread + warning
 	reread     = "udevadm trigger --settle /dev/mapper/large-2"
 	restart    = "restart the server and run the replace again"
 	saveDate   = "mv /" + results + "large.json.new /" + results + "large.json"
@@ -138,14 +138,14 @@ func TestReplaceOfAFullDiskEmptiesNoOtherChunk(t *testing.T) {
 	halted, undated := volume(files), volume(files)
 	halted.prints = map[string]string{emptied: ""}
 	joins(t, halted, 70, "monad-disks: /run/monad-disks/large: the balance was stopped "+
-		"before its end: run monad-disks again\n", begins(leave))
+		"before its end: run monad-disks again\n"+warning, begins(leave))
 	undated.fails, undated.how = dropDate, syscall.ENOSPC
-	joins(t, undated, 70, "monad-disks: no space left on device\n",
+	joins(t, undated, 70, "monad-disks: no space left on device\n"+warning,
 		[]string{reach, stopScrub, dropDate, leave})
 	scrubbing := volume(files)
 	scrubbing.fails, scrubbing.how = copyLarge, syscall.EINPROGRESS
 	joins(t, scrubbing, 70, "monad-disks: operation now in progress: run btrfs scrub cancel "+
-		"/persist/large, then run the replace again\n", append(slices.Clone(copies), leave))
+		"/persist/large, then run the replace again\n"+warning, append(slices.Clone(copies), leave))
 
 	for place, line := range copies {
 		if place < slices.Index(copies, emptied) || line == listed {
@@ -154,8 +154,8 @@ func TestReplaceOfAFullDiskEmptiesNoOtherChunk(t *testing.T) {
 		full, broken := volume(files), volume(files)
 		full.fails, full.how, broken.fails = line, syscall.ENOSPC, line
 		joins(t, full, 70, "monad-disks: no space left on device: the btrfs has no room for the "+
-			"copy: "+makeRoom+"\n", copies[:place+1])
-		joins(t, broken, 70, "monad-disks: a step failed\n",
+			"copy: "+makeRoom+"\n"+warning, copies[:place+1])
+		joins(t, broken, 70, "monad-disks: a step failed\n"+warning,
 			append(slices.Clone(copies[:place+1]), leave))
 	}
 }
@@ -333,7 +333,8 @@ func TestReplaceWaitsForABalanceThatAPowerCutLeftHalfway(t *testing.T) {
 
 		moving.leaves = time.Minute
 		_, text, seen := attempt(t, moving)
-		if text != "monad-disks: context deadline exceeded\n" || slices.Contains(seen, emptied) {
+		if text != "monad-disks: context deadline exceeded\n"+warning ||
+			slices.Contains(seen, emptied) {
 			t.Errorf("run() = %q after %q, want no step before the end", text, seen)
 		}
 
@@ -357,7 +358,7 @@ func TestReplaceSaysWhatMdDoesNotCopy(t *testing.T) {
 				newSystem + "state": "spare", newSystem + "slot": placed,
 				system + "sync_action": "idle", system + "degraded": "0",
 			}
-			want := "monad-disks: the new disk is not a copy yet: /dev/md_system\n"
+			want := "monad-disks: the new disk is not a copy yet: /dev/md_system\n" + warning
 			begun := time.Now()
 			code, text, _ := attempt(t, alone)
 			if took := time.Since(begun); code != 70 || text != want || took > time.Minute {
@@ -375,18 +376,35 @@ func TestReplaceStopsWhileItWaits(t *testing.T) {
 			btrfs + "exclusive_operation": "device replace", newLarge: "",
 		}))
 		copying.leaves = time.Minute
-		joins(t, copying, 70, "monad-disks: context deadline exceeded\n",
+		joins(t, copying, 70, "monad-disks: context deadline exceeded\n"+warning,
 			[]string{reach, fmt.Sprintf(waits, "device replace"), leave})
 
 		taken := spared()
 		taken.leaves = time.Minute
 		taken.effects[addSystem][system+"sync_action"] = "recover"
 		code, text, seen := attempt(t, taken)
-		if code != 70 || text != "monad-disks: context deadline exceeded\n" ||
+		if code != 70 || text != "monad-disks: context deadline exceeded\n"+warning ||
 			seen[len(seen)-1] != addSystem {
 			t.Errorf("run() = %d, %q after %q, want no step once stopped", code, text, seen)
 		}
 	})
+}
+
+func TestReplaceGivesBackThePlaceThatASpareTook(t *testing.T) {
+	t.Parallel()
+
+	taken := spared()
+	maps.Copy(taken.changed, opened(map[string]string{
+		"sys/class/block/dm-0/dm/name": "", "sys/class/block/dm-4/dm/name": "",
+		"sys/class/block/dm-8/dm/name": "integrity-system-0",
+		"sys/class/block/dm-9/dm/name": "integrity-fast-0",
+		newFast + "state":              "in_sync", newFast + "slot": "0", fast + "degraded": "0",
+		newSystem + "state": "spare", newSystem + "slot": "none",
+	}))
+	joins(t, taken, 0, "/disk/e"+renewed, slices.Concat(unchecked("md_system"), []string{
+		strings.Replace(takeRest, "dm-2", "dm-8", 1), addSystem, swapSpare,
+		takeRest, enterRest, markRest,
+	}))
 }
 
 func TestReplaceGoesOnWhileASpareGivesItsPlaceBack(t *testing.T) {
@@ -442,7 +460,8 @@ func TestReplaceGoesOnWhileASpareGivesItsPlaceBack(t *testing.T) {
 		})), "sys/class/block/dm-3/slaves"
 		lost.layout, lost.gone, lost.leaves = long.layout, append(lost.gone, slaves+"/"), time.Hour
 		lost.effects[reach][slaves] = "a file"
-		joins(t, lost, 70, "monad-disks: read the kernel: lstat "+slaves+"/sdd2: not a directory\n",
+		joins(t, lost, 70, "monad-disks: read the kernel: lstat "+slaves+
+			"/sdd2: not a directory\n"+warning,
 			[]string{reach, leave})
 	})
 }
@@ -471,7 +490,7 @@ func TestReplaceSaysWhatIsNotWhole(t *testing.T) {
 	} {
 		code, text, seen := attempt(t, test.trial)
 		want := "/disk/e" + replaced + "fast: whole\nlarge: whole\nsystem: not whole\n  " +
-			fault + "\n" + unread
+			fault + "\n" + unread + warning
 		if code != 1 || text != want ||
 			!slices.Equal(seen[len(seen)-3:], []string{test.last, reload, mountE}) ||
 			slices.ContainsFunc(seen, func(line string) bool {
@@ -487,7 +506,7 @@ func TestReplaceLeavesNoMountWhenItIsStopped(t *testing.T) {
 
 	stopped := volume(entered(nil))
 	stopped.cut = copyLarge
-	joins(t, stopped, 70, "monad-disks: context canceled\n", begins(copyLarge, leave))
+	joins(t, stopped, 70, "monad-disks: context canceled\n"+warning, begins(copyLarge, leave))
 }
 
 func TestReplaceStopsOnWhatItCannotRead(t *testing.T) {
@@ -521,7 +540,7 @@ func TestReplaceStopsOnWhatItCannotRead(t *testing.T) {
 		results + "large.json":          {torn, leave},
 	} {
 		code, text, seen := attempt(t, test.trial)
-		want := "monad-disks: read the kernel: read " + unread + ": is a directory\n"
+		want := "monad-disks: read the kernel: read " + unread + ": is a directory\n" + warning
 		if code != 70 || text != want || seen[len(seen)-1] != test.last ||
 			slices.Contains(seen, mirrored) != (test.trial == blind) {
 			t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, want)

@@ -69,6 +69,13 @@ const (
 	toFinish = "\nthis run has ended its copies, but the start partition of the new disk is " +
 		"not mounted: run sudo systemctl daemon-reload && sudo " + mountE + "\n" +
 		"Keep any disk it replaces until monad-disks status exits 0\n"
+	warning = "A monadOS from before /disk/e was declared starts without it: an older one of the " +
+		"start menu, or one that nh os rollback or nh os switch brings back. The data of its " +
+		"sets may stay unmounted, as its monad-disks status says: they are still there. To go " +
+		"back, when nh brought the older one, run nh os test on the commit that declares the " +
+		"disk, then nh os switch over a new connection from another machine; then sudo " +
+		"systemctl reboot, and choose nothing in the menu. The disk enters its sets again by " +
+		"itself, which can take hours; if status still names it, see monad-disks --help.\n"
 )
 
 var errStep = errors.New("a step failed")
@@ -349,9 +356,9 @@ func TestJoinRefusesABtrfs(t *testing.T) {
 func TestJoinRefusesALegLeftOut(t *testing.T) {
 	t.Parallel()
 
-	for _, left := range []*trial{
-		{layout: spare(), changed: opened(nil)},
-		{layout: spread(), changed: unlocked(map[string]string{newLarge: ""})},
+	for left, inside := range map[*trial]string{
+		{layout: spare(), changed: opened(nil)}:                                "",
+		{layout: spread(), changed: unlocked(map[string]string{newLarge: ""})}: warning,
 	} {
 		left.changed["dev/dm-8"] = leg(mark)
 		joins(t, left, 65, unready+leftOut, []string{readSystem})
@@ -360,7 +367,8 @@ func TestJoinRefusesALegLeftOut(t *testing.T) {
 			erased:  "open dev/dm-8: no such file or directory",
 		} {
 			left.changed["dev/dm-8"] = head
-			joins(t, left, 70, "monad-disks: read the kernel: "+fault+"\n", []string{readSystem})
+			want := "monad-disks: read the kernel: " + fault + "\n" + inside
+			joins(t, left, 70, want, []string{readSystem})
 		}
 		left.fails = readSystem
 		joins(t, left, 65, "monad-disks: "+unreadLeg, []string{readSystem})
@@ -379,7 +387,7 @@ func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {
 			t,
 			&trial{effects: map[string]map[string]string{growFast: {newFast + "slot": ""}}},
 			70,
-			"monad-disks: the new disk is not a copy yet: /dev/md_fast\n",
+			"monad-disks: the new disk is not a copy yet: /dev/md_fast\n"+warning,
 			append(slices.Clone(added), growFast),
 		)
 		begun := time.Now()
@@ -388,8 +396,9 @@ func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {
 			t.Errorf("run() = %d, %q after %v, want it to wait for the place", code, text, took)
 		}
 	})
-	joins(t, &trial{effects: map[string]map[string]string{markFast: {fast + "raid_disks": ""}}}, 70,
-		`monad-disks: read the kernel: strconv.Atoi: parsing "": invalid syntax`+"\n", added)
+	uncounted := &trial{effects: map[string]map[string]string{markFast: {fast + "raid_disks": ""}}}
+	joins(t, uncounted, 70, `monad-disks: read the kernel: strconv.Atoi: parsing "": `+
+		"invalid syntax\n"+warning, added)
 }
 
 func TestJoinStopsOnWhatItCannotRead(t *testing.T) {
@@ -412,7 +421,8 @@ func TestJoinStopsOnWhatItCannotRead(t *testing.T) {
 		`read the kernel: strconv.Atoi: parsing "": invalid syntax`+"\n")
 	joins(t, &trial{layout: spare(), effects: map[string]map[string]string{
 		"make e": opened(map[string]string{"sys/class/block/dm-10/dm/name": folder}),
-	}}, 70, "monad-disks: read the kernel: read sys/class/block/dm-10/dm/name: is a directory\n",
+	}}, 70, "monad-disks: read the kernel: read sys/class/block/dm-10/dm/name: is a directory\n"+
+		warning,
 		[]string{readable, signatures, trySystem, partitions, "make e", addSystem})
 }
 
@@ -461,7 +471,7 @@ func TestJoinSaysWhenTheDataAreNotSpread(t *testing.T) {
 		joins(t, &trial{
 			layout: spread(), changed: unlocked(done), prints: map[string]string{line: ""},
 		}, 70, "monad-disks: /persist/large: the balance was stopped before its end: run "+
-			"monad-disks again\n", []string{spreadData, convert}[:place+1])
+			"monad-disks again\n"+warning, []string{spreadData, convert}[:place+1])
 	}
 }
 
@@ -672,7 +682,9 @@ func gives(t *testing.T, gifts map[string]*gift) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			done := map[string]string{"join": joined, "replace": renewed}[test.trial.words()[0]]
+			done := map[string]string{
+				"join": joined + warning, "replace": renewed,
+			}[test.trial.words()[0]]
 			joins(t, &test.trial, 0, "/disk/e"+done, test.want)
 			test.want = append(test.want, reload, mountE)
 			for place, line := range test.want {
@@ -820,7 +832,7 @@ func stops(t *testing.T, test *gift, place int) {
 	code, text, seen := attempt(t, &failing)
 	said, least, after := errStep.Error(), 65, []string{failing.fails, leave}
 	if place >= len(test.want)-2 {
-		said, least = said+toFinish, 70
+		said, least = said+toFinish+warning, 70
 	}
 	if failing.fails == leave {
 		after = test.want[place:]

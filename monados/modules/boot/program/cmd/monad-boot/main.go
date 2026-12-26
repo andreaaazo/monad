@@ -55,6 +55,7 @@ const (
 		"command again, over a new connection from another machine"
 
 	usage = `Usage: monad-boot confirm <version>
+       monad-boot restarts
        monad-boot stays
        monad-boot before
 
@@ -74,6 +75,10 @@ trial it keeps nothing.
 
 stays says whether the version that runs is one of the first two, which the server never
 leaves alone.
+
+restarts is for the unit monad-boot-restarts: a panic of a system that runs restarts the server,
+three times in a row at most. It counts the starts that ended with no shutdown, by a power cut
+too: a shutdown in order, or an hour of work, forgets them.
 
 Exit status: 0 when a disk took the version, or it stays; 64 for wrong arguments; 65 when it
 is refused, or does not stay; 70 when a fact cannot be read; else that of monad-boot-mirror,
@@ -215,6 +220,19 @@ func (server server) stays() error {
 	return err
 }
 
+func answer(err error) (text string, code int) {
+	switch {
+	case err == nil:
+		return "", 0
+	case errors.Is(err, errRefused), errors.Is(err, errTrial):
+		code = exitRefused
+	default:
+		code = exitSoftware
+	}
+
+	return prefix + err.Error() + ".\n", code
+}
+
 func here() server {
 	return server{
 		net.InterfaceAddrs,
@@ -236,22 +254,15 @@ func run(words []string, server server) (text string, code int) {
 		err = server.before()
 	case slices.Equal(words, []string{"stays"}):
 		err = server.stays()
+	case slices.Equal(words, []string{"restarts"}):
+		err = server.restarts()
 	case len(words) == confirmWords && words[0] == "confirm":
 		err = server.confirm(words[1])
 	default:
 		return usage, exitUsage
 	}
 
-	switch {
-	case err == nil:
-		return "", 0
-	case errors.Is(err, errRefused), errors.Is(err, errTrial):
-		code = exitRefused
-	default:
-		code = exitSoftware
-	}
-
-	return prefix + err.Error() + ".\n", code
+	return answer(err)
 }
 
 func write(version string) error {

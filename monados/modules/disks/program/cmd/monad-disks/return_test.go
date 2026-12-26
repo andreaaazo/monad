@@ -23,7 +23,7 @@ const (
 	bits     = "read | mdadm --examine-bitmap /dev/dm-"
 	block    = " bs=4096 skip=1 count=1 iflag=direct status=none"
 	enterOld = "mdadm /dev/md_system --add-spare /dev/dm-1"
-	failed   = "monad-disks: a disk stays out for a failure, which is named above" + updating
+	failed   = "monad-disks: a disk stays out for a failure, which is named above\n"
 	foreign  = "it stays out: its superblock is not that of a mirror, or is broken"
 	idle     = 0xffff
 	leaveIt  = ". It may be the only copy of the last writes, so leave it. First connect each " +
@@ -50,8 +50,6 @@ Internal Bitmap : 8 sectors from superblock
    Device Role : spare
    Array State : AA ('A' == active, '.' == missing, 'R' == replacing)
 `
-	updating = ". Until this unit succeeds, update by nh os switch " +
-		"--continue-on-activation-failure\n"
 	untouched = `        Filename : /dev/mapper/integrity-system-2
            State : OK
           Bitmap : 63 bits (chunks), 63 dirty (100.0%)
@@ -203,7 +201,7 @@ func TestReturnListsTheDisksThatItLeavesAside(t *testing.T) {
 	})
 	unwritten := apart("")
 	unwritten.fails = line
-	joins(t, unwritten, 70, "monad-disks: a step failed"+updating, append(seen[:5:5], line))
+	joins(t, unwritten, 70, "monad-disks: a step failed\n", append(seen[:5:5], line))
 
 	back := away()
 	wasIn(back)
@@ -457,7 +455,6 @@ func TestReturnLeavesOutWhatDoesNotReadAndGoesOn(t *testing.T) {
 	unknown.changed[system+"dev-dm-1/state"] = folder
 	code, text, seen := attempt(t, unknown)
 	if code != 70 || !strings.Contains(text, "read the kernel: ") ||
-		!strings.HasSuffix(text, updating) ||
 		slices.Contains(seen, enterRest) {
 		t.Errorf("run() = %d, %q, %q, want no disk added by an unknown state", code, text, seen)
 	}
@@ -568,7 +565,7 @@ func TestReturnWritesDownHowTheDisksRanApart(t *testing.T) {
 		"with one that is missing": {missing(""), putDown("/disk/b 1797672600 40 " + unseen), 0},
 		"when the other one does not answer": {func(test *trial) {
 			apart(test, later)
-			test.fails = backs + "system-1"
+			test.fails = backs + "1"
 		}, putDown(wrote), 70},
 		"when the one in use cannot judge the other": {func(test *trial) {
 			apart(test, later)

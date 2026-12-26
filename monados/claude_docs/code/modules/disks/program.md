@@ -40,8 +40,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
     The next join closes them, then asks a `wipefs`, the partitions first: under a new
     table an old superblock returns (trial).
-  - A member not grown is added again: a reboot changes which spare is newest.
-  - Last, as `replace` does, it reloads systemd (a deploy can be cut) and mounts the new ESP.
+  - A member not grown is added again: a reboot changes the newest spare.
+  - Last, as `replace` does, it reloads systemd and mounts the new ESP. Both say, once it is in a
+    set, that a version from before starts without it, its data unmounted (VM).
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
   and deployed, takes its copies, the data in use. Cut, it goes on.
   - The deploy waits 90 s for the new ESP (trial).

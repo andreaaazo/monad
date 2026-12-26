@@ -37,6 +37,8 @@ BIOS_ONLY = frozenset({"vbe"})
 
 SIGNATURE = -1
 REFUSED = 65
+IN_A_ROW = 3
+RESTARTS = "journalctl --quiet --boot --unit=monad-boot-restarts"
 
 QUERY = "Starting password query on /dev/ttyS0"
 STICK_IMAGE = "empty2.qcow2"
@@ -801,15 +803,25 @@ def typed_by_hand(machine: QemuMachine, server: Server, recovery: str) -> None:
     aside.replace(stick)
 
 
+def panic(machine: QemuMachine, then: str) -> None:
+    machine.execute("echo c >/proc/sysrq-trigger", check_output=False)
+    machine.wait_for_console_text(then, timeout=60)
+
+
 def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
     machine.start(allow_reboot=True)
     machine.wait_for_unit("multi-user.target")
     machine.succeed(WRITES.format(server.second), "sync")
-    machine.execute("echo c >/proc/sysrq-trigger", check_output=False)
-    machine.wait_for_console_text("end Kernel panic", timeout=60)
+    for _ in range(IN_A_ROW):
+        panic(machine, "Rebooting in 10 seconds")
+        machine.connected = False
+        machine.wait_for_unit("multi-user.target")
+        expect(machine, server, ("second", True), "a restart after a panic")
+    machine.succeed(f"{RESTARTS} --grep 'The next panic stops this server'")
+    panic(machine, "end Kernel panic")
     machine.crash()
     start(machine)
-    expect(machine, server, ("second", True), "after a panic")
+    expect(machine, server, ("second", True), "after the last panic")
     for fault in ("Dependency failed for /gone", "broken.service: Failed with"):
         machine.wait_until_succeeds(
             f"journalctl --boot --quiet --grep '{fault}'", timeout=60

@@ -49,6 +49,7 @@ in
     ${builtins.readFile ./server.py}
     grown(
         installer,
+        before,
         monados,
         (
             "${nodes.before.system.build.diskoScript}",

@@ -105,7 +105,7 @@ func TestReplaceTakesBackTheDateOfTheDeadDisk(t *testing.T) {
 	}
 	code, text, _ := attempt(t, forgets(scrubbed, "{}"))
 	want := "large: whole\n  no full scrub of its disks yet" + rescrub + largeScrub + "\n"
-	if code != 3 || !strings.Contains(text, want) || !strings.HasSuffix(text, unread) {
+	if code != 3 || !strings.Contains(text, want) || !strings.HasSuffix(text, unread+warning) {
 		t.Errorf("run() = %d, %q, want 3 and %q", code, text, want)
 	}
 	const lost = `{"lost":true}`

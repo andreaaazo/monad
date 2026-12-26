@@ -74,7 +74,7 @@ What a switch may write on a server, by ADRs 0078 and 0096.
 
 It blocks it (decided for the user):
 
-- After a `join` or `replace`, a version from before does not open the new disk (inferred).
+- A rollback by `nh` to a version without a disk in use is written: refuse it.
 
 ## Open points
 

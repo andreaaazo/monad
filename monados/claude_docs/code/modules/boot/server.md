@@ -14,6 +14,7 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095
 | File | What it holds |
 | --- | --- |
 | `server.nix` | the assertions; what a failed start does |
+| `restarts.nix` | `monad-boot-restarts` |
 | `menu.nix` | no menu of NixOS, `monad-boot-align-<n>` for each disk |
 | `mirror.nix`, `mirror.sh` | what the hook runs; with `--align`, the unit |
 | `grub/server.cfg` | the menu |
@@ -21,47 +22,45 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095
 
 ## How it works
 
-- `server.partitions`, set, turns NixOS's menu and Plymouth off. Both servers pass
-  `monad.disks.startPartitions`.
-- `monad.boot.versions` is 2, the slots of a disk, which the Nix slice reads.
+- `server.partitions`, set, turns NixOS's menu and Plymouth off.
+- `monad.boot.versions` is 2, the slots of a disk, read by the Nix slice.
 - The hook, at the installation and each switch, gives every disk one serial: the highest
   found, plus one, or the same when every newest slot holds this version.
-- Then it seals each partition: `image`, `entry`, `slot`, last, as it makes the version
-  start.
+- Then it seals each partition: `image`, `entry`, then `slot`, which makes the version start.
 - A disk not mounted, whose seal fails, or whose md member is neither `in_sync` nor a free
   spare of a whole array, is named, left out, and loses its firmware entry, or an old GRUB
   could start first. So one that is out keeps what it starts alone; at an install a partner, still copied, waits for the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.
-- `/nix/var/nix/gcroots/monad-boot` holds a store root for each slot, a dead disk's too,
-  and the record, `newest-<serial>`: the last version written, synced before any slot.
+- `/nix/var/nix/gcroots/monad-boot` holds a store root for each slot, a dead disk's too, and
+  `newest-<serial>`: the last version written, synced before any slot.
 
 ## A disk that returns
 
 - `monad-boot-align-<n>` starts with the mount of its partition: at each boot, and at the
-  end of `monad-disks join` or `replace`. A disk plugged in by hand waits for the next boot.
-- On a version this store did not write, or a partition that does not read, the unit fails and
-  touches nothing. A switch writes over both, by its rule.
+  end of `monad-disks join` or `replace`; a disk plugged in by hand waits for the next.
+- On a version this store did not write, or a partition that does not read, it fails and touches
+  nothing. A switch writes over both, by its rule.
 - With fewer than two signed slots it reads the partition whole, past the cache, before and
-  after its wait: on a FAT an unread slot looks missing, also once it reads again,
-  until `ls -l` asks each name anew (trial).
+  after its wait: on FAT an unread slot looks missing until `ls -l` asks each name (trial).
 - It waits for the md member as a switch wants it, unless the disk is alone.
 - Then it gives the disk its firmware entry and, for what is older, damaged or missing, the
-  files of a disk whose newest slot is the record. With none whole, it fails. It never signs.
+  files of a disk whose newest slot is the record; with none whole it fails. It never signs.
 
 ## A start that fails
 
-- Before the disks open it restarts the server, with no limit, as a panic does. A wrong
-  passphrase never does.
-- Once they are open both stop (ADR 0112): a udev rule sets `kernel.panic` to 0, and
-  `monad-boot-stopped` says on the screen what is missing, and to choose another number: the
-  next entry may be the same version on another disk. It stays off the network.
-- After the initrd what fails is left out; people log in.
+- Before the disks open it restarts the server, with no limit, as a panic does, but for a wrong
+  passphrase.
+- Then both stop (ADR 0112): a udev rule sets `kernel.panic` to 0, and
+  `monad-boot-stopped` says what is missing, and to choose another number: the next entry may be
+  the same version on another disk.
+- After the initrd what fails is left out, and `monad-boot-restarts` sets `kernel.panic` to 10
+  again, three times in a row at most (ADR 0137): `/var/lib/monad-boot/ended` counts the starts
+  ended with no shutdown, by a power cut too, until an hour of work or a shutdown.
 
 ## The menu
 
 - `server.cfg` reads the signed `(*,gpt1)/monados/?/parameters`: the first partition alone.
   What it lists, and from which disks: `turn.md`.
-- A slot with damaged parameters is not listed; damaged, a kernel or initrd does not load
-  (trial).
+- Damaged parameters are not listed; damaged, a kernel or initrd does not load (trial).
 
 ## Tests
 
@@ -71,13 +70,13 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095
   `monad-disks replace`, alone with no restart between; damaged copies.
 - `boot-parts`: four wrong passphrases; a disk and a service that fail; the person logs in
   on another board, with no screen; a start that fails before the unlock, and after, the
-  version or `/nix` missing; a panic after it.
+  version or `/nix` missing; a panic at each start: three restarts, then it stops.
 - nix-unit: no part of NixOS's menu, the assertions, the unit, the kernel's line.
 
 ## Open points
 
 - `monad-disks status` does not say which version a disk starts.
-- After the unlock no fault restarts the server until increment 4.
+- A version that panics at each start stops the server; increment 4 tries the one before.
 - Each panic writes up to 10 KiB in the firmware, until 5 are left (`efi-pstore.c`).
 - A damaged `boot.cfg` falls to its slot `a`, maybe the older (accepted, ADR 0048).
 - A `boot.json` lacking a field leaves every disk out. After some errors GRUB waits 10 s (trial).

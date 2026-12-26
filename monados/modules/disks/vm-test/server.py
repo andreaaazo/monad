@@ -861,8 +861,32 @@ def grow(machine: QemuMachine, recovery: str) -> None:
     healthy(machine)
 
 
+def move(source: QemuMachine, target: QemuMachine) -> None:
+    source.shutdown()
+    for image in source.state_dir.glob("empty*.qcow2"):
+        image.rename(target.state_dir / image.name)
+
+
+def start_from_before(machine: QemuMachine, before: QemuMachine) -> None:
+    move(machine, before)
+    boot(before, fast=False)
+    expect(before, "system", dict.fromkeys(range(2), "in_sync"))
+    before.fail("test -e /dev/mapper/fast-2")
+    unhealthy(
+        before,
+        f"not mounted at {FAST}",
+        "md_system misses 1 of its 3 disks",
+    )
+    before.succeed("touch /persist/before")
+    move(before, machine)
+    boot(machine)
+    machine.succeed("test -e /persist/before")
+    healthy(machine)
+
+
 def grown(
     installer: QemuMachine,
+    before: QemuMachine,
     machine: QemuMachine,
     scripts: tuple[str, str],
     stick: str,
@@ -884,6 +908,7 @@ def grown(
     if header(machine, "c") != header(machine, "a"):
         message = "the disk that joined is not encrypted as the first one"
         raise AssertionError(message)
+    start_from_before(machine, before)
     machine.shutdown()
 
     aside(machine, RENEWED)

@@ -229,6 +229,68 @@ in
     };
   };
 
+  testRestartsARunningServerAfterAPanicWithALimit = {
+    expr =
+      let
+        inherit ((machine (server { })).config) monad systemd;
+        unit = systemd.services.monad-boot-restarts;
+      in
+      {
+        kept = lib.elem "/var/lib/monad-boot" monad.persistence.directories;
+        onlyOnAServer = !((machine { }).config.systemd.services ? monad-boot-restarts);
+        inherit (unit)
+          before
+          conflicts
+          restartIfChanged
+          wantedBy
+          ;
+        early = !unit.unitConfig.DefaultDependencies;
+        serviceConfig = unit.serviceConfig // {
+          ExecStart = lib.last (lib.splitString "/bin/" unit.serviceConfig.ExecStart);
+        };
+      };
+    expected = {
+      kept = true;
+      onlyOnAServer = true;
+      before = [
+        "shutdown.target"
+        "sysinit.target"
+        "systemd-modules-load.service"
+        "systemd-udev-trigger.service"
+      ];
+      conflicts = [ "shutdown.target" ];
+      restartIfChanged = false;
+      early = true;
+      wantedBy = [ "sysinit.target" ];
+      serviceConfig = {
+        CapabilityBoundingSet = "";
+        DevicePolicy = "closed";
+        ExecStart = "monad-boot restarts";
+        LockPersonality = true;
+        MemoryDenyWriteExecute = true;
+        NoNewPrivileges = true;
+        PrivateNetwork = true;
+        ProtectClock = true;
+        ProtectControlGroups = true;
+        ProtectHome = true;
+        ProtectHostname = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectSystem = "strict";
+        RemainAfterExit = true;
+        RestrictAddressFamilies = "none";
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        StateDirectory = "monad-boot";
+        StateDirectoryMode = "0700";
+        SystemCallArchitectures = "native";
+        SystemCallFilter = [ "@system-service" ];
+        Type = "exec";
+      };
+    };
+  };
+
   testGivesEachVersionOfAServerItsGuard = {
     expr =
       let

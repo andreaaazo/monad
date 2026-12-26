@@ -92,6 +92,14 @@ func (reason RefusalError) Error() string {
 	return string(reason)
 }
 
+// Holds says whether a set of the layout holds the disk already.
+func (host *Host) Holds(layout *Layout, device string) bool {
+	machine := look(host.Files, host.Namer)
+	_, parts, unfit := machine.owner(layout, device)
+
+	return unfit == nil && slices.ContainsFunc(parts, machine.holds)
+}
+
 // Join adds a blank disk that the layout declares to each of its sets. When one
 // of them holds the disk already, it goes on with the others.
 // Last, it mounts the start partition of the disk.

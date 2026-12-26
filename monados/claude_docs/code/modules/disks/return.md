@@ -47,10 +47,10 @@ Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Man
 
 - `return-disks` asks each disk (`mute.md`), adds back each leg the rule lets in, and waits 5 seconds for its place:
   then `systemd-cryptsetup@fast`, ordered after it, opens the data. It names one with no place yet, as when md copies
-  another: the data stay closed until a person mounts them.
+  another: the data stay closed until mounted by hand.
 - The journal names one that stays out, and why; `status` exits 1. The unit fails only when a read or mdadm does,
-  and says how to update meanwhile: `nh` writes nothing with a unit failed. A disk that had a place, maybe a half,
-  gets no command that erases it: `status` gives its step (`status.md`).
+  which stops no update (`boot/confirm.md`). A disk that had a place, maybe a half, gets no command that erases
+  it: `status` gives its step (`status.md`). So too after a version from before it (VM).
 
 ## Tests
 
@@ -70,6 +70,6 @@ Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Man
 - **The copy erases a block that only the old disk can still read** (VM: `degraded` 0; `status` names the disks). **No
   server goes into use before** a read of the disk in use comes first. The check of md skips all with one disk
   (`raid1.c`).
-- A disk back after a spare took its place becomes a spare: `status` exits 1 with no step.
+- A disk back after a spare took its place becomes a spare, until a `replace` (`--help`, VM).
 - The rule holds only with a start that names no spare to mdadm (ADR 0124, `test-disks-arrays`): an old spare
   whose number was given again would start as whole with no copy (VM: 61440 sectors differ), and prove nothing.

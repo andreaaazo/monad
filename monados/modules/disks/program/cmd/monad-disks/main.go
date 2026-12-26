@@ -55,6 +55,13 @@ const (
 	scrubbing    = "scrub is in progress"
 	unread       = "A btrfs skips what it cannot read: keep the old disk until monad-disks " +
 		"status exits 0.\n"
+	older = "A monadOS from before %s was declared starts without it: an older one of the " +
+		"start menu, or one that nh os rollback or nh os switch brings back. The data of its " +
+		"sets may stay unmounted, as its monad-disks status says: they are still there. To go " +
+		"back, when nh brought the older one, run nh os test on the commit that declares the " +
+		"disk, then nh os switch over a new connection from another machine; then sudo " +
+		"systemctl reboot, and choose nothing in the menu. The disk enters its sets again by " +
+		"itself, which can take hours; if status still names it, see monad-disks --help.\n"
 
 	usage = `Usage: monad-disks status
        monad-disks join <disk>
@@ -89,8 +96,7 @@ join formats a blank disk, declared at the end of the list and deployed before, 
 it to its sets, which stay in use. It refuses a disk that does not read, which may hold
 data, and says what to do. It needs root. It writes whole each partition that md mirrors,
 and shows no progress; then md copies the data by itself. When it stops halfway, run it
-again. Once a disk of the data joins, a generation that does not declare it leaves
-those data unmounted.
+again.
 
 For a disk of a btrfs, which must be mounted, join asks the recovery passphrase, and ends
 once the data are spread on the disk too, which can take hours and stops with the
@@ -116,6 +122,13 @@ in the middle of the copy, and the same command must then be run again.
 join and replace end by mounting the start partition of the new disk. When it does not mount,
 they fail, and say how to finish. The server starts from that disk alone once its start is
 written there, which waits for md to copy the system.
+
+After both, a monadOS from before the disk was declared starts without it: the data of its sets
+may stay unmounted, and lose nothing. Once the newer one starts again, the disk comes back by
+itself, but for two cases. When status says that it is a spare, not a copy, a spare took its
+place: sudo monad-disks replace /dev/disk/by-id/none <disk> gives it back. When it stays out, as
+it can when each disk in use had itself been put in later, or had come back, the journal of
+monad-disks-return says why: leave it as it is, take it out, and replace it with a new one.
 
 check-array, record-scrub and return-disks are for the units of the monthly check and scrub
 and of each start, which a person starts instead, by the name that status gives. return-disks
@@ -181,20 +194,21 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 		return prefix + changeErr.Error() + "\n", exitRefused
 	}
 	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
-		return prefix + changeErr.Error() + "\n", exitSoftware
+		return prefix + changeErr.Error() + "\n" + inside(host, layout, device), exitSoftware
 	}
 	if slices.Contains([]string{checkName, recordName, returnName}, words[0]) {
 		return "", exitWhole
 	}
 	if words[0] == joinName {
-		return device + joined, exitWhole
+		return device + joined + inside(host, layout, device), exitWhole
 	}
 	text, code = status(host)
+	text += unread + inside(host, layout, device)
 	if changeErr != nil {
-		return prefix + changeErr.Error() + "\n" + text + unread, exitSoftware
+		return prefix + changeErr.Error() + "\n" + text, exitSoftware
 	}
 
-	return device + replaced + text + unread, code
+	return device + replaced + text, code
 }
 
 func claim(device string) error {
@@ -243,6 +257,14 @@ func execute(
 	}
 
 	return string(printed), nil
+}
+
+func inside(host *sets.Host, layout *sets.Layout, device string) string {
+	if !host.Holds(layout, device) {
+		return ""
+	}
+
+	return fmt.Sprintf(older, device)
 }
 
 func quiet(output io.Writer) sets.Runner {

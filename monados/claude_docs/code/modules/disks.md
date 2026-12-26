@@ -123,9 +123,9 @@ What the layouts share, and the one of a workstation. Its parts:
 ## The tests of the server
 
 - VM tests, two in `pieces`: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
-  `joined.nix`: a second disk, a spare, one unread; `grown.nix`: a third, replaced, each
-  cut; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
-  `halves.nix`, `spares.nix`, `mute.nix`. How they fill a btrfs, and what timing would decide there: `disks/room.md`.
+  `joined.nix`: a second disk, a spare, unread; `grown.nix`: a third, replaced, each
+  cut, the version before; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
+  `halves.nix`, `spares.nix`, `mute.nix`. How they fill a btrfs, and their timing: `disks/room.md`.
 - Their servers, and those of `boot` and `update`, come from `server-nodes.nix` with `quick-keys.nix`: the slot of the
   key file is pbkdf2, 1000 rounds, and the recovery one argon2id, since disko gives `luksAddKey` no argument
   (ADR 0143). They do not see how long a key file takes to open at a start, nor the memory it wants.

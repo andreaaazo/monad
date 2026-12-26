@@ -36,8 +36,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   userborn, which the perlless profile of `core/` turns on, keeps `passwd`, `group` and
   `shadow` in `/var/lib/nixos`.
 - Always kept: `/var/lib/nixos`, `/var/lib/systemd`, `/var/log` and `/etc/machine-id`. A
-  slice adds its own: the disks of a server, `/var/lib/btrfs` and `/var/lib/monad-disks`,
-  the results of monthly scrubs and checks. Their timers' stamps are in
+  slice adds its own: on a server `/var/lib/btrfs` and `/var/lib/monad-disks`, the results of
+  monthly scrubs and checks, and `/var/lib/monad-boot`. Their timers' stamps are in
   `/var/lib/systemd`, so one missed while the machine was off starts at the next boot.
 - `Coredump.Storage = "none"`: the memory of a crashed program holds passwords, and by
   default survives a reboot. The journal still gets the stack trace (trial); to debug
