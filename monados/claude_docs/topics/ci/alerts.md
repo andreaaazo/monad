@@ -56,7 +56,7 @@ closes it, and a later failure opens it again.
 - Each run also closes the issues of the pull requests merged or closed.
 - The pull request of the fix may close it first (the user decided); a later red opens a
   new issue.
-- When GitHub refuses, `alert` is red, and logs the command to run.
+- When GitHub refuses, `alert` is red and logs the command.
 - In CI and monadOS `alert` has `continue-on-error`: an issue left open must not hold `stable`.
 
 ## The token
@@ -83,6 +83,6 @@ closes it, and a later failure opens it again.
 - Intermittent tests of pull requests are not counted: 5 of 11 since 24 December.
 - The anchor `#when-a-check-fails` of the script has no check.
 - An older red of CI, ending after a newer green, opens an issue until the next.
-- Read the same: two installs that hang.
+- Two hanging installs read the same.
 - A line `<name>: failed` in an error is taken for a test.
 - `tools/maps` accepts in an `alert` a `strategy`, an `env`, another step.

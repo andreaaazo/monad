@@ -15,10 +15,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-0141 judged a processor never seen by a limit no run gave. With too few runs, the benchmark
-must say so, and never stop `main`. Analysis: action 2 of
+0141 judged a processor never seen by a limit no run gave. Analysis: action 2 of
 `claude_docs/reports/incidents/2026-12-26-monados-red-on-main-synced-writes-on-an-8573c.md`.
-ADRs 0113, 0119 and 0121 stand; this wins on the runs that set a limit. Two-way door.
+ADRs 0113, 0119 and 0121 stand; this wins on which runs set a limit. Two-way door.
 
 ## Drivers
 
@@ -39,16 +38,16 @@ made 1.3, 1.6 and 2 times worse, those past.
 
 ## Decision
 
-- Chosen: from the third. The first three runs of a generation set its limits, for good: a
-  slower one later is red, and never loosens them.
+- Chosen: from the third. The first three runs of a generation set its limits: a slower one
+  later is red, and never loosens them.
+- A generation is the CPU family and model of `/proc/cpuinfo`: a new name of a known one, as
+  6973P-C and 6975P-C (logs of the runs), is judged at once.
 - As in 0141, an EPYC keeps the common limits; a Xeon has its own where one of the three came
   within 10% of them.
-- Before, page and log say that the speed is not judged; only the space of the programs can be
-  red.
-- Such a run is neutral: it skips the job `Speed judged`, so `alert` closes no issue, `choose`
-  takes the last commit judged, and the next red names the merges since then.
-- It loses on 2 for the first three runs of a generation: 15 of the 35.
-- An issue that asks for the limits at the third is a change of its own.
+- Before, page and log say so, and only the space of the programs can be red. That run is
+  neutral: it skips the job `Speed judged`, so `alert` closes no issue, `choose` takes the last
+  commit judged, and the next red names the merges since then.
+- It loses on 2: 15 of the 35 runs.
 
 ## Rejected
 
@@ -57,29 +56,29 @@ made 1.3, 1.6 and 2 times worse, those past.
 | Status quo; the common | 1 | no generation lost more |
 | From the fifth | 2, no better on 1 | a limit of three runs turned red by chance |
 | From the second | 1: 4 of 27 later runs | reds cost nothing |
-| Green, not neutral | 2: it closes a true red, and `stable` takes it | none were red |
+| Green, not neutral | 2: it closes a true red | none were red |
 
 ## Risks
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | Too tight a limit | twice in three measures (ADR 0121) | 0 of 22 later runs red, two after the choice |
-| Runs not judged hold `stable`, security fixes too | three for each generation, once added | who adds them: a hope |
-| The job is renamed | `choose` wants it green, else fails | `tools/maps`, `test_release.py` |
+| Runs not judged hold `stable`, security fixes too | an issue at the third, its own change | a hope |
+| The job is renamed | red | `tools/maps` |
 
 ## Confirmation
 
-- `test_server.py`: each limit, from `runs.csv`.
-- `test_release.py`, `test_alert.py`: a run not judged is never chosen, nor the last green.
+- `test_server.py`: each limit, from `runs.csv`; `test_release.py`, `test_alert.py`: the neutral
+  run.
 
 ## Critique
 
-- CRITIQUE
+- `choose` refused each run older than the job, so no release could move. Accepted: it refuses
+  only a skipped one.
 
 ## Consequences
 
-- On the user's list before the first server: these limits, and the losses in "Consequences" of
-  0141.
+- On the user's list before the first server: these limits, and the losses of 0141.
 
 ## Revisit when
 

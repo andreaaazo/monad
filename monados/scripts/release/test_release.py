@@ -341,14 +341,15 @@ class ChooseTest(ReleaseTest):
         self.assertEqual(said, "")
 
     def test_a_run_that_did_not_judge_its_speed_is_not_chosen(self) -> None:
-        for speed in ("skipped", ""):
-            with self.subTest(speed=speed):
-                self.github.speeds = {GREEN: speed}
-                said = f"{GREEN} is not chosen"
-                self.assertEqual(self.ends("choose", 0, said), "")
-                self.github.refs["heads/stable"] = SIDE
-                self.assertEqual(self.ends("choose", 0), f"commit={OLD}\n")
-                self.github.refs["heads/stable"] = OLD
+        self.github.speeds = {GREEN: "skipped"}
+        said = f"{GREEN} is not chosen"
+        self.assertEqual(self.ends("choose", 0, said), "")
+        self.github.refs["heads/stable"] = SIDE
+        self.assertEqual(self.ends("choose", 0), f"commit={OLD}\n")
+
+    def test_a_run_older_than_the_job_that_says_it_was_judged(self) -> None:
+        self.github.speeds = {GREEN: ""}
+        self.assertEqual(self.ends("choose", 0), f"commit={GREEN}\n")
 
     def test_no_green_commit_stops_it(self) -> None:
         self.github.runs["monados.yml"] = [finished(RED, conclusion="failure")]

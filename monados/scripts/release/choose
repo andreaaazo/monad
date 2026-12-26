@@ -130,7 +130,7 @@ main() {
   while read -r commit run; do
     if [[ -n ${commit} && $'\n'${checked} == *$'\n'"${commit} "* ]]; then
       speed=$(judged "${run}")
-      if [[ ${speed} != success ]]; then
+      if [[ ${speed} == skipped ]]; then
         printf '%s is not chosen: a benchmark of its run %s did not judge its speed\n' "${commit}" "${run}" >&2
         continue
       fi

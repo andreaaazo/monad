@@ -619,7 +619,8 @@ class MergesTest(Trial):
 
     def test_a_run_that_judged_no_speed_is_not_the_last_green(self) -> None:
         measure = "Benchmark (disks-server) / Measure"
-        green = {"monadOS Gate": True, measure: True, BOOT: True}
+        memory = "Benchmark (memory) / Measure"
+        green = {"monadOS Gate": True, measure: True, memory: True}
         for end, last in (("SKIPPED", "#2"), (True, "#3")):
             with self.subTest(end):
                 said = self.says(
@@ -635,9 +636,10 @@ class MergesTest(Trial):
         said = self.says(
             merge(5),
             merge(3, main={**green, "Speed judged": "SKIPPED"}),
+            test=memory,
             gate="monadOS Gate",
         )
-        self.assertIn(f"{BOOT}: it passed at #3.", said[1])
+        self.assertIn(f"{memory}: it passed at #3.", said[1])
 
     def test_a_red_test_names_the_merges_that_changed_it(self) -> None:
         old = merge(1, main={BOOT: True})
