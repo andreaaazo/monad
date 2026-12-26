@@ -22,7 +22,7 @@ of the flake, and hold no logic.
 | `vm-tests.nix` | `packages.<system>.test-slice` and `test-host` |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output it does not declare |
 | `secrets.nix` | `lib.secrets.plan`, who owns, enters and leaves each secret |
-| `tests.nix` | `lib.tests`, `test-disk-readable`, `test-disks-arrays`, `test-disks-cards`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-guard`, the unit tests |
+| `tests.nix` | `lib.tests`, `test-disk-readable`, `test-disks-arrays`, `test-disks-cards`, `test-installer-shapes`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-guard`, the unit tests |
 
 ## One list of modules
 
@@ -62,7 +62,7 @@ of the flake, and hold no logic.
 - `checks.<system>.<name>` lists every host as its toplevel. `nix flake check` alone asks
   each `nixosConfigurations` only for the `type` of its toplevel, which checks the
   assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, `top-level.nix` of the pinned nixpkgs); a check output
-  evaluates the derivation, whose `buildCommand` checks the warnings too (line 64), and
+  evaluates the derivation, whose `buildCommand` checks the warnings too, and
   an error deeper in the configuration.
 
 ## The other outputs

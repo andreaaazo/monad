@@ -47,7 +47,7 @@ in
       // {
         inherit disks;
         partner = "/dev/disk/by-id/virtio-b";
-        partnerSize = 600;
+        partnerSize = 446;
       }
     );
 

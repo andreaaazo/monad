@@ -43,6 +43,7 @@ readonly -a BUILDS=(
   'test-seal: a cut of the signing of the boot leaves no signed set that starts'
   'installer: it does not build, or its tests failed'
   'monad-guard: it does not build, or its tests failed'
+  'test-installer-shapes: a layout that the installer works out is refused, or its disks are cut otherwise'
   'test-installer-answers: the test of the ISO does not answer what its installer asks'
   'test-disk-readable: a disk that does not read passes for a blank one'
   'test-ssh-key: a switch is let through with no key of the machine, or refused with one'

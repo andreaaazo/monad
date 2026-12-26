@@ -38,6 +38,7 @@ BUILDS = (
     "test-seal",
     "installer",
     "monad-guard",
+    "test-installer-shapes",
     "test-installer-answers",
     "test-disk-readable",
     "test-ssh-key",

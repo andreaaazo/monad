@@ -30,6 +30,11 @@
         inherit lib pkgs;
       };
       test-disks-cards = import ../modules/disks/cards-test.nix { inherit lib pkgs; };
+      test-installer-shapes = import ../installer/program/shapes-test.nix {
+        inherit lib pkgs;
+        inherit (inputs.nixpkgs.lib) nixosSystem;
+        inherit (config.flake.nixosModules) slices;
+      };
       test-scrub-cancel = import ../modules/disks/cancel-test.nix {
         inherit lib pkgs;
       };

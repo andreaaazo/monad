@@ -668,7 +668,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition, and not by the numb
 
 Which data the partition ` data-<n> ` of the disk holds:
 
- - ` fast `: services, builds and games, at ` /persist/fast `\. Disks of one kind, the fastest at format\.
+ - ` fast `: services, builds and games, at ` /persist/fast `\. Disks of one kind: the fastest at format, or one slower and larger, whose partner is faster\.
  - ` large `: archives, at ` /persist/large `, on two disks or more\. Each block has two copies: the space is half of the disks, or the sum of the others when one is larger than all of them\.
  - ` none `: nothing, until a second disk makes the large data with it\.
 
@@ -720,7 +720,7 @@ one of “md”, “btrfs”
 
 
 
-Path of the disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. It is of another kind and out of ` fast `: each write waits for it, and reads avoid it when it is slower than the ` fast ` disk\.
+Path of the disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. It is of another kind and out of ` fast `: each write waits for both, and reads come from the faster of the two\.
 
 
 
@@ -744,7 +744,7 @@ null or path of a whole disk in /dev/disk/by-id, not of a partition, and not by 
 
 
 
-Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB, or ` null ` without a partner\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\.
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB, or ` null ` without a partner\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
 
 
 
@@ -1322,7 +1322,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition, and not by the numb
 
 Which data the partition ` data-<n> ` of the disk holds:
 
- - ` fast `: services, builds and games, at ` /persist/fast `\. Disks of one kind, the fastest at format\.
+ - ` fast `: services, builds and games, at ` /persist/fast `\. Disks of one kind: the fastest at format, or one slower and larger, whose partner is faster\.
  - ` large `: archives, at ` /persist/large `, on two disks or more\. Each block has two copies: the space is half of the disks, or the sum of the others when one is larger than all of them\.
  - ` none `: nothing, until a second disk makes the large data with it\.
 
@@ -1374,7 +1374,7 @@ one of “md”, “btrfs”
 
 
 
-Path of the disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. It is of another kind and out of ` fast `: each write waits for it, and reads avoid it when it is slower than the ` fast ` disk\.
+Path of the disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. It is of another kind and out of ` fast `: each write waits for both, and reads come from the faster of the two\.
 
 
 
@@ -1398,7 +1398,7 @@ null or path of a whole disk in /dev/disk/by-id, not of a partition, and not by 
 
 
 
-Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB, or ` null ` without a partner\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\.
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB, or ` null ` without a partner\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
 
 
 

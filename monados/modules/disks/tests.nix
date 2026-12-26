@@ -1747,7 +1747,7 @@ in
             system = "/dev/disk/by-id/nvme-a-part2";
             data = "/dev/disk/by-id/nvme-a-part3";
           };
-          table = "--align-end --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-0 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-0 --new=3:0:-0 --typecode=3:8300 --change-name=3:data-0";
+          table = "--align-end --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-0 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-0 --new=3:0:-64M --typecode=3:8300 --change-name=3:data-0";
           format = [
             "udevadm settle --timeout=120"
             "mkfs.vfat -F 32 /dev/disk/by-id/nvme-a-part1"
@@ -1988,6 +1988,16 @@ in
     };
   };
 
+  testGivesAWholeDiskToAPairOfOneKind = {
+    expr =
+      lib.mapAttrsToList (_: disk: disk.content.partitions.data.end)
+        (server { fastStack = "md"; }).config.disko.devices.disk;
+    expected = [
+      "-0"
+      "-0"
+    ];
+  };
+
   testGivesTheProgramTheStepsOfASlowerDisk = {
     expr = {
       inherit (lib.elemAt (layoutOf partnered).disks 1)
@@ -2197,7 +2207,7 @@ in
       {
         disk-0 = {
           system = partition "nvme-a" 2 "+1536M" "mdraid";
-          data = partition "nvme-a" 3 "-0" "mdraid";
+          data = partition "nvme-a" 3 "-64M" "mdraid";
         };
         disk-1 = {
           system = partition "ata-b" 2 "+1536M" null;
@@ -2297,6 +2307,43 @@ in
       };
   };
 
+  testTreatsAPairAsItsFasterDisk = {
+    expr =
+      let
+        inherit
+          ((server {
+            disks = [
+              (hdd "fast" "a")
+              (hdd "none" "b" // { type = "nvme"; })
+            ];
+            partner = "/dev/disk/by-id/ata-b";
+            partnerSize = 2600;
+            fastStack = "md";
+          }).config
+          )
+          disko
+          fileSystems
+          ;
+      in
+      {
+        trims = lib.mapAttrs (
+          _: array: array.content.settings.allowDiscards or false
+        ) disko.devices.mdadm;
+        spinning = lib.attrNames (
+          lib.filterAttrs (
+            _: fileSystem: lib.elem "autodefrag" fileSystem.options
+          ) fileSystems
+        );
+      };
+    expected = {
+      trims = {
+        fast = true;
+        system = true;
+      };
+      spinning = [ ];
+    };
+  };
+
   testAvoidsTheReadsOfSlowerDisksOnly = {
     expr =
       let
@@ -2326,16 +2373,34 @@ in
           ) kinds
         );
         partner =
-          lib.mapAttrs (_: avoids)
-            (server {
+          let
+            built = server {
               disks = [
                 (hdd "fast" "a")
                 (disk "nvme" "none" "b")
+                (disk "ssd" "none" "c")
               ];
               partner = "/dev/disk/by-id/ata-b";
               partnerSize = 2600;
               fastStack = "md";
-            }).config.disko.devices.mdadm;
+            };
+          in
+          lib.mapAttrs (
+            set: array:
+            lib.filter
+              (
+                n:
+                lib.hasInfix "/dev/mapper/integrity-${set}-${n})\")\necho writemostly" array.postCreateHook
+              )
+              [
+                "0"
+                "1"
+                "2"
+              ]
+          ) built.config.disko.devices.mdadm
+          // {
+            replaced = map (disk: disk.writeMostly) (layoutOf built).disks;
+          };
       };
     expected = {
       spares = {
@@ -2347,8 +2412,16 @@ in
         hdd = [ ];
       };
       partner = {
-        fast = false;
-        system = false;
+        fast = [ "0" ];
+        system = [
+          "0"
+          "2"
+        ];
+        replaced = [
+          true
+          false
+          true
+        ];
       };
     };
   };

@@ -16,7 +16,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 
 | File | What it holds |
 | --- | --- |
-| `default.nix` | the modules of the ISO, by hand |
+| `default.nix` | the modules of the ISO |
 | `hardware.nix` | drivers and firmware |
 | `image.nix` | the image's format |
 | `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
@@ -27,7 +27,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `recovery.nix` | what opens the disks of a machine that does not start |
 | `reference.nix` | the machine whose system is in the ISO; not a module of the ISO |
 | `reference.json` | its hardware, read as the `facter.json` of a host |
-| `session.nix` | `root`, logged in without a password |
+| `session.nix` | `root`, logged in |
 | `squashfs.nix` | the workaround for the program that compresses the ISO |
 | `tests.nix` | its unit tests |
 
@@ -97,12 +97,13 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 
 | Path | What it holds |
 | --- | --- |
-| `cmd/installer/` | the command, and where everything is on the ISO |
+| `cmd/installer/` | the command, and the paths of the ISO |
 | `cmd/questions/` | the interview alone, for `answers.py`; not in the ISO |
 | `internal/command/` | how it runs and logs another program |
 | `internal/firmware/` | the keys the firmware holds |
 | `internal/installation/` | the steps, in order; `nix/`, its two Nix expressions |
-| `internal/interview/` | what it asks, and what it can tell by itself |
+| `internal/interview/` | what it asks, and what it tells alone |
+| `internal/layout/` | what each disk of a server holds |
 | `internal/machine/` | the disks and the battery of the machine |
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to the person |
@@ -124,13 +125,13 @@ What it does, in order (`internal/installation/installation.go`):
 1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. It
    refuses a `host.nix` with `placeholder` (ADR 0079) or a role of `notYet`, or unreadable.
    `install` then drops the host's `key.pub`, never `owner.pub`.
-2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`
-   whole, names each unknown field dropped, and shows the changes.
+2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`,
+   names each field dropped, and shows the changes.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
    rewrites each only when something is missing or does not match this machine.
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
    the keys of the firmware (below).
-5. It builds the system and the script of disko in the RAM, then checks the room on the
+5. It builds the system and the script of disko in RAM, then checks the room on the
    main disk (`monad.disks.reservedSize`) and every file on the USB stick (`nix store
    verify`): damaged by its words: exit 1 has other causes (trial).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
