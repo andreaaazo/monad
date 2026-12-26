@@ -27,7 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | static | what a linter or parser refuses, a generated file out of line | the root `task check` | the PC, CI |
 | evaluation | an error, a failed assertion, a warning | `flake:check`, in `check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after a merge; a changed slice or host in CI too |
+| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): all in monadOS, those changed in CI |
 
 - Static: `claude_docs/topics/ci/checks.md`. `flake:check` aborts on a warning.
 
