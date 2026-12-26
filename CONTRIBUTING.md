@@ -189,7 +189,7 @@ Actions policies, the bypass lists of the rulesets and the merge settings:
 
 A benchmark with a new entry in its history opens a pull request with it, even when
 another is red. These pull requests, and those of Renovate, merge by themselves once
-`Gate` passes. After each merge of its own Renovate starts again and updates the others;
+`Gate` passes, but a benchmark gives way to a person. After each merge of its own Renovate starts again and updates the others;
 after any other merge its run is skipped.
 
 The table of a benchmark is in the summary of its run, or in the log when it is red. Its
@@ -363,8 +363,12 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 
 ### A Result That Cannot Merge
 
-Each result of a benchmark has its own pull request, which no later one replaces. When it
-only stays behind `main`, press "Update branch": its auto-merge, turned on by
+Each result of a benchmark has its own pull request, which no later one replaces. While a
+pull request of a person is up to date with `main`, it closes instead of merging, and the
+next run of monadOS opens it again if the result still differs. Read only its last comment,
+which names what got worse, as a warning in its run does.
+
+When it only stays behind `main`, press "Update branch": its auto-merge, turned on by
 `monad-bench`, does the rest. Never turn that off and on by hand: the auto-merge of a
 person waits for a review.
 

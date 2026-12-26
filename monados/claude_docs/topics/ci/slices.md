@@ -37,21 +37,21 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
 - The summary of that run names the merges since then, which a red covers.
 - With no such commit, no answer of GitHub in a minute, or a commit whose tests do not
   evaluate, all count as changed: a red list on `main` would never end.
-- After 34 of 121 merges something is tested: 5 jobs, 42 machine minutes, a `Gate` at 13.7 at
-  the median, from 7.2 (replayed).
+- After 34 of 121 merges something is tested: 5 jobs, 42 machine minutes, a median `Gate` of
+  13.7, from 7.2 (replayed).
 - VM (slices) and VM (hosts) are a matrix on every test and every host, never empty, whose
   steps have `if: matrix.changed`: a job skipped, or a matrix with no entry, would turn
   `Gate` red. So one not changed is green, and ran nothing.
 - The name of the job tells them apart: `VM (slices) (true, boot)` ran, `(false, boot)` did
   not (runner's source, `MatrixBuilder.cs`).
 - VM (hosts) has a job for each host, by `task test:host -- <host>`, so a pull request waits
-  for the slowest; after the merge one job installs them all: 12.8
-  minutes on a runner, 3.4 of build and 4.5 a host, so one alone at most 8.3.
+  for the slowest; after the merge one job installs them all: 12.8 minutes on
+  a runner, 3.4 of build and 4.5 a host, so one alone at most 8.3.
 - `changed` is a JSON boolean: in an `if`, the string `"false"` is true.
 - These jobs read no cache and install no tool of a module, as those of monadOS (ADR 0057).
-- A pull request that changes a slice waits 13.4 minutes at the median, 15.3 at p90 (47 runs).
-- An edit of the title or body runs these tests again: rare, mostly Renovate's,
-  seconds after its push.
+- A pull request that changes a slice waits 14.9 minutes at the median (15 runs), 5 s for one
+  of the 40 jobs at once.
+- An edit of the title or body runs these tests again: rare, mostly Renovate's.
 - `tools/maps` compares the three jobs whole, but for the minutes of their timeout, the steps
   of VM (slices) with those of monadOS, and VM (hosts) of monadOS, which must name no host.
 
