@@ -38,6 +38,15 @@ in
       sudo.configuration.users.users.alice.extraGroups = lib.mkForce [ ];
     };
 
+    systemd.services.earlier = {
+      wantedBy = [ "multi-user.target" ];
+      unitConfig.ConditionPathExists = "/run/earlier";
+      serviceConfig = {
+        ExecStart = lib.getExe' pkgs.coreutils "false";
+        Type = "oneshot";
+      };
+    };
+
     virtualisation.interfaces.cable.vlan = 1;
   };
 

@@ -10,6 +10,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"os/exec"
@@ -41,6 +42,13 @@ const (
 		"service that nobody waits for, the server itself and a tunnel that ends on it do not " +
 		"count: with no other machine, nh os boot --install-bootloader writes with no check. " +
 		"Otherwise the server goes back alone"
+	breaks = "%w: with %s these units fail, and before it they did not: %s. See why with " +
+		"systemctl status. If this version broke them, mend it and update again. If not, as " +
+		"when a disk dies now, type systemctl reset-failed, then the same command again. " +
+		"Otherwise the server goes back alone"
+	forgives = prefix + "these units fail, and did before this version too, so they do not " +
+		"count against it: %s. From another machine nh ends in error for them, even once the " +
+		"version is written, unless you type --continue-on-activation-failure.\n"
 	leaves  = "%w: no disk took %s, which runs, so the server may restart without it at any time"
 	untried = "%w: %s runs, not %s, so nobody has tried it. Try it, by nh os test for the " +
 		"same commit or by sudo %[3]s/bin/switch-to-configuration test, then type the same " +
@@ -48,16 +56,21 @@ const (
 
 	usage = `Usage: monad-boot confirm <version>
        monad-boot stays
+       monad-boot before
 
 Write <version>, the store path of a system, on the disks of this server, as the one that
 starts next. Each switch runs this command, from the version that started the server: type
 nh os test, then nh os switch, instead.
 
 That version, and each one written since it started, are written at once. Any other one must
-run, with the guard of the start alive to take the server back from it, and the sudo that asks
-must be one of a connection from another machine, opened since it runs. nh os boot
---install-bootloader, which sets NIXOS_INSTALL_BOOTLOADER=1, writes with none of these
-checks: a version that shuts you out then stays.
+run, with the guard of the start alive to take the server back from it. No unit may fail with
+it that did not before, and the sudo that asks must be one of a connection from another
+machine, opened since it runs. nh os boot --install-bootloader, which sets
+NIXOS_INSTALL_BOOTLOADER=1, writes with none of these checks: a version that shuts you out
+then stays.
+
+before keeps which units fail, for confirm. Each switch runs it first. While a version is on
+trial it keeps nothing.
 
 stays says whether the version that runs is one of the first two, which the server never
 leaves alone.
@@ -75,7 +88,9 @@ var (
 
 type server struct {
 	addresses func() ([]net.Addr, error)
+	faults    func() ([]string, error)
 	sessions  func() ([]session, error)
+	talk      io.Writer
 	write     func(version string) error
 	root      string
 }
@@ -169,6 +184,11 @@ func (server server) proved(version string) error {
 		return fmt.Errorf("read what the guard saw: %w", err)
 	}
 
+	err = server.sound(version)
+	if err != nil {
+		return err
+	}
+
 	entered, err := server.entered(since)
 	if err != nil {
 		return err
@@ -198,7 +218,9 @@ func (server server) stays() error {
 func here() server {
 	return server{
 		net.InterfaceAddrs,
+		faults,
 		func() ([]session, error) { return asking("/proc") },
+		os.Stderr,
 		write,
 		"/",
 	}
@@ -210,6 +232,8 @@ func run(words []string, server server) (text string, code int) {
 	switch {
 	case slices.Equal(words, []string{"--help"}):
 		return usage, 0
+	case slices.Equal(words, []string{"before"}):
+		err = server.before()
 	case slices.Equal(words, []string{"stays"}):
 		err = server.stays()
 	case len(words) == confirmWords && words[0] == "confirm":

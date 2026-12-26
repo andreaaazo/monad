@@ -43,8 +43,8 @@ const (
 	prefix    = "monad-disks: "
 	noSpace   = "No space left on device"
 	onTrial   = "the version that runs is on trial: the server may restart without it, in " +
-		"the middle of the copy. Type nh os switch --continue-on-activation-failure over a " +
-		"new connection from another machine, then this command again"
+		"the middle of the copy. Type nh os switch over a new connection from another machine, " +
+		"then this command again"
 	tooOld = "the version that started the server cannot say whether the one that runs stays. " +
 		"Restart the server, then type this command again"
 	recordName   = "record-scrub"
@@ -108,11 +108,10 @@ it holds keeps the new disk and gives the data back, but ends in error. Both say
 room.
 
 Both start from a deploy that fails, on the start partition of a disk still blank: type nh
-os test, then, over a new connection from another machine, nh os switch
---continue-on-activation-failure. Without the second, the version is on trial, and the server
-goes back alone to the one before: join and replace refuse until a disk takes it. Start no
-update while one of them runs: the server may restart in the middle of the copy, and the same
-command must then be run again.
+os test, then, over a new connection from another machine, nh os switch. Without the second,
+the version is on trial, and the server goes back alone to the one before: join and replace
+refuse until a disk takes it. Start no update while one of them runs: the server may restart
+in the middle of the copy, and the same command must then be run again.
 
 join and replace end by mounting the start partition of the new disk. When it does not mount,
 they fail, and say how to finish. The server starts from that disk alone once its start is

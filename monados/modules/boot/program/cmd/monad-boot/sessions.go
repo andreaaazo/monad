@@ -24,11 +24,14 @@ import (
 const (
 	administrator = "0"
 	asJSON        = "--json=short"
+	asValue       = "--value"
 	bus           = "org.freedesktop.DBus"
 	logind        = "loginctl"
+	manager       = "systemctl"
 	loginFile     = "sessionid"
 	noLogin       = "4294967295"
 	self          = "self"
+	show          = "show"
 	timeout       = 30 * time.Second
 )
 
@@ -133,7 +136,7 @@ func logins(proc string) ([]string, error) {
 		return nil, err
 	}
 
-	names, err := ask("systemctl", "show", "--property=Refs", "--value", "--",
+	names, err := ask(manager, show, "--property=Refs", asValue, "--",
 		filepath.Base(strings.TrimSpace(string(group))))
 	if err != nil {
 		return nil, err

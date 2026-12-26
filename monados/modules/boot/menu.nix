@@ -108,7 +108,17 @@ in
       };
     };
 
-    environment.systemPackages = [ confirm ];
+    environment = {
+      sessionVariables.NH_CONTINUE_ON_ACTIVATION_FAILURE = "1";
+      systemPackages = [ confirm ];
+    };
+
+    system.preSwitchChecks.monad-boot = ''
+      if [[ -x /run/booted-system/sw/bin/monad-boot ]]; then
+        /run/booted-system/sw/bin/monad-boot before ||
+          echo "monad-boot: which units fail before this version is not known: look at them now, by systemctl --failed, and again once it runs" >&2
+      fi
+    '';
 
     systemd.services = lib.listToAttrs (lib.imap0 align partitions);
   };

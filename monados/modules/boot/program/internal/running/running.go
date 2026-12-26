@@ -24,6 +24,7 @@ const (
 	folder  = "run/monad-boot"
 	held    = folder + "/guard"
 	kept    = folder + "/kept"
+	failed  = folder + "/failed"
 	private = 0o700
 	secret  = 0o600
 
@@ -66,14 +67,41 @@ func (record *Record) See(version string) error {
 	return err
 }
 
-// Kept names each version that a disk took since the start.
-func Kept(root string) ([]string, error) {
-	lines, err := os.ReadFile(filepath.Join(root, kept))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
+// Fail keeps the units of root that fail before another version runs.
+func Fail(root string, units []string) error {
+	path := filepath.Join(root, failed)
+
+	err := os.MkdirAll(filepath.Dir(path), private)
+	if err != nil {
+		return err
 	}
 
-	return strings.Fields(string(lines)), err
+	err = os.WriteFile(path+".new", []byte(strings.Join(units, "\n")), secret)
+	if err != nil {
+		return err
+	}
+
+	return os.Rename(path+".new", path)
+}
+
+// Forget drops the units that Fail kept last.
+func Forget(root string) error {
+	err := os.Remove(filepath.Join(root, failed))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+
+	return err
+}
+
+// Failed names the units that Fail kept last.
+func Failed(root string) ([]string, error) {
+	return words(root, failed)
+}
+
+// Kept names each version that a disk took since the start.
+func Kept(root string) ([]string, error) {
+	return words(root, kept)
 }
 
 // Now is the time that logind stamps on a session: since the start, whatever the date says.
@@ -118,4 +146,13 @@ func Watched(root string) (version string, since time.Duration, failure error) {
 	_, err = fmt.Sscanf(lines[len(lines)-1], "%d %s", (*int64)(&since), &version)
 
 	return version, since, err
+}
+
+func words(root, file string) ([]string, error) {
+	lines, err := os.ReadFile(filepath.Join(root, file))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+
+	return strings.Fields(string(lines)), err
 }

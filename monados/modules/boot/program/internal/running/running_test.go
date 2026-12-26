@@ -103,6 +103,26 @@ func TestTheVersionsADiskTookAreKept(t *testing.T) {
 	}
 }
 
+func TestTheUnitsThatFailAreKept(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+
+	for _, units := range [][]string{nil, {"a.service", "b.mount"}, {"c.service"}, nil} {
+		err := Fail(root, units)
+
+		got, readErr := Failed(root)
+		if !slices.Equal(got, units) || err != nil || readErr != nil {
+			t.Errorf("%q, not %q: %v, %v", got, units, err, readErr)
+		}
+	}
+
+	found, err := os.Stat(filepath.Join(root, place))
+	if err != nil || found.Mode().Perm() != private {
+		t.Errorf("the folder is open: %v, %v", found, err)
+	}
+}
+
 func TestTheTimeIsThatOfLogind(t *testing.T) {
 	t.Parallel()
 

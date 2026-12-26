@@ -1038,13 +1038,47 @@ def update_whole(
     switch = f"{version}/bin/switch-to-configuration"
     seen = f"tail -n 1 /run/monad-boot/guard | grep --quiet {version}"
     whole = (
-        f'systemd-run --wait sh -lc "{switch} test;'
+        f'systemd-run --collect --wait sh -lc "{switch} test;'
         f" until {seen}; do sleep 0.1; done; {switch} boot;"
         f' until rm /run/again; do sleep 0.1; done; {switch} boot"'
     )
     client.succeed(f"{entry.format(whole)} >/dev/null 2>&1 &")
     refusals(machine, version, 1)
     return entry
+
+
+def tried(machine: QemuMachine, client: QemuMachine, version: str) -> None:
+    machine.succeed("touch /run/earlier")
+    machine.fail("systemctl start earlier")
+    entry = update_whole(machine, client, version)
+    code, said = client.execute(
+        entry.format("monad-disks join /dev/disk/by-id/virtio-b") + " 2>&1"
+    )
+    if code != REFUSED or "is on trial" not in said or "sgdisk" in said:
+        message = f"a disk joins during a trial: {code}, {said}"
+        raise AssertionError(message)
+    client.succeed(f"{entry.format('sleep 60')} >/dev/null 2>&1 &")
+    machine.wait_until_succeeds(
+        "pgrep --euid 0 --full '^[^ ]*sleep 60$'", timeout=30
+    )
+    machine.succeed("touch /run/again")
+    refusals(machine, version, 2)
+    switch = f"{version}/bin/switch-to-configuration"
+    machine.fail("systemd-run --unit=new --wait false")
+    said = client.fail(entry.format(f"{switch} boot") + " 2>&1")
+    if "before it they did not: new.service. " not in said:
+        message = f"what broke with a version is not named: {said}"
+        raise AssertionError(message)
+    machine.succeed("systemctl reset-failed new")
+    said = client.succeed(entry.format(f"{switch} boot") + " 2>&1")
+    if (
+        "did before this version too" not in said
+        or "earlier.service. " not in said
+    ):
+        message = f"what failed before a version is not named: {said}"
+        raise AssertionError(message)
+    machine.succeed("rm /run/monad-boot/kept /run/earlier")
+    client.succeed(entry.format(f"systemd-run --wait {switch} switch"))
 
 
 def shut_out(
@@ -1061,23 +1095,7 @@ def shut_out(
     machine.wait_until_succeeds(
         "ip -4 address show dev cable | grep --quiet 'inet 192'", timeout=60
     )
-    entry = update_whole(machine, client, server.second)
-    code, said = client.execute(
-        entry.format("monad-disks join /dev/disk/by-id/virtio-b") + " 2>&1"
-    )
-    if code != REFUSED or "is on trial" not in said or "sgdisk" in said:
-        message = f"a disk joins during a trial: {code}, {said}"
-        raise AssertionError(message)
-    client.succeed(f"{entry.format('sleep 60')} >/dev/null 2>&1 &")
-    machine.wait_until_succeeds(
-        "pgrep --euid 0 --full '^[^ ]*sleep 60$'", timeout=30
-    )
-    machine.succeed("touch /run/again")
-    refusals(machine, server.second, 2)
-    written = f"{server.second}/bin/switch-to-configuration switch"
-    client.succeed(entry.format(written))
-    machine.succeed("rm /run/monad-boot/kept")
-    client.succeed(entry.format(f"systemd-run --wait {written}"))
+    tried(machine, client, server.second)
     stays(machine, server.second)
     for fault, why in FAULTS.items():
         broken = machine.succeed(

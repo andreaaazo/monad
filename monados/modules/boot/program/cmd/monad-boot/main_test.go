@@ -58,6 +58,7 @@ const (
 
 	differs = "%s: %v, %v"
 	help    = "--help"
+	noJSON  = "echo no"
 	stay    = "stays"
 	unlike  = "%s: %v, %d: %s"
 	fails   = "exit 1"
@@ -234,7 +235,8 @@ func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 func TestTheWordsAnotherVersionTypes(t *testing.T) {
 	t.Parallel()
 
-	if !strings.Contains(usage, "of a connection from another machine, opened since it runs") {
+	flat := strings.Join(strings.Fields(usage), " ")
+	if !strings.Contains(flat, "of a connection from another machine, opened since it runs") {
 		t.Errorf("the help says %s", usage)
 	}
 
@@ -252,6 +254,7 @@ func TestTheWordsAnotherVersionTypes(t *testing.T) {
 		"confirm /nix/store/a-started more": {usage, 64},
 		"write /nix/store/a-started":        {usage, 64},
 		"stays /nix/store/a-started":        {usage, 64},
+		"before /nix/store/a-started":       {usage, 64},
 	} {
 		text, code := run(strings.Fields(words), host)
 		if text != want.text || code != want.code {
@@ -269,8 +272,8 @@ func TestTheServerReadsItself(t *testing.T) {
 	}
 
 	_, err = here().sessions()
-	if errors.Is(err, os.ErrNotExist) || here().root != "/" {
-		t.Errorf("no login of its own: %v", err)
+	if errors.Is(err, os.ErrNotExist) || here().root != "/" || here().talk != os.Stderr {
+		t.Errorf("it reads %q, and talks to %v: %v", here().root, here().talk, err)
 	}
 }
 
@@ -339,8 +342,8 @@ func TestASudoThatCannotBeFoundIsAnError(t *testing.T) {
 //nolint:paralleltest // It sets PATH.
 func TestALogindThatDoesNotAnswerIsAnError(t *testing.T) {
 	for answer, said := range map[string]string{
-		fails:     "loginctl list-sessions --json=short: exit status 1",
-		"echo no": "the sessions: ",
+		fails:  "loginctl list-sessions --json=short: exit status 1",
+		noJSON: "the sessions: ",
 	} {
 		folder := tells(t, "4", fails, fails)
 		err := os.WriteFile(filepath.Join(folder, "..", asks), []byte("#!/bin/sh\n"+answer), 0o700)
@@ -400,7 +403,7 @@ func folds(file string) func(host *server) error {
 	return func(host *server) error {
 		name := filepath.Join(host.root, state, file)
 
-		return errors.Join(os.RemoveAll(name), os.Mkdir(name, 0o700))
+		return errors.Join(os.RemoveAll(name), os.MkdirAll(name, 0o700))
 	}
 }
 
@@ -473,7 +476,10 @@ esac
 func serves(t *testing.T, runs, kept, seen string) (server, time.Duration) {
 	t.Helper()
 
-	host := server{root: t.TempDir(), addresses: func() ([]net.Addr, error) { return nil, nil }}
+	host := server{
+		root: t.TempDir(), addresses: func() ([]net.Addr, error) { return nil, nil },
+		faults: fail(),
+	}
 
 	err := errors.Join(os.MkdirAll(filepath.Join(host.root, state), 0o700),
 		os.Symlink(started, filepath.Join(host.root, bootedPath)),

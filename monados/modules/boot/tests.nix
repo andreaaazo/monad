@@ -73,6 +73,31 @@ in
     };
   };
 
+  testNotesWhatFailsBeforeEachSwitch = {
+    expr =
+      let
+        inherit ((machine (server { })).config) environment system;
+        off = (machine { }).config;
+      in
+      {
+        asks = system.preSwitchChecks.monad-boot;
+        goesOn = environment.sessionVariables.NH_CONTINUE_ON_ACTIVATION_FAILURE;
+        elsewhere =
+          off.system.preSwitchChecks ? monad-boot
+          || off.environment.sessionVariables ? NH_CONTINUE_ON_ACTIVATION_FAILURE;
+      };
+    expected = {
+      asks = ''
+        if [[ -x /run/booted-system/sw/bin/monad-boot ]]; then
+          /run/booted-system/sw/bin/monad-boot before ||
+            echo "monad-boot: which units fail before this version is not known: look at them now, by systemctl --failed, and again once it runs" >&2
+        fi
+      '';
+      goesOn = "1";
+      elsewhere = false;
+    };
+  };
+
   testBringsEachDiskInLineWhenItsPartitionIsMounted = {
     expr =
       let
