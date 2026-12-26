@@ -154,6 +154,12 @@ the RAM with hibernation. To choose other disks, remove this file:
 				tried.fake.answers["nix eval"], "1048575", "1048576", 1,
 			)
 		},
+		"check the room on the disk: " + errNoDisk.Error() +
+			" /dev/disk/by-id/nvme-gone": func(tried *attempt) {
+			tried.fake.answers["nix eval"] = strings.ReplaceAll(
+				tried.fake.answers["nix eval"], "nvme-Fast_1", "nvme-gone",
+			)
+		},
 	} {
 		tried := install(t, change)
 		want := strings.Replace(told, "WORKING", tried.paths.Working, 1) + leftUntouched
@@ -516,10 +522,12 @@ func (tried *attempt) erased() string {
 	return strings.ReplaceAll(leftErased, "WORKING", tried.paths.Working)
 }
 
+const mostSteps = 200
+
 func eachStop(t *testing.T, try func(stop *fault) error) {
 	t.Helper()
 
-	for turn := 1; ; turn++ {
+	for turn := 1; turn <= mostSteps; turn++ {
 		stop := &fault{turn: turn}
 		failure := try(stop)
 		if stop.at == "" {
@@ -533,4 +541,5 @@ func eachStop(t *testing.T, try func(stop *fault) error) {
 			t.Errorf("%q failed, and the run gives %v", stop.at, failure)
 		}
 	}
+	t.Errorf("the run has more than %d steps", mostSteps)
 }

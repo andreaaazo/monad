@@ -20,7 +20,7 @@ const cards = "sys/bus/pci/devices/"
 func TestReadKnowsThePartsOfTheMachine(t *testing.T) {
 	t.Parallel()
 
-	facts, readErr := Read(t.Context(), programs{listing: "{}"}, tower(nil))
+	facts, readErr := Read(t.Context(), programs{listing: "{}"}, tower(nil), isoLabel)
 	want := &Facts{
 		Processor:  Processor{Maker: "GenuineIntel", Name: "Intel(R) N100", Threads: 2},
 		DiskCards:  []string{"1000:0097", "8086:9a0b", "1095:3132"},
@@ -45,7 +45,7 @@ func TestReadFailsOnAPartItCannotRead(t *testing.T) {
 		"look for the network cards: read a card: ": {"sys/class/net/eno1/type": folder},
 		noDriver: {cards + "0000:03:00.0/vendor": folder},
 	} {
-		_, readErr := Read(t.Context(), programs{listing: "{}"}, tower(changed))
+		_, readErr := Read(t.Context(), programs{listing: "{}"}, tower(changed), isoLabel)
 		if readErr == nil || !strings.HasPrefix(readErr.Error(), want) {
 			t.Errorf("Read() = %v, want %q", readErr, want)
 		}
@@ -59,7 +59,12 @@ func TestReadFailsOnAPartItMayNotLookFor(t *testing.T) {
 		"sys/class/net/eno1/phy80211": "look for the network cards: ",
 		cards + "0000:03:00.0/driver": "look for the cards with no driver: ",
 	} {
-		_, readErr := Read(t.Context(), programs{listing: "{}"}, sealed{tower(nil), closed})
+		_, readErr := Read(
+			t.Context(),
+			programs{listing: "{}"},
+			sealed{tower(nil), closed},
+			isoLabel,
+		)
 		want := step + "look for " + closed + ": "
 		if !errors.Is(readErr, fs.ErrPermission) || !strings.HasPrefix(readErr.Error(), want) {
 			t.Errorf("Read() = %v, want %q", readErr, want)

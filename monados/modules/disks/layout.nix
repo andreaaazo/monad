@@ -46,7 +46,11 @@ let
     else
       lib.optional options.monad.disks.virtual.isDefined "fast";
 
-  inherit (import ./shared.nix { inherit lib aes pkgs; })
+  inherit
+    (import ./shared.nix {
+      inherit lib aes;
+      reader = config.monad.disks.readable;
+    })
     bootSize
     esp
     hardened

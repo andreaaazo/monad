@@ -6,14 +6,18 @@
   lib,
   machine,
   nixosSystem,
+  offline,
   ...
 }:
 let
+  inherit (offline) reference server;
+
   iso = nixosSystem {
     modules = [
       ./.
       {
         _file = toString ./tests.nix;
+        _module.args = { inherit server; };
         nixpkgs.hostPlatform = "x86_64-linux";
       }
     ];
@@ -112,6 +116,16 @@ in
                 xdg.configFile.example.source = example "setting";
               };
           };
+          server = {
+            config = {
+              boot.initrd.systemd.contents = { };
+              environment.systemPackages = [ ];
+              system.build = {
+                diskoScript = null;
+                toplevel = null;
+              };
+            };
+          };
           sources = [ ];
         };
       in
@@ -126,6 +140,66 @@ in
       "inputDerivation-example-other-check"
       "inputDerivation-example-setting"
     ];
+  };
+
+  testCarriesTheWholeSystemOfEachRoleAndItsFormat = {
+    expr =
+      let
+        carried =
+          map toString
+            (import ./offline.nix {
+              inherit lib reference server;
+              sources = [ ];
+            }).isoImage.storeContents;
+        carries = content: lib.elem "${content}" carried;
+      in
+      map
+        ({ config, ... }: {
+          role = lib.attrNames config.monad.host.role;
+          format = carries config.system.build.diskoScript;
+          packages = lib.all (
+            package: lib.any (output: carries package.${output}) package.outputs
+          ) config.environment.systemPackages;
+          start = lib.all (content: content.source == null || carries content.source) (
+            lib.attrValues config.boot.initrd.systemd.contents
+          );
+          system = carries config.system.build.toplevel;
+        })
+        [
+          reference
+          server
+        ];
+    expected =
+      map
+        (role: {
+          role = [ role ];
+          format = true;
+          packages = true;
+          start = true;
+          system = true;
+        })
+        [
+          "workstation"
+          "server"
+        ];
+  };
+
+  testShowsTheDisksOfEveryCardThatAServerKnows = {
+    expr = {
+      firmware = map (pack: pack.outPath) iso.config.hardware.firmware.paths;
+      without = server.config.hardware.firmware.paths == [ ];
+    };
+    expected = {
+      firmware = lib.filter (lib.hasInfix "linux-firmware") (
+        map (pack: pack.outPath) server.config.hardware.firmware.paths
+      );
+      without = false;
+    };
+  };
+
+  testNamesTheStickItStartedFrom = {
+    expr = written.volume;
+    expected = iso.config.isoImage.volumeID;
   };
 
   testStartsFromAUsbStick = {

@@ -7,6 +7,7 @@
   installer,
   lib,
   reference,
+  server,
   sources,
   ...
 }:
@@ -17,6 +18,7 @@ let
       installer
       lib
       reference
+      server
       sources
       ;
   };

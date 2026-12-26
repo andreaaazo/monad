@@ -27,22 +27,23 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `program.nix` | the installer, and what it must know, in `/etc/installer.json` |
 | `recovery.nix` | what opens the disks of a machine that does not start |
 | `reference.nix` | the machine whose system is in the ISO; not a module of the ISO |
-| `reference.json` | its hardware, read as the `facter.json` of a host |
+| `server.nix` | the same for a server, with an array of each kind |
+| `reference.json` | their hardware, read as the `facter.json` of a host |
 | `session.nix` | `root`, logged in |
 | `squashfs.nix` | the workaround for the program that compresses the ISO |
 | `tests.nix` | its unit tests |
 
 ## The ISO
 
-- One ISO, with the system of a reference machine, a workstation with most of what a host
-  can have, installs every host (the user decided).
+- One ISO, with the systems of two references, a workstation and a server with most of what
+  a host can have, installs every host (the user decided).
 - Rejected by the user: an ISO that downloads the system; a second, small one. Also
   rejected: a copy of each host; `image.repart`, not built on Ubuntu; `zstd`, too large.
 - `task iso:build` reads the flake through `git+file://`: no untracked file is in the ISO.
-- `xz` with a dictionary of the whole block and the x86 filter, and only some firmware,
-  were for a 2 GiB release (ADR 0066); a faster one is not measured.
+- `xz` with a dictionary of the whole block and the x86 filter was for a 2 GiB release
+  (ADR 0066); a faster one is not measured.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
-- `offline.nix` puts in the ISO the system and the format script of the reference, the
+- `offline.nix` puts in the ISO the system and the format script of each reference, the
   source of every flake input, what makes its home, built again for each person, and the
   other build tools, by hand: `task test:iso` names only the first missing.
 - What makes its home is the `inputDerivation` of each check and enabled file, which holds
@@ -50,13 +51,11 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
   again (pinned source, `nixos-install.sh`).
 - No Wi-Fi (the user decided). `root` has an empty password; no service lets the network in.
-- `hardware.enableAllHardware` brings the drivers of every disk and all the firmware,
-  which `mkForce false` takes back: the ISO keeps that of AMD and Intel graphics and
-  of Realtek network cards.
+- `hardware.enableAllHardware` brings the drivers of every disk. The firmware is the
+  server's own package (460 MiB): a disk card that needs one shows its disks.
 - `boot.swraid` brings the rules of md, without which the format of a server stops at its first
   array, and `AUTO -all` starts no array it finds: an old one would hold its disks.
-- nixos-facter reports only a card whose driver starts, hence that firmware; NixOS drops
-  `nouveau` from the report.
+- nixos-facter reports only a card whose driver starts; NixOS drops `nouveau`.
 - Workaround (principle 8): `system.build.image` is the ISO of NixOS rebuilt with
   `usbBootable`, under a `mkForce`: `makeUsbBootable` needs `makeBiosBootable`, whose
   Perl the perlless profile refuses (pinned source, `iso-image.nix`), until that works.
@@ -120,8 +119,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `notYet` of `schema.nix` lists the roles it cannot install, and never offers: a server
   without its SSH key would stop after the erase.
 - A new option needs its answer in `steps.py` and `answers.py`; an unknown type fails the ISO's
-  evaluation; a new kind goes into `testdata/questions.json`, whose tests are red until it
-  is asked. `folders` of `program.nix` goes by the last name (a test).
+  evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `program.nix` goes by the last name (a test).
 
 What it does, in order (`internal/installation/installation.go`):
 
@@ -137,7 +135,7 @@ What it does, in order (`internal/installation/installation.go`):
    the keys of the firmware (below).
 5. It builds the system and the script of disko in RAM, then checks the room on the
    main disk (`monad.disks.reservedSize`) and every file on the USB stick (`nix store
-   verify`): damaged by its words: exit 1 has other causes (trial).
+   verify`): damaged only by its words (trial).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
 7. It asks for the password twice, and stops unless its hash is a whole yescrypt one;

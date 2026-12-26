@@ -5,11 +5,11 @@
 {
   lib,
   aes,
-  pkgs,
+  reader,
 }:
 let
   readable = devices: ''
-    ${lib.getExe (pkgs.callPackage ./readable.nix { })} ${devices}
+    ${lib.getExe reader} ${devices}
   '';
 
   readsFirst = readable ''"$device"'';

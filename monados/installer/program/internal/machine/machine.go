@@ -28,9 +28,9 @@ const (
 	devices   = "/dev/"
 	gibibyte  = 1 << 30
 	gigabyte  = 1_000_000_000
-	medium    = "/iso"
 	megabyte  = 1_000_000
 	mmcPrefix = "mmc-"
+	mounted   = "/iso"
 	nvme      = "nvme"
 	tenths    = 10
 	terabyte  = 1_000_000_000_000
@@ -39,8 +39,11 @@ const (
 
 // Disk is a disk of the machine. Its links are the names that no other disk here has,
 // or the one of the kernel, which a restart can change, when it has none. Its claim is the
-// type it states, which an adapter or a card in front of it can state in its place.
+// type it states, which an adapter or a card in front of it can state in its place. It
+// holds file systems and parts of sets, whose data other disks with the same set hold too.
 type Disk struct {
+	*Details
+
 	Claim   string
 	Model   string
 	Place   string
@@ -50,6 +53,14 @@ type Disk struct {
 	Monados bool
 	Parted  bool
 	Serial  bool
+	USB     bool
+}
+
+// Details says what the owner checks before a disk is erased.
+type Details struct {
+	Number string
+	Holds  []string
+	Sets   []string
 }
 
 // Facts is what the installer knows of the machine: the disks it can install on, those it
@@ -72,8 +83,11 @@ type Reader interface {
 }
 
 type device struct {
+	Format      *string   `json:"fstype"`
 	Label       *string   `json:"partlabel"`
 	Model       *string   `json:"model"`
+	Set         *string   `json:"uuid"`
+	Title       *string   `json:"label"`
 	Transport   *string   `json:"tran"`
 	Vendor      *string   `json:"vendor"`
 	Name        string    `json:"name"`
@@ -84,13 +98,16 @@ type device struct {
 }
 
 type identity struct {
+	number string
 	place  string
 	links  []string
 	serial bool
 }
 
-// Read reads the machine whose files are under root.
-func Read(ctx context.Context, programs Reader, root fs.FS) (*Facts, error) {
+// Read reads the machine whose files are under root, started from the medium of this label.
+func Read(
+	ctx context.Context, programs Reader, root fs.FS, medium string,
+) (*Facts, error) {
 	battery, batteryErr := hasBattery(root)
 	if batteryErr != nil {
 		return nil, fmt.Errorf("look for a battery: %w", batteryErr)
@@ -100,7 +117,7 @@ func Read(ctx context.Context, programs Reader, root fs.FS) (*Facts, error) {
 	if partsErr := facts.readParts(root); partsErr != nil {
 		return nil, partsErr //nolint:wrapcheck // The part that failed is already named.
 	}
-	if disksErr := readDisks(ctx, programs, root, facts); disksErr != nil {
+	if disksErr := readDisks(ctx, programs, root, facts, medium); disksErr != nil {
 		return nil, fmt.Errorf("look for the disks: %w", disksErr)
 	}
 
@@ -159,7 +176,9 @@ func (disk Disk) String() string {
 	return told + ", " + disk.Place
 }
 
-func (facts *Facts) add(root fs.FS, candidate *device, identities map[string]identity) {
+func (facts *Facts) add(
+	root fs.FS, candidate *device, identities map[string]identity, sets []string,
+) {
 	links := ownLinks(candidate.Name, identities)
 	isNamed := len(links) > 0
 	if !isNamed {
@@ -167,6 +186,11 @@ func (facts *Facts) add(root fs.FS, candidate *device, identities map[string]ide
 	}
 	claim := claimOf(root, candidate.Name)
 	disk := Disk{
+		Details: &Details{
+			Number: identities[candidate.Name].number,
+			Holds:  slices.Compact(heldBy(candidate)),
+			Sets:   sets,
+		},
 		Claim:  claim,
 		Links:  links,
 		Model:  modelOf(candidate),
@@ -175,11 +199,12 @@ func (facts *Facts) add(root fs.FS, candidate *device, identities map[string]ide
 		Serial: tellsSerial(links[0], identities[candidate.Name].serial),
 		Size:   candidate.Size,
 		Type:   kindOf(candidate, claim),
+		USB:    textOf(candidate.Transport) == "usb",
 	}
 	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
 
 	switch {
-	case !isTarget(candidate):
+	case candidate.Size < gibibyte:
 	case isNamed:
 		facts.Disks = append(facts.Disks, disk)
 	default:
@@ -241,7 +266,7 @@ func identify(
 			case "ID_PATH":
 				found.place = placeOf(value)
 			case "ID_SERIAL_SHORT":
-				found.serial = true
+				found.serial, found.number = true, value
 			default:
 			}
 		}
@@ -260,20 +285,19 @@ func isLasting(link string) bool {
 	)
 }
 
-func isMedium(candidate *device) bool {
+func isMedium(candidate *device, label string) bool {
 	return slices.ContainsFunc(candidate.Mountpoints, func(mountpoint *string) bool {
-		return mountpoint != nil && *mountpoint == medium
-	}) || slices.ContainsFunc(candidate.Children, isMedium)
+		return textOf(mountpoint) == mounted
+	}) || candidate.Title != nil && *candidate.Title == label ||
+		slices.ContainsFunc(candidate.Children, func(child *device) bool {
+			return isMedium(child, label)
+		})
 }
 
 func isOurs(child *device) bool {
 	return child.Label != nil &&
 		regexp.MustCompile(`^(disk-main-system|disk-bulk-bulk|system-\d+)$`).
 			MatchString(*child.Label)
-}
-
-func isTarget(candidate *device) bool {
-	return candidate.Type == wholeDisk && candidate.Size >= gibibyte && !isMedium(candidate)
 }
 
 func modelOf(candidate *device) string {
@@ -343,10 +367,12 @@ func rank(link string) int {
 	return position
 }
 
-func readDisks(ctx context.Context, programs Reader, root fs.FS, facts *Facts) error {
+func readDisks(
+	ctx context.Context, programs Reader, root fs.FS, facts *Facts, medium string,
+) error {
 	printed, runErr := programs.Read(
 		ctx, "", "lsblk", "--json", "--bytes", "--tree",
-		"--output", "NAME,TYPE,TRAN,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL",
+		"--output", "NAME,TYPE,TRAN,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
 	)
 	if runErr != nil {
 		return fmt.Errorf("list the disks: %w", runErr)
@@ -359,13 +385,24 @@ func readDisks(ctx context.Context, programs Reader, root fs.FS, facts *Facts) e
 		return fmt.Errorf("read the list of the disks: %w", decodeErr)
 	}
 
+	groups, groupsErr := groupsOf(ctx, programs, listed.Devices)
+	if groupsErr != nil {
+		return fmt.Errorf("list the groups of LVM: %w", groupsErr)
+	}
 	identities, identifyErr := identify(ctx, programs, listed.Devices)
 	if identifyErr != nil {
 		return fmt.Errorf("name the disks: %w", identifyErr)
 	}
 
 	for _, candidate := range listed.Devices {
-		facts.add(root, candidate, identities)
+		if candidate.Type != wholeDisk || isMedium(candidate, medium) {
+			continue
+		}
+		sets, setsErr := setsOf(candidate, groups)
+		if setsErr != nil {
+			return fmt.Errorf("tell what the disks share: %w", setsErr)
+		}
+		facts.add(root, candidate, identities, sets)
 	}
 
 	return nil

@@ -26,6 +26,7 @@ const (
 	errorKey   = "error"
 	nameKey    = "name"
 	readFormat = "read %s: %w"
+	stepFormat = "%s: %w"
 )
 
 var (
@@ -244,7 +245,7 @@ func (todo *job) follow(ctx context.Context, steps []step) error {
 		if stepErr == nil {
 			continue
 		}
-		stepErr = fmt.Errorf("%s: %w", next.name, stepErr)
+		stepErr = fmt.Errorf(stepFormat, next.name, stepErr)
 		if !next.late {
 			return errors.Join(stepErr, late, todo.kept, todo.state)
 		}

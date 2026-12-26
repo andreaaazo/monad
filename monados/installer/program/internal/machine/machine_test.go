@@ -36,6 +36,8 @@ const listing = `{"blockdevices": [
 	 "model": null, "mountpoints": ["[SWAP]"]}
 ]}`
 
+const isoLabel = "nixos-monados-trial"
+
 var errProgram = errors.New("the program failed")
 
 type naming struct {
@@ -50,6 +52,7 @@ type programs struct {
 	links   map[string]string
 	failing string
 	listing string
+	volumes string
 }
 
 func (machine programs) Read(
@@ -59,8 +62,11 @@ func (machine programs) Read(
 		return nil, errProgram
 	}
 	run := name + " " + strings.Join(arguments, " ")
+	if run == "pvs --reportformat json --options pv_name,vg_uuid" {
+		return []byte(machine.volumes), nil
+	}
 	if run == "lsblk --json --bytes --tree"+
-		" --output NAME,TYPE,TRAN,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL" {
+		" --output NAME,TYPE,TRAN,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID" {
 		return []byte(machine.listing), nil
 	}
 
@@ -293,7 +299,7 @@ func TestReadFindsTheBatteryOfTheMachine(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			facts, readErr := Read(t.Context(), desktop(), files(test.supplies))
+			facts, readErr := Read(t.Context(), desktop(), files(test.supplies), isoLabel)
 			if readErr != nil {
 				t.Fatal(readErr)
 			}
@@ -310,7 +316,8 @@ func TestReadFailsWithoutTheListOrTheNamesOfTheDisks(t *testing.T) {
 	for _, program := range []string{"lsblk", "udevadm"} {
 		machine := desktop()
 		machine.failing = program
-		if _, readErr := Read(t.Context(), machine, files(nil)); !errors.Is(readErr, errProgram) {
+		_, readErr := Read(t.Context(), machine, files(nil), isoLabel)
+		if !errors.Is(readErr, errProgram) {
 			t.Errorf("without %s, Read() = %v, want %v", program, readErr, errProgram)
 		}
 	}
@@ -319,7 +326,8 @@ func TestReadFailsWithoutTheListOrTheNamesOfTheDisks(t *testing.T) {
 func TestReadFailsOnAListItCannotRead(t *testing.T) {
 	t.Parallel()
 
-	if _, readErr := Read(t.Context(), programs{listing: "["}, files(nil)); readErr == nil {
+	_, readErr := Read(t.Context(), programs{listing: "["}, files(nil), isoLabel)
+	if readErr == nil {
 		t.Error("Read() takes a list that is cut for a machine without disks")
 	}
 }
@@ -336,7 +344,7 @@ func behind(t *testing.T, transport, page string) *Disk {
 		links: map[string]string{"sda": properties("A1", "ata-A1")},
 		listing: `{"blockdevices": [{"name": "sda", "type": "disk", "size": 1073741824,
 			"tran": ` + transport + `}]}`,
-	}, system)
+	}, system, isoLabel)
 	if readErr != nil {
 		t.Fatal(readErr)
 	}
@@ -438,7 +446,7 @@ func list(t *testing.T, disks map[string]string) string {
 func look(t *testing.T, machine programs) *Facts {
 	t.Helper()
 
-	facts, readErr := Read(t.Context(), machine, files(nil))
+	facts, readErr := Read(t.Context(), machine, files(nil), isoLabel)
 	if readErr != nil {
 		t.Fatal(readErr)
 	}

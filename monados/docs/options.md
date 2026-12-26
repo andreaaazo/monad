@@ -574,6 +574,27 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
+## monad\.disks\.readable
+
+
+
+The program that reads both ends of each device given to it, and stops with the reason when one does not answer: a device counts as blank only after it\. The format runs it before its first write, and the installer before it asks to erase\.
+
+
+
+*Type:*
+package *(read only)*
+
+
+
+*Default:*
+the program of ` modules/disks/readable.nix `
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
 ## monad\.disks\.reservedSize
 
 
@@ -2014,8 +2035,6 @@ one of “fast”, “saving”
 
 ## monad\.nix\.enable
 
-
-
 Whether to enable the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands\.
 
 
@@ -2045,6 +2064,8 @@ true
 
 
 ## monad\.nix\.origin
+
+
 
 Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
 

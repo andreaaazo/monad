@@ -6,6 +6,7 @@
   config,
   inputs,
   lib,
+  offline,
   ...
 }:
 {
@@ -16,7 +17,7 @@
     };
 
     tests = import ../tests {
-      inherit lib;
+      inherit lib offline;
       inherit (inputs.nixpkgs.lib) nixosSystem;
       module = config.flake.nixosModules.default;
       packages =

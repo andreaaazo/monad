@@ -6,7 +6,6 @@
   config,
   lib,
   options,
-  pkgs,
   ...
 }:
 let
@@ -14,7 +13,11 @@ let
 
   inherit (import ./report.nix { inherit config lib; }) aes;
 
-  inherit (import ./shared.nix { inherit lib aes pkgs; })
+  inherit
+    (import ./shared.nix {
+      inherit lib aes;
+      reader = config.monad.disks.readable;
+    })
     esp
     luks
     readable

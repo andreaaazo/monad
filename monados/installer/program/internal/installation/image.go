@@ -24,6 +24,7 @@ type Image struct {
 	Release      string            `json:"release"`
 	Repository   string            `json:"repository"`
 	Revision     string            `json:"revision"`
+	Volume       string            `json:"volume"`
 }
 
 // Installed says where an installed machine keeps its system and the keys of its boot.

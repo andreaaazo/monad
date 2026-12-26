@@ -4,17 +4,19 @@
 
 config:
 let
-  disks = config.disko.devices.disk;
+  inherit (config.disko.devices) disk mdadm;
   person = config.users.users.${config.monad.users.name};
 
   inherit (config.boot.loader) grub;
 
   inherit (config.monad) boot;
 
-  onMain = value: if config.monad.host.role ? workstation then value else null;
+  inherit (config.monad.host) role;
+
+  onMain = value: if role ? workstation then value else null;
 in
 {
-  disks = map (name: disks.${name}.device) (builtins.attrNames disks);
+  disks = map (name: disk.${name}.device) (builtins.attrNames disk);
   format = config.system.build.diskoScript.drvPath;
   group = config.users.groups.${person.group}.gid;
   key = config.monad.secrets.keyFile;
@@ -29,6 +31,17 @@ in
   persistence = config.monad.persistence.root;
   repository = config.monad.nix.repository;
   reserved = onMain config.monad.disks.reservedSize;
+  server =
+    if role ? server then
+      {
+        arrays = map (name: "/dev/md/${name}") (builtins.attrNames mdadm);
+        identity = config.monad.ssh.hostKey;
+        layout = config.monad.disks.server;
+        readable = "${config.monad.disks.readable}/bin/monad-disk-readable";
+        recovery = builtins.head mdadm.system.content.additionalKeyFiles;
+      }
+    else
+      null;
   starts =
     if !boot.enable then
       [ ]

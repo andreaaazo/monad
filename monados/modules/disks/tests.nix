@@ -1716,7 +1716,7 @@ in
     expected =
       let
         recovery = ''
-          [ -e /tmp/recovery ] || (set +x && umask 077 && head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -s -d - | tr -d '\n' > /tmp/recovery.new && mv /tmp/recovery.new /tmp/recovery)
+          [ -e /tmp/recovery ] || [ -n "''${MONAD_RECOVERY_KEPT+x}" ] || (set +x && umask 077 && head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -s -d - | tr -d '\n' > /tmp/recovery.new && mv /tmp/recovery.new /tmp/recovery)
           grep -Eqx '([cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}' /tmp/recovery
         '';
       in
@@ -1731,7 +1731,7 @@ in
               exit 1
             }
           else
-            integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-b-part2
+            integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-b-part2 --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
             integritysetup open --allow-discards /dev/disk/by-id/nvme-b-part2 integrity-system-1
           fi
         '';
@@ -1752,8 +1752,10 @@ in
           ${recovery}
         '';
         shown = ''
-          (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat /tmp/recovery)")
-          [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
+          if [ -z "''${MONAD_RECOVERY_KEPT+x}" ]; then
+            (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat /tmp/recovery)")
+            [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
+          fi
         '';
         data = ''
           monad-disk-readable "$device"
@@ -2310,7 +2312,7 @@ in
               exit 1
             }
           else
-            integritysetup format --batch-mode --sector-size 4096 ${part}
+            integritysetup format --batch-mode --sector-size 4096 ${part} --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
             integritysetup open ${part} ${name}
           fi
         '';

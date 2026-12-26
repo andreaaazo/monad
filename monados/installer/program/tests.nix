@@ -265,6 +265,71 @@ in
     };
   };
 
+  testPlansWhatAServerNeedsWhateverItsDisks = {
+    expr =
+      let
+        written = import ../../tests/server.nix;
+        first = lib.head written.role.server.disks.disks;
+        partner = {
+          device = "/dev/disk/by-id/ata-partner";
+          set = "none";
+          type = "hdd";
+        };
+        planned =
+          changes:
+          let
+            host = lib.recursiveUpdate written { role.server.disks = changes; };
+            built = (machine { inherit host; }).config;
+            inherit (plan built) server;
+          in
+          server
+          // {
+            layout = server.layout == host.role.server.disks;
+            readable = server.readable == lib.getExe built.monad.disks.readable;
+          };
+      in
+      {
+        alone = planned {
+          alone = true;
+          disks = [ first ];
+          fastStack = "md";
+        };
+        partnered = planned {
+          disks = [
+            first
+            partner
+          ];
+          fastStack = "md";
+          partner = partner.device;
+          partnerSize = 65536;
+        };
+        twins = planned { };
+        workstation = (plan config).server;
+      };
+    expected =
+      let
+        planned = arrays: {
+          inherit arrays;
+          identity = "/persist/keys/ssh_host_ed25519_key";
+          layout = true;
+          readable = true;
+          recovery = "/tmp/recovery";
+        };
+      in
+      {
+        alone = planned [
+          "/dev/md/fast"
+          "/dev/md/system"
+        ];
+        partnered = planned [
+          "/dev/md/fast"
+          "/dev/md/system"
+        ];
+        twins = planned [ "/dev/md/system" ];
+        workstation = null;
+      };
+  };
+
   testReadsBackEachPartitionThatStartsAMachine = {
     expr =
       onEachRole (config: {

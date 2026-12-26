@@ -5,6 +5,7 @@
 {
   lib,
   reference,
+  server,
   sources,
   ...
 }:
@@ -19,22 +20,30 @@ let
       package.meta.outputsToInstall or [ package.outputName ]
     );
 
-  contents = [
-    config.system.build.diskoScript
-    config.system.build.toplevel
-  ]
-  ++ lib.concatMap installed config.environment.systemPackages
-  ++ lib.concatMap (
-    content: lib.optional (content.source != null) content.source
-  ) (lib.attrValues config.boot.initrd.systemd.contents)
-  ++ map (built: built.inputDerivation) (
-    home.checks
-    ++ lib.filter lib.isDerivation (
-      lib.catAttrs "source" (
-        lib.filter (file: file.enable) (lib.attrValues home.file)
+  systemOf =
+    { config, ... }:
+    [
+      config.system.build.diskoScript
+      config.system.build.toplevel
+    ]
+    ++ lib.concatMap installed config.environment.systemPackages
+    ++ lib.concatMap (
+      content: lib.optional (content.source != null) content.source
+    ) (lib.attrValues config.boot.initrd.systemd.contents);
+
+  contents =
+    lib.concatMap systemOf [
+      reference
+      server
+    ]
+    ++ map (built: built.inputDerivation) (
+      home.checks
+      ++ lib.filter lib.isDerivation (
+        lib.catAttrs "source" (
+          lib.filter (file: file.enable) (lib.attrValues home.file)
+        )
       )
-    )
-  );
+    );
 in
 {
   isoImage.storeContents =

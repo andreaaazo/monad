@@ -50,6 +50,7 @@ type plan struct {
 	Key         string   `json:"key"`
 	KeyMap      string   `json:"keyMap"`
 	Keys        *string  `json:"keys"`
+	Server      *server  `json:"server"`
 	Log         string   `json:"log"`
 	MainDisk    string   `json:"mainDisk"`
 	Name        string   `json:"name"`
@@ -306,7 +307,7 @@ func (todo *job) readFile(
 }
 
 func (todo *job) readMachine(ctx context.Context) error {
-	facts, readErr := machine.Read(ctx, todo.programs, todo.paths.System)
+	facts, readErr := machine.Read(ctx, todo.programs, todo.paths.System, todo.image.Volume)
 	if readErr != nil {
 		return readErr
 	}

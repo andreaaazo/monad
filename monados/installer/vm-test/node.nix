@@ -7,6 +7,7 @@
   installer,
   lib,
   reference,
+  server,
   sources,
 }:
 files:
@@ -32,6 +33,7 @@ in
     inherit
       installer
       reference
+      server
       repository
       sources
       ;

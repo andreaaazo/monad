@@ -67,11 +67,11 @@ of the flake, and hold no logic.
 
 ## The other outputs
 
-- `installer.nix` evaluates the reference machine, `nixosModules.default` with
-  `installer/iso/reference.nix`, and hands the ISO its system, the program, the whole
+- `installer.nix` evaluates the two reference machines, `nixosModules.default` with
+  `reference.nix` or `server.nix` of `installer/iso/`, and hands the ISO their systems, the program, the whole
   repository (`self.sourceInfo.outPath`), the store paths of every input but `self`, and
-  the commit without `-dirty`. `installer` is the Go program and `test-iso` the driver of
-  the test that installs from the ISO (`claude_docs/code/installer.md`).
+  the commit without `-dirty`. `installer` is the Go program, `test-iso` the driver of
+  its test (`claude_docs/code/installer.md`).
 - `docs.nix` evaluates `nixosModules.default` with `_module.check = false` and hands its
   `options` to `docs/` (`claude_docs/code/docs.md`).
 - `benchmarks.nix` builds the driver of each NixOS test of `modules/<slice>/benchmark/`,

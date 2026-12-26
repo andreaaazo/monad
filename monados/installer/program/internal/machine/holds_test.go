@@ -1,0 +1,170 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
+package machine
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestReadTellsWhatADiskHolds(t *testing.T) {
+	t.Parallel()
+
+	for held, want := range map[string][]string{
+		"": nil,
+		`"fstype": "ext4", "label": null, "uuid": "1"`: {"ext4"},
+		`"children": [{"fstype": "ntfs", "label": "Win\"dows\n"}, {"fstype": null},
+			{"fstype": "vfat", "label": "EFI"}]`: {`ntfs "Win\"dows\n"`, `vfat "EFI"`},
+		`"children": [{"fstype": "crypto_LUKS"}, {"fstype": "crypto_LUKS",
+			"children": [{"fstype": "btrfs"}]}]`: {"locked files", "btrfs"},
+	} {
+		if found := holding(t, "", held)[0].Holds; !slices.Equal(found, want) {
+			t.Errorf("of %s, Read() found %q, want %q", held, found, want)
+		}
+	}
+}
+
+func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
+	t.Parallel()
+
+	const volumes = `{"report": [{"pv": [{"pv_name": "/dev/sda", "vg_uuid": "G1"},
+		{"pv_name": "/dev/sdb1", "vg_uuid": "G1"}, {"pv_name": "/dev/sdc", "vg_uuid": ""}]}]}`
+	for held, want := range map[string]struct {
+		one, other string
+		sets       [2][]string
+	}{
+		"btrfs": {
+			one:  `"fstype": "btrfs", "uuid": "B1"`,
+			sets: [2][]string{{"btrfs B1"}, nil},
+		},
+		"ZFS and md, below a partition": {
+			one: `"children": [{"fstype": "zfs_member", "uuid": "7"},
+				{"fstype": "linux_raid_member", "uuid": "M1"}]`,
+			other: `"children": [{"fstype": "linux_raid_member", "uuid": "M1"}]`,
+			sets: [2][]string{
+				{"zfs_member 7", "linux_raid_member M1"}, {"linux_raid_member M1"},
+			},
+		},
+		"the RAID of a firmware, with no number": {
+			one:   `"fstype": "isw_raid_member"`,
+			other: `"fstype": "isw_raid_member", "uuid": null`,
+			sets:  [2][]string{{"isw_raid_member "}, {"isw_raid_member "}},
+		},
+		"LVM": {
+			one:   `"fstype": "LVM2_member", "uuid": "V1"`,
+			other: `"children": [{"name": "sdb1", "fstype": "LVM2_member", "uuid": "V2"}]`,
+			sets:  [2][]string{{"LVM2_member G1"}, {"LVM2_member G1"}},
+		},
+		"copies of one file system": {
+			one: `"fstype": "ext4", "uuid": "E1"`, other: `"fstype": "ext4", "uuid": "E1"`,
+		},
+	} {
+		disks := holding(t, volumes, want.one, want.other)
+		for position, sets := range want.sets {
+			if found := disks[position].Sets; !slices.Equal(found, sets) {
+				t.Errorf("of %s, disk %d has %q, want %q", held, position, found, sets)
+			}
+		}
+	}
+
+	alone := holding(t, volumes, "", "", `"fstype": "LVM2_member"`)[2]
+	if len(alone.Sets) != 0 || !slices.Equal(alone.Holds, []string{"LVM2_member"}) {
+		t.Errorf("Read() takes a volume in no group for a set: %+v", alone)
+	}
+}
+
+func TestReadFailsOnAVolumeWhoseGroupItCannotTell(t *testing.T) {
+	t.Parallel()
+
+	for told, change := range map[string]func(machine *programs){
+		"ask pvs":                func(machine *programs) { machine.failing = "pvs" },
+		"read the answer of pvs": func(machine *programs) { machine.volumes = `{"report": [` },
+		errNoGroup.Error():       func(machine *programs) { machine.volumes = `{"report": []}` },
+	} {
+		machine := listed(`"children": [{"name": "sda1", "fstype": "LVM2_member"}]`)
+		change(&machine)
+		_, readErr := Read(t.Context(), machine, files(nil), isoLabel)
+		if !strings.Contains(fmt.Sprint(readErr), told) {
+			t.Errorf("Read() = %v, want %q", readErr, told)
+		}
+	}
+
+	machine := listed(`"fstype": "ext4"`)
+	machine.failing = "pvs"
+	if _, readErr := Read(t.Context(), machine, files(nil), isoLabel); readErr != nil {
+		t.Errorf("Read() asks for the groups of LVM where there is none: %v", readErr)
+	}
+}
+
+func TestReadNeverOffersTheMediumItStartedFrom(t *testing.T) {
+	t.Parallel()
+
+	for held, want := range map[string]int{
+		`"label": "` + isoLabel + `"`:                                    0,
+		`"children": [{"label": "` + isoLabel + `"}]`:                    0,
+		`"mountpoints": ["/iso"]`:                                        0,
+		`"label": "` + isoLabel + `-2"`:                                  1,
+		`"label": "", "mountpoints": ["/isolated"], "fstype": "vfat"`:    1,
+		`"tran": "usb", "children": [{"label": null, "fstype": "ntfs"}]`: 1,
+	} {
+		if found := holding(t, "", held); len(found) != want {
+			t.Errorf("of %s, Read() found %+v, want %d disks", held, found, want)
+		}
+	}
+}
+
+func TestReadKnowsAStickAndTheNumberOfADisk(t *testing.T) {
+	t.Parallel()
+
+	disks := holding(t, "", `"tran": "usb"`, `"tran": "sata"`)
+	if !disks[0].USB || disks[1].USB {
+		t.Errorf("Read() takes one for the other: %+v", disks)
+	}
+	if disks[0].Number != "SDA" || disks[1].Number != "SDB" {
+		t.Errorf("Read() found the numbers %q and %q", disks[0].Number, disks[1].Number)
+	}
+
+	unnumbered := look(t, programs{
+		links:   map[string]string{"sda": properties("", "usb-Key-0:0")},
+		listing: `{"blockdevices": [{"name": "sda", "type": "disk", "size": 1073741824}]}`,
+	}).Disks[0]
+	if unnumbered.Number != "" {
+		t.Errorf("Read() gives the number %q to a disk without one", unnumbered.Number)
+	}
+}
+
+func holding(t *testing.T, volumes string, held ...string) []Disk {
+	t.Helper()
+
+	machine := listed(held...)
+	machine.volumes = volumes
+	facts, readErr := Read(t.Context(), machine, files(nil), isoLabel)
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+
+	return facts.Disks
+}
+
+func listed(held ...string) programs {
+	links := make(map[string]string, len(held))
+	devices := make([]string, 0, len(held))
+	for position, content := range held {
+		name := "sd" + string(rune('a'+position))
+		links[name] = properties(strings.ToUpper(name), "ata-"+name)
+		if content != "" {
+			content = ", " + content
+		}
+		devices = append(devices,
+			`{"name": "`+name+`", "type": "disk", "size": 1073741824`+content+`}`)
+	}
+
+	return programs{
+		links: links, listing: `{"blockdevices": [` + strings.Join(devices, ", ") + `]}`,
+	}
+}

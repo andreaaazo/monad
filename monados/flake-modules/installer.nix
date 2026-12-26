@@ -12,12 +12,14 @@
 let
   inherit (inputs.nixpkgs.lib) nixosSystem;
 
-  reference = nixosSystem {
-    modules = [
-      config.flake.nixosModules.default
-      ../installer/iso/reference.nix
-    ];
-  };
+  machine =
+    host:
+    nixosSystem {
+      modules = [
+        config.flake.nixosModules.default
+        host
+      ];
+    };
 
   revision = lib.removeSuffix "-dirty" (
     inputs.self.rev or inputs.self.dirtyRev or ""
@@ -25,7 +27,8 @@ let
 in
 {
   _module.args.offline = {
-    inherit reference;
+    reference = machine ../installer/iso/reference.nix;
+    server = machine ../installer/iso/server.nix;
     sources = map (input: input.outPath) (
       lib.attrValues (removeAttrs inputs [ "self" ])
     );
@@ -47,7 +50,7 @@ in
             _module.args = {
               inherit revision;
               inherit (config.packages) installer;
-              inherit (offline) reference sources;
+              inherit (offline) reference server sources;
               repository = inputs.self.sourceInfo.outPath;
             };
             nixpkgs.hostPlatform = system;

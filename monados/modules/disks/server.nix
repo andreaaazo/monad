@@ -21,7 +21,11 @@ let
 
   inherit (import ./report.nix { inherit config lib; }) aes;
 
-  inherit (import ./shared.nix { inherit lib aes pkgs; })
+  inherit
+    (import ./shared.nix {
+      inherit lib aes;
+      reader = config.monad.disks.readable;
+    })
     bootSize
     esp
     hardened
@@ -131,6 +135,8 @@ let
 
   formatting = held: "format --batch-mode --sector-size 4096 ${held}";
 
+  progress = ''"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"'';
+
   open = set: disk: ''
     ${integritysetup} ${opening set disk}
   '';
@@ -158,7 +164,7 @@ let
           exit 1
         }
       else
-        ${integritysetup} ${formatting held}
+        ${integritysetup} ${formatting held} --progress-json --progress-frequency 30 > >(${lib.getExe pkgs.jq} --raw-output --unbuffered '${progress}')
         ${open set disk}
       fi
     '';
@@ -220,7 +226,7 @@ let
   };
 
   recoverable = ''
-    [ -e ${recovery} ] || (set +x && umask 077 && head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -s -d - | tr -d '\n' > ${recovery}.new && mv ${recovery}.new ${recovery})
+    [ -e ${recovery} ] || [ -n "''${MONAD_RECOVERY_KEPT+x}" ] || (set +x && umask 077 && head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -s -d - | tr -d '\n' > ${recovery}.new && mv ${recovery}.new ${recovery})
     grep -Eqx '([cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}' ${recovery}
   '';
 
@@ -307,8 +313,10 @@ let
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
       postCreateHook = ''
-        (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat ${recovery})")
-        [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
+        if [ -z "''${MONAD_RECOVERY_KEPT+x}" ]; then
+          (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat ${recovery})")
+          [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
+        fi
       '';
     };
 

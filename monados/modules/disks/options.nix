@@ -6,6 +6,7 @@
   config,
   lib,
   options,
+  pkgs,
   ...
 }:
 let
@@ -253,6 +254,13 @@ in
       type = types.nonEmptyListOf types.path;
       readOnly = true;
       description = "Mount point of the EFI system partition of each disk that starts the machine, in the order of the disks, for `monad.boot.server.partitions`. Each is the first partition of its disk.";
+    };
+    readable = lib.mkOption {
+      type = types.package;
+      readOnly = true;
+      default = pkgs.callPackage ./readable.nix { };
+      defaultText = lib.literalMD "the program of `modules/disks/readable.nix`";
+      description = "The program that reads both ends of each device given to it, and stops with the reason when one does not answer: a device counts as blank only after it. The format runs it before its first write, and the installer before it asks to erase.";
     };
     hibernation = lib.mkOption {
       type = types.bool;

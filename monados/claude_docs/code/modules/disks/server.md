@@ -41,8 +41,14 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - `unlock-<set>-<n>` is crypttab's own unit with `Requires` for `BindsTo`: bound, a dead
   disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
   The mount names each, so a stop closes LUKS last (`disks.md`).
-- One recovery passphrase, made and printed at install, is added to every LUKS by
-  `additionalKeyFiles`: `enrollRecovery` unlocks with the whole stick, which LUKS refuses.
+- One recovery passphrase is added to every LUKS by `additionalKeyFiles`: `enrollRecovery`
+  unlocks with the whole stick, which LUKS refuses. The format draws it, shows it and waits,
+  unless `MONAD_RECOVERY_KEPT` is set: the installer has done so before the erase.
+- `integritysetup format` writes every byte, silent with `--batch-mode`: its `--progress-json`,
+  through `jq`, says every 30 s how far it is. Without `--batch-mode` it would invite a Ctrl+C,
+  which it takes for a success (cryptsetup 2.8.8, `integritysetup.c`).
+- `readable`, the program that reads both ends of a device, is an option: the installer runs the
+  one of the format.
 - `mdadm.conf`: `AUTO -all` (`disks/halves.md`); `CREATE names=yes`, for `md_system` and
   `md_fast`; `PROGRAM` is `logger` by its store path, as mdmonitor uses `execl`.
 - Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
@@ -62,7 +68,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## Open points
 
-- No VM stick is USB. Slices point programs to `@models`, `@vms`.
+- Only the stick of `installer-server` is USB. Slices point programs to `@models`, `@vms`.
 - Disks that ran apart, three or more: `disks/halves.md`.
 - For the rest of increment C:
   - `join` makes no large set of two `none`, and marks only the disk it adds: a faster

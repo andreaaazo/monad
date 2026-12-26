@@ -6,6 +6,7 @@
   lib,
   module,
   nixosSystem,
+  offline,
   packages,
 }:
 let
@@ -81,6 +82,7 @@ let
       lib
       machine
       nixosSystem
+      offline
       packages
       ;
 

@@ -11,7 +11,9 @@ installer: not read is never "there is none".
 
 ## The disks (`machine.go`)
 
-- `lsblk` lists them, with how each is connected (`TRAN`). The stick is not listed.
+- `lsblk` lists them, with how each is connected (`TRAN`). The medium the ISO started from is not
+  listed: the one on `/iso`, or with the volume label of the ISO (`installer.json`), since an ISO
+  copied to the RAM leaves `/iso` empty.
 - A disk is a name in `/dev/disk/by-id` that no other here claims (`udevadm`), the serial's
   first: `ata-`, `nvme-`, `mmc-` (ADR 0109). Never the maker's number or `lvm-pv-uuid-`, which
   the format erases.
@@ -22,6 +24,16 @@ installer: not read is never "there is none".
   which no board prints.
 - The brand is the vendor that SCSI gives apart from the model: `ATA` is no brand, and for a
   SATA or NVMe disk the model holds it.
+
+## What a disk holds (`holds.go`)
+
+- `Holds` names each file system and its label, for the screen before the erase. The label is quoted
+  as Go does: one with control characters cannot write on that screen. LUKS and dm-integrity are
+  "locked files" (`Locks`).
+- `Sets` says which sets of disks it is part of, so that none is broken by erasing one disk: btrfs,
+  ZFS and RAID by their UUID, LVM by its group, which `pvs` alone knows. One with no UUID, as the RAID
+  of a firmware, counts as one set with every other of its kind: rather one refusal too many.
+- A volume of LVM that `pvs` does not name stops the installer.
 
 ## The kind of a disk (`kind.go`)
 
