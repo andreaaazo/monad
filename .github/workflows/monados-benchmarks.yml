@@ -137,9 +137,9 @@ jobs:
             measured on `main` at ${{ github.sha }}. It merges by itself once CI
             passes, or closes while a pull request of a person is up to date
             with `main`: never turn its auto-merge off and on by hand, or it
-            waits for a review. When it stays behind `main`, press "Update branch";
-            when it is red or in conflict, "A Result That Cannot Merge" of
-            `CONTRIBUTING.md` says what to do.
+            waits for a review. When it stays behind `main`, press "Update
+            branch"; when it is red or in conflict, "A Result That Cannot Merge"
+            of `CONTRIBUTING.md` says what to do.
           branch: benchmarks/${{ inputs.benchmark }}-${{ github.sha }}
           commit-message: >-
             docs(monados): update the ${{ inputs.benchmark }} benchmark
