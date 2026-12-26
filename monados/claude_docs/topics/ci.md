@@ -176,10 +176,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   (ADR 0106).
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
-- Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits and the jobs of
-  the slices are compared whole.
-- The rule of `modules: false` skips each `alert`, held to the same by its own rule: an
-  alert must not fail where the red it reports failed.
+- Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits, each `alert` and
+  the jobs of the slices are compared whole.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
   `inputs.modules == 'true'`.
 - Guarded is a test of text, since gomplate parses no expression: the `if` is the test
@@ -193,6 +191,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Until Label runs, the author of a merged pull request, or who can triage, can change its
   title, and so its label: it only moves in the notes.
 - A `run` can still hide its failure by a flag, or in a script of ours.
+- `tools/maps` accepts another key or step in Publish, Choose, Compare, VM (hosts), Checks,
+  Lockfiles and Test, and another step in Renovate.
 - The pull requests merged before Labels carry no label. The owner can label each:
   `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
   ../scripts/ci/label`.

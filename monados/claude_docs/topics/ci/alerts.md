@@ -12,8 +12,9 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 ## The job alert
 
 - Each workflow that runs on `main` or a schedule has a job `alert`, for when the jobs it
-  needs all succeeded or one failed, never for a run cancelled or skipped; `tools/maps`
-  compares its `if` and its step.
+  needs all succeeded or one failed, never for a run cancelled or skipped.
+- `tools/maps` compares it whole, but its name, image and versions, with what reaches it
+  from the top of its workflow: no `env`, and a `concurrency` that cancels no push.
 - In CI it runs only on a push to `main` or on a pull request whose author is a bot
   (`user.type == 'Bot'`): a person sees the red of their own pull request.
 - Why: GitHub notifies only who started a run, or who created or last changed a schedule
@@ -56,10 +57,9 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 
 ## The token
 
-- The job writes with the `GITHUB_TOKEN`, `actions: read` and `issues: write`, compared by
-  `tools/maps`, one of two exceptions to one App for each job that writes
-  (`claude_docs/topics/ci.md`): an environment that only `main` may use is out of reach of
-  a pull request.
+- The job writes with the `GITHUB_TOKEN`, `actions: read` and `issues: write`, one of two
+  exceptions to one App for each job that writes (`claude_docs/topics/ci.md`): an
+  environment that only `main` may use is out of reach of a pull request.
 - In CI the job runs as the pull request defines it (`events-that-trigger-workflows.md` of
   `github/docs`). It checks out `main`, for the script of `main`; a pull request that
   changes the job is bound by two things.
@@ -72,16 +72,14 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 
 - In CI each push has a concurrency group of its own, and the script takes no lock: two red
   pushes would open two issues.
-- So the `alert` of `ci.yml` has a group for each ref, held by `tools/maps`, with
-  `queue: max`: without it GitHub cancels an older job that waits, and drops a red
-  (`actions-group-concurrency.md` of `github/docs`).
+- So the `alert` of `ci.yml` has a group for each ref, with `queue: max`: without it GitHub
+  cancels an older job that waits, and drops a red (`actions-group-concurrency.md` of
+  `github/docs`).
 - The other workflows run one at a time already.
 
 ## Open points
 
-- Not yet seen on GitHub: an `alert` of Renovate, Settings, monadOS Release Token or
-  Labels; two red pushes in a row on the group of CI; an issue that closes by itself; a red
-  `alert` in a green run.
+- Not yet seen on GitHub: an `alert` of Renovate or Settings; two red pushes in a row on the
+  group of CI; an issue that closes by itself; a red `alert` in a green run.
 - An older red of CI that ends after a newer green opens an issue until the next green.
 - The anchor `#when-a-check-fails` of the script has no check.
-- `tools/maps` accepts in an `alert` a `strategy`, an `env`, a `container`, another step.
