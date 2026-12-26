@@ -445,7 +445,7 @@ JSON Schema, draft-07, and the description of each member says what to write the
     changes most of all, in the unit and in percent, or in the unit alone against one that starts
     from none. Then there are two series at least, each with as many values. Where no series does
     both, leave it out. A trend that claims has a `phrase`, a `statistic` and a `rule` whose `apart`
-    is true, since a change holds only where no value of one end passes one of the other. With no
+    is true, since a change holds only where no value of one end reaches one of the other. With no
     `claims` these three do nothing. `source` cites where the values come from, when they are not of
     the study.
   - `answers`: a yes or a no for each of one to three things, with no unit and no runs. Where a
@@ -467,18 +467,27 @@ JSON Schema, draft-07, and the description of each member says what to write the
   wait, delay, latency, duration, seconds, minutes, hours. And these only of a rate: speed, rate,
   throughput, bandwidth, pace. The place of a value is no way out: of MiB, write "after a day", not
   "after 24 hours" or "over time".
-- `title`, where the kind has one, may be left out, and so may each of its two. `unclear` is for a
-  difference that does not hold. Three results have it alone, since nothing is compared there:
-  `things` with one thing, an outcome, and a trend with no `claims`. `holds` compares once, with two
-  words in brackets, as `[faster|slower]`: the one of a higher value stands first, and the data
-  chooses. In a trend they say how the last values of the first series claimed stand to its first
-  ones: claim first the series that the title names, name no mark between the two ends, and say
-  "most" only where `most` is true, not even in a name. `unclear` speaks of that series alone too,
-  since another of those claimed may hold. Outside the brackets `holds` takes none of the words that
-  compare, but than. Neither title says one of these: best, highest, lowest, worst.
-  Where it compares two things, before the two words name only the thing that is compared with the
-  first, after them only the first. Read the title with each of the two words: "monados saves
-  [more|less] time" says the contrary of the runs. The two words are:
+- `title`, where the kind has one, may be left out, and so may each of its two. `unclear` is printed
+  wherever no difference holds, also for want of a result or of runs, so write words that are true
+  there too: "The two take the same time" is false of one that crashed. Three results have it alone,
+  since they compare nothing: `things` with one thing, an outcome, and a trend with no `claims`.
+  `holds` compares once, with two words in brackets, as `[faster|slower]`: the one of a higher value
+  stands first, and the data chooses. In a trend they say how the last values of the first series
+  claimed stand to its first ones: claim first the series that the title names, name no mark between
+  the two ends, and say "most" only where `most` is true, not even in a name. `unclear` speaks of
+  that series alone too, since another of those claimed may hold. Outside the brackets `holds` takes
+  none of the words that compare, but than. Neither title says one of these: best, highest, lowest,
+  worst.
+  Where it compares things, before the two words name only the thing that is compared with the
+  first, and of two such things the one whose difference the page claims; after them name only the
+  first, and only where the other stands before them. A title may name none. One that names a thing
+  elsewhere is refused where it is asked for. Read the title with each of the two words: "monados
+  saves [more|less] time" says the contrary of the runs. And let them part no name: of "disko
+  default" and "disko default with LUKS2", the title "disko default is [slower|faster] with LUKS2"
+  can be read of either, and no check sees it. Outside the brackets write no word that denies or
+  multiplies what they say, as not, never, without, hardly or ten times: "monados is not
+  [slower|faster]" is printed "monados is not faster" of the faster one, and no check sees that
+  either. The two words are:
 
   | The unit | The two words |
   | --- | --- |
@@ -499,6 +508,8 @@ JSON Schema, draft-07, and the description of each member says what to write the
   is.
 - A bracket or a brace marks what the data fills. `holds` and the three phrases of `words` have
   their own alone; `unclear`, `phrase`, a condition, `when` and the basis have none.
+- `phrase` says what was measured, as it follows the claim: "in the load" after "−25%". No sentence
+  is written without it.
 - End the basis, a reason in `missing` and the `long` of a condition or of `when` with no full
   stop: the sentence that they end has its own.
 - Type no figure that the result does not hold: in `phrase` and in the three phrases of `words`,
@@ -511,7 +522,10 @@ JSON Schema, draft-07, and the description of each member says what to write the
   sets them, from 0 to 4, and is refused where they hide what was measured: a value written as 0, a
   difference that who subtracts the two levels does not find, one on the other side of what the
   `rule` asks, or two groups of an outcome that touch. A mean that never ends may need it, as of
-  three runs. The refusal says how many to write.
+  three runs. The refusal says the fewest that do, first of those that give the difference that was
+  measured: 1.45% and 1.60% are not 1% and 2%, unless you write so. Two such means can be as far
+  apart as the rule asks in no decimals: 66.67 and 73.33 are a tenth apart, and give 9.99% as they
+  are written. They are taken, and the sentence says "10% or more before rounding".
 - The schema does not see that two things have the same name, that the two of a pair do not have
   as many runs, that a series has more or fewer values than there are marks, that a claim names a
   series that is not there or asks its ends more values than it has, that another series changes

@@ -1,0 +1,56 @@
+"""after.py LAB SHARD: plants each fault in a copy of LAB, and says who sees it: the 8,000 random
+results of the start 1, those found before, and the listed cases."""
+import subprocess,re,sys,os,shutil
+S=os.environ['LAB']; lab,shard=sys.argv[1],int(sys.argv[2])
+C=f'{S}/run-{lab}-{shard}'; shutil.rmtree(C,ignore_errors=True); shutil.copytree(f'{S}/{lab}',C)
+P,D='internal/result/page.go','internal/result/digits.go'; R='results/random_test.go'
+V='		value := reading.written(group)\n'
+lev=lambda c,d: V+'		if %s {\n			value = written(group.Level, %s)\n		}\n'%(c,d)
+why=lambda w: 'reading.Lead != noVerdict && reading.Verdicts[reading.Lead].Why == '+w
+F=[
+('no fault',P,'"It holds"','"It holds"'),
+('runs that mix: levels whole, 0.07 as "0"',P,V,lev(why('Mixed'),'0')),
+('one run: levels whole',P,V,lev(why('OneRun'),'0')),
+('a result missing: levels whole',P,V,lev('reading.uncompared()','0')),
+('one thing alone: levels whole',P,V,lev('reading.Lead == noVerdict','0')),
+('runs that mix: one decimal more',P,V,lev(why('Mixed'),'reading.digits+1')),
+('one run: one decimal more',P,V,lev(why('OneRun'),'reading.digits+1')),
+('"10% of 91%": one decimal more',P,'reading.amount(reading.written(&reading.Groups[0]))','reading.amount(written(reading.Groups[0].Level, reading.digits+1))'),
+('pairs: the ends with one decimal more',P,'comma + span(reading.gap(runs[0]), reading.gap(runs[len(runs)-1]))','comma + span(signedUp(runs[0], reading.digits+1), signedUp(runs[len(runs)-1], reading.digits+1))'),
+('outcomes: the ends with one decimal more',P,'span(signed(runs[0], reading.digits), signed(runs[len(runs)-1], reading.digits))','span(signed(runs[0], reading.digits+1), signed(runs[len(runs)-1], reading.digits+1))'),
+('under ten: one decimal for two',D,'digits := twoShown\n','digits := 1\n'),
+('"mix": the plural is the singular and an s',P,'reading.Result.Each.Many + " mix."','reading.Result.Each.One + "s mix."'),
+('the count of the runs: the same',P,'noBreak + noun.Many','noBreak + noun.One + "s"'),
+('"before rounding" never',P,'return " before rounding"','return ""'),
+('each thing missing has the reason of the last',P,'return said + stop + "No"','for i := range gone {\n\t\tgone[i] = gone[i][:strings.LastIndex(gone[i], ": ")] + gone[len(gone)-1][strings.LastIndex(gone[len(gone)-1], ": "):]\n\t}\n\n\treturn said + stop + "No"'),
+('a capital anywhere keeps the small letter',P,'capital >= 0 && !strings.Contains(text[:capital], " ")','capital >= 0'),
+('more than ten runs: "10"',P,'	return strconv.Itoa(number) + noBreak + noun.Many','	return strconv.Itoa(min(number, 10)) + noBreak + noun.Many'),
+('a percent missed: two decimals of three',P,'return inFull(verdict.asks) + percent','return written(verdict.asks, min(places(verdict.asks), 2)) + percent'),
+('a percent met: two decimals of three',P,'share := inFull(&rule.Percent.Rat) + percent','share := written(&rule.Percent.Rat, min(places(&rule.Percent.Rat), 2)) + percent'),
+('no way back to fewer decimals in points',D,'!reading.fewer(start)','(reading.Result.Unit == percent || !reading.fewer(start))'),
+]
+G=[(n,R,a,b) for n,a,b in (
+('no basis','whole["basis"] = "the median of 3 moves"','_ = "x"'),
+('no conditions','"conditions": from.conditions()','"conditions": []any{}'),
+('no typed name','thing["code"] = true','_ = "x"'),
+('no least','rule["least"] = numberOf','_ = numberOf'),
+('no phrase with a capital','from.word("in", "in", "in", "eMMC, in", "in eMMC, in", "état, in")','from.word("in")'),
+('no decimals asked for','whole["digits"] = from.below(5)','_ = from.below(5)'),
+('every rule apart','"apart": from.below(4) != 3','"apart": from.below(4) != 9'),
+('no points','		"%",\n		"%",\n','		"ms",\n		"ms",\n'),
+('no two means ten per cent apart','from.thirds(named)','_ = "x"'))] if lab!='new' else []
+def go(*x):
+    p=subprocess.run([S+'/gt',C,'-count=1','-timeout','60s',*x],env=dict(os.environ,RESULTS_START='1'),capture_output=True,text=True); o=p.stdout+p.stderr
+    if 'build failed' in o or '[setup failed]' in o: return 'BUILD '+o[-300:]
+    m=re.search(r'_test\.go:\d+: ((?!map\[)[^{\s].{0,60})',o)
+    return 'green' if p.returncode==0 else 'RED'+(f' ({m.group(1)[:58]})' if m else '')
+ONLY=sys.argv[3:]
+for i,(n,f,a,b) in enumerate(F+[('generator: '+n,f,a,b) for n,f,a,b in G]):
+    if (i%2!=shard and not ONLY) or (ONLY and not any(o in n for o in ONLY)): continue
+    q=f'{C}/{f}'; s=open(q).read(); assert s.count(a)==1,(n,s.count(a)); t=s.replace(a,b)
+    if 'signedUp' in b: t+='\nfunc signedUp(n *big.Rat, d int) string {\n\tif n.Sign() > 0 {\n\t\treturn plus + written(n, d)\n\t}\n\n\treturn signed(n, d)\n}\n'
+    open(q,'w').write(t)
+    r=go('-run','^FuzzEveryWordIsTrue$','./results')
+    print(f'{n} | {r} | '+('- | -' if f==R else go('-run','^TestEveryWordIsTrueOfWhatWasFound$','./results').split(' (')[0]+' | '+go('./internal/result').split(' (')[0]),flush=True)
+    open(q,'w').write(s)
+shutil.rmtree(C)
