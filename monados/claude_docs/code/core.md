@@ -56,8 +56,8 @@ What every machine needs, whatever its role: always on, behind no option.
   programs of the PC; a host made only for the VM, a copy to keep in line.
 - It reads `disko.devices` and `users.users`: it works for every host.
 - `diskoImagesScript` of disko installs the host, and QEMU starts it. What differs from
-  the machine: disks of 1 TB in qcow2, the drivers of QEMU (`profiles/qemu-guest.nix`),
-  and the password `disko` for the disks and every account with a `hashedPasswordFile`.
+  the machine: disks of 1 TB in qcow2, the QEMU drivers (`profiles/qemu-guest.nix`, but in
+  the cloud), and the password `disko` for the disks and each account with one.
 - The hash has a fixed salt: the same script at every build (principle 5).
 - The disks live in `${XDG_CACHE_HOME:-$HOME/.cache}/monados/vm/<host>`, with the install
   log, and are installed again only when the script of disko changes. A lock (`flock`) makes a

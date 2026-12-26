@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `default.nix` | what builds a machine, or one per role; the list of `tests.nix`, by hand |
-| `host.nix`, `server.nix`, `person.nix`, `laptop.nix` | a workstation, a server, `alice`, the report of a laptop |
+| `{host,server,cloud,person}.nix`, `laptop.nix` | each role, and `alice`; the report of a laptop |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
@@ -48,7 +48,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   decision of the owner that breaks in silence (the user decided).
 - Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
   change; coverage, unmeasured for Nix.
-- The machine comes from `tests/{host,server,person}.nix` and a report of the test, never
+- The machine comes from `tests/{host,server,cloud,person}.nix` and a report of the test, not
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,
   `kvm` (the user decided).
@@ -83,7 +83,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     (the user decided);
   - after a reboot: the same, `/` and the home empty again, the persistent files and
     `machine-id` kept.
-- It enters by the console, or SSH, typing in US layout: QEMU sends key positions.
+- It enters by the console, or SSH, and types the disk's passphrase, in US layout: QEMU sends
+  key positions.
 - A VM has no Wi-Fi, Bluetooth or real card, and cannot unplug its disks.
 
 ## Open points

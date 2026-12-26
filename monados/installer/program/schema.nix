@@ -4,7 +4,10 @@
 
 { lib }:
 let
-  notYet = [ "server" ];
+  notYet = [
+    "cloud"
+    "server"
+  ];
 
   group =
     options:

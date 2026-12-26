@@ -84,6 +84,7 @@ in
         };
       in
       {
+        cloud = nothing;
         server = nothing;
         workstation = nothing;
       };

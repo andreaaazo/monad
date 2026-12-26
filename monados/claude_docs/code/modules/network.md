@@ -25,7 +25,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `monad.network.enable`, turned on by both roles.
+- `monad.network.enable`, turned on by every role.
 - Addresses: systemd-networkd owns the addresses and the routes of the cable and the
   Wi-Fi; NetworkManager is about 80 MiB more. Its state is in `/var/lib/systemd`, which
   persistence keeps; `networking.useDHCP` stays on.
@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   as `wlan0` would skip `Anonymize` and the metric that puts the cable first.
 - Wi-Fi: iwd. `wheel` controls it through D-Bus (`iwctl`), without `sudo` or polkit
   (pinned source, `iwd-dbus.conf`); without a Wi-Fi card the service stays idle. It is off
-  where only the wire answers, as on a server (`clients.md`).
+  where only the wire answers, or `wifi` is unset (`clients.md`).
 - The passwords of the networks are in `/var/lib/iwd`, kept through
   `monad.persistence.directories`.
 - `AddressRandomization = "network"`: the MAC is derived from the name of the network

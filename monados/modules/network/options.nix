@@ -17,7 +17,7 @@
         "fast"
         "saving"
       ];
-      description = "What the Wi-Fi card favours: `fast` keeps it always awake and looks for a lost network at least every minute, `saving` lets it sleep between packets and waits up to five minutes.";
+      description = "What the Wi-Fi card favours: `fast` keeps it always awake and looks for a lost network at least every minute, `saving` lets it sleep between packets and waits up to five minutes. Not set, the Wi-Fi is off.";
     };
   };
 }

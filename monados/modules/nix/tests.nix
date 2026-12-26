@@ -72,12 +72,14 @@
           "nixos-install"
           "nixos-version"
         ];
-      in
-      {
         server = {
           nh = true;
           tools = small;
         };
+      in
+      {
+        inherit server;
+        cloud = server;
         workstation = {
           nh = true;
           tools = lib.naturalSort (

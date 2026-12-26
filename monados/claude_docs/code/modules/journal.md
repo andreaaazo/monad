@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `modules/journal/`: turned on by the server role: who enters a server reads there what
+- `modules/journal/`: turned on by the server roles: who enters a server reads there what
   happened before a restart. A slice, not part of `persistence/`: the workstation keeps its
   journal in memory (`README.md`, "Volatile Logs").
 - It asserts `monad.persistence`, which already keeps `/var/log`: without it a journal called

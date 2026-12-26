@@ -11,8 +11,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `monad.network.clients` has no default: `wired` on a server, `anywhere` on the workstation,
-  which opens no port. With `anywhere` the file sets nothing.
+- `monad.network.clients` has no default: `wired` on the server, `anywhere` in the cloud
+  and on the workstation, which opens no port. With `anywhere` the file sets nothing.
 - With `wired`, one chain of nftables, before the firewall, drops each new packet that came by a
   card that is not wired, or whose source has only the default route. So it covers a ping and
   every port, also one opened later.

@@ -1,0 +1,89 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{
+  config,
+  lib,
+  options,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.monad.disks;
+
+  inherit (import ./report.nix { inherit config lib; }) aes;
+
+  inherit (import ./shared.nix { inherit lib aes pkgs; })
+    esp
+    luks
+    readable
+    root
+    subvolumes
+    ;
+
+  persist = config.monad.persistence.root;
+
+  disk.type = "virtual";
+
+  encrypted = luks {
+    name = "system";
+    inherit disk;
+    battery = false;
+    content = root // {
+      subvolumes = subvolumes disk (
+        import ./system.nix {
+          inherit persist;
+          inherit (config.monad.nix) repository;
+        }
+        // {
+          "@fast" = {
+            mountpoint = cfg.data.fast;
+            hardened = true;
+            noexec = false;
+          };
+        }
+      );
+    };
+  };
+
+  alone =
+    lib.throwIf
+      (options.monad.disks.main.isDefined || options.monad.disks.server.isDefined)
+      "monad.disks.virtual is a layout alone: set neither main nor server beside it."
+      true;
+in
+{
+  config = lib.mkIf (cfg.enable && options.monad.disks.virtual.isDefined) {
+    disko.devices.disk = lib.mkIf alone {
+      main = {
+        type = "disk";
+        device = cfg.virtual;
+        preCreateHook = readable cfg.virtual;
+        content = {
+          type = "gpt";
+          partitions = {
+            start = {
+              label = "monad-part1";
+              priority = 1;
+              size = "1G";
+              type = "EF00";
+              content = esp (lib.head cfg.startPartitions) [ ];
+            };
+            system = {
+              label = "monad-part2";
+              priority = 2;
+              size = "100%";
+              type = "8309";
+              content = encrypted // {
+                settings = encrypted.settings // {
+                  crypttabExtraOpts = [ "tries=0" ];
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+  };
+}

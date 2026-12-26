@@ -17,8 +17,9 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 | `workstation.nix` | the workstation: its settings, and the slices it turns on |
 | `people.nix` | no role: what the roles read of a person (`claude_docs/code/people.md`) |
 | `server.nix` | the server at home: `disks`, `repository`, `user`, and what only it has |
+| `cloud.nix` | the server at a provider: `claude_docs/code/roles/cloud.md` |
 | `base.nix` | no role: what every server turns on: a value, not a module |
-| `user.nix` | no role: the type and the description of `user`, for both |
+| `user.nix` | no role: the type and the description of `user`, for all |
 | `tests.nix` | its unit tests (`claude_docs/code/tests.md`) |
 
 ## Exactly one role
@@ -38,7 +39,7 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 
 - A role maps its settings to `monad.<slice>.*`, and a module never reads a role. The
   settings are plain data: a bool, an enum, a string, or a submodule of them. The
-  `deepSeq` of the contract reads them, so a wrong setting fails before a role uses it.
+  `deepSeq` of the contract reads them, so a wrong one fails before its use.
 - Each setting of the workstation goes to one option of one slice, as it is, so the role
   takes the type and the description of that option, `inherit (options.monad.disks.main)
   type description;`: the type is written once, in the slice that uses it, as nixpkgs does
@@ -57,8 +58,9 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 - The server is whole with its three settings, the same on one to twelve disks and on four
   reports (tests; `claude_docs/code/modules/headless.md`). `base.nix` turns on
   what every server needs, with `sshKeys` of the person; `server.nix` adds firmware, a 2-second
-  menu, the kernel's power, answers for the wire alone, so no Wi-Fi.
-- A service is a slice, turned on in `server.nix`; its data go in `monad.disks.data`.
+  menu, the kernel's power, answers for the wire alone.
+- A service is a slice, turned on in `server.nix`, or in `base.nix` for both; its data go in
+  `monad.disks.data`.
 - `keyboards` of the person alone gives a keyboard its own layout, stated even when empty
   (the user decided, ADR 0070).
 - `repository` is here and not in the contract: its type is the one of the Nix slice.
@@ -70,8 +72,8 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   `host.nix` as the disks are (the user decided): the choice is the person's. The
   processor, the PCI devices and their links follow the charger instead
   (`claude_docs/code/modules/power.md`).
-- There is no option for "has Wi-Fi" or "has Bluetooth": without the hardware the
-  services stay idle and do not fail.
+- No option says "has Wi-Fi" or "has Bluetooth": without the hardware the services stay idle.
+  With no `wifi` set, none.
 - Rejected: taking `wifi` and `bluetooth` from `battery`, a fact of the machine where
   these are a choice of the person (the user decided); a third value, since each setting
   of a mode is on or off; a daemon that switches them while the machine runs (the user
@@ -80,4 +82,4 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 ## Open points
 
 - No real server before the installer installs one: `notYet` of
-  `installer/program/schema.nix` holds the role out.
+  `installer/program/schema.nix` holds both roles out.

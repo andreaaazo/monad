@@ -16,7 +16,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `layout.nix` | `disko.devices`, and the assertions on the RAM and that the persistence slice is on |
 | `report.nix` | `aes` and `memoryBytes`, from the facter report |
 | `keys.nix` | where the keys of the data are |
-| `shared.nix` | what both layouts share; as the two above and `system.nix`, a value, not a module |
+| `shared.nix` | what the layouts share; as the two above and `system.nix`, values, not modules |
+| `virtual.nix` | the layout of the cloud: `claude_docs/code/roles/cloud.md` |
 | `readable.nix`, `readable-test.nix` | `disks/unread.md` |
 | `cancel.nix`, `cancel-test.nix` | the end of a scrub, in Bash: that of nixpkgs brings Python, 138 MiB |
 | `server.nix` | the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab, `layout.json`, the monthly scrubs and checks |
@@ -33,10 +34,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - One layout, built from the settings of the host, not a base plus deltas, every value
   chosen by benchmark (the user decided): `docs/benchmarks/disks.md`.
-- The layout mounts `@persist` at `monad.persistence.root`, of the persistence slice,
+- The layout mounts `@persist` at `monad.persistence.root`,
   `@home` and `@cache` below it, and `@monad` at `monad.nix.repository`, of the Nix slice.
 - `root.nix` and `home.nix` find the mount points of `system.nix` in
-  `config.fileSystems`, not in `disko.devices`, so both layouts carry them.
+  `config.fileSystems`, not in `disko.devices`.
 - `home.nix` sets `neededForBoot` on `@home`: impermanence creates the directories of a
   home in the initrd; without it systemd makes them readable by every account (trial).
 - No option of the slice has a default (the user decided). `declared` in `options.nix`

@@ -25,11 +25,11 @@ Decision: ADR 0118.
 
 - `join` and `replace`: on the disk, before they claim it and before `wipefs`; on a leg that is
   open and out of its array, before they look for its superblock.
-- Each disk of both layouts, on every declared disk: a format, which writes one disk after
+- Each disk of every layout, on every declared disk: a format, which writes one disk after
   the other, stops before the first when one does not read.
 - Then each hook before a choice of disko, on the place it writes: `isLuks` before `luksFormat`,
-  `blkid` before `mkfs.vfat` and `mkfs.btrfs`, with `-f` for the system. A unit test walks both
-  layouts, and names the place without it.
+  `blkid` before `mkfs.vfat` and `mkfs.btrfs`, with `-f` for the system. A unit test walks every
+  layout, and names the place without it; `test-disk-readable` runs the format of `lando`.
 - The hooks of the server: before the signature of integrity, before `--add-spare`, and before the
   assembly of an array that does not run, which disko creates when none is there.
 - A btrfs set reads each of its legs: `mkfs.btrfs` writes them all.

@@ -98,6 +98,13 @@ let
       in
       base // { role.server = base.role.server // changes; };
 
+    cloudHost =
+      changes:
+      let
+        base = import ./cloud.nix;
+      in
+      base // { role.cloud = base.role.cloud // changes; };
+
     workstation =
       changes: lib.recursiveUpdate example { role.workstation = changes; };
 
@@ -108,6 +115,7 @@ let
     onEachRole =
       see:
       lib.mapAttrs (_: changes: see (machine changes).config) {
+        cloud.host = import ./cloud.nix;
         server.host = import ./server.nix;
         workstation = { };
       };

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "system": "x86_64-linux",
+  "virtualisation": "kvm",
+  "hardware": {
+    "cpu": [
+      {"architecture": "x86_64", "vendor_name": "AuthenticAMD", "family": 25, "model": 1, "features": ["aes", "avx2", "fpu", "sse4_2"], "units": 2},
+      {"architecture": "x86_64", "vendor_name": "AuthenticAMD", "family": 25, "model": 1, "features": ["aes", "avx2", "fpu", "sse4_2"], "units": 2}
+    ],
+    "disk": [
+      {"class_list": ["disk", "scsi", "block_device"], "model": "QEMU HARDDISK", "drivers": ["sd", "virtio_scsi"], "driver_modules": ["sd_mod", "virtio_scsi"]}
+    ],
+    "graphics_card": [
+      {"class_list": ["graphics_card", "pci"], "vendor": {"hex": "1234", "value": 4660}, "device": {"hex": "1111", "value": 4369}, "drivers": ["bochs-drm"], "driver_modules": ["bochs"]}
+    ],
+    "memory": [
+      {"class_list": ["memory"], "model": "Main Memory", "resources": [{"type": "phys_mem", "range": 2147483648}]}
+    ],
+    "monitor": [
+      {"class_list": ["monitor"], "model": "Monitor"}
+    ],
+    "network_controller": [
+      {"class_list": ["network_controller"], "model": "Virtio Ethernet Card 0", "unix_device_names": ["eth0"], "drivers": ["virtio_net"], "driver_modules": ["virtio_net"]}
+    ],
+    "storage_controller": [
+      {"class_list": ["storage_controller", "pci"], "vendor": {"hex": "1af4", "value": 6900}, "device": {"hex": "1004", "value": 4100}, "drivers": ["virtio-pci"], "driver_modules": ["virtio_pci"]}
+    ]
+  }
+}

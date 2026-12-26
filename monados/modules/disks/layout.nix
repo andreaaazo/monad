@@ -39,10 +39,12 @@ let
 
   installKey = "/tmp/bulk.key";
 
-  sets = lib.optionals options.monad.disks.server.isDefined (
-    [ "fast" ]
-    ++ lib.optional (lib.any (disk: disk.set == "large") cfg.server.disks) "large"
-  );
+  sets =
+    if options.monad.disks.server.isDefined then
+      [ "fast" ]
+      ++ lib.optional (lib.any (disk: disk.set == "large") cfg.server.disks) "large"
+    else
+      lib.optional options.monad.disks.virtual.isDefined "fast";
 
   inherit (import ./shared.nix { inherit lib aes pkgs; })
     bootSize

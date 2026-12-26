@@ -780,6 +780,30 @@ non-empty (list of absolute path) *(read only)*
 
 
 
+## monad\.disks\.virtual
+
+
+
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\.
+
+
+
+*Type:*
+path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which holds no number or address of its machine
+
+
+
+*Example:*
+
+```nix
+"/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0"
+```
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
 ## monad\.firmware\.enable
 
 
@@ -1012,6 +1036,7 @@ submodule
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)
  - [roles/server\.nix](../roles/server.nix)
+ - [roles/cloud\.nix](../roles/cloud.nix)
  - [contracts/host](../contracts/host)
 
 
@@ -1097,12 +1122,85 @@ Role of the machine, with its settings\. Exactly one\.
 
 
 *Type:*
-attribute-tagged union with choices: server, workstation
+attribute-tagged union with choices: cloud, server, workstation
 
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)
  - [roles/server\.nix](../roles/server.nix)
+ - [roles/cloud\.nix](../roles/cloud.nix)
  - [contracts/host](../contracts/host)
+
+
+
+## monad\.host\.role\.cloud
+
+
+
+Server on a virtual machine of a provider, whole with these settings alone: of any provider with a screen console, a start by UEFI, an address by DHCP, a disk on the PCI bus and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update restarts it: a new kernel waits for the restart you choose, when you are at the console\. The Internet reaches one port, 22, for the keys of ` user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+
+
+
+*Type:*
+submodule
+
+*Declared by:*
+ - [roles/cloud\.nix](../roles/cloud.nix)
+
+
+
+## monad\.host\.role\.cloud\.disk
+
+
+
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\.
+
+
+
+*Type:*
+path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which holds no number or address of its machine
+
+
+
+*Example:*
+
+```nix
+"/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0"
+```
+
+*Declared by:*
+ - [roles/cloud\.nix](../roles/cloud.nix)
+
+
+
+## monad\.host\.role\.cloud\.repository
+
+
+
+Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
+
+
+
+*Type:*
+string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
+
+*Declared by:*
+ - [roles/cloud\.nix](../roles/cloud.nix)
+
+
+
+## monad\.host\.role\.cloud\.user
+
+
+
+Person who uses the machine, by the name of their folder in ` people/ `, which is their login name\. Before the first install, change it by renaming the folder too\. An installed machine refuses to switch to another name, with which nobody could log in\.
+
+
+
+*Type:*
+name of a folder of people/, which holds their person\.nix, written as people/luke/person\.nix, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
+
+*Declared by:*
+ - [roles/cloud\.nix](../roles/cloud.nix)
 
 
 
@@ -1654,7 +1752,7 @@ name of a folder of people/, which holds their person\.nix, written as people/lu
 
 
 
-What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\. Not set, the Wi-Fi is off\.
 
 
 
@@ -1878,7 +1976,7 @@ one of “anywhere”, “wired”
 
 
 
-What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\. Not set, the Wi-Fi is off\.
 
 
 
@@ -1947,8 +2045,6 @@ string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
 
 
 ## monad\.nix\.repository
-
-
 
 Where the repository of this flake is kept, owned by the person who uses the machine, or by ` root ` without ` monad.users `\. The disk layout mounts a file system of its own here, where its scripts can run\.
 
@@ -2044,6 +2140,8 @@ string matching the pattern \[^\[:cntrl:]\[:space:]\<>@]+@\[^\[:cntrl:]\[:space:
 
 
 ## monad\.people\.\<name>\.keyboards
+
+
 
 Layout printed on each keyboard of the person, by the name the desktop gives it, which ` hyprctl devices ` lists while it is connected\. The desktop applies it whenever the keyboard connects, by USB or Bluetooth\. A keyboard not listed has the layout of the machine: with an empty list, every keyboard has it\. Leave out the built-in keyboard of a laptop: the list holds on every machine of the person, and another laptop can give its own the same name\. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both\. Of two with the same name, the one connected second is listed with ` -1 ` at the end, and has the layout of the machine unless that name is listed too\. Before the desktop, every keyboard has the layout of the machine\.
 

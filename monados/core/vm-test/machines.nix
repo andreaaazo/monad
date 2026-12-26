@@ -37,6 +37,10 @@ let
       }"
     else
       monad.disks.data.fast;
+
+  memory = toString (
+    if options.monad.disks.virtual.isDefined then 2048 else 4096
+  );
 in
 {
   name = "host";
@@ -50,7 +54,7 @@ in
     main(
         create_machine,
         Host(
-            command="${lib.getExe config.system.build.vm}",
+            command="${lib.getExe config.system.build.vm} -m ${memory}",
             name="${networking.hostName}",
             person="${person}",
             kept="${kept}",
@@ -59,6 +63,13 @@ in
             desktop=${if monad.desktop.enable then "True" else "False"},
             key="${lib.optionalString monad.ssh.enable keys.snakeOilEd25519PrivateKey}",
             ssh="${lib.getExe hostPkgs.openssh}",
+            memory=${memory},
+            asks=${
+              if config.boot.initrd.luks.devices.system.keyFile == null then
+                "True"
+              else
+                "False"
+            },
         ),
     )
   '';

@@ -35,7 +35,7 @@ hardware in `facter.json`, its public key in `key.pub`: no logic
 - A program never patches its text (principle 12): the installer rewrites it whole from
   its value, through `lib.generators.toPretty` and nixfmt, keeping its license header.
 - That is the canonical form, keys sorted and attribute sets nested: written by hand in
-  it, a reinstall does not change its look. `hosts/vader/` and `hosts/r2d2/` are examples.
+  it, a reinstall does not change its look.
 - One host is one machine at a time. Reinstalling reuses its folder: the installer keeps
   `host.nix`, completes it, rewrites `facter.json`, and makes a new `key.pub`.
 
@@ -91,6 +91,10 @@ hardware in `facter.json`, its public key in `key.pub`: no logic
   cards, a graphics card, a screen. Its `key.pub` is a key thrown away.
 - `repository` may name one not there yet: only `nh os switch` asks for it. The one of `r2d2`,
   `example--owner/homelab`, is refused elsewhere.
+
+## lando
+
+- `claude_docs/code/roles/cloud.md`.
 
 ## Open points
 

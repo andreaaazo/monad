@@ -81,10 +81,16 @@ in
           "--luks2-metadata-size"
           "64k"
         ];
-      settings = lib.optionalAttrs (disk.type != "hdd") {
-        allowDiscards = true;
-        bypassWorkqueues = aes && disk.type == "ssd";
-      };
+      settings =
+        lib.optionalAttrs
+          (lib.elem disk.type [
+            "nvme"
+            "ssd"
+          ])
+          {
+            allowDiscards = true;
+            bypassWorkqueues = aes && disk.type == "ssd";
+          };
       extraOpenArgs = lib.optionals (aes && disk.type == "nvme" && battery) [
         "--perf-no_write_workqueue"
       ];

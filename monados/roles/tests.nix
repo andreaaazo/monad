@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloudHost,
   evaluate,
   example,
   keyed,
@@ -30,6 +31,12 @@ let
   key = builtins.toFile "key.pub" "age1pq1server\n";
 
   server = built { settings.monad.host.recipient = lib.mkForce key; };
+
+  cloud = built { host = cloudHost { }; };
+
+  slicesOf =
+    config:
+    lib.attrNames (lib.filterAttrs (_: slice: slice.enable or false) config.monad);
 
   disk = set: type: name: {
     device = "/dev/disk/by-id/${name}";
@@ -152,9 +159,7 @@ in
       inherit (server.monad.users) name;
       disks = server.monad.disks.server;
       rests = server.monad.power.server.enable;
-      enabled = lib.attrNames (
-        lib.filterAttrs (_: slice: slice.enable or false) server.monad
-      );
+      enabled = slicesOf server;
     };
     expected = {
       inherit (settings) disks;
@@ -185,6 +190,60 @@ in
         "/boot/esp-1"
       ];
     };
+  };
+
+  testMakesAWholeCloudServerOfItsSettings = {
+    expr = {
+      inherit (cloud.monad.boot.server) menu partitions;
+      inherit (cloud.monad.disks) virtual;
+      inherit (cloud.monad.network) clients;
+      inherit (cloud.monad.nix) origin;
+      inherit (cloud.monad.ssh) keys;
+      inherit (cloud.monad.users) name;
+      inherit (cloud.system.build.toplevel) type;
+      asks = lib.attrNames cloud.monad.host.role.cloud;
+      lacks = lib.subtractLists (slicesOf cloud) (slicesOf server);
+      more = lib.subtractLists (slicesOf server) (slicesOf cloud);
+      networkBeforeTheDiskIsOpen =
+        cloud.boot.initrd.network.enable || cloud.boot.initrd.systemd.network.enable;
+    };
+    expected = {
+      asks = [
+        "disk"
+        "repository"
+        "user"
+      ];
+      clients = "anywhere";
+      keys = keyed.sshKeys;
+      lacks = [ "firmware" ];
+      menu = 30;
+      more = [ ];
+      name = "alice";
+      networkBeforeTheDiskIsOpen = false;
+      origin = "rossi/hosts";
+      partitions = [ "/boot" ];
+      type = "derivation";
+      virtual = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
+    };
+  };
+
+  testRefusesInTheCloudWhatOnlyTheHomeHas = {
+    expr = evaluate { host = cloudHost { stick = "5d4b1808"; }; };
+    expectedError.msg = "The option `monad.host.role.cloud.stick' does not exist";
+  };
+
+  testRefusesTheAddressOfACloudMachine = {
+    expr = evaluate { host = cloudHost { address = "192.0.2.7"; }; };
+    expectedError.msg = "The option `monad.host.role.cloud.address' does not exist";
+  };
+
+  testRefusesACloudDiskNamedByItsNumber = {
+    expr = evaluate {
+      host = cloudHost {
+        disk = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_12345678";
+      };
+    };
+    expectedError.msg = "monad.host.role.cloud.disk' is not of type `path of a whole disk in /dev/disk/by-path";
   };
 
   testMakesAServerOfAnyDisks = {
