@@ -31,8 +31,8 @@ increment: with two disks, nothing is written over.
   legs that have a place.
 - `monad-disks-return`, in stage 2, adds back by `--add-spare` each disk that is out and that
   the rule of `return.md` lets back: not a half, nor a spare that was out during a `--grow`. That
-  one, or one that gives no answer in 15 seconds, stays out, named in the journal. `status` gives
-  the command. A server alone has no such unit.
+  one, or one that gives no answer in 15 seconds, stays out, named in the journal. What `status`
+  says of it: `status.md`. A server alone has no such unit.
   - Logins and the fast data wait for it, 90 seconds at most, and the mount 180: nobody reads a fault about to
     end, and `systemd-cryptsetup@fast` finds the disk in its place. Services do not.
 - `--add-spare` writes over a leg with no check (`Manage.c:884`). So `join` and `replace` refuse a

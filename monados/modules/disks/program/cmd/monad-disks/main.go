@@ -58,10 +58,19 @@ const (
 
 status says whether each set of the disks of this server is whole: the system, with the
 start partition of each disk mounted, the fast data and the large data. Under a set that is
-not, it names each disk and what is wrong with it. It needs no privilege. What a disk missed
-while its btrfs was mounted without it shows only once a read or a scrub meets it. Whether a
-start partition holds the last version, it does not say: systemctl --failed names the
+not, it names each disk and what is wrong with it; first, when disks ran one without the other
+or a set is closed, what became of the files and what to do. It needs no privilege. What a
+disk missed while its btrfs was mounted without it shows only once a read or a scrub meets it.
+Whether a start partition holds the last version, it does not say: systemctl --failed names the
 monad-boot-align-<n> that could not write it.
+
+Disks of a set that ran one without the other may each hold files that the others lack. The
+server goes on with those that status calls in use. It writes nothing on one set aside, and no
+command here erases it. Take it out only when status says so, as another set may use it: then
+keep it, and run replace for the disk that takes its place.
+
+After a restart, a btrfs that misses a disk stays closed. Never mount it by hand with the option
+degraded, on one disk and then on the other: once they are together, files of both are lost.
 
 Under each set it says when the monthly scrub of its btrfs last read every block, and, on
 md, when the monthly check last read both copies of each. Where they differed, a bad copy was
@@ -80,13 +89,14 @@ session. Each run spreads them from the start, and status does not see data that
 spread. A btrfs with no room stops it after the disk is in: free some space there, then
 run it again.
 
-replace gives a blank disk the place of a dead one, taken out of the server before: declare
-<new> in the place of <old> and deploy, which waits for the ESP of <new> and fails on that
-alone, then run it. It needs root, and asks and formats as join does. The data stay in use,
-and those that a reboot left unmounted come back. The copy can take hours, and stops with
-the session: run it again, and it goes on. At its end it reads the sets as status does. A
-btrfs with no room for the copy stops it. One with no room for two copies of all it holds
-keeps the new disk and gives the data back, but ends in error. Both say how to make room.
+replace gives a blank disk the place of a dead one, or of one set aside, taken out of the
+server before: declare <new> in the place of <old> and deploy, which waits for the ESP of <new>
+and fails on that alone, then run it. It needs root, and asks and formats as join does. The
+data stay in use, and those that a reboot left unmounted come back. The copy can take hours,
+and stops with the session: run it again, and it goes on. At its end it reads the sets as
+status does. A btrfs with no room for the copy stops it. One with no room for two copies of all
+it holds keeps the new disk and gives the data back, but ends in error. Both say how to make
+room.
 
 Both start from a deploy that fails, on the start partition of a disk still blank: type nh
 os test, then, over a new connection from another machine, nh os switch

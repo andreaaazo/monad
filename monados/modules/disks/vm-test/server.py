@@ -53,6 +53,11 @@ WAITING = "monad-disks: waiting up to 90 seconds for"
 RETURN = "monad-disks-return.service"
 STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
 
+BARRED = "  they stay closed while one of their disks is set aside\n"
+KEPT = (
+    "  each copy of these files is kept: one was used without the other, so"
+    " each may hold files that the other lacks\n"
+)
 SILENT = (
     " is not in its array, for its disk gave no answer at the last start:"
     f" run sudo systemctl restart {RETURN}"
@@ -1161,7 +1166,13 @@ def miss_a_disk(machine: QemuMachine) -> None:
     aside(machine, RENEWED)
     boot(machine)
     kept = (SCRUBS["/"], SCRUBS[FAST], *CHECKS.values())
-    unhealthy(machine, *(f"by {each}" for each in kept), " was cut\n")
+    unhealthy(
+        machine,
+        *(f"by {each}" for each in kept),
+        " was cut\n",
+        "large: not whole\n  nothing changes on these files",
+        "\n  never mount them by hand with the option degraded",
+    )
     machine.wait_until_succeeds("test -e /dev/mapper/large-1", timeout=WAIT)
     machine.succeed(
         f"mount -o degraded,subvol=@large /dev/mapper/large-1 {LARGE}"
@@ -1330,7 +1341,12 @@ def halved(
     for _ in range(STARTS):
         boot(machine)
         runs(machine, "b")
-        unhealthy(machine, f"virtio-a: integrity-system-0{STRAYED}")
+        unhealthy(
+            machine,
+            f"system: not whole\n{KEPT}  leave /dev/disk/by-id/virtio-a in: it"
+            " holds files of fast too\n  in use: /dev/disk/by-id/virtio-b\n"
+            "  set aside: /dev/disk/by-id/virtio-a, last written ",
+        )
         machine.succeed(
             f"systemctl is-active {RETURN}",
             f"journalctl --boot --unit={RETURN}"
@@ -1662,6 +1678,13 @@ def leaves_the_other_half(machine: QemuMachine) -> None:
         if "--add-spare" in said:
             message = f"the return says how to erase a half: {said}"
             raise AssertionError(message)
+        closed = BARRED if array == "fast" else ""
+        unhealthy(
+            machine,
+            f"{array}: not whole\n{KEPT}{closed}  leave"
+            " /dev/disk/by-id/virtio-a as it is, or take it out and put a new"
+            " disk in its place",
+        )
     stop(machine, *CHECKS)
 
 

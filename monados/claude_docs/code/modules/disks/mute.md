@@ -24,8 +24,8 @@ Design: `claude_docs/reports/designs/2026-12-26-a-disk-that-gives-no-answer.md`,
 - The step, `sudo systemctl restart monad-disks-return.service`, asks every leg of the disk again, 15 seconds each at
   most, and adds it back by the rule of `return.md`. A restart of the server does not end while the disk is mute.
 - `monad-disks status` names each leg of a silent disk out of a running array, with the reason and the step. The unit
-  leaves the names in `/run/monad-disks-silent`, until a restart, each `out` or `used`. Only for one left out, and
-  still silent, it says to put a new disk in: one in use may hold the only copy.
+  leaves the names in `/run/monad-disks-silent`, until a restart, each `out` or `used`. It says to put a new
+  disk in for one left out and still silent, when no other set may need it (`status.md`).
 - Once a disk left out is back in the system, the status asks for the restart that starts the fast array; never before.
   For one in use it never asks: without root nothing says whether it answers again.
 - With no disk that holds the system, the screen says so, and the server restarts until one answers.

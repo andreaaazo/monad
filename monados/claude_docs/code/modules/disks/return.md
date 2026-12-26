@@ -50,7 +50,7 @@ Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Man
   another: the data stay closed until a person mounts them.
 - The journal names one that stays out, and why; `status` exits 1. The unit fails only when a read or mdadm does,
   and says how to update meanwhile: `nh` writes nothing with a unit failed. A disk that had a place, maybe a half,
-  gets no command that erases it: connect the missing ones, or `replace` it.
+  gets no command that erases it: `status` gives its step (`status.md`).
 
 ## Tests
 

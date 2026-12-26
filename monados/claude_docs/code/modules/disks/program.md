@@ -13,8 +13,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, and each
   ESP's mount, for any account. btrfs counts a repaired block as lost, so each error is a
-  fault until a scrub and a reset, stored by the next write (trial). Exit 3: ADR 0074. A disk
-  that gave no answer: `disks/mute.md`.
+  fault until a scrub and a reset, stored by the next write (trial). Exit 3: ADR 0074. What it
+  says, and in which order: `disks/status.md`.
 - Each month `btrfs-scrub@` of nixpkgs reads `/` and each set, and `record-scrub` keeps the
   result: btrfs's own is root's.
   - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the

@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"path"
 	"slices"
 	"strconv"
@@ -25,10 +26,11 @@ const (
 	last      = ". Last, as it erases this one for good: "
 	placing   = "Device Role"
 	present   = "AR"
+	renew     = "; or take this one out, and put a new one in its place"
 	rescue    = ". It may be the only copy of the last writes, so leave it. First connect each " +
-		"disk that monad-disks status calls missing, and restart; or take this one out, and " +
-		"put a new one in its place"
+		"disk that monad-disks status calls missing, and restart"
 	seating  = 5 * time.Second
+	then     = "; then do what it says"
 	updating = ". Until this unit succeeds, update by nh os switch --continue-on-activation-failure"
 	waiting  = ", with no place yet: md gives it one, and copies it, when it ends its other work"
 )
@@ -54,6 +56,7 @@ type returning struct {
 	*Host
 
 	machine *server
+	aside   map[string]string
 	heard   map[string]*witness
 }
 
@@ -65,10 +68,11 @@ type witness struct {
 // ReturnDisks adds again each disk that the start left out of its array, when all of it
 // answers, when a disk in use shows that it holds nothing of its own, and, for a spare, no copy
 // on it was cut: md copies all of it when it takes a place. Any other disk that is out stays as
-// it is.
+// it is, and those that may hold writes of their own are listed for who asks how the sets are.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	run := &returning{
-		Host: host, machine: look(host.Files, host.Namer), heard: make(map[string]*witness),
+		Host: host, machine: look(host.Files, host.Namer),
+		aside: make(map[string]string), heard: make(map[string]*witness),
 	}
 	var stayed error
 	for place := range layout.Disks {
@@ -77,7 +81,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 		}
 	}
 
-	if failure := errors.Join(stayed, run.machine.failure); failure != nil {
+	if failure := errors.Join(stayed, run.machine.failure, run.list(ctx)); failure != nil {
 		return fmt.Errorf("%w%s", failure, updating)
 	}
 
@@ -104,7 +108,9 @@ func (run *returning) ask(ctx context.Context, legs []*part) map[string]answer {
 	return heard
 }
 
-func (run *returning) back(ctx context.Context, held *part, heard answer) error {
+func (run *returning) back(
+	ctx context.Context, held *part, heard answer, legs []*part,
+) error {
 	doubt, readErr := error(nil), heard.failure
 	if readErr == nil {
 		doubt, readErr = run.doubt(ctx, held, heard.said)
@@ -112,13 +118,20 @@ func (run *returning) back(ctx context.Context, held *part, heard answer) error 
 	stays := held.Name + " stays out of " + held.array + ", as it is: "
 	switch {
 	case readErr != nil:
+		if before := run.machine.aside[held.Name]; before != "" {
+			run.aside[held.Name] = before
+		}
+
 		return fmt.Errorf("%s%w", stays, readErr)
 	case doubt == nil:
 		return run.enter(ctx, held)
 	case errors.Is(doubt, errNoWhole), errors.Is(doubt, errUnwritten):
 		run.Say(stays, doubt)
 	case errors.Is(doubt, errWrote):
-		run.Say(stays, doubt, rescue)
+		run.aside[held.Name] = "last written " + heard.said["Update Time"]
+		run.Say(stays, doubt, rescue, then)
+	case len(legs) == 1:
+		run.Say(stays, doubt, rescue, renew, last, held.byHand())
 	default:
 		run.Say(stays, doubt, rescue, last, held.byHand())
 	}
@@ -214,6 +227,19 @@ func (run *returning) leg(ctx context.Context, name string) (*halves.Leg, error)
 	return halves.Read([]byte(content))
 }
 
+func (run *returning) list(ctx context.Context) error {
+	if maps.Equal(run.aside, run.machine.aside) {
+		return nil
+	}
+	var lines []string
+	for _, name := range slices.Sorted(maps.Keys(run.aside)) {
+		lines = append(lines, name+" "+run.aside[name]+"\n")
+	}
+	_, writeErr := run.Run(ctx, strings.Join(lines, ""), tee, "/"+asideFile)
+
+	return writeErr
+}
+
 func (run *returning) signs(
 	ctx context.Context, held *part, said map[string]string,
 ) (doubt, failure error) {
@@ -250,7 +276,7 @@ func (run *returning) tried(ctx context.Context, legs []*part) bool {
 		if heard == nil {
 			heard = run.ask(ctx, legs)
 		}
-		if failure := run.back(ctx, each, heard[each.Name]); failure != nil {
+		if failure := run.back(ctx, each, heard[each.Name], legs); failure != nil {
 			run.Say(failure)
 			back = false
 		}
@@ -264,12 +290,12 @@ func (run *returning) witnesses(
 ) (inside []*halves.Leg, doubt, failure error) {
 	for _, peer := range slices.Concat(held.peers, held.spares) {
 		entry := run.machine.entry(held.array, peer.Name)
-		if !strings.Contains(run.machine.value(entry, role), inSync) {
+		if !run.machine.serves(held.array, peer.Name) {
 			continue
 		}
 		said := run.hear(ctx, peer.Name)
 		switch {
-		case !strings.Contains(run.machine.value(entry, role), inSync):
+		case !run.machine.serves(held.array, peer.Name):
 		case said.failure != nil:
 			failure = errors.Join(failure, used(peer.Name, said.failure))
 		case run.machine.value(entry, badBlocks) != "":

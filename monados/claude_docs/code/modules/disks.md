@@ -15,6 +15,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/program.md`: `monad-disks`, which reads, checks and replaces its disks;
 - `claude_docs/code/modules/disks/halves.md`: its disks when they did not all run together;
 - `claude_docs/code/modules/disks/mute.md`: a disk that opens and gives no answer;
+- `claude_docs/code/modules/disks/status.md`: what `monad-disks status` says of a set, in which order;
 - `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs.

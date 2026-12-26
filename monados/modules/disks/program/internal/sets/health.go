@@ -29,8 +29,13 @@ const (
 	again = "; if it gives none again, take it out and put a new one in its place: " +
 		"monad-disks --help says how"
 	allocation = "allocation"
+	asideFile  = "run/monad-disks-return/aside"
+	barred     = "they stay closed while one of their disks is set aside"
 	blocks     = "sys/class/block"
 	checking   = "check"
+	copies     = "each copy of these files is kept: one was used without the other, so each may " +
+		"hold files that the other lacks"
+	dead       = "; if one is dead, put a new one in its place: monad-disks --help says how"
 	degraded   = "degraded"
 	devInfo    = "devinfo"
 	deviceInfo = 0xd000941e
@@ -42,10 +47,16 @@ const (
 	leftOut    = "out"
 	reboot     = ", and each of its disks is back: run sudo systemctl reboot; if it still does " +
 		"not run, sudo journalctl --boot --unit=monad-arrays.service says why"
-	legs       = "/devices/"
-	missing    = "missing"
+	legs  = "/devices/"
+	joint = " and "
+	kept  = "nothing changes on these files: they stay closed until each of their disks is " +
+		"back or replaced"
+	missing = "missing"
+	never   = "never mount them by hand with the option degraded: on one disk, then on the " +
+		"other, it loses files of both"
 	mountPoint = 4
 	pair       = "raid1"
+	partly     = "used"
 	oneCopy    = " has one copy of what a missing disk did not get"
 	raidDisks  = "raid_disks"
 	role       = "state"
@@ -117,6 +128,7 @@ type server struct {
 	failure error
 	files   fs.FS
 	namer   Namer
+	aside   map[string]string
 	opened  map[string]string
 	silent  map[string]string
 }
@@ -172,15 +184,23 @@ func NameDevice(mount, device string) (name string, size int) {
 // of its scrub and of its check.
 func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
 	machine, first := look(files, namer), layout.Sets[system]
-	maps.DeleteFunc(machine.silent, func(device, start string) bool {
-		return start == leftOut && machine.back(device, &first)
-	})
+	machine.sift(layout)
+	for device, start := range machine.silent {
+		if start == leftOut && machine.back(device, &first) {
+			delete(machine.silent, device)
+		} else if machine.needs(layout, device) {
+			machine.silent[device] = partly
+		}
+	}
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.mount(name)
-		found := Set{Name: name, Faults: machine.array(&set, mount), Reads: nil, Fresh: true}
-		if set.Array == "" {
-			found.Faults = machine.volume(&set, mount)
+		found := Set{Name: name, Faults: machine.volume(&set, mount), Reads: nil, Fresh: true}
+		if set.Array != "" {
+			found.Faults = append(
+				machine.halves(layout, &set, mount),
+				machine.array(&set, mount)...,
+			)
 		}
 		if name == system {
 			found.Faults = append(found.Faults, machine.unstarted(layout.Disks)...)
@@ -190,6 +210,29 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 	}
 
 	return sets, machine.failure
+}
+
+func (machine *server) advise(layout *Layout, device string) string {
+	var others []string
+	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
+		legs := slices.Concat(layout.Sets[name].Members, layout.Sets[name].Spares)
+		at := slices.IndexFunc(legs, func(held member) bool { return held.Disk == device })
+		if at < 0 {
+			continue
+		}
+		if machine.aside[legs[at].Name] == "" {
+			others = append(others, name)
+		} else if machine.short(legs) {
+			return " as it is, " + machine.connect() + ". With each of them, it may come back by " +
+				"itself"
+		}
+	}
+	if others != nil {
+		return " in: it holds files of " + strings.Join(others, joint) + " too"
+	}
+
+	return " as it is, or take it out and put a new disk in its place: monad-disks --help says " +
+		"how. Keep it: it may hold the only copy of some files"
 }
 
 func (machine *server) array(set *declared, mount string) []string {
@@ -204,10 +247,16 @@ func (machine *server) array(set *declared, mount string) []string {
 	}
 
 	return slices.Concat(
-		machine.closed(mount), work,
-		machine.members(set.Members, entries, set.Return, copies),
-		machine.members(set.Spares, entries, set.Return, spares),
+		machine.stuck(set, mount), machine.closed(mount), work,
+		machine.members(machine.awaited(set.Members), entries, set.Return, copies),
+		machine.members(machine.awaited(set.Spares), entries, set.Return, spares),
 	)
+}
+
+func (machine *server) awaited(members []member) []member {
+	return slices.DeleteFunc(slices.Clone(members), func(held member) bool {
+		return machine.aside[held.Name] != ""
+	})
 }
 
 func (machine *server) away(held member) bool {
@@ -255,6 +304,17 @@ func (machine *server) closed(mount string) []string {
 	default:
 		return nil
 	}
+}
+
+func (machine *server) connect() string {
+	step := "connect each disk that is missing, then run sudo systemctl reboot"
+	if len(machine.silent) > 0 {
+		step += ", but only once " +
+			strings.Join(slices.Sorted(maps.Keys(machine.silent)), joint) +
+			" gives an answer again: until then it does not end"
+	}
+
+	return step + dead
 }
 
 func (machine *server) copyFault(folder, name string) string {
@@ -317,6 +377,29 @@ func (machine *server) found(readErr error) bool {
 	machine.remember(readErr)
 
 	return readErr == nil
+}
+
+func (machine *server) halves(layout *Layout, set *declared, mount string) []string {
+	var left, steps, used []string
+	for _, held := range slices.Concat(set.Members, set.Spares) {
+		if last := machine.aside[held.Name]; last != "" {
+			steps = append(steps, "leave "+held.Disk+machine.advise(layout, held.Disk))
+			left = append(left, "set aside: "+held.Disk+", "+last)
+		} else if machine.serves(set.Array, held.Name) {
+			used = append(used, held.Disk)
+		}
+	}
+	if left == nil {
+		return nil
+	}
+	told := []string{copies}
+	if machine.mounted(mount) == nil {
+		told = append(told, barred)
+	}
+
+	return slices.Concat(
+		told, steps, []string{"in use: " + strings.Join(used, ", ")}, left,
+	)
 }
 
 func (machine *server) kinds(folder string) []string {
@@ -408,6 +491,24 @@ func (machine *server) narrower(folder, metadata string) []string {
 	return faults
 }
 
+func (machine *server) needs(layout *Layout, device string) bool {
+	for name := range layout.Sets {
+		set := layout.Sets[name]
+		legs := slices.Concat(set.Members, set.Spares)
+		at := slices.IndexFunc(legs, func(held member) bool { return held.Disk == device })
+		if at < 0 {
+			continue
+		}
+		held, folder := legs[at], machine.mountedAs(set.Members)
+		if machine.serves(set.Array, held.Name) || machine.lacks(slices.Delete(legs, at, at+1)) ||
+			folder != "" && len(machine.within(folder, []member{held})) > 0 {
+			return true
+		}
+	}
+
+	return false
+}
+
 func (machine *server) remember(readErr error) {
 	if machine.failure == nil && readErr != nil {
 		machine.failure = fmt.Errorf("read the kernel: %w", readErr)
@@ -420,6 +521,34 @@ func (machine *server) rests(device, link string) bool {
 	return present && machine.exists(path.Join(blocks, device, slaves, partition))
 }
 
+func (machine *server) serves(array, name string) bool {
+	return strings.Contains(machine.value(machine.entry(array, name), role), inSync)
+}
+
+func (machine *server) short(members []member) bool {
+	return slices.ContainsFunc(members, func(held member) bool {
+		_, present := machine.target(held.Disk)
+
+		return !present
+	})
+}
+
+func (machine *server) sift(layout *Layout) {
+	for name := range layout.Sets {
+		set := layout.Sets[name]
+		for _, held := range slices.Concat(set.Members, set.Spares) {
+			switch {
+			case machine.aside[held.Name] == "":
+			case machine.carrier(held) != "", !machine.runs(set.Array),
+				machine.value(machine.entry(set.Array, held.Name), role) != "":
+				delete(machine.aside, held.Name)
+			default:
+				delete(machine.silent, held.Disk)
+			}
+		}
+	}
+}
+
 func (machine *server) spareFault(folder, name string) string {
 	if fault := broken(machine.value(folder, role)); fault != "" {
 		return name + fault
@@ -429,6 +558,21 @@ func (machine *server) spareFault(folder, name string) string {
 	}
 
 	return ""
+}
+
+func (machine *server) stuck(set *declared, mount string) []string {
+	if machine.mounted(mount) != nil || !machine.lacks(set.Members) {
+		return nil
+	}
+	told := []string{kept}
+	if machine.short(set.Members) {
+		told = append(told, machine.connect())
+	}
+	if set.Array == "" {
+		told = append(told, never)
+	}
+
+	return told
 }
 
 func (machine *server) target(link string) (name string, found bool) {
@@ -468,7 +612,10 @@ func (machine *server) value(folder, name string) string {
 func (machine *server) volume(set *declared, mount string) []string {
 	folder := machine.mountedAs(set.Members)
 	if folder == "" {
-		return append([]string{unmounted + mount}, machine.members(set.Members, "", "", nil)...)
+		return slices.Concat(
+			machine.stuck(set, mount), []string{unmounted + mount},
+			machine.members(set.Members, "", "", nil),
+		)
 	}
 	unit := set.Scrub.Unit
 	if !machine.complete(set) {
@@ -535,8 +682,13 @@ func look(files fs.FS, namer Namer) *server {
 	machine := &server{
 		files:  files,
 		namer:  namer,
+		aside:  make(map[string]string),
 		opened: make(map[string]string),
 		silent: make(map[string]string),
+	}
+	for line := range strings.Lines(machine.value("", asideFile)) {
+		name, last, _ := strings.Cut(strings.TrimSpace(line), " ")
+		machine.aside[name] = last
 	}
 	for line := range strings.Lines(machine.value("run", silentFile)) {
 		device, start, _ := strings.Cut(strings.TrimSpace(line), " ")
