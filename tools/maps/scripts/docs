@@ -90,10 +90,11 @@ and, last, one for *, each category with that one label and its title alone, but
 category of each type that Renovate writes, which also leaves out dependencies; that
 the release notes exclude only authors; and that each type has a label in
 .github/settings.json. Then check that every workflow keeps the rules of CI:
-permissions read only at its top, bash as its shell and a concurrency; for each job a
-name, a timeout and an image of Ubuntu named by its version, and a row in the table of
-failures of CONTRIBUTING.md, but for the gate and the alert; a gate that needs every
-other job but the alert, always runs, and fails unless each succeeded; no other job
+permissions read only at its top, bash as its shell, a concurrency, and in its env, alone,
+the limit on a git fetch that gets no data, which no job names; for each job a name, a
+timeout and an image of Ubuntu named by its version, and a row in the table of failures of
+CONTRIBUTING.md, but for the gate and the alert; a gate that needs every other job but the
+alert, always runs, and fails unless each succeeded; no other job
 with what can hide a red or make it green on other code: a continue-on-error, defaults,
 an if but the guard of main, a shell, a checkout with a ref or a repository, or more
 than one command in what a step runs, but a pipe, save the exceptions that workflows.tmpl

@@ -182,6 +182,7 @@ steps:
 {{-       end }}
 {{-     end }}
 {{-   end }}
+{{-   test.Assert (printf "%s lets a git fetch that gets no data from GitHub hold its job for minutes: make its env GIT_HTTP_LOW_SPEED_LIMIT: 1000 and GIT_HTTP_LOW_SPEED_TIME: 60, and nothing else, and name neither in a job" $file) (and (eq (index $workflow "env" | data.ToJSON) `{"GIT_HTTP_LOW_SPEED_LIMIT":1000,"GIT_HTTP_LOW_SPEED_TIME":60}`) (not (strings.Contains "GIT_HTTP_LOW_SPEED" (data.ToJSON $workflow.jobs)))) }}
 {{-   if has $workflow.jobs "gate" }}
 {{-     template "needs" (coll.Slice (printf "the gate of %s" $file) (coll.Flatten (coll.Slice $workflow.jobs.gate.needs)) $others) }}
 {{-     $steps := coll.Slice }}
@@ -252,7 +253,7 @@ steps:
 {{- test.Assert "the job take of monados-release-token.yml does not ask GitHub what the job publish of monados-release.yml asks: give it the environment of publish and one step, the one that creates its token, whole but for its id" (and (ne $wanted "") (eq (len $take.steps) 1) (eq (tmpl.Exec "token" $take.steps) $wanted) (eq (data.ToJSON $take.environment) (index $publish "environment" | data.ToJSON))) }}
 {{- test.Assert "no workflow labels.yml labels each merged pull request with its type: add it back, or the release notes lose their categories" (has (ds "workflows") "labels.yml") }}
 {{- $labeller := ds "workflows" "labels.yml" }}
-{{- test.Assert "labels.yml sets more at its top than its cache-mode, concurrency, defaults, jobs, name, on and permissions: an env or a default there reaches the step that holds the token, so drop it" (eq (coll.Sort (coll.Keys $labeller) | data.ToJSON) `["cache-mode","concurrency","defaults","jobs","name","on","permissions"]`) }}
+{{- test.Assert "labels.yml sets more at its top than its cache-mode, concurrency, defaults, env, jobs, name, on and permissions: what is set there reaches the step that holds the token, so drop it" (eq (coll.Sort (coll.Keys $labeller) | data.ToJSON) `["cache-mode","concurrency","defaults","env","jobs","name","on","permissions"]`) }}
 {{- test.Assert "labels.yml does not only read at its top: make its permissions contents: read" (eq (index $labeller "permissions" | data.ToJSON) `{"contents":"read"}`) }}
 {{- test.Assert "labels.yml does not run after each push to main, and only then: make its on one push, with main alone in branches, so that no pull request runs it with a token that writes" (eq (index $labeller "on" | data.ToJSON) `{"push":{"branches":["main"]}}`) }}
 {{- test.Assert "labels.yml can drop a run that waits, or run two at once: make its concurrency the group ${{ github.workflow }}, with cancel-in-progress: false and queue: max, and nothing else" (eq (index $labeller "concurrency" | data.ToJSON) `{"cancel-in-progress":false,"group":"${{ github.workflow }}","queue":"max"}`) }}

@@ -112,6 +112,22 @@ START = """\
 2026-12-25T13:16:52.1Z c3po # [    0.0] Linux version 7.1
 2026-12-25T13:16:53.1Z c3po: failed
 """
+SHORT = """\
+2026-12-25T13:16:45.1Z these 2 derivations will be built:
+2026-12-25T13:16:45.2Z building '/nix/store/it-test-host.drv'...
+2026-12-25T13:16:45.3Z building the boot menu
+2026-12-25T13:16:45.4Z r2d2 has no disk
+2026-12-25T13:16:46.1Z [1.0s] !!! Traceback (most recent call last):
+2026-12-25T13:16:46.2Z [1.0s] !!! errors.MachineError: r2d2: QEMU exited
+2026-12-25T13:16:46.3Z [1.0s] !!! The install of r2d2 failed. Log: here
+2026-12-25T13:16:47.1Z r2d2: failed
+2026-12-25T13:16:48.1Z c-3po: passed
+2026-12-25T13:16:49.1Z the keys: passed
+2026-12-25T13:16:49.2Z main: passed over
+2026-12-25T13:16:49.3Z vader has no disk
+2026-12-25T13:16:50.1Z [2.0s] !!! The install of vader failed. Log: here
+2026-12-25T13:16:51.1Z vader: failed
+"""
 LONGEST = 65536
 BUILD = """\
 2026-12-25T13:16:46.1Z error: Cannot build '/nix/store/it.drv'.
@@ -726,6 +742,28 @@ class MergesTest(Trial):
         )
         self.assertIn(f"````text\n{r2d2}````", faults)
         self.assertIn(f"````text\n{vader}````", faults)
+
+    def test_a_short_install_is_told_alone_then_its_error(self) -> None:
+        self.github.log = SHORT
+        self.says(merge(2, main={HOSTS: True}), test=HOSTS)
+        faults = " ".join(entry[2] for entry in self.github.written[1:])
+        for fell in (
+            """\
+building the boot menu
+r2d2 has no disk
+[1.0s] !!! errors.MachineError: r2d2: QEMU exited
+[1.0s] !!! The install of r2d2 failed. Log: here
+r2d2: failed
+""",
+            """\
+the keys: passed
+main: passed over
+vader has no disk
+[2.0s] !!! The install of vader failed. Log: here
+vader: failed
+""",
+        ):
+            self.assertIn(f"````text\n{fell}````", faults)
 
     def test_a_machine_that_fails_says_why(self) -> None:
         self.github.log = START

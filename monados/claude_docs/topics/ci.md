@@ -66,11 +66,14 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   cache keyed by `../scripts/ci/cache-key` (the user decided): `jdx/mise-action` is not
   proposed again.
 - A download of mise that fails, a 403 too, or stands still is tried up to six times more:
-  GitHub refused 3 of about 2,400 (December 2026). The sha256 is checked after.
+  GitHub refused 3 of about 2,400 (December 2026).
+- A checkout that, once connected, gets under 1,000 bytes a second for 60 seconds is tried
+  up to twice more, by the `env` that `tools/maps` wants in each workflow: 4 of 4,569
+  stood 8 to 10 minutes, the longest other 31 s.
 - Five kinds of job run no setup: the gates, which run only `exit 1`; Take the token,
   which runs one action; Renovate, which runs its image; Choose and Propose, which run the
   `gh` of the runner ("Open points").
-- What only one workflow does stays in that workflow, not in an action (the user
+- What only one workflow does stays there, not in an action (the user
   decided): the setup is the one action, since every job needs it.
 - Every checkout passes `persist-credentials: false`, so no later step finds the token in
   `.git/config` (zizmor's audit `artipacked`).
@@ -158,8 +161,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   or tool changes no CI file. Cheap: the logic lives in tasks and scripts, and the YAML,
   the setup too, is a thin shell that another CI could replace.
 - The structure is over-engineered, never the quantity: a check for every rule, never a
-  tool, a job or a service without a present use (principle 10). `/devops-analizza` audits
-  it, and `/devops-implementa` applies what the user approves.
+  tool, a job or a service without a present use (principle 10).
 - Ten invariants, each with its check, are the target architecture (ADR 0023, the user
   decided).
 - Each row of "When a Check Fails" of `../CONTRIBUTING.md` starts with a job and its
@@ -167,7 +169,6 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## What tools/maps checks of every workflow
 
-- What it checks of the modules is in `claude_docs/topics/ci/checks.md`, "The maps".
 - The `docs:check` of `../tools/maps/`, so the root `task check`, fails when a workflow
   breaks a rule of `templates/workflows.tmpl`: the rules of this doc and of its parts,
   which its usage text lists.
@@ -206,8 +207,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): `permission-workflows` asked with the key of
   `monad-release` would pass, and no file has the permissions of the Apps.
-- Nothing limits a stalled `git fetch`: 4 of 9,869 checkouts stood 8 to 10 minutes. Next:
-  git's low-speed limit in each workflow's `env`, which `tools/maps` refuses in `labels.yml`.
+- No limit reaches the git of Renovate, in a container: a stall can last 55 minutes.
 - The rule of `modules: false` reads only the setup: a `task bootstrap` or `mise install`
   in a step beside a key passes.
 - zizmor and ShellCheck could do without actionlint, which mise marked deprecated: weighed
