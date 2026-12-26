@@ -84,6 +84,23 @@ SERVICES = {
         "active",
     ),
 }
+LIGHT = {
+    "programs-left-out": (
+        (
+            "all=$(nix-store --query --requisites /run/current-system)"
+            r""" && printf '%s\n' "$all" | grep --count --extended-regexp"""
+            " -- '-(llvm|man-db|mesa|python3)-[0-9]'"
+        ),
+        "0",
+    ),
+    "smaller-than-1700-mib": (
+        (
+            "nix path-info --closure-size /run/current-system"
+            " | awk '{print ($2 < 1700 * 1048576)}'"
+        ),
+        "1",
+    ),
+}
 DISKS = {
     "disks": (
         (
@@ -319,7 +336,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES
+        always |= SERVICES | LIGHT
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (

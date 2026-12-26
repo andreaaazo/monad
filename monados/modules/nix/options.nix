@@ -20,5 +20,10 @@
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/monad"'';
       description = "Where the repository of this flake is kept, owned by the person who uses the machine, or by `root` without `monad.users`. The disk layout mounts a file system of its own here, where its scripts can run.";
     };
+    tools = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether `nixos-rebuild`, `nixos-option` and `nixos-build-vms` stay beside nh, which updates the machine without them. They add Python and `man`, 150 MiB on a server.";
+    };
   };
 }

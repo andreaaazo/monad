@@ -6,6 +6,7 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
   withoutThePerson,
   workstation,
   ...
@@ -55,6 +56,51 @@
       };
     };
     expectedError.msg = "monad.nix keeps as many versions as the menu of GRUB shows: use GRUB";
+  };
+
+  testLeavesOnlyNhToUpdateAServer = {
+    expr = onEachRole (config: {
+      nh = config.programs.nh.enable;
+      tools = lib.attrNames (
+        lib.filterAttrs (_: tool: tool.enable) config.system.tools
+      );
+    });
+    expected =
+      let
+        small = [
+          "nixos-enter"
+          "nixos-install"
+          "nixos-version"
+        ];
+      in
+      {
+        server = {
+          nh = true;
+          tools = small;
+        };
+        workstation = {
+          nh = true;
+          tools = lib.naturalSort (
+            small
+            ++ [
+              "nixos-build-vms"
+              "nixos-option"
+              "nixos-rebuild"
+            ]
+          );
+        };
+      };
+  };
+
+  testLeavesTheCommandsOfNixosWithoutTheSlice = {
+    expr =
+      (machine {
+        settings.monad.nix = {
+          enable = lib.mkForce false;
+          tools = false;
+        };
+      }).config.system.tools.nixos-rebuild.enable;
+    expected = true;
   };
 
   testGivesTheRepositoryToThePerson = {

@@ -860,6 +860,38 @@ boolean
 
 
 
+## monad\.headless\.enable
+
+
+
+Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on\. Their kernel drivers still load\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/headless/options\.nix](../modules/headless/options.nix)
+
+
+
 ## monad\.home\.enable
 
 
@@ -1938,6 +1970,30 @@ absolute path not in the Nix store *(read only)*
 
 
 
+## monad\.nix\.tools
+
+
+
+Whether ` nixos-rebuild `, ` nixos-option ` and ` nixos-build-vms ` stay beside nh, which updates the machine without them\. They add Python and ` man `, 150 MiB on a server\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
 ## monad\.people
 
 
@@ -1988,8 +2044,6 @@ string matching the pattern \[^\[:cntrl:]\[:space:]\<>@]+@\[^\[:cntrl:]\[:space:
 
 
 ## monad\.people\.\<name>\.keyboards
-
-
 
 Layout printed on each keyboard of the person, by the name the desktop gives it, which ` hyprctl devices ` lists while it is connected\. The desktop applies it whenever the keyboard connects, by USB or Bluetooth\. A keyboard not listed has the layout of the machine: with an empty list, every keyboard has it\. Leave out the built-in keyboard of a laptop: the list holds on every machine of the person, and another laptop can give its own the same name\. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both\. Of two with the same name, the one connected second is listed with ` -1 ` at the end, and has the layout of the machine unless that name is listed too\. Before the desktop, every keyboard has the layout of the machine\.
 
@@ -2052,6 +2106,8 @@ true
 
 
 ## monad\.persistence\.directories
+
+
 
 Directories that survive a reboot, bound from the same path under ` monad.persistence.root `, which is ` noexec `, ` nosuid ` and ` nodev `: a directory that holds programs needs a file system of its own\.
 

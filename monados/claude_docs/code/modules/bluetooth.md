@@ -70,7 +70,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Any local account can talk to BlueZ over D-Bus (the `default` policy of
   `bluetooth.conf` of 5.87), while iwd wants `wheel`. One person uses the machine, so the
   policy is not rewritten.
-- A role without this slice, such as a server, still gets BlueZ from facter when the
-  report lists an adapter: `core/` must then set
-  `hardware.facter.detected.bluetooth.enable = false`. No role is without it today.
+- A role with neither this slice nor `headless` gets BlueZ from facter when the report
+  lists an adapter. No role is so today.
 - BlueZ 5.88 is tagged upstream and the pinned nixpkgs has 5.87 (2026-12-18).

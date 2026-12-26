@@ -25,6 +25,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `disks/` | the disko layout, and the settings it needs outside disko |
 | `firmware/` | the firmware of PCs only |
 | `graphics/` | the drivers of the graphics cards |
+| `headless/` | nobody at the screen |
 | `home/` | the settings and programs of the person |
 | `journal/` | a journal on the disk, with its limits |
 | `keyboard/` | the keyboard layout |
@@ -44,9 +45,8 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
   Bluetooth.
 - The Nix slice is a slice too, even if the store of every machine grows: a server will
   have a structure of its own (the user decided).
-- What NixOS or facter turn on by themselves reaches a role without the slice: `core/`
-  must then turn it off (Bluetooth is the known case, in
-  `claude_docs/code/modules/bluetooth.md`).
+- What facter turns on by itself reaches a role without the slice: `headless/` turns it
+  off on a server.
 
 ## The layout of a slice
 

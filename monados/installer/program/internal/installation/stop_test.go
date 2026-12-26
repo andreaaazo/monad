@@ -248,6 +248,52 @@ func TestInstallHashesThePasswordThatWasTyped(t *testing.T) {
 	}
 }
 
+func TestInstallTouchesNoDiskWithoutAWholeHash(t *testing.T) {
+	t.Parallel()
+
+	for name, printed := range map[string]string{
+		"nothing":                 "",
+		"an empty line":           "\n",
+		"a failure of crypt":      "*0\n",
+		"a hash cut by a letter":  aHash(42),
+		"a hash with one more":    aHash(44),
+		"a hash with no end":      strings.TrimSuffix(aHash(43), "\n"),
+		"a hash after a line":     "\n" + aHash(43),
+		"two hashes":              aHash(43) + aHash(43),
+		"a letter no hash has":    strings.Replace(aHash(43), "h", "!", 1),
+		"another kind of hash":    strings.Replace(aHash(43), "$y$", "$6$", 1),
+		"a salt one letter long":  strings.Replace(aHash(43), "s", strings.Repeat("s", 66), 1),
+		"no setting of the hash":  strings.Replace(aHash(43), "j9T", "", 1),
+		"a hash without its salt": strings.Replace(aHash(43), strings.Repeat("s", 22)+"$", "", 1),
+	} {
+		tried := install(t, func(tried *attempt) { tried.fake.answers["mkpasswd"] = printed })
+		told := "ask for the password: " + errNoHash.Error() + leftUntouched
+		if fmt.Sprint(tried.failure) != told {
+			t.Errorf("after %s, Install() = %q, want %q", name, tried.failure, told)
+		}
+		if slices.Contains(tried.fake.ran, "/format") {
+			t.Errorf("after %s, Install() erased the disks", name)
+		}
+	}
+}
+
+func TestInstallTakesEachHashThatOpensALogin(t *testing.T) {
+	t.Parallel()
+
+	for name, salt := range map[string]string{
+		"the longest salt": strings.Repeat("s", 86),
+		"no salt":          "",
+		"every letter":     "./AZaz09",
+	} {
+		printed := strings.Replace(aHash(43), strings.Repeat("s", 22), salt, 1)
+		printed = strings.Replace(printed, strings.Repeat("h", 8), "./AZaz09", 1)
+		tried := install(t, func(tried *attempt) { tried.fake.answers["mkpasswd"] = printed })
+		if tried.failure != nil {
+			t.Errorf("with %s, Install() = %v", name, tried.failure)
+		}
+	}
+}
+
 func TestInstallStopsWhenItCannotCopyTheWholeRepository(t *testing.T) {
 	t.Parallel()
 

@@ -39,6 +39,7 @@ BUILDS = (
     "test-disk-readable",
     "test-disks-cards",
     "test-installer-answers",
+    "test-scrub-cancel",
     "test-seal",
     "test-secrets-key",
     "test-ssh-key",

@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `default.nix` | what builds a machine, or one per role; the list of `tests.nix`, by hand |
-| `host.nix`, `server.nix`, `person.nix` | a workstation, a server, and `alice` |
+| `host.nix`, `server.nix`, `person.nix`, `laptop.nix` | a workstation, a server, `alice`, the report of a laptop |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
@@ -43,7 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   not Nix's daemon, dead proxies.
 - Four unit tests read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
-- A refusal is tested by its message.
+- A refusal is tested by message.
 - A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless a
   decision of the owner that breaks in silence (the user decided).
 - Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
@@ -61,8 +61,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `test:iso`, the installation, in `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py`; a slice adds its line to
   `flake-modules/vm-tests.nix`, a host none.
-- They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
-  the job's, to keep the log.
+- They run outside the Nix build, which may lack `/dev/kvm`; a `globalTimeout` under the job's
+  keeps the log.
 - The driver reads the console by line: a prompt without newline shows late. Wait, with a
   timeout, for the line before it, for systemd `Starting password query on /dev/ttyS0`:
   later input stays.
@@ -74,17 +74,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   fails: `linger` keeps theirs.
 - After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
 - `test:host` starts the machine of `task run`, gets in, checks:
-  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall loaded, no
-    port out but SSH's;
-  - on a server: its services, each set whole, start partitions mounted;
+  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall, no port but
+    SSH's;
+  - on a server: its services, size, what it leaves out, sets whole, start partitions mounted;
   - with the desktop: login, keyboard layout, fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
   - after a reboot: the same, `/` and the home empty again, the persistent files and
     `machine-id` kept.
-- It enters by the console, or SSH if on, and types in US layout: QEMU sends key positions.
-- A VM has no Wi-Fi, Bluetooth or real card; QEMU cannot unplug its Q35's disks.
+- It enters by the console, or SSH, typing in US layout: QEMU sends key positions.
+- A VM has no Wi-Fi, Bluetooth or real card, and cannot unplug its disks.
 
 ## Open points
 
