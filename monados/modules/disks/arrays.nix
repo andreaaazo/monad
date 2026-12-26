@@ -3,12 +3,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  chosen,
   disks,
   fast,
+  ids ? "/dev/disk/by-partuuid",
   lib,
   screen ? "/dev/kmsg",
   silent ? "/run/monad-disks-silent",
   system,
+  words ? "/proc/cmdline",
 }:
 let
   several = lib.optionalString (lib.length disks > 1);
@@ -35,6 +38,7 @@ in
   ask() {
     udevadm wait --timeout=60 "$leg"
     monad-disk-answers "$leg"
+    dd if="$leg" of="$RUNTIME_DIRECTORY/''${leg##*/}.md" bs=4096 skip=1 count=1 iflag=direct status=none || true
   }
   export -f ask
 
@@ -89,12 +93,60 @@ in
     fi
   }
 
+  start_system() {
+    mdadm --assemble --run --name=system /dev/md/system "$@"
+  }
+
   start_alone() {
     local leg
     for leg in "$@"; do
-      if mdadm --assemble --run --name=system /dev/md/system "$leg"; then return; fi
+      if start_system "$leg"; then return; fi
     done
     return 1
+  }
+
+  is_named() {
+    local id wanted
+    IFS=, read -r -a wanted <<<"$2"
+    for id in "''${wanted[@]}"; do
+      if [[ ${ids}/$id -ef $1-part1 ]]; then return; fi
+    done
+    return 1
+  }
+
+  choose() {
+    local -A counter=() named=()
+    local answer="" first=0 last=0 leg led="" others=() out=0 picks=() taken=() whole=""
+    for leg in "''${system[@]}"; do
+      [[ ''${said[$leg]} =~ Events\ :\ ([0-9]+) ]] || return 1
+      counter[$leg]=''${BASH_REMATCH[1]}
+      if [[ -z $1 ]] || is_named "''${disks[$leg]}" "$1"; then
+        named[$leg]=yes
+        picks+=("''${leg##*/}.md")
+        if ((counter[$leg] > first)); then first=''${counter[$leg]}; fi
+      else
+        others+=("''${leg##*/}.md")
+      fi
+    done
+    (
+      cd "$RUNTIME_DIRECTORY"
+      timeout --signal=KILL 5 monad-arrays "''${picks[@]}" -- "''${others[@]}" >answer
+    ) || return 1
+    while read -r leg; do answer+=" $leg "; done <"$RUNTIME_DIRECTORY/answer"
+    for leg in "''${system[@]}"; do
+      if [[ $answer != *" ''${leg##*/}.md "* ]]; then
+        if ((counter[$leg] > out)); then out=''${counter[$leg]}; fi
+        continue
+      fi
+      taken+=("$leg")
+      if [[ -n ''${named[$leg]:-} ]] && ((counter[$leg] == first)); then led=yes; fi
+      if ((counter[$leg] > last)); then
+        last=''${counter[$leg]} whole=""
+        if [[ ''${said[$leg]} =~ Array\ State\ :\ [AR]+\  ]]; then whole=yes; fi
+      fi
+    done
+    if [[ -z $led ]] || { [[ -n $whole ]] && ((out > last)); }; then return 1; fi
+    half=("''${taken[@]}")
   }
 
   find_placed ${toString system}
@@ -118,7 +170,34 @@ in
     say "no disk that answers holds the system: the server does not start, and tries again by itself"
     exit 1
   fi
-  mdadm --assemble --run --name=system /dev/md/system "''${system[@]}" || start_alone "''${system[@]}"
+  usual="" picked=""
+  read -r -a words <${words} || true
+  for word in "''${words[@]}"; do
+    case $word in
+      monad.disks=*) usual=''${word#*=} ;;
+      monad.disk=*) picked=''${word#*=} ;;
+    esac
+  done
+  half=("''${system[@]}") why=mdadm
+  if [[ -n $usual ]] && choose "$usual"; then
+    why=version
+  elif choose ""; then
+    why=latest
+  fi
+  first="''${half[*]}" unheard=""
+  if [[ -n $picked ]] && ! choose "$picked"; then
+    unheard=yes
+  elif [[ "''${half[*]}" != "$first" ]]; then
+    why=menu
+  fi
+  if [[ $why == mdadm ]] || ! start_system "''${half[@]}"; then
+    why=mdadm unheard=$picked
+    start_system "''${system[@]}" || start_alone "''${system[@]}"
+  fi
+  if [[ -n $unheard ]]; then
+    say "the disk chosen in the menu did not start alone: it gives no answer, another disk went on from it, or its data could not be judged. This start chose its disks by itself: if it stops, restart the server"
+  fi
+  echo "$why" >${chosen} || true
   ${lib.optionalString (fast != [ ]) ''
     ((''${#fast[@]} > 0))
     mdadm --assemble --name=fast /dev/md/fast "''${fast[@]}"

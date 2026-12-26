@@ -1,0 +1,48 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# Which half of the disks a server starts
+
+`arrays.nix`, once each disk answered (`mute.md`), and `program/cmd/monad-arrays`. *Half*
+and *leg*: `halves.md`.
+
+- `program/cmd/monad-arrays` reads a copy of each superblock, opens no device, and names the
+  legs that ran together to the end: each counts each other, counters one apart at most
+  (`halves.Choose`). It starts from the leg with the highest counter:
+  1. `monad.disk=`: of the disk a person chose in the menu;
+  2. `monad.disks=`: of the disks that hold the version GRUB loaded, so that it finds its files;
+  3. of all.
+- Never from a leg merely old: another went on from it.
+- A disk chosen in the menu that did not start alone is said on the screen, after the choice.
+- The unit has the last word. When the program fails, takes 5 seconds, or names a stranger, not
+  the leg that wrote last of those asked, or an old one (its array is whole, and a newer leg is
+  out), the next rule holds; after the third, mdadm chooses as before.
+- `/run/monad-disks-start` says which held: `menu`, only when the server would have started
+  from others, `version`, `latest` or `mdadm`.
+- `md_fast` is left to mdadm: with one half it stays closed.
+
+## Why
+
+- The program judges, since a rule on superblocks in Bash cannot be tried on 140000 stories. Its first draft
+  joined halves twice in them: a number md gave again, and a leg in line with only some of the others. So
+  each pair is judged, with the counters.
+- The unit checks what it can without the program, by `mdadm --examine`: a fault of the program may start the
+  wrong half, never write on the one left out, which mdadm never opens.
+- A start by hand whose disk cannot start alone goes on from the others, with the kernel of that disk: when they
+  lack its version it stops, as any start without its version, and a restart starts as always.
+- A disk is found by the PARTUUID of its first partition, the only name GRUB and udev share.
+
+## Tests
+
+- `test-disks-arrays`: each rule, a disk that is not here, and the program broken, hung, silent or lying.
+- `internal/halves/choose_test.go`, `stories_test.go`: random starts, pulls and spares, against what was written.
+- `disks-halves`: `latest`, six starts.
+
+## Open points
+
+- A leg whose superblock does not copy makes mdadm choose, as before.
+- GRUB sends neither word yet, so the third rule decides: the highest counter wins, which has no order between halves.
+  The half may lack the version GRUB loaded, and then the start stops (inferred).

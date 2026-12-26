@@ -6,6 +6,7 @@
 package halves_test
 
 import (
+	"cmp"
 	"encoding/binary"
 	"fmt"
 	"math/bits"
@@ -294,6 +295,7 @@ func TestNoStoryLosesAWrite(t *testing.T) {
 			var back, left int
 			for seed := range uint64(stories) {
 				tale := play(shape, seed, consult, func(string, ...any) {})
+				tale.fault = cmp.Or(tale.fault, newStart(tale).choose())
 				if tale.fault != "" {
 					play(shape, seed, consult, t.Logf)
 					t.Fatalf("seed %d: %s", seed, tale.fault)

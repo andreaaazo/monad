@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The program of the disks of a server
 
 `monad-disks`, in Go, in `program/`: `status`, `join`, `replace`, `check-array`,
-`record-scrub`, `return-disks`. In its tests, late changes follow `synctest.Wait`.
+`record-scrub`, `return-disks`; `monad-arrays`: `choice.md`. In its tests, late changes follow `synctest.Wait`.
 
 ## How it works
 

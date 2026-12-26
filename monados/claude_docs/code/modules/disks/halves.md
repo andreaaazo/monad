@@ -18,10 +18,9 @@ increment: with two disks, nothing is written over.
 - `AUTO -all` in `mdadm.conf`: udev's `mdadm --incremental` takes no leg, in either stage. It
   joined two halves (trial). Legs named on the command line skip it (`Assemble.c:311`).
 - `monad-arrays` (`arrays.nix`), in the initrd, waits 60 seconds at most for every declared
-  leg to open, and 90 in all for its answer (`mute.md`). It names to mdadm only the legs whose
-  own superblock gives them a place (ADR 0124). mdadm takes the one with the highest counter,
-  leaves out, unwritten, each one that this one does not count or reports as failed
-  (`Assemble.c:1662`): the same half starts (trial), until the other one runs alone again.
+  leg to open, and 90 in all for its answer (`mute.md`). Only a leg whose own superblock gives
+  it a place counts (ADR 0124). Then it names one half to mdadm:
+  `choice.md`.
   - `--run`: the system starts reduced.
   - A leg of another array, or from before a `--grow`, makes mdadm refuse them all: then each
     leg alone, until one runs.
@@ -47,7 +46,9 @@ To see the other half, start with its disks alone. Its counter grows: from then 
 
 ## Tests
 
-- `test-disks-arrays`: which legs the start names. nix-unit: the units.
+- `test-disks-arrays`: which legs the start names, for each word of GRUB, and for a program that
+  breaks, hangs or lies. `halves/choose_test.go`: 140000 random stories against what was written.
+  nix-unit: the units.
 - `vm-test/halves.nix`: a disk merely old, back in both arrays; the data opened by the step that
   `systemd-cryptsetup@fast` names, LUKS closed or held open; two halves, six starts, the checksum
   of the leg left out; a leg of another array.
@@ -57,12 +58,9 @@ To see the other half, start with its disks alone. Its counter grows: from then 
 
 ## Open points
 
-- **No server goes into use before increment 4** (the manager session, delegated by the user).
-- Until increment 4 mdadm picks the half, by a counter with no order between halves: it may lack
-  the version GRUB loaded, and then the start stops (inferred).
-- With three or more disks, spares counted, two halves whose counters differ by one at most join,
-  until increment 4 (340 of 990000 random starts, in a model): files break, and `status` says
-  whole.
+- **No server goes into use before the status names the half that runs, why, and when each ran
+  last** (the manager session, delegated by the user).
+- The highest counter wins, which has no order between halves: `choice.md`.
 - A `replace` cut before a spare that gave its place back is added again leaves it out:
   `--add-spare` by hand, for that one only.
 - A `replace` cut as its copy begins, before md writes the new places (32 s in a slowed VM), leaves the new disk

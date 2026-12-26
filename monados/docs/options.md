@@ -809,6 +809,30 @@ positive integer, meaning >0
 
 
 
+## monad\.disks\.startChoice
+
+
+
+File where the start of a server says why it runs from these disks and not from the others: ` menu `, a person chose them; ` version `, they hold the version that started; ` latest `, they wrote last; ` mdadm `, mdadm chose\.
+
+
+
+*Type:*
+absolute path *(read only)*
+
+
+
+*Default:*
+
+```nix
+"/run/monad-disks-start"
+```
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
 ## monad\.disks\.startPartitions
 
 

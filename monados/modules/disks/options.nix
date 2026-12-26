@@ -262,6 +262,12 @@ in
       defaultText = lib.literalMD "the program of `modules/disks/readable.nix`";
       description = "The program that reads both ends of each device given to it, and stops with the reason when one does not answer: a device counts as blank only after it. The format runs it before its first write, and the installer before it asks to erase.";
     };
+    startChoice = lib.mkOption {
+      type = types.path;
+      readOnly = true;
+      default = "/run/monad-disks-start";
+      description = "File where the start of a server says why it runs from these disks and not from the others: `menu`, a person chose them; `version`, they hold the version that started; `latest`, they wrote last; `mdadm`, mdadm chose.";
+    };
     hibernation = lib.mkOption {
       type = types.bool;
       description = "Whether to add a swap file twice as large as the RAM, to hibernate to. The system also swaps to it when the RAM is full.";

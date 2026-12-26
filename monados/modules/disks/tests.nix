@@ -1100,6 +1100,7 @@ in
             word = lib.filter (lib.hasPrefix "module.") kernelParams;
             blockdev = builtins.match ".*-(util-linux)-.*/bin/(.*)" extraBin.blockdev;
             answers = baseNameOf extraBin.monad-disk-answers;
+            arrays = baseNameOf extraBin.monad-arrays;
           }
         )
         [
@@ -1123,8 +1124,11 @@ in
               lib
               system
               ;
+            chosen = "/run/monad-disks-start";
+            ids = "/dev/disk/by-partuuid";
             screen = "/dev/kmsg";
             silent = "/run/monad-disks-silent";
+            words = "/proc/cmdline";
           };
           wantedBy = [ "initrd.target" ];
           before = [ "initrd.target" ];
@@ -1143,6 +1147,7 @@ in
             "blockdev"
           ];
           answers = "monad-disk-answers";
+          arrays = "monad-arrays";
         };
         four = [
           (disk "nvme-a" "fast-0 system-0")

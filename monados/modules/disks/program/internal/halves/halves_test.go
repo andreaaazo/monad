@@ -10,8 +10,10 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -31,6 +33,7 @@ const (
 type block struct {
 	array    string
 	places   string
+	counter  uint64
 	features uint32
 	number   uint32
 	size     uint32
@@ -103,6 +106,69 @@ func TestALegComesBackOnlyWithNothingOfItsOwn(t *testing.T) {
 			}
 			if found != test.want {
 				t.Errorf("Return() = %q, want %q", found, test.want)
+			}
+		})
+	}
+}
+
+func TestAStartTakesTheHalfThatWroteLastOfTheDisksNamed(t *testing.T) {
+	t.Parallel()
+
+	const none = "no disk named holds a whole copy that no other disk went on from"
+	alone, other, old := leg(0, "0 -"), leg(1, "- 1"), leg(0, "0 1").at(5)
+
+	for name, test := range map[string]struct {
+		want  string
+		found []block
+		named int
+	}{
+		"two that ran together":     {"01", []block{old, leg(1, "0 1").at(5)}, 2},
+		"one written once more":     {"10", []block{old, leg(1, "0 1").at(6)}, 2},
+		"one written twice more":    {"1", []block{old, leg(1, "0 1").at(7)}, 2},
+		"two halves":                {"1", []block{alone.at(5), other.at(9)}, 2},
+		"two halves, as many":       {"0", []block{alone.at(5), other.at(5)}, 2},
+		"two halves, the one named": {"0", []block{alone.at(5), other.at(9)}, 1},
+		"two halves, a long life":   {"1", []block{alone.at(5), other.at(1 << 32)}, 2},
+
+		"a copy not finished, with its source": {
+			"01", []block{old, leg(1, "0 1").with(3).at(5)}, 2,
+		},
+		"only a copy not finished": {none, []block{leg(1, "0 1").with(3).at(5)}, 1},
+		"none named":               {none, []block{alone.at(5)}, 0},
+
+		"an old one, and the one that went on": {"1", []block{old, other.at(9)}, 2},
+		"an old one, named alone":              {none, []block{old, other.at(9)}, 1},
+		"an old one, as many":                  {"1", []block{old, other.at(5)}, 2},
+		"an old one, and a copy of the other": {
+			"0", []block{old, other.with(3).at(9)}, 1,
+		},
+
+		"another array":        {"0", []block{old, leg(1, "0 1").in("hers").at(5)}, 2},
+		"another size":         {"0", []block{old, three(1, "0 1").at(5)}, 2},
+		"the same number":      {"0", []block{old, old}, 2},
+		"another in its place": {none, []block{old, leg(1, "0 0").at(5)}, 2},
+		"a number past its list": {
+			"0", []block{leg(0, "0").at(5), leg(1, "0 1").at(5)}, 2,
+		},
+		"a place past the last": {
+			"0", []block{leg(0, "0 2").at(5), leg(1, "0 2").at(5)}, 2,
+		},
+		"one in line with a part of the others": {
+			"12", []block{
+				three(0, "0 1 2").at(4), three(1, "0 1 2").at(5), three(2, "- 1 2").at(6),
+			}, 2,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			found := make([]*halves.Leg, 0, len(test.found))
+			for _, held := range test.found {
+				found = append(found, read(t, held.bytes()))
+			}
+			together, reason := halves.Choose(found[:test.named], found)
+			if got := said(together, found, reason); got != test.want {
+				t.Errorf("Choose() = %q, want %q", got, test.want)
 			}
 		})
 	}
@@ -207,6 +273,12 @@ func TestNoDiskIsWrittenOverWithAWriteThatItsSourceLacks(t *testing.T) {
 	}
 }
 
+func (held block) at(counter uint64) block {
+	held.counter = counter
+
+	return held
+}
+
 func (held block) bytes() []byte {
 	content := make([]byte, 4096)
 	places := strings.Fields(held.places)
@@ -217,6 +289,7 @@ func (held block) bytes() []byte {
 	} {
 		binary.LittleEndian.PutUint32(content[at:], value)
 	}
+	binary.LittleEndian.PutUint64(content[200:], held.counter)
 	for number, place := range places {
 		role := map[string]uint16{"-": 0xffff, "x": 0xfffe}[place]
 		if role == 0 {
@@ -279,6 +352,18 @@ func instead(option string) rule {
 
 func leg(number uint32, places string) block {
 	return block{array: "ours", places: places, features: 1, number: number, size: 2}
+}
+
+func said(together, found []*halves.Leg, reason error) string {
+	words := []string{fmt.Sprint(reason)}
+	if reason == nil {
+		words = words[:0]
+	}
+	for _, leg := range together {
+		words = append(words, strconv.Itoa(slices.Index(found, leg)))
+	}
+
+	return strings.Join(words, "")
 }
 
 func read(t *testing.T, content []byte) *halves.Leg {

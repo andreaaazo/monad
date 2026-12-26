@@ -9,6 +9,7 @@
 package halves
 
 import (
+	"cmp"
 	"encoding/binary"
 	"errors"
 	"slices"
@@ -30,6 +31,7 @@ const (
 	atLevel    = 72
 	atSize     = 92
 	atNumber   = 160
+	atCounter  = 200
 	atChecksum = 216
 	atCount    = 220
 	atRoles    = 256
@@ -50,6 +52,8 @@ const (
 
 	first = 2
 
+	margin = 1
+
 	byteBits = 8
 	wordBits = 32
 )
@@ -59,6 +63,8 @@ var (
 	ErrApart = errors.New("it stays out: it may hold writes that the disks in use lack")
 	// ErrStranger says that no leg in use tells of the array of this one.
 	ErrStranger = errors.New("it stays out: no disk in use is a whole copy of its array")
+	// ErrUnsure says that no named leg is one to start from.
+	ErrUnsure = errors.New("no disk named holds a whole copy that no other disk went on from")
 	// ErrUnread says that a superblock is not one that this package can judge.
 	ErrUnread = errors.New("it stays out: its superblock is not that of a mirror, or is broken")
 )
@@ -67,6 +73,7 @@ var (
 // number held in the array at its last write.
 type Leg struct {
 	places   []uint32
+	counter  uint64
 	array    [16]byte
 	features uint32
 	number   uint32
@@ -85,6 +92,7 @@ func Read(content []byte) (*Leg, error) {
 	leg := &Leg{
 		places: make([]uint32, field(atCount)), array: [16]byte(content[atArray:]),
 		features: field(atFeatures), number: field(atNumber), size: field(atSize),
+		counter: binary.LittleEndian.Uint64(content[atCounter:]),
 	}
 	for number := range leg.places {
 		at := atRoles + narrow*number
@@ -103,6 +111,24 @@ func Read(content []byte) (*Leg, error) {
 	}
 
 	return leg, nil
+}
+
+// Choose gives the legs that may run together, of all those found: the one of the named that is
+// whole and wrote last by the counter of md, the first of two alike, and those that ran with it,
+// and with each other, to the end. When another leg went on from that one, it gives none.
+func Choose(named, found []*Leg) ([]*Leg, error) {
+	last := latest(named)
+	if last == nil || slices.ContainsFunc(found, last.outlived) {
+		return nil, ErrUnsure
+	}
+	together := []*Leg{last}
+	for _, leg := range slices.SortedStableFunc(slices.Values(found), later) {
+		if !slices.ContainsFunc(together, leg.apart) {
+			together = append(together, leg)
+		}
+	}
+
+	return together, nil
 }
 
 // Return judges a leg that is out of its array by those that are in it, the ones being copied
@@ -128,8 +154,24 @@ func (leg *Leg) Spare() bool {
 	return leg.place() == idle
 }
 
+func (leg *Leg) apart(other *Leg) bool {
+	return leg.array != other.array || leg.size != other.size || leg.number == other.number ||
+		!leg.lists(other) || !other.lists(leg) ||
+		max(leg.counter, other.counter)-min(leg.counter, other.counter) > margin
+}
+
 func (leg *Leg) cut() bool {
 	return leg.place() < leg.size && leg.features&unfinished != 0
+}
+
+func (leg *Leg) lists(other *Leg) bool {
+	return int(other.number) < len(leg.places) && other.place() < other.size &&
+		leg.places[other.number] == other.place()
+}
+
+func (leg *Leg) outlived(by *Leg) bool {
+	return by.array == leg.array && by.whole() && by.counter >= leg.counter &&
+		by.apart(leg) && leg.precedes(by)
 }
 
 func (leg *Leg) place() uint32 {
@@ -144,6 +186,21 @@ func (leg *Leg) precedes(held *Leg) bool {
 
 func (leg *Leg) whole() bool {
 	return leg.place() < leg.size && leg.features&^mapped == 0
+}
+
+func latest(named []*Leg) *Leg {
+	var last *Leg
+	for _, leg := range named {
+		if leg.whole() && (last == nil || leg.counter > last.counter || last.outlived(leg)) {
+			last = leg
+		}
+	}
+
+	return last
+}
+
+func later(one, other *Leg) int {
+	return cmp.Compare(other.counter, one.counter)
 }
 
 func checksum(content []byte) uint32 {

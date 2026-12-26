@@ -1355,6 +1355,7 @@ def halved(
     for _ in range(STARTS):
         boot(machine)
         runs(machine, "b")
+        machine.succeed("grep --line-regexp latest /run/monad-disks-start")
         unhealthy(
             machine,
             f"system: not whole\n{KEPT}  leave /dev/disk/by-id/virtio-a in: it"

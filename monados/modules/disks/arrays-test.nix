@@ -15,20 +15,26 @@ let
 
   mdadm = log "mdadm" "ran" ''
     if [[ $1 == --examine ]]; then
-      exec grep Role "$2"
+      exec grep "Role\|Events\|State" "$2"
     fi
     [[ ! -e $TMPDIR/refuses || $2 != --run || $* == *" /dev/md/system $(<"$TMPDIR/refuses")" ]]
   '';
 
+  dd = ''
+    if grep --quiet mute "''${1#if=}"; then
+      trap "" TERM
+      ${pkgs.coreutils}/bin/sleep 60
+    fi
+    if [[ $2 == */run/* ]]; then
+      if grep --quiet uncopied "''${1#if=}"; then exit 1; fi
+      exec ${pkgs.coreutils}/bin/cp "''${1#if=}" "''${2#of=}"
+    fi
+    ! grep --quiet broken "''${1#if=}"
+  '';
+
   answers = pkgs.callPackage ./answers.nix {
     inherit mdadm;
-    coreutils = log "dd" "read" ''
-      if grep --quiet mute "''${1#if=}"; then
-        trap "" TERM
-        ${pkgs.coreutils}/bin/sleep 60
-      fi
-      ! grep --quiet broken "''${1#if=}"
-    '';
+    coreutils = log "dd" "read" dd;
     util-linux = pkgs.writeShellScriptBin "blockdev" ''
       [[ $1 == --getsize64 && -f $2 ]] && echo 1000202273280
     '';
@@ -43,6 +49,10 @@ let
         runtimeInputs = [
           answers
           mdadm
+          (log "dd" "read" dd)
+          (log "monad-arrays" "judged"
+            ''exec ${pkgs.runtimeShell} "$TMPDIR/program" "$@"''
+          )
           (log "timeout" "asked" ''exec ${pkgs.coreutils}/bin/timeout "$1" 5 "''${@:3}"'')
           (log "udevadm" "asked" "[[ -e \${*: -1} ]]")
           (log "sleep" "asked" "exec ${pkgs.coreutils}/bin/sleep 2")
@@ -51,6 +61,7 @@ let
         ];
         text = import ./arrays.nix {
           inherit lib;
+          chosen = "\"$TMPDIR/chosen\"";
           disks = lib.genList (n: {
             device = "by-id/disk-${toString n}";
             legs = [
@@ -59,9 +70,11 @@ let
             ];
           }) amount;
           inherit fast;
+          ids = "ids";
           screen = "\"$TMPDIR/screen\"";
           silent = "\"$TMPDIR/silent\"";
           system = lib.genList (leg "system") amount;
+          words = "\"$TMPDIR/words\"";
         };
       }
     );
@@ -69,6 +82,8 @@ let
   five = start 5 (lib.genList (leg "fast") 5);
 
   pair = start 2 (lib.genList (leg "fast") 2);
+
+  bare = start 2 [ ];
 
   alone = start 1 [ (leg "fast" 0) ];
 
@@ -85,8 +100,9 @@ pkgs.runCommand "test-disks-arrays" { } ''
   says() { printf '    Device Role : %s\n' "$2" >"$TMPDIR/$1"; }
 
   begin() {
-    rm --recursive --force "$TMPDIR"/{fast,system}-* "$TMPDIR"/{asked,ran,read,refuses,said,silent}
+    rm --recursive --force "$TMPDIR"/{fast,system}-* "$TMPDIR"/{asked,chosen,judged,program,ran,read,refuses,said,silent}
     : >"$TMPDIR/screen"
+    echo quiet >"$TMPDIR/words"
   }
 
   expect() {
@@ -160,6 +176,7 @@ pkgs.runCommand "test-disks-arrays" { } ''
   dd if=fast-0 of=/dev/null bs=8388608 count=1 iflag=direct skip=1000193884672B status=none
   $(for each in {1..63}; do echo "dd if=fast-0 of=/dev/null bs=4096 count=1 iflag=direct skip=$((each * 15628156928))B status=none"; done)
   dd if=fast-0 of=fast-0 bs=4096 count=1 iflag=direct oflag=direct conv=notrunc,fsync status=none
+  dd if=fast-0 of=run/fast-0.md bs=4096 skip=1 count=1 iflag=direct status=none
   END
 
   begin
@@ -236,6 +253,95 @@ pkgs.runCommand "test-disks-arrays" { } ''
   <3>monad-disks: waiting up to 90 seconds for by-id/disk-0. Leave the server on.
   <3>monad-disks: by-id/disk-0 gave no answer in 90 seconds.
   $none
+  END
+
+  mkdir by-id ids
+  for n in 0 1; do
+    touch "by-id/disk-$n-part1"
+    ln "by-id/disk-$n-part1" "ids/$n"
+  done
+  while IFS='|' read -r what states words program judged chosen used; do
+    begin
+    read -r -a states <<<"$states"
+    for n in 0 1; do
+      says "system-$n" "Active device $n"
+      printf '    Array State : %s (\n         Events : %s\n' "''${states[2 * n]}" "''${states[2 * n + 1]}" >>"$TMPDIR/system-$n"
+    done
+    echo "quiet $words rdinit=/monad-guard" >"$TMPDIR/words"
+    echo "$program" >"$TMPDIR/program"
+    if [[ $what == "md refuses "* ]]; then echo "$TMPDIR/system-0 $TMPDIR/system-1" >"$TMPDIR/refuses"; fi
+    ${bare} 2>"$TMPDIR/said"
+    expect judged "$what: the program is asked of other disks" < <(tr ';' '\n' <<<"$judged" | sed "s/^/monad-arrays /")
+    expect ran "$what: the server starts from other disks" < <(tr ';' '\n' <<<"$used" | sed "s|^|mdadm --assemble --run --name=system /dev/md/system |")
+    expect chosen "$what: the start says another reason" <<<"$chosen"
+    expect screen "$what: the screen does not say whether the menu was heard" < <(
+      if [[ $what == *"disk of the menu" ]]; then
+        echo "<3>monad-disks: the disk chosen in the menu did not start alone: it gives no answer, another disk went on from it, or its data could not be judged. This start chose its disks by itself: if it stops, restart the server."
+      fi
+    )
+  done <<'END'
+  no word|A. 7 .A 9||echo system-1.md|system-0.md system-1.md --|latest|system-1
+  the disks of the version|A. 7 .A 9|monad.disks=0|echo system-0.md|system-0.md -- system-1.md|version|system-0
+  both hold the version|AA 9 AA 8|monad.disks=1,0|printf '%s\n' system-0.md system-1.md|system-0.md system-1.md --|version|system-0 system-1
+  one in line that lacks the version|AA 8 AA 9|monad.disks=0|printf '%s\n' system-0.md system-1.md|system-0.md -- system-1.md|version|system-0 system-1
+  another disk, chosen in the menu|A. 7 .A 9|monad.disks=1 monad.disk=0|echo "$1"|system-1.md -- system-0.md;system-0.md -- system-1.md|menu|system-0
+  the usual disk, chosen in the menu|A. 7 .A 9|monad.disks=1 monad.disk=1|echo "$1"|system-1.md -- system-0.md;system-1.md -- system-0.md|version|system-1
+  no answer from the disk of the menu|A. 7 .A 9|monad.disks=1 monad.disk=5|[[ $1 != -- ]] && echo "$1"|system-1.md -- system-0.md;-- system-0.md system-1.md|version|system-1
+  md refuses the disk of the menu|A. 7 .A 9|monad.disks=1 monad.disk=0|echo "$1"|system-1.md -- system-0.md;system-0.md -- system-1.md|mdadm|system-0;system-0 system-1
+  the disk of the version is not here|A. 7 .A 9|monad.disks=5|[[ $1 != -- ]] && echo system-1.md|-- system-0.md system-1.md;system-0.md system-1.md --|latest|system-1
+  the program breaks|A. 7 .A 9|monad.disks=0|echo system-0.md; exit 1|system-0.md -- system-1.md;system-0.md system-1.md --|mdadm|system-0 system-1
+  the program hangs|A. 7 .A 9||echo system-0.md; trap "" TERM; sleep 60|system-0.md system-1.md --|mdadm|system-0 system-1
+  the program says nothing|A. 7 .A 9||true|system-0.md system-1.md --|mdadm|system-0 system-1
+  the program names a stranger|A. 7 .A 9||echo system-10.md|system-0.md system-1.md --|mdadm|system-0 system-1
+  the program names the other half|A. 7 .A 9|monad.disks=0|echo system-1.md|system-0.md -- system-1.md;system-0.md system-1.md --|latest|system-1
+  the program names the one that wrote first|A. 7 .A 9||echo system-0.md|system-0.md system-1.md --|mdadm|system-0 system-1
+  the program names a disk that is only old|AA 7 AA 9|monad.disks=0|echo system-0.md|system-0.md -- system-1.md;system-0.md system-1.md --|mdadm|system-0 system-1
+  the program names a disk that is only old, beside one that comes back|AR 7 AA 9|monad.disks=0|echo system-0.md|system-0.md -- system-1.md;system-0.md system-1.md --|mdadm|system-0 system-1
+  md refuses it|A. 7 .A 9||echo system-1.md|system-0.md system-1.md --|mdadm|system-1;system-0 system-1
+  END
+
+  begin
+  while read -r n state events; do
+    says "system-$n" "Active device $n"
+    printf '    Array State : %s (\n         Events : %s\n' "$state" "$events" >>"$TMPDIR/system-$n"
+  done <<'END'
+  0 AAA 8
+  1 AA. 9
+  2 ..A 12
+  END
+  echo monad.disk=1 >"$TMPDIR/words"
+  echo "printf '%s\n' system-0.md system-1.md" >"$TMPDIR/program"
+  ${start 3 [ ]} 2>"$TMPDIR/said"
+  expect chosen "the disk of the menu is taken for an old one, by what a disk behind it says" <<<menu
+  expect ran "the disk of the menu starts without the one that comes back to it" <<END
+  mdadm --assemble --run --name=system /dev/md/system system-0 system-1
+  END
+
+  begin
+  for n in 0 1; do says "system-$n" "Active device $n"; done
+  ! ${pair} 2>"$TMPDIR/said" || exit 1
+  expect chosen "a start whose fast disks do not open does not say why it runs from these disks" <<<mdadm
+
+  begin
+  says system-0 "Active device 0"
+  says system-1 "Active device 1"
+  printf '    Array State : A. (\n         Events : 7\n' >>"$TMPDIR/system-0"
+  printf '    Array State : .A (\n         Events : 9\n' >>"$TMPDIR/system-1"
+  echo "echo system-1.md" >"$TMPDIR/program"
+  ${bare} 2>"$TMPDIR/said"
+  if ! grep --quiet --line-regexp "timeout --signal=KILL 5 monad-arrays system-0.md system-1.md --" "$TMPDIR/asked"; then
+    echo "the program has no time to end in" >&2
+    exit 1
+  fi
+
+  begin
+  says system-0 "Active device 0"
+  says system-1 "Active device 1"
+  echo uncopied >>"$TMPDIR/system-1"
+  echo "echo system-0.md" >"$TMPDIR/program"
+  ${bare} 2>"$TMPDIR/said"
+  expect ran "a disk that does not say how far it wrote is judged, or one whose superblock is not copied is left out" <<END
+  mdadm --assemble --run --name=system /dev/md/system system-0 system-1
   END
 
   begin

@@ -687,6 +687,7 @@ in
 
               extraBin = {
                 blockdev = lib.getExe' pkgs.util-linux "blockdev";
+                monad-arrays = lib.getExe' program "monad-arrays";
                 monad-disk-answers = lib.getExe answers;
               };
 
@@ -708,6 +709,7 @@ in
                   };
                   script = import ./arrays.nix {
                     inherit lib;
+                    chosen = config.monad.disks.startChoice;
                     disks = map (disk: {
                       inherit (disk) device;
                       legs = map (set: opened set disk) (setsOf disk);

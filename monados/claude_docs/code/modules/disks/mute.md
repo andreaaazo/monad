@@ -36,7 +36,7 @@ Design: `claude_docs/reports/designs/2026-12-26-a-disk-that-gives-no-answer.md`,
 | Limit | Why |
 | --- | --- |
 | 90 s, a leg | a sound disk can answer so late: ADR 0133 |
-| 120 s, `monad-arrays` | a disk that goes mute as md starts its array holds `mdadm` |
+| 120 s, `monad-arrays` | the choice takes 15 at most (`choice.md`); a disk that goes mute as md starts its array holds `mdadm` |
 | 150 s, the LUKS device | 60 more than the question, for slower hardware (ADR 0124) |
 | 5 s, the stop of udev in the initrd | its worker is stuck on the disk, and the switch waits for it, twice |
 | `KillMode=process`, both units | else systemd tries four signals on the stuck process, 21 s |
