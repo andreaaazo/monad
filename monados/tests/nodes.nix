@@ -48,6 +48,17 @@ in
     expected = { };
   };
 
+  testNoServerOfATestNamesACardByItsOrder = {
+    expr = nodesThat (
+      { boot, virtualisation, ... }:
+      lib.elem "module.async_probe=1" boot.kernelParams
+      && lib.any (card: lib.match "eth[0-9]+" card.name != null) (
+        lib.attrValues virtualisation.allInterfaces
+      )
+    );
+    expected = { };
+  };
+
   testNoMachineOfATestBuildsAnImageOfItsSystem = {
     expr = nodesThat (
       { virtualisation, ... }:
