@@ -97,7 +97,7 @@ in `claude_docs/topics/release.md`.
 - The other results never open an entry: they are compared with the default of the same
   run, and only with a run on the same processor (trial).
 - The limits of `lost_effects` in each `measures.py` fail the run; in `server.py`,
-  a loss off `LIMITS` too (ADR 0113), twice in three (ADR 0121).
+  a loss off `LIMITS` too (ADRs 0113, 0126), twice in three (ADR 0121).
 - Settings and kernel changed together both show, not which one moved a result.
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
