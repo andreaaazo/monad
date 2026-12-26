@@ -27,12 +27,13 @@ const (
 	foreign  = "it stays out: its superblock is not that of a mirror, or is broken"
 	idle     = 0xffff
 	leaveIt  = ". It may be the only copy of the last writes, so leave it. First connect each " +
-		"disk that monad-disks status calls missing, and restart; or take this one out, and " +
-		"put a new one in its place"
+		"disk that monad-disks status calls missing, and restart"
+	noted      = " last written Sun Dec 20 08:02:11 2026\n | tee /run/monad-disks-return/aside"
 	noProof    = "no disk in use shows that it holds nothing of its own" + byHand
 	ourArray   = "ours"
 	out2       = "integrity-system-2 stays out of md_system, as it is: "
 	raw        = "read | dd if=/dev/dm-"
+	renews     = "; or take this one out, and put a new one in its place"
 	returnLast = "mdadm /dev/md_system --add-spare /dev/dm-3"
 	silent     = " is not in its array, for its disk gave no answer at the last start: " +
 		"run sudo systemctl restart monad-disks-return.service; if it stays out, sudo " +
@@ -43,6 +44,7 @@ const (
 		"if it stays out, sudo journalctl --unit=monad-disks-return.service says why\n"
 
 	superblock = `/dev/mapper/integrity-system-2:
+    Update Time : Sun Dec 20 08:02:11 2026
    Raid Devices : 2
 Internal Bitmap : 8 sectors from superblock
    Device Role : spare
@@ -109,9 +111,10 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 	}
 	enter := append(unchecked("md_system"), enterOld,
 		"writemostly | tee /sys/block/md_system/md/dev-dm-1/state")
-	first, whole, _ := asked()
+	first, whole, last := asked()
 	stays := "integrity-system-1 stays out of md_system, as it is: "
-	wrote := "it had a place, and may hold writes that the disks in use lack" + leaveIt
+	wrote := "it had a place, and may hold writes that the disks in use lack" + leaveIt +
+		"; then do what it says"
 	returns(t, map[string]returned{
 		"that a disk in use replaced, whatever its places say": {func(test *trial) {
 			wasIn(test)
@@ -131,15 +134,18 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 		"none that ran alone, and gives no command that erases it": {func(test *trial) {
 			wasIn(test)
 			test.prints[reads[2]] = written(ourArray, 1, idle, 1, idle, idle)
-		}, append(reads[:4:4], stays+wrote)},
+		}, append(reads[:4:4], stays+wrote, "integrity-system-1"+noted)},
 		"none that was faulty, with no such command too": {func(test *trial) {
 			wasIn(test)
 			test.prints[reads[2]] = written(ourArray, 1, 0, 0xfffe, idle, idle)
-		}, append(reads[:4:4], stays+wrote)},
+		}, append(reads[:4:4], stays+wrote, "integrity-system-1"+noted)},
 		"no spare that ran alone in a place, with no such command too": {func(test *trial) {
-			test.gone = test.gone[:1]
 			test.prints[first[1]] = written(ourArray, 2, idle, idle, 0, idle)
-		}, slices.Concat(first, whole, []string{out2 + wrote})},
+			test.prints[last[1]] = written(ourArray, 3, idle, idle, idle, 0)
+		}, slices.Concat(first, whole, []string{out2 + wrote}, last[:2], []string{
+			strings.Replace(out2, "-2", "-3", 1) + wrote,
+			"integrity-system-2 last written Sun Dec 20 08:02:11 2026\nintegrity-system-3" + noted,
+		})},
 		"none that may hold what a disk in use could not write": {func(test *trial) {
 			wasIn(test)
 			test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
@@ -150,6 +156,56 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 			test.prints[reads[2]] = written("hers", 1, 0, 1, idle, idle)
 		}, append(reads[:4:4], stays+"no disk in use is a whole copy of its array")},
 	})
+}
+
+func TestReturnListsTheDisksThatItLeavesAside(t *testing.T) {
+	t.Parallel()
+
+	apart := func(listed string) *trial {
+		test := away()
+		wasIn(test)
+		test.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
+		test.changed[asideDisks] = listed
+
+		return test
+	}
+	const listed = "integrity-system-1 last written Sun Dec 20 08:02:11 2026\n"
+	const line = listed + " | tee /run/monad-disks-return/aside"
+	stays := "integrity-system-1 stays out of md_system, as it is: it had a place, and may hold " +
+		"writes that the disks in use lack" + leaveIt + "; then do what it says"
+	seen := []string{
+		backs + "5",
+		backs + "1",
+		raw + "1" + block,
+		raw + "0" + block,
+		stays,
+	}
+	joins(t, apart("integrity-fast-1 of a run before\n"), 0, "", append(seen[:5:5], line))
+	joins(t, apart(listed), 0, "", seen)
+	other := apart("")
+	other.gone = append(other.gone, system+"dev-dm-3/")
+	other.fails = backs + "3"
+	joins(t, other, 70, failed, slices.Concat(seen, []string{
+		backs + "3", "integrity-system-3 stays out of md_system, as it is: a step failed",
+		line,
+	}))
+	synctest.Test(t, func(t *testing.T) {
+		mute := apart("integrity-fast-1 of a run before\n" + listed)
+		mute.hangs = backs + "1"
+		joins(t, mute, 70, failed, append(seen[:2:2],
+			"integrity-system-1 stays out of md_system, as it is: it gave no answer in 15s", line))
+	})
+	unwritten := apart("")
+	unwritten.fails = line
+	joins(t, unwritten, 70, "monad-disks: a step failed"+updating, append(seen[:5:5], line))
+
+	back := away()
+	wasIn(back)
+	back.changed[asideDisks] = listed
+	joins(t, back, 0, "", slices.Concat(seen[:4], unchecked("md_system"), []string{
+		enterOld, "writemostly | tee /sys/block/md_system/md/dev-dm-1/state",
+		"tee /run/monad-disks-return/aside",
+	}))
 }
 
 func TestReturnWaitsForThePlaceOfADisk(t *testing.T) {
@@ -225,7 +281,8 @@ func TestReturnAddsASpareOnlyByTheWordOfAWholeDisk(t *testing.T) {
 			test.gone = test.gone[1:]
 			test.prints[last[1]] = written(ourArray, 3, 2, 3, idle, idle)
 		}, slices.Concat(last[:2], whole, []string{
-			strings.Replace(out2, "-2", "-3", 1) + noProof + "3",
+			strings.NewReplacer("system-2", "system-3", ". Last", renews+". Last").
+				Replace(out2+noProof) + "3",
 		})},
 		"none of another array": {func(test *trial) {
 			test.prints[first[1]] = written("hers", 2, 0, 1, idle, idle)
@@ -548,6 +605,7 @@ func away() *trial {
 
 func wasIn(test *trial) {
 	test.gone = []string{system + "dev-dm-1/"}
+	test.prints[backs+"1"] = superblock
 	test.changed[system+"degraded"] = "1"
 	test.effects[enterOld] = map[string]string{system + "dev-dm-1/slot": "1"}
 }

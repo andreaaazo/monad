@@ -753,6 +753,8 @@ in
                   DevicePolicy = "closed";
                   ReadWritePaths = [ "-/run/mdadm" ];
                   RestrictAddressFamilies = "AF_UNIX";
+                  RuntimeDirectory = returning;
+                  RuntimeDirectoryPreserve = true;
                 };
               };
             }

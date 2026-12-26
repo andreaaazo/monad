@@ -82,13 +82,21 @@ func TestNoCommandReachesADeviceThatTookTheNumberOfALeg(t *testing.T) {
 func TestReturnGivesNoCommandOnANameThatIsNotThere(t *testing.T) {
 	t.Parallel()
 
-	first, whole, _ := asked()
+	first, whole, last := asked()
 	returns(t, map[string]returned{
 		"but the restart that gives it": {func(test *trial) {
 			test.gone = []string{system + "dev-dm-2/", "dev/mapper/integrity-system-2"}
 			test.prints[first[1]] = written(ourArray, 2, idle, idle, idle, idle)
 		}, slices.Concat(first, whole, []string{
 			out2 + "no disk in use shows that it holds nothing of its own" + leaveIt +
+				". No command by hand reaches it before that restart, as udev gave it no name",
+		})},
+		"or a new disk, for one that no other array uses": {func(test *trial) {
+			test.gone = []string{system + "dev-dm-3/", "dev/mapper/integrity-system-3"}
+			test.prints[last[1]] = written(ourArray, 3, 2, 3, idle, idle)
+		}, slices.Concat(last[:2], whole, []string{
+			strings.Replace(out2, "-2", "-3", 1) +
+				"no disk in use shows that it holds nothing of its own" + leaveIt + renews +
 				". No command by hand reaches it before that restart, as udev gave it no name",
 		})},
 		"and nothing, with no whole copy in use": {func(test *trial) {

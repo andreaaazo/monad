@@ -1591,6 +1591,8 @@ in
       RestrictNamespaces=true
       RestrictRealtime=true
       RestrictSUIDSGID=true
+      RuntimeDirectory=monad-disks-return
+      RuntimeDirectoryPreserve=true
       StateDirectory=monad-disks
       SystemCallArchitectures=native
       SystemCallFilter=@system-service
