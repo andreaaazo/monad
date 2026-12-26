@@ -84,8 +84,8 @@ of the flake, and hold no logic.
   `man-db`: one that does not build would stop the test (`tests/nodes.nix`).
 - `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
   packages of the flake, which `benchmarks/tests.nix` compares with the files of each
-  benchmark and `tests/nodes.nix` reads. They are under `lib` because `nix flake check` knows that output, and warns
-  about an output `tests` (tried on 2026-12-18 with nix 2.34.3).
+  benchmark and `tests/nodes-test.nix` reads. They are under `lib` because `nix flake check`
+  knows that output, and warns about an output `tests` (tried on 2026-12-18 with nix 2.34.3).
 
 ## Open points
 

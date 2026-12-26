@@ -49,14 +49,30 @@ BUILDS = (
     "test-users-password",
 )
 AT_ONCE = 4
-HALVES = ("nix-unit/1", "nix-unit/2")
-PARTS = {*SUITES, *MODULES, *BUILDS, *HALVES}
+TESTS_OF_NIX = """{
+  audio = {
+    test1 = 1;
+    test2 = 2;
+    test3 = 3;
+    test4 = 4;
+    test5 = 5;
+    test6 = throw "red, and listed";
+  };
+  boot.test1 = 1;
+}"""
+NIX = {
+    "nix-unit/audio/1": [f"audio.test{number}" for number in range(1, 6)],
+    "nix-unit/audio/2": ["audio.test6"],
+    "nix-unit/boot/1": ["boot.test1"],
+}
+PARTS = {*SUITES, *MODULES, *BUILDS, *NIX}
+RUNNER = 16
 FLAGS = "--extra-experimental-features nix-command flakes"
 INPUTS = f"nix {FLAGS} flake prefetch-inputs --no-update-lock-file"
-GROUPS = f"nix {FLAGS} eval --raw --no-update-lock-file"
-NAMES = "tests: toString (builtins.attrNames tests)"
+LIST = f"nix {FLAGS} eval --raw --no-update-lock-file"
 BUILD = f"nix {FLAGS} build --no-link --no-update-lock-file --print-build-logs"
 PROGRAM = """#!/usr/bin/env bash
+set -o pipefail
 part=${{0##*/}}
 if [[ ${{part}} == nix ]]; then
   part=${{!#}}
@@ -68,16 +84,23 @@ if [[ ${{part}} == nix ]]; then
   [[ $* != *' flake prefetch-inputs '* ]] || part=inputs
 elif [[ ${{part}} == test ]]; then
   part=${{1#'{work}/repo/'}}
-elif [[ $* == *' --attr boot'* ]]; then
-  part=nix-unit/2
+elif [[ $* == *' --attr '* ]]; then
+  part=nix-unit/${{!#}}
+  if [[ ${{part}} == *.test* ]]; then
+    part=${{part%.test*}}/$(((${{part##*.test}} + 4) / 5))
+  fi
 else
-  part=nix-unit/1
+  part=nix-unit
+fi
+if [[ $* == *' eval '* ]]; then
+  echo "${{0##*/}} ${{*:1:$#-1}}" >>'{work}/asked'
+  nix-instantiate --eval --strict --json \\
+    --expr "(${{!#}}) (${{TESTS_OF_NIX}})" | jq --join-output .
+  exit
 fi
 echo "${{0##*/}} $*" >>'{work}/asked'
-if [[ $* == *' eval '* ]]; then
-  echo -n "${{GROUPS_OF_NIX}}"
-  [[ -n ${{GROUPS_OF_NIX}} ]]
-  exit
+if [[ ${{part}} == nix-unit* ]]; then
+  echo "${{GC_MAXIMUM_HEAP_SIZE}}" >>'{work}/heaps'
 fi
 echo "${{part}}" >>'{work}/ran'
 [[ ${{part}} == inputs ]] || source '{work}/during'
@@ -133,7 +156,7 @@ class Trial(unittest.TestCase):
         } | {
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
-            "GROUPS_OF_NIX": "audio boot core disks home",
+            "TESTS_OF_NIX": TESTS_OF_NIX,
             "PATH": f"{programs}:{os.environ['PATH']}",
             "RED": "",
             "TMPDIR": str(self.work / "tmp"),
@@ -198,34 +221,53 @@ class Unit(Trial):
         self.assertEqual(self.ends(0, set()), sorted(PARTS))
         flake = f"git+file://{self.repo}?dir=monados&shallow=1"
         tests = f"{flake}#lib.tests"
-        halves = ("audio --attr core --attr home", "boot --attr disks")
         self.assertEqual(
             sorted((self.work / "asked").read_text().splitlines()),
             sorted(
                 [
                     f"{INPUTS} {flake}",
-                    f"{GROUPS} {tests} --apply {NAMES}",
+                    f"{LIST} {tests} --apply",
                     *(f"test {self.repo}/{module}" for module in MODULES),
                     *(f"{BUILD} {flake}#{build}" for build in BUILDS),
                     *(
-                        f"nix-unit {FLAGS} --flake {tests} --attr {half}"
-                        for half in halves
+                        f"nix-unit {FLAGS} --flake {tests} --attr "
+                        + " --attr ".join(piece)
+                        for piece in NIX.values()
                     ),
                 ]
             ),
         )
 
     def test_nix_tests_that_do_not_list_run_whole(self) -> None:
-        self.environment["GROUPS_OF_NIX"] = ""
-        ran = self.ends(1, {"nix-unit/1"})
-        self.assertEqual(ran, sorted(PARTS - {"nix-unit/2"}))
+        self.environment["TESTS_OF_NIX"] = 'throw "broken"'
+        self.assertEqual(
+            self.ends(1, {"nix-unit"}), sorted(PARTS - {*NIX} | {"nix-unit"})
+        )
         asked = (self.work / "asked").read_text().splitlines()
         whole = f"git+file://{self.repo}?dir=monados&shallow=1#lib.tests"
         self.assertIn(f"nix-unit {FLAGS} --flake {whole}", asked)
 
-    def test_one_group_of_nix_tests_is_one_part(self) -> None:
-        self.environment["GROUPS_OF_NIX"] = "audio"
-        self.assertEqual(self.ends(0, set()), sorted(PARTS - {"nix-unit/2"}))
+    def test_a_file_of_nix_tests_that_is_broken_stops_no_other(self) -> None:
+        self.environment["TESTS_OF_NIX"] = (
+            '{ audio = throw "broken"; boot = { }; ssh.test1 = 1; }'
+        )
+        groups = {"nix-unit/audio", "nix-unit/boot", "nix-unit/ssh"}
+        self.assertEqual(
+            self.ends(1, {"nix-unit/audio"}), sorted(PARTS - {*NIX} | groups)
+        )
+
+    def test_a_group_with_no_test_runs(self) -> None:
+        self.environment["TESTS_OF_NIX"] = "{ boot = { }; ssh.test1 = 1; }"
+        groups = {"nix-unit/boot", "nix-unit/ssh/1"}
+        self.assertEqual(self.ends(0, set()), sorted(PARTS - {*NIX} | groups))
+
+    def test_the_nix_tests_that_run_at_once_fit_in_a_runner(self) -> None:
+        self.ends(0, set())
+        heaps = (self.work / "heaps").read_text().split()
+        self.assertEqual(len(heaps), len(NIX))
+        for heap in heaps:
+            self.assertRegex(heap, r"^\d+G$")
+            self.assertLess(AT_ONCE * int(heap[:-1]), RUNNER)
 
     def test_a_part_that_is_killed_is_red(self) -> None:
         (self.work / "during").write_text(
@@ -265,7 +307,7 @@ echo -1 >>'{at}'
         ran = self.work / "ran"
         (self.work / "during").write_text(
             f"""case $part in
-  nix-unit/* | {MODULES[-1]})
+  nix-unit/*)
     timeout 20 bash -c "until grep -qx '{BUILDS[-1]}' '{ran}'; do
       sleep 0.05
     done" || exit 1
@@ -280,7 +322,7 @@ esac
     def test_each_part_is_told_as_it_ends(self) -> None:
         said = self.work / "said"
         (self.work / "during").write_text(
-            f"""[[ $part == nix-unit/1 ]] || return 0 2>/dev/null || exit 0
+            f"""[[ $part == */audio/1 ]] || return 0 2>/dev/null || exit 0
 for told in 'unit: test-users-password, ' 'unit: installer failed'; do
   timeout 20 bash -c "until grep -q '$told' '{said}'; do sleep 0.1; done" \\
     || exit 1
@@ -306,15 +348,17 @@ for line in 1 2 3; do
   echo "$part says $line" >&"$((line % 2 + 1))"
   sleep 0.05
 done
-while [[ $part == nix-unit/1 && ! -e '{self.work}/first' ]]; do sleep 0.1; done
-[[ $part != nix-unit/1 ]] || sleep 0.5
+while [[ $part == nix-unit/audio/1 && ! -e '{self.work}/first' ]]; do
+  sleep 0.1
+done
+[[ $part != nix-unit/audio/1 ]] || sleep 0.5
 [[ $part != installer ]] || touch '{self.work}/first'
 """
         )
         ended = subprocess.run(
             [self.unit],
             check=False,
-            env=self.environment | {"RED": "installer nix-unit/1"},
+            env=self.environment | {"RED": "installer nix-unit/audio/1"},
             input="typed says nothing",
             stderr=subprocess.STDOUT,
             stdout=subprocess.PIPE,
@@ -329,18 +373,20 @@ while [[ $part == nix-unit/1 && ! -e '{self.work}/first' ]]; do sleep 0.1; done
         ]
         self.assertEqual(said, whole)
         self.assertEqual(len(said), 3 * len(PARTS))
-        self.assertEqual(said[-4], "nix-unit/1 says 3")
+        self.assertEqual(said[-4], "nix-unit/audio/1 says 3")
         self.assertEqual(said[-1], "installer says 3")
         titles = re.findall(
             r"^unit: (\S+), \d+ s\n\1 says 1$", ended.stdout, re.MULTILINE
         )
         self.assertEqual(sorted(titles), sorted(PARTS))
         last = [line.split(": ")[2] for line in lines[-2:]]
-        self.assertEqual(last, ["nix-unit/1", "installer"])
+        self.assertEqual(last, ["nix-unit/audio/1", "installer"])
 
     def test_what_stops_it_stops_every_part(self) -> None:
         pids, told = self.work / "pids", self.work / "told"
-        immune = "$([[ $part == nix-unit/2 ]] || echo --ignore-signal=TERM)"
+        immune = (
+            "$([[ $part == nix-unit/boot/1 ]] || echo --ignore-signal=TERM)"
+        )
         for stop, status, child in (
             (signal.SIGHUP, 129, "sleep 60"),
             (signal.SIGINT, 130, f"env {immune} sleep 20"),
@@ -389,7 +435,7 @@ wait
         at.touch()
         (self.work / "during").write_text(
             f"""echo "$part speaks"
-if [[ $part != nix-unit/2 ]]; then
+if [[ $part != nix-unit/boot/1 ]]; then
   echo "$part" >>'{at}'
   sleep 20
 fi
@@ -397,7 +443,7 @@ fi
         )
         running = subprocess.Popen(
             ["/usr/bin/env", "--default-signal", self.unit],
-            env=self.environment | {"RED": "nix-unit/2"},
+            env=self.environment | {"RED": "nix-unit/boot/1"},
             stderr=subprocess.STDOUT,
             stdout=subprocess.PIPE,
             text=True,
@@ -415,7 +461,8 @@ fi
                 for part in at.read_text().split()
             ),
         )
-        self.assertEqual(named[-1], ("nix-unit/2", "a unit test in Nix failed"))
+        self.assertEqual(named[-1][0], "nix-unit/boot/1")
+        self.assertIn("std::bad_alloc", named[-1][1])
         for part, _ in named:
             self.assertRegex(said, rf"\nunit: {part}, \d+ s\n{part} speaks\n")
 
