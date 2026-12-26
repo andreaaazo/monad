@@ -46,7 +46,7 @@ Trials in a small VM, each from a disk the replace refused.
 - The message names only steps tried in its test. Deleting files is not one: with 1336 MiB
   free inside the chunks, the replace was still refused.
 - Why it wins: driver 1. It loses on 2 when no chunk is empty: accepted by the user.
-- Details: `claude_docs/code/modules/disks.md`.
+- Details: `claude_docs/code/modules/disks/room.md`.
 
 ## Rejected
 

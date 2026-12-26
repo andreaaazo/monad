@@ -35,6 +35,7 @@ const (
 var ErrOneCopy = errors.New("the new disk has its place, but one copy is left of a part")
 
 var (
+	errNoCopy  = errors.New("no open disk has a place in the array")
 	errNoRoom  = errors.New("the btrfs has no room for the copy")
 	errUnknown = errors.New("the kernel does not name each device of the btrfs")
 )
@@ -388,14 +389,23 @@ func (run *renewal) wake(ctx context.Context, each *part) error {
 	if run.machine.value(path.Join(arrays, each.array, "md"), degraded) != "" {
 		return run.machine.failure
 	}
-	name := strings.TrimPrefix(each.array, "md_")
-	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
+	legs, failure := make([]string, 0, len(each.peers)), error(nil)
 	for _, peer := range each.peers {
-		if run.machine.carrier(peer) == "" {
-			command = append(command, mapped+peer.Name)
+		if run.machine.carrier(peer) != "" {
+			continue
+		}
+		said, readErr := run.superblock(ctx, peer.Name)
+		failure = errors.Join(failure, readErr)
+		if readErr == nil && strings.Contains(said[placing], " device ") {
+			legs = append(legs, mapped+peer.Name)
 		}
 	}
-	if _, runErr := run.Run(ctx, "", command...); runErr != nil {
+	if len(legs) == 0 {
+		return errors.Join(fmt.Errorf("%w: %s", errNoCopy, each.array), failure)
+	}
+	name := strings.TrimPrefix(each.array, "md_")
+	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
+	if _, runErr := run.Run(ctx, "", slices.Concat(command, legs)...); runErr != nil {
 		return runErr
 	}
 

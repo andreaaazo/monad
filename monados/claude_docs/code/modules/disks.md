@@ -8,6 +8,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Budget: 3000 words (the user decided, 2026-12-23)
 
+What the layouts share, and the one of a workstation. Its parts:
+
+- `claude_docs/code/modules/disks/server.md`: the layout of a server, and how it opens;
+- `claude_docs/code/modules/disks/format.md`: how disko makes it;
+- `claude_docs/code/modules/disks/program.md`: `monad-disks`, which reads, checks and replaces its disks;
+- `claude_docs/code/modules/disks/halves.md`: its disks when they did not all run together;
+- `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
+- `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
+- `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs.
+
 ## Files
 
 | File | What it holds |
@@ -20,13 +30,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `virtual.nix` | the layout of the cloud: `claude_docs/code/roles/cloud.md` |
 | `readable.nix`, `readable-test.nix` | `disks/unread.md` |
 | `cancel.nix`, `cancel-test.nix` | the end of a scrub, in Bash: that of nixpkgs brings Python, 138 MiB |
-| `server.nix` | the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab, `layout.json`, the monthly scrubs and checks |
+| `server.nix` | `disks/server.md`: the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab, `layout.json`, the monthly scrubs and checks |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
 | `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
-| `program/` | `monad-disks`, in Go: `status`, `join`, `replace`, `check-array`, `record-scrub`; in its tests, late changes follow `synctest.Wait` |
+| `program/` | `disks/program.md` |
 | `tests.nix` | the unit tests |
 | `vm-test/` | `machines.nix`: the workstation, on Adiantum with AES in the report; the others: the server, on AES |
 
@@ -86,113 +96,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `/persist/keys/bulk.key` unlocks the bulk disk in stage 2, through `/etc/crypttab` with
   `nofail`: the boot never waits (benchmark).
 
-## The server
+## The tests of the server
 
-Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
-
-- `isDefined` of `main` or `server` picks the layout. The `apply` of `server` holds its
-  refusals.
-- `set` pins the data of a disk: `fast`, of one kind; `large`, two or more; `none`. A lone
-  fast disk needs a `partner` of another kind, faster too: a server grows with no
-  reformat.
-- Disk `<n>`: `esp-<n>`, 4 GiB, `nofail`, at `/boot/esp-<n>` (`startPartitions`); `system-<n>`, `systemSize`;
-  `data-<n>`, the rest; on the partner also `partner-<n>`, `partnerSize`, fourth, so the
-  numbers stay when it leaves.
-- Every partition is `<device>-part<k>`, not its label (the user decided, ADR 0049).
-- The system: `md_system`, RAID1 over dm-integrity on each disk (`integrity-system-<n>`,
-  crc32c, the journal, 4096-byte sectors), then LUKS `system`, then btrfs with the
-  subvolumes of `system.nix`. Active on the fast disks and the partner, a spare on every
-  other (ADR 0041).
-- The fast data, `@fast` at `/persist/fast`, by `fastStack`: `md` puts `md_fast` over
-  `integrity-fast-<n>`, the partner's too, under LUKS `fast`; `btrfs`, btrfs RAID1 over
-  LUKS `fast-<n>` on each `data-<n>`. A server alone is `md`: a second disk joins it.
-- The large data, `@large` at `/persist/large`: btrfs RAID1 over LUKS `large-<n>`. The
-  metadata of a btrfs set of three or more is `raid1c3`.
-- disko makes a btrfs set on its last disk, all open, and mounts the first.
-- Reads avoid a partner or a spare slower than the fast disks (write-mostly); writes wait
-  for the partner.
-- A power cut can lose the last seconds of data not synced, as on plain NixOS; a
-  real disk's cache is not tried.
-- disko has no dm-integrity type, so a workaround (principle 8): each member's hook
-  formats and opens it, and its `device` names it.
-- disko creates an array with every member active, so another: it lists the fast disks,
-  and the array's `postCreateHook` joins the others, the partner first:
-  - `--add-spare`, then `writemostly` in sysfs: with `--write-mostly`, mdadm 4.3 to 4.6
-    writes the new member as faulty (`Manage.c:1004`; trial).
-  - `--grow`, then a wait for the partner's slot: the newest spare takes it (trial).
-- A second `format` keeps what is there, and stops on what does not read (`disks/unread.md`) or
-  was cut halfway: a member with integrity's signature and no md superblock. An array whose
-  members hold one is assembled, since disko would create it over them.
-- `--assume-clean`: the format wipes each member.
-- The system unlocks with the first 4096 bytes of the stick's partition, waiting 10 s,
-  then asks for the recovery passphrase (ADR 0037). The data open in stage 2 from
-  `/persist/keys/<set>.key`: on `md` by crypttab, on btrfs by `unlock-<set>-<n>`.
-- `unlock-<set>-<n>` is crypttab's own unit with `Requires` for `BindsTo`: bound, a dead
-  disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
-- One recovery passphrase, made and printed at install, is added to every LUKS by
-  `additionalKeyFiles`: `enrollRecovery` unlocks with the whole stick, which LUKS refuses.
-- `mdadm.conf`: `AUTO -all` (`disks/halves.md`); `CREATE names=yes`, for `md_system` and
-  `md_fast`; `PROGRAM` is `logger` by its store path, as mdmonitor uses `execl`.
-- Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
-  `systemd-integritysetup` and its generator.
-- A disk missing, `md_system` starts reduced after 30 s; the data stay unmounted (ADR
-  0035): `md_fast` does not start, and btrfs does not mount reduced.
-- That is not enough: md starts `md_fast` reduced after a disk that died running.
-  `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
-  against `raid_disks`, and fails until each slot is taken again (trial).
-- `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, and each
-  ESP's mount, for any account. btrfs counts a repaired block as lost, so each error is a
-  fault until a scrub and a reset, stored by the next write (trial). Exit 3: ADR 0074.
-- Each month `btrfs-scrub@` of nixpkgs reads `/` and each set, and `record-scrub` keeps the
-  result: btrfs's own is root's.
-  - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the
-    btrfs: it exits 0 without one, 3 with one pulled (trial).
-  - A cut one keeps the last full date; a power cut, or `btrfs` by hand, records nothing.
-- A scrub reads one copy of an md mirror: each month `monad-disks-md-check@` reads both.
-  `KillMode=mixed`, or a stop kills its `tee` to md (`unit.c`, 262.2; trial).
-  - A check is full when `sync_max`, a number before, is `max` again, reset only at the
-    end (`md.c:9916`), with two disks: a reduced mirror reads nothing.
-  - Good copies differ where md dropped a TRIM, on an HDD partner (`raid1-10.c:125`).
-  - 64 KiB that no copy reads whole cut every check, and no spare takes a place until a disk
-    is added or a reboot (`raid1.c:2315`): the journal names the `dd` (trial).
-  - `join` and `replace` refuse during one, and drop its date when they add a copy.
-- `sudo monad-disks join <disk>`: a disk declared last and deployed enters its sets. The
-  JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
-  `extraOpenArgs`, empty here.
-  - Before it writes, it refuses a set not whole, at work or with disks not declared; a
-    disk in use, unread, signed or too small for md; a member open elsewhere; a passphrase that
-    does not open the system.
-  - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
-    no room it stops, the metadata untouched, until some is freed (trial).
-  - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount
-    resumes a cut one without waiting.
-  - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
-    The next join closes them, then asks for a `wipefs`, the partitions first: under a new
-    table an old superblock comes back (trial).
-  - A member not grown is added again: a reboot changes which spare is newest.
-  - Last, as `replace` does, it reloads systemd (a deploy can be cut) and mounts the new ESP.
-- `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
-  and deployed, takes its copies, the data in use. Cut, it goes on.
-  - The deploy waits 90 s for the new ESP (trial).
-  - It refuses as `join` does; also `<old>` there or declared, a btrfs that misses a second
-    disk, whose place it could take, and, unmounted, one not open.
-  - md is measured by `component_size`, known once it runs: the dead disk may be the
-    smallest (trial).
-  - A spare that took the place gives it back.
-  - It works through `/run/monad-disks/<set>`, mounted `degraded`: on a lost mount point, a
-    command acts on the btrfs of the system (trial).
-  - The dead LUKS is `<name>-old` until the end.
-  - systemd takes a LUKS whose file system cannot be read as not ready
-    (`99-systemd.rules:35`), and unmounted the data (trial): a udev rule keeps what the
-    disk held. `x-systemd.device-bound=no` does nothing: btrfs names `/dev/dm-<n>`.
-  - btrfs tells udev of the old disk only (`volumes.c:2282`): without `udevadm trigger` the
-    mount waits for the new one.
-  - No space, and why SYSTEM moves first: `disks/room.md`.
-  - btrfs counts no block that it cannot read (`scrub.c`, v6.18): keep the old disk until
-    `status` exits 0.
-  - First it stops the scrub of each btrfs it copies, and drops its date, synced: none read
-    the new disk. The kernel refuses in one by hand (`scrub.c:3112`), its cancel named.
-- A disk put back: `disks/return.md`.
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare, one unread; `grown.nix`: a third, replaced, each
   cut; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
@@ -257,24 +162,4 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
 - `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 14 runs tighten none.
-- No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - `server.py`: a second `declare()` in one start empties its files.
-- Disks that ran apart, three or more: `disks/halves.md`.
-- `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
-  page bad on both. A check stopped before its save is lost.
-- For the rest of increment C:
-  - `join` makes no large set of two `none`.
-  - Only the initrd opens integrity: a later member, as an HDD, stays out until the next
-    start, named by `status`.
-  - A fast disk replaces the partner before it is declared: once declared, the partner
-    leaves `integritytab`, and a reboot halfway leaves the fast data unmounted.
-  - On a larger disk a btrfs keeps its old size. After a reduced boot, `unlock-<set>-<n>`
-    stays failed until the next.
-  - mdadm refuses, once formatted, a disk smaller by less than its integrity takes.
-- A `partnerSize` too small stops the format after the wipe. With a system disk dead,
-  `mount` from an ISO stops.
-- After an ISO restart `format` stops, but `mount` puts wrong keys in
-  `/persist/keys`; the passphrase opens them.
-- The installer of the ISO formats no server yet (ADR 0117); it will need
-  `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
-  meet the dead one at the deploy before `replace`.

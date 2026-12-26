@@ -1,0 +1,64 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# The disks of a server
+
+Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
+
+## How it works
+
+- `isDefined` of `main` or `server` picks the layout. The `apply` of `server` holds its
+  refusals.
+- `set` pins the data of a disk: `fast`, of one kind; `large`, two or more; `none`. A lone
+  fast disk needs a `partner` of another kind, faster too: a server grows with no
+  reformat.
+- Disk `<n>`: `esp-<n>`, 4 GiB, `nofail`, at `/boot/esp-<n>` (`startPartitions`); `system-<n>`, `systemSize`;
+  `data-<n>`, the rest; on the partner also `partner-<n>`, `partnerSize`, fourth, so the
+  numbers stay when it leaves.
+- Every partition is `<device>-part<k>`, not its label (the user decided, ADR 0049).
+- The system: `md_system`, RAID1 over dm-integrity on each disk (`integrity-system-<n>`,
+  crc32c, the journal, 4096-byte sectors), then LUKS `system`, then btrfs with the
+  subvolumes of `system.nix`. Active on the fast disks and the partner, a spare on every
+  other (ADR 0041).
+- The fast data, `@fast` at `/persist/fast`, by `fastStack`: `md` puts `md_fast` over
+  `integrity-fast-<n>`, the partner's too, under LUKS `fast`; `btrfs`, btrfs RAID1 over
+  LUKS `fast-<n>` on each `data-<n>`. A server alone is `md`: a second disk joins it.
+- The large data, `@large` at `/persist/large`: btrfs RAID1 over LUKS `large-<n>`. The
+  metadata of a btrfs set of three or more is `raid1c3`.
+- Reads avoid a partner or a spare slower than the fast disks (write-mostly); writes wait
+  for the partner.
+- A power cut can lose the last seconds of data not synced, as on plain NixOS; a
+  real disk's cache is not tried.
+- The system unlocks with the first 4096 bytes of the stick's partition, waiting 10 s,
+  then asks for the recovery passphrase (ADR 0037). The data open in stage 2 from
+  `/persist/keys/<set>.key`: on `md` by crypttab, on btrfs by `unlock-<set>-<n>`.
+- `unlock-<set>-<n>` is crypttab's own unit with `Requires` for `BindsTo`: bound, a dead
+  disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
+- One recovery passphrase, made and printed at install, is added to every LUKS by
+  `additionalKeyFiles`: `enrollRecovery` unlocks with the whole stick, which LUKS refuses.
+- `mdadm.conf`: `AUTO -all` (`disks/halves.md`); `CREATE names=yes`, for `md_system` and
+  `md_fast`; `PROGRAM` is `logger` by its store path, as mdmonitor uses `execl`.
+- Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
+  `systemd-integritysetup` and its generator.
+- A disk missing, `md_system` starts reduced after 30 s; the data stay unmounted (ADR
+  0035): `md_fast` does not start, and btrfs does not mount reduced.
+- That is not enough: md starts `md_fast` reduced after a disk that died running.
+  `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
+  against `raid_disks`, and fails until each slot is taken again (trial).
+
+## Open points
+
+- No VM stick is USB. Slices point programs to `@models`, `@vms`.
+- Disks that ran apart, three or more: `disks/halves.md`.
+- For the rest of increment C:
+  - `join` makes no large set of two `none`.
+  - Only the initrd opens integrity: a later member, as an HDD, stays out until the next
+    start, named by `status`.
+  - A fast disk replaces the partner before it is declared: once declared, the partner
+    leaves `integritytab`, and a reboot halfway leaves the fast data unmounted.
+  - On a larger disk a btrfs keeps its old size. After a reduced boot, `unlock-<set>-<n>`
+    stays failed until the next.
+  - mdadm refuses, once formatted, a disk smaller by less than its integrity takes.
