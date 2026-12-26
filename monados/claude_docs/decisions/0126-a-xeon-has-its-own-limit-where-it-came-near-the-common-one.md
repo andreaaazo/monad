@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0126. A Xeon has its own limit in `disks-server` where one came near the common one
 
-- Status: Accepted
+- Status: Superseded by 0141
 - Date: 2026-12-26
 - Area: `modules/disks`, `benchmarks`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated; the user

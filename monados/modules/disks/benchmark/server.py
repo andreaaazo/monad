@@ -82,7 +82,7 @@ LIMITS = [
     ("Two NVMe, the system", "read cpu", 0.75, REPAIR),
     ("Two NVMe, the system", "random read", 0.8, REPAIR),
     ("Two NVMe, the system", "latency", 0.4, REPAIR),
-    ("Two NVMe, the system", SYNCED, 0.3, REPAIR),
+    ("Two NVMe, the system", SYNCED, 0.5, REPAIR),
     ("Two NVMe, the fast data", "large read", 0.25, NOISE),
     ("Two NVMe, the fast data", "read cpu", 0.61, PROCESSOR),
     (
@@ -104,11 +104,25 @@ LIMITS = [
     ("Three HDDs, the large data", "random read", 0.55, CHECKSUMS),
 ]
 
-LIMITS_ON_A_XEON = {
+GRANITE_RAPIDS = {
     ("One NVMe", "read cpu"): 0.6,
     ("Two NVMe, the system", "programs written"): 0.5,
     ("Two NVMe, the system", "read cpu"): 0.5,
+    ("Two NVMe, the system", SYNCED): 0.3,
 }
+EMERALD_RAPIDS = {
+    ("One NVMe", SYNCED): 0.6,
+    ("Two NVMe, the system", SYNCED): 0.25,
+}
+OWN_LIMITS: dict[str, dict[tuple[str, str], float]] = {
+    "EPYC 7763": {},
+    "EPYC 9V74": {},
+    "EPYC 9V45": {},
+    "6973P-C": GRANITE_RAPIDS,
+    "6975P-C": GRANITE_RAPIDS,
+    "8573C": EMERALD_RAPIDS,
+}
+ROOM_WHEN_UNSEEN = 0.1
 
 SMALLEST_GAINS = {
     "programs space": (1.25, "the programs are no longer compressed")
@@ -333,11 +347,26 @@ def kept(measure: Measure) -> float:
 def limit_used(
     cell: tuple[str, str], limit: float, processor: str
 ) -> tuple[float, str]:
-    if cell not in LIMITS_ON_A_XEON:
-        return limit, ""
-    if "xeon" in processor.lower():
-        return LIMITS_ON_A_XEON[cell], ", that of a Xeon, whose runs lost more"
-    return limit, ", that of any processor but a Xeon"
+    others = [own[cell] for own in OWN_LIMITS.values() if cell in own]
+    for model, own in OWN_LIMITS.items():
+        if model in processor:
+            if cell in own:
+                whose = f", that of the generation of {model}, which lost more"
+                return own[cell], whose
+            return limit, ", the common one" if others else ""
+    whose = (
+        f", {ROOM_WHEN_UNSEEN:.0%} under the widest known, as no run on"
+        f" {processor} set a limit"
+    )
+    return min([limit, *others]) * (1 - ROOM_WHEN_UNSEEN), whose
+
+
+def against_limit(share: float, limit: float, whose: str, common: float) -> str:
+    side = "past" if share < limit else "within"
+    speed = f"{100 * limit:.3g}% of the speed of plain NixOS"
+    between = limit <= share < common
+    beyond = f", and past the common one, {common:.0%}" if between else ""
+    return f"{side} its limit, {speed}{whose}{beyond}"
 
 
 def losses(
@@ -345,7 +374,11 @@ def losses(
 ) -> list[tuple[str, bool]]:
     title = table["title"]
     accepted = {
-        ALL_MEASURES[key][0]: (*limit_used((name, key), limit, processor), gain)
+        ALL_MEASURES[key][0]: (
+            *limit_used((name, key), limit, processor),
+            limit,
+            gain,
+        )
         for name, key, limit, gain in LIMITS
         if name == title
     }
@@ -356,16 +389,14 @@ def losses(
         and kept(found[label]) < least
     ]
     for label, measure in found.items():
-        if kept(measure) >= 1:
+        if (share := kept(measure)) >= 1:
             continue
-        limit, whose, reason = accepted.get(
-            label, (1, "", "nobody accepted it")
+        limit, whose, common, reason = accepted.get(
+            label, (1, "", 1, "nobody accepted it")
         )
-        past = kept(measure) < limit
+        past = share < limit
         if whose or (past and label in accepted):
-            side = "past" if past else "within"
-            speed = f"{limit:.0%} of the speed of plain NixOS"
-            reason = f"{side} its limit, {speed}{whose}: {reason}"
+            reason = f"{against_limit(share, limit, whose, common)}: {reason}"
         difference = against_plain(measure)
         listed.append((f"{title}: {label}, {difference}: {reason}", past))
     return listed
@@ -457,6 +488,8 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
         settings=settings,
         results=results,
     )
+    for loss, _ in lost:
+        driver.logger.log(loss)
     where = processors(run, driver.out_dir)
     history.record(
         driver.out_dir,

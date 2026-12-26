@@ -118,9 +118,10 @@ What the layouts share, and the one of a workstation. Its parts:
 - `task bench:disks-server`, 30-82 minutes: the server. An HDD is throttled
   only while measured, and each LUKS has one quick key, on no machine (unit test):
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
-  choose nothing. It fails on programs not compressed, or a loss off or past `LIMITS` twice in
-  three measures, on a Xeon `LIMITS_ON_A_XEON` first; `runs.csv` holds each cell (unit test;
-  ADRs 0113, 0119, 0121, 0126).
+  choose nothing. It fails on programs not compressed, or a loss off or past its limit twice in
+  three measures: that of `OWN_LIMITS` for its processor, else `LIMITS`; on one not there, the
+  widest less 10%. A new model takes its line there and its runs in `runs.csv` at once (unit
+  test; ADRs 0113, 0119, 0121, 0141).
 
 ## Rejected
 
@@ -161,7 +162,10 @@ What the layouts share, and the one of a workstation. Its parts:
   system disk, wear, battery, Adiantum with the queues of AES.
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
-- `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 14 runs tighten none.
+- The limits pass +65% CPU in four rows, to 233, or 270 on a processor never seen (one NVMe:
+  Xeon 96): 28 runs tighten none.
+- Two runs set the limits of the Xeon 8573C, none those of a processor never seen: at five of
+  either, set them again. Nothing counts them yet.
 - The test machines read time from `acpi_pm` (`test-instrumentation.nix`, nixpkgs), out to QEMU at
   each read: not measured, how much of the waits and synced writes of both benchmarks it is.
 - `server.py`: a second `declare()` in one start empties its files.
