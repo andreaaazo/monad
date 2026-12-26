@@ -19,27 +19,47 @@ type (
 	decimal struct{ big.Rat }
 	// Given is a result decoded apart from the reader, which the tests never ask what is true.
 	given struct {
-		Claims    *givenClaims `json:"claims"`
-		Digits    *int         `json:"digits"`
-		Rule      *givenRule   `json:"rule"`
-		Thing     *measured    `json:"thing"`
-		Words     *givenWords  `json:"words"`
-		Kind      string       `json:"kind"`
-		Statistic string       `json:"statistic"`
-		Unit      string       `json:"unit"`
-		Marks     []any        `json:"marks"`
-		Series    []*measured  `json:"series"`
-		Things    []*measured  `json:"things"`
+		slip func(text string) string
+
+		Claims     *givenClaims `json:"claims"`
+		Digits     *int         `json:"digits"`
+		Each       givenEach    `json:"each"`
+		Rule       *givenRule   `json:"rule"`
+		Thing      *measured    `json:"thing"`
+		Title      *givenTitle  `json:"title"`
+		Words      *givenWords  `json:"words"`
+		Basis      string       `json:"basis"`
+		Better     string       `json:"better"`
+		Kind       string       `json:"kind"`
+		Measure    string       `json:"measure"`
+		Phrase     string       `json:"phrase"`
+		Statistic  string       `json:"statistic"`
+		Unit       string       `json:"unit"`
+		Conditions []givenForm  `json:"conditions"`
+		Marks      []any        `json:"marks"`
+		Series     []*measured  `json:"series"`
+		Things     []*measured  `json:"things"`
 	}
 	givenClaims struct {
 		Series []string `json:"series"`
 		Ends   int      `json:"ends"`
 		Most   bool     `json:"most"`
 	}
+	givenEach struct {
+		Many string `json:"many"`
+		One  string `json:"one"`
+	}
+	givenForm struct {
+		Long string `json:"long"`
+	}
 	givenRule struct {
 		Least   *decimal `json:"least"`
 		Percent *decimal `json:"percent"`
 		Apart   bool     `json:"apart"`
+	}
+	givenTitle struct {
+		Holds   string `json:"holds"`
+		Unclear string `json:"unclear"`
 	}
 	givenWords struct {
 		Difference string `json:"difference"`
@@ -47,10 +67,12 @@ type (
 		Whole      string `json:"whole"`
 	}
 	measured struct {
-		Name  string     `json:"name"`
-		Said  string     `json:"said"`
-		Short string     `json:"short"`
-		Runs  []*decimal `json:"runs"`
+		Missing string     `json:"missing"`
+		Name    string     `json:"name"`
+		Said    string     `json:"said"`
+		Short   string     `json:"short"`
+		Runs    []*decimal `json:"runs"`
+		Code    bool       `json:"code"`
 	}
 )
 

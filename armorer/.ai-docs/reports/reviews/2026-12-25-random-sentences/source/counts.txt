@@ -1,0 +1,36 @@
+red []
+12 36 a share with a decimal
+14 46 two equal levels
+35 60 most refused
+36 78 no phrase
+61 94 digits refused
+70 115 before rounding
+113 173 groups refused
+130 195 a percent of a level
+156 212 missing
+193 259 one run
+216 354 a basis
+220 324 nothing compared
+261 339 outcomes
+266 364 nothing claimed
+315 392 too little
+357 441 trend
+364 440 pairs
+378 548 one alone
+427 544 mixed
+432 576 decimals asked for
+446 582 a typed name
+508 672 two groups
+534 692 a rule not apart
+558 710 in points
+583 666 answers
+692 812 a capital kept
+724 890 a least
+724 874 one pair or more
+867 993 holds
+1564 1701 things
+1932 2168 a kind with no sentence
+2076 2292 a difference
+2898 3216 a condition
+4314 4486 refused
+8000 8000 tried

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math/big"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -25,6 +26,9 @@ type (
 		rest  string
 		fault string
 		facts []fact
+
+		digits int
+		alone  bool
 	}
 	shown struct {
 		*big.Rat
@@ -41,9 +45,14 @@ var (
 // Shares says whether a difference is told as a share of the first level, as what holds is. What is
 // too little is told as the larger of the two that the rule asks.
 func (whole *given) shares(found *fact) bool {
+	return found.part != nil && (found.why == result.Holds || whole.asksShare(found))
+}
+
+// AsksShare says whether the percent of the rule asks more of a difference than its least.
+func (whole *given) asksShare(found *fact) bool {
 	least, percent := whole.Rule.Least, whole.Rule.Percent
-	if found.part == nil || found.why == result.Holds || percent == nil || least == nil {
-		return found.part != nil && (found.why == result.Holds || percent != nil)
+	if least == nil || percent == nil {
+		return percent != nil
 	}
 
 	asked := new(big.Rat).Mul(found.from, &percent.Rat)
@@ -51,8 +60,36 @@ func (whole *given) shares(found *fact) bool {
 	return asked.Cmp(new(big.Rat).Mul(&least.Rat, big.NewRat(100, 1))) >= 0
 }
 
+// Reads starts a text, or what a slip makes of it. No full stop follows another, but in a name.
 func (whole *given) reads(facts []fact, text string) *scan {
-	return &scan{given: whole, facts: facts, whole: text, rest: text}
+	if whole.slip != nil {
+		text = whole.slip(text)
+	}
+
+	read := &scan{given: whole, facts: facts, whole: text, rest: text, digits: noDigits}
+	read.says(!strings.Contains(whole.stopped(text), ".."), "a full stop after another")
+
+	return read
+}
+
+// Stopped gives a text where each name with full stops in a row, as "make all...", has none but the
+// one at its end, which ends a sentence too.
+func (whole *given) stopped(text string) string {
+	names := make([]string, 0, len(whole.Things))
+	for _, one := range slices.Concat(whole.Things, whole.Series) {
+		names = append(names, one.Name, one.Said, one.Short)
+	}
+
+	slices.SortFunc(names, func(one, other string) int { return len(other) - len(one) })
+
+	for _, name := range names {
+		if strings.Contains(name, "..") {
+			end := strings.Count(name[len(name)-1:], ".")
+			text = strings.ReplaceAll(text, name, "name"+strings.Repeat(".", end))
+		}
+	}
+
+	return text
 }
 
 func (value shown) half() *big.Rat {
@@ -98,7 +135,7 @@ func (text *scan) difference(place int) {
 
 	switch {
 	case inShares.MatchString(text.Unit):
-		text.points()
+		text.points(value)
 		text.near(value, found.change)
 	case text.takes("%"):
 		text.says(text.shares(&found), "a share, and it is told in the unit")
@@ -118,15 +155,24 @@ func (text *scan) ends() {
 	text.says(text.rest == "", "there is more")
 }
 
-// IsLess says whether a difference, as it is said, is less than the rule asks too.
+// IsLess says whether a difference, as it is said, is less than the rule asks too: a percent of the
+// first level, in as many decimals.
 func (text *scan) isLess(found *fact, said shown) bool {
-	if found.part == nil || !inShares.MatchString(text.Unit) && strings.HasPrefix(text.rest, "%") {
+	from := rounded(found.from, said.digits)
+	if from.Sign() == 0 || !inShares.MatchString(text.Unit) && strings.HasPrefix(text.rest, "%") {
 		return true
 	}
 
-	part := new(big.Rat).Quo(said.Rat, found.from)
+	part := new(big.Rat).Quo(said.Rat, from)
 
 	return found.way == 0 || text.missed(said.Rat, part.Mul(part, big.NewRat(100, 1)))
+}
+
+// Matches wants the numbers of a text to have as many decimals as those of the sentence beside it.
+func (text *scan) matches(sentence *scan) {
+	text.says(text.digits == noDigits || sentence.digits == noDigits ||
+		text.digits == sentence.digits, "%d decimals, and the sentence has %d",
+		text.digits, sentence.digits)
 }
 
 // Near takes a difference of two rounded levels, which is one step away at the most.
@@ -155,8 +201,15 @@ func (text *scan) number() shown {
 	return shown{Rat: value, digits: digits}
 }
 
-func (text *scan) points() {
-	text.says(text.takes("\u00a0points") || text.takes(" points"), "no points")
+// Points reads the unit of a difference of two shares, by its number: one point, and more points.
+func (text *scan) points(value shown) {
+	unit := "points"
+	if value.digits == 0 && value.IsInt() && value.Num().CmpAbs(big.NewInt(1)) == 0 {
+		unit = "point"
+	}
+
+	text.says(text.takes("\u00a0"+unit) || text.takes(" "+unit), "no %s", unit)
+	text.says(!strings.HasPrefix(text.rest, "s"), "one %s", text.rest)
 }
 
 //nolint:revive // What is wanted is the first thing said of a text, as in each check.
@@ -179,6 +232,16 @@ func (text *scan) short(place int) {
 	}
 
 	text.ends()
+}
+
+// Stops reads the end of a sentence, and what follows it: its last word may have the full stop
+// already, as "Inc.", and then there is no other.
+func (text *scan) stops(next string) {
+	if !strings.HasSuffix(strings.TrimSuffix(text.whole, text.rest), ".") {
+		text.wants(".")
+	}
+
+	text.wants(next)
 }
 
 func (text *scan) takes(part string) bool {

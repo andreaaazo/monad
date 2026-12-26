@@ -69,7 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - **the round on words is closed.** Another false title that the data makes is answered by a smaller contract, never by one more list; what prints nothing false is a limit. A new pair enters with the study that asks it;
   - where the unit is "%", `difference` holds `{unit}`, which the reading fills with "points" (ADR 0111, by the user), and no phrase types a share.
 - Why it wins: on all three drivers. A closed list costs a request to the system when a study needs another word.
-- Details: `.ai-docs/topics/design/data.md`, "The contract".
+- Details: `.ai-docs/topics/design/data/contract.md`; the test of what a title names: `.ai-docs/code/internal/result.md`, "How the verdict is held".
 
 ## Rejected
 

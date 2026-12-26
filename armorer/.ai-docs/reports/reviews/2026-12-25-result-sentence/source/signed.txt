@@ -1,0 +1,209 @@
+D1 CHANGED runs=[[10, 11, 12], [30, 31, 32]] unit=ms stat=median rule={'apart': True, 'percent': 10} digits=None
+   alone
+     signed: in the load: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more.
+     now:    in the load: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds: no run of one reaches a run of the other, and the difference is 10% or more.
+
+D5 CHANGED runs=[[100, 101], [103, 104]] unit=ms stat=median rule={'apart': True, 'least': 5} digits=None
+   page
+     signed: in the load: 103.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 3 ms, and the rule asks 5 ms.
+     now:    in the load: 103.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 3.0 ms, and the rule asks 5 ms.
+
+D7 CHANGED runs=[[1, 2], [5, 6, 7]] unit=ms stat=median rule={'apart': True, 'percent': 10} digits=None
+   page
+     signed: in the load: 6.0 ms with two, 1.5 with one. Medians of 2 runs and of 3. It holds.
+     now:    in the load: 6.0 ms with two, 1.5 with one. Medians of 3 runs and of 2. It holds.
+
+D19 CHANGED runs=[[1], [2], 'it crashed'] unit=ms stat=median rule={'apart': True, 'percent': 10} digits=None
+   page
+     signed: In the load: 1 ms with one, 2 ms with two. No result with three: it crashed. Nothing is compared.
+     now:    In the load: 1 ms with one, 2 with two. No result with three: it crashed. Nothing is compared.
+
+D20 CHANGED runs=[[1], [2, 3], 'it crashed'] unit=ms stat=median rule={'apart': True, 'percent': 10} digits=None
+   page
+     signed: In the load: 1.0 ms with one, 2.5 ms with two. No result with three: it crashed. Nothing is compared.
+     now:    In the load: 1.0 ms with one, 2.5 with two. No result with three: it crashed. Nothing is compared.
+
+D28 REFUSED NOW | signed page: refused: no phrase for a sentence | refused: None | now: m: result: no phrase for a sentence: /phrase: add it: what was measured, as it follows the claim
+
+S1 CHANGED runs=[[9, 9, 10], [9, 10, 10, 10], [11]] unit=% stat=median rule={'apart': True, 'percent': 10, 'least': 5} digits=2
+   page
+     signed: in the load: 10.00% with two, 9.00 with one. Medians of 3 runs and of 4. It does not hold: the runs mix.
+     now:    in the load: 10.00% with two, 9.00% with one. Medians of 4 runs and of 3. It does not hold: the runs mix.
+   alone
+     signed: in the load: 10.00% with two, 9.00 with one. Medians of 3 runs and of 4. It does not hold: the runs mix.
+     now:    in the load: 10.00% with two, 9.00% with one. Medians of 4 runs and of 3. It does not hold: the runs mix.
+
+S2 REFUSED NOW | signed page: in the load: 5 packets with two, 9 with the one, on a bench. Medians of 3 runs each. It holds. | refused: None | now: A measure: result: digits that hide what was measured: /digits has "0": write 1
+
+S3 REFUSED NOW | signed page: REFUSED | refused: None | now: Sound server ready at the login: result: a kind that no sentence is written for: /kind has "answers": only things, outcomes and pairs have one: a yes or a no stands in a table, and a trend has none yet
+
+S4 REFUSED NOW | signed page: In the load: 11.0 per second with two, 9.0 with one. Only one run of two, so nothing is claimed. | refused: None | now: A measure: result: a text without the place that the data fills: /words/whole has "{word} waits for a card": write {unit} after {word} in difference, or the unit in it as a word: per second
+
+S5 CHANGED runs=[[0.02, 0.02, 0.02, 0.02], [0.028, 0.028, 0.028], 'it crashed'] unit=µs stat=mean rule={'apart': False, 'least': 0.0025} digits=None
+   page
+     signed: in the load: 0.028 µs with two, 0.020 with one, on a bench. Means of 4 runs and of 3. It holds.
+     now:    in the load: 0.028 µs with two, 0.020 with one, on a bench. Means of 3 runs and of 4. It holds.
+   alone
+     signed: in the load: 0.028 µs with two, 0.020 with one, on a bench. Means of 4 runs and of 3. It holds: the difference is 0.0025 µs or more.
+     now:    in the load: 0.028 µs with two, 0.020 with one, on a bench. Means of 3 runs and of 4. It holds: the difference is 0.0025 µs or more.
+
+S6 CHANGED runs=[[34846.69, 34846.69, 34846.69], [90362.97, 102034.66], [90000]] unit=GiB stat=mean rule={'apart': False, 'least': 25000} digits=None
+   page
+     signed: in the load: 96,198.8 GiB with two, 34,846.7 with one, on a bench, in a virtual machine. Means of 3 runs and of 2. It holds.
+     now:    in the load: 96,198.8 GiB with two, 34,846.7 with one, on a bench, in a virtual machine. Means of 2 runs and of 3. It holds.
+   alone
+     signed: in the load: 96,198.8 GiB with two, 34,846.7 with one, on a bench, in a virtual machine. Means of 3 runs and of 2. It holds: the difference is 25,000 GiB or more.
+     now:    in the load: 96,198.8 GiB with two, 34,846.7 with one, on a bench, in a virtual machine. Means of 2 runs and of 3. It holds: the difference is 25,000 GiB or more.
+
+S7 CHANGED runs=[[282.65, 282.615], [616.766, 588.933, 567.163]] unit=requests/s stat=mean rule={'apart': False, 'least': 250} digits=None
+   page
+     signed: requests/s in the load: 591.0 requests/s with two, 282.6 with one. Means of 2 runs and of 3. It holds.
+     now:    requests/s in the load: 591.0 requests/s with two, 282.6 with one. Means of 3 runs and of 2. It holds.
+   alone
+     signed: requests/s in the load: 591.0 requests/s with two, 282.6 with one. Means of 2 runs and of 3. It holds: the difference is 250 requests/s or more.
+     now:    requests/s in the load: 591.0 requests/s with two, 282.6 with one. Means of 3 runs and of 2. It holds: the difference is 250 requests/s or more.
+
+S9 CHANGED runs=[[0.407, 0.429, 0.377, 0.425], [9.069, 8.953, 9.047]] unit=s stat=median rule={'apart': False, 'percent': 10} digits=None
+   page
+     signed: in the load: 9.047 s with two, 0.416 with one. Medians of 4 runs and of 3. It holds. Each run is the median of 3 moves.
+     now:    in the load: 9.047 s with two, 0.416 with one. Medians of 3 runs and of 4. It holds. Each run is the median of 3 moves.
+   alone
+     signed: in the load: 9.047 s with two, 0.416 with one. Medians of 4 runs and of 3. It holds: the difference is 10% or more. Each run is the median of 3 moves.
+     now:    in the load: 9.047 s with two, 0.416 with one. Medians of 3 runs and of 4. It holds: the difference is 10% or more. Each run is the median of 3 moves.
+
+S10 REFUSED NOW | signed page: REFUSED | refused: None | now: VM image after random writes: result: no phrase for a sentence: /phrase: add it: what was measured, as it follows the claim
+
+S11 CHANGED runs=[[68.465, 68.465, 68.465, 68.465, 68.465], [12.004, 10.211, 10.355], [0.704]] unit=B/s stat=median rule={'apart': True, 'percent': 10} digits=None
+   page
+     signed: in the load: 10.36 B/s with the two, 68.47 with `one`. Medians of 5 runs and of 3. It holds.
+     now:    in the load: 10.36 B/s with the two, 68.47 with `one`. Medians of 3 runs and of 5. It holds.
+   alone
+     signed: in the load: 10.36 B/s with the two, 68.47 with `one`. Medians of 5 runs and of 3. It holds: no run of one passes a run of the other, and the difference is 10% or more.
+     now:    in the load: 10.36 B/s with the two, 68.47 with `one`. Medians of 3 runs and of 5. It holds: no run of one reaches a run of the other, and the difference is 10% or more.
+
+S12 REFUSED NOW | signed page: REFUSED | refused: None | now: Upload to a far server, median: result: no phrase for a sentence: /phrase: add it: what was measured, as it follows the claim
+
+S13 CHANGED runs=[[90747.22, 89801.2, 90151.76], [89861.76, 89861.76, 89861.76], [189804.93, 207247.9, 184762.13, 212934.16, 193377.9]] unit=packets stat=mean rule={'apart': True, 'percent': 10} digits=None
+   page
+     signed: packets in the load: 197,625.4 packets with three, 90,233.4 with one. Means of 3 runs and of 5. It holds.
+     now:    packets in the load: 197,625.4 packets with three, 90,233.4 with one. Means of 5 runs and of 3. It holds.
+   alone
+     signed: packets in the load: 197,625.4 packets with three, 90,233.4 with one. Means of 3 runs and of 5. It holds: no run of one passes a run of the other, and the difference is 10% or more.
+     now:    packets in the load: 197,625.4 packets with three, 90,233.4 with one. Means of 5 runs and of 3. It holds: no run of one reaches a run of the other, and the difference is 10% or more.
+
+S14 CHANGED runs=[[10, 10, 10], [10, 10, 11], [2, 2, 2]] unit=ms stat=median rule={'apart': True, 'percent': 10} digits=None
+   alone
+     signed: in the wait for the sound card after a silence: 2 ms with `saving`, 10 with the NixOS default, with a simulated sound card. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more.
+     now:    in the wait for the sound card after a silence: 2 ms with `saving`, 10 with the NixOS default, with a simulated sound card. Medians of 3 runs each. It holds: no run of one reaches a run of the other, and the difference is 10% or more.
+
+S16 CHANGED runs=[[199209.913, 200481.346, 198789.209, 198509.388, 201834.491], [219064.15, 199686.899, 197625.17]] unit=MiB/s stat=median rule={'apart': False, 'least': 25000} digits=2
+   page
+     signed: in the load: 199,686.90 MiB/s with two, 199,209.91 with one, on a bench. Medians of 5 runs and of 3. It does not hold: 477 MiB/s, and the rule asks 25,000 MiB/s.
+     now:    in the load: 199,686.90 MiB/s with two, 199,209.91 with one, on a bench. Medians of 3 runs and of 5. It does not hold: 476.99 MiB/s, and the rule asks 25,000 MiB/s.
+   alone
+     signed: in the load: 199,686.90 MiB/s with two, 199,209.91 with one, on a bench. Medians of 5 runs and of 3. It does not hold: 477 MiB/s, and the rule asks 25,000 MiB/s.
+     now:    in the load: 199,686.90 MiB/s with two, 199,209.91 with one, on a bench. Medians of 3 runs and of 5. It does not hold: 476.99 MiB/s, and the rule asks 25,000 MiB/s.
+
+S17 REFUSED NOW | signed page: REFUSED | refused: None | now: Name looked up after 20 s of silence, median: result: no phrase for a sentence: /phrase: add it: what was measured, as it follows the claim
+
+S18 REFUSED NOW | signed page: REFUSED | refused: None | now: RAM of the kernel tables: result: no phrase for a sentence: /phrase: add it: what was measured, as it follows the claim
+
+S19 REFUSED NOW | signed page: None | refused: True | now: A measure: result: two things have one name: /things/2/short has "t": write a name that no other has, long, short or said
+
+S20 REFUSED NOW | signed page: REFUSED | refused: None | now: Wait for a busy processor, mean: result: no phrase for a sentence: /phrase: add it: what was measured, as it follows the claim
+
+S21 CHANGED runs=[[40, 41, 43], [60, 61, 62]] unit=ms stat=median rule={'apart': True, 'percent': 10} digits=None
+   alone
+     signed: in the wait to read a large file: 61 ms with monados, 41 with disko default. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more.
+     now:    in the wait to read a large file: 61 ms with monados, 41 with disko default. Medians of 3 runs each. It holds: no run of one reaches a run of the other, and the difference is 10% or more.
+
+S23 CHANGED runs=[[10, 20, 30, 40], [60, 70, 80, 90]] unit=ms stat=median rule={'apart': True, 'percent': 10} digits=None
+   alone
+     signed: in the wait to read a large file: 75 ms with monados, 25 with disko default. Medians of 4 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more.
+     now:    in the wait to read a large file: 75 ms with monados, 25 with disko default. Medians of 4 runs each. It holds: no run of one reaches a run of the other, and the difference is 10% or more.
+
+S29 CHANGED runs=[[0.1, 0.1, 0.1], [0.1, 0.1], [0.1, 0.1, 0.1]] unit=fragments stat=median rule={'apart': True} digits=None
+   page
+     signed: in the load: 0.1 fragments with the two, 0.1 with one. Medians of 3 runs and of 2. It does not hold: the runs mix.
+     now:    in the load: 0.1 fragments with the two, 0.1 with one. Medians of 2 runs and of 3. It does not hold: the runs mix.
+   alone
+     signed: in the load: 0.1 fragments with the two, 0.1 with one. Medians of 3 runs and of 2. It does not hold: the runs mix.
+     now:    in the load: 0.1 fragments with the two, 0.1 with one. Medians of 2 runs and of 3. It does not hold: the runs mix.
+
+S30 CHANGED runs=[[0.09, 0.09, 0.09, 0.09], [0.01, 0.01, 0.01], [0.01, 0.01, 0.01, 0.01]] unit=packets stat=median rule={'apart': False, 'percent': 10} digits=None
+   page
+     signed: in the load: 0.01 packets with two, 0.09 with one. Medians of 4 runs and of 3. It holds.
+     now:    in the load: 0.01 packets with two, 0.09 with one. Medians of 3 runs and of 4. It holds.
+   alone
+     signed: in the load: 0.01 packets with two, 0.09 with one. Medians of 4 runs and of 3. It holds: the difference is 10% or more.
+     now:    in the load: 0.01 packets with two, 0.09 with one. Medians of 3 runs and of 4. It holds: the difference is 10% or more.
+
+S32 CHANGED runs=[[900, 900, 900, 900], [899.58, 899.93, 900.39], [4932.31, 4917.05, 4918.82, 4977.73, 4921.95]] unit=fragments stat=median rule={'apart': True, 'percent': 10, 'least': 500} digits=None
+   page
+     signed: fragments in the load: 4,922 fragments with three, 900 with one. Medians of 4 runs and of 5. It holds.
+     now:    fragments in the load: 4,922 fragments with three, 900 with one. Medians of 5 runs and of 4. It holds.
+   alone
+     signed: fragments in the load: 4,922 fragments with three, 900 with one. Medians of 4 runs and of 5. It holds: no run of one passes a run of the other, and the difference is 10% or more, and the difference is 500 fragments or more.
+     now:    fragments in the load: 4,922 fragments with three, 900 with one. Medians of 5 runs and of 4. It holds: no run of one reaches a run of the other, and the difference is 10% or more, and the difference is 500 fragments or more.
+
+S33 REFUSED NOW | signed page: in the load: 98,984.5 per second with two, 90,021.1 with one, on a bench, in a virtual machine. Medians of 2 runs each. It does not hold: 9.96%, and the rule asks 10%. | refused: None | now: A measure: result: a text without the place that the data fills: /words/whole has "{word} waits for a card": write {unit} after {word} in difference, or the unit in it as a word: per second
+
+S34 CHANGED runs=[[2010.36, 1993.28, 2013.76], [3915.42, 3919.84], [6516.55, 6516.55, 6516.55]] unit=packets stat=median rule={'apart': True, 'percent': 10, 'least': 500} digits=None
+   page
+     signed: in the load: 3,917.6 packets with two, 2,010.4 with one, on a bench, in a virtual machine. Medians of 3 runs and of 2. It holds.
+     now:    in the load: 3,917.6 packets with two, 2,010.4 with one, on a bench, in a virtual machine. Medians of 2 runs and of 3. It holds.
+   alone
+     signed: in the load: 3,917.6 packets with two, 2,010.4 with one, on a bench, in a virtual machine. Medians of 3 runs and of 2. It holds: no run of one passes a run of the other, and the difference is 10% or more, and the difference is 500 packets or more.
+     now:    in the load: 3,917.6 packets with two, 2,010.4 with one, on a bench, in a virtual machine. Medians of 2 runs and of 3. It holds: no run of one reaches a run of the other, and the difference is 10% or more, and the difference is 500 packets or more.
+
+S35 CHANGED runs=[[2561.2, 2474.31, 2634.5, 2347.17], [1100, 1100, 1100], [2000, 2000, 2000, 2000, 2000]] unit=packets stat=mean rule={'apart': True, 'percent': 10} digits=None
+   page
+     signed: in the load: 1,100.0 packets with two, 2,504.3 with one, on a bench, in a virtual machine. Means of 4 runs and of 3. It holds. Each run is the median of 3 moves.
+     now:    in the load: 1,100.0 packets with two, 2,504.3 with one, on a bench, in a virtual machine. Means of 3 runs and of 4. It holds. Each run is the median of 3 moves.
+   alone
+     signed: in the load: 1,100.0 packets with two, 2,504.3 with one, on a bench, in a virtual machine. Means of 4 runs and of 3. It holds: no run of one passes a run of the other, and the difference is 10% or more. Each run is the median of 3 moves.
+     now:    in the load: 1,100.0 packets with two, 2,504.3 with one, on a bench, in a virtual machine. Means of 3 runs and of 4. It holds: no run of one reaches a run of the other, and the difference is 10% or more. Each run is the median of 3 moves.
+
+S36 CHANGED runs=[[1, 1, 1, 1], [1, 1, 1]] unit=B/s stat=mean rule={'apart': True, 'percent': 10, 'least': 0.5} digits=None
+   page
+     signed: in the load: 1 B/s with `two`, 1 with one. Means of 4 runs and of 3. It does not hold: the runs mix.
+     now:    in the load: 1 B/s with `two`, 1 with one. Means of 3 runs and of 4. It does not hold: the runs mix.
+   alone
+     signed: in the load: 1 B/s with `two`, 1 with one. Means of 4 runs and of 3. It does not hold: the runs mix.
+     now:    in the load: 1 B/s with `two`, 1 with one. Means of 3 runs and of 4. It does not hold: the runs mix.
+
+S37 CHANGED runs=[[1100, 1100, 1100], [1000, 1000, 1000, 1000]] unit=GiB stat=median rule={'apart': False, 'least': 250} digits=None
+   page
+     signed: in the load: 1,000 GiB with the two, 1,100 with `one`, on a bench. Medians of 3 runs and of 4. It does not hold: 100 GiB, and the rule asks 250 GiB.
+     now:    in the load: 1,000 GiB with the two, 1,100 with `one`, on a bench. Medians of 4 runs and of 3. It does not hold: 100 GiB, and the rule asks 250 GiB.
+   alone
+     signed: in the load: 1,000 GiB with the two, 1,100 with `one`, on a bench. Medians of 3 runs and of 4. It does not hold: 100 GiB, and the rule asks 250 GiB.
+     now:    in the load: 1,000 GiB with the two, 1,100 with `one`, on a bench. Medians of 4 runs and of 3. It does not hold: 100 GiB, and the rule asks 250 GiB.
+
+S39 CHANGED runs=[[11, 11, 11], [6.589, 6.681]] unit=GiB stat=median rule={'apart': True, 'percent': 10, 'least': 5} digits=None
+   page
+     signed: in the load: 6.635 GiB with `two`, 11.000 with one, on a bench. Medians of 3 runs and of 2. It does not hold: 4 GiB, and the rule asks 5 GiB.
+     now:    in the load: 6.635 GiB with `two`, 11.000 with one, on a bench. Medians of 2 runs and of 3. It does not hold: 4.365 GiB, and the rule asks 5 GiB.
+   alone
+     signed: in the load: 6.635 GiB with `two`, 11.000 with one, on a bench. Medians of 3 runs and of 2. It does not hold: 4 GiB, and the rule asks 5 GiB.
+     now:    in the load: 6.635 GiB with `two`, 11.000 with one, on a bench. Medians of 2 runs and of 3. It does not hold: 4.365 GiB, and the rule asks 5 GiB.
+
+S40 REFUSED NOW | signed page: in the load: 1 per second with two, 1 with `one`. Means of 5 runs each. It does not hold: the runs mix. | refused: None | now: A measure: result: a text without the place that the data fills: /words/whole has "{word} waits for a card": write {unit} after {word} in difference, or the unit in it as a word: per second
+
+S41 REFUSED NOW | signed page: in the load: 200,000 per second with the two, 150,131 with one. Medians of 5 runs and of 4. It holds. | refused: None | now: A measure: result: a text without the place that the data fills: /words/whole has "{word} waits for a card": write {unit} after {word} in difference, or the unit in it as a word: per second
+
+S42 CHANGED runs=[[89163, 90833, 89353, 90883, 90032], [110000, 110000, 110000]] unit=B/s stat=median rule={'apart': True, 'percent': 10} digits=None
+   page
+     signed: in the load: 110,000 B/s with two, 90,032 with the one, on a bench, in a virtual machine. Medians of 5 runs and of 3. It holds.
+     now:    in the load: 110,000 B/s with two, 90,032 with the one, on a bench, in a virtual machine. Medians of 3 runs and of 5. It holds.
+   alone
+     signed: in the load: 110,000 B/s with two, 90,032 with the one, on a bench, in a virtual machine. Medians of 5 runs and of 3. It holds: no run of one passes a run of the other, and the difference is 10% or more.
+     now:    in the load: 110,000 B/s with two, 90,032 with the one, on a bench, in a virtual machine. Medians of 3 runs and of 5. It holds: no run of one reaches a run of the other, and the difference is 10% or more.
+
+S43 REFUSED NOW | signed page: REFUSED | refused: None | now: Clock one hour ahead, right after, median: result: no phrase for a sentence: /phrase: add it: what was measured, as it follows the claim
+
+S44 REFUSED NOW | signed page: in the load: 9 per second with two, 20 with one, on a bench. Medians of 5 runs each. It holds. | refused: None | now: A measure: result: a text without the place that the data fills: /words/whole has "{word} waits for a card": write {unit} after {word} in difference, or the unit in it as a word: per second
+
+S45 REFUSED NOW | signed page: REFUSED | refused: None | now: Game, first read: result: no phrase for a sentence: /phrase: add it: what was measured, as it follows the claim
+
+same 32 changed 25 refused 16

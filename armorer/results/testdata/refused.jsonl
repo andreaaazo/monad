@@ -466,7 +466,7 @@
 {"name": "a series that changes most, beside one with five values", "of": "ice", "at": "/series/1/runs", "want": "count", "to": [12.43, 11.87, null, 11.78, null, null, 10.76, 10.99], "field": "/claims/most", "alone": true, "says": "leave it out: June has too few values"}
 {"name": "a title that says most, where the claim does not", "of": "ice", "at": "/claims/most", "want": "typed", "to": false, "field": "/title/holds", "says": "leave it out"}
 {"name": "a title that says most, where the claim is silent", "of": "ice", "at": "/claims/most", "want": "typed", "field": "/title/holds", "says": "leave it out"}
-{"name": "a claim whose two ends may mix", "of": "ice", "at": "/rule/apart", "want": "choice", "with": {"/rule/least": 0.5}, "to": false, "says": "write true"}
+{"name": "a claim whose two ends may mix", "of": "ice", "at": "/rule/apart", "want": "choice", "with": {"/rule/least": 0.5}, "to": false, "says": "write true: a claim holds only where no value of one end reaches one of the other"}
 {"name": "a claim whose rule says nothing of runs apart", "of": "ice", "at": "/rule", "want": "absent", "to": {"least": 0.5}, "field": "/rule/apart"}
 {"name": "a third condition with no short form", "of": "read", "at": "/conditions", "want": "absent", "to": [{"long": "on a cold disk", "short": "cold disk"}, {"long": "with no network", "short": "no network"}, {"long": "in a virtual machine"}], "field": "/conditions/2/short"}
 {"name": "a third condition with a word that counts", "of": "read", "at": "/conditions", "want": "typed", "to": [{"long": "on a cold disk", "short": "cold disk"}, {"long": "with no network", "short": "no network"}, {"long": "on all cores", "short": "8 cores"}], "field": "/conditions/2/long"}

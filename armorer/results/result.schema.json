@@ -686,7 +686,7 @@
       "description": "When a difference holds, by the study. It asks at least one thing.",
       "properties": {
         "apart": {
-          "description": "No value of one passes a value of the other. A trend that claims asks it.",
+          "description": "No value of one reaches a value of the other: two that are equal mix. A trend that claims asks it.",
           "type": "boolean"
         },
         "least": {
@@ -978,7 +978,7 @@
     },
     "title": {
       "additionalProperties": false,
-      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used when the difference does not hold, and is the only one where nothing is compared: in an outcome, among things where one stands alone, and in a trend that claims nothing. A value one types stands between two backquotes. It is prose: no check reads whether it is true.",
+      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used where no difference holds, also for want of a result or of runs, and is the only one where nothing is compared: in an outcome, among things where one stands alone, and in a trend that claims nothing. A value one types stands between two backquotes. One that compares names each thing in its place, or is refused where it is asked for. The rest is prose: no check reads whether it is true.",
       "properties": {
         "holds": {
           "allOf": [
@@ -989,7 +989,7 @@
               "$ref": "#/definitions/line"
             }
           ],
-          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Of two things it names, before the two words, only the one that the difference is of, and after them only the first. In a trend the two say how the last values of the first series claimed stand to its first ones, so it names no mark between the two ends.",
+          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Where it compares things, before the two words it names only the one that the difference is of, and after them only the first, and only where the other stands before them: one that names a thing elsewhere is refused where it is asked for. In a trend the two say how the last values of the first series claimed stand to its first ones, so it names no mark between the two ends.",
           "not": {
             "pattern": "(^|\\])([^\\[]*[^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-][^\\[]*)?(\\[|$)"
           },
@@ -1001,7 +1001,7 @@
               "$ref": "#/definitions/line"
             }
           ],
-          "description": "When it does not hold, or where nothing is compared. In a trend that claims, it too speaks of the first series claimed alone. It names no best, highest, lowest or worst, and holds no bracket and no brace: nothing fills it.",
+          "description": "Where no difference holds, also for want of a result or of runs, and where nothing is compared: its words are true there too. In a trend that claims, it too speaks of the first series claimed alone. It names no best, highest, lowest or worst, and holds no bracket and no brace: nothing fills it.",
           "not": {
             "anyOf": [
               {

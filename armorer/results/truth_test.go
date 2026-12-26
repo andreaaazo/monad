@@ -33,7 +33,7 @@ type (
 // FuzzEveryWordIsTrue reads each sentence of a random result, and compares it with what the data
 // says.
 func FuzzEveryWordIsTrue(f *testing.F) {
-	addRandomResults(f)
+	added := addRandomResults(f)
 
 	tally := newCounts()
 
@@ -41,7 +41,7 @@ func FuzzEveryWordIsTrue(f *testing.F) {
 		t.Parallel()
 		checkTexts(t, encoded(t, randomResult(content)), tally)
 	})
-	f.Cleanup(func() { tally.check(f, seen()...) })
+	f.Cleanup(func() { tally.check(f, added, seen()...) })
 }
 
 // TestEveryWordIsTrueOfWhatWasFound reads again each random result that found a fault.
@@ -61,9 +61,11 @@ func checkTexts(t *testing.T, whole []byte, tally *counts) {
 	t.Logf("%s", whole)
 	tally.add(allTried)
 
-	for _, text := range textsOf(t, whole, tally) {
-		if text.fault != "" {
-			t.Error(strings.ReplaceAll(text.fault, "\u00a0", " "))
+	for _, texts := range textsOf(t, whole, tally, nil) {
+		for _, text := range texts {
+			if text.fault != "" {
+				t.Error(strings.ReplaceAll(text.fault, "\u00a0", " "))
+			}
 		}
 	}
 }
@@ -90,10 +92,25 @@ func seen() []string {
 		"digits refused", "groups refused", "most refused", "a share with a decimal",
 		string(result.Holds), string(result.Mixed), string(result.TooLittle),
 		string(result.OneRun), string(result.Missing),
+		"a difference", "a kind with no sentence", "no phrase", "nothing claimed",
+		"nothing compared", "one alone", "one pair or more", "two groups",
+		"a basis", "a condition", "a least alone", "a rule not apart", "decimals asked for",
+		"a typed name", "a percent of a level", "in points", "two equal levels",
+		"before rounding", "before rounding, and a least", "a capital kept",
+		"a full stop of a name", "a full stop of a unit", "an image with a full stop of a name",
+		"a title of a trend", "no title for how it ends", "a title of another difference",
+		"a title that holds", "a kind with no foot", "a foot", "no image", "an image",
+		"an image of its conditions", "2 of runs that differ", "3 of runs that differ",
+		"a miss that is not clear",
+		"whose of three", "a typed name in a row", "a row that is missing", "a step from the first",
+		"pairs all alike", "a foot of one pair", "pairs that differ", "runs beside no result",
 	}
 }
 
-func textsOf(t *testing.T, whole []byte, tally *counts) []*scan {
+// TextsOf reads all that is written of a result, by its pieces, or what a slip makes of each text.
+func textsOf(
+	t *testing.T, whole []byte, tally *counts, slip func(text string) string,
+) map[string][]*scan {
 	t.Helper()
 
 	read, err := result.Read(whole)
@@ -104,19 +121,35 @@ func textsOf(t *testing.T, whole []byte, tally *counts) []*scan {
 	}
 
 	held := decoded(t, whole)
+	held.slip = slip
 
 	reading, err := read.Judge()
 	if err != nil {
-		return []*scan{held.obeys(read, err, tally)}
+		return map[string][]*scan{"refusal": {held.obeys(read, err, tally)}}
 	}
 
 	tally.add(held.Kind)
 
 	if held.Kind == "outcomes" && len(held.groups()[0].runs) == 0 {
-		return []*scan{{given: held, fault: "it has one group"}}
+		return map[string][]*scan{"verdicts": {{given: held, fault: "it has one group"}}}
 	}
 
-	return append(held.verdicts(reading, tally), held.levels(read, reading, tally)...)
+	pages, foot := held.pages(reading, tally), []*scan{held.foots(reading, tally)}
+	image := held.image(reading, tally)
+
+	for _, one := range slices.Concat(foot, image) {
+		one.matches(pages[0])
+	}
+
+	return map[string][]*scan{
+		"verdicts": held.verdicts(reading, tally),
+		"levels":   held.levels(read, reading, tally),
+		"sentence": pages,
+		"foot":     foot,
+		"image":    image,
+		"title":    {held.titled(reading, tally)},
+		"page":     {held.pieces(reading)},
+	}
 }
 
 // Ends gives the first values of a series and its last ones, as many as the claims say.

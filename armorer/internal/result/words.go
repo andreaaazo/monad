@@ -38,8 +38,9 @@ const (
 
 	speeds = `speed|rate|throughput|bandwidth|pace`
 
-	clock = `(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|` +
-		`months?|years?)$`
+	clock = `(` + ticks + `|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|` +
+		`years?)$`
+	ticks = `ns|[µμ]s|us|ms|s|min|h|d`
 
 	edge    = "(^|[^" + inWord + "])((?i)"
 	edgeEnd = ")([^" + inWord + "]|$)"
@@ -70,6 +71,7 @@ var (
 	oneLine      = regexp.MustCompile("^" + seen + "([^" + unseen + "]*" + seen + ")?$")
 	rates        = regexp.MustCompile(`(/|^per | per )` + clock)
 	shares       = regexp.MustCompile("%|％|" + perCent)
+	signs        = regexp.MustCompile(`^(` + ticks + `)([^\p{L}\p{N}]|$)`)
 	times        = regexp.MustCompile("^" + clock)
 	utmost       = regexp.MustCompile(edge + "most" + edgeEnd)
 	wordAlone    = regexp.MustCompile("^" + rest + `\{word\}` + rest + "$")
@@ -348,8 +350,6 @@ func (result *Result) checkMost() error {
 }
 
 func (result *Result) checkTitle() error {
-	const field = memberTitle + "/holds"
-
 	title := result.Title
 	if title == nil {
 		return nil
@@ -365,17 +365,17 @@ func (result *Result) checkTitle() error {
 	}
 
 	if instead := result.comparesNothing(); instead != "" {
-		return refuse(ErrMember, field, title.Holds, instead)
+		return refuse(ErrMember, titleHolds, title.Holds, instead)
 	}
 
 	pairs := bothWays.FindAllStringSubmatch(title.Holds, -1)
 	if len(pairs) == 0 {
-		return refuse(ErrPlace, field, title.Holds,
+		return refuse(ErrPlace, titleHolds, title.Holds,
 			"write the two words as [word|other], the one for the higher value first")
 	}
 
 	if len(pairs) > 1 {
-		return refuse(ErrPlace, field, pairs[1][0],
+		return refuse(ErrPlace, titleHolds, pairs[1][0],
 			"compare once: a second comparison is another title, or a sentence in the text")
 	}
 
@@ -383,11 +383,16 @@ func (result *Result) checkTitle() error {
 
 	typed := byHand.FindStringSubmatch(around)
 	if typed != nil {
-		return refuse(ErrTyped, field, typed[2], leaveItOut+": the two words alone compare")
+		return refuse(ErrTyped, titleHolds, typed[2], leaveItOut+": the two words alone compare")
 	}
 
 	if strings.ContainsAny(around, filling) {
-		return refuse(ErrPlace, field, title.Holds, "bracket the two words alone, with no brace")
+		return refuse(
+			ErrPlace,
+			titleHolds,
+			title.Holds,
+			"bracket the two words alone, with no brace",
+		)
 	}
 
 	pair, turned := pairs[0], result.turned()
@@ -395,7 +400,7 @@ func (result *Result) checkTitle() error {
 		return nil
 	}
 
-	return refuse(ErrChoice, field, pair[0], strconv.Quote(pair[1])+
+	return refuse(ErrChoice, titleHolds, pair[0], strconv.Quote(pair[1])+
 		" would be said of a higher "+result.Measure+", and "+strconv.Quote(pair[2])+
 		" of a lower: write, of "+result.Unit+", one of "+strings.Join(turned, comma))
 }
@@ -509,10 +514,13 @@ func (words *Words) checkUnit(unit string) error {
 	default:
 	}
 
-	alike := strings.NewReplacer("'", "x", "’", "x", "μ", "µ", "{word}", "x")
+	alike := strings.NewReplacer("'", "x", "’", "x", "{word}", "x")
 
 	for _, phrase := range phrases {
-		if standing(alike.Replace(phrase.words), alike.Replace(unit)) == nowhere {
+		if standing(
+			oneMicro(alike.Replace(phrase.words)),
+			oneMicro(alike.Replace(unit)),
+		) == nowhere {
 			return refuse(ErrPlace, phrase.field, phrase.words,
 				"write {unit} after {word} in difference, or the unit in it as a word: "+unit)
 		}
@@ -550,6 +558,11 @@ func directions(unit string) []string {
 // Folded gives a text as it is compared: in small letters, with one plain space for any others.
 func folded(text string) string {
 	return strings.Join(strings.Fields(strings.ToLower(text)), " ")
+}
+
+// OneMicro writes the two signs of micro, which look the same, as one.
+func oneMicro(text string) string {
+	return strings.ReplaceAll(text, "μ", "µ")
 }
 
 func joins(letter rune) bool {

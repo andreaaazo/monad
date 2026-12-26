@@ -1,0 +1,74 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# The contract of a result, and its words
+
+A part of `.ai-docs/topics/design/data.md`: what a result holds, what is said of it on each medium, and
+the words that wait for the user. The code: `.ai-docs/code/results.md` and
+`.ai-docs/code/internal/result.md`.
+
+## The contract
+
+- A result is data that follows `result.schema.json`, of one of five kinds: things,
+  outcomes, pairs, trend, answers (the user signed it, ADR 0110). It names its statistic,
+  its rule and its conditions; three things at most. It holds the parts of its sentences:
+  the words of the measure and the short name of each thing (the user signed it, ADR
+  0116).
+- A condition is written in the words of the doc that says how the result was measured: the
+  disks of Monad are simulated, so a page says "in a virtual machine" and a cover "VM"
+  (ADR 0115). Its radios and its sound card are simulated in a virtual machine too, and
+  say both. The signed drawings of the Wi-Fi and of the sound leave the machine out. The two
+  tables of its memory add "with a swap disk" and "without a swap disk", "swap" and "no swap".
+- The words of a direction come from closed lists, and no comparison is typed by hand: not in a
+  phrase, a condition, a measure, a name, a unit or `each` (ADR 0118). "Worst case" passes in the
+  name of a measure; no title says "best", "worst", "highest" or "lowest".
+- A title compares once, and types no figure of its own. Of the things, it names the one that the
+  difference is of before its two words, and after them only the first, beside that one: another is
+  refused by name. In a trend it speaks of the first series claimed. The two words that the data
+  chooses between are a pair of a closed list, the one for the higher value first, and the unit says
+  which: a time is `[longer|shorter]` or `[slower|faster]`, a rate is `[faster|slower]`, and any unit
+  is `[more|less]` (ADR 0118). An outcome, and a result of one thing, have no title that compares,
+  since nothing is compared there. Nor has a trend with no claims, as in the signed ones.
+- A title or a phrase says "time" or "wait" only where the unit is a time, and "speed" only where
+  it is a rate.
+- The levels of one comparison have the same decimals: one more than the runs, at most, when
+  who subtracts them would not find the difference that is written, or would find it on the other
+  side of what the rule asks. Where none of those does, they take the most of the fewer ones that
+  do, down to those that the least level needs: "+20%" from 10 to 12, of the means 10.25 and 12.25
+  (the session that the user delegated left the choice to the work, 2026-12-25). Past that, the
+  result is refused by name.
+- Where the levels give a share only with a decimal, whatever decimals they take, it has one: 10,
+  11, 11 against 12, 12, 12, by the mean, is "+12.5%", from 10.67 to 12.00 with the `digits` 2 that
+  the refusal asks for, since who subtracts finds 12 and it rounds to 13. The session that the user
+  delegated added it on 2026-12-25 to what ADR 0111 decided.
+- The image of a README names each thing with its value, says of which one the difference is when
+  there are three, and says "not clear, +8%" of a difference that does not hold, as a row of the
+  table does. It names a thing as its row does, in the claim too, and where nothing is compared it
+  says of which thing: "no result with B", "only one run of B". Its foot says the median or the
+  mean, and how many runs each thing has, where they differ too: "medians of 3 runs and of 4".
+- Where a name and its value stand on one row, on an image and on a cover, a colon parts them:
+  "Fedora 42: 38". The signed covers had none.
+- Two shares are points apart, on a canvas as on a page: "20 points less", never "20% less"
+  (ADR 0111).
+- Two systems of Monad are judged by runs apart and 10% alone: the `least` of its history is
+  between two dates (ADR 0119). So the signed state "clock", drawn "Not clear", is a loss
+  that holds: 5.14 s against 0.31.
+- One reading gives the verdict of each later thing against the first, or of the end of each series
+  claimed against its start (`holds`, `too little`, `mixed`, `one run`, `missing`), the claim, every
+  word, and what a piece must say. A piece without a name, a condition or what was measured is
+  refused, and the reading writes the whole sentence of every canvas: nobody types one (the user
+  decided, ADR 0114).
+- The sentence of a page says why a difference holds or not in numbers that who reads it can check:
+  "7%, and the rule asks 10%", "5 points, and the rule asks 10% of 91%", "the runs mix". Two runs that
+  are equal mix, so where they stand apart "no run of one reaches a run of the other"; the signed
+  sentences said "passes". A trend and the answers have no sentence yet.
+- A cover says the order of its runs at its zero, "0, lowest first", where a run on the
+  zero leaves the room (the user decided, ADR 0114).
+- A level is the median or the mean. When no run holds it, it has a thin line of its own: on a
+  page in the colour of the step, on a canvas in structure, as every level there.
+- A difference is in per cent while it rounds under 100, from there in its unit, on every
+  medium (the user decided, ADR 0111). A miss never rounds to what the rule asks, "+9.9%", and
+  what holds never falls under it.

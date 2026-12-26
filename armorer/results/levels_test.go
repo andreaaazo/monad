@@ -22,7 +22,7 @@ const (
 	noDigits   = -1
 )
 
-var digitsToWrite = regexp.MustCompile(`: write (\d)$`)
+var digitsToWrite = regexp.MustCompile(`: write (\d)(?:: whole numbers do not hide it)?$`)
 
 func rounded(number *big.Rat, digits int) *big.Rat {
 	short, _ := new(big.Rat).SetString(number.FloatString(digits))
@@ -43,6 +43,30 @@ func cut(runs []*big.Rat) int {
 	}
 
 	return 0
+}
+
+// Fewest gives the decimals that the least number needs by itself: none from ten up, else two, and
+// more until two figures show. They are never more than those of the runs.
+func (whole *given) fewest() int {
+	least, ten := new(big.Rat), big.NewRat(10, 1)
+
+	for _, number := range whole.numbers() {
+		size := new(big.Rat).Abs(number)
+		if size.Sign() > 0 && (least.Sign() == 0 || size.Cmp(least) < 0) {
+			least = size
+		}
+	}
+
+	if least.Sign() == 0 || least.Cmp(ten) >= 0 {
+		return 0
+	}
+
+	digits := 2
+	for least.Mul(least, big.NewRat(100, 1)); least.Cmp(ten) < 0; digits++ {
+		least.Mul(least, ten)
+	}
+
+	return min(digits, whole.places())
 }
 
 // Finer writes a result in a unit a thousand times smaller.
@@ -94,18 +118,11 @@ func judged(read *result.Result, digits int) (*result.Reading, error) {
 }
 
 // Obeyed writes the digits that a refusal asks for. Told no number, it leaves them out, and then
-// takes a smaller unit. It gives what is read then, and none where nothing is.
+// takes a unit a thousand times smaller, and one a million. It gives what is read then, and none
+// where nothing is.
 func obeyed(read *result.Result, refusal error) *result.Reading {
-	told := func() int {
-		if number := digitsToWrite.FindStringSubmatch(refusal.Error()); number != nil {
-			return int(number[1][0] - '0')
-		}
-
-		return noDigits
-	}
-
-	for _, again := range []*result.Result{read, finer(read)} {
-		if told() != noDigits {
+	for _, again := range []*result.Result{read, finer(read), finer(finer(read))} {
+		if told(refusal) != noDigits {
 			break
 		}
 
@@ -119,12 +136,21 @@ func obeyed(read *result.Result, refusal error) *result.Reading {
 		refusal = err
 	}
 
-	reading, err := judged(read, told())
+	reading, err := judged(read, told(refusal))
 	if err != nil {
 		return nil
 	}
 
 	return reading
+}
+
+// Told gives the digits that a refusal asks for, if any.
+func told(refusal error) int {
+	if number := digitsToWrite.FindStringSubmatch(refusal.Error()); number != nil {
+		return int(number[1][0] - '0')
+	}
+
+	return noDigits
 }
 
 // Words gives all that a reading says of its differences.
@@ -238,6 +264,7 @@ func (whole *given) levels(read *result.Result, reading *result.Reading, tally *
 	}
 
 	texts[0].says(own != noDigits, "none say it so")
+	texts[0].says(!astray || whole.sharp(reading, own), "%d of them give another difference", own)
 	texts[0].says(whole.Digits != nil || own <= most, "%d of them are too many", own)
 
 	return texts
@@ -269,9 +296,56 @@ func (whole *given) obeys(read *result.Result, refusal error, tally *counts) *sc
 		reading := obeyed(read, refusal)
 		text.says(reading != nil, "no way out")
 		text.says(reading == nil || !whole.wouldAny(reading, refusal), "decimals that would do")
+
+		best := whole.best(read)
+		text.says(told(refusal) == best, "other decimals than the %d that do", best)
 	}
 
 	return text
+}
+
+// Best looks for the fewest decimals that the judge takes: of those that blur nothing, if any.
+func (whole *given) best(read *result.Result) int {
+	fewest, sharp := noDigits, false
+
+	for digits := digitsMost; digits >= 0; digits-- {
+		reading, err := judged(read, digits)
+		if err != nil {
+			continue
+		}
+
+		if blurs := whole.blurs(reading, digits); !blurs || !sharp {
+			fewest, sharp = digits, !blurs
+		}
+	}
+
+	return fewest
+}
+
+// Blurs says whether what holds is told in the unit or in points, and who subtracts the two levels
+// finds another difference than the one that was measured, in as many decimals.
+func (whole *given) blurs(reading *result.Reading, digits int) bool {
+	facts := whole.facts()
+
+	for index := range reading.Verdicts {
+		found := &facts[index+1]
+		if found.why != result.Holds || strings.HasSuffix(reading.Verdicts[index].Claim, "%") {
+			continue
+		}
+
+		change, _ := found.written(digits)
+		if change.Abs(change).Cmp(rounded(found.change, digits)) != 0 {
+			return true
+		}
+	}
+
+	return false
+}
+
+// Sharp says whether the decimals that nobody asked for blur nothing, unless they are the most that
+// the levels take by themselves.
+func (whole *given) sharp(reading *result.Reading, digits int) bool {
+	return whole.Digits != nil || digits > whole.places() || !whole.blurs(reading, digits)
 }
 
 // Would says whether the levels, with as many decimals, say what is read with others: then who
@@ -285,22 +359,20 @@ func (whole *given) would(reading *result.Reading, digits int) bool {
 }
 
 // WouldAny looks for decimals that were refused and would do: those that the study asks for. Where
-// it asks for none, one more than the runs have, the last that the reading tries, and every other
-// from there where the refusal gives no number.
+// it asks for none, all from those that the least number needs by itself to one more than the runs
+// have, and every other from there where the refusal gives no number.
 func (whole *given) wouldAny(reading *result.Reading, refusal error) bool {
 	if whole.Digits != nil {
 		return whole.would(reading, *whole.Digits)
 	}
 
-	last := whole.places() + 1
-
-	most := max(digitsMost, last)
-	if digitsToWrite.MatchString(refusal.Error()) {
-		most = last
+	most := whole.places() + 1
+	if !digitsToWrite.MatchString(refusal.Error()) {
+		most = max(digitsMost, most)
 	}
 
-	for digits := last; digits <= most; digits++ {
-		if whole.would(reading, digits) {
+	for digits := whole.fewest(); digits <= most; digits++ {
+		if whole.would(reading, digits) && !whole.blurs(reading, digits) {
 			return true
 		}
 	}
@@ -324,50 +396,61 @@ func (whole *given) places() int {
 	return most
 }
 
-// Unclaimed gives the values of a trend that claims nothing: they are what is read of it.
-func (whole *given) unclaimed() []*big.Rat {
-	values := make([]*big.Rat, 0, awayMost)
+// Numbers gives all that a person would read: each level, the runs too where they are said, and the
+// values of a trend that claims nothing.
+func (whole *given) numbers() []*big.Rat {
+	numbers := make([]*big.Rat, 0, awayMost)
 
-	if whole.Claims == nil {
-		for _, one := range whole.Series {
-			values = append(values, one.values()...)
+	for _, one := range whole.groups() {
+		if len(one.runs) > 0 {
+			numbers = append(numbers, levelOf(whole.Statistic, one.runs))
+		}
+
+		if whole.Kind == "outcomes" || whole.Kind == "pairs" {
+			numbers = append(numbers, one.runs...)
 		}
 	}
 
-	return values
+	if whole.Claims == nil {
+		for _, one := range whole.Series {
+			numbers = append(numbers, one.values()...)
+		}
+	}
+
+	return numbers
 }
 
 // Hides wants each number that a person would read written as something, when it is, and the two
 // groups of an outcome apart.
 func (text *scan) hides(digits int) {
-	groups, numbers := text.groups(), text.unclaimed()
-
-	for _, one := range groups {
-		if len(one.runs) > 0 {
-			numbers = append(numbers, levelOf(text.Statistic, one.runs))
-		}
-
-		if text.Kind == "outcomes" || text.Kind == "pairs" {
-			numbers = append(numbers, one.runs...)
-		}
-	}
-
-	for _, number := range numbers {
+	for _, number := range text.numbers() {
 		text.says(number.Sign() == rounded(number, digits).Sign(), "%s is none", number)
 	}
 
-	if text.Kind == "outcomes" {
+	if groups := text.groups(); text.Kind == "outcomes" {
 		low, high := groups[0].runs[len(groups[0].runs)-1], groups[1].runs[0]
 		text.says(rounded(low, digits).Cmp(rounded(high, digits)) < 0, "two groups that touch")
 	}
 }
 
+// Reached says whether some decimals write two levels that are as far apart as the percent asks.
+func (whole *given) reached(found *fact) bool {
+	for digits := range digitsMost + 1 {
+		if _, part := found.written(digits); part != nil && !whole.missed(nil, part) {
+			return true
+		}
+	}
+
+	return false
+}
+
 // Slack gives how far under the percent of the rule the share of what holds may read: half of the
 // last decimal that the percent has, as who rounds to it reads, and of one decimal at least unless
-// the levels have the most there are. A share may fall short by as much as it is rounded.
-func (whole *given) slack(short string, digits int) *big.Rat {
+// the levels have the most there are. A share may fall short by as much as it is rounded, where no
+// decimals write two levels that reach the percent.
+func (whole *given) slack(found *fact, short string, digits int) *big.Rat {
 	half := big.NewRat(1, 2)
-	if strings.HasSuffix(short, "%") || whole.Rule.Percent == nil {
+	if whole.Rule.Percent == nil || strings.HasSuffix(short, "%") && !whole.reached(found) {
 		return half
 	}
 
@@ -411,8 +494,13 @@ func (text *scan) subtract(found *fact, short string, digits int) bool {
 	held := found.why == result.Holds
 	strays := (share || held && text.Unit == "%") && text.astray(found, part)
 
-	if held {
-		part = part.Add(part, text.slack(short, digits))
+	switch {
+	case held:
+		part = part.Add(part, text.slack(found, short, digits))
+	case text.shares(found):
+		change = nil
+	default:
+		part = nil
 	}
 
 	text.says(text.missed(change, part) != held, "%q is on the other side of the rule", short)

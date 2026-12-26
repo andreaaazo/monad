@@ -59,7 +59,8 @@ type Reading struct {
 }
 
 // Verdict is the difference of one thing from the first, or of the last values of a series from its
-// first ones. Claim is how a piece says it, and Short how a table does.
+// first ones. Claim is how a piece says it, and Short how a table does. Left is a unit too long for
+// the claim, for the sentence that follows it.
 type Verdict struct {
 	asks    *big.Rat
 	change  *big.Rat
@@ -72,6 +73,7 @@ type Verdict struct {
 	Short   string
 	Sign    string
 	Why     Why
+	left    string
 	byShare bool
 }
 
@@ -92,9 +94,7 @@ func (result *Result) Judge() (*Reading, error) {
 		return nil, result.named(err)
 	}
 
-	reading.setDigits()
-
-	if reading.hides() {
+	if !reading.setDigits() {
 		return nil, result.named(reading.hidden())
 	}
 

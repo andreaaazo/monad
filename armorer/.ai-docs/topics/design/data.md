@@ -16,6 +16,9 @@ answers the 23 findings of their second and last crit. Of it three parts are
 built: the colour of the step and the measures, in `tokens/`, and the contract of a result, in
 `results/` (`.ai-docs/code/results.md`).
 
+Its part, `.ai-docs/topics/design/data/contract.md`, has the contract of a result and what is said of
+it on each medium.
+
 ## Idea
 
 Proposition: in Monad's charts and tables, the reader can check the claim with their own
@@ -83,60 +86,6 @@ user decided on 2026-12-24, ADR 0104).
   ADR 0105 says less, the words of the token are the ones to follow.
 - Contrast: 60 pairs, none under its target. The node on the light page is at Lc 45.1
   against 45, and its ring carries it. No secondary ink on a drawing: its words are at 400.
-
-## The contract
-
-- A result is data that follows `result.schema.json`, of one of five kinds: things,
-  outcomes, pairs, trend, answers (the user signed it, ADR 0110). It names its statistic,
-  its rule and its conditions; three things at most. It holds the parts of its sentences:
-  the words of the measure and the short name of each thing (the user signed it, ADR
-  0116).
-- A condition is written in the words of the doc that says how the result was measured: the
-  disks of Monad are simulated, so a page says "in a virtual machine" and a cover "VM"
-  (ADR 0115). Its radios and its sound card are simulated in a virtual machine too, and
-  say both. The signed drawings of the Wi-Fi and of the sound leave the machine out. The two
-  tables of its memory add "with a swap disk" and "without a swap disk", "swap" and "no swap".
-- The words of a direction come from closed lists, and no comparison is typed by hand: not in a
-  phrase, a condition, a measure, a name, a unit or `each` (ADR 0118). "Worst case" passes in the
-  name of a measure; no title says "best", "worst", "highest" or "lowest".
-- A title compares once, and types no figure of its own. Of two things, it names the one that the
-  difference is of before its two words, and only the first after them; in a trend it speaks of the
-  first series claimed. The two words that the data chooses between are a pair of a closed list, the
-  one for the higher value first, and the unit says which: a time is `[longer|shorter]` or `[slower|faster]`, a rate is `[faster|slower]`, and any unit is
-  `[more|less]` (ADR 0118). An outcome, and a result of one thing, have no title that compares,
-  since nothing is compared there. Nor has a trend with no claims, as in the signed ones.
-- A title or a phrase says "time" or "wait" only where the unit is a time, and "speed" only where
-  it is a rate.
-- The levels of one comparison have the same decimals: one more than the runs, at most, when
-  who subtracts them would not find the difference that is written, or would find it on the other
-  side of what the rule asks. Past that, the result is refused by name.
-- Where the levels give a share only with a decimal, whatever decimals they take, it has one: 10,
-  11, 11 against 12, 12, 12, by the mean, is "+12.5%", from 10.67 to 12.00 with the `digits` 2 that
-  the refusal asks for, since who subtracts finds 12 and it rounds to 13. The session that the user
-  delegated added it on 2026-12-25 to what ADR 0111 decided.
-- The image of a README names each thing with its value, says of which one the difference is
-  when there are three, and says "not clear, +8%" of a
-  difference that does not hold, as a row of the table does. Its foot says the median or the
-  mean, and how many runs each thing has, where they differ too: "medians of 3 runs and of 4".
-- Where a name and its value stand on one row, on an image and on a cover, a colon parts them:
-  "Fedora 42: 38". The signed covers had none.
-- Two shares are points apart, on a canvas as on a page: "20 points less", never "20% less"
-  (ADR 0111).
-- Two systems of Monad are judged by runs apart and 10% alone: the `least` of its history is
-  between two dates (ADR 0119). So the signed state "clock", drawn "Not clear", is a loss
-  that holds: 5.14 s against 0.31.
-- One reading gives the verdict of each later thing against the first, or of the end of each series
-  claimed against its start (`holds`, `too little`, `mixed`, `one run`, `missing`), the claim, every
-  word, and what a piece must say. A piece without a name, a condition or what was measured is
-  refused, and the reading writes the whole sentence of every canvas: nobody types one (the user
-  decided, ADR 0114).
-- A cover says the order of its runs at its zero, "0, lowest first", where a run on the
-  zero leaves the room (the user decided, ADR 0114).
-- A level is the median or the mean. When no run holds it, it has a thin line of its own: on a
-  page in the colour of the step, on a canvas in structure, as every level there.
-- A difference is in per cent while it rounds under 100, from there in its unit, on every
-  medium (the user decided, ADR 0111). A miss never rounds to what the rule asks, "+9.9%", and
-  what holds never falls under it.
 
 ## Components
 
@@ -242,7 +191,31 @@ it carries the citation in its foot; some trials of the reports do not.
   claim of it, decided the same way on 2026-12-25; and the decimal of a share, "+12.5%", where one
   more decimal does not give the whole one, nor do fewer that still show two figures of each level;
   and that a difference holds as it is written where its share reads as the percent of the rule in
-  the decimals of that percent, one at least, as 12.46% for 12.5. No check asks for it.
+  the decimals of that percent, one at least, as 12.46% for 12.5; and that a result is refused,
+  "write 2", where only decimals that make another difference would say that it holds, as 1 and 2%
+  for 1.45 and 1.60%. No check asks for it.
+- **For the user, before 1.0.0:** the words of the sentence of a page. Of the 73 signed results 25
+  read otherwise now: the numbers of runs in the order of the names, "reaches" for "passes", a miss
+  as the two written levels give it, "%" on each value, the unit once. Others had no signed example.
+  And two words are new, "10% or more before rounding", only where the two written levels give less
+  than the percent of the rule, as 66.7 and 73.3 (the session `manager-sessioni-claude` decided on
+  2026-12-25, delegated by the user). Signed, new and why, whole:
+  `.ai-docs/reports/reviews/2026-12-25-result-sentence.md`, "The words for the user to confirm".
+- **For the user, before 1.0.0:** the words of the title, of the foot and of the image. A title that
+  names a thing the difference is not of is refused, one signed state among them. The foot says "2
+  runs" where another thing has no result, "medians of 3 runs and of one" where one run is too few to
+  judge, "each +2 ms" of pairs that differ by as much, "one pair" of one, and points of two shares; of
+  three things whose runs differ it says the runs of each, "medians of 3 runs, of 3 and of one". An
+  image says "not clear" before a miss, with which of three things the difference is, and the runs of
+  each where they differ. Where nothing is compared an image says of which thing, "only one run of B"
+  or "no result with B", and "one run each" or "no result" where it is so of all, where the signed one
+  said "one run" and "missing"; it names each thing as its row does, never as a sentence would; and
+  each share has its "%" in its row (the session `manager-sessioni-claude`, delegated by the user,
+  2026-12-26). A first word that is a unit takes no capital. The first two of the foot and the unit
+  were decided by the session `manager-sessioni-claude`, delegated by the user, on 2026-12-26 and
+  2026-12-25. Signed, new and why, whole:
+  `.ai-docs/reports/reviews/2026-12-26-implementation-result-piece-2.md`, "The words for the user to
+  confirm".
 - A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it
   is true, a word that compares or "most" in it included. A person does.
 - On a slide 32 of 152 values, and on a sheet 88 of 304, stand beside the run they name and

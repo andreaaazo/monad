@@ -7,6 +7,7 @@ package result
 
 import (
 	"math/big"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -14,6 +15,7 @@ const (
 	longUnit = 6
 	noBreak  = "\u00a0"
 	notClear = "Not clear"
+	onePoint = "point"
 	points   = "points"
 )
 
@@ -36,13 +38,13 @@ func (reading *Reading) say(verdict *Verdict) {
 func (reading *Reading) sayHeld(verdict *Verdict) {
 	change, digits, share := reading.figure(verdict)
 	number := verdict.Sign + written(change, digits)
-	unit := reading.Result.apart()
+	unit := reading.Result.apart(number)
 
 	switch {
 	case share:
 		verdict.Claim, verdict.Short = number+percent, number+percent
 	case utf8.RuneCountInString(unit) > longUnit:
-		verdict.Claim, verdict.Short = number, number+" "+unit
+		verdict.Claim, verdict.Short, verdict.left = number, number+" "+unit, unit
 	default:
 		verdict.Claim, verdict.Short = number+" "+unit, number+noBreak+unit
 	}
@@ -55,16 +57,33 @@ func (reading *Reading) miss(verdict *Verdict) string {
 		return written(change, digits) + percent
 	}
 
-	return written(change, digits) + noBreak + reading.Result.apart()
+	return reading.pointed(written(change, digits))
 }
 
-// Apart gives the unit of a difference: two shares are points apart.
-func (result *Result) apart() string {
-	if result.Unit == percent {
+// Pointed gives a difference with its unit.
+func (reading *Reading) pointed(text string) string {
+	return text + noBreak + reading.Result.apart(text)
+}
+
+// Apart gives the unit of a difference: two shares are points apart, or one point.
+func (result *Result) apart(number string) string {
+	switch {
+	case result.Unit != percent:
+		return result.Unit
+	case strings.TrimLeft(number, plus+minus) == "1":
+		return onePoint
+	default:
 		return points
 	}
+}
 
-	return result.Unit
+// Amount gives a value with its unit.
+func (reading *Reading) amount(text string) string {
+	if reading.Result.Unit == percent {
+		return text + percent
+	}
+
+	return text + noBreak + reading.Result.Unit
 }
 
 func (reading *Reading) written(group *Group) string {

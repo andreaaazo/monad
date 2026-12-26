@@ -287,14 +287,14 @@ func TestSchemaAndReaderAgreeOnEveryBrokenMember(t *testing.T) {
 func FuzzSchemaAndReaderAgree(f *testing.F) {
 	schema, tally := readContract(f), newCounts()
 
-	addRandomResults(f)
+	added := addRandomResults(f)
 
 	f.Fuzz(func(t *testing.T, content []byte) {
 		t.Parallel()
 		schema.agrees(t, encoded(t, randomResult(content)), tally)
 	})
 	f.Cleanup(func() {
-		tally.check(f, "refused by the schema", "a name that nobody can tell",
+		tally.check(f, added, "refused by the schema", "a name that nobody can tell",
 			"a phrase with no unit", "a pair with a run too many", "a series with a value too few",
 			"a claim of values that are not there",
 			"answers", "outcomes", "pairs", "things", "trend")
