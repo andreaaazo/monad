@@ -1,0 +1,63 @@
+import subprocess,re,sys,os
+B=os.environ["LAB"]+"/"
+D=B+"critic2/internal/result/"
+H="func (reading *Reading) hides() bool {\n"
+UNIT='slices.ContainsFunc(reading.Verdicts, func(v Verdict) bool { if v.Why != Holds { return false }; _, _, s := reading.figure(&v); return !s })'
+TY='reading.Result.Digits != nil && int(*reading.Result.Digits) == reading.digits && '
+P=[
+("R1 typed 1, holds in unit/points refused","digits.go",H,H+"\tif reading.digits == 1 && "+UNIT+" { return true }\n"),
+("R1c typed 1, holds in points refused","digits.go",H,H+"\tif reading.digits == 1 && reading.Result.Unit == percent && "+UNIT+" { return true }\n"),
+("R1d whole numbers, holds in points refused","digits.go",H,H+"\tif reading.digits == 0 && reading.Result.Unit == percent && "+UNIT+" { return true }\n"),
+("T1 typed digits that blur are refused","digits.go","		reading.digits = int(*asked)\n\n		return !reading.hides()","		reading.digits = int(*asked)\n\n		return !reading.hides() && !reading.blurs()"),
+("R1b any-digit-under-2, holds in points","digits.go",H,H+"\tif reading.digits < 2 && reading.Result.Unit == percent && "+UNIT+" { return true }\n"),
+("R2 no fewer() at all","digits.go","!reading.fewer(start)","(start >= 0)"),
+("R2b no fewer() in points","digits.go","!reading.fewer(start)","(reading.Result.Unit == percent || !reading.fewer(start))"),
+("R2c no fewer() in unit/points","digits.go","!reading.fewer(start)","("+UNIT+" || !reading.fewer(start))"),
+("R2d fewer stops one early","digits.go","for reading.digits > least {","for reading.digits > least+1 {"),
+("R2e fewer goes below least","digits.go","!reading.fewer(start)","!reading.fewer(0)"),
+("R3 pairs digits 0 refused","digits.go",H,H+"\tif reading.Result.Kind == Pairs && reading.digits == 0 { return true }\n"),
+("R4 outcomes digits 1 refused","digits.go",H,H+"\tif reading.Result.Kind == Outcomes && reading.digits == 1 { return true }\n"),
+("R5 trend digits 1 refused","digits.go",H,H+"\tif reading.Result.Kind == Trend && reading.digits == 1 { return true }\n"),
+("R7 miss digits 1 refused","digits.go",H,H+"\tif reading.digits == 1 && len(reading.Verdicts)>0 && reading.Verdicts[0].Why == TooLittle { return true }\n"),
+("R8 share digits 1 refused","digits.go",H,H+"\tif reading.digits == 1 && slices.ContainsFunc(reading.Verdicts, func(v Verdict) bool { if v.Why != Holds { return false }; _, _, s := reading.figure(&v); return s }) { return true }\n"),
+("D1 percent finest max 2 places","digits.go","return max(places(verdict.asks), oneMore)","return min(max(places(verdict.asks), oneMore), 2)"),
+("D1b rule percent printed with 2 decimals","number.go","return written(number, places(number))","return written(number, min(places(number),2))"),
+("D2 level of first 10 runs","number.go","\tif statistic == mean {\n","\tif len(runs) > 10 { runs = runs[:10] }\n\tif statistic == mean {\n"),
+("D2b count over ten wrong","page.go",'	return strconv.Itoa(number) + noBreak + noun.Many','	return strconv.Itoa(min(number,10)) + noBreak + noun.Many'),
+("D3 places at most 5","number.go","	digits, _ := number.FloatPrec()\n\n	return digits","	digits, _ := number.FloatPrec()\n\n	return min(digits, 5)"),
+("D4 amount plain space","claim.go","return text + noBreak + reading.Result.Unit","return text + \" \" + reading.Result.Unit"),
+("D4b pointed plain space","claim.go","return text + noBreak + reading.Result.apart(text)","return text + \" \" + reading.Result.apart(text)"),
+("D4c count plain space","page.go","strconv.Itoa(number) + noBreak + noun","strconv.Itoa(number) + \" \" + noun"),
+("D5 one digit more, nothing claimed","digits.go","	reading.goBack()\n\n	return true","	reading.goBack()\n	if len(reading.Verdicts) > 0 && reading.Verdicts[0].Why == OneRun { reading.digits++ }\n\n	return true"),
+("D5b one alone one digit more","digits.go","	reading.goBack()\n\n	return true","	reading.goBack()\n	if len(reading.Groups) == 1 && reading.Result.Kind == Things { reading.digits++ }\n\n	return true"),
+("D5c pairs one digit more","digits.go","	reading.goBack()\n\n	return true","	reading.goBack()\n	if reading.Result.Kind == Pairs { reading.digits++ }\n\n	return true"),
+("D5d outcomes one digit more","digits.go","	reading.goBack()\n\n	return true","	reading.goBack()\n	if reading.Result.Kind == Outcomes { reading.digits++ }\n\n	return true"),
+("D6 outcomes high end one more decimal","page.go","signed(runs[len(runs)-1], reading.digits))\n		parts","signed(runs[len(runs)-1], reading.digits+1))\n		parts"),
+("D6b pair high end one more decimal","page.go","reading.gap(runs[len(runs)-1]))","func() string { reading.digits++; defer func() { reading.digits-- }(); return reading.gap(runs[len(runs)-1]) }())"),
+("D7 short used for said","page.go","	case thing.Said != \"\":\n		return thing.Said","	case thing.Short != \"\":\n		return thing.Short"),
+("D8 most tie percent alone","ends.go","@@","@@"),
+("D1c percent printed two decimals","page.go","return inFull(verdict.asks) + percent","return written(verdict.asks, min(places(verdict.asks), 2)) + percent"),
+("D1d percent met printed two decimals","page.go","share := inFull(&rule.Percent.Rat) + percent","share := written(&rule.Percent.Rat, min(places(&rule.Percent.Rat), 2)) + percent"),
+("S1 before rounding never","page.go",'return " before rounding"','return ""'),
+("S2 before rounding always","page.go",'under(part, &reading.Result.Rule.Percent.Rat)','(part != nil || true)'),
+("S3 rounded level half down is/no","page.go","return stop","return stop"),
+("S4 equal said as miss","page.go","case verdict.change.Sign() == 0:","case verdict.change.Sign() == 0 && false:"),
+("S5 upper removed","page.go","if capital >= 0 && !strings.Contains(text[:capital], \" \") {","if capital >= 0 && len(text) < 0 {"),
+]
+only=sys.argv[1:] 
+G=B+"gt"
+for n,f,a,b in P:
+    if a in("@@","return stop") or (only and not any(n.startswith(o+" ") for o in only)): continue
+    s=open(D+f).read()
+    if s.count(a)!=1: print(n,"ANCHOR",s.count(a)); continue
+    open(D+f,"w").write(s.replace(a,b))
+    try:
+        def run(*x,env={}):
+            r=subprocess.run([G,B+"critic2","-count=1","-timeout","60s",*x],capture_output=True,text=True,env={**os.environ,**env})
+            o=r.stdout+r.stderr
+            if "build failed" in o: return "BUILD "+o[:300]
+            fs=re.findall(r"^\s+--- FAIL: (\S+)",o,re.M)
+            m=re.search(r"_test\.go:\d+: (?!\{)(?!SHA)(.*)",o)
+            return f"{'red' if r.returncode else 'GREEN'}({len(fs)}) "+((m.group(1)[:110]) if r.returncode and m else "")
+        print(n,"\n   random",[run("-run","^FuzzEveryWordIsTrue$","./results",env={"RESULTS_START":str(q)}) for q in(100000,5000000)],"\n   found",run("-run","^TestEveryWordIsTrueOfWhatWasFound$","./results"),"\n   listed",run("./internal/result"),flush=True)
+    finally: open(D+f,"w").write(s)

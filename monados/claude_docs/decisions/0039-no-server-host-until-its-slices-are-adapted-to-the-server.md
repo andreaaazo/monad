@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0039. No server host until boot, network and users are adapted to the server; its disks touch only the disks slice
 
-- Status: Accepted
+- Status: Superseded by 0117
 - Date: 2026-12-19
 - Area: `roles`
 - Decided by: user

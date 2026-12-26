@@ -1,0 +1,389 @@
+--- a/armorer/results/page_test.go
++++ b/armorer/results/page_test.go
+@@ -18,9 +18,11 @@
+ 
+ var (
+ 	endsInFigure = regexp.MustCompile(`\d$`)
+-	ofSpeeds     = regexp.MustCompile(`\b(speed|rate|throughput|bandwidth|pace)\b`)
+-	ofTimes      = regexp.MustCompile(
+-		`\b(time|wait|delay|latency|duration|seconds|minutes|hours)\b`,
++	ofSpeeds     = regexp.MustCompile(
++		`(^|[^\pL\pN-])(speed|rate|throughput|bandwidth|pace)($|[^\pL\pN-])`,
++	)
++	ofTimes = regexp.MustCompile(
++		`(^|[^\pL\pN-])(time|wait|delay|latency|duration|seconds|minutes|hours)($|[^\pL\pN-])`,
+ 	)
+ )
+ 
+@@ -53,6 +55,8 @@
+ // Page reads a sentence: its body, what its runs are, and nothing after.
+ func (text *scan) page(reading *result.Reading, tally *counts) {
+ 	tally.add(text.form(reading))
++	text.decimals()
++	text.parts(tally)
+ 
+ 	if text.Basis != "" {
+ 		text.wants(" Each " + text.Each.One + " is " + text.Basis + ".")
+@@ -97,7 +101,7 @@
+ 	value, first := text.asksPercent(), levelOf(text.Statistic, text.Things[0].values())
+ 	text.wants(" of ")
+ 
+-	level := text.number()
++	level := text.level()
+ 	text.unit()
+ 	text.says(level.is(first), "a part of another level")
+ 
+@@ -113,8 +117,26 @@
+ 	return value.Rat
+ }
+ 
++// Decimals wants those that the study asks for. Where it asks for none, they write nothing that was
++// measured as none, and where no difference is told they are as many as the least number needs, and
++// one more than those of the runs at most.
++func (text *scan) decimals() {
++	if text.digits == noDigits {
++		return
++	}
++
++	text.says(text.Digits == nil || text.digits == *text.Digits, "not the decimals asked for")
++	text.hides(text.digits)
++
++	why, own := text.facts[lead(text.facts)].why, text.Kind == "things" && text.Digits == nil
++	if own && why != result.Holds && why != result.TooLittle {
++		text.says(text.digits >= text.fewest(), "%d decimals are too few", text.digits)
++		text.says(text.digits <= text.places()+1, "%d decimals are too many", text.digits)
++	}
++}
++
+ func (text *scan) compared(claim string, place int) {
+-	if endsInFigure.MatchString(claim) {
++	if endsInFigure.MatchString(claim) && !strings.HasSuffix(claim, text.Unit) {
+ 		text.wants(text.Unit + " ")
+ 	}
+ 
+@@ -203,7 +225,7 @@
+ 	text.says(strings.HasPrefix(text.rest, "+") == (exact.Sign() > 0), "no sign of a rise")
+ 	text.takes("+")
+ 
+-	value := text.number()
++	value := text.level()
+ 	text.says(value.is(exact) && value.Sign() == exact.Sign(), "another gap")
+ 
+ 	return value
+@@ -218,6 +240,18 @@
+ 	}
+ }
+ 
++// Level reads a level, a run or a difference of a pair: all of one sentence have as many decimals.
++func (text *scan) level() shown {
++	value := text.number()
++	if text.digits == noDigits {
++		text.digits = value.digits
++	}
++
++	text.says(value.digits == text.digits, "other decimals")
++
++	return value
++}
++
+ func (text *scan) limits() {
+ 	for _, condition := range text.Conditions {
+ 		text.wants(", " + condition.Long)
+@@ -226,8 +260,7 @@
+ 
+ // Met reads the rule that a difference meets, each part of it, where no foot says it. Who subtracts
+ // the two values finds a percent met, or reads that it is before they are rounded, and never both.
+-// A
+-// least is always met by the two.
++// A least is always met by the two.
+ func (text *scan) met(from, into shown) {
+ 	between, none := ": ", levelOf(text.Statistic, text.Things[0].values()).Sign() == 0
+ 	gap := new(big.Rat).Sub(into.Rat, from.Rat)
+@@ -384,7 +417,7 @@
+ 			strconv.Itoa(len(text.Thing.Runs)) + " " + text.Each.Many + ", ")
+ 
+ 		low, high := text.span(func(exact *big.Rat) shown {
+-			value := text.number()
++			value := text.level()
+ 			text.says(value.is(exact), "other ends")
+ 
+ 			return value
+@@ -399,6 +432,27 @@
+ 	text.wants(". Nothing lies between.")
+ }
+ 
++// Parts counts what a sentence tells beside its form, so that the generator keeps on reaching it.
++func (text *scan) parts(tally *counts) {
++	for name, told := range map[string]bool{
++		"a basis":              strings.HasSuffix(text.Basis, " moves"),
++		"a condition":          len(text.Conditions) > 0,
++		"a least":              text.Kind == "things" && text.Rule.Least != nil,
++		"a rule not apart":     text.Kind == "things" && !text.Rule.Apart,
++		"decimals asked for":   text.Digits != nil,
++		"a typed name":         strings.Contains(text.whole, "`"),
++		"a percent of a level": strings.Contains(text.whole, "% of "),
++		"in points":            text.Unit == "%",
++		"two equal levels":     strings.Contains(text.whole, "s are equal"),
++		"before rounding":      strings.Contains(text.whole, " before rounding"),
++		"a capital kept":       strings.HasPrefix(text.whole, "eMMC"),
++	} {
++		if told {
++			tally.add(name)
++		}
++	}
++}
++
+ func (text *scan) pair() {
+ 	gaps := text.groups()[0].runs
+ 
+@@ -488,14 +542,13 @@
+ 		thing := text.Things[place]
+ 		text.wants(between)
+ 
+-		value := text.number()
++		value := text.level()
+ 		if between == "" || text.Unit == "%" {
+ 			text.unit()
+ 		}
+ 
+ 		text.wants(" with " + thing.said())
+ 		text.says(value.is(levelOf(text.Statistic, thing.values())), "no level of %q", thing.Name)
+-		text.says(len(values) == 0 || values[0].digits == value.digits, "other decimals")
+ 
+ 		between, values = ", ", append(values, value)
+ 	}
+--- a/armorer/results/random_test.go
++++ b/armorer/results/random_test.go
+@@ -197,20 +197,19 @@
+ 	return some
+ }
+ 
++func (from *choices) each() members {
++	if from.rarely() {
++		return members{"one": "pass", "many": "passes"}
++	}
++
++	return members{"one": "run", "many": from.word("runs", "runs", "results")}
++}
++
+ // Eighths gives two things whose means of three runs stand an eighth of the first apart: their
+ // share ends at a half, which levels that never end give only with a decimal.
+ func (from *choices) eighths(named []members) {
+-	eighth, digits := 3+from.below(40), from.below(3)
+-
+-	for index, sum := range []int{8 * eighth, []int{7, 9}[from.below(2)] * eighth} {
+-		runs := make([]any, 0, 3)
+-		for more := range 3 {
+-			runs = append(runs, numberOf(float64((sum+more)/3)*math.Pow10(-digits), digits))
+-		}
+-
+-		delete(named[index], "missing")
+-		named[index]["runs"] = runs
+-	}
++	eighth := 3 + from.below(40)
++	from.sums(named, 8*eighth, []int{7, 9}[from.below(2)]*eighth)
+ }
+ 
+ func (from *choices) factor() float64 {
+@@ -239,6 +238,20 @@
+ 	)
+ }
+ 
++// Means gives, now and then, two means that no few decimals write as they are.
++func (from *choices) means(whole members, named []members) {
++	switch from.below(16) {
++	case 13, 14:
++		whole["statistic"] = "mean"
++		from.eighths(named)
++	case 15:
++		whole["statistic"] = "mean"
++		whole["rule"] = members{"apart": true, "percent": numberOf(10, 0)}
++		from.thirds(named)
++	default:
++	}
++}
++
+ func (from *choices) moves(whole members) {
+ 	size, digits, count := from.level(), from.below(4), 1+from.below(5)
+ 	named := from.names(2)
+@@ -366,10 +379,9 @@
+ 	}
+ 
+ 	unit := from.unit()
+-	whole["unit"], whole["phrase"] = unit, from.word("in", "in", "in", "eMMC, in", "état, in")+
+-		" the "+from.noun(unit)+" to read a file"
+-	noun := from.word("run", "run", "run", "result")
+-	whole["each"] = members{"one": noun, "many": noun + "s"}
++	place := from.word("in", "in", "in", "eMMC, in", "in eMMC, in", "état, in")
++	whole["unit"], whole["phrase"] = unit, place+" the "+from.noun(unit)+" to read a file"
++	whole["each"] = from.each()
+ 
+ 	if from.rarely() {
+ 		whole["basis"] = "the median of 3 moves"
+@@ -405,8 +417,8 @@
+ 	rule = members{"apart": from.below(4) != 3}
+ 
+ 	if from.below(4) != 3 {
+-		share = from.size(10, 10, 5, 2.3, 12.5, 100, 150, 0.25)
+-		rule["percent"] = numberOf(share, 2)
++		share = from.size(10, 10, 5, 2.3, 12.345, 100, 150, 0.25)
++		rule["percent"] = numberOf(share, 3)
+ 	}
+ 
+ 	if from.below(4) == 3 {
+@@ -446,6 +458,20 @@
+ 	}
+ }
+ 
++func (from *choices) sums(named []members, sums ...int) {
++	digits := from.below(3)
++
++	for index, sum := range sums {
++		runs := make([]any, 0, 3)
++		for more := range 3 {
++			runs = append(runs, numberOf(float64((sum+more)/3)*math.Pow10(-digits), digits))
++		}
++
++		delete(named[index], "missing")
++		named[index]["runs"] = runs
++	}
++}
++
+ func (from *choices) thing(one [3]string) members {
+ 	thing := members{"name": one[0]}
+ 
+@@ -464,7 +490,7 @@
+ 
+ func (from *choices) things(whole members, unit string) {
+ 	named := from.names([]int{2, 2, 2, 2, 3, 3, 1}[from.below(7)])
+-	first, digits, count := from.level(), from.below(6), []int{3, 3, 3, 2, 4, 1, 10}[from.below(7)]
++	first, digits, count := from.level(), from.below(6), []int{3, 3, 3, 2, 4, 1, 12}[from.below(7)]
+ 	size := first
+ 	rule, share := from.rule(first)
+ 
+@@ -475,7 +501,7 @@
+ 		}
+ 
+ 		if from.rarely() {
+-			thing["missing"] = "it stopped"
++			thing["missing"] = from.word("it stopped", "the disk was full")
+ 		} else {
+ 			thing["runs"] = from.runs(size, digits, many, awayMost)
+ 		}
+@@ -486,9 +512,8 @@
+ 	whole["statistic"] = from.word("median", "median", "mean")
+ 	whole["rule"], whole["things"] = rule, named
+ 
+-	if from.below(8) == 7 && len(named) > 1 {
+-		whole["statistic"] = "mean"
+-		from.eighths(named)
++	if len(named) > 1 {
++		from.means(whole, named)
+ 	}
+ 
+ 	if from.below(4) != 0 {
+@@ -496,6 +521,13 @@
+ 	}
+ }
+ 
++// Thirds gives two means exactly ten per cent apart, which no decimals write as far apart: 66.7 and
++// 73.3.
++func (from *choices) thirds(named []members) {
++	times := 1 + 3*from.below(4)
++	from.sums(named, 200*times, 220*times)
++}
++
+ // Title chooses between two words, now and then twice, or beside a word that compares.
+ func (from *choices) title() members {
+ 	pair := from.opposites()
+--- a/armorer/results/scan_test.go
++++ b/armorer/results/scan_test.go
+@@ -25,7 +25,9 @@
+ 		rest  string
+ 		fault string
+ 		facts []fact
+-		alone bool
++
++		digits int
++		alone  bool
+ 	}
+ 	shown struct {
+ 		*big.Rat
+@@ -58,7 +60,7 @@
+ }
+ 
+ func (whole *given) reads(facts []fact, text string) *scan {
+-	return &scan{given: whole, facts: facts, whole: text, rest: text}
++	return &scan{given: whole, facts: facts, whole: text, rest: text, digits: noDigits}
+ }
+ 
+ func (value shown) half() *big.Rat {
+--- a/armorer/results/truth_test.go
++++ b/armorer/results/truth_test.go
+@@ -86,12 +86,39 @@
+ 
+ func seen() []string {
+ 	return []string{
+-		"refused", "answers", "outcomes", "pairs", "things", "trend",
+-		"digits refused", "groups refused", "most refused", "a share with a decimal",
+-		string(result.Holds), string(result.Mixed), string(result.TooLittle),
+-		string(result.OneRun), string(result.Missing),
+-		"a difference", "a kind with no sentence", "no phrase", "nothing claimed",
+-		"nothing compared", "one alone", "one pair or more", "two groups",
++		"refused",
++		"answers",
++		"outcomes",
++		"pairs",
++		"things",
++		"trend",
++		"digits refused",
++		"groups refused",
++		"most refused",
++		"a share with a decimal",
++		string(result.Holds),
++		string(result.Mixed),
++		string(result.TooLittle),
++		string(result.OneRun),
++		string(result.Missing),
++		"a difference",
++		"a kind with no sentence",
++		"no phrase",
++		"nothing claimed",
++		"nothing compared",
++		"one alone",
++		"one pair or more",
++		"two groups",
++		"a basis",
++		"a condition",
++		"a least",
++		"a rule not apart",
++		"decimals asked for",
++		"a typed name",
++		"a percent of a level", "in points",
++		"two equal levels",
++		"before rounding",
++		"a capital kept",
+ 	}
+ }
+ 
+--- a/armorer/results/testdata/found.jsonl
++++ b/armorer/results/testdata/found.jsonl
+@@ -87,3 +87,7 @@
+ {"name": "points a seventh of one apart, between means of whole ones, with 1 decimals typed", "result": {"kind": "things", "measure": "CPU", "unit": "%", "phrase": "of the part to read a file", "each": {"one": "run", "many": "runs"}, "conditions": [], "statistic": "mean", "rule": {"apart": false, "percent": 10}, "things": [{"name": "ext4", "runs": [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]}, {"name": "monados", "runs": [1, 1, 2, 2, 2]}], "digits": 1}}
+ {"name": "points a seventh of one apart, between means of whole ones, with 2 decimals typed", "result": {"kind": "things", "measure": "CPU", "unit": "%", "phrase": "of the part to read a file", "each": {"one": "run", "many": "runs"}, "conditions": [], "statistic": "mean", "rule": {"apart": false, "percent": 10}, "things": [{"name": "ext4", "runs": [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]}, {"name": "monados", "runs": [1, 1, 2, 2, 2]}], "digits": 2}}
+ {"name": "points that fall by a sixth of one, with 0 decimals typed", "result": {"kind": "things", "measure": "CPU", "unit": "%", "phrase": "of the part to read a file", "each": {"one": "run", "many": "runs"}, "conditions": [], "statistic": "median", "rule": {"apart": true, "least": 0.031, "percent": 2.3}, "digits": 0, "things": [{"name": "Fedora 43", "short": "Fedora", "runs": [0.31, 0.29, 0.31]}, {"name": "monados", "runs": [0.15, 0.15, 0.15]}]}}
++{"name": "a unit that ends in a digit", "result": {"better": "less", "conditions": [], "each": {"many": "runs", "one": "run"}, "kind": "things", "measure": "m", "phrase": "in the load", "rule": {"apart": true, "percent": 10}, "statistic": "median", "unit": "m2", "things": [{"name": "one", "runs": [1, 1]}, {"name": "two", "runs": [3, 3]}]}}
++{"name": "a word that a hyphen joins to a time", "result": {"better": "more", "conditions": [], "each": {"many": "runs", "one": "run"}, "kind": "things", "measure": "m", "phrase": "in the real-time load", "rule": {"apart": true, "percent": 10}, "statistic": "median", "unit": "MiB/s", "things": [{"name": "one", "runs": [10, 10]}, {"name": "two", "runs": [12, 12]}]}}
++{"name": "a word that a hyphen joins to a speed", "result": {"better": "less", "conditions": [], "each": {"many": "runs", "one": "run"}, "kind": "things", "measure": "m", "phrase": "in the frame-rate test", "rule": {"apart": true, "percent": 10}, "statistic": "median", "unit": "ms", "things": [{"name": "one", "runs": [10, 10]}, {"name": "two", "runs": [12, 12]}]}}
++{"name": "points, and more decimals would only hide them", "result": {"better": "less", "conditions": [], "each": {"many": "runs", "one": "run"}, "kind": "things", "measure": "m", "phrase": "in the load", "rule": {"apart": false, "percent": 7.25}, "statistic": "mean", "unit": "%", "things": [{"name": "one", "runs": [12.1,12.1,12.2,11.8,12.0,12.0,12.0,11.9,11.9,11.9,11.9,12.1,11.9,12.0,12.0,12.0,12.1,12.1,12.1,12.1,11.9,11.9,12.1,12.2,12.1]}, {"name": "two", "runs": [13.0,12.8,13.0,13.0,12.8,12.8,12.8,12.9,12.7,13.0,12.8,12.7,12.8,12.9,13.0,13.1,12.7,12.9,12.9,12.9,13.0,13.0,13.0,12.9,12.8]}]}}
+--- a/armorer/internal/result/testdata/sentences.jsonl
++++ b/armorer/internal/result/testdata/sentences.jsonl
+@@ -77,3 +77,8 @@
+ {"name": "one run, of a unit whose capital comes after a letter of two bytes", "of": "wait", "runs": "5|10", "more": {"phrase": "µW drawn at rest"}, "says": {"page": "µW drawn at rest: 10 ms with two, 5 with one. One run of each, so nothing is claimed."}}
+ {"name": "one run, of a name whose capital comes after its first letters", "of": "wait", "runs": "5|10", "more": {"phrase": "openSUSE at rest"}, "says": {"page": "openSUSE at rest: 10 ms with two, 5 with one. One run of each, so nothing is claimed."}}
+ {"name": "pairs that differ by as much on both sides", "of": "outcomes", "runs": "5,6,7|3,6,9", "more": {"kind": "pairs", "statistic": "median", "conditions": []}, "says": {"page": "While moving, two less one: 0 ms, the median of 3 pairs, from −2 to +2."}}
++{"name": "mixed, by levels that are none without decimals", "of": "wait", "runs": "0.06,0.07,0.09|0.05,0.08,0.09", "says": {"page": "in the load: 0.08 ms with two, 0.07 with one. Medians of 3 runs each. It does not hold: the runs mix."}}
++{"name": "mixed, of passes", "of": "wait", "runs": "1,5,9|6,7,8", "more": {"each": {"one": "pass", "many": "passes"}}, "says": {"page": "in the load: 7 ms with two, 5 with one. Medians of 3 passes each. It does not hold: the passes mix."}}
++{"name": "mixed, of more runs than ten", "of": "wait", "runs": "1,2,3,4,5,6,7,8,9,10,11,12|1,2,3,4,5,6,7,8,9,10,11,12", "says": {"page": "in the load: 6.5 ms with two, 6.5 with one. Medians of 12 runs each. It does not hold: the runs mix."}}
++{"name": "holds, by a percent of three decimals", "of": "wait", "runs": "10,10|12,12", "more": {"rule": {"apart": true, "percent": 12.345}}, "says": {"alone": "in the load: 12 ms with two, 10 with one. Medians of 2 runs each. It holds: no run of one reaches a run of the other, and the difference is 12.345% or more."}}
++{"name": "too little, by a percent of three decimals", "of": "wait", "runs": "10,10|11,11", "more": {"rule": {"apart": true, "percent": 12.345}}, "says": {"page": "in the load: 11 ms with two, 10 with one. Medians of 2 runs each. It does not hold: 10%, and the rule asks 12.345%."}}

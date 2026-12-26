@@ -1,0 +1,841 @@
+828 faults
+trial, the runs of the other are always runs: TestReadingSaysWhatIsListed
+trial, a miss in points is not held to what was measured: TestReadingSaysWhatIsListed
+trial, the levels go down to none: TestReadingSaysWhatIsListed
+trial, a capital is one byte: TestReadingSaysWhatIsListed
+trial, the unit that left the first claim opens every sentence: TestReadingSaysWhatIsListed
+trial, the percent is asked before the least: TestReadingSaysWhatIsListed
+trial, the numbers of runs go the other way round: TestReadingSaysWhatIsListed
+trial, three things of 1, 1 and 3 runs have one each: TestReadingSaysWhatIsListed
+trial, the difference of a pair of shares is a share: TestReadingSaysWhatIsListed
+internal/result/claim.go:18: without onePoint = "point": does not build
+internal/result/claim.go:41: without unit := reading.Result.apart(number): does not build
+internal/result/claim.go:47: without verdict.Claim, verdict.Short, verdict.left = number, number+: TestReadingSaysWhatIsListed
+internal/result/claim.go:60: without return reading.pointed(written(change, digits)): does not build
+internal/result/claim.go:65: without return text + noBreak + reading.Result.apart(text): does not build
+internal/result/claim.go:71: without case result.Unit != percent:: does not build
+internal/result/claim.go:72: without return result.Unit: does not build
+internal/result/claim.go:73: without case strings.TrimLeft(number, plus+minus) == "1":: does not build
+internal/result/claim.go:74: without return onePoint: does not build
+internal/result/claim.go:75: without default:: does not build
+internal/result/claim.go:83: without return text + percent: TestReadingSaysWhatIsListed
+internal/result/claim.go:86: without return text + noBreak + reading.Result.Unit: does not build
+internal/result/claim.go:18: "point" with zz: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: " " with zz: TestReadingSaysWhatIsListed
+internal/result/claim.go:71: case result.Unit != percent: false: TestReadingSaysWhatIsListed
+internal/result/claim.go:71: != is ==: TestReadingSaysWhatIsListed
+internal/result/claim.go:73: case strings.TrimLeft(number, plus+minus) == "1": false: TestReadingSaysWhatIsListed
+internal/result/claim.go:73: == is !=: TestReadingSaysWhatIsListed
+internal/result/claim.go:73: "1" with zz: TestReadingSaysWhatIsListed
+internal/result/claim.go:82: if reading.Result.Unit == percent: false: TestReadingSaysWhatIsListed
+internal/result/claim.go:82: if reading.Result.Unit == percent: true: TestReadingSaysWhatIsListed
+internal/result/claim.go:82: == is !=: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: Claim is Short, at 1173: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: Short is Claim, at 1188: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: Short is Long, at 1188: does not build
+internal/result/claim.go:47: + is -, at 1224: does not build
+internal/result/claim.go:47: " " is noBreak, at 1225: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: + is -, at 1228: does not build
+internal/result/claim.go:60: pointed is amount, at 1586: TestReadingSaysWhatIsListed
+internal/result/claim.go:60: change is from, at 1602: does not build
+internal/result/claim.go:60: change is part, at 1602: does not build
+internal/result/claim.go:64: pointed is amount, at 1691: does not build
+internal/result/claim.go:65: + is -, at 1734: does not build
+internal/result/claim.go:65: noBreak is " ", at 1736: TestReadingSaysWhatIsListed
+internal/result/claim.go:65: + is -, at 1744: does not build
+internal/result/claim.go:71: percent is points, at 1943: TestReadingSaysWhatIsListed
+internal/result/claim.go:73: plus is minus, at 2004: TestReadingSaysWhatIsListed
+internal/result/claim.go:73: + is -, at 2008: does not build
+internal/result/claim.go:73: minus is plus, at 2009: MISSED
+internal/result/claim.go:81: amount is pointed, at 2137: does not build
+internal/result/claim.go:82: percent is points, at 2193: TestReadingSaysWhatIsListed
+internal/result/claim.go:83: + is -, at 2217: does not build
+internal/result/claim.go:83: percent is points, at 2219: TestReadingSaysWhatIsListed
+internal/result/claim.go:86: + is -, at 2244: does not build
+internal/result/claim.go:86: noBreak is " ", at 2246: TestReadingSaysWhatIsListed
+internal/result/claim.go:86: + is -, at 2254: does not build
+internal/result/digits.go:41: without gap, reached := reading.shown(verdict): does not build
+internal/result/digits.go:44: without reached = rounded(reached, reading.finest(verdict)): TestReadingSaysWhatIsListed
+internal/result/digits.go:47: without missed := verdict.misses(gap, reached): does not build
+internal/result/digits.go:52: without return reading.gives(verdict): does not build
+internal/result/digits.go:58: without change, digits, share := reading.figure(verdict): does not build
+internal/result/digits.go:59: without gap, part := reading.shown(verdict): does not build
+internal/result/digits.go:62: without case share:: does not build
+internal/result/digits.go:63: without return alike(part, change, digits): does not build
+internal/result/digits.go:64: without case verdict.Why == TooLittle:: TestReadingSaysWhatIsListed
+internal/result/digits.go:65: without return alike(gap, verdict.change, shortest(verdict.change, v: does not build
+internal/result/digits.go:66: without default:: does not build
+internal/result/digits.go:67: without return true: does not build
+internal/result/digits.go:174: without start := digitsOf(levels, runs): does not build
+internal/result/digits.go:175: without reading.digits = start: TestReadingSaysWhatIsListed
+internal/result/digits.go:241: without case verdict.Why == Holds:: does not build
+internal/result/digits.go:242: without return under(gap, verdict.least) || under(part, verdict.asks: does not build
+internal/result/digits.go:243: without case verdict.byShare:: TestReadingSaysWhatIsListed
+internal/result/digits.go:244: without return under(part, verdict.asks): does not build
+internal/result/digits.go:245: without default:: does not build
+internal/result/digits.go:246: without return under(gap, verdict.least): does not build
+internal/result/digits.go:264: without return !alike(part, verdict.part, shortest(verdict.part, ver: does not build
+internal/result/digits.go:265: without verdict.Why == Holds && under(part, verdict.asks): does not build
+internal/result/digits.go:43: if verdict.Why == Holds && verdict.asks != nil && reached != ni: false: TestReadingSaysWhatIsListed
+internal/result/digits.go:43: if verdict.Why == Holds && verdict.asks != nil && reached != ni: true: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:43: == is !=: TestReadingSaysWhatIsListed
+internal/result/digits.go:43: && is ||: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:43: != is ==: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:43: && is ||: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:43: != is ==: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:64: case verdict.Why == TooLittle: false: TestReadingSaysWhatIsListed
+internal/result/digits.go:64: == is !=: never ends
+internal/result/digits.go:241: case verdict.Why == Holds: false: TestReadingSaysWhatIsListed
+internal/result/digits.go:241: == is !=: TestReadingSaysWhatIsListed
+internal/result/digits.go:242: || is &&: TestReadingSaysWhatIsListed
+internal/result/digits.go:264: ! left out: TestReadingSaysWhatIsListed
+internal/result/digits.go:264: || is &&: TestReadingSaysWhatIsListed
+internal/result/digits.go:265: == is !=: TestReadingSaysWhatIsListed
+internal/result/digits.go:265: && is ||: TestReadingSaysWhatIsListed
+internal/result/digits.go:43: Holds is TooLittle, at 1239: TestReadingSaysWhatIsListed
+internal/result/digits.go:43: Holds is Missing, at 1239: TestReadingSaysWhatIsListed
+internal/result/digits.go:43: asks is needs, at 1256: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:58: change is from, at 1777: does not build
+internal/result/digits.go:58: change is part, at 1777: does not build
+internal/result/digits.go:59: part is change, at 1832: does not build
+internal/result/digits.go:63: part is change, at 1902: does not build
+internal/result/digits.go:63: change is from, at 1908: does not build
+internal/result/digits.go:63: change is part, at 1908: does not build
+internal/result/digits.go:64: TooLittle is Holds, at 1945: never ends
+internal/result/digits.go:64: TooLittle is Mixed, at 1945: TestReadingSaysWhatIsListed
+internal/result/digits.go:65: change is from, at 1984: TestReadingSaysWhatIsListed
+internal/result/digits.go:65: change is part, at 1984: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:65: change is from, at 2009: TestReadingSaysWhatIsListed
+internal/result/digits.go:65: change is part, at 2009: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:65: needs is asks, at 2025: TestReadingSaysWhatIsListed
+internal/result/digits.go:174: levels is runs, at 5548: does not build
+internal/result/digits.go:174: runs is levels, at 5556: TestReadingSaysWhatIsListed
+internal/result/digits.go:239: part is change, at 7481: does not build
+internal/result/digits.go:241: Holds is TooLittle, at 7534: TestReadingSaysWhatIsListed
+internal/result/digits.go:241: Holds is Missing, at 7534: TestReadingSaysWhatIsListed
+internal/result/digits.go:242: part is change, at 7585: does not build
+internal/result/digits.go:242: asks is needs, at 7599: TestReadingSaysWhatIsListed
+internal/result/digits.go:244: part is change, at 7643: does not build
+internal/result/digits.go:244: asks is needs, at 7657: TestReadingSaysWhatIsListed
+internal/result/digits.go:264: part is change, at 8369: does not build
+internal/result/digits.go:264: part is change, at 8383: TestReadingSaysWhatIsListed
+internal/result/digits.go:264: part is change, at 8406: TestReadingSaysWhatIsListed
+internal/result/digits.go:264: asks is needs, at 8420: TestReadingSaysWhatIsListed
+internal/result/digits.go:265: Holds is TooLittle, at 8448: TestReadingSaysWhatIsListed
+internal/result/digits.go:265: Holds is Missing, at 8448: TestReadingSaysWhatIsListed
+internal/result/digits.go:265: part is change, at 8463: does not build
+internal/result/digits.go:265: asks is needs, at 8477: TestReadingSaysWhatIsListed
+internal/result/judge.go:76: without left    string: does not build
+internal/result/number.go:48: without return written(number, places(number)): does not build
+internal/result/page.go:19: without var (: does not build
+internal/result/page.go:20: without ErrPhrase   = errors.New("result: no phrase for a sentence"): does not build
+internal/result/page.go:21: without ErrSentence = errors.New("result: a kind that no sentence is: does not build
+internal/result/page.go:24: without const (: does not build
+internal/result/page.go:25: without andThen   = ", and ": does not build
+internal/result/page.go:26: without itHolds   = "It holds": does not build
+internal/result/page.go:27: without stop      = ". ": does not build
+internal/result/page.go:28: without twoThings = 2: does not build
+internal/result/page.go:29: without with      = " with ": does not build
+internal/result/page.go:35: without return reading.sentenceWith(func() string { return itHolds +: does not build
+internal/result/page.go:42: without return itHolds + ": " + strings.Join(reading.rules(), andThe: does not build
+internal/result/page.go:48: without one, names := reading.Result.Each.One, make([]string, 0, len: does not build
+internal/result/page.go:52: without names = append(names, " of "+reading.Groups[index].Thing.say: TestReadingSaysWhatIsListed
+internal/result/page.go:57: without return "One " + one + " of each", true: TestReadingSaysWhatIsListed
+internal/result/page.go:60: without return "Only one " + one + strings.Join(names, " and"), fals: does not build
+internal/result/page.go:67: without case !verdict.byShare:: does not build
+internal/result/page.go:68: without return reading.pointed(inFull(verdict.needs)): does not build
+internal/result/page.go:69: without case strings.HasSuffix(miss, percent):: TestReadingSaysWhatIsListed
+internal/result/page.go:70: without return inFull(verdict.asks) + percent: does not build
+internal/result/page.go:71: without default:: does not build
+internal/result/page.go:72: without return reading.asksPart(): does not build
+internal/result/page.go:78: without return inFull(&reading.Result.Rule.Percent.Rat) + percent + : does not build
+internal/result/page.go:79: without reading.amount(reading.written(&reading.Groups[0])): does not build
+internal/result/page.go:85: without return plus + written(number, reading.digits): TestReadingSaysWhatIsListed
+internal/result/page.go:88: without return signed(number, reading.digits): does not build
+internal/result/page.go:93: without const fails = "It does not hold: ": does not build
+internal/result/page.go:96: without case Mixed:: does not build
+internal/result/page.go:97: without return fails + "the " + reading.Result.Each.Many + " mix.": does not build
+internal/result/page.go:98: without case TooLittle:: TestReadingSaysWhatIsListed
+internal/result/page.go:100: without return fails + "the two " + reading.Result.Statistic + "s ar: TestReadingSaysWhatIsListed
+internal/result/page.go:103: without miss := reading.miss(verdict): does not build
+internal/result/page.go:105: without return fails + miss + ", and the rule asks " + reading.asks(: does not build
+internal/result/page.go:106: without case Holds, Missing, OneRun:: TestReadingSaysWhatIsListed
+internal/result/page.go:107: without return held(): does not build
+internal/result/page.go:108: without default:: does not build
+internal/result/page.go:109: without return "": does not build
+internal/result/page.go:116: without rule, one, rules := reading.Result.Rule, reading.Result.Each: does not build
+internal/result/page.go:119: without rules = append(rules, "no "+one+" of one reaches a "+one+" o: does not build
+internal/result/page.go:123: without share := inFull(&rule.Percent.Rat) + percent: does not build
+internal/result/page.go:125: without share = reading.asksPart(): TestReadingSaysWhatIsListed
+internal/result/page.go:128: without rules = append(rules, "the difference is "+share+" or more"): does not build
+internal/result/page.go:132: without rules = append(rules,: does not build
+internal/result/page.go:133: without "the difference is "+reading.pointed(inFull(&rule.Least.Rat): does not build
+internal/result/page.go:136: without return rules: does not build
+internal/result/page.go:140: without result, verdict := reading.Result, &reading.Verdicts[reading: does not build
+internal/result/page.go:141: without first, second := &reading.Groups[0], &reading.Groups[reading: does not build
+internal/result/page.go:142: without start := result.Phrase: does not build
+internal/result/page.go:145: without start = verdict.left + " " + start: TestReadingSaysWhatIsListed
+internal/result/page.go:148: without return start + ": " + reading.values(second, first) + result: does not build
+internal/result/page.go:149: without upper(result.taken(len(second.Runs), len(first.Runs))) + sto: TestReadingSaysWhatIsListed
+internal/result/page.go:150: without reading.reason(verdict, held): does not build
+internal/result/page.go:154: without phrase := upper(reading.Result.Phrase): does not build
+internal/result/page.go:155: without there, gone := make([]*Group, 0), make([]string, 0): does not build
+internal/result/page.go:158: without group := &reading.Groups[index]: does not build
+internal/result/page.go:160: without there = append(there, group): TestReadingSaysWhatIsListed
+internal/result/page.go:162: without continue: TestReadingSaysWhatIsListed
+internal/result/page.go:165: without gone = append(gone, " result with "+group.Thing.says()+": "+: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:169: without return phrase + reading.Result.on() + ": no" + gone[0] + ".": TestReadingSaysWhatIsListed
+internal/result/page.go:172: without said := phrase + ": no result" + reading.Result.on(): does not build
+internal/result/page.go:174: without said = phrase + ": " + reading.values(there...) + reading.Re: TestReadingSaysWhatIsListed
+internal/result/page.go:177: without return said + stop + "No" + strings.Join(gone, stop+"No") + : does not build
+internal/result/page.go:181: without result, group := reading.Result, &reading.Groups[0]: does not build
+internal/result/page.go:182: without count := result.Each.counted(len(group.Runs)): does not build
+internal/result/page.go:185: without count = result.Statistic + " of " + count: TestReadingSaysWhatIsListed
+internal/result/page.go:188: without return upper(result.Phrase) + ": " + reading.values(group) +: does not build
+internal/result/page.go:189: without upper(count) + ".": does not build
+internal/result/page.go:193: without result, groups := reading.Result, make([]*Group, 0, len(read: does not build
+internal/result/page.go:195: without groups = append(groups, &reading.Groups[index]): does not build
+internal/result/page.go:199: without slices.Reverse(groups): TestReadingSaysWhatIsListed
+internal/result/page.go:202: without said := upper(result.Phrase) + ": " + reading.values(groups.: does not build
+internal/result/page.go:204: without alone, each := reading.alone(): does not build
+internal/result/page.go:206: without return said: TestReadingSaysWhatIsListed
+internal/result/page.go:209: without return said + " " + alone + ", so nothing is claimed.": does not build
+internal/result/page.go:213: without result, parts := reading.Result, make([]string, 0, len(readi: does not build
+internal/result/page.go:216: without runs := reading.Groups[index].Runs: does not build
+internal/result/page.go:217: without parts = append(parts, strconv.Itoa(len(runs))+" of "+strconv: does not build
+internal/result/page.go:218: without " "+result.Each.Many+", from "+signed(runs[0], reading.digit: TestReadingSaysWhatIsListed
+internal/result/page.go:219: without reading.amount(signed(runs[len(runs)-1], reading.digits))): does not build
+internal/result/page.go:222: without return upper(result.Phrase) + with + result.Thing.says() + ": does not build
+internal/result/page.go:223: without strings.Join(parts, andThen) + result.on() + ". Nothing lies: does not build
+internal/result/page.go:227: without result, group := reading.Result, &reading.Groups[0]: does not build
+internal/result/page.go:228: without runs := sorted(group.Runs): does not build
+internal/result/page.go:230: without count := "one pair": does not build
+internal/result/page.go:232: without count = "the " + result.Statistic + " of " + strconv.Itoa(le: does not build
+internal/result/page.go:233: without string(Pairs) + ", from " + reading.gap(runs[0]) + " to " +: TestReadingSaysWhatIsListed
+internal/result/page.go:234: without reading.gap(runs[len(runs)-1]): does not build
+internal/result/page.go:237: without return upper(result.Phrase) + comma + result.Things[1].says(: does not build
+internal/result/page.go:238: without result.Things[0].says() + ": " + reading.pointed(reading.gap: does not build
+internal/result/page.go:239: without result.on() + ".": does not build
+internal/result/page.go:243: without result := reading.Result: does not build
+internal/result/page.go:245: without err := result.checkSentence(): does not build
+internal/result/page.go:247: without return "", result.named(err): TestReadingSaysWhatIsListed, panics
+internal/result/page.go:250: without var sentence string: does not build
+internal/result/page.go:253: without case result.Kind == Outcomes:: does not build
+internal/result/page.go:254: without sentence = reading.sayOutcomes(): TestReadingSaysWhatIsListed
+internal/result/page.go:255: without case result.Kind == Pairs:: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:256: without sentence = reading.sayPairs(): TestReadingSaysWhatIsListed
+internal/result/page.go:257: without case reading.uncompared():: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:258: without sentence = reading.sayMissing(): TestReadingSaysWhatIsListed
+internal/result/page.go:259: without case reading.Lead == noVerdict:: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:260: without sentence = reading.sayOne(): TestReadingSaysWhatIsListed
+internal/result/page.go:261: without case reading.Verdicts[reading.Lead].Why == OneRun:: TestReadingSaysWhatIsListed
+internal/result/page.go:262: without sentence = reading.sayOneRun(): TestReadingSaysWhatIsListed
+internal/result/page.go:263: without default:: TestReadingSaysWhatIsListed
+internal/result/page.go:264: without sentence = reading.sayDifference(held): TestReadingSaysWhatIsListed
+internal/result/page.go:267: without return sentence + result.based(), nil: does not build
+internal/result/page.go:272: without judged := reading.Lead != noVerdict &&: does not build
+internal/result/page.go:273: without !slices.Contains([]Why{Missing, OneRun}, reading.Verdicts[re: does not build
+internal/result/page.go:276: without return len(group.Runs) == 0: does not build
+internal/result/page.go:283: without values := make([]string, 0, len(groups)): does not build
+internal/result/page.go:286: without value := reading.written(group): does not build
+internal/result/page.go:288: without value = reading.amount(value): TestReadingSaysWhatIsListed
+internal/result/page.go:291: without values = append(values, value+with+group.Thing.says()): TestReadingSaysWhatIsListed
+internal/result/page.go:294: without return strings.Join(values, comma): does not build
+internal/result/page.go:299: without return "": TestReadingSaysWhatIsListed
+internal/result/page.go:302: without return " Each " + result.Each.One + " is " + result.Basis + : does not build
+internal/result/page.go:307: without case result.Kind == Answers || result.Kind == Trend:: does not build
+internal/result/page.go:308: without return refuse(ErrSentence, memberKind, string(result.Kind), : does not build
+internal/result/page.go:309: without "pairs have one: a yes or a no stands in a table, and a tren: does not build
+internal/result/page.go:310: without case result.Phrase == "":: TestReadingSaysWhatIsListed
+internal/result/page.go:311: without return refuse(ErrPhrase, memberPhrase, "",: does not build
+internal/result/page.go:312: without addIt+": what was measured, as it follows the claim"): does not build
+internal/result/page.go:313: without default:: does not build
+internal/result/page.go:314: without return nil: does not build
+internal/result/page.go:319: without limits := make([]string, 1, 1+len(result.Conditions)): does not build
+internal/result/page.go:321: without limits = append(limits, condition.Long): does not build
+internal/result/page.go:324: without return strings.Join(limits, comma): does not build
+internal/result/page.go:329: without taken := result.Statistic + "s of " + result.Each.counted(fi: does not build
+internal/result/page.go:331: without return taken + " each": TestReadingSaysWhatIsListed
+internal/result/page.go:334: without return taken + " and of " + strconv.Itoa(second): does not build
+internal/result/page.go:339: without return "one " + noun.One: TestReadingSaysWhatIsListed
+internal/result/page.go:342: without return strconv.Itoa(number) + noBreak + noun.Many: does not build
+internal/result/page.go:348: without case thing.Code:: does not build
+internal/result/page.go:349: without return backquote + thing.Name + backquote: does not build
+internal/result/page.go:350: without case thing.Said != "":: TestReadingSaysWhatIsListed
+internal/result/page.go:351: without return thing.Said: does not build
+internal/result/page.go:352: without default:: does not build
+internal/result/page.go:353: without return thing.Name: does not build
+internal/result/page.go:358: without first, size := utf8.DecodeRuneInString(text): does not build
+internal/result/page.go:360: without return string(unicode.ToUpper(first)) + text[size:]: does not build
+internal/result/page.go:20: "result: no phrase for a sentence" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:21: "result: a kind that no sentence is written for" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:25: ", and " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:26: "It holds" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:27: ". " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:28: 2 is 3: TestReadingSaysWhatIsListed
+internal/result/page.go:28: 2 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:29: " with " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:35: "." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:42: ": " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:42: "." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:48: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:48: 0 is -1: does not build
+internal/result/page.go:51: if len(reading.Groups[index].Runs) == 1: false: TestReadingSaysWhatIsListed
+internal/result/page.go:51: if len(reading.Groups[index].Runs) == 1: true: TestReadingSaysWhatIsListed
+internal/result/page.go:51: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:51: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/page.go:51: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/page.go:52: " of " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:56: if len(names) == len(reading.Groups): false: TestReadingSaysWhatIsListed
+internal/result/page.go:56: if len(names) == len(reading.Groups): true: TestReadingSaysWhatIsListed
+internal/result/page.go:56: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:57: "One " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:57: " of each" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:60: "Only one " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:60: " and" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:67: case !verdict.byShare: false: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:67: ! left out: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:69: case strings.HasSuffix(miss, percent): false: TestReadingSaysWhatIsListed
+internal/result/page.go:78: " of " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:79: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:79: 0 is -1: does not build
+internal/result/page.go:84: if number.Sign() > 0: false: TestReadingSaysWhatIsListed
+internal/result/page.go:84: if number.Sign() > 0: true: TestReadingSaysWhatIsListed
+internal/result/page.go:84: > is >=: TestReadingSaysWhatIsListed
+internal/result/page.go:84: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:84: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/page.go:93: "It does not hold: " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:97: "the " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:97: " mix." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:99: if verdict.change.Sign() == 0: false: TestReadingSaysWhatIsListed
+internal/result/page.go:99: if verdict.change.Sign() == 0: true: TestReadingSaysWhatIsListed
+internal/result/page.go:99: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:99: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:99: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/page.go:100: "the two " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:100: "s are equal." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:105: ", and the rule asks " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:105: "." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:116: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:116: 0 is -1: does not build
+internal/result/page.go:118: if *rule.Apart: false: TestReadingSaysWhatIsListed
+internal/result/page.go:118: if *rule.Apart: true: TestReadingSaysWhatIsListed
+internal/result/page.go:119: "no " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:119: " of one reaches a " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:119: " of the other" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:122: if rule.Percent != nil: false: TestReadingSaysWhatIsListed
+internal/result/page.go:122: if rule.Percent != nil: true: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:122: != is ==: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:124: if reading.Result.Unit == percent || reading.Groups[0].Level.Si: false: TestReadingSaysWhatIsListed
+internal/result/page.go:124: if reading.Result.Unit == percent || reading.Groups[0].Level.Si: true: TestReadingSaysWhatIsListed
+internal/result/page.go:124: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:124: || is &&: TestReadingSaysWhatIsListed
+internal/result/page.go:124: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:124: 0 is -1: does not build
+internal/result/page.go:124: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:124: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:124: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/page.go:128: "the difference is " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:128: " or more" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:131: if rule.Least != nil: false: TestReadingSaysWhatIsListed
+internal/result/page.go:131: if rule.Least != nil: true: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:131: != is ==: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:133: "the difference is " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:133: " or more" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:141: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:141: 0 is -1: does not build
+internal/result/page.go:141: 1 is 2: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:141: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/page.go:144: if verdict.left != "": false: TestReadingSaysWhatIsListed
+internal/result/page.go:144: if verdict.left != "": true: TestReadingSaysWhatIsListed
+internal/result/page.go:144: != is ==: TestReadingSaysWhatIsListed
+internal/result/page.go:145: " " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:148: ": " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:155: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:155: 0 is -1: does not build
+internal/result/page.go:155: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:155: 0 is -1: does not build
+internal/result/page.go:159: if len(group.Runs) != 0: false: TestReadingSaysWhatIsListed
+internal/result/page.go:159: if len(group.Runs) != 0: true: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:159: != is ==: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:159: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:159: 0 is -1: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:165: " result with " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:165: ": " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:168: if len(reading.Groups) == 1: false: TestReadingSaysWhatIsListed
+internal/result/page.go:168: if len(reading.Groups) == 1: true: TestReadingSaysWhatIsListed
+internal/result/page.go:168: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:168: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/page.go:168: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/page.go:169: ": no" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:169: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:169: 0 is -1: does not build
+internal/result/page.go:169: "." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:172: ": no result" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:173: if len(there) != 0: false: TestReadingSaysWhatIsListed
+internal/result/page.go:173: if len(there) != 0: true: TestReadingSaysWhatIsListed
+internal/result/page.go:173: != is ==: TestReadingSaysWhatIsListed
+internal/result/page.go:173: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:173: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/page.go:174: ": " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:177: "No" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:177: "No" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:177: ". Nothing is compared." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:181: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:181: 0 is -1: does not build
+internal/result/page.go:184: if len(group.Runs) > 1: false: TestReadingSaysWhatIsListed
+internal/result/page.go:184: if len(group.Runs) > 1: true: TestReadingSaysWhatIsListed
+internal/result/page.go:184: > is >=: TestReadingSaysWhatIsListed
+internal/result/page.go:184: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/page.go:184: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/page.go:185: " of " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:188: ": " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:189: "." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:193: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:193: 0 is -1: does not build
+internal/result/page.go:198: if len(groups) == twoThings: false: TestReadingSaysWhatIsListed
+internal/result/page.go:198: if len(groups) == twoThings: true: TestReadingSaysWhatIsListed
+internal/result/page.go:198: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:202: ": " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:202: "." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:205: if each && result.Basis != "": false: TestReadingSaysWhatIsListed
+internal/result/page.go:205: if each && result.Basis != "": true: TestReadingSaysWhatIsListed
+internal/result/page.go:205: && is ||: TestReadingSaysWhatIsListed
+internal/result/page.go:205: != is ==: TestReadingSaysWhatIsListed
+internal/result/page.go:209: " " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:209: ", so nothing is claimed." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:213: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:213: 0 is -1: does not build
+internal/result/page.go:217: " of " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:218: " " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:218: ", from " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:218: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:218: 0 is -1: does not build
+internal/result/page.go:218: " to " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:219: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/page.go:219: 1 is 0: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:222: ": " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:223: ". Nothing lies between." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:227: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:227: 0 is -1: does not build
+internal/result/page.go:230: "one pair" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:231: if len(runs) > 1: false: TestReadingSaysWhatIsListed
+internal/result/page.go:231: if len(runs) > 1: true: TestReadingSaysWhatIsListed
+internal/result/page.go:231: > is >=: TestReadingSaysWhatIsListed
+internal/result/page.go:231: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/page.go:231: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/page.go:232: "the " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:232: " of " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:233: ", from " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:233: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:233: 0 is -1: does not build
+internal/result/page.go:233: " to " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:234: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/page.go:234: 1 is 0: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:237: 1 is 2: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:237: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/page.go:237: " less " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:238: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:238: 0 is -1: does not build
+internal/result/page.go:238: ": " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:239: "." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:246: if err != nil: false: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:246: if err != nil: true: TestReadingSaysWhatIsListed
+internal/result/page.go:246: != is ==: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:253: case result.Kind == Outcomes: false: TestReadingSaysWhatIsListed
+internal/result/page.go:253: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:255: case result.Kind == Pairs: false: TestReadingSaysWhatIsListed
+internal/result/page.go:255: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:257: case reading.uncompared(): false: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:259: case reading.Lead == noVerdict: false: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:259: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:261: case reading.Verdicts[reading.Lead].Why == OneRun: false: TestReadingSaysWhatIsListed
+internal/result/page.go:261: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:272: != is ==: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:272: && is ||: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:273: ! left out: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:275: ! left out: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:275: && is ||: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:276: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:276: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:276: 0 is -1: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:283: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:283: 0 is -1: does not build
+internal/result/page.go:287: if index == 0 || reading.Result.Unit == percent: false: TestReadingSaysWhatIsListed
+internal/result/page.go:287: if index == 0 || reading.Result.Unit == percent: true: TestReadingSaysWhatIsListed
+internal/result/page.go:287: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:287: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/page.go:287: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/page.go:287: || is &&: TestReadingSaysWhatIsListed
+internal/result/page.go:287: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:298: if result.Basis == "": false: TestReadingSaysWhatIsListed
+internal/result/page.go:298: if result.Basis == "": true: TestReadingSaysWhatIsListed
+internal/result/page.go:298: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:302: " Each " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:302: " is " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:302: "." with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:307: case result.Kind == Answers || result.Kind == Trend: false: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:307: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:307: || is &&: does not build
+internal/result/page.go:307: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:308: ErrSentence is ErrRead: TestReadingSaysWhatIsListed
+internal/result/page.go:308: "only things, outcomes and " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:309: "pairs have one: a yes or a no stands in a table, and a tren with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:310: case result.Phrase == "": false: TestReadingSaysWhatIsListed
+internal/result/page.go:310: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:311: ErrPhrase is ErrRead: TestReadingSaysWhatIsListed
+internal/result/page.go:312: ": what was measured, as it follows the claim" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:319: 1 is 2: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:319: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/page.go:319: 1 is 2: MISSED
+internal/result/page.go:319: 1 is 0: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:329: "s of " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:330: if first == second: false: TestReadingSaysWhatIsListed
+internal/result/page.go:330: if first == second: true: TestReadingSaysWhatIsListed
+internal/result/page.go:330: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:331: " each" with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:334: " and of " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:338: if number == 1: false: TestReadingSaysWhatIsListed
+internal/result/page.go:338: if number == 1: true: TestReadingSaysWhatIsListed
+internal/result/page.go:338: == is !=: TestReadingSaysWhatIsListed
+internal/result/page.go:338: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/page.go:338: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/page.go:339: "one " with zz: TestReadingSaysWhatIsListed
+internal/result/page.go:350: case thing.Said != "": false: TestReadingSaysWhatIsListed
+internal/result/page.go:350: != is ==: TestReadingSaysWhatIsListed
+internal/result/page.go:20: ErrPhrase is ErrSentence, at 338: does not build
+internal/result/page.go:21: ErrSentence is ErrPhrase, at 400: does not build
+internal/result/page.go:25: andThen is comma, at 487: does not build
+internal/result/page.go:27: stop is comma, at 533: does not build
+internal/result/page.go:28: 2 is oneMore, at 563: TestReadingSaysWhatIsListed
+internal/result/page.go:35: + is -, at 823: does not build
+internal/result/page.go:42: + is -, at 1076: does not build
+internal/result/page.go:42: + is -, at 1083: does not build
+internal/result/page.go:42: andThen is comma, at 1115: TestReadingSaysWhatIsListed
+internal/result/page.go:42: + is -, at 1124: does not build
+internal/result/page.go:48: One is Many, at 1332: TestReadingSaysWhatIsListed
+internal/result/page.go:48: 0 is oneMore, at 1352: TestReadingSaysWhatIsListed
+internal/result/page.go:48: Groups is Verdicts, at 1367: MISSED
+internal/result/page.go:50: Groups is Verdicts, at 1405: TestReadingSaysWhatIsListed
+internal/result/page.go:51: Groups is Verdicts, at 1431: does not build
+internal/result/page.go:52: + is -, at 1489: does not build
+internal/result/page.go:52: Groups is Verdicts, at 1498: does not build
+internal/result/page.go:56: Groups is Verdicts, at 1564: TestReadingSaysWhatIsListed
+internal/result/page.go:57: + is -, at 1590: does not build
+internal/result/page.go:57: + is -, at 1596: does not build
+internal/result/page.go:60: + is -, at 1639: does not build
+internal/result/page.go:60: + is -, at 1645: does not build
+internal/result/page.go:65: asks is needs, at 1874: does not build
+internal/result/page.go:68: pointed is amount, at 1970: TestReadingSaysWhatIsListed
+internal/result/page.go:68: needs is asks, at 1993: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:69: percent is points, at 2031: TestReadingSaysWhatIsListed
+internal/result/page.go:70: asks is needs, at 2065: TestReadingSaysWhatIsListed
+internal/result/page.go:70: + is -, at 2071: does not build
+internal/result/page.go:70: percent is points, at 2073: TestReadingSaysWhatIsListed
+internal/result/page.go:78: Percent is Least, at 2283: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:78: + is -, at 2296: does not build
+internal/result/page.go:78: percent is points, at 2298: TestReadingSaysWhatIsListed
+internal/result/page.go:78: + is -, at 2306: does not build
+internal/result/page.go:78: + is -, at 2315: does not build
+internal/result/page.go:79: amount is pointed, at 2327: TestReadingSaysWhatIsListed
+internal/result/page.go:79: Groups is Verdicts, at 2359: does not build
+internal/result/page.go:79: 0 is oneMore, at 2366: TestReadingSaysWhatIsListed
+internal/result/page.go:84: > is <, at 2510: TestReadingSaysWhatIsListed
+internal/result/page.go:84: 0 is oneMore, at 2512: TestReadingSaysWhatIsListed
+internal/result/page.go:85: plus is minus, at 2525: TestReadingSaysWhatIsListed
+internal/result/page.go:85: + is -, at 2530: does not build
+internal/result/page.go:96: Mixed is OneRun, at 2819: does not build
+internal/result/page.go:96: Mixed is TooLittle, at 2819: does not build
+internal/result/page.go:97: + is -, at 2841: does not build
+internal/result/page.go:97: + is -, at 2850: does not build
+internal/result/page.go:97: Many is One, at 2872: TestReadingSaysWhatIsListed
+internal/result/page.go:97: + is -, at 2877: does not build
+internal/result/page.go:98: TooLittle is Holds, at 2893: does not build
+internal/result/page.go:98: TooLittle is Mixed, at 2893: does not build
+internal/result/page.go:99: change is from, at 2917: TestReadingSaysWhatIsListed
+internal/result/page.go:99: change is part, at 2917: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:99: 0 is oneMore, at 2934: TestReadingSaysWhatIsListed
+internal/result/page.go:100: + is -, at 2954: does not build
+internal/result/page.go:100: + is -, at 2967: does not build
+internal/result/page.go:100: + is -, at 2994: does not build
+internal/result/page.go:105: + is -, at 3064: does not build
+internal/result/page.go:105: + is -, at 3071: does not build
+internal/result/page.go:105: + is -, at 3096: does not build
+internal/result/page.go:105: asks is needs, at 3106: does not build
+internal/result/page.go:105: + is -, at 3126: does not build
+internal/result/page.go:106: Holds is TooLittle, at 3138: does not build
+internal/result/page.go:106: Holds is Missing, at 3138: does not build
+internal/result/page.go:106: Missing is OneRun, at 3145: does not build
+internal/result/page.go:106: Missing is Holds, at 3145: does not build
+internal/result/page.go:106: OneRun is Mixed, at 3154: does not build
+internal/result/page.go:106: OneRun is Missing, at 3154: does not build
+internal/result/page.go:116: One is Many, at 3471: TestReadingSaysWhatIsListed
+internal/result/page.go:116: 0 is oneMore, at 3491: TestReadingSaysWhatIsListed
+internal/result/page.go:119: + is -, at 3542: does not build
+internal/result/page.go:119: + is -, at 3546: does not build
+internal/result/page.go:119: + is -, at 3567: does not build
+internal/result/page.go:119: + is -, at 3571: does not build
+internal/result/page.go:122: Percent is Least, at 3602: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:123: Percent is Least, at 3643: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:123: + is -, at 3656: does not build
+internal/result/page.go:123: percent is points, at 3658: TestReadingSaysWhatIsListed
+internal/result/page.go:124: percent is points, at 3694: TestReadingSaysWhatIsListed
+internal/result/page.go:124: Groups is Verdicts, at 3713: does not build
+internal/result/page.go:124: 0 is oneMore, at 3720: TestReadingSaysWhatIsListed
+internal/result/page.go:124: 0 is oneMore, at 3739: TestReadingSaysWhatIsListed
+internal/result/page.go:128: + is -, at 3822: does not build
+internal/result/page.go:128: + is -, at 3828: does not build
+internal/result/page.go:131: Least is Percent, at 3854: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:133: + is -, at 3916: does not build
+internal/result/page.go:133: pointed is amount, at 3925: TestReadingSaysWhatIsListed
+internal/result/page.go:133: Least is Percent, at 3946: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:133: + is -, at 3957: does not build
+internal/result/page.go:140: Verdicts is Groups, at 4103: does not build
+internal/result/page.go:141: first is second, at 4127: does not build
+internal/result/page.go:141: second is first, at 4134: does not build
+internal/result/page.go:141: Groups is Verdicts, at 4153: does not build
+internal/result/page.go:141: 0 is oneMore, at 4160: TestReadingSaysWhatIsListed
+internal/result/page.go:141: Groups is Verdicts, at 4173: does not build
+internal/result/page.go:141: + is -, at 4192: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:145: + is -, at 4269: does not build
+internal/result/page.go:145: " " is noBreak, at 4271: TestReadingSaysWhatIsListed
+internal/result/page.go:145: + is -, at 4275: does not build
+internal/result/page.go:148: + is -, at 4301: does not build
+internal/result/page.go:148: + is -, at 4308: does not build
+internal/result/page.go:148: second is first, at 4325: TestReadingSaysWhatIsListed
+internal/result/page.go:148: first is second, at 4333: TestReadingSaysWhatIsListed
+internal/result/page.go:148: + is -, at 4340: does not build
+internal/result/page.go:148: + is -, at 4354: does not build
+internal/result/page.go:148: stop is comma, at 4356: TestReadingSaysWhatIsListed
+internal/result/page.go:148: + is -, at 4361: does not build
+internal/result/page.go:149: second is first, at 4388: TestReadingSaysWhatIsListed
+internal/result/page.go:149: first is second, at 4406: TestReadingSaysWhatIsListed
+internal/result/page.go:149: + is -, at 4420: does not build
+internal/result/page.go:149: stop is comma, at 4422: TestReadingSaysWhatIsListed
+internal/result/page.go:149: + is -, at 4427: does not build
+internal/result/page.go:155: 0 is oneMore, at 4581: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:155: 0 is oneMore, at 4600: TestReadingSaysWhatIsListed
+internal/result/page.go:157: Groups is Verdicts, at 4632: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:158: Groups is Verdicts, at 4661: does not build
+internal/result/page.go:159: 0 is oneMore, at 4699: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:165: + is -, at 4790: does not build
+internal/result/page.go:165: + is -, at 4809: does not build
+internal/result/page.go:165: + is -, at 4814: does not build
+internal/result/page.go:165: Missing is OneRun, at 4827: does not build
+internal/result/page.go:165: Missing is Holds, at 4827: does not build
+internal/result/page.go:168: Groups is Verdicts, at 4856: TestReadingSaysWhatIsListed
+internal/result/page.go:169: + is -, at 4887: does not build
+internal/result/page.go:169: + is -, at 4909: does not build
+internal/result/page.go:169: + is -, at 4918: does not build
+internal/result/page.go:169: 0 is oneMore, at 4925: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:169: + is -, at 4928: does not build
+internal/result/page.go:172: + is -, at 4954: does not build
+internal/result/page.go:172: + is -, at 4970: does not build
+internal/result/page.go:173: 0 is oneMore, at 5010: TestReadingSaysWhatIsListed
+internal/result/page.go:174: + is -, at 5030: does not build
+internal/result/page.go:174: + is -, at 5037: does not build
+internal/result/page.go:174: + is -, at 5064: does not build
+internal/result/page.go:177: + is -, at 5103: does not build
+internal/result/page.go:177: stop is comma, at 5105: TestReadingSaysWhatIsListed
+internal/result/page.go:177: + is -, at 5110: does not build
+internal/result/page.go:177: + is -, at 5117: does not build
+internal/result/page.go:177: stop is comma, at 5138: TestReadingSaysWhatIsListed
+internal/result/page.go:177: + is -, at 5142: does not build
+internal/result/page.go:177: + is -, at 5149: does not build
+internal/result/page.go:181: Groups is Verdicts, at 5264: does not build
+internal/result/page.go:181: 0 is oneMore, at 5271: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:184: > is <, at 5342: TestReadingSaysWhatIsListed
+internal/result/page.go:185: + is -, at 5375: does not build
+internal/result/page.go:185: + is -, at 5384: does not build
+internal/result/page.go:188: + is -, at 5425: does not build
+internal/result/page.go:188: + is -, at 5432: does not build
+internal/result/page.go:188: + is -, at 5456: does not build
+internal/result/page.go:188: + is -, at 5470: does not build
+internal/result/page.go:188: stop is comma, at 5472: TestReadingSaysWhatIsListed
+internal/result/page.go:188: + is -, at 5477: does not build
+internal/result/page.go:189: + is -, at 5494: does not build
+internal/result/page.go:193: 0 is oneMore, at 5598: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:193: Groups is Verdicts, at 5613: MISSED
+internal/result/page.go:194: Groups is Verdicts, at 5650: TestReadingSaysWhatIsListed
+internal/result/page.go:195: Groups is Verdicts, at 5694: does not build
+internal/result/page.go:202: + is -, at 5803: does not build
+internal/result/page.go:202: + is -, at 5810: does not build
+internal/result/page.go:202: + is -, at 5838: does not build
+internal/result/page.go:202: + is -, at 5852: does not build
+internal/result/page.go:209: + is -, at 5955: does not build
+internal/result/page.go:209: " " is noBreak, at 5957: TestReadingSaysWhatIsListed
+internal/result/page.go:209: + is -, at 5961: does not build
+internal/result/page.go:209: + is -, at 5969: does not build
+internal/result/page.go:213: 0 is oneMore, at 6097: TestReadingSaysWhatIsListed
+internal/result/page.go:213: Groups is Verdicts, at 6112: MISSED
+internal/result/page.go:215: Groups is Verdicts, at 6150: TestReadingSaysWhatIsListed
+internal/result/page.go:216: runs is levels, at 6161: does not build
+internal/result/page.go:216: Groups is Verdicts, at 6177: does not build
+internal/result/page.go:217: runs is levels, at 6237: does not build
+internal/result/page.go:217: + is -, at 6243: does not build
+internal/result/page.go:217: + is -, at 6250: does not build
+internal/result/page.go:217: + is -, at 6287: does not build
+internal/result/page.go:218: " " is noBreak, at 6292: TestReadingSaysWhatIsListed
+internal/result/page.go:218: + is -, at 6295: does not build
+internal/result/page.go:218: Many is One, at 6308: TestReadingSaysWhatIsListed
+internal/result/page.go:218: + is -, at 6312: does not build
+internal/result/page.go:218: + is -, at 6322: does not build
+internal/result/page.go:218: runs is levels, at 6330: does not build
+internal/result/page.go:218: 0 is oneMore, at 6335: TestReadingSaysWhatIsListed
+internal/result/page.go:218: + is -, at 6354: does not build
+internal/result/page.go:218: + is -, at 6361: does not build
+internal/result/page.go:219: amount is pointed, at 6374: TestReadingSaysWhatIsListed
+internal/result/page.go:219: runs is levels, at 6388: does not build
+internal/result/page.go:219: runs is levels, at 6397: does not build
+internal/result/page.go:219: - is +, at 6402: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:222: + is -, at 6458: does not build
+internal/result/page.go:222: + is -, at 6465: does not build
+internal/result/page.go:222: + is -, at 6487: does not build
+internal/result/page.go:222: + is -, at 6494: does not build
+internal/result/page.go:223: andThen is comma, at 6518: TestReadingSaysWhatIsListed
+internal/result/page.go:223: + is -, at 6527: does not build
+internal/result/page.go:223: + is -, at 6541: does not build
+internal/result/page.go:227: Groups is Verdicts, at 6659: does not build
+internal/result/page.go:227: 0 is oneMore, at 6666: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:228: runs is levels, at 6670: does not build
+internal/result/page.go:231: runs is levels, at 6727: does not build
+internal/result/page.go:231: > is <, at 6733: TestReadingSaysWhatIsListed
+internal/result/page.go:232: + is -, at 6756: does not build
+internal/result/page.go:232: + is -, at 6775: does not build
+internal/result/page.go:232: + is -, at 6784: does not build
+internal/result/page.go:232: runs is levels, at 6803: does not build
+internal/result/page.go:232: + is -, at 6810: does not build
+internal/result/page.go:232: noBreak is " ", at 6812: TestReadingSaysWhatIsListed
+internal/result/page.go:232: + is -, at 6820: does not build
+internal/result/page.go:233: Pairs is Outcomes, at 6832: TestReadingSaysWhatIsListed
+internal/result/page.go:233: + is -, at 6839: does not build
+internal/result/page.go:233: + is -, at 6851: does not build
+internal/result/page.go:233: runs is levels, at 6865: does not build
+internal/result/page.go:233: 0 is oneMore, at 6870: TestReadingSaysWhatIsListed
+internal/result/page.go:233: + is -, at 6874: does not build
+internal/result/page.go:233: + is -, at 6883: does not build
+internal/result/page.go:234: runs is levels, at 6900: does not build
+internal/result/page.go:234: runs is levels, at 6909: does not build
+internal/result/page.go:234: - is +, at 6914: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:237: + is -, at 6952: does not build
+internal/result/page.go:237: comma is stop, at 6954: TestReadingSaysWhatIsListed
+internal/result/page.go:237: comma is andThen, at 6954: TestReadingSaysWhatIsListed
+internal/result/page.go:237: + is -, at 6960: does not build
+internal/result/page.go:237: + is -, at 6986: does not build
+internal/result/page.go:237: + is -, at 6997: does not build
+internal/result/page.go:238: 0 is oneMore, at 7015: TestReadingSaysWhatIsListed
+internal/result/page.go:238: + is -, at 7025: does not build
+internal/result/page.go:238: + is -, at 7032: does not build
+internal/result/page.go:238: pointed is amount, at 7042: TestReadingSaysWhatIsListed
+internal/result/page.go:238: + is -, at 7076: does not build
+internal/result/page.go:238: comma is stop, at 7078: TestReadingSaysWhatIsListed
+internal/result/page.go:238: comma is andThen, at 7078: TestReadingSaysWhatIsListed
+internal/result/page.go:238: + is -, at 7084: does not build
+internal/result/page.go:238: + is -, at 7092: does not build
+internal/result/page.go:239: + is -, at 7108: does not build
+internal/result/page.go:253: Outcomes is Pairs, at 7355: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:255: Pairs is Outcomes, at 7421: TestReadingSaysWhatIsListed
+internal/result/page.go:261: Verdicts is Groups, at 7599: does not build
+internal/result/page.go:261: OneRun is Mixed, at 7629: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:261: OneRun is Missing, at 7629: TestReadingSaysWhatIsListed
+internal/result/page.go:267: + is -, at 7742: does not build
+internal/result/page.go:273: Missing is OneRun, at 7958: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:273: Missing is Holds, at 7958: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:273: OneRun is Mixed, at 7967: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:273: OneRun is Missing, at 7967: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:273: Verdicts is Groups, at 7984: does not build
+internal/result/page.go:275: Groups is Verdicts, at 8060: does not build
+internal/result/page.go:276: 0 is oneMore, at 8121: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:283: 0 is oneMore, at 8328: TestReadingSaysWhatIsListed
+internal/result/page.go:287: 0 is oneMore, at 8429: TestReadingSaysWhatIsListed
+internal/result/page.go:287: percent is points, at 8457: TestReadingSaysWhatIsListed
+internal/result/page.go:288: amount is pointed, at 8486: TestReadingSaysWhatIsListed
+internal/result/page.go:291: + is -, at 8536: does not build
+internal/result/page.go:291: + is -, at 8541: does not build
+internal/result/page.go:294: comma is stop, at 8595: TestReadingSaysWhatIsListed
+internal/result/page.go:294: comma is andThen, at 8595: TestReadingSaysWhatIsListed
+internal/result/page.go:302: + is -, at 8702: does not build
+internal/result/page.go:302: One is Many, at 8716: TestReadingSaysWhatIsListed
+internal/result/page.go:302: + is -, at 8720: does not build
+internal/result/page.go:302: + is -, at 8729: does not build
+internal/result/page.go:302: + is -, at 8744: does not build
+internal/result/page.go:308: ErrSentence is ErrPhrase, at 8879: TestReadingSaysWhatIsListed
+internal/result/page.go:308: + is -, at 8953: does not build
+internal/result/page.go:311: ErrPhrase is ErrSentence, at 9078: TestReadingSaysWhatIsListed
+internal/result/page.go:312: + is -, at 9115: does not build
+internal/result/page.go:319: + is -, at 9259: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:321: Long is Short, at 9367: TestReadingSaysWhatIsListed
+internal/result/page.go:324: comma is stop, at 9406: TestReadingSaysWhatIsListed
+internal/result/page.go:324: comma is andThen, at 9406: TestReadingSaysWhatIsListed
+internal/result/page.go:328: first is second, at 9539: does not build
+internal/result/page.go:328: second is first, at 9546: does not build
+internal/result/page.go:329: + is -, at 9594: does not build
+internal/result/page.go:329: + is -, at 9604: does not build
+internal/result/page.go:329: first is second, at 9626: TestReadingSaysWhatIsListed
+internal/result/page.go:330: first is second, at 9637: TestReadingSaysWhatIsListed
+internal/result/page.go:330: second is first, at 9646: TestReadingSaysWhatIsListed
+internal/result/page.go:331: + is -, at 9670: does not build
+internal/result/page.go:334: + is -, at 9698: does not build
+internal/result/page.go:334: + is -, at 9711: does not build
+internal/result/page.go:334: second is first, at 9726: TestReadingSaysWhatIsListed
+internal/result/page.go:339: + is -, at 9818: does not build
+internal/result/page.go:339: One is Many, at 9825: TestReadingSaysWhatIsListed
+internal/result/page.go:342: + is -, at 9862: does not build
+internal/result/page.go:342: noBreak is " ", at 9864: TestReadingSaysWhatIsListed
+internal/result/page.go:342: + is -, at 9872: does not build
+internal/result/page.go:342: Many is One, at 9879: TestReadingSaysWhatIsListed
+internal/result/page.go:349: + is -, at 10061: does not build
+internal/result/page.go:349: Name is Said, at 10069: TestReadingSaysWhatIsListed
+internal/result/page.go:349: + is -, at 10074: does not build
+internal/result/page.go:350: Said is Name, at 10098: TestReadingSaysWhatIsListed
+internal/result/page.go:351: Said is Name, at 10125: TestReadingSaysWhatIsListed
+internal/result/page.go:353: Name is Said, at 10155: TestReadingSaysWhatIsListed
+internal/result/page.go:358: first is second, at 10200: does not build
+internal/result/page.go:360: first is second, at 10277: does not build
+internal/result/page.go:360: + is -, at 10285: does not build
+internal/result/page.go:50: reading.Groups read to its first item: TestReadingSaysWhatIsListed
+internal/result/page.go:50: reading.Groups read to its first two: TestReadingSaysWhatIsListed
+internal/result/page.go:50: reading.Groups read to all but its first: TestReadingSaysWhatIsListed
+internal/result/page.go:157: reading.Groups read to its first item: TestReadingSaysWhatIsListed
+internal/result/page.go:157: reading.Groups read to its first two: TestReadingSaysWhatIsListed
+internal/result/page.go:157: reading.Groups read to all but its first: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:194: reading.Groups read to its first item: TestReadingSaysWhatIsListed
+internal/result/page.go:194: reading.Groups read to its first two: TestReadingSaysWhatIsListed
+internal/result/page.go:194: reading.Groups read to all but its first: TestReadingSaysWhatIsListed
+internal/result/page.go:215: reading.Groups read to its first item: TestReadingSaysWhatIsListed
+internal/result/page.go:215: reading.Groups read to its first two: MISSED
+internal/result/page.go:215: reading.Groups read to all but its first: TestReadingSaysWhatIsListed
+internal/result/page.go:285: groups read to its first item: TestReadingSaysWhatIsListed
+internal/result/page.go:285: groups read to its first two: TestReadingSaysWhatIsListed
+internal/result/page.go:285: groups read to all but its first: TestReadingSaysWhatIsListed
+internal/result/page.go:320: result.Conditions read to its first item: TestReadingSaysWhatIsListed
+internal/result/page.go:320: result.Conditions read to its first two: TestReadingSaysWhatIsListed
+internal/result/page.go:320: result.Conditions read to all but its first: TestReadingSaysWhatIsListed
+internal/result/page.go:253: Outcomes and Answers too: MISSED
+internal/result/page.go:253: Outcomes and Pairs too: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:253: Outcomes and Things too: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:253: Outcomes and Trend too: MISSED
+internal/result/page.go:255: Pairs and Answers too: MISSED
+internal/result/page.go:255: Pairs and Outcomes too: MISSED
+internal/result/page.go:255: Pairs and Things too: TestReadingSaysWhatIsListed, panics
+internal/result/page.go:255: Pairs and Trend too: MISSED
+internal/result/page.go:307: Answers and Outcomes too: TestReadingSaysWhatIsListed
+internal/result/page.go:307: Answers and Pairs too: TestReadingSaysWhatIsListed
+internal/result/page.go:307: Answers and Things too: TestReadingSaysWhatIsListed
+internal/result/page.go:307: Answers and Trend too: does not build
+internal/result/page.go:307: Trend and Answers too: does not build
+internal/result/page.go:307: Trend and Outcomes too: TestReadingSaysWhatIsListed
+internal/result/page.go:307: Trend and Pairs too: TestReadingSaysWhatIsListed
+internal/result/page.go:307: Trend and Things too: TestReadingSaysWhatIsListed
+then 11 on the general test
+internal/result/claim.go:73: minus is plus, at 2009: the general test
+internal/result/page.go:319: 1 is 2: MISSED
+internal/result/page.go:48: Groups is Verdicts, at 1367: MISSED
+internal/result/page.go:193: Groups is Verdicts, at 5613: MISSED
+internal/result/page.go:213: Groups is Verdicts, at 6112: MISSED
+internal/result/page.go:215: reading.Groups read to its first two: MISSED
+internal/result/page.go:253: Outcomes and Answers too: MISSED
+internal/result/page.go:253: Outcomes and Trend too: MISSED
+internal/result/page.go:255: Pairs and Answers too: MISSED
+internal/result/page.go:255: Pairs and Outcomes too: MISSED
+internal/result/page.go:255: Pairs and Trend too: MISSED

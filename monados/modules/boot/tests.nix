@@ -24,9 +24,11 @@ in
   testStartsAServerWithNothingOfNixOSsMenu = {
     expr =
       let
-        inherit ((machine (server { })).config.boot) loader plymouth;
+        inherit ((machine (server { })).config) boot environment;
+        inherit (boot) loader plymouth;
       in
       {
+        confirms = lib.elem "monad-boot" (map lib.getName environment.systemPackages);
         hook = lib.last (lib.splitString "/" (toString loader.external.installHook));
         external = loader.external.enable;
         firmware = loader.efi.canTouchEfiVariables;
@@ -35,12 +37,39 @@ in
         inherit (loader) timeout;
       };
     expected = {
-      hook = "monad-boot-mirror";
+      confirms = true;
+      hook = "monad-boot-hook";
       external = true;
       firmware = true;
       grub = false;
       plymouth = false;
       timeout = 30;
+    };
+  };
+
+  testAsksTheVersionThatStartedWhichOneTheDisksTake = {
+    expr =
+      let
+        set = machine (server { });
+        hook = import ./hook.nix {
+          inherit lib;
+          inherit (set) pkgs;
+          mirror = set.pkgs.hello;
+        };
+        confirm = lib.findFirst (
+          one: lib.getName one == "monad-boot"
+        ) null set.config.environment.systemPackages;
+      in
+      {
+        asks = lib.last (lib.splitString "\n" (lib.trim hook.text));
+        writes =
+          lib.match
+            ".*PATH=\"[^:]*-monad-boot-mirror/bin:[^:]*-systemd-[0-9][^:]*/bin\".*"
+            (lib.replaceStrings [ "\n" ] [ " " ] confirm.text) != null;
+      };
+    expected = {
+      asks = ''exec /run/booted-system/sw/bin/monad-boot confirm "$1"'';
+      writes = true;
     };
   };
 
@@ -127,6 +156,84 @@ in
     };
   };
 
+  testRestartsAServerOnlyUntilItsDisksAreOpen = {
+    expr =
+      let
+        inherit
+          ((machine (server {
+            fileSystems."/nix".device = lib.mkForce "/dev/mapper/opened";
+          })).config
+          )
+          boot
+          systemd
+          ;
+        inherit (boot.initrd.systemd) services;
+      in
+      {
+        parameters = lib.filter (
+          word: lib.match ".*(panic|crash).*" word != null
+        ) boot.kernelParams;
+        opens = lib.hasInfix ''SYMLINK=="mapper/opened", SYSCTL{kernel/panic}="0"'' boot.initrd.services.udev.rules;
+        restarts = services.panic-on-fail.unitConfig.ConditionPathExists;
+        stops = services.monad-boot-stopped.unitConfig.ConditionPathExists;
+        console = systemd.enableEmergencyMode;
+        level = services.monad-boot-stopped.serviceConfig.SyslogLevel;
+      };
+    expected = {
+      parameters = [
+        "boot.panic_on_fail"
+        "panic=10"
+      ];
+      opens = true;
+      restarts = "!/dev/mapper/opened";
+      stops = "/dev/mapper/opened";
+      console = false;
+      level = "emerg";
+    };
+  };
+
+  testGivesEachVersionOfAServerItsGuard = {
+    expr =
+      let
+        inherit ((machine (server { })).config.boot) bootspec kernelParams;
+      in
+      {
+        archive =
+          lib.hasSuffix "-monad-guard/initrd"
+            bootspec.extensions."org.monados.boot.v1".guard;
+        inherit (bootspec.extensions."org.monados.boot.v1") disks;
+        minutes = lib.filter (lib.hasPrefix "monad.minutes=") kernelParams;
+      };
+    expected = {
+      archive = true;
+      disks = [
+        {
+          device = "/dev/disk/by-partlabel/disk-main-ESP";
+          partition = "/boot";
+        }
+      ];
+      minutes = [ "monad.minutes=10" ];
+    };
+  };
+
+  testRefusesMinutesTheGuardDoesNotRead = {
+    expr = lib.genAttrs [ "0" "1" "65535" "65536" ] (
+      minutes:
+      let
+        set = machine (server {
+          monad.boot.server.minutes = lib.toInt minutes;
+        });
+      in
+      (builtins.tryEval set.config.monad.boot.server.minutes).success
+    );
+    expected = {
+      "0" = false;
+      "1" = true;
+      "65535" = true;
+      "65536" = false;
+    };
+  };
+
   testLeavesTheStartOfAServerAloneWhileOff = {
     expr =
       let
@@ -136,12 +243,18 @@ in
           })).config;
       in
       {
+        confirms = lib.elem "monad-boot" (
+          map lib.getName off.environment.systemPackages
+        );
         external = off.boot.loader.external.enable;
+        guarded = off.boot.bootspec.extensions ? "org.monados.boot.v1";
         timeout = off.boot.loader.timeout == 30;
         versions = off.monad.boot.versions == 2;
       };
     expected = {
+      confirms = false;
       external = false;
+      guarded = false;
       timeout = false;
       versions = false;
     };
@@ -198,11 +311,16 @@ in
     };
   };
 
-  testRemovesTheSignatureOfTheMenuBeforeNixOSWritesIt = {
-    expr = lib.any (lib.hasSuffix "/bin/rm --force -- @bootPath@/grub/grub.cfg.sig") (
-      lib.splitString "\n" boot.loader.grub.extraPrepareConfig
+  testReadiesTheDisksBeforeNixOSWritesTheMenu = {
+    expr = map (line: lib.last (lib.splitString "/bin/" line)) (
+      lib.filter (lib.hasInfix "/bin/") (
+        lib.splitString "\n" boot.loader.grub.extraPrepareConfig
+      )
     );
-    expected = true;
+    expected = [
+      "sync --file-system -- /nix/store"
+      "rm --force -- @bootPath@/grub/grub.cfg.sig"
+    ];
   };
 
   testSealsTheVersionNixOSMakesTheDefault = {

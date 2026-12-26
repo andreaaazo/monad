@@ -2,7 +2,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  choose,
+  config,
+  lib,
+  slices,
+  ...
+}:
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
@@ -34,6 +40,10 @@ let
 in
 {
   name = "disks-partner";
+  passthru.pieces = {
+    disks-partner = "partnered(installer, monados, scripts, stick)";
+    disks-promoted = "promoted(installer, monados, renewed, scripts, stick)";
+  };
 
   globalTimeout = 15 * 60;
 
@@ -47,7 +57,7 @@ in
       // {
         inherit disks;
         partner = "/dev/disk/by-id/virtio-b";
-        partnerSize = 600;
+        partnerSize = 446;
       }
     );
 
@@ -63,15 +73,11 @@ in
 
   testScript = { nodes, ... }: ''
     ${builtins.readFile ./server.py}
-    partnered(
-        installer,
-        monados,
-        renewed,
-        (
-            "${nodes.monados.system.build.diskoScript}",
-            "${nodes.monados.system.build.formatScript}",
-        ),
-        "${servers.stick}",
+    scripts = (
+        "${nodes.monados.system.build.diskoScript}",
+        "${nodes.monados.system.build.formatScript}",
     )
+    stick = "${servers.stick}"
+    ${choose config}
   '';
 }

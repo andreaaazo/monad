@@ -2,13 +2,25 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ before, now }:
+{
+  before,
+  kind,
+  now,
+}:
 let
-  known = builtins.fromJSON before;
+  read =
+    lines:
+    builtins.foldl' (known: line: known // builtins.fromJSON line) { } (
+      builtins.filter (line: builtins.isString line && line != "") (
+        builtins.split "\n" lines
+      )
+    );
+
+  known = read before;
 in
 builtins.attrValues (
-  builtins.mapAttrs (slice: derivation: {
-    changed = (known.${slice} or null) != derivation;
-    inherit slice;
-  }) (builtins.fromJSON now)
+  builtins.mapAttrs (name: derivation: {
+    changed = (known.${name} or null) != derivation;
+    ${kind} = name;
+  }) (read now)
 )

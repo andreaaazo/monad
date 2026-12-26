@@ -1,0 +1,30 @@
+{
+  "hardware": {
+    "cpu": [
+      {"architecture": "x86_64", "vendor_name": "AuthenticAMD", "family": 25, "model": 80, "features": ["aes", "avx2", "fpu", "sse4_2", "svm"], "units": 4},
+      {"architecture": "x86_64", "vendor_name": "AuthenticAMD", "family": 25, "model": 80, "features": ["aes", "avx2", "fpu", "sse4_2", "svm"], "units": 4},
+      {"architecture": "x86_64", "vendor_name": "AuthenticAMD", "family": 25, "model": 80, "features": ["aes", "avx2", "fpu", "sse4_2", "svm"], "units": 4},
+      {"architecture": "x86_64", "vendor_name": "AuthenticAMD", "family": 25, "model": 80, "features": ["aes", "avx2", "fpu", "sse4_2", "svm"], "units": 4}
+    ],
+    "graphics_card": [
+      {"class_list": ["graphics_card", "pci"], "vendor": {"hex": "1002", "value": 4098}, "device": {"hex": "1638", "value": 5688}, "drivers": ["amdgpu"], "driver_modules": ["amdgpu"]}
+    ],
+    "memory": [
+      {"class_list": ["memory"], "model": "Main Memory", "resources": [{"type": "phys_mem", "range": 8589934592}]}
+    ],
+    "monitor": [
+      {"class_list": ["monitor"], "model": "Monitor"}
+    ],
+    "network_controller": [
+      {"class_list": ["network_controller", "pci"], "vendor": {"hex": "8086", "value": 32902}, "device": {"hex": "125c", "value": 4700}, "unix_device_names": ["enp2s0"], "drivers": ["igc"], "driver_modules": ["igc"]},
+      {"class_list": ["network_controller", "pci"], "vendor": {"hex": "10ec", "value": 4332}, "device": {"hex": "8168", "value": 33128}, "unix_device_names": ["enp3s0"], "drivers": ["r8169"], "driver_modules": ["r8169"]}
+    ],
+    "storage_controller": [
+      {"class_list": ["storage_controller", "pci"], "vendor": {"hex": "144d", "value": 5197}, "device": {"hex": "a80c", "value": 43020}, "drivers": ["nvme"], "driver_modules": ["nvme"]},
+      {"class_list": ["storage_controller", "pci"], "vendor": {"hex": "144d", "value": 5197}, "device": {"hex": "a80c", "value": 43020}, "drivers": ["nvme"], "driver_modules": ["nvme"]}
+    ]
+  },
+  "system": "x86_64-linux",
+  "version": 1,
+  "virtualisation": "none"
+}

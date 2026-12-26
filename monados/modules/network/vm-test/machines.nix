@@ -1,0 +1,103 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib, slices, ... }:
+let
+  far = "203.0.113.5";
+
+  cards = {
+    first = {
+      model = "virtio-net-pci";
+      network = 1;
+      mac = "52:54:00:12:09:01";
+    };
+    second = {
+      model = "e1000e";
+      network = 1;
+      mac = "52:54:00:12:09:02";
+    };
+    third = {
+      model = "virtio-net-pci";
+      network = 2;
+      mac = "52:54:00:12:09:03";
+    };
+  };
+
+  near = address: name: {
+    address = [ "${address}/24" ];
+    matchConfig.Name = name;
+    networkConfig.DHCPServer = true;
+  };
+in
+{
+  name = "network";
+
+  globalTimeout = 5 * 60;
+
+  qemu.forceAccel = true;
+
+  nodes = {
+    server = {
+      imports = [ slices ];
+
+      monad.network = {
+        enable = true;
+        clients = "wired";
+        wifi = "saving";
+      };
+
+      services.chrony.enable = lib.mkForce false;
+
+      virtualisation = {
+        graphics = false;
+        qemu.networkingOptions = lib.mkForce (
+          lib.concatLists (
+            lib.mapAttrsToList (name: card: [
+              "-device ${card.model},id=${name},netdev=${name},mac=${card.mac}"
+              ''-netdev vde,id=${name},sock="$QEMU_VDE_SOCKET_${toString card.network}"''
+            ]) cards
+          )
+        );
+        vlans = [ ];
+      };
+    };
+
+    other = {
+      networking = {
+        firewall.enable = false;
+        interfaces = lib.mkForce { };
+        useNetworkd = true;
+      };
+
+      systemd.network = {
+        netdevs.far.netdevConfig = {
+          Kind = "dummy";
+          Name = "far";
+        };
+        networks = {
+          "10-far" = {
+            address = [ "${far}/32" ];
+            matchConfig.Name = "far";
+          };
+          "10-first" = near "192.0.2.1" "eth1";
+          "10-second" = near "198.51.100.1" "eth2";
+        };
+      };
+
+      virtualisation = {
+        graphics = false;
+        restrictNetwork = true;
+        vlans = [
+          1
+          2
+        ];
+      };
+    };
+  };
+
+  testScript = ''
+    ${builtins.readFile ./steps.py}
+    main(server, other, "${far}", ${builtins.toJSON cards})
+  '';
+}

@@ -16,7 +16,7 @@
         }).driver;
     in
     {
-      packages = {
+      legacyPackages = {
         benchmark-audio = benchmark ../modules/audio/benchmark/machines.nix;
         benchmark-boot = benchmark ../modules/boot/benchmark/machines.nix;
         benchmark-disks = benchmark ../modules/disks/benchmark/machines.nix;

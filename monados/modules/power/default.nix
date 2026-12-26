@@ -9,5 +9,6 @@
     ./pci.nix
     ./profiles.nix
     ./sata.nix
+    ./server.nix
   ];
 }

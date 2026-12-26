@@ -39,14 +39,27 @@ let
 
   installKey = "/tmp/bulk.key";
 
-  inherit (import ./shared.nix { inherit lib aes; })
+  sets =
+    if options.monad.disks.server.isDefined then
+      [ "fast" ]
+      ++ lib.optional (lib.any (disk: disk.set == "large") cfg.server.disks) "large"
+    else
+      lib.optional options.monad.disks.virtual.isDefined "fast";
+
+  inherit (import ./shared.nix { inherit lib aes pkgs; })
     bootSize
-    espOptions
+    esp
     hardened
     btrfs
     luks
+    readable
+    root
     subvolumes
     ;
+
+  readsEveryDisk = readable (
+    toString ([ main.device ] ++ lib.optional (bulk != null) bulk.device)
+  );
 
   kinds = {
     ai = {
@@ -126,6 +139,15 @@ in
             message = "monad.disks empties / at every boot, so only monad.persistence keeps the state of the system: enable monad.persistence.";
           }
         ];
+
+        monad.disks = {
+          data = lib.genAttrs sets (set: "${persist}/${set}");
+          startPartitions =
+            if options.monad.disks.server.isDefined then
+              lib.imap0 (index: _: "/boot/esp-${toString index}") cfg.server.disks
+            else
+              [ "/boot" ];
+        };
       }
       (lib.mkIf options.monad.disks.main.isDefined {
         assertions = [
@@ -142,22 +164,14 @@ in
             main = {
               type = "disk";
               inherit (main) device;
+              preCreateHook = readsEveryDisk;
               content = {
                 type = "gpt";
                 partitions = {
                   ESP = {
                     size = "${toString bootSize}M";
                     type = "EF00";
-                    content = {
-                      type = "filesystem";
-                      format = "vfat";
-                      extraArgs = [
-                        "-F"
-                        "32"
-                      ];
-                      mountpoint = "/boot";
-                      mountOptions = espOptions;
-                    };
+                    content = esp (lib.head cfg.startPartitions) [ ];
                   };
                   system = {
                     size = "100%";
@@ -166,15 +180,7 @@ in
                       name = "system";
                       disk = main;
                       inherit battery;
-                      content = {
-                        type = "btrfs";
-                        extraArgs = [
-                          "-f"
-                          "--csum"
-                          "xxhash"
-                          "-L"
-                          "monad"
-                        ];
+                      content = root // {
                         postCreateHook = properties main true;
                         subvolumes =
                           subvolumes main system
@@ -197,6 +203,7 @@ in
             bulk = {
               type = "disk";
               inherit (bulk) device;
+              preCreateHook = readsEveryDisk;
               content = {
                 type = "gpt";
                 partitions.bulk = {
@@ -207,6 +214,9 @@ in
                       name = "bulk";
                       disk = bulk;
                       inherit battery;
+                      prepare = ''
+                        [ -e ${installKey} ] || (umask 077 && dd if=/dev/urandom of=${installKey} bs=64 count=1 status=none)
+                      '';
                       content = {
                         type = "btrfs";
                         extraArgs = [
@@ -225,9 +235,6 @@ in
                     }
                     // {
                       initrdUnlock = false;
-                      preCreateHook = ''
-                        [ -e ${installKey} ] || (umask 077 && dd if=/dev/urandom of=${installKey} bs=64 count=1 status=none)
-                      '';
                       additionalKeyFiles = [ installKey ];
                     };
                 };

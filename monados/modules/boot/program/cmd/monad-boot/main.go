@@ -1,0 +1,201 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package main provides the program that says which version the disks of a server may take.
+//
+//nolint:maintidx,wrapcheck // Each fact is read in line, and each refusal says what to type.
+package main
+
+import (
+	"errors"
+	"fmt"
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"syscall"
+	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/boot/program/internal/running"
+)
+
+const (
+	exitRefused  = 65
+	exitSoftware = 70
+	exitUsage    = 64
+
+	bootedLink   = "run/booted-system"
+	confirmWords = 2
+	currentLink  = "run/current-system"
+	mirror       = "monad-boot-mirror"
+	prefix       = "monad-boot: "
+
+	alone = "%w: %w, so nothing would take the server back from %s. Restart the server: it " +
+		"starts the last version written, with a guard. Then update it again"
+	again = "%w: nobody entered from another machine since %s runs, so nothing says that you " +
+		"still can. From there, type the same command again over a new connection: nh os " +
+		"switch --target-host opens one, and in a shell on the server log out and in first, " +
+		"never in a root shell already open. The server itself, and a tunnel that ends on it, " +
+		"do not count: with no other machine, nh os boot --install-bootloader writes with no " +
+		"check. Otherwise the server goes back alone"
+	untried = "%w: %s runs, not %s, so nobody has tried it. Try it, by nh os test for the " +
+		"same commit or by sudo %[3]s/bin/switch-to-configuration test, then type the same " +
+		"command again, over a new connection from another machine"
+
+	usage = `Usage: monad-boot confirm <version>
+
+Write <version>, the store path of a system, on the disks of this server, as the one that
+starts next. Each switch runs this command, from the version that started the server: type
+nh os test, then nh os switch, instead.
+
+That version, and each one written since it started, are written at once. Any other one must
+run, with the guard of the start alive to take the server back from it, and someone must have
+entered it: over a connection from another machine, opened since it runs. nh os boot
+--install-bootloader, which sets NIXOS_INSTALL_BOOTLOADER=1, writes with none of these
+checks: a version that shuts you out then stays.
+
+Exit status: that of monad-boot-mirror, which writes: 0 when a disk took the version; 64 for
+wrong arguments; 65 when the version is refused; 70 when a fact cannot be read.
+`
+)
+
+var errRefused = errors.New("nothing was written")
+
+type server struct {
+	addresses func() ([]net.Addr, error)
+	sessions  func() ([]session, error)
+	write     func(version string) error
+	root      string
+}
+
+func main() {
+	text, code := run(os.Args[1:], here())
+
+	output := os.Stderr
+	if code == 0 {
+		output = os.Stdout
+	}
+
+	_, err := output.WriteString(text)
+	if err != nil {
+		code = exitSoftware
+	}
+
+	os.Exit(code)
+}
+
+func (server server) confirm(version string) error {
+	kept, err := server.keeps(version)
+	if err == nil && !kept {
+		err = server.proved(version)
+	}
+
+	if err != nil {
+		return err
+	}
+
+	return server.write(version)
+}
+
+func (server server) entered(since time.Duration) (bool, error) {
+	own, err := server.addresses()
+	if err != nil {
+		return false, fmt.Errorf("read the addresses of the server: %w", err)
+	}
+
+	found, err := server.sessions()
+	if err != nil {
+		return false, fmt.Errorf("ask logind who is in: %w", err)
+	}
+
+	return slices.ContainsFunc(found, func(one session) bool { return one.proves(since, own) }), nil
+}
+
+func (server server) keeps(version string) (bool, error) {
+	booted, err := os.Readlink(filepath.Join(server.root, bootedLink))
+	if err != nil {
+		return false, fmt.Errorf("read which version started: %w", err)
+	}
+
+	if version == booted {
+		return true, nil
+	}
+
+	kept, err := running.Kept(server.root)
+	if err != nil {
+		return false, fmt.Errorf("read which versions the disks took: %w", err)
+	}
+
+	return slices.Contains(kept, version), nil
+}
+
+func (server server) proved(version string) error {
+	current, err := os.Readlink(filepath.Join(server.root, currentLink))
+	if err != nil {
+		return fmt.Errorf("read which version runs: %w", err)
+	}
+
+	if version != current {
+		return fmt.Errorf(untried, errRefused, current, version)
+	}
+
+	seen, since, err := running.Watched(server.root)
+	if errors.Is(err, running.ErrAlone) {
+		return fmt.Errorf(alone, errRefused, err, version)
+	}
+
+	if err != nil {
+		return fmt.Errorf("read what the guard saw: %w", err)
+	}
+
+	entered, err := server.entered(since)
+	if err != nil {
+		return err
+	}
+
+	if seen != version || !entered {
+		return fmt.Errorf(again, errRefused, version)
+	}
+
+	return nil
+}
+
+func here() server {
+	return server{net.InterfaceAddrs, sessions, write, "/"}
+}
+
+func run(words []string, server server) (text string, code int) {
+	if slices.Equal(words, []string{"--help"}) {
+		return usage, 0
+	}
+
+	if len(words) != confirmWords || words[0] != "confirm" {
+		return usage, exitUsage
+	}
+
+	err := server.confirm(words[1])
+	if err == nil {
+		return "", 0
+	}
+
+	code = exitSoftware
+	if errors.Is(err, errRefused) {
+		code = exitRefused
+	}
+
+	return prefix + err.Error() + ".\n", code
+}
+
+func write(version string) error {
+	program, err := exec.LookPath(mirror)
+	if err != nil {
+		return fmt.Errorf("find what writes: %w", err)
+	}
+
+	//nolint:gosec // The version is one that runs, or that a disk holds.
+	err = syscall.Exec(program, []string{mirror, version}, os.Environ())
+
+	return fmt.Errorf("%s: %w", program, err)
+}

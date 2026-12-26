@@ -1,0 +1,667 @@
+{
+  "cells": [
+    {
+      "eval": "cells.js",
+      "h": 900,
+      "name": "cells",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 1440
+    }
+  ],
+  "cut": [
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "css": "",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "menu-1440-asis",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "css": "",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "dialog-1440-asis",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "menu-1440-cut",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "dialog-1440-cut",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "css": "",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "menu-1024-asis",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1024
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "css": "",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "dialog-1024-asis",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1024
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "menu-1024-cut",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1024
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "dialog-1024-cut",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1024
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "css": "",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "menu-896-asis",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 896
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "css": "",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "dialog-896-asis",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 896
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "menu-896-cut",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 896
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "cut.js",
+      "h": 900,
+      "name": "dialog-896-cut",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 896
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "css": "",
+      "eval": "cut.js",
+      "h": 844,
+      "name": "menu-390-asis",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 390
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "css": "",
+      "eval": "cut.js",
+      "h": 844,
+      "name": "dialog-390-asis",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 390
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "cut.js",
+      "h": 844,
+      "name": "menu-390-cut",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 390
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "cut.js",
+      "h": 844,
+      "name": "dialog-390-cut",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 390
+    }
+  ],
+  "forcedrow": [
+    {
+      "eval": "areas.js",
+      "h": 900,
+      "name": "areas",
+      "page": "out/distances.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "css": ".run:has(> input):hover > .ring{border-width:1px !important;border-color:var(--color-border-control) !important}",
+      "forced": true,
+      "h": 900,
+      "name": "row-ground",
+      "page": "out/product.html",
+      "series": [
+        {
+          "clip": ".runs",
+          "name": "r-rest",
+          "steps": [
+            {
+              "leave": {
+                "x": 2,
+                "y": 2
+              }
+            }
+          ]
+        },
+        {
+          "clip": ".runs",
+          "name": "r-hover-ground",
+          "steps": [
+            {
+              "hover": ".run"
+            }
+          ]
+        }
+      ],
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "forced": true,
+      "h": 900,
+      "name": "row-signed",
+      "page": "out/product.html",
+      "series": [
+        {
+          "clip": ".runs",
+          "name": "r-rest-signed",
+          "steps": [
+            {
+              "leave": {
+                "x": 2,
+                "y": 2
+              }
+            }
+          ]
+        },
+        {
+          "clip": ".runs",
+          "name": "r-hover-signed",
+          "steps": [
+            {
+              "hover": ".run"
+            }
+          ]
+        }
+      ],
+      "shot": false,
+      "w": 1440
+    }
+  ],
+  "harm": [
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "net-895",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 895
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "net-896",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 896
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "net-1024",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 1024
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "net-1199",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 1199
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "net-1200",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 1200
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "net-1280",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 1280
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "net-1440",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "net-1920",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 1920
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "prod-896",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 896
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "prod-1199",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1199
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "prod-1200",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1200
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "prod-1440",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "settings",
+      "page": "out/settings.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "brand",
+      "page": "out/brand.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "voice",
+      "page": "out/voice.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "harm.js",
+      "h": 900,
+      "name": "contributing",
+      "page": "out/contributing.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "eval": "harm.js",
+      "h": 900,
+      "name": "menu",
+      "page": "out/product.html",
+      "shot": true,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "eval": "harm.js",
+      "h": 900,
+      "name": "dialog",
+      "page": "out/product.html",
+      "shot": true,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "eval": "harm.js",
+      "h": 900,
+      "name": "dialog-dark",
+      "page": "out/product.html",
+      "shot": true,
+      "theme": "dark",
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "harm.js",
+      "h": 900,
+      "name": "dialog-noblank",
+      "page": "out/product.html",
+      "shot": true,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=menu]\").click()",
+      "css": "[data-blank]{opacity:1 !important}",
+      "eval": "harm.js",
+      "h": 900,
+      "name": "menu-noblank",
+      "page": "out/product.html",
+      "shot": true,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click();const d=document.querySelector(\"#add\");const m=document.createElement(\"div\");m.dataset.cover=\"menu\";m.setAttribute(\"popover\",\"manual\");m.innerHTML=[\"Cable\",\"Wi-Fi\",\"Both\"].map(t=>`<button class=\"item\" type=\"button\">${t}</button>`).join(\"\");const f=[...d.querySelectorAll(\"input,.in\")].at(-1);const q=f.getBoundingClientRect();d.append(m);m.showPopover();m.style.cssText=`position:fixed;inset:auto;left:${q.left}px;top:${q.bottom-90}px;width:${q.width}px`;1",
+      "eval": "harm.js",
+      "h": 900,
+      "name": "two-levels",
+      "page": "out/product.html",
+      "shot": true,
+      "w": 1440
+    },
+    {
+      "act": "document.querySelector(\"[data-opens=dialog]\").click();const d=document.querySelector(\"#add\");const m=document.createElement(\"div\");m.dataset.cover=\"menu\";m.setAttribute(\"popover\",\"manual\");m.innerHTML=[\"Cable\",\"Wi-Fi\",\"Both\"].map(t=>`<button class=\"item\" type=\"button\">${t}</button>`).join(\"\");const f=[...d.querySelectorAll(\"input,.in\")].at(-1);const q=f.getBoundingClientRect();d.append(m);m.showPopover();m.style.cssText=`position:fixed;inset:auto;left:${q.left}px;top:${q.bottom-90}px;width:${q.width}px`;1",
+      "eval": "harm.js",
+      "h": 900,
+      "name": "two-levels-dark",
+      "page": "out/product.html",
+      "shot": true,
+      "theme": "dark",
+      "w": 1440
+    }
+  ],
+  "hit": [
+    {
+      "eval": "hit.js",
+      "h": 900,
+      "name": "hit",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1440
+    }
+  ],
+  "keep": [
+    {
+      "css": ".btn:enabled:hover{border-width:1px !important;border-color:var(--color-border-control) !important;padding:0 13px !important;background:var(--color-surface-pressed) !important}",
+      "forced": true,
+      "h": 1400,
+      "name": "rest",
+      "page": "out/parts.html",
+      "series": [
+        {
+          "clip": "#btn",
+          "name": "f-rest",
+          "steps": [
+            {
+              "leave": {
+                "x": 2,
+                "y": 2
+              }
+            }
+          ]
+        },
+        {
+          "clip": "#btn",
+          "name": "f-hover-ground-only",
+          "steps": [
+            {
+              "hover": "#btn"
+            }
+          ]
+        }
+      ],
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "forced": true,
+      "h": 1400,
+      "name": "signed",
+      "page": "out/parts.html",
+      "series": [
+        {
+          "clip": "#btn",
+          "name": "f-rest-signed",
+          "steps": [
+            {
+              "leave": {
+                "x": 2,
+                "y": 2
+              }
+            }
+          ]
+        },
+        {
+          "clip": "#btn",
+          "name": "f-hover-signed",
+          "steps": [
+            {
+              "hover": "#btn"
+            }
+          ]
+        },
+        {
+          "clip": "#btn",
+          "name": "f-pressed-signed",
+          "steps": [
+            {
+              "press": "#btn"
+            }
+          ]
+        }
+      ],
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "css": ".btn{border-color:transparent !important;border:0 !important;box-shadow:0 2px 6px #000 !important}",
+      "forced": true,
+      "h": 1400,
+      "name": "noshadow",
+      "page": "out/parts.html",
+      "series": [
+        {
+          "clip": "#btn",
+          "name": "f-shadow-only",
+          "steps": [
+            {
+              "leave": {
+                "x": 2,
+                "y": 2
+              }
+            }
+          ]
+        }
+      ],
+      "shot": false,
+      "w": 1440
+    }
+  ],
+  "last": [
+    {
+      "eval": "pane.js",
+      "h": 900,
+      "name": "pane",
+      "page": "out/pane.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "claims.js",
+      "h": 900,
+      "name": "cl-network",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "claims.js",
+      "h": 900,
+      "name": "cl-contributing",
+      "page": "out/contributing.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "claims.js",
+      "h": 900,
+      "name": "cl-voice",
+      "page": "out/voice.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "claims.js",
+      "h": 900,
+      "name": "cl-brand",
+      "page": "out/brand.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "claims.js",
+      "h": 900,
+      "name": "cl-product",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "claims.js",
+      "h": 900,
+      "name": "cl-settings",
+      "page": "out/settings.html",
+      "shot": false,
+      "w": 1440
+    }
+  ],
+  "small": [
+    {
+      "eval": "small.js",
+      "h": 900,
+      "name": "s-settings-390",
+      "page": "out/settings.html",
+      "shot": false,
+      "w": 390
+    },
+    {
+      "eval": "small.js",
+      "h": 900,
+      "name": "s-settings-1440",
+      "page": "out/settings.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "small.js",
+      "h": 900,
+      "name": "s-product-1440",
+      "page": "out/product.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "small.js",
+      "h": 900,
+      "name": "s-brand-1440",
+      "page": "out/brand.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "small.js",
+      "h": 900,
+      "name": "s-voice-1440",
+      "page": "out/voice.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "small.js",
+      "h": 900,
+      "name": "s-network-1440",
+      "page": "out/network.html",
+      "shot": false,
+      "w": 1440
+    },
+    {
+      "eval": "small.js",
+      "h": 900,
+      "name": "s-contributing-1440",
+      "page": "out/contributing.html",
+      "shot": false,
+      "w": 1440
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+import subprocess,re,os,sys
+from concurrent.futures import ThreadPoolExecutor as P
+S=os.environ['LAB']; lab=sys.argv[1]; b=S+'/'+lab+'.test'
+subprocess.run([S+'/gt',S+'/'+lab,'-c','-o',b,'./results'],check=True,capture_output=True)
+def one(x):
+    p=subprocess.run(['systemd-run','--user','--scope','-q','-p','MemoryMax=4G','-p','MemorySwapMax=0','timeout','60',b,'-test.v','-test.run','^FuzzEveryWordIsTrue$'],cwd=S+'/'+lab+'/results',env=dict(os.environ,RESULTS_START=str(x)),capture_output=True,text=True); o=p.stdout+p.stderr
+    m=re.search(r'map\[(.*?)\]\n',o)
+    return x,p.returncode,{k:int(v) for k,v in re.findall(r'(\S[^:]*?):(\d+)',m.group(1))} if m else {},re.findall(r"truth_test.go:\d+: ([^{m\n].*)",o)[:3]
+with P(2) as e: R=list(e.map(one,[1+8000*i for i in range(int(sys.argv[2]))]))
+print('red',[(x,f) for x,c,_,f in R if c]); 
+names=set().union(*[set(m) for _,_,m,_ in R])
+for n in sorted(names,key=lambda n:min(m.get(n,0) for _,_,m,_ in R)): print(min(m.get(n,0) for _,_,m,_ in R),max(m.get(n,0) for _,_,m,_ in R),n)

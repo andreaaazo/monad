@@ -1,0 +1,356 @@
+$ python3 -B faults.py <armorer> <an empty folder> <go> a56a6533 planted
+no fault: general green, results green, listed green
+86 faults
+trial, a unit takes a capital, as before: general red, results red, listed red
+trial, a capital anywhere keeps the phrase: general red, results red, listed red
+trial, a capital past the second letter is not seen: general red, results red, listed red
+trial, a space that does not break joins two words, as before: general red, results red, listed red
+trial, the sign of another time takes a capital: general red, results red, listed red
+trial, a unit that is no time takes a capital: general red, results red, listed red
+trial, a word that starts as the unit does keeps its letters: general red, results red, listed red
+trial, than is looked for after the two words too: general red, results red, listed red
+trial, a title may name another thing before the two words: general red, results red, listed red
+trial, a title speaks of the second thing, whichever leads: general red, results red, listed red
+trial, the first may stand alone after the two words: general red, results red, listed red
+trial, any thing may stand after the two words: general red, results red, listed red
+trial, the shortest name is found first: general red, results red, listed red
+trial, the names are looked for in the order of the things: general red, results red, listed red
+trial, the two words are turned round: general red, results red, listed red
+trial, the way is that of the first difference: general red, results red, listed red
+trial, what is too little has the title of what holds: general red, results red, listed red
+trial, where a result is missing the foot has no runs, as before: general red, results red, listed red
+trial, runs that differ are left out where nothing is compared, as signed: general red, results red, listed red
+trial, runs that differ are said for want of a result alone: general red, results red, listed red
+trial, runs that differ stand under each sentence: general red, results red, listed red
+trial, a step is said of two things: general red, results red, listed red
+trial, a step is said of runs that all mix: general red, results red, listed red
+trial, a step is said of what holds alone: general red, results red, listed red
+trial, runs that are all alike have an order: general red, results red, listed red
+trial, a pair of shares differs by per cent, as signed: general red, results red, listed red
+trial, pairs that differ by as much have a span, as signed: general red, results red, listed red
+trial, the two signs of micro are two: general red, results red, listed red
+trial, T1, a typed thing is not known by what is said of it: general red, results red, listed red
+trial, T2, the way out names the second thing, whichever leads: general red, results red, listed red
+trial, T3, a thing with no result is not looked for: general red, results red, listed red
+trial, T4, than is looked for with a plain space after it: general red, results red, listed red
+trial, T5, the spaces of a title are not one: general red, results red, listed red
+trial, T6, pairs are alike by their runs, not as written: general red, results red, listed red
+trial, an image does not say whose the difference is, as signed: general red, results red, listed red
+trial, an image gives the difference to the second thing: general red, results red, listed red
+trial, an image does not say that a miss is not clear, as signed: general red, results red, listed red
+trial, a row says a name as a sentence does: general red, results red, listed red
+trial, an image leaves its conditions out: general red, results red, listed red
+trial, a page claims the first difference: general red, results red, listed red
+trial, a page has the short words of an image: general red, results red, listed red
+trial, V1, a name loses its three full stops: general red, results red, listed red
+trial, V2, one pair of shares is one points apart: general green, results green, listed red
+trial, V2, pairs of shares are each one points apart: general red, results red, listed red
+trial, V3, a step is said of the difference that leads alone: general red, results red, listed red
+trial, 1, a run too few of three is not told: general red, results red, listed red
+trial, 1, the runs of two are told twice: general red, results red, listed red
+trial, 1, the runs are told of three, one of them missing: general red, results red, listed red
+trial, 2, A, a decimal more in a foot of pairs: general red, results red, listed red
+trial, 2, P, the decimals of the runs in the rows, where they mix: general red, results red, listed red
+trial, 2, Q, the same where nothing is judged: general red, results red, listed red
+trial, 3, one run or missing, of the whole measure: general red, results red, listed red
+trial, 3, no result with each, where none has one: general red, results red, listed red
+trial, 3, the first that is missing alone: general red, results red, listed red
+trial, 3, one run of each, as a page says: general red, results red, listed red
+trial, 3, the first of one run alone: general red, results red, listed red
+trial, 3, what has one run is told before what is missing: general red, results red, listed red
+trial, 3, two runs are one: general red, results red, listed red
+trial, 3, what is missing has the name of a sentence: general red, results red, listed red
+trial, 3, what has one run has the name of a sentence: general red, results red, listed red
+trial, 4, a claim has the name of a sentence: general red, results red, listed red
+trial, 4, the step of an image has the name of a sentence: general red, results red, listed red
+trial, 4, the step of a page has the name of a row: general red, results red, listed red
+trial, 5, what is missing does not hold: general green, results green, listed red
+trial, 5, what does not hold is not compared: general green, results green, listed red
+trial, 5, a name out of its place is no title: general red, results red, listed red
+trial, 7, an outcome of flat groups has no order: general red, results red, listed red
+trial, 8, two full stops, everywhere: general red, results red, listed red
+trial, 8, no full stop: general red, results red, listed red
+trial, 8, two full stops of a difference: general red, results red, listed red
+trial, 8, two full stops of a miss: general red, results red, listed red
+trial, 8, two full stops beside no result: general red, results red, listed red
+trial, 8, two full stops of one alone: general red, results red, listed red
+trial, 8, two full stops of its runs: general green, results green, listed red
+trial, 8, two full stops of one run: general red, results red, listed red
+trial, 8, two full stops of two groups: general red, results red, listed red
+trial, 8, two full stops of an image: general red, results red, listed red
+trial, 8, two full stops before the step: general red, results red, listed red
+trial, 10, B5, an empty title where nothing is judged: general green, results green, listed red
+trial, 10, an empty title of one run: general green, results green, listed red
+trial, 10, an empty title of what is missing: general green, results green, listed red
+trial, 11, a span of shares is one point: general green, results green, listed red
+trial, 12, a step where nothing changed: general red, results red, listed red
+trial, 14, a share with no sign in its row: general red, results red, listed red
+trial, 14, each unit in its row: general red, results red, listed red
+trial, 15, an order of what is all alike: general red, results red, listed red
+
+$ python3 -B faults.py <armorer> <an empty folder> <go> a56a6533 lines
+no fault: listed green
+238 faults
+internal/result/canvas.go:81: without claim += verdict.Short: listed red
+internal/result/canvas.go:83: without claim += reading.notCompared(): listed red
+internal/result/canvas.go:87: without claim += with + reading.Groups[reading.Lead+1].Thing.typed(): listed red
+internal/result/canvas.go:90: without foot := reading.under(reading.countAlone(), reading.Groups[0: listed does not build
+internal/result/canvas.go:92: without foot = closed(foot) + " " + reading.Result.opens(limits): listed red
+internal/result/canvas.go:100: without gone, alone := make([]string, 0), make([]string, 0): listed does not build
+internal/result/canvas.go:103: without group := &reading.Groups[index]: listed does not build
+internal/result/canvas.go:105: without case 0:: listed does not build
+internal/result/canvas.go:106: without gone = append(gone, group.Thing.typed()): listed red
+internal/result/canvas.go:107: without case 1:: listed red
+internal/result/canvas.go:108: without alone = append(alone, group.Thing.typed()): listed red
+internal/result/canvas.go:109: without default:: listed green
+internal/result/canvas.go:113: without all, one := len(reading.Groups), "one "+reading.Result.Each.: listed does not build
+internal/result/canvas.go:116: without case len(gone) == all:: listed does not build
+internal/result/canvas.go:117: without return "no result": listed does not build
+internal/result/canvas.go:118: without case len(gone) != 0:: listed red
+internal/result/canvas.go:119: without return "no result" + with + strings.Join(gone, and): listed does not build
+internal/result/canvas.go:120: without case len(alone) == all:: listed red
+internal/result/canvas.go:121: without return one + eachOne: listed does not build
+internal/result/canvas.go:122: without case len(alone) == 1:: listed red
+internal/result/canvas.go:123: without return "only " + one + " of " + alone[0]: listed does not build
+internal/result/canvas.go:124: without default:: listed does not build
+internal/result/canvas.go:125: without return "only " + one + " each of " + strings.Join(alone, and: listed does not build
+internal/result/canvas.go:139: without value = reading.amount(value): listed red
+internal/result/canvas.go:80: if reading.judged(): false: listed red
+internal/result/canvas.go:80: if reading.judged(): true: listed red
+internal/result/canvas.go:86: if reading.judged() && len(reading.Groups) > twoThings: false: listed red
+internal/result/canvas.go:86: if reading.judged() && len(reading.Groups) > twoThings: true: listed red
+internal/result/canvas.go:86: && is ||: listed red
+internal/result/canvas.go:86: > is >=: listed red
+internal/result/canvas.go:87: 1 is 2: listed red
+internal/result/canvas.go:87: 1 is 0: listed red
+internal/result/canvas.go:90: 0 is 1: listed red
+internal/result/canvas.go:90: 0 is -1: listed does not build
+internal/result/canvas.go:92: " " with zz: listed red
+internal/result/canvas.go:100: 0 is 1: listed red
+internal/result/canvas.go:100: 0 is -1: listed does not build
+internal/result/canvas.go:100: 0 is 1: listed red
+internal/result/canvas.go:100: 0 is -1: listed does not build
+internal/result/canvas.go:105: 0 is 1: listed does not build
+internal/result/canvas.go:105: 0 is -1: listed red
+internal/result/canvas.go:107: 1 is 2: listed red
+internal/result/canvas.go:107: 1 is 0: listed does not build
+internal/result/canvas.go:113: "one " with zz: listed red
+internal/result/canvas.go:116: case len(gone) == all: false: listed red
+internal/result/canvas.go:116: == is !=: listed red
+internal/result/canvas.go:117: "no result" with zz: listed red
+internal/result/canvas.go:118: case len(gone) != 0: false: listed red
+internal/result/canvas.go:118: != is ==: listed red
+internal/result/canvas.go:118: 0 is 1: listed red
+internal/result/canvas.go:118: 0 is -1: listed red
+internal/result/canvas.go:119: "no result" with zz: listed red
+internal/result/canvas.go:120: case len(alone) == all: false: listed red
+internal/result/canvas.go:120: == is !=: listed red
+internal/result/canvas.go:122: case len(alone) == 1: false: listed red
+internal/result/canvas.go:122: == is !=: listed red
+internal/result/canvas.go:122: 1 is 2: listed red
+internal/result/canvas.go:122: 1 is 0: listed red
+internal/result/canvas.go:123: "only " with zz: listed red
+internal/result/canvas.go:123: " of " with zz: listed red
+internal/result/canvas.go:123: 0 is 1: listed red
+internal/result/canvas.go:123: 0 is -1: listed does not build
+internal/result/canvas.go:125: "only " with zz: listed red
+internal/result/canvas.go:125: " each of " with zz: listed red
+internal/result/canvas.go:138: if reading.Result.Unit == percent: false: listed red
+internal/result/canvas.go:138: if reading.Result.Unit == percent: true: listed red
+internal/result/canvas.go:138: == is !=: listed red
+internal/result/canvas.go:81: Short is Claim, at 2161: listed red
+internal/result/canvas.go:81: Short is Long, at 2161: listed does not build
+internal/result/canvas.go:86: Groups is Verdicts, at 2250: listed red
+internal/result/canvas.go:86: > is <, at 2258: listed red
+internal/result/canvas.go:87: + is -, at 2288: listed does not build
+internal/result/canvas.go:87: Groups is Verdicts, at 2298: listed does not build
+internal/result/canvas.go:87: + is -, at 2317: listed red
+internal/result/canvas.go:90: Groups is Verdicts, at 2392: listed does not build
+internal/result/canvas.go:90: 0 is oneMore, at 2399: listed red
+internal/result/canvas.go:92: + is -, at 2493: listed does not build
+internal/result/canvas.go:92: " " is noBreak, at 2495: listed red
+internal/result/canvas.go:92: + is -, at 2499: listed does not build
+internal/result/canvas.go:100: 0 is oneMore, at 2799: listed red
+internal/result/canvas.go:100: 0 is oneMore, at 2818: listed red
+internal/result/canvas.go:102: Groups is Verdicts, at 2850: listed red
+internal/result/canvas.go:103: Groups is Verdicts, at 2879: listed does not build
+internal/result/canvas.go:105: 0 is oneMore, at 2927: listed does not build
+internal/result/canvas.go:113: Groups is Verdicts, at 3074: listed red
+internal/result/canvas.go:113: + is -, at 3089: listed does not build
+internal/result/canvas.go:113: One is Many, at 3110: listed red
+internal/result/canvas.go:118: 0 is oneMore, at 3189: listed red
+internal/result/canvas.go:119: + is -, at 3213: listed does not build
+internal/result/canvas.go:119: + is -, at 3220: listed does not build
+internal/result/canvas.go:121: + is -, at 3284: listed does not build
+internal/result/canvas.go:123: + is -, at 3334: listed does not build
+internal/result/canvas.go:123: + is -, at 3340: listed does not build
+internal/result/canvas.go:123: + is -, at 3349: listed does not build
+internal/result/canvas.go:123: 0 is oneMore, at 3357: listed red
+internal/result/canvas.go:125: + is -, at 3387: listed does not build
+internal/result/canvas.go:125: + is -, at 3393: listed does not build
+internal/result/canvas.go:125: + is -, at 3407: listed does not build
+internal/result/canvas.go:138: percent is points, at 3723: listed red
+internal/result/canvas.go:139: amount is pointed, at 3753: listed red
+internal/result/canvas.go:102: reading.Groups read to its first item: listed red
+internal/result/canvas.go:102: reading.Groups read to its first two: listed red
+internal/result/canvas.go:102: reading.Groups read to all but its first: listed red
+internal/result/foot.go:15: without const lowestFirst = "lowest first": listed does not build
+internal/result/foot.go:33: without return reading.under(reading.count(), reading.Groups[0].Thin: listed does not build
+internal/result/foot.go:58: without case !reading.judged() || len(counts) > twoThings:: listed red
+internal/result/foot.go:98: without foot = closed(foot) + " Each step is from " + first: listed red
+internal/result/foot.go:108: without order, count := reading.order(), strconv.Itoa(len(runs))+noB: listed does not build
+internal/result/foot.go:109: without gaps := reading.pointed(low + " to " + high): listed does not build
+internal/result/foot.go:115: without gaps, order = "each "+reading.pointed(low), "": listed red
+internal/result/foot.go:120: without joined(gaps, count, reading.Result.wish(), order): listed does not build
+internal/result/foot.go:127: without return verdict.Why == Holds || verdict.Why == TooLittle && v: listed does not build
+internal/result/foot.go:133: without return lowestFirst: listed red
+internal/result/foot.go:140: without return lowestFirst: listed red
+internal/result/foot.go:15: "lowest first" with zz: listed red
+internal/result/foot.go:33: 0 is 1: listed red
+internal/result/foot.go:33: 0 is -1: listed does not build
+internal/result/foot.go:58: case !reading.judged() || len(counts) > twoThings: false: listed red
+internal/result/foot.go:58: ! left out: listed red
+internal/result/foot.go:58: || is &&: listed red
+internal/result/foot.go:58: > is >=: listed red
+internal/result/foot.go:98: " Each step is from " with zz: listed red
+internal/result/foot.go:109: " to " with zz: listed red
+internal/result/foot.go:115: "each " with zz: listed red
+internal/result/foot.go:127: == is !=: listed red
+internal/result/foot.go:127: || is &&: listed does not build
+internal/result/foot.go:127: == is !=: listed red
+internal/result/foot.go:127: && is ||: listed red
+internal/result/foot.go:127: != is ==: listed red
+internal/result/foot.go:127: 0 is 1: listed red
+internal/result/foot.go:127: 0 is -1: listed red
+internal/result/foot.go:132: if reading.Result.Kind == Outcomes: false: listed red
+internal/result/foot.go:132: if reading.Result.Kind == Outcomes: true: listed red
+internal/result/foot.go:132: == is !=: listed red
+internal/result/foot.go:33: Groups is Verdicts, at 989: listed does not build
+internal/result/foot.go:33: 0 is oneMore, at 996: listed red
+internal/result/foot.go:58: > is <, at 1858: listed red
+internal/result/foot.go:95: first is second, at 2800: listed does not build
+internal/result/foot.go:98: + is -, at 2988: listed does not build
+internal/result/foot.go:98: + is -, at 3012: listed does not build
+internal/result/foot.go:98: first is second, at 3014: listed does not build
+internal/result/foot.go:108: runs is levels, at 3277: listed does not build
+internal/result/foot.go:108: + is -, at 3283: listed does not build
+internal/result/foot.go:108: noBreak is " ", at 3284: listed red
+internal/result/foot.go:108: + is -, at 3291: listed does not build
+internal/result/foot.go:108: Pairs is Outcomes, at 3299: listed red
+internal/result/foot.go:109: pointed is amount, at 3323: listed red
+internal/result/foot.go:109: low is high, at 3331: listed red
+internal/result/foot.go:109: + is -, at 3335: listed does not build
+internal/result/foot.go:109: + is -, at 3344: listed does not build
+internal/result/foot.go:109: high is low, at 3346: listed red
+internal/result/foot.go:115: + is -, at 3473: listed does not build
+internal/result/foot.go:115: pointed is amount, at 3482: listed red
+internal/result/foot.go:115: low is high, at 3490: listed green
+internal/result/foot.go:127: Holds is TooLittle, at 3914: listed red
+internal/result/foot.go:127: Holds is Missing, at 3914: listed red
+internal/result/foot.go:127: TooLittle is Holds, at 3938: listed red
+internal/result/foot.go:127: TooLittle is Mixed, at 3938: listed red
+internal/result/foot.go:127: change is from, at 3959: listed red
+internal/result/foot.go:127: change is part, at 3959: listed green
+internal/result/foot.go:127: 0 is oneMore, at 3976: listed red
+internal/result/foot.go:132: Outcomes is Pairs, at 4053: listed red
+internal/result/page.go:114: without return closed(fails + miss + ", and the rule asks " + readin: listed does not build
+internal/result/page.go:164: without return closed(start+": "+reading.values(second, first)+resul: listed does not build
+internal/result/page.go:193: without return closed(said) + " No" + strings.Join(gone, stop+"No") : listed does not build
+internal/result/page.go:204: without return closed(result.opens(result.Phrase)+": "+reading.value: listed does not build
+internal/result/page.go:205: without closed(result.opens(count)): listed does not build
+internal/result/page.go:218: without said := closed(result.opens(result.Phrase) + ": " + reading.: listed does not build
+internal/result/page.go:238: without return closed(result.opens(result.Phrase)+with+result.Thing.: listed does not build
+internal/result/page.go:239: without strings.Join(parts, andThen)+result.on()) + " Nothing lies b: listed does not build
+internal/result/page.go:421: without return strings.TrimSuffix(sentence, ".") + ".": listed does not build
+internal/result/page.go:114: ", and the rule asks " with zz: listed red
+internal/result/page.go:164: ": " with zz: listed red
+internal/result/page.go:164: " " with zz: listed red
+internal/result/page.go:193: " No" with zz: listed red
+internal/result/page.go:193: "No" with zz: listed red
+internal/result/page.go:193: ". Nothing is compared." with zz: listed red
+internal/result/page.go:204: ": " with zz: listed red
+internal/result/page.go:204: " " with zz: listed red
+internal/result/page.go:218: ": " with zz: listed red
+internal/result/page.go:238: ": " with zz: listed red
+internal/result/page.go:239: " Nothing lies between." with zz: listed red
+internal/result/page.go:421: "." with zz: listed red
+internal/result/page.go:421: "." with zz: listed red
+internal/result/page.go:114: + is -, at 3376: listed does not build
+internal/result/page.go:114: + is -, at 3383: listed does not build
+internal/result/page.go:114: + is -, at 3408: listed does not build
+internal/result/page.go:114: asks is needs, at 3418: listed does not build
+internal/result/page.go:164: + is -, at 4898: listed does not build
+internal/result/page.go:164: + is -, at 4903: listed does not build
+internal/result/page.go:164: second is first, at 4919: listed red
+internal/result/page.go:164: first is second, at 4927: listed red
+internal/result/page.go:164: + is -, at 4933: listed does not build
+internal/result/page.go:164: + is -, at 4947: listed does not build
+internal/result/page.go:164: " " is noBreak, at 4949: listed red
+internal/result/page.go:164: + is -, at 4953: listed does not build
+internal/result/page.go:193: + is -, at 5725: listed does not build
+internal/result/page.go:193: + is -, at 5733: listed does not build
+internal/result/page.go:193: stop is comma, at 5754: listed red
+internal/result/page.go:193: + is -, at 5758: listed does not build
+internal/result/page.go:193: + is -, at 5765: listed does not build
+internal/result/page.go:204: + is -, at 6054: listed does not build
+internal/result/page.go:204: + is -, at 6059: listed does not build
+internal/result/page.go:204: + is -, at 6081: listed does not build
+internal/result/page.go:204: + is -, at 6095: listed does not build
+internal/result/page.go:204: " " is noBreak, at 6097: listed red
+internal/result/page.go:204: + is -, at 6101: listed does not build
+internal/result/page.go:218: + is -, at 6450: listed does not build
+internal/result/page.go:218: + is -, at 6457: listed does not build
+internal/result/page.go:218: + is -, at 6485: listed does not build
+internal/result/page.go:238: + is -, at 7124: listed does not build
+internal/result/page.go:238: + is -, at 7129: listed does not build
+internal/result/page.go:238: + is -, at 7149: listed does not build
+internal/result/page.go:238: + is -, at 7154: listed does not build
+internal/result/page.go:239: andThen is comma, at 7178: listed red
+internal/result/page.go:239: + is -, at 7186: listed does not build
+internal/result/page.go:239: + is -, at 7200: listed does not build
+internal/result/page.go:421: + is -, at 12504: listed does not build
+internal/result/title.go:17: without var (: listed does not build
+internal/result/title.go:18: without ErrOther = errors.New("result: a title of another difference: listed does not build
+internal/result/title.go:19: without ErrTitle = errors.New("result: no title for how it ends"): listed does not build
+internal/result/title.go:63: without return refuse(ErrTitle, memberTitle+"/unclear", "", addIt+":: listed red
+internal/result/title.go:72: without return refuse(ErrOther, titleHolds, other,: listed does not build
+internal/result/title.go:83: without return "the difference does not hold": listed red
+internal/result/title.go:86: without return "nothing is compared": listed does not build
+internal/result/title.go:18: "result: a title of another difference" with zz: listed red
+internal/result/title.go:19: "result: no title for how it ends" with zz: listed red
+internal/result/title.go:63: ErrTitle is ErrRead: listed red
+internal/result/title.go:63: "/unclear" with zz: listed red
+internal/result/title.go:63: ": " with zz: listed red
+internal/result/title.go:72: ErrOther is ErrRead: listed red
+internal/result/title.go:82: if reading.judged(): false: listed red
+internal/result/title.go:82: if reading.judged(): true: listed red
+internal/result/title.go:83: "the difference does not hold" with zz: listed red
+internal/result/title.go:86: "nothing is compared" with zz: listed red
+internal/result/title.go:63: + is -, at 1708: listed does not build
+internal/result/title.go:63: + is -, at 1730: listed does not build
+internal/result/title.go:63: + is -, at 1735: listed does not build
+then 3 on every test of results/
+internal/result/canvas.go:109: without default:: results green
+internal/result/foot.go:115: low is high, at 3490: results green
+internal/result/foot.go:127: change is part, at 3959: results red
+
+$ python3 -B faults.py <armorer> <an empty folder> <go> a56a6533 checks
+no fault: general green, results green
+17 faults
+off, 2, the decimals are not those of the sentence: general green, results red
+off, 9, the level of a row: general green, results red
+off, 9, the claim agrees with the rows: general green, results red
+off, 9, not clear: general green, results red
+off, 9, the step: general red, results red
+off, 9, the decimals of a foot of pairs: general green, results red
+off, 9, the word of a title: general green, results red
+off, 8, a full stop after another: general green, results red
+off, trial, the full stops of a name are a fault: general red, results red
+off, trial, the full stops of a name are not looked at: general green, results red
+off, trial, nobody reads a foot: general green, results red
+off, trial, nobody reads an image: general green, results red
+off, trial, nobody reads whether a page is its claim and its sentence: general green, results red
+off, trial, nobody compares the decimals of two texts: general green, results red
+off, trial, a refused result is not counted: general red, results red
+off, trial, no two things have other runs: general red, results red
+off, 8, a full stop at the end: general green, results red

@@ -4,6 +4,7 @@
 
 {
   imports = [
+    ./guard.nix
     ./keys.nix
     ./loader.nix
     ./menu.nix

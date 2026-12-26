@@ -41,11 +41,10 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 - `config:best-practices`, with the managers `github-actions`, `gomod`, `mise`, `nix`
   and five of its own (`customManagers`): the version and sha256 of mise in
   `../scripts/ci/install-mise`, the version of Biome in the `$schema` of its
-  configuration, those of mise and Ruff in `../tools/checks/config/toml/tombi.toml`, and two
-  that the manager `mise` leaves alone: the commit of the fork of statix in
-  `../tools/checks/mise.toml`, and the browser that tests the style sheet of Armorer in
-  `../armorer/mise.toml`. Its versions come from a list of Google (`customDatasources`),
-  Stable of Chrome for Testing.
+  configuration, and three that the manager `mise` leaves alone: in
+  `../tools/checks/mise.toml` the schemas of mise and Ruff and the commit of the fork of
+  statix, in `../armorer/mise.toml` the browser that tests its style sheet. Its versions
+  come from a list of Google (`customDatasources`), Stable of Chrome for Testing.
 - It waits 7 days before a new version of a tool or an action. The lock file
   maintenance of the flakes runs at every run: `nixos-unstable` is already
   tested. The `mise.lock` files need none: every tool update relocks them.
@@ -73,7 +72,7 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   owner; the ruleset `main-branch` requires the checks, so Renovate skips its own
   (`ignoreTests`). Each merge puts the others behind `main`, and the run it starts rebases
   them; after any other merge they wait for the next.
-- After a tool update it relocks the root and every module with `mise lock --bump`
+- After a tool or mise moves it relocks the root and every module with `mise lock --bump`
   (`postUpgradeTasks`, allowed by `RENOVATE_ALLOWED_COMMANDS` in the workflow), with the
   `uv` that mise needs for the PyPI tools. `../tools/maps/templates/relock.tmpl` fails on
   the root or a module left out; of the globs it reads only `*` inside a folder and a
@@ -85,16 +84,16 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 
 ## Open points
 
-- Not yet seen: the pull request of the browser, `renovate/test-browser`, with its relock.
-  A dry run on a scratch repository gave the branch, on 2026-12-23.
+- Not yet seen: the relock in the pull requests of the browser, `renovate/test-browser`, and
+  of the schemas. Dry runs gave both branches.
 - Not yet seen: the `sender` of an auto-merge. Were it `ghost`, as GitHub allows,
   `gh run list --workflow renovate.yml --event push` would show every run `skipped`.
-- From 17 to 22 December 2026 GitHub started the hourly cron 2.3 to 9.9 hours apart, 5.4
-  on average. Over 3 hours, the next step is Renovate on the homelab, on a systemd timer:
-  no such machine yet.
+- From 17 to 22 December 2026 GitHub started the hourly cron 5.4 hours apart on average. Over
+  3, the next step is a systemd timer on the homelab: no such machine yet.
 - When a PyPI tool moves, `renovate/artifacts` is red: Renovate's own `mise lock` runs
   before `postUpgradeTasks` installs `uv` and relocks. No ruleset requires it (#167).
-- Renovate 45 is not yet proposed: on 2026-12-18 the Dependency Dashboard (issue #5)
-  lists `renovate/renovate` 44.257.9 to 45.41.3 under "Pending Status Checks", with no
-  branch, though 45.15.x, of 4 December, was older than 7 days on GitHub. Whether Docker
-  Hub dates a tag pushed again as new: not verified.
+- Renovate 45 is not yet proposed: on 2026-12-18 issue #5 holds it as pending, though 45.15.x
+  was older than 7 days. Whether Docker Hub dates a tag pushed again as new: not verified.
+- #335 waits for `nixos-unstable` with NixOS/nixpkgs#607347. The manager session looks each
+  day: red on 2026-12-30, or a grave fix before, starts action 3 of
+  `claude_docs/reports/incidents/2026-12-26-ci-red-on-pr-335.md`.

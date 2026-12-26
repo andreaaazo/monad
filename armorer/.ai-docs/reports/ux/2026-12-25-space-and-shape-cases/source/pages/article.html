@@ -1,0 +1,164 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+{"title": "A server that starts from any of its disks", "context": "evidence", "views": ["full"], "hold": {"link": ".toc a:not([aria-current])", "quiet": ".code .btn"}}
+---
+<div class="page">
+<header class="top">
+<a class="link-alone t-strong" href="#">monadOS</a>
+<nav class="nav" aria-label="Site"><ul>
+<li><a href="#">Install</a></li>
+<li><a href="#" aria-current="true">Guides</a></li>
+<li><a href="#">Options</a></li>
+<li><a href="#">Benchmarks</a></li>
+<li><a href="#">Source {{icon external}}</a></li>
+</ul></nav>
+<div class="search">{{icon search}}<input class="in" type="search" aria-label="Search the guides" placeholder="Search the guides"></div>
+</header>
+<main>
+<article>
+<div class="opening">
+<nav class="crumbs" aria-label="Where you are"><ol><li><a href="#">Guides</a></li><li><a href="#">Servers</a></li><li><span aria-current="page">Start from any disk</span></li></ol></nav>
+<h1 class="t-title">A server that starts from any of its disks, even when one of them is dead, late, or back with an older version</h1>
+<p class="t-voice">A mirror keeps the data of a server when a disk dies. It says nothing about the start: the firmware reads one disk, and that disk may be the dead one.</p>
+<dl class="facts"><div><dt>Written for</dt><dd>who runs a server with two disks or more</dd></div><div><dt>Holds for</dt><dd>monadOS 27.05</dd></div><div><dt>Read on</dt><dd><time datetime="2026-12-25">25 December 2026</time></dd></div></dl>
+</div>
+<div class="beside">
+<nav class="toc" aria-labelledby="toc-title">
+<h2 class="t-strong" id="toc-title">On this page</h2>
+<ol>
+<li><a href="#what-stands" aria-current="true">What stands on each disk</a></li>
+<li><a href="#how-a-switch">How a switch writes a version</a></li>
+<li><a href="#a-disk-comes-back">When a disk comes back</a></li>
+<li><a href="#declare">Declare the disks</a></li>
+<li><a href="#refused">What the build refuses</a></li>
+<li><a href="#reference">Reference of the options</a>
+<ol>
+{{option_links}}
+</ol></li>
+<li><a href="#notes">Notes</a></li>
+</ol>
+</nav>
+<div class="panel">
+<section class="part" aria-labelledby="what-stands">
+<div class="part-head"><h2 class="t-heading" id="what-stands">What stands on each disk</h2></div>
+<div class="part-body">
+<div class="text">
+<p>Every disk of the server has the same first two partitions, so that any of them can start the machine. The rest of the disk holds its share of the data.<sup><a href="#note-1" id="from-1" aria-label="Note 1">1</a></sup></p>
+<p>The system is mirrored on the fast disks. Every other disk holds a spare of it: not a copy, but the room for one, which takes the place of a disk that dies.</p>
+</div>
+<div class="table-wrap wide" role="region" aria-labelledby="partitions" tabindex="0"><table>
+<caption class="t-label" id="partitions">The partitions of the disk <code>n</code></caption>
+<thead><tr><th scope="col">Partition</th><th scope="col">What it holds</th><th scope="col">On which disks</th><th scope="col">How it is kept</th><th scope="col">When its disk dies</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>esp-n</code></th><td>GRUB, signed, with the two newest versions of the system</td><td>Every disk</td><td>Written one disk at a time</td><td>The firmware starts from the next disk</td></tr>
+<tr><th scope="row"><code>system-n</code></th><td>The system and what survives a restart</td><td>Every disk</td><td>md RAID1 over dm-integrity on the fast disks, a spare on the others</td><td>A spare takes its place, and is filled in use</td></tr>
+<tr><th scope="row"><code>data-n</code></th><td>The fast data, at <code>/persist/fast</code>, or the large data, at <code>/persist/large</code></td><td>Every disk, but for one whose set is <code>none</code></td><td>Two copies of each block</td><td>The other copy answers, until <code>monad-disks replace</code></td></tr>
+<tr><th scope="row"><code>partner-n</code></th><td>The copy of the fast data</td><td>Only the partner of a fast disk that is alone</td><td>Each write waits for it; reads avoid it when it is slower</td><td>The fast disk goes on alone</td></tr>
+</tbody></table></div>
+</div>
+</section>
+<section class="part" aria-labelledby="how-a-switch">
+<div class="part-head"><h2 class="t-heading" id="how-a-switch">How a switch writes a version</h2></div>
+<div class="part-body">
+<div class="text">
+<p>Each switch writes the new version, signed, on every disk, beside the one before. It goes one disk at a time, so that a power cut finds at most one of them half written.</p>
+<ol class="steps">
+<li><p class="t-strong">It gives the version a serial.</p><p>The same on every disk, and higher than any that a disk already holds.</p></li>
+<li><p class="t-strong">It writes and signs the files, disk by disk.</p><p>A disk that is missing or fails is named and left out.</p></li>
+<li><p class="t-strong">It takes the entry of that disk out of the firmware.</p><p>No start can then begin from an old disk.</p></li>
+<li><p class="t-strong">It succeeds when at least one disk holds the version.</p><p>With none, it ends in error.</p></li>
+</ol>
+<p>At the start, GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load.</p>
+</div>
+<aside class="aside notice" data-state="info">{{state info | Two versions, not ten}}<p>Each disk of a server holds the version it runs and the one before.</p></aside>
+</div>
+</section>
+<section class="part" aria-labelledby="a-disk-comes-back">
+<div class="part-head"><h2 class="t-heading" id="a-disk-comes-back">When a disk comes back</h2></div>
+<div class="part-body">
+<div class="text">
+<p>A disk that returns after a week holds the versions of a week ago. It takes the last one from another disk at the next start of the machine, once its copy of the system is whole. Nothing is signed again: the files come with the signatures they had.</p>
+<p>A blank disk in the place of a dead one needs one command more, which gives it the copies that the dead one held:</p>
+</div>
+{{code_block In a terminal of the server | $ monad-disks status
+$ sudo monad-disks replace <the dead disk> <the new disk>
+}}
+<div class="text">
+<p>A version that this system never wrote is another matter. It is named by the failed unit <code>monad-boot-align-n</code> and left alone.<sup><a href="#note-2" id="from-2" aria-label="Note 2">2</a></sup></p>
+</div>
+{{code_block The help of monad-boot-mirror | Usage: monad-boot-mirror [-h | --help] [--roots DIR] VERSION
+       monad-boot-mirror [--roots DIR] --align PARTITION
+
+Write VERSION, the store path of a system, as the newest one on the EFI system
+partition of every disk, one at a time, each by a seal of its own.
+
+  --align PARTITION  Bring the partition of one disk in line with the last version
+                     this system wrote, once md holds the store whole on that disk:
+                     give it its entry and, for what is older, damaged or missing,
+                     the files of another partition with their signatures. Nothing
+                     is signed. A version this system does not know is named, and
+                     left alone.
+
+Exit status: 0 when at least one partition holds VERSION, or PARTITION is in line,
+64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
+it runs fails.}}
+</div>
+</section>
+<section class="part" aria-labelledby="declare">
+<div class="part-head"><h2 class="t-heading" id="declare">Declare the disks</h2></div>
+<div class="part-body">
+<div class="text"><p>The list is in the order of the format, and a new disk is added at its end. This server has two NVMe for the services and two hard disks for the archives:</p></div>
+{{code_block hosts/atlas/disks.nix | monad.disks.server = {
+  alone = false;
+  fastStack = "btrfs";
+  systemSize = 131072;
+  partner = null;
+  partnerSize = null;
+  stick = "3f2a91c0-5b7e-4d1c-9a46-0e8d7c61b2a4";
+  disks = [
+    { type = "nvme"; set = "fast";  device = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_EXAMPLE0001"; }
+    { type = "nvme"; set = "fast";  device = "/dev/disk/by-id/nvme-WD_BLACK_SN850X_2000GB_EXAMPLE0002"; }
+    { type = "hdd";  set = "large"; device = "/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_EXAMPLE0003"; }
+    { type = "hdd";  set = "large"; device = "/dev/disk/by-id/ata-ST4000VN006-3CW104_EXAMPLE0004"; }
+  ];
+};}}
+</div>
+</section>
+<section class="part" aria-labelledby="refused">
+<div class="part-head"><h2 class="t-heading" id="refused">What the build refuses</h2></div>
+<div class="part-body">
+<div class="text"><p>A layout that would lose data without saying so does not build. Each refusal names the option to change:</p>
+<ul>
+<li>one disk in the large set, which would hold no copy;</li>
+<li>two kinds of disk in the fast set, where the slower one would hold the other back;</li>
+<li>a fast disk that is alone, with no partner named;</li>
+<li>a single disk, unless <code>alone</code> says that its death loses everything.</li>
+</ul></div>
+<blockquote class="text t-voice"><p>monad.disks.server lists one disk: set alone to true, which states that its death loses everything.</p></blockquote>
+</div>
+</section>
+<section class="part" aria-labelledby="reference">
+<div class="part-head"><h2 class="t-heading" id="reference">Reference of the options</h2><p class="help">Written from the modules, for monadOS 27.05.</p></div>
+<div class="part-body">
+{{option_entries}}
+</div>
+</section>
+<section class="part" aria-labelledby="notes">
+<div class="part-head"><h2 class="t-heading" id="notes">Notes</h2></div>
+<div class="part-body">
+<ol class="text help">
+<li id="note-1">The first partition is where GRUB looks for the versions, so its place is fixed. <a href="#from-1" aria-label="Back to the text of note 1">Back</a></li>
+<li id="note-2">The number is the place of the disk in the list, from 0. <a href="#from-2" aria-label="Back to the text of note 2">Back</a></li>
+</ol>
+</div>
+</section>
+</div>
+</div>
+</article>
+<nav class="pager" aria-label="Other guides"><a class="link-alone" href="#">{{icon previous}}<span class="word">Unlock the disks with a USB stick</span></a><a class="link-alone" href="#"><span class="word">Replace a dead disk while the server works</span>{{icon next}}</a></nav>
+</main>
+<footer class="foot"><p class="help">Something wrong here?</p><a class="link-alone" href="#">Change this page</a><a class="link-alone" href="#">Open an issue</a></footer>
+</div>

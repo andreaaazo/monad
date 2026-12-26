@@ -1,0 +1,5 @@
+the tree as it is | green green
+A: a decimal more in a foot of pairs | random, starts 1 to 3: RED RED RED | all of results/: RED | listed: RED
+P: all the decimals of the runs in the rows, where they mix | random, starts 1 to 3: RED RED RED | all of results/: RED | listed: green
+Q: the same, where nothing is judged | random, starts 1 to 3: RED RED RED | all of results/: RED | listed: green
+B5: an empty title where nothing is judged | random, starts 1 to 3: green green green | all of results/: green | listed: RED

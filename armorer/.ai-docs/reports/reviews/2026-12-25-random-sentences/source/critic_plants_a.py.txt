@@ -1,0 +1,67 @@
+import subprocess,os,sys,re
+S=os.environ['LAB']; C=S+'/critic'
+P='internal/result/page.go'; D='internal/result/digits.go'; K='internal/result/claim.go'
+R='results/random_test.go'; T='results/page_test.go'
+W='value := reading.written(group)'
+def lv(cond,d): return W+'\n\t\tif reading.Lead == noVerdict || '+cond+' {\n\t\t\tvalue = signed(group.Level, '+d+')\n\t\t}'
+UJ='(reading.Verdicts[reading.Lead].Why != Holds && reading.Verdicts[reading.Lead].Why != TooLittle)'
+A=[
+('levels of mixed/one-run/alone with 0 decimals',P,W,lv(UJ,'0')),
+('same, only thing alone',P,W,lv('false','0')),
+('same, one decimal more',P,W,lv(UJ,'reading.digits+1')),
+('levels of all, one decimal more',P,W,'value := signed(group.Level, reading.digits+1)'),
+('pair span with one decimal more',P,'span(reading.gap(runs[0]), reading.gap(runs[len(runs)-1]))','span(signedGap(runs[0], reading.digits+1), signedGap(runs[len(runs)-1], reading.digits+1))'),
+('pair level alone with 0 decimals',P,'reading.pointed(reading.gap(group.Level))','reading.pointed(signedGap(group.Level, 0))'),
+('outcomes with one decimal more',P,'span(signed(runs[0], reading.digits), signed(runs[len(runs)-1], reading.digits))','span(signed(runs[0], reading.digits+1), signed(runs[len(runs)-1], reading.digits+1))'),
+('outcomes, high end with one decimal more',P,'signed(runs[len(runs)-1], reading.digits))','signed(runs[len(runs)-1], reading.digits+1))'),
+('part of level, one decimal more',P,'reading.amount(reading.written(&reading.Groups[0]))','reading.amount(signed(reading.Groups[0].Level, reading.digits+1))'),
+('part of level, 0 decimals',P,'reading.amount(reading.written(&reading.Groups[0]))','reading.amount(signed(reading.Groups[0].Level, 0))'),
+('many built as one+s',P,'noBreak + noun.Many','noBreak + noun.One + "s"'),
+('mix built as one+s',P,'reading.Result.Each.Many + " mix."','reading.Result.Each.One + "s mix."'),
+('reason of the last missing for all',P,'return said + stop + "No"','for i := range gone {\n\t\tgone[i] = gone[i][:strings.LastIndex(gone[i], ": ")] + gone[len(gone)-1][strings.LastIndex(gone[len(gone)-1], ": "):]\n\t}\n\n\treturn said + stop + "No"'),
+('before rounding never',P,'if under(part, &reading.Result.Rule.Percent.Rat) {','if false && under(part, &reading.Result.Rule.Percent.Rat) {'),
+('before rounding not in %',P,'if under(part, &reading.Result.Rule.Percent.Rat) {','if reading.Result.Unit != percent && under(part, &reading.Result.Rule.Percent.Rat) {'),
+('capital anywhere keeps',P,'capital >= 0 && !strings.Contains(text[:capital], " ")','capital >= 0'),
+('basis never replaces one run of each',P,'if each && result.Basis != "" {','if false && each {'),
+('basis replaces only-one too',P,'if each && result.Basis != "" {','if (each || true) && result.Basis != "" {'),
+('counts swapped',P,'len(second.Runs), len(first.Runs)','len(first.Runs), len(second.Runs)'),
+('levels swapped names order',P,'reading.values(second, first)','reading.values(first, second)'),
+('rule least is needs',P,'inFull(&rule.Least.Rat)','inFull(reading.Verdicts[reading.Lead].needs)'),
+('asksPart where none dropped',P,'reading.Result.Unit == percent || reading.Groups[0].Level.Sign() == 0','reading.Result.Unit == percent'),
+('lead third read as second',P,'&reading.Groups[reading.Lead+1]','&reading.Groups[1]'),
+('digits: no needsMore',D,'if reading.needsMore() {','if false && reading.needsMore() {'),
+('digits: typed ignored where mixed',D,'if asked := reading.Result.Digits; asked != nil {','if asked := reading.Result.Digits; asked != nil && slices.ContainsFunc(reading.Verdicts, func(v Verdict) bool { return v.Why == Holds || v.Why == TooLittle }) {'),
+('digits: 1 decimal under ten',D,'digits := twoShown\n','digits := 1\n'),
+('unit: "points" for one in rule',K,'== "1":','== "11":'),
+]
+B=[
+('gen: no basis',R,'whole["basis"] = "the median of 3 moves"','_ = "x"'),
+('gen: no conditions',R,'"conditions": from.conditions()','"conditions": []any{}'),
+('gen: no code',R,'thing["code"] = true','_ = "x"'),
+('gen: no least',R,'rule["least"] = numberOf','_ = numberOf'),
+('gen: no eMMC/etat',R,'"in", "in", "in", "eMMC, in", "état, in"','"in", "in", "in", "in", "in"'),
+('gen: no digits',R,'whole["digits"] = from.below(5)','_ = from.below(5)'),
+('gen: always apart',R,'"apart": from.below(4) != 3','"apart": from.below(4) != 9'),
+('gen: no unit %',R,'\t\t"%",\n\t\t"%",\n','\t\t"ms",\n\t\t"ms",\n'),
+('test: alone never set',T,'text.alone = len(texts) > 0','text.alone = false'),
+('test: met returns at once',T,'\tif text.Rule.Apart {','\ttext.rest = "."\n\tif text.rest == "." { return }\n\tif text.Rule.Apart {'),
+]
+only=sys.argv[1:]
+def run(pkg,seed=None,r=None):
+    e=dict(os.environ)
+    if seed: e['RESULTS_START']=str(seed)
+    a=[S+'/gt',C,'-count=1','-timeout','60s']+(['-run',r] if r else [])+[pkg]
+    p=subprocess.run(a,env=e,capture_output=True,text=True); o=p.stdout+p.stderr
+    if 'build failed' in o: return 'BUILD '+o[:300]
+    n=len(re.findall(r'^\s+--- FAIL: \S+/',o,re.M)); return 'green' if p.returncode==0 else 'RED %d %s'%(n,'' if n else o[-200:])
+for name,f,a,b in A+B:
+    if only and not any(x in name for x in only): continue
+    p=C+'/'+f; s=open(p).read(); assert s.count(a)==1,(name,s.count(a))
+    t=s.replace(a,b)
+    if 'signedGap' in b: t+='\nfunc signedGap(n *big.Rat, d int) string {\n\tif n.Sign() > 0 {\n\t\treturn plus + written(n, d)\n\t}\n\treturn signed(n, d)\n}\n'
+    try:
+        open(p,'w').write(t)
+        r=[run('./results',x,'^FuzzEveryWordIsTrue$') for x in (1,900001)]
+        l=run('./internal/result') if f.startswith('int') else '-'
+    finally: open(p,'w').write(s)
+    print(name,'| random',r,'| listed',l,flush=True)

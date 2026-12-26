@@ -1,0 +1,13 @@
+diff --git a/armorer/internal/result/spoken.go b/armorer/internal/result/spoken.go
+index e72750e5..6dafa2ae 100644
+--- a/armorer/internal/result/spoken.go
++++ b/armorer/internal/result/spoken.go
+@@ -185,7 +185,7 @@ func (said *spoken) each() string {
+ 	}
+ 
+ 	return closed("Each line is a " + result.Each.One + ", from the lowest; each value is the " +
+-		result.Statistic + " of " + runs)
++		result.Statistic+" of "+runs) + result.based()
+ }
+ 
+ // Fill puts the word of the data in a phrase, and the unit of the difference.

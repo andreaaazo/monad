@@ -308,7 +308,7 @@ func (tried *attempt) addOldDisk(links string) {
 				{"name": "sda2", "type": "part", "partn": 2, "partlabel": "Windows"},
 				{"name": "sda3", "type": "part", "partn": 3, "partlabel": "disk-main-system"}
 			]}]}`
-	tried.fake.answers["udevadm info --query=property --property=DEVLINKS,ID_SERIAL_SHORT"+
+	tried.fake.answers["udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT"+
 		" --name=/dev/sda"] = links
 }
 
@@ -463,7 +463,7 @@ func withoutBoot(t *testing.T, fake *programs) {
 	if decodeErr := json.Unmarshal([]byte(fake.answers["nix eval"]), &decided); decodeErr != nil {
 		t.Error(decodeErr)
 	}
-	decided.Keys = nil
+	decided.Keys, decided.Menu, decided.Starts = nil, false, nil
 	//nolint:gosec // It is the name of a file, and not a password.
 	encoded, encodeErr := json.Marshal(decided)
 	if encodeErr != nil {

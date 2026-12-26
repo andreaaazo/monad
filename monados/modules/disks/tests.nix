@@ -3,10 +3,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloudHost,
   evaluate,
   example,
   lib,
   machine,
+  onEachRole,
+  serverHost,
   workstation,
   ...
 }:
@@ -85,36 +88,11 @@ let
     inherit set;
   };
 
-  serverSettings = changes: {
-    monad = {
-      disks = {
-        enable = true;
-        server = {
-          disks = [
-            (nvme "a")
-            (nvme "b")
-          ];
-          systemSize = 1536;
-          partner = null;
-          partnerSize = null;
-          fastStack = "btrfs";
-          alone = false;
-          inherit stick;
-        }
-        // changes;
-      };
-      persistence.enable = true;
-    };
-  };
+  serverDisks = changes: (serverHost { }).role.server.disks // changes;
 
-  server =
-    changes:
-    machine {
-      host = example // {
-        role.server.user = "alice";
-      };
-      settings = serverSettings changes;
-    };
+  serverWith = changes: serverHost { disks = serverDisks changes; };
+
+  server = changes: machine { host = serverWith changes; };
 
   alone = server {
     disks = [ (nvme "a") ];
@@ -281,11 +259,10 @@ in
 
   testNeedsPersistenceOnAServer = {
     expr = evaluate {
-      host = example // {
-        role.server.user = "alice";
-      };
-      settings = lib.recursiveUpdate (serverSettings { }) {
-        monad.persistence.enable = lib.mkForce false;
+      host = serverWith { };
+      settings.monad = {
+        persistence.enable = lib.mkForce false;
+        ssh.enable = lib.mkForce false;
       };
     };
     expectedError.msg = "monad.disks empties / at every boot";
@@ -482,16 +459,20 @@ in
     expr =
       map
         (
-          features:
-          lib.elem "xchacha12,aes-adiantum-plain64"
-            (system { cpus = [ { inherit features; } ]; }).extraFormatArgs
+          machine:
+          lib.elem "xchacha12,aes-adiantum-plain64" (system machine).extraFormatArgs
         )
         [
-          [ "aes" ]
-          [ ]
+          { cpus = [ { features = [ "aes" ]; } ]; }
+          { cpus = [ { features = [ ]; } ]; }
+          {
+            cpus = [ { features = [ ]; } ];
+            host = cloudHost { };
+          }
         ];
     expected = [
       false
+      true
       true
     ];
   };
@@ -566,6 +547,17 @@ in
           "--cipher xchacha12,aes-adiantum-plain64 --sector-size 4096 --luks2-metadata-size 64k"
         ];
       };
+  };
+
+  testMakesARecoveryPassphraseWhenItFormats = {
+    expr = map (host: (system { inherit host; }).enrollRecovery) [
+      example
+      (cloudHost { })
+    ];
+    expected = [
+      true
+      true
+    ];
   };
 
   testRefusesAReportWithoutACpu = {
@@ -682,8 +674,122 @@ in
     };
   };
 
+  testNamesTheDiskOfAProviderByItsPlaceAlone = {
+    expr =
+      lib.filter
+        (name: (machine { }).options.monad.disks.virtual.type.check "/dev/disk/${name}")
+        [
+          "by-id/scsi-0QEMU_QEMU_HARDDISK_12345678"
+          "by-path/ip-192.0.2.7:3260-iscsi-iqn.example-lun-1"
+          "by-path/pci-0000:00:05.0"
+          "by-path/pci-0000:00:05.0-part1"
+          "by-path/pci-0000:00:05.0-scsi-0:0:0:0"
+          "by-path/pci-0000:00:05.0-scsi-0:0:0:0-part2"
+          "by-path/pci-0000:00:1f.2-ata-1"
+          "by-path/pci-0000:00:1f.2-ata-1.0"
+          "by-path/pci-0000:01:00.0-nvme-1"
+          "by-path/pci-0000:01:00.0-sas-0x5000c500a1b2c3d4-lun-0"
+          "by-path/virtio-pci-0000:00:05.0"
+        ];
+    expected = [
+      "by-path/pci-0000:00:05.0"
+      "by-path/pci-0000:00:05.0-scsi-0:0:0:0"
+      "by-path/pci-0000:00:1f.2-ata-1"
+      "by-path/pci-0000:00:1f.2-ata-1.0"
+      "by-path/pci-0000:01:00.0-nvme-1"
+    ];
+  };
+
+  testRefusesAVirtualDiskBesideAnotherLayout = {
+    expr = devices {
+      settings.monad.disks.virtual = "/dev/disk/by-path/pci-0000:00:05.0";
+    };
+    expectedError.msg = "monad.disks.virtual is a layout alone";
+  };
+
+  testEncryptsAllOfAVirtualDiskButItsStart = {
+    expr =
+      let
+        inherit ((machine { host = cloudHost { }; }).config)
+          boot
+          disko
+          fileSystems
+          monad
+          ;
+        inherit (disko.devices.disk.main) content device;
+      in
+      {
+        inherit device;
+        fast = fileSystems.${monad.disks.data.fast}.options;
+        inherit (boot.initrd.luks.devices.system)
+          allowDiscards
+          bypassWorkqueues
+          crypttabExtraOpts
+          keyFile
+          ;
+        found = boot.initrd.luks.devices.system.device;
+        holds = lib.mapAttrs (_: partition: {
+          inherit (partition) label size;
+          code = partition.type;
+          number = partition._index;
+          inherit (partition.content) type;
+        }) content.partitions;
+        unencrypted = lib.mapAttrs (_: fileSystem: fileSystem.device) (
+          lib.filterAttrs (
+            _: fileSystem:
+            lib.hasPrefix "/dev/" fileSystem.device
+            && fileSystem.device != "/dev/mapper/system"
+          ) fileSystems
+        );
+        spinning = lib.any (fileSystem: lib.elem "autodefrag" fileSystem.options) (
+          lib.attrValues fileSystems
+        );
+      };
+    expected = {
+      allowDiscards = false;
+      bypassWorkqueues = false;
+      crypttabExtraOpts = [ "tries=0" ];
+      device = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
+      fast = [
+        "noatime"
+        "compress=zstd:1"
+        "nosuid"
+        "nodev"
+        "subvol=@fast"
+      ];
+      found = "/dev/disk/by-partlabel/monad-part2";
+      holds = {
+        start = {
+          code = "EF00";
+          label = "monad-part1";
+          number = 1;
+          size = "1G";
+          type = "filesystem";
+        };
+        system = {
+          code = "8309";
+          label = "monad-part2";
+          number = 2;
+          size = "100%";
+          type = "luks";
+        };
+      };
+      keyFile = null;
+      spinning = false;
+      unencrypted."/boot" = "/dev/disk/by-partlabel/monad-part1";
+    };
+  };
+
+  testRefusesAVirtualDiskBesideTheDisksOfAServer = {
+    expr = devices {
+      host = serverHost { };
+      settings.monad.disks.virtual = "/dev/disk/by-path/pci-0000:00:05.0";
+    };
+    expectedError.msg = "monad.disks.virtual is a layout alone";
+  };
+
   testRefusesBothLayouts = {
-    expr = evaluate { settings = serverSettings { }; };
+    expr = evaluate { settings.monad.disks.server = serverDisks { }; };
     expectedError.msg = "monad.disks.server and monad.disks.main are two layouts";
   };
 
@@ -866,21 +972,9 @@ in
   testStatesThePartnerOfAServer = {
     expr =
       (machine {
-        host = example // {
-          role.server.user = "alice";
-        };
-        settings = lib.updateManyAttrsByPath [
-          {
-            path = [
-              "monad"
-              "disks"
-              "server"
-            ];
-            update = settings: removeAttrs settings [ "partner" ];
-          }
-        ] (serverSettings { });
+        host = serverHost { disks = removeAttrs (serverDisks { }) [ "partner" ]; };
       }).config.disko.devices;
-    expectedError.msg = "monad.disks.server.partner' was accessed but has no value defined";
+    expectedError.msg = "monad.host.role.server.disks.partner' was accessed but has no value defined";
   };
 
   testNamesTheLayoutOfAServer = {
@@ -980,19 +1074,24 @@ in
     ];
   };
 
-  testStartsTheSystemFromTheDisksThatRanTogether = {
+  testStartsEachArrayFromTheDisksThatHaveAPlace = {
     expr =
       map
         (
           serverMachine:
           let
-            unit = serverMachine.config.boot.initrd.systemd.services.monad-arrays;
+            inherit (serverMachine.config.boot) initrd kernelParams;
+            inherit (initrd.systemd) extraBin services;
+            unit = services.monad-arrays;
           in
           {
-            script = script unit.script;
-            inherit (unit) wantedBy before;
+            inherit (unit) script wantedBy before;
             inherit (unit.unitConfig) DefaultDependencies;
-            inherit (unit.serviceConfig) Type RemainAfterExit;
+            service = removeAttrs unit.serviceConfig [ "ExecStart" ];
+            udev = services.systemd-udevd.serviceConfig;
+            word = lib.filter (lib.hasPrefix "module.") kernelParams;
+            blockdev = builtins.match ".*-(util-linux)-.*/bin/(.*)" extraBin.blockdev;
+            answers = baseNameOf extraBin.monad-disk-answers;
           }
         )
         [
@@ -1001,37 +1100,58 @@ in
           alone
         ];
     expected =
-      map
-        (text: {
-          script = script text;
+      let
+        legs =
+          names: map (name: "/dev/mapper/integrity-${name}") (lib.splitString " " names);
+        disk = serial: names: {
+          device = "/dev/disk/by-id/${serial}";
+          legs = legs names;
+        };
+        start = disks: system: fast: {
+          script = import ./arrays.nix {
+            inherit
+              disks
+              fast
+              lib
+              system
+              ;
+            screen = "/dev/kmsg";
+            silent = "/run/monad-disks-silent";
+          };
           wantedBy = [ "initrd.target" ];
           before = [ "initrd.target" ];
           DefaultDependencies = false;
-          Type = "oneshot";
-          RemainAfterExit = true;
-        })
-        [
-          ''
-            udevadm wait --timeout=30 /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 || true
-            mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-1
-          ''
-          ''
-            udevadm wait --timeout=30 /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1 /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 /dev/mapper/integrity-system-2 /dev/mapper/integrity-system-3 || true
-            mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 /dev/mapper/integrity-system-2 /dev/mapper/integrity-system-3 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-1 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-2 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-3
-            mdadm --assemble --name=fast /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
-          ''
-          ''
-            udevadm wait --timeout=30 /dev/mapper/integrity-fast-0 /dev/mapper/integrity-system-0 || true
-            mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0
-            mdadm --assemble --name=fast /dev/md/fast /dev/mapper/integrity-fast-0
-          ''
+          service = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            KillMode = "process";
+            RuntimeDirectory = "monad-arrays";
+            TimeoutStartSec = 120;
+          };
+          udev.TimeoutStopSec = 5;
+          word = [ "module.async_probe=1" ];
+          blockdev = [
+            "util-linux"
+            "blockdev"
+          ];
+          answers = "monad-disk-answers";
+        };
+        four = [
+          (disk "nvme-a" "fast-0 system-0")
+          (disk "ata-b" "fast-1 system-1")
+          (disk "ata-c" "system-2")
+          (disk "ata-d" "system-3")
         ];
+        two = [
+          (disk "nvme-a" "system-0")
+          (disk "nvme-b" "system-1")
+        ];
+      in
+      [
+        (start two (legs "system-0 system-1") [ ])
+        (start four (legs "system-0 system-1 system-2 system-3") (legs "fast-0 fast-1"))
+        (start [ (lib.head four) ] (legs "system-0") (legs "fast-0"))
+      ];
   };
 
   testOpensEveryIntegrityInTheInitrd = {
@@ -1137,31 +1257,68 @@ in
               ) config.fileSystems
             );
             crypttab = config.environment.etc.crypttab.text or null;
+            inherit (config.fileSystems."/persist/fast") options;
           }
         )
         [
           (server { })
           alone
+          (server { fastStack = "md"; })
         ];
-    expected = [
-      {
+    expected =
+      let
+        onArrays = {
+          crypttab = ''
+            fast /dev/md/fast /persist/keys/fast.key nofail,password-cache=yes
+          '';
+          options = [
+            "noatime"
+            "nosuid"
+            "nodev"
+            "nofail"
+            "x-systemd.device-timeout=180"
+            "x-systemd.requires=systemd-cryptsetup@fast.service"
+            "subvol=@fast"
+          ];
+        };
         mounts = {
           "/boot/esp-0" = true;
           "/boot/esp-1" = true;
           "/persist/fast" = true;
         };
-        crypttab = null;
-      }
-      {
-        mounts = {
-          "/boot/esp-0" = true;
-          "/persist/fast" = true;
-        };
-        crypttab = ''
-          fast /dev/md/fast /persist/keys/fast.key nofail,password-cache=yes
-        '';
-      }
-    ];
+      in
+      [
+        {
+          inherit mounts;
+          crypttab = null;
+          options = [
+            "noatime"
+            "nosuid"
+            "nodev"
+            "nofail"
+            "subvol=@fast"
+          ];
+        }
+        (
+          onArrays
+          // {
+            mounts = {
+              "/boot/esp-0" = true;
+              "/persist/fast" = true;
+            };
+          }
+        )
+        (onArrays // { inherit mounts; })
+      ];
+  };
+
+  testNamesTheDataOfEachRole = {
+    expr = onEachRole (config: config.monad.disks.data);
+    expected = {
+      cloud.fast = "/persist/fast";
+      server.fast = "/persist/fast";
+      workstation = { };
+    };
   };
 
   testNamesTheStartPartitionOfEachDisk = {
@@ -1174,6 +1331,7 @@ in
         ];
       })
       alone
+      (machine { host = cloudHost { }; })
     ];
     expected = [
       [
@@ -1182,18 +1340,15 @@ in
         "/boot/esp-2"
       ]
       [ "/boot/esp-0" ]
+      [ "/boot" ]
     ];
   };
 
   testRefusesOtherStartPartitionsOfAServer = {
     expr =
       (machine {
-        host = example // {
-          role.server.user = "alice";
-        };
-        settings = lib.recursiveUpdate (serverSettings { }) {
-          monad.disks.startPartitions = [ "/elsewhere" ];
-        };
+        host = serverWith { };
+        settings.monad.disks.startPartitions = [ "/elsewhere" ];
       }).config.monad.disks.startPartitions;
     expectedError.msg = "monad.disks.startPartitions' is read-only";
   };
@@ -1257,6 +1412,7 @@ in
             inherit (scrub) restartIfChanged;
             inherit (scrub.serviceConfig) StateDirectory;
             after = script scrub.serviceConfig.ExecStopPost;
+            cancel = lib.hasSuffix "-monad-scrub-cancel/bin/monad-scrub-cancel %f" scrub.serviceConfig.ExecStop;
             kept = lib.intersectLists [
               "/var/lib/btrfs"
               "/var/lib/monad-disks"
@@ -1283,6 +1439,7 @@ in
             "monad-disks"
           ];
           after = [ "monad-disks record-scrub %f \${EXIT_STATUS}" ];
+          cancel = true;
           kept = [
             "/var/lib/btrfs"
             "/var/lib/monad-disks"
@@ -1377,6 +1534,158 @@ in
     ];
   };
 
+  testAddsDisksAgainOnlyToMirrors = {
+    expr =
+      map (built: built.config.systemd.services.monad-disks-return.before or null)
+        [
+          alone
+          (server { })
+          (server { fastStack = "md"; })
+          partnered
+        ];
+    expected = [
+      null
+      [ "systemd-user-sessions.service" ]
+      [
+        "systemd-user-sessions.service"
+        "systemd-cryptsetup@fast.service"
+      ]
+      [
+        "systemd-user-sessions.service"
+        "systemd-cryptsetup@fast.service"
+      ]
+    ];
+  };
+
+  testAddsTheDisksAgainAtEachStart = {
+    expr = lib.filter (line: !lib.hasPrefix "Environment=" line) (
+      script partnered.config.systemd.units."monad-disks-return.service".text
+    );
+    expected = script ''
+      [Unit]
+      Before=systemd-user-sessions.service systemd-cryptsetup@fast.service
+      Description=Add again the disks that the start left out of their arrays
+      [Service]
+      X-RestartIfChanged=false
+      CapabilityBoundingSet=CAP_SYS_ADMIN
+      DeviceAllow=block-device-mapper rw
+      DeviceAllow=block-md rw
+      DevicePolicy=closed
+      ExecStart=monad-disks return-disks
+      KillMode=process
+      LockPersonality=true
+      MemoryDenyWriteExecute=true
+      NoNewPrivileges=true
+      PrivateNetwork=true
+      PrivateTmp=true
+      ProtectClock=true
+      ProtectControlGroups=true
+      ProtectHome=true
+      ProtectHostname=true
+      ProtectKernelLogs=true
+      ProtectKernelModules=true
+      ProtectSystem=strict
+      ReadWritePaths=-/run/mdadm
+      RemainAfterExit=true
+      RestrictAddressFamilies=AF_UNIX
+      RestrictNamespaces=true
+      RestrictRealtime=true
+      RestrictSUIDSGID=true
+      StateDirectory=monad-disks
+      SystemCallArchitectures=native
+      SystemCallFilter=@system-service
+      TimeoutStartSec=50
+      TimeoutStopSec=10
+      Type=oneshot
+      [Install]
+      WantedBy=multi-user.target
+    '';
+  };
+
+  testReadsEachPlaceBeforeItFormatsIt =
+    let
+      below =
+        place:
+        lib.optionals (place != null) (
+          [ place ]
+          ++ below (place.content or null)
+          ++ lib.concatMap (part: below part.content) (
+            lib.attrValues (place.partitions or { })
+          )
+        );
+
+      formatted =
+        { config, ... }:
+        lib.filter
+          (
+            place:
+            lib.elem place.type [
+              "btrfs"
+              "disk"
+              "filesystem"
+              "luks"
+            ]
+          )
+          (
+            lib.concatMap below (
+              lib.concatMap lib.attrValues [
+                config.disko.devices.disk
+                config.disko.devices.mdadm
+              ]
+            )
+          );
+
+      first = place: lib.head (script place.preCreateHook ++ [ "" ]);
+    in
+    {
+      expr =
+        lib.mapAttrs
+          (_: built: {
+            places = lib.length (formatted built);
+            others = lib.unique (
+              lib.remove ''monad-disk-readable "$device"'' (map first (formatted built))
+            );
+          })
+          {
+            cloud = machine { host = cloudHost { }; };
+            workstation = machine { host = disks { inherit bulk; }; };
+            inherit alone partnered tiered;
+          };
+      expected = {
+        cloud = {
+          places = 4;
+          others = [
+            "monad-disk-readable /dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0"
+          ];
+        };
+        workstation = {
+          places = 7;
+          others = [
+            "monad-disk-readable /dev/disk/by-id/nvme-example /dev/disk/by-id/ata-example"
+          ];
+        };
+        alone = {
+          places = 6;
+          others = [ "monad-disk-readable /dev/disk/by-id/nvme-a" ];
+        };
+        partnered = {
+          places = 15;
+          others = [
+            "monad-disk-readable /dev/disk/by-id/nvme-a /dev/disk/by-id/ata-b /dev/disk/by-id/ata-c /dev/disk/by-id/ata-d"
+            "monad-disk-readable /dev/mapper/large-1 /dev/mapper/large-2"
+          ];
+        };
+        tiered = {
+          places = 19;
+          others = [
+            "monad-disk-readable /dev/disk/by-id/nvme-a /dev/disk/by-id/nvme-b /dev/disk/by-id/ata-c /dev/disk/by-id/ata-d /dev/disk/by-id/ata-e"
+            "monad-disk-readable /dev/mapper/fast-0 /dev/mapper/fast-1"
+            "monad-disk-readable /dev/mapper/large-2 /dev/mapper/large-3 /dev/mapper/large-4"
+          ];
+        };
+      };
+    };
+
   testFormatsNothingTwiceOnAServer = {
     expr =
       let
@@ -1401,11 +1710,12 @@ in
       in
       lib.mapAttrs (_: script) {
         member = ''
+          monad-disk-readable /dev/disk/by-id/nvme-b-part2
           signature=$(head -c 7 /dev/disk/by-id/nvme-b-part2)
           if [ "$signature" = integrt ]; then
             [ -e /dev/mapper/integrity-system-1 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-b-part2 integrity-system-1
             mdadm --examine /dev/mapper/integrity-system-1 > /dev/null || {
-              echo "/dev/disk/by-id/nvme-b-part2: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+              echo "/dev/disk/by-id/nvme-b-part2: a format cut halfway, or blocks that do not read, so it was not formatted. If it may hold data, check its cable and its port, then try again. To give up all that every disk holds, destroy the layout and format it again." >&2
               exit 1
             }
           else
@@ -1414,20 +1724,27 @@ in
           fi
         '';
         array = ''
-          if [ ! -e /dev/md/system ] && { mdadm --examine /dev/mapper/integrity-system-0 || mdadm --examine /dev/mapper/integrity-system-1; } > /dev/null 2>&1; then
-            mdadm --assemble /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1
+          if [ ! -e /dev/md/system ]; then
+            monad-disk-readable /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1
+            if { mdadm --examine /dev/mapper/integrity-system-0 || mdadm --examine /dev/mapper/integrity-system-1; } > /dev/null 2>&1; then
+              mdadm --assemble /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1
+            fi
           fi
         '';
         remount = ''
           [ -e /dev/mapper/integrity-system-0 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0
           [ -e /dev/mapper/integrity-system-1 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-b-part2 integrity-system-1
         '';
-        inherit recovery;
+        recovery = ''
+          monad-disk-readable "$device"
+          ${recovery}
+        '';
         shown = ''
           (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat /tmp/recovery)")
           [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
         '';
         data = ''
+          monad-disk-readable "$device"
           [ -e /tmp/fast.key ] || (umask 077 && dd if=/dev/urandom of=/tmp/fast.key bs=64 count=1 status=none)
           ${recovery}
         '';
@@ -1473,7 +1790,7 @@ in
             system = "/dev/disk/by-id/nvme-a-part2";
             data = "/dev/disk/by-id/nvme-a-part3";
           };
-          table = "--align-end --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-0 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-0 --new=3:0:-0 --typecode=3:8300 --change-name=3:data-0";
+          table = "--align-end --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-0 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-0 --new=3:0:-64M --typecode=3:8300 --change-name=3:data-0";
           format = [
             "udevadm settle --timeout=120"
             "mkfs.vfat -F 32 /dev/disk/by-id/nvme-a-part1"
@@ -1483,6 +1800,7 @@ in
             "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0"
           ];
           recovery = null;
+          start = "/boot/esp-0";
           writeMostly = false;
         }
       ];
@@ -1556,11 +1874,19 @@ in
               aloneDevices.mdadm.fast.content
             ];
         fast = { inherit (fileSystems."/persist/fast") device options; };
-        modules = lib.subtractLists alone.config.boot.initrd.availableKernelModules [
-          "dm_integrity"
-          "usb_storage"
-          "uas"
-        ];
+        modules =
+          lib.subtractLists
+            (lib.intersectLists alone.config.boot.initrd.availableKernelModules
+              (server { }).config.boot.initrd.availableKernelModules
+            )
+            (
+              [
+                "dm_integrity"
+                "usb_storage"
+                "uas"
+              ]
+              ++ import ./cards.nix
+            );
       };
     expected =
       let
@@ -1650,6 +1976,10 @@ in
             keyFile = "/dev/disk/by-partuuid/${stick}";
             keyFileSize = 4096;
             keyFileTimeout = 10;
+            crypttabExtraOpts = [
+              "tries=0"
+              "x-systemd.device-timeout=150"
+            ];
           }
           { keyFile = "/tmp/fast.key"; }
           { keyFile = "/tmp/fast.key"; }
@@ -1701,6 +2031,16 @@ in
     };
   };
 
+  testGivesAWholeDiskToAPairOfOneKind = {
+    expr =
+      lib.mapAttrsToList (_: disk: disk.content.partitions.data.end)
+        (server { fastStack = "md"; }).config.disko.devices.disk;
+    expected = [
+      "-0"
+      "-0"
+    ];
+  };
+
   testGivesTheProgramTheStepsOfASlowerDisk = {
     expr = {
       inherit (lib.elemAt (layoutOf partnered).disks 1)
@@ -1743,7 +2083,7 @@ in
   testGivesTheProgramTheStepsOfADiskOfABtrfs = {
     expr =
       let
-        settings = serverSettings {
+        host = serverWith {
           disks = [
             (nvme "a")
             (nvme "b")
@@ -1752,13 +2092,10 @@ in
             (nvme "e")
           ];
         };
-        host = example // {
-          role.server.user = "alice";
-        };
         layouts = map layoutOf [
-          (machine { inherit host settings; })
+          (machine { inherit host; })
           (machine {
-            inherit host settings;
+            inherit host;
             cpus = [ { features = [ ]; } ];
           })
         ];
@@ -1845,6 +2182,7 @@ in
             "integrity-fast-0"
             "integrity-fast-1"
           ];
+          return = "monad-disks-return.service";
         };
         large = {
           scrub = {
@@ -1875,6 +2213,7 @@ in
             "integrity-system-2"
             "integrity-system-3"
           ];
+          return = "monad-disks-return.service";
         };
       };
       disks = [
@@ -1911,7 +2250,7 @@ in
       {
         disk-0 = {
           system = partition "nvme-a" 2 "+1536M" "mdraid";
-          data = partition "nvme-a" 3 "-0" "mdraid";
+          data = partition "nvme-a" 3 "-64M" "mdraid";
         };
         disk-1 = {
           system = partition "ata-b" 2 "+1536M" null;
@@ -1948,11 +2287,12 @@ in
     expected =
       let
         format = part: name: ''
+          monad-disk-readable ${part}
           signature=$(head -c 7 ${part})
           if [ "$signature" = integrt ]; then
             [ -e /dev/mapper/${name} ] || integritysetup open ${part} ${name}
             mdadm --examine /dev/mapper/${name} > /dev/null || {
-              echo "${part}: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+              echo "${part}: a format cut halfway, or blocks that do not read, so it was not formatted. If it may hold data, check its cable and its port, then try again. To give up all that every disk holds, destroy the layout and format it again." >&2
               exit 1
             }
           else
@@ -1961,6 +2301,7 @@ in
           fi
         '';
         spare = n: ''
+          monad-disk-readable /dev/mapper/integrity-system-${n}
           mdadm --examine /dev/mapper/integrity-system-${n} > /dev/null 2>&1 || mdadm /dev/md/system --add-spare /dev/mapper/integrity-system-${n}
           member=/sys/class/block/$(basename "$(realpath /dev/md/system)")/md/dev-$(basename "$(realpath /dev/mapper/integrity-system-${n})")
           echo writemostly > "$member/state"
@@ -1974,8 +2315,11 @@ in
         '';
         spare = format "/dev/disk/by-id/ata-d-part2" "integrity-system-3";
         array = ''
-          if [ ! -e /dev/md/fast ] && { mdadm --examine /dev/mapper/integrity-fast-0 || mdadm --examine /dev/mapper/integrity-fast-1; } > /dev/null 2>&1; then
-            mdadm --assemble /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+          if [ ! -e /dev/md/fast ]; then
+            monad-disk-readable /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+            if { mdadm --examine /dev/mapper/integrity-fast-0 || mdadm --examine /dev/mapper/integrity-fast-1; } > /dev/null 2>&1; then
+              mdadm --assemble /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+            fi
           fi
         '';
         remount = ''
@@ -1983,6 +2327,7 @@ in
           [ -e /dev/mapper/integrity-fast-1 ] || integritysetup open /dev/disk/by-id/ata-b-part4 integrity-fast-1
         '';
         mirrored = ''
+          monad-disk-readable /dev/mapper/integrity-fast-1
           mdadm --examine /dev/mapper/integrity-fast-1 > /dev/null 2>&1 || mdadm /dev/md/fast --add-spare /dev/mapper/integrity-fast-1
           member=/sys/class/block/$(basename "$(realpath /dev/md/fast)")/md/dev-$(basename "$(realpath /dev/mapper/integrity-fast-1)")
           echo writemostly > "$member/state"
@@ -2003,6 +2348,43 @@ in
         '';
         alone = "";
       };
+  };
+
+  testTreatsAPairAsItsFasterDisk = {
+    expr =
+      let
+        inherit
+          ((server {
+            disks = [
+              (hdd "fast" "a")
+              (hdd "none" "b" // { type = "nvme"; })
+            ];
+            partner = "/dev/disk/by-id/ata-b";
+            partnerSize = 2600;
+            fastStack = "md";
+          }).config
+          )
+          disko
+          fileSystems
+          ;
+      in
+      {
+        trims = lib.mapAttrs (
+          _: array: array.content.settings.allowDiscards or false
+        ) disko.devices.mdadm;
+        spinning = lib.attrNames (
+          lib.filterAttrs (
+            _: fileSystem: lib.elem "autodefrag" fileSystem.options
+          ) fileSystems
+        );
+      };
+    expected = {
+      trims = {
+        fast = true;
+        system = true;
+      };
+      spinning = [ ];
+    };
   };
 
   testAvoidsTheReadsOfSlowerDisksOnly = {
@@ -2034,16 +2416,34 @@ in
           ) kinds
         );
         partner =
-          lib.mapAttrs (_: avoids)
-            (server {
+          let
+            built = server {
               disks = [
                 (hdd "fast" "a")
                 (disk "nvme" "none" "b")
+                (disk "ssd" "none" "c")
               ];
               partner = "/dev/disk/by-id/ata-b";
               partnerSize = 2600;
               fastStack = "md";
-            }).config.disko.devices.mdadm;
+            };
+          in
+          lib.mapAttrs (
+            set: array:
+            lib.filter
+              (
+                n:
+                lib.hasInfix "/dev/mapper/integrity-${set}-${n})\")\necho writemostly" array.postCreateHook
+              )
+              [
+                "0"
+                "1"
+                "2"
+              ]
+          ) built.config.disko.devices.mdadm
+          // {
+            replaced = map (disk: disk.writeMostly) (layoutOf built).disks;
+          };
       };
     expected = {
       spares = {
@@ -2055,8 +2455,16 @@ in
         hdd = [ ];
       };
       partner = {
-        fast = false;
-        system = false;
+        fast = [ "0" ];
+        system = [
+          "0"
+          "2"
+        ];
+        replaced = [
+          true
+          false
+          true
+        ];
       };
     };
   };
@@ -2071,7 +2479,7 @@ in
       in
       {
         script = script kept.preStart;
-        inherit (kept) overrideStrategy restartIfChanged;
+        inherit (kept) overrideStrategy requires restartIfChanged;
         alone = (guard alone).preStart == kept.preStart;
         btrfs = guard (server { });
       };
@@ -2080,11 +2488,12 @@ in
         slots=(/sys/block/md_fast/md/rd*)
         read -r expected < /sys/block/md_fast/md/raid_disks
         if ((''${#slots[@]} != expected)); then
-          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Before mdadm --re-add, read Array State in mdadm --examine /dev/mapper/integrity-fast-*: when each disk marks the other with a dot, both were written apart, and --re-add erases what the added one holds." >&2
+          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the one that is out is back or replaced. monad-disks status names it. Then sudo systemctl start /persist/fast opens them." >&2
           exit 1
         fi
       '';
       overrideStrategy = "asDropin";
+      requires = [ ];
       restartIfChanged = false;
       alone = true;
       btrfs = null;
@@ -2133,7 +2542,7 @@ in
               (content three "disk-2").extraArgs
             ];
         hooks = lib.mapAttrs (_: script) {
-          key = lib.head (lib.splitString "\n" (data "disk-2").preCreateHook);
+          key = lib.elemAt (lib.splitString "\n" (data "disk-2").preCreateHook) 1;
           installed = (data "disk-2").content.postMountHook;
           inherit unlock;
         };

@@ -1,0 +1,63 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+{"title": "Every control in every state", "context": "product", "views": ["full"], "hold": {"item": "#more .item"}}
+---
+<div class="page">
+<main>
+<div class="opening">
+<h1 class="t-title">Every control in every state</h1>
+<p>A specimen beside the seven cases: the same markup, held in each state by <code>data-force</code> or by its own attribute.</p>
+</div>
+<section class="part"><div class="part-head"><h2 class="t-heading">What acts</h2></div>
+<div class="part-body">
+{{buttons}}
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What is chosen</h2></div>
+<div class="part-body">
+{{choices}}
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What is typed</h2></div>
+<div class="part-body">
+{{entries}}
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What comes in sets</h2></div>
+<div class="part-body">
+{{sets}}
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What says something</h2></div>
+<div class="part-body">
+<div class="notice" data-state="error" role="alert">{{state error | The disks were not erased.}}<p>The second NVMe is still part of an array. Stop the array, then try again.</p></div>
+<div class="notice" data-state="warning">{{state warning | The server restarts when you save.}}<p>It asks for its passphrase on the console of its provider.</p></div>
+<div class="notice" data-state="success" role="status">{{state success | The host was added.}}<p>Its files are in <code>hosts/atlas/</code>.</p></div>
+<div class="notice" data-state="info">{{state info | The first run has nothing to compare with.}}</div>
+</div></section>
+<section class="part"><div class="part-head"><h2 class="t-heading">What covers</h2></div>
+<div class="part-body">
+<p class="acts" id="what-covers"><button class="btn" type="button" popovertarget="more" aria-haspopup="menu"><span class="word">More</span>{{icon expand}}</button><button class="btn" type="button" popovertarget="legend"><span class="word">What the columns say</span></button><button class="btn" type="button" data-tip="tip" aria-describedby="tip"><span class="word">Retry</span></button><button class="btn danger" type="button" commandfor="confirm" command="show-modal">{{icon delete}}<span class="word">Delete 23 results</span></button></p>
+</div></section>
+</main>
+</div>
+<div class="menu" id="more" popover role="menu" aria-label="More" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Copy the result</span><kbd>Ctrl C</kbd></button>
+<button class="item" type="button" role="menuitem" data-force="hover"><span class="word">Copy the command</span></button>
+<button class="item" type="button" role="menuitem" data-force="hover pressed"><span class="word">Copy as a table</span></button>
+<button class="item" type="button" role="menuitem" data-force="focus"><span class="word">Open its page</span></button>
+<button class="item" type="button" role="menuitemcheckbox" aria-checked="true"><span class="word">Show every run</span></button>
+<button class="item" type="button" role="menuitem" aria-disabled="true"><span class="word">Compare with the entry before</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Delete the result</span><kbd>Del</kbd></button>
+</div>
+<div class="popover" id="legend" popover role="dialog" aria-label="What the columns say" data-layer="1">
+<p class="t-strong">Share of one disk</p>
+<p>The speed of the layout as a part of that of one of its disks alone. For a wait or for the processor, less than 100% is better.</p>
+</div>
+<div class="tip" id="tip" popover="manual" role="tooltip" data-layer="1">Runs the three boots again, about 2 minutes</div>
+<div class="veil" data-for="confirm" hidden></div>
+<dialog class="dialog" id="confirm" aria-labelledby="confirm-title" data-layer="1" data-subject="what-covers">
+<div class="dialog-head"><h2 class="t-heading" id="confirm-title">Delete the 23 results of this machine?</h2><button class="btn quiet icon-only" type="button" commandfor="confirm" command="close">{{icon close}}<span class="word">Close</span></button></div>
+<div class="dialog-body"><p>They cannot be brought back. The pages that show them keep their numbers.</p></div>
+<div class="dialog-foot acts"><button class="btn danger first" type="button" commandfor="confirm" command="close"><span class="word">Delete 23 results</span></button><button class="btn" type="button" commandfor="confirm" command="close"><span class="word">Keep them</span></button></div>
+</dialog>

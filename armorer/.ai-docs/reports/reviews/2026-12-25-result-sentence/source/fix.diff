@@ -1,0 +1,210 @@
+--- a/armorer/internal/result/digits.go
++++ b/armorer/internal/result/digits.go
+@@ -36,7 +36,7 @@
+ // Finds says whether who subtracts the two levels, as they are written, gets what the verdict says,
+ // and finds that it reaches what the rule asks, or that it does not. What holds is asked as a share
+ // as it is said, and in the unit or in points by the share of the two levels, in the digits of the
+-// percent of the rule.
++// percent of the rule, one at least.
+ func (reading *Reading) finds(verdict *Verdict) bool {
+ 	gap, reached := reading.shown(verdict)
+ 
+@@ -68,14 +68,14 @@
+ 	}
+ }
+ 
+-// Finest gives the digits of the share that what holds is asked by: those it is said with, or in
+-// the unit and in points those of the percent of the rule, one at least unless the levels have all
+-// the digits that they can.
++// Finest gives the digits of the share that what holds is asked by: those of the percent of the
++// rule, one at least unless the levels have all the digits that they can, or those that it is said
++// with where no digits write two levels that reach the percent.
+ func (reading *Reading) finest(verdict *Verdict) int {
+ 	_, digits, share := reading.figure(verdict)
+ 
+ 	switch {
+-	case share:
++	case share && verdict.neverReaches():
+ 		return digits
+ 	case reading.digits < mostDigits:
+ 		return max(places(verdict.asks), oneMore)
+@@ -109,18 +109,18 @@
+ 	})
+ }
+ 
+-// Hidden refuses the digits, and says how many would do. It shows only those that a person wrote.
++// Hidden refuses the digits, and says the fewest that would do. It shows only those that a person wrote.
+ func (reading *Reading) hidden() error {
+ 	found, instead := "", "write the runs in a smaller unit"
+ 	if reading.Result.Digits != nil {
+ 		found, instead = strconv.Itoa(reading.digits), leaveItOut+", or "+instead
+ 	}
+ 
+-	for reading.digits < mostDigits {
+-		reading.digits++
++	for digits := range mostDigits + 1 {
++		reading.digits = digits
+ 
+ 		if !reading.hides() {
+-			return refuse(ErrDigits, memberDigits, found, "write "+strconv.Itoa(reading.digits))
++			return refuse(ErrDigits, memberDigits, found, "write "+strconv.Itoa(digits))
+ 		}
+ 	}
+ 
+@@ -247,6 +247,18 @@
+ 	}
+ }
+ 
++// NeverReaches says whether no digits write two levels whose share is what the rule asks.
++func (verdict *Verdict) neverReaches() bool {
++	for digits := range mostDigits + 1 {
++		_, part := (&Reading{digits: digits}).shown(verdict)
++		if part != nil && !under(part, verdict.asks) {
++			return false
++		}
++	}
++
++	return true
++}
++
+ // Strays finds a share that who subtracts the levels, as they are written, does not find whole:
+ // points that are more or fewer than they were measured, a percent told with a digit more, or one
+ // that holds and is less than the rule asks. It asks for a digit more, and refuses nothing.
+--- a/armorer/internal/result/page.go
++++ b/armorer/internal/result/page.go
+@@ -22,11 +22,12 @@
+ )
+ 
+ const (
+-	andThen   = ", and "
+-	itHolds   = "It holds"
+-	stop      = ". "
+-	twoThings = 2
+-	with      = " with "
++	andThen        = ", and "
++	beforeRounding = " before rounding"
++	itHolds        = "It holds"
++	stop           = ". "
++	twoThings      = 2
++	with           = " with "
+ )
+ 
+ // Sentence gives what a page says after the claim of the verdict that leads, or by itself where
+@@ -111,7 +112,8 @@
+ }
+ 
+ // Rules gives all that the rule of the study asks. A percent says what it is a part of where the
+-// values are shares themselves, and where the first is none.
++// values are shares themselves, and where the first is none. It says that it is asked before the
++// levels are rounded where they give less, as they are written.
+ func (reading *Reading) rules() []string {
+ 	rule, one, rules := reading.Result.Rule, reading.Result.Each.One, make([]string, 0)
+ 
+@@ -125,7 +127,12 @@
+ 			share = reading.asksPart()
+ 		}
+ 
+-		rules = append(rules, "the difference is "+share+" or more")
++		share += " or more"
++		if _, part := reading.shown(&reading.Verdicts[reading.Lead]); under(part, &rule.Percent.Rat) {
++			share += beforeRounding
++		}
++
++		rules = append(rules, "the difference is "+share)
+ 	}
+ 
+ 	if rule.Least != nil {
+--- a/armorer/internal/result/testdata/sentences.jsonl
++++ b/armorer/internal/result/testdata/sentences.jsonl
+@@ -60,3 +60,6 @@
+ {"name": "a trend", "of": "trend", "runs": "1,1,1,2,2,2", "says": {"page": "refused: a kind that no sentence is written for: /kind: only things, outcomes and pairs have one: a yes or a no stands in a table, and a trend has none yet", "alone": "refused: a kind that no sentence is written for: /kind: only things, outcomes and pairs have one: a yes or a no stands in a table, and a trend has none yet"}}
+ {"name": "a trend that claims nothing", "of": "trend", "runs": "1,1,1,2,2,2", "more": {"claims": null, "rule": null, "statistic": null}, "says": {"page": "refused: a kind that no sentence is written for: /kind: only things, outcomes and pairs have one: a yes or a no stands in a table, and a trend has none yet", "alone": "refused: a kind that no sentence is written for: /kind: only things, outcomes and pairs have one: a yes or a no stands in a table, and a trend has none yet"}}
+ {"name": "a yes and a no", "of": "wait", "more": {"unit": null, "each": null, "statistic": null, "rule": null, "phrase": null, "kind": "answers", "things": [{"name": "one", "answer": true}, {"name": "two", "answer": false}]}, "says": {"page": "refused: a kind that no sentence is written for: /kind: only things, outcomes and pairs have one: a yes or a no stands in a table, and a trend has none yet", "alone": "refused: a kind that no sentence is written for: /kind: only things, outcomes and pairs have one: a yes or a no stands in a table, and a trend has none yet"}}
++{"name": "holds, by two means that no decimals write as far apart as the rule asks", "of": "wait", "runs": "66,67,67|73,73,74", "more": {"statistic": "mean"}, "says": {"page": "in the load: 73.3 ms with two, 66.7 with one. Means of 3 runs each. It holds.", "alone": "in the load: 73.3 ms with two, 66.7 with one. Means of 3 runs each. It holds: no run of one reaches a run of the other, and the difference is 10% or more before rounding."}}
++{"name": "holds, in points, by two levels that give a hair less than the rule asks", "of": "wait", "runs": "20.06,20.06|18.05,18.05", "more": {"unit": "%", "digits": 1}, "says": {"alone": "in the load: 18.1% with two, 20.1% with one. Medians of 2 runs each. It holds: no run of one reaches a run of the other, and the difference is 10% of 20.1% or more before rounding."}}
++{"name": "holds, in the unit, by two levels that give a hair less than the rule asks", "of": "wait", "runs": "5973.59,5973.59|11947.19,11947.19", "more": {"rule": {"apart": true, "percent": 100}}, "says": {"alone": "in the load: 11,947 ms with two, 5,974 with one. Medians of 2 runs each. It holds: no run of one reaches a run of the other, and the difference is 100% or more before rounding."}}
+--- a/armorer/internal/result/testdata/verdicts.jsonl
++++ b/armorer/internal/result/testdata/verdicts.jsonl
+@@ -159,7 +159,7 @@
+ {"name": "points, and more decimals would only hide them", "of": "wait", "runs": "12.1,12.1,12.2,11.8,12.0,12.0,12.0,11.9,11.9,11.9,11.9,12.1,11.9,12.0,12.0,12.0,12.1,12.1,12.1,12.1,11.9,11.9,12.1,12.2,12.1|13.0,12.8,13.0,13.0,12.8,12.8,12.8,12.9,12.7,13.0,12.8,12.7,12.8,12.9,13.0,13.1,12.7,12.9,12.9,12.9,13.0,13.0,13.0,12.9,12.8", "more": {"unit": "%", "statistic": "mean", "rule": {"apart": false, "percent": 7.25}}, "says": {"levels": ["12.0", "12.9"], "verdicts": ["holds | +0.9 points | +0.9 points"]}}
+ {"name": "points at the limit of a percent with a decimal", "of": "wait", "runs": "6.9,6.9,7.0|6.0,6.1,6.1", "more": {"unit": "%", "statistic": "mean", "digits": 3, "rule": {"apart": true, "percent": 12.5}}, "says": {"levels": ["6.933", "6.067"], "verdicts": ["holds | −0.866 points | −0.866 points"]}}
+ {"name": "points at the limit, whose whole levels say it", "of": "wait", "runs": "43.52,43.52,43.52|44.53,44.53,44.53", "more": {"unit": "%", "digits": 0, "rule": {"apart": false, "percent": 2.3}}, "says": {"levels": ["44", "45"], "verdicts": ["holds | +1 point | +1 point"]}}
+-{"name": "points under a percent of two decimals, as they are written", "of": "wait", "runs": "659,659,659|660.648,660.648,660.648", "more": {"unit": "%", "digits": 1, "rule": {"apart": true, "percent": 0.25}}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 2"}}
++{"name": "points under a percent of two decimals, as they are written", "of": "wait", "runs": "659,659,659|660.648,660.648,660.648", "more": {"unit": "%", "digits": 1, "rule": {"apart": true, "percent": 0.25}}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 0"}}
+ {"name": "points just over a percent of two decimals, as they are written", "of": "wait", "runs": "659,659,659|660.66,660.66,660.66", "more": {"unit": "%", "digits": 1, "rule": {"apart": true, "percent": 0.25}}, "says": {"levels": ["659.0", "660.7"], "verdicts": ["holds | +1.7 points | +1.7 points"]}}
+ {"name": "points that round to a percent of two decimals, as they are written", "of": "wait", "runs": "121,121,121|121.303,121.303,121.303", "more": {"unit": "%", "digits": 1, "rule": {"apart": true, "percent": 0.25}}, "says": {"levels": ["121.0", "121.3"], "verdicts": ["holds | +0.3 points | +0.3 points"]}}
+ {"name": "a whole share, by fewer decimals than the levels ask", "of": "wait", "runs": "395.11,395.10,395.10,395.10|345.72,345.71,345.72,345.71|0.32,0.32,0.32,0.31", "more": {"statistic": "mean", "rule": {"apart": true, "percent": 5}}, "says": {"levels": ["395.10", "345.72", "0.32"], "verdicts": ["holds | −12% | −12%", "holds | −394.78 ms | −394.78 ms"]}}
+@@ -175,7 +175,7 @@
+ {"name": "a rise that whole levels say, where their decimals hide it", "of": "wait", "runs": "10,10,10,11|12,12,12,13", "more": {"statistic": "mean"}, "says": {"levels": ["10", "12"], "verdicts": ["holds | +20% | +20%"]}}
+ {"name": "a rise whose percent stands beside what the rule asks in the unit", "of": "wait", "runs": "122,122|137.1,137.1", "says": {"levels": ["122", "137"], "verdicts": ["holds | +12% | +12%"]}}
+ {"name": "too little, by decimals typed that say the part that asks more is met", "of": "wait", "runs": "10.4,10.4|9.4,9.4", "more": {"unit": "%", "digits": 0, "rule": {"apart": true, "percent": 10, "least": 1.04}}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 1"}}
+-{"name": "a rise that fewer decimals than the least level asks would not hide", "of": "wait", "runs": "4.0,4.0,4.1|6.0,6.1,6.1", "more": {"statistic": "mean"}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 3"}}
++{"name": "a rise that fewer decimals than the least level asks would not hide", "of": "wait", "runs": "4.0,4.0,4.1|6.0,6.1,6.1", "more": {"statistic": "mean"}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 0"}}
+ {"name": "points, a tenth between two means, with three decimals", "of": "wait", "runs": "0.3,0.3,0.4|0.3,0.3,0.3", "more": {"unit": "%", "statistic": "mean", "digits": 3, "rule": {"apart": false, "percent": 10}}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 4"}}
+ {"name": "the runs in a smaller unit, as the refusal says", "of": "wait", "runs": "10,10,20|20,20,30", "more": {"statistic": "mean", "rule": {"apart": false, "percent": 10}}, "says": {"levels": ["13.3", "23.3"], "signs": ["+"], "verdicts": ["holds | +75% | +75%"]}}
+ {"name": "a fall under a tenth", "of": "wait", "runs": "1000,1000|901,901", "says": {"levels": ["1,000", "901"], "signs": ["−"], "verdicts": ["too little | Not clear | −9.9%"]}}
+@@ -199,7 +199,7 @@
+ {"name": "points, a tenth between two means that never end, with the digits asked", "of": "wait", "runs": "66,67,67|73,73,74", "more": {"unit": "%", "statistic": "mean", "digits": 2}, "says": {"levels": ["66.67", "73.33"], "verdicts": ["holds | +6.66 points | +6.66 points"]}}
+ {"name": "a share, a tenth between two means that never end", "of": "wait", "runs": "66,67,67|73,73,74", "more": {"statistic": "mean"}, "says": {"levels": ["66.7", "73.3"], "verdicts": ["holds | +10% | +10%"]}}
+ {"name": "a share that rounds to a hundred, and one digit more would not", "of": "wait", "runs": "73,73,75|147,147,147", "more": {"statistic": "mean", "digits": 1}, "says": {"levels": ["73.7", "147.0"], "verdicts": ["holds | +73.3 ms | +73.3 ms"]}}
+-{"name": "digits that hide the difference, where fewer do not", "of": "wait", "runs": "1.22,2.23,2.84|1.26,1.99,2.7", "more": {"statistic": "mean", "digits": 2, "rule": {"apart": false, "percent": 10}}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 3"}}
++{"name": "digits that hide the difference, where fewer do not", "of": "wait", "runs": "1.22,2.23,2.84|1.26,1.99,2.7", "more": {"statistic": "mean", "digits": 2, "rule": {"apart": false, "percent": 10}}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 1"}}
+ {"name": "the signed ice, March to December: September changes most", "of": "trend", "runs": "16.34,16.04,15.63,16.04,16.09,15.58,15.89,15.91,15.82,15.96,15.42,15.87,15.42,15.48,15.81,15.55,15.26,15.12,15.47,15.6,15.4,15.22,15.52,15.35,15.48,14.99,14.69,14.42,14.54,15.18,14.98,15.14,14.55,15.2,15.03,14.76,14.37,14.4,14.29,14.3,14.57,14.73,14.66,14.59,14.43,14.87,14.12,14.13|12.53,12.2,12.43,12.48,12.3,12.15,12.22,11.98,12.49,11.94,12.24,11.64,12.11,12.15,11.87,12.02,11.44,12.08,11.74,11.71,11.78,11.67,11.46,11.58,11.6,11.45,11.16,10.92,11.22,11.21,11.32,10.59,10.75,10.67,11.36,11.03,10.88,10.41,10.76,10.78,10.59,10.59,10.77,10.88,10.99,10.85,10.4,10.42|7.05,7.67,7.14,7.3,7.39,6.81,6.7,7.41,7.28,7.37,7.01,6.14,6.47,7.47,6.4,7.14,6.08,7.58,6.69,6.54,6.12,6.25,6.73,5.83,6.12,5.98,5.5,5.86,4.27,4.69,5.26,4.87,4.56,3.57,5.21,5.22,4.62,4.53,4.82,4.79,4.36,4.0,4.95,4.9,4.38,4.35,4.75,4.81|13.34,13.59,13.34,13.64,13.3,12.99,13.05,13.22,null,13.63,13.39,13.11,12.95,13.41,13.32,13.27,12.92,12.86,13.08,12.76,12.64,12.64,12.49,12.61,12.59,12.55,12.23,11.95,12.03,12.36,12.2,11.83,12.15,12.01,12.18,12.35,12.04,11.46,11.74,11.86,11.9,11.73,12.15,11.89,11.98,11.41,11.22,null", "more": {"claims": {"ends": 10, "series": ["three", "one"], "most": true}, "measure": "m", "source": "Fetterer, F., Knowles, K., Meier, W. N., Savoie, M., Windnagel, A. K. and Stafford, T. (2025). Sea Ice Index, version 4 (G02135). National Snow and Ice Data Center. Monthly extent, northern hemisphere, read on 24 December 2026.", "unit": "million km²"}, "says": {"names": ["three", "three", "one", "one"], "levels": ["7.290", "4.770", "15.935", "14.500"], "lead": 0, "verdicts": ["holds | −35% | −35%", "holds | −9% | −9%"]}}
+ {"name": "the signed ice, with March first", "of": "trend", "runs": "16.34,16.04,15.63,16.04,16.09,15.58,15.89,15.91,15.82,15.96,15.42,15.87,15.42,15.48,15.81,15.55,15.26,15.12,15.47,15.6,15.4,15.22,15.52,15.35,15.48,14.99,14.69,14.42,14.54,15.18,14.98,15.14,14.55,15.2,15.03,14.76,14.37,14.4,14.29,14.3,14.57,14.73,14.66,14.59,14.43,14.87,14.12,14.13|12.53,12.2,12.43,12.48,12.3,12.15,12.22,11.98,12.49,11.94,12.24,11.64,12.11,12.15,11.87,12.02,11.44,12.08,11.74,11.71,11.78,11.67,11.46,11.58,11.6,11.45,11.16,10.92,11.22,11.21,11.32,10.59,10.75,10.67,11.36,11.03,10.88,10.41,10.76,10.78,10.59,10.59,10.77,10.88,10.99,10.85,10.4,10.42|7.05,7.67,7.14,7.3,7.39,6.81,6.7,7.41,7.28,7.37,7.01,6.14,6.47,7.47,6.4,7.14,6.08,7.58,6.69,6.54,6.12,6.25,6.73,5.83,6.12,5.98,5.5,5.86,4.27,4.69,5.26,4.87,4.56,3.57,5.21,5.22,4.62,4.53,4.82,4.79,4.36,4.0,4.95,4.9,4.38,4.35,4.75,4.81|13.34,13.59,13.34,13.64,13.3,12.99,13.05,13.22,null,13.63,13.39,13.11,12.95,13.41,13.32,13.27,12.92,12.86,13.08,12.76,12.64,12.64,12.49,12.61,12.59,12.55,12.23,11.95,12.03,12.36,12.2,11.83,12.15,12.01,12.18,12.35,12.04,11.46,11.74,11.86,11.9,11.73,12.15,11.89,11.98,11.41,11.22,null", "more": {"claims": {"ends": 10, "series": ["one", "three"], "most": true}, "measure": "m", "source": "Fetterer, F., Knowles, K., Meier, W. N., Savoie, M., Windnagel, A. K. and Stafford, T. (2025). Sea Ice Index, version 4 (G02135). National Snow and Ice Data Center. Monthly extent, northern hemisphere, read on 24 December 2026.", "unit": "million km²"}, "says": {"line": "m: result: a first series that does not change most: /claims/most has \"true\": leave it out, or claim first the series that changes most, if one does both in the unit and in percent: two changes as much as one", "refused": "refused: a first series that does not change most: /claims/most: leave it out, or claim first the series that changes most, if one does both in the unit and in percent: two changes as much as one"}}
+ {"name": "the signed ice, by 10% too", "of": "trend", "runs": "16.34,16.04,15.63,16.04,16.09,15.58,15.89,15.91,15.82,15.96,15.42,15.87,15.42,15.48,15.81,15.55,15.26,15.12,15.47,15.6,15.4,15.22,15.52,15.35,15.48,14.99,14.69,14.42,14.54,15.18,14.98,15.14,14.55,15.2,15.03,14.76,14.37,14.4,14.29,14.3,14.57,14.73,14.66,14.59,14.43,14.87,14.12,14.13|12.53,12.2,12.43,12.48,12.3,12.15,12.22,11.98,12.49,11.94,12.24,11.64,12.11,12.15,11.87,12.02,11.44,12.08,11.74,11.71,11.78,11.67,11.46,11.58,11.6,11.45,11.16,10.92,11.22,11.21,11.32,10.59,10.75,10.67,11.36,11.03,10.88,10.41,10.76,10.78,10.59,10.59,10.77,10.88,10.99,10.85,10.4,10.42|7.05,7.67,7.14,7.3,7.39,6.81,6.7,7.41,7.28,7.37,7.01,6.14,6.47,7.47,6.4,7.14,6.08,7.58,6.69,6.54,6.12,6.25,6.73,5.83,6.12,5.98,5.5,5.86,4.27,4.69,5.26,4.87,4.56,3.57,5.21,5.22,4.62,4.53,4.82,4.79,4.36,4.0,4.95,4.9,4.38,4.35,4.75,4.81|13.34,13.59,13.34,13.64,13.3,12.99,13.05,13.22,null,13.63,13.39,13.11,12.95,13.41,13.32,13.27,12.92,12.86,13.08,12.76,12.64,12.64,12.49,12.61,12.59,12.55,12.23,11.95,12.03,12.36,12.2,11.83,12.15,12.01,12.18,12.35,12.04,11.46,11.74,11.86,11.9,11.73,12.15,11.89,11.98,11.41,11.22,null", "more": {"claims": {"ends": 10, "series": ["three", "one"], "most": true}, "rule": {"apart": true, "percent": 10}, "measure": "m", "source": "Fetterer, F., Knowles, K., Meier, W. N., Savoie, M., Windnagel, A. K. and Stafford, T. (2025). Sea Ice Index, version 4 (G02135). National Snow and Ice Data Center. Monthly extent, northern hemisphere, read on 24 December 2026.", "unit": "million km²"}, "says": {"lead": 0, "verdicts": ["holds | −35% | −35%", "too little | Not clear | −9%"]}}
+@@ -254,3 +254,7 @@
+ {"name": "one series claimed, and a value of another that its digits write as none", "of": "trend", "runs": "20,20,20,40,40,40|0.4,0.4,0.4,0.4,0.4,0.4", "more": {"digits": 0}, "says": {"digits": 0, "levels": ["20", "40"]}}
+ {"name": "one series of shares, asked to be apart alone, whose digits hide the change", "of": "trend", "runs": "10.1,10.1,10.1,10.3,10.3,10.3", "more": {"unit": "%", "digits": 0}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 1"}}
+ {"name": "one series of shares, that whole levels would write almost twice", "of": "trend", "runs": "49.4,49.4,49.4,50.5,50.5,50.5", "more": {"unit": "%"}, "says": {"levels": ["49.4", "50.5"]}}
++{"name": "a rise that whole levels write under what the rule asks", "of": "wait", "runs": "21,21,21,21,20,21|23,23,23", "more": {"statistic": "mean"}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 2"}}
++{"name": "a rise of a hundredth, that decimals typed write as half of one", "of": "wait", "runs": "198.5,198.5|200.49,200.49", "more": {"digits": 0, "rule": {"apart": true, "percent": 1}}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 1"}}
++{"name": "a least that decimals typed write as not reached", "of": "wait", "runs": "3.6,3.6|8.7,8.7", "more": {"digits": 0, "rule": {"apart": true, "least": 5.1}}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 1"}}
++{"name": "a least in points that decimals typed write as not reached", "of": "wait", "runs": "3.6,3.6|8.7,8.7", "more": {"digits": 0, "unit": "%", "rule": {"apart": true, "least": 5.1}}, "says": {"refused": "refused: digits that hide what was measured: /digits: write 1"}}
+--- a/armorer/results/levels_test.go
++++ b/armorer/results/levels_test.go
+@@ -363,12 +363,24 @@
+ 	}
+ }
+ 
++// Reached says whether some decimals write two levels that are as far apart as the percent asks.
++func (whole *given) reached(found *fact) bool {
++	for digits := range digitsMost + 1 {
++		if _, part := found.written(digits); part != nil && !whole.missed(nil, part) {
++			return true
++		}
++	}
++
++	return false
++}
++
+ // Slack gives how far under the percent of the rule the share of what holds may read: half of the
+ // last decimal that the percent has, as who rounds to it reads, and of one decimal at least unless
+-// the levels have the most there are. A share may fall short by as much as it is rounded.
+-func (whole *given) slack(short string, digits int) *big.Rat {
++// the levels have the most there are. A share may fall short by as much as it is rounded, where no
++// decimals write two levels that reach the percent.
++func (whole *given) slack(found *fact, short string, digits int) *big.Rat {
+ 	half := big.NewRat(1, 2)
+-	if strings.HasSuffix(short, "%") || whole.Rule.Percent == nil {
++	if whole.Rule.Percent == nil || strings.HasSuffix(short, "%") && !whole.reached(found) {
+ 		return half
+ 	}
+ 
+@@ -414,7 +426,7 @@
+ 
+ 	switch {
+ 	case held:
+-		part = part.Add(part, text.slack(short, digits))
++		part = part.Add(part, text.slack(found, short, digits))
+ 	case text.shares(found):
+ 		change = nil
+ 	default:
+--- a/armorer/results/testdata/found.jsonl
++++ b/armorer/results/testdata/found.jsonl
+@@ -75,3 +75,6 @@
+ {"name": "a miss so near the rule that only a unit a million times smaller tells it", "result": {"conditions":[],"each":{"many":"runs","one":"run"},"kind":"things","measure":"Large file, read","phrase":"in the part to read a file","rule":{"apart":false,"percent":10.00},"statistic":"mean","things":[{"name":"fast","runs":[999.00000,1000.00001,1050.00000]},{"name":"R&D <new>, late","runs":[1100.00001,1155.00000,1098.90000]}],"unit":"pieces","words":{"difference":"{word} {unit} to read files","percent":"{word} part to read files","verb":"it is","ways":["low","high"],"whole":"{word} part to read large files","words":["fewer","more"]}}}
+ {"name": "a miss that is under the percent of the level as it is written, and over that of the level", "result": {"better":"less","conditions":[{"long":"with no AES, in a tall wall","short":"no AES"},{"long":"with no AES, in a tall wall","short":"no AES"}],"each":{"many":"results","one":"run"},"kind":"things","measure":"Wait","phrase":"in the part to read a file","rule":{"apart":true,"percent":150.00},"statistic":"median","things":[{"name":"NixOS default","runs":[15.60000,12.00000,12.00001,12.12000],"said":"the NixOS default","short":"NixOS"},{"name":"Fedora 43","runs":[13.21320,13.18680,13.20001,13.33200],"short":"Fedora"},{"name":"disko default","runs":[29.97000,31.50000,30.30000,30.00001],"short":"disko"}],"unit":"pieces","words":{"difference":"{word} {unit} to read files","percent":"{word} part to read files","verb":"there is","ways":["low","high"],"whole":"{word} part to read large files","words":["less","more"]}}}
+ {"name": "a miss that decimals typed hide from the part of the rule that asks more", "result": {"better":"less","conditions":[{"long":"with no AES, in a tall wall","short":"no AES"}],"digits":0,"each":{"many":"results","one":"run"},"kind":"things","measure":"99 reads of 100 under","phrase":"in the part to read a file","rule":{"apart":true,"least":1.0400,"percent":10.00},"statistic":"median","things":[{"name":"monados","runs":[10.4001,10.5040,10.4001]},{"name":"disko default","runs":[9.4026,8.9414,9.5061],"short":"disko"},{"name":"fast","runs":[11.4244,11.4358,11.3215]}],"unit":"%","words":{"difference":"{word} {unit} to read files","percent":"{word} part to read files","verb":"there is","ways":["short","long"],"whole":"{word} part to read large files","words":["less","more"]}}}
++{"name": "a rise that whole levels write under the percent of the rule", "result": {"kind": "things", "measure": "Wait", "unit": "ms", "phrase": "in the time to read a file", "each": {"one": "run", "many": "runs"}, "conditions": [], "statistic": "mean", "rule": {"apart": true, "percent": 10}, "things": [{"name": "ext4", "runs": [21, 21, 21, 21, 20, 21]}, {"name": "monados", "runs": [23, 23, 23]}]}}
++{"name": "a rise of a hundredth, that decimals typed write as half of one", "result": {"kind": "things", "measure": "Wait", "unit": "ms", "phrase": "in the time to read a file", "each": {"one": "run", "many": "runs"}, "conditions": [], "statistic": "mean", "rule": {"apart": true, "percent": 1}, "things": [{"name": "ext4", "runs": [198.5, 198.5]}, {"name": "monados", "runs": [200.49, 200.49]}], "digits": 0}}
++{"name": "a tenth between two means that no decimals write whole", "result": {"kind": "things", "measure": "Wait", "unit": "ms", "phrase": "in the time to read a file", "each": {"one": "run", "many": "runs"}, "conditions": [], "statistic": "mean", "rule": {"apart": true, "percent": 10}, "things": [{"name": "ext4", "runs": [66, 67, 67]}, {"name": "monados", "runs": [73, 73, 74]}]}}

@@ -65,7 +65,10 @@
           "kind": "group"
         }
       },
-      "kind": "variant"
+      "kind": "variant",
+      "notYet": [
+        "server"
+      ]
     }
   },
   "kind": "group"

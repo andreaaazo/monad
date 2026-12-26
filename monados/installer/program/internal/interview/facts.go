@@ -43,15 +43,15 @@ func (interview *Interview) battery(ctx context.Context, asked *question) (any, 
 func (interview *Interview) chooseDisk(ctx context.Context, asked *question) (any, error) {
 	free := slices.DeleteFunc(
 		slices.Clone(interview.facts.Disks),
-		func(disk machine.Disk) bool { return interview.isTaken(disk) },
+		func(disk machine.Disk) bool { return interview.isTaken(disk.Links) },
 	)
 	if len(free) == 0 {
-		return nil, fmt.Errorf("%w%s", errNoDisk, interview.leftOut())
+		return nil, noDisk(interview.leftOut())
 	}
 
 	options := make([]string, 0, len(free))
 	for _, disk := range free {
-		options = append(options, describe(disk))
+		options = append(options, describe(&disk))
 	}
 
 	chosen, askErr := interview.person.Choose(
@@ -93,7 +93,7 @@ func (interview *Interview) device(ctx context.Context, asked *question) (any, e
 	}
 
 	disk, found := interview.facts.Find(link)
-	if found && !interview.isTaken(disk) {
+	if found && !interview.isTaken(disk.Links) {
 		interview.taken[link] = true
 
 		return link, nil
@@ -128,22 +128,12 @@ func (interview *Interview) diskType(ctx context.Context, asked *question) (any,
 	}
 }
 
-func (interview *Interview) isTaken(disk machine.Disk) bool {
-	return slices.ContainsFunc(disk.Links, func(link string) bool { return interview.taken[link] })
+func (interview *Interview) isTaken(links []string) bool {
+	return slices.ContainsFunc(links, func(link string) bool { return interview.taken[link] })
 }
 
 func (interview *Interview) leftOut() string {
-	if len(interview.facts.Unnamed) == 0 {
-		return ""
-	}
-
-	lines := make([]string, 0, len(interview.facts.Unnamed))
-	for _, disk := range interview.facts.Unnamed {
-		lines = append(lines, "\n  "+disk.String()+", "+disk.Link())
-	}
-
-	return "\nLeft out, as no name in " + machine.Links + " is theirs alone:" +
-		strings.Join(lines, "")
+	return without("no name in "+machine.Links+" is theirs alone", interview.facts.Unnamed)
 }
 
 func (interview *Interview) offer(
@@ -203,7 +193,7 @@ func (interview *Interview) user(ctx context.Context, asked *question) (any, err
 	)
 }
 
-func describe(disk machine.Disk) string {
+func describe(disk *machine.Disk) string {
 	shown := disk.String() + ", " + path.Base(disk.Link()) + disk.Contents()
 	if disk.Serial {
 		return shown
@@ -222,6 +212,10 @@ func inOrder(names []string) []string {
 	return names
 }
 
+func noDisk(leftOut string) error {
+	return fmt.Errorf("%w%s", errNoDisk, leftOut)
+}
+
 func repositoriesOf(hosts []Host) (repositories, shown []string) {
 	names := make(map[string][]string, len(hosts))
 	for _, host := range hosts {
@@ -235,4 +229,17 @@ func repositoriesOf(hosts []Host) (repositories, shown []string) {
 	}
 
 	return repositories, shown
+}
+
+func without(why string, disks []machine.Disk) string {
+	if len(disks) == 0 {
+		return ""
+	}
+
+	lines := make([]string, 0, len(disks))
+	for _, disk := range disks {
+		lines = append(lines, "\n  "+disk.String()+", "+disk.Link())
+	}
+
+	return "\nLeft out, as " + why + ":" + strings.Join(lines, "")
 }

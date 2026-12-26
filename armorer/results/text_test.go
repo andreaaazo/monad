@@ -20,10 +20,17 @@ import (
 )
 
 const (
+	beside    = "compared with, compared to, unlike, versus, vs"
 	comparing = "more, less, fewer, better, worse, faster, fastest, slower, slowest, higher, " +
 		"lower, greater, twice, double, triple, win, wins, winner, beat, beats, lose, loses, " +
 		"loser, than"
-	counting  = "half, all, every, most"
+	counting = "half, all, every, most"
+	denying  = "no, not, never, nor, none, neither, nobody, nothing, nowhere, cannot, hardly, " +
+		"barely, scarcely, rarely, seldom, almost, nearly, times, thrice, fail to, fails to, " +
+		"failed to, stop being, stops being, stopped being, instead of, half, rather than"
+	multiplying = "times, x, ×"
+	amounts     = "a third, one third, a quarter, one quarter, a fifth, one fifth, a tenth, " +
+		"one tenth, thirds, quarters, fifths, tenths, order of magnitude, orders of magnitude"
 	extreme   = "best, highest, lowest, worst"
 	lasting   = "time, wait, delay, latency, duration, seconds, minutes, hours"
 	speeding  = "speed, rate, throughput, bandwidth, pace"
@@ -94,7 +101,9 @@ func TestALetterBesideAWordJoinsIt(t *testing.T) {
 		{"", "time", spot{of: "memory", unit: "MiB/s", place: "/phrase"}},
 		{"", "speed", spot{of: "memory", unit: "µs", place: "/phrase"}},
 		{"[grew|shrank] ", "best", spot{of: "memory", unit: "µs", place: "/title/holds"}},
+		{"[grew|shrank] ", "not", spot{of: "memory", unit: "µs", place: "/title/holds"}},
 		{"", "best", spot{of: "memory", unit: "µs", place: "/title/unclear"}},
+		{"", "x", spot{of: "memory", unit: "µs", place: "/unit"}},
 		{"{word} {unit} ", "percent", spot{of: "memory", unit: "%", place: "/words/difference"}},
 		{
 			"[grew|shrank] ", "Most",
@@ -214,7 +223,8 @@ func TestReadmeListsTheWordsThatATextRefuses(t *testing.T) {
 
 	readme := strings.Join(strings.Fields(string(readFile(t, "../README.md"))), " ")
 	for _, words := range []string{
-		comparing, counting, extreme, lasting, speeding, sharing, timeSigns, timeWords,
+		amounts, beside, comparing, counting, denying, extreme, lasting, multiplying, sharing,
+		speeding, timeSigns, timeWords,
 	} {
 		if !strings.Contains(readme, ": "+words+".") {
 			t.Errorf("README.md does not list, whole: %s", words)
@@ -325,14 +335,24 @@ func (here spot) tries(t *testing.T, schema contractSchema, start string) {
 
 	const inPhrases = `phrase|title/holds|words/(difference|percent|whole)`
 
+	beforeTimes, afterTimes, _ := strings.Cut(denying, ", times, ")
+
 	for _, list := range []struct{ words, unit, refusing string }{
 		{strings.TrimSuffix(comparing, ", than"), "µs", `[^st]|series|thing|title/holds`},
 		{"than", "µs", `[^st]|series|thing`},
-		{counting, "µs", `phrase|basis|conditions|words`},
+		{"half", "µs", `phrase|basis|conditions|title/holds|words`},
+		{strings.TrimPrefix(counting, "half, "), "µs", `phrase|basis|conditions|words`},
+		{beforeTimes, "µs", inPhrases},
+		{strings.TrimSuffix(afterTimes, ", half, rather than"), "µs", inPhrases},
+		{"times, tenfold", "µs", `unit|` + inPhrases},
+		{strings.TrimPrefix(multiplying, "times, "), "µs", `unit`},
+		{amounts, "µs", inPhrases},
+		{"rather than", "µs", `[^st]|series|thing|title/holds`},
 		{extreme, "µs", `title`},
 		{lasting, "MiB/s", inPhrases},
 		{speeding, "µs", inPhrases},
-		{sharing, "%", `unit|words/(difference|percent|whole)`},
+		{strings.TrimSuffix(sharing, ", ％"), "%", `unit|` + inPhrases},
+		{"％", "%", `unit|words/(difference|percent|whole)`},
 		{"[, ], {, }", "µs", `phrase|basis|conditions|title|words`},
 	} {
 		refused := regexp.MustCompile(`^/(` + list.refusing + `)`).MatchString(here.place)
@@ -344,13 +364,14 @@ func (here spot) tries(t *testing.T, schema contractSchema, start string) {
 
 		there := spot{of: here.of, unit: list.unit, place: here.place}
 		for _, word := range words {
-			capital := strings.ToUpper(word)
+			capital, isFirst := strings.ToUpper(word), strings.HasPrefix(start, "{word}")
 
 			there.wants(t, schema, map[string]bool{
-				start + word:                           refused,
-				strings.TrimSpace(word + " " + start):  refused,
-				start + "zz (" + capital + ")":         refused,
-				start + capital[:1] + word[1:] + " zz": refused,
+				start + word:                                            refused,
+				strings.TrimSpace(word + " " + start):                   refused || isFirst,
+				start + "zz (" + capital + ")":                          refused,
+				start + capital[:1] + word[1:] + " zz":                  refused,
+				start + strings.ReplaceAll(word, " ", "\u00a0") + " zz": refused,
 			})
 		}
 	}
