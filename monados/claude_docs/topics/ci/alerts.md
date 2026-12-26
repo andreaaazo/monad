@@ -73,15 +73,16 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 - In CI each push has a concurrency group of its own, and the script takes no lock: two red
   pushes would open two issues.
 - So the `alert` of `ci.yml` has a group for each ref, held by `tools/maps`, with
-  `queue: max`: without it GitHub cancels an older job that waits, and drops a red
+  `queue: max`: without it GitHub drops a red that waits
   (`actions-group-concurrency.md` of `github/docs`).
-- The other workflows run one at a time already.
+- The other workflows run one at a time.
 
 ## Open points
 
 - Not yet seen on GitHub: an `alert` of Renovate, Settings, monadOS Release Token or
   Labels; two red pushes in a row on the group of CI; an issue that closes by itself; a red
   `alert` in a green run.
-- An older red of CI that ends after a newer green opens an issue until the next green.
+- An older red of CI that ends after a newer green opens an issue until the next green:
+  likelier since a push tests slices.
 - The anchor `#when-a-check-fails` of the script has no check.
 - `tools/maps` accepts in an `alert` a `strategy`, an `env`, a `container`, another step.

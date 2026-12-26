@@ -28,7 +28,6 @@ shopt -s inherit_errexit
 unset CDPATH
 
 readonly EX_USAGE=64
-readonly EX_DATAERR=65
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
 readonly EX_CONFIG=78
@@ -58,7 +57,7 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] COMMIT
+Usage: ${PROGRAM_NAME} [-h | --help] [COMMIT]
 
 Say of every host of \`test:host\`, and of every test of \`test:slice\`, whether it
 changed since COMMIT, as the lines
@@ -67,14 +66,15 @@ changed since COMMIT, as the lines
   slices=[{"changed":false,"slice":"b"}]
 
 that a step of GitHub Actions takes as outputs. It changed when COMMIT gives its
-name another derivation, or none. Both sides are read as folders, with no
-commit: a host holds the commit it is built from, and would always change.
+name another derivation, or none; with no COMMIT, or one whose tests do not
+evaluate, every one has changed. Both sides are read as folders, with no commit: a
+host holds the commit it is built from, and would always change.
 
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 64 when no commit is called COMMIT, and 65 when the tests of
-COMMIT do not evaluate; nothing is then printed.
+Exit status is 64 when no commit is called COMMIT, and 70 when the tests of the
+working tree do not evaluate; nothing is then printed.
 EOF
 }
 
@@ -117,14 +117,11 @@ parse_arguments() {
 
       *)
         [[ -z ${since} ]] || usage_error "unexpected argument: ${1}"
-        [[ -n ${1} ]] || usage_error 'the name of the commit is empty'
         since=${1}
         shift
         ;;
     esac
   done
-
-  [[ -n ${since} ]] || usage_error 'missing required argument: COMMIT'
 }
 
 compare() {
@@ -133,10 +130,14 @@ compare() {
   local -r commit=${3}
   local -r kind=${4}
 
-  local before
-  before=$("${nix_dir}/nix" "${NIX_FLAGS[@]}" eval --json --no-eval-cache --no-update-lock-file \
-    "path:${work_dir}/before#test-${kind}.entries" --apply "${DERIVATIONS_EXPR}") \
-    || die "${EX_DATAERR}" "test-${kind} does not evaluate at commit ${commit}"
+  local before='{}'
+  if [[ -n ${commit} ]] \
+    && ! before=$("${nix_dir}/nix" "${NIX_FLAGS[@]}" eval --json --no-eval-cache --no-update-lock-file \
+      "path:${work_dir}/before#test-${kind}.entries" --apply "${DERIVATIONS_EXPR}"); then
+    before='{}'
+    printf '%s: test-%s does not evaluate at commit %s: each %s counts as changed\n' \
+      "${PROGRAM_NAME}" "${kind}" "${commit}" "${kind}" >&2
+  fi
   readonly before
 
   local now
@@ -175,10 +176,11 @@ main() {
     || die "${EX_UNAVAILABLE}" 'tar executable not found in PATH'
   readonly tar_bin
 
-  local commit
-  commit=$("${git_bin}" -C "${root_dir}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
-    || usage_error "no commit is called ${since} in the clone of: ${root_dir}"
-  readonly commit
+  local commit=''
+  if [[ -n ${since} ]]; then
+    commit=$("${git_bin}" -C "${root_dir}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
+      || usage_error "no commit is called ${since} in the clone of: ${root_dir}"
+  fi
 
   local bootstrap_nix_bin
   bootstrap_nix_bin=$(type -P nix) \
@@ -195,9 +197,14 @@ main() {
   readonly work_dir
 
   mkdir -- "${work_dir}/before"
-  "${git_bin}" -C "${root_dir}" archive --format=tar "${commit}:${module_dir##*/}" \
-    | "${tar_bin}" --extract --directory="${work_dir}/before" \
-    || die "${EX_DATAERR}" "git cannot read ${module_dir##*/} at commit ${commit}"
+  if [[ -n ${commit} ]] \
+    && ! "${git_bin}" -C "${root_dir}" archive --format=tar "${commit}:${module_dir##*/}" \
+    | "${tar_bin}" --extract --directory="${work_dir}/before"; then
+    printf '%s: git cannot read %s at commit %s: every host and slice counts as changed\n' \
+      "${PROGRAM_NAME}" "${module_dir##*/}" "${commit}" >&2
+    commit=''
+  fi
+  readonly commit
 
   local kind pid status=0
   local -a pids=()

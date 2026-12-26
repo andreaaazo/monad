@@ -104,8 +104,8 @@ scripts/ci/alert with their results and the tools of the root only, an input tha
 setup action honours, and with the permissions to read actions and contents and to
 write issues alone; the job slices of
 monados.yml, one for each test that task test:slice -- --list prints in the job list,
-with none left out; in ci.yml the job list, which says with task test:changed what the
-pull request changes, the job slices, with the steps of the one of monados.yml, run only
+with none left out; in ci.yml the job list, which says with task test:changed what
+changed since the last tested commit, the job slices, with the steps of the one of monados.yml, run only
 for a changed test, and the job hosts, whole, which installs each changed host; the job
 hosts of monados.yml, which installs every host; the job iso of monados.yml, which
 installs a host from the ISO and does no more; a release that starts only on its

@@ -140,21 +140,31 @@ jobs:
     outputs:
       hosts: ${{ steps.list.outputs.hosts }}
       slices: ${{ steps.list.outputs.slices }}
+    permissions:
+      actions: read  # zizmor: ignore[undocumented-permissions] # Reads which commits of main have a green CI.
+      contents: read
     runs-on: ubuntu-26.04
     steps:
-      - name: Check out the repository with the commit it is merged into
+      - name: Check out the repository with its whole history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
       - name: Set up the pinned tools of the root and nix
         uses: ./.github/actions/setup
         with:
           modules: false
       - env:
-          SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^' || 'HEAD' }}
+          GH_TOKEN: ${{ github.token }}
+        id: tested
+        name: >-
+          Find the commit the pull request enters, or the last of main whose CI
+          passed
+        run: scripts/ci/last-tested >>"${GITHUB_OUTPUT}"
+      - env:
+          SINCE: ${{ steps.tested.outputs.commit }}
         id: list
-        name: List the hosts and the slices, and which the pull request changes
+        name: List the hosts and the slices, and which changed since that commit
         run: task test:changed -- "${SINCE}" >>"${GITHUB_OUTPUT}"
         working-directory: monados
     timeout-minutes: 10

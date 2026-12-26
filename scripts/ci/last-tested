@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'last-tested: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'last-tested: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly WORKFLOW=ci.yml
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+Print the commit that a run of CI compares its hosts and slices with, as the
+output of a step of GitHub Actions:
+
+  commit=<commit>
+
+On a pull request (GITHUB_EVENT_NAME) it is the commit it is merged into.
+Otherwise it is the last commit of main before this one whose CI passed after a
+push, among its last 100 green runs. A run that is red, cancelled or not over
+does not count: what its merge changed is tested again. Nor does a commit
+without this script, whose run compared nothing. When there is none, or GitHub
+does not say within a minute, the commit is empty: everything is to be tested.
+
+After a push, the merges since that commit, which a red covers, go to the
+summary of the run (GITHUB_STEP_SUMMARY), or to standard error without one.
+
+It needs the whole history of main and GH_TOKEN, with the permission to read
+actions. It uses the gh pinned in the root mise configuration.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 69 when a program is missing.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+}
+
+main() {
+  parse_arguments "$@"
+
+  local source_path script_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  root_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir root_dir
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  if [[ ${GITHUB_EVENT_NAME:-} == pull_request ]]; then
+    local base
+    base=$("${git_bin}" -C "${root_dir}" rev-parse --verify 'HEAD^')
+    printf 'commit=%s\n' "${base}"
+    return
+  fi
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local gh_bin
+  gh_bin=$("${mise_bin}" -C "${root_dir}" which gh) \
+    || die "${EX_UNAVAILABLE}" "gh is not pinned or not installed for: ${root_dir}"
+  readonly gh_bin
+
+  local green earlier missing='No commit whose CI passed was found'
+  if ! green=$(cd -- "${root_dir}" && timeout 60 "${gh_bin}" api --method GET --jq '.workflow_runs[].head_sha' \
+    "repos/{owner}/{repo}/actions/workflows/${WORKFLOW}/runs?branch=main&event=push&per_page=100&status=success"); then
+    missing="GitHub did not list the green runs of ${WORKFLOW}"
+    green=''
+  fi
+  if ! earlier=$("${git_bin}" -C "${root_dir}" rev-list 'HEAD^'); then
+    printf '%s: git finds no commit before this one\n' "${PROGRAM_NAME}" >&2
+    earlier=''
+  fi
+  readonly green earlier missing
+
+  local commit='' candidate
+  while read -r candidate; do
+    if [[ -n ${candidate} && $'\n'${green}$'\n' == *$'\n'"${candidate}"$'\n'* ]] \
+      && "${git_bin}" -C "${root_dir}" cat-file -e "${candidate}:scripts/ci/${PROGRAM_NAME}" 2>/dev/null; then
+      commit=${candidate}
+      break
+    fi
+  done <<<"${earlier}"
+  readonly commit
+
+  local covered
+  if [[ -n ${commit} ]]; then
+    covered=$("${git_bin}" -C "${root_dir}" log --format='- %s' "${commit}..HEAD")
+    covered="A red here covers each merge since ${commit}, the last commit whose CI passed:"$'\n\n'${covered}
+  else
+    covered="${missing}, so every host and slice is tested."
+  fi
+  readonly covered
+  printf '%s\n' "${covered}" >>"${GITHUB_STEP_SUMMARY:-/dev/stderr}"
+
+  printf 'commit=%s\n' "${commit}"
+}
+
+main "$@"
