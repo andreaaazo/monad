@@ -6,6 +6,7 @@
   imports = [
     ./hardware.nix
     ./identity.nix
+    ./placeholder.nix
     ./profiles.nix
     ./vm.nix
   ];
