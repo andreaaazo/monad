@@ -349,10 +349,8 @@ def come_back(machine: QemuMachine) -> None:
     )
     machine.shutdown()
     boot(machine)
-    expect(machine, "system", {0: "in_sync"})
-    machine.succeed(
-        "mdadm /dev/md/system --re-add /dev/mapper/integrity-system-1"
-    )
+    whole(machine, "system")
+    expect(machine, "system", dict.fromkeys(range(2), "in_sync"))
     mend(machine, "b: fast-1")
     written(machine)
 
@@ -1201,6 +1199,57 @@ def runs(machine: QemuMachine, serial: str) -> None:
     )
 
 
+def copied_whole(machine: QemuMachine, name: str) -> None:
+    array, last = name.split("-")[1], 1
+    state = f"/sys/block/md_{array}/md"
+    whole(machine, array)
+    expect(machine, array, dict.fromkeys(range(2), "in_sync"))
+    machine.succeed(f"echo check > {state}/sync_action")
+    whole(machine, array)
+    differ = int(machine.succeed(f"cat {state}/mismatch_cnt"))
+    number = int(
+        machine.succeed(
+            f"dd if=/dev/mapper/{name} bs=4096 skip=1 count=1 iflag=direct"
+            f" {QUIET} | od --address-radix=n --format=u4 --skip-bytes=160"
+            " --read-bytes=4"
+        )
+    )
+    if differ != 0 or number <= last:
+        message = f"{name} is back as {number}, and {differ} sectors differ"
+        raise AssertionError(message)
+
+
+def brings_an_old_disk_back(machine: QemuMachine) -> None:
+    boot(machine)
+    pull_under_writes(machine, "a")
+    machine.shutdown()
+    boot(machine)
+    for array in CHECKS:
+        copied_whole(machine, f"integrity-{array}-0")
+    written(machine)
+    machine.fail("journalctl --boot | grep 'ordering cycle'")
+
+
+def opens_the_data_again(machine: QemuMachine) -> None:
+    out = "/dev/mapper/integrity-fast-0"
+    machine.succeed(
+        "systemctl stop persist-fast.mount systemd-cryptsetup@fast",
+        f"mdadm /dev/md/fast --fail {out} --remove {out}",
+    )
+    machine.fail(f"systemctl start {FAST}")
+    machine.wait_until_succeeds(
+        "journalctl --boot --unit=systemd-cryptsetup@fast"
+        f" | grep 'holds 1 of its 2 disks.* sudo systemctl start {FAST} opens'"
+    )
+    machine.succeed(
+        f"systemctl restart {RETURN}",
+        f"systemctl start {FAST}",
+    )
+    written(machine)
+    whole(machine, "fast")
+    machine.shutdown()
+
+
 def halved(
     installer: QemuMachine,
     machine: QemuMachine,
@@ -1209,17 +1258,20 @@ def halved(
 ) -> None:
     install(installer, machine, scripts, stick)
 
-    run_apart(machine, "b", FIRST, writes=25)
-    boot(machine)
-    runs(machine, "b")
-    machine.shutdown()
+    brings_an_old_disk_back(machine)
+    opens_the_data_again(machine)
 
+    run_apart(machine, "b", FIRST, writes=25)
     run_apart(machine, "a", PULLED, writes=1)
     left = set()
     for _ in range(STARTS):
         boot(machine)
         runs(machine, "b")
+        unhealthy(machine, f"virtio-a: integrity-system-0{STRAYED}")
         machine.succeed(
+            f"systemctl is-active {RETURN}",
+            f"journalctl --boot --unit={RETURN}"
+            " | grep 'integrity-system-0 .* it had a place, and may hold'",
             "test $(mdadm --examine --export /dev/mapper/integrity-system-0"
             " | sed -n 's/^MD_UPDATE_TIME=//p')"
             " -lt $(sed -n 's/^btime //p' /proc/stat)",
@@ -1506,7 +1558,7 @@ def keeps_a_cut_copy(machine: QemuMachine) -> None:
     data, cut = fill(machine, "system"), digest(machine, held)
     stop(machine, *CHECKS)
     starts(machine)
-    pair = {1: "in_sync", 2: "in_sync"}
+    pair = {0: "spare", 1: "in_sync", 2: "in_sync"}
     holds(machine, "system", data, pair)
     if digest(machine, held) != cut:
         message = "the start wrote over a copy that was cut"
@@ -1521,6 +1573,32 @@ def keeps_a_cut_copy(machine: QemuMachine) -> None:
         "sh -e /run/by-hand",
     )
     holds(machine, "system", data, {**pair, 3: SPARE})
+    stop(machine, *CHECKS)
+
+
+def leaves_the_other_half(machine: QemuMachine) -> None:
+    data, left = {}, {}
+    for array in CHECKS:
+        make(machine, array, 2)
+        stop(machine, array)
+        for n in (0, 1, 1):
+            assemble(machine, array, n)
+            data[array] = fill(machine, array)
+            stop(machine, array)
+        left[array] = digest(machine, leg(array, 0))
+    starts(machine)
+    for array in CHECKS:
+        holds(machine, array, data[array], {1: "in_sync"})
+        if digest(machine, leg(array, 0)) != left[array]:
+            message = f"the start wrote on the half of {array} it left out"
+            raise AssertionError(message)
+        said = machine.succeed(
+            f"journalctl --unit={RETURN}"
+            f" | grep 'integrity-{array}-0 .* it had a place, and may hold'"
+        )
+        if "--add-spare" in said:
+            message = f"the return says how to erase a half: {said}"
+            raise AssertionError(message)
     stop(machine, *CHECKS)
 
 
@@ -1563,4 +1641,5 @@ def returned(machine: QemuMachine) -> None:
     tears_a_copy(machine)
     grows_from_one_disk(machine)
     keeps_a_cut_copy(machine)
+    leaves_the_other_half(machine)
     says_that_the_return_hangs(machine)

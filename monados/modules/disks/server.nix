@@ -257,7 +257,11 @@ let
     '';
     subvolumes."@${set}" = {
       mountpoint = mounts.${set};
-      mountOptions = btrfs (slowest (inSet set)) false ++ hardened ++ [ "nofail" ];
+      mountOptions =
+        btrfs (slowest (inSet set)) false
+        ++ hardened
+        ++ [ "nofail" ]
+        ++ lib.optional (set == "fast" && md) "x-systemd.device-timeout=180";
     };
   };
 
@@ -490,19 +494,17 @@ let
         array = "md_system";
         members = map (integrityOf "system") (fast ++ partners);
         spares = map (integrityOf "system") spares;
-        return = "${returning}.service";
         scrub = scrub "system" "/";
       }
-      // checkOf "md_system";
+      // mirrorOf "md_system";
       fast =
         if md then
           {
             array = "md_fast";
             members = map (integrityOf "fast") members.fast;
-            return = "${returning}.service";
             scrub = scrub "fast" mounts.fast;
           }
-          // checkOf "md_fast"
+          // mirrorOf "md_fast"
         else
           btrfsSet "fast";
     }
@@ -531,9 +533,10 @@ let
     result = "/var/lib/${results}/${set}.json";
   };
 
-  checkOf =
+  mirrorOf =
     array:
     lib.optionalAttrs (lib.elem array mirrors) {
+      return = "${returning}.service";
       check = {
         unit = "${check}${array}.service";
         result = "/var/lib/${results}/${array}.json";
@@ -696,10 +699,15 @@ in
                   RestrictAddressFamilies = "none";
                 };
               };
+            }
+            // lib.optionalAttrs (!server.alone) {
               ${returning} = {
-                description = "Add again the spares that the start left out of their arrays";
+                description = "Add again the disks that the start left out of their arrays";
                 wantedBy = [ "multi-user.target" ];
-                before = [ "systemd-user-sessions.service" ];
+                before = [
+                  "systemd-user-sessions.service"
+                ]
+                ++ lib.optional md "systemd-cryptsetup@fast.service";
                 restartIfChanged = false;
                 serviceConfig = confined // {
                   ExecStart = "${lib.getExe' program "monad-disks"} return-disks";
@@ -724,7 +732,7 @@ in
                   slots=(/sys/block/md_fast/md/rd*)
                   read -r expected < /sys/block/md_fast/md/raid_disks
                   if ((''${#slots[@]} != expected)); then
-                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Never use mdadm --re-add: it may copy too little. mdadm /dev/md/fast --add-spare writes over all of the disk it adds. That is safe only on a server with two disks, that never had another, when mdadm --examine /dev/mapper/integrity-fast-<n> of the one that was out says Array State : AA, and mdadm --examine-badblocks of the one in use says that its list is empty. Otherwise leave it out: it may hold writes that this one lacks." >&2
+                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the one that is out is back or replaced. monad-disks status names it. Then sudo systemctl start ${mounts.fast} opens them." >&2
                     exit 1
                   fi
                 '';

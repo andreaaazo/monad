@@ -55,12 +55,8 @@ const (
 )
 
 var (
-	// ErrApart says that a leg may hold writes of its own, and how a person can rule that out.
-	ErrApart = errors.New("it stays out, as it may hold writes that the disks in use lack: " +
-		"mdadm --add-spare would write over all of it. That is safe only on a server with two " +
-		"disks, that never had another, when mdadm --examine of this one says Array State : AA " +
-		"and mdadm --examine-badblocks of the one in use says that its list is empty. " +
-		"Otherwise leave it out")
+	// ErrApart says that a leg may hold writes of its own.
+	ErrApart = errors.New("it stays out: it may hold writes that the disks in use lack")
 	// ErrStranger says that no leg in use tells of the array of this one.
 	ErrStranger = errors.New("it stays out: no disk in use is a whole copy of its array")
 	// ErrUnread says that a superblock is not one that this package can judge.
@@ -119,12 +115,17 @@ func Return(left *Leg, inside []*Leg) (option string, reason error) {
 	switch {
 	case len(whole) == 0:
 		return "", ErrStranger
-	case (left.place() == idle || left.cut() || left.whole()) &&
+	case (left.Spare() || left.cut() || left.whole()) &&
 		slices.ContainsFunc(whole, left.precedes):
 		return Anew, nil
 	default:
 		return "", ErrApart
 	}
+}
+
+// Spare says that the leg was a spare: it had no place in its array, and was not faulty.
+func (leg *Leg) Spare() bool {
+	return leg.place() == idle
 }
 
 func (leg *Leg) cut() bool {

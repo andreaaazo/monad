@@ -47,7 +47,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   0035): `md_fast` does not start, and btrfs does not mount reduced.
 - That is not enough: md starts `md_fast` reduced after a disk that died running.
   `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
-  against `raid_disks`, and fails until each slot is taken again (trial).
+  against `raid_disks`, and fails until each slot is taken again (trial). It starts after
+  `monad-disks-return`, which puts an old disk back (`disks/return.md`).
 
 ## Open points
 

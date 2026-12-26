@@ -39,17 +39,17 @@ readonly AT_ONCE=4
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
 readonly -a BUILDS=(
-  'installer: it does not build, or its tests failed'
   'monad-disks: it does not build, or its tests failed'
+  'test-seal: a cut of the signing of the boot leaves no signed set that starts'
+  'installer: it does not build, or its tests failed'
   'monad-guard: it does not build, or its tests failed'
+  'test-installer-answers: the test of the ISO does not answer what its installer asks'
   'test-disk-readable: a disk that does not read passes for a blank one'
+  'test-ssh-key: a switch is let through with no key of the machine, or refused with one'
+  'test-secrets-key: the check of the key of the secrets takes one key for another'
   'test-disks-arrays: a start gives mdadm a disk with no place, which may come back with old blocks'
   'test-disks-cards: a server does not start from the disks of a card of this kernel'
-  'test-installer-answers: the test of the ISO does not answer what its installer asks'
   'test-scrub-cancel: the end of a scrub fails, or hides why it was not cancelled'
-  'test-seal: a cut of the signing of the boot leaves no signed set that starts'
-  'test-secrets-key: the check of the key of the secrets takes one key for another'
-  'test-ssh-key: a switch is let through with no key of the machine, or refused with one'
   'test-users-password: a switch is let through with no password, or refused with one'
 )
 
@@ -169,7 +169,8 @@ then shuts the network to these tests: only the daemon of Nix still brings what 
 pinned by its hash. It finds each Go module of monados
 too, and runs its tests in a random order, with the Go that mise pins.
 
-It runs four parts at once, and the tests in Nix are two of them. The log of a
+It runs four parts at once, and the tests in Nix are two of them. The builds
+start from the longest, so that no long one is left to run alone. The log of a
 part comes whole when it ends, with its seconds; those of the parts that failed
 come last, then their names, the first to fail at the very end. A part that fails
 stops no other. Stopping this script stops every part, and shows the logs of
