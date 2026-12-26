@@ -48,10 +48,10 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
   to 6 more than Test, and none beside a changed slice, whose `Gate` ends at 13 to 28.
 - `changed` is a JSON boolean: in an `if`, the string `"false"` is true.
 - These jobs read no cache and install no tool of a module, as those of monadOS (ADR 0057).
-- A pull request that changes a slice waits 13.4 minutes at the median, 15.3 at p90 (47 runs,
-  24 and 25 December 2026).
-- An edit of the title or of the body runs these tests again too: rare, mostly Renovate's,
-  seconds after its push (runs of December 2026).
+- A pull request that changes a slice waits 14.9 minutes at the median (15 runs, 26 December
+  2026), 5 s for one of the 40 jobs GitHub runs at once.
+- An edit of the title or the body runs these tests again: rare, mostly Renovate's, seconds
+  after its push.
 - `tools/maps` compares the three jobs whole, but for the minutes of their timeout, the steps
   of VM (slices) with those of monadOS, and VM (hosts) of monadOS, which must name no host.
 
