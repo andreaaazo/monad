@@ -22,10 +22,13 @@ let
 
   drive =
     disk:
-    if isVirtual then
-      "-device virtio-scsi-pci -device scsi-hd,drive=${disk} -drive if=none,id=${disk},format=qcow2,file=${disk}.qcow2"
-    else
-      "-drive if=virtio,format=qcow2,file=${disk}.qcow2";
+    "-drive if=none,id=${disk},format=qcow2,file=${disk}.qcow2 "
+    + (
+      if isVirtual then
+        "-device virtio-scsi-pci -device scsi-hd,drive=${disk}"
+      else
+        "-device virtio-blk-pci,drive=${disk},serial=${disk}"
+    );
 
   accounts = lib.filterAttrs (
     _: user: user.hashedPasswordFile != null
@@ -79,18 +82,10 @@ let
     )
   }: ${password}";
 
-  diskNames = lib.concatStrings (
-    lib.zipListsWith (
-      letter: disk:
-      let
-        name = lib.removePrefix "/dev/" disk.device;
-      in
-      ''
-        KERNEL=="vd${letter}", SYMLINK+="${name}"
-        KERNEL=="vd${letter}[0-9]*", SYMLINK+="${name}-part%n"
-      ''
-    ) lib.lowerChars (lib.attrValues disks)
-  );
+  diskNames = import ./vm-names.nix {
+    disk = disks;
+    inherit lib;
+  };
 
   guest = extendModules {
     modules = [

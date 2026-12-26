@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
-| `nodes.nix` | no test or benchmark adds documentation outputs, or builds an image of its system |
+| `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image or mounts a server's disk by letter |
 | `pieces.nix` | each piece of a test is in the list; its steps: `scripts/test/test_slice.py` |
 
 - A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
@@ -44,10 +44,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   not Nix's daemon, dead proxies.
 - Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
-- A refusal: by message.
-- A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless a
+- A refusal: by message. A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless a
   decision of the owner that breaks in silence (the user decided).
-- Rejected: `lib.runTests`: no message; a saved layout: red at each change; coverage: unmeasured.
+- Rejected: `lib.runTests`, no message; a saved layout, often red; coverage, unmeasured.
 - The machine comes from `tests/{host,server,cloud,person}.nix` and a report of the test, not
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,

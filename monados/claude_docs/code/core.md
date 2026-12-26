@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # core
 
-What every machine needs, whatever its role: always on, behind no option.
+What every machine needs, with no option.
 
 ## Files
 
@@ -18,7 +18,7 @@ What every machine needs, whatever its role: always on, behind no option.
 | `identity.nix` | the name, `stateVersion` and time zone of the host, from the contract |
 | `placeholder.nix` | refuses a placeholder's repository elsewhere (ADR 0117) |
 | `vm.nix` | `system.build.vm`, the machine of `task run` and `task test:host` |
-| `vm-server.nix` | what that machine changes in a server |
+| `vm-server.nix`, `vm-names.nix` | what it changes in a server; the names of its disks |
 | `tests.nix` | its unit tests |
 | `vm-test/` | `test:host`: `machines.nix` and `steps.py` (`claude_docs/code/tests.md`) |
 
@@ -29,7 +29,7 @@ What every machine needs, whatever its role: always on, behind no option.
 - `perlless` keeps Perl out of the system: it turns GRUB off (`modules/boot/` turns its
   own on), turns userborn and the overlay of `/etc` on, and sets
   `system.forbiddenDependenciesRegexes = [ "perl" ]`.
-- That option refuses every package that needs Perl at runtime, as git, Firefox and GNOME.
+- That option refuses each package that needs Perl at runtime, as git, Firefox and GNOME.
   Lists concatenate, so only a priority can empty it: `lib.mkForce [ ]` (principle 6).
 - `services.userborn.importLegacyState = false` drops what imports the accounts of the old Perl
   script.
@@ -43,10 +43,8 @@ What every machine needs, whatever its role: always on, behind no option.
 
 - `hardware.nix` points NixOS at `monad.host.facter`, which it reads itself
   (`claude_docs/code/hosts.md`).
-- `identity.nix` maps the contract to `networking.hostName`, `system.stateVersion` and
-  `time.timeZone`.
-- A time zone that does not exist (`Europe/Zurigo`) is caught by a derivation of
-  `system.checks`: only a build sees `tzdata`, so `test:host` is the first task that does.
+- `identity.nix` maps the contract to NixOS's options. A time zone that does not exist (`Europe/Zurigo`) is caught by a derivation of
+  `system.checks`: only a build sees `tzdata`, so `test:host` is the first that does.
 
 ## The virtual machine
 
@@ -54,29 +52,30 @@ What every machine needs, whatever its role: always on, behind no option.
   GRUB, Plymouth and the login: `task run` tries the host itself (the user decided).
 - Rejected: `vmWithDisko` of disko, which starts the kernel without GRUB and reads the
   programs of the PC; a host made only for the VM, a copy to keep in line.
-- It reads `disko.devices` and `users.users`: it works for every host.
-- `diskoImagesScript` of disko installs the host, and QEMU starts it. What differs from
-  the machine: disks of 1 TB in qcow2, the QEMU drivers (`profiles/qemu-guest.nix`, but in
+- It reads `disko.devices` and `users.users`.
+- `diskoImagesScript` of disko installs the host, and QEMU starts it. Unlike the machine: disks of 1 TB in qcow2, the QEMU drivers (`profiles/qemu-guest.nix`, but in
   the cloud), and the password `disko` for the disks and each account with one.
-- The hash has a fixed salt: the same script at every build (principle 5).
+- The hash has a fixed salt (principle 5).
 - The disks live in `${XDG_CACHE_HOME:-$HOME/.cache}/monados/vm/<host>`, with the install
-  log, and are installed again only when the script of disko changes. A lock (`flock`) makes a
+  log, installed again only when disko's script changes. A lock (`flock`) makes a
   second start wait for the first.
-- QEMU runs with `-snapshot`: what the VM writes survives a reboot, not a stop, so every start
+- QEMU runs with `-snapshot`: what the VM writes survives a reboot, not a stop, so each start
   is a first boot.
 - The install runs as the user, not as a Nix build (`diskoImages`), which may lack
   `/dev/kvm` and would leave its disks in the store.
 - For the image, disko makes each `device` `/dev/vda`, `/dev/vdb`…, by order of name
-  (`lib/tests.nix`), but a hook keeps its `by-id` name. So a udev rule of the VM alone gives
-  each disk and partition its name, read in the host: disko replaces the guest's (trial).
+  (`lib/tests.nix`), but a hook keeps its `by-id` name. So udev rules of the VM alone
+  give each disk and partition its name, read in the host, as disko replaces the guest's
+  (trial): by the serial of its drive, since a server mixes the letters, or by letter with
+  none, as at the install. The cloud's are systemd's.
 - Three workarounds (principle 8) rest on internals of disko: that rule, held by the unit
   tests, and two whose change stops the command.
 - `testMode`, marked internal, gives LUKS the password `disko` without asking; the supported
   way, another key in its settings, is not the layout of the machine.
 - `efivars.fd`, of disko's build, stays with the disks: it has the entry of the boot.
-- With the boot slice on, it makes throwaway keys of the boot once, in `keys/` beside the
+- With the boot slice, it makes throwaway boot keys once, in `keys/` beside the
   disks, which disko copies to `monad.boot.keys`: the VM signs its boot as a machine does.
-- With ssh, also a machine key.
+  With ssh, also a machine key.
 
 ### A server
 
