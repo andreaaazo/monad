@@ -31,12 +31,92 @@ readonly EX_USAGE=64
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
 readonly EX_CONFIG=78
+readonly EX_TIMEOUT=124
 
 readonly PROGRAM_NAME=${0##*/}
 
 readonly APP=github-actions
 readonly LABEL=red
+readonly PATIENCE=60
 readonly PULL_REQUEST_PATTERN=' is red on pull request #([1-9][0-9]*)$'
+
+# shellcheck disable=SC2016 # The dollars are those of GraphQL and of jq.
+readonly MERGES_QUERY='
+query($owner: String!, $name: String!, $commit: GitObjectID!, $pulls: Boolean!) {
+  repository(owner: $owner, name: $name) {
+    object(oid: $commit) {
+      ... on Commit {
+        history(first: 50) {
+          nodes {
+            abbreviatedOid
+            tree { oid }
+            ...checks
+            associatedPullRequests(first: 1) @include(if: $pulls) {
+              nodes {
+                number
+                files(first: 100) {
+                  nodes { path }
+                  pageInfo { hasNextPage }
+                }
+                commits(last: 1) { nodes { commit { tree { oid } ...checks } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+fragment checks on Commit {
+  statusCheckRollup {
+    contexts(first: 100) {
+      nodes { ... on CheckRun { name conclusion } }
+      pageInfo { hasNextPage }
+    }
+  }
+}'
+
+# shellcheck disable=SC2016 # The dollars are those of GraphQL and of jq.
+readonly MERGES_RULE='
+def plain: sub("\\((true|false), "; "(");
+def part_of($whole): . == $whole or startswith($whole + " (");
+def checks: [.statusCheckRollup.contexts.nodes[]? | select(.name)];
+def passed: map(select(.conclusion == "SUCCESS" and (.name | contains("(false, ") | not)) | .name | plain);
+def runs_the_tests: test("^(\\.github/(actions|workflows)/|scripts/|monados/scripts/test/(host|slice)$|(monados/)?Taskfile\\.yml$|mise\\.(toml|lock)$)");
+def in_order: "\(.[0].name) first\(.[1:] | if . == [] then "" else ", then " + (map(.name) | join(", ")) end)";
+
+[.data.repository.object.history.nodes[]
+  | .associatedPullRequests.nodes[0] as $pull
+  | ($pull.commits.nodes[0].commit // {}) as $head
+  | {
+      name: (if $pull then "#\($pull.number)" else .abbreviatedOid end),
+      after: checks | passed,
+      before: (if $head.tree == .tree then $head | checks | passed else [] end),
+      compared: ($head | checks | map(.name | select(plain != .))),
+      doubtful: any($head.statusCheckRollup.contexts, $pull.files; .pageInfo.hasNextPage != false)
+        or any($pull.files.nodes[]?.path; runs_the_tests)
+    }] as $merges
+| ($merges | length) as $count
+| [env.FAILED_JOBS / "\n" | .[] / "\t" | {id: .[0], test: (.[1] | plain)}]
+| sort_by(.test | endswith("Gate") | not)[]
+| .id as $id
+| .test as $test
+| ($test | endswith("Gate")) as $gate
+| ($merges | map(any(.after[], (select($gate | not) | .before[]); . as $whole | $test | part_of($whole))) | index(true)) as $last
+| ($merges[:$last // $count] | reverse) as $covered
+| ($merges[$last // $count].name // "-") as $at
+| ($covered | map(.doubtful as $doubtful
+    | [.compared[] | select(plain | part_of($test))]
+    | if any(contains("(true, ")) then "changed" elif . == [] or $doubtful then "unknown" else "same" end)) as $said
+| [$covered, $said] | transpose | map(select(.[1] == "changed") | .[0]) as $changed
+| if $gate and $last then ["-", "It covers \($covered | map(.name) | join(", ")): the merges since \($at), the last green one."]
+  elif $gate then ["-", "It covers more than \($count) merges: none of the last \($count) is green."]
+  elif $last == null then ["-", "- \($test): it passed at none of the last \($count) merges."]
+  elif any($said[]; . == "unknown") then ["-", "- \($test): it passed at \($at). Not known which merge since changed it, so each can have broken it: \($covered | in_order)."]
+  elif $changed == [] then [$id, ""]
+  else ["-", "- \($test): it passed at \($at). Changed since, so each can have broken it: \($changed | in_order)."]
+  end
+| [.[0], $test, $at, .[1]] | join("\t")'
 
 left_open=false
 
@@ -63,6 +143,14 @@ of the run that failed, or say that GitHub did not list them: a job whose failur
 turns nothing red, such as Propose the result, is named too. The issue links to
 the table of failures of CONTRIBUTING.md.
 
+When a gate is red on main, both also name the merges that the run covers and,
+for each other job, the merges since it last passed that changed it, the first
+one first: every one, when it is not known what each changed. A test that no
+merge changed, and that the log of its job names, is intermittent: it gets one
+issue of its own, commented at each run where it fails with the date, the run and
+the lines that say why. Only the pull request with the cure closes it, and a
+later failure opens it again.
+
 A green run closes the issue of its workflow and branch or pull request, with a
 comment that names the run, unless the issue names a later run, whose red still
 stands. Each run, red or green, also closes the issues of the pull requests that
@@ -73,8 +161,8 @@ them: the run is green when each is success, neither green nor red when the othe
 are skipped, and red otherwise.
 
 It reads the run from the variables that GitHub Actions sets (GITHUB_WORKFLOW,
-GITHUB_REF, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SERVER_URL), and needs
-GH_TOKEN, with the permissions to read actions and to write issues. It uses the
+GITHUB_REF, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SERVER_URL, GITHUB_SHA), and
+needs GH_TOKEN, with the permissions to read actions and to write issues. It uses the
 gh pinned in the root mise configuration, and never the login that gh saved on
 the machine.
 
@@ -116,36 +204,199 @@ parse_arguments() {
   done
 }
 
-report_red() {
+list_issues() {
+  local -r state=${1}
+
+  issues=$("${gh_bin}" api --method GET --paginate \
+    "repos/${repository}/issues?creator=${APP}%5Bbot%5D&labels=${LABEL}&state=${state}&per_page=100" \
+    --jq '.[] | select(.pull_request | not) | "\(.number)\t\(.title)"') \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the ${state} issues, so it opened or closed no other; to see them: gh issue list --state ${state} --label ${LABEL} --repo ${repository}"
+}
+
+find_issue() {
+  local -r title=${1}
+  local -r issues=${2}
+
+  local number candidate
+  while IFS=$'\t' read -r number candidate; do
+    if [[ ${candidate} == "${title}" ]]; then
+      printf '%s\n' "${number}"
+      return
+    fi
+  done <<<"${issues}"
+}
+
+write_issue() {
   local -r number=${1}
   local -r title=${2}
-
-  local failed_jobs
-  failed_jobs=$("${gh_bin}" api --method GET --paginate \
-    "repos/${repository}/actions/runs/${run_id}/jobs?per_page=100" \
-    --jq '.jobs[] | select(.conclusion | IN(null, "success", "skipped", "neutral") | not) | .name') \
-    || failed_jobs=''
-  if [[ -n ${failed_jobs} ]]; then
-    failed_jobs="Failed jobs: ${failed_jobs//$'\n'/, }."
-  else
-    failed_jobs='GitHub did not list its failed jobs.'
-    printf '%s: warning: GitHub did not list the failed jobs of: %s\n' "${PROGRAM_NAME}" "${run}" >&2
-  fi
-  readonly failed_jobs
+  local -r body=${3}
+  local -r comment=${4}
 
   if [[ -n ${number} ]]; then
-    "${gh_bin}" issue comment "${number}" --repo "${repository}" \
-      --body "Red again: ${run}. ${failed_jobs}" \
+    "${gh_bin}" issue comment "${number}" --repo "${repository}" --body "${comment}" \
       || die "${EX_UNAVAILABLE}" "GitHub refused the comment on issue ${number} of: ${repository}"
     return
   fi
 
+  "${gh_bin}" issue create --repo "${repository}" --title "${title}" --label "${LABEL}" --body "${body}" \
+    || die "${EX_UNAVAILABLE}" "GitHub refused the issue, or the label ${LABEL} does not exist in: ${repository}"
+}
+
+read_failures() {
+  local -r log=${1}
+
+  awk '
+    function with_line(text) {
+      return length(text) < 10000 ? text $0 "\t" : text
+    }
+    {
+      gsub(/\033\[[0-9;]*m/, "")
+      gsub(/[[:cntrl:]]/, "")
+      day = substr($0, 1, 10)
+      sub(/^[^ ]+ ?( *> )?/, "")
+      $0 = substr($0, 1, 1000)
+    }
+    unit != "" {
+      print unit "\t" $0
+      unit = ""
+    }
+    /^--- FAIL: [A-Za-z0-9_]+ \(/ { unit = $3 "\t" day "\t" $0 }
+    /^[a-z0-9-]+: failed( in [0-9]+ s)?$/ {
+      print substr($1, 1, length($1) - 1) "\t" day "\t" cause error $0
+      cause = error = step = ""
+      lines = raised = 0
+      next
+    }
+    raised && /^[^ ]/ { raised = 2 }
+    raised == 2 && $0 != "" { error = with_line(error) }
+    /^Traceback \(most recent call last\):$/ { raised = 1 }
+    /^\[[0-9.]+s\] !!! [^ ]/ && !/ Traceback \(/ { cause = with_line(cause) }
+    /^\[[0-9.]+s\] timeout reached/ { cause = step "\t" $0 "\t" }
+    /^\[[0-9.]+s\] !!! The install of .* failed/ {
+      for (line = lines; line > 0 && line > lines - 10; line--) {
+        cause = install[line] "\t" cause
+      }
+    }
+    /^\[[0-9.]+s\] / {
+      step = $0
+      error = ""
+      raised = 0
+    }
+    step == "" && $0 != "" { install[++lines] = $0 }
+  ' <<<"${log}"
+}
+
+count_fault() {
+  local -r test=${1}
+  local -r fault=${2}
+
+  local -r title="${test} is intermittent"
+
+  local issues number
+  list_issues all
+  number=$(find_issue "${title}" "${issues}")
+  readonly issues number
+
+  write_issue "${number}" "${title}" \
+    "${test} failed on main, in ${run}.${fault}"$'\n\n'"The fault is in the test, in the code or in the runner, and to run the job again only hides it. To find it: \`/sre-indaga ${run}\`. Each run where it fails adds a comment: they are the count. A green run does not close this issue: the pull request with the cure does." \
+    "Again, in ${run}.${fault}"
+
+  if [[ -n ${number} ]]; then
+    "${gh_bin}" issue reopen "${number}" --repo "${repository}" \
+      || die "${EX_UNAVAILABLE}" "GitHub refused to open again issue ${number} of: ${repository}"
+  fi
+}
+
+compare_merges() {
+  local pulls
+  for pulls in true false; do
+    if compared=$(FAILED_JOBS=${failed_jobs} timeout "${PATIENCE}" "${gh_bin}" api graphql \
+      -f "owner=${repository%%/*}" -f "name=${repository#*/}" -f "commit=${commit}" \
+      -F "pulls=${pulls}" -f "query=${MERGES_QUERY}" --jq "${MERGES_RULE}"); then
+      return
+    fi
+    printf '%s: warning: GitHub did not show the merges covered by: %s\n' "${PROGRAM_NAME}" "${run}" >&2
+  done
+  compared=''
+}
+
+explain_merges() {
+  local compared
+  compare_merges
+  readonly compared
+  if [[ -z ${compared} ]]; then
+    merges=$'\n\nGitHub did not say which merges it covers: each since the last green run can have broken it.'
+    return
+  fi
+
+  merges=$'\n'
+  local job test passed_at said log failures name day lines names status=0
+  while IFS=$'\t' read -r job test passed_at said; do
+    if [[ ${job} != - ]]; then
+      said="- ${test}: no merge changed it since it passed at ${passed_at}"
+      if ((status != EX_TIMEOUT)); then
+        status=0
+        log=$(timeout "${PATIENCE}" "${gh_bin}" api --allow-escape-sequences \
+          "repos/${repository}/actions/jobs/${job}/logs") \
+          || status=$?
+      fi
+      if ((status != 0)); then
+        said+=', but GitHub did not show its log: why it failed is not known.'
+      else
+        failures=$(read_failures "${log}")
+        names=''
+        while IFS=$'\t' read -r name day lines; do
+          [[ -n ${name} ]] || break
+          names+=", ${name}"
+          faults[${name}]+=$'\n\n'"On ${day}, in ${test}, which no merge had changed since it passed at ${passed_at}:"$'\n\n````text\n'${lines//$'\t'/$'\n'}$'\n````'
+        done <<<"${failures}"
+        if [[ -n ${names} ]]; then
+          said+=". Intermittent, and counted in an issue of its own: ${names#, }."
+        else
+          said+=', and its log names no test that failed: it can be the build, the runner or the network.'
+        fi
+      fi
+    fi
+    merges+=$'\n'${said}
+  done <<<"${compared}"
+}
+
+report_red() {
+  local -r number=${1}
+  local -r title=${2}
+
+  local failed_jobs told
+  failed_jobs=$("${gh_bin}" api --method GET --paginate \
+    "repos/${repository}/actions/runs/${run_id}/jobs?per_page=100" \
+    --jq '.jobs[] | select(.conclusion | IN(null, "success", "skipped", "neutral") | not) | "\(.id)\t\(.name)"') \
+    || failed_jobs=''
+  readonly failed_jobs
+  if [[ -n ${failed_jobs} ]]; then
+    told=$(cut -f 2 <<<"${failed_jobs}")
+    told="Failed jobs: ${told//$'\n'/, }."
+  else
+    told='GitHub did not list its failed jobs.'
+    printf '%s: warning: GitHub did not list the failed jobs of: %s\n' "${PROGRAM_NAME}" "${run}" >&2
+  fi
+  readonly told
+
+  local merges=''
+  local -A faults=()
+  if [[ ${ref} == refs/heads/main && ${failed_jobs}$'\n' == *Gate$'\n'* ]]; then
+    explain_merges
+  fi
+  readonly merges
+
   local -r failures=${server}/${repository}/blob/main/CONTRIBUTING.md#when-a-check-fails
 
-  "${gh_bin}" issue create --repo "${repository}" --title "${title}" \
-    --label "${LABEL}" \
-    --body "${workflow} failed on ${place}: ${run}. ${failed_jobs} What to do for each job: ${failures}. This issue closes by itself once ${workflow} is green again on ${place}; until then, each red adds a comment." \
-    || die "${EX_UNAVAILABLE}" "GitHub refused the issue, or the label ${LABEL} does not exist in: ${repository}"
+  write_issue "${number}" "${title}" \
+    "${workflow} failed on ${place}: ${run}. ${told} What to do for each job: ${failures}. This issue closes by itself once ${workflow} is green again on ${place}; until then, each red adds a comment.${merges}" \
+    "Red again: ${run}. ${told}${merges}"
+
+  local test
+  for test in "${!faults[@]}"; do
+    count_fault "${test}" "${faults[${test}]}"
+  done
 }
 
 leave_open() {
@@ -207,11 +458,12 @@ main() {
   parse_arguments "$@"
 
   local variable
-  for variable in GH_TOKEN GITHUB_REF GITHUB_REPOSITORY GITHUB_RUN_ID GITHUB_SERVER_URL GITHUB_WORKFLOW RESULTS; do
+  for variable in GH_TOKEN GITHUB_REF GITHUB_REPOSITORY GITHUB_RUN_ID GITHUB_SERVER_URL GITHUB_SHA GITHUB_WORKFLOW RESULTS; do
     [[ -n ${!variable:-} ]] \
       || die "${EX_CONFIG}" "${variable} is missing: only a run of GitHub Actions raises an alert"
   done
 
+  local -r commit=${GITHUB_SHA:-}
   local -r ref=${GITHUB_REF:-}
   local -r repository=${GITHUB_REPOSITORY:-}
   local -r results=${RESULTS:-}
@@ -255,21 +507,10 @@ main() {
   local -r title="${workflow} is red on ${place}"
   local -r run=${server}/${repository}/actions/runs/${run_id}
 
-  local issues
-  issues=$("${gh_bin}" api --method GET --paginate \
-    "repos/${repository}/issues?creator=${APP}%5Bbot%5D&labels=${LABEL}&state=open&per_page=100" \
-    --jq '.[] | select(.pull_request | not) | "\(.number)\t\(.title)"') \
-    || die "${EX_UNAVAILABLE}" "GitHub does not list the open issues, so none was opened or closed; to see them: gh issue list --label ${LABEL} --repo ${repository}"
-  readonly issues
-
-  local number='' candidate candidate_title
-  while IFS=$'\t' read -r candidate candidate_title; do
-    if [[ ${candidate_title} == "${title}" ]]; then
-      number=${candidate}
-      break
-    fi
-  done <<<"${issues}"
-  readonly number
+  local issues number
+  list_issues open
+  number=$(find_issue "${title}" "${issues}")
+  readonly issues number
 
   if [[ ${results} =~ ^success(\ success)*$ ]]; then
     if [[ -n ${number} ]]; then
