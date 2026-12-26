@@ -111,7 +111,13 @@ What the layouts share, and the one of a workstation. Its parts:
   btrfs, as `fast` there. It installs, starts and replaces a disk, every slot argon2id. `tests/nodes.nix` lists the
   tests with true keys.
 - `core/true-keys.nix` refuses a weak key on every machine that is not of a slice's test or benchmark, by what
-  disko runs; `tests/keys.nix` lists each file that makes a key, names a quick one or drops a module, the ISO's included.
+  disko runs: `_create`, the text that each of its scripts that format holds, the installer's and the one of `task run`
+  too. `system.build.toplevel` holds the steps of `monad-disks`, `layout.json`, which format a disk that joins or is
+  replaced with the same arguments: only the `assertions` of that file refuse it. disko's `destroy` formats nothing and
+  passes: it wipes, then the format is refused. Rejected: the check on `disko.devices`, which read that
+  text for any value of a machine, even its name: twice the memory, three times the CPU of the unit tests. A whole
+  system, which reads it anyway, costs the same (measured).
+- `tests/keys.nix` lists each file that makes a key, names a quick one or drops a module, the ISO's included.
 
 ## Benchmark
 
