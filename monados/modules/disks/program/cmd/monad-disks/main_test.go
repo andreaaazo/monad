@@ -486,6 +486,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		files[block+"dm/name"], files[block+"slaves/"+partition] = name, ""
 		files["disk/"+partition[2:3]+"-part"+partition[3:]] = "->../dev/" + partition
 		files["sys/class/block/"+partition+"/size"] = "2048000"
+		files["dev/mapper/"+name] = fmt.Sprintf("->../dm-%d", device)
 	}
 	for number, disk := range []string{"a", "b", "c", "d", "e"} {
 		files["disk/"+disk] = "->../dev/sd" + disk

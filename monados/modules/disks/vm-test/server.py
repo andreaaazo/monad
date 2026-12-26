@@ -1266,7 +1266,7 @@ def copied_whole(machine: QemuMachine, name: str) -> None:
     differ = int(machine.succeed(f"cat {state}/mismatch_cnt"))
     number = int(
         machine.succeed(
-            f"dd if=/dev/mapper/{name} bs=4096 skip=1 count=1 iflag=direct"
+            f"dd if={node(machine, name)} bs=4096 skip=1 count=1 iflag=direct"
             f" {QUIET} | od --address-radix=n --format=u4 --skip-bytes=160"
             " --read-bytes=4"
         )
@@ -1742,11 +1742,28 @@ def left_out(machine: QemuMachine) -> None:
     )
 
 
-def unwritten(machine: QemuMachine) -> str:
-    limit(machine)
-    return machine.succeed(
-        "sha256sum /dev/mapper/integrity-system-1 /dev/mapper/integrity-fast-1"
+def node(machine: QemuMachine, name: str) -> str:
+    found = machine.succeed(
+        "grep --files-with-matches --line-regexp"
+        f" {name} /sys/block/dm-*/dm/name"
     )
+    return f"/dev/{found.split('/')[3]}"
+
+
+def unwritten(machine: QemuMachine) -> list[str]:
+    limit(machine)
+    return [
+        machine.succeed(f"sha256sum < {node(machine, name)}")
+        for name in ("integrity-system-1", "integrity-fast-1")
+    ]
+
+
+def nameless(machine: QemuMachine, name: str) -> None:
+    machine.succeed("udevadm settle")
+    machine.fail(f"test -e /dev/mapper/{name}")
+    machine.succeed(f"systemctl restart {RETURN}")
+    copied_whole(machine, name)
+    machine.succeed(f"printf quick | dd of={node(machine, name)} conv=fsync")
 
 
 def muted(
@@ -1775,8 +1792,7 @@ def muted(
     if unwritten(machine) != legs:
         message = "a start wrote on the disk that it left out"
         raise AssertionError(message)
-    machine.succeed(f"systemctl restart {RETURN}")
-    copied_whole(machine, "integrity-system-1")
+    nameless(machine, "integrity-system-1")
     unhealthy(
         machine,
         "md_fast does not run, and each of its disks is back:"
@@ -1794,4 +1810,4 @@ def muted(
     for array in CHECKS:
         whole(machine, array)
     healthy(machine)
-    machine.fail("dmesg | grep 'gave no answer'")
+    machine.fail("journalctl --boot | grep 'this start leaves it out'")

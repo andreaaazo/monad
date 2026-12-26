@@ -27,8 +27,8 @@ import (
 const (
 	addKey      = "typed | cryptsetup luksAddKey /disk/e-part3 -"
 	addLarge    = "btrfs device add /dev/mapper/large-4 /persist/large"
-	addFast     = "mdadm /dev/md_fast --add-spare /dev/mapper/integrity-fast-4"
-	addSystem   = "mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-4"
+	addFast     = "mdadm /dev/md_fast --add-spare /dev/dm-9"
+	addSystem   = "mdadm /dev/md_system --add-spare /dev/dm-8"
 	askKey      = "systemd-ask-password -n --timeout=0 Recovery passphrase of this server:"
 	closeFast   = "dmsetup remove --retry integrity-fast-4"
 	closeLarge  = "dmsetup remove --retry large-4"
@@ -52,12 +52,12 @@ const (
 	leftOut    = "integrity-system-4 was left out of md_system, and may hold writes that it " +
 		"lacks: restart, and if it stays out compare Array State in mdadm --examine of each disk\n"
 	readable   = "monad-disk-readable /disk/e"
-	readFast   = "monad-disk-readable /dev/mapper/integrity-fast-4"
-	readSystem = "monad-disk-readable /dev/mapper/integrity-system-4"
+	readFast   = "monad-disk-readable /dev/dm-9"
+	readSystem = "monad-disk-readable /dev/dm-8"
 	relocated  = "Done, had to relocate 3 out of 5 chunks\n"
 	signatures = "wipefs --noheadings --output TYPE /disk/e"
 	spreadData = "btrfs balance start -d /persist/large"
-	takeFast   = "mdadm /dev/md_fast --remove /dev/mapper/integrity-fast-4"
+	takeFast   = "mdadm /dev/md_fast --remove /dev/dm-9"
 	tryFast    = "sgdisk --pretend --new=2 --info=3 /disk/e"
 	trySystem  = "sgdisk --pretend --new=2 --info=2 /disk/e"
 	unready    = "monad-disks: no disk can join now:\n  "
@@ -303,13 +303,13 @@ func TestJoinRefusesALegLeftOut(t *testing.T) {
 		{layout: spare(), changed: opened(nil)},
 		{layout: spread(), changed: unlocked(map[string]string{newLarge: ""})},
 	} {
-		left.changed["dev/mapper/integrity-system-4"] = leg(mark)
+		left.changed["dev/dm-8"] = leg(mark)
 		joins(t, left, 65, unready+leftOut, []string{readSystem})
 		for head, fault := range map[string]string{
 			leg(""): "unexpected EOF",
-			erased:  "open dev/mapper/integrity-system-4: no such file or directory",
+			erased:  "open dev/dm-8: no such file or directory",
 		} {
-			left.changed["dev/mapper/integrity-system-4"] = head
+			left.changed["dev/dm-8"] = head
 			joins(t, left, 70, "monad-disks: read the kernel: "+fault+"\n", []string{readSystem})
 		}
 		left.fails = readSystem
@@ -652,7 +652,7 @@ func opened(more map[string]string) map[string]string {
 		"sys/class/block/dm-9/dm/name":     "integrity-fast-4",
 		"sys/class/block/dm-8/slaves/sde2": "", "sys/class/block/dm-9/slaves/sde3": "",
 		"sys/class/block/sde2/size": "2048000", "sys/class/block/sde3/size": "2048000",
-		"dev/mapper/integrity-system-4": leg("none"), "dev/mapper/integrity-fast-4": leg("none"),
+		"dev/dm-8": leg("none"), "dev/dm-9": leg("none"),
 	}
 	maps.Copy(files, more)
 
@@ -689,7 +689,7 @@ func refuses(t *testing.T, test *trial, want int, text string) {
 	}
 	for _, line := range seen {
 		if !slices.Contains([]string{
-			readable, readFast, readRest, readSystem, signatures, trySystem, tryFast, closeFast,
+			readable, readFast, readSystem, signatures, trySystem, tryFast, closeFast,
 			askKey, keyOpens, reach, leave,
 		}, line) {
 			t.Errorf("run() ran %q before it refused with %q", line, text)

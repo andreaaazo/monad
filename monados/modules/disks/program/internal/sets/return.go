@@ -23,6 +23,7 @@ const (
 	badBlocks = "bad_blocks"
 	dirtied   = "%d bits (chunks), %d dirty"
 	last      = ". Last, as it erases this one for good: "
+	nameless  = ". No command by hand reaches it before that restart, as udev gave it no name"
 	placing   = "Device Role"
 	present   = "AR"
 	rescue    = ". It may be the only copy of the last writes, so leave it. First connect each " +
@@ -90,7 +91,7 @@ func (run *returning) ask(ctx context.Context, legs []*part) map[string]answer {
 		if each.array == "" {
 			continue
 		}
-		said, failure := run.examine(ctx, "monad-disk-answers", mapped+each.Name)
+		said, failure := run.examine(ctx, run.machine, each.Name, "monad-disk-answers")
 		heard[each.Name] = answer{said: said, failure: failure}
 		if errors.Is(failure, errSilent) {
 			for _, other := range legs {
@@ -119,6 +120,8 @@ func (run *returning) back(ctx context.Context, held *part, heard answer) error 
 		run.Say(stays, doubt)
 	case errors.Is(doubt, errWrote):
 		run.Say(stays, doubt, rescue)
+	case !run.machine.exists(strings.TrimPrefix(mapped, "/") + held.Name):
+		run.Say(stays, doubt, rescue, nameless)
 	default:
 		run.Say(stays, doubt, rescue, last, held.byHand())
 	}
@@ -205,7 +208,11 @@ func (run *returning) judge(
 }
 
 func (run *returning) leg(ctx context.Context, name string) (*halves.Leg, error) {
-	content, readErr := run.answer(ctx, "dd", "if="+mapped+name, "bs=4096", "skip=1", "count=1",
+	node, readErr := run.machine.node(name)
+	if readErr != nil {
+		return nil, readErr
+	}
+	content, readErr := run.answer(ctx, "dd", "if="+node, "bs=4096", "skip=1", "count=1",
 		"iflag=direct", "status=none")
 	if readErr != nil {
 		return nil, readErr
@@ -224,7 +231,7 @@ func (run *returning) signs(
 	if said["Internal Bitmap"] == "" {
 		return errUnclear, nil
 	}
-	said, failure = run.examine(ctx, mdadm, "--examine-bitmap", mapped+held.Name)
+	said, failure = run.examine(ctx, run.machine, held.Name, mdadm, "--examine-bitmap")
 	if failure != nil {
 		return nil, failure
 	}
@@ -282,8 +289,14 @@ func (run *returning) witnesses(
 	return inside, doubt, failure
 }
 
-func (host *Host) examine(ctx context.Context, words ...string) (map[string]string, error) {
-	printed, readErr := host.answer(ctx, words...)
+func (host *Host) examine(
+	ctx context.Context, machine *server, name string, words ...string,
+) (map[string]string, error) {
+	leg, movedErr := machine.node(name)
+	if movedErr != nil {
+		return nil, movedErr
+	}
+	printed, readErr := host.answer(ctx, append(words, leg)...)
 	said := make(map[string]string)
 	for line := range strings.Lines(printed) {
 		key, value, _ := strings.Cut(line, " : ")
