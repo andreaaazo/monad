@@ -40,6 +40,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `/persist/keys/<set>.key`: on `md` by crypttab, on btrfs by `unlock-<set>-<n>`.
 - `unlock-<set>-<n>` is crypttab's own unit with `Requires` for `BindsTo`: bound, a dead
   disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
+  The mount names each, so a stop closes LUKS last (`disks.md`).
 - One recovery passphrase, made and printed at install, is added to every LUKS by
   `additionalKeyFiles`: `enrollRecovery` unlocks with the whole stick, which LUKS refuses.
 - `mdadm.conf`: `AUTO -all` (`disks/halves.md`); `CREATE names=yes`, for `md_system` and

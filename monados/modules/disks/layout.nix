@@ -230,7 +230,10 @@ in
                           [ ! -e ${installKey} ] || install -D -m 0400 ${installKey} ${config.disko.rootMountPoint}${keys.bulk}
                         '';
                         postCreateHook = properties bulk bulkCompress;
-                        subvolumes = dataSubvolumes bulk "${persist}/bulk" bulkCompress [ "nofail" ];
+                        subvolumes = dataSubvolumes bulk "${persist}/bulk" bulkCompress [
+                          "nofail"
+                          "x-systemd.after=systemd-cryptsetup@bulk.service"
+                        ];
                       };
                     }
                     // {

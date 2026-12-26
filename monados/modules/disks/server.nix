@@ -269,10 +269,15 @@ let
         btrfs (if set == "fast" then kind else slowest (inSet set)) false
         ++ hardened
         ++ [ "nofail" ]
-        ++ lib.optionals (set == "fast" && md) [
-          "x-systemd.device-timeout=180"
-          "x-systemd.requires=systemd-cryptsetup@fast.service"
-        ];
+        ++ (
+          if set == "fast" && md then
+            [
+              "x-systemd.device-timeout=180"
+              "x-systemd.requires=systemd-cryptsetup@fast.service"
+            ]
+          else
+            map (disk: "x-systemd.after=unlock-${leg disk}.service") (inSet set)
+        );
     };
   };
 

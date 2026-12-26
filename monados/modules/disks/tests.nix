@@ -450,6 +450,7 @@ in
         "nosuid"
         "nodev"
         "nofail"
+        "x-systemd.after=systemd-cryptsetup@bulk.service"
         "subvol=@data"
       ];
     };
@@ -664,13 +665,20 @@ in
       in
       {
         initrd = lib.attrNames config.boot.initrd.luks.devices;
-        nofail = lib.hasSuffix " nofail\n" config.environment.etc.crypttab.text;
-        mount = lib.elem "nofail" config.fileSystems."/persist/bulk/data".options;
+        crypttab = config.environment.etc.crypttab.text;
+        mount = lib.filter (
+          option: option == "nofail" || lib.hasPrefix "x-systemd." option
+        ) config.fileSystems."/persist/bulk/data".options;
       };
     expected = {
       initrd = [ "system" ];
-      nofail = true;
-      mount = true;
+      crypttab = ''
+        bulk /dev/disk/by-partlabel/disk-bulk-bulk /persist/keys/bulk.key nofail
+      '';
+      mount = [
+        "nofail"
+        "x-systemd.after=systemd-cryptsetup@bulk.service"
+      ];
     };
   };
 
@@ -1296,6 +1304,8 @@ in
             "nosuid"
             "nodev"
             "nofail"
+            "x-systemd.after=unlock-fast-0.service"
+            "x-systemd.after=unlock-fast-1.service"
             "subvol=@fast"
           ];
         }
@@ -1994,6 +2004,8 @@ in
             "nosuid"
             "nodev"
             "nofail"
+            "x-systemd.after=unlock-fast-0.service"
+            "x-systemd.after=unlock-fast-1.service"
             "subvol=@fast"
           ];
         };
@@ -2598,6 +2610,8 @@ in
           "nosuid"
           "nodev"
           "nofail"
+          "x-systemd.after=unlock-large-1.service"
+          "x-systemd.after=unlock-large-2.service"
           "subvol=@large"
         ];
       };
@@ -2609,9 +2623,25 @@ in
       map
         (
           serverMachine:
-          lib.filter (lib.hasPrefix "unlock-") (
-            lib.attrNames serverMachine.config.systemd.services
-          )
+          let
+            inherit (serverMachine.config) fileSystems systemd;
+          in
+          {
+            units = lib.filter (lib.hasPrefix "unlock-") (lib.attrNames systemd.services);
+            awaited =
+              lib.concatMap
+                (
+                  mountPoint:
+                  map (lib.removePrefix "x-systemd.after=") (
+                    lib.filter (lib.hasPrefix "x-systemd.after=")
+                      fileSystems.${mountPoint}.options or [ ]
+                  )
+                )
+                [
+                  "/persist/fast"
+                  "/persist/large"
+                ];
+          }
         )
         [
           (server { })
@@ -2620,22 +2650,46 @@ in
           tiered
         ];
     expected = [
-      [
-        "unlock-fast-0"
-        "unlock-fast-1"
-      ]
-      [ ]
-      [
-        "unlock-large-1"
-        "unlock-large-2"
-      ]
-      [
-        "unlock-fast-0"
-        "unlock-fast-1"
-        "unlock-large-2"
-        "unlock-large-3"
-        "unlock-large-4"
-      ]
+      {
+        units = [
+          "unlock-fast-0"
+          "unlock-fast-1"
+        ];
+        awaited = [
+          "unlock-fast-0.service"
+          "unlock-fast-1.service"
+        ];
+      }
+      {
+        units = [ ];
+        awaited = [ ];
+      }
+      {
+        units = [
+          "unlock-large-1"
+          "unlock-large-2"
+        ];
+        awaited = [
+          "unlock-large-1.service"
+          "unlock-large-2.service"
+        ];
+      }
+      {
+        units = [
+          "unlock-fast-0"
+          "unlock-fast-1"
+          "unlock-large-2"
+          "unlock-large-3"
+          "unlock-large-4"
+        ];
+        awaited = [
+          "unlock-fast-0.service"
+          "unlock-fast-1.service"
+          "unlock-large-2.service"
+          "unlock-large-3.service"
+          "unlock-large-4.service"
+        ];
+      }
     ];
   };
 

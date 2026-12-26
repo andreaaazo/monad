@@ -99,6 +99,23 @@ What the layouts share, and the one of a workstation. Its parts:
   (`hibernate-util.c`).
 - `/persist/keys/bulk.key` unlocks the bulk disk in stage 2, through `/etc/crypttab` with
   `nofail`: the boot never waits (benchmark).
+- The mounts of the bulk disk and of each btrfs set of a server name by `x-systemd.after` the unit
+  that opens each LUKS below them, so a stop closes LUKS last. systemd orders the two by
+  `blockdev@.target`, which NixOS does not install (`upstreamSystemUnits`, `systemd.nix`): a power
+  off or a restart with data still to write found LUKS "still in use", and its unit failed (trial).
+  No damage seen: at the next start, after each, a scrub read all the data of `bulk` and of the two
+  `fast` disks with no error. That target alone is not enough: the mount of a btrfs names one of
+  its disks, and the LUKS of the other still failed (trial). The day nixpkgs installs it, nothing
+  here changes. The option starts nothing, and a switch to it remounts, with a file open (trial).
+  The cloud needs none: the initrd opens its one LUKS, and no unit closes it (read, not tried).
+- A disk that answers nothing holds a stop as without the option: after `JobTimeoutSec` of
+  `poweroff.target`, 30 minutes, systemd forces it, and may still wait for the disk (trial, the
+  limit cut to 45 s).
+- A bulk disk that reads but takes no write makes the stop 5 s longer: LUKS retries for 5 s after
+  the unmount gives up, no longer meanwhile. Measured, the unmount cut to 5 s a try: 21.6 s to
+  `systemd-shutdown`, 16.6 without the option, and power not off within the 120 s of the trial
+  either way. Reckoned at the 90 s of a machine, three tries: about 275 s for 270. Accepted by the
+  manager session, on the delegation of the user, as a two-way door.
 
 ## The tests of the server
 
