@@ -499,6 +499,8 @@ JSON Schema, draft-07, and the description of each member says what to write the
   is.
 - A bracket or a brace marks what the data fills. `holds` and the three phrases of `words` have
   their own alone; `unclear`, `phrase`, a condition, `when` and the basis have none.
+- End the basis, a reason in `missing` and the `long` of a condition or of `when` with no full
+  stop: the sentence that they end has its own.
 - Type no figure that the result does not hold: in `phrase` and in the three phrases of `words`,
   only one of the measure or of the unit; in a title, also one of a name, of a condition or of a
   mark.

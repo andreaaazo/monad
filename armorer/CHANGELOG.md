@@ -100,6 +100,7 @@ released yet.
   each thing. All have their conditions, and all but the answers a unit. Where the kind has them,
   `title` and `words` hold what a slide, a sheet and a cover say of it, and the unit decides which
   words may compare. A title that compares asks for two things, or for a trend that claims a change.
+  A text that ends a sentence, as a condition or a reason, has no full stop of its own.
   Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the four faces
   and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper

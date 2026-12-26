@@ -275,9 +275,12 @@
       "allOf": [
         {
           "$ref": "#/definitions/line"
+        },
+        {
+          "$ref": "#/definitions/unstopped"
         }
       ],
-      "description": "What one value is made of, when it is not a run: the median of 3 moves, whose runs were not kept. No word that compares or counts, no bracket and no brace.",
+      "description": "What one value is made of, when it is not a run: the median of 3 moves, whose runs were not kept. No word that compares or counts, no bracket and no brace, and no full stop at its end.",
       "not": {
         "$ref": "#/definitions/filled"
       },
@@ -343,9 +346,12 @@
             "allOf": [
               {
                 "$ref": "#/definitions/line"
+              },
+              {
+                "$ref": "#/definitions/unstopped"
               }
             ],
-            "description": "As it ends a sentence. No word that compares or counts, no bracket and no brace: on 8 of 8 cores, not on all cores.",
+            "description": "As it ends a sentence, with no full stop of its own. No word that compares or counts, no bracket and no brace: on 8 of 8 cores, not on all cores.",
             "not": {
               "$ref": "#/definitions/filled"
             },
@@ -840,9 +846,12 @@
           "allOf": [
             {
               "$ref": "#/definitions/line"
+            },
+            {
+              "$ref": "#/definitions/unstopped"
             }
           ],
-          "description": "Why there is no result, in its place. No word that compares.",
+          "description": "Why there is no result, in its place, with no full stop at its end. No word that compares.",
           "not": {
             "$ref": "#/definitions/judges"
           },
@@ -1177,6 +1186,10 @@
         ]
       },
       "type": "string"
+    },
+    "unstopped": {
+      "description": "A text that ends a sentence, which has a full stop of its own: with one here it would have two.",
+      "pattern": "[^.]$"
     },
     "words": {
       "additionalProperties": false,

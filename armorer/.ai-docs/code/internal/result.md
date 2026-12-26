@@ -59,10 +59,10 @@ program calls it yet: the sentences and the canvases come after, in this package
   999999999999999.99999 is refused by both. From 1e-12 to under 1e15, in at
   most 40 characters, so that a file cannot ask for a number of a million digits. The limits are
   checked before the digits are read. A zero has no exponent, by which it could hide a small one.
-- **The words are checked in one order:** the unit, the texts that nothing fills, the title,
-  the figures of the phrases and of the title, the words that compare or count, then the words of
-  a canvas (their verb and forms, the two words with their ways, the places, the unit), and last
-  the words of time and of speed.
+- **The words are checked in one order:** the unit, the texts that nothing fills, those that end a
+  sentence with a full stop, the title, the figures of the phrases and of the title, the words that
+  compare or count, then the words of a canvas (their verb and forms, the two words with their ways,
+  the places, the unit), and last the words of time and of speed.
 - **The unit decides,** by the two patterns `times` and `rates`: which pairs a title takes
   (`turned`), which two words `words` takes with which ways (`directions`), and whether a phrase
   may speak of time or of speed (`checkNature`). A refusal prints the lists of that unit, so that
@@ -121,24 +121,36 @@ program calls it yet: the sentences and the canvases come after, in this package
   what is asked, "+9.9%", and what holds never falls under it. From 95.4 to 85.6% the levels are not
   95 and 86, nine points apart where a tenth is nine and a half. A share is held to its percent as
   it is said, since a tenth between two means that never end has no other way to be written. Points
-  and the unit do not say it, so there it is held with one decimal more: from 94.4 to 84.6% the
-  levels are not 94 and 85, where who subtracts finds 9.6%. At four decimals, the most there are,
-  they are held as a share is.
+  and the unit do not say it, so there the share of the two levels is held, in the decimals of the
+  percent of the rule and one at least: from 94.4 to 84.6% the levels are not 94 and 85, where who
+  subtracts finds 9.6%. The rule is of the true values, and who subtracts the two written ones and
+  rounds to the decimals of the rule finds it: of 10, 9.96% as 10.0; of 12.5, 12.46% as 12.5
+  (decided for the user by the session it delegated, `.ai-docs/topics/design/data.md`). Of 0.25,
+  0.243% is 0.24, and is refused: from 659 to 660.648% the levels are not 659.0 and 660.6. At four
+  decimals, the most there are, a whole percent has none. The decimals are never those of the share
+  that was measured, which takes one more where the levels give it alone: good `digits` were refused
+  for it at the very limit.
 - **A share has one decimal more where the levels give that alone,** as near a half, with any of the
   decimals that they can take: 10, 11, 11 against 12, 12, 12, by the mean, is "+12.5%", from 10.67
   to 12.00, with the `digits` 2 that the refusal asks for. Who subtracts finds 12, and 13 is what it
-  rounds to. The levels first take more decimals, if one of them gives it whole, and never fewer
-  than they ask for themselves. Where a whole one is found it stays whole, "+13%" from 8 to 9
+  rounds to. The levels first take more decimals, if one of them gives it whole, whatever they show
+  of a level, then fewer, as long as each level shows two figures or is exact: 395.10 and 345.72 are
+  "−12%", where three decimals say "−12.5%". The figures are significant ones, which the zeros at
+  the start are not: 0.92 shows two, and 0.9 for 0.923 one. So 7.637, 4.773 and 1.923 are 7.6, 4.8
+  and 1.9, "−37%", and with 0.923 in place of the last they keep three decimals and "−37.5%". On the
+  way up one figure is enough: 39.5, 26.67 and 0.667 are 39.5, 26.7 and 0.7, "−32%". Points say no
+  share, so they look for no fewer. Where a whole one is found it stays whole, "+13%" from 8 to 9
   (decided for the user by the session it delegated, `.ai-docs/topics/design/data.md`).
 - **The levels have the decimals of the least one:** none from ten, two under it, more under a
   tenth, so that two figures show, and never more than the runs have. Then one more where a level
-  that no run holds would lose a figure. Then one more at a time, up to one past those of the runs,
-  while they hide what was measured: a level that reads as none, a difference that who subtracts
-  does not find, the two groups of an outcome that touch, a difference of a pair that reads as none.
-  Past that, or with too few `digits` in the data, the refusal says how many to write. In a trend
-  the runs are those of every series, since they stand on one scale, and the levels those of the
-  claims, unlike the signed reading, which with `most` counts those of the other series too; one
-  that claims nothing has no level, and its values stand for them.
+  that no run holds would lose a figure, unless each share is whole without it and not with it, and
+  the levels show their two figures: 21.25 and 16.25 are 21 and 16, "−24%". Then one more at a time,
+  up to one past those of the runs, while they hide what was measured: a level that reads as none, a
+  difference that who subtracts does not find, the two groups of an outcome that touch, a difference
+  of a pair that reads as none. Past that, or with too few `digits` in the data, the refusal says
+  how many to write. In a trend the runs are those of every series, since they stand on one scale,
+  and the levels those of the claims, unlike the signed reading, which with `most` counts those of
+  the other series too; one that claims nothing has no level, and its values stand for them.
 - **Points ask for a decimal more too where whole levels make them more or fewer than they are,** by
   the share between the two: from 49.4 to 50.5% it is "+1.1 points", not two. That alone refuses
   nothing: with `digits` 0 it is two, which who subtracts finds, and where more decimals would hide

@@ -237,10 +237,12 @@ it carries the citation in its foot; some trials of the reports do not.
   `manager-sessioni-claude` decided on 2026-12-25, delegated by the user). Old and new, side by side:
   `.ai-docs/reports/reviews/2026-12-25-implementation-data-tokens.md`.
 - The user confirms the contract of a result before 1.0.0: its names, kinds, closed values and
-  limits, decided so far by a session on the user's delegation (ADR 0118), and that one thing, and
-  a trend with no claims, have no title that compares, nor any "most" in a title that holds with no
-  claim of it, decided the same way on 2026-12-25; and the decimal of a share that no whole one
-  gives, "+12.5%". No check asks for it.
+  limits, decided so far by a session on the user's delegation (ADR 0118), and that one thing, and a
+  trend with no claims, have no title that compares, nor any "most" in a title that holds with no
+  claim of it, decided the same way on 2026-12-25; and the decimal of a share, "+12.5%", where one
+  more decimal does not give the whole one, nor do fewer that still show two figures of each level;
+  and that a difference holds as it is written where its share reads as the percent of the rule in
+  the decimals of that percent, one at least, as 12.46% for 12.5. No check asks for it.
 - A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it
   is true, a word that compares or "most" in it included. A person does.
 - On a slide 32 of 152 values, and on a sheet 88 of 304, stand beside the run they name and

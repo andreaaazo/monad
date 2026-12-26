@@ -475,3 +475,7 @@
 {"name": "a title that starts with most, where the claim does not say it", "of": "ice", "at": "/title/holds", "want": "typed", "with": {"/claims/most": false}, "to": "Most of the Arctic sea ice [grew|shrank]", "says": "leave it out"}
 {"name": "a trend of no series, that claims nothing", "of": "ice", "at": "/claims", "want": "count", "with": {"/series": [], "/title": {"unclear": "The Arctic sea ice, month by month"}}, "field": "/series", "says": "write 1 at least, 4 at most"}
 {"name": "a claim on more than half of the values of the first series that it names", "of": "ice", "at": "/claims/ends", "want": "count", "with": {"/series/2/runs": [6.4, 6.12, 5.5, null, 5.0, 4.56, 4.82, 4.38], "/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": 4, "alone": true, "says": "write 3 at most, half of the values of September, or name another series"}
+{"name": "a condition that ends with a full stop", "of": "read", "at": "/conditions/0/long", "want": "stop", "to": "in a virtual machine.", "says": "leave out the full stop"}
+{"name": "a basis that ends with a full stop", "of": "memory", "at": "/basis", "want": "stop", "to": "the median of 3 moves.", "says": "leave out the full stop"}
+{"name": "a reason that ends with a full stop", "of": "memory", "at": "/things/0/missing", "want": "stop", "to": "it stopped.", "says": "leave out the full stop"}
+{"name": "what the phrases leave out, with a full stop", "of": "memory", "at": "/words/when/long", "want": "stop", "to": "with 4 GiB of memory.", "says": "leave out the full stop"}

@@ -60,6 +60,7 @@ var (
 	byHand       = regexp.MustCompile(edge + outside + `|` + extreme + edgeEnd)
 	claimed      = regexp.MustCompile(edge + comparing + counting + edgeEnd)
 	compared     = regexp.MustCompile(edge + comparing + edgeEnd)
+	ending       = regexp.MustCompile(`(^|/)(basis|long|missing)$`)
 	extremes     = regexp.MustCompile(edge + extreme + edgeEnd)
 	figures      = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`)
 	gaps         = regexp.MustCompile(`^/series/\d+/runs/\d+$`)
@@ -203,6 +204,18 @@ func (result *Result) checkPlaces() error {
 	return nil
 }
 
+// CheckStops wants no full stop at the end of a text that ends a sentence: it would have two.
+func (result *Result) checkStops() error {
+	for _, one := range append(result.told(), result.nouns()...) {
+		if ending.MatchString(one.field) && strings.HasSuffix(one.words, ".") {
+			return refuse(ErrStop, one.field, one.words,
+				"leave out the full stop at its end: its sentence has one")
+		}
+	}
+
+	return nil
+}
+
 func (result *Result) checkUnit() error {
 	switch {
 	case inShares.MatchString(result.Unit):
@@ -228,6 +241,7 @@ func (result *Result) checkWords() error {
 		err,
 		result.checkUnit(),
 		result.checkPlaces(),
+		result.checkStops(),
 		result.checkTitle(),
 		result.checkMost(),
 		result.checkFigures(),

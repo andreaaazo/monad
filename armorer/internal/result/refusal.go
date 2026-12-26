@@ -24,6 +24,7 @@ var (
 	ErrPlace   = errors.New("result: a text without the place that the data fills")
 	ErrRead    = errors.New("result: not readable")
 	ErrRule    = errors.New("result: a rule that asks nothing")
+	ErrStop    = errors.New("result: a text with the full stop that its sentence has")
 	ErrTyped   = errors.New("result: typed by hand, and the data says it")
 	ErrUnnamed = errors.New("result: a claim of a series that is not there")
 )

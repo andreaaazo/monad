@@ -185,7 +185,12 @@ func (from *choices) conditions() []any {
 
 	if from.rarely() {
 		some = append(some, members{
-			"long": from.word("on every desktop", "than NixOS"), "short": "VM",
+			"long": from.word(
+				"on every desktop",
+				"than NixOS",
+				"in a virtual machine.",
+			),
+			"short": "VM",
 		})
 	}
 

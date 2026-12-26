@@ -89,6 +89,9 @@ one end to the other.
   moved there from `holds` would be printed with its brackets.
   With `%` as the unit, `difference` has its `{unit}`, which the reading fills with points, and
   none of the three holds `shares`. `when` is no phrase: it is a condition, and follows its rules.
+- **A text that ends a sentence has no full stop** (`unstopped`): the basis, a reason, and the `long`
+  of a condition and of `when`. The sentence has its own, and would print two. A name may end with
+  one, as "Acme Inc.", and so may what a cover shows alone. A question mark and "…" pass.
 - **A rule on `words` is written once for its three phrases,** with `patternProperties`.
 - **What a thing is called is written once,** in `name`, `short`, `said` and `code`, and so are
   its `runs`: the three records of a thing point there. `thing` has runs or a reason, `measured`
@@ -196,15 +199,18 @@ enters `found.jsonl` only with its rule in `breaks()`.
 `FuzzEveryWordIsTrue` gives the random results to `Judge()`, and reads what comes back as a person
 with the numbers at hand would. It works out each level, each difference and each verdict by itself,
 with whole fractions, and never asks the reading what is true. `TestEveryWordIsTrueOfWhatWasFound`
-does the same on `testdata/found.jsonl`. Two rules have no source but the code and its doc, and the
-test has them by the same steps: the order in which a verdict leads, and the digits of a share.
+does the same on `testdata/found.jsonl`. Three rules have no source but the code and its doc,
+and the test has them by the same steps: the order in which a verdict leads, the digits of a share,
+and how far under the percent of the rule two written levels may read, half of the last decimal of
+that percent, and of one decimal at least unless the levels have four; where a share is said, half
+of one per cent.
 
 | It reads | It wants |
 | --- | --- |
 | each verdict (`truth_test.go`) | the reason, the sign and the one that leads to be those of the runs; "most" said only where no other series changes as much, in the unit or in per cent |
 | each claim and each short form (`scan_test.go`) | every character understood from the left: the sign, a number that rounds to the measured one, the unit in its own letters; a share where there is one that rounds under 100%, on its side of what the rule asks; what is too little told as the larger of the two that the rule asks, and less than it as it is said too |
 | the levels (`levels_test.go`) | each to stand for the runs of the thing that it names; with each number of decimals from none to four, or to one more than the runs have: who rounds the two levels and subtracts them finds what is said, on its side of the rule; nothing measured is written as none; the two groups of an outcome stay apart |
-| the decimals that nobody asked for | to say what one of those numbers says, to be one more than those of the runs at most, and to give each share whole where that many can: so the decimal of a share, "+12.5%", stands only where no levels give the whole one |
+| the decimals that nobody asked for | to say what one of those numbers says, to be one more than those of the runs at most, and to give each share whole where that many can, by the rule of "A share has one decimal more" in `.ai-docs/code/internal/result.md`, which the test works out by itself |
 | each refusal | to be right: no two groups, another series that changes as much, or decimals that do not say what is read with others: those typed, or one more than the runs have; and to have a way out: the test writes the digits that it asks for, or leaves them out and takes a smaller unit, and wants a verdict |
 
 - **What it does not read yet:** the title, the words, the phrase, the measure, the conditions and
@@ -270,10 +276,18 @@ are left are in the design.
 | 8 | what waits for the next one is named in the text of the pull request: `Piece.Zero`. It refuses a trend by name, as 7. Its hunks of `random_test.go` by hand: its `title()`, `pair()` and `titled()`, which name the things and choose words that go with the unit, take the place of the `title()` that stands there |
 | 9, the canvases | `number` and `share` of a `Verdict`, the claim with no sign and whether it is a share. A trend is refused by name, as in 7. The constant `wordPlace` and `holds()`, a word looked for in any case, which their first caller brings. Five of its signed answers, the rows 4, 33, 40, 41 and 44, copy the words of a refusal that changed since: "write {unit} after {word} in difference, or the unit in it as a word". One more, a cover that is refused for its decimals, says "digits that do not write the difference that holds", which is "digits that hide what was measured" now |
 | 10, the published results | the register of monados in the rows of `results/` in `CLAUDE.md`, `AGENTS.md` and the overview. A refusal says the measure only once the types are read, so who calls the reader adds which result of the file it was. Its test reads the results where they are, so `internal/result/testdata/published.jsonl`, a photo of them, goes |
+| the random results of the sentence, a pull request of its own after 7 | first the open point "A thousand times smaller is not always enough", or the long run of seeds that it asks for finds that red |
 | each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
 
 ## Open points
 
+- **A thousand times smaller is not always enough.** Two means 9.99999997% apart, with a rule of 10%,
+  are refused with "write the runs in a smaller unit". Nothing false is said, but no four decimals of
+  a unit a thousand times smaller tell them from 10%, and `obeys()` finds no way out. A million times
+  smaller does, with two. It was red before the fix of the limits too, and came once in 2,400 runs of
+  8,000 results. With the `random_test.go` of that fix, `RESULTS_START=1728283090850475170` does it
+  again. The likely cure: `obeyed()` tries a unit a million times smaller too. To close before the
+  random results of the sentence.
 - **For piece 7 to decide: a mean of whole runs can be refused where whole levels would do.** The
   means of 10, 10, 10, 11 and 12, 12, 12, 13 are 10.25 and 12.25: one decimal is not enough to say
   "+20%", and the refusal asks for two, though 10 and 12 say it too. Nothing false is said, and the
