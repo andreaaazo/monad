@@ -85,6 +85,26 @@ func TestExactlyTenPercentHoldsAtEveryScale(t *testing.T) {
 	}
 }
 
+func TestWhatIsNotJudgedIsNotClaimed(t *testing.T) {
+	t.Parallel()
+
+	bases := make(map[string]members)
+	decodeFile(t, "bases.json", &bases)
+
+	held := row{Of: "wait", Runs: "1,1|2,2"}
+	reading := judged(t, held.content(t, bases))
+
+	for _, why := range []Why{Missing, OneRun, ""} {
+		verdict := reading.Verdicts[0]
+		verdict.Why = why
+
+		said := reading.reason(&verdict, func() string { return "It holds." })
+		if said != "Nothing is claimed." {
+			t.Errorf("%q: %s", why, said)
+		}
+	}
+}
+
 func TestReadingSaysWhatIsListed(t *testing.T) {
 	t.Parallel()
 
@@ -152,6 +172,8 @@ func answersOf(t *testing.T, content []byte) answers {
 	}
 
 	sayVerdicts(reading, said)
+	saySentences(reading, said)
+	sayPieces(reading, said)
 
 	got := make(answers)
 	for field, answer := range said {
@@ -203,7 +225,7 @@ func judged(t *testing.T, content []byte) *Reading {
 }
 
 func lists() []string {
-	return []string{"verdicts"}
+	return []string{"verdicts", "sentences", "pieces"}
 }
 
 func rows[kind any](t *testing.T, name string) []kind {
@@ -265,6 +287,39 @@ func saidOr(value any, err error) any {
 	start := strings.Index(err.Error(), "result: ") + len("result: ")
 
 	return refused + strings.TrimSuffix(err.Error()[start:], `: "m"`)
+}
+
+func saySentences(reading *Reading, said map[string]any) {
+	page, err := reading.Sentence()
+	said["page"] = saidOr(page, err)
+
+	alone, err := reading.SentenceAlone()
+	said["alone"] = saidOr(alone, err)
+}
+
+func sayPieces(reading *Reading, said map[string]any) {
+	title, err := reading.Title()
+	said["title"] = saidOr(title, err)
+
+	if err != nil {
+		said["title line"] = err.Error()
+	}
+
+	foot, err := reading.Foot()
+	said["foot"] = saidOr(foot, err)
+
+	for name, medium := range map[string]Medium{"image": Image, "pages": Page, "poster": "poster"} {
+		pieces, why := reading.Pieces(medium)
+		forms := make([]members, 0, len(pieces))
+
+		for _, piece := range pieces {
+			forms = append(forms, members{
+				"claim": piece.Claim, "proof": piece.Proof, "label": piece.Label,
+			})
+		}
+
+		said[name] = saidOr(forms, why)
+	}
 }
 
 func sayVerdicts(reading *Reading, said map[string]any) {

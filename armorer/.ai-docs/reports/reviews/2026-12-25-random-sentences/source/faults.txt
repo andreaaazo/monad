@@ -1,0 +1,54 @@
+The faults on the commit aa93e6d9, then with fix.diff: who sees each. 8,000 random results of the start 1 | the results found before | the listed cases.
+
+== aa93e6d9
+no fault | green | green | green
+one run: levels whole | green | green | RED
+one thing alone: levels whole | green | green | RED
+one run: one decimal more | green | green | RED
+pairs: the ends with one decimal more | green | green | RED
+under ten: one decimal for two | green | green | RED
+the count of the runs: the same | green | RED | RED
+each thing missing has the reason of the last | green | green | RED
+more than ten runs: "10" | green | green | green
+a percent met: two decimals of three | green | green | green
+runs that mix: levels whole, 0.07 as "0" | green | green | green
+a result missing: levels whole | green | green | RED
+runs that mix: one decimal more | green | green | RED
+"10% of 91%": one decimal more | green | green | RED
+outcomes: the ends with one decimal more | green | green | RED
+"mix": the plural is the singular and an s | green | RED | green
+"before rounding" never | green | RED | RED
+a capital anywhere keeps the small letter | green | green | RED
+a percent missed: two decimals of three | green | green | green
+no way back to fewer decimals in points | green | green | RED
+
+== with fix.diff
+no fault | green | green | green
+one run: levels whole | RED | green | RED
+one thing alone: levels whole | RED | green | RED
+one run: one decimal more | RED | green | RED
+pairs: the ends with one decimal more | RED | RED | RED
+under ten: one decimal for two | RED | green | RED
+the count of the runs: the same | RED | RED | RED
+each thing missing has the reason of the last | RED | green | RED
+more than ten runs: "10" | RED | RED | RED
+a percent met: two decimals of three | RED | green | RED
+generator: no basis | RED | - | -
+generator: no typed name | RED | - | -
+generator: no phrase with a capital | RED | - | -
+generator: every rule apart | RED | - | -
+generator: no two means ten per cent apart | RED | - | -
+runs that mix: levels whole, 0.07 as "0" | RED | green | RED
+a result missing: levels whole | RED | green | RED
+runs that mix: one decimal more | RED | RED | RED
+"10% of 91%": one decimal more | RED | RED | RED
+outcomes: the ends with one decimal more | RED | green | RED
+"mix": the plural is the singular and an s | RED | RED | RED
+"before rounding" never | RED | RED | RED
+a capital anywhere keeps the small letter | RED | green | RED
+a percent missed: two decimals of three | RED | green | RED
+no way back to fewer decimals in points | green | RED | RED
+generator: no conditions | RED | - | -
+generator: no least | RED | - | -
+generator: no decimals asked for | RED | - | -
+generator: no points | RED | - | -

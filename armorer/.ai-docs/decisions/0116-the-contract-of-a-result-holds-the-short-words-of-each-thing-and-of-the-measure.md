@@ -43,7 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - a rule asks at least one thing, and a trend that claims has a phrase, a rule and a statistic.
 - The reading refuses a comparison word typed by hand, and one gate refuses every piece, a page and the image of a README too, that leaves out one of its words.
 - Why it wins: on drivers 1 and 2. It loses on driver 3, accepted: the parts are written once for a measure, and those of 22 measures serve the 77 results of two things.
-- Details: `.ai-docs/topics/design/data.md`, "The contract".
+- Details: `.ai-docs/topics/design/data/contract.md`.
 
 ## Rejected
 

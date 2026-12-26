@@ -1,0 +1,29 @@
+no fault | green | green | green
+one run: levels whole | RED (7/100 is none at "" of "eMMC, in the part to read a file: ) | green | RED
+one thing alone: levels whole | RED (3103/10000 is none at " Each run is the median of 3 moves.) | green | RED
+one run: one decimal more | RED (not the decimals asked for at "" of "État, in the time to ) | green | RED
+pairs: the ends with one decimal more | RED (other decimals at " to −38.0000, on a simulated SATA SSD.") | RED | RED
+under ten: one decimal for two | RED (1 decimals are too few at "" of "In the time to read a fil) | green | RED
+the count of the runs: the same | RED (no "3\u00a0results" at "3\u00a0runs." of "État, in the tim) | RED | RED
+each thing missing has the reason of the last | RED (no ". No result with fast: it stopped" at ". No result wit) | green | RED
+more than ten runs: "10" | RED (no "12\u00a0runs" at "10\u00a0runs each. It holds." of "eM) | RED | RED
+a percent met: two decimals of three | RED (another percent at "% or more." of "état, in the time to r) | green | RED
+generator: no basis | RED (no random result is "a basis") | - | -
+generator: no typed name | RED (no random result is "a typed name") | - | -
+generator: no phrase with a capital | RED (no random result is "a capital kept") | - | -
+generator: every rule apart | RED (no random result is "a rule not apart") | - | -
+generator: no two means ten per cent apart | RED (no random result is "before rounding") | - | -
+runs that mix: levels whole, 0.07 as "0" | RED (0 decimals are too few at "" of "état, in the part to read) | green | RED
+a result missing: levels whole | RED (0 decimals are too few at "" of "eMMC, in the time to read) | green | RED
+runs that mix: one decimal more | RED (not the decimals asked for at "" of "in the part to read a) | RED | RED
+"10% of 91%": one decimal more | RED (other decimals at "% or more." of "in the part to read a f) | RED | RED
+outcomes: the ends with one decimal more | RED (not the decimals asked for at "" of "In eMMC, in the time ) | green | RED
+"mix": the plural is the singular and an s | RED (no "It does not hold: the results mix" at "It does not hol) | RED | RED
+"before rounding" never | RED (no " before rounding" at ", and the difference is 0.01\u00) | RED | RED
+a capital anywhere keeps the small letter | RED (no "In eMMC, in the time to read a file, the NixOS default) | green | RED
+a percent missed: two decimals of three | RED (another percent at "%." of "in the speed to read a file: 1) | green | RED
+no way back to fewer decimals in points | green | RED | RED
+generator: no conditions | RED (no random result is "a condition") | - | -
+generator: no least | RED (no random result is "a least alone") | - | -
+generator: no decimals asked for | RED (no random result is "decimals asked for") | - | -
+generator: no points | RED (no random result is "in points") | - | -

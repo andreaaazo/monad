@@ -1,0 +1,998 @@
+997 faults
+trial, the runs of the other are always runs: no ": no result of one reaches a result of the other" at ": no result of one reaches a run of the other, and the difference is 0.25% or more." of "per second in the speed to read a file: 0.0\u00a0per second with `disko default`, 5.1 with fast. Medians of 3\u00a0results each. It holds: no result of one reaches a run of the other, and the difference is 0.25% or more."
+trial, a miss in points is not held to what was measured: MISSED
+trial, a capital is one byte: does not build
+trial, the unit that left the first claim opens every sentence: no "per second " at "état, in the bandwidth to read a file: 0\u00a0per second with fast, 38 with monados, in a virtual machine. Means of 2\u00a0results each. It holds." of "état, in the bandwidth to read a file: 0\u00a0per second with fast, 38 with monados, in a virtual machine. Means of 2\u00a0results each. It holds."
+trial, the percent is asked before the least: another least at "% of 0.747\u00a0ms." of "état, in the minutes to read a file: 0.840\u00a0ms with R&D <new>, late, 0.747 with fast, with no AES, in a tall wall, with no AES, in a tall wall. Means of 3\u00a0results each. It does not hold: 0.093\u00a0ms, and the rule asks 10% of 0.747\u00a0ms."
+trial, the numbers of runs go the other way round: no "5\u00a0runs" at "3\u00a0runs and of 5. It does not hold: the runs mix. Each run is the median of 3 moves." of "eMMC, in the time to read a file: 0.02\u00a0hours with disko default, 0.00 with ms, in a virtual machine, on a simulated SATA SSD. Means of 3\u00a0runs and of 5. It does not hold: the runs mix. Each run is the median of 3 moves."
+trial, the difference of a pair of shares is a share: no points at "%, the mean of 3\u00a0pairs, from −0.1310 to +0.3670." of "In the part to read a file, Fedora 43 less the disko default: +0.0487%, the mean of 3\u00a0pairs, from −0.1310 to +0.3670."
+trial, the levels go down to none: MISSED
+trial, three things of 1, 1 and 3 runs have one each: no " Only one result each of monados and fast" at " One result of each, so nothing is claimed." of "In the part to read a file: 990\u00a0Points with monados, 1,155 with disko default, 1,401 with fast, in a virtual machine. One result of each, so nothing is claimed."
+trial, every share is held as it is said, as before: seen before, "+10%" is on the other side of the rule at "1 decimals" of "1 decimals"
+trial, a share that no digits write is held by the rule: MISSED
+trial, the digits are looked for from those typed, as before: seen before, other decimals than the 3 that do at "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+trial, before rounding wherever the share is not whole: no "." at " before rounding." of "in the part to read a file: 0.746667% with Fedora 43, 0.853333% with disko default with LUKS2. Means of 3\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 10% of 0.853333% or more before rounding."
+trial, before rounding is asked of the first verdict: panics
+trial, a capital anywhere keeps the phrase: MISSED
+trial, a span is one value where its runs are equal, not as written: a span of one value at "\u00a0ms, and 4 of 9 results, from 21 to 21\u00a0ms. Nothing lies between." of "In the time to read a file with Fedora 43: 5 of 9 results, from 10 to 10\u00a0ms, and 4 of 9 results, from 21 to 21\u00a0ms. Nothing lies between."
+trial, two things with one run each share it, as before: no " Only one result each of monados and fast" at " Only one result of monados and of fast, so nothing is claimed." of "In the part to read a file: 990\u00a0Points with monados, 1,155 with disko default, 1,401 with fast, in a virtual machine. Only one result of monados and of fast, so nothing is claimed."
+trial, M1, before rounding is asked of the gap: no "." at " before rounding." of "in the time to read a file: 0.00\u00a0ms with the NixOS default, 25.33 with monados. Means of 3\u00a0runs each. It holds: the difference is 100% or more before rounding."
+trial, M2, a span forgets the signs: one value of two at "." of "eMMC, in the part to read a file, the disko default less monados: +0.200\u00a0points, the median of 4\u00a0pairs, each −0.400."
+trial, M3, a byte is taken for a letter: MISSED
+trial, M5, a share of the first is one of the thing that leads: panics
+trial, M6, before rounding is said only where the percent asks more: MISSED
+trial, the fewest digits, whatever they make of a difference, as the review tried: MISSED
+trial, digits that blur are never told: seen before, other decimals than the 3 that do at "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+trial, the levels go back to digits that blur, as before: MISSED
+trial, what is missing is asked for its levels: seen before, panics
+internal/result/claim.go:18: without onePoint = "point": does not build
+internal/result/claim.go:41: without unit := reading.Result.apart(number): does not build
+internal/result/claim.go:47: without verdict.Claim, verdict.Short, verdict.left = number, number+: seen before, no "−" at "\u00a0per second" of ""
+internal/result/claim.go:60: without return reading.pointed(written(change, digits)): does not build
+internal/result/claim.go:65: without return text + noBreak + reading.Result.apart(text): does not build
+internal/result/claim.go:71: without case result.Unit != percent:: does not build
+internal/result/claim.go:72: without return result.Unit: does not build
+internal/result/claim.go:73: without case strings.TrimLeft(number, plus+minus) == "1":: does not build
+internal/result/claim.go:74: without return onePoint: does not build
+internal/result/claim.go:75: without default:: does not build
+internal/result/claim.go:83: without return text + percent: no "%" at "\u00a0% with fast, 0.310\u00a0% with the disko default. Medians of 3\u00a0results each. It holds." of "eMMC, in the part to read a file: 0.405\u00a0% with fast, 0.310\u00a0% with the disko default. Medians of 3\u00a0results each. It holds."
+internal/result/claim.go:86: without return text + noBreak + reading.Result.Unit: does not build
+internal/result/claim.go:18: "point" with zz: no ", one pair" at "zz, one pair." of "eMMC, in the part to read a file, monados less disko default with LUKS2: +1\u00a0pointzz, one pair."
+internal/result/claim.go:47: " " with zz: seen before, no unit at " zzper second" of "+98,999.5 zzper second"
+internal/result/claim.go:71: case result.Unit != percent: false: seen before, no "\u00a0ms" at "\u00a0points, the median of 4\u00a0pairs, from −15.9 to −4.9." of "In the time to read a file, Fedora 43 less R&D <new>, late: −14.8\u00a0points, the median of 4\u00a0pairs, from −15.9 to −4.9."
+internal/result/claim.go:71: != is ==: seen before, no "\u00a0µs" at "\u00a0points or more." of "in the time to read a file: 77\u00a0µs with `disko default with LUKS2`, 88 with Fedora 43, on a simulated SATA SSD. Means of 3\u00a0results each. It holds: no result of one reaches a result of the other, and the difference is 10% or more, and the difference is 0.0025\u00a0points or more."
+internal/result/claim.go:73: case strings.TrimLeft(number, plus+minus) == "1": false: one s, one pair. at "s, one pair." of "eMMC, in the part to read a file, monados less disko default with LUKS2: +1\u00a0points, one pair."
+internal/result/claim.go:73: == is !=: seen before, no points at " point" of "−3.4 point"
+internal/result/claim.go:73: "1" with zz: one s, one pair. at "s, one pair." of "eMMC, in the part to read a file, monados less disko default with LUKS2: +1\u00a0points, one pair."
+internal/result/claim.go:82: if reading.Result.Unit == percent: false: no "%" at "\u00a0% with Fedora 43, 1,010.0\u00a0% with disko default with LUKS2, with 4 GiB of memory. Medians of 2\u00a0runs each. It holds." of "eMMC, in the part to read a file: 1,100.5\u00a0% with Fedora 43, 1,010.0\u00a0% with disko default with LUKS2, with 4 GiB of memory. Medians of 2\u00a0runs each. It holds."
+internal/result/claim.go:82: if reading.Result.Unit == percent: true: no "\u00a0MiB/s" at "% with Fedora 43, 27 with the disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%." of "eMMC, in the speed to read a file: 37% with Fedora 43, 27 with the disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%."
+internal/result/claim.go:82: == is !=: no "\u00a0packets" at "% with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds." of "packets in the part to read a file: 0.003% with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds."
+internal/result/claim.go:47: Claim is Short, at 1173: seen before, no "+" at "\u00a0packets" of ""
+internal/result/claim.go:47: Short is Claim, at 1188: seen before, there is more at "\u00a0packets" of "+0.002 packets"
+internal/result/claim.go:47: Short is Long, at 1188: does not build
+internal/result/claim.go:47: + is -, at 1224: does not build
+internal/result/claim.go:47: " " is noBreak, at 1225: MISSED
+internal/result/claim.go:47: + is -, at 1228: does not build
+internal/result/claim.go:60: pointed is amount, at 1586: seen before, no points at "%" of "−0.00004%"
+internal/result/claim.go:60: change is from, at 1602: does not build
+internal/result/claim.go:60: change is part, at 1602: does not build
+internal/result/claim.go:64: pointed is amount, at 1691: does not build
+internal/result/claim.go:65: + is -, at 1734: does not build
+internal/result/claim.go:65: noBreak is " ", at 1736: no "\u00a0ms" at " ms, the median of 4\u00a0pairs, from −15.9 to −4.9." of "In the time to read a file, Fedora 43 less R&D <new>, late: −14.8 ms, the median of 4\u00a0pairs, from −15.9 to −4.9."
+internal/result/claim.go:65: + is -, at 1744: does not build
+internal/result/claim.go:71: percent is points, at 1943: seen before, no points at " %" of "−0.25 %"
+internal/result/claim.go:73: plus is minus, at 2004: one s, one pair. at "s, one pair." of "eMMC, in the part to read a file, monados less disko default with LUKS2: +1\u00a0points, one pair."
+internal/result/claim.go:73: + is -, at 2008: does not build
+internal/result/claim.go:73: minus is plus, at 2009: MISSED
+internal/result/claim.go:81: amount is pointed, at 2137: does not build
+internal/result/claim.go:82: percent is points, at 2193: no "%" at "\u00a0% with Fedora 43, 1,010.0\u00a0% with disko default with LUKS2, with 4 GiB of memory. Medians of 2\u00a0runs each. It holds." of "eMMC, in the part to read a file: 1,100.5\u00a0% with Fedora 43, 1,010.0\u00a0% with disko default with LUKS2, with 4 GiB of memory. Medians of 2\u00a0runs each. It holds."
+internal/result/claim.go:83: + is -, at 2217: does not build
+internal/result/claim.go:83: percent is points, at 2219: no "%" at "points with Fedora 43, 0.853333points with disko default with LUKS2. Means of 3\u00a0runs each. It holds." of "in the part to read a file: 0.746667points with Fedora 43, 0.853333points with disko default with LUKS2. Means of 3\u00a0runs each. It holds."
+internal/result/claim.go:86: + is -, at 2244: does not build
+internal/result/claim.go:86: noBreak is " ", at 2246: no "\u00a0MiB/s" at " MiB/s, and 4 of 8 results, from 553 to 554 MiB/s, in a virtual machine. Nothing lies between." of "In the speed to read a file with monados: 4 of 8 results, each 395 MiB/s, and 4 of 8 results, from 553 to 554 MiB/s, in a virtual machine. Nothing lies between."
+internal/result/claim.go:86: + is -, at 2254: does not build
+internal/result/digits.go:40: without gap, reached := reading.shown(verdict): does not build
+internal/result/digits.go:43: without reached = rounded(reached, reading.finest(verdict)): seen before, 2 of them would do at "the decimals" of "the decimals"
+internal/result/digits.go:46: without missed := verdict.misses(gap, reached): does not build
+internal/result/digits.go:51: without return reading.gives(verdict): does not build
+internal/result/digits.go:57: without change, digits, share := reading.figure(verdict): does not build
+internal/result/digits.go:58: without gap, part := reading.shown(verdict): does not build
+internal/result/digits.go:61: without case share:: does not build
+internal/result/digits.go:62: without return alike(part, change, digits): does not build
+internal/result/digits.go:63: without case verdict.Why == TooLittle:: MISSED
+internal/result/digits.go:64: without return alike(gap, verdict.change, shortest(verdict.change, v: does not build
+internal/result/digits.go:65: without default:: does not build
+internal/result/digits.go:66: without return true: does not build
+internal/result/digits.go:77: without case share && verdict.neverReaches():: does not build
+internal/result/digits.go:116: without return false: seen before, panics
+internal/result/digits.go:119: without gap, _, share := reading.figure(&verdict): does not build
+internal/result/digits.go:121: without return !share && !alike(gap, verdict.change, reading.digits): does not build
+internal/result/digits.go:135: without reading.digits = digits: seen before, decimals that would do at "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:138: without return refuse(ErrDigits, memberDigits, found, toWrite(digits: seen before, decimals that would do at "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:149: without return "write 0: whole numbers do not hide it": MISSED
+internal/result/digits.go:152: without return "write " + strconv.Itoa(digits): does not build
+internal/result/digits.go:196: without return !reading.hides(): seen before, 1/1000 is none at "0 decimals" of "0 decimals"
+internal/result/digits.go:200: without start := digitsOf(levels, runs): does not build
+internal/result/digits.go:201: without reading.digits = start: MISSED
+internal/result/digits.go:212: without return false: seen before, none say it so at "the decimals" of "the decimals"
+internal/result/digits.go:217: without return true: does not build
+internal/result/digits.go:223: without reading.digits--: seen before, never ends
+internal/result/digits.go:226: without return true: decimals that would do at "Wait: result: digits that hide what was measured: /digits: write 2" of "Wait: result: digits that hide what was measured: /digits: write 2"
+internal/result/digits.go:230: without return false: does not build
+internal/result/digits.go:281: without case verdict.Why == Holds:: does not build
+internal/result/digits.go:282: without return under(gap, verdict.least) || under(part, verdict.asks: does not build
+internal/result/digits.go:283: without case verdict.byShare:: seen before, no way out at "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:284: without return under(part, verdict.asks): does not build
+internal/result/digits.go:285: without default:: does not build
+internal/result/digits.go:286: without return under(gap, verdict.least): does not build
+internal/result/digits.go:293: without _, part := (&Reading{digits: digits}).shown(verdict): does not build
+internal/result/digits.go:295: without return false: seen before, "−5%" is on the other side of the rule at "1 decimals" of "1 decimals"
+internal/result/digits.go:299: without return true: does not build
+internal/result/digits.go:316: without return !alike(part, verdict.part, shortest(verdict.part, ver: does not build
+internal/result/digits.go:317: without verdict.Why == Holds && under(part, verdict.asks): does not build
+internal/result/digits.go:42: if verdict.Why == Holds && verdict.asks != nil && reached != ni: false: seen before, no way out at "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:42: if verdict.Why == Holds && verdict.asks != nil && reached != ni: true: seen before, panics
+internal/result/digits.go:42: == is !=: seen before, no way out at "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:42: && is ||: seen before, panics
+internal/result/digits.go:42: != is ==: seen before, panics
+internal/result/digits.go:42: && is ||: seen before, panics
+internal/result/digits.go:42: != is ==: seen before, panics
+internal/result/digits.go:63: case verdict.Why == TooLittle: false: MISSED
+internal/result/digits.go:63: == is !=: seen before, never ends
+internal/result/digits.go:77: case share && verdict.neverReaches(): false: MISSED
+internal/result/digits.go:77: && is ||: seen before, "+10%" is on the other side of the rule at "1 decimals" of "1 decimals"
+internal/result/digits.go:115: if verdict.Why != Holds: false: seen before, panics
+internal/result/digits.go:115: if verdict.Why != Holds: true: MISSED
+internal/result/digits.go:115: != is ==: seen before, panics
+internal/result/digits.go:121: ! left out: MISSED
+internal/result/digits.go:121: && is ||: MISSED
+internal/result/digits.go:121: ! left out: MISSED
+internal/result/digits.go:134: 1 is 2: seen before, other decimals than the -1 that do at "Large file, read: result: digits that hide what was measured: /digits has \"1\": write 5" of "Large file, read: result: digits that hide what was measured: /digits has \"1\": write 5"
+internal/result/digits.go:134: 1 is 0: seen before, other decimals than the 4 that do at "Large file, read: result: digits that hide what was measured: /digits has \"2\": leave it out, or write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits has \"2\": leave it out, or write the runs in a smaller unit"
+internal/result/digits.go:137: if !reading.hides() && (blurred || !reading.blurs()): false: seen before, decimals that would do at "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:137: if !reading.hides() && (blurred || !reading.blurs()): true: seen before, no way out at "99 reads of 100 under: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it"
+internal/result/digits.go:137: ! left out: seen before, no way out at "Large file, read: result: digits that hide what was measured: /digits has \"2\": write 0: whole numbers do not hide it" of "Large file, read: result: digits that hide what was measured: /digits has \"2\": write 0: whole numbers do not hide it"
+internal/result/digits.go:137: && is ||: seen before, no way out at "Large file, read: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it" of "Large file, read: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it"
+internal/result/digits.go:137: || is &&: seen before, other decimals than the 3 that do at "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:137: ! left out: MISSED
+internal/result/digits.go:138: ErrDigits is ErrRead: seen before, a refusal with no name at "Large file, read: result: not readable: /digits: write 4" of "Large file, read: result: not readable: /digits: write 4"
+internal/result/digits.go:148: if digits == 0: false: MISSED
+internal/result/digits.go:148: if digits == 0: true: seen before, no way out at "Large file, read: result: digits that hide what was measured: /digits has \"2\": write 0: whole numbers do not hide it" of "Large file, read: result: digits that hide what was measured: /digits has \"2\": write 0: whole numbers do not hide it"
+internal/result/digits.go:148: == is !=: seen before, no way out at "Wait: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it" of "Wait: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it"
+internal/result/digits.go:148: 0 is 1: seen before, no way out at "Wait: result: digits that hide what was measured: /digits has \"0\": write 0: whole numbers do not hide it" of "Wait: result: digits that hide what was measured: /digits has \"0\": write 0: whole numbers do not hide it"
+internal/result/digits.go:148: 0 is -1: MISSED
+internal/result/digits.go:149: "write 0: whole numbers do not hide it" with zz: MISSED
+internal/result/digits.go:152: "write " with zz: seen before, other decimals than the 4 that do at "Large file, read: result: digits that hide what was measured: /digits has \"2\": write zz4" of "Large file, read: result: digits that hide what was measured: /digits has \"2\": write zz4"
+internal/result/digits.go:196: ! left out: seen before, 0 of them would do at "the decimals" of "the decimals"
+internal/result/digits.go:211: if reading.hides() && !reading.fewer(start): false: seen before, none say it so at "the decimals" of "the decimals"
+internal/result/digits.go:211: if reading.hides() && !reading.fewer(start): true: seen before, decimals that would do at "Wait: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it" of "Wait: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it"
+internal/result/digits.go:211: && is ||: seen before, decimals that would do at "Large file, read: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it" of "Large file, read: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it"
+internal/result/digits.go:211: ! left out: seen before, none say it so at "the decimals" of "the decimals"
+internal/result/digits.go:222: > is >=: MISSED
+internal/result/digits.go:225: if !reading.hides() && !reading.blurs(): false: decimals that would do at "Wait: result: digits that hide what was measured: /digits: write 2" of "Wait: result: digits that hide what was measured: /digits: write 2"
+internal/result/digits.go:225: if !reading.hides() && !reading.blurs(): true: seen before, none say it so at "the decimals" of "the decimals"
+internal/result/digits.go:225: ! left out: seen before, none say it so at "the decimals" of "the decimals"
+internal/result/digits.go:225: && is ||: seen before, none say it so at "the decimals" of "the decimals"
+internal/result/digits.go:225: ! left out: decimals that would do at "Wait: result: digits that hide what was measured: /digits: write 2" of "Wait: result: digits that hide what was measured: /digits: write 2"
+internal/result/digits.go:236: if reading.Result.Unit == percent || !reading.strays(): false: MISSED
+internal/result/digits.go:236: if reading.Result.Unit == percent || !reading.strays(): true: MISSED
+internal/result/digits.go:236: == is !=: MISSED
+internal/result/digits.go:236: || is &&: MISSED
+internal/result/digits.go:236: ! left out: MISSED
+internal/result/digits.go:281: case verdict.Why == Holds: false: MISSED
+internal/result/digits.go:281: == is !=: MISSED
+internal/result/digits.go:282: || is &&: seen before, "+10%" is on the other side of the rule at "1 decimals" of "1 decimals"
+internal/result/digits.go:292: 1 is 2: MISSED
+internal/result/digits.go:292: 1 is 0: MISSED
+internal/result/digits.go:294: if part != nil && !under(part, verdict.asks): false: seen before, "+10%" is on the other side of the rule at "1 decimals" of "1 decimals"
+internal/result/digits.go:294: if part != nil && !under(part, verdict.asks): true: MISSED
+internal/result/digits.go:294: != is ==: seen before, "+10%" is on the other side of the rule at "1 decimals" of "1 decimals"
+internal/result/digits.go:294: && is ||: MISSED
+internal/result/digits.go:294: ! left out: MISSED
+internal/result/digits.go:316: ! left out: seen before, 1 of them give each share whole at "the decimals" of "the decimals"
+internal/result/digits.go:316: || is &&: seen before, 1 of them give each share whole at "the decimals" of "the decimals"
+internal/result/digits.go:317: == is !=: MISSED
+internal/result/digits.go:317: && is ||: MISSED
+internal/result/digits.go:42: Holds is TooLittle, at 1172: seen before, no way out at "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:42: Holds is Missing, at 1172: seen before, no way out at "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:42: asks is needs, at 1189: seen before, panics
+internal/result/digits.go:57: change is from, at 1710: does not build
+internal/result/digits.go:57: change is part, at 1710: does not build
+internal/result/digits.go:58: part is change, at 1765: does not build
+internal/result/digits.go:62: part is change, at 1835: does not build
+internal/result/digits.go:62: change is from, at 1841: does not build
+internal/result/digits.go:62: change is part, at 1841: does not build
+internal/result/digits.go:63: TooLittle is Holds, at 1878: seen before, never ends
+internal/result/digits.go:63: TooLittle is Mixed, at 1878: MISSED
+internal/result/digits.go:64: change is from, at 1917: seen before, no way out at "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:64: change is part, at 1917: seen before, panics
+internal/result/digits.go:64: change is from, at 1942: MISSED
+internal/result/digits.go:64: change is part, at 1942: seen before, panics
+internal/result/digits.go:64: needs is asks, at 1958: MISSED
+internal/result/digits.go:114: Verdicts is Groups, at 3614: does not build
+internal/result/digits.go:115: Holds is TooLittle, at 3673: MISSED
+internal/result/digits.go:115: Holds is Missing, at 3673: seen before, panics
+internal/result/digits.go:121: change is from, at 3786: MISSED
+internal/result/digits.go:121: change is part, at 3786: seen before, panics
+internal/result/digits.go:134: mostDigits is 3, at 4245: seen before, other decimals than the 4 that do at "Large file, read: result: digits that hide what was measured: /digits has \"2\": leave it out, or write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits has \"2\": leave it out, or write the runs in a smaller unit"
+internal/result/digits.go:134: mostDigits is 5, at 4245: seen before, other decimals than the -1 that do at "Large file, read: result: digits that hide what was measured: /digits has \"1\": write 5" of "Large file, read: result: digits that hide what was measured: /digits has \"1\": write 5"
+internal/result/digits.go:134: + is -, at 4256: seen before, other decimals than the 4 that do at "Large file, read: result: digits that hide what was measured: /digits has \"2\": leave it out, or write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits has \"2\": leave it out, or write the runs in a smaller unit"
+internal/result/digits.go:148: 0 is oneMore, at 4625: seen before, no way out at "Wait: result: digits that hide what was measured: /digits has \"0\": write 0: whole numbers do not hide it" of "Wait: result: digits that hide what was measured: /digits has \"0\": write 0: whole numbers do not hide it"
+internal/result/digits.go:152: + is -, at 4699: does not build
+internal/result/digits.go:200: levels is runs, at 6422: does not build
+internal/result/digits.go:200: runs is levels, at 6430: seen before, 4 of them are too many at "the decimals" of "the decimals"
+internal/result/digits.go:222: > is <, at 6893: decimals that would do at "Wait: result: digits that hide what was measured: /digits: write 2" of "Wait: result: digits that hide what was measured: /digits: write 2"
+internal/result/digits.go:223: - is +, at 6919: does not build
+internal/result/digits.go:223: - is +, at 6920: does not build
+internal/result/digits.go:236: percent is points, at 7264: MISSED
+internal/result/digits.go:279: part is change, at 8593: does not build
+internal/result/digits.go:281: Holds is TooLittle, at 8646: MISSED
+internal/result/digits.go:281: Holds is Missing, at 8646: MISSED
+internal/result/digits.go:282: part is change, at 8697: does not build
+internal/result/digits.go:282: asks is needs, at 8711: seen before, "−0.2\u00a0points" is on the other side of the rule at "1 decimals" of "1 decimals"
+internal/result/digits.go:284: part is change, at 8755: does not build
+internal/result/digits.go:284: asks is needs, at 8769: seen before, decimals that would do at "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:292: mostDigits is 3, at 8984: MISSED
+internal/result/digits.go:292: mostDigits is 5, at 8984: MISSED
+internal/result/digits.go:292: + is -, at 8995: "−10%" is on the other side of the rule at "1 decimals" of "1 decimals"
+internal/result/digits.go:293: part is change, at 9006: does not build
+internal/result/digits.go:294: part is change, at 9061: does not build
+internal/result/digits.go:294: part is change, at 9083: does not build
+internal/result/digits.go:294: asks is needs, at 9097: MISSED
+internal/result/digits.go:316: part is change, at 9800: does not build
+internal/result/digits.go:316: part is change, at 9814: MISSED
+internal/result/digits.go:316: part is change, at 9837: 4 of them give another difference at "the decimals" of "the decimals"
+internal/result/digits.go:316: asks is needs, at 9851: MISSED
+internal/result/digits.go:317: Holds is TooLittle, at 9879: MISSED
+internal/result/digits.go:317: Holds is Missing, at 9879: MISSED
+internal/result/digits.go:317: part is change, at 9894: does not build
+internal/result/digits.go:317: asks is needs, at 9908: MISSED
+internal/result/digits.go:133: []bool{false, true} read to its first item: seen before, other decimals than the 3 that do at "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:133: []bool{false, true} read to its first two: MISSED
+internal/result/digits.go:133: []bool{false, true} read to all but its first: MISSED
+internal/result/digits.go:134: mostDigits + 1 read to its first item: seen before, other decimals than the 3 that do at "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "99 reads of 100 under: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:134: mostDigits + 1 read to its first two: seen before, decimals that would do at "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit" of "Large file, read: result: digits that hide what was measured: /digits: write the runs in a smaller unit"
+internal/result/digits.go:134: mostDigits + 1 read to all but its first: MISSED
+internal/result/digits.go:292: mostDigits + 1 read to its first item: "−5%" is on the other side of the rule at "1 decimals" of "1 decimals"
+internal/result/digits.go:292: mostDigits + 1 read to its first two: "−5%" is on the other side of the rule at "1 decimals" of "1 decimals"
+internal/result/digits.go:292: mostDigits + 1 read to all but its first: MISSED
+internal/result/judge.go:76: without left    string: does not build
+internal/result/judge.go:97: if !reading.setDigits(): false: seen before, 1/1000 is none at "0 decimals" of "0 decimals"
+internal/result/judge.go:97: if !reading.setDigits(): true: seen before, no way out at "Wait: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it" of "Wait: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it"
+internal/result/judge.go:97: ! left out: seen before, no way out at "Wait: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it" of "Wait: result: digits that hide what was measured: /digits: write 0: whole numbers do not hide it"
+internal/result/number.go:48: without return written(number, places(number)): does not build
+internal/result/page.go:19: without var (: does not build
+internal/result/page.go:20: without ErrPhrase   = errors.New("result: no phrase for a sentence"): does not build
+internal/result/page.go:21: without ErrSentence = errors.New("result: a kind that no sentence is: does not build
+internal/result/page.go:24: without const (: does not build
+internal/result/page.go:25: without andThen   = ", and ": does not build
+internal/result/page.go:26: without itHolds   = "It holds": does not build
+internal/result/page.go:27: without stop      = ". ": does not build
+internal/result/page.go:28: without twoThings = 2: does not build
+internal/result/page.go:29: without with      = " with ": does not build
+internal/result/page.go:35: without return reading.sentenceWith(func() string { return itHolds +: does not build
+internal/result/page.go:42: without return itHolds + ": " + strings.Join(reading.rules(), andThe: does not build
+internal/result/page.go:48: without one, names := reading.Result.Each.One, make([]string, 0, len: does not build
+internal/result/page.go:52: without names = append(names, reading.Groups[index].Thing.says()): no " One run of each" at " Only one run each of , so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine. Only one run each of , so nothing is claimed."
+internal/result/page.go:57: without case len(reading.Groups):: does not build
+internal/result/page.go:58: without return "One " + one + " of each", true: does not build
+internal/result/page.go:59: without case 1:: no " Only one run of fast" at " Only one run each of fast, so nothing is claimed." of "État, in the time to read a file: 10\u00a0ms with disko default with LUKS2, 5 with fast. Only one run each of fast, so nothing is claimed."
+internal/result/page.go:60: without return "Only one " + one + " of " + names[0], false: does not build
+internal/result/page.go:61: without default:: does not build
+internal/result/page.go:62: without return "Only one " + one + " each of " + strings.Join(names,: does not build
+internal/result/page.go:70: without case !verdict.byShare:: does not build
+internal/result/page.go:71: without return reading.pointed(inFull(verdict.needs)): does not build
+internal/result/page.go:72: without case strings.HasSuffix(miss, percent):: no "." at " of 6.4\u00a0ms." of "in the time to read a file: 7.2\u00a0ms with the NixOS default, 6.4 with monados. Means of 3\u00a0runs each. It does not hold: 13%, and the rule asks 100% of 6.4\u00a0ms."
+internal/result/page.go:73: without return inFull(verdict.asks) + percent: does not build
+internal/result/page.go:74: without default:: does not build
+internal/result/page.go:75: without return reading.asksPart(): does not build
+internal/result/page.go:81: without return inFull(&reading.Result.Rule.Percent.Rat) + percent + : does not build
+internal/result/page.go:82: without reading.amount(reading.written(&reading.Groups[0])): does not build
+internal/result/page.go:88: without return plus + written(number, reading.digits): no sign of a rise at "38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: 38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves."
+internal/result/page.go:91: without return signed(number, reading.digits): does not build
+internal/result/page.go:97: without const fails = "It does not hold: ": does not build
+internal/result/page.go:100: without case verdict.Why == Holds:: does not build
+internal/result/page.go:101: without return held(): does not build
+internal/result/page.go:102: without case verdict.Why == Mixed:: no "It does not hold: the runs mix" at "Nothing is claimed." of "état, in the part to read a file: 0.327% with monados, 0.311% with the disko default, in a virtual machine, with 4 GiB of memory. Medians of 4\u00a0runs each. Nothing is claimed."
+internal/result/page.go:103: without return fails + "the " + reading.Result.Each.Many + " mix.": does not build
+internal/result/page.go:104: without case verdict.Why != TooLittle:: MISSED
+internal/result/page.go:105: without return "Nothing is claimed.": does not build
+internal/result/page.go:106: without case verdict.change.Sign() == 0:: no "the two medians are equal" at "0\u00a0Points, and the rule asks 10% of 0\u00a0Points." of "état, in the part to read a file: 0\u00a0Points with fast, 0 with R&D <new>, late, with no AES, in a tall wall. Medians of 4\u00a0runs each. It does not hold: 0\u00a0Points, and the rule asks 10% of 0\u00a0Points."
+internal/result/page.go:107: without return fails + "the two " + reading.Result.Statistic + "s ar: does not build
+internal/result/page.go:108: without default:: does not build
+internal/result/page.go:109: without miss := reading.miss(verdict): does not build
+internal/result/page.go:111: without return fails + miss + ", and the rule asks " + reading.asks(: does not build
+internal/result/page.go:118: without rule, one, rules := reading.Result.Rule, reading.Result.Each: does not build
+internal/result/page.go:121: without rules = append(rules, "no "+one+" of one reaches a "+one+" o: does not build
+internal/result/page.go:125: without share := inFull(&rule.Percent.Rat) + percent: does not build
+internal/result/page.go:127: without share = reading.asksPart(): no " of " at " or more." of "in the part to read a file: 0.000% with the disko default, 10.400% with Fedora 43, with no AES, in a tall wall, with no AES, in a tall wall. Medians of 2\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 100% or more."
+internal/result/page.go:130: without rules = append(rules, "the difference is "+share+" or more"+: does not build
+internal/result/page.go:134: without rules = append(rules,: does not build
+internal/result/page.go:135: without "the difference is "+reading.pointed(inFull(&rule.Least.Rat): does not build
+internal/result/page.go:138: without return rules: does not build
+internal/result/page.go:144: without _, part := reading.shown(&reading.Verdicts[reading.Lead]): does not build
+internal/result/page.go:146: without return " before rounding": MISSED
+internal/result/page.go:149: without return "": does not build
+internal/result/page.go:153: without result, verdict := reading.Result, &reading.Verdicts[reading: does not build
+internal/result/page.go:154: without first, second := &reading.Groups[0], &reading.Groups[reading: does not build
+internal/result/page.go:155: without start := result.Phrase: does not build
+internal/result/page.go:158: without start = verdict.left + " " + start: no "packets " at "in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds." of "in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds."
+internal/result/page.go:161: without return start + ": " + reading.values(second, first) + result: does not build
+internal/result/page.go:162: without upper(result.taken(len(second.Runs), len(first.Runs))) + sto: no "Medians of " at "It holds." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. It holds."
+internal/result/page.go:163: without reading.reason(verdict, held): does not build
+internal/result/page.go:167: without phrase := upper(reading.Result.Phrase): does not build
+internal/result/page.go:168: without there, gone := make([]*Group, 0), make([]string, 0): does not build
+internal/result/page.go:171: without group := &reading.Groups[index]: does not build
+internal/result/page.go:173: without there = append(there, group): no number at "no result, with 4 GiB of memory. No result with Fedora 43: it stopped. Nothing is compared." of "In the speed to read a file: no result, with 4 GiB of memory. No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:175: without continue: no ". Nothing is compared." at ". No result with the disko default: . Nothing is compared." of "In the speed to read a file: 411\u00a0per second with the disko default, with 4 GiB of memory, on a simulated SATA SSD. No result with monados: it stopped. No result with the disko default: . Nothing is compared."
+internal/result/page.go:178: without gone = append(gone, " result with "+group.Thing.says()+": "+: panics
+internal/result/page.go:182: without return phrase + reading.Result.on() + ": no" + gone[0] + ".": no ", with no AES, in a tall wall" at ": no result, with no AES, in a tall wall. No result with disko default with LUKS2: it stopped. Nothing is compared." of "État, in the time to read a file: no result, with no AES, in a tall wall. No result with disko default with LUKS2: it stopped. Nothing is compared."
+internal/result/page.go:185: without said := phrase + ": no result" + reading.Result.on(): does not build
+internal/result/page.go:187: without said = phrase + ": " + reading.values(there...) + reading.Re: no number at "no result, in a virtual machine, on a simulated SATA SSD. No result with R&D <new>, late: it stopped. Nothing is compared." of "eMMC, in the part to read a file: no result, in a virtual machine, on a simulated SATA SSD. No result with R&D <new>, late: it stopped. Nothing is compared."
+internal/result/page.go:190: without return said + stop + "No" + strings.Join(gone, stop+"No") + : does not build
+internal/result/page.go:194: without result, group := reading.Result, &reading.Groups[0]: does not build
+internal/result/page.go:195: without count := result.Each.counted(len(group.Runs)): does not build
+internal/result/page.go:198: without count = result.Statistic + " of " + count: no "Median of " at "3\u00a0runs." of "État, in the time to read a file: 10\u00a0hours with R&D <new>, late. 3\u00a0runs."
+internal/result/page.go:201: without return upper(result.Phrase) + ": " + reading.values(group) +: does not build
+internal/result/page.go:202: without upper(count) + ".": does not build
+internal/result/page.go:206: without result, groups := reading.Result, make([]*Group, 0, len(read: does not build
+internal/result/page.go:208: without groups = append(groups, &reading.Groups[index]): does not build
+internal/result/page.go:212: without slices.Reverse(groups): no " with Fedora 43" at " with R&D <new>, late, 2 with Fedora 43, on a simulated SATA SSD. One run of each, so nothing is claimed." of "In the time to read a file: 2\u00a0µs with R&D <new>, late, 2 with Fedora 43, on a simulated SATA SSD. One run of each, so nothing is claimed."
+internal/result/page.go:215: without said := upper(result.Phrase) + ": " + reading.values(groups.: does not build
+internal/result/page.go:217: without alone, each := reading.alone(): does not build
+internal/result/page.go:219: without return said: no " Each result is the median of 3 moves." at " One result of each, so nothing is claimed. Each result is the median of 3 moves." of "État, in the part to read a file: 5.17\u00a0packets with R&D <new>, late, 5.19 with monados. One result of each, so nothing is claimed. Each result is the median of 3 moves."
+internal/result/page.go:222: without return said + " " + alone + ", so nothing is claimed.": does not build
+internal/result/page.go:226: without result, parts := reading.Result, make([]string, 0, len(readi: does not build
+internal/result/page.go:229: without runs := reading.Groups[index].Runs: does not build
+internal/result/page.go:230: without values := span(signed(runs[0], reading.digits), signed(runs[: does not build
+internal/result/page.go:231: without parts = append(parts, strconv.Itoa(len(runs))+" of "+strconv: does not build
+internal/result/page.go:232: without " "+result.Each.Many+comma+reading.amount(values)): does not build
+internal/result/page.go:235: without return upper(result.Phrase) + with + result.Thing.says() + ": does not build
+internal/result/page.go:236: without strings.Join(parts, andThen) + result.on() + ". Nothing lies: does not build
+internal/result/page.go:240: without result, group := reading.Result, &reading.Groups[0]: does not build
+internal/result/page.go:241: without runs := sorted(group.Runs): does not build
+internal/result/page.go:243: without count := "one pair": does not build
+internal/result/page.go:245: without count = "the " + result.Statistic + " of " + strconv.Itoa(le: does not build
+internal/result/page.go:246: without string(Pairs) + comma + span(reading.gap(runs[0]), reading.g: does not build
+internal/result/page.go:249: without return upper(result.Phrase) + comma + result.Things[1].says(: does not build
+internal/result/page.go:250: without result.Things[0].says() + ": " + reading.pointed(reading.gap: does not build
+internal/result/page.go:251: without result.on() + ".": does not build
+internal/result/page.go:255: without result := reading.Result: does not build
+internal/result/page.go:257: without err := result.checkSentence(): does not build
+internal/result/page.go:259: without return "", result.named(err): panics
+internal/result/page.go:262: without var sentence string: does not build
+internal/result/page.go:265: without case result.Kind == Outcomes:: does not build
+internal/result/page.go:266: without sentence = reading.sayOutcomes(): no "In the time to read a file with monados: " at "" of ""
+internal/result/page.go:267: without case result.Kind == Pairs:: panics
+internal/result/page.go:268: without sentence = reading.sayPairs(): no "In the time to read a file, Fedora 43 less R&D <new>, late: " at "" of ""
+internal/result/page.go:269: without case reading.uncompared():: panics
+internal/result/page.go:270: without sentence = reading.sayMissing(): no "In the speed to read a file" at "" of ""
+internal/result/page.go:271: without case reading.Lead == noVerdict:: panics
+internal/result/page.go:272: without sentence = reading.sayOne(): no "État, in the time to read a file: " at "" of ""
+internal/result/page.go:273: without case reading.Verdicts[reading.Lead].Why == OneRun:: no "In the part to read a file: " at "in the part to read a file: 405\u00a0packets with the disko default, 375 with Fedora 43, on a simulated SATA SSD. Medians of one run each. Nothing is claimed." of "in the part to read a file: 405\u00a0packets with the disko default, 375 with Fedora 43, on a simulated SATA SSD. Medians of one run each. Nothing is claimed."
+internal/result/page.go:274: without sentence = reading.sayOneRun(): no "In the part to read a file: " at "" of ""
+internal/result/page.go:275: without default:: no "In the part to read a file: " at "in the part to read a file: 405\u00a0packets with the disko default, 375 with Fedora 43, on a simulated SATA SSD. Medians of one run each. Nothing is claimed." of "in the part to read a file: 405\u00a0packets with the disko default, 375 with Fedora 43, on a simulated SATA SSD. Medians of one run each. Nothing is claimed."
+internal/result/page.go:276: without sentence = reading.sayDifference(held): no "in the time to read a file: " at "" of ""
+internal/result/page.go:279: without return sentence + result.based(), nil: does not build
+internal/result/page.go:284: without judged := reading.Lead != noVerdict &&: does not build
+internal/result/page.go:285: without !slices.Contains([]Why{Missing, OneRun}, reading.Verdicts[re: does not build
+internal/result/page.go:288: without return len(group.Runs) == 0: does not build
+internal/result/page.go:295: without values := make([]string, 0, len(groups)): does not build
+internal/result/page.go:298: without value := reading.written(group): does not build
+internal/result/page.go:300: without value = reading.amount(value): no "\u00a0µs" at " with Fedora 43, 2 with R&D <new>, late, on a simulated SATA SSD. One run of each, so nothing is claimed." of "In the time to read a file: 2 with Fedora 43, 2 with R&D <new>, late, on a simulated SATA SSD. One run of each, so nothing is claimed."
+internal/result/page.go:303: without values = append(values, value+with+group.Thing.says()): no number at ", on a simulated SATA SSD. No result with the NixOS default: it stopped. Nothing is compared." of "In the part to read a file: , on a simulated SATA SSD. No result with the NixOS default: it stopped. Nothing is compared."
+internal/result/page.go:306: without return strings.Join(values, comma): does not build
+internal/result/page.go:311: without return "": there is more at " Each run is ." of "In the time to read a file, Fedora 43 less R&D <new>, late: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9. Each run is ."
+internal/result/page.go:314: without return " Each " + result.Each.One + " is " + result.Basis + : does not build
+internal/result/page.go:319: without case result.Kind == Answers || result.Kind == Trend:: does not build
+internal/result/page.go:320: without return refuse(ErrSentence, memberKind, string(result.Kind), : does not build
+internal/result/page.go:321: without "pairs have one: leave the sentence out: a yes or a no is a : MISSED
+internal/result/page.go:322: without "trend has none yet"): does not build
+internal/result/page.go:323: without case result.Phrase == "":: a sentence with no phrase: <nil> at "�, R&D <new>, late less ms: −0.789\u00a0MiB/s, the mean of 3\u00a0pairs, from −1.066 to −0.263." of "�, R&D <new>, late less ms: −0.789\u00a0MiB/s, the mean of 3\u00a0pairs, from −1.066 to −0.263."
+internal/result/page.go:324: without return refuse(ErrPhrase, memberPhrase, "",: does not build
+internal/result/page.go:325: without addIt+`: what was measured, as "in the load" after the claim: does not build
+internal/result/page.go:326: without default:: does not build
+internal/result/page.go:327: without return nil: does not build
+internal/result/page.go:332: without limits := make([]string, 1, 1+len(result.Conditions)): does not build
+internal/result/page.go:334: without limits = append(limits, condition.Long): does not build
+internal/result/page.go:337: without return strings.Join(limits, comma): does not build
+internal/result/page.go:342: without taken := result.Statistic + "s of " + result.Each.counted(fi: does not build
+internal/result/page.go:344: without return taken + " each": no " each. " at " and of 3. It does not hold: the runs mix." of "in the time to read a file: 6.072\u00a0µs with R&D <new>, late, 5.145 with monados, with no AES, in a tall wall. Medians of 3\u00a0runs and of 3. It does not hold: the runs mix."
+internal/result/page.go:347: without return taken + " and of " + strconv.Itoa(second): does not build
+internal/result/page.go:352: without return "one " + noun.One: no "One run." at "1\u00a0runs." of "État, in the speed to read a file: 415\u00a0MiB/s with disko default with LUKS2, in a virtual machine, with 4 GiB of memory. 1\u00a0runs."
+internal/result/page.go:355: without return strconv.Itoa(number) + noBreak + noun.Many: does not build
+internal/result/page.go:361: without case thing.Code:: does not build
+internal/result/page.go:362: without return backquote + thing.Name + backquote: does not build
+internal/result/page.go:363: without case thing.Said != "":: no " with the disko default" at " with disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%." of "eMMC, in the speed to read a file: 37\u00a0MiB/s with Fedora 43, 27 with disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%."
+internal/result/page.go:364: without return thing.Said: does not build
+internal/result/page.go:365: without default:: does not build
+internal/result/page.go:366: without return thing.Name: does not build
+internal/result/page.go:373: without return "each " + first: a span of one value at "\u00a0ms, and 5 of 9 runs, from 43 to 43\u00a0ms. Nothing lies between." of "In the time to read a file with fast: 4 of 9 runs, from 38 to 38\u00a0ms, and 5 of 9 runs, from 43 to 43\u00a0ms. Nothing lies between."
+internal/result/page.go:376: without return "from " + first + " to " + last: does not build
+internal/result/page.go:381: without capital := strings.IndexFunc(text, unicode.IsUpper): does not build
+internal/result/page.go:383: without return text: no "eMMC, in the time to read a file, R&D <new>, late less Fedora 43: " at "EMMC, in the time to read a file, R&D <new>, late less Fedora 43: −2.139\u00a0ms, the mean of 3\u00a0pairs, from −2.754 to −1.169, with no AES, in a tall wall, with 4 GiB of memory." of "EMMC, in the time to read a file, R&D <new>, late less Fedora 43: −2.139\u00a0ms, the mean of 3\u00a0pairs, from −2.754 to −1.169, with no AES, in a tall wall, with 4 GiB of memory."
+internal/result/page.go:386: without first, size := utf8.DecodeRuneInString(text): does not build
+internal/result/page.go:388: without return string(unicode.ToUpper(first)) + text[size:]: does not build
+internal/result/page.go:20: "result: no phrase for a sentence" with zz: MISSED
+internal/result/page.go:21: "result: a kind that no sentence is written for" with zz: MISSED
+internal/result/page.go:25: ", and " with zz: no ", and the difference is " at ", and zzthe difference is 0.25% or more, and zzthe difference is 0.5\u00a0s or more." of "in the time to read a file: 13.2\u00a0s with disko default with LUKS2, 12.0 with monados. Medians of 3\u00a0runs each. It holds: no run of one reaches a run of the other, and zzthe difference is 0.25% or more, and zzthe difference is 0.5\u00a0s or more."
+internal/result/page.go:26: "It holds" with zz: no "." at "zz." of "in the time to read a file: 1,054.8\u00a0ms with the disko default, 1,000.0 with fast, with 4 GiB of memory, in a virtual machine. Means of 3\u00a0runs each. It holdszz."
+internal/result/page.go:27: ". " with zz: no "Means of " at "zzMeans of 3\u00a0runs each. zzIt does not hold: the runs mix." of "état, in the time to read a file: 5.949\u00a0ms with ms, 6.185 with the disko default, in a virtual machine, with no AES, in a tall wall. zzMeans of 3\u00a0runs each. zzIt does not hold: the runs mix."
+internal/result/page.go:28: 2 is 3: no " with ms" at " with monados, 0 with the NixOS default, 0 with ms. Only one run of ms, so nothing is claimed." of "eMMC, in the speed to read a file: 0\u00a0MiB/s with monados, 0 with the NixOS default, 0 with ms. Only one run of ms, so nothing is claimed."
+internal/result/page.go:28: 2 is 1: no " with Fedora 43" at " with R&D <new>, late, 2 with Fedora 43, on a simulated SATA SSD. One run of each, so nothing is claimed." of "In the time to read a file: 2\u00a0µs with R&D <new>, late, 2 with Fedora 43, on a simulated SATA SSD. One run of each, so nothing is claimed."
+internal/result/page.go:29: " with " with zz: no " with fast" at " with zzfast, 106.667 with zzR&D <new>, late. Means of 3\u00a0results each. It holds." of "in the part to read a file: 120.000\u00a0pieces with zzfast, 106.667 with zzR&D <new>, late. Means of 3\u00a0results each. It holds."
+internal/result/page.go:35: "." with zz: there is more at "zz" of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds.zz"
+internal/result/page.go:42: ": " with zz: no ": no run of one reaches a run of the other" at ": zzno run of one reaches a run of the other." of "in the time to read a file: 1,054.8\u00a0ms with the disko default, 1,000.0 with fast, with 4 GiB of memory, in a virtual machine. Means of 3\u00a0runs each. It holds: zzno run of one reaches a run of the other."
+internal/result/page.go:42: "." with zz: there is more at "zz" of "in the time to read a file: 13.2\u00a0s with disko default with LUKS2, 12.0 with monados. Medians of 3\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 0.25% or more, and the difference is 0.5\u00a0s or more.zz"
+internal/result/page.go:48: 0 is 1: no " One run of each" at " Only one run each of  and disko default with LUKS2 and Fedora 43, so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine. Only one run each of  and disko default with LUKS2 and Fedora 43, so nothing is claimed."
+internal/result/page.go:48: 0 is -1: does not build
+internal/result/page.go:51: if len(reading.Groups[index].Runs) == 1: false: no " One run of each" at " Only one run each of , so nothing is claimed." of "In the time to read a file: 5.2\u00a0ms with fast, 5.2 with the disko default, on a simulated SATA SSD, on a simulated SATA SSD. Only one run each of , so nothing is claimed."
+internal/result/page.go:51: if len(reading.Groups[index].Runs) == 1: true: no " Only one run of fast" at " One run of each, so nothing is claimed." of "État, in the time to read a file: 10\u00a0ms with disko default with LUKS2, 5 with fast. One run of each, so nothing is claimed."
+internal/result/page.go:51: == is !=: no " One run of each" at " Only one run each of , so nothing is claimed." of "In the part to read a file: 375\u00a0packets with Fedora 43, 405 with the disko default, 394 with ms, on a simulated SATA SSD. Only one run each of , so nothing is claimed."
+internal/result/page.go:51: 1 is 2: no " One run of each" at " Only one run each of , so nothing is claimed." of "In the part to read a file: 375\u00a0packets with Fedora 43, 405 with the disko default, 394 with ms, on a simulated SATA SSD. Only one run each of , so nothing is claimed."
+internal/result/page.go:51: 1 is 0: no " One run of each" at " Only one run each of , so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine. Only one run each of , so nothing is claimed."
+internal/result/page.go:57: case len(reading.Groups): false: does not build
+internal/result/page.go:58: "One " with zz: no " One run of each" at " One zzrun of each, so nothing is claimed." of "In the time to read a file: 2\u00a0µs with Fedora 43, 2 with R&D <new>, late, on a simulated SATA SSD. One zzrun of each, so nothing is claimed."
+internal/result/page.go:58: " of each" with zz: no ", so nothing is claimed." at "zz, so nothing is claimed." of "In the time to read a file: 25\u00a0ms with NixOS default, 26 with fast, in a virtual machine, on a simulated SATA SSD. One run of eachzz, so nothing is claimed."
+internal/result/page.go:59: 1 is 2: no " Only one run of fast" at " Only one run each of fast, so nothing is claimed." of "État, in the time to read a file: 10\u00a0ms with disko default with LUKS2, 5 with fast. Only one run each of fast, so nothing is claimed."
+internal/result/page.go:59: 1 is 0: no " Only one run of fast" at " Only one run each of fast, so nothing is claimed." of "État, in the time to read a file: 10\u00a0ms with disko default with LUKS2, 5 with fast. Only one run each of fast, so nothing is claimed."
+internal/result/page.go:60: "Only one " with zz: no " Only one run of ms" at " Only one zzrun of ms, so nothing is claimed." of "eMMC, in the speed to read a file: 0\u00a0MiB/s with ms, 0 with the NixOS default, 0 with monados. Only one zzrun of ms, so nothing is claimed."
+internal/result/page.go:60: " of " with zz: no " Only one run of fast" at " Only one run of zzfast, so nothing is claimed." of "État, in the time to read a file: 10\u00a0ms with disko default with LUKS2, 5 with fast. Only one run of zzfast, so nothing is claimed."
+internal/result/page.go:60: 0 is 1: panics
+internal/result/page.go:60: 0 is -1: does not build
+internal/result/page.go:62: "Only one " with zz: no " Only one result each of monados and fast" at " Only one zzresult each of monados and fast, so nothing is claimed." of "In the part to read a file: 990\u00a0Points with monados, 1,155 with disko default, 1,401 with fast, in a virtual machine. Only one zzresult each of monados and fast, so nothing is claimed."
+internal/result/page.go:62: " each of " with zz: no " Only one result each of monados and fast" at " Only one result each of zzmonados and fast, so nothing is claimed." of "In the part to read a file: 990\u00a0Points with monados, 1,155 with disko default, 1,401 with fast, in a virtual machine. Only one result each of zzmonados and fast, so nothing is claimed."
+internal/result/page.go:62: " and " with zz: no " Only one result each of monados and fast" at " Only one result each of monados and zzfast, so nothing is claimed." of "In the part to read a file: 990\u00a0Points with monados, 1,155 with disko default, 1,401 with fast, in a virtual machine. Only one result each of monados and zzfast, so nothing is claimed."
+internal/result/page.go:70: case !verdict.byShare: false: panics
+internal/result/page.go:70: ! left out: panics
+internal/result/page.go:72: case strings.HasSuffix(miss, percent): false: no "." at " of 0.31\u00a0MiB/s." of "eMMC, in the speed to read a file: 0.34\u00a0MiB/s with disko default, 0.31 with fast, on a simulated SATA SSD. Means of 4\u00a0runs each. It does not hold: 10%, and the rule asks 100% of 0.31\u00a0MiB/s."
+internal/result/page.go:81: " of " with zz: no number at "zz0.853333% or more." of "in the part to read a file: 0.746667% with Fedora 43, 0.853333% with disko default with LUKS2. Means of 3\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 10% of zz0.853333% or more."
+internal/result/page.go:82: 0 is 1: panics
+internal/result/page.go:82: 0 is -1: does not build
+internal/result/page.go:87: if number.Sign() > 0: false: no sign of a rise at "165.3\u00a0ms, the mean of 3\u00a0pairs, from 146.9 to 193.1, with no AES, in a tall wall, in a virtual machine. Each result is the median of 3 moves." of "In the time to read a file, R&D <new>, late less Fedora 43: 165.3\u00a0ms, the mean of 3\u00a0pairs, from 146.9 to 193.1, with no AES, in a tall wall, in a virtual machine. Each result is the median of 3 moves."
+internal/result/page.go:87: if number.Sign() > 0: true: no sign of a rise at "+14.8\u00a0ms, the median of 4\u00a0pairs, from +15.9 to +4.9." of "In the time to read a file, Fedora 43 less R&D <new>, late: +14.8\u00a0ms, the median of 4\u00a0pairs, from +15.9 to +4.9."
+internal/result/page.go:87: > is >=: no sign of a rise at "+0\u00a0per second, the mean of 2\u00a0pairs, each +0, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, the NixOS default less Fedora 43: +0\u00a0per second, the mean of 2\u00a0pairs, each +0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:87: 0 is 1: no sign of a rise at "6.91\u00a0MiB/s, one pair. Each run is the median of 3 moves." of "eMMC, in the speed to read a file, R&D <new>, late less `monados`: 6.91\u00a0MiB/s, one pair. Each run is the median of 3 moves."
+internal/result/page.go:87: 0 is -1: no sign of a rise at "+0\u00a0per second, the mean of 2\u00a0pairs, each +0, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, the NixOS default less Fedora 43: +0\u00a0per second, the mean of 2\u00a0pairs, each +0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:97: "It does not hold: " with zz: no "It does not hold: the runs mix" at "It does not hold: zzthe runs mix." of "in the time to read a file: 37.8\u00a0ms with NixOS default, 37.9 with Fedora 43, with no AES, in a tall wall, in a virtual machine. Means of 3\u00a0runs each. It does not hold: zzthe runs mix."
+internal/result/page.go:100: case verdict.Why == Holds: false: no "It holds" at "Nothing is claimed." of "eMMC, in the time to read a file: 50\u00a0µs with the disko default, 100 with ms. Medians of 3\u00a0runs each. Nothing is claimed."
+internal/result/page.go:100: == is !=: no "It holds" at "Nothing is claimed." of "in the speed to read a file: 0.63\u00a0MiB/s with R&D <new>, late, 0.56 with fast. Means of 3\u00a0results each. Nothing is claimed."
+internal/result/page.go:102: case verdict.Why == Mixed: false: no "It does not hold: the runs mix" at "Nothing is claimed." of "eMMC, in the time to read a file: 0.0515\u00a0hours with the disko default, 0.0590 with `fast`, with no AES, in a tall wall, on a simulated SATA SSD. Means of 2\u00a0runs each. Nothing is claimed."
+internal/result/page.go:102: == is !=: no number at "the runs mix." of "eMMC, in the speed to read a file: 37\u00a0MiB/s with Fedora 43, 27 with the disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: the runs mix."
+internal/result/page.go:103: "the " with zz: no "It does not hold: the runs mix" at "It does not hold: the zzruns mix." of "état, in the time to read a file: 5.949\u00a0ms with ms, 6.185 with the disko default, in a virtual machine, with no AES, in a tall wall. Means of 3\u00a0runs each. It does not hold: the zzruns mix."
+internal/result/page.go:103: " mix." with zz: there is more at "zz" of "état, in the time to read a file: 5.949\u00a0ms with ms, 6.185 with the disko default, in a virtual machine, with no AES, in a tall wall. Means of 3\u00a0runs each. It does not hold: the runs mix.zz"
+internal/result/page.go:104: case verdict.Why != TooLittle: false: MISSED
+internal/result/page.go:104: != is ==: no "It does not hold: " at "Nothing is claimed." of "in the time to read a file: 0\u00a0ms with Fedora 43, 0 with the NixOS default. Means of 3\u00a0runs each. Nothing is claimed."
+internal/result/page.go:105: "Nothing is claimed." with zz: MISSED
+internal/result/page.go:106: case verdict.change.Sign() == 0: false: no "the two means are equal" at "0\u00a0ms, and the rule asks 10% of 0\u00a0ms." of "in the time to read a file: 0\u00a0ms with Fedora 43, 0 with the NixOS default. Means of 3\u00a0runs each. It does not hold: 0\u00a0ms, and the rule asks 10% of 0\u00a0ms."
+internal/result/page.go:106: == is !=: no number at "the two means are equal." of "in the part to read a file: 5.746\u00a0Points with fast, 11.443 with monados, on a simulated SATA SSD, with no AES, in a tall wall. Means of 2\u00a0results each. It does not hold: the two means are equal."
+internal/result/page.go:106: 0 is 1: no number at "the two medians are equal." of "in the part to read a file: 52.1\u00a0packets with Fedora 43, 26.2 with NixOS default. Medians of 10\u00a0runs each. It does not hold: the two medians are equal."
+internal/result/page.go:106: 0 is -1: no "the two means are equal" at "0\u00a0ms, and the rule asks 10% of 0\u00a0ms." of "in the time to read a file: 0\u00a0ms with Fedora 43, 0 with the NixOS default. Means of 3\u00a0runs each. It does not hold: 0\u00a0ms, and the rule asks 10% of 0\u00a0ms."
+internal/result/page.go:107: "the two " with zz: no "the two means are equal" at "the two zzmeans are equal." of "in the time to read a file: 0\u00a0ms with Fedora 43, 0 with the NixOS default. Means of 3\u00a0runs each. It does not hold: the two zzmeans are equal."
+internal/result/page.go:107: "s are equal." with zz: there is more at "zz" of "état, in the part to read a file: 0\u00a0Points with fast, 0 with R&D <new>, late, with no AES, in a tall wall. Medians of 4\u00a0runs each. It does not hold: the two medians are equal.zz"
+internal/result/page.go:111: ", and the rule asks " with zz: no number at "zz0.05\u00a0ms." of "état, in the time to read a file: 0.28\u00a0ms with disko default, 0.32 with fast, in a virtual machine. Means of 3\u00a0runs each. It does not hold: 0.04\u00a0ms, and the rule asks zz0.05\u00a0ms."
+internal/result/page.go:111: "." with zz: there is more at "zz" of "in the time to read a file: 0.93\u00a0ms with monados, 0.31 with R&D <new>, late, in a virtual machine. Medians of 3\u00a0runs each. It does not hold: 0.62\u00a0ms, and the rule asks 5\u00a0ms.zz"
+internal/result/page.go:118: 0 is 1: no ": no result of one reaches a result of the other" at ": , and no result of one reaches a result of the other, and the difference is 0.25% or more." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds: , and no result of one reaches a result of the other, and the difference is 0.25% or more."
+internal/result/page.go:118: 0 is -1: does not build
+internal/result/page.go:120: if *rule.Apart: false: no ": no result of one reaches a result of the other" at ": the difference is 0.25% or more." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds: the difference is 0.25% or more."
+internal/result/page.go:120: if *rule.Apart: true: no ": the difference is " at ": no run of one reaches a run of the other, and the difference is 10% or more." of "eMMC, in the time to read a file: 891.0\u00a0ms with monados, 994.5 with fast. Medians of 4\u00a0runs and of 2. It holds: no run of one reaches a run of the other, and the difference is 10% or more."
+internal/result/page.go:121: "no " with zz: no ": no run of one reaches a run of the other" at ": no zzrun of one reaches a run of the other." of "in the time to read a file: 1,054.8\u00a0ms with the disko default, 1,000.0 with fast, with 4 GiB of memory, in a virtual machine. Means of 3\u00a0runs each. It holds: no zzrun of one reaches a run of the other."
+internal/result/page.go:121: " of one reaches a " with zz: no ": no run of one reaches a run of the other" at ": no run of one reaches a zzrun of the other." of "in the time to read a file: 1,054.8\u00a0ms with the disko default, 1,000.0 with fast, with 4 GiB of memory, in a virtual machine. Means of 3\u00a0runs each. It holds: no run of one reaches a zzrun of the other."
+internal/result/page.go:121: " of the other" with zz: no "." at "zz." of "eMMC, in the part to read a file: 1,100.5% with Fedora 43, 1,010.0% with disko default with LUKS2, with 4 GiB of memory. Medians of 2\u00a0runs each. It holds: no run of one reaches a run of the otherzz."
+internal/result/page.go:124: if rule.Percent != nil: false: another percent at "\u00a0s or more." of "in the time to read a file: 13.2\u00a0s with disko default with LUKS2, 12.0 with monados. Medians of 3\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 0.5\u00a0s or more."
+internal/result/page.go:124: if rule.Percent != nil: true: panics
+internal/result/page.go:124: != is ==: panics
+internal/result/page.go:126: if reading.Result.Unit == percent || reading.Groups[0].Level.Si: false: no " of " at " or more." of "in the part to read a file: 0.000% with the disko default, 10.400% with Fedora 43, with no AES, in a tall wall, with no AES, in a tall wall. Medians of 2\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 100% or more."
+internal/result/page.go:126: if reading.Result.Unit == percent || reading.Groups[0].Level.Si: true: no " or more" at " of 6.667\u00a0ms or more." of "in the time to read a file: 5.833\u00a0ms with Fedora 43, 6.667 with R&D <new>, late. Means of 3\u00a0runs each. It holds: the difference is 5% of 6.667\u00a0ms or more."
+internal/result/page.go:126: == is !=: no " or more" at " of 0.001\u00a0packets or more." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds: no result of one reaches a result of the other, and the difference is 0.25% of 0.001\u00a0packets or more."
+internal/result/page.go:126: || is &&: no " of " at " or more." of "in the part to read a file: 0.000% with the disko default, 10.400% with Fedora 43, with no AES, in a tall wall, with no AES, in a tall wall. Medians of 2\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 100% or more."
+internal/result/page.go:126: 0 is 1: panics
+internal/result/page.go:126: 0 is -1: does not build
+internal/result/page.go:126: == is !=: no " or more" at " of 1\u00a0s or more." of "état, in the time to read a file: 5\u00a0s with disko default with LUKS2, 1 with R&D <new>, late. Medians of 4\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 0.25% of 1\u00a0s or more."
+internal/result/page.go:126: 0 is 1: no " or more" at " of 994.5\u00a0ms or more." of "eMMC, in the time to read a file: 891.0\u00a0ms with monados, 994.5 with fast. Medians of 4\u00a0runs and of 2. It holds: the difference is 10% of 994.5\u00a0ms or more."
+internal/result/page.go:126: 0 is -1: no " of " at " or more." of "état, in the time to read a file: 0.0050\u00a0ms with ms, 0.0000 with disko default. Medians of 2\u00a0runs each. It holds: the difference is 2.3% or more."
+internal/result/page.go:130: "the difference is " with zz: no number at "zz10% of 0.00\u00a0s or more." of "in the time to read a file: 1.48\u00a0s with fast, 0.00 with the NixOS default, in a virtual machine. Means of 3\u00a0runs each. It holds: the difference is zz10% of 0.00\u00a0s or more."
+internal/result/page.go:130: " or more" with zz: no "." at "zz." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds: no result of one reaches a result of the other, and the difference is 0.25% or morezz."
+internal/result/page.go:133: if rule.Least != nil: false: no ", and the difference is " at "." of "in the part to read a file: 99,794.7\u00a0Points with monados, 86,691.2 with disko default with LUKS2, on a simulated SATA SSD, on a simulated SATA SSD. Medians of 2\u00a0runs each. It holds: no run of one reaches a run of the other."
+internal/result/page.go:133: if rule.Least != nil: true: panics
+internal/result/page.go:133: != is ==: panics
+internal/result/page.go:135: "the difference is " with zz: no number at "zz0.0025\u00a0µs or more." of "in the time to read a file: 77\u00a0µs with `disko default with LUKS2`, 88 with Fedora 43, on a simulated SATA SSD. Means of 3\u00a0results each. It holds: no result of one reaches a result of the other, and the difference is 10% or more, and the difference is zz0.0025\u00a0µs or more."
+internal/result/page.go:135: " or more" with zz: no "." at "zz." of "in the time to read a file: 77\u00a0µs with `disko default with LUKS2`, 88 with Fedora 43, on a simulated SATA SSD. Means of 3\u00a0results each. It holds: no result of one reaches a result of the other, and the difference is 10% or more, and the difference is 0.0025\u00a0µs or morezz."
+internal/result/page.go:145: if under(part, &reading.Result.Rule.Percent.Rat): false: MISSED
+internal/result/page.go:145: if under(part, &reading.Result.Rule.Percent.Rat): true: no "." at " before rounding." of "in the part to read a file: 0.746667% with Fedora 43, 0.853333% with disko default with LUKS2. Means of 3\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 10% of 0.853333% or more before rounding."
+internal/result/page.go:146: " before rounding" with zz: MISSED
+internal/result/page.go:154: 0 is 1: panics
+internal/result/page.go:154: 0 is -1: does not build
+internal/result/page.go:154: 1 is 2: panics
+internal/result/page.go:154: 1 is 0: panics
+internal/result/page.go:157: if verdict.left != "": false: no "per second " at "eMMC, in the speed to read a file: 100,000.0\u00a0per second with monados, 1,000.5 with R&D <new>, late, on a simulated SATA SSD. Medians of 10\u00a0runs each. It holds." of "eMMC, in the speed to read a file: 100,000.0\u00a0per second with monados, 1,000.5 with R&D <new>, late, on a simulated SATA SSD. Medians of 10\u00a0runs each. It holds."
+internal/result/page.go:157: if verdict.left != "": true: no "in the part to read a file: " at " in the part to read a file: 0.746667% with Fedora 43, 0.853333% with disko default with LUKS2. Means of 3\u00a0runs each. It holds." of " in the part to read a file: 0.746667% with Fedora 43, 0.853333% with disko default with LUKS2. Means of 3\u00a0runs each. It holds."
+internal/result/page.go:157: != is ==: no "état, in the speed to read a file: " at " état, in the speed to read a file: 12.3\u00a0MiB/s with ms, 12.3 with `disko default with LUKS2`, on a simulated SATA SSD, with no AES, in a tall wall. Means of 3\u00a0results each. It does not hold: the results mix." of " état, in the speed to read a file: 12.3\u00a0MiB/s with ms, 12.3 with `disko default with LUKS2`, on a simulated SATA SSD, with no AES, in a tall wall. Means of 3\u00a0results each. It does not hold: the results mix."
+internal/result/page.go:158: " " with zz: no "in the part to read a file: " at "zzin the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds." of "packets zzin the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds."
+internal/result/page.go:161: ": " with zz: no number at "zz10.8\u00a0s with ms, 11.4 with disko default with LUKS2, in a virtual machine. Means of 2\u00a0runs each. It does not hold: the runs mix." of "in the time to read a file: zz10.8\u00a0s with ms, 11.4 with disko default with LUKS2, in a virtual machine. Means of 2\u00a0runs each. It does not hold: the runs mix."
+internal/result/page.go:168: 0 is 1: panics
+internal/result/page.go:168: 0 is -1: does not build
+internal/result/page.go:168: 0 is 1: no ". No result with Fedora 43: it stopped" at ". No. No result with Fedora 43: it stopped. Nothing is compared." of "In the time to read a file: 0\u00a0ms with R&D <new>, late, 0 with `ms`. No. No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:168: 0 is -1: does not build
+internal/result/page.go:172: if len(group.Runs) != 0: false: no number at "no result, with 4 GiB of memory. No result with the NixOS default: . No result with Fedora 43: it stopped. No result with disko default: . Nothing is compared." of "In the speed to read a file: no result, with 4 GiB of memory. No result with the NixOS default: . No result with Fedora 43: it stopped. No result with disko default: . Nothing is compared."
+internal/result/page.go:172: if len(group.Runs) != 0: true: panics
+internal/result/page.go:172: != is ==: panics
+internal/result/page.go:172: 0 is 1: panics
+internal/result/page.go:172: 0 is -1: panics
+internal/result/page.go:178: " result with " with zz: no ". No result with monados: it stopped" at ". No result with zzmonados: it stopped. Nothing is compared." of "État, in the speed to read a file: 1,030\u00a0per second with the NixOS default. No result with zzmonados: it stopped. Nothing is compared."
+internal/result/page.go:178: ": " with zz: no ". No result with monados: it stopped" at ". No result with monados: zzit stopped. Nothing is compared." of "État, in the speed to read a file: 1,030\u00a0per second with the NixOS default. No result with monados: zzit stopped. Nothing is compared."
+internal/result/page.go:181: if len(reading.Groups) == 1: false: no ", with no AES, in a tall wall" at ": no result, with no AES, in a tall wall. No result with disko default with LUKS2: it stopped. Nothing is compared." of "État, in the time to read a file: no result, with no AES, in a tall wall. No result with disko default with LUKS2: it stopped. Nothing is compared."
+internal/result/page.go:181: if len(reading.Groups) == 1: true: no ": " at ", with 4 GiB of memory: no result with Fedora 43: it stopped." of "In the speed to read a file, with 4 GiB of memory: no result with Fedora 43: it stopped."
+internal/result/page.go:181: == is !=: no ": " at ", with 4 GiB of memory: no result with Fedora 43: it stopped." of "In the speed to read a file, with 4 GiB of memory: no result with Fedora 43: it stopped."
+internal/result/page.go:181: 1 is 2: no number at "no result with R&D <new>, late: it stopped." of "In the delay to read a file: no result with R&D <new>, late: it stopped."
+internal/result/page.go:181: 1 is 0: no ", with no AES, in a tall wall" at ": no result, with no AES, in a tall wall. No result with disko default with LUKS2: it stopped. Nothing is compared." of "État, in the time to read a file: no result, with no AES, in a tall wall. No result with disko default with LUKS2: it stopped. Nothing is compared."
+internal/result/page.go:182: ": no" with zz: no ": no result with disko default with LUKS2: it stopped." at ": nozz result with disko default with LUKS2: it stopped." of "État, in the time to read a file, with no AES, in a tall wall: nozz result with disko default with LUKS2: it stopped."
+internal/result/page.go:182: 0 is 1: panics
+internal/result/page.go:182: 0 is -1: does not build
+internal/result/page.go:182: "." with zz: there is more at "zz" of "État, in the time to read a file, with no AES, in a tall wall: no result with disko default with LUKS2: it stopped.zz"
+internal/result/page.go:185: ": no result" with zz: no ", with 4 GiB of memory" at "zz, with 4 GiB of memory. No result with disko default: it stopped. No result with Fedora 43: it stopped. Nothing is compared." of "In the time to read a file: no resultzz, with 4 GiB of memory. No result with disko default: it stopped. No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:186: if len(there) != 0: false: no number at "no result. No result with R&D <new>, late: it stopped. Nothing is compared." of "In the delay to read a file: no result. No result with R&D <new>, late: it stopped. Nothing is compared."
+internal/result/page.go:186: if len(there) != 0: true: no "no result" at ", with 4 GiB of memory. No result with disko default: it stopped. No result with Fedora 43: it stopped. Nothing is compared." of "In the time to read a file: , with 4 GiB of memory. No result with disko default: it stopped. No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:186: != is ==: no number at "no result. No result with monados: it stopped. Nothing is compared." of "État, in the speed to read a file: no result. No result with monados: it stopped. Nothing is compared."
+internal/result/page.go:186: 0 is 1: no number at "no result. No result with R&D <new>, late: it stopped. Nothing is compared." of "In the delay to read a file: no result. No result with R&D <new>, late: it stopped. Nothing is compared."
+internal/result/page.go:186: 0 is -1: no "no result" at ", with 4 GiB of memory. No result with disko default: it stopped. No result with Fedora 43: it stopped. Nothing is compared." of "In the time to read a file: , with 4 GiB of memory. No result with disko default: it stopped. No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:187: ": " with zz: no number at "zz0.3\u00a0MiB/s with the NixOS default, 0.2 with disko default, with 4 GiB of memory. No result with Fedora 43: it stopped. Nothing is compared." of "In the speed to read a file: zz0.3\u00a0MiB/s with the NixOS default, 0.2 with disko default, with 4 GiB of memory. No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:190: "No" with zz: no ". No result with NixOS default: it stopped" at ". Nozz result with NixOS default: it stopped. Nothing is compared." of "In the time to read a file: 174,766\u00a0hours with monados, 82,440 with `disko default`, with 4 GiB of memory, in a virtual machine. Nozz result with NixOS default: it stopped. Nothing is compared."
+internal/result/page.go:190: "No" with zz: no ". No result with Fedora 43: it stopped" at ". Nozz result with Fedora 43: it stopped. Nothing is compared." of "In the time to read a file: no result, with 4 GiB of memory. No result with disko default: it stopped. Nozz result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:190: ". Nothing is compared." with zz: there is more at "zz" of "In the speed to read a file: 0.3\u00a0MiB/s with the NixOS default, 0.2 with disko default, with 4 GiB of memory. No result with Fedora 43: it stopped. Nothing is compared.zz"
+internal/result/page.go:194: 0 is 1: panics
+internal/result/page.go:194: 0 is -1: does not build
+internal/result/page.go:197: if len(group.Runs) > 1: false: no "Median of " at "4\u00a0runs." of "In the time to read a file: 12.1\u00a0hours with R&D <new>, late. 4\u00a0runs."
+internal/result/page.go:197: if len(group.Runs) > 1: true: no "One run." at "Median of one run." of "État, in the speed to read a file: 415\u00a0MiB/s with disko default with LUKS2, in a virtual machine, with 4 GiB of memory. Median of one run."
+internal/result/page.go:197: > is >=: no "One run." at "Median of one run." of "État, in the speed to read a file: 415\u00a0MiB/s with disko default with LUKS2, in a virtual machine, with 4 GiB of memory. Median of one run."
+internal/result/page.go:197: 1 is 2: no "Median of " at "2\u00a0results." of "In the duration to read a file: 1.545\u00a0ms with Fedora 43. 2\u00a0results."
+internal/result/page.go:197: 1 is 0: no "One run." at "Median of one run." of "État, in the speed to read a file: 415\u00a0MiB/s with disko default with LUKS2, in a virtual machine, with 4 GiB of memory. Median of one run."
+internal/result/page.go:198: " of " with zz: no "4\u00a0runs" at "zz4\u00a0runs." of "In the time to read a file: 12.1\u00a0hours with R&D <new>, late. Median of zz4\u00a0runs."
+internal/result/page.go:201: ": " with zz: no number at "zz12.1\u00a0hours with R&D <new>, late. Median of 4\u00a0runs." of "In the time to read a file: zz12.1\u00a0hours with R&D <new>, late. Median of 4\u00a0runs."
+internal/result/page.go:202: "." with zz: there is more at "zz" of "In the latency to read a file: 38\u00a0hours with R&D <new>, late. Median of 4\u00a0results.zz"
+internal/result/page.go:206: 0 is 1: panics
+internal/result/page.go:206: 0 is -1: does not build
+internal/result/page.go:211: if len(groups) == twoThings: false: no " with disko default with LUKS2" at " with monados, 77,987 with disko default with LUKS2. One run of each, so nothing is claimed." of "In the time to read a file: 85,910\u00a0hours with monados, 77,987 with disko default with LUKS2. One run of each, so nothing is claimed."
+internal/result/page.go:211: if len(groups) == twoThings: true: no " with Fedora 43" at " with ms, 405 with the disko default, 375 with Fedora 43, on a simulated SATA SSD. One run of each, so nothing is claimed." of "In the part to read a file: 394\u00a0packets with ms, 405 with the disko default, 375 with Fedora 43, on a simulated SATA SSD. One run of each, so nothing is claimed."
+internal/result/page.go:211: == is !=: no " with Fedora 43" at " with disko default with LUKS2, 124,093 with Fedora 43, in a virtual machine, in a virtual machine. One run of each, so nothing is claimed." of "eMMC, in the speed to read a file: 86,691\u00a0MiB/s with disko default with LUKS2, 124,093 with Fedora 43, in a virtual machine, in a virtual machine. One run of each, so nothing is claimed."
+internal/result/page.go:215: ": " with zz: no number at "zz2\u00a0µs with Fedora 43, 2 with R&D <new>, late, on a simulated SATA SSD. One run of each, so nothing is claimed." of "In the time to read a file: zz2\u00a0µs with Fedora 43, 2 with R&D <new>, late, on a simulated SATA SSD. One run of each, so nothing is claimed."
+internal/result/page.go:215: "." with zz: no " One run of each" at "zz One run of each, so nothing is claimed." of "In the speed to read a file: 415\u00a0MiB/s with monados, 433 with disko default with LUKS2, 261 with ms, with no AES, in a tall wall.zz One run of each, so nothing is claimed."
+internal/result/page.go:218: if each && result.Basis != "": false: no " Each result is the median of 3 moves." at " One result of each, so nothing is claimed. Each result is the median of 3 moves." of "État, in the part to read a file: 5.17\u00a0packets with R&D <new>, late, 5.19 with monados. One result of each, so nothing is claimed. Each result is the median of 3 moves."
+internal/result/page.go:218: if each && result.Basis != "": true: no " One run of each" at "" of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine."
+internal/result/page.go:218: && is ||: no " One run of each" at "" of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine."
+internal/result/page.go:218: != is ==: no " One run of each" at "" of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine."
+internal/result/page.go:222: " " with zz: no " One run of each" at " zzOne run of each, so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine. zzOne run of each, so nothing is claimed."
+internal/result/page.go:222: ", so nothing is claimed." with zz: there is more at "zz" of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine. One run of each, so nothing is claimed.zz"
+internal/result/page.go:226: 0 is 1: no "5 of 10 runs, " at ", and 5 of 10 runs, each 0\u00a0hours, and 5 of 10 runs, from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between." of "In the time to read a file with the NixOS default: , and 5 of 10 runs, each 0\u00a0hours, and 5 of 10 runs, from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:226: 0 is -1: does not build
+internal/result/page.go:230: 0 is 1: other ends at "\u00a0µs, and 3 of 8 runs, each 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between." of "État, in the time to read a file with fast: 5 of 8 runs, each 4.66\u00a0µs, and 3 of 8 runs, each 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between."
+internal/result/page.go:230: 0 is -1: does not build
+internal/result/page.go:230: 1 is 2: one value of two at "\u00a0per second, and 3 of 8 runs, from 199 to 201\u00a0per second, with no AES, in a tall wall, with no AES, in a tall wall. Nothing lies between." of "In the speed to read a file with disko default with LUKS2: 5 of 8 runs, each 100\u00a0per second, and 3 of 8 runs, from 199 to 201\u00a0per second, with no AES, in a tall wall, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:230: 1 is 0: panics
+internal/result/page.go:231: " of " with zz: no "5 of 8 runs, " at "5 of zz8 runs, from 4.65 to 4.66\u00a0µs, and 3 of zz8 runs, from 5.14 to 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between." of "État, in the time to read a file with fast: 5 of zz8 runs, from 4.65 to 4.66\u00a0µs, and 3 of zz8 runs, from 5.14 to 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between."
+internal/result/page.go:232: " " with zz: no "4 of 8 results, " at "4 of 8 zzresults, each 395\u00a0MiB/s, and 4 of 8 zzresults, from 553 to 554\u00a0MiB/s, in a virtual machine. Nothing lies between." of "In the speed to read a file with monados: 4 of 8 zzresults, each 395\u00a0MiB/s, and 4 of 8 zzresults, from 553 to 554\u00a0MiB/s, in a virtual machine. Nothing lies between."
+internal/result/page.go:235: ": " with zz: no "5 of 10 runs, " at "zz5 of 10 runs, each 0\u00a0hours, and 5 of 10 runs, from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between." of "In the time to read a file with the NixOS default: zz5 of 10 runs, each 0\u00a0hours, and 5 of 10 runs, from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:236: ". Nothing lies between." with zz: there is more at "zz" of "In the time to read a file with the NixOS default: 5 of 10 runs, each 0\u00a0hours, and 5 of 10 runs, from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between.zz"
+internal/result/page.go:240: 0 is 1: panics
+internal/result/page.go:240: 0 is -1: does not build
+internal/result/page.go:243: "one pair" with zz: no ", on a simulated SATA SSD" at "zz, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, one pairzz, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves."
+internal/result/page.go:244: if len(runs) > 1: false: no ", the mean of 2\u00a0pairs, " at ", one pair, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, the NixOS default less Fedora 43: 0\u00a0per second, one pair, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:244: if len(runs) > 1: true: no ", one pair" at ", the median of 1\u00a0pairs, each +38,182, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, the median of 1\u00a0pairs, each +38,182, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves."
+internal/result/page.go:244: > is >=: no ", one pair" at ", the median of 1\u00a0pairs, each +38,182, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, the median of 1\u00a0pairs, each +38,182, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves."
+internal/result/page.go:244: 1 is 2: no ", the mean of 2\u00a0pairs, " at ", one pair, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, the NixOS default less Fedora 43: 0\u00a0per second, one pair, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:244: 1 is 0: no ", one pair" at ", the median of 1\u00a0pairs, each +38,182, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, the median of 1\u00a0pairs, each +38,182, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves."
+internal/result/page.go:245: "the " with zz: no ", the mean of 4\u00a0pairs, " at ", the zzmean of 4\u00a0pairs, from −1.040 to +2.430, with 4 GiB of memory, in a virtual machine." of "In the speed to read a file, Fedora 43 less the disko default: +0.213\u00a0per second, the zzmean of 4\u00a0pairs, from −1.040 to +2.430, with 4 GiB of memory, in a virtual machine."
+internal/result/page.go:245: " of " with zz: no ", the median of 4\u00a0pairs, " at ", the median of zz4\u00a0pairs, from −15.9 to −4.9." of "In the time to read a file, Fedora 43 less R&D <new>, late: −14.8\u00a0ms, the median of zz4\u00a0pairs, from −15.9 to −4.9."
+internal/result/page.go:246: 0 is 1: another gap at " to −4.9." of "In the time to read a file, Fedora 43 less R&D <new>, late: −14.8\u00a0ms, the median of 4\u00a0pairs, from −14.9 to −4.9."
+internal/result/page.go:246: 0 is -1: does not build
+internal/result/page.go:246: 1 is 2: one value of two at "." of "In the part to read a file, NixOS default less monados: 0.0\u00a0packets, the median of 2\u00a0pairs, each −0.1."
+internal/result/page.go:246: 1 is 0: panics
+internal/result/page.go:249: 1 is 2: panics
+internal/result/page.go:249: 1 is 0: no "In the speed to read a file, the NixOS default less Fedora 43: " at "In the speed to read a file, Fedora 43 less Fedora 43: 0\u00a0per second, the mean of 2\u00a0pairs, each 0, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, Fedora 43 less Fedora 43: 0\u00a0per second, the mean of 2\u00a0pairs, each 0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:249: " less " with zz: no "In the time to read a file, Fedora 43 less R&D <new>, late: " at "In the time to read a file, Fedora 43 less zzR&D <new>, late: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9." of "In the time to read a file, Fedora 43 less zzR&D <new>, late: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9."
+internal/result/page.go:250: 0 is 1: no "In the time to read a file, Fedora 43 less R&D <new>, late: " at "In the time to read a file, Fedora 43 less Fedora 43: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9." of "In the time to read a file, Fedora 43 less Fedora 43: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9."
+internal/result/page.go:250: 0 is -1: does not build
+internal/result/page.go:250: ": " with zz: no number at "zz−14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9." of "In the time to read a file, Fedora 43 less R&D <new>, late: zz−14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9."
+internal/result/page.go:251: "." with zz: there is more at "zz" of "In the time to read a file, Fedora 43 less R&D <new>, late: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9.zz"
+internal/result/page.go:258: if err != nil: false: panics
+internal/result/page.go:258: if err != nil: true: refused: Large file, read: %!w(<nil>) at "" of ""
+internal/result/page.go:258: != is ==: panics
+internal/result/page.go:265: case result.Kind == Outcomes: false: no "In the speed to read a file with monados: " at "In the speed to read a file: 395\u00a0MiB/s with monados, in a virtual machine.  of 4\u00a0results." of "In the speed to read a file: 395\u00a0MiB/s with monados, in a virtual machine.  of 4\u00a0results."
+internal/result/page.go:265: == is !=: panics
+internal/result/page.go:267: case result.Kind == Pairs: false: no "In the time to read a file, Fedora 43 less R&D <new>, late: " at "In the time to read a file: −14.8\u00a0ms with Fedora 43. Median of 4\u00a0runs." of "In the time to read a file: −14.8\u00a0ms with Fedora 43. Median of 4\u00a0runs."
+internal/result/page.go:267: == is !=: panics
+internal/result/page.go:269: case reading.uncompared(): false: panics
+internal/result/page.go:271: case reading.Lead == noVerdict: false: panics
+internal/result/page.go:271: == is !=: panics
+internal/result/page.go:273: case reading.Verdicts[reading.Lead].Why == OneRun: false: no "In the time to read a file: " at "in the time to read a file: 2\u00a0µs with Fedora 43, 2 with R&D <new>, late, on a simulated SATA SSD. Means of one run each. Nothing is claimed." of "in the time to read a file: 2\u00a0µs with Fedora 43, 2 with R&D <new>, late, on a simulated SATA SSD. Means of one run each. Nothing is claimed."
+internal/result/page.go:273: == is !=: panics
+internal/result/page.go:284: != is ==: panics
+internal/result/page.go:284: && is ||: panics
+internal/result/page.go:285: ! left out: panics
+internal/result/page.go:287: ! left out: panics
+internal/result/page.go:287: && is ||: panics
+internal/result/page.go:288: == is !=: panics
+internal/result/page.go:288: 0 is 1: panics
+internal/result/page.go:288: 0 is -1: panics
+internal/result/page.go:295: 0 is 1: no number at ", 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds." of "packets in the part to read a file: , 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds."
+internal/result/page.go:295: 0 is -1: does not build
+internal/result/page.go:299: if index == 0 || reading.Result.Unit == percent: false: no "\u00a0packets" at " with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds." of "packets in the part to read a file: 0.003 with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds."
+internal/result/page.go:299: if index == 0 || reading.Result.Unit == percent: true: no " with disko default" at "\u00a0packets with disko default. Medians of 3\u00a0results each. It holds." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001\u00a0packets with disko default. Medians of 3\u00a0results each. It holds."
+internal/result/page.go:299: == is !=: no "\u00a0packets" at " with ms, 10\u00a0packets with monados, on a simulated SATA SSD. No result with the NixOS default: it stopped. Nothing is compared." of "In the part to read a file: 5 with ms, 10\u00a0packets with monados, on a simulated SATA SSD. No result with the NixOS default: it stopped. Nothing is compared."
+internal/result/page.go:299: 0 is 1: no "\u00a0packets" at " with ms, 10\u00a0packets with monados, on a simulated SATA SSD. No result with the NixOS default: it stopped. Nothing is compared." of "In the part to read a file: 5 with ms, 10\u00a0packets with monados, on a simulated SATA SSD. No result with the NixOS default: it stopped. Nothing is compared."
+internal/result/page.go:299: 0 is -1: no "\u00a0Points" at " with Fedora 43. Mean of 10\u00a0runs." of "In the part to read a file: 0.0538 with Fedora 43. Mean of 10\u00a0runs."
+internal/result/page.go:299: || is &&: no "\u00a0packets" at " with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds." of "packets in the part to read a file: 0.003 with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds."
+internal/result/page.go:299: == is !=: no " with disko default" at "\u00a0packets with disko default. Medians of 3\u00a0results each. It holds." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001\u00a0packets with disko default. Medians of 3\u00a0results each. It holds."
+internal/result/page.go:310: if result.Basis == "": false: there is more at " Each run is ." of "eMMC, in the time to read a file: 891.0\u00a0ms with monados, 994.5 with fast. Medians of 4\u00a0runs and of 2. It holds. Each run is ."
+internal/result/page.go:310: if result.Basis == "": true: no " Each result is the median of 3 moves." at "" of "État, in the part to read a file: 5.17\u00a0packets with R&D <new>, late, 5.19 with monados."
+internal/result/page.go:310: == is !=: there is more at " Each run is ." of "In the part to read a file: 0.0538\u00a0Points with Fedora 43. Mean of 10\u00a0runs. Each run is ."
+internal/result/page.go:314: " Each " with zz: no " Each result is the median of 3 moves." at " Each zzresult is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each zzresult is the median of 3 moves."
+internal/result/page.go:314: " is " with zz: no " Each result is the median of 3 moves." at " Each result is zzthe median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each result is zzthe median of 3 moves."
+internal/result/page.go:314: "." with zz: there is more at "zz" of "État, in the part to read a file: 5.17\u00a0packets with R&D <new>, late, 5.19 with monados. Each result is the median of 3 moves.zz"
+internal/result/page.go:319: case result.Kind == Answers || result.Kind == Trend: false: panics
+internal/result/page.go:319: == is !=: a sentence of answers: Wait: result: no phrase for a sentence: /phrase: add it: what was measured, as "in the load" after the claim at "" of ""
+internal/result/page.go:319: || is &&: panics
+internal/result/page.go:319: == is !=: panics
+internal/result/page.go:320: ErrSentence is ErrRead: a sentence of answers: 99 reads of 100 under: result: not readable: /kind has "answers": only things, outcomes and pairs have one: leave the sentence out: a yes or a no is a row of a table, and a trend has none yet at "" of ""
+internal/result/page.go:320: "only things, outcomes and " with zz: MISSED
+internal/result/page.go:321: "pairs have one: leave the sentence out: a yes or a no is a  with zz: MISSED
+internal/result/page.go:322: "trend has none yet" with zz: MISSED
+internal/result/page.go:323: case result.Phrase == "": false: a sentence with no phrase: <nil> at "�, R&D <new>, late less ms: −0.789\u00a0MiB/s, the mean of 3\u00a0pairs, from −1.066 to −0.263." of "�, R&D <new>, late less ms: −0.789\u00a0MiB/s, the mean of 3\u00a0pairs, from −1.066 to −0.263."
+internal/result/page.go:323: == is !=: refused: 99 reads of 100 under: result: no phrase for a sentence: /phrase: add it: what was measured, as "in the load" after the claim at "" of ""
+internal/result/page.go:324: ErrPhrase is ErrRead: a sentence with no phrase: Wait: result: not readable: /phrase: add it: what was measured, as "in the load" after the claim at "" of ""
+internal/result/page.go:325: `: what was measured, as "in the load" after the claim` with zz: MISSED
+internal/result/page.go:332: 1 is 2: panics
+internal/result/page.go:332: 1 is 0: no ", with no AES, in a tall wall" at "with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%." of "eMMC, in the speed to read a file: 37\u00a0MiB/s with Fedora 43, 27 with the disko defaultwith no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%."
+internal/result/page.go:332: 1 is 2: MISSED
+internal/result/page.go:332: 1 is 0: panics
+internal/result/page.go:342: "s of " with zz: no "4\u00a0runs" at "zz4\u00a0runs each. It does not hold: the runs mix." of "état, in the part to read a file: 0.327% with monados, 0.311% with the disko default, in a virtual machine, with 4 GiB of memory. Medians of zz4\u00a0runs each. It does not hold: the runs mix."
+internal/result/page.go:343: if first == second: false: no " each. " at " and of 3. It holds." of "per second in the speed to read a file: 0.0\u00a0per second with `disko default`, 5.1 with fast. Medians of 3\u00a0results and of 3. It holds."
+internal/result/page.go:343: if first == second: true: no " and of 3. " at " each. It does not hold: the runs mix." of "in the part to read a file: 5.190% with the NixOS default, 5.207% with fast, in a virtual machine. Means of 2\u00a0runs each. It does not hold: the runs mix."
+internal/result/page.go:343: == is !=: no " each. " at " and of 3. It holds." of "in the time to read a file: 77\u00a0µs with `disko default with LUKS2`, 88 with Fedora 43, on a simulated SATA SSD. Means of 3\u00a0results and of 3. It holds."
+internal/result/page.go:344: " each" with zz: no " each. " at " eachzz. It holds." of "in the part to read a file: 120.000\u00a0pieces with fast, 106.667 with R&D <new>, late. Means of 3\u00a0results eachzz. It holds."
+internal/result/page.go:347: " and of " with zz: no " and of 2. " at " and of zz2. It holds." of "eMMC, in the time to read a file: 891.0\u00a0ms with monados, 994.5 with fast. Medians of 4\u00a0runs and of zz2. It holds."
+internal/result/page.go:351: if number == 1: false: no "One run." at "1\u00a0runs." of "État, in the speed to read a file: 415\u00a0MiB/s with disko default with LUKS2, in a virtual machine, with 4 GiB of memory. 1\u00a0runs."
+internal/result/page.go:351: if number == 1: true: no "3\u00a0results" at "one result each. It holds." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of one result each. It holds."
+internal/result/page.go:351: == is !=: no "4\u00a0runs" at "one run each. It holds." of "état, in the time to read a file: 5\u00a0s with disko default with LUKS2, 1 with R&D <new>, late. Medians of one run each. It holds."
+internal/result/page.go:351: 1 is 2: no "2\u00a0results" at "one result each. It does not hold: 50%, and the rule asks 150%." of "in the part to read a file: 5.746\u00a0Points with fast, 11.443 with monados, on a simulated SATA SSD, with no AES, in a tall wall. Means of one result each. It does not hold: 50%, and the rule asks 150%."
+internal/result/page.go:351: 1 is 0: no "One run." at "1\u00a0runs." of "État, in the speed to read a file: 415\u00a0MiB/s with disko default with LUKS2, in a virtual machine, with 4 GiB of memory. 1\u00a0runs."
+internal/result/page.go:352: "one " with zz: no "One run." at "One zzrun." of "État, in the speed to read a file: 415\u00a0MiB/s with disko default with LUKS2, in a virtual machine, with 4 GiB of memory. One zzrun."
+internal/result/page.go:363: case thing.Said != "": false: no " with the NixOS default" at " with NixOS default, 6.4 with monados. Means of 3\u00a0runs each. It does not hold: 13%, and the rule asks 100%." of "in the time to read a file: 7.2\u00a0ms with NixOS default, 6.4 with monados. Means of 3\u00a0runs each. It does not hold: 13%, and the rule asks 100%."
+internal/result/page.go:363: != is ==: no "In the speed to read a file, the NixOS default less Fedora 43: " at "In the speed to read a file, NixOS default less : 0\u00a0per second, the mean of 2\u00a0pairs, each 0, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, NixOS default less : 0\u00a0per second, the mean of 2\u00a0pairs, each 0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:372: if first == last: false: a span of one value at ", in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, the NixOS default less Fedora 43: 0\u00a0per second, the mean of 2\u00a0pairs, from 0 to 0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:372: if first == last: true: one value of two at "\u00a0hours, with no AES, in a tall wall. Nothing lies between." of "In the time to read a file with the NixOS default: 5 of 10 runs, each 0\u00a0hours, and 5 of 10 runs, each 999\u00a0hours, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:372: == is !=: a span of one value at "\u00a0hours, and 5 of 10 runs, each 999\u00a0hours, with no AES, in a tall wall. Nothing lies between." of "In the time to read a file with the NixOS default: 5 of 10 runs, from 0 to 0\u00a0hours, and 5 of 10 runs, each 999\u00a0hours, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:373: "each " with zz: no number at "zz0, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, the NixOS default less Fedora 43: 0\u00a0per second, the mean of 2\u00a0pairs, each zz0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:376: "from " with zz: no number at "zz−12.9 to −11.7, with 4 GiB of memory, in a virtual machine." of "eMMC, in the part to read a file, R&D <new>, late less `fast`: −12.3\u00a0points, the mean of 2\u00a0pairs, from zz−12.9 to −11.7, with 4 GiB of memory, in a virtual machine."
+internal/result/page.go:376: " to " with zz: no sign of a rise at "zz+4,900.1." of "eMMC, in the time to read a file, Fedora 43 less the NixOS default: +3,989.6\u00a0ms, the mean of 5\u00a0pairs, from +3,756.3 to zz+4,900.1."
+internal/result/page.go:382: if capital >= 0 && !strings.Contains(text[:capital], " "): false: no "eMMC, in the time to read a file, `NixOS default` less Fedora 43: " at "EMMC, in the time to read a file, `NixOS default` less Fedora 43: +1.53\u00a0s, the median of 4\u00a0pairs, from +1.49 to +2.39." of "EMMC, in the time to read a file, `NixOS default` less Fedora 43: +1.53\u00a0s, the median of 4\u00a0pairs, from +1.49 to +2.39."
+internal/result/page.go:382: if capital >= 0 && !strings.Contains(text[:capital], " "): true: no "In the speed to read a file, the NixOS default less Fedora 43: " at "in the speed to read a file, the NixOS default less Fedora 43: 0\u00a0per second, the mean of 2\u00a0pairs, each 0, in a virtual machine, with 4 GiB of memory." of "in the speed to read a file, the NixOS default less Fedora 43: 0\u00a0per second, the mean of 2\u00a0pairs, each 0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:382: 0 is 1: MISSED
+internal/result/page.go:382: 0 is -1: panics
+internal/result/page.go:382: && is ||: panics
+internal/result/page.go:382: ! left out: no "eMMC, in the part to read a file, ms less disko default with LUKS2: " at "EMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves." of "EMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves."
+internal/result/page.go:382: " " with zz: MISSED
+internal/result/page.go:20: ErrPhrase is ErrSentence, at 338: does not build
+internal/result/page.go:21: ErrSentence is ErrPhrase, at 400: does not build
+internal/result/page.go:25: andThen is comma, at 487: does not build
+internal/result/page.go:27: stop is comma, at 533: does not build
+internal/result/page.go:28: 2 is oneMore, at 563: no " with Fedora 43" at " with disko default with LUKS2, 124,093 with Fedora 43, in a virtual machine, in a virtual machine. One run of each, so nothing is claimed." of "eMMC, in the speed to read a file: 86,691\u00a0MiB/s with disko default with LUKS2, 124,093 with Fedora 43, in a virtual machine, in a virtual machine. One run of each, so nothing is claimed."
+internal/result/page.go:35: + is -, at 823: does not build
+internal/result/page.go:42: + is -, at 1076: does not build
+internal/result/page.go:42: + is -, at 1083: does not build
+internal/result/page.go:42: andThen is comma, at 1115: no ", and the difference is " at ", the difference is 0.25% or more." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds: no result of one reaches a result of the other, the difference is 0.25% or more."
+internal/result/page.go:42: + is -, at 1124: does not build
+internal/result/page.go:48: One is Many, at 1332: no " One run of each" at " One runs of each, so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine. One runs of each, so nothing is claimed."
+internal/result/page.go:48: 0 is oneMore, at 1352: no " One run of each" at " Only one run each of  and disko default with LUKS2 and Fedora 43, so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine. Only one run each of  and disko default with LUKS2 and Fedora 43, so nothing is claimed."
+internal/result/page.go:48: Groups is Verdicts, at 1367: MISSED
+internal/result/page.go:50: Groups is Verdicts, at 1405: no " One run of each" at " Only one run of disko default with LUKS2, so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine. Only one run of disko default with LUKS2, so nothing is claimed."
+internal/result/page.go:51: Groups is Verdicts, at 1431: does not build
+internal/result/page.go:52: Groups is Verdicts, at 1491: does not build
+internal/result/page.go:57: Groups is Verdicts, at 1566: no " One run of each" at " Only one run each of disko default with LUKS2 and Fedora 43, so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine. Only one run each of disko default with LUKS2 and Fedora 43, so nothing is claimed."
+internal/result/page.go:58: + is -, at 1591: does not build
+internal/result/page.go:58: + is -, at 1597: does not build
+internal/result/page.go:60: + is -, at 1646: does not build
+internal/result/page.go:60: + is -, at 1652: does not build
+internal/result/page.go:60: + is -, at 1661: does not build
+internal/result/page.go:60: 0 is oneMore, at 1669: panics
+internal/result/page.go:62: + is -, at 1710: does not build
+internal/result/page.go:62: + is -, at 1716: does not build
+internal/result/page.go:62: + is -, at 1730: does not build
+internal/result/page.go:68: asks is needs, at 1963: does not build
+internal/result/page.go:71: pointed is amount, at 2059: no points at "%." of "état, in the part to read a file: 25.2% with ms, 25.9% with disko default with LUKS2. Medians of 4\u00a0runs each. It does not hold: 0.7\u00a0points, and the rule asks 2.6%."
+internal/result/page.go:71: needs is asks, at 2082: panics
+internal/result/page.go:72: percent is points, at 2120: no "." at " of 27\u00a0MiB/s." of "eMMC, in the speed to read a file: 37\u00a0MiB/s with Fedora 43, 27 with the disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100% of 27\u00a0MiB/s."
+internal/result/page.go:73: asks is needs, at 2154: another percent at "%." of "eMMC, in the speed to read a file: 37\u00a0MiB/s with Fedora 43, 27 with the disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 26.9128%."
+internal/result/page.go:73: + is -, at 2160: does not build
+internal/result/page.go:73: percent is points, at 2162: no "%" at "points." of "eMMC, in the speed to read a file: 37\u00a0MiB/s with Fedora 43, 27 with the disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100points."
+internal/result/page.go:81: Percent is Least, at 2372: panics
+internal/result/page.go:81: + is -, at 2385: does not build
+internal/result/page.go:81: percent is points, at 2387: no "%" at "points of 0.00\u00a0µs or more." of "in the time to read a file: 0.12\u00a0µs with the NixOS default, 0.00 with Fedora 43, with no AES, in a tall wall, with no AES, in a tall wall. Medians of 3\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 2.3points of 0.00\u00a0µs or more."
+internal/result/page.go:81: + is -, at 2395: does not build
+internal/result/page.go:81: + is -, at 2404: does not build
+internal/result/page.go:82: amount is pointed, at 2416: no "%" at "\u00a0points or more." of "in the part to read a file: 0.746667% with Fedora 43, 0.853333% with disko default with LUKS2. Means of 3\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 10% of 0.853333\u00a0points or more."
+internal/result/page.go:82: Groups is Verdicts, at 2448: does not build
+internal/result/page.go:82: 0 is oneMore, at 2455: panics
+internal/result/page.go:87: > is <, at 2599: no sign of a rise at "38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: 38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves."
+internal/result/page.go:87: 0 is oneMore, at 2601: no sign of a rise at "1.53\u00a0s, the median of 4\u00a0pairs, from 1.49 to 2.39." of "eMMC, in the time to read a file, `NixOS default` less Fedora 43: 1.53\u00a0s, the median of 4\u00a0pairs, from 1.49 to 2.39."
+internal/result/page.go:88: plus is minus, at 2614: no sign of a rise at "−38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: −38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each result is the median of 3 moves."
+internal/result/page.go:88: + is -, at 2619: does not build
+internal/result/page.go:100: Holds is TooLittle, at 2955: no "It holds" at "Nothing is claimed." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. Nothing is claimed."
+internal/result/page.go:100: Holds is Missing, at 2955: no "It holds" at "Nothing is claimed." of "in the part to read a file: 0.746667% with Fedora 43, 0.853333% with disko default with LUKS2. Means of 3\u00a0runs each. Nothing is claimed."
+internal/result/page.go:102: Mixed is OneRun, at 2999: no "It does not hold: the results mix" at "Nothing is claimed." of "eMMC, in the time to read a file: 40.0\u00a0µs with disko default with LUKS2, 41.8 with ms. Means of 3\u00a0results each. Nothing is claimed."
+internal/result/page.go:102: Mixed is TooLittle, at 2999: no number at "the runs mix." of "in the part to read a file: 52.1\u00a0packets with Fedora 43, 26.2 with NixOS default. Medians of 10\u00a0runs each. It does not hold: the runs mix."
+internal/result/page.go:103: + is -, at 3021: does not build
+internal/result/page.go:103: + is -, at 3030: does not build
+internal/result/page.go:103: Many is One, at 3052: no "It does not hold: the runs mix" at "It does not hold: the run mix." of "eMMC, in the part to read a file: 28.5\u00a0pieces with Fedora 43, 26.1 with `disko default with LUKS2`. Medians of 10\u00a0runs each. It does not hold: the run mix."
+internal/result/page.go:103: + is -, at 3057: does not build
+internal/result/page.go:104: TooLittle is Holds, at 3088: no "It does not hold: " at "Nothing is claimed." of "in the part to read a file: 52.1\u00a0packets with Fedora 43, 26.2 with NixOS default. Medians of 10\u00a0runs each. Nothing is claimed."
+internal/result/page.go:104: TooLittle is Mixed, at 3088: no "It does not hold: " at "Nothing is claimed." of "état, in the minutes to read a file: 0.840\u00a0ms with R&D <new>, late, 0.747 with fast, with no AES, in a tall wall, with no AES, in a tall wall. Means of 3\u00a0results each. Nothing is claimed."
+internal/result/page.go:106: change is from, at 3144: no "the two medians are equal" at "0.0000\u00a0s, and the rule asks 5\u00a0s." of "eMMC, in the time to read a file: 0.0012\u00a0s with Fedora 43, 0.0012 with R&D <new>, late, in a virtual machine. Medians of 2\u00a0runs each. It does not hold: 0.0000\u00a0s, and the rule asks 5\u00a0s."
+internal/result/page.go:106: change is part, at 3144: panics
+internal/result/page.go:106: 0 is oneMore, at 3161: no number at "the two means are equal." of "eMMC, in the speed to read a file: 37\u00a0MiB/s with Fedora 43, 27 with the disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: the two means are equal."
+internal/result/page.go:107: + is -, at 3179: does not build
+internal/result/page.go:107: + is -, at 3192: does not build
+internal/result/page.go:107: + is -, at 3219: does not build
+internal/result/page.go:111: + is -, at 3294: does not build
+internal/result/page.go:111: + is -, at 3301: does not build
+internal/result/page.go:111: + is -, at 3326: does not build
+internal/result/page.go:111: asks is needs, at 3336: does not build
+internal/result/page.go:111: + is -, at 3356: does not build
+internal/result/page.go:118: One is Many, at 3633: no ": no result of one reaches a result of the other" at ": no results of one reaches a results of the other, and the difference is 0.25% or more." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds: no results of one reaches a results of the other, and the difference is 0.25% or more."
+internal/result/page.go:118: 0 is oneMore, at 3653: no ": no result of one reaches a result of the other" at ": , and no result of one reaches a result of the other, and the difference is 0.25% or more." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds: , and no result of one reaches a result of the other, and the difference is 0.25% or more."
+internal/result/page.go:121: + is -, at 3704: does not build
+internal/result/page.go:121: + is -, at 3708: does not build
+internal/result/page.go:121: + is -, at 3729: does not build
+internal/result/page.go:121: + is -, at 3733: does not build
+internal/result/page.go:124: Percent is Least, at 3764: panics
+internal/result/page.go:125: Percent is Least, at 3805: panics
+internal/result/page.go:125: + is -, at 3818: does not build
+internal/result/page.go:125: percent is points, at 3820: no "%" at "points or more." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds: no result of one reaches a result of the other, and the difference is 0.25points or more."
+internal/result/page.go:126: percent is points, at 3856: no " of " at " or more." of "in the part to read a file: 0.000% with the disko default, 10.400% with Fedora 43, with no AES, in a tall wall, with no AES, in a tall wall. Medians of 2\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 100% or more."
+internal/result/page.go:126: Groups is Verdicts, at 3875: does not build
+internal/result/page.go:126: 0 is oneMore, at 3882: panics
+internal/result/page.go:126: 0 is oneMore, at 3901: no " of " at " or more." of "in the time to read a file: 86,691\u00a0ms with fast, 0 with NixOS default. Medians of 3\u00a0runs each. It holds: no run of one reaches a run of the other, and the difference is 10% or more."
+internal/result/page.go:130: + is -, at 3984: does not build
+internal/result/page.go:130: + is -, at 3990: does not build
+internal/result/page.go:130: + is -, at 4001: does not build
+internal/result/page.go:133: Least is Percent, at 4035: panics
+internal/result/page.go:135: + is -, at 4097: does not build
+internal/result/page.go:135: pointed is amount, at 4106: no points at "% or more." of "in the part to read a file: 0.382% with Fedora 43, 38.410% with `fast`, with 4 GiB of memory, on a simulated SATA SSD. Means of 10\u00a0runs each. It holds: the difference is 12.5% of 38.410% or more, and the difference is 3.8% or more."
+internal/result/page.go:135: Least is Percent, at 4127: panics
+internal/result/page.go:135: + is -, at 4138: does not build
+internal/result/page.go:144: part is change, at 4352: does not build
+internal/result/page.go:144: Verdicts is Groups, at 4383: does not build
+internal/result/page.go:145: part is change, at 4417: does not build
+internal/result/page.go:145: Percent is Least, at 4444: panics
+internal/result/page.go:153: Verdicts is Groups, at 4617: does not build
+internal/result/page.go:154: first is second, at 4641: does not build
+internal/result/page.go:154: second is first, at 4648: does not build
+internal/result/page.go:154: Groups is Verdicts, at 4667: does not build
+internal/result/page.go:154: 0 is oneMore, at 4674: panics
+internal/result/page.go:154: Groups is Verdicts, at 4687: does not build
+internal/result/page.go:154: + is -, at 4706: panics
+internal/result/page.go:158: + is -, at 4783: does not build
+internal/result/page.go:158: " " is noBreak, at 4785: no "packets " at "packets\u00a0in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds." of "packets\u00a0in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0results each. It holds."
+internal/result/page.go:158: + is -, at 4789: does not build
+internal/result/page.go:161: + is -, at 4815: does not build
+internal/result/page.go:161: + is -, at 4822: does not build
+internal/result/page.go:161: second is first, at 4839: no " with R&D <new>, late" at " with fast, 0.56 with fast. Means of 3\u00a0results each. It holds." of "in the speed to read a file: 0.56\u00a0MiB/s with fast, 0.56 with fast. Means of 3\u00a0results each. It holds."
+internal/result/page.go:161: first is second, at 4847: no " with Fedora 43" at " with `disko default with LUKS2`, on a simulated SATA SSD. Means of 3\u00a0results each. It holds." of "in the time to read a file: 77\u00a0µs with `disko default with LUKS2`, 77 with `disko default with LUKS2`, on a simulated SATA SSD. Means of 3\u00a0results each. It holds."
+internal/result/page.go:161: + is -, at 4854: does not build
+internal/result/page.go:161: + is -, at 4868: does not build
+internal/result/page.go:161: stop is comma, at 4870: no ". " at ", Medians of 4\u00a0runs each. It does not hold: the runs mix." of "état, in the part to read a file: 0.327% with monados, 0.311% with the disko default, in a virtual machine, with 4 GiB of memory, Medians of 4\u00a0runs each. It does not hold: the runs mix."
+internal/result/page.go:161: + is -, at 4875: does not build
+internal/result/page.go:162: second is first, at 4902: no "2\u00a0runs" at "3\u00a0runs each. It does not hold: the runs mix." of "in the part to read a file: 5.190% with the NixOS default, 5.207% with fast, in a virtual machine. Means of 3\u00a0runs each. It does not hold: the runs mix."
+internal/result/page.go:162: first is second, at 4920: no " and of 2. " at " each. It holds." of "eMMC, in the time to read a file: 891.0\u00a0ms with monados, 994.5 with fast. Medians of 4\u00a0runs each. It holds."
+internal/result/page.go:162: + is -, at 4934: does not build
+internal/result/page.go:162: stop is comma, at 4936: no " each. " at " each, It holds." of "in the time to read a file: 1,054.8\u00a0ms with the disko default, 1,000.0 with fast, with 4 GiB of memory, in a virtual machine. Means of 3\u00a0runs each, It holds."
+internal/result/page.go:162: + is -, at 4941: does not build
+internal/result/page.go:168: 0 is oneMore, at 5095: panics
+internal/result/page.go:168: 0 is oneMore, at 5114: no ". No result with Fedora 43: it stopped" at ". No. No result with Fedora 43: it stopped. Nothing is compared." of "In the speed to read a file: 0.3\u00a0MiB/s with the NixOS default, 0.2 with disko default, with 4 GiB of memory. No. No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:170: Groups is Verdicts, at 5146: panics
+internal/result/page.go:171: Groups is Verdicts, at 5175: does not build
+internal/result/page.go:172: 0 is oneMore, at 5213: panics
+internal/result/page.go:178: + is -, at 5304: does not build
+internal/result/page.go:178: + is -, at 5323: does not build
+internal/result/page.go:178: + is -, at 5328: does not build
+internal/result/page.go:178: Missing is OneRun, at 5341: does not build
+internal/result/page.go:178: Missing is Holds, at 5341: does not build
+internal/result/page.go:181: Groups is Verdicts, at 5370: no ": " at ", on a simulated SATA SSD: no result with ms: it stopped." of "In the part to read a file, on a simulated SATA SSD: no result with ms: it stopped."
+internal/result/page.go:182: + is -, at 5401: does not build
+internal/result/page.go:182: + is -, at 5423: does not build
+internal/result/page.go:182: + is -, at 5432: does not build
+internal/result/page.go:182: 0 is oneMore, at 5439: panics
+internal/result/page.go:182: + is -, at 5442: does not build
+internal/result/page.go:185: + is -, at 5468: does not build
+internal/result/page.go:185: + is -, at 5484: does not build
+internal/result/page.go:186: 0 is oneMore, at 5524: no number at "no result, on a simulated SATA SSD. No result with ms: it stopped. Nothing is compared." of "In the part to read a file: no result, on a simulated SATA SSD. No result with ms: it stopped. Nothing is compared."
+internal/result/page.go:187: + is -, at 5544: does not build
+internal/result/page.go:187: + is -, at 5551: does not build
+internal/result/page.go:187: + is -, at 5578: does not build
+internal/result/page.go:190: + is -, at 5617: does not build
+internal/result/page.go:190: stop is comma, at 5619: no ". No result with Fedora 43: it stopped" at ", No result with Fedora 43: it stopped. Nothing is compared." of "In the speed to read a file: 0.3\u00a0MiB/s with the NixOS default, 0.2 with disko default, with 4 GiB of memory, No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:190: + is -, at 5624: does not build
+internal/result/page.go:190: + is -, at 5631: does not build
+internal/result/page.go:190: stop is comma, at 5652: no ". No result with Fedora 43: it stopped" at ", No result with Fedora 43: it stopped. Nothing is compared." of "In the time to read a file: no result, with 4 GiB of memory. No result with disko default: it stopped, No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:190: + is -, at 5656: does not build
+internal/result/page.go:190: + is -, at 5663: does not build
+internal/result/page.go:194: Groups is Verdicts, at 5778: does not build
+internal/result/page.go:194: 0 is oneMore, at 5785: panics
+internal/result/page.go:197: > is <, at 5856: no "Median of " at "3\u00a0runs." of "État, in the time to read a file: 0\u00a0hours with monados, with no AES, in a tall wall. 3\u00a0runs."
+internal/result/page.go:198: + is -, at 5889: does not build
+internal/result/page.go:198: + is -, at 5898: does not build
+internal/result/page.go:201: + is -, at 5939: does not build
+internal/result/page.go:201: + is -, at 5946: does not build
+internal/result/page.go:201: + is -, at 5970: does not build
+internal/result/page.go:201: + is -, at 5984: does not build
+internal/result/page.go:201: stop is comma, at 5986: no ". " at ", Median of 3\u00a0runs." of "In the time to read a file: 0\u00a0ms with the disko default, with no AES, in a tall wall, Median of 3\u00a0runs."
+internal/result/page.go:201: + is -, at 5991: does not build
+internal/result/page.go:202: + is -, at 6008: does not build
+internal/result/page.go:206: 0 is oneMore, at 6112: panics
+internal/result/page.go:206: Groups is Verdicts, at 6127: MISSED
+internal/result/page.go:207: Groups is Verdicts, at 6164: no " with monados" at " with disko default with LUKS2, 415 with monados, with no AES, in a tall wall. One run of each, so nothing is claimed." of "In the speed to read a file: 433\u00a0MiB/s with disko default with LUKS2, 415 with monados, with no AES, in a tall wall. One run of each, so nothing is claimed."
+internal/result/page.go:208: Groups is Verdicts, at 6208: does not build
+internal/result/page.go:215: + is -, at 6317: does not build
+internal/result/page.go:215: + is -, at 6324: does not build
+internal/result/page.go:215: + is -, at 6352: does not build
+internal/result/page.go:215: + is -, at 6366: does not build
+internal/result/page.go:222: + is -, at 6469: does not build
+internal/result/page.go:222: " " is noBreak, at 6471: no " One run of each" at "\u00a0One run of each, so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, 86,691 with disko default with LUKS2, in a virtual machine, in a virtual machine.\u00a0One run of each, so nothing is claimed."
+internal/result/page.go:222: + is -, at 6475: does not build
+internal/result/page.go:222: + is -, at 6483: does not build
+internal/result/page.go:226: 0 is oneMore, at 6611: no "4 of 8 results, " at ", and 4 of 8 results, each 395\u00a0MiB/s, and 4 of 8 results, from 553 to 554\u00a0MiB/s, in a virtual machine. Nothing lies between." of "In the speed to read a file with monados: , and 4 of 8 results, each 395\u00a0MiB/s, and 4 of 8 results, from 553 to 554\u00a0MiB/s, in a virtual machine. Nothing lies between."
+internal/result/page.go:226: Groups is Verdicts, at 6626: MISSED
+internal/result/page.go:228: Groups is Verdicts, at 6664: no "5 of 8 runs, " at ", in a virtual machine, on a simulated SATA SSD. Nothing lies between." of "État, in the time to read a file with fast: , in a virtual machine, on a simulated SATA SSD. Nothing lies between."
+internal/result/page.go:229: runs is levels, at 6675: does not build
+internal/result/page.go:229: Groups is Verdicts, at 6691: does not build
+internal/result/page.go:230: runs is levels, at 6734: does not build
+internal/result/page.go:230: 0 is oneMore, at 6739: other ends at "\u00a0µs, and 3 of 8 runs, each 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between." of "État, in the time to read a file with fast: 5 of 8 runs, each 4.66\u00a0µs, and 3 of 8 runs, each 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between."
+internal/result/page.go:230: runs is levels, at 6767: does not build
+internal/result/page.go:230: runs is levels, at 6776: does not build
+internal/result/page.go:230: - is +, at 6781: panics
+internal/result/page.go:231: runs is levels, at 6844: does not build
+internal/result/page.go:231: + is -, at 6850: does not build
+internal/result/page.go:231: + is -, at 6857: does not build
+internal/result/page.go:231: + is -, at 6894: does not build
+internal/result/page.go:232: " " is noBreak, at 6899: no "4 of 8 results, " at "4 of 8\u00a0results, each 395\u00a0MiB/s, and 4 of 8\u00a0results, from 553 to 554\u00a0MiB/s, in a virtual machine. Nothing lies between." of "In the speed to read a file with monados: 4 of 8\u00a0results, each 395\u00a0MiB/s, and 4 of 8\u00a0results, from 553 to 554\u00a0MiB/s, in a virtual machine. Nothing lies between."
+internal/result/page.go:232: + is -, at 6902: does not build
+internal/result/page.go:232: Many is One, at 6915: no "5 of 8 runs, " at "5 of 8 run, from 4.65 to 4.66\u00a0µs, and 3 of 8 run, from 5.14 to 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between." of "État, in the time to read a file with fast: 5 of 8 run, from 4.65 to 4.66\u00a0µs, and 3 of 8 run, from 5.14 to 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between."
+internal/result/page.go:232: + is -, at 6919: does not build
+internal/result/page.go:232: comma is stop, at 6920: no "5 of 10 runs, " at "5 of 10 runs. each 0\u00a0hours, and 5 of 10 runs. from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between." of "In the time to read a file with the NixOS default: 5 of 10 runs. each 0\u00a0hours, and 5 of 10 runs. from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:232: comma is andThen, at 6920: no "from " at "and from 4.65 to 4.66\u00a0µs, and 3 of 8 runs, and from 5.14 to 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between." of "État, in the time to read a file with fast: 5 of 8 runs, and from 4.65 to 4.66\u00a0µs, and 3 of 8 runs, and from 5.14 to 5.15\u00a0µs, in a virtual machine, on a simulated SATA SSD. Nothing lies between."
+internal/result/page.go:232: + is -, at 6925: does not build
+internal/result/page.go:232: amount is pointed, at 6934: no "%" at "\u00a0points, and 5 of 9 runs, from 985 to 996\u00a0points, on a simulated SATA SSD, with no AES, in a tall wall. Nothing lies between." of "In the part to read a file with Fedora 43: 4 of 9 runs, from 10 to 11\u00a0points, and 5 of 9 runs, from 985 to 996\u00a0points, on a simulated SATA SSD, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:235: + is -, at 6983: does not build
+internal/result/page.go:235: + is -, at 6990: does not build
+internal/result/page.go:235: + is -, at 7012: does not build
+internal/result/page.go:235: + is -, at 7019: does not build
+internal/result/page.go:236: andThen is comma, at 7043: no ", and 5 of 10 runs, " at ", 5 of 10 runs, from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between." of "In the time to read a file with the NixOS default: 5 of 10 runs, each 0\u00a0hours, 5 of 10 runs, from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:236: + is -, at 7052: does not build
+internal/result/page.go:236: + is -, at 7066: does not build
+internal/result/page.go:240: Groups is Verdicts, at 7184: does not build
+internal/result/page.go:240: 0 is oneMore, at 7191: panics
+internal/result/page.go:241: runs is levels, at 7195: does not build
+internal/result/page.go:244: runs is levels, at 7252: does not build
+internal/result/page.go:244: > is <, at 7258: no ", the mean of 2\u00a0pairs, " at ", one pair, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, the NixOS default less Fedora 43: 0\u00a0per second, one pair, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:245: + is -, at 7281: does not build
+internal/result/page.go:245: + is -, at 7300: does not build
+internal/result/page.go:245: + is -, at 7309: does not build
+internal/result/page.go:245: runs is levels, at 7328: does not build
+internal/result/page.go:245: + is -, at 7335: does not build
+internal/result/page.go:245: noBreak is " ", at 7337: no ", the mean of 2\u00a0pairs, " at ", the mean of 2 pairs, each 0, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, the NixOS default less Fedora 43: 0\u00a0per second, the mean of 2 pairs, each 0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:245: + is -, at 7345: does not build
+internal/result/page.go:246: Pairs is Outcomes, at 7357: no ", the median of 4\u00a0pairs, " at ", the median of 4\u00a0outcomes, from −15.9 to −4.9." of "In the time to read a file, Fedora 43 less R&D <new>, late: −14.8\u00a0ms, the median of 4\u00a0outcomes, from −15.9 to −4.9."
+internal/result/page.go:246: + is -, at 7364: does not build
+internal/result/page.go:246: comma is stop, at 7366: no ", the mean of 2\u00a0pairs, " at ", the mean of 2\u00a0pairs. each 0, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, the NixOS default less Fedora 43: 0\u00a0per second, the mean of 2\u00a0pairs. each 0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:246: comma is andThen, at 7366: no "from " at "and from +1.49 to +2.39." of "eMMC, in the time to read a file, `NixOS default` less Fedora 43: +1.53\u00a0s, the median of 4\u00a0pairs, and from +1.49 to +2.39."
+internal/result/page.go:246: + is -, at 7372: does not build
+internal/result/page.go:246: runs is levels, at 7391: does not build
+internal/result/page.go:246: 0 is oneMore, at 7396: another gap at " to −4.9." of "In the time to read a file, Fedora 43 less R&D <new>, late: −14.8\u00a0ms, the median of 4\u00a0pairs, from −14.9 to −4.9."
+internal/result/page.go:246: runs is levels, at 7413: does not build
+internal/result/page.go:246: runs is levels, at 7422: does not build
+internal/result/page.go:246: - is +, at 7427: panics
+internal/result/page.go:249: + is -, at 7466: does not build
+internal/result/page.go:249: comma is stop, at 7468: no "In the time to read a file, Fedora 43 less R&D <new>, late: " at "In the time to read a file. Fedora 43 less R&D <new>, late: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9." of "In the time to read a file. Fedora 43 less R&D <new>, late: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9."
+internal/result/page.go:249: comma is andThen, at 7468: no "eMMC, in the speed to read a file, R&D <new>, late less `monados`: " at "eMMC, in the speed to read a file, and R&D <new>, late less `monados`: +6.91\u00a0MiB/s, one pair. Each run is the median of 3 moves." of "eMMC, in the speed to read a file, and R&D <new>, late less `monados`: +6.91\u00a0MiB/s, one pair. Each run is the median of 3 moves."
+internal/result/page.go:249: + is -, at 7474: does not build
+internal/result/page.go:249: + is -, at 7500: does not build
+internal/result/page.go:249: + is -, at 7511: does not build
+internal/result/page.go:250: 0 is oneMore, at 7529: no "In the time to read a file, Fedora 43 less R&D <new>, late: " at "In the time to read a file, Fedora 43 less Fedora 43: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9." of "In the time to read a file, Fedora 43 less Fedora 43: −14.8\u00a0ms, the median of 4\u00a0pairs, from −15.9 to −4.9."
+internal/result/page.go:250: + is -, at 7539: does not build
+internal/result/page.go:250: + is -, at 7546: does not build
+internal/result/page.go:250: pointed is amount, at 7556: no points at "%, the median of 5\u00a0pairs, from −0.1 to +3.2, with no AES, in a tall wall, on a simulated SATA SSD." of "État, in the part to read a file, R&D <new>, late less ms: +0.3%, the median of 5\u00a0pairs, from −0.1 to +3.2, with no AES, in a tall wall, on a simulated SATA SSD."
+internal/result/page.go:250: + is -, at 7590: does not build
+internal/result/page.go:250: comma is stop, at 7592: no ", the median of 4\u00a0pairs, " at ". the median of 4\u00a0pairs, from −15.9 to −4.9." of "In the time to read a file, Fedora 43 less R&D <new>, late: −14.8\u00a0ms. the median of 4\u00a0pairs, from −15.9 to −4.9."
+internal/result/page.go:250: comma is andThen, at 7592: no ", the median of 2\u00a0pairs, " at ", and the median of 2\u00a0pairs, from −0.1 to +0.1." of "In the part to read a file, NixOS default less monados: 0.0\u00a0packets, and the median of 2\u00a0pairs, from −0.1 to +0.1."
+internal/result/page.go:250: + is -, at 7598: does not build
+internal/result/page.go:250: + is -, at 7606: does not build
+internal/result/page.go:251: + is -, at 7622: does not build
+internal/result/page.go:265: Outcomes is Pairs, at 7869: panics
+internal/result/page.go:267: Pairs is Outcomes, at 7935: no "eMMC, in the speed to read a file, R&D <new>, late less `monados`: " at "eMMC, in the speed to read a file: 6.91\u00a0MiB/s with R&D <new>, late. One run. Each run is the median of 3 moves." of "eMMC, in the speed to read a file: 6.91\u00a0MiB/s with R&D <new>, late. One run. Each run is the median of 3 moves."
+internal/result/page.go:273: Verdicts is Groups, at 8113: does not build
+internal/result/page.go:273: OneRun is Mixed, at 8143: panics
+internal/result/page.go:273: OneRun is Missing, at 8143: no "In the part to read a file: " at "in the part to read a file: 0.100% with the disko default, 0.053% with ms, on a simulated SATA SSD. Medians of one run each. Nothing is claimed." of "in the part to read a file: 0.100% with the disko default, 0.053% with ms, on a simulated SATA SSD. Medians of one run each. Nothing is claimed."
+internal/result/page.go:279: + is -, at 8256: does not build
+internal/result/page.go:285: Missing is OneRun, at 8472: panics
+internal/result/page.go:285: Missing is Holds, at 8472: panics
+internal/result/page.go:285: OneRun is Mixed, at 8481: panics
+internal/result/page.go:285: OneRun is Missing, at 8481: panics
+internal/result/page.go:285: Verdicts is Groups, at 8498: does not build
+internal/result/page.go:287: Groups is Verdicts, at 8574: does not build
+internal/result/page.go:288: 0 is oneMore, at 8635: panics
+internal/result/page.go:295: 0 is oneMore, at 8842: no number at ", 1,054.8\u00a0ms with the disko default, 1,000.0 with fast, with 4 GiB of memory, in a virtual machine. Means of 3\u00a0runs each. It holds." of "in the time to read a file: , 1,054.8\u00a0ms with the disko default, 1,000.0 with fast, with 4 GiB of memory, in a virtual machine. Means of 3\u00a0runs each. It holds."
+internal/result/page.go:299: 0 is oneMore, at 8943: no "\u00a0ms" at " with the disko default, 1,000.0\u00a0ms with fast, with 4 GiB of memory, in a virtual machine. Means of 3\u00a0runs each. It holds." of "in the time to read a file: 1,054.8 with the disko default, 1,000.0\u00a0ms with fast, with 4 GiB of memory, in a virtual machine. Means of 3\u00a0runs each. It holds."
+internal/result/page.go:299: percent is points, at 8971: no "%" at " with disko default with LUKS2. Means of 3\u00a0runs each. It holds." of "in the part to read a file: 0.746667% with Fedora 43, 0.853333 with disko default with LUKS2. Means of 3\u00a0runs each. It holds."
+internal/result/page.go:300: amount is pointed, at 9000: no "%" at "\u00a0points with ms, 56\u00a0points with R&D <new>, late, on a simulated SATA SSD, in a virtual machine. Means of 3\u00a0runs each. It holds." of "in the part to read a file: 63\u00a0points with ms, 56\u00a0points with R&D <new>, late, on a simulated SATA SSD, in a virtual machine. Means of 3\u00a0runs each. It holds."
+internal/result/page.go:303: + is -, at 9050: does not build
+internal/result/page.go:303: + is -, at 9055: does not build
+internal/result/page.go:306: comma is stop, at 9109: no ", " at ". 27 with the disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%." of "eMMC, in the speed to read a file: 37\u00a0MiB/s with Fedora 43. 27 with the disko default, with no AES, in a tall wall, on a simulated SATA SSD. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%."
+internal/result/page.go:306: comma is andThen, at 9109: no number at "and 88 with Fedora 43, on a simulated SATA SSD. Means of 3\u00a0results each. It holds." of "in the time to read a file: 77\u00a0µs with `disko default with LUKS2`, and 88 with Fedora 43, on a simulated SATA SSD. Means of 3\u00a0results each. It holds."
+internal/result/page.go:314: + is -, at 9216: does not build
+internal/result/page.go:314: One is Many, at 9230: no " Each result is the median of 3 moves." at " Each results is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, one pair, on a simulated SATA SSD, with no AES, in a tall wall. Each results is the median of 3 moves."
+internal/result/page.go:314: + is -, at 9234: does not build
+internal/result/page.go:314: + is -, at 9243: does not build
+internal/result/page.go:314: + is -, at 9258: does not build
+internal/result/page.go:320: ErrSentence is ErrPhrase, at 9393: a sentence of answers: Large file, read: result: no phrase for a sentence: /kind has "answers": only things, outcomes and pairs have one: leave the sentence out: a yes or a no is a row of a table, and a trend has none yet at "" of ""
+internal/result/page.go:320: + is -, at 9467: does not build
+internal/result/page.go:321: + is -, at 9555: does not build
+internal/result/page.go:324: ErrPhrase is ErrSentence, at 9625: a sentence with no phrase: Wait: result: a kind that no sentence is written for: /phrase: add it: what was measured, as "in the load" after the claim at "" of ""
+internal/result/page.go:325: + is -, at 9662: does not build
+internal/result/page.go:332: + is -, at 9815: panics
+internal/result/page.go:334: Long is Short, at 9923: no ", on a simulated SATA SSD" at ", SATA. Means of 3\u00a0results each. It holds." of "in the time to read a file: 77\u00a0µs with `disko default with LUKS2`, 88 with Fedora 43, SATA. Means of 3\u00a0results each. It holds."
+internal/result/page.go:337: comma is stop, at 9962: no ", on a simulated SATA SSD" at ". on a simulated SATA SSD. Means of 3\u00a0results each. It holds." of "in the time to read a file: 77\u00a0µs with `disko default with LUKS2`, 88 with Fedora 43. on a simulated SATA SSD. Means of 3\u00a0results each. It holds."
+internal/result/page.go:337: comma is andThen, at 9962: no ", on a simulated SATA SSD" at ", and on a simulated SATA SSD, and with no AES, in a tall wall. Each result is the median of 3 moves." of "eMMC, in the part to read a file, ms less disko default with LUKS2: +38,182\u00a0Points, one pair, and on a simulated SATA SSD, and with no AES, in a tall wall. Each result is the median of 3 moves."
+internal/result/page.go:341: first is second, at 10095: does not build
+internal/result/page.go:341: second is first, at 10102: does not build
+internal/result/page.go:342: + is -, at 10150: does not build
+internal/result/page.go:342: + is -, at 10160: does not build
+internal/result/page.go:342: first is second, at 10182: no "4\u00a0runs" at "2\u00a0runs and of 2. It holds." of "eMMC, in the time to read a file: 891.0\u00a0ms with monados, 994.5 with fast. Medians of 2\u00a0runs and of 2. It holds."
+internal/result/page.go:343: first is second, at 10193: no " and of 2. " at " each. It holds." of "eMMC, in the time to read a file: 891.0\u00a0ms with monados, 994.5 with fast. Medians of 4\u00a0runs each. It holds."
+internal/result/page.go:343: second is first, at 10202: no " and of 2. " at " each. It holds." of "eMMC, in the time to read a file: 891.0\u00a0ms with monados, 994.5 with fast. Medians of 4\u00a0runs each. It holds."
+internal/result/page.go:344: + is -, at 10226: does not build
+internal/result/page.go:347: + is -, at 10254: does not build
+internal/result/page.go:347: + is -, at 10267: does not build
+internal/result/page.go:347: second is first, at 10282: no " and of 2. " at " and of 4. It holds." of "eMMC, in the time to read a file: 891.0\u00a0ms with monados, 994.5 with fast. Medians of 4\u00a0runs and of 4. It holds."
+internal/result/page.go:352: + is -, at 10374: does not build
+internal/result/page.go:352: One is Many, at 10381: no "One run." at "One runs." of "État, in the speed to read a file: 415\u00a0MiB/s with disko default with LUKS2, in a virtual machine, with 4 GiB of memory. One runs."
+internal/result/page.go:355: + is -, at 10418: does not build
+internal/result/page.go:355: noBreak is " ", at 10420: no "3\u00a0results" at "3 results each. It holds." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3 results each. It holds."
+internal/result/page.go:355: + is -, at 10428: does not build
+internal/result/page.go:355: Many is One, at 10435: no "3\u00a0results" at "3\u00a0result each. It holds." of "packets in the part to read a file: 0.003\u00a0packets with Fedora 43, 0.001 with disko default. Medians of 3\u00a0result each. It holds."
+internal/result/page.go:362: + is -, at 10617: does not build
+internal/result/page.go:362: Name is Said, at 10625: no " with `disko default with LUKS2`" at " with ``, 88 with Fedora 43, on a simulated SATA SSD. Means of 3\u00a0results each. It holds." of "in the time to read a file: 77\u00a0µs with ``, 88 with Fedora 43, on a simulated SATA SSD. Means of 3\u00a0results each. It holds."
+internal/result/page.go:362: + is -, at 10630: does not build
+internal/result/page.go:363: Said is Name, at 10654: no " with Fedora 43" at " with , 26.2 with . Medians of 10\u00a0runs each. It does not hold: 99%, and the rule asks 150%." of "in the part to read a file: 52.1\u00a0packets with , 26.2 with . Medians of 10\u00a0runs each. It does not hold: 99%, and the rule asks 150%."
+internal/result/page.go:364: Said is Name, at 10681: no "In the speed to read a file, the NixOS default less Fedora 43: " at "In the speed to read a file, NixOS default less Fedora 43: 0\u00a0per second, the mean of 2\u00a0pairs, each 0, in a virtual machine, with 4 GiB of memory." of "In the speed to read a file, NixOS default less Fedora 43: 0\u00a0per second, the mean of 2\u00a0pairs, each 0, in a virtual machine, with 4 GiB of memory."
+internal/result/page.go:366: Name is Said, at 10711: no " with ms" at " with , 10 with , on a simulated SATA SSD. No result with the NixOS default: it stopped. Nothing is compared." of "In the part to read a file: 5\u00a0packets with , 10 with , on a simulated SATA SSD. No result with the NixOS default: it stopped. Nothing is compared."
+internal/result/page.go:371: first is second, at 10802: does not build
+internal/result/page.go:372: first is second, at 10835: does not build
+internal/result/page.go:373: + is -, at 10868: does not build
+internal/result/page.go:373: first is second, at 10870: does not build
+internal/result/page.go:376: + is -, at 10896: does not build
+internal/result/page.go:376: first is second, at 10898: does not build
+internal/result/page.go:376: + is -, at 10904: does not build
+internal/result/page.go:376: + is -, at 10913: does not build
+internal/result/page.go:382: >= is >, at 11113: MISSED
+internal/result/page.go:382: >= is <=, at 11113: panics
+internal/result/page.go:382: 0 is oneMore, at 11116: MISSED
+internal/result/page.go:382: " " is noBreak, at 11155: MISSED
+internal/result/page.go:386: first is second, at 11181: does not build
+internal/result/page.go:388: first is second, at 11258: does not build
+internal/result/page.go:388: + is -, at 11266: does not build
+internal/result/page.go:50: reading.Groups read to its first item: no " One run of each" at " Only one run of R&D <new>, late, so nothing is claimed." of "In the time to read a file: 2\u00a0µs with Fedora 43, 2 with R&D <new>, late, on a simulated SATA SSD. Only one run of R&D <new>, late, so nothing is claimed."
+internal/result/page.go:50: reading.Groups read to its first two: no " One run of each" at " Only one run each of monados and disko default with LUKS2, so nothing is claimed." of "In the speed to read a file: 415\u00a0MiB/s with monados, 433 with disko default with LUKS2, 261 with ms, with no AES, in a tall wall. Only one run each of monados and disko default with LUKS2, so nothing is claimed."
+internal/result/page.go:50: reading.Groups read to all but its first: no " One run of each" at " Only one run each of disko default with LUKS2 and ms, so nothing is claimed." of "In the speed to read a file: 415\u00a0MiB/s with monados, 433 with disko default with LUKS2, 261 with ms, with no AES, in a tall wall. Only one run each of disko default with LUKS2 and ms, so nothing is claimed."
+internal/result/page.go:170: reading.Groups read to its first item: no number at "with 4 GiB of memory. No. Nothing is compared." of "In the speed to read a file: 0.3\u00a0MiB/s with the NixOS default, with 4 GiB of memory. No. Nothing is compared."
+internal/result/page.go:170: reading.Groups read to its first two: no number at "with 4 GiB of memory. No result with Fedora 43: it stopped. Nothing is compared." of "In the speed to read a file: 0.3\u00a0MiB/s with the NixOS default, with 4 GiB of memory. No result with Fedora 43: it stopped. Nothing is compared."
+internal/result/page.go:170: reading.Groups read to all but its first: panics
+internal/result/page.go:207: reading.Groups read to its first item: no " with Fedora 43" at " with R&D <new>, late, on a simulated SATA SSD. One run of each, so nothing is claimed." of "In the time to read a file: 2\u00a0µs with R&D <new>, late, on a simulated SATA SSD. One run of each, so nothing is claimed."
+internal/result/page.go:207: reading.Groups read to its first two: no " with monados" at " with disko default with LUKS2, 415 with monados, with no AES, in a tall wall. One run of each, so nothing is claimed." of "In the speed to read a file: 433\u00a0MiB/s with disko default with LUKS2, 415 with monados, with no AES, in a tall wall. One run of each, so nothing is claimed."
+internal/result/page.go:207: reading.Groups read to all but its first: no number at "in a virtual machine, in a virtual machine. One run of each, so nothing is claimed." of "eMMC, in the speed to read a file: 124,093\u00a0MiB/s with Fedora 43, in a virtual machine, in a virtual machine. One run of each, so nothing is claimed."
+internal/result/page.go:228: reading.Groups read to its first item: no ", and 5 of 10 runs, " at ", with no AES, in a tall wall. Nothing lies between." of "In the time to read a file with the NixOS default: 5 of 10 runs, each 0\u00a0hours, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:228: reading.Groups read to its first two: MISSED
+internal/result/page.go:228: reading.Groups read to all but its first: other ends at " to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between." of "In the time to read a file with the NixOS default: 5 of 10 runs, from 999 to 1,001\u00a0hours, with no AES, in a tall wall. Nothing lies between."
+internal/result/page.go:297: groups read to its first item: no ", " at ". Medians of 4\u00a0runs each. It holds." of "état, in the time to read a file: 5\u00a0s with disko default with LUKS2. Medians of 4\u00a0runs each. It holds."
+internal/result/page.go:297: groups read to its first two: no number at "with no AES, in a tall wall. One run of each, so nothing is claimed." of "In the speed to read a file: 415\u00a0MiB/s with monados, 433 with disko default with LUKS2, with no AES, in a tall wall. One run of each, so nothing is claimed."
+internal/result/page.go:297: groups read to all but its first: no "\u00a0Points" at " with monados, on a simulated SATA SSD, with no AES, in a tall wall. Means of 2\u00a0results each. It does not hold: 50%, and the rule asks 150%." of "in the part to read a file: 11.443 with monados, on a simulated SATA SSD, with no AES, in a tall wall. Means of 2\u00a0results each. It does not hold: 50%, and the rule asks 150%."
+internal/result/page.go:333: result.Conditions read to its first item: no ", on a simulated SATA SSD" at ". Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%." of "eMMC, in the speed to read a file: 37\u00a0MiB/s with Fedora 43, 27 with the disko default, with no AES, in a tall wall. Means of 10\u00a0runs each. It does not hold: 37%, and the rule asks 100%."
+internal/result/page.go:333: result.Conditions read to its first two: MISSED
+internal/result/page.go:333: result.Conditions read to all but its first: no ", on a simulated SATA SSD" at ". Means of 3\u00a0results each. It holds." of "in the time to read a file: 77\u00a0µs with `disko default with LUKS2`, 88 with Fedora 43. Means of 3\u00a0results each. It holds."
+internal/result/page.go:265: Outcomes and Answers too: MISSED
+internal/result/page.go:265: Outcomes and Pairs too: panics
+internal/result/page.go:265: Outcomes and Things too: panics
+internal/result/page.go:265: Outcomes and Trend too: MISSED
+internal/result/page.go:267: Pairs and Answers too: MISSED
+internal/result/page.go:267: Pairs and Outcomes too: MISSED
+internal/result/page.go:267: Pairs and Things too: panics
+internal/result/page.go:267: Pairs and Trend too: MISSED
+internal/result/page.go:319: Answers and Outcomes too: refused: 99 reads of 100 under: result: a kind that no sentence is written for: /kind has "outcomes": only things, outcomes and pairs have one: leave the sentence out: a yes or a no is a row of a table, and a trend has none yet at "" of ""
+internal/result/page.go:319: Answers and Pairs too: refused: 99 reads of 100 under: result: a kind that no sentence is written for: /kind has "pairs": only things, outcomes and pairs have one: leave the sentence out: a yes or a no is a row of a table, and a trend has none yet at "" of ""
+internal/result/page.go:319: Answers and Things too: refused: Large file, read: result: a kind that no sentence is written for: /kind has "things": only things, outcomes and pairs have one: leave the sentence out: a yes or a no is a row of a table, and a trend has none yet at "" of ""
+internal/result/page.go:319: Answers and Trend too: MISSED
+internal/result/page.go:319: Trend and Answers too: MISSED
+internal/result/page.go:319: Trend and Outcomes too: refused: 99 reads of 100 under: result: a kind that no sentence is written for: /kind has "outcomes": only things, outcomes and pairs have one: leave the sentence out: a yes or a no is a row of a table, and a trend has none yet at "" of ""
+internal/result/page.go:319: Trend and Pairs too: refused: 99 reads of 100 under: result: a kind that no sentence is written for: /kind has "pairs": only things, outcomes and pairs have one: leave the sentence out: a yes or a no is a row of a table, and a trend has none yet at "" of ""
+internal/result/page.go:319: Trend and Things too: refused: Large file, read: result: a kind that no sentence is written for: /kind has "things": only things, outcomes and pairs have one: leave the sentence out: a yes or a no is a row of a table, and a trend has none yet at "" of ""
+internal/result/trend.go:104: without "write true: a claim holds only where no value of one end re: does not build
+internal/result/trend.go:104: "write true: a claim holds only where no value of one end re with zz: MISSED

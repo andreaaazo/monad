@@ -10,6 +10,7 @@ import (
 	"encoding/binary"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"flag"
 	"fmt"
 	"math"
 	"math/rand/v2"
@@ -40,11 +41,13 @@ const (
 	bytesOfAResult = 96
 	randomResults  = 8000
 	startAgain     = "RESULTS_START"
+	titled         = "things with a title"
 )
 
-// AddRandomResults takes other results at each run. A run that fails says how to do them again. It
-// is said at the start too, since a fault that never ends stops the test with no word of its own.
-func addRandomResults(f *testing.F) {
+// AddRandomResults takes other results at each run, and gives how many. A run that fails says how
+// to do them again. It is said at the start too, since a fault that never ends stops the test with
+// no word of its own.
+func addRandomResults(f *testing.F) (added int) {
 	f.Helper()
 
 	start := rand.Uint64() //nolint:gosec // It names a run, and hides nothing.
@@ -60,6 +63,8 @@ func addRandomResults(f *testing.F) {
 
 	for seed := range uint64(randomResults) {
 		f.Add(randomBytes(start + seed))
+
+		added++
 	}
 
 	again := fmt.Sprintf("%s=%d go test -run '^%s$' ./results", startAgain, start, f.Name())
@@ -77,6 +82,8 @@ func addRandomResults(f *testing.F) {
 				"the result that failed to testdata/found.jsonl, which each run reads.", again)
 		}
 	})
+
+	return added
 }
 
 // FoundResults gives the results of testdata/found.jsonl: one line for each that a fault, real or
@@ -109,6 +116,22 @@ func foundResults(t *testing.T) map[string][]byte {
 	}
 
 	return found
+}
+
+// Called gives every name of the things of a result, and two that are of none.
+func called(whole members) []string {
+	names := []string{"it", "the other"}
+
+	things, _ := whole["things"].([]members) //nolint:errcheck,revive // Not every kind has them.
+	for _, thing := range things {
+		for _, member := range []string{"name", "name", "said", "short"} {
+			if name, is := thing[member].(string); is {
+				names = append(names, name, strings.ReplaceAll(name, " ", "\u00a0"))
+			}
+		}
+	}
+
+	return names
 }
 
 func newCounts() *counts {
@@ -175,6 +198,7 @@ func (from *choices) conditions() []any {
 		{"on a simulated SATA SSD", "SATA"},
 		{"with 4 GiB of memory", "4 GiB"},
 		{"with no AES, in a tall wall", "no AES"},
+		{"ms of the kernel clock", "kernel"},
 	}
 	some := make([]any, 0, len(all))
 
@@ -197,20 +221,19 @@ func (from *choices) conditions() []any {
 	return some
 }
 
+func (from *choices) each() members {
+	if from.rarely() {
+		return members{"one": "pass", "many": "passes"}
+	}
+
+	return members{"one": "run", "many": from.word("runs", "runs", "results")}
+}
+
 // Eighths gives two things whose means of three runs stand an eighth of the first apart: their
 // share ends at a half, which levels that never end give only with a decimal.
 func (from *choices) eighths(named []members) {
-	eighth, digits := 3+from.below(40), from.below(3)
-
-	for index, sum := range []int{8 * eighth, []int{7, 9}[from.below(2)] * eighth} {
-		runs := make([]any, 0, 3)
-		for more := range 3 {
-			runs = append(runs, numberOf(float64((sum+more)/3)*math.Pow10(-digits), digits))
-		}
-
-		delete(named[index], "missing")
-		named[index]["runs"] = runs
-	}
+	eighth := 3 + from.below(40)
+	from.sums(named, 8*eighth, []int{7, 9}[from.below(2)]*eighth)
 }
 
 func (from *choices) factor() float64 {
@@ -239,8 +262,59 @@ func (from *choices) level() float64 {
 	)
 }
 
+// Means gives, now and then, two means that no few decimals write as they are.
+func (from *choices) means(whole members, named []members) {
+	switch from.below(16) {
+	case 13, 14:
+		whole["statistic"] = "mean"
+		from.eighths(named)
+	case 15:
+		whole["statistic"] = "mean"
+		whole["rule"] = []members{
+			{"apart": true, "percent": numberOf(10, 0)},
+			{"apart": true, "percent": numberOf(10, 0), "least": numberOf(0.01, 2)},
+		}[from.below(2)]
+		from.thirds(named)
+	default:
+	}
+}
+
+// Measured gives what a kind that is measured says of its unit, and its values.
+func (from *choices) measured(whole members, kind, unit string) {
+	whole["unit"] = unit
+	whole["phrase"] = from.starts(unit) + " the " + from.noun(unit) + " to read a file"
+	whole["each"] = from.each()
+
+	if from.rarely() {
+		whole["basis"] = "the median of 3 moves"
+	}
+
+	if from.below(8) == 7 {
+		whole["digits"] = from.below(5)
+	}
+
+	switch kind {
+	case "outcomes":
+		from.outcomes(whole)
+	case "pairs":
+		from.moves(whole)
+	case "trend":
+		from.trend(whole)
+	case titled:
+		from.titled(whole, unit)
+	default:
+		from.things(whole, unit)
+	}
+
+	if from.below(8) == 7 && kind != titled {
+		whole["title"] = from.title(whole, unit)
+	}
+
+	from.spoil(whole)
+}
+
 func (from *choices) moves(whole members) {
-	size, digits, count := from.level(), from.below(4), 1+from.below(5)
+	size, digits, count := from.level(), from.below(4), []int{1, 2, 3, 4, 5, 12}[from.below(6)]
 	named := from.names(2)
 	named[0]["runs"] = from.runs(size, digits, count, awayMost)
 	if from.rarely() {
@@ -260,7 +334,7 @@ func (from *choices) names(count int) []members {
 		{"fast", "", ""},
 		{"disko default with LUKS2", "", "LUKS2"},
 		{"Fedora 43", "", "Fedora"},
-		{"R&D <new>, late", "", ""},
+		{"R&D <new>, Inc.", "", ""},
 		{"ms", "", ""},
 	}
 	start, step := from.below(len(all)), 1+2*from.below(len(all)/2)
@@ -338,6 +412,28 @@ func (from *choices) outcomes(whole members) {
 	whole["thing"] = thing
 }
 
+// Pair gives the two words of a title: half the time a pair that goes with the unit, else any, in
+// either order.
+func (from *choices) pair(unit string) string {
+	if from.below(2) == 1 {
+		return fmt.Sprintf("[%s|%s]", from.opposites()...)
+	}
+
+	pairs := []string{"more|less", "more|fewer", "higher|lower", "larger|smaller", "grew|shrank"}
+
+	switch {
+	case from.below(2) == 1:
+	case lasts(unit):
+		pairs = []string{"longer|shorter", "later|sooner", "later|at once", "slower|faster"}
+	case runs(unit):
+		pairs = []string{"faster|slower"}
+	default:
+		pairs = []string{"better|worse", "worse|better"}
+	}
+
+	return "[" + from.word(pairs...) + "]"
+}
+
 func (from *choices) rarely() bool {
 	return from.below(16) == 15
 }
@@ -355,44 +451,19 @@ func (from *choices) result() members {
 
 	kind := from.word(
 		"things", "things", "things", "things", "things", "things", "outcomes", "pairs", "trend",
-		"trend", "answers",
+		"trend", "answers", titled, titled,
 	)
 	whole["kind"] = kind
 
+	if kind == titled {
+		whole["kind"] = "things"
+	}
+
 	if kind == "answers" {
 		from.answers(whole)
-
-		return whole
+	} else {
+		from.measured(whole, kind, from.unit())
 	}
-
-	unit := from.unit()
-	whole["unit"], whole["phrase"] = unit, "in the "+from.noun(unit)+" to read a file"
-	whole["each"] = members{"one": "run", "many": from.word("runs", "runs", "runs", "results")}
-
-	if from.rarely() {
-		whole["basis"] = "the median of 3 moves"
-	}
-
-	if from.below(8) == 7 {
-		whole["digits"] = from.below(5)
-	}
-
-	switch kind {
-	case "outcomes":
-		from.outcomes(whole)
-	case "pairs":
-		from.moves(whole)
-	case "trend":
-		from.trend(whole)
-	default:
-		from.things(whole, unit)
-	}
-
-	if from.below(8) == 7 {
-		whole["title"] = from.title()
-	}
-
-	from.spoil(whole)
 
 	return whole
 }
@@ -403,12 +474,12 @@ func (from *choices) rule(first float64) (rule members, share float64) {
 	rule = members{"apart": from.below(4) != 3}
 
 	if from.below(4) != 3 {
-		share = from.size(10, 10, 5, 2.3, 12.5, 100, 150, 0.25)
-		rule["percent"] = numberOf(share, 2)
+		share = from.size(10, 10, 5, 2.3, 12.345, 100, 150, 0.25)
+		rule["percent"] = numberOf(share, 3)
 	}
 
 	if from.below(4) == 3 {
-		rule["least"] = numberOf(from.size(5, 0.5, 0.05, 0.005, 1, first/10, first/20), 4)
+		rule["least"] = numberOf(from.size(5, 0.5, 0.05, 0.005, 1, first/10, first/20), 5)
 	}
 
 	return rule, share
@@ -444,6 +515,38 @@ func (from *choices) spoil(whole members) {
 	}
 }
 
+// Starts gives the first words of a phrase, now and then a name, or a unit, whose letters stay.
+func (from *choices) starts(unit string) string {
+	return from.word(
+		"in",
+		"in",
+		"in",
+		"eMMC, in",
+		"macOS, in",
+		"état, in",
+		"in eMMC, in",
+		"on eMMC, in",
+		unit+", in",
+		unit+"wise, in",
+		"min, in",
+		"minute, in",
+	)
+}
+
+func (from *choices) sums(named []members, sums ...int) {
+	digits := from.below(3)
+
+	for index, sum := range sums {
+		runs := make([]any, 0, 3)
+		for more := range 3 {
+			runs = append(runs, numberOf(float64((sum+more)/3)*math.Pow10(-digits), digits))
+		}
+
+		delete(named[index], "missing")
+		named[index]["runs"] = runs
+	}
+}
+
 func (from *choices) thing(one [3]string) members {
 	thing := members{"name": one[0]}
 
@@ -462,7 +565,7 @@ func (from *choices) thing(one [3]string) members {
 
 func (from *choices) things(whole members, unit string) {
 	named := from.names([]int{2, 2, 2, 2, 3, 3, 1}[from.below(7)])
-	first, digits, count := from.level(), from.below(6), []int{3, 3, 3, 2, 4, 1, 10}[from.below(7)]
+	first, digits, count := from.level(), from.below(6), []int{3, 3, 3, 2, 4, 1, 12}[from.below(7)]
 	size := first
 	rule, share := from.rule(first)
 
@@ -473,7 +576,7 @@ func (from *choices) things(whole members, unit string) {
 		}
 
 		if from.rarely() {
-			thing["missing"] = "it stopped"
+			thing["missing"] = from.word("it stopped", "the disk was full")
 		} else {
 			thing["runs"] = from.runs(size, digits, many, awayMost)
 		}
@@ -484,9 +587,8 @@ func (from *choices) things(whole members, unit string) {
 	whole["statistic"] = from.word("median", "median", "mean")
 	whole["rule"], whole["things"] = rule, named
 
-	if from.below(8) == 7 && len(named) > 1 {
-		whole["statistic"] = "mean"
-		from.eighths(named)
+	if len(named) > 1 {
+		from.means(whole, named)
 	}
 
 	if from.below(4) != 0 {
@@ -494,20 +596,77 @@ func (from *choices) things(whole members, unit string) {
 	}
 }
 
-// Title chooses between two words, now and then twice, or beside a word that compares.
-func (from *choices) title() members {
-	pair := from.opposites()
-	holds := fmt.Sprintf("this one is [%s|%s]", pair...)
+// Thirds gives two means exactly ten per cent apart, which no decimals write as far apart: 66.7 and
+// 73.3.
+func (from *choices) thirds(named []members) {
+	times := 1 + 3*from.below(4)
+	from.sums(named, 200*times, 220*times)
+}
+
+// Title chooses between two words, now and then twice, or beside a word that compares. It names
+// things of the result, by any of their names, before the two words and after them.
+func (from *choices) title(whole members, unit string) members {
+	names := called(whole)
+	pair, holds := from.pair(unit), from.word(names...)+" takes "
+
+	switch from.below(8) {
+	case 0, 1, 2:
+		holds += pair
+	case 3:
+		holds = from.word(
+			"Than ",
+			"Than\u00a0",
+			"Next to ",
+			"With ",
+		) + from.word(
+			names...,
+		) + ", " + holds + pair
+	case 4:
+		holds = pair + " with " + from.word(names...)
+	default:
+		holds += pair + " " + from.noun(unit) +
+			from.word(" than ", " than\u00a0", " next to ", " and not ") + from.word(names...)
+	}
+
+	title := members{"holds": holds, "unclear": "they stand together"}
 
 	switch from.below(16) {
+	case 13:
+		delete(title, from.word("holds", "unclear"))
 	case 14:
-		holds += " and " + from.word("[more|less]", from.typed())
+		title["holds"] = holds + " and " + from.word("[more|less]", from.typed())
 	case 15:
 		return members{"unclear": "the " + from.typed() + " of two"}
 	default:
 	}
 
-	return members{"holds": holds, "unclear": "they stand together"}
+	return title
+}
+
+// Titled gives two or three things, of which the second may mix with the first and leave the third
+// to lead. So each pair of words meets each unit, a rise and a fall, and the names of every thing.
+func (from *choices) titled(whole members, unit string) {
+	named, size := from.names(2+from.below(2)), from.size(38, 395.1, 10.4)
+
+	if from.below(4) == 3 {
+		first := from.below(2)
+		named[first] = members{"name": "disko default"}
+		named[1-first] = members{"name": "disko default with LUKS2"}
+	}
+
+	for index, thing := range named {
+		thing["runs"] = from.runs(size, 1, 3, 1+index%2*8)
+		size *= from.size(0.95, 0.5, 0.31, 1.05, 2, 3)
+	}
+
+	if last := named[len(named)-1]; len(named) > 2 && from.below(8) == 7 {
+		delete(last, "runs")
+		last["missing"] = "it stopped"
+	}
+
+	whole["statistic"], whole["rule"] = "median", members{"apart": true}
+	whole["things"] = named
+	whole["title"] = from.title(whole, unit)
 }
 
 // Trend gives one to four series, each a walk from its first values to its last, with some missing.
@@ -581,7 +740,7 @@ func (from *choices) unit() string {
 		"%",
 		"%",
 		"packets",
-		"pieces",
+		"in.",
 		"Points",
 	)
 }
@@ -656,13 +815,18 @@ func (tally *counts) add(name string) {
 	tally.held[name]++
 }
 
-// Check wants the random results to reach each of some names. A run of one seed alone reaches few.
-func (tally *counts) check(f *testing.F, names ...string) {
+// Check wants all the random results that were added to be tried, and each of some names to be
+// reached: a run of one seed alone, or one that looks for others, reaches few.
+func (tally *counts) check(f *testing.F, added int, names ...string) {
 	f.Helper()
 	f.Log(tally.held)
 
-	if tally.held[allTried] < randomResults {
+	if isPart("test.run", "/") || isPart("test.skip", "/") || isPart("test.fuzz", "") {
 		return
+	}
+
+	if tried := tally.held[allTried]; tried < added {
+		f.Errorf("%d results of %d were tried", tried, added)
 	}
 
 	for _, name := range names {
@@ -670,6 +834,13 @@ func (tally *counts) check(f *testing.F, names ...string) {
 			f.Errorf("no random result is %q", name)
 		}
 	}
+}
+
+// IsPart says whether a flag was given to the test, with a mark in it.
+func isPart(name, mark string) bool {
+	given := flag.Lookup(name).Value.String()
+
+	return given != "" && strings.Contains(given, mark)
 }
 
 // Lasts says whether a unit is of a time, and runs whether it is of a rate, as a person knows it:
