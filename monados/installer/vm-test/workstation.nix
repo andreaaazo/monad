@@ -15,7 +15,7 @@ let
     role.workstation = {
       disks.main = {
         device = "/dev/disk/by-id/virtio-main";
-        type = "hdd";
+        type = "ssd";
       };
       user = "tester";
     };

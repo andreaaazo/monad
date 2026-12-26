@@ -302,7 +302,7 @@ func TestInstallSaysThatTheSystemIsThereWhenAKeyIsNotEnrolled(t *testing.T) {
 
 func (tried *attempt) addOldDisk(links string) {
 	tried.fake.answers["lsblk"] = strings.TrimSuffix(tried.fake.answers["lsblk"], "]}") + `,
-		{"name": "sda", "type": "disk", "rota": true, "size": 2199023255552,
+		{"name": "sda", "type": "disk", "tran": "virtio", "size": 2199023255552,
 			"model": "Large", "children": [
 				{"name": "sda1", "type": "part", "partn": 1, "partlabel": "disk-main-ESP"},
 				{"name": "sda2", "type": "part", "partn": 2, "partlabel": "Windows"},

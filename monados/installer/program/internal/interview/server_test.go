@@ -96,13 +96,77 @@ func TestCompleteLetsTheOwnerChooseBetweenSpeedAndRoom(t *testing.T) {
 	}
 }
 
+func TestCompleteAsksWhichDisksOfAServerSpin(t *testing.T) {
+	t.Parallel()
+
+	disks := threeKinds()
+	disks[1].Type, disks[2].Type = "", ""
+	human := &person{answers: map[string]any{
+		serverDisks: []any{[]int{0, 1, 2}, "hard disk", "SSD", "Fast"}, "Disk": true,
+	}}
+	plan, isLayout := askServer(t, human, disks, nil).(*layout.Layout)
+	if !isLayout {
+		t.Fatalf("Complete() gave no layout, after %q", human.asked)
+	}
+	found := make([]string, 0, len(plan.Disks))
+	for _, held := range plan.Disks {
+		found = append(found, held.Type)
+	}
+	if !slices.Equal(found, []string{"nvme", "hdd", "ssd"}) {
+		t.Errorf("Complete() wrote the kinds %q", found)
+	}
+}
+
 func TestCompleteKeepsTheDisksOfAServer(t *testing.T) {
 	t.Parallel()
 
 	current := map[string]any{"alone": true}
 	human := &person{}
-	if kept := askServer(t, human, nil, current); !reflect.DeepEqual(kept, current) {
+	if kept := askServer(t, human, serverDisksHere(), current); !reflect.DeepEqual(kept, current) {
 		t.Errorf("Complete() = %v, want %v", kept, current)
+	}
+}
+
+func TestCompleteNamesAtOnceAllThatAServerLacks(t *testing.T) {
+	t.Parallel()
+
+	const (
+		stopped   = "role: this machine cannot be a server yet. It needs:"
+		processor = "\n- an Intel or AMD processor with 2 threads or more: this one is "
+	)
+	here := serverDisksHere()
+	for want, change := range map[string]func(facts *machine.Facts){
+		processor + `VIA Nano, with 1
+- 4 GB of memory or more: Linux finds 2.7 GB, without what the graphics keep
+- a disk of 40 GB or more: there is none` + leftOutWords + `
+Disks not seen: this USB stick has no driver for PCI card 1000:0097, 8086:9a0b
+- a network card for a cable: this USB stick has no driver for PCI card 8086:15f3`: func(
+			facts *machine.Facts,
+		) {
+			facts.Processor = machine.Processor{Maker: "CentaurHauls", Name: "VIA Nano", Threads: 1}
+			facts.Memory, facts.Wired, facts.Disks = 5<<29, 0, here[3:]
+			facts.DiskCards = []string{"1000:0097", "8086:9a0b"}
+			facts.WiredCards = []string{"8086:15f3"}
+		},
+		processor + "VIA Nano, with 8": func(facts *machine.Facts) {
+			facts.Processor = machine.Processor{Maker: "CentaurHauls", Name: "VIA Nano", Threads: 8}
+		},
+		processor + "Intel N, with 1": func(facts *machine.Facts) {
+			facts.Processor = machine.Processor{Maker: "GenuineIntel", Name: "Intel N", Threads: 1}
+		},
+		"\n- a network card for a cable: there is none": func(facts *machine.Facts) {
+			facts.Wired = 0
+		},
+	} {
+		for _, current := range []any{nil, map[string]any{"alone": true}} {
+			facts := ready(here)
+			change(facts)
+			_, askErr := New(&person{}, facts, "27.05", nil, Others{}).
+				Complete(t.Context(), server(), hosted(current))
+			if !errors.Is(askErr, errLacks) || askErr.Error() != stopped+want {
+				t.Errorf("Complete() = %v, want %s%s", askErr, stopped, want)
+			}
+		}
 	}
 }
 
@@ -116,13 +180,14 @@ func TestCompleteStopsWithoutTheDisksOfAServer(t *testing.T) {
 		told  string
 		disks []machine.Disk
 	}{
-		"no disk is large enough": {
-			disks: here[3:], human: &person{}, want: errNoDisk,
-			told: "role: disks: there is no other disk to install on" + leftOutWords,
-		},
 		"none is chosen": {
 			disks: here, human: &person{}, want: errAsked,
 			told: "role: disks: nothing should be asked",
+		},
+		"no kind is given": {
+			disks: []machine.Disk{{Links: []string{bulkLink}, Size: here[0].Size}}, want: errAsked,
+			human: &person{answers: map[string]any{serverDisks: []any{[]int{0}, 0}}},
+			told:  "role: disks: nothing should be asked",
 		},
 		"no way is chosen": {
 			disks: threeKinds(), want: errAsked,
@@ -134,7 +199,7 @@ func TestCompleteStopsWithoutTheDisksOfAServer(t *testing.T) {
 			want: errAsked, told: "role: disks: nothing should be asked",
 		},
 	} {
-		_, askErr := New(trial.human, &machine.Facts{Disks: trial.disks}, "27.05", nil, Others{}).
+		_, askErr := New(trial.human, ready(trial.disks), "27.05", nil, Others{}).
 			Complete(t.Context(), server(), hosted(nil))
 		if !errors.Is(askErr, trial.want) || !strings.HasPrefix(askErr.Error(), trial.told) {
 			t.Errorf("%s: Complete() = %v, want %s", name, askErr, trial.told)
@@ -145,9 +210,8 @@ func TestCompleteStopsWithoutTheDisksOfAServer(t *testing.T) {
 func askServer(t *testing.T, human *person, disks []machine.Disk, current any) any {
 	t.Helper()
 
-	facts := &machine.Facts{Disks: disks, Unnamed: []machine.Disk{
-		{Links: []string{"/dev/sda"}, Model: "Twin", Type: "ssd"},
-	}}
+	facts := ready(disks)
+	facts.Unnamed = []machine.Disk{{Links: []string{"/dev/sda"}, Model: "Twin", Type: "ssd"}}
 	complete, askErr := New(human, facts, "27.05", nil, Others{}).
 		Complete(t.Context(), server(), hosted(current))
 	if askErr != nil {
@@ -155,6 +219,13 @@ func askServer(t *testing.T, human *person, disks []machine.Disk, current any) a
 	}
 
 	return inside(t, inside(t, complete, "role"), "server")["disks"]
+}
+
+func ready(disks []machine.Disk) *machine.Facts {
+	return &machine.Facts{
+		Disks: disks, Memory: 5<<29 + 1, Wired: 1,
+		Processor: machine.Processor{Maker: "AuthenticAMD", Name: "AMD Ryzen", Threads: 2},
+	}
 }
 
 func showed(t *testing.T, human *person, layouts ...[]string) {

@@ -9,7 +9,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io/fs"
 	"maps"
 	"reflect"
 	"slices"
@@ -19,21 +18,21 @@ import (
 )
 
 const listing = `{"blockdevices": [
-	{"name": "nvme0n1", "type": "disk", "tran": "nvme", "rota": false, "size": 1099511627776,
+	{"name": "nvme0n1", "type": "disk", "tran": "nvme", "size": 1099511627776,
 	 "model": "Fast ", "mountpoints": [null], "partn": null, "partlabel": null, "children": [
 		{"name": "nvme0n1p1", "type": "part", "partn": 1, "partlabel": "disk-main-ESP"},
 		{"name": "nvme0n1p2", "type": "part", "partn": 2, "partlabel": null}]},
-	{"name": "sda", "type": "disk", "tran": "sata", "rota": true, "size": 2199023255552,
+	{"name": "sda", "type": "disk", "tran": "sata", "size": 2199023255552,
 	 "model": "Slow", "mountpoints": [null]},
-	{"name": "sdb", "type": "disk", "tran": "usb", "rota": false, "size": 8589934592,
+	{"name": "sdb", "type": "disk", "tran": "usb", "size": 8589934592,
 	 "model": "Stick", "mountpoints": [null],
 	 "children": [{"name": "sdb1", "type": "part", "partn": 7, "partlabel": "stick",
 		"mountpoints": ["/iso"]}]},
-	{"name": "sdc", "type": "disk", "tran": "usb", "rota": false, "size": 0,
+	{"name": "sdc", "type": "disk", "tran": "usb", "size": 0,
 	 "model": "Reader", "mountpoints": [null]},
-	{"name": "sr0", "type": "rom", "tran": "sata", "rota": true, "size": 1024,
+	{"name": "sr0", "type": "rom", "tran": "sata", "size": 1024,
 	 "model": "DVD", "mountpoints": [null]},
-	{"name": "zram0", "type": "disk", "tran": null, "rota": false, "size": 1073741823,
+	{"name": "zram0", "type": "disk", "tran": null, "size": 1073741823,
 	 "model": null, "mountpoints": ["[SWAP]"]}
 ]}`
 
@@ -61,7 +60,7 @@ func (machine programs) Read(
 	}
 	run := name + " " + strings.Join(arguments, " ")
 	if run == "lsblk --json --bytes --tree"+
-		" --output NAME,TYPE,TRAN,ROTA,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL" {
+		" --output NAME,TYPE,TRAN,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL" {
 		return []byte(machine.listing), nil
 	}
 
@@ -120,6 +119,32 @@ func TestReadKnowsADiskByWhatItHolds(t *testing.T) {
 	}
 }
 
+func TestReadIsSureOnlyOfADiskThatAnswersForItself(t *testing.T) {
+	t.Parallel()
+
+	const solid, spinning = "\x00\xb1\x00\x3c\x00\x01", "\x00\xb1\x00\x3c\x15\x18"
+	for transport, trials := range map[string]map[string]string{
+		`"nvme"`:   {"": "nvme/"},
+		`"virtio"`: {"": "ssd/", spinning: "ssd/hdd"},
+		`"mmc"`:    {"": "ssd/"},
+		`"sata"`: {
+			solid: "ssd/ssd", spinning: "hdd/hdd", "": "/", solid[:5]: "/",
+			"\x00\xb1\x00\x3c\x00\x00": "/", "\x00\xb1\x00\x3c\xff\xff": "/",
+			"\x00\xb1\x00\x3c\x04\x00": "/", "\x00\xb1\x00\x3c\x04\x01": "hdd/hdd",
+		},
+		`"ata"`: {spinning: "hdd/hdd"},
+		`"usb"`: {solid: "/ssd", spinning: "/hdd", "": "/"},
+		`"sas"`: {solid: "/ssd"},
+		"null":  {spinning: "/hdd"},
+	} {
+		for page, want := range trials {
+			if disk := behind(t, transport, page); disk.Type+"/"+disk.Claim != want {
+				t.Errorf("by %s with %q, Read() = %+v, want %q", transport, page, disk, want)
+			}
+		}
+	}
+}
+
 func TestReadTellsTheBrandAndThePlaceOfADisk(t *testing.T) {
 	t.Parallel()
 
@@ -140,16 +165,17 @@ func TestReadTellsTheBrandAndThePlaceOfADisk(t *testing.T) {
 			listing: `{"blockdevices": [{"name": "sda", "type": "disk", "size": 1999999999999,
 				"vendor": "SanDisk ", "model": "Ultra "}]}`,
 		}).Disks[0].String()
-		if want = "SanDisk Ultra, 1.9 TB, SSD" + want; found != want {
+		if want = "SanDisk Ultra, 1.9 TB, SSD or hard disk" + want; found != want {
 			t.Errorf("of a disk at %s, String() = %q, want %q", place, found, want)
 		}
 	}
 
+	const size = ", 999 GB, SSD or hard disk"
 	for written, want := range map[string]string{
-		`"vendor": "ATA     ", "model": "WDC WD40"`:  "WDC WD40, 999 GB, SSD",
-		`"vendor": "QEMU    ", "model": "QEMU DISK"`: "QEMU DISK, 999 GB, SSD",
-		`"vendor": "0x1af4", "model": null`:          "disk without a model, 999 GB, SSD",
-		`"vendor": null, "model": "Fast "`:           "Fast, 999 GB, SSD",
+		`"vendor": "ATA     ", "model": "WDC WD40"`:  "WDC WD40" + size,
+		`"vendor": "QEMU    ", "model": "QEMU DISK"`: "QEMU DISK" + size,
+		`"vendor": "0x1af4", "model": null`:          "disk without a model" + size,
+		`"vendor": null, "model": "Fast "`:           "Fast" + size,
 	} {
 		found := look(t, programs{
 			links: map[string]string{"sda": properties("A1", "ata-A1")},
@@ -298,6 +324,26 @@ func TestReadFailsOnAListItCannotRead(t *testing.T) {
 	}
 }
 
+func behind(t *testing.T, transport, page string) *Disk {
+	t.Helper()
+
+	system := files(nil)
+	delete(system, "sys/block/sda/device/vpd_pgb1")
+	if page != "" {
+		system["sys/block/sda/device/vpd_pgb1"] = &fstest.MapFile{Data: []byte(page)}
+	}
+	facts, readErr := Read(t.Context(), programs{
+		links: map[string]string{"sda": properties("A1", "ata-A1")},
+		listing: `{"blockdevices": [{"name": "sda", "type": "disk", "size": 1073741824,
+			"tran": ` + transport + `}]}`,
+	}, system)
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+
+	return &facts.Disks[0]
+}
+
 func bases(disks []Disk) []string {
 	if len(disks) == 0 {
 		return nil
@@ -358,8 +404,13 @@ func desktop() programs {
 	}
 }
 
-func files(supplies map[string]string) fs.FS {
-	system := make(fstest.MapFS)
+func files(supplies map[string]string) fstest.MapFS {
+	system := fstest.MapFS{
+		"proc/cpuinfo": &fstest.MapFile{},
+		"proc/meminfo": &fstest.MapFile{Data: []byte("MemTotal: 1 kB\n")},
+
+		"sys/block/sda/device/vpd_pgb1": &fstest.MapFile{Data: []byte("\x00\xb1\x00\x3c\x1c\x20")},
+	}
 	for name, content := range supplies {
 		system["sys/class/power_supply/"+name] = &fstest.MapFile{Data: []byte(content)}
 	}

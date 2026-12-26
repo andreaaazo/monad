@@ -208,7 +208,7 @@ func TestInstallNamesEveryDiskThatItErases(t *testing.T) {
 Everything on these disks will be lost:
   Fast, 1.0 TB, NVMe SSD, holds partitions
     /dev/disk/by-id/nvme-Fast_1
-  Large, 2.1 TB, hard disk, SATA port 2 of controller 00:17.0, holds partitions of a monadOS
+  Large, 2.1 TB, SSD, SATA port 2 of controller 00:17.0, holds partitions of a monadOS
     /dev/disk/by-id/scsi-2
 Type erase to go on, anything else to stop: `
 	if tried.failure != nil || !slices.Contains(tried.human.said, asked) {

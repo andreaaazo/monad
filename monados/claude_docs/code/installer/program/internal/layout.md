@@ -56,6 +56,5 @@ in plain words what that keeps and what it loses (ADR 0130, 0136, 0138). No inst
 ## Open points
 
 - The words do not say how long the format takes.
-- Nothing checks yet the disks of a written `host.nix`, nor the kind of a disk behind USB or a
-  RAID card, which `lsblk` cannot tell.
+- Nothing checks yet the disks of a written `host.nix`.
 - `replace` of a lone fast disk by one a few MiB smaller is refused.

@@ -1136,13 +1136,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 	folder := t.TempDir()
 	target := filepath.Join(folder, "mnt")
 	paths := Paths{
-		System: fstest.MapFS{
-			"proc/self/mountinfo": &fstest.MapFile{Data: []byte(
-				"22 1 0:21 / " + target + " rw - btrfs /dev/mapper/main rw\n" +
-					"23 22 0:21 /@persist " + filepath.Join(target, "persist") +
-					" rw - btrfs /dev/mapper/main rw\n",
-			)},
-		},
+		System:  mounted(target),
 		Log:     filepath.Join(folder, "installer.log"),
 		Target:  target,
 		Working: filepath.Join(folder, "monad"),
@@ -1192,6 +1186,21 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 			" --name=/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Fast_1" +
 			" /dev/disk/by-id/nvme-Fast_1_1\nID_SERIAL_SHORT=1\n",
 	}}, &person{word: eraseWord}, paths
+}
+
+func mounted(target string) fstest.MapFS {
+	system := make(fstest.MapFS)
+	for name, content := range map[string]string{
+		"proc/cpuinfo": "processor : 0\n",
+		"proc/meminfo": "MemTotal: 1 kB\n",
+		"proc/self/mountinfo": "22 1 0:21 / " + target + " rw - btrfs /dev/mapper/main rw\n" +
+			"23 22 0:21 /@persist " + filepath.Join(target, "persist") +
+			" rw - btrfs /dev/mapper/main rw\n",
+	} {
+		system[name] = &fstest.MapFile{Data: []byte(content)}
+	}
+
+	return system
 }
 
 func withADisk() *schema.Field {

@@ -32,15 +32,16 @@ const (
 	megabyte  = 1_000_000
 	mmcPrefix = "mmc-"
 	nvme      = "nvme"
-	ssd       = "ssd"
 	tenths    = 10
 	terabyte  = 1_000_000_000_000
 	wholeDisk = "disk"
 )
 
 // Disk is a disk of the machine. Its links are the names that no other disk here has,
-// or the one of the kernel, which a restart can change, when it has none.
+// or the one of the kernel, which a restart can change, when it has none. Its claim is the
+// type it states, which an adapter or a card in front of it can state in its place.
 type Disk struct {
+	Claim   string
 	Model   string
 	Place   string
 	Type    string
@@ -51,12 +52,18 @@ type Disk struct {
 	Serial  bool
 }
 
-// Facts is what the installer knows of the machine: the disks it can install on, and
-// those it cannot because no name is theirs alone.
+// Facts is what the installer knows of the machine: the disks it can install on, those it
+// cannot because no name is theirs alone, the PCI ids of the cards that Linux has no driver
+// for, the bytes of memory it finds and the network cards for a cable that it drives.
 type Facts struct {
-	Disks   []Disk
-	Unnamed []Disk
-	Battery bool
+	Processor  Processor
+	Disks      []Disk
+	Unnamed    []Disk
+	DiskCards  []string
+	WiredCards []string
+	Memory     uint64
+	Wired      int
+	Battery    bool
 }
 
 // Reader runs a program and returns what it prints.
@@ -74,7 +81,6 @@ type device struct {
 	Children    []*device `json:"children"`
 	Mountpoints []*string `json:"mountpoints"`
 	Size        uint64    `json:"size"`
-	Rotational  bool      `json:"rota"`
 }
 
 type identity struct {
@@ -91,7 +97,10 @@ func Read(ctx context.Context, programs Reader, root fs.FS) (*Facts, error) {
 	}
 
 	facts := &Facts{Battery: battery}
-	if disksErr := readDisks(ctx, programs, facts); disksErr != nil {
+	if partsErr := facts.readParts(root); partsErr != nil {
+		return nil, partsErr //nolint:wrapcheck // The part that failed is already named.
+	}
+	if disksErr := readDisks(ctx, programs, root, facts); disksErr != nil {
 		return nil, fmt.Errorf("look for the disks: %w", disksErr)
 	}
 
@@ -107,18 +116,6 @@ func Amount(size uint64) string {
 		return fmt.Sprintf("%d GB", size/gigabyte)
 	default:
 		return fmt.Sprintf("%d MB", size/megabyte)
-	}
-}
-
-// Kind writes the type of a disk as a shop does.
-func Kind(diskType string) string {
-	switch diskType {
-	case nvme:
-		return "NVMe SSD"
-	case ssd:
-		return "SSD"
-	default:
-		return "hard disk"
 	}
 }
 
@@ -162,20 +159,22 @@ func (disk Disk) String() string {
 	return told + ", " + disk.Place
 }
 
-func (facts *Facts) add(candidate *device, identities map[string]identity) {
+func (facts *Facts) add(root fs.FS, candidate *device, identities map[string]identity) {
 	links := ownLinks(candidate.Name, identities)
 	isNamed := len(links) > 0
 	if !isNamed {
 		links = []string{devices + candidate.Name}
 	}
+	claim := claimOf(root, candidate.Name)
 	disk := Disk{
+		Claim:  claim,
 		Links:  links,
 		Model:  modelOf(candidate),
 		Parted: len(candidate.Children) > 0,
 		Place:  identities[candidate.Name].place,
 		Serial: tellsSerial(links[0], identities[candidate.Name].serial),
 		Size:   candidate.Size,
-		Type:   kindOf(candidate),
+		Type:   kindOf(candidate, claim),
 	}
 	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
 
@@ -277,17 +276,6 @@ func isTarget(candidate *device) bool {
 	return candidate.Type == wholeDisk && candidate.Size >= gibibyte && !isMedium(candidate)
 }
 
-func kindOf(candidate *device) string {
-	switch {
-	case candidate.Transport != nil && *candidate.Transport == nvme:
-		return nvme
-	case candidate.Rotational:
-		return "hdd"
-	default:
-		return ssd
-	}
-}
-
 func modelOf(candidate *device) string {
 	if candidate.Model == nil {
 		return "disk without a model"
@@ -355,10 +343,10 @@ func rank(link string) int {
 	return position
 }
 
-func readDisks(ctx context.Context, programs Reader, facts *Facts) error {
+func readDisks(ctx context.Context, programs Reader, root fs.FS, facts *Facts) error {
 	printed, runErr := programs.Read(
 		ctx, "", "lsblk", "--json", "--bytes", "--tree",
-		"--output", "NAME,TYPE,TRAN,ROTA,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL",
+		"--output", "NAME,TYPE,TRAN,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL",
 	)
 	if runErr != nil {
 		return fmt.Errorf("list the disks: %w", runErr)
@@ -377,7 +365,7 @@ func readDisks(ctx context.Context, programs Reader, facts *Facts) error {
 	}
 
 	for _, candidate := range listed.Devices {
-		facts.add(candidate, identities)
+		facts.add(root, candidate, identities)
 	}
 
 	return nil

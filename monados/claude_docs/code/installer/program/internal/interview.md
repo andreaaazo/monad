@@ -1,0 +1,41 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# What the installer asks of a server
+
+`internal/interview/` asks what a file does not say (`claude_docs/code/installer.md`). For a
+server the disks are one question, `role.server.disks`, whose answer is worked out
+(`claude_docs/code/installer/program/internal/layout.md`). No installation reaches it yet:
+`notYet` of `schema.nix` leaves the role out.
+
+## What a server needs (`needs.go`)
+
+- Once the role is a server, before its first question, all that the machine lacks is said at
+  once, beside what was found (H14 of the spec), and the installer stops; also with a whole
+  `host.nix`:
+
+  | Part | Least |
+  | --- | --- |
+  | processor | Intel or AMD, 2 threads |
+  | memory | 4 GB installed: more than 2.5 GiB of `MemTotal`, as graphics can keep up to one, and Linux some |
+  | disk | one of 40 GB (`layout.Least`) |
+  | network | one card for a cable, with a driver |
+
+- A disk controller with no driver is named beside the disks left out, for a workstation too:
+  its disks are missing from the list, not from the machine.
+
+## The kind of a disk (`facts.go`)
+
+- Each chosen disk whose kind Linux cannot be sure of has its question, hard disk or SSD, with what
+  it says of itself and how a person tells. No answer by Enter alone: it would be a guess. For a
+  workstation too.
+- A `type` already written for such a disk is the owner's answer, and is kept. A disk chosen
+  again loses the one of the disk before.
+
+## The disks (`server.go`)
+
+- The owner chooses the disks, says the kinds in doubt, then chooses between speed and room when there are two ways (ADR 0138),
+  then reads what each disk will hold and says yes, or chooses again.

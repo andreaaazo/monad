@@ -21,6 +21,16 @@ import (
 )
 
 const (
+	kindStart = `
+role.workstation.disks.bulk.type
+Is this disk a hard disk or an SSD? Linux cannot be sure: a USB adapter or a disk card can
+answer in the place of the disk.
+  Slow, 0 MB, SSD or hard disk, `
+	kindEnd = `
+A hard disk spins: its label gives a speed, as 5400 or 7200 RPM, and you can hear it. An SSD
+has nothing that moves.
+`
+
 	bulkLink  = "/dev/disk/by-id/scsi-2"
 	mainLink  = "/dev/disk/by-id/nvme-Fast_SERIAL_1"
 	otherLink = "/dev/disk/by-id/nvme-Fast_SERIAL"
@@ -234,10 +244,11 @@ func TestCompleteCorrectsWhatDoesNotMatchTheMachine(t *testing.T) {
 	workstation(t, current)["battery"] = true
 	main := disk(t, current, "main")
 	main["device"], main["type"] = "/dev/disk/by-id/nvme-gone", "ssd"
+	disk(t, current, "bulk")["type"] = "ssd"
 	human := &person{answers: map[string]any{
 		"role.workstation.battery":           true,
 		"role.workstation.disks.main.device": "Fast",
-		"role.workstation.disks.main.type":   true,
+		"role.workstation.disks.bulk.type":   true,
 	}}
 
 	complete, askErr := interviewer(t, human).Complete(t.Context(), host(), current)
@@ -250,6 +261,54 @@ func TestCompleteCorrectsWhatDoesNotMatchTheMachine(t *testing.T) {
 	}
 	if !slices.Equal(human.said, want) {
 		t.Fatalf("Complete() said %q, want %q", human.said, want)
+	}
+}
+
+func TestCompleteAsksWhetherADiskSpinsWhenItCannotBeSure(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range map[string]struct {
+		answer string
+		device string
+		claim  string
+		told   string
+		want   string
+	}{
+		"one that says so": {
+			answer: "hard disk", device: "/dev/disk/by-id/gone", claim: "hdd", want: "hdd",
+			told: "; it says: hard disk",
+		},
+		"one whose owner knows better": {
+			answer: "SSD", device: "/dev/disk/by-id/gone", claim: "hdd", want: "ssd",
+			told: "; it says: hard disk",
+		},
+		"one that says nothing": {
+			answer: "SSD", device: "/dev/disk/by-id/gone", want: "ssd",
+			told: "; it does not say",
+		},
+		"one whose owner said it already": {device: bulkLink, claim: "hdd", want: "nvme"},
+	} {
+		human := &person{answers: map[string]any{
+			"role.workstation.disks.bulk.device": "Slow",
+			"role.workstation.disks.bulk.type":   trial.answer,
+		}}
+		asking := interviewer(t, human)
+		asking.facts.Disks[1].Type, asking.facts.Disks[1].Claim = "", trial.claim
+		current := answers()
+		bulk := disk(t, current, "bulk")
+		bulk["device"], bulk["type"] = trial.device, "nvme"
+
+		complete, askErr := asking.Complete(t.Context(), host(), current)
+		if askErr != nil {
+			t.Fatal(askErr)
+		}
+		if found := disk(t, complete, "bulk")["type"]; found != trial.want {
+			t.Errorf("%s: Complete() wrote %v, want %s", name, found, trial.want)
+		}
+		if trial.told != "" && (!strings.HasPrefix(human.menu, kindStart) ||
+			!strings.HasSuffix(human.menu, trial.told+kindEnd)) {
+			t.Errorf("%s: Complete() asked %q", name, human.menu)
+		}
 	}
 }
 

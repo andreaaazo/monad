@@ -1,0 +1,57 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# What the installer reads of the machine
+
+`Read` gives the facts that no question asks for. A file or a program it cannot read stops the
+installer: not read is never "there is none".
+
+## The disks (`machine.go`)
+
+- `lsblk` lists them, with how each is connected (`TRAN`). The stick is not listed.
+- A disk is a name in `/dev/disk/by-id` that no other here claims (`udevadm`), the serial's
+  first: `ata-`, `nvme-`, `mmc-` (ADR 0109). Never the maker's number or `lvm-pv-uuid-`, which
+  the format erases.
+- Every screen writes a disk the same way (`String`), for someone who does not know disks: brand
+  and model, size as sold, kind as a shop writes it, and its place.
+- The place is `ID_PATH` of udev, in words: the port of a SATA or SAS controller, with the PCI
+  address that tells two controllers apart, or USB. An NVMe has none: Linux gives a PCI address,
+  which no board prints.
+- The brand is the vendor that SCSI gives apart from the model: `ATA` is no brand, and for a
+  SATA or NVMe disk the model holds it.
+
+## The kind of a disk (`kind.go`)
+
+| Connected by | Type |
+| --- | --- |
+| NVMe | `nvme` |
+| virtio, eMMC | `ssd` |
+| SATA | what it states: a rotation rate of 1 is `ssd`, of 0x401 or more `hdd` |
+| USB, a SAS or RAID card, anything else; SATA that states nothing | none: the owner is asked |
+
+- The rate is in bytes 4 and 5 of the page `vpd_pgb1`, as Linux read it from the disk. Never
+  `ROTA`: Linux sets it for each SCSI disk that states nothing (pinned source, `sd.c`), and it
+  reads no page from most USB disks (`scsiglue.c`).
+- An adapter or a card can answer in the place of its disk. `Claim` keeps what it said, which the
+  question shows; `Type` stays empty, never guessed.
+- Read back on the kernel of the ISO, in a virtual machine with a disk for each row but SAS and
+  eMMC: every type as the table says. A USB disk stated its rate only behind an adapter with UAS.
+
+## The parts (`parts.go`)
+
+- The battery: a `Battery` in `/sys/class/power_supply` whose `scope` is not `Device`.
+- The processor, from `/proc/cpuinfo`: its maker, its name, its threads.
+- The memory is `MemTotal`: what Linux finds, less than what is installed.
+- `Wired` counts the network cards for a cable: in `/sys/class/net`, with a device behind them,
+  of type Ethernet and with no radio (`phy80211`).
+- A card with no driver has no disk and no network to show: `DiskCards` and `WiredCards` hold
+  the PCI ids of those, by class (`0x01`, `0x0200`).
+
+## Open points
+
+- The virtual network card of a server's own management (iDRAC, iLO) counts as a cable.
+- A RAID card that shows its volume as a SATA disk with a rate is believed: Linux shows no
+  difference.

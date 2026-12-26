@@ -104,7 +104,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `internal/installation/` | the steps, in order; `nix/`, its two Nix expressions |
 | `internal/interview/` | what it asks, and what it tells alone |
 | `internal/layout/` | what each disk of a server holds |
-| `internal/machine/` | the disks and the battery of the machine |
+| `internal/machine/` | the disks and the parts of the machine |
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to the person |
 | `default.nix` | the package of one `command`, `CGO_ENABLED=0`; its build runs its tests |
@@ -198,18 +198,11 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
   missing: it asks only that, and rewrites the file whole, with its license.
 - Valid but wrong here: a name of no disk, or of one already chosen, is asked again; a
   `type` or `battery` that does not match is written once the person agrees.
-- It never asks `type`, `battery`, or the `stateVersion` of a new host, the release of the
-  ISO; one already there is kept.
+- It never asks `battery`, the `stateVersion` of a new host, the release of the ISO, or a `type`
+  that Linux is sure of; one already there is kept.
 
-How it reads the machine:
-
-- The type of a disk, from `lsblk`: `nvme` by its transport, `hdd` when it rotates, else
-  `ssd`. The stick is not listed.
-- The battery: a `Battery` in `/sys/class/power_supply` whose `scope` is not `Device`.
-- A disk is a name in `/dev/disk/by-id` that no other here claims (`udevadm`),
-  the serial's first: `ata-`, `nvme-`, `mmc-` (ADR 0109). The menu shows it, its place
-  (`ID_PATH`), what the disk holds, and the disks left out. Never the maker's number or `lvm-pv-uuid-`,
-  which the format erases.
+How it reads the machine: `claude_docs/code/installer/program/internal/machine.md`. What it asks
+of a server: `claude_docs/code/installer/program/internal/interview.md`.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
 (`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key

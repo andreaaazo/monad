@@ -7,14 +7,14 @@ package interview
 
 import (
 	"context"
-	"slices"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/layout"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
 const (
-	serverDisks = "role.server.disks"
+	serverRole  = "role.server"
+	serverDisks = serverRole + ".disks"
 
 	serverQuestion = "\n" + serverDisks + "\nThe disks of the server." +
 		" Each one is erased whole; the others are not touched.\n" + serialNotice
@@ -43,18 +43,13 @@ func (interview *Interview) draw(ctx context.Context) (*layout.Layout, error) {
 }
 
 func (interview *Interview) propose(ctx context.Context) (*layout.Layout, bool, error) {
-	isSmall := func(disk machine.Disk) bool { return disk.Size < layout.Least }
-	disks := slices.DeleteFunc(slices.Clone(interview.facts.Disks), isSmall)
-	small := slices.DeleteFunc(slices.Clone(interview.facts.Disks),
-		func(disk machine.Disk) bool { return !isSmall(disk) })
-	leftOut := without("a server takes disks of 40 GB or more", small) + interview.leftOut()
-	if len(disks) == 0 {
-		return nil, false, noDisk(leftOut)
-	}
-
+	disks, leftOut := interview.wide()
 	chosen, askErr := interview.chooseSome(ctx, serverQuestion+leftOut+"\n", disks)
 	if askErr != nil {
 		return nil, false, askErr
+	}
+	if settleErr := interview.settle(ctx, serverDisks, chosen); settleErr != nil {
+		return nil, false, settleErr
 	}
 
 	plan, wayErr := interview.chooseWay(ctx, chosen)
@@ -96,4 +91,17 @@ func (interview *Interview) chooseWay(
 	position, askErr := interview.person.Choose(ctx, serverWays, layout.Choices(ways))
 
 	return ways[position], askErr
+}
+
+func (interview *Interview) wide() (disks []machine.Disk, leftOut string) {
+	var small []machine.Disk
+	for _, disk := range interview.facts.Disks {
+		if disk.Size < layout.Least {
+			small = append(small, disk)
+		} else {
+			disks = append(disks, disk)
+		}
+	}
+
+	return disks, without("a server takes disks of 40 GB or more", small) + interview.leftOut()
 }

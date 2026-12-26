@@ -28,6 +28,15 @@ const (
 	anotherOne = "another one"
 	someoneNew = "someone new"
 
+	kindFormat = `
+%s
+Is this disk a hard disk or an SSD? Linux cannot be sure: a USB adapter or a disk card can
+answer in the place of the disk.
+  %s; %s
+A hard disk spins: its label gives a speed, as 5400 or 7200 RPM, and you can hear it. An SSD
+has nothing that moves.
+`
+
 	serialNotice = "The host file gets the name of the disk, which holds its serial number," +
 		" and the repository is public."
 )
@@ -63,6 +72,7 @@ func (interview *Interview) chooseDisk(ctx context.Context, asked *question) (an
 
 	link := free[chosen].Link()
 	interview.taken[link] = true
+	delete(asked.siblings, typeField)
 
 	return link, nil
 }
@@ -119,10 +129,13 @@ func (interview *Interview) diskType(ctx context.Context, asked *question) (any,
 
 	disk, found := interview.facts.Find(link)
 	switch {
-	case !found || asked.current == disk.Type:
+	case !found || asked.current == disk.Type || asked.known && disk.Type == "":
 		return asked.current, nil
 	case !asked.known:
-		return disk.Type, nil
+		settled := []machine.Disk{disk}
+		askErr := interview.settle(ctx, asked.path, settled)
+
+		return settled[0].Type, askErr
 	default:
 		return interview.correct(ctx, asked, disk.Type)
 	}
@@ -133,7 +146,12 @@ func (interview *Interview) isTaken(links []string) bool {
 }
 
 func (interview *Interview) leftOut() string {
-	return without("no name in "+machine.Links+" is theirs alone", interview.facts.Unnamed)
+	leftOut := without("no name in "+machine.Links+" is theirs alone", interview.facts.Unnamed)
+	if len(interview.facts.DiskCards) > 0 {
+		leftOut += "\nDisks not seen: " + undriven(interview.facts.DiskCards)
+	}
+
+	return leftOut
 }
 
 func (interview *Interview) offer(
@@ -181,6 +199,32 @@ func (interview *Interview) repository(ctx context.Context, asked *question) (an
 	repositories, shown := repositoriesOf(hosts)
 
 	return interview.offer(ctx, asked, anotherOne, repositories, shown)
+}
+
+func (interview *Interview) settle(
+	ctx context.Context, where string, disks []machine.Disk,
+) error {
+	kinds := []string{"hdd", "ssd"}
+	options := []string{machine.Kind(kinds[0]), machine.Kind(kinds[1])}
+	for position := range disks {
+		disk := &disks[position]
+		if disk.Type != "" {
+			continue
+		}
+		claim := "it does not say"
+		if disk.Claim != "" {
+			claim = "it says: " + machine.Kind(disk.Claim)
+		}
+		chosen, askErr := interview.person.Choose(
+			ctx, fmt.Sprintf(kindFormat, where, describe(disk), claim), options,
+		)
+		if askErr != nil {
+			return askErr
+		}
+		disk.Type = kinds[chosen]
+	}
+
+	return nil
 }
 
 func (interview *Interview) user(ctx context.Context, asked *question) (any, error) {

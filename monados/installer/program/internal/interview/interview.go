@@ -169,6 +169,12 @@ func (interview *Interview) group(
 	field *schema.Field,
 	current map[string]any,
 ) (map[string]any, error) {
+	if path == serverRole {
+		if lacksErr := interview.lacks(); lacksErr != nil {
+			return nil, lacksErr
+		}
+	}
+
 	answers := make(map[string]any, len(field.Fields))
 	maps.Copy(answers, current)
 
