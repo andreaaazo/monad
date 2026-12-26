@@ -1,0 +1,29 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+@font-face { font-family: Barlow; font-weight: 500; src: url("../../../../../fonts/barlow/Barlow-Medium.woff2"); }
+@font-face { font-family: Inter; font-weight: 100 900; src: url("../../../../../fonts/inter/InterVariable.woff2"); }
+@font-face { font-family: Literata; font-weight: 200 900; src: url("../../../../../fonts/literata/Literata[opsz,wght].woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url("../../../../../fonts/jetbrains-mono/JetBrainsMono[wght].ttf"); }
+*, ::before, ::after { box-sizing: border-box; }
+html { font-size: 100%; -webkit-text-size-adjust: none; }
+body, h1, h2, h3, p, ul, ol, dl, dd, figure, table, fieldset, legend { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+h1, h2, h3 { font: inherit; }
+ul, ol { list-style: none; }
+body, button, input, select, textarea { font: 400 1.125rem/1.75rem Inter; }
+button, input, select { color: inherit; background: none; border: 0; padding: 0; border-radius: 0; appearance: none; }
+table { border-collapse: separate; border-spacing: 0; }
+th { font-weight: 500; text-align: start; }
+.title { font: 500 1.875rem/2.25rem Barlow; }
+.heading { font: 500 1.5rem/1.75rem Barlow; }
+.label { font-weight: 500; }
+.strong { font-weight: 600; }
+.data { font-variant-numeric: tabular-nums; }
+.code { font: 400 1.125rem/1.75rem "JetBrains Mono"; font-variant-ligatures: none; }
+.second { color: var(--color-text-secondary); font-weight: 500; }
+.big { font: 500 6.125rem/1 Barlow; letter-spacing: -0.1225rem; color: var(--color-text-display); white-space: nowrap; text-box: trim-both cap alphabetic; }
+@media screen and (width < 75rem) { .big { font-size: min(3.625rem, 26vw); letter-spacing: -0.01em; } }
+.node { display: inline-block; inline-size: 1.125rem; block-size: 1.125rem; margin-inline-start: 0.4375rem; border: var(--mark-ring) solid var(--color-mark-ring); border-radius: 50%; background: var(--color-mark-node); vertical-align: -0.1875rem; }

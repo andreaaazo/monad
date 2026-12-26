@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0089. A dialog takes the place of what it is about, and a menu hangs from the row of the first action
 
-- Status: Accepted
+- Status: Superseded by 0143
 - Date: 2026-12-24
 - Area: `design`
 - Decided by: user

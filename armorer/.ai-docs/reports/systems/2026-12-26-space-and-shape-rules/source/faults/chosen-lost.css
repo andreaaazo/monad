@@ -1,0 +1,7 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+.option[aria-checked="true"]:hover::before{display:none!important}.option[aria-checked="true"]:hover{background:none!important;font-weight:500!important}

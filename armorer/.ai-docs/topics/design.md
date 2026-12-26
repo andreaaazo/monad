@@ -42,9 +42,9 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | --- | --- |
 | Platforms the project ships to, each at its pinned version | web pages and software interfaces in a browser, checked in the browser that `mise.toml` pins; PDF in A4, on screen and printed; slides of 1920 × 1080; covers of 1200 × 630 (the user decided on the media). Only pages and interfaces in a browser move, at 60 Hz or more; reduced motion follows the setting of the system. GitHub sets a README in its own faces: there only the order and the images carry the language |
 | Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, which no browser changes (ADR 0037), then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver, and the modifier `medium`, wide, narrow, sheet, slide or cover, wide by default (ADRs 0053 and 0122); another, `motion`, full or reduced, is designed and not built (ADR 0060); Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018); on paper a chosen dark prints in light and Brand keeps its black (the user decided, ADR 0040), and the four states take the ink of the text (the user decided, ADRs 0048 and 0050) |
-| Densities | one; a second when a product asks for it with a real case (the user decided) |
+| Densities | one; a row is 44 px high when it is pressed or holds a control, 36 when it is only read, `space.read-row` (ADR 0144; the manager session, on the user's explicit delegation); decided, not built |
 | Scale factors | 1 and 2 |
-| Window classes | 320 px, the floor; 390, a phone; 1440, a computer. A page changes form at widths in rem, `window.*` (ADRs 0083, 0087) |
+| Window classes | 320 px, the floor; 390, a phone; 1440, a computer. A part changes form by the room it gets (ADR 0145), decided and not built: today at widths in rem, `window.*` |
 | Locales, and the longest among them | English |
 | Gamut | sRGB; Display P3 later (the user decided); a token outside sRGB is refused, never clipped (`.ai-docs/reports/systems/2026-12-21-colour-engine.md`, Choice F) |
 
@@ -74,7 +74,7 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | The foundations of the type | `/sistema-progetta` | 2026-12-23; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-type-foundations.md`; fixes signed on 2026-12-24 | 0093, 0096 to 0102 | `.ai-docs/reports/systems/2026-12-23-type-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-type-foundations.md` |
 | The foundations of the icons | `/sistema-progetta` | 2026-12-24 | 0046 to 0052 | `.ai-docs/reports/systems/2026-12-24-icon-foundations.md`, corrected in `-2.md` |
 | The foundations of the motion | `/sistema-progetta` | 2026-12-24; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-motion-foundations.md`; fixes signed on 2026-12-24 | 0059, 0060, 0061 | `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-motion-foundations-2.md` |
-| The foundations of space and shape | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit | 0083 to 0092 | `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md` |
+| The foundations of space and shape | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit; its rules changed by the manager session on the user's explicit delegation, 2026-12-26; its first crit says "revise", the second design makes its 30 fixes, its second crit, blind, says "ready with fixes", and the third design makes its 22; the sign-off of these foundations is open | 0083 to 0092, 0142 to 0151 | `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md`, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules.md`, `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules.md`, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-2.md`, `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules-2.md`, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md` |
 | The foundations of the composition | `/sistema-progetta` | 2026-12-24, third round, with the fixes of the second crit | 0064 to 0067, 0070, 0072 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
 | The foundations of the data | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit | 0105, 0106, 0109 to 0111, 0113 to 0116 | `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md` |
 | Each component, until it is built | `/sistema-progetta` | 2026-12-24: the result, the decision, the A4 page and the opening, third round; the slide of words, second round; the brand work, first round | 0064, 0066 to 0070, 0073 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
@@ -164,10 +164,10 @@ level and the intent, and no form of them is copied.
 Colour: route B, Paper and hairline (the user decided on 2026-12-20, ADR 0007). Idea: ruled in
 blue, written in ink, marked once. The reading surface sits one step under Paper White; Flux
 Blue draws only structure (section rules, chart grids and axes, the cover's frame, the lines at
-rest of ADR 0061); every word is set in inks derived from Void Black, a link too, underlined
+rest of ADR 0061; and, decided and not built, those of tables, lists and the bar, ADR 0148); every word is set in inks derived from Void Black, a link too, underlined
 (ADR 0036); Signal Violet is one node with an ink ring and a paper gap, at the joint where a
-rule meets what matters. Selection is the node, focus an ink ring; Delete is filled only when
-pressed or in its confirmation; covers sit on Void Black. Palette, pairs and pages: the report's `source/B/`. Criterion
+rule meets what matters. Selection is a bar of ink (ADR 0142), focus an ink ring; Delete is filled only
+when pressed or in its confirmation; covers sit on Void Black. Palette, pairs and pages: the report's `source/B/`. Criterion
 5 of the brief reads "defined", not "used": no role is defined for one context only, and one may
 be missing with its element (the user decided on 2026-12-20).
 

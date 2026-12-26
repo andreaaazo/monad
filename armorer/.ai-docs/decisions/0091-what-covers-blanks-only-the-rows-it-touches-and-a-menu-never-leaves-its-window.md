@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0091. What covers blanks only the rows it touches, and a menu never leaves its window
 
-- Status: Accepted
+- Status: Superseded by 0143
 - Date: 2026-12-24
 - Area: `design`
 - Decided by: user

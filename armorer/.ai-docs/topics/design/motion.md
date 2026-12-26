@@ -75,7 +75,8 @@ empty margin and close their gaps on the edge of what is new. No word ever moves
   the line where its neighbours now meet, from the empty space under it (the user decided).
 - On a list the lines reach the edge and are gone: the page at rest has nothing added.
   Beside an open answer and round a dialog they stay, at 1, 4 and 10 px, in the colour of
-  structure (the user decided): a dialog has no shadow, its lines raise it.
+  structure (the user decided): a dialog has no shadow, its lines raise it. The first of the three,
+  round a dialog, is ink of 2 px while it answers (ADR 0143).
 - A line that passes is ink, a line that stays is Flux Blue; the ink ring is the focus.
 - A failure or a result marks its message, never its run a second time.
 - The signature: the lines of the artwork gather over the first 70% of the time while
@@ -167,7 +168,8 @@ The one that is missing was looked for before the routes were drawn, and not fou
 - The owner has seen the motions at real speed on a computer, and understood what changed. A
   phone and a screen above 60 Hz are not seen yet (criterion 11 of the brief).
 - For who designs the dialog: its lines need the content to scroll in a box of its own, and with
-  text at twice its size on a phone it opens at the button, with the question out of sight.
+  text at twice its size on a phone it opened at the button, with the question out of sight. ADR 0143
+  answers it: the text scrolls, the answers stay in sight, and the focus is on the title.
 - For who designs the dialog: no rule measures its lines on the page under a veil. In light a
   black veil of 5% takes `color.border.structure` on the page from Lc 56.5 to 49.5, and one of
   10% to 42.6, under the 45 it needs. In dark it does not, nor does a veil of the colour of the
@@ -177,7 +179,7 @@ The one that is missing was looked for before the routes were drawn, and not fou
   ink of the text, the same colour in every view. So its test asks who set the value.
 - For who designs the question and the chosen row: with forced colours their plus, minus and
   filled mark vanish, since they are grounds.
-- A dense table may have no space under the seam: then a removal is a cut. To see with the density.
+- A dense table may have no space under the seam: then a removal is a cut. To see with a real table.
 - For the increment of the style sheet: its writer takes three choices, `theme`, `context` and
   `medium`, and no time nor curve, so both generated files leave out `motion.` and the choice by name
   (ADR 0120, `.ai-docs/code/cmd.md`). That increment gives the reduced views back to the style sheet,

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0092. What is pressed doubles its line
 
-- Status: Accepted
+- Status: Superseded by 0142
 - Date: 2026-12-24
 - Area: `design`
 - Decided by: user

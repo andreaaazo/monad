@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0084. What covers stands on the ground of the page, told by a 2 px edge and by blank space, and the page behind a dialog takes the ink of what is disabled
 
-- Status: Accepted
+- Status: Superseded by 0143
 - Date: 2026-12-24
 - Area: `design`
 - Decided by: user

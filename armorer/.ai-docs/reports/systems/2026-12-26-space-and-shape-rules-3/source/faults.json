@@ -1,0 +1,644 @@
+[
+  {
+    "by": "light",
+    "caught": "state-lost",
+    "file": "chosen-lost.css"
+  },
+  {
+    "by": "forced",
+    "caught": "kinds-alike",
+    "file": "f-danger.css"
+  },
+  {
+    "by": "forced",
+    "caught": "passes-for",
+    "file": "f-field.css"
+  },
+  {
+    "by": "forced",
+    "caught": "kinds-alike",
+    "file": "f-first.css"
+  },
+  {
+    "by": "light",
+    "caught": "state-lost",
+    "file": "field-open-lost.css"
+  },
+  {
+    "by": "light",
+    "caught": "alike",
+    "file": "first-silent.css"
+  },
+  {
+    "by": "light",
+    "caught": "alike",
+    "file": "focus-lost.css"
+  },
+  {
+    "by": "light",
+    "caught": "shift",
+    "file": "grows.css"
+  },
+  {
+    "by": "layers",
+    "caught": "page-behind",
+    "file": "l-black-veil.css"
+  },
+  {
+    "by": "layers",
+    "caught": "not-one-in-front",
+    "file": "l-dialog-heavy.css"
+  },
+  {
+    "by": "layers",
+    "caught": "layer-edge",
+    "file": "l-no-line.css"
+  },
+  {
+    "by": "layers",
+    "caught": "layer-twins",
+    "file": "l-twins.css"
+  },
+  {
+    "by": "layers",
+    "caught": "not-one-in-front",
+    "file": "l-two-in-front.css"
+  },
+  {
+    "by": "layers",
+    "caught": "page-behind",
+    "file": "l-weak-veil.css"
+  },
+  {
+    "by": "light",
+    "caught": "alike",
+    "file": "link-same.css"
+  },
+  {
+    "by": "light",
+    "caught": "neighbour-shift",
+    "file": "neighbour-shift.css"
+  },
+  {
+    "by": "light",
+    "caught": "off-mark-loud",
+    "file": "off-dot-loud.css"
+  },
+  {
+    "by": "light",
+    "caught": "off-edge",
+    "file": "off-loud.css"
+  },
+  {
+    "by": "light",
+    "caught": "off-mark-lost",
+    "file": "off-mark-lost.css"
+  },
+  {
+    "by": "light",
+    "caught": "off-mark-loud",
+    "file": "off-mark-loud.css"
+  },
+  {
+    "by": "light",
+    "caught": "state-lost",
+    "file": "open-lost.css"
+  },
+  {
+    "by": "light",
+    "caught": "alike",
+    "file": "open-silent.css"
+  },
+  {
+    "by": "audit",
+    "caught": "no-air",
+    "file": "p-air.css",
+    "views": "files-1440"
+  },
+  {
+    "by": "audit",
+    "caught": "menu-of-whom",
+    "file": "p-apart.css",
+    "views": "files-1440-menu"
+  },
+  {
+    "by": "audit",
+    "caught": "bars-on-rows",
+    "file": "p-bars.css",
+    "views": "files-768"
+  },
+  {
+    "by": "audit",
+    "caught": "blanked",
+    "file": "p-blank.css",
+    "views": "files-1440"
+  },
+  {
+    "by": "audit",
+    "caught": "edge-is-blue",
+    "file": "p-blue-edge.css",
+    "views": "files-768"
+  },
+  {
+    "by": "audit",
+    "caught": "tool-moves",
+    "file": "p-choice-widens.css",
+    "views": "files-390"
+  },
+  {
+    "by": "audit",
+    "caught": "count-false",
+    "file": "p-count.js",
+    "views": "find=literata"
+  },
+  {
+    "by": "audit",
+    "caught": "cut",
+    "file": "p-cut.css",
+    "views": "files-1440-menu"
+  },
+  {
+    "by": "audit",
+    "caught": "dashed-alive",
+    "file": "p-dashed.css",
+    "views": "files-1440-menu"
+  },
+  {
+    "by": "audit",
+    "caught": "dialog-lines-outside",
+    "file": "p-dialog.css",
+    "views": "files-390-dialog"
+  },
+  {
+    "by": "audit",
+    "caught": "value-far",
+    "file": "p-far.css",
+    "views": "files-1440-menu"
+  },
+  {
+    "by": "audit",
+    "caught": "target-under44",
+    "file": "p-field-small.css",
+    "views": "files-390-choice"
+  },
+  {
+    "by": "audit",
+    "caught": "tool-moves",
+    "file": "p-field-widens.css",
+    "views": "files-1200|files-390"
+  },
+  {
+    "by": "audit",
+    "caught": "menu-leans",
+    "file": "p-foot.css",
+    "views": "files-390"
+  },
+  {
+    "by": "audit",
+    "caught": "parting-not-blue",
+    "file": "p-grey.css",
+    "views": "files-768"
+  },
+  {
+    "by": "audit",
+    "caught": "pair-not-signed",
+    "file": "p-ground.css",
+    "views": "files-1440-dialog"
+  },
+  {
+    "by": "audit",
+    "caught": "menu-overhangs",
+    "file": "p-hangs.css",
+    "views": "files-1440-menu"
+  },
+  {
+    "by": "audit",
+    "caught": "head-off-column",
+    "file": "p-head.css",
+    "views": "files-768"
+  },
+  {
+    "by": "audit",
+    "caught": "heavy-number",
+    "file": "p-heavy.css",
+    "views": "files-768"
+  },
+  {
+    "by": "audit",
+    "caught": "node-hollow",
+    "file": "p-hollow.css",
+    "views": "files-1440-forced"
+  },
+  {
+    "by": "audit",
+    "caught": "menu-of-whom",
+    "file": "p-ink-lost.css",
+    "views": "files-1440-menu"
+  },
+  {
+    "by": "audit",
+    "caught": "text-jumps",
+    "file": "p-jumps.css",
+    "views": "sweep"
+  },
+  {
+    "by": "audit",
+    "caught": "menu-leans",
+    "file": "p-leans.css",
+    "views": "files-1440-menu"
+  },
+  {
+    "by": "audit",
+    "caught": "list-moves",
+    "file": "p-list-moves.js",
+    "views": "files-390"
+  },
+  {
+    "by": "audit",
+    "caught": "list-narrows",
+    "file": "p-list-narrows.css",
+    "views": "sweep"
+  },
+  {
+    "by": "audit",
+    "caught": "list-wraps",
+    "file": "p-list-wraps.css",
+    "views": "sweep"
+  },
+  {
+    "by": "audit",
+    "caught": "title-off-the-seam",
+    "file": "p-margin.css",
+    "views": "measures-1440"
+  },
+  {
+    "by": "audit",
+    "caught": "off-the-line",
+    "file": "p-name-falls.css",
+    "views": "files-1440"
+  },
+  {
+    "by": "audit",
+    "caught": "name-far-from-value",
+    "file": "p-names-far.css",
+    "views": "settings"
+  },
+  {
+    "by": "audit",
+    "caught": "table-names",
+    "file": "p-names.css",
+    "views": "measures"
+  },
+  {
+    "by": "audit",
+    "caught": "text-narrows",
+    "file": "p-narrows.css",
+    "views": "sweep"
+  },
+  {
+    "by": "audit",
+    "caught": "error-without-sign-or-sentence",
+    "file": "p-no-sign.css",
+    "views": "settings-1440"
+  },
+  {
+    "by": "audit",
+    "caught": "nodes",
+    "file": "p-node.js",
+    "views": "files-1440-dark"
+  },
+  {
+    "by": "audit",
+    "caught": "count-false",
+    "file": "p-of-nothing.js",
+    "views": "files-390"
+  },
+  {
+    "by": "audit",
+    "caught": "name-off-its-line",
+    "file": "p-off-line.css",
+    "views": "settings-1440"
+  },
+  {
+    "by": "audit",
+    "caught": "open-unsaid",
+    "file": "p-open-unsaid.js",
+    "views": "files-1440-add"
+  },
+  {
+    "by": "audit",
+    "caught": "open-unseen",
+    "file": "p-open-unseen.css",
+    "views": "files-1440-add"
+  },
+  {
+    "by": "audit",
+    "caught": "out-of-column",
+    "file": "p-out.css",
+    "views": "files-768"
+  },
+  {
+    "by": "audit",
+    "caught": "overflow",
+    "file": "p-overflow.css",
+    "views": "files-390"
+  },
+  {
+    "by": "audit",
+    "caught": "answer-not-filled",
+    "file": "p-pale.css",
+    "views": "files-1440-dialog"
+  },
+  {
+    "by": "audit",
+    "caught": "proof-false",
+    "file": "p-proof-false.js",
+    "views": "reading"
+  },
+  {
+    "by": "audit",
+    "caught": "list-moves",
+    "file": "p-reading-moves.css",
+    "views": "files-768|files-1440"
+  },
+  {
+    "by": "audit",
+    "caught": "figure-cut",
+    "file": "p-sliced.css",
+    "views": "measures-390"
+  },
+  {
+    "by": "audit",
+    "caught": "title-size",
+    "file": "p-small.css",
+    "views": "files-1440"
+  },
+  {
+    "by": "audit",
+    "caught": "target-under44",
+    "file": "p-target.css",
+    "views": "files-768"
+  },
+  {
+    "by": "audit",
+    "caught": "title-line-not-ink",
+    "file": "p-title-grey.css",
+    "views": "windows"
+  },
+  {
+    "by": "audit",
+    "caught": "two-filled",
+    "file": "p-two-filled.js",
+    "views": "files-768"
+  },
+  {
+    "by": "audit",
+    "caught": "not-one-in-front",
+    "file": "p-two.css",
+    "views": "windows"
+  },
+  {
+    "by": "audit",
+    "caught": "text-under",
+    "file": "p-under.css",
+    "views": "files-390"
+  },
+  {
+    "by": "audit",
+    "caught": "table-cut-unseen",
+    "file": "p-unseen.css",
+    "views": "measures-390"
+  },
+  {
+    "by": "audit",
+    "caught": "cut",
+    "file": "p-whole.css",
+    "views": "files-390"
+  },
+  {
+    "by": "audit",
+    "caught": "menu-of-whom",
+    "file": "p-whose.css",
+    "views": "files-1440-menu"
+  },
+  {
+    "by": "audit",
+    "caught": "wrong-unsaid",
+    "file": "p-wrong-unsaid.css",
+    "views": "unlike"
+  },
+  {
+    "by": "light",
+    "caught": "state-lost",
+    "file": "passes-for.css"
+  },
+  {
+    "by": "light",
+    "caught": "alike",
+    "file": "pressed-silent.css"
+  },
+  {
+    "by": "light",
+    "caught": "alike",
+    "file": "quiet-silent.css"
+  },
+  {
+    "by": "reach",
+    "caught": "answers-out-of-sight",
+    "file": "r-answers.css",
+    "views": "dialog-320x844"
+  },
+  {
+    "by": "reach",
+    "caught": "escape",
+    "file": "r-both.js",
+    "views": "choice-1440"
+  },
+  {
+    "by": "reach",
+    "caught": "escape",
+    "file": "r-escape.js",
+    "views": "menu-390"
+  },
+  {
+    "by": "reach",
+    "caught": "first-focus",
+    "file": "r-first.js",
+    "views": "menu-390"
+  },
+  {
+    "by": "reach",
+    "caught": "typed-lost",
+    "file": "r-forgets.js",
+    "views": "ways"
+  },
+  {
+    "by": "reach",
+    "caught": "focus-under-the-head",
+    "file": "r-head.css",
+    "views": "list"
+  },
+  {
+    "by": "reach",
+    "caught": "current-false",
+    "file": "r-none-current.js",
+    "views": "alone"
+  },
+  {
+    "by": "reach",
+    "caught": "entry-does-nothing",
+    "file": "r-open.js",
+    "views": "ways"
+  },
+  {
+    "by": "reach",
+    "caught": "pane-empty",
+    "file": "r-pane-empty.js",
+    "views": "alone"
+  },
+  {
+    "by": "reach",
+    "caught": "not-reached",
+    "file": "r-pane.css",
+    "views": "pane-390"
+  },
+  {
+    "by": "reach",
+    "caught": "focus-lost",
+    "file": "r-removed.js",
+    "views": "removes"
+  },
+  {
+    "by": "reach",
+    "caught": "no-return",
+    "file": "r-return.js",
+    "views": "pane-390"
+  },
+  {
+    "by": "reach",
+    "caught": "scrolls-sideways",
+    "file": "r-sideways.css",
+    "views": "dialog-390"
+  },
+  {
+    "by": "reach",
+    "caught": "tab-keeps-menu",
+    "file": "r-tab-menu.js",
+    "views": "ways"
+  },
+  {
+    "by": "reach",
+    "caught": "focus-leaves",
+    "file": "r-tab.js",
+    "views": "dialog-1440"
+  },
+  {
+    "by": "reach",
+    "caught": "layer-out-up-or-down",
+    "file": "r-tall.css",
+    "views": "dialog-320x844"
+  },
+  {
+    "by": "reach",
+    "caught": "layer-out-sideways",
+    "file": "r-wide.css",
+    "views": "menu-320x844"
+  },
+  {
+    "by": "light",
+    "caught": "removal-not-filled",
+    "file": "removal-pale.css"
+  },
+  {
+    "by": "light",
+    "caught": "ring-near",
+    "file": "ring-near.css"
+  },
+  {
+    "by": "light",
+    "caught": "ring-outside",
+    "file": "ring-out.css"
+  },
+  {
+    "by": "still",
+    "caught": "row-moves",
+    "file": "s-bar-appears.css",
+    "views": "short"
+  },
+  {
+    "by": "still",
+    "caught": "focus-lost",
+    "file": "s-focus.js",
+    "views": "later-top"
+  },
+  {
+    "by": "still",
+    "caught": "menu-moves",
+    "file": "s-menu.js",
+    "views": "later-menu"
+  },
+  {
+    "by": "still",
+    "caught": "row-moves",
+    "file": "s-no-head.css",
+    "views": "mended"
+  },
+  {
+    "by": "still",
+    "caught": "row-moves",
+    "file": "s-no-room.css",
+    "views": "short"
+  },
+  {
+    "by": "still",
+    "caught": "row-moves",
+    "file": "s-no-scroll.js",
+    "views": "later"
+  },
+  {
+    "by": "still",
+    "caught": "not-seen",
+    "file": "s-not-seen.css",
+    "views": "later-top"
+  },
+  {
+    "by": "still",
+    "caught": "not-told",
+    "file": "s-not-told.js",
+    "views": "later-top"
+  },
+  {
+    "by": "still",
+    "caught": "told-again",
+    "file": "s-told-again.js",
+    "views": "ends-top"
+  },
+  {
+    "by": "light",
+    "caught": "edge-under-45",
+    "file": "thin-ring.css"
+  },
+  {
+    "by": "whole",
+    "caught": "looks-whole",
+    "file": "w-clean.css",
+    "views": "menu-390x667"
+  },
+  {
+    "by": "whole",
+    "caught": "looks-whole",
+    "file": "w-steps.js",
+    "views": "long-320x256"
+  },
+  {
+    "by": "whole",
+    "caught": "unread-by-keys",
+    "file": "w-unread.css",
+    "views": "swap-390x667"
+  },
+  {
+    "by": "light",
+    "caught": "mark-lost",
+    "file": "wrong-lost.css"
+  }
+]

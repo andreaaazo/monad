@@ -1,0 +1,8 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+@media (forced-colors: active) { .field:not(.wrong):hover::after { inset: 0 !important; }
+.wrong::before { border-width: 2px !important; } }

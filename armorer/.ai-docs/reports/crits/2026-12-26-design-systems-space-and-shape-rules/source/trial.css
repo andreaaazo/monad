@@ -1,0 +1,175 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+.opening {
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+}
+.first-view {
+  padding: var(--space-part) var(--margin);
+  display: grid;
+  gap: var(--space-next);
+  justify-items: start;
+}
+.opens {
+  font: 500 min(8.625rem, 26vw) / 1.0145 Barlow;
+  letter-spacing: -0.02em;
+  color: var(--color-text-display);
+}
+.voice {
+  font: 400 1.5rem / 2.25rem Literata;
+  max-inline-size: 32rem;
+}
+.opening + main {
+  padding-block-start: var(--space-part);
+}
+.read td,
+.read th {
+  padding-block: var(--space-inner);
+}
+.read tbody th {
+  font-weight: 500;
+}
+
+[data-cure="1"] {
+  & .bar,
+  & .row > *,
+  & .act td,
+  & .act th,
+  & .act tr,
+  & .compare td,
+  & .compare th {
+    border-color: var(--color-border-structure);
+  }
+  & .values > div {
+    column-gap: var(--space-within);
+  }
+  & .values dt {
+    text-align: end;
+  }
+  & .compare td,
+  & .compare th,
+  & .read td,
+  & .read th {
+    padding-block: 0.25rem;
+  }
+  & .keep {
+    white-space: nowrap;
+  }
+  & .proven .node {
+    margin-inline-start: 0.375rem;
+  }
+  & .row:not([aria-current="true"]) > :first-child::before {
+    content: none;
+  }
+  & .danger.sure {
+    background: var(--color-action-destructive-pressed);
+    border-color: var(--color-action-destructive-pressed);
+    color: var(--color-text-inverse);
+  }
+  & .dialog::before {
+    inset: -12px;
+    border: 10px solid var(--color-surface-page);
+    outline: 1px solid var(--color-border-structure);
+    outline-offset: -1px;
+  }
+  & .dialog::after {
+    inset: -6px;
+  }
+  & .back {
+    justify-self: start;
+  }
+  & .button[aria-expanded="true"] {
+    outline: var(--edge-active) solid var(--color-border-control-hover);
+    outline-offset: -2px;
+  }
+}
+@media (width >= 75rem) {
+  [data-cure="1"][data-context="product"] {
+    & main .title {
+      font: 500 3.625rem / 4rem Barlow;
+      letter-spacing: -0.03625rem;
+      color: var(--color-text-display);
+    }
+    & .tools {
+      margin-block-start: var(--space-within);
+    }
+  }
+}
+@container (inline-size >= 53rem) {
+  [data-cure="1"] .asks > .part:has(> .name) {
+    display: grid;
+    grid-template-columns: var(--names) minmax(0, 1fr);
+    column-gap: var(--space-within);
+  }
+  [data-cure="1"] .asks > .part > .name {
+    text-align: end;
+  }
+}
+[data-cure="1"] .asks {
+  container-type: inline-size;
+}
+@media screen and (forced-colors: active) {
+  [data-cure="1"] {
+    & .first {
+      forced-color-adjust: none;
+      background: ButtonText;
+      border-color: ButtonText;
+      color: ButtonFace;
+    }
+    & .danger {
+      border-width: 4px;
+      border-style: double;
+      padding: calc(var(--space-inner) - 4px) calc(var(--space-within) - 4px);
+    }
+    & .wrong::before {
+      border-width: var(--edge-pressed);
+      border-color: CanvasText;
+    }
+  }
+}
+
+[data-rows="light"][data-cure="1"] :is(.row > *, .act tbody :is(td, th)) {
+  border-color: var(--color-border-control-disabled);
+}
+.plot {
+  inline-size: 100%;
+  overflow: visible;
+  font: 400 18px Inter;
+  fill: var(--color-text-primary);
+}
+.grid {
+  stroke: var(--color-border-structure);
+  stroke-width: 1;
+}
+.series-1 {
+  --ink: light-dark(oklch(0.52 0.075 245), oklch(0.84 0.04 245));
+}
+.series-2 {
+  --ink: light-dark(oklch(0.59 0.085 110), oklch(0.74 0.065 110));
+}
+[class^="series-"] {
+  fill: var(--ink);
+}
+[class^="series-"] > polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+[data-page="chart"] .title {
+  margin-block-end: var(--space-next);
+}
+@media screen and (forced-colors: active) {
+  .plot {
+    fill: CanvasText;
+  }
+  .grid {
+    stroke: CanvasText;
+  }
+  [class^="series-"] {
+    --ink: CanvasText;
+  }
+}

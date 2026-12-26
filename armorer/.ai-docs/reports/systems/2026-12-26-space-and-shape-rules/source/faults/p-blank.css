@@ -1,0 +1,7 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+body:has(.menu:not([hidden])) .act tbody tr:nth-child(6) *{visibility:hidden}

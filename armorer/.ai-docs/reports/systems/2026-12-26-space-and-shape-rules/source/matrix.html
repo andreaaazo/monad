@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+<meta charset="utf-8">
+<title>States</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="matrix.css">
+<body><div id="sheet"></div>
+<script src="words.js"></script>
+<script src="states.js"></script>
+<script>
+(async () => {
+const { controls, passing, still } = globalThis.matrix;
+const asked = new URLSearchParams(location.search);
+const rules = asked.get("rules") ?? "after";
+if (asked.get("theme")) document.documentElement.dataset.theme = asked.get("theme");
+await Promise.all((rules === "after" ? ["proposed.css", "layout.css", "after.css"] : ["before.css"]).map((href) => new Promise((onload, onerror) => document.head.append(Object.assign(document.createElement("link"), { href, onerror, onload, rel: "stylesheet" })))));
+document.querySelector("#sheet").innerHTML = `<div class="line head"><span></span>${passing.map(([name]) => `<span class="label">${name}</span>`).join("")}</div>${controls
+  .map((one, at) => `<div class="line"><span class="label">${one.name}</span>${passing.map((_, to) => `<div class="cell" id="c${at}-${to}">${one.html.replaceAll('type="radio"', `type="radio" name="r${at}-${to}"`)}</div>`).join("")}</div>`)
+  .join("")}<div class="line still">${still.map((one, at) => `<div><span class="label">${one.name}</span><div class="cell" id="s${at}">${one.html}</div></div>`).join("")}</div>`;
+globalThis.reserve();
+document.documentElement.dataset.ready = "yes";
+if (parent !== window) document.fonts.ready.then(() => parent.postMessage({ height: Math.ceil(document.body.getBoundingClientRect().height) }, "*"));
+})();
+</script></body></html>

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0087. The widths at which a page changes form are three tokens, named by what changes there
 
-- Status: Accepted
+- Status: Superseded by 0145
 - Date: 2026-12-24
 - Area: `design`
 - Decided by: user

@@ -95,7 +95,7 @@ motion in `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`, and the 6
 - Two families next to each other in the list never tell two things by colour alone: copper
   and amber are under 0.04 in OKLab at every step, azure and slate at 11 of 13.
 - Delete is ink with an error edge; it is filled while pressed, and in its confirmation,
-  where one red serves every state and the lines of ADR 0092 tell them apart.
+  where one red serves every state and the lines of ADR 0142 tell them apart.
 - Data: one series takes `color.data.series`, at route B's weight; several take
   `series.1` to `.4`, from strongest to faintest in both themes, each with a label and
   a marker. The step between two levels takes `color.data.step`, a name of its own, so that
@@ -108,13 +108,14 @@ motion in `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`, and the 6
 - Disabled and placeholder text each have a value, measured by ARC Gold's rule for
   non-fluent text at 18 px; a placeholder is a hint. Highlighted text is set in
   reverse, ink under paper: it is the selection's only cue, so it meets Lc 45.
-- Selection: one choice is the node; several are the raised face with a check in ink.
+- Selection: a bar of ink of 4 px on the one that is current, the raised face, and a check in ink for
+  each of several (ADR 0142); never the node.
   Focus is a ring of ink with a 2 px gap of the surface, outside a control and inside a
   row.
 - Under forced colours the node is filled with `Highlight` and ringed in `CanvasText`,
   rules and bars take `CanvasText`, icons the ink of their word (ADR 0046), and disabled
   text and hints `GrayText`; charts drawn in SVG keep their colours.
-- One node per view, for one meaning: the result, the selection or the origin. In
+- One node per view, for one meaning: the result, on the sentence with its proof (ADR 0142). In
   dark and Brand the ground itself holds the node, so no ring shows: a meant variant
   (the user decided on 2026-12-20).
 

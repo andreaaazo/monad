@@ -1,0 +1,22 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+body { background: var(--color-surface-page); color: var(--color-text-primary); }
+main { display: grid; gap: var(--space-part); }
+main > section { display: grid; gap: var(--space-next); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-within) var(--space-next); padding-block: var(--space-within); background: var(--color-surface-page); border-block-end: var(--edge-rest) solid var(--color-border-structure); }
+.controls > div { display: grid; align-content: start; }
+.couple { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 40rem), 1fr)); gap: var(--space-next); }
+.couple.phone { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24.375rem), 24.375rem)); }
+figcaption:has(.link) { display: flex; justify-content: space-between; align-items: center; }
+.hold { position: relative; overflow: clip; outline: var(--edge-rest) solid var(--color-border-structure); }
+.hold iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; }
+.link { display: inline-flex; align-items: center; min-block-size: var(--target-least); color: inherit; }
+.rules { display: grid; gap: var(--space-part); }
+.rules > li { display: grid; gap: var(--space-next); }
+@media (min-width: 75rem) { .controls { position: sticky; inset-block-start: 0; z-index: 4; } }
+section:has(> .controls) { container-type: inline-size; }
+@container (inline-size < 24rem) { .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }

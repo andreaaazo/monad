@@ -1,0 +1,149 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+.button, .field, .option, .tab, .row, .entry { position: relative; }
+.button, .option, .tab { min-block-size: var(--target-least); min-inline-size: var(--target-least); font-weight: 500; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4444em;
+  padding: calc(var(--space-within-small) - 1px) calc(var(--space-within) - 1px);
+  border: var(--edge-rest) solid var(--color-border-control);
+  background: var(--color-surface-raised); color: var(--color-text-primary);
+}
+.icon { inline-size: 1em; block-size: 1em; flex: none; fill: none; stroke: currentcolor; stroke-width: 1.5; }
+.icon.solid { fill: currentcolor; stroke: none; }
+.first:not([aria-expanded="true"]) { background: var(--color-action-primary); border-color: var(--color-action-primary); color: var(--color-text-inverse); }
+.danger { border-color: var(--color-state-error); }
+.sure { background: var(--color-action-destructive-pressed); border-color: var(--color-action-destructive-pressed); color: var(--color-text-inverse); }
+.quiet { background: none; border: 0; padding: var(--space-within-small) var(--space-within); }
+.field {
+  display: flex; align-items: center; min-block-size: var(--target-least);
+  border: var(--edge-rest) solid var(--color-border-control); background: var(--color-surface-raised);
+}
+.field > input, .field > select, .field > button { flex: none; margin: calc(-1 * var(--edge-rest)); inline-size: calc(100% + 2 * var(--edge-rest)); min-inline-size: 0; font-weight: 400; min-block-size: var(--target-least); padding-inline: var(--space-within); outline: 0; text-overflow: ellipsis; }
+.field > button { text-align: start; }
+.field > select, .field > button { padding-inline-end: calc(var(--space-within) + 1.4444em); }
+.field > .icon { position: absolute; inset-inline-end: calc(var(--space-within) - 1px); pointer-events: none; }
+.option { border: var(--edge-rest) solid var(--color-border-control); padding: calc(var(--space-within-small) - 1px) calc(var(--space-within) - 1px); }
+.options { display: flex; padding: 0 var(--edge-rest) var(--edge-rest) 0; }
+.options > .option { margin: 0 calc(-1 * var(--edge-rest)) calc(-1 * var(--edge-rest)) 0; }
+.tab { padding: var(--space-within-small) var(--space-within); }
+.tabs { display: flex; border-block-end: var(--edge-rest) solid var(--color-border-structure); }
+.tabs > .tab { margin-block-end: calc(-1 * var(--edge-rest)); }
+.row, .entry { min-block-size: var(--target-least); }
+.row > * { border-block-end: var(--edge-rest) solid var(--color-border-structure); }
+
+.button::before, .button::after, .field::before, .field::after, .option::before, .option::after, .tab::before, .tab::after,
+.entry::before, .entry::after, .link::after { content: ""; position: absolute; pointer-events: none; }
+.button::before, .button::after, .option::before, .option::after, .field::before, .field::after { inset: -1px; }
+.tab::before, .tab::after, .entry::before, .entry::after { inset: 0; }
+.row > :first-child::before, .row > :first-child::after { content: ""; position: absolute; pointer-events: none; inset: -1px 0 0; }
+
+.option[aria-checked="true"], .tab[aria-selected="true"], .entry[aria-checked="true"], .row[aria-selected="true"], .row[aria-current="true"] { background: var(--color-surface-raised); }
+.option[aria-checked="true"], .tab[aria-selected="true"], .entry[aria-checked="true"], .row[aria-selected="true"] .go, .row[aria-current="true"] .go { font-weight: 600; }
+.word { display: inline-grid; }
+.word::before, .word::after { content: attr(data-word) / ""; block-size: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.word::before, .word::after { order: 1; }
+.word::before { font-weight: 500; }
+.option[aria-checked="true"], .row[aria-selected="true"], .row[aria-current="true"] { z-index: 1; }
+.option[aria-checked="true"]::before, .tab[aria-selected="true"]::before { inset-block-start: auto; block-size: var(--edge-current); background: var(--color-text-primary); }
+.entry[aria-checked="true"]::before, .row[aria-current="true"] > :first-child::before { inset-inline-end: auto; inline-size: var(--edge-current); background: var(--color-text-primary); }
+@container (inline-size < 24rem) {
+  .options { flex-direction: column; }
+  .options > .option { text-align: start; }
+  .option[aria-checked="true"]::before { inset-block-start: -1px; inset-inline-end: auto; block-size: auto; inline-size: var(--edge-current); }
+}
+@container (inline-size < 16.75rem) {
+  .bar .tabs { flex-direction: column; inline-size: 100%; }
+  .bar .tab { text-align: start; }
+  .bar .tab[aria-selected="true"]::before { inset-block-start: 0; inset-inline-end: auto; block-size: auto; inline-size: var(--edge-current); }
+}
+.button[aria-expanded="true"]::before { border: var(--edge-attention) solid var(--color-border-control-hover); inset: 0; }
+.first[aria-expanded="true"]::before { inset: -1px; }
+.field:has(> [aria-expanded="true"])::before { border: var(--edge-attention) solid var(--color-border-control-hover); }
+.field:has(> [aria-expanded="true"]):is(:hover, [data-s~="pointer"])::after { border: var(--edge-rest) solid var(--color-border-control-hover); inset: 3px; }
+.row .button[aria-expanded="true"]:is(:active, [data-s~="pressed"]):is(:focus-visible, [data-s~="focus"]) { outline-offset: calc(-1 * (var(--edge-current) + var(--edge-gap) + var(--edge-attention) + var(--edge-pressed))); }
+
+.wrong::before { border: var(--edge-attention) solid var(--color-state-error); }
+
+@media (hover: hover) {
+  .button:is(:hover, [data-s~="pointer"]):not(.first:not([aria-expanded="true"]), .danger, :disabled), .option:is(:hover, [data-s~="pointer"]):not(:disabled), .field:is(:hover, [data-s~="pointer"]):not(.wrong, :has(> :disabled)) { border-color: var(--color-border-control-hover); z-index: 2; }
+  .quiet:is(:hover, [data-s~="pointer"]):not(:disabled)::after, .first[aria-expanded="true"]:is(:hover, [data-s~="pointer"])::after { border: var(--edge-rest) solid var(--color-border-control-hover); inset: 0; }
+  .button[aria-expanded="true"]:is(:hover, [data-s~="pointer"])::after { inset: 3px !important; }
+  .first:not([aria-expanded="true"]):is(:hover, [data-s~="pointer"]):not(:disabled) { background: var(--color-action-primary-hover); }
+  .first:not([aria-expanded="true"]):is(:hover, [data-s~="pointer"]):not(:disabled, :is(:active, [data-s~="pressed"]))::after { border: var(--edge-rest) solid var(--color-text-inverse); inset: 2px; }
+  .danger:is(:hover, [data-s~="pointer"]):not(:disabled)::after { border: var(--edge-rest) solid var(--color-border-control-hover); inset: 0; }
+  .sure:is(:hover, [data-s~="pointer"]):not(:disabled)::after { border-color: var(--color-text-inverse); inset: 2px; }
+  .wrong:is(:hover, [data-s~="pointer"])::after { border: var(--edge-rest) solid var(--color-border-control-hover); inset: 1px; }
+  .tab:is(:hover, [data-s~="pointer"])::after, .entry:is(:hover, [data-s~="pointer"])::after, .row:where(:not(:has(.go:disabled))):is(:hover, [data-s~="pointer"]) > :first-child::after { border: var(--edge-rest) solid var(--color-border-control-hover); }
+  .mark:is(:hover, [data-s~="pointer"]) > .round:enabled, .mark:is(:hover, [data-s~="pointer"]) > .square:enabled { border-color: var(--color-border-control-hover); }
+  .link:is(:hover, [data-s~="pointer"]) { text-decoration-color: var(--color-border-control-hover); }
+}
+
+.button:is(:focus-visible, [data-s~="focus"]), .option:is(:focus-visible, [data-s~="focus"]), .field:is(:focus-within, [data-s~="focus"]), .link:is(:focus-visible, [data-s~="focus"]), .round:is(:focus-visible, [data-s~="focus"]), .square:is(:focus-visible, [data-s~="focus"]), .compare:is(:focus-visible, [data-s~="focus"]) { outline: var(--edge-attention) solid var(--color-focus-ring); outline-offset: var(--edge-gap); z-index: 3; }
+.heading:focus { outline: 0; }
+.go:is(:focus-visible, [data-s~="focus"]) { outline: 0; }
+.row .button:is(:focus-visible, [data-s~="focus"]) { outline-offset: calc(-1 * (var(--edge-current) + var(--edge-gap) + var(--edge-attention))); }
+.tab:is(:focus-visible, [data-s~="focus"]), .entry:is(:focus-visible, [data-s~="focus"]), .row:has(.go:is(:focus-visible, [data-s~="focus"])) { outline: var(--edge-attention) solid var(--color-focus-ring); outline-offset: calc(-1 * (var(--edge-current) + var(--edge-gap) + var(--edge-attention))); z-index: 3; }
+
+.button:disabled, .option:disabled, .tab:disabled { background: none; color: var(--color-text-disabled); }
+.button:disabled:not(.quiet), .option:disabled { border: var(--edge-rest) var(--edge-disabled) var(--color-border-control-disabled); }
+.field:has(> :disabled) { background: none; border: var(--edge-rest) var(--edge-disabled) var(--color-border-control-disabled); color: var(--color-text-disabled); }
+.field > .widest { grid-area: 1 / 1; display: grid; block-size: 0; overflow: hidden; visibility: hidden; font-weight: 500; white-space: nowrap; padding-inline: calc(var(--space-within) - 1px) calc(var(--space-within) + 1.4444em - 1px); }
+.field:has(> .widest) { display: grid; }
+.field:has(> .widest) > select { grid-area: 1 / 1; }
+.field > :disabled { font-weight: 500; color: inherit; -webkit-text-fill-color: currentcolor; opacity: 1; }
+.option:disabled[aria-checked="true"]::before, .tab:disabled[aria-selected="true"]::before { background: var(--color-text-disabled); }
+
+.round, .square { inline-size: var(--mark-choice); block-size: var(--mark-choice); background: var(--color-surface-raised); flex: none; margin: 0; display: grid; place-items: center; }
+.round { border: var(--edge-attention) solid var(--color-border-control); border-radius: 50%; }
+.square { border: var(--edge-rest) solid var(--color-border-control); }
+.round:checked::before { content: ""; inline-size: 0.75rem; block-size: 0.75rem; border-radius: 50%; background: var(--color-text-primary); }
+.square:checked::before { content: ""; inline-size: 0.4375rem; block-size: 0.8125rem; border: solid var(--color-text-primary); border-width: 0 0.1875rem 0.1875rem 0; rotate: 45deg; translate: 0 -0.0625rem; }
+.square:indeterminate::before { content: ""; inline-size: 0.75rem; block-size: 0; border-block-start: 0.1875rem solid var(--color-text-primary); }
+.mark { display: inline-flex; align-items: center; gap: var(--space-within-small); min-block-size: var(--target-least); min-inline-size: var(--target-least); position: relative; }
+.mark > :disabled { border-style: var(--edge-disabled); border-color: var(--color-border-control-disabled); background: none; }
+.mark:has(> :disabled) { color: var(--color-text-disabled); font-weight: 500; }
+.mark:has(> :checked) { font-weight: 600; }
+.mark > :disabled::before { border-color: var(--color-text-disabled) !important; }
+.mark > .round:disabled:checked::before { background: var(--color-text-disabled); }
+.link { color: inherit; text-decoration: underline var(--edge-rest) var(--color-border-control); text-underline-offset: 0.2em; }
+.go { text-decoration: none; }
+.go:disabled { color: var(--color-text-disabled); }
+.unlike { color: var(--color-state-error); display: inline-block; margin-inline-start: 0.4444em; vertical-align: -0.125em; }
+
+.button:is(:active, [data-s~="pressed"]):not(:disabled, .first:not([aria-expanded="true"]), .sure, .danger), .option:is(:active, [data-s~="pressed"]):not(:disabled), .tab:is(:active, [data-s~="pressed"]), .entry:is(:active, [data-s~="pressed"]) { background: var(--color-surface-pressed); color: var(--color-text-primary); }
+.first:not([aria-expanded="true"]):is(:active, [data-s~="pressed"]):not(:disabled) { background: var(--color-action-primary-pressed); }
+.button:is(:active, [data-s~="pressed"]):not(:disabled)::after, .option:is(:active, [data-s~="pressed"]):not(:disabled)::after, .tab:is(:active, [data-s~="pressed"])::after, .entry:is(:active, [data-s~="pressed"])::after, .row:has(.go:is(:active, [data-s~="pressed"])) > :first-child::after { border: var(--edge-pressed) solid var(--color-border-control-pressed); inset: -1px; }
+.button[aria-expanded="true"]:is(:active, [data-s~="pressed"])::after { inset: 4px !important; }
+.danger:is(:active, [data-s~="pressed"]):not(:disabled) { background: var(--color-action-destructive-pressed); color: var(--color-text-inverse); }
+.first:not([aria-expanded="true"]):is(:active, [data-s~="pressed"]):not(:disabled)::after, .sure:is(:active, [data-s~="pressed"]):not(:disabled)::after, .danger:is(:active, [data-s~="pressed"]):not(:disabled)::after { border-color: var(--color-text-inverse); inset: 2px; }
+.apart > .entry:is(:active, [data-s~="pressed"]) { background: var(--color-action-destructive-pressed); color: var(--color-text-inverse); outline-color: var(--color-text-inverse); }
+.apart > .entry:is(:active, [data-s~="pressed"])::after { border-color: var(--color-text-inverse); inset: 2px; }
+.mark:is(:active, [data-s~="pressed"]) > .round:enabled, .mark:is(:active, [data-s~="pressed"]) > .square:enabled { border: var(--edge-pressed) solid var(--color-border-control-pressed); }
+.link:is(:active, [data-s~="pressed"]) { text-decoration: underline var(--edge-pressed) var(--color-border-control-pressed); }
+
+@media screen and (forced-colors: active) {
+  .button:not(:is(:active, [data-s~="pressed"])):is(:hover, [data-s~="pointer"])::after, .option:not(:is(:active, [data-s~="pressed"])):is(:hover, [data-s~="pointer"])::after, .field:is(:hover, [data-s~="pointer"])::after { border: var(--edge-rest) solid CanvasText; inset: 3px; }
+  .first:not([aria-expanded="true"]):not(:disabled), .sure:not(:disabled) { forced-color-adjust: none; background: ButtonText; border-color: ButtonText; color: ButtonFace; outline-color: CanvasText; }
+  .first:not([aria-expanded="true"]):is(:hover, [data-s~="pointer"]):not(:disabled), .first:not([aria-expanded="true"]):is(:active, [data-s~="pressed"]):not(:disabled) { background: ButtonText; }
+  .first:not([aria-expanded="true"]):not(:disabled)::after, .sure:not(:disabled)::after { border-color: ButtonFace !important; }
+  .danger:not(:disabled) { border: 4px double ButtonText; padding: calc(var(--space-within-small) - 4px) calc(var(--space-within) - 4px); }
+  .sure:not(:disabled) { background-clip: padding-box; }
+  .sure:is(:active, [data-s~="pressed"]):not(:disabled) { background-color: ButtonText; color: ButtonFace; }
+  .danger:not(:disabled):is(:active, [data-s~="pressed"])::after { inset: 0; }
+  .wrong::before { border: var(--edge-pressed) solid CanvasText; }
+  .wrong:is(:hover, [data-s~="pointer"])::after { inset: 4px; }
+  .node { background: Highlight; }
+  .apart > .entry:is(:active, [data-s~="pressed"])::before { content: ""; position: absolute; inset: 0; block-size: auto; inline-size: auto; background: none; border: 4px double CanvasText; }
+  .apart > .entry:is(:active, [data-s~="pressed"])::after { border-color: CanvasText; inset: 4px; }
+  .apart > .entry:is(:active, [data-s~="pressed"]):is(:focus-visible, [data-s~="focus"]) { outline-offset: -11px; }
+  .mark:is(:hover, [data-s~="pointer"])::after { content: ""; position: absolute; inset: 0 -8px; border: var(--edge-rest) solid CanvasText; pointer-events: none; }
+  .link:is(:hover, [data-s~="pointer"]):not(:is(:active, [data-s~="pressed"])) { text-decoration-thickness: 2px; }
+  .option[aria-checked="true"]::before, .tab[aria-selected="true"]::before, .entry[aria-checked="true"]::before, .row[aria-current="true"] > :first-child::before, .round:checked::before { background: CanvasText; }
+  .button:disabled, .option:disabled, .tab:disabled, .go:disabled, .field:has(> :disabled), .mark:has(> :disabled) { color: GrayText; border-color: GrayText; }
+  .mark > :disabled { border-color: GrayText; }
+  .option:disabled[aria-checked="true"]::before, .tab:disabled[aria-selected="true"]::before, .mark > .round:disabled:checked::before { background: GrayText; }
+}

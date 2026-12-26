@@ -1,0 +1,7 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+@media (forced-colors: active) { .danger { border: 1px solid ButtonText !important; padding: calc(var(--space-within-small) - 1px) calc(var(--space-within) - 1px) !important; } }

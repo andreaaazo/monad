@@ -10,9 +10,15 @@ A part of `.ai-docs/topics/design.md`: the language of space and shape, by its s
 `.ai-docs/reports/briefs/2026-12-23-space-and-shape.md` (ADRs 0080 and 0081), its route
 (ADR 0082) and its foundations, third round, which makes the fixes of the second crit:
 `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md` (ADRs 0083 to 0092),
-all signed by the user. The tokens are built (`.ai-docs/code/tokens.md`, "The space"), and the
-components are not. They start from the foundations of the type, `.ai-docs/topics/design/type.md` (the user
-decided).
+all signed by the user. They start from the foundations of the type,
+`.ai-docs/topics/design/type.md` (the user decided).
+
+**The rules changed on 2026-12-26** (ADRs 0142 to 0151; the manager session decided, on the user's
+explicit delegation). The design in force is the third,
+`.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`: it makes the 22 fixes of the second
+crit, `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules-2.md`, "ready with
+fixes". **Nothing is built:** the tokens are still the ones of "The tokens"
+(`.ai-docs/code/tokens.md`, "The space"), and there is no component.
 
 ## The language
 
@@ -20,8 +26,7 @@ decided).
   gap draws the form (ADR 0080).
 - One set of spaces and one rule of shape serve every product. When two contexts want
   different things from one space, Evidence wins (the user decided, ADR 0080).
-- One density; a second is added when a product asks for it with a real case (the user
-  decided).
+- One density; the height of a row follows what the row does (ADR 0144).
 
 ## Principles
 
@@ -34,17 +39,17 @@ decided).
 - Few lines of alignment over a place for each thing: at most four in Brand and Evidence.
 - Fewer things over tighter things.
 - A reason over a habit, in every shape: each corner, edge and layer is drawn from the
-  artwork or from the content (the user decided). No shadow outside the artwork: what
-  covers is told by its border and its ground (the user decided).
+  artwork or from the content (the user decided). No shadow outside the artwork (the user
+  decided): what covers is told by its line (ADR 0143).
 
 ## The route
 
 Route A, "A gap is a line left blank" (the user decided on 2026-12-24, ADR 0082). A distance
 is counted in blank lines of its medium, and measures what is between things, never their
-height. Each page hangs on one seam, a gap of half a line and not a stroke: names and claims
-end on it, all that is read starts on it; in a narrow window they stand over their text. A
-line is drawn only between rows that are pressed and between the rows of a table. What
-covers takes the place of whole groups, which go blank, so no word is cut. Its pages are in
+height. A page that proves hangs on one seam, a gap of half a line and not a stroke: names and
+claims end on it, all that is read starts on it; in a narrow window they stand over their text.
+The route gave the seam to every page and let what covers blank whole groups; ADRs 0145 and 0143
+replace those two parts. Its pages are in
 `source/A/` of `.ai-docs/reports/directions/2026-12-24-space-and-shape.md`; the values below
 win over the ones drawn there.
 
@@ -53,7 +58,95 @@ The space and the shape that the route of the type shows were a sketch (the user
 foundations correct them: 18 px between paragraphs, and targets of 36 px in the filters and
 21 in the menu. So does its gap between two claims, which misses ADR 0081.
 
+## The rules
+
+Details, renders and measures: the third design, named at the top.
+
+### One line of ink
+
+The thickness of one line says what happens (ADR 0142): 1 px at rest; 2 px where to look now, in
+front, in focus, open or in error; 3 px pressed; 4 px on the one that is current, on one side alone.
+What is chosen has the raised ground and a name in `type.strong`, never a heavier number; of several
+rows chosen each has its tick, and only the one whose details are open has the bar. The pointer
+changes the colour and not the thickness; a control with no line, and each in forced colours, gets
+one, inside a filled button. Focus, error, chosen or read-only, pressed, pointer: a state that
+passes never takes the line of one that lasts, and none moves a neighbour. The first button is
+filled, one for each part that stands alone, a page, a pane or a layer: it gives up its fill while
+what it opened is open. What removes something is filled while pressed, in a menu too, and in its
+confirmation. An error is a line, a sign and a sentence. The mark of a choice is 24 px, a square one
+with a line of 1 and a round one with a line of 2. Every corner is square; round are that mark, a
+switch and the node, which closes a claim with its proof and marks no choice; in forced colours it
+is filled with `Highlight`.
+
+A line that parts is Flux Blue, `color.border.structure`: rows, the head of a table, the bar,
+sections. An edge in grey or ink, `color.border.control`, is of what can be pressed (ADR 0148); the
+ink round the layer in front, and under its title, is a role of its own, `color.border.layer.front`.
+Colour never says it alone: what can be pressed is closed on its four sides, or has a mark, an
+underline or a sign. What opens a list has one arrow after its word (ADR 0147).
+
+### What covers
+
+One layer is in front, with 2 px of ink; the window or the dialog under its menu goes down to 1 px
+of ink, and what is behind keeps its grey (ADR 0143). In forced colours that window also keeps 2 px
+under its title. A dialog has that line as the inner one of the three outlines of the motion, with
+the ground of the page between them. A layer covers its own rectangle, and nothing goes blank.
+
+A menu hangs 7 px from the whole row it is about, edge on edge, on the side with more room; its head
+says whose it is, and what removes stands last, under a line. It is never wider than the window, and
+a long one is cut through the letters of a line, or its head says how many entries there are. A
+dialog, near the top, is a question that stops the work, on a veil of the colour of the page: its
+text scrolls and its answers stay in sight; text that is cut is the first stop of Tab. It is 36 rem
+wide at the most, and stands on `page.margin`. Nothing that is cut looks whole, in any layer. **Each
+layer is reached and left by the keyboard:** Enter goes in, Escape comes back to what opened it, at
+the same place; Tab closes a menu and goes on. Once a removal is confirmed the focus goes to the row
+after, or to the title when none is left. What was typed in a form stays there until "Cancel".
+
+### One density
+
+A row that is pressed, or holds a control, is 44 px high; one that is only read is 36, a line of 28
+and `space.read-row` on each side, in rem so that it grows with the text (ADR 0144). The size of the
+text and the 14 px beside a word do not change. A second density waits for a product with a real
+case.
+
+### Three compositions
+
+By the task, and by the room the part gets (ADR 0145). **To prove:** claims and names end on the
+seam, and the title starts on it, from a part 53 rem wide: the column of the claims grows from 20
+rem to 33. **To read and to set:** the title starts at the margin, and names end half a line from
+their text, in 20 rem, when both fit. **To work:** a list and what it opens stand side by side from
+63.5 rem; under it the pane takes the place of the list, with the way back and the focus on its
+title. The title of the page is what was measured on it, "24 files", with its proof half a line from
+it, only when that is true of all of it: with a filter, empty, loading or with a file that does not
+match it says so. A row never moves under the finger: when an error takes room over the list, the
+page scrolls by as much, by itself and not by the browser (ADR 0149). Names end half a line from their values everywhere. Past 90 rem the
+rest is left at the two sides. A group is parted by space and a thin line; a frame is for an object
+chosen, moved or deleted whole. When the text grows, the margins give way before the words. A label
+stands a quarter of a line from its field (ADR 0150). The margin grows with the window, 18 px at 320
+and under, and 56 at 1200, and a name changes place once at most.
+
+Each width at which a part changes form is the sum of what must fit in it, in the table "The widths"
+of the third design, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`; none is a
+token.
+
+### What does not answer, and what is only read
+
+Dashed and dim, with no ground, and in forced colours all in the grey of the system; its mark of a
+choice stays. Dashes say nothing else. What is only read is plain text beside its name, with the
+reason when one would expect to change it (ADR 0146).
+
+### Tables
+
+Each says if it is to compare or to act (ADR 0147). To compare: the columns stay, the name goes over
+its row in a narrow window, the cut falls between two columns, never in a figure, and is said. To
+act: name and action on one line, the values under it, the head once, "Sort by" and "Choose all"
+over it; the head never covers what takes the focus. A value beside its name comes only when the
+columns do not fit.
+
 ## The tokens
+
+As built today. The plan of the third design adds ten, gives two a new name
+(`edge.attention` for `edge.active`, `edge.disabled` for `edge.off`), removes `window.seam` and
+`window.stack`, and changes the words of others: its table "The words" holds each one.
 
 16 tokens (the user decided, ADRs 0083 to 0092), in `tokens/space.tokens.json`, and in the files of
 Product and of each medium that changes one.
@@ -77,19 +170,10 @@ Product and of each medium that changes one.
   larger claims from `window.wide`, 75; the page centred over 90.
 - **Edges** are square: `edge.rest` 1 px, `edge.active` 2 px for what acts or covers,
   `edge.off` dashed; round is only the ring of a choice of one and the node. A state is never
-  told by a ground alone: 1 px at rest, 2 px under the pointer, and pressed two lines of 2 px
-  with `edge.gap` between them, inside the first button in the ink of its words (ADR 0092).
-- No token for a radius, a shadow or a density.
+  told by a ground alone. Their words still say the states of ADR 0092, which ADR 0142 replaces.
+- No token for a radius or a shadow, and none yet for a density.
 - In a window the line shows almost nothing against a step of 4 px: it is kept for one rule
   in five media.
-
-## What covers
-
-It stands on `color.surface.page`. The rows and groups it touches go blank, whole, and answer
-nothing, counted again after a scroll (ADR 0091). Behind a dialog the text takes
-`color.text.disabled`, which says "does not answer now" (ADR 0084). A dialog takes the place
-of what it is about, and a menu hangs from the row of the first action (ADR 0089), on the
-side with more room, and scrolls inside it (ADR 0091).
 
 ## Accessibility
 
@@ -150,24 +234,27 @@ level (the user decided); no form is copied.
   the text is 395 px wide; with the margin of the browser and `--page-margin` together, 343 (tried).
 - The rules that `README.md` gives a button and a field still write their edges by hand, 1 and 2 px and
   `dashed`: the values of `edge.*`, but not their names. The first component takes the names, and the
-  signed states too: 2 px under the pointer, and two lines when pressed (ADR 0092).
-- There is no third crit: the one of what is built looks at the menu after a scroll, after a
-  resize and at 200%, and at what is pressed.
+  states of ADR 0142 too.
+- **With people, nothing was tried.** Six tests are written in
+  `.ai-docs/reports/research/2026-12-25-plan-signs-and-densities.md`; the drawings of all six are
+  ready, and the first, the fourth and the fifth take an afternoon. Each ADR says which one would
+  overturn it. The second no longer asks for a density: it compares the row of 57 px of today with
+  that of 36.
+- **To try with people on the final form:** a long table with blue lines, and the thickness of a line
+  that stays in px while the text doubles.
+- **Not decided:** the first view of a page of Brand, how many panes a tool may show, what parts two
+  charts, an error on a row that is chosen, and the form of a switch. The first is a matter of
+  `.ai-docs/topics/design/composition.md`.
 - The insight of the brief is assumed: nobody was asked whether air pulls a claim from its
   proof. Its study waits for the user.
-- For the components: the form of a link under the pointer and pressed, that of a box already
-  ticked under the pointer, and what a field does with a value longer than itself.
-- For who designs the dialog: two signed decisions of 2026-12-24 give it two edges, and the
-  user has not chosen. Here: one line of 2 px, `edge.active`, no veil, the page behind in
-  `color.text.disabled` (ADR 0084). In `.ai-docs/topics/design/motion.md`: its own line of
-  1 px in the colour of structure, two more at 4 and 10 px round it, and a veil that fades.
-  A menu is a cut in both.
+- For the components: what a field does with a value longer than itself, and a table with fields
+  in a narrow window, which the design only refuses.
 - Motion was drawn on a phone with a margin of 16 px and a dialog 21 px from the window;
-  `page.margin` is 18 there, and the dialog stands on it. Its lines shrink to the room they
+  `page.margin` is 21 there, 18 at 320, and the dialog stands on it. Its lines shrink to the room they
   find, so the rule holds and its numbers for a phone are measured again.
 - On the cover of the foundations two results stand 70 px apart, as far as the title over
   them and farther than "Monad" under them, 44, against the 140 of ADR 0081; two proofs
   stand 140 px from line to line where ADR 0085 asks 169.5. The covers signed since are
   those of `.ai-docs/topics/design/composition.md`.
-- Nobody has tried yet a screen reader under a menu or a dialog, a printed page, a second
-  browser, a touch screen, or a real theme of forced colours.
+- Nobody has tried yet a screen reader, a printed page, a touch screen, or a real theme of forced
+  colours. In a second and a third browser only the rows that stay under the finger were tried.

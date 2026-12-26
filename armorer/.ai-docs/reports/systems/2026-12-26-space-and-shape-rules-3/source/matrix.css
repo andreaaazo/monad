@@ -1,0 +1,17 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+body { padding: 28px; inline-size: 1600px; }
+.line { display: grid; grid-template-columns: 11rem repeat(6, 1fr); align-items: center; }
+.cell { padding: 11px 14px; min-inline-size: 0; }
+.cell .options, .cell .tabs { inline-size: max-content; }
+.cell .act { inline-size: 208px; }
+.cell { padding-inline: 8px; }
+.cell .entry { inline-size: 150px; position: relative; }
+.head .label { padding-inline: 8px; }
+.still { grid-template-columns: repeat(5, 1fr); margin-block-start: 28px; border-block-start: 1px solid var(--color-border-structure); padding-block-start: 14px; align-items: start; }
+.still .label { display: block; padding-inline: 8px; }
+.cell .act td.number { inline-size: 100%; }

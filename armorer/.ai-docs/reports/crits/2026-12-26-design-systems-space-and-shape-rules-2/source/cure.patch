@@ -1,0 +1,248 @@
+diff after.css
+--- a/after.css
++++ b/after.css
+@@ -67,6 +67,7 @@
+   .quiet:hover:not(:disabled)::after, .first[aria-expanded="true"]:hover::after { border: var(--edge-rest) solid var(--color-border-control-hover); inset: 0; }
+   .button[aria-expanded="true"]:hover::after { inset: 3px !important; }
+   .first:not([aria-expanded="true"]):hover:not(:disabled) { background: var(--color-action-primary-hover); }
++  .first:not([aria-expanded="true"]):hover:not(:disabled, :active)::after { border: var(--edge-rest) solid var(--color-text-inverse); inset: 2px; }
+   .danger:hover:not(:disabled)::after { border: var(--edge-rest) solid var(--color-border-control-hover); inset: 0; }
+   .sure:hover:not(:disabled)::after { border-color: var(--color-text-inverse); inset: 2px; }
+   .wrong:hover::after { border: var(--edge-rest) solid var(--color-border-control-hover); inset: 1px; }
+@@ -78,6 +79,7 @@
+ .button:focus-visible, .option:focus-visible, .field:focus-within, .link:focus-visible, .round:focus-visible, .square:focus-visible, .compare:focus-visible { outline: var(--edge-attention) solid var(--color-focus-ring); outline-offset: var(--edge-gap); z-index: 3; }
+ .heading:focus { outline: 0; }
+ .go:focus-visible { outline: 0; }
++.row .button:focus-visible { outline-offset: calc(-1 * (var(--edge-chosen) + var(--edge-gap) + var(--edge-attention))); }
+ .tab:focus-visible, .entry:focus-visible, .row:has(.go:focus-visible) { outline: var(--edge-attention) solid var(--color-focus-ring); outline-offset: calc(-1 * (var(--edge-chosen) + var(--edge-gap) + var(--edge-attention))); z-index: 3; }
+
+ .button:disabled, .option:disabled, .tab:disabled { background: none; color: var(--color-text-disabled); }
+@@ -96,6 +98,7 @@
+ .mark > :disabled { border-style: var(--edge-disabled); border-color: var(--color-border-control-disabled); background: none; }
+ .mark:has(> :disabled) { color: var(--color-text-disabled); font-weight: 500; }
+ .mark > :disabled::before { border-color: var(--color-text-disabled) !important; }
++.mark > .round:disabled:checked::before { background: var(--color-text-disabled); }
+ .link { color: inherit; text-decoration: underline var(--edge-rest) var(--color-border-control); text-underline-offset: 0.2em; }
+ .go { text-decoration: none; }
+
+@@ -122,7 +125,10 @@
+   .wrong::before { border: var(--edge-pressed) solid CanvasText; }
+   .wrong:hover::after { inset: 4px; }
+   .node { background: Highlight; }
+-  .mark:hover::after { content: ""; position: absolute; inset: 0 -4px; border: var(--edge-rest) solid CanvasText; pointer-events: none; }
++  .apart > .entry:active::before { content: ""; position: absolute; inset: 0; block-size: auto; inline-size: auto; background: none; border: 4px double CanvasText; }
++  .apart > .entry:active::after { border-color: CanvasText; inset: 4px; }
++  .apart > .entry:active:focus-visible { outline-offset: -11px; }
++  .mark:hover::after { content: ""; position: absolute; inset: 0 -8px; border: var(--edge-rest) solid CanvasText; pointer-events: none; }
+   .link:hover:not(:active) { text-decoration-thickness: 2px; }
+   .option[aria-checked="true"]::before, .tab[aria-selected="true"]::before, .entry[aria-checked="true"]::before, .row[aria-current="true"] > :first-child::before, .round:checked::before { background: CanvasText; }
+   .button:disabled, .option:disabled, .tab:disabled, .field:has(> :disabled), .mark:has(> :disabled) { color: GrayText; border-color: GrayText; }
+diff drawn.css
+--- a/drawn.css
++++ b/drawn.css
+@@ -12,3 +12,8 @@
+ .button[data-s~="pressed"]::after, .option[data-s~="pressed"]::after, .tab[data-s~="pressed"]::after, .row[data-s~="pressed"] > :first-child::after { border: 3px solid var(--color-border-control-pressed); inset: -1px; }
+ .button[data-s~="focus"], .option[data-s~="focus"], .field[data-s~="focus"] { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; z-index: 3; }
+ .tab[data-s~="focus"], .row[data-s~="focus"] { outline: 2px solid var(--color-focus-ring); outline-offset: -8px; }
++
++.f-keep .wrong[data-s~="pressed"]::after { border: 1px solid var(--color-border-control-hover); inset: 1px; }
++.f-keep .first[data-s~="pointer"]::after { border: 1px solid var(--color-text-inverse); inset: 2px; }
++.f-keep .first[data-s~="pressed"] { background: var(--color-action-primary-pressed); color: var(--color-text-inverse); }
++.f-keep .first[data-s~="pressed"]::after { border: 3px solid var(--color-text-inverse); inset: 2px; }
+diff layout.css
+--- a/layout.css
++++ b/layout.css
+@@ -23,8 +23,8 @@
+ .text p + p, .proof > * + * { margin-block-start: var(--space-next); }
+ .asks > .part + .part:has(> .name) { border-block-start: var(--edge-rest) solid var(--color-border-structure); padding-block-start: var(--space-next); margin-block-start: calc(-1 * var(--space-next)); }
+ .proves, .asks, .works { container-type: inline-size; }
+-@container (inline-size >= 66rem) {
+-  .proves > .part { grid-template-columns: var(--page-claims) minmax(0, 1fr); }
++@container (inline-size >= 53rem) {
++  .proves > .part { grid-template-columns: minmax(var(--page-names), var(--page-claims)) var(--page-measure); justify-content: start; }
+   .proves > .part > .name { text-align: end; }
+   .proves > .opens > .body { grid-column: 2; }
+   .proves > .part > .whole, .proves > .wide > .name { grid-column: 1 / -1; text-align: start; }
+@@ -137,6 +137,7 @@
+ .menu { position: absolute; z-index: 5; display: flex; flex-direction: column; outline: var(--edge-attention) solid var(--color-border-layer); background: var(--color-surface-page); min-inline-size: min(12rem, 100vw - 2 * var(--page-margin)); max-inline-size: calc(100vw - 2 * var(--page-margin)); }
+ .menu.fills { position: fixed; inset: 12px !important; inline-size: auto !important; max-inline-size: none; }
+ .menu > .of { flex: none; padding: var(--space-read-row) var(--space-within); color: var(--color-text-secondary); font-weight: 500; border-block-end: var(--edge-rest) solid var(--color-border-structure); }
++.menu[data-count] > .of { display: flex; justify-content: space-between; gap: var(--space-within); white-space: nowrap; }
+ .menu > ul { overflow-y: auto; scrollbar-width: none; min-block-size: 0; }
+ .menu .apart { border-block-start: var(--edge-rest) solid var(--color-border-structure); }
+ .entry { display: block; inline-size: 100%; text-align: start; padding: var(--space-within-small) var(--space-within); font-weight: 500; }
+@@ -147,6 +148,7 @@
+ .sheet { flex: 1; display: flex; flex-direction: column; min-inline-size: 0; overflow-y: auto; scrollbar-width: none; padding: clamp(12px, 5vw, var(--space-next)); border: var(--edge-attention) solid var(--color-border-layer); background: var(--color-surface-page); }
+ .dialog:has(~ .menu:not([hidden])) .sheet { border-width: var(--edge-rest); margin: 1px; }
+ .says { flex: 0 1 auto; min-block-size: 5.25rem; overflow-y: auto; scrollbar-width: none; }
++.says:focus-visible { outline: var(--edge-attention) solid var(--color-focus-ring); outline-offset: 6px; }
+ .says > * + * { margin-block-start: var(--space-within); }
+ .sheet > .actions { flex: none; margin-block-start: var(--space-next); }
+ .says[data-cut] + .actions { border-block-start: var(--edge-rest) solid var(--color-border-structure); padding-block-start: var(--space-within); margin-block-start: 0; }
+@@ -159,7 +161,7 @@
+ .window.front { outline: var(--edge-attention) solid var(--color-border-layer); }
+ .window.front > header { border-block-end: var(--edge-attention) solid var(--color-border-layer); }
+ .window.front:has(~ .menu:not([hidden])) { outline-width: var(--edge-rest); }
+-.window.front:has(~ .menu:not([hidden])) > header { border-block-end-width: var(--edge-rest); }
++.window.front:has(~ .menu:not([hidden])) > header { border-block-end-width: var(--edge-rest); padding-block-end: calc(var(--edge-attention) - var(--edge-rest)); }
+ @media screen and (forced-colors: active) { .window.front > header { border-block-end-width: var(--edge-attention) !important; } }
+ .window .inside { padding: var(--space-within); }
+ .window.behind { inset: 3.5rem auto auto 3.5rem; inline-size: 26rem; }
+@@ -167,3 +169,15 @@
+ .window.front { inset: 9rem auto auto 19rem; inline-size: 26rem; }
+ .window .plain th { padding-inline-end: var(--space-group); }
+ .window .plain td, .window .plain th { padding-block: var(--space-read-row); font-weight: 400; }
++
++.claims { display: flex; justify-content: space-between; align-items: center; gap: var(--space-within); }
++.claims > .title { display: block; }
++.claims > .proven { display: none; }
++@container (inline-size >= 40rem) {
++  .claims { display: grid; grid-template-columns: auto minmax(0, 26rem) 1fr; }
++  .claims > .proven { display: block; }
++  .claims > .button { justify-self: end; }
++}
++@container works (inline-size >= 63.5rem) {
++  .detail .node { display: none; }
++}
+diff screen.js
+--- a/screen.js
++++ b/screen.js
+@@ -38,12 +38,12 @@
+   ];
+   const one = (query, from = document) => from.querySelector(query);
+
+-  const words = (skip) => {
++  const words = (skip, within = document.body) => {
+     const found = [];
+-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
++    const walk = document.createTreeWalker(within, NodeFilter.SHOW_TEXT);
+     while (walk.nextNode()) {
+       const text = walk.currentNode;
+-      if (!text.data.trim() || skip.contains(text)) continue;
++      if (!text.data.trim() || skip?.contains(text)) continue;
+       const range = document.createRange();
+       range.selectNodeContents(text);
+       found.push(...range.getClientRects());
+@@ -59,11 +59,23 @@
+       if (right <= left || bottom <= top) return false;
+       return right - left < text.width - 1 || bottom - top < text.height - 4;
+     }).length;
++  // the heights of a list that cut a line of text through its letters, the tallest first,
++  // and never so low that the entry with the focus cannot be seen whole
++  const throughLetters = (list, limit, least) => {
++    list.scrollTop = 0;
++    const top = list.getBoundingClientRect().top;
++    return words(null, list)
++      .map((line) => (line.top + line.bottom) / 2 - top)
++      .filter((middle) => middle <= limit - 3 && middle >= least + 3)
++      .sort((one, two) => two - one);
++  };
+   const place = (menu, from) => {
+     const list = one("ul", menu);
+     menu.classList.remove("fills");
+     menu.style.cssText = "";
+     list.style.cssText = "";
++    delete menu.dataset.count;
++    one(".count", menu)?.remove();
+     const owner = from.closest("header, tr");
+     const row = owner.getBoundingClientRect();
+     const room = (
+@@ -84,9 +96,17 @@
+     if (whole > free && free < head + 2.5 * entry) {
+       menu.classList.add("fills");
+       const seen = root.clientHeight - 24 - head;
+-      const cut = (Math.floor(seen / entry - 0.5) + 0.5) * entry;
+-      if (list.scrollHeight > seen)
+-        list.style.maxBlockSize = `${cut < entry ? seen : cut}px`;
++      const [tallest] = throughLetters(list, seen, entry);
++      if (list.scrollHeight > seen) {
++        list.style.maxBlockSize = `${tallest ?? seen}px`;
++        if (!tallest) {
++          menu.dataset.count = "yes";
++          const count = document.createElement("span");
++          count.className = "count";
++          count.textContent = `${all(".entry", menu).length} entries`;
++          one(".of", menu).append(count);
++        }
++      }
+       menu.style.setProperty("inset-block-end", "auto", "important");
+       const { height, left, right } = menu.getBoundingClientRect();
+       const texts = words(menu);
+@@ -115,19 +135,18 @@
+     }
+     const scrolls = whole > free;
+     if (scrolls)
+-      list.style.maxBlockSize = `${(Math.floor((free - head) / entry - 0.5) + 0.5) * entry}px`;
++      list.style.maxBlockSize = `${throughLetters(list, free - head, entry)[0]}px`;
+     const at = from.getBoundingClientRect();
+     const texts = words(menu);
+     const { width, height } = menu.getBoundingClientRect();
+     const short = list.getBoundingClientRect().height;
+     const topOf = (tall) => (over ? row.top - 9 - tall : row.bottom + 9);
+     const step = parseFloat(getComputedStyle(root).fontSize) / 8;
+-    const tall = Array.from(
+-      {
+-        length: scrolls ? 11 : 15,
+-      },
+-      (_, at) => (scrolls ? (at % 2 ? 1 : -1) * Math.ceil(at / 2) : at) * step,
+-    );
++    const tall = scrolls
++      ? throughLetters(list, free - head, entry)
++          .slice(0, 3)
++          .flatMap((middle) => [0, -3, 3, -2, 2].map((by) => middle + by - short))
++      : Array.from({ length: 15 }, (_, at) => at * step);
+     const tries = [];
+     const attempt = (left, wide) => {
+       if (left < 2 || left + wide > root.clientWidth - 2) return;
+@@ -287,6 +306,7 @@
+     const says = one(".says", dialog);
+     says.scrollTop = 0;
+     says.style.maxBlockSize = "";
++    says.style.minBlockSize = "";
+     if (says.scrollHeight > says.clientHeight + 1) {
+       const top = says.getBoundingClientRect().top;
+       const middles = all("h2, p", says).flatMap((part) => {
+@@ -300,6 +320,7 @@
+         ...middles.filter((middle) => middle <= says.clientHeight),
+       );
+       says.style.maxBlockSize = `${cut}px`;
++      says.style.minBlockSize = `${cut}px`;
+     }
+     const tell = () =>
+       says.toggleAttribute(
+@@ -308,6 +329,8 @@
+       );
+     says.onscroll = tell;
+     tell();
++    if (says.hasAttribute("data-cut")) says.tabIndex = 0;
++    else says.removeAttribute("tabindex");
+     one("h2", dialog).focus({
+       preventScroll: true,
+     });
+@@ -359,12 +382,12 @@
+     if (dialogFrom) {
+       if (key === "Escape") closeDialog();
+       if (key !== "Tab") return;
+-      const stops = all("h2, button", dialog).filter(
++      const stops = all("h2, .says[tabindex], button", dialog).filter(
+         (e) => !e.matches("h2") || e === document.activeElement,
+       );
+       const at = stops.indexOf(document.activeElement);
+       event.preventDefault();
+-      const buttons = stops.filter((e) => e.matches("button"));
++      const buttons = stops.filter((e) => !e.matches("h2"));
+       const now = buttons.indexOf(document.activeElement);
+       buttons[
+         at < 0 || now < 0
+diff screens.js
+--- a/screens.js
++++ b/screens.js
+@@ -253,7 +253,7 @@
+ <label class="ask"><span class="label">Address of the file</span><span class="field wrong"><input value="https://example.org/fonts/Barlow-Medium.woff"></span><span class="note error">${signs.error}The drawer takes WOFF2 and TTF. This file is a WOFF.</span></label>
+ <fieldset class="ask"><legend class="label">Style</legend><div class="choices"><label class="mark"><input class="round" type="radio" name="style" checked>Upright</label><label class="mark"><input class="round" type="radio" name="style">Italic</label></div></fieldset>
+ <div class="actions"><button type="button" class="button first">Add the face</button><button type="button" class="button">Cancel</button></div></form>`;
+-  const filesPage = `${bar("files")}<main class="works"><div class="split"><div class="list"><h1 class="title">Files <button class="button first add" aria-expanded="false">Add a face</button></h1>${act}</div><aside class="detail">${detail}</aside></div></main>${menu}${dialog}`;
++  const filesPage = `${bar("files")}<main class="works"><div class="split"><div class="list"><div class="claims"><h1 class="title">${files.length} files</h1><p class="proven">Four families, ${sum(files).toLocaleString("en", { minimumFractionDigits: 1 })} KB in all. Each SHA‑256 is that of the file of its <span class="keep">origin.<i class="node"></i></span></p><button class="button first add" aria-expanded="false">Add a face</button></div>${act}</div><aside class="detail">${detail}</aside></div></main>${menu}${dialog}`;
+
+   const ask = (word, inside, note = "") =>
+     `<label class="ask"><span class="label">${word}</span>${inside}${note ? `<span class="note">${note}</span>` : ""}</label>`;

@@ -1,0 +1,27 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+:root {
+  --space-within-small: 0.4375rem;
+  --space-read-row: 0.25rem;
+  --edge-attention: 2px;
+  --edge-pressed: 3px;
+  --edge-chosen: 4px;
+  --edge-disabled: dashed;
+  --mark-choice: 1.5rem;
+  --page-claims: 33rem;
+  --page-names: 20rem;
+  --page-measure: 32rem;
+  --page-margin: clamp(min(1.125rem, 5.625vw), calc(1.125rem + (100vw - 20rem) * 0.04318), 3.5rem);
+  --color-border-control-disabled: oklch(0.77 0.0099 304.54);
+  --color-border-layer: oklch(0.2 0.0121 278.34);
+  --color-surface-veil: oklch(0.96 0.0053 313.27 / 0.75);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --color-border-control-disabled: oklch(0.58 0.0146 295.81); --color-border-layer: oklch(0.95 0.0055 312.81); --color-surface-veil: oklch(0.19 0.0118 277.88 / 0.55); }
+}
+[data-theme="dark"] { --color-border-control-disabled: oklch(0.58 0.0146 295.81); --color-border-layer: oklch(0.95 0.0055 312.81); --color-surface-veil: oklch(0.19 0.0118 277.88 / 0.55); }
+[data-theme="light"] { --color-border-control-disabled: oklch(0.77 0.0099 304.54); --color-border-layer: oklch(0.2 0.0121 278.34); --color-surface-veil: oklch(0.96 0.0053 313.27 / 0.75); }

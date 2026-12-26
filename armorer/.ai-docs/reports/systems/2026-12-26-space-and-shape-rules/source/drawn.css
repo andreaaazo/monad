@@ -1,0 +1,14 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+.button[data-s~="pointer"]:not(.first), .option[data-s~="pointer"], .field[data-s~="pointer"]:not(.wrong) { border-color: var(--color-border-control-hover); z-index: 2; }
+.first[data-s~="pointer"] { background: var(--color-action-primary-hover); }
+.wrong[data-s~="pointer"]::after { border: 1px solid var(--color-border-control-hover); inset: 1px; }
+.tab[data-s~="pointer"]::after, .row[data-s~="pointer"] > :first-child::after { border: 1px solid var(--color-border-control-hover); }
+.button[data-s~="pressed"], .option[data-s~="pressed"], .tab[data-s~="pressed"] { background: var(--color-surface-pressed); color: var(--color-text-primary); }
+.button[data-s~="pressed"]::after, .option[data-s~="pressed"]::after, .tab[data-s~="pressed"]::after, .row[data-s~="pressed"] > :first-child::after { border: 3px solid var(--color-border-control-pressed); inset: -1px; }
+.button[data-s~="focus"], .option[data-s~="focus"], .field[data-s~="focus"] { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; z-index: 3; }
+.tab[data-s~="focus"], .row[data-s~="focus"] { outline: 2px solid var(--color-focus-ring); outline-offset: -8px; }

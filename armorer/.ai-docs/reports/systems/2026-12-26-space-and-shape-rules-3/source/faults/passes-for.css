@@ -1,0 +1,9 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+.option:active { background: var(--color-surface-raised) !important; font-weight: 600 !important; }
+.option:active::after { border: 0 !important; }
+.option:active::before { inset-block-start: auto !important; block-size: 4px; background: var(--color-text-primary); }

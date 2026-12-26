@@ -54,7 +54,8 @@ Route C, "No claim is bigger than its proof" (the user decided on 2026-12-23, AD
 claim is as tall as the lines that prove it, stands beside them on one axis, and shares
 their first and last line; two systems compared are two claims of one height. Names and
 tasks take a fixed step. Unit, sample, conditions and limits are the lines of the claim. The
-violet node closes a claim with a measured proof, or marks the choice, never after a name.
+violet node closes a claim with a measured proof, never after a name; it no longer marks a choice
+(ADR 0142).
 Its pages are in the report's `source/C/`; their space and shape were a sketch, which
 `.ai-docs/topics/design/space.md` replaces.
 
@@ -68,9 +69,9 @@ Its pages are in the report's `source/C/`; their space and shape were a sketch, 
   large result that at 390 px missed its room with Barlow 1.408.
 - **Enlarged text:** a claim grows with it, up to the width of the page (the user decided,
   ADR 0096).
-- **Tables and commands** are read whole on a narrow view, with no scroll to the side: a table
-  of figures keeps its columns, and under 368 px each value stands beside its label; a table
-  of words puts each cell under its label; a command wraps (the user decided, ADR 0098).
+- **Tables and commands** on a narrow view: a table of words puts each cell under its label, and a
+  command wraps (the user decided, ADR 0098); a table of figures keeps its columns, and one to compare
+  may be cut at the side, if the cut is seen and said (ADR 0147).
 - **On a cover, a slide and an A4 page** the composition wins on the form of a result
   (`.ai-docs/topics/design/composition.md`): there the claim is the difference, and the two
   values stand on their levels. What a cover must hold is the same in both: the value

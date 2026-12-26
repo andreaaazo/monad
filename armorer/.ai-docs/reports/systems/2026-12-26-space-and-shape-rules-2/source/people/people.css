@@ -1,0 +1,53 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+body { min-block-size: 100vh; background: var(--color-surface-page); color: var(--color-text-primary); }
+.wait { display: grid; place-content: center; min-block-size: 100vh; padding: 28px; }
+.stage { position: relative; inline-size: 960px; block-size: 620px; margin: 40px auto 0; }
+.touch { position: absolute; inset: -40px; z-index: 20; }
+.foot { position: absolute; inset: auto 0 -60px; z-index: 21; display: flex; justify-content: center; }
+.stage .window, .stage .dialog, .stage .menu { position: absolute; margin: 0; }
+.stage .window { inline-size: 420px; }
+.stage .dialog { inline-size: 440px; inset: 110px auto auto 260px; }
+.stage .menu { z-index: 8; inline-size: 220px; }
+.stage .veil { position: fixed; inset: 0; }
+.stage .under p { white-space: nowrap; overflow: clip; }
+.stage .dialog { max-block-size: none; } .stage .says { overflow: visible; flex: none; } .says > .field { margin-block-start: 7px; }
+.f1 .window, .f1 .dialog, .f1 .menu { box-shadow: 0 8px 24px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.3); }
+.f2 .window.front, .f2 .menu { background: var(--color-surface-raised); }
+.stage .act { position: absolute; inset: 130px auto auto 270px; inline-size: 420px; }
+.stage .tabs, .stage .options { position: absolute; inset: 260px auto auto 170px; }
+.place { position: absolute; border: 1px solid var(--color-border-structure); }
+.stage .ten { display: flex; flex-wrap: wrap; gap: 28px 42px; padding-block: 28px 56px; }
+.stage .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 42px; }
+.e0 :disabled:not(input), .e0 .field { border-color: var(--color-border-control) !important; }
+.e2 :disabled:not(input), .e2 .field { border-style: solid !important; }
+.stage .eight { display: grid; grid-template-columns: auto 18rem auto 18rem; gap: 28px 28px; align-items: center; padding-block-start: 56px; }
+.only { display: flex; align-items: center; min-block-size: 44px; padding-inline: 14px; }
+.v0 .only { border-block-end: 1px solid var(--color-border-structure); }
+.pointed { position: absolute; z-index: 22; inline-size: 10px; block-size: 10px; margin: -18px 0 0; background: var(--color-text-primary); rotate: 45deg; }
+.scroll { inline-size: 900px; block-size: 640px; margin: 28px auto 0; overflow-y: auto; border-block: 1px solid var(--color-border-structure); }
+.scroll table { inline-size: 100%; }
+.scroll th, .scroll td { padding: 0 14px; border-block-end: 1px solid var(--color-border-structure); }
+.scroll thead th { position: sticky; inset-block-start: 0; background: var(--color-surface-page); color: var(--color-text-secondary); block-size: 44px; }
+.scroll td { block-size: 57px; } .h1 td { block-size: 36px; } .h0 td { border-block-end-color: var(--color-border-control); }
+.board { display: grid; grid-template-columns: repeat(3, 1fr); inline-size: 960px; margin: 56px auto 0; gap: 28px; }
+.board > section { border: 1px solid var(--color-border-control); padding: 13px; }
+.b1 > section { border-width: 1px 0 0; border-color: var(--color-border-structure); padding: 13px 0; }
+.board tr > * { padding-block: 4px; } .board table { inline-size: 100%; }
+.tell { position: fixed; inset: auto 12px 8px auto; color: var(--color-text-secondary); font-weight: 500; }
+.phone { padding: 18px; }
+.phone .compare .over { display: table-row; } .phone .compare .over th { border: 0; padding-block-end: 0; position: static; } .phone .compare .over span { position: sticky; inset-inline-start: 0; }
+.phone .compare td:first-child { padding-inline-start: 0; } .phone .compare td:last-child { padding-block: 0; }
+.record { border-block-end: 1px solid var(--color-border-structure); padding-block: 14px; }
+.record dl { margin-block: 7px; } .record dl > div { display: flex; justify-content: space-between; padding-block: 4px; } .record dt { font-weight: 500; }
+.set { display: grid; gap: 28px; padding: 28px 18px; max-inline-size: 60rem; margin: 0 auto; }
+.set > div { display: flex; flex-wrap: wrap; gap: 7px 28px; align-items: center; }
+.set.s1 > div { display: grid; justify-items: start; } .set.s0 .label { flex: 1 1 16rem; } .set.s0 .options { flex: 999 1 24rem; }
+.start { padding: 56px; display: grid; gap: 28px; justify-content: start; }
+.start td, .start th { padding: 7px 28px 7px 0; }
+.start pre { font: inherit; white-space: pre-wrap; }
+.start pre.code { font: 400 1.125rem/1.75rem "JetBrains Mono"; user-select: all; }
