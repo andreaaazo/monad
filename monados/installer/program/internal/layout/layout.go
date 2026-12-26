@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package layout works out what each disk of a server holds, from the disks that its
-// owner chose.
+// owner chose, and says what that keeps.
 //
 //nolint:maintidx // Each step of the rule stays explicit.
 package layout
@@ -65,6 +65,7 @@ type Layout struct {
 	Stick       string  `json:"stick"`
 	Disks       []Disk  `json:"disks"`
 	rooms       []uint64
+	given       uint64
 	SystemSize  uint64 `json:"systemSize"`
 	Alone       bool   `json:"alone"`
 }
@@ -143,6 +144,7 @@ func (plan *Layout) mirror(chosen []machine.Disk) {
 		copied := plan.rooms[lone]
 		plan.Partner, plan.PartnerSize = &plan.Disks[partner].Device, &copied
 		plan.rooms[partner] -= copied
+		plan.given = most - min(most, copied+spared)
 	}
 }
 
