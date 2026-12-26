@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log/slog"
 	"os"
@@ -202,8 +203,9 @@ func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
 		"nix store verify --recursive --no-trust /system /format", "loadkeys /keymap",
 		"mkpasswd", "/format",
 		"age-keygen -pq --output " + paths.Target + "/persist/keys/age.txt",
-		"age-keygen -y " + paths.Target + "/persist/keys/age.txt",
-		"nixos-install --root " + paths.Target + " --system /system", "git",
+		"age-keygen -y " + paths.Target + "/persist/keys/age.txt", "sbctl ", "git",
+		"nixos-install --root " + paths.Target +
+			" --system /system --no-root-password --no-channel-copy", "sysctl", "gpgv",
 	}
 	before := -1
 	for _, name := range order {
@@ -299,7 +301,7 @@ func TestInstallMakesNoKeysForAHostWithoutTheBootSlice(t *testing.T) {
 		t.Fatal(installErr)
 	}
 
-	for _, program := range []string{"sbctl ", "gpg ", "gpgconf "} {
+	for _, program := range []string{"sbctl ", "gpg ", "gpgconf ", "gpgv "} {
 		if slices.ContainsFunc(fake.ran, func(run string) bool {
 			return strings.HasPrefix(run, program)
 		}) {
@@ -401,17 +403,40 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 	}
 }
 
-func TestInstallWritesThePasswordBeforeTheSystemChecksIt(t *testing.T) {
+func TestInstallWritesEveryFileBeforeTheStart(t *testing.T) {
 	t.Parallel()
 
-	fake, human, paths := trial(t)
-	fake.failing = "nixos-install"
-	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
-	if !errors.Is(installErr, errProgram) {
-		t.Fatalf("Install() did not stop at the system: %v", installErr)
+	tried := install(t, func(tried *attempt) { tried.fake.failing = "nixos-install" })
+	if told := tried.erased(); !strings.HasSuffix(fmt.Sprint(tried.failure), told) {
+		t.Errorf("Install() = %v, want %q", tried.failure, told)
 	}
-	if content := read(t, paths.Target+"/persist/passwords/alice"); content != aHash(43) {
-		t.Errorf("the password is %q", content)
+	last := tried.fake.ran[len(tried.fake.ran)-1]
+	if !strings.HasPrefix(last, "nixos-install ") {
+		t.Errorf("after the system failed, Install() ran %q", last)
+	}
+	for name, want := range map[string]string{
+		"/persist/passwords/alice":     aHash(43),
+		"/persist/monad/" + hostKey:    "age1pq1trial\n",
+		"/persist/monad/" + redactFile: "report: report",
+	} {
+		if content := read(t, tried.paths.Target+name); content != want {
+			t.Errorf("before the start, %s is %q, want %q", name, content, want)
+		}
+	}
+}
+
+func TestInstallAsksEverythingBeforeTheErase(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t)
+	password := slices.Index(
+		tried.human.said, "\nPassword of alice, for the login and for sudo",
+	)
+	erase := slices.IndexFunc(tried.human.said, func(said string) bool {
+		return strings.HasSuffix(said, "Type erase to go on, anything else to stop: ")
+	})
+	if tried.failure != nil || password < 0 || erase < password {
+		t.Errorf("Install() = %v, after %q", tried.failure, tried.human.said)
 	}
 }
 
@@ -1122,6 +1147,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 	}
 	write(t, filepath.Join(paths.Working+".iso", redactFile), "report: report")
 	write(t, paths.Log, "the log")
+	writeStart(t, target+"/boot")
 
 	keys := "/persist/keys/sbctl"
 	//nolint:gosec // It is the name of a file, and not a password.
@@ -1139,9 +1165,9 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		Password:    "/persist/passwords/alice",
 		Persistence: "/persist",
 		Repository:  "/persist/monad",
-		Reserved:    1048575,
-		System:      "/system.drv",
-		User:        os.Getuid(),
+		Reserved:    1048575, Menu: true, Starts: []string{"/boot"},
+		System: "/system.drv",
+		User:   os.Getuid(),
 	})
 	if encodeErr != nil {
 		t.Fatal(encodeErr)
@@ -1159,7 +1185,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		"nix eval":      string(decided),
 		"nix path-info": `{"info": {"system": {"closureSize": 1048576}}}`,
 		"nixos-facter":  report,
-		"nix store":     "",
+		"gpgv":          "", "nix store": "", "sysctl": "",
 		"udevadm info --query=property --property=DEVLINKS,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Fast_1" +
 			" /dev/disk/by-id/nvme-Fast_1_1\nID_SERIAL_SHORT=1\n",

@@ -29,11 +29,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - GRUB, UEFI only, and Plymouth after the choice (the user decided): it covers the rest,
   the passphrase's prompt included (trial).
-- `configurationLimit = 3` (the user decided), read by the Nix slice as
-  `monad.boot.versions` (`claude_docs/code/modules/nix.md`).
+- `configurationLimit = 3` (the user decided), `monad.boot.versions` for the Nix slice
+  (`claude_docs/code/modules/nix.md`).
 - The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB
   per generation for vader (measured).
-- `timeout = 2`: the menu was the boot's longest wait (trial).
+- `timeout = 2`: the menu was the longest wait (trial).
 - `Windows`, our entry, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
@@ -45,21 +45,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The seal
 
 - `efiSupport = false`: NixOS writes the menu, the kernels and the theme, and installs no
-  GRUB (ADR 0045). `extraPrepareConfig` deletes the menu's signature before NixOS renames
-  the new menu; `extraInstallCommands` runs the seal on the `boot.json` of `$1`, the
-  version NixOS starts first (`install-grub.pl:19,567`).
+  GRUB (ADR 0045). `extraPrepareConfig` puts the store on the disk (ADR 0130) and deletes
+  the menu's signature, before NixOS renames the new menu; `extraInstallCommands` runs the
+  seal on the `boot.json` of `$1`, the version NixOS starts first
+  (`install-grub.pl:19,567,618`).
 - NixOS deletes every unlisted file of `/boot/kernels`, signatures included, before any
   hook (`install-grub.pl:671-675`).
 - Its steps, each synced; a file is written beside and renamed, a slot signed last:
-  - `files`: sbctl signs each kernel again from the store, other files of `kernels/`
-    come back from it when they differ, GnuPG signs all but the menu;
+  - `files`: syncs the store again, since Perl ignores the hook's failure; sbctl signs
+    each kernel again from it, other files of `kernels/` come back from it when they
+    differ, GnuPG signs all but the menu;
   - `commit`: checks the signatures of every file `files` signs, then signs the menu;
   - `slot`: a damaged slot, else the one of the lower serial, takes the default version
     whole and the next serial, in its signed `parameters`; one that holds it whole takes
     only the serial;
   - `image`: our GRUB, signed, at `EFI/monados` and the removable path, built each time,
     since equal inputs give equal bytes (trial), and written only when it, `boot.cfg` or
-    a key changed, or a copy differs from the hash in `EFI/monados/inputs`;
+    a key changed, or a copy differs from the hash that ends `EFI/monados/inputs`, as the
+    installer checks;
   - `entry`: one entry `monadOS`, on the ESP's partition, when `canTouchEfiVariables`;
     `lsblk` asks blkid, since `nixos-install` hides udev's database.
 - `commit`, `slot` and `image` read back from the disk, the cached pages dropped
@@ -89,22 +92,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `test-seal` cuts after every step and before every rename, and checks which version
   starts; also damaged files, a disk that keeps a wrong byte, other seals or keys, the exit
-  codes; and `entry`, with stand-ins.
+  codes; `entry`, with stand-ins.
 - `test:slice` installs from a second VM beside a clone of the ESP signed by the same
   key; then, Secure Boot on and off: each cut after `sync`, the slot of the higher
-  serial, an older version through the submenu (`next_entry`), and with it on, a stale
-  entry. It checks the menu's `insmod` against `image-modules.nix` (`vbe` aside), and
-  fails on GRUB's errors, which the serial console shows only until `gfxterm`
-  (`install-grub.pl:359`). The ESP's `mkfs` and `mount` run with udev held: untyped,
-  always red (trial).
+  serial, an older version through the submenu (`next_entry`), and on, a stale entry. It
+  checks the menu's `insmod` against `image-modules.nix` (`vbe` aside), and
+  fails on GRUB's errors.
 
 ## Benchmark
 
 - `task bench:boot`, about 3 minutes: Plymouth as NixOS turns it on against the slice.
-- The prompt is there when QEMU's screen holds still for 12 seconds and a key
-  changes it.
-- The limit, over three starts each: the slice's median at least 2 seconds before the
-  default's.
+- The prompt is there when the screen holds still for 12 seconds and a key changes it.
+- The limit, over three starts each: a median at least 2 seconds before the default's.
 
 ## Rejected
 
@@ -122,8 +121,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - `grub-reboot` with Secure Boot on: GRUB refuses the unsigned `grubenv` until the next
-  rebuild signs it (inferred; a non-goal). After a signed `next_entry` GRUB
-  rewrites it, and the default starts next (trial).
+  rebuild (inferred, a non-goal). After a signed `next_entry` the default starts next
+  (trial).
 - While the menu is unsigned, a damaged newest slot starts nothing (trial). A cut between
   the renames of `boot.cfg` and its signature starts slot `a`, maybe the older.
-- Not tested: real hardware, a firmware that tries no next entry, NVIDIA, a real Windows.
+- Not tested: real hardware, firmware with no next entry, NVIDIA, Windows.
+- `test-seal` fails by chance: `timeout` cuts the mirror inside `lsblk` (trial).

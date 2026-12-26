@@ -463,7 +463,7 @@ func withoutBoot(t *testing.T, fake *programs) {
 	if decodeErr := json.Unmarshal([]byte(fake.answers["nix eval"]), &decided); decodeErr != nil {
 		t.Error(decodeErr)
 	}
-	decided.Keys = nil
+	decided.Keys, decided.Menu, decided.Starts = nil, false, nil
 	//nolint:gosec // It is the name of a file, and not a password.
 	encoded, encodeErr := json.Marshal(decided)
 	if encodeErr != nil {

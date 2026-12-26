@@ -18,7 +18,7 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
   what the script compares, on commits of its own.
 - Both sides are folders read through `path:`, that of the commit by `git archive`: read as a
   commit, a host holds its hash, and would change at each pull request (evaluated).
-- The hosts, compared beside the slices, cost no time. The slices take 7 GB of the 16 of a
+- The hosts, compared beside the slices, cost no time. The slices take 8 GB of the 16 of a
   runner, hence one side at a time.
 - `../scripts/ci/last-tested` gives the commit. On a pull request it is `HEAD^`, the first
   parent of the merge commit that GitHub checks out. Rejected: `pull_request.base.sha`, which

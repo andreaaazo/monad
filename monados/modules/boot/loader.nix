@@ -49,7 +49,10 @@ in
         device = "nodev";
         efiSupport = false;
         configurationLimit = 3;
-        extraPrepareConfig = "${pkgs.coreutils}/bin/rm --force -- @bootPath@/grub/grub.cfg.sig";
+        extraPrepareConfig = ''
+          ${pkgs.coreutils}/bin/sync --file-system -- ${builtins.storeDir}
+          ${pkgs.coreutils}/bin/rm --force -- @bootPath@/grub/grub.cfg.sig
+        '';
         extraInstallCommands = "${lib.getExe seal} --bootspec \"$1/boot.json\"";
         extraEntries = ''
           if [ "x$lockdown" != "xy" ]; then

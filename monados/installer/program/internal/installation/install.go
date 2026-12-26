@@ -32,6 +32,7 @@ const (
 	gnupgBatch      = "--batch"
 	gnupgHome       = "--homedir"
 	gnupgProgram    = "gpg"
+	grubKey         = "grub.pub"
 	wholeHash       = `^\$y\$[./A-Za-z0-9]+\$[./A-Za-z0-9]{0,86}\$[./A-Za-z0-9]{43}\n$`
 )
 
@@ -222,14 +223,7 @@ func (todo *job) copyRepository(ctx context.Context) error {
 		}
 	}
 
-	if giveErr := todo.giveRepository(target); giveErr != nil {
-		return giveErr
-	}
-	todo.state = stateError(
-		fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting),
-	)
-
-	return nil
+	return todo.giveRepository(target)
 }
 
 func (todo *job) eraseDisks(ctx context.Context) error {
@@ -284,16 +278,10 @@ func (todo *job) giveRepository(target string) (err error) {
 }
 
 func (todo *job) installSystem(ctx context.Context) error {
-	installErr := todo.programs.Run(
+	return todo.programs.Run(
 		ctx, "nixos-install", "--root", todo.paths.Target, "--system", todo.system,
 		"--no-root-password", "--no-channel-copy",
 	)
-	if installErr != nil {
-		return installErr
-	}
-	todo.state = stateError(fmt.Sprintf(installedFormat, todo.host, todo.paths.Working))
-
-	return nil
 }
 
 func (todo *job) keepLog(context.Context) error {
@@ -369,7 +357,7 @@ func (todo *job) makeBootKeys(ctx context.Context) error {
 		return keyErr
 	}
 	exportErr := todo.programs.Run(ctx, gnupgProgram, gnupgHome, gnupg, gnupgBatch, "--yes",
-		"--export", outputFlag, filepath.Join(folder, "grub.pub"))
+		"--export", outputFlag, filepath.Join(folder, grubKey))
 	if exportErr != nil {
 		return exportErr
 	}

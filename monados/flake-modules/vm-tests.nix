@@ -2,9 +2,15 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, lib, ... }: {
+{
+  config,
+  lib,
+  offline,
+  ...
+}:
+{
   perSystem =
-    { pkgs, ... }:
+    { pkgs, self', ... }:
     let
       driver =
         arguments: test:
@@ -37,6 +43,9 @@
           disks-server = slice ../modules/disks/vm-test/server.nix;
           disks-spares = slice ../modules/disks/vm-test/spares.nix;
           home = slice ../modules/home/vm-test/machines.nix;
+          installer-workstation = driver (
+            offline // { inherit (self'.packages) installer; }
+          ) ../installer/vm-test/workstation.nix;
           network = slice ../modules/network/vm-test/machines.nix;
           persistence = slice ../modules/persistence/vm-test/machines.nix;
           power = slice ../modules/power/vm-test/machines.nix;

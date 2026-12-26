@@ -55,9 +55,11 @@ type plan struct {
 	Repository  string   `json:"repository"`
 	System      string   `json:"system"`
 	Disks       []string `json:"disks"`
+	Starts      []string `json:"starts"`
 	Reserved    uint64   `json:"reserved"`
 	Group       int      `json:"group"`
 	User        int      `json:"user"`
+	Menu        bool     `json:"menu"`
 }
 
 func (todo *job) checkHost(ctx context.Context) error {

@@ -33,9 +33,9 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--slots] [--esp DIR] [--from DIR
                        [--label NAME] [STEP...]
 
 Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
-  files    sbctl signs each kernel of kernels/ again from its store path, every
-           other file there that differs comes back from it; GnuPG signs every
-           file but the menu
+  files    the file system of the store reaches the disk first; sbctl signs each
+           kernel of kernels/ again from its store path, every other file there
+           that differs comes back from it; GnuPG signs every file but the menu
   commit   checks the signatures of every file that files signs, then GnuPG
            signs grub/grub.cfg, last
   slot     a slot that is not whole, else the one of the lower serial, takes the
@@ -268,6 +268,7 @@ signed_files() {
 step_files() {
   local -r list=${work}/files
   local file
+  sync --file-system -- "${store}"
   signed_files "${list}"
   while IFS= read -r -d '' file; do
     if [[ ${file} == "${esp}/kernels/"* ]]; then
