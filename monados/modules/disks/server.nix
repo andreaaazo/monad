@@ -11,7 +11,9 @@
   ...
 }:
 let
-  inherit (config.monad.disks) server;
+  inherit (config.monad.disks) server startPartitions;
+
+  mounts = config.monad.disks.data;
 
   persist = config.monad.persistence.root;
 
@@ -21,12 +23,12 @@ let
 
   inherit (import ./shared.nix { inherit lib aes pkgs; })
     bootSize
-    espOptions
+    esp
     hardened
     btrfs
     luks
     readable
-    readsFirst
+    root
     subvolumes
     ;
 
@@ -49,9 +51,7 @@ let
     partner = 4;
   };
 
-  mountPoint = set: "${persist}/${set}";
-
-  startPartition = disk: "/boot/esp-${disk.n}";
+  startPartition = disk: lib.elemAt startPartitions (lib.toInt disk.n);
 
   program = pkgs.callPackage ./program { };
 
@@ -251,7 +251,7 @@ let
       [ ! -e ${installKey set} ] || install -D -m 0400 ${installKey set} ${config.disko.rootMountPoint}${keys.${set}}
     '';
     subvolumes."@${set}" = {
-      mountpoint = mountPoint set;
+      mountpoint = mounts.${set};
       mountOptions = btrfs (slowest (inSet set)) false ++ hardened ++ [ "nofail" ];
     };
   };
@@ -263,15 +263,7 @@ let
         disk = kind;
         battery = false;
         prepare = recoverable;
-        content = {
-          type = "btrfs";
-          extraArgs = [
-            "-f"
-            "--csum"
-            "xxhash"
-            "-L"
-            "monad"
-          ];
+        content = root // {
           subvolumes = subvolumes kind system;
         };
       };
@@ -514,25 +506,15 @@ let
         result = "/var/lib/${results}/${array}.json";
       };
     };
-
-  mounts = lib.genAttrs (
-    [ "fast" ] ++ lib.optional (large != [ ]) "large"
-  ) mountPoint;
 in
 {
   config =
     lib.mkIf (config.monad.disks.enable && options.monad.disks.server.isDefined)
       {
-        monad = {
-          disks = {
-            data = mounts;
-            startPartitions = map startPartition disks;
-          };
-          persistence.directories = [
-            "/var/lib/btrfs"
-            "/var/lib/${results}"
-          ];
-        };
+        monad.persistence.directories = [
+          "/var/lib/btrfs"
+          "/var/lib/${results}"
+        ];
 
         services.btrfs.autoScrub = {
           enable = true;
@@ -559,17 +541,7 @@ in
                       device = partition "esp" disk;
                       size = "${toString bootSize}M";
                       type = "EF00";
-                      content = {
-                        type = "filesystem";
-                        format = "vfat";
-                        preCreateHook = readsFirst;
-                        extraArgs = [
-                          "-F"
-                          "32"
-                        ];
-                        mountpoint = startPartition disk;
-                        mountOptions = espOptions ++ [ "nofail" ];
-                      };
+                      content = esp (startPartition disk) [ "nofail" ];
                     };
                     system = {
                       label = "system-${disk.n}";

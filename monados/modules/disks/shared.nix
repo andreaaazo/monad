@@ -35,14 +35,25 @@ in
 
   bootSize = 4 * 1024;
 
-  espOptions = [
-    "fmask=0177"
-    "dmask=0077"
-    "noexec"
-    "nosuid"
-    "nodev"
-    "nosymfollow"
-  ];
+  esp = mountpoint: options: {
+    type = "filesystem";
+    format = "vfat";
+    preCreateHook = readsFirst;
+    extraArgs = [
+      "-F"
+      "32"
+    ];
+    inherit mountpoint;
+    mountOptions = [
+      "fmask=0177"
+      "dmask=0077"
+      "noexec"
+      "nosuid"
+      "nodev"
+      "nosymfollow"
+    ]
+    ++ options;
+  };
 
   luks =
     {
@@ -79,6 +90,17 @@ in
       ];
       enrollRecovery = true;
     };
+
+  root = {
+    type = "btrfs";
+    extraArgs = [
+      "-f"
+      "--csum"
+      "xxhash"
+      "-L"
+      "monad"
+    ];
+  };
 
   subvolumes =
     disk: system:

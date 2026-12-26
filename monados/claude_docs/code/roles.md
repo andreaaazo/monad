@@ -16,7 +16,8 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 | `default.nix` | the list of the roles, by hand |
 | `workstation.nix` | the workstation: its settings, and the slices it turns on |
 | `people.nix` | no role: what the roles read of a person (`claude_docs/code/people.md`) |
-| `server.nix` | the server at home: `disks`, `repository` and `user`, and the slices it turns on |
+| `server.nix` | the server at home: `disks`, `repository`, `user`, and what only it has |
+| `base.nix` | no role: what every server turns on: a value, not a module |
 | `user.nix` | no role: the type and the description of `user`, for both |
 | `tests.nix` | its unit tests (`claude_docs/code/tests.md`) |
 
@@ -53,10 +54,9 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   formats; changing it later does not change the disk. The description of the workstation
   says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`,
   `user` and `wifi`), and they stay in `host.nix` with every other choice.
-- The server is whole with its three settings (tests, on one to five disks): boot, with a menu
-  of 2 seconds and every start partition of the disks, disks, awake, firmware, journal, memory,
-  network (answers for the wire alone, so no Wi-Fi), nix, persistence, power (the kernel's),
-  secrets, users and ssh, which gets `sshKeys` of the person.
+- The server is whole with its three settings (tests, on one to five disks): `base.nix` turns on
+  what every server needs, with `sshKeys` of the person; `server.nix` adds firmware, a 2-second
+  menu, the kernel's power, answers for the wire alone, so no Wi-Fi.
 - A service is a slice, turned on in `server.nix`; its data go in `monad.disks.data`.
 - `keyboards` of the person alone gives a keyboard its own layout, stated even when empty
   (the user decided, ADR 0070).
