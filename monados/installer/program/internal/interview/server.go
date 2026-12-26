@@ -27,7 +27,13 @@ const (
 
 func (interview *Interview) server(ctx context.Context, asked *question) (any, error) {
 	if asked.known {
-		return asked.current, nil
+		fault, readErr := interview.fault(asked.current)
+		if readErr != nil || fault == "" {
+			return asked.current, readErr
+		}
+		if sayErr := interview.person.Say(fault + chooseAgain); sayErr != nil {
+			return nil, sayErr
+		}
 	}
 
 	return interview.draw(ctx)

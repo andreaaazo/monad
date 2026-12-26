@@ -120,10 +120,81 @@ func TestCompleteAsksWhichDisksOfAServerSpin(t *testing.T) {
 func TestCompleteKeepsTheDisksOfAServer(t *testing.T) {
 	t.Parallel()
 
-	current := map[string]any{"alone": true}
-	human := &person{}
-	if kept := askServer(t, human, serverDisksHere(), current); !reflect.DeepEqual(kept, current) {
-		t.Errorf("Complete() = %v, want %v", kept, current)
+	const twin = "/dev/disk/by-id/nvme-Fast_2"
+	disks := serverDisksHere()
+	disks[2].Type, disks[2].Claim = "", "hdd"
+	second := disks[0]
+	second.Links = []string{twin}
+	disks = append(disks, second)
+	for name, current := range map[string]any{
+		"two of one model":      written(24576, "nvme", mainLink, twin),
+		"one of the disks":      written(24576, "nvme", mainLink),
+		"one of an unsure kind": written(24576, "ssd", "/dev/disk/by-id/ata-Edge_1"),
+	} {
+		human := &person{}
+		if kept := askServer(t, human, disks, current); !reflect.DeepEqual(kept, current) {
+			t.Errorf("%s: Complete() = %v, want %v", name, kept, current)
+		}
+		if human.said != nil {
+			t.Errorf("%s: Complete() said %q", name, human.said)
+		}
+	}
+}
+
+func TestCompleteAsksAgainForTheDisksThatDoNotHold(t *testing.T) {
+	t.Parallel()
+
+	here := serverDisksHere()
+	here[1].Links = []string{bulkLink, otherLink}
+	const gone = "/dev/disk/by-id/ata-Gone"
+	for told, current := range map[string]any{
+		"\nThe host file names no disk of the server.": map[string]any{"alone": true},
+		"\nNo disk of this machine has the name " + gone + " for itself alone.\nIf it is only" +
+			" unplugged, press Ctrl+C, turn this machine off and plug it in.": written(
+			24576, "nvme", mainLink, gone,
+		),
+		"\nThe host file says that " + here[0].String() +
+			" is of the kind: hard disk.": written(24576, "hdd", mainLink),
+		"\nThe host file names " + here[0].String() +
+			" twice.": written(24576, "nvme", mainLink, mainLink),
+		"\nThe host file names " + here[1].String() +
+			" twice.": written(24576, "hdd", bulkLink, otherLink),
+		"\n" + here[0].String() + " has no room for its part of the host file:" +
+			" 1.1 TB are missing.": written(2_000_000, "nvme", mainLink),
+	} {
+		human := &person{answers: map[string]any{serverDisks: []int{0}, "Disk": true}}
+		plan, isLayout := askServer(t, human, here, current).(*layout.Layout)
+		if !isLayout || plan.Disks[0].Device != mainLink || plan.SystemSize != 65536 {
+			t.Errorf("Complete() kept %v, want a new layout", current)
+		}
+		if want := []string{told + chooseAgain}; !slices.Equal(human.said, want) {
+			t.Errorf("Complete() said %q, want %q", human.said, want)
+		}
+	}
+}
+
+func TestCompleteStopsWhenItCannotSayWhatDoesNotHold(t *testing.T) {
+	t.Parallel()
+
+	human := &person{mute: errHosts}
+	_, askErr := New(human, ready(serverDisksHere()), "27.05", nil, Others{}).
+		Complete(t.Context(), server(), hosted(written(24576, "hdd", mainLink)))
+	if !errors.Is(askErr, errHosts) || human.asked != nil {
+		t.Errorf("Complete() = %v after %q, want %v", askErr, human.asked, errHosts)
+	}
+}
+
+func TestCompleteStopsAtDisksItCannotRead(t *testing.T) {
+	t.Parallel()
+
+	human, current := &person{}, map[string]any{"systemSize": "much"}
+	_, askErr := New(human, ready(serverDisksHere()), "27.05", nil, Others{}).
+		Complete(t.Context(), server(), hosted(current))
+	if askErr == nil || !strings.HasPrefix(askErr.Error(), "role: disks: read the disks: ") {
+		t.Errorf("Complete() = %v, want it to name the disks", askErr)
+	}
+	if human.asked != nil {
+		t.Errorf("Complete() asked %q", human.asked)
 	}
 }
 
@@ -179,30 +250,35 @@ func TestCompleteStopsWithoutTheDisksOfAServer(t *testing.T) {
 		want  error
 		told  string
 		disks []machine.Disk
+		asked int
 	}{
 		"none is chosen": {
-			disks: here, human: &person{}, want: errAsked,
+			disks: here, human: &person{}, want: errAsked, asked: 1,
 			told: "role: disks: nothing should be asked",
 		},
 		"no kind is given": {
 			disks: []machine.Disk{{Links: []string{bulkLink}, Size: here[0].Size}}, want: errAsked,
+			asked: 2,
 			human: &person{answers: map[string]any{serverDisks: []any{[]int{0}, 0}}},
 			told:  "role: disks: nothing should be asked",
 		},
 		"no way is chosen": {
-			disks: threeKinds(), want: errAsked,
+			disks: threeKinds(), want: errAsked, asked: 2,
 			human: &person{answers: map[string]any{serverDisks: []any{[]int{0, 1, 2}, 0}}},
 			told:  "role: disks: nothing should be asked",
 		},
 		"the owner does not answer": {
 			disks: here, human: &person{answers: map[string]any{serverDisks: []int{0}}},
-			want: errAsked, told: "role: disks: nothing should be asked",
+			want: errAsked, told: "role: disks: nothing should be asked", asked: 2,
 		},
 	} {
 		_, askErr := New(trial.human, ready(trial.disks), "27.05", nil, Others{}).
 			Complete(t.Context(), server(), hosted(nil))
 		if !errors.Is(askErr, trial.want) || !strings.HasPrefix(askErr.Error(), trial.told) {
 			t.Errorf("%s: Complete() = %v, want %s", name, askErr, trial.told)
+		}
+		if len(trial.human.asked) != trial.asked {
+			t.Errorf("%s: Complete() went on, and asked %q", name, trial.human.asked)
 		}
 	}
 }
@@ -240,6 +316,18 @@ func showed(t *testing.T, human *person, layouts ...[]string) {
 				t.Errorf("Complete() showed %q, without %q", human.agreed[position], told)
 			}
 		}
+	}
+}
+
+func written(systemSize int, kind string, devices ...string) map[string]any {
+	disks := make([]any, 0, len(devices))
+	for _, device := range devices {
+		disks = append(disks, map[string]any{"device": device, "set": "fast", "type": kind})
+	}
+
+	return map[string]any{
+		"alone": len(devices) == 1, "disks": disks, "fastStack": "md",
+		"partner": nil, "partnerSize": nil, "systemSize": systemSize,
 	}
 }
 

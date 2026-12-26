@@ -70,7 +70,8 @@ func (plan *Layout) Words(disks []machine.Disk) string {
 	}
 	lines = append(lines, plan.unused()...)
 
-	return strings.Join(lines, "\n") + "\n" + plan.losses()
+	return strings.Join(lines, "\n") + "\n" + plan.losses() +
+		"\n\nThe format takes about " + plan.time() + "." + plan.after()
 }
 
 func (plan *Layout) gives() string {

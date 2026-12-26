@@ -18,7 +18,9 @@ const (
 
 Room for the fast data, such as services: 927 GB
 
-If this disk dies, everything on it is lost: keep a copy of the data elsewhere.`
+If this disk dies, everything on it is lost: keep a copy of the data elsewhere.
+
+The format takes about 40 minutes.`
 
 	threeWords = `Disk 1: Model, 1.0 TB, NVMe SSD, disk-0
   the system and the fast data
@@ -38,7 +40,10 @@ A spare takes its place for the system by itself, in some minutes.
 If a second one dies before you replace it, these are lost:
   the fast data, if they are disks 1 and 2
   the archives, if they are disks 2 and 3
-Two copies are no backup: a mistake, a theft or a fire takes both. Keep one elsewhere.`
+Two copies are no backup: a mistake, a theft or a fire takes both. Keep one elsewhere.
+
+The format takes about 3 hours. Then the server fills the copy by itself,
+for about 3 hours: until it ends, a disk that dies can take data with it.`
 
 	fastChoice = `: the fast data are saved at the speed of the SSD
      Room for the fast data, such as services: 887 GB

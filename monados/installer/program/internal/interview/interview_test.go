@@ -42,6 +42,7 @@ var (
 )
 
 type person struct {
+	mute    error
 	answers map[string]any
 	menu    string
 	agreed  []string
@@ -97,7 +98,7 @@ func (human *person) Confirm(_ context.Context, question string) (bool, error) {
 func (human *person) Say(message string) error {
 	human.said = append(human.said, message)
 
-	return nil
+	return human.mute
 }
 
 func (human *person) Text(

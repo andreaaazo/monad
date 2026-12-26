@@ -44,6 +44,12 @@ server the disks are one question, `role.server.disks`, whose answer is worked o
 - A `type` already written for such a disk is the owner's answer, and is kept. A disk chosen
   again loses the one of the disk before.
 
+## The disks already in `host.nix` (`written.go`)
+
+- A layout already written is the owner's, and is kept when this machine can hold it. No disk at all,
+  or one that is missing, named twice, of another kind than the machine is sure of, or with no room: the screen
+  says which, and all the disks are chosen again, since each one decides what the others hold.
+
 ## The disks (`server.go`)
 
 - The owner chooses the disks, says the kinds in doubt, then chooses between speed and room when

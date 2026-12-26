@@ -109,8 +109,7 @@ func (interview *Interview) device(ctx context.Context, asked *question) (any, e
 		return link, nil
 	}
 
-	message := "\nNo disk of this machine has the name " + link + " for itself alone." +
-		"\nIf it is only unplugged, press Ctrl+C, turn this machine off and plug it in."
+	message := fmt.Sprintf(missingFormat, link)
 	if found {
 		message = "\nThe disk " + link + " is already used."
 	}

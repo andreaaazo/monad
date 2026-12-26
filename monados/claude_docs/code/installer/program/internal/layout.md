@@ -46,6 +46,18 @@ in plain words what that keeps and what it loses (ADR 0130, 0136, 0138). No inst
 - For a pair they say the speed of its reads and that of its saves; and the fast room given up
   for speed, when there is any.
 - A spare saves the system from a second death, once it is rebuilt: then only the fast data are lost.
+- The time of the format is what it writes over the pace of each kind, one disk after another:
+  dm-integrity writes the system whole on each disk, and on `md` the fast data and their copy. The
+  paces, 1000, 450 and 130 MiB/s, are inferred from what such disks keep up for long.
+- The partner joins its mirrors once they are made, so md fills it after the format, at 195 MiB/s
+  at most (`speed_limit_max`): the words say how long, and that until then one death can lose data.
+
+## A written layout (`check.go`)
+
+- `Check` takes the layout of a `host.nix` that the owner wrote, or of an earlier run, and says which
+  disk has no room for its part, or that `partnerSize` is under the fast data: the format would
+  stop on both only once the disks are wiped.
+- A disk keeps 1 GiB for data beside what the layout puts on it, 1 MiB when it waits as `none`.
 
 ## Tests
 
@@ -55,6 +67,5 @@ in plain words what that keeps and what it loses (ADR 0130, 0136, 0138). No inst
 
 ## Open points
 
-- The words do not say how long the format takes.
-- Nothing checks yet the disks of a written `host.nix`.
+- The paces are measured on no disk yet.
 - `replace` of a lone fast disk by one a few MiB smaller is refused.
