@@ -22,12 +22,14 @@ const (
 	behind     = "--no-block"
 	closing    = 20
 	cryptsetup = "cryptsetup"
+	deferred   = "--deferred"
 	looping    = "losetup"
-	origin     = "read-fast"
+	fresh      = "-new"
 	ownerOnly  = 0o600
 	noPlace    = " gave no place to a disk in %v, so its data stay closed: cat /proc/mdstat says " +
 		"what it does"
-	replayed = "read-fast-copy"
+	opening  = "read-fast"
+	replayed = "-copy"
 	room     = 1 << 30
 	showing  = "/run/monad-disks-read"
 	undo     = "remove"
@@ -37,12 +39,10 @@ const (
 		"day it went out: %s, which may be the only one that still has what it held" + connected +
 		retry
 	skipped = "%s was not read, so nothing comes back to it: %w" + retry
-	written = "read-fast-new"
 )
 
 var (
-	errFull = errors.New("the copy of what its opening changes, in 1 GiB of the system, filled " +
-		"up or was not written")
+	errFull = errors.New("the copy of what its opening changes filled up or was not written")
 	errLeft = errors.New("its data were unmounted meanwhile")
 	errRoom = errors.New("too little room in the system")
 )
@@ -50,6 +50,16 @@ var (
 // Hider makes a file with no name in a folder with room for all of it, and gives a path to it,
 // which holds until it is let go.
 type Hider func(folder string, size int) (file string, letGo func() error, failure error)
+
+type volume struct {
+	name  string
+	from  string
+	open  string
+	store string
+	shown string
+	key   []string
+	room  int
+}
 
 // Hide is the Hider of the kernel. The file is gone once nothing holds it, after a power cut too.
 func Hide(folder string, size int) (file string, letGo func() error, failure error) {
@@ -82,8 +92,7 @@ func (host *Host) starts(ctx context.Context, layout *Layout, moves chan<- strin
 	machine := look(host.Files, host.Namer)
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set := layout.Sets[name]
-		if set.Read.Key == "" || !machine.runs(set.Array) ||
-			machine.mounted(layout.Mounts[name]) != nil {
+		if !machine.withheld(&set, layout.Mounts[name]) {
 			continue
 		}
 		places := machine.count(machine.value(path.Join(arrays, set.Array, "md"), raidDisks))
@@ -143,90 +152,111 @@ func (run *reading) closes(ctx context.Context) error {
 	return run.clears(ctx)
 }
 
-func (run *reading) filled(ctx context.Context) error {
-	said, readErr := run.Read(ctx, "", mapper, "status", replayed)
+func (host *Host) filled(ctx context.Context, held *volume) error {
+	said, readErr := host.Read(ctx, "", mapper, "status", held.name+replayed)
 	if readErr == nil && !strings.Contains(said, "/") {
-		return errFull
+		return fmt.Errorf("%w: %d MiB in %s", errFull, held.room/mebibyte, held.store)
 	}
 
 	return readErr
 }
 
-func (run *reading) hides(ctx context.Context) error {
-	file, letGo, hideErr := run.Hide(path.Dir(run.held.read.Result), room)
+func (host *Host) hides(ctx context.Context, held *volume) error {
+	file, letGo, hideErr := host.Hide(held.store, held.room)
 	if hideErr != nil {
 		return hideErr
 	}
-	device, loopErr := run.Run(ctx, "", looping, "--find", "--show", file)
+	device, loopErr := host.Run(ctx, "", looping, "--find", "--show", file)
 	if failure := errors.Join(loopErr, letGo()); failure != nil {
 		return failure
 	}
 	device = strings.TrimSpace(device)
-	_, keyErr := run.Run(ctx, "", cryptsetup, unlock, "--type", "plain", "--cipher",
-		"aes-xts-plain64", "--key-size", "512", "--key-file", "/dev/urandom", device, written)
-	_, leaveErr := run.Run(context.WithoutCancel(ctx), "", looping, "--detach", device)
+	_, keyErr := host.Run(ctx, "", cryptsetup, unlock, "--type", "plain", "--cipher",
+		"aes-xts-plain64", "--key-size", "512", "--key-file", "/dev/urandom", device,
+		held.name+fresh)
+	_, leaveErr := host.Run(context.WithoutCancel(ctx), "", looping, "--detach", device)
 
 	return errors.Join(keyErr, leaveErr)
 }
 
-// opens mounts, read only and for this process alone, what the closed data hold. The log of btrfs
-// is replayed, and so read, in a copy: what it changes goes to a file with no name on the disk of
-// the system, under a key that only the memory holds, and nothing is written on the disk in use.
-// Each device goes once nothing holds it, so a kill leaves none open. Data whose LUKS stayed open
-// when they were unmounted are read through it, as it opens once.
-func (run *reading) opens(ctx context.Context) error {
-	from, made := run.held.name(), []string{replayed, written}
-	if run.machine.opened[from] == "" {
-		_, openErr := run.Run(ctx, "", cryptsetup, unlock, "--readonly", "--disable-locks",
-			"--key-file="+run.held.read.Key, "/dev/"+run.held.array, origin)
-		if openErr != nil {
-			return openErr
+// opens mounts, read only and for this process alone, what a btrfs holds under its LUKS. Its log
+// is replayed, and so read, in a copy: what it changes goes to a file with no name, under a key
+// that only the memory holds, and nothing is written on the disk of the btrfs. A LUKS that stayed
+// open when its data were unmounted is read as it is, since it opens once.
+func (host *Host) opens(ctx context.Context, held *volume) (made []string, failure error) {
+	from, made := held.open, []string{held.name + replayed, held.name + fresh}
+	if from == "" {
+		if openErr := host.unlocks(ctx, held); openErr != nil {
+			return made, openErr
 		}
-		from, made = origin, append(made, origin)
+		from, made = held.name, append(made, held.name)
 	}
-	sectors, sizeErr := run.Read(ctx, "", "blockdev", "--getsz", mapped+from)
+	sectors, sizeErr := host.Read(ctx, "", "blockdev", "--getsz", mapped+from)
 	if sizeErr != nil {
-		return sizeErr
+		return made, sizeErr
 	}
+	place := &part{reached: held.shown}
 
-	apart := *run.held
-	apart.reached = showing
-
-	return run.each(ctx, [][]string{
+	return made, host.each(ctx, [][]string{
 		{
-			mapper, "create", replayed, "--table", "0 " + strings.TrimSpace(sectors) +
-				" snapshot " + mapped + from + " " + mapped + written + " N 8",
+			mapper, "create", held.name + replayed, "--table", "0 " + strings.TrimSpace(sectors) +
+				" snapshot " + mapped + from + " " + mapped + held.name + fresh + " N 8",
 		},
-		apart.mounts(replayed, "ro,nosuid,nodev,noexec"),
-		append([]string{mapper, undo, "--deferred"}, made...),
+		place.mounts(held.name+replayed, "ro,nosuid,nodev,noexec"),
 	})
 }
 
+func (host *Host) unlocks(ctx context.Context, held *volume) error {
+	words := []string{cryptsetup, unlock, "--readonly", "--disable-locks"}
+	names := []string{held.from, held.name}
+	_, openErr := host.Run(ctx, "", slices.Concat(words, held.key, names)...)
+
+	return openErr
+}
+
+// reaches opens the closed data. Each device goes once nothing holds it, so a kill leaves none.
 func (run *reading) reaches(ctx context.Context) error {
 	failure := run.clears(ctx)
 	if failure == nil {
-		failure = run.hides(ctx)
+		failure = run.hides(ctx, run.closed)
 	}
 	if failure != nil {
 		return run.not(failure)
 	}
-	failure = run.opens(ctx)
-	switch {
-	case failure == nil:
-		return nil
-	case errors.Is(run.filled(ctx), errFull):
-		return run.not(errFull)
-	default:
-		return fmt.Errorf(unopened, run.held.array, failure, run.waits, run.held.read.Unit)
+	made, failure := run.opens(ctx, run.closed)
+	if failure == nil {
+		_, failure = run.Run(ctx, "", append([]string{mapper, undo, deferred}, made...)...)
 	}
+	if failure == nil {
+		return nil
+	}
+	if fullErr := run.filled(ctx, run.closed); errors.Is(fullErr, errFull) {
+		return run.not(fullErr)
+	}
+
+	return fmt.Errorf(unopened, run.held.array, failure, run.waits, run.held.read.Unit)
 }
 
 func (held *part) name() string {
 	return strings.TrimPrefix(held.array, "md_")
 }
 
+func (machine *server) closedBy(held *part, name, place string) *volume {
+	closed := &volume{
+		name: name, from: "/dev/" + held.array, open: "", store: "", shown: place,
+		key: []string{"--key-file=" + held.read.Key}, room: 0,
+	}
+	if machine.opened[held.name()] != "" {
+		closed.open = held.name()
+	}
+
+	return closed
+}
+
 func (machine *server) lasting() []string {
-	return slices.DeleteFunc([]string{replayed, origin, written}, func(name string) bool {
+	return slices.DeleteFunc([]string{
+		opening + replayed, opening, opening + fresh,
+	}, func(name string) bool {
 		return machine.opened[name] == ""
 	})
 }
@@ -244,4 +274,8 @@ func (machine *server) many(set *declared, judged func(entry string) bool) int {
 
 func (machine *server) sound(entry string) bool {
 	return broken(machine.value(entry, role)) == ""
+}
+
+func (machine *server) withheld(set *declared, mount string) bool {
+	return set.Read.Key != "" && machine.runs(set.Array) && machine.mounted(mount) == nil
 }

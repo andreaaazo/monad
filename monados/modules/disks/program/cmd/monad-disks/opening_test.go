@@ -7,6 +7,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"slices"
@@ -135,8 +136,8 @@ func TestReadKeepsTheClosedDataAsTheyAre(t *testing.T) {
 	t.Parallel()
 
 	stays, reads, _ := openings()
-	full := unread1 + "the copy of what its opening changes, in 1 GiB of the system, filled up " +
-		"or was not written" + tryAgain
+	full := unread1 + "the copy of what its opening changes filled up or was not written: " +
+		"1024 MiB in /var/lib/monad-disks" + tryAgain
 	left := func(names ...string) []string {
 		lines := make([]string, 0, len(names))
 		for _, name := range names {
@@ -435,11 +436,7 @@ func TestHideMakesAFileThatNobodySees(t *testing.T) {
 	if listErr != nil || len(seen) > 0 {
 		t.Errorf("Hide() leaves %v, %v, want a file with no name", seen, listErr)
 	}
-	if goErr := letGo(); goErr != nil {
-		t.Error(goErr)
-	}
-	after, statErr := os.Stat(file)
-	if statErr == nil && os.SameFile(held, after) {
+	if after := unhidden(t, file, letGo); after != nil && os.SameFile(held, after) {
 		t.Error("Hide() holds the file after it is let go")
 	}
 }
@@ -539,4 +536,22 @@ func toOpen() *trial {
 	}
 
 	return test
+}
+
+func unhidden(t *testing.T, file string, letGo func() error) os.FileInfo {
+	t.Helper()
+
+	kept, openErr := os.DirFS("/").Open(strings.TrimPrefix(file, "/"))
+	if failure := errors.Join(openErr, letGo()); failure != nil {
+		t.Fatal(failure)
+	}
+	after, statErr := os.Stat(file)
+	if closeErr := kept.Close(); closeErr != nil {
+		t.Error(closeErr)
+	}
+	if statErr != nil {
+		return nil
+	}
+
+	return after
 }

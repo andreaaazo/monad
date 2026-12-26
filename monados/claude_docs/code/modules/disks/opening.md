@@ -9,6 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 How `monad-disks-read` reads the fast data on md while they stay closed (ADR 0035), writes nothing on them, and opens them
 at the end (ADR 0146). In `program/internal/sets`: `opening.go`. What it reads, and the record: `read.md`.
 
+A `volume` says what is opened, where, and with which room.
+
 ## How it opens them
 
 btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologreplay` the scrub refuses. So, in this order:

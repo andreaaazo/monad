@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 	"syscall"
@@ -41,14 +42,14 @@ var (
 type reading struct {
 	*returning
 
-	held  *part
-	moves chan<- string
-	mount string
-	waits string
-	used  []string
-	lost  []int
-	size  int
-	apart bool
+	held   *part
+	closed *volume
+	moves  chan<- string
+	mount  string
+	waits  string
+	used   []string
+	lost   []int
+	size   int
 }
 
 type record struct {
@@ -224,8 +225,8 @@ func (run *reading) not(reason error) error {
 
 func (run *reading) reads(ctx context.Context, part int) error {
 	damaged, readErr := run.scrubs(ctx, part)
-	if run.apart {
-		if fullErr := run.filled(ctx); fullErr != nil {
+	if run.closed != nil {
+		if fullErr := run.filled(ctx, run.closed); fullErr != nil {
 			return run.not(fullErr)
 		}
 	}
@@ -267,7 +268,7 @@ func (run *reading) scrubs(ctx context.Context, part int) (damaged bool, failure
 func (run *reading) whole(ctx context.Context) (sound bool) {
 	var failure error
 	run.moves <- "no part of " + run.held.array + slow
-	if run.apart {
+	if run.closed != nil {
 		failure = run.reaches(ctx)
 	}
 	if failure == nil {
@@ -276,7 +277,7 @@ func (run *reading) whole(ctx context.Context) (sound bool) {
 	if ctx.Err() != nil {
 		failure = nil
 	}
-	if run.apart {
+	if run.closed != nil {
 		failure = errors.Join(failure, run.closes(ctx))
 	}
 	failure = errors.Join(run.loss(), failure)
@@ -306,14 +307,15 @@ func (run *returning) reading(held *part, moves chan<- string) *reading {
 			disks = append(disks, each.Name+" of "+each.Disk)
 		}
 	}
-	apart := run.machine.mounted(mount) == nil
-	if apart {
-		mount = showing
+	var closed *volume
+	if run.machine.mounted(mount) == nil {
+		mount, closed = showing, run.machine.closedBy(held, opening, showing)
+		closed.store, closed.room = path.Dir(held.read.Result), room
 	}
 
 	return &reading{
-		returning: run, held: held, moves: moves, mount: mount,
-		waits: strings.Join(disks, joint), used: nil, lost: nil, size: 0, apart: apart,
+		returning: run, held: held, closed: closed, moves: moves, mount: mount,
+		waits: strings.Join(disks, joint), used: nil, lost: nil, size: 0,
 	}
 }
 
