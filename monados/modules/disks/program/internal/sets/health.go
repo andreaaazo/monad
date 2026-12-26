@@ -45,8 +45,8 @@ const (
 	inSync     = "in_sync"
 	layoutFile = "etc/monad-disks/layout.json"
 	leftOut    = "out"
-	reboot     = ", and each of its disks is back: run sudo systemctl reboot; if it still does " +
-		"not run, sudo journalctl --boot --unit=monad-arrays.service says why"
+	stillShut  = "; if it still does not run, sudo journalctl --boot --unit=monad-arrays.service " +
+		"says why"
 	legs  = "/devices/"
 	joint = " and "
 	kept  = "nothing changes on these files: they stay closed until each of their disks is " +
@@ -78,6 +78,7 @@ var ErrIncomplete = errors.New("the layout names no disk of the system")
 // Layout is what the configuration of the server declares.
 type Layout struct {
 	Mounts map[string]string   `json:"mounts"`
+	Notes  string              `json:"notes"`
 	Sets   map[string]declared `json:"sets"`
 	Stick  string              `json:"stick"`
 	Disks  []disk              `json:"disks"`
@@ -131,6 +132,7 @@ type server struct {
 	aside   map[string]string
 	opened  map[string]string
 	silent  map[string]string
+	begun   beginning
 }
 
 // Declared reads the layout that the configuration wrote.
@@ -192,13 +194,14 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 			machine.silent[device] = partly
 		}
 	}
+	machine.begun = machine.recall(layout, now)
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.mount(name)
 		found := Set{Name: name, Faults: machine.volume(&set, mount), Reads: nil, Fresh: true}
 		if set.Array != "" {
 			found.Faults = append(
-				machine.halves(layout, &set, mount),
+				machine.halves(layout, name, now),
 				machine.array(&set, mount)...,
 			)
 		}
@@ -242,7 +245,7 @@ func (machine *server) array(set *declared, mount string) []string {
 	if machine.value(folder, degraded) == "" {
 		copies, spares = nil, nil
 		if set.Return != "" && !slices.ContainsFunc(set.Members, machine.away) {
-			work[0] += reboot
+			work[0] += ", and each of its disks is back: " + machine.restart() + stillShut
 		}
 	}
 
@@ -307,14 +310,7 @@ func (machine *server) closed(mount string) []string {
 }
 
 func (machine *server) connect() string {
-	step := "connect each disk that is missing, then run sudo systemctl reboot"
-	if len(machine.silent) > 0 {
-		step += ", but only once " +
-			strings.Join(slices.Sorted(maps.Keys(machine.silent)), joint) +
-			" gives an answer again: until then it does not end"
-	}
-
-	return step + dead
+	return plug + machine.restart() + dead
 }
 
 func (machine *server) copyFault(folder, name string) string {
@@ -379,27 +375,34 @@ func (machine *server) found(readErr error) bool {
 	return readErr == nil
 }
 
-func (machine *server) halves(layout *Layout, set *declared, mount string) []string {
-	var left, steps, used []string
+func (machine *server) halves(layout *Layout, name string, now time.Time) []string {
+	set := layout.Sets[name]
+	var left, look, steps, used, warned []string
 	for _, held := range slices.Concat(set.Members, set.Spares) {
 		if last := machine.aside[held.Name]; last != "" {
 			steps = append(steps, "leave "+held.Disk+machine.advise(layout, held.Disk))
-			left = append(left, "set aside: "+held.Disk+", "+last)
+			left = append(
+				left,
+				"set aside: "+held.Disk+", "+last+machine.listed(layout, held.Disk),
+			)
 		} else if machine.serves(set.Array, held.Name) {
 			used = append(used, held.Disk)
 		}
 	}
+	use := "in use: " + strings.Join(used, ", ")
+	if name == system && machine.divided(&set) {
+		warned, look = machine.warn(layout, now), machine.others(&set, left != nil)
+		use += machine.reason(&set, now)
+	}
 	if left == nil {
-		return nil
+		return slices.Concat(warned, look)
 	}
 	told := []string{copies}
-	if machine.mounted(mount) == nil {
+	if machine.mounted(layout.mount(name)) == nil {
 		told = append(told, barred)
 	}
 
-	return slices.Concat(
-		told, steps, []string{"in use: " + strings.Join(used, ", ")}, left,
-	)
+	return slices.Concat(warned, told, steps, look, []string{use}, left)
 }
 
 func (machine *server) kinds(folder string) []string {

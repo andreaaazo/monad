@@ -1,0 +1,246 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
+package main
+
+import (
+	"maps"
+	"slices"
+	"strings"
+	"testing"
+)
+
+const (
+	picked     = "taken by hand, in the menu\n"
+	identities = "dev/disk/by-partuuid/"
+	notNoted   = "  it is not noted on each of its start partitions, so the next start may run " +
+		"from it again: " + unitSays
+	notesFile = "run/monad-boot-start/notes"
+	ranFile   = "run/monad-disks-ran"
+	whyFile   = "run/monad-disks-start"
+
+	reboots = "run sudo systemctl reboot"
+	byMenu  = "  this start runs from the disk chosen in the menu: its files may not be " +
+		"the newest\n"
+	copyIt = "  what is written now stays on this disk: copy what you need to another machine " +
+		"before you restart\n"
+	goBack   = "  to go back to the other disks, " + reboots + "\n"
+	lastLine = "  the last line of the menu at the start, Files missing or old? Start from one " +
+		"disk, starts from the others: to look at their files, "
+	look = lastLine + reboots + "\n"
+	lost = "  the clock had lost the time when this server started: the disk in use may " +
+		"not be the one used last\n"
+	onceRight = ", but only once the clock is right"
+	stillLost = "  it still says Thu Dec 24 12:00:00 2026: if that is wrong, run sudo date --set " +
+		"'YYYY-MM-DD HH:MM' && sudo hwclock --systohc --utc --noadjfile, with the time of " +
+		"now in it\n"
+	forNow    = "  it is for this time alone: the next start goes back to the other disks\n"
+	neither   = "  whether the clock was right at this start is not known: " + unitSays
+	unitSays  = "systemctl status 'monad-boot-align-*' says why\n"
+	leaveB    = "  leave /disk/b in: it holds files of fast and large too\n"
+	missingB  = "  /disk/b: the disk is missing\n"
+	goneB     = missesOne + missingB
+	plugIn    = "connect each disk that is missing, then "
+	missesOne = "  md_system misses 1 of its 2 disks\n"
+	leftB     = "  set aside: /disk/b" + lastWrite + missesOne
+	before    = "; last written Sat Dec 19 09:30:00 2026, before this start"
+	usedA     = "  in use: /disk/a" + before + "; "
+	untold    = "; when it was last written is not known; why this start took it is not known: " +
+		"sudo journalctl --boot --unit=monad-arrays.service says why\n"
+	version = "taken for the version that the menu started\n"
+
+	wroteA = "integrity-system-0 1797672600 40\n"
+	wroteB = "integrity-system-1 1797667200 30\n"
+)
+
+func TestStatusHoldsEachRestartUntilTheClockIsRight(t *testing.T) {
+	t.Parallel()
+
+	waits := plugIn + reboots + onceRight + ", and /disk/c gives an answer again: until then " +
+		"it does not end"
+	answers(t, "status", server(t, map[string]string{
+		layout: noting(""), notesFile: "clock 1861920000", whyFile: "version",
+		silentDisks: "/disk/c out", system + "degraded": "1",
+		"proc/self/mountinfo": mounted("/", "/persist/large"),
+	}, fast+"degraded", "disk/b", system+"dev-dm-1/"), 1, "fast: not whole"+shut+"  "+waits+
+		dead+"\n  not mounted at /persist/fast\n  md_fast does not run\n"+missingB+
+		"large: not whole\n"+missingB+"system: not whole\n"+lost+stillLost+lastLine+waits+"\n"+
+		goneB)
+	answers(t, "status", server(t, map[string]string{
+		layout: noting(""), asideDisks: "integrity-system-1" + wroteOn,
+		notesFile: "clock 1861920000", whyFile: "version", ranFile: wroteA + wroteB,
+		"proc/self/mountinfo": mounted("/", "/persist/large", "/persist/fast"),
+	}, fast+"degraded", system+"dev-dm-1/"), 1, "fast: not whole\n  md_fast does not run"+
+		strings.Replace(restarts, ";", onceRight+";", 1)+"large: whole\nsystem: not whole\n"+
+		lost+stillLost+strings.TrimPrefix(kept, "\n")+leaveB+lastLine+reboots+onceRight+"\n"+
+		usedA+version+"  set aside: /disk/b"+lastWrite)
+}
+
+func TestStatusSaysNothingOfTheStartWhileTheSystemHasItsHalves(t *testing.T) {
+	t.Parallel()
+
+	for why, notes := range map[string]string{"version": "clock 1861920000", "menu": "noted"} {
+		answers(t, "status", server(t, map[string]string{
+			layout: noting(""), whyFile: why, notesFile: notes, ranFile: wroteA + wroteB,
+			"proc/self/mountinfo": mounted("/", "/persist/fast"),
+		}, "disk/c", btrfs+"devices/"), 1, "fast: whole\nlarge: not whole"+shut+"  "+first+"\n"+
+			never+"  not mounted at /persist/large\n  /disk/c: the disk is missing\n"+
+			"system: not whole\n  /disk/c: the disk is missing\n")
+	}
+}
+
+func TestStatusSaysThatTheClockWasLostBesideASpare(t *testing.T) {
+	t.Parallel()
+
+	answers(t, "status", server(t, map[string]string{
+		layout: noting(""), whyFile: "version", notesFile: "clock 1",
+		asideDisks: "integrity-system-2" + wroteOn + "integrity-system-3" + wroteOn,
+		ranFile: wroteA + wroteB + "integrity-system-2 1797667200 35\n" +
+			"integrity-system-3 1797667200 41\n",
+	}, system+"dev-dm-2/", system+"dev-dm-3/"), 1, "fast: whole\nlarge: whole\n"+
+		"system: not whole\n"+lost+"  /disk/d was written more times than the disk in use: its "+
+		"files may be newer\n"+strings.TrimPrefix(kept, "\n")+"  leave /disk/c in: it holds files "+
+		"of large too\n  leave /disk/d"+freed+look+"  in use: /disk/a, /disk/b"+before+"; "+version+
+		"  set aside: /disk/c"+lastWrite+"  set aside: /disk/d"+lastWrite)
+}
+
+func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
+	t.Parallel()
+
+	explained := strings.TrimPrefix(kept, "\n") + leaveB
+	for name, test := range map[string]struct {
+		files map[string]string
+		want  string
+		gone  []string
+	}{
+		"the disk whose version the menu started, written last and most": {
+			want: explained + look + usedA + version + leftB,
+		},
+		"the disk written most": {
+			files: map[string]string{
+				whyFile: "latest", ranFile: wroteA + "integrity-system-1 1797672600 40\n",
+			},
+			want: explained + look + usedA + "taken as the one written most\n" + leftB,
+		},
+		"the disk that mdadm took": {
+			files: map[string]string{whyFile: "mdadm"},
+			want: explained + look + usedA + "taken by mdadm, for the start could not judge the " +
+				"disks: sudo journalctl --boot --unit=monad-arrays.service says why\n" + leftB,
+		},
+		"a start that did not say why, nor when": {
+			files: map[string]string{
+				ranFile: "integrity-system-0 now\n" + wroteB, notesFile: "clock now",
+			},
+			gone: []string{whyFile},
+			want: explained + look + "  in use: /disk/a" + untold + leftB,
+		},
+		"a start whose clock nobody judged yet": {
+			gone: []string{notesFile},
+			want: neither + explained + look + usedA + version + leftB,
+		},
+		"another disk written later": {
+			files: map[string]string{ranFile: wroteA + "integrity-system-1 1797672601 30\n"},
+			want: "  /disk/b was written after the disk in use, if the clock was right: its " +
+				"files may be newer\n" + explained + look + usedA + version + leftB,
+		},
+		"another disk written more times": {
+			files: map[string]string{ranFile: wroteA + "integrity-system-1 1797672600 41\n"},
+			want: "  /disk/b was written more times than the disk in use: its files may be " +
+				"newer\n" + explained + look + usedA + version + leftB,
+		},
+		"another disk that ran with no clock, whatever its date": {
+			files: map[string]string{notesFile: "undated /boot/esp-1\nundated /boot/esp-4\n"},
+			want: "  /disk/b last ran with a clock that had lost the time, so no date says which " +
+				"was used last: its files may be newer\n" + explained + look +
+				usedA + version + leftB,
+		},
+		"a clock that was lost at the start and is right now, as that of the disk in use": {
+			files: map[string]string{notesFile: "clock 1797672600\nundated /boot/esp-4"},
+			want:  lost + explained + look + usedA + version + leftB,
+		},
+		"a clock that is still lost": {
+			files: map[string]string{notesFile: "clock 1861920000"},
+			want: lost + stillLost + explained + lastLine + reboots + onceRight + "\n" + usedA +
+				version + leftB,
+		},
+		"a clock that was lost, beside a disk out of its array": {
+			files: map[string]string{notesFile: "clock 1", asideDisks: ""},
+			want:  lost + missesOne + "  /disk/b: integrity-system-1" + strayed,
+		},
+		"a clock that was lost, beside a disk that is missing": {
+			files: map[string]string{
+				notesFile: "clock 1", ranFile: wroteA + "integrity-system-1 1797672601 41\n",
+			},
+			gone: []string{"disk/b"},
+			want: lost + lastLine + plugIn + reboots + "\n" + goneB,
+		},
+		"a disk chosen in the menu, whose other one was taken out since": {
+			files: map[string]string{whyFile: "menu", notesFile: "noted"},
+			gone:  []string{"disk/b"},
+			want: byMenu + forNow + copyIt + "  to go back to the other disks, " + plugIn +
+				reboots + "\n" + goneB,
+		},
+		"another half, beside a disk that gives no answer": {
+			files: map[string]string{silentDisks: "/disk/d out"},
+			gone:  []string{system + "dev-dm-3/"},
+			want: explained + lastLine + reboots + ", but only once /disk/d gives an answer " +
+				"again: until then it does not end\n" + usedA + version + leftB +
+				"  /disk/d: integrity-system-3" + silent + "; if it gives none again, take it " +
+				"out and put a new one in its place: monad-disks --help says how\n",
+		},
+		"a spare that took the place of the disk set aside, written last": {
+			files: map[string]string{
+				ranFile:             wroteA + "integrity-system-3 1797672601 40\n",
+				system + "degraded": "0", system + "dev-dm-3/state": "in_sync",
+				system + "dev-dm-3/slot": "1",
+			},
+			want: explained + look + "  in use: /disk/a, /disk/d" +
+				strings.Replace(before, "30:00", "30:01", 1) + "; " + version + "  set aside: " +
+				"/disk/b" + lastWrite + "  /disk/d: the spare integrity-system-3 is in use\n",
+		},
+		"another half, by its name in the menu": {
+			files: map[string]string{
+				identities + "0ddba11d-7308": "->../../sda1",
+				identities + "199f1a22-7308": "->../../sdb1",
+				asideDisks: "integrity-system-1" + wroteOn +
+					"integrity-system-3" + wroteOn,
+			},
+			gone: []string{system + "dev-dm-3/"},
+			want: explained + "  leave /disk/d" + freed + look + usedA + version + "  set aside: " +
+				"/disk/b" + strings.TrimSuffix(lastWrite, "\n") + "; in the menu, Disk 199f1a22\n" +
+				"  set aside: /disk/d" + lastWrite + missesOne,
+		},
+		"a disk chosen in the menu, with a clock that was lost": {
+			files: map[string]string{whyFile: "menu", notesFile: "clock 1\nnoted\n"},
+			want:  byMenu + forNow + copyIt + lost + explained + goBack + usedA + picked + leftB,
+		},
+		"a disk chosen in the menu, which the next start may keep": {
+			files: map[string]string{whyFile: "menu"},
+			gone:  []string{notesFile},
+			want:  byMenu + notNoted + copyIt + neither + explained + usedA + picked + leftB,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			files := map[string]string{
+				layout: noting(`"disks": [{` + starting(1) + `}], `), ranFile: wroteA + wroteB,
+				asideDisks: "integrity-system-1" + wroteOn, system + "degraded": "1",
+				whyFile: "version", notesFile: "",
+			}
+			maps.Copy(files, test.files)
+			sound := "fast: whole\nlarge: whole\n"
+			if slices.Contains(test.gone, "disk/b") {
+				sound = strings.ReplaceAll(sound, "whole\n", "not whole\n"+missingB)
+			}
+			answers(t, "status", server(t, files, append(test.gone, system+"dev-dm-1/")...), 1,
+				sound+"system: not whole\n"+test.want)
+		})
+	}
+}
+
+func noting(more string) string {
+	return strings.Replace(declared, "{", `{"notes": "/`+notesFile+`", `+more, 1)
+}

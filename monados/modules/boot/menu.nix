@@ -15,9 +15,7 @@ let
 
   inherit (cfg.server) choice partitions;
 
-  told = "monad-boot-start";
-
-  greeting = "/run/${told}/greeting";
+  told = baseNameOf (dirOf cfg.startNotes);
 
   disks = map (partition: {
     inherit partition;
@@ -27,7 +25,6 @@ let
   mirror = import ./mirror.nix {
     inherit
       choice
-      greeting
       lib
       partitions
       pkgs
@@ -35,6 +32,7 @@ let
     inherit (cfg) keys;
     inherit (config.boot.loader) timeout;
     devices = map (disk: disk.device) disks;
+    notes = cfg.startNotes;
     turn = "/run/${told}/turn";
   };
 
@@ -111,8 +109,6 @@ in
     };
 
     environment.systemPackages = [ confirm ];
-
-    users.motdFile = lib.mkIf (choice != null) greeting;
 
     systemd.services = lib.listToAttrs (lib.imap0 align partitions);
   };

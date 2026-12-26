@@ -6,6 +6,7 @@ import re
 import shutil
 import time
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -13,6 +14,7 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 DISKS = ("empty0.qcow2", "empty1.qcow2")
+NAMES = ("/dev/disk/by-id/virtio-a", "/dev/disk/by-id/virtio-b")
 OTHER = "/dev/disk/by-id/virtio-other"
 DEVICE = "/dev/disk/by-id/virtio-esp"
 ESP = "/boot"
@@ -638,7 +640,8 @@ def runs_from(
     aligned(machine, disk, end=end)
     ran, reason, turn, started = machine.succeed(
         "cat /persist/disk /run/monad-disks-start",
-        f"{server.editenv} {server.partitions[disk]}/monados/turn list",
+        f"{server.editenv} {server.partitions[disk]}/monados/turn list"
+        " | grep '^turn='",
         "stat --format=%Y /run/monad-disks-start",
     ).split()
     if [ran, reason] != [str(disk), why]:
@@ -647,14 +650,47 @@ def runs_from(
     return int(turn.removeprefix("turn=")), int(started)
 
 
-def reads_at_the_door(machine: QemuMachine, words: str) -> None:
-    told = machine.succeed(
-        "while sleep 1 && echo exit; do :; done"
-        " | script --quiet --command 'login -f root' /dev/null || true"
+def told(machine: QemuMachine, *words: str) -> str:
+    _, status = machine.execute("runuser --user nobody -- monad-disks status")
+    for word in words:
+        if word not in status:
+            message = f"the status does not say {word}: {status}"
+            raise AssertionError(message)
+    return status
+
+
+def lose_the_clock(machine: QemuMachine, server: Server, turn: int) -> None:
+    machine.succeed(
+        "hwclock --set --utc --noadjfile --date='2000-01-01 00:00:00'", "sync"
     )
-    if words not in told:
-        message = f"who enters does not read {words}: {told}"
+    machine.reboot()
+    machine.wait_for_unit("multi-user.target")
+    lost, _ = runs_from(machine, server, 1, "version")
+    if lost != turn + 1:
+        message = f"with a clock at zero the number is {lost}, after {turn}"
         raise AssertionError(message)
+
+
+def set_the_clock(machine: QemuMachine, server: Server) -> int:
+    status = told(
+        machine,
+        "the clock had lost the time when",
+        "run sudo systemctl reboot, but only once the clock is right",
+    )
+    command = status.split("wrong, run ")[1].split(", with the time")[0]
+    machine.fail(command)
+    now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
+    machine.succeed(command.replace("YYYY-MM-DD HH:MM", now))
+    if "it still says" in told(machine, "the last line of the menu"):
+        message = "the clock is right, and the status asks to set it again"
+        raise AssertionError(message)
+    machine.reboot()
+    machine.wait_for_unit("multi-user.target")
+    turn, started = runs_from(machine, server, 1, "version")
+    if turn != started:
+        message = f"once the clock is set the number is {turn}, not {started}"
+        raise AssertionError(message)
+    return turn
 
 
 def start_from_the_menu(machine: QemuMachine) -> None:
@@ -675,30 +711,33 @@ def choose_the_other_disk(machine: QemuMachine, server: Server) -> None:
     if turn != started:
         message = f"the number of a start is {turn}, not its time, {started}"
         raise AssertionError(message)
-    machine.succeed(
-        "hwclock --set --utc --noadjfile --date='2000-01-01 00:00:00'", "sync"
+    entry = machine.succeed(
+        f"findmnt --noheadings --output PARTUUID {server.partitions[0]}"
     )
-    machine.reboot()
-    machine.wait_for_unit("multi-user.target")
-    lost, _ = runs_from(machine, server, 1, "version")
-    if lost != turn + 1:
-        message = f"with a clock at zero the number is {lost}, after {turn}"
-        raise AssertionError(message)
-    reads_at_the_door(machine, "The clock had lost the time")
+    told(
+        machine,
+        f"in use: {NAMES[1]}; last written ",
+        "taken for the version that the menu started",
+        f"set aside: {NAMES[0]}, last written ",
+        f"; in the menu, Disk {entry[:8]}\n",
+    )
+    lose_the_clock(machine, server, turn)
+    last = set_the_clock(machine, server)
     damage(machine, server, 0, server.first)
     machine.shutdown()
     start_from_the_menu(machine)
     expect(machine, server, ("first", True), "a disk chosen in the menu")
     turn, _ = runs_from(machine, server, 0, "menu", "disk 0 lacks a whole copy")
-    if turn != -(lost + 1):
-        message = f"the number of the disk chosen is {turn}, beside {lost}"
+    if turn != -(last + 1):
+        message = f"the number of the disk chosen is {turn}, beside {last}"
         raise AssertionError(message)
-    reads_at_the_door(machine, "for this time alone")
+    told(machine, "for this time alone", "taken by hand, in the menu")
     machine.succeed(WRITES.format(server.second), "sync")
     machine.crash()
-    start(machine)
-    runs_from(machine, server, 1, "version")
-    machine.fail("test -e /run/monad-boot-start/greeting")
+    machine.start(allow_reboot=True)
+    turn, _ = runs_from(machine, server, 1, "version")
+    told(machine, f"{NAMES[0]} was written after the disk in use")
+    lose_the_clock(machine, server, turn)
     machine.shutdown()
 
 
@@ -712,6 +751,7 @@ def go_on_after_the_other_died(machine: QemuMachine, server: Server) -> None:
     away.rename(dead)
     start(machine)
     runs_from(machine, server, 0, "version")
+    told(machine, f"{NAMES[1]} last ran with a clock that had lost")
     for version in (server.first, server.second):
         damage(machine, server, 0, version)
     machine.shutdown()

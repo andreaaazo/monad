@@ -91,8 +91,8 @@ let
       inherit lib partitions;
       blocks = "blocks";
       choice = "choice";
-      devices = map (partition: "/dev/esp-${baseNameOf partition}") partitions;
-      greeting = "greeting";
+      devices = map (partition: "${partition}/monados") partitions;
+      notes = "notes";
       keys = "keys";
       pkgs = pkgs // {
         coreutils = faultyDisk;
@@ -684,7 +684,7 @@ pkgs.runCommand "test-seal"
       fi
     }
     disks() {
-      rm --recursive --force -- server roots blocks choice greeting turn
+      rm --recursive --force -- server roots blocks choice notes turn
       cp --recursive "''${1:-mirrored}"/. .
       member in_sync 1
       ENTRIES=$windows
@@ -1200,10 +1200,7 @@ pkgs.runCommand "test-seal"
       echo "$3" >blocks/md_system/md/dev-dm-1/state
       touch --date="@''${4:-1000}" choice
       touch --no-dereference --date=@500 roots/newest-*
-      rm --force greeting turn
-    }
-    greeted() {
-      [[ ! -e greeting ]] || cat greeting
+      rm --force notes turn
     }
     turns() {
       local n
@@ -1211,27 +1208,28 @@ pkgs.runCommand "test-seal"
         if [[ -e server/$n/monados/turn ]]; then grub-editenv "server/$n/monados/turn" list; else echo none; fi
       done | tr '\n' ' '
     }
-    chosen="This start runs from the disk that was chosen in the menu: its files may not be the newest."
-    copy="What is written now stays on this disk: copy what you need to another machine before you restart."
-    once="$chosen"$'\n'"It is for this time alone: the next start goes back to the other disks."$'\n'"$copy"
-    unsure="$chosen"$'\n'"It is not noted on each of its start partitions, so the next start may run from it again: systemctl status 'monad-boot-align-*' says why."$'\n'"$copy"
 
     disks
     runs version in_sync in_sync
     align 1
-    equal "a start of both disks" "$(turns)$(greeted)" "none none "
+    equal "a start of both disks" "$(turns)$(<notes)" "none none "
 
     runs menu faulty in_sync
     chmod a-w server/1/monados
     align 1 70
     chmod u+w server/1/monados
-    equal "a disk of the menu that cannot be written" "$(turns)$(greeted)" "none none $unsure"
+    equal "a disk of the menu that cannot be written" "$(turns)$(<notes)" "none none "
+    mkdir --parents server/2/monados
     touch server/2.unmounted
     ${lib.getExe threeDisks} --roots roots --align server/1
-    equal "a disk of the menu, beside one that is not mounted" "$(turns)$(greeted)" "none turn=-1 $unsure"
+    equal "a disk of the menu, beside one that is not mounted" "$(turns)$(<notes)" "none turn=-1 "
+    rm --recursive server/2
+    ${lib.getExe threeDisks} --roots roots --align server/1
+    equal "a disk of the menu, beside one that is missing" "$(turns)$(<notes)" "none turn=-1 noted"
+    rm notes
     align 1
     cp --recursive roots theirs
-    equal "a disk of the menu" "$(turns)$(greeted)" "none turn=-1 $once"
+    equal "a disk of the menu" "$(turns)$(<notes)" "none turn=-1 noted"
     mirror 3
     align 1
     equal "a switch on a disk of the menu" "$(turns)$(slots 0)$(slots 1)" "none turn=-1 2:2 1:1 3:3 2:2 "
@@ -1240,7 +1238,7 @@ pkgs.runCommand "test-seal"
     mv theirs roots
     runs version in_sync faulty
     align 0
-    equal "the other disk, on the start after" "$(turns)$(greeted)$(slots 0)" "turn=1000 turn=-1 2:2 1:1 "
+    equal "the other disk, on the start after" "$(turns)$(<notes)$(slots 0)" "turn=1000 turn=-1 2:2 1:1 "
     mv "$store/v3" "$store/away"
     align 1 70
     mv "$store/away" "$store/v3"
@@ -1252,8 +1250,8 @@ pkgs.runCommand "test-seal"
     runs version faulty in_sync 2000
     align 1
     rm server/0.unmounted
-    equal "a disk of the menu, once the other died" "$(turns)$(greeted)" "turn=1000 turn=2000 "
-    runs menu in_sync faulty
+    equal "a disk of the menu, once the other died" "$(turns)$(<notes)" "turn=1000 turn=2000 "
+    runs menu in_sync faulty 3000
     align 0
     equal "the disk that died, chosen in the menu" "$(turns)" "turn=-2001 turn=2000 "
 
@@ -1271,8 +1269,8 @@ pkgs.runCommand "test-seal"
     align 1
     timeout 60 ${lib.getExe mirror} --roots roots --align server/0 >"$TMPDIR/mirror.log" 2>&1 &
     polls
-    equal "the disk that the menu left out" "$(turns)$(greeted)$(<"$TMPDIR/mirror.log")" \
-      "none turn=-1 ''${once}monad-boot-mirror: disk 0 waits until md holds the store whole on it: /proc/mdstat says how far it is"
+    equal "the disk that the menu left out" "$(turns)$(<notes)$(<"$TMPDIR/mirror.log")" \
+      "none turn=-1 notedmonad-boot-mirror: disk 0 waits until md holds the store whole on it: /proc/mdstat says how far it is"
     kill $!
     disks
     runs menu faulty in_sync
@@ -1305,61 +1303,95 @@ pkgs.runCommand "test-seal"
       number 0 "$number"
       runs menu in_sync in_sync
       align 1
-      equal "two disks of the menu, one not yet below zero" "$(turns)$(greeted)" "turn=$number turn=-1 $unsure"
+      equal "two disks of the menu, one not yet below zero" "$(turns)$(<notes)" "turn=$number turn=-1 "
     done
     align 0
-    equal "two disks of the menu" "$(turns)$(greeted)" "turn=-1 turn=-1 $once"
+    equal "two disks of the menu" "$(turns)$(<notes)" "turn=-1 turn=-1 noted"
     number 0 0
     number 1 2
     runs version in_sync in_sync
     align 0
     equal "a disk back in the mirror of one that went on alone" "$(turns)" "turn=2 turn=2 "
 
-    lost="The clock had lost the time when this server started: it may run from the disk whose files are not the newest."$'\n'"To look at the other one, restart with it connected, and choose the last line of the menu: Files missing or old? Start from one disk."
     disks
     runs version in_sync faulty 2000
     align 0
-    equal "a disk that starts alone" "$(turns)$(greeted)" "turn=2000 none "
+    equal "a disk that starts alone" "$(turns)$(cat notes 2>&1)" "turn=2000 none "
     touch server/0.unmounted
     runs version faulty in_sync 3000
     align 1
     mv server/0.unmounted server/1.unmounted
-    equal "the other disk, alone after it" "$(turns)$(greeted)" "turn=2000 turn=3000 "
+    equal "the other disk, alone after it" "$(turns)$(<notes)" "turn=2000 turn=3000 "
     runs version in_sync faulty 4000
     align 0
     rm server/1.unmounted
-    equal "the first disk, alone again" "$(turns)$(greeted)" "turn=4000 turn=3000 "
+    equal "the first disk, alone again" "$(turns)$(<notes)" "turn=4000 turn=3000 "
     runs version faulty in_sync 0
     echo "faked-system-time 20000101T000000" >"$keys/gnupg/gpg.conf"
     align 1
     rm "$keys/gnupg/gpg.conf"
-    equal "a clock at zero, beside a disk that started later" "$(turns)$(greeted)" "turn=4000 turn=4001 $lost"
+    equal "a clock at zero, beside a disk that started later" "$(turns)$(<notes)" "turn=4000 turn=4001 clock=lost clock 4000"
     align 1
-    equal "a second look at the same start" "$(turns)" "turn=4000 turn=4001 "
+    equal "a second look at the same start" "$(turns)" "turn=4000 turn=4001 clock=lost "
     echo in_sync >blocks/md_system/md/dev-dm-0/state
     align 0
-    equal "a clock at zero, once each disk is in" "$(turns)$(greeted)" "turn=4001 turn=4001 "
+    equal "a clock at zero, once each disk is in" "$(turns)$(<notes)" "turn=4001 clock=lost turn=4001 clock=lost clock 4000"
+    cp --recursive server lost
+    runs version in_sync in_sync 4000
+    align 0
+    equal "the start after, with each disk in" "$(turns)$(<notes)" "turn=4001 turn=4001 clock=lost "
+    align 1
+    equal "the start after, on each disk" "$(turns)$(<notes)" "turn=4001 turn=4001 "
+    rm --recursive server
+    mv lost server
+    runs version in_sync faulty 5000
+    align 0
+    equal "a disk whose last start had no clock, out of this one" "$(turns)$(<notes)" "turn=5000 turn=4001 clock=lost undated server/1"
+    runs version faulty in_sync 6000
+    align 1
+    equal "the same disk, alone with its clock right" "$(turns)$(<notes)" "turn=5000 turn=6000 "
+    runs menu in_sync faulty 0
+    align 0
+    equal "a disk of the menu, with a clock at zero" "$(turns)$(<notes)" "turn=-6001 clock=lost turn=6000 clock 6000"$'\n'noted
+    number 0 5000
+    number 0 4001
+    grub-editenv server/1/monados/turn set turn=4001 clock=lost
     touch server/1.unmounted
     runs version in_sync faulty 4000
     align 0
-    equal "a clock that went back" "$(turns)$(greeted)" "turn=4002 turn=4001 $lost"
+    equal "a clock that went back" "$(turns)$(<notes)" "turn=4002 clock=lost turn=4001 clock=lost clock 4001"
     number 0 0
     runs version in_sync faulty 499
     align 0
     rm server/1.unmounted
-    equal "a clock before the last version" "$(turns)$(greeted)" "turn=499 turn=4001 $lost"
+    equal "a clock before the last version" "$(turns)$(<notes)" "turn=499 clock=lost turn=4001 clock=lost clock 500"
     number 1 -500
     touch server/0.unmounted
     runs version faulty in_sync 0
     align 1
     rm server/0.unmounted
-    equal "a disk of the menu, alone with a clock at zero" "$(turns)$(greeted)" "turn=499 turn=501 $lost"
+    equal "a disk of the menu, alone with a clock at zero" "$(turns)$(<notes)" "turn=499 clock=lost turn=501 clock=lost clock 500"
+
+    disks
+    for n in 0 1; do
+      touch "server/$((1 - n)).unmounted"
+      if ((n)); then runs version faulty in_sync 0; else runs version in_sync faulty 0; fi
+      align "$n"
+      rm "server/$((1 - n)).unmounted"
+    done
+    equal "two disks that started alone in turn with a clock at zero" "$(turns)" "turn=1 clock=lost turn=1 clock=lost "
+    runs version in_sync faulty 7000
+    align 0
+    equal "both of them, with the clock right" "$(turns)$(<notes)" "turn=7000 turn=1 clock=lost undated server/1"
+    runs version in_sync faulty 0
+    align 0
+    equal "both of them, with a clock at zero" "$(<notes)" "undated server/1"$'\n'"clock 7000"
 
     disks
     runs version in_sync in_sync 0
     align 0
     align 1
-    equal "a clock at zero, with each disk in" "$(turns)$(greeted)" "none none "
+    equal "a clock at zero, with each disk in" "$(turns)$(<notes)" "none none "
 
     disks split
     runs menu faulty in_sync

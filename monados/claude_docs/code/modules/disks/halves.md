@@ -58,8 +58,6 @@ To see the other half, choose its disk in the menu.
 
 ## Open points
 
-- **No server goes into use before the status names the half that runs, why, and when each ran
-  last** (the manager session, delegated by the user).
 - Two halves with one version and no turn: the highest counter wins, which has no order between
   halves.
 - A `replace` cut before a spare that gave its place back is added again leaves it out:

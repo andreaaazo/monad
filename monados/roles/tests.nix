@@ -168,6 +168,7 @@ in
       inherit (server.monad.secrets) recipient;
       inherit (server.monad.users) name;
       disks = server.monad.disks.server;
+      notes = server.monad.disks.startNotes;
       rests = server.monad.power.server.enable;
       enabled = slicesOf server;
     };
@@ -175,6 +176,7 @@ in
       inherit (settings) disks;
       choice = "/run/monad-disks-start";
       clients = "wired";
+      notes = "/run/monad-boot-start/notes";
       enabled = [
         "awake"
         "boot"

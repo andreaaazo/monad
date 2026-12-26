@@ -15,7 +15,7 @@ let
 
   mdadm = log "mdadm" "ran" ''
     if [[ $1 == --examine ]]; then
-      exec grep "Role\|Events\|State" "$2"
+      exec grep "Role\|Events\|State\|Time" "$2"
     fi
     [[ ! -e $TMPDIR/refuses || $2 != --run || $* == *" /dev/md/system $(<"$TMPDIR/refuses")" ]]
   '';
@@ -71,6 +71,7 @@ let
           }) amount;
           inherit fast;
           ids = "ids";
+          ran = "\"$TMPDIR/wrote\"";
           screen = "\"$TMPDIR/screen\"";
           silent = "\"$TMPDIR/silent\"";
           system = lib.genList (leg "system") amount;
@@ -100,7 +101,7 @@ pkgs.runCommand "test-disks-arrays" { } ''
   says() { printf '    Device Role : %s\n' "$2" >"$TMPDIR/$1"; }
 
   begin() {
-    rm --recursive --force "$TMPDIR"/{fast,system}-* "$TMPDIR"/{asked,chosen,judged,program,ran,read,refuses,said,silent}
+    rm --recursive --force "$TMPDIR"/{fast,system}-* "$TMPDIR"/{asked,chosen,judged,program,ran,read,refuses,said,silent,wrote}
     : >"$TMPDIR/screen"
     echo quiet >"$TMPDIR/words"
   }
@@ -301,6 +302,15 @@ pkgs.runCommand "test-disks-arrays" { } ''
   END
 
   begin
+  for n in 0 1 2 3; do says "system-$n" "Active device $n"; done
+  says system-4 spare
+  for n in 1 2 3 4; do echo "         Events : $((n + 7))" >>"$TMPDIR/system-$n"; done
+  for n in 0 3 4; do echo "    Update Time : Sat Dec 19 09:3$n:00 2026" >>"$TMPDIR/system-$n"; done
+  echo "    Update Time : no time" >>"$TMPDIR/system-1"
+  ${start 5 [ ]} 2>"$TMPDIR/said"
+  expect wrote "the start says when a disk was written that did not say it, or not of the one that did" <<<"system-3 1797672780 10"
+
+  begin
   while read -r n state events; do
     says "system-$n" "Active device $n"
     printf '    Array State : %s (\n         Events : %s\n' "$state" "$events" >>"$TMPDIR/system-$n"
@@ -321,6 +331,7 @@ pkgs.runCommand "test-disks-arrays" { } ''
   for n in 0 1; do says "system-$n" "Active device $n"; done
   ! ${pair} 2>"$TMPDIR/said" || exit 1
   expect chosen "a start whose fast disks do not open does not say why it runs from these disks" <<<mdadm
+  named "could not be judged, or did not start: mdadm chooses them"
 
   begin
   says system-0 "Active device 0"
@@ -346,13 +357,14 @@ pkgs.runCommand "test-disks-arrays" { } ''
 
   begin
   says system-0 "Active device 0"
+  printf '    Update Time : Sat Dec 19 09:30:00 2026\n         Events : 7\n' >>"$TMPDIR/system-0"
   touch "$TMPDIR/refuses"
   if ${start 5 [ ]}; then
     echo "a start whose disks md refuses should fail" >&2
     exit 1
   fi
-  rm "$TMPDIR/refuses" "$TMPDIR/screen"
-  mkdir "$TMPDIR/screen"
+  rm "$TMPDIR/refuses" "$TMPDIR/screen" "$TMPDIR/wrote"
+  mkdir "$TMPDIR/screen" "$TMPDIR/wrote"
   echo mute >"$TMPDIR/system-3"
   ${start 5 [ ]}
   touch "$out"

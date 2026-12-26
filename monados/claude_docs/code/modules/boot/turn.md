@@ -36,13 +36,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     comes back;
   - not chosen, with each disk in: the highest of them, so a disk back in the mirror takes the number of the others.
 
-## Who enters
+## What the status reads
 
-- `users.motdFile` is `/run/monad-boot-start/greeting`, there only when:
-  - the disk was chosen by hand: for this time alone, and what to copy out. Until each partition of the half
-    holds its number it says that the next start may stay here, and which unit says why;
-  - a disk is away and the clock had lost the time, behind a number in sight or the last version written (the time
-    of `newest-<serial>`): the files may not be the newest, and how to look at the other. It goes once each disk is in.
+- `monad.boot.startNotes`, `/run/monad-boot-start/notes`: facts, put into words by `monad-disks status`
+  (`../disks/choice.md`):
+  - `noted`: chosen by hand, and each partition of the half that is not missing holds its number: the next start goes
+    back;
+  - `clock <seconds>`: a disk is away and the clock was behind this time, the higher of a number in sight and the last
+    version written (`newest-<serial>`);
+  - `undated <esp>`: a disk left out whose last start had such a clock. Its mark, `clock=lost` beside its
+    number, lasts until it runs with the clock right, or each disk in.
 
 ## Tests
 
@@ -57,12 +60,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - A restart before the number is written, seconds, or 90 with a disk missing: the next start may stay on the disk
   chosen.
-- A half that ran alone with a clock that lost the time, then both with the clock right: the later one may lose, and
-  nobody says it. The other is in the menu.
+- A half that ran alone with a clock that lost the time, then both with the clock right: the later one may lose. The
+  status warns.
 - Signatures ignore dates, as in GRUB: else GnuPG refuses a key of the future, and a switch deletes a slot, then
-  fails to sign. Not tried: whether NTS, which dates certificates, mends the clock alone. By hand: `date --set`.
+  fails to sign. Not tried: whether NTS, which dates certificates, mends the clock alone. By hand: as the status says.
 - A clock once far ahead, as a year 70 read as 2070, leaves a number no later time passes: the order holds, one
-  past the highest, but each start with a disk away warns of a clock that is right.
+  past the highest, but each start with a disk away warns of a right clock.
 - An ESP whose GRUB is older than this has the old menu, until a switch or `--align` writes it.
 - No test holds the order of two versions with one number, nor `start_disk` with no copy left: tried in QEMU.
 - `regexp` takes `-1` as an option: hence its `--`.

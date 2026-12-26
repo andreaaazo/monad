@@ -83,6 +83,8 @@ in
         };
       };
 
+      monad.disks.startNotes = config.monad.boot.startNotes;
+
       boot.kernelParams = [ "no-kvmclock" ];
 
       specialisation.second.configuration = {

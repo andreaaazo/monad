@@ -95,12 +95,14 @@ in
           systemd
           users
           ;
+        inherit ((machine (server { })).config.monad.boot) startNotes;
         inherit (systemd) services;
         unit = services.monad-boot-align-1;
       in
       {
         units = lib.filter (lib.hasPrefix "monad-boot-align-") (lib.attrNames services);
         greeting = users.motdFile;
+        notes = startNotes;
         inherit (unit)
           after
           requires
@@ -116,7 +118,8 @@ in
         "monad-boot-align-0"
         "monad-boot-align-1"
       ];
-      greeting = "/run/monad-boot-start/greeting";
+      greeting = null;
+      notes = "/run/monad-boot-start/notes";
       after = [
         "boot-esp\\x2d0.mount"
         "boot-esp\\x2d1.mount"

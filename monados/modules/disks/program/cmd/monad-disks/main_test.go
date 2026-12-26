@@ -280,8 +280,8 @@ system: whole
 			want: `fast: whole
 large: whole
 system: not whole` + kept + `  leave /disk/b in: it holds files of fast and large too
-  in use: /disk/a
-  set aside: /disk/b` + lastWrite + `  md_system misses 1 of its 2 disks
+` + look + `  in use: /disk/a` + untold + `  set aside: /disk/b` + lastWrite +
+				`  md_system misses 1 of its 2 disks
 `,
 		},
 		"a disk set aside, whose parts in the other sets are not open": {
@@ -297,8 +297,7 @@ system: not whole` + kept + `  leave /disk/b in: it holds files of fast and larg
 large: not whole
   /disk/b: large-1 is not open
 system: not whole` + kept + `  leave /disk/b in: it holds files of fast and large too
-  in use: /disk/a
-  set aside: /disk/b` + lastWrite,
+` + look + `  in use: /disk/a` + untold + `  set aside: /disk/b` + lastWrite,
 		},
 		"a disk set aside, whose data stay closed": {
 			files: map[string]string{
@@ -323,8 +322,8 @@ system: whole
 			gone: []string{fast + "dev-dm-4/", system + "dev-dm-0/"},
 			want: `fast: not whole` + kept + `  leave /disk/a` + freed + `  in use: /disk/b
   set aside: /disk/a` + lastWrite + `large: whole
-system: not whole` + kept + `  leave /disk/a` + freed + `  in use: /disk/b
-  set aside: /disk/a` + lastWrite,
+system: not whole` + kept + `  leave /disk/a` + freed + look + `  in use: /disk/b` + untold +
+				`  set aside: /disk/a` + lastWrite,
 		},
 		"a disk set aside in one array, and out of the other": {
 			files: map[string]string{
@@ -335,8 +334,7 @@ system: not whole` + kept + `  leave /disk/a` + freed + `  in use: /disk/b
 			want: `fast: not whole
   /disk/a: integrity-fast-0` + strayed + `large: whole
 system: not whole` + kept + `  leave /disk/a in: it holds files of fast too
-  in use: /disk/b
-  set aside: /disk/a` + lastWrite,
+` + look + `  in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite,
 		},
 		"a disk set aside, with another one missing": {
 			files: map[string]string{
@@ -345,8 +343,8 @@ system: not whole` + kept + `  leave /disk/a in: it holds files of fast too
 			gone: []string{"disk/d", system + "dev-dm-0/"},
 			want: `fast: whole
 large: whole
-system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b
-  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
+system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b` + untold +
+				`  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
 `,
 		},
 		"a disk set aside whole, with a spare missing": {
@@ -357,8 +355,8 @@ system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b
 			gone: []string{"disk/d", fast + "dev-dm-4/", system + "dev-dm-0/"},
 			want: `fast: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b
   set aside: /disk/a` + lastWrite + `large: whole
-system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b
-  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
+system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b` + untold +
+				`  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
 `,
 		},
 		"a disk set aside, and a spare that is not a whole copy yet": {
@@ -370,8 +368,8 @@ system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b
 			want: `fast: whole
 large: whole
 system: not whole` + kept + `  leave /disk/a in: it holds files of fast too
-  in use: /disk/b
-  set aside: /disk/a` + lastWrite + `  /disk/c: the spare integrity-system-2 is in use
+` + look + `  in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite +
+				`  /disk/c: the spare integrity-system-2 is in use
 `,
 		},
 		"disks set aside before, one copied again since and one plugged in again": {
@@ -399,8 +397,8 @@ system: not whole
 large: whole
 system: not whole` + kept + `  leave /disk/b in: it holds files of fast and large too
   leave /disk/c in: it holds files of large too
-  in use: /disk/a, /disk/d
-  set aside: /disk/b` + lastWrite + `  set aside: /disk/c` + lastWrite +
+` + look + `  in use: /disk/a, /disk/d` + untold + `  set aside: /disk/b` + lastWrite +
+				`  set aside: /disk/c` + lastWrite +
 				`  /disk/d: the spare integrity-system-3 is in use
 `,
 		},

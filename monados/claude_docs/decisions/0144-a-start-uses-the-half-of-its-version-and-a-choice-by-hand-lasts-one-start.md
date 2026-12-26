@@ -56,8 +56,8 @@ the menu would not last: false, a reduced array adds one to its counter at each 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | The program breaks, hangs or lies | 5 seconds, the unit's checks, mdadm | `test-disks-arrays` |
-| The number is not written | who enters reads it | `test-seal` |
-| A clock that lost the time | one past the highest in sight; who enters reads it | `test-seal`, `boot-halves` |
+| The number is not written | the status says it | `test-seal` |
+| A clock that lost the time, in both halves | one past the highest; a mark the status reads | `test-seal`, `boot-halves` |
 | A restart before it is written | none: the other half is in the menu | none, a limit |
 
 ## Confirmation

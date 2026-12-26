@@ -1126,6 +1126,7 @@ in
               ;
             chosen = "/run/monad-disks-start";
             ids = "/dev/disk/by-partuuid";
+            ran = "/run/monad-disks-ran";
             screen = "/dev/kmsg";
             silent = "/run/monad-disks-silent";
             words = "/proc/cmdline";
@@ -1873,6 +1874,7 @@ in
       ];
       fastStack = "md";
       mounts.fast = "/persist/fast";
+      notes = "/run/monad-boot-start/notes";
       sets = {
         fast = {
           scrub = {

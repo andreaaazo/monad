@@ -11,7 +11,10 @@
       partitions = config.monad.disks.startPartitions;
     };
   };
-  disks.enable = true;
+  disks = {
+    enable = true;
+    startNotes = config.monad.boot.startNotes;
+  };
   headless.enable = true;
   journal.enable = true;
   memory.enable = true;

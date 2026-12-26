@@ -184,7 +184,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing, fails, or whose copy of the system has stopped or goes on is named, left out, and loses its firmware entry\. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as ` monad-disks ` mounts it, once its copy of the system is whole; so does what is damaged at the next start\. A version this system never wrote, and a start partition that cannot be read, are named by the failed unit ` monad-boot-align-<n> `, and left alone until a switch writes over them, once the copy of the system on that disk is whole\. GRUB lists each version once, starts the newest of the disks that started last, and goes on to the next copy when one does not load\. With more than one disk, its last entry starts from the files of one, for that start alone: the next one goes back to the others, and who enters reads it\. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit\. Once they are open, a panic stops it, and so does a start that fails, with what to do on the screen, off the network\. After it no failure waits at a console: what failed is left out\. Not set, the machine starts from one partition, with the menu of NixOS\.
+The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing, fails, or whose copy of the system has stopped or goes on is named, left out, and loses its firmware entry\. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as ` monad-disks ` mounts it, once its copy of the system is whole; so does what is damaged at the next start\. A version this system never wrote, and a start partition that cannot be read, are named by the failed unit ` monad-boot-align-<n> `, and left alone until a switch writes over them, once the copy of the system on that disk is whole\. GRUB lists each version once, starts the newest of the disks that started last, and goes on to the next copy when one does not load\. With more than one disk, its last entry starts from the files of one, for that start alone: the next one goes back to the others, and ` monad-disks status ` says so\. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit\. Once they are open, a panic stops it, and so does a start that fails, with what to do on the screen, off the network\. After it no failure waits at a console: what failed is left out\. Not set, the machine starts from one partition, with the menu of NixOS\.
 
 
 
@@ -280,6 +280,30 @@ non-empty (list of absolute path not in the Nix store)
   "/boot/esp-0"
   "/boot/esp-1"
 ]
+```
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
+## monad\.boot\.startNotes
+
+
+
+File where the start of a server says what ` monad.disks.startNotes ` asks, once a disk that runs has its turn in the menu\.
+
+
+
+*Type:*
+absolute path *(read only)*
+
+
+
+*Default:*
+
+```nix
+"/run/monad-boot-start/notes"
 ```
 
 *Declared by:*
@@ -639,7 +663,7 @@ positive integer, meaning >0 *(read only)*
 
 
 
-Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. Who enters reads which of them are not whole\. ` monad-disks status `, for any account, says whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\.
+Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. Who enters reads which of them are not whole\. ` monad-disks status `, for any account, says whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. When disks ran one without the other, it says which of them this start took, why, when each was last written, and how to look at the others\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\.
 
 
 
@@ -850,6 +874,38 @@ absolute path *(read only)*
 
 ```nix
 "/run/monad-disks-start"
+```
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.startNotes
+
+
+
+File where what starts the machine says, a line each, what ` monad-disks status ` cannot see of a start, as ` monad.boot.startNotes ` does\. Once it is there, that start is judged\. ` noted `: the choice made in the menu is for this start alone\. ` clock <seconds> `: this start had lost the time, for a disk or a version of that time, in seconds since 1970, was there before\. ` undated <mount point> `: the last start from the disk of that start partition had lost it too\. Null, the status says nothing of the clock\.
+
+
+
+*Type:*
+null or absolute path
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+"/run/monad-boot-start/notes"
 ```
 
 *Declared by:*
@@ -1317,7 +1373,7 @@ submodule
 
 
 
-Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. Who enters reads which of them are not whole\. ` monad-disks status `, for any account, says whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\.
+Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. Who enters reads which of them are not whole\. ` monad-disks status `, for any account, says whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. When disks ran one without the other, it says which of them this start took, why, when each was last written, and how to look at the others\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\.
 
 
 
@@ -2051,8 +2107,6 @@ true
 
 ## monad\.network\.clients
 
-
-
 Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too\. The console of the machine never depends on it\.
 
 
@@ -2066,6 +2120,8 @@ one of “anywhere”, “wired”
 
 
 ## monad\.network\.wifi
+
+
 
 What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\. Not set, the Wi-Fi is off\.
 

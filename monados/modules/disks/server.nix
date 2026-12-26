@@ -534,6 +534,7 @@ let
     }
     // lib.optionalAttrs (large != [ ]) { large = btrfsSet "large"; };
     inherit mounts;
+    notes = config.monad.disks.startNotes;
   };
 
   held = name: part: disk: {

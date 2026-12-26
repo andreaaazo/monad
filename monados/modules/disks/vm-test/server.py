@@ -59,6 +59,10 @@ KEPT = (
     "  each copy of these files is kept: one was used without the other, so"
     " each may hold files that the other lacks\n"
 )
+LATER = (
+    "  /dev/disk/by-id/virtio-a was written after the disk in use, if the clock"
+    " was right: its files may be newer\n"
+)
 SILENT = (
     " is not in its array, for its disk gave no answer at the last start:"
     f" run sudo systemctl restart {RETURN}"
@@ -1352,16 +1356,22 @@ def halved(
     run_apart(machine, "b", FIRST, writes=25)
     run_apart(machine, "a", PULLED, writes=1)
     left = set()
+    later = LATER
     for _ in range(STARTS):
         boot(machine)
         runs(machine, "b")
         machine.succeed("grep --line-regexp latest /run/monad-disks-start")
         unhealthy(
             machine,
-            f"system: not whole\n{KEPT}  leave /dev/disk/by-id/virtio-a in: it"
-            " holds files of fast too\n  in use: /dev/disk/by-id/virtio-b\n"
+            f"system: not whole\n{later}{KEPT}  leave /dev/disk/by-id/virtio-a"
+            " in: it holds files of fast too\n  the last line of the menu at"
+            " the start, Files missing or old? Start from one disk, starts from"
+            " the others: to look at their files, run sudo systemctl reboot\n"
+            "  in use: /dev/disk/by-id/virtio-b; last written ",
+            ", before this start; taken as the one written most\n"
             "  set aside: /dev/disk/by-id/virtio-a, last written ",
         )
+        later = ""
         machine.succeed(
             f"systemctl is-active {RETURN}",
             f"journalctl --boot --unit={RETURN}"

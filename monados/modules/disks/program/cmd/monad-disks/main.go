@@ -59,15 +59,17 @@ const (
 status says whether each set of the disks of this server is whole: the system, with the
 start partition of each disk mounted, the fast data and the large data. Under a set that is
 not, it names each disk and what is wrong with it; first, when disks ran one without the other
-or a set is closed, what became of the files and what to do. It needs no privilege. What a
-disk missed while its btrfs was mounted without it shows only once a read or a scrub meets it.
-Whether a start partition holds the last version, it does not say: systemctl --failed names the
-monad-boot-align-<n> that could not write it.
+or a set is closed, any warning, what became of the files and what to do. For the system it then
+says which disks this start took, why, and when each was last written. It needs no privilege.
+What a disk missed while its btrfs was mounted without it shows only once a read or a scrub
+meets it. Whether a start partition holds the last version, it does not say: systemctl --failed
+names the monad-boot-align-<n> that could not write it.
 
 Disks of a set that ran one without the other may each hold files that the others lack. The
 server goes on with those that status calls in use. It writes nothing on one set aside, and no
-command here erases it. Take it out only when status says so, as another set may use it: then
-keep it, and run replace for the disk that takes its place.
+command here erases it. To look at its files, restart and take the last line of the menu: the
+server runs from that disk for that start alone. Take it out only when status says so, as another
+set may use it: then keep it, and run replace for the disk that takes its place.
 
 After a restart, a btrfs that misses a disk stays closed. Never mount it by hand with the option
 degraded, on one disk and then on the other: once they are together, files of both are lost.

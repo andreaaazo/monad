@@ -6,9 +6,9 @@
   blocks ? "/sys/block",
   choice ? null,
   devices,
-  greeting,
   keys,
   lib,
+  notes,
   partitions,
   pkgs,
   state ? "/run/monad-boot",
@@ -49,7 +49,7 @@ pkgs.writeShellApplication {
     MONAD_CHOICE = if choice == null then "" else choice;
     MONAD_DEVICES = devices;
     MONAD_ESPS = partitions;
-    MONAD_GREETING = greeting;
+    MONAD_NOTES = notes;
     MONAD_SEAL = lib.getExe seal;
     MONAD_STATE = state;
     MONAD_TURN = turn;

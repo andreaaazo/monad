@@ -8,6 +8,7 @@
   fast,
   ids ? "/dev/disk/by-partuuid",
   lib,
+  ran ? "/run/monad-disks-ran",
   screen ? "/dev/kmsg",
   silent ? "/run/monad-disks-silent",
   system,
@@ -170,6 +171,13 @@ in
     say "no disk that answers holds the system: the server does not start, and tries again by itself"
     exit 1
   fi
+  for leg in "''${system[@]}"; do
+    [[ ''${said[$leg]} =~ Events\ :\ ([0-9]+) ]] || continue
+    writes=''${BASH_REMATCH[1]}
+    [[ ''${said[$leg]} =~ Update\ Time\ :\ ([^$'\n']+) ]] || continue
+    wrote=$(date --date="''${BASH_REMATCH[1]}" +%s) || continue
+    echo "''${leg##*/} $wrote $writes" >>${ran} || true
+  done
   usual="" picked=""
   read -r -a words <${words} || true
   for word in "''${words[@]}"; do
@@ -192,6 +200,7 @@ in
   fi
   if [[ $why == mdadm ]] || ! start_system "''${half[@]}"; then
     why=mdadm unheard=$picked
+    echo "the disks that ran together could not be judged, or did not start: mdadm chooses them" >&2
     start_system "''${system[@]}" || start_alone "''${system[@]}"
   fi
   if [[ -n $unheard ]]; then

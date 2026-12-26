@@ -51,8 +51,9 @@ Options:
                      versions. monados/turn on it, a number, says whose turn a start is:
                      GRUB starts the highest. Disks chosen by hand in its menu get one
                      below zero, those that start with another one away the time, and
-                     never less than before. ${MONAD_GREETING} tells who enters
-                     that the disks were chosen, or that the clock had lost the time.
+                     never less than before; clock=lost beside it says that this time
+                     could not be right. ${MONAD_NOTES} says what the status of
+                     the disks tells of this start.
 
 Exit status: 0 when at least one partition holds VERSION, or PARTITION is in line,
 64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
@@ -236,34 +237,50 @@ holds_store() {
   done <"${work}/members"
 }
 
-turn_of() {
+held_by() {
   local held=''
   if [[ -f ${MONAD_ESPS[${1}]}/monados/turn ]]; then
     held=$(grub-editenv "${MONAD_ESPS[${1}]}/monados/turn" list) || held=
   fi
-  held=${held#turn=}
+  printf '\n%s\n.' "${held}"
+}
+
+turn_of() {
+  local held
+  held=$(held_by "${1}")
+  held=${held#*turn=}
+  held=${held%%$'\n'*}
   [[ ${held} =~ ^-?[0-9]{1,10}$ ]] || held=0
   printf '%d\n' "${held}"
 }
 
-tell() {
-  printf '%s\n' "$@" >"${MONAD_GREETING}"
+clock_of() {
+  local held
+  held=$(held_by "${1}")
+  if [[ ${held} == *$'\n'clock=lost$'\n'* ]]; then printf 'lost'; fi
 }
 
-greet() {
-  tell "This start runs from the disk that was chosen in the menu: its files may not be the newest." "${1}" \
-    "What is written now stays on this disk: copy what you need to another machine before you restart."
-}
-
-greet_noted() {
+note_choice() {
   local n state turn
   for n in "${!MONAD_ESPS[@]}"; do
+    [[ -e ${MONAD_DEVICES[n]} ]] || continue
     mounted "${n}" || return 0
     state=$(holds_store "${n}")
     turn=$(turn_of "${n}")
     [[ ${state} != whole || ${turn} == -* ]] || return 0
   done
-  greet "It is for this time alone: the next start goes back to the other disks."
+  printf 'noted\n' >>"${MONAD_NOTES}"
+}
+
+note_undated() {
+  local n state clock
+  : >"${MONAD_NOTES}"
+  for n in "${!MONAD_ESPS[@]}"; do
+    mounted "${n}" || continue
+    state=$(holds_store "${n}")
+    clock=$(clock_of "${n}")
+    [[ ${state} == whole || -z ${clock} ]] || printf 'undated %s\n' "${MONAD_ESPS[n]}" >>"${MONAD_NOTES}"
+  done
 }
 
 highest_turn() {
@@ -294,48 +311,42 @@ away() {
 }
 
 number_start() {
-  local out others last turn
+  local clock='' out others last turn
+  note_undated
   others=$(highest_turn '')
   turn=$(highest_turn whole)
   turn=${turn#-}
-  if [[ ${choice} == menu ]]; then
-    turn=-$((${others#-} + 1))
-  else
-    out=$(away)
-    if [[ -n ${out} ]]; then
-      last=$(stat --format=%Y -- "${roots}/newest-${1%% *}")
-      if ((turn < others)); then turn=${others}; fi
-      if ((started < last || started < turn)); then
-        tell "The clock had lost the time when this server started: it may run from the disk whose files are not the newest." \
-          "To look at the other one, restart with it connected, and choose the last line of the menu: Files missing or old? Start from one disk."
-      fi
-      turn=$((turn + 1))
-      if ((turn < started)); then turn=${started}; fi
+  out=$(away)
+  if [[ -n ${out} ]]; then
+    last=$(stat --format=%Y -- "${roots}/newest-${1%% *}")
+    if ((turn < others)); then turn=${others}; fi
+    if ((started < last || started < turn)); then
+      clock=lost
+      printf 'clock %d\n' "$((last > turn ? last : turn))" >>"${MONAD_NOTES}"
     fi
+    turn=$((turn + 1))
+    if ((turn < started)); then turn=${started}; fi
   fi
-  printf '%d\n' "${turn}" >"${MONAD_TURN}"
+  if [[ ${choice} == menu ]]; then turn=-$((${others#-} + 1)); fi
+  printf '%d %s\n' "${turn}" "${clock}" >"${MONAD_TURN}"
 }
 
 take_turn() {
   local -r file=${MONAD_ESPS[${1}]}/monados/turn
-  local held out turn
+  local clock held lost turn
   [[ -s ${MONAD_TURN} ]] || number_start "${2}"
-  turn=$(<"${MONAD_TURN}")
+  read -r turn clock <"${MONAD_TURN}"
   held=$(turn_of "${1}")
-  if [[ ${held} != "${turn}" ]]; then
+  lost=$(clock_of "${1}")
+  if [[ "${held} ${lost}" != "${turn} ${clock}" ]]; then
     rm --force -- "${file}.new"
     grub-editenv "${file}.new" create
-    grub-editenv "${file}.new" set "turn=${turn}"
+    grub-editenv "${file}.new" set "turn=${turn}" ${clock:+"clock=${clock}"}
     sync -- "${file}.new"
     mv --force -- "${file}.new" "${file}"
     sync --file-system -- "${MONAD_ESPS[${1}]}"
   fi
-  if [[ ${choice} == menu ]]; then
-    greet_noted
-  else
-    out=$(away)
-    [[ -n ${out} ]] || rm --force -- "${MONAD_GREETING}"
-  fi
+  note_choice
 }
 
 refuse_foreign() {
@@ -379,9 +390,6 @@ align() {
   done
   [[ -n ${target} ]] || die "${EX_USAGE}" "${partition} is no partition of this server"
   mounted "${target}" || die "${EX_SOFTWARE}" "${partition} is not mounted"
-  if [[ ${choice} == menu && ! -e ${MONAD_GREETING} ]]; then
-    greet "It is not noted on each of its start partitions, so the next start may run from it again: systemctl status 'monad-boot-align-*' says why."
-  fi
   record=$(last_written)
   [[ -n ${record} ]] || die "${EX_SOFTWARE}" "${roots} does not say which version was written last: switch to one"
   [[ -n ${waiting} || ${choice} == menu ]] || refuse_unknown "${target}" "${record}"
