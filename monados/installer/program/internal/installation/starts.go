@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx // Each check of a start stays explicit.
+//nolint:maintidx,wrapcheck // Each check of a start stays explicit, and names itself.
 package installation
 
 import (
@@ -17,6 +17,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
 const signature = ".sig"
@@ -32,24 +34,47 @@ func (todo *job) readStarts(ctx context.Context) error {
 		return fmt.Errorf("forget what the memory holds of the disks: %w", forgetErr)
 	}
 
-	for _, start := range todo.plan.Starts {
-		folder := filepath.Join(todo.paths.Target, start)
-		startErr := checkLoaders(os.DirFS(folder))
-		if startErr == nil {
-			startErr = todo.checkSigned(ctx, folder)
-		}
-		if startErr != nil {
-			return fmt.Errorf("%w, in %s: %w", errNotKept, start, startErr)
-		}
+	if startErr := todo.readEachStart(ctx); startErr != nil {
+		return startErr
 	}
 	todo.state = stateError(
 		fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting),
 	)
 	if todo.plan.Server != nil {
+		todo.isReadBack = true
 		todo.state = stateError(fmt.Sprintf(wholeServerFormat, todo.host))
 	}
 
 	return nil
+}
+
+func (todo *job) readEachStart(ctx context.Context) error {
+	var left []error
+	for position, start := range todo.plan.Starts {
+		folder := filepath.Join(todo.paths.Target, start)
+		startErr := checkLoaders(os.DirFS(folder))
+		if startErr == nil {
+			startErr = todo.checkSigned(ctx, folder)
+		}
+		if startErr == nil {
+			continue
+		}
+
+		startErr = fmt.Errorf("%w, in %s: %w", errNotKept, start, startErr)
+		left = append(left, startErr)
+		if !todo.isStopped(ctx, position) || len(left) == len(todo.plan.Starts) {
+			return startErr
+		}
+	}
+
+	return nil
+}
+
+func (todo *job) isStopped(ctx context.Context, position int) bool {
+	return position < len(todo.erased) &&
+		slices.ContainsFunc(todo.stoppedDisks(ctx), func(disk machine.Disk) bool {
+			return disk.Link() == todo.erased[position].Link()
+		})
 }
 
 func (todo *job) checkSigned(ctx context.Context, folder string) error {

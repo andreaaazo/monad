@@ -115,6 +115,7 @@ func (human *person) Text(
 
 type programs struct {
 	failure  error
+	once     error
 	format   func() error
 	stop     *fault
 	answers  map[string]string
@@ -131,8 +132,11 @@ type programs struct {
 }
 
 func (fake *programs) Read(
-	_ context.Context, input, name string, arguments ...string,
+	ctx context.Context, input, name string, arguments ...string,
 ) ([]byte, error) {
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
 	run := strings.Join(append([]string{name}, arguments...), " ")
 	if failure := fake.record(run); failure != nil {
 		return nil, failure
@@ -218,6 +222,12 @@ func (fake *programs) record(run string) error {
 	if fake.failing != "" && strings.HasPrefix(run, fake.failing) ||
 		fake.refusing != "" && strings.Contains(run, fake.refusing) {
 		return cmp.Or(fake.failure, errProgram)
+	}
+	if strings.HasPrefix(run, "/readable /dev/md") {
+		refusal := fake.once
+		fake.once = nil
+
+		return refusal
 	}
 
 	return fake.stop.next(run)
@@ -1287,11 +1297,21 @@ func mounted(target string) fstest.MapFS {
 		"proc/self/mountinfo": "22 1 0:21 / " + target + " rw - btrfs /dev/mapper/main rw\n" +
 			"23 22 0:21 /@persist " + filepath.Join(target, "persist") +
 			" rw - btrfs /dev/mapper/main rw\n",
+		"proc/vmstat": "oom_kill 3\n",
 	} {
 		system[name] = &fstest.MapFile{Data: []byte(content)}
 	}
+	plugIn(system, "nvme-Fast_1", "nvme-Fast_1_1")
 
 	return system
+}
+
+func plugIn(system fstest.MapFS, names ...string) {
+	for _, name := range names {
+		system["dev/disk/by-id/"+name] = &fstest.MapFile{
+			Data: []byte("../../" + name), Mode: fs.ModeSymlink,
+		}
+	}
 }
 
 func withADisk() *schema.Field {

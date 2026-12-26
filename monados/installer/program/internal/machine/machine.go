@@ -23,6 +23,9 @@ import (
 // Links is the folder with the names of a disk that never change.
 const Links = "/dev/disk/by-id"
 
+// Medium is where the ISO mounts the USB stick it started from.
+const Medium = "/iso"
+
 const (
 	ataPrefix = "ata-"
 	devices   = "/dev/"
@@ -30,7 +33,6 @@ const (
 	gigabyte  = 1_000_000_000
 	megabyte  = 1_000_000
 	mmcPrefix = "mmc-"
-	mounted   = "/iso"
 	nvme      = "nvme"
 	tenths    = 10
 	terabyte  = 1_000_000_000_000
@@ -301,7 +303,7 @@ func isLasting(link string) bool {
 
 func isMedium(candidate *device, label string) bool {
 	return slices.ContainsFunc(candidate.Mountpoints, func(mountpoint *string) bool {
-		return textOf(mountpoint) == mounted
+		return textOf(mountpoint) == Medium
 	}) || candidate.Title != nil && *candidate.Title == label ||
 		slices.ContainsFunc(candidate.Children, func(child *device) bool {
 			return isMedium(child, label)

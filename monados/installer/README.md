@@ -39,9 +39,11 @@ this page holds its ISO, and its own steps in its notes.
 4. Start the machine from the stick, and run `installer install <name of the host>`.
    It adds the keys of the machine to those of the firmware. When the firmware takes
    none, it says so before it erases a disk, and asks whether to leave Secure Boot off.
-   If it is cut short, start without the stick. If monadOS starts, it is whole: for Secure
-   Boot, run `installer enroll <name of the host>` from the stick. If it does not, run the
-   same command again.
+   If it is cut short, start without the stick. If the new monadOS starts, it is whole: for
+   Secure Boot, run `installer enroll <name of the host>` from the stick. If the system from
+   before starts, its disks were not erased yet; if nothing starts, what they held is lost. In
+   both cases start from the stick again and run the same command: it begins from the first
+   question.
 5. Restart, and run `sudo sbctl status`: it says whether Secure Boot is on. If it is not,
    turn it on in the settings of the firmware.
 

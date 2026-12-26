@@ -11,12 +11,17 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"slices"
 	"strings"
 	"time"
 )
 
 const (
+	copyState = "sync_action"
+	degraded  = "degraded"
 	copyPause = 5 * time.Second
+	idle      = "idle\n"
+	none      = "0\n"
 	percent   = 100
 )
 
@@ -31,12 +36,32 @@ const stoppedText = `
 You stopped waiting. Once it starts, the server goes on with the copy by itself: until that
 is whole, if one of the two disks dies, all may be lost.`
 
-var errHalfCopied = errors.New(
-	"the copy stopped before it was whole: one of the disks may be broken",
+var (
+	errHalfCopied = errors.New("one of the disks stopped before the copy was whole")
+	errLostCopy   = errors.New("the disk to copy from stopped before the copy was whole")
+	errUnread     = errors.New("a part of a disk does not read or write: the disk may be broken")
 )
 
+func (todo *job) judgeCopies(ctx context.Context, failure error) {
+	if !todo.isReadBack {
+		return
+	}
+
+	_, copyErr := todo.readCopies(ctx)
+	copyErr = errors.Join(failure, copyErr)
+	switch {
+	case errors.Is(copyErr, errLostCopy):
+		todo.kept, todo.state = nil, stateError(fmt.Sprintf(lostServerFormat, todo.host))
+	case errors.Is(copyErr, errHalfCopied):
+		todo.state = stateError(fmt.Sprintf(halfServerFormat, todo.host))
+	case errors.Is(copyErr, errUnread):
+		todo.state = stateError(fmt.Sprintf(unreadServerFormat, todo.host))
+	default:
+	}
+}
+
 func (todo *job) waitForCopies(ctx context.Context) error {
-	progress, readErr := todo.readCopies()
+	progress, readErr := todo.readCopies(ctx)
 	if readErr != nil || progress == "" {
 		return readErr
 	}
@@ -66,66 +91,98 @@ func (todo *job) nextCopies(ctx context.Context, told string) (string, error) {
 		case <-time.After(copyPause):
 		}
 
-		progress, readErr := todo.readCopies()
+		progress, readErr := todo.readCopies(ctx)
 		if readErr != nil || progress != told {
 			return progress, readErr
 		}
 	}
 }
 
-func (todo *job) readCopies() (string, error) {
-	var copies []string
+func (todo *job) readCopies(ctx context.Context) (string, error) {
+	var (
+		copies   []string
+		failures []error
+	)
 	for _, array := range todo.plan.Server.Arrays {
-		share, readErr := todo.readCopy(array)
-		if errors.Is(readErr, errHalfCopied) {
-			todo.state = stateError(fmt.Sprintf(halfServerFormat, todo.host))
-		}
+		share, readErr := todo.readCopy(ctx, array)
 		if readErr != nil {
-			return "", fmt.Errorf(stepFormat, path.Base(array), readErr)
+			failures = append(failures, fmt.Errorf(stepFormat, path.Base(array), readErr))
 		}
 		if share != "" {
 			copies = append(copies, path.Base(array)+" "+share)
 		}
 	}
 
-	return strings.Join(copies, ", "), nil
+	failure := errors.Join(failures...)
+	switch {
+	case len(copies) > 0 && !errors.Is(failure, errLostCopy):
+		return strings.Join(copies, ", "), nil
+	case failure == nil && len(todo.stoppedDisks(ctx)) > 0:
+		return "", errHalfCopied
+	default:
+		return "", failure
+	}
 }
 
-func (todo *job) readCopy(array string) (string, error) {
+func (todo *job) reads(ctx context.Context, array string) bool {
+	_, readErr := todo.programs.Read(
+		context.WithoutCancel(ctx), "", todo.plan.Server.Readable, "/dev/"+array,
+	)
+
+	return readErr == nil || todo.lacksMedium(ctx) && !todo.isLeft(ctx, array)
+}
+
+func (todo *job) isLeft(ctx context.Context, array string) bool {
+	folder := path.Join(blockDevices, array, "md")
+	members, listErr := fs.Glob(todo.paths.System, path.Join(folder, "dev-*/state"))
+
+	return listErr == nil && todo.readNow(ctx, path.Join(folder, degraded)) != none &&
+		todo.readNow(ctx, path.Join(folder, copyState)) == idle &&
+		slices.ContainsFunc(members, func(member string) bool {
+			return strings.Contains(todo.readNow(ctx, member), "spare")
+		})
+}
+
+func (todo *job) readCopy(ctx context.Context, array string) (string, error) {
 	link, linkErr := fs.ReadLink(todo.paths.System, strings.TrimPrefix(array, "/"))
 	if linkErr != nil {
 		return "", linkErr
 	}
 
-	folder := path.Join("sys/block", path.Base(link), "md")
-	action, actionErr := fs.ReadFile(todo.paths.System, path.Join(folder, "sync_action"))
-	missing, missingErr := fs.ReadFile(todo.paths.System, path.Join(folder, "degraded"))
+	folder := path.Join(blockDevices, path.Base(link), "md")
+	action, actionErr := fs.ReadFile(todo.paths.System, path.Join(folder, copyState))
+	missing, missingErr := fs.ReadFile(todo.paths.System, path.Join(folder, degraded))
 	done, doneErr := fs.ReadFile(todo.paths.System, path.Join(folder, "sync_completed"))
-	unread, unreadErr := todo.unreadOf(folder)
-	if failure := errors.Join(actionErr, missingErr, doneErr, unreadErr); failure != nil {
+	if failure := errors.Join(actionErr, missingErr, doneErr); failure != nil {
 		return "", failure
 	}
 
-	switch isMissing := string(missing) != "0\n"; {
-	case unread, isMissing && string(action) == "idle\n":
+	isIdle, isMissing := string(action) == idle, string(missing) != none
+	switch {
+	case isIdle && !todo.reads(ctx, path.Base(link)):
+		return "", errLostCopy
+	case isIdle && isMissing:
 		return "", errHalfCopied
 	case isMissing:
 		return shareOf(string(done)), nil
 	default:
-		return "", nil
+		return "", todo.findUnread(folder)
 	}
 }
 
-func (todo *job) unreadOf(folder string) (bool, error) {
+func (todo *job) findUnread(folder string) error {
 	lists, listErr := fs.Glob(todo.paths.System, path.Join(folder, "dev-*/bad_blocks"))
 	for _, list := range lists {
 		blocks, readErr := fs.ReadFile(todo.paths.System, list)
-		if readErr != nil || len(blocks) > 0 {
-			return true, readErr
+		if readErr != nil {
+			return readErr
+		}
+		if len(blocks) > 0 {
+			return errUnread
 		}
 	}
 
-	return false, listErr
+	return listErr
 }
 
 func shareOf(done string) string {

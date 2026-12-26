@@ -68,5 +68,11 @@ in
     To install this machine: installer install <name of the host>
     To prepare its files only: installer prepare <name of the host>
     To add its keys to the firmware, once installed: installer enroll <name of the host>
+
+    If an installation was cut short, as by a power cut, take this USB stick out and start the
+    machine. If the new monadOS starts, it is whole. If the system from before starts, its disks
+    were not erased yet: an old server then asks for its old recovery passphrase. If nothing
+    starts, what the disks held is lost. To install, start from this USB stick again and run the
+    same command: it begins from the first question.
   '';
 }

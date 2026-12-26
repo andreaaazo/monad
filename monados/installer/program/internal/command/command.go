@@ -9,17 +9,20 @@
 package command
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
 	"log/slog"
 	"os/exec"
 	"strings"
+	"syscall"
 	"time"
 )
 
 const (
 	failure  = "%s failed: %w"
+	noRoom   = "No space left on device"
 	patience = 10 * time.Second
 
 	errorKey   = "error"
@@ -92,10 +95,15 @@ func (runner *Runner) Read(
 func (runner *Runner) Run(ctx context.Context, name string, arguments ...string) error {
 	program := prepare(ctx, name, arguments)
 	program.Stdin = runner.input
+	messages := &tail{}
 	program.Stdout = io.MultiWriter(runner.output, runner.journal)
-	program.Stderr = io.MultiWriter(runner.errors, runner.journal)
+	program.Stderr = io.MultiWriter(runner.errors, messages, runner.journal)
 
-	if runErr := runner.record(ctx, program, program.Run); runErr != nil {
+	runErr := runner.record(ctx, program, program.Run)
+	if runErr != nil && bytes.Contains(messages.kept, []byte(noRoom)) {
+		runErr = fmt.Errorf("%w: %w", runErr, syscall.ENOSPC)
+	}
+	if runErr != nil {
 		return fmt.Errorf(failure, name, runErr)
 	}
 

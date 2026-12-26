@@ -6,6 +6,7 @@
 package installation
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -109,6 +110,54 @@ func TestInstallIsNotDoneWhenAStartReadsWrong(t *testing.T) {
 	}
 }
 
+func TestInstallOfAServerLeavesOutOnlyTheStartOfADiskThatStopped(t *testing.T) {
+	t.Parallel()
+
+	const (
+		half    = "wait for the copy of the disks: "
+		partner = "ata-SDA"
+		first   = "nvme-Fast_1_1"
+		whole   = "0 idle none"
+	)
+	for name, test := range map[string]struct {
+		fast  string
+		third string
+		told  string
+		gone  []string
+		blank []string
+	}{
+		"its disk stopped": {
+			fast: "1 idle none, faulty", blank: []string{"/other"}, told: half,
+		},
+		"its disk is unplugged": {
+			fast: whole, gone: []string{partner}, blank: []string{"/other"}, told: half,
+		},
+		"its disk answers":       {fast: whole, blank: []string{"/other"}},
+		"the other disk stopped": {fast: whole, gone: []string{first}, blank: []string{"/other"}},
+		"two disks of three are unplugged": {
+			fast: whole, gone: []string{first, partner}, blank: []string{"/boot", "/other"},
+			third: "/third", told: half,
+		},
+		"no disk has a start": {
+			fast: whole, gone: []string{first, partner}, blank: []string{"/boot", "/other"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			tried := serveStarts(t, test.third, test.fast, test.blank, test.gone)
+			told, left := cmp.Or(test.told, "read the start back: "), leftHalf
+			if test.told == "" {
+				left = tried.erasedServer()
+			}
+			if failure := fmt.Sprint(tried.failure); !strings.HasPrefix(failure, told) ||
+				!strings.HasSuffix(failure, left) {
+				t.Errorf("Install() = %q, want %q and %q", failure, told, left)
+			}
+		})
+	}
+}
+
 func (tried *attempt) verifies(start, name string) string {
 	file := tried.paths.Target + start + "/" + name
 
@@ -129,6 +178,27 @@ func remove(t *testing.T, name string) {
 	if removeErr := os.Remove(name); removeErr != nil {
 		t.Error(removeErr)
 	}
+}
+
+func serveStarts(t *testing.T, third, fast string, blank, gone []string) *attempt {
+	t.Helper()
+
+	return serve(t, func(tried *attempt) {
+		starts := `["/boot","/other"`
+		writeStart(t, tried.paths.Target+"/other")
+		if third != "" {
+			starts += `,"` + third + `"`
+			writeStart(t, tried.paths.Target+third)
+		}
+		tried.replace("nix eval", `["/boot"]`, starts+"]")
+		tried.addArrays(t, "0 idle none", fast)
+		for _, start := range blank {
+			remove(t, tried.paths.Target+start+"/EFI/monados/inputs")
+		}
+		for _, link := range gone {
+			delete(tried.system(t), "dev/disk/by-id/"+link)
+		}
+	})
 }
 
 func startNames() []string {

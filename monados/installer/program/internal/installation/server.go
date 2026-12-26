@@ -64,9 +64,20 @@ computer, with your SSH key.
 The log of this installation is kept at %s.
 The files of this host are in %s.`
 
-const halfServerFormat = `%[1]s is installed, but without the second copy of what it holds.
+const halfServerFormat = `%s is installed and starts, but one of its disks was left out.
+Take out the USB stick of this ISO, leave the one of the key in the server, and run: poweroff
+Check the cable of that disk, then start the server: it takes the disk back, and goes on with
+the copy, by itself. If the disk stops again, replace it. Until the copy is whole, if another
+disk dies, all may be lost.`
+
+const lostServerFormat = `%[1]s is not installed: only the disk that stopped held all of it.
+Turn the machine off. Check the cable of that disk, or put another disk in its place. Then start
+from the USB stick of this ISO again, and run: installer install %[1]s
+It begins again from the first question, and what the disks held is lost.`
+
+const unreadServerFormat = `%[1]s is installed, but a part of what it holds has no second copy.
 Check the cables of its disks, then run again: installer install %[1]s
-If the copy stops again, one of the two disks is broken: replace it.`
+It begins again, and erases the disks. If this happens again, one of them is broken: replace it.`
 
 const wholeServerFormat = `%s is installed, and starts from its disks.
 Take out the USB stick of this ISO, leave the one of the key in the server, and run: reboot`
@@ -206,12 +217,16 @@ func (todo *job) writeIdentity(ctx context.Context) error {
 	)
 }
 
-func tell(name string, disk *machine.Disk) string {
-	told := "  " + name + "\n"
-	if disk.Number != "" {
-		told += "     serial number: " + disk.Number + "\n"
+func number(name string, disk *machine.Disk) string {
+	if disk.Number == "" {
+		return "  " + name
 	}
 
+	return "  " + name + "\n     serial number: " + disk.Number
+}
+
+func tell(name string, disk *machine.Disk) string {
+	told := number(name, disk) + "\n"
 	holds := strings.Join(disk.Holds, ", ")
 	switch {
 	case disk.Monados:

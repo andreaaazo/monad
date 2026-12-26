@@ -132,7 +132,7 @@ func (todo *job) chooseAgain() string {
 func (todo *job) checkMounted(context.Context) error {
 	root := filepath.Join(todo.paths.Target, todo.plan.Persistence)
 
-	table, readErr := fs.ReadFile(todo.paths.System, "proc/self/mountinfo")
+	table, readErr := fs.ReadFile(todo.paths.System, mountTable)
 	if readErr != nil {
 		return fmt.Errorf("read the mounts: %w", readErr)
 	}
@@ -252,6 +252,7 @@ func (todo *job) eraseDisks(ctx context.Context) error {
 		return sayErr
 	}
 
+	todo.isErasing = true
 	todo.state = stateError(fmt.Sprintf(erasedFormat, todo.host, todo.paths.Working, last))
 	if todo.plan.Server != nil {
 		return todo.programs.Talk(ctx, "env", "MONAD_RECOVERY_KEPT=1", todo.format)

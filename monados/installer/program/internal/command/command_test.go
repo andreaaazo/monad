@@ -62,6 +62,23 @@ func TestRunShowsAndKeepsWhatTheProgramPrints(t *testing.T) {
 	}
 }
 
+func TestRunSaysThatTheProgramFoundNoRoom(t *testing.T) {
+	t.Parallel()
+
+	const full = "echo No space left on device >&2; "
+	for script, told := range map[string]string{
+		full + "exit 1":    "sh failed: exit status 1: no space left on device",
+		full:               "<nil>",
+		message + "exit 1": "sh failed: exit status 1",
+	} {
+		runner, _, _ := trial(t)
+		runErr := runner.Run(t.Context(), shell, "-c", script)
+		if fmt.Sprint(runErr) != told {
+			t.Errorf("Run() = %v after %q, want %q", runErr, script, told)
+		}
+	}
+}
+
 func TestTalkKeepsNoSecret(t *testing.T) {
 	t.Parallel()
 

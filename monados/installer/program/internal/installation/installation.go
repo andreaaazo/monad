@@ -123,6 +123,9 @@ type job struct {
 	password   []byte
 	erased     []machine.Disk
 	untouched  []machine.Disk
+	killed     uint64
+	isErasing  bool
+	isReadBack bool
 }
 
 type stateError string
@@ -254,6 +257,7 @@ func (installation *Installation) work(
 
 func (todo *job) follow(ctx context.Context, steps []step) error {
 	var late error
+	todo.killed = todo.countKilled(ctx)
 	for _, next := range steps {
 		todo.log.InfoContext(ctx, "step", slog.String(nameKey, next.name))
 		stepErr := next.run(ctx)
@@ -262,7 +266,9 @@ func (todo *job) follow(ctx context.Context, steps []step) error {
 		}
 		stepErr = fmt.Errorf(stepFormat, next.name, stepErr)
 		if !next.late {
-			return errors.Join(stepErr, late, todo.kept, todo.state)
+			todo.judgeCopies(ctx, stepErr)
+
+			return errors.Join(stepErr, late, todo.causes(ctx, stepErr), todo.kept, todo.state)
 		}
 		todo.log.ErrorContext(ctx, "late", slog.Any(errorKey, stepErr))
 		late = stepErr
