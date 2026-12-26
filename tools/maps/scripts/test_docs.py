@@ -35,6 +35,7 @@ Edits = dict[str, object] | object
 Tree = dict | list
 FAILED = "${{ failure() }}"
 INSTALL = "../scripts/ci/raise-open-files 524288 -- task test:host"
+FEW_FILES = {"jobs.slices.steps.2.run": 'task test:slice -- "${SLICE}"'}
 WITH_A_KEY = {"KEY": "${{ secrets.KEY }}"}
 RELOCK = "packageRules.postUpgradeTasks.postUpgradeTasks"
 
@@ -170,6 +171,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"jobs.hosts.steps.2.run": "true"}, "the job hosts of ci.yml"),
         ({"jobs.slices.strategy.fail-fast": True}, "the job slices of ci.yml"),
         ({"jobs.slices.steps.2.run": "true"}, "step 3 of the job slices"),
+        (FEW_FILES, "step 3 of the job slices"),
     ),
     ".github/workflows/labels.yml": (
         (GONE, "no workflow labels.yml"),
@@ -259,6 +261,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"jobs.list.outputs": {}}, "does not hand on every test"),
         ({"jobs.slices.strategy.fail-fast": True}, "slices of monados.yml can"),
+        (FEW_FILES, "slices of monados.yml can"),
         (
             {"jobs.hosts": GONE, "jobs.gate.needs.hosts": GONE},
             "has no job hosts",

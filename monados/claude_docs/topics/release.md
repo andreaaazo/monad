@@ -80,9 +80,10 @@ Three speeds, so each new test has its place (the user decided):
 - A run that started always ends, and of the merges that come meanwhile only the last one
   waits (the user decided): stopping a run at each merge could leave no commit green. A
   run takes 46-85 minutes.
-- VM (hosts) runs `test:host` through `../scripts/ci/raise-open-files 524288`, with
+- VM (hosts) and VM (slices) run through `../scripts/ci/raise-open-files 524288`, with
   `sudo`: `virtiofsd` keeps open every file of the store it has read, more than the 65536
-  of a runner. `test:host` refuses a lower limit.
+  of a runner: 185,000 when `installer-workstation` checks its stick (`find` on what it
+  checks). `test:host` refuses a lower limit.
 
 ## The ISO
 

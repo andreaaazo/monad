@@ -28,6 +28,7 @@ const (
 	outputFlag      = "--output"
 	privateFile     = 0o400
 	privateFolder   = 0o700
+	quietFlag       = "--quiet"
 	revisionSetting = "monad.revision"
 	gnupgBatch      = "--batch"
 	gnupgHome       = "--homedir"
@@ -75,6 +76,9 @@ var (
 	errNoHash     = errors.New("mkpasswd gave no whole hash of it: nobody could log in")
 	errNotMounted = errors.New("nothing is mounted at")
 	errTooSmall   = errors.New("the main disk is too small")
+	errUnchecked  = errors.New(
+		"the USB stick could not be checked: if it keeps failing, write the ISO on another stick",
+	)
 )
 
 func (todo *job) askPassword(ctx context.Context) error {
@@ -170,11 +174,11 @@ func (todo *job) checkStick(ctx context.Context) error {
 	}
 
 	_, verifyErr := todo.programs.Read(
-		ctx, "", nixProgram, "store", "verify", "--recursive", "--no-trust",
+		ctx, "", nixProgram, "store", "verify", quietFlag, "--recursive", "--no-trust",
 		todo.system, todo.format,
 	)
 	if verifyErr != nil {
-		return fmt.Errorf("%w: %w", errDamaged, verifyErr)
+		return fmt.Errorf("%w: %w", stickError(verifyErr), verifyErr)
 	}
 
 	return nil
@@ -213,7 +217,7 @@ func (todo *job) copyRepository(ctx context.Context) error {
 	}
 
 	for _, arguments := range [][]string{
-		{"init", "--quiet", "--initial-branch=main"},
+		{"init", quietFlag, "--initial-branch=main"},
 		{"remote", "add", "origin", todo.plan.Origin},
 		{"config", "set", revisionSetting, todo.image.Revision},
 	} {
@@ -363,6 +367,16 @@ func (todo *job) makeBootKeys(ctx context.Context) error {
 	}
 
 	return todo.programs.Run(ctx, "gpgconf", gnupgHome, gnupg, "--kill", "gpg-agent")
+}
+
+func stickError(verifyErr error) error {
+	for _, sign := range []string{"was modified!", "Input/output error"} {
+		if strings.Contains(verifyErr.Error(), sign) {
+			return errDamaged
+		}
+	}
+
+	return errUnchecked
 }
 
 func (todo *job) writePassword(context.Context) error {

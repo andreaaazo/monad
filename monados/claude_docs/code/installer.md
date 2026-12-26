@@ -81,7 +81,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   ahead: sudo-rs and cryptsetup drop it (trial).
 - `installer-workstation`, in `test:slice`, before the merge: the modules of the ISO with
   no image, the real program, a host with nothing to ask. Cut before GRUB, nothing
-  starts; right after it, the system does, repository and store whole.
+  starts; right after it, the system does, repository and store whole. It fails once
+  the installer ends, `test:iso` 15 minutes later.
 - They answer a list by name, never number; `answers.py`, in `test:unit`, gives the same
   answers to the real interview, with the ISO's questions and invented disks.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
@@ -130,8 +131,8 @@ What it does, in order (`internal/installation/installation.go`):
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
    the keys of the firmware (below).
 5. It builds the system and the script of disko in the RAM, then checks the room on the
-   main disk (`monad.disks.reservedSize`) and every file on the USB stick
-   (`nix store verify`).
+   main disk (`monad.disks.reservedSize`) and every file on the USB stick (`nix store
+   verify`): damaged by its words: exit 1 has other causes (trial).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
 7. It asks for the password twice, and stops unless its hash is a whole yescrypt one;
@@ -158,10 +159,8 @@ What it does, in order (`internal/installation/installation.go`):
   closes what was left open.
 - The log is `/var/log/installer.log` on the ISO, for `root` only, without the password and
   what the script of disko prints, the recovery keys.
-- A finished installation copies it to `/persist/installer.log`, 0o600, of `root` (the user
-  decided, ADR 0011).
-- It lies in no folder of its own: impermanence copies the mode of a folder and its parents
-  onto the root (trial; ADRs 0009 and 0011).
+- A finished installation copies it to `/persist/installer.log`, 0o600, of `root`, in no
+  folder, whose mode impermanence copies onto the root (ADR 0011).
 
 How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052, 0061, 0062):
 

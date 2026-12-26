@@ -52,7 +52,10 @@ ANSWERS = (
 )
 
 EFIVARS = "/sys/firmware/efi/efivars"
+ENDED = r"installer ended: (\d+)"
+INSTALL = f'installer install {HOST}; echo "installer ended: $?"'
 KEYS = "/persist/keys/sbctl"
+LAST_LINES = 40
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
 NOTHING = "No bootable option or device was found"
 REFUSED = r'"monadOS" from (?:(?!BdsDxe).)*Access Denied'
@@ -202,13 +205,23 @@ def command(folder: Path, paths: dict[str, str], *, stick: bool) -> str:
     )
 
 
+def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
+    machine.wait_for_console_text(f"{text}|{ENDED}", timeout)
+    log = machine.get_console_log()
+    ended = re.search(ENDED, log)
+    if ended and (ended[1] != "0" or not re.search(text, log)):
+        lines = log[: ended.end()].splitlines()[-LAST_LINES:]
+        message = "\n".join((f"no {text}: the installer ended, after", *lines))
+        raise AssertionError(message)
+
+
 def answer(
     machine: QemuMachine,
     question: str,
     text: str,
     timeout: dt.timedelta = QUESTION,
 ) -> None:
-    machine.wait_for_console_text(question, timeout)
+    follow(machine, question, timeout)
     time.sleep(1)
     machine.send_console(f"{text}\n")
 
@@ -528,14 +541,14 @@ def switch(machine: QemuMachine, command: str, state: str) -> None:
 
 
 def check_cuts(installer: QemuMachine, installed: QemuMachine) -> None:
-    installer.wait_for_console_text("updating GRUB 2 menu", BUILD)
+    follow(installer, "updating GRUB 2 menu", BUILD)
     switch(installer, "stop", "paused")
     installed.start()
     installed.wait_for_console_text(NOTHING, BOOT)
     installed.crash()
     switch(installer, "cont", "running")
 
-    installer.wait_for_console_text("monad-boot-seal: entry", BUILD)
+    follow(installer, "monad-boot-seal: entry", BUILD)
     switch(installer, "stop", "paused")
     installed.start()
     log_in(installed)
@@ -564,14 +577,14 @@ def cut_and_install(
         name="installed",
     )
     installer.start()
-    answer(installer, "Welcome to NixOS", f"installer install {HOST}", BOOT)
+    answer(installer, "Welcome to NixOS", INSTALL, BOOT)
     answer(installer, "Start from this USB stick again", "y", BUILD)
     erase(installer, 1)
     try:
         check_cuts(installer, installed)
     finally:
         installed.crash()
-    installer.wait_for_console_text("Done", BUILD)
+    follow(installer, "Done", BUILD)
 
 
 def main(

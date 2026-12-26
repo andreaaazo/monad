@@ -6,6 +6,7 @@
 package installation
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -94,6 +95,7 @@ func (human *person) Text(
 }
 
 type programs struct {
+	failure  error
 	format   func() error
 	stop     *fault
 	answers  map[string]string
@@ -181,7 +183,7 @@ func (fake *programs) record(run string) error {
 	fake.ran = append(fake.ran, run)
 	if fake.failing != "" && strings.HasPrefix(run, fake.failing) ||
 		fake.refusing != "" && strings.Contains(run, fake.refusing) {
-		return errProgram
+		return cmp.Or(fake.failure, errProgram)
 	}
 
 	return fake.stop.next(run)
@@ -200,7 +202,7 @@ func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
 		"nix eval", "nix build --no-link --print-out-paths /system.drv^out",
 		"nix build --no-link --print-out-paths /format.drv^out",
 		"nix path-info --closure-size --json --json-format 2 /system",
-		"nix store verify --recursive --no-trust /system /format", "loadkeys /keymap",
+		"nix store verify --quiet --recursive --no-trust /system /format", "loadkeys /keymap",
 		"mkpasswd", "/format",
 		"age-keygen -pq --output " + paths.Target + "/persist/keys/age.txt",
 		"age-keygen -y " + paths.Target + "/persist/keys/age.txt", "sbctl ", "git",

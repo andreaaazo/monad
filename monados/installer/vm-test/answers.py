@@ -157,11 +157,53 @@ def refuse(name: str) -> None:
     expect(told, f"{QUESTION}: not each of ('{name}',) once in:{offered}")
 
 
+def follow(log: str) -> str:
+    console = SimpleNamespace(
+        get_console_log=lambda: log,
+        wait_for_console_text=lambda text, _: expect(
+            bool(re.search(text, log)), wanted=True
+        ),
+    )
+    try:
+        steps.follow(console, "Done", PATIENCE)
+    except AssertionError as refusal:
+        return str(refusal)
+    return "went on"
+
+
+def end(shell: str) -> None:
+    ended = "no Done: the installer ended, after\n"
+    lines = "\n".join(str(line) for line in range(50))
+    expect(follow(f"{lines}\nDone"), "went on")
+    expect(follow("Done\ninstaller ended: 0"), "went on")
+    expect(follow("installer ended: 0\nlogin"), f"{ended}installer ended: 0")
+    expect(
+        follow("Done\ninstaller ended: 12"),
+        f"{ended}Done\ninstaller ended: 12",
+    )
+    expect(
+        follow(f"{lines}\ninstaller ended: 1\nlogin"),
+        f"{ended}{lines.partition('10\n')[2]}\ninstaller ended: 1",
+    )
+
+    console = Console([shell, "-c", steps.INSTALL])
+    try:
+        steps.follow(console, "Password of", PATIENCE)
+    except AssertionError as refusal:
+        told = str(refusal)
+    else:
+        told = "nothing"
+    expect("installer: this program runs from the ISO" in told, wanted=True)
+    expect(told.endswith("installer ended: 1"), wanted=True)
+
+
 if __name__ == "__main__":
     clock = SimpleNamespace(monotonic=time.monotonic, sleep=lambda _: None)
     with mock.patch.object(steps, "time", clock):
-        answer(sys.argv[1:])
+        shell, *questions = sys.argv[1:]
+        answer(questions)
         choose()
+        end(shell)
         with mock.patch.object(steps, "LIST", dt.timedelta()):
             refuse("low")
             refuse("twice")

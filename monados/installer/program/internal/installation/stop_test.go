@@ -146,8 +146,6 @@ func TestInstallSaysWhyItTouchedNoDisk(t *testing.T) {
 	for told, change := range map[string]func(tried *attempt){
 		`ask before erasing: stopped. To choose other disks, remove this file:
   WORKING/monados/hosts/trial/host.nix`: func(tried *attempt) { tried.human.word = "y" },
-		"check the USB stick: the USB stick is damaged: write the ISO again, on another stick:" +
-			" the program failed": func(tried *attempt) { tried.fake.failing = "nix store" },
 		`check the room on the disk: the main disk is too small: Fast, 1024 GiB, nvme.
 This host needs 1025 GiB for its system, /boot and the swap file, which takes twice
 the RAM with hibernation. To choose other disks, remove this file:
@@ -161,6 +159,26 @@ the RAM with hibernation. To choose other disks, remove this file:
 		want := strings.Replace(told, "WORKING", tried.paths.Working, 1) + leftUntouched
 		if failure := fmt.Sprint(tried.failure); failure != want {
 			t.Errorf("Install() = %q, want %q", failure, want)
+		}
+	}
+}
+
+func TestInstallCallsTheStickDamagedOnlyWhenAFileOfItIs(t *testing.T) {
+	t.Parallel()
+
+	const damaged = "is damaged: write the ISO again, on another stick"
+	for said, told := range map[string]string{
+		"path '/nix/store/a' was modified! expected hash":   damaged,
+		"error: reading '/nix/store/a': Input/output error": damaged,
+		"error: opening '/nix/store/a': Too many open files": "could not be checked:" +
+			" if it keeps failing, write the ISO on another stick",
+	} {
+		tried := install(t, func(tried *attempt) {
+			tried.fake.failing, tried.fake.failure = "nix store", stateError(said)
+		})
+		want := "check the USB stick: the USB stick " + told + ": " + said + leftUntouched
+		if got := fmt.Sprint(tried.failure); got != want {
+			t.Errorf("Install() = %q, want %q", got, want)
 		}
 	}
 }

@@ -207,7 +207,8 @@ jobs:
           SLICE: ${{ matrix.slice }}
         if: matrix.changed
         name: Test one slice in virtual machines
-        run: task test:slice -- "${SLICE}"
+        run: >-
+          ../scripts/ci/raise-open-files 524288 -- task test:slice -- "${SLICE}"
         working-directory: monados
     strategy:
       fail-fast: false

@@ -31,5 +31,5 @@ pkgs.runCommand "test-installer-answers"
   }
   ''
     installer --help >$out
-    python3 -B ${test}/answers.py ${lib.getExe questions} ${image}
+    python3 -B ${test}/answers.py "$SHELL" ${lib.getExe questions} ${image}
   ''
