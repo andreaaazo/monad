@@ -214,7 +214,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   only while measured, and each LUKS has one quick key, on no machine (unit test):
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
   choose nothing. It fails on programs not compressed, or a loss off or past `LIMITS` twice in
-  three measures; `runs.csv` holds each cell (unit test; ADRs 0113, 0119, 0121).
+  three measures, on a Xeon `LIMITS_ON_A_XEON` first; `runs.csv` holds each cell (unit test;
+  ADRs 0113, 0119, 0121, 0126).
 
 ## Rejected
 
@@ -255,8 +256,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   system disk, wear, battery, Adiantum with the queues of AES.
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
-- `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96). Ten runs set it,
-  each kept 90 days.
+- `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 14 runs tighten none.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - `status` names no unmounted ESP.
 - `wipefs` hides a read error: a disk with no leg open, whose reads fail, looks blank to
