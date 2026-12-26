@@ -378,6 +378,10 @@
       },
       "type": "array"
     },
+    "denies": {
+      "description": "A word that denies or multiplies what the data says, or an amount in words, as a third or percent. No title that compares holds one, nor the phrase, nor the phrases of words. It counts whole, as a word that compares does. So does a word that ends in n't, and one that ends in fold or, past a hyphen, in times or a part, as two-thirds.",
+      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])(([Aa]|[Oo][Nn][Ee])[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+([Tt][Hh][Ii][Rr][Dd]|[Qq][Uu][Aa][Rr][Tt][Ee][Rr]|[Ff][Ii][Ff][Tt][Hh]|[Tt][Ee][Nn][Tt][Hh])|([Tt][Hh][Ii][Rr][Dd]|[Qq][Uu][Aa][Rr][Tt][Ee][Rr]|[Ff][Ii][Ff][Tt][Hh]|[Tt][Ee][Nn][Tt][Hh])[Ss]|[Oo][Rr][Dd][Ee][Rr][Ss]?[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Oo][Ff][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Mm][Aa][Gg][Nn][Ii][Tt][Uu][Dd][Ee]|[Pp][Ee][Rr][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt]|[Nn][Oo]|[Nn][Oo][Tt]|[Nn][Ee][Vv][Ee][Rr]|[Nn][Oo][Rr]|[Nn][Oo][Nn][Ee]|[Nn][Ee][Ii][Tt][Hh][Ee][Rr]|[Nn][Oo][Bb][Oo][Dd][Yy]|[Nn][Oo][Tt][Hh][Ii][Nn][Gg]|[Nn][Oo][Ww][Hh][Ee][Rr][Ee]|[Cc][Aa][Nn][Nn][Oo][Tt]|[Hh][Aa][Rr][Dd][Ll][Yy]|[Bb][Aa][Rr][Ee][Ll][Yy]|[Ss][Cc][Aa][Rr][Cc][Ee][Ll][Yy]|[Rr][Aa][Rr][Ee][Ll][Yy]|[Ss][Ee][Ll][Dd][Oo][Mm]|[Aa][Ll][Mm][Oo][Ss][Tt]|[Nn][Ee][Aa][Rr][Ll][Yy]|[Tt][Ii][Mm][Ee][Ss]|[Tt][Hh][Rr][Ii][Cc][Ee]|[Hh][Aa][Ll][Ff]|[Ff][Aa][Ii][Ll]([Ss]|[Ee][Dd])?[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Tt][Oo]|[Ss][Tt][Oo][Pp]([Ss]|[Pp][Ee][Dd])?[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Bb][Ee][Ii][Nn][Gg]|[Ii][Nn][Ss][Tt][Ee][Aa][Dd][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Oo][Ff]|[Rr][Aa][Tt][Hh][Ee][Rr][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Tt][Hh][Aa][Nn]|[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]*[Nn]['`\u00b4\u02bc\u2018\u2019\u2032\uff07][Tt]|[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]*([Ff][Oo][Ll][Dd]|[\u2010\u2011-]([Tt][Ii][Mm][Ee][Ss]|([Tt][Hh][Ii][Rr][Dd]|[Qq][Uu][Aa][Rr][Tt][Ee][Rr]|[Ff][Ii][Ff][Tt][Hh]|[Tt][Ee][Nn][Tt][Hh])[Ss]?)))([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+    },
     "digits": {
       "description": "The decimals of the levels. Left out, they are computed. They are refused where they hide what was measured: a value written as 0, a difference that who subtracts the two levels does not find or finds on the other side of what the rule asks, or two groups that touch.",
       "maximum": 4,
@@ -642,11 +646,24 @@
       "allOf": [
         {
           "$ref": "#/definitions/line"
+        },
+        {
+          "$ref": "#/definitions/unstopped"
         }
       ],
-      "description": "What was measured, as it follows the claim in a sentence of a page. No figure that neither the measure nor the unit holds, no word that compares or counts, no bracket and no brace. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate.",
+      "description": "What was measured, as it follows the claim in a sentence of a page. No figure that neither the measure nor the unit holds, no word that compares, counts, denies or multiplies, no bracket and no brace, one space between two words, and no full stop at its end, since its sentence goes on. Nor the name of a thing, which only the reader refuses. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate.",
       "not": {
-        "$ref": "#/definitions/filled"
+        "anyOf": [
+          {
+            "$ref": "#/definitions/denies"
+          },
+          {
+            "$ref": "#/definitions/filled"
+          },
+          {
+            "$ref": "#/definitions/spaced"
+          }
+        ]
       },
       "type": "string"
     },
@@ -791,7 +808,7 @@
     },
     "shares": {
       "description": "A sign or a word that says a share, which the reading writes.",
-      "pattern": "%|\uff05|(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+      "pattern": "%|\uff05|(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Pp][Ee][Rr][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
     },
     "short": {
       "allOf": [
@@ -811,6 +828,10 @@
         ]
       },
       "type": "string"
+    },
+    "spaced": {
+      "description": "Two spaces between two words, of which a text that a sentence takes in has one.",
+      "pattern": "[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]{2}"
     },
     "speeds": {
       "description": "A word of speed, for the unit of a rate alone.",
@@ -989,9 +1010,19 @@
               "$ref": "#/definitions/line"
             }
           ],
-          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Where it compares things, before the two words it names only the one that the difference is of, and after them only the first, and only where the other stands before them: one that names a thing elsewhere is refused where it is asked for. In a trend the two say how the last values of the first series claimed stand to its first ones, so it names no mark between the two ends.",
+          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. Nor does a word that denies or multiplies them, as not, hardly or times, or an amount in words, as a third or percent. Without passes where a comma closes it before the two words, or after them, and never before the name of a thing, which only the reader refuses. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Where it compares things, before the two words it names only the one that the difference is of, and after them only the first, and only where the other stands before them: one that names a thing elsewhere is refused where it is asked for. In a trend the two say how the last values of the first series claimed stand to its first ones, so it names no mark between the two ends.",
           "not": {
-            "pattern": "(^|\\])([^\\[]*[^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-][^\\[]*)?(\\[|$)"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/denies"
+              },
+              {
+                "pattern": "(^|\\])([^\\[]*[^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-][^\\[]*)?(\\[|$)"
+              },
+              {
+                "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])[Ww][Ii][Tt][Hh][Oo][Uu][Tt]([^,\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]([^,\\[]|,[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]*([Oo][Rr]|[Aa][Nn][Dd])[^,\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])*)?\\["
+              }
+            ]
           },
           "type": "string"
         },
@@ -1171,24 +1202,27 @@
           "$ref": "#/definitions/line"
         }
       ],
-      "description": "As it stands after a value: ms, MiB/s, per second. It says whether a higher value takes longer, is faster, or is only higher. A share is %, whose differences are points, and what it is a share of stands in the measure. A share per hour, as %/h, has no unit yet. It starts with no figure, and holds no word that compares.",
+      "description": "As it stands after a value: ms, MiB/s, per second. It says whether a higher value takes longer, is faster, or is only higher. A share is %, whose differences are points, and what it is a share of stands in the measure. A share per hour, as %/h, has no unit yet. It starts with no figure, and holds no word that compares. Nor is it a number of times, as times, x, \u00d7, ten-times or tenfold: beside more it would say too much. The size stands in its unit, as MiB, or as a share, in %, and a product has a hyphen, as GB-seconds.",
       "not": {
         "anyOf": [
           {
             "$ref": "#/definitions/judges"
           },
           {
+            "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Tt][Ii][Mm][Ee][Ss]|[Xx]|\u00d7|[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]*([Ff][Oo][Ll][Dd]|[\u2010\u2011-][Tt][Ii][Mm][Ee][Ss]))([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+          },
+          {
             "pattern": "^\\d"
           },
           {
-            "pattern": "%.|.%|\uff05|(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+            "pattern": "%.|.%|\uff05|(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Pp][Ee][Rr][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
           }
         ]
       },
       "type": "string"
     },
     "unstopped": {
-      "description": "A text that ends a sentence, which has a full stop of its own: with one here it would have two.",
+      "description": "A text that ends a sentence, or goes on in one, which has a full stop of its own: with one here it would have two, or one in its middle.",
       "pattern": "[^.]$"
     },
     "words": {
@@ -1239,35 +1273,61 @@
           }
         }
       ],
-      "description": "What was measured, as a slide, a sheet and a cover say it. The reading puts the word of the direction in place of {word}, and the unit in place of {unit}. Where the difference has no {unit}, each of the three phrases holds the unit as a word, in its own letters; of a unit that starts with per, the whole one alone does. Where the unit is %, the difference has its {unit}, which the reading fills with points, and none of the three says a share. They type no figure that neither the measure nor the unit holds, no word that compares or counts and no bracket. A word of time stands in them only where the unit is a time, and one of speed only where it is a rate.",
+      "description": "What was measured, as a slide, a sheet and a cover say it. The reading puts the word of the direction in place of {word}, and the unit in place of {unit}. Where the difference has no {unit}, each of the three phrases holds the unit as a word, in its own letters; of a unit that starts with per, the whole one alone does. Where the unit is %, the difference has its {unit}, which the reading fills with points, and none of the three says a share. Each starts with {word} and a space, since what stands before it could turn it round, and {unit} is a word by itself. They type no figure that neither the measure nor the unit holds, no word that compares, counts, denies or multiplies, no bracket, and no name of a thing, which only the reader refuses. One space stands between two words, and no full stop at the end, since the sentence goes on. A word of time stands in them only where the unit is a time, and one of speed only where it is a rate.",
       "properties": {
         "difference": {
           "allOf": [
             {
-              "pattern": "^[^\\[\\]{}]*\\{word\\}[^\\[\\]{}]*(\\{unit\\}[^\\[\\]{}]*)?$"
+              "pattern": "^\\{word\\} ([^\\[\\]{}]+|([^\\[\\]{}]* )?\\{unit\\}( [^\\[\\]{}]*)?)$"
             },
             {
               "$ref": "#/definitions/line"
+            },
+            {
+              "$ref": "#/definitions/unstopped"
             }
           ],
           "description": "On a cover, after a difference in the unit: {word} {unit} to read a file.",
           "not": {
-            "$ref": "#/definitions/claims"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/claims"
+              },
+              {
+                "$ref": "#/definitions/denies"
+              },
+              {
+                "$ref": "#/definitions/spaced"
+              }
+            ]
           },
           "type": "string"
         },
         "percent": {
           "allOf": [
             {
-              "pattern": "^[^\\[\\]{}]*\\{word\\}[^\\[\\]{}]*$"
+              "pattern": "^\\{word\\} [^\\[\\]{}]+$"
             },
             {
               "$ref": "#/definitions/line"
+            },
+            {
+              "$ref": "#/definitions/unstopped"
             }
           ],
           "description": "On a cover, after a difference in per cent: {word} to read a file.",
           "not": {
-            "$ref": "#/definitions/claims"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/claims"
+              },
+              {
+                "$ref": "#/definitions/denies"
+              },
+              {
+                "$ref": "#/definitions/spaced"
+              }
+            ]
           },
           "type": "string"
         },
@@ -1293,15 +1353,28 @@
         "whole": {
           "allOf": [
             {
-              "pattern": "^[^\\[\\]{}]*\\{word\\}[^\\[\\]{}]*$"
+              "pattern": "^\\{word\\} [^\\[\\]{}]+$"
             },
             {
               "$ref": "#/definitions/line"
+            },
+            {
+              "$ref": "#/definitions/unstopped"
             }
           ],
           "description": "On a slide and on a sheet: {word} to read a large file.",
           "not": {
-            "$ref": "#/definitions/claims"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/claims"
+              },
+              {
+                "$ref": "#/definitions/denies"
+              },
+              {
+                "$ref": "#/definitions/spaced"
+              }
+            ]
           },
           "type": "string"
         },

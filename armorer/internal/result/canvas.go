@@ -7,36 +7,83 @@ package result
 
 import (
 	"errors"
+	"slices"
+	"strconv"
 	"strings"
 )
 
-// The refusals of a piece that a result cannot fill.
+// The refusals of a piece that a result cannot fill, or that says other words than its result.
 var (
 	ErrImage  = errors.New("result: nothing that an image compares")
 	ErrMedium = errors.New("result: no medium of a piece")
+	ErrPiece  = errors.New("result: a piece of other words")
 )
 
 // Medium is where a piece is met alone.
 type Medium string
 
-// The media of a piece: the image of a README, and a page.
+// The media of a piece: the cover of a link, the image of a README, a page, a sheet of A4 and a
+// slide.
 const (
+	Cover Medium = "cover"
 	Image Medium = "image"
 	Page  Medium = "page"
+	Sheet Medium = "sheet"
+	Slide Medium = "slide"
 )
 
-// Piece is all the words of one piece: its claim, what proves it, and the name of each thing with
-// its value where no sentence says them.
+// Piece is all the words of one piece: its claim, what proves it, what stands beside it, and what
+// stands at the zero. The label of an image has the name of each thing with its value, and that of
+// a canvas says how the result was measured. At the zero a page has its whole foot, and a canvas
+// one or two forms of a few words, the first where there is room.
 type Piece struct {
 	Claim string
 	Proof []string
 	Label []string
+	Zero  []string
 }
 
-// Pieces gives the words of a piece, in each form that it may take: a page has its sentence above a
-// foot, or alone.
+// Check wants a piece to be one of the forms that its result has on a medium, word for word, and
+// refuses it by the words that it leaves out of the form it is closest to, and by those it adds.
+func (reading *Reading) Check(medium Medium, piece *Piece) error {
+	forms, err := reading.Pieces(medium)
+	if err != nil {
+		return err
+	}
+
+	lost, added := forms[0].lost(piece), piece.lost(&forms[0])
+
+	for index := range forms {
+		if forms[index].equals(piece) {
+			return nil
+		}
+
+		out, over := forms[index].lost(piece), piece.lost(&forms[index])
+		if len(out)+len(over) < len(lost)+len(added) {
+			lost, added = out, over
+		}
+	}
+
+	instead := "write one of its forms to the letter, spaces too"
+	if len(lost) != 0 {
+		instead += "; it leaves out " + quoted(lost)
+	}
+
+	if len(added) != 0 {
+		instead += "; it adds " + quoted(added)
+	}
+
+	return reading.Result.named(&RefusalError{
+		Cause: ErrPiece, Field: "the " + string(medium), Found: piece.Claim, Instead: instead,
+	})
+}
+
+// Pieces gives the words of a piece, in each form that it may take, the fullest first. A page has
+// its sentence above a foot, or alone.
 func (reading *Reading) Pieces(medium Medium) ([]Piece, error) {
 	switch medium {
+	case Cover, Sheet, Slide:
+		return reading.canvases(medium)
 	case Image:
 		return reading.image()
 	case Page:
@@ -44,6 +91,26 @@ func (reading *Reading) Pieces(medium Medium) ([]Piece, error) {
 	default:
 		return nil, about(ErrMedium, string(medium))
 	}
+}
+
+func (reading *Reading) canvases(medium Medium) ([]Piece, error) {
+	said, err := reading.speak()
+	if err != nil {
+		return nil, err
+	}
+
+	if medium == Cover {
+		return said.covers()
+	}
+
+	pieces := said.slides()
+	if medium == Sheet {
+		for index := range pieces {
+			pieces[index].Label = headed(pieces[index].Label)
+		}
+	}
+
+	return pieces, nil
 }
 
 func (reading *Reading) checkImage() error {
@@ -152,16 +219,67 @@ func (reading *Reading) pages() ([]Piece, error) {
 		claim = reading.Verdicts[reading.Lead].Claim
 	}
 
-	pieces := make([]Piece, 0, 2)
-
-	for _, say := range []func() (string, error){reading.Sentence, reading.SentenceAlone} {
-		sentence, err := say()
-		if err != nil {
-			return nil, err
-		}
-
-		pieces = append(pieces, Piece{Claim: claim, Proof: []string{sentence}})
+	above, err := reading.Sentence()
+	if err != nil {
+		return nil, err
 	}
 
-	return pieces, nil
+	alone, err := reading.SentenceAlone()
+	if err != nil {
+		return nil, err
+	}
+
+	foot, err := reading.Foot()
+	if err != nil {
+		return nil, err
+	}
+
+	return []Piece{
+		{Claim: claim, Proof: []string{above}, Zero: []string{foot}},
+		{Claim: claim, Proof: []string{alone}},
+	}, nil
+}
+
+func (piece *Piece) equals(other *Piece) bool {
+	return piece.Claim == other.Claim && slices.Equal(piece.Proof, other.Proof) &&
+		slices.Equal(piece.Label, other.Label) && slices.Equal(piece.Zero, other.Zero)
+}
+
+// Lost gives the words of a piece that another one leaves out, in their order.
+func (piece *Piece) lost(other *Piece) []string {
+	there := make(map[string]int)
+	for _, word := range other.words() {
+		there[word]++
+	}
+
+	return slices.DeleteFunc(piece.words(), func(word string) bool {
+		there[word]--
+
+		return there[word] >= 0
+	})
+}
+
+func (piece *Piece) words() []string {
+	rows := slices.Concat([]string{piece.Claim}, piece.Proof, piece.Label, piece.Zero)
+
+	return strings.Fields(strings.Join(rows, " "))
+}
+
+func quoted(words []string) string {
+	list := make([]string, 0, len(words))
+	for _, word := range words {
+		list = append(list, strconv.Quote(word))
+	}
+
+	return strings.Join(list, comma)
+}
+
+// Headed gives the labels of a slide as a sheet has them, each under its heading.
+func headed(labels []string) []string {
+	heads, rows := []string{"How it was measured", "The conditions"}, make([]string, 0, len(labels))
+	for index, label := range labels {
+		rows = append(rows, heads[index], label)
+	}
+
+	return rows
 }

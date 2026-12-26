@@ -17,23 +17,34 @@ import (
 
 const (
 	comma = ", "
+	fewer = "fewer"
 	less  = "less"
 	more  = "more"
 
 	percent = "%"
-	perCent = edge + "per ?cent(age|s)?|pct" + edgeEnd
+	perCent = edge + `per\p{Zs}?cent(age|s)?|pct` + edgeEnd
 
 	bothWords = 2
 	nowhere   = -1
 
 	filling   = "[]{}"
 	unitPlace = "{unit}"
+	wordPlace = "{word}"
 
 	comparing = outside + `|than`
 	counting  = `|half|all|every|most`
-	extreme   = `best|highest|lowest|worst`
-	lasting   = `time|wait|delay|latency|duration|seconds|minutes|hours`
-	outside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +
+	absence   = `no|not|never|nor|none|neither|nobody|nothing|nowhere`
+	amounts   = `(a|one)\p{Zs}+(third|quarter|fifth|tenth)|(third|quarter|fifth|tenth)s|` +
+		`orders?\p{Zs}+of\p{Zs}+magnitude|per\p{Zs}?cent(age|s)?|pct`
+	denying = amounts + `|` + absence + `|cannot|` +
+		`hardly|barely|scarcely|rarely|seldom|almost|nearly|times|thrice|half|` +
+		`fail(s|ed)?\p{Zs}+to|stop(s|ped)?\p{Zs}+being|instead\p{Zs}+of|rather\p{Zs}+than|[` +
+		inWord + `]*n['‘’´ʼ′＇\x60]t|[` + inWord + `]*(fold|[` + hyphens +
+		`](times|(third|quarter|fifth|tenth)s?))`
+	beside  = `compared\p{Zs}+(?:with|to)|unlike|versus|vs`
+	extreme = `best|highest|lowest|worst`
+	lasting = `time|wait|delay|latency|duration|seconds|minutes|hours`
+	outside = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +
 		`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`
 
 	speeds = `speed|rate|throughput|bandwidth|pace`
@@ -45,6 +56,7 @@ const (
 	edge    = "(^|[^" + inWord + "])((?i)"
 	edgeEnd = ")([^" + inWord + "]|$)"
 	hyphens = "\u2010\u2011-"
+	upTo    = `)([^,\[` + inWord + `](?:[^,\[]|,\p{Zs}*(?i:or|and)[^,\[` + inWord + `])*)?`
 	inWord  = "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2126-\u212b" + hyphens
 
 	spaces = " \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000"
@@ -57,25 +69,34 @@ const (
 )
 
 var (
+	absent       = regexp.MustCompile(`^(` + absence + `|.*n.t)$`)
 	bothWays     = regexp.MustCompile(`\[([^\[|\]]+)\|([^\[|\]]+)\]`)
 	byHand       = regexp.MustCompile(edge + outside + `|` + extreme + edgeEnd)
 	claimed      = regexp.MustCompile(edge + comparing + counting + edgeEnd)
 	compared     = regexp.MustCompile(edge + comparing + edgeEnd)
+	comparedWith = regexp.MustCompile(edge + beside + upTo)
+	denied       = regexp.MustCompile(edge + denying + edgeEnd)
 	ending       = regexp.MustCompile(`(^|/)(basis|long|missing)$`)
 	extremes     = regexp.MustCompile(edge + extreme + edgeEnd)
 	figures      = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`)
 	gaps         = regexp.MustCompile(`^/series/\d+/runs/\d+$`)
 	inShares     = regexp.MustCompile("%.|.%|％|" + perCent)
-	ofSpeed      = regexp.MustCompile(edge + speeds + edgeEnd)
-	ofTime       = regexp.MustCompile(edge + lasting + edgeEnd)
-	oneLine      = regexp.MustCompile("^" + seen + "([^" + unseen + "]*" + seen + ")?$")
-	rates        = regexp.MustCompile(`(/|^per | per )` + clock)
-	shares       = regexp.MustCompile("%|％|" + perCent)
-	signs        = regexp.MustCompile(`^(` + ticks + `)([^\p{L}\p{N}]|$)`)
-	times        = regexp.MustCompile("^" + clock)
-	utmost       = regexp.MustCompile(edge + "most" + edgeEnd)
-	wordAlone    = regexp.MustCompile("^" + rest + `\{word\}` + rest + "$")
-	wordThenUnit = regexp.MustCompile("^" + rest + `\{word\}` + rest + `(\{unit\}` + rest + ")?$")
+	multiplies   = regexp.MustCompile(edge + `times|x|×|[` + inWord + `]*(fold|[` + hyphens +
+		`]times)` + edgeEnd)
+	ofSpeed       = regexp.MustCompile(edge + speeds + edgeEnd)
+	ofTime        = regexp.MustCompile(edge + lasting + edgeEnd)
+	oneLine       = regexp.MustCompile("^" + seen + "([^" + unseen + "]*" + seen + ")?$")
+	rates         = regexp.MustCompile(`(/|^per | per )` + clock)
+	shares        = regexp.MustCompile("%|％|" + perCent)
+	severalSpaces = regexp.MustCompile(`\p{Zs}{2}`)
+	signs         = regexp.MustCompile(`^(` + ticks + `)([^\p{L}\p{N}]|$)`)
+	times         = regexp.MustCompile("^" + clock)
+	utmost        = regexp.MustCompile(edge + "most" + edgeEnd)
+	without       = regexp.MustCompile(edge + "without" + upTo + `(\[|)`)
+	wordAlone     = regexp.MustCompile(`^\{word\} ` + rest + "$")
+	wordThenUnit  = regexp.MustCompile(
+		`^\{word\} (` + rest + `|(` + rest + ` )?\{unit\}( ` + rest + ")?)$",
+	)
 )
 
 // Forms holds the two forms of a phrase: the long one ends a sentence, the short one stands on a
@@ -161,10 +182,9 @@ func (noun *Noun) texts() []text {
 }
 
 func (result *Result) checkFigures() error {
-	phrases := append(result.Words.phrases(), text{field: memberPhrase, words: result.Phrase})
 	measured := []text{{words: result.Measure}, {words: result.Unit}}
 
-	err := refuseFigures(phrases, measured, "the measure")
+	err := refuseFigures(result.phrases(), measured, "the measure")
 	if err != nil {
 		return err
 	}
@@ -227,6 +247,10 @@ func (result *Result) checkUnit() error {
 	case strings.IndexFunc(result.Unit, unicode.IsDigit) == 0:
 		return refuse(ErrChoice, memberUnit, result.Unit,
 			"write a unit that starts with no figure, since a value stands before it")
+	case multiplies.MatchString(result.Unit):
+		return refuse(ErrChoice, memberUnit, result.Unit,
+			"write the size in its unit, as MiB, as a share, in %, or a product with a hyphen, "+
+				`as GB-seconds: from 3 times to 6 is not "3 times more"`)
 	default:
 		return nil
 	}
@@ -247,8 +271,9 @@ func (result *Result) checkWords() error {
 		result.checkTitle(),
 		result.checkMost(),
 		result.checkFigures(),
-		refuseTyped(claimed, append(result.told(), result.Words.phrases()...)),
+		refuseTyped(claimed, result.told(), result.Words.phrases()),
 		refuseTyped(compared, result.nouns()),
+		result.checkPhrases(),
 	)
 	if err == nil && result.Words != nil {
 		err = result.Words.check(result.Unit)
@@ -260,7 +285,7 @@ func (result *Result) checkWords() error {
 // CheckNature wants a word of time only of a time, and one of speed only of a rate: where the one
 // falls the other rises.
 func (result *Result) checkNature() error {
-	texts := append(result.Words.phrases(), text{field: memberPhrase, words: result.Phrase})
+	texts := result.phrases()
 	if result.Title != nil {
 		texts = append(texts, text{field: memberTitle + "/holds", words: result.Title.Holds})
 	}
@@ -301,6 +326,37 @@ func (result *Result) comparesNothing() string {
 	}
 }
 
+// CheckPhrases wants no phrase to turn round, or to multiply, the difference that it stands beside,
+// nor to give it to a thing by its name, and wants each to go on in its sentence. A thing may be
+// called as the places that the reading fills are.
+func (result *Result) checkPhrases() error {
+	places := strings.NewReplacer(wordPlace, "", unitPlace, "")
+
+	for _, phrase := range result.phrases() {
+		if found := denied.FindStringSubmatch(phrase.words); found != nil {
+			return refuse(ErrTyped, phrase.field, found[2], "say what was measured, with no word "+
+				"that denies or multiplies, and no amount"+reworded(found[2], "without a network"))
+		}
+
+		if name := result.nameIn(places.Replace(phrase.words)); name != "" {
+			return refuse(ErrTyped, phrase.field, phrase.words, "say what was measured without "+
+				strconv.Quote(name)+", the name of a thing, or give the thing another name: the "+
+				"reading says the names")
+		}
+
+		if severalSpaces.MatchString(phrase.words) {
+			return refuse(ErrEmpty, phrase.field, phrase.words, "write one space between two words")
+		}
+
+		if strings.HasSuffix(phrase.words, ".") {
+			return refuse(ErrStop, phrase.field, phrase.words,
+				"leave out the full stop at its end: its sentence goes on")
+		}
+	}
+
+	return nil
+}
+
 func (result *Result) nouns() []text {
 	nouns := append([]text{
 		{field: memberMeasure, words: result.Measure}, {field: memberUnit, words: result.Unit},
@@ -316,6 +372,10 @@ func (result *Result) nouns() []text {
 	}
 
 	return nouns
+}
+
+func (result *Result) phrases() []text {
+	return append(result.Words.phrases(), text{field: memberPhrase, words: result.Phrase})
 }
 
 func (result *Result) told() []text {
@@ -387,15 +447,20 @@ func (result *Result) checkTitle() error {
 	}
 
 	if strings.ContainsAny(around, filling) {
-		return refuse(
-			ErrPlace,
-			titleHolds,
-			title.Holds,
-			"bracket the two words alone, with no brace",
-		)
+		return refuse(ErrPlace, titleHolds, title.Holds,
+			"bracket the two words alone, with no brace")
 	}
 
-	pair, turned := pairs[0], result.turned()
+	err := result.checkDenials(around)
+	if err != nil {
+		return err
+	}
+
+	return result.checkPair(pairs[0])
+}
+
+func (result *Result) checkPair(pair []string) error {
+	turned := result.turned()
 	if slices.Contains(turned, strings.Map(small, pair[1]+"|"+pair[2])) {
 		return nil
 	}
@@ -470,9 +535,9 @@ func (words *Words) check(unit string) error {
 
 func (words *Words) checkForms() error {
 	for index, phrase := range words.phrases() {
-		form, asks := wordAlone, "write {word} in it once, and no other place"
+		form, asks := wordAlone, "start it with {word}, once, a space and what was measured"
 		if index == 0 {
-			form, asks = wordThenUnit, "write {word} in it once, then at most one {unit}"
+			form, asks = wordThenUnit, asks+": {unit} stands in it once at most, between two spaces"
 		}
 
 		if !form.MatchString(phrase.words) {
@@ -579,6 +644,22 @@ func small(letter rune) rune {
 	return letter
 }
 
+// Reworded says how to write an honest text without a word that denies or multiplies.
+func reworded(word, example string) string {
+	switch word = folded(word); {
+	case strings.HasSuffix(word, "times"):
+		return `. A time is said in the singular, as "response time"`
+	case strings.HasSuffix(word, "fold"):
+		return ". A word that only ends in fold, as scaffold, needs another in its place"
+	case strings.HasPrefix(word, "fail"), strings.HasPrefix(word, "stop"):
+		return `. What failed is said before its noun, as "failed builds"`
+	case !absent.MatchString(word):
+		return ""
+	default:
+		return ". What was not there is said with without, as " + strconv.Quote(example)
+	}
+}
+
 func standing(text, form string) int {
 	for start := 0; ; {
 		found := strings.Index(text[start:], form)
@@ -623,8 +704,8 @@ func refuseFigures(texts, own []text, where string) error {
 	return nil
 }
 
-func refuseTyped(words *regexp.Regexp, texts []text) error {
-	for _, one := range texts {
+func refuseTyped(words *regexp.Regexp, texts ...[]text) error {
+	for _, one := range slices.Concat(texts...) {
 		if found := words.FindStringSubmatch(one.words); found != nil {
 			return refuse(ErrTyped, one.field, found[2],
 				"say what was measured, with no word that compares or counts")

@@ -71,8 +71,7 @@ func (one *row) content(t *testing.T, bases map[string]members) []byte {
 func TestExactlyTenPercentHoldsAtEveryScale(t *testing.T) {
 	t.Parallel()
 
-	bases := make(map[string]members)
-	decodeFile(t, "bases.json", &bases)
+	bases := basesOf(t)
 
 	for number := 1; number <= 1000; number++ {
 		one, ninth := fmt.Sprintf("%d.%02d", number/100, number%100), number*9
@@ -88,8 +87,7 @@ func TestExactlyTenPercentHoldsAtEveryScale(t *testing.T) {
 func TestWhatIsNotJudgedIsNotClaimed(t *testing.T) {
 	t.Parallel()
 
-	bases := make(map[string]members)
-	decodeFile(t, "bases.json", &bases)
+	bases := basesOf(t)
 
 	held := row{Of: "wait", Runs: "1,1|2,2"}
 	reading := judged(t, held.content(t, bases))
@@ -98,7 +96,7 @@ func TestWhatIsNotJudgedIsNotClaimed(t *testing.T) {
 		verdict := reading.Verdicts[0]
 		verdict.Why = why
 
-		said := reading.reason(&verdict, func() string { return "It holds." })
+		said := reading.reason(&verdict, false)
 		if said != "Nothing is claimed." {
 			t.Errorf("%q: %s", why, said)
 		}
@@ -112,8 +110,7 @@ func TestReadingSaysWhatIsListed(t *testing.T) {
 		t.Run(list, func(t *testing.T) {
 			t.Parallel()
 
-			bases, names := make(map[string]members), make(map[string]bool)
-			decodeFile(t, "bases.json", &bases)
+			bases, names := basesOf(t), make(map[string]bool)
 
 			for _, one := range rows[row](t, list+".jsonl") {
 				if len(one.Says) == 0 || names[one.Name] {
@@ -183,18 +180,23 @@ func answersOf(t *testing.T, content []byte) answers {
 	return got
 }
 
-func decodeFile(t *testing.T, name string, into any) {
+// BasesOf gives the results that the rows lay theirs over, by name.
+func basesOf(t *testing.T) map[string]members {
 	t.Helper()
 
-	content, err := os.ReadFile("testdata/" + name) //nolint:gosec // The names are of this test.
+	content, err := os.ReadFile("testdata/bases.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	err = json.Unmarshal(content, into)
+	bases := make(map[string]members)
+
+	err = json.Unmarshal(content, &bases)
 	if err != nil {
-		t.Fatalf("%s: %v", name, err)
+		t.Fatal(err)
 	}
+
+	return bases
 }
 
 func encoded(t *testing.T, value any) []byte {
@@ -225,7 +227,7 @@ func judged(t *testing.T, content []byte) *Reading {
 }
 
 func lists() []string {
-	return []string{"verdicts", "sentences", "pieces"}
+	return []string{"verdicts", "sentences", "pieces", "canvases"}
 }
 
 func rows[kind any](t *testing.T, name string) []kind {
@@ -308,17 +310,46 @@ func sayPieces(reading *Reading, said map[string]any) {
 	foot, err := reading.Foot()
 	said["foot"] = saidOr(foot, err)
 
+	for _, medium := range []Medium{Cover, Sheet, Slide} {
+		sayForms(reading, medium, said)
+	}
+
 	for name, medium := range map[string]Medium{"image": Image, "pages": Page, "poster": "poster"} {
 		pieces, why := reading.Pieces(medium)
 		forms := make([]members, 0, len(pieces))
 
 		for _, piece := range pieces {
-			forms = append(forms, members{
-				"claim": piece.Claim, "proof": piece.Proof, "label": piece.Label,
-			})
+			form := members{"claim": piece.Claim, "proof": piece.Proof, "label": piece.Label}
+			if piece.Zero != nil {
+				form["zero"] = piece.Zero
+			}
+
+			forms = append(forms, form)
 		}
 
 		said[name] = saidOr(forms, why)
+	}
+}
+
+// SayForms gives the forms of a canvas, each on one line, and the first one alone: a bar parts the
+// claim, the proof, the label and the zero, and a stroke their rows.
+func sayForms(reading *Reading, medium Medium, said map[string]any) {
+	pieces, err := reading.Pieces(medium)
+	forms := make([]string, 0, len(pieces))
+
+	for _, piece := range pieces {
+		forms = append(forms, strings.Join([]string{
+			piece.Claim, strings.Join(piece.Proof, "/"), strings.Join(piece.Label, "/"),
+			strings.Join(piece.Zero, "/"),
+		}, " | "))
+	}
+
+	said[string(medium)] = saidOr(forms, err)
+
+	if err != nil {
+		said[string(medium)+" line"] = err.Error()
+	} else {
+		said[string(medium)+" first"] = forms[0]
 	}
 }
 

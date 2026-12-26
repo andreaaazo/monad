@@ -32,6 +32,14 @@ the words that wait for the user. The code: `.ai-docs/code/results.md` and
   which: a time is `[longer|shorter]` or `[slower|faster]`, a rate is `[faster|slower]`, and any unit
   is `[more|less]` (ADR 0118). An outcome, and a result of one thing, have no title that compares,
   since nothing is compared there. Nor has a trend with no claims, as in the signed ones.
+- A title takes no word that denies or multiplies its two words, and no amount in words, from a closed
+  list in English, and says "without" only of what is no thing of the result. Nor does it compare with a
+  thing before the two, as after "unlike". Each phrase of a canvas starts with the word that the data
+  chooses, and takes no word of that list, as the phrase of a page (ADR 0152). A person still reads each
+  title with its numbers in front: "far from" passes, and so does "Before cargo, …".
+- No phrase names a thing: the reading says both names, and "36% less time with make" was printed of the
+  slower one (ADR 0152). So a study of "A" and "B" gives them longer names, or writes no "a" there. No
+  unit is a number of times: a slide would say "3 times more" of what doubled.
 - A title or a phrase says "time" or "wait" only where the unit is a time, and "speed" only where
   it is a rate.
 - The levels of one comparison have the same decimals: one more than the runs, at most, when
@@ -49,6 +57,17 @@ the words that wait for the user. The code: `.ai-docs/code/results.md` and
   table does. It names a thing as its row does, in the claim too, and where nothing is compared it
   says of which thing: "no result with B", "only one run of B". Its foot says the median or the
   mean, and how many runs each thing has, where they differ too: "medians of 3 runs and of 4".
+- The numbers of runs stand in the order in which the same piece names its things, or each has its name:
+  "3 with two and 2 with one" on a slide, "medians of 3 runs with the NixOS default, 2 with `fast` and 4
+  with slow" under a page of three. One check reads every such list, whatever the piece (the session
+  `manager-sessioni-claude`, delegated by the user, 2026-12-26).
+- A page that no foot follows says what its numbers are, also where nothing is compared: "Median of 3
+  runs. No result with monados: …" (the same session, 2026-12-26).
+- A slide and a sheet say all: why the difference holds or not, what a line and a value are, what a run
+  is made of where it is not one alone, every condition. A cover has four rows, and says the median and
+  the runs while there is room, the conditions always; it is refused where it would say none of them (the
+  user decided that a piece without what was measured is refused, ADR 0114). A slide, a sheet and a cover
+  have two things, with two runs each at least; three things, one run or a missing result have a page.
 - Where a name and its value stand on one row, on an image and on a cover, a colon parts them:
   "Fedora 42: 38". The signed covers had none.
 - Two shares are points apart, on a canvas as on a page: "20 points less", never "20% less"

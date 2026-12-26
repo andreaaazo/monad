@@ -38,7 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A cover says the order of its runs at its zero, "0, lowest first"; where a run stands on the zero and leaves no room, it says "0".
 - The one reading returns the whole sentence of a slide, a sheet and a cover, as it does for a page; a piece places it and writes none.
 - Why it wins: on all three drivers. It costs covers, and freedom in the words of a slide.
-- Details: `.ai-docs/topics/design/data/contract.md`; the test of its title, sentence, foot and image: `.ai-docs/code/internal/result.md`, "How the verdict is held".
+- Details: `.ai-docs/topics/design/data/contract.md`; the test of its title, sentence, foot, image and canvases, and of a piece that leaves a word out: `.ai-docs/code/internal/result.md`, "How the verdict is held".
 
 ## Rejected
 

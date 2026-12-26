@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Chosen: a condition is written in the words of the doc that says how the result was measured. For the disks: "on the simulated NVMe of a desktop, in a virtual machine", and on a cover "desktop, VM". The same for boot, memory and cable: "in a virtual machine", "VM".
 - Why it wins: on drivers 1 and 2. It costs six covers; each of the six still has its slide and its A4 page.
-- Details: `.ai-docs/topics/design/data/contract.md`; the test of its sentence and of the foot of an image: `.ai-docs/code/internal/result.md`, "How the verdict is held".
+- Details: `.ai-docs/topics/design/data/contract.md`; the test of its sentence, of the foot of an image and of the canvases: `.ai-docs/code/internal/result.md`, "How the verdict is held".
 
 ## Rejected
 

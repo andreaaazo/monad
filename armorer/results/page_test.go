@@ -68,13 +68,17 @@ func (text *scan) page(reading *result.Reading, tally *counts) {
 	text.decimals()
 	text.parts(tally)
 
-	if text.Basis != "" {
-		text.wants(" Each " + text.Each.One + " is " + text.Basis + ".")
-	}
-
+	text.based()
 	text.ends()
 	text.says(!ofTimes.MatchString(text.Phrase) || lasts(text.Unit), "a time in %s", text.Unit)
 	text.says(!ofSpeeds.MatchString(text.Phrase) || runs(text.Unit), "a speed in %s", text.Unit)
+}
+
+// Based reads what one run is made of, where the study says it.
+func (text *scan) based() {
+	if text.Basis != "" {
+		text.wants(" Each " + text.Each.One + " is " + text.Basis + ".")
+	}
 }
 
 // Agrees wants a difference to be what a person finds who subtracts the two values of the sentence:
@@ -156,19 +160,13 @@ func (text *scan) compared(claim string, place int) {
 
 	text.wants(text.Phrase + ": ")
 
-	levels, sizes := text.values(place, 0), text.sizes()
+	levels := text.values(place, 0)
 	into, from := levels[0], levels[1]
 
 	text.limits()
 	text.stops(" ")
-	text.opens(text.Statistic + "s of ")
-	text.count(sizes[place])
-
-	if sizes[0] == sizes[place] {
-		text.wants(" each. ")
-	} else {
-		text.wants(" and of " + strconv.Itoa(sizes[0]) + ". ")
-	}
+	text.made()
+	text.wants(" ")
 
 	switch text.facts[place].why {
 	case result.Mixed:
@@ -270,6 +268,47 @@ func (text *scan) limits() {
 	text.wants(text.limited())
 }
 
+// Made reads the sentence that says what the numbers before it are.
+func (text *scan) made() {
+	switch sizes := text.ofNamed(); {
+	case slices.Max(sizes) == 1 && len(sizes) == 1:
+		text.wants("One " + text.Each.One)
+	case slices.Max(sizes) == 1:
+		text.wants("One " + text.Each.One + "\u00a0each")
+	case len(sizes) == 1:
+		text.opens(text.Statistic + " of ")
+		text.count(sizes[0])
+	default:
+		text.opens(text.Statistic + "s of ")
+		text.eachOf(sizes)
+	}
+
+	text.stops("")
+}
+
+// EachOf reads how many runs some things have, one number for all where they have as many.
+func (text *scan) eachOf(sizes []int) {
+	text.count(sizes[0])
+
+	if slices.Min(sizes) == slices.Max(sizes) {
+		text.wants(" each")
+	} else {
+		text.wants(others(sizes[1:]))
+	}
+}
+
+// OfNamed gives how many runs each thing has, in the order in which the words around name them. It
+// is the one place where the readers take them from: a list in another order gives each thing the
+// number of another.
+func (text *scan) ofNamed() []int {
+	sizes, named := text.sizes(), make([]int, 0, len(text.named))
+	for _, place := range text.named {
+		named = append(named, sizes[place])
+	}
+
+	return named
+}
+
 // Met reads the rule that a difference meets, each part of it, where no foot says it. Who subtracts
 // the two values finds a percent met, or reads that it is before they are rounded, and never both.
 // A least is always met by the two.
@@ -368,6 +407,11 @@ func (text *scan) missing() {
 	text.values(there...)
 	text.limits()
 
+	if text.alone && len(there) != 0 {
+		text.stops(" ")
+		text.made()
+	}
+
 	for _, index := range gone {
 		one := text.Things[index]
 		text.stops(" No result with " + one.said() + ": " + one.Missing)
@@ -377,7 +421,7 @@ func (text *scan) missing() {
 }
 
 func (text *scan) oneRun() {
-	order, alone := []int{1, 0}, make([]string, 0, awayMost)
+	order, alone := []int{1, 0}, text.withOneRun()
 	if len(text.Things) > 2 {
 		order = []int{0, 1, 2}
 	}
@@ -387,10 +431,9 @@ func (text *scan) oneRun() {
 	text.limits()
 	text.stops("")
 
-	for index, size := range text.sizes() {
-		if size == 1 {
-			alone = append(alone, text.Things[index].said())
-		}
+	if len(alone) < len(text.Things) && (text.alone || len(text.Things) == 2) {
+		text.wants(" ")
+		text.made()
 	}
 
 	switch {
@@ -398,7 +441,7 @@ func (text *scan) oneRun() {
 		text.wants(" Only one " + text.Each.One + " of " + alone[0])
 	case len(alone) < len(text.Things):
 		text.wants(" Only one " + text.Each.One + " each of " + strings.Join(alone, " and "))
-	case text.Basis != "":
+	case text.Basis != "" && !text.alone:
 		return
 	default:
 		text.wants(" One " + text.Each.One + " of each")
@@ -407,25 +450,42 @@ func (text *scan) oneRun() {
 	text.wants(", so nothing is claimed.")
 }
 
+// WithOneRun names each thing that was measured once.
+func (whole *given) withOneRun() []string {
+	alone := make([]string, 0, awayMost)
+
+	for index, size := range whole.sizes() {
+		if size == 1 {
+			alone = append(alone, whole.Things[index].said())
+		}
+	}
+
+	return alone
+}
+
 // IsUnit says whether a text starts with the unit of the result, or with the sign of a time.
 func (whole *given) isUnit(text string) bool {
 	micro := strings.NewReplacer("\u03bc", "\u00b5")
 	rest, is := strings.CutPrefix(micro.Replace(text), micro.Replace(whole.Unit))
 
-	return is && !startsAsWord.MatchString(rest) || startsAsTime.MatchString(text)
+	return is && !startsAsWord.MatchString(rest) && !strings.HasPrefix(whole.Unit, "per ") ||
+		startsAsTime.MatchString(text)
 }
 
 // Opens wants a text that starts a sentence, with a capital unless its first word has one, or is a
 // unit.
 func (text *scan) opens(part string) {
-	if word := strings.Fields(part)[0]; strings.ToLower(word) != word || text.isUnit(part) {
-		text.wants(part)
+	text.wants(text.opened(part))
+}
 
-		return
+func (whole *given) opened(part string) string {
+	if word := strings.Fields(part)[0]; strings.ToLower(word) != word || whole.isUnit(part) {
+		return part
 	}
 
 	letters := []rune(part)
-	text.wants(strings.ToUpper(string(letters[:1])) + string(letters[1:]))
+
+	return strings.ToUpper(string(letters[:1])) + string(letters[1:])
 }
 
 func (text *scan) outcomes() {
@@ -500,21 +560,11 @@ func (text *scan) pair() {
 }
 
 func (text *scan) single() {
-	size := text.sizes()[0]
-
 	text.opens(text.Phrase + ": ")
 	text.values(0)
 	text.limits()
 	text.stops(" ")
-
-	if size == 1 {
-		text.wants("One " + text.Each.One)
-	} else {
-		text.opens(text.Statistic + " of ")
-		text.count(size)
-	}
-
-	text.stops("")
+	text.made()
 }
 
 // Span reads the least and the largest of some values, or the one that they all are as written.
@@ -575,6 +625,7 @@ func (text *scan) values(places ...int) []shown {
 		text.says(value.is(levelOf(text.Statistic, thing.values())), "no level of %q", thing.Name)
 
 		between, values = ", ", append(values, value)
+		text.named = append(text.named, place)
 	}
 
 	return values

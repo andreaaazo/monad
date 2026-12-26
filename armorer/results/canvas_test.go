@@ -36,7 +36,7 @@ func (whole *given) image(reading *result.Reading, tally *counts) []*scan {
 
 	facts, piece := whole.facts(), &pieces[0]
 	foot := whole.reads(facts, piece.Proof[0])
-	foot.alone = true
+	foot.alone, foot.named = true, there(whole.sizes())
 	foot.foot()
 
 	if len(whole.Conditions) != 0 {
@@ -148,7 +148,8 @@ func (whole *given) limited() string {
 	return strings.Join(limits, ", ")
 }
 
-// Pieces wants a page to be its claim with each of its two sentences, which are read by themselves.
+// Pieces wants a page to be its claim with each of its two sentences, which are read by themselves,
+// and the first to have its foot at the zero.
 func (whole *given) pieces(reading *result.Reading) *scan {
 	text, claim := whole.reads(nil, "a page"), ""
 	if reading.Lead >= 0 {
@@ -156,6 +157,8 @@ func (whole *given) pieces(reading *result.Reading) *scan {
 	}
 
 	pieces, refusal := reading.Pieces(result.Page)
+	foot, _ := reading.Foot() //nolint:errcheck // A piece with no foot is seen in what it says.
+	zeros := [][]string{{foot}, nil}
 
 	for index, say := range []func() (string, error){reading.Sentence, reading.SentenceAlone} {
 		sentence, err := say()
@@ -166,11 +169,42 @@ func (whole *given) pieces(reading *result.Reading) *scan {
 		}
 
 		text.says(index < len(pieces) && pieces[index].Claim == claim &&
-			slices.Equal(pieces[index].Proof, []string{sentence}) && pieces[index].Label == nil,
-			"other words than its claim and its sentence")
+			slices.Equal(pieces[index].Proof, []string{sentence}) &&
+			pieces[index].Label == nil && slices.Equal(pieces[index].Zero, zeros[index]),
+			"other words than its claim, its sentence and its foot")
 	}
 
+	text.checked(reading, result.Page, pieces)
+
 	return text
+}
+
+// Checked wants each form of a piece to be taken as it is, and refused with any of its texts left
+// out, unless what is left is another form.
+func (text *scan) checked(reading *result.Reading, medium result.Medium, pieces []result.Piece) {
+	isSame := func(one, other *result.Piece) bool {
+		return one.Claim == other.Claim && slices.Equal(one.Proof, other.Proof) &&
+			slices.Equal(one.Label, other.Label) && slices.Equal(one.Zero, other.Zero)
+	}
+
+	for index := range pieces {
+		piece := pieces[index]
+		err := reading.Check(medium, &piece)
+		text.says(err == nil, "its own words, refused: %v", err)
+
+		for _, less := range []result.Piece{
+			{Proof: piece.Proof, Label: piece.Label, Zero: piece.Zero},
+			{Claim: piece.Claim, Label: piece.Label, Zero: piece.Zero},
+			{Claim: piece.Claim, Proof: piece.Proof, Zero: piece.Zero},
+			{Claim: piece.Claim, Proof: piece.Proof, Label: piece.Label},
+		} {
+			isForm := slices.ContainsFunc(pieces, func(one result.Piece) bool {
+				return isSame(&one, &less)
+			})
+			text.says(errors.Is(reading.Check(medium, &less), result.ErrPiece) != isForm,
+				"taken with less than its words: %v", less)
+		}
+	}
 }
 
 // Rows reads the name of each thing with its value, all in as many decimals, and gives the values.
@@ -229,6 +263,8 @@ func (whole *given) foots(reading *result.Reading, tally *counts) *scan {
 		"a foot of one pair":    strings.HasSuffix(foot, ", one pair"),
 		"pairs that differ":     strings.Contains(foot, " to ") && whole.Kind == "pairs",
 		"runs beside no result": slices.Contains(whole.sizes(), 0) && slices.Max(whole.sizes()) > 0,
+		"runs by name": strings.Contains(foot, "s of ") &&
+			strings.Contains(foot, " with "),
 	})
 	text.says(err == nil, "refused: %v", err)
 	text.foot()
@@ -333,8 +369,8 @@ func (text *scan) better() {
 }
 
 // RunsOfEach reads how many runs the levels are made of. Alone, an image wants the statistic and
-// each number. Under a sentence, a foot wants the one number that all have, or each where they
-// differ and nothing is compared.
+// each number, in the order of its rows. Under a sentence, a foot wants the one number that all
+// have, or of three things each number with its name: the sentence names two in another order.
 func (text *scan) runsOfEach() {
 	sizes := slices.DeleteFunc(text.sizes(), func(size int) bool { return size == 0 })
 	if len(sizes) == 0 {
@@ -343,13 +379,21 @@ func (text *scan) runsOfEach() {
 
 	same := slices.Min(sizes) == slices.Max(sizes)
 
-	if !same {
-		if text.alone || len(sizes) > 2 || !compares(text.facts[lead(text.facts)].why) {
-			text.wants(", " + text.Statistic + "s of ")
-			text.count(sizes[0])
-			text.wants(others(sizes[1:]))
-		}
+	switch {
+	case same:
+	case text.alone:
+		text.wants(", " + text.Statistic + "s of ")
+		text.eachOf(text.ofNamed())
 
+		return
+	case len(sizes) > 2,
+		len(text.Things) > 2 && !compares(text.facts[lead(text.facts)].why):
+		text.wants(", " + text.Statistic + "s of ")
+		text.byName(there(text.sizes()), (*measured).said, " "+text.Each.One,
+			"\u00a0"+text.Each.Many)
+
+		return
+	default:
 		return
 	}
 
@@ -364,6 +408,43 @@ func (text *scan) runsOfEach() {
 	if len(sizes) > 1 {
 		text.wants("\u00a0each")
 	}
+}
+
+// ByName reads how many runs each of some things has, with its name, and what they are called after
+// the first number.
+func (text *scan) byName(places []int, name func(*measured) string, one, many string) {
+	sizes, last := text.sizes(), len(places)-1
+
+	for index, place := range places {
+		if index > 0 && index < last {
+			text.wants(", ")
+		} else if index > 0 {
+			text.wants(" and ")
+		}
+
+		if sizes[place] == 1 {
+			text.wants("one" + one)
+		} else {
+			text.wants(strconv.Itoa(sizes[place]) + many)
+		}
+
+		text.wants(" with " + name(text.Things[place]))
+
+		one, many = "", ""
+	}
+}
+
+// There gives the places of what has a result.
+func there(sizes []int) []int {
+	places := make([]int, 0, len(sizes))
+
+	for place, size := range sizes {
+		if size != 0 {
+			places = append(places, place)
+		}
+	}
+
+	return places
 }
 
 // Others writes the numbers of runs after the first, by hand.

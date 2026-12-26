@@ -104,6 +104,17 @@ func seen() []string {
 		"a miss that is not clear",
 		"whose of three", "a typed name in a row", "a row that is missing", "a step from the first",
 		"pairs all alike", "a foot of one pair", "pairs that differ", "runs beside no result",
+		"runs by name",
+		"no cover", "no sheet", "no slide", "a cover", "a sheet", "a slide",
+		"no cover alone", "a canvas not clear", "a canvas with a share",
+		"a canvas with a basis", "a canvas with a difference in the unit",
+		"a canvas in points", "a canvas of one point",
+		"a canvas whose unit is typed", "a canvas of a unit that starts with per",
+		"a canvas of runs that differ", "a canvas of a level that is none",
+		"a canvas of two equal levels", "a canvas that says what the rule asks",
+		"a canvas before rounding", "a canvas of a typed name", "a canvas of a short name",
+		"a canvas with a full stop of a name", "a cover of two rows of levels",
+		"a cover in the words of the study", "a cover in plain words", "a cover cut in two",
 	}
 }
 
@@ -137,11 +148,16 @@ func textsOf(
 	pages, foot := held.pages(reading, tally), []*scan{held.foots(reading, tally)}
 	image := held.image(reading, tally)
 
-	for _, one := range slices.Concat(foot, image) {
+	cover := held.canvases(reading, result.Cover, tally)
+	sheet := held.canvases(reading, result.Sheet, tally)
+	slide := held.canvases(reading, result.Slide, tally)
+
+	for _, one := range slices.Concat(foot, image, cover, sheet, slide) {
 		one.matches(pages[0])
 	}
 
 	return map[string][]*scan{
+		"cover": cover, "sheet": sheet, "slide": slide,
 		"verdicts": held.verdicts(reading, tally),
 		"levels":   held.levels(read, reading, tally),
 		"sentence": pages,

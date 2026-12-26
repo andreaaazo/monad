@@ -79,7 +79,7 @@
 {"name": "a rate in a title, by the hour", "of": "read", "at": "/title", "to": {"holds": "monados writes [faster|slower]"}, "with": {"/unit": "GiB/h"}}
 {"name": "a unit that says neither time nor rate", "of": "read", "at": "/title", "to": {"holds": "monados cuts a file in [more|fewer] frames"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
 {"name": "a unit that says neither, and better", "of": "read", "at": "/title", "to": {"holds": "monados has the [better|worse] cut"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
-{"name": "a title that holds a word of time", "of": "read", "at": "/title", "to": {"holds": "Sometimes monados reads a file [faster|slower], with no timeout"}}
+{"name": "a title that holds a word of time", "of": "read", "at": "/title", "to": {"holds": "Sometimes monados reads the notes of a folder [faster|slower], with a timeout"}}
 {"name": "short and long, of a unit that is neither", "of": "read", "at": "/unit", "to": "frames", "with": {"/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["short", "long"]}}
 {"name": "a unit that stands after a word that holds it", "of": "clock", "at": "/words/difference", "to": "{word} clocks set in s", "with": {"/words/percent": "{word} s to set a clock", "/words/whole": "{word} s to set a clock"}}
 {"name": "a figure with a point, of the measure", "of": "read", "at": "/phrase", "to": "in the speed to read 1.5 GiB", "with": {"/measure": "Speed to read a file of 1.5 GiB"}}
@@ -118,7 +118,7 @@
 {"name": "a trend that claims nothing", "of": "ice", "at": "/claims", "with": {"/title": {"unclear": "The Arctic sea ice, month by month"}}}
 {"name": "a trend that claims three series", "of": "ice", "at": "/claims/series", "to": ["December", "March", "June"]}
 {"name": "a claim on half of its eight values, where another has seven", "of": "ice", "at": "/claims/ends", "with": {"/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": 4}
-{"name": "a trend of which nobody says that one changes most", "of": "ice", "at": "/claims/most", "with": {"/title/holds": "Arctic sea ice [grew|shrank] in September, and in almost any month"}}
+{"name": "a trend of which nobody says that one changes most", "of": "ice", "at": "/claims/most", "with": {"/title/holds": "Arctic sea ice [grew|shrank] in September, as in any almanac"}}
 {"name": "a title that is not clear, and says most with no claim of it", "of": "ice", "at": "/title", "with": {"/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank]"}, "to": {"unclear": "Which month changes most is not clear"}}
 {"name": "a title of two things that says most", "of": "read", "at": "/title", "to": {"holds": "monados reads most files [faster|slower] than Debian"}}
 {"name": "a series with one value alone, at the first mark", "of": "ice", "at": "/series/3/runs", "with": {"/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": [13.22, null, null, null, null, null, null, null]}
@@ -139,3 +139,25 @@
 {"name": "a short condition that ends with a full stop", "of": "read", "at": "/conditions/0/short", "to": "Inc."}
 {"name": "a reason with a full stop inside", "of": "memory", "at": "/things/0/missing", "to": "it stopped at v. 7"}
 {"name": "a name that ends with a full stop", "of": "read", "at": "/things/1/name", "to": "Acme Inc."}
+{"name": "a title of a file read without what is no thing of it", "of": "read", "at": "/title", "to": {"holds": "Without AES in the processor, monados reads a file [faster|slower]"}}
+{"name": "a title without what is no thing of it, after its words", "of": "read", "at": "/title", "to": {"holds": "monados reads a file [faster|slower] without AES"}}
+{"name": "a title without what is no thing of it, between two commas", "of": "read", "at": "/title", "to": {"holds": "Of a file, without a cache, the speed with monados [grew|shrank]"}}
+{"name": "a title of words that only hold one that denies", "of": "read", "at": "/title", "to": {"holds": "monados reads nothing-new folders and timestamps [faster|slower]"}}
+{"name": "a title of what counts in its place, and gives no amount", "of": "read", "at": "/title", "to": {"holds": "Without a network, monados reads the third file of a quarterly backup [faster|slower]"}}
+{"name": "a title of a thing whose name holds without, by its short name", "of": "read", "at": "/title", "to": {"holds": "plain disko reads a file [faster|slower]"}, "with": {"/things/1/name": "disko without LUKS2", "/things/1/short": "plain disko"}}
+{"name": "a phrase in the unit that ends with the unit", "of": "read", "at": "/words/difference", "to": "{word} {unit}"}
+{"name": "a phrase in the unit with words between the two places", "of": "read", "at": "/words/difference", "to": "{word} cached {unit} to read a file"}
+{"name": "a phrase with a word that starts as a name does", "of": "clock", "at": "/words/whole", "to": "{word} time to set the clock of a NixOS-like system"}
+{"name": "a phrase that says what was not there, with without", "of": "clock", "at": "/phrase", "to": "in the time to set the clock without a network"}
+{"name": "a phrase of one time, in the singular", "of": "clock", "at": "/phrase", "to": "in the response time of the clock"}
+{"name": "a phrase with a full stop inside", "of": "clock", "at": "/phrase", "to": "in the time to set the clock at a.m. or so"}
+{"name": "a unit with a word that holds fold, and does not end in it", "of": "pairs", "at": "/unit", "to": "manifolds"}
+{"name": "a title without what is no thing of it, past a comma and or", "of": "read", "at": "/title", "to": {"holds": "Without a network, or a cache, monados reads a file [faster|slower]"}}
+{"name": "a title without what is no thing of it, before a word that starts as or does", "of": "read", "at": "/title", "to": {"holds": "Without a network, ordinary reads of monados are [faster|slower]"}}
+{"name": "a title without what is no thing of it, and then a thing", "of": "read", "at": "/title", "to": {"holds": "Without a network, monados reads a file [faster|slower]"}}
+{"name": "a title that compares with what is no thing of it", "of": "read", "at": "/title", "to": {"holds": "Compared with a cold cache, monados reads a file [faster|slower]"}}
+{"name": "a phrase that says what failed before its noun", "of": "clock", "at": "/phrase", "to": "in the time lost to failed starts"}
+{"name": "a unit that is a product, with a hyphen", "of": "pairs", "at": "/unit", "to": "GB-seconds"}
+{"name": "a title that says what was not there after its two words", "of": "clock", "at": "/title/holds", "to": "monados sets a clock [slower|faster] without a network"}
+{"name": "a thing that is called as the place of the unit is", "of": "clock", "at": "/things/1/name", "to": "unit"}
+{"name": "a thing that is called as the place of the word is", "of": "clock", "at": "/things/1/name", "to": "word"}

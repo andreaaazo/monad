@@ -16,6 +16,8 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/result"
 )
 
+const notClear = "Not clear"
+
 type (
 	// Scan reads a text from the left, and keeps the first thing in it that is not understood or
 	// is false.
@@ -26,6 +28,7 @@ type (
 		rest  string
 		fault string
 		facts []fact
+		named []int
 
 		digits int
 		alone  bool
@@ -105,6 +108,33 @@ func (value shown) is(exact *big.Rat) bool {
 	return away.Abs(away).Cmp(value.half()) <= 0
 }
 
+// Change reads how large a difference is, and says whether it is told as a share: its unit is not
+// read yet.
+func (text *scan) change(place int) (value shown, isShare bool) {
+	found := text.facts[place]
+	value = text.number()
+	text.says(found.why != result.TooLittle || text.isLess(&found, value), "not too little")
+
+	switch {
+	case inShares.MatchString(text.Unit):
+		text.near(value, found.change)
+	case text.takes("%"):
+		isShare = true
+
+		text.says(text.shares(&found), "a share, and it is told in the unit")
+		text.says(found.part != nil && value.is(found.part), "another share")
+		text.says(value.Cmp(big.NewRat(100, 1)) < 0, "a share from 100")
+		text.says(!text.missed(found.change, value.Rat) == (found.why == result.Holds),
+			"the other side of the rule")
+	default:
+		text.says(!text.shares(&found) || rounded(found.part, 0).Cmp(big.NewRat(100, 1)) >= 0,
+			"the unit, and it is told as a share")
+		text.near(value, found.change)
+	}
+
+	return value, isShare
+}
+
 // Claim reads a claim, which leaves a long unit out.
 func (text *scan) claim(place int) {
 	const longest = 6
@@ -117,7 +147,7 @@ func (text *scan) claim(place int) {
 
 		text.difference(place)
 	case result.Mixed, result.TooLittle:
-		text.wants("Not clear")
+		text.wants(notClear)
 	case result.OneRun, result.Missing:
 		text.wants("")
 	default:
@@ -127,27 +157,14 @@ func (text *scan) claim(place int) {
 }
 
 func (text *scan) difference(place int) {
-	found := text.facts[place]
-	text.wants(found.sign())
+	text.wants(text.facts[place].sign())
 
-	value := text.number()
-	text.says(found.why != result.TooLittle || text.isLess(&found, value), "not too little")
-
-	switch {
+	switch value, isShare := text.change(place); {
+	case isShare:
 	case inShares.MatchString(text.Unit):
 		text.points(value)
-		text.near(value, found.change)
-	case text.takes("%"):
-		text.says(text.shares(&found), "a share, and it is told in the unit")
-		text.says(found.part != nil && value.is(found.part), "another share")
-		text.says(value.Cmp(big.NewRat(100, 1)) < 0, "a share from 100")
-		text.says(!text.missed(found.change, value.Rat) == (found.why == result.Holds),
-			"the other side of the rule")
 	default:
-		text.says(!text.shares(&found) || rounded(found.part, 0).Cmp(big.NewRat(100, 1)) >= 0,
-			"the unit, and it is told as a share")
 		text.says(text.takes("\u00a0"+text.Unit) || text.takes(" "+text.Unit), "no unit")
-		text.near(value, found.change)
 	}
 }
 
@@ -203,11 +220,7 @@ func (text *scan) number() shown {
 
 // Points reads the unit of a difference of two shares, by its number: one point, and more points.
 func (text *scan) points(value shown) {
-	unit := "points"
-	if value.digits == 0 && value.IsInt() && value.Num().CmpAbs(big.NewInt(1)) == 0 {
-		unit = "point"
-	}
-
+	unit := pointsOf(strings.TrimPrefix(value.FloatString(value.digits), "-"))
 	text.says(text.takes("\u00a0"+unit) || text.takes(" "+unit), "no %s", unit)
 	text.says(!strings.HasPrefix(text.rest, "s"), "one %s", text.rest)
 }
@@ -253,4 +266,13 @@ func (text *scan) takes(part string) bool {
 
 func (text *scan) wants(part string) {
 	text.says(part == "" || text.takes(part), "no %q", part)
+}
+
+// PointsOf says what a number of points is called: "1" is one, and "1.0" is more.
+func pointsOf(claim string) string {
+	if number, _, _ := strings.Cut(claim, " "); number == "1" {
+		return "point"
+	}
+
+	return "points"
 }

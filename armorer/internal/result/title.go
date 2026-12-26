@@ -68,10 +68,16 @@ func (reading *Reading) checkTitle() error {
 	default:
 	}
 
+	instead := "name " + reading.Groups[reading.Lead+1].Thing.Name + " before the two words, and " +
+		"only " + reading.Groups[0].Thing.Name + " after them"
+
 	if other := reading.misplaced(); other != "" {
+		return refuse(ErrOther, titleHolds, other, instead)
+	}
+
+	if other := reading.comparedFirst(); other != "" {
 		return refuse(ErrOther, titleHolds, other,
-			"name "+reading.Groups[reading.Lead+1].Thing.Name+" before the two words, and only "+
-				reading.Groups[0].Thing.Name+" after them")
+			instead+": what it is compared with stands there")
 	}
 
 	return nil
@@ -84,6 +90,83 @@ func (reading *Reading) unheld() string {
 	}
 
 	return "nothing is compared"
+}
+
+// CheckDenials wants no word that turns round, or multiplies, the two words of a title.
+func (result *Result) checkDenials(around string) error {
+	if word := denied.FindStringSubmatch(around); word != nil {
+		return refuse(ErrTyped, titleHolds, word[2], result.renamed(word[2], leaveItOut+
+			", and write what was measured and the two words alone: the data says which way and "+
+			"how much"+reworded(word[2], "Without a network, ")))
+	}
+
+	return result.checkWithout()
+}
+
+// CheckWithout wants what a title does without to be no thing of the result, since it is then said
+// of the other one, and to stand apart from the two words, which it would turn round.
+func (result *Result) checkWithout() error {
+	for _, part := range without.FindAllStringSubmatch(result.Title.Holds, -1) {
+		found := strings.TrimSpace(part[2] + part[3])
+		if result.nameIn(found) != "" {
+			return refuse(ErrTyped, titleHolds, found, result.renamed(part[2], "say it by its "+
+				"name of the thing that the difference is of: without one, it is said of the "+
+				"other. What else was not there may stand after the two words, with no thing "+
+				"beside it"))
+		}
+
+		if part[4] != "" {
+			return refuse(ErrTyped, titleHolds, found, result.renamed(part[2], "close it with a "+
+				`comma before the two words, as "Without AES in the processor, ", or write it `+
+				"after them"))
+		}
+	}
+
+	return nil
+}
+
+// Renamed gives what to write in place of a word that a title refuses: another name of the thing,
+// where the word stands in the one that the title says.
+func (result *Result) renamed(word, instead string) string {
+	for _, thing := range result.all() {
+		for _, name := range thing.names() {
+			words := folded(name.words)
+			if standing(words, folded(word)) != nowhere &&
+				standing(folded(result.Title.Holds), words) != nowhere {
+				return "name the thing by its said or its short, with no such word in it"
+			}
+		}
+	}
+
+	return instead
+}
+
+// NameIn gives the first name of a thing that a text holds, or none.
+func (result *Result) nameIn(words string) string {
+	for _, thing := range result.all() {
+		for _, name := range thing.names() {
+			if name.words != "" && standing(folded(words), folded(name.words)) != nowhere {
+				return name.words
+			}
+		}
+	}
+
+	return ""
+}
+
+// ComparedFirst gives a thing that a title compares with before the two words: it is then the one
+// that the difference is from, and what follows them is said of another.
+func (reading *Reading) comparedFirst() string {
+	title := reading.Result.Title.Holds
+	before := title[:bothWays.FindStringIndex(title)[0]]
+
+	for _, part := range comparedWith.FindAllStringSubmatch(before, -1) {
+		if reading.Result.nameIn(part[3]) != "" {
+			return strings.TrimSpace(part[2] + part[3])
+		}
+	}
+
+	return ""
 }
 
 func (reading *Reading) holds() bool {

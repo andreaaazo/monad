@@ -1,0 +1,203 @@
+== 1: words, 'time with make'
+   title: cargo builds the image faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time with make with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time with make with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time with make, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s time with make: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 1: words, 'time that make takes'
+   title: cargo builds the image faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time that make takes with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time that make takes with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time that make takes, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s time that make takes: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 1: words, 'time to build without cargo'
+   title: cargo builds the image faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build without cargo with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build without cargo with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build without cargo, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s time to build without cargo: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 1: phrase
+   title: cargo builds the image faster 
+   alone: in the time that make takes: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time that make takes: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 2: basis
+   title: cargo builds the image faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. Each build is the median of 5 builds in a row. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. Each build is the median of 5 builds in a row. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 3: title
+   title: Compared with cargo, the image is built faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 3: title
+   title: Unlike cargo, the image is built faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 3: title
+   title: Before cargo, the image was built faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 3: title
+   title: Without a network, or cargo, the image is built faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 4: a unit that multiplies
+   title: cargo takes more space 
+   alone: in the space on the disk: 6 times with cargo, 3 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the space on the disk: 6 times with cargo, 3 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 times, less is better, 3 builds each
+   image: Space on the disk, against the source: +3 times | 0 times, less is better, median of 3 builds each. On a laptop with 8 cores | make: 3 / cargo: 6 | 
+   slide: 3 times more | space on the disk with cargo than with make: 6 times, not 3. No build of make is as long. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 times, less is better
+   slide last (6): 3 | times more space on the disk with cargo than with make: 6 times, not 3. No build of make is as long. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 times
+   cover: 3 | more times the size of the source: / cargo: 6, make: 3 | Median of 3 builds, laptop | 0
+   cover last (8): 3 | more times the size of the source: / cargo: 6 times, / make: 3 times | Laptop | 0
+== 5: title
+   title: Builds with cargo fail to end faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 5: title
+   title: Builds with cargo stop being faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 5: title
+   title: cargo failed to be faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 6: phrase, 'in the time to start with no network'
+   READ: Time to build the image, median: result: typed by hand, and the data says it: /phrase has "no": say what was measured, with no word that denies or multiplies, and no amount
+== 6: phrase, 'in the time to start without a network'
+   title: cargo builds the image faster 
+   alone: in the time to start without a network: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to start without a network: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to build the image with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to build the image, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s to build the image: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 6: phrase, 'in the time to read a file, not in cache'
+   READ: Time to build the image, median: result: typed by hand, and the data says it: /phrase has "not": say what was measured, with no word that denies or multiplies, and no amount
+== 6: phrase, 'in the response times of the server'
+   READ: Time to build the image, median: result: typed by hand, and the data says it: /phrase has "times": say what was measured, with no word that denies or multiplies, and no amount
+== 6: phrase, 'in the time to scaffold a project'
+   READ: Time to build the image, median: result: typed by hand, and the data says it: /phrase has "scaffold": say what was measured, with no word that denies or multiplies, and no amount
+== 6: title
+   READ: Time to build the image, median: result: typed by hand, and the data says it: /title/holds has "scaffold": leave it out, and write what was measured and the two words alone: the data says which way and how much. What was not there is said with without, as "Without a network, "
+== 6: title
+   READ: Time to build the image, median: result: typed by hand, and the data says it: /title/holds has "times": leave it out, and write what was measured and the two words alone: the data says which way and how much. What was not there is said with without, as "Without a network, "
+== 7: two levels written alike
+   title:  REFUSED: Time to build the image, median: result: no title for how it ends: /title/unclear: add it: the difference does not hold
+   alone: in the time to build the image: 49 s with cargo, 49 with make, on a laptop with 8 cores. Medians of 3 builds each. It does not hold: the builds mix. 
+   page : in the time to build the image: 49 s with cargo, 49 with make, on a laptop with 8 cores. Medians of 3 builds each. It does not hold: the builds mix. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: not clear | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 49 / cargo: 49 | 
+   slide: Not clear | if there is less time to build the image with cargo than with make: 49 s with both. The builds of the two mix. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (2): Not clear | if there is less time to build the image with cargo than with make: 49 s with both. The builds of the two mix. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: Not clear | if less time to build the image, s: / cargo: 49, make: 49 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): Not clear | if less s to build the image: / cargo: 49 s, / make: 49 s | Laptop | 0, lowest first ~ 0
+== 8: a full stop
+   title: cargo builds the image faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less | time to read a file. with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less time to read a file. with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less time to read a file., s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less s time to read a file.: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 8: two spaces
+   title: cargo builds the image faster 
+   alone: in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the time to build the image: 25 s with cargo, 39 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 s, less is better, 3 builds each, lowest first
+   image: Time to build the image, median: −36% | 0 s, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 39 / cargo: 25 | 
+   slide: 36% less |  time to read with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 s, less is better
+   slide last (4): 36% | less  time to read with cargo than with make: 25 s, not 39. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 s
+   cover: 36% | less  time to read, s: / cargo: 25, make: 39 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 36% | less  s to read: / cargo: 25 s, / make: 39 s | Laptop | 0, lowest first ~ 0
+== 9: the unit twice
+   title: cargo wakes up more 
+   alone: wakeups in the wakeups at rest: 21 wakeups with cargo, 2 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : wakeups in the wakeups at rest: 21 wakeups with cargo, 2 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 wakeups, less is better, 3 builds each, lowest first
+   image: Wakeups in ten minutes at rest: +19 wakeups | 0 wakeups, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 2 / cargo: 21 | 
+   slide: 19 wakeups more | wakeups at rest with cargo than with make: 21 wakeups, not 2. No build of make is as long. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 wakeups, less is better
+   slide last (6): 19 | wakeups more wakeups at rest with cargo than with make: 21 wakeups, not 2. No build of make is as long. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 wakeups
+   cover: 19 | more wakeups at rest: / cargo: 21, make: 2 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (8): 19 | more wakeups at rest: / cargo: 21 wakeups, / make: 2 wakeups | Laptop | 0, lowest first ~ 0
+== 9: the unit is a preposition
+   title: cargo is lower 
+   alone: in the rain in a day: 21 in with cargo, 49 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the rain in a day: 21 in with cargo, 49 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 in, less is better, 3 builds each, lowest first
+   image: Rain in a day: −57% | 0 in, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 49 / cargo: 21 | 
+   slide: 57% less | rain in a day with cargo than with make: 21, not 49. No build of make is as low. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 in, less is better
+   slide last (4): 57% | less rain in a day with cargo than with make: 21, not 49. No build of make is as low. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 in
+   cover: 57% | less rain in a day: / cargo: 21, make: 49 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (8): 57% | less rain in a day: / cargo: 21, / make: 49 | Laptop | 0, lowest first ~ 0
+== 10: the verb
+   title:  REFUSED: Speed to copy a disk, median: result: no title for how it ends: /title/unclear: add it: the difference does not hold
+   alone: in the speed to copy a disk: 411 MiB/s with cargo, 410 with make, on a laptop with 8 cores. Medians of 3 builds each. It does not hold: the builds mix. 
+   page : in the speed to copy a disk: 411 MiB/s with cargo, 410 with make, on a laptop with 8 cores. Medians of 3 builds each. It does not hold: the builds mix. || 0 MiB/s, more is better, 3 builds each, lowest first
+   image: Speed to copy a disk, median: not clear | 0 MiB/s, more is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 410 / cargo: 411 | 
+   slide: Not clear | if there are faster to copy a disk with cargo than with make: 411 MiB/s, not 410. The builds of the two mix. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 MiB/s, more is better
+   slide last (2): Not clear | if there are faster to copy a disk with cargo than with make: 411 MiB/s, not 410. The builds of the two mix. | Each line is a build, from the lowest; each value is the median of the 3. More is better. / On a laptop with 8 cores. | 0 MiB/s
+   cover: Not clear | if faster to copy a disk, MiB/s: / cargo: 411, make: 410 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): Not clear | if more MiB/s to copy a disk: / cargo: 411 MiB/s, / make: 410 MiB/s | Laptop | 0, lowest first ~ 0
+== 10: the ways
+   title: cargo takes less memory 
+   alone: in the memory at rest: 21 MiB with cargo, 49 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds: no build of one reaches a build of the other, and the difference is 10% or more. 
+   page : in the memory at rest: 21 MiB with cargo, 49 with make, on a laptop with 8 cores. Medians of 3 builds each. It holds. || 0 MiB, less is better, 3 builds each, lowest first
+   image: Memory at rest, median: −57% | 0 MiB, less is better, median of 3 builds each, lowest first. On a laptop with 8 cores | make: 49 / cargo: 21 | 
+   slide: 57% less | memory at rest with cargo than with make: 21 MiB, not 49. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. / On a laptop with 8 cores. | 0 MiB, less is better
+   slide last (4): 57% | less memory at rest with cargo than with make: 21 MiB, not 49. No build of make is as short. | Each line is a build, from the lowest; each value is the median of the 3. Less is better. / On a laptop with 8 cores. | 0 MiB
+   cover: 57% | less memory at rest, MiB: / cargo: 21, make: 49 | Median of 3 builds, laptop | 0, lowest first ~ 0
+   cover last (16): 57% | less MiB at rest: / cargo: 21 MiB, / make: 49 MiB | Laptop | 0, lowest first ~ 0
+== 11: two honest names
+   READ: Time to build the image, median: result: typed by hand, and the data says it: /title/holds has "without LUKS2": say it by its name of the thing that the difference is of: without one, it is said of the other

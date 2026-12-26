@@ -203,19 +203,24 @@ it carries the citation in its foot; some trials of the reports do not.
   `.ai-docs/reports/reviews/2026-12-25-result-sentence.md`, "The words for the user to confirm".
 - **For the user, before 1.0.0:** the words of the title, of the foot and of the image. A title that
   names a thing the difference is not of is refused, one signed state among them. The foot says "2
-  runs" where another thing has no result, "medians of 3 runs and of one" where one run is too few to
-  judge, "each +2 ms" of pairs that differ by as much, "one pair" of one, and points of two shares; of
-  three things whose runs differ it says the runs of each, "medians of 3 runs, of 3 and of one". An
-  image says "not clear" before a miss, with which of three things the difference is, and the runs of
-  each where they differ. Where nothing is compared an image says of which thing, "only one run of B"
-  or "no result with B", and "one run each" or "no result" where it is so of all, where the signed one
-  said "one run" and "missing"; it names each thing as its row does, never as a sentence would; and
-  each share has its "%" in its row (the session `manager-sessioni-claude`, delegated by the user,
-  2026-12-26). A first word that is a unit takes no capital. The first two of the foot and the unit
-  were decided by the session `manager-sessioni-claude`, delegated by the user, on 2026-12-26 and
-  2026-12-25. Signed, new and why, whole:
-  `.ai-docs/reports/reviews/2026-12-26-implementation-result-piece-2.md`, "The words for the user to
-  confirm".
+  runs" where another thing has no result, "each +2 ms" of pairs that differ by as much, "one pair" of
+  one, and points of two shares; of three things whose runs differ it says the runs of each by its
+  name, "medians of 3 runs with one, 3 with two and one with three". An image says "not clear" before
+  a miss, with which of three things the difference is, and the runs of each where they differ. Where
+  nothing is compared an image says of which thing, "only one run of B" or "no result with B", and
+  "one run each" or "no result" where it is so of all, where the signed one said "one run" and
+  "missing"; it names each thing as its row does, never as a sentence would; and each share has its
+  "%" in its row (the session `manager-sessioni-claude`, delegated by the user, 2026-12-26). A first
+  word that is a unit takes no capital. The first two of the foot and the unit were decided by the
+  session `manager-sessioni-claude`, delegated by the user, on 2026-12-26 and 2026-12-25. Signed, new
+  and why, whole: `.ai-docs/reports/reviews/2026-12-26-implementation-result-canvas-2.md`, "The words
+  for the user to confirm", one table for the title, the foot, the image and the canvases.
+- **For the user, before 1.0.0:** the words of a slide, a sheet and a cover, and of a page with no foot,
+  in the same table. A cover has a colon after each name; the numbers of runs have their names; "The two
+  medians are equal."; "before rounding" beside what the rule asks; "%" on both values of a share; and on
+  a slide and a sheet what a run is made of, "Each run is the median of 3 moves.". And the closed list of
+  a title and of the phrases (ADR 0152): a word more after 1.0.0 is a major version, and so is the other
+  form of a title, which the data puts together: "Open points" of `.ai-docs/code/results.md`.
 - A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it
   is true, a word that compares or "most" in it included. A person does.
 - On a slide 32 of 152 values, and on a sheet 88 of 304, stand beside the run they name and
