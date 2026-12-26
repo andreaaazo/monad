@@ -1,4 +1,4 @@
-{"name": "cases:clock", "of": "wait", "runs": "0.3,0.2967,0.3016|5.235,5.203,5.23", "more": {"unit": "s", "rule": {"apart": true, "least": 5, "percent": 10}}, "says": {"levels": ["0.30", "5.23"], "lead": 0, "verdicts": ["too little | Not clear | +4.9 s"]}}
+{"name": "cases:clock", "of": "wait", "runs": "0.3,0.2967,0.3016|5.235,5.203,5.23", "more": {"unit": "s", "rule": {"apart": true, "least": 5, "percent": 10}}, "says": {"levels": ["0.30", "5.23"], "lead": 0, "verdicts": ["too little | Not clear | +4.93 s"]}}
 {"name": "cases:down", "of": "wait", "runs": "483.5,539.9,563.8|358.4,345.9,356.8", "more": {"unit": "MiB/s"}, "says": {"levels": ["540", "357"], "lead": 0, "verdicts": ["holds | −34% | −34%"]}}
 {"name": "cases:five", "of": "wait", "runs": "34.23,30.19,30.63,31.52,30.68|75.42,75.96,74.04,74.82,73.89", "more": {"rule": {"apart": true, "least": 20, "percent": 10}}, "says": {"levels": ["31", "75"], "lead": 0, "verdicts": ["holds | +44 ms | +44 ms"]}}
 {"name": "cases:less", "of": "wait", "runs": "15.59,15.04,15.2|7.84,7.503,7.279", "more": {"unit": "s"}, "says": {"levels": ["15.20", "7.50"], "lead": 0, "verdicts": ["holds | −51% | −51%"]}}

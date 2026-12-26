@@ -1,0 +1,717 @@
+diff --git a/last.py b/last.py
+new file mode 100644
+index 0000000..3611c59
+--- /dev/null
++++ b/last.py
+@@ -0,0 +1,88 @@
++# Chunks of 1 GiB, as on a large disk; the room of each disk is set by a resize.
++setup()
++
++
++def size_of(device):
++    return int(sh(f"btrfs device usage -b {M} | sed -n '/, ID: {device}$/,/Unallocated/s/.*Device size: *//p'")[1])
++
++
++def leave(target):
++    for device in (1, 2):
++        now = int(sh(f"btrfs device usage -b {M} | sed -n '/, ID: {device}$/,/Unallocated/s/.*Unallocated: *//p'")[1]) >> 20
++        m.succeed(f"btrfs filesystem resize {device}:-{now - target}M {M} >/dev/null")
++    m.succeed("sync")
++
++
++def sums():
++    return m.succeed(f"cd {M} && sha256sum $(ls | sort) | sha256sum").split()[0]
++
++
++def go():
++    m.execute(f"set +e; btrfs balance start -dusage=0 -musage=0 {X} >/dev/null 2>&1; btrfs device usage -b {X} | sed -n 's/.*Unallocated: *//p' | xargs >/run/room; timeout 60 btrfs replace start -f -B -r 2 /dev/mapper/ld {X} >/run/said 2>&1; echo $? >/run/code")
++    room0 = "/".join(str(int(x) >> 20) for x in m.succeed("cat /run/room").split())
++    return f"{m.succeed('cat /run/code').strip()} at {room0}"
++
++
++def down():
++    pull()
++    m.succeed(f"mount -o degraded,subvolid=5,nosuid,nodev,noexec /dev/mapper/lb {X}")
++
++
++def end():
++    m.succeed(f"umount {X} {M}")
++    put_back()
++
++
++
++
++
++
++
++def order(path):
++    kinds = sh(f"btrfs inspect-internal list-chunks --raw {path}")[1].splitlines()
++    return "".join(f.split()[2][0] for f in kinds if len(f.split()) > 5 and f.split()[0] == "2")
++
++
++def program():
++    """The steps of monad-disks with one writable disk (ADR 0072)."""
++    m.succeed(f"btrfs balance start -dusage=0 -musage=0 {X} >/dev/null")
++    was = order(X)
++    if "D" in was and was.find("S") > was.find("D"):
++        code, out = sh(f"btrfs balance start --force -s {X}")
++        if code:
++            return f"the SYSTEM move failed: {out[-60:]}"
++    code, out = sh(f"timeout 60 btrfs replace start -f -B -r 2 /dev/mapper/ld {X}")
++    return f"{'OK' if code == 0 else 'refused: ' + out[-24:]}"
++
++
++def last(target, data):
++    make()
++    m.succeed(f"dd if=/dev/urandom of={M}/kept bs=1M count={data} oflag=direct status=none", "sync")
++    m.succeed(f"btrfs balance start --force -s {M} >/dev/null", f"btrfs balance start -mlimit=1 {M} >/dev/null", "sync")
++    if target:
++        leave(target)
++    digest = m.succeed(f"sha256sum < {M}/kept")
++    m.succeed(f"umount {M}")
++    pull()
++    m.succeed("cryptsetup close lc", "udevadm settle")
++    m.succeed(f"mount -o degraded,subvolid=5 /dev/mapper/lb {X}")
++    state = f"dead disk {order(X)}, room {room(X)}"
++    told = [program()]
++    if told[0] != "OK":
++        code, out = sh(f"btrfs balance start -dusage=90 {X}")
++        told.append(f"the balance of the message: exit {code}, room {room(X)}, order {order(X)}, then {program()}")
++    if told[-1] != "OK" and "then OK" not in told[-1]:
++        sh(f"rm {X}/@large/kept2; true")
++        told.append(f"a new mount: {m.succeed(f'umount {X}; mount -o degraded,subvolid=5 /dev/mapper/lb {X}; echo done').strip()} {program()}")
++    same = m.succeed(f"sha256sum < {X}/@large/kept") == digest
++    print(f"@@ last {target} data {data}: {state} | {' | '.join(told)} | data {'whole' if same else 'LOST'} | {chunks(X)}")
++    m.succeed(f"umount {X}", "echo 1 > /sys/bus/pci/rescan")
++    m.wait_until_succeeds("test -e /dev/disk/by-id/virtio-c")
++    m.succeed("cryptsetup open /dev/disk/by-id/virtio-c lc --key-file /key", "udevadm settle")
++
++
++last(None, 900)
++last(4000, 900)
++last(2100, 900)
++last(1100, 900)
++last(700, 900)
+diff --git a/layout.py b/layout.py
+new file mode 100644
+index 0000000..98ab659
+--- /dev/null
++++ b/layout.py
+@@ -0,0 +1,12 @@
++setup()
++print("@@ raw", sh("true")[1])
++make()
++print(sh(f"btrfs inspect-internal list-chunks --raw {M}")[1])
++print("@@ empty", room(M), chunks(M))
++m.succeed(f"umount {M}")
++for flag in ("", "oflag=direct"):
++    for i in range(9):
++        make()
++        r3(flag)
++        print(f"@@ layout flag={flag or 'none'} {i} room {room(M)} chunks {chunks(M)}")
++        m.succeed(f"umount {M}")
+diff --git a/lib.py b/lib.py
+new file mode 100644
+index 0000000..8131471
+--- /dev/null
++++ b/lib.py
+@@ -0,0 +1,64 @@
++import time
++
++M = "/large"
++X = "/run/x"
++
++
++def sh(cmd):
++    code, out = m.execute(f"({cmd}) 2>&1")
++    return code, out.strip()
++
++
++def setup():
++    m.start()
++    m.wait_for_unit("multi-user.target")
++    print("@@ kernel", sh("uname -r")[1])
++    m.succeed("dd if=/dev/urandom of=/key bs=64 count=1", "udevadm settle", f"mkdir -p {M} {X}")
++    for disk in "bcd":
++        m.succeed(
++            f"cryptsetup luksFormat --batch-mode --pbkdf pbkdf2 --pbkdf-force-iterations 1000"
++            f" --sector-size 4096 --luks2-metadata-size 64k /dev/disk/by-id/virtio-{disk} --key-file /key"
++        )
++        m.succeed(f"cryptsetup open /dev/disk/by-id/virtio-{disk} l{disk} --key-file /key")
++    print("@@ sizes", sh("lsblk -bno NAME,SIZE | grep l[bcd]")[1].replace("\n", " | "))
++
++
++def make():
++    m.succeed(
++        "mkfs.btrfs -f --csum xxhash -L large -d raid1 -m raid1 /dev/mapper/lb /dev/mapper/lc >/dev/null",
++        "udevadm settle",
++        f"mount /dev/mapper/lb {M}", f"btrfs subvolume create {M}/@large >/dev/null", f"umount {M}",
++        f"mount -o noatime,autodefrag,enospc_debug,commit=30,subvol=@large /dev/mapper/lb {M}",
++        f"echo once > {M}/formatted", f"umount {M}",
++        f"mount -o noatime,autodefrag,enospc_debug,commit=30,subvol=@large /dev/mapper/lb {M}",
++    )
++
++
++def chunks(path):
++    out = sh(f"btrfs inspect-internal list-chunks --raw {path}")[1]
++    rows = []
++    for line in out.splitlines():
++        f = line.split()
++        if len(f) > 6 and f[0] == "1":
++            rows.append(f"{f[2][0]}{'' if 'RAID1' in f[2] else '*'}{int(f[4]) >> 20}")
++    return " ".join(rows)
++
++
++def room(path):
++    out = sh(f"btrfs device usage -b {path} 2>/dev/null | sed -n 's/.*Unallocated: *//p'")[1].split()
++    return "/".join(str(int(x) >> 20) for x in out)
++
++
++def r3(flag, count=256):
++    m.succeed(f"dd if=/dev/urandom of={M}/r3 bs=1M count={count} {flag} status=none", "sync")
++
++
++def pull():
++    m.succeed("echo 1 > /sys/block/$(basename $(realpath /dev/disk/by-id/virtio-c))/device/../remove")
++    m.wait_until_fails("test -e /dev/disk/by-id/virtio-c")
++
++
++def put_back():
++    m.succeed("cryptsetup close lc", "echo 1 > /sys/bus/pci/rescan")
++    m.wait_until_succeeds("test -e /dev/disk/by-id/virtio-c")
++    m.succeed("cryptsetup open /dev/disk/by-id/virtio-c lc --key-file /key", "udevadm settle")
+diff --git a/limit.py b/limit.py
+new file mode 100644
+index 0000000..d2146cd
+--- /dev/null
++++ b/limit.py
+@@ -0,0 +1,66 @@
++import collections  # noqa
++
++setup()
++m.succeed("dmesg -C")
++
++
++def refusal():
++    out = sh("dmesg | grep -E 'unable to make|failed setting|space_info (DATA|METADATA|SYSTEM)|space_info total|failed -28' | tail -9")[1]
++    return " / ".join(line.split("): ")[-1][:120] for line in out.splitlines())
++
++
++def tight(shrink, wait):
++    make()
++    r3("")
++    if shrink:
++        m.succeed(f"btrfs filesystem resize 2:-{shrink}M {M} >/dev/null", "sync")
++    written = f"{room(M)} [{chunks(M)}]"
++    digest = m.succeed(f"sha256sum {M}/r3").split()[0]
++    pull()
++    m.succeed("dmesg -C")
++    script = f"""
++      btrfs scrub start --limit 1M {M}; sleep {wait}
++      mount -o degraded,subvolid=5,nosuid,nodev,noexec /dev/mapper/lb {X}
++      btrfs balance start -dusage=0 -musage=0 {X}
++      btrfs replace start -f -B -r 2 /dev/mapper/ld {X}
++      umount {X}; btrfs scrub cancel {M}
++      btrfs scrub start --limit 16M {M}; sleep 0.2
++      mount -o degraded,subvolid=5,nosuid,nodev,noexec /dev/mapper/lb {X}
++      btrfs scrub cancel {M}; sync --file-system /key
++      btrfs balance start -dusage=0 -musage=0 {X}
++    """
++    m.execute(f"set +e; ({script}) >/dev/null 2>&1; cat /sys/fs/btrfs/*/devinfo/*/scrub_speed_max | xargs >/run/limits; date +%s%N >/run/from; timeout 12 btrfs replace start -f -B -r 2 /dev/mapper/ld {X} >/run/said 2>&1 & p=$!; for i in 1 2 3 4 5 6 7 8; do sleep 1; kill -0 $p 2>/dev/null || break; echo \"$i $(btrfs replace status -1 {X}) $(btrfs device usage -b {X} | grep -c RAID1)\"; done >/run/watch 2>&1; wait $p; echo $? >/run/code")
++    if m.succeed("cat /run/code").strip() not in ("0", "1"):
++        print("@@ slow", sh("cat /run/watch")[1].replace("\n", " ; ")[:700])
++        print("@@ stack", sh("for p in $(pgrep -f 'replace start'); do cat /proc/$p/stack; done; dmesg | grep -vE 'errs:|fixed up|super' | tail -5")[1].replace("\n", " ; ")[:900])
++        sh(f"btrfs replace cancel {X}")
++    code = m.succeed("cat /run/code").strip()
++    print("@@ limits before the copy", m.succeed("cat /run/limits").strip(), "| replace", code, "after", (int(m.succeed("date +%s%N")) - int(m.succeed("cat /run/from"))) // 10**8 / 10, "s")
++    why = "" if code == "0" else refusal()
++    left = f"{room(X)} [{chunks(X)}]"
++    again = ""
++    if code != "0":
++        again = "again " + str(sh(f"btrfs balance start -dusage=0 -musage=0 {X}; btrfs replace start -f -B -r 2 /dev/mapper/ld {X}")[0])
++    same = m.succeed(f"sha256sum {M}/r3").split()[0] == digest
++    print(f"@@ shrink {shrink} written {written} | replace {code} {again} | left {left} | data {'whole' if same else 'LOST'} {why}")
++    m.succeed(f"umount {X} {M}")
++    put_back()
++
++
++
++make()
++r3("oflag=direct")
++for limit in (0, 16 << 20, 1 << 20):
++    pull()
++    m.succeed(f"for f in /sys/fs/btrfs/*/devinfo/*/scrub_speed_max; do echo {limit} > $f; done")
++    m.succeed("date +%s%N >/run/from")
++    code = sh(f"timeout 25 btrfs replace start -f -B -r 2 /dev/mapper/ld {M}")[0]
++    print(f"@@ by hand: limit {limit >> 20} MiB/s | replace {code} after {(int(m.succeed('date +%s%N')) - int(m.succeed('cat /run/from'))) // 10**8 / 10} s | {sh(f'btrfs replace status -1 {M}')[1][:40]}")
++    m.succeed(f"umount {M}")
++    put_back()
++    make()
++    r3("oflag=direct")
++m.succeed(f"umount {M}")
++start = time.monotonic()
++while time.monotonic() - start < 70:
++    tight(0, 2)
+diff --git a/many.py b/many.py
+new file mode 100644
+index 0000000..f984ff2
+--- /dev/null
++++ b/many.py
+@@ -0,0 +1,82 @@
++# Chunks of 1 GiB, as on a large disk; the room of each disk is set by a resize.
++setup()
++
++
++def size_of(device):
++    return int(sh(f"btrfs device usage -b {M} | sed -n '/, ID: {device}$/,/Unallocated/s/.*Device size: *//p'")[1])
++
++
++def leave(target):
++    for device in (1, 2):
++        now = int(sh(f"btrfs device usage -b {M} | sed -n '/, ID: {device}$/,/Unallocated/s/.*Unallocated: *//p'")[1]) >> 20
++        m.succeed(f"btrfs filesystem resize {device}:-{now - target}M {M} >/dev/null")
++    m.succeed("sync")
++
++
++def sums():
++    return m.succeed(f"cd {M} && sha256sum $(ls | sort) | sha256sum").split()[0]
++
++
++def go():
++    m.execute(f"set +e; btrfs balance start -dusage=0 -musage=0 {X} >/dev/null 2>&1; btrfs device usage -b {X} | sed -n 's/.*Unallocated: *//p' | xargs >/run/room; timeout 60 btrfs replace start -f -B -r 2 /dev/mapper/ld {X} >/run/said 2>&1; echo $? >/run/code")
++    room0 = "/".join(str(int(x) >> 20) for x in m.succeed("cat /run/room").split())
++    return f"{m.succeed('cat /run/code').strip()} at {room0}"
++
++
++def down():
++    pull()
++    m.succeed(f"mount -o degraded,subvolid=5,nosuid,nodev,noexec /dev/mapper/lb {X}")
++
++
++def end():
++    m.succeed(f"umount {X} {M}")
++    put_back()
++
++
++
++
++
++
++
++def order(path):
++    kinds = sh(f"btrfs inspect-internal list-chunks --raw {path}")[1].splitlines()
++    return "".join(f.split()[2][0] for f in kinds if len(f.split()) > 5 and f.split()[0] == "2")
++
++
++def program():
++    """The steps of monad-disks with one writable disk (ADR 0072)."""
++    m.succeed(f"btrfs balance start -dusage=0 -musage=0 {X} >/dev/null")
++    was = order(X)
++    if "D" in was and was.find("S") > was.find("D"):
++        code, out = sh(f"btrfs balance start --force -s {X}")
++        if code:
++            return f"the SYSTEM move failed: {out[-60:]}"
++    code, out = sh(f"timeout 60 btrfs replace start -f -B -r 2 /dev/mapper/ld {X}")
++    return f"{'OK' if code == 0 else 'refused: ' + out[-24:]}"
++
++
++def many(target, data):
++    """METADATA last on the dead disk, several data chunks before it; then the text, to the letter."""
++    make()
++    m.succeed(f"dd if=/dev/urandom of={M}/kept bs=1M count={data} oflag=direct status=none", "sync")
++    m.succeed(f"btrfs balance start --force -s {M} >/dev/null", f"btrfs balance start -mlimit=1 {M} >/dev/null", "sync")
++    leave(target)
++    digest = m.succeed(f"sha256sum < {M}/kept")
++    m.succeed(f"umount {M}")
++    pull()
++    m.succeed("cryptsetup close lc", "udevadm settle", f"mount -o degraded,subvolid=5 /dev/mapper/lb {X}")
++    for turn in range(4):
++        state = f"order {order(X)} room {room(X)}"
++        said = program()
++        print(f"@@ many {target} data {data} start {turn + 1}: {state} | {said} | after it room {room(X)} [{chunks(X)}]", flush=True)
++        if said == "OK":
++            break
++        for step in range(3):
++            code = sh(f"btrfs balance start -dusage=90 {X}")[0]
++            print(f"@@   balance {step + 1}: exit {code}, room {room(X)}, order {order(X)} [{chunks(X)}]", flush=True)
++            if min(int(r) for r in room(X).split("/")) >= 2048:
++                break
++    print("@@   data", "whole" if m.succeed(f"sha256sum < {X}/@large/kept") == digest else "LOST")
++
++
++many(2100, 4200)
+diff --git a/meta.py b/meta.py
+new file mode 100644
+index 0000000..187a810
+--- /dev/null
++++ b/meta.py
+@@ -0,0 +1,29 @@
++# The second red: is a second METADATA chunk born when a write meets the copy?
++setup()
++
++
++def born(pause):
++    m.succeed(
++        "mkfs.btrfs -f --csum xxhash -L fast -d raid1 -m raid1 /dev/mapper/lb /dev/mapper/lc >/dev/null",
++        "udevadm settle", f"mount -o noatime,commit=600 /dev/mapper/lb {M}",
++    )
++    r3("oflag=direct", 1024)
++    m.succeed(f"for i in 1 2 3; do btrfs scrub start -B {M} >/dev/null; done")
++    pull()
++    m.execute(f"set +e; i=0; while dd if=/dev/urandom of={M}/full$i bs=1M count=32 oflag=direct status=none 2>/dev/null; do i=$((i + 1)); done; sync; rm $(ls -v {M}/full* | sed 1,2d); btrfs filesystem sync {M}")
++    before = f"{room(M)} [{chunks(M)}]"
++    m.succeed(f"rm -f /run/stop; (while [ ! -e /run/stop ]; do echo >> {M}/steady && sync {M}/steady; {pause}; done) >/dev/null 2>&1 &")
++    m.succeed(f"mount -o degraded,subvolid=5,nosuid,nodev,noexec /dev/mapper/lb {X}")
++    m.execute(f"set +e; btrfs balance start -dusage=0 -musage=0 {X} >/dev/null 2>&1; timeout 40 btrfs replace start -f -B -r 2 /dev/mapper/ld {X} >/run/said 2>&1; echo $? >/run/code; btrfs balance start -dusage=0 -musage=0 {X} >/dev/null 2>&1")
++    code = m.succeed("cat /run/code").strip()
++    after = f"{room(X)} [{chunks(X)}]"
++    m.succeed("touch /run/stop; sleep 0.3")
++    print(f"@@ pause '{pause}' before {before} | replace {code} | after {after} | metadata chunks {after.count('M')}")
++    m.succeed(f"umount {X} {M}")
++    put_back()
++
++
++start = time.monotonic()
++while time.monotonic() - start < 100:
++    born("sleep 0.1")
++    born(":")
+diff --git a/pair.py b/pair.py
+new file mode 100644
+index 0000000..5f4c9f7
+--- /dev/null
++++ b/pair.py
+@@ -0,0 +1,37 @@
++# The same steps on two states made on purpose: the room the direct write leaves, and
++# the one that a third data chunk leaves. The limit of the last scrub is read.
++setup()
++
++
++def limits():
++    return sh("cat /sys/fs/btrfs/*/devinfo/*/scrub_speed_max | tr '\\n' ' '")[1]
++
++
++def pair(pad):
++    make()
++    r3("oflag=direct")
++    if pad:
++        m.succeed(f"fallocate -l {pad}M {M}/pad", "sync")
++    written = f"{room(M)} [{chunks(M)}]"
++    digest = m.succeed(f"sha256sum {M}/r3").split()[0]
++    pull()
++    m.execute(f"""set +e; (
++      btrfs scrub start --limit 1M {M}; sleep 2
++      btrfs scrub cancel {M}; while pgrep -x btrfs >/dev/null; do sleep 0.05; done
++      btrfs scrub start --limit 16M {M}; sleep 0.5
++      btrfs scrub cancel {M}; while pgrep -x btrfs >/dev/null; do sleep 0.05; done
++      mount -o degraded,subvolid=5,nosuid,nodev,noexec /dev/mapper/lb {X}
++      btrfs balance start -dusage=0 -musage=0 {X}) >/dev/null 2>&1; cat /sys/fs/btrfs/*/devinfo/*/scrub_speed_max >/run/limits
++      timeout 30 btrfs replace start -f -B -r 2 /dev/mapper/ld {X} >/run/said 2>&1; echo $? >/run/code""")
++    code = m.succeed("cat /run/code").strip()
++    same = m.succeed(f"sha256sum {M}/r3").split()[0] == digest
++    left = m.succeed("tr '\\n' ' ' </run/limits")
++    print(f"@@ pad {pad} written {written} | limits {left}| replace {code} {'no space' if 'No space' in m.succeed('cat /run/said') else ''} | data {'whole' if same else 'LOST'}")
++    m.succeed(f"umount {X} {M}")
++    put_back()
++
++
++start = time.monotonic()
++while time.monotonic() - start < 60:
++    pair(0)
++    pair(620)
+diff --git a/real-full2.py b/real-full2.py
+new file mode 100644
+index 0000000..e642877
+--- /dev/null
++++ b/real-full2.py
+@@ -0,0 +1,73 @@
++# Chunks of 1 GiB, as on a large disk; the room of each disk is set by a resize.
++setup()
++
++
++def size_of(device):
++    return int(sh(f"btrfs device usage -b {M} | sed -n '/, ID: {device}$/,/Unallocated/s/.*Device size: *//p'")[1])
++
++
++def leave(target):
++    for device in (1, 2):
++        now = int(sh(f"btrfs device usage -b {M} | sed -n '/, ID: {device}$/,/Unallocated/s/.*Unallocated: *//p'")[1]) >> 20
++        m.succeed(f"btrfs filesystem resize {device}:-{now - target}M {M} >/dev/null")
++    m.succeed("sync")
++
++
++def sums():
++    return m.succeed(f"cd {M} && sha256sum $(ls | sort) | sha256sum").split()[0]
++
++
++def go():
++    m.execute(f"set +e; btrfs balance start -dusage=0 -musage=0 {X} >/dev/null 2>&1; btrfs device usage -b {X} | sed -n 's/.*Unallocated: *//p' | xargs >/run/room; timeout 60 btrfs replace start -f -B -r 2 /dev/mapper/ld {X} >/run/said 2>&1; echo $? >/run/code")
++    room0 = "/".join(str(int(x) >> 20) for x in m.succeed("cat /run/room").split())
++    return f"{m.succeed('cat /run/code').strip()} at {room0}"
++
++
++def down():
++    pull()
++    m.succeed(f"mount -o degraded,subvolid=5,nosuid,nodev,noexec /dev/mapper/lb {X}")
++
++
++def end():
++    m.succeed(f"umount {X} {M}")
++    put_back()
++
++
++
++
++
++def case(target, dropped, steps):
++    """A btrfs with every data chunk full, then `target` MiB unallocated on each disk."""
++    make()
++    m.succeed(f"dd if=/dev/urandom of={M}/kept bs=1M count=300 status=none", "sync")
++    for device, size in ((1, 5600), (2, 5600)):
++        m.succeed(f"btrfs filesystem resize {device}:{size}M {M} >/dev/null")
++    m.execute(f"set +e; i=0; while fallocate -l 64M {M}/f$i 2>/dev/null; do i=$((i + 1)); done; sync")
++    if dropped:
++        m.succeed(f"rm $(ls -v {M}/f* | awk 'NR % {dropped} == 0'); sync")
++    now = [int(x) >> 20 for x in sh(f"btrfs device usage -b {M} | sed -n 's/.*Unallocated: *//p'")[1].split()]
++    for device in (1, 2):
++        m.succeed(f"btrfs filesystem resize {device}:+{target - now[device - 1]}M {M} >/dev/null")
++    digest = m.succeed(f"cat {M}/kept | sha256sum")
++    down()
++    state = f"{room(X)} [{chunks(X)}] used {sh(f'df --output=pcent {X} | tail -1')[1].strip()}"
++    told = [go()]
++    for name, step in steps:
++        if told[-1].startswith("0"):
++            break
++        code, out = sh(step)
++        told.append(f"{name}: exit {code}, room {room(X)}, then")
++        told.append(go())
++    ro = sh(f"touch {X}/@large/alive; echo $?")[1]
++    same = m.succeed(f"cat {M}/kept | sha256sum") == digest
++    print(f"@@ {target}, 1 file of {dropped or 'none'} gone: {state} | replace {' | '.join(told)} | data {'whole' if same else 'LOST'}, writable {ro == '0'}")
++    end()
++
++
++BALANCE = f"btrfs balance start -dusage=90 {X}"
++AWAY = f"rm $(ls -v {X}/@large/f* | head -n 24) && sync"
++REMEDY = (("the balance alone", BALANCE), ("1.5 GiB moved away and the balance", f"{AWAY} && {BALANCE}"))
++case(1100, 0, REMEDY)
++case(900, 0, REMEDY)
++case(200, 0, REMEDY)
++case(200, 3, REMEDY)
+diff --git a/real-room.py b/real-room.py
+new file mode 100644
+index 0000000..aafc3e5
+--- /dev/null
++++ b/real-room.py
+@@ -0,0 +1,52 @@
++# Chunks of 1 GiB, as on a large disk; the room of each disk is set by a resize.
++setup()
++
++
++def size_of(device):
++    return int(sh(f"btrfs device usage -b {M} | sed -n '/, ID: {device}$/,/Unallocated/s/.*Device size: *//p'")[1])
++
++
++def leave(target):
++    for device in (1, 2):
++        now = int(sh(f"btrfs device usage -b {M} | sed -n '/, ID: {device}$/,/Unallocated/s/.*Unallocated: *//p'")[1]) >> 20
++        m.succeed(f"btrfs filesystem resize {device}:-{now - target}M {M} >/dev/null")
++    m.succeed("sync")
++
++
++def sums():
++    return m.succeed(f"cd {M} && sha256sum $(ls | sort) | sha256sum").split()[0]
++
++
++def go():
++    m.execute(f"set +e; btrfs balance start -dusage=0 -musage=0 {X} >/dev/null 2>&1; timeout 60 btrfs replace start -f -B -r 2 /dev/mapper/ld {X} >/run/said 2>&1; echo $? >/run/code")
++    return m.succeed("cat /run/code").strip()
++
++
++def down():
++    pull()
++    m.succeed(f"mount -o degraded,subvolid=5,nosuid,nodev,noexec /dev/mapper/lb {X}")
++
++
++def end():
++    m.succeed(f"umount {X} {M}")
++    put_back()
++
++
++# The write is cached, as a user's, and the disk goes away under it.
++make()
++for target in (None, 2100, 1500, 1100, 1000, 700):
++    if target is not None:
++        make()
++    m.succeed(f"dd if=/dev/urandom of={M}/kept bs=1M count=300 status=none", "sync")
++    if target is not None:
++        leave(target)
++    m.succeed(f"(dd if=/dev/urandom of={M}/busy bs=1M count=200 status=none; sync; touch /run/end) >/dev/null 2>&1 &")
++    time.sleep(0.4)
++    before = room(M)
++    down()
++    m.wait_until_succeeds("test -e /run/end")
++    m.succeed("rm /run/end")
++    digest, state = sums(), f"{room(X)} [{chunks(X)}]"
++    code = go()
++    print(f"@@ target {target} at the pull {before} | before the replace {state} | replace {code} | data {'whole' if sums() == digest else 'LOST'} | after {room(X)} {m.succeed('cat /run/said').strip()[-60:]}")
++    end()
+diff --git a/run.sh b/run.sh
+new file mode 100644
+index 0000000..42aaaa2
+--- /dev/null
++++ b/run.sh
+@@ -0,0 +1,16 @@
++#!/usr/bin/env bash
++# run.sh <nixpkgs revision> <script> [more arguments of test.nix]: one trial, results in the
++# lines with "@@". 6.18.68 is 23bf3288d87fd6d46b0f2ef6e7050b770839f5d6, 6.18.71 is
++# cdaea047fcab9e534ffff5011e32872ec500665d. Sizes: none for disks-scrubbed;
++# "sizeB = 2558; sizeC = 2558;" for disks-server (settle, meta, last, slow-scrub); "sizeB =
++# 7184; sizeC = 7184;" for chunks of 1 GiB (real-*, last), 8900 for many; "bps = 80000000;"
++# for a slow disk.
++set -euo pipefail
++here=$(cd "$(dirname "$0")" && pwd)
++state=$(mktemp -d)
++trap 'rm -r "$state"' EXIT
++cat "$here/lib.py" "$here/$2" > "$state/full.py"
++nix --extra-experimental-features 'nix-command flakes' build --impure -o "$state/driver" \
++  --expr "import $here/test.nix { rev = \"$1\"; script = $state/full.py; ${3:-} }"
++TMPDIR=$state XDG_RUNTIME_DIR=$state timeout 180 "$state/driver/bin/nixos-test-driver" \
++  -o "$state" 2>&1 | grep -a '@@'
+diff --git a/settle.py b/settle.py
+new file mode 100644
+index 0000000..0a1ee95
+--- /dev/null
++++ b/settle.py
+@@ -0,0 +1,39 @@
++# The second red: is a second METADATA chunk born when a write meets the copy?
++setup()
++
++
++def born(pause):
++    m.succeed(
++        "mkfs.btrfs -f --csum xxhash -L fast -d raid1 -m raid1 /dev/mapper/lb /dev/mapper/lc >/dev/null",
++        "udevadm settle", f"mount -o noatime,commit=600 /dev/mapper/lb {M}",
++    )
++    r3("oflag=direct", 1024)
++    m.succeed(f"for i in 1 2 3; do btrfs scrub start -B {M} >/dev/null; done")
++    pull()
++    m.execute(f"set +e; i=0; while dd if=/dev/urandom of={M}/full$i bs=1M count=32 oflag=direct status=none 2>/dev/null; do i=$((i + 1)); done; sync; rm $(ls -v {M}/full* | sed 1,2d); btrfs filesystem sync {M}")
++    before = f"{room(M)} [{chunks(M)}]"
++    m.succeed(f"rm -f /run/stop; (while [ ! -e /run/stop ]; do echo >> {M}/steady && sync {M}/steady; {pause}; done) >/dev/null 2>&1 &")
++    m.succeed(f"mount -o degraded,subvolid=5,nosuid,nodev,noexec /dev/mapper/lb {X}")
++    m.execute(f"set +e; btrfs balance start -dusage=0 -musage=0 {X} >/dev/null 2>&1; timeout 40 btrfs replace start -f -B -r 2 /dev/mapper/ld {X} >/run/said 2>&1; echo $? >/run/code; btrfs balance start -dusage=0 -musage=0 {X} >/dev/null 2>&1")
++    code = m.succeed("cat /run/code").strip()
++    after = f"{room(X)} [{chunks(X)}]"
++    m.succeed("touch /run/stop; sleep 0.3")
++    print(f"@@ pause '{pause}' before {before} | replace {code} | after {after} | metadata chunks {after.count('M')}")
++    if after.count("M") > 1 or not pause.startswith("sleep"):
++        digest = m.succeed(f"sha256sum {M}/r3")
++        m.succeed(f"btrfs balance start --force -s {X} >/dev/null")
++        today = chunks(X)
++        steps = 0
++        while chunks(X).count("M") > 1:
++            m.succeed(f"btrfs balance start -mlimit=1 {X} >/dev/null")
++            steps += 1
++        m.succeed(f"btrfs balance start --force -s {X} >/dev/null")
++        same = m.succeed(f"sha256sum {M}/r3") == digest
++        print(f"@@ today's step gives [{today}] | with {steps} metadata balances first [{chunks(X)}] room {room(X)} | data {'whole' if same else 'LOST'}")
++    m.succeed(f"umount {X} {M}")
++    put_back()
++
++
++start = time.monotonic()
++while time.monotonic() - start < 70:
++    born(':')
+diff --git a/slow-scrub.py b/slow-scrub.py
+new file mode 100644
+index 0000000..f512c97
+--- /dev/null
++++ b/slow-scrub.py
+@@ -0,0 +1,40 @@
++# Is a second METADATA chunk born each time when a write meets a slow scrub?
++setup()
++
++
++def build():
++    """A slow scrub holds METADATA read-only: a write there must open a second chunk."""
++    two = f"[ $(btrfs inspect-internal list-chunks --raw {X} | grep -c '^ *1 .*Metadata') -ge 2 ]"
++    out = m.succeed(
++        "set +e; sync; btrfs scrub start --limit 1M " + X + " >/dev/null; n=0;"
++        f" until {two} || [ $n -ge 200 ]; do n=$((n + 1)); echo >> {M}/one; sync {M}/one; done;"
++        f" btrfs scrub cancel {X} >/dev/null 2>&1; while pgrep -x btrfs >/dev/null; do sleep 0.1; done;"
++        " echo writes $n limits $(cat /sys/fs/btrfs/*/devinfo/*/scrub_speed_max)"
++    )
++    print("@@ build:", out.strip())
++
++
++start = time.monotonic()
++for turn in range(9):
++    if time.monotonic() - start > 95:
++        break
++    make()
++    m.succeed(f"dd if=/dev/urandom of={M}/r3 bs=1M count=1024 oflag=direct status=none", "sync")
++    digest = m.succeed(f"sha256sum {M}/r3")
++    m.succeed(f"mount -o subvolid=5 /dev/mapper/lb {X}")
++    m.succeed(f"btrfs balance start --force -s {X} >/dev/null")
++    before = chunks(X)
++    build()
++    built = chunks(X)
++    time.sleep(1)
++    later = chunks(X)
++    m.succeed(f"btrfs balance start --force -s {X} >/dev/null")
++    today = chunks(X)
++    steps = 0
++    while chunks(X).count("M") > 1:
++        m.succeed(f"btrfs balance start -mlimit=1 {X} >/dev/null")
++        steps += 1
++    m.succeed(f"btrfs balance start --force -s {X} >/dev/null")
++    same = m.succeed(f"sha256sum {M}/r3") == digest
++    print(f"@@ turn {turn}: [{before}] built [{built}] 2 s later [{later}] | without action 2 [{today}] | with {steps} [{chunks(X)}] room {room(X)} | data {'whole' if same else 'LOST'}", flush=True)
++    m.succeed(f"umount {X} {M}")
+diff --git a/spread.py b/spread.py
+new file mode 100644
+index 0000000..50b536a
+--- /dev/null
++++ b/spread.py
+@@ -0,0 +1,12 @@
++setup()
++import collections  # noqa
++
++seen = collections.Counter()
++start = time.monotonic()
++while time.monotonic() - start < 75:
++    make()
++    r3("")
++    seen[f"{room(M)} [{chunks(M)}]"] += 1
++    m.succeed(f"umount {M}")
++for state, times in seen.most_common():
++    print(f"@@ {times} x {state}")
+diff --git a/test.nix b/test.nix
+new file mode 100644
+index 0000000..0bacbeb
+--- /dev/null
++++ b/test.nix
+@@ -0,0 +1,23 @@
++{ rev, script, sizeB ? 2126, sizeC ? 2046, bps ? 0 }:
++let
++  nixpkgs = builtins.getFlake "github:NixOS/nixpkgs/${rev}";
++  pkgs = import nixpkgs { system = "x86_64-linux"; };
++in
++(pkgs.testers.runNixOSTest {
++  name = "room";
++  globalTimeout = 170;
++  skipLint = true;
++  skipTypeCheck = true;
++  nodes.m = { pkgs, ... }: {
++    documentation.enable = false;
++    boot.supportedFilesystems = [ "btrfs" ];
++    environment.systemPackages = [ pkgs.cryptsetup pkgs.btrfs-progs ];
++    virtualisation = {
++      emptyDiskImages = map (d: { size = d.s; driveConfig = { deviceExtraOpts = { serial = d.n; id = d.n; }; driveExtraOpts = nixpkgs.lib.optionalAttrs (bps > 0) { "throttling.bps-write" = toString bps; }; }; }) [ { n = "b"; s = sizeB; } { n = "c"; s = sizeC; } { n = "d"; s = sizeC; } ];
++      graphics = false;
++      restrictNetwork = true;
++      vlans = [ ];
++    };
++  };
++  testScript = builtins.readFile script;
++}).driver

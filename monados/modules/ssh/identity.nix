@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.monad.ssh;
 in
@@ -26,7 +31,7 @@ in
     };
 
     system.preSwitchChecks.ssh = import ./key.nix {
-      inherit lib;
+      inherit lib pkgs;
       file = cfg.hostKey;
       openssh = config.services.openssh.package;
     };

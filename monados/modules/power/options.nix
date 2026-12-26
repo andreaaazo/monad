@@ -9,5 +9,6 @@
       type = lib.types.bool;
       description = "Whether the machine has a battery. With one the profile follows the charger. Without one it is always `performance`, and the SATA links stay at full power.";
     };
+    server.enable = lib.mkEnableOption "the processor of a server, left to the kernel: at rest nothing holds its speed up, and under load nothing caps it. Not with `enable`";
   };
 }

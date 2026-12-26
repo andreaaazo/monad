@@ -78,14 +78,17 @@ composition root; with them, how every Nix that does work is the pinned one.
   `git+file://<root>?dir=monados`: a file never added is an error on the PC too, with
   its name. `flake:check` and `test:unit` add `shallow=1`, as CI fetches the last commit
   only. The ISO needs it too: it holds the whole repo (`claude_docs/code/installer.md`).
-- `flake:check` also runs with `--store 'dummy://?read-only=false'`, an empty store in
-  memory, so nothing an older evaluation left in the store of the PC helps it.
-- `docs`, `run`, `test:slice`, `test:host` and the benchmarks read `path:`, and `test:slice
-  --since` the other commit through `git+file:`, with `shallow=1`. For `run` it
-  is the point: through `path:` the flake has no commit, so
-  `system.configurationRevision` is `null` and the VM is not installed again at every
-  commit (`claude_docs/code/flake-modules.md`, `claude_docs/code/core.md`).
+- `flake:check` runs with `--store 'dummy://?read-only=false'`, an empty store in memory:
+  nothing in the PC's store helps it.
+- `nix flake check` reads only the names of `legacyPackages`: `nix-eval-jobs` evaluates it,
+  in processes with a limit (ADR 0148).
+- `docs`, `run`, `test:slice`, `test:host`, `test:changed` and the benchmarks read `path:`.
+  For `run` and `test:changed` it is the point: through `path:` the flake has no commit, so
+  `system.configurationRevision` is `null`, and no commit alone installs the VM again or
+  calls a host changed (`claude_docs/code/flake-modules.md`, `claude_docs/code/core.md`).
 
 ## Open points
 
-- None.
+- The flake takes the whole monorepo, 243 MB, 217 of them `armorer/.ai-docs`: an evaluation
+  of an unsaved tree copies it, the ISO carries it. `export-ignore` in `.gitattributes` with
+  `exportIgnore=1` in the address leaves 19 (trial, nix 2.34.3): a design first.

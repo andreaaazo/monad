@@ -2,14 +2,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ buildGoModule, lib }:
+{
+  buildGoModule,
+  command ? "installer",
+  lib,
+}:
 buildGoModule {
-  pname = "installer";
+  pname = command;
   version = "1";
   src = lib.fileset.toSource {
     root = ./.;
     fileset = lib.fileset.unions [
-      ./cmd
+      (./cmd + "/${command}")
       ./go.mod
       ./internal
     ];
@@ -20,5 +24,5 @@ buildGoModule {
     "-s"
     "-w"
   ];
-  meta.mainProgram = "installer";
+  meta.mainProgram = command;
 }

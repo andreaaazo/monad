@@ -1,0 +1,135 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:dogsled,godoclint,gosec,maintidx // Names and fixtures are the specification.
+package running
+
+import (
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"syscall"
+	"testing"
+	"time"
+	"unsafe"
+)
+
+const (
+	lock   = "guard"
+	place  = "run/monad-boot"
+	second = "/nix/store/b"
+)
+
+func TestTheGuardIsSeenAsLongAsItLives(t *testing.T) {
+	t.Parallel()
+
+	root, before := t.TempDir(), Now()
+	alone(t, root)
+
+	guard, err := Hold(root)
+
+	err = errors.Join(err, guard.See("/nix/store/a"), guard.See(second), guard.See(second))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	version, since, err := Watched(root)
+	if version != second || since <= before || since >= Now() || err != nil {
+		t.Errorf("while the guard lives: %s since %s, %v", version, since, err)
+	}
+
+	err = guard.See(second)
+
+	_, again, againErr := Watched(root)
+	if again != since || errors.Join(err, againErr) != nil {
+		t.Errorf("seen again, it runs since %s, not %s: %v, %v", again, since, err, againErr)
+	}
+
+	_, err = Hold(root)
+	if !errors.Is(err, syscall.EWOULDBLOCK) {
+		t.Errorf("a second guard: %v", err)
+	}
+
+	other, err := os.Open(filepath.Join(root, place, lock))
+
+	err = errors.Join(err, guard.file.Close(), syscall.Flock(int(other.Fd()), syscall.LOCK_SH))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	alone(t, root)
+}
+
+func TestOnlyRootTouchesWhatTheGuardHolds(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+
+	_, err := Hold(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for file, want := range map[string]fs.FileMode{".": 0o700 | fs.ModeDir, lock: 0o600} {
+		found, statErr := os.Stat(filepath.Join(root, place, file))
+		if statErr != nil || found.Mode() != want {
+			t.Errorf("%s: %v, %v", file, found.Mode(), statErr)
+		}
+	}
+}
+
+func TestTheVersionsADiskTookAreKept(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+
+	got, err := Kept(root)
+	if got != nil || err != nil {
+		t.Errorf("before any switch: %q, %v", got, err)
+	}
+
+	err = errors.Join(os.MkdirAll(filepath.Join(root, place), private),
+		os.WriteFile(filepath.Join(root, place, "kept"), []byte("a\nb\n"), secret))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, err = Kept(root)
+	if !slices.Equal(got, []string{"a", "b"}) || err != nil {
+		t.Errorf("after two switches: %q, %v", got, err)
+	}
+}
+
+func TestTheTimeIsThatOfLogind(t *testing.T) {
+	t.Parallel()
+
+	before, now, after := clock(t), Now(), clock(t)
+	if now < before || now > after {
+		t.Errorf("it is %s, not from %s to %s", now, before, after)
+	}
+}
+
+func clock(t *testing.T) time.Duration {
+	t.Helper()
+
+	var read syscall.Timespec
+
+	_, _, err := syscall.Syscall(syscall.SYS_CLOCK_GETTIME, 1, uintptr(unsafe.Pointer(&read)), 0)
+	if err != 0 {
+		t.Fatal(err)
+	}
+
+	return time.Duration(read.Nano())
+}
+
+func alone(t *testing.T, root string) {
+	t.Helper()
+
+	version, since, err := Watched(root)
+	if version != "" || since != 0 || !errors.Is(err, ErrAlone) {
+		t.Errorf("with no guard it told %q since %s, %v", version, since, err)
+	}
+}

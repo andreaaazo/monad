@@ -3,29 +3,231 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloudHost,
+  evaluate,
+  keyed,
   lib,
   machine,
+  serverHost,
   workstation,
   ...
 }:
 let
-  script =
+  twoDisks = workstation {
+    disks.bulk = {
+      device = "/dev/disk/by-id/ata-example";
+      holds = [ "data" ];
+      type = "hdd";
+    };
+  };
+
+  script = (machine { host = twoDisks; }).config.system.build.vm.text;
+
+  imageOf =
+    host:
+    let
+      inherit (host.config.system.build.vm) guest;
+      inherit (guest._module.args.diskoLib) testLib;
+      inherit (testLib.prepareDiskoConfig guest.config testLib.devices) disko;
+    in
+    (guest.extendModules {
+      modules = [ { disko.devices = lib.mkForce disko.devices; } ];
+    }).config;
+
+  server = serverHost {
+    disks = (serverHost { }).role.server.disks // {
+      disks =
+        map
+          (name: {
+            device = "/dev/disk/by-id/${name}";
+            set = "fast";
+            type = "nvme";
+          })
+          [
+            "nvme-c"
+            "nvme-a"
+            "nvme-b"
+          ];
+    };
+  };
+
+  onHosts =
+    see:
+    map
+      (
+        host:
+        let
+          built = machine { inherit host; };
+        in
+        see {
+          image = imageOf built;
+          real = built.config;
+        }
+      )
+      [
+        twoDisks
+        server
+        (cloudHost { })
+      ];
+
+  quick = {
+    host = serverHost { };
+    person = keyed;
+    settings.disko.devices.mdadm.system.content =
+      import ../modules/disks/vm-test/quick-keys.nix;
+  };
+
+  rulesOf = config: lib.splitString "\n" config.services.udev.extraRules;
+
+  rulesFor = letter: serial: link: [
+    "KERNEL==\"vd${letter}*\", ENV{ID_SERIAL}==\"\", ENV{ID_SERIAL}=\"${serial}\""
+    "ENV{DEVTYPE}==\"disk\", ENV{ID_SERIAL}==\"${serial}\", SYMLINK+=\"${link}\""
+    "ENV{DEVTYPE}==\"partition\", ENV{ID_SERIAL}==\"${serial}\", SYMLINK+=\"${link}-part%n\""
+  ];
+
+  found =
+    pattern: text:
+    map lib.head (lib.filter lib.isList (builtins.split pattern text));
+
+  namesRead =
+    image:
+    lib.unique (
+      found "(/dev/disk/by-(id|partuuid|path)/[[:alnum:]]([[:alnum:]#+.:=@_-]*[[:alnum:]])?)" image.disko.devices._destroyFormatMount
+    );
+
+  namesGiven =
+    image:
+    map (name: "/dev/${name}") (
+      found "SYMLINK[+]=\"([^\"]+)\"" image.services.udev.extraRules
+    );
+
+  ofItsRule =
+    name:
+    let
+      partition = builtins.match "(.+-part)[0-9]+" name;
+    in
+    if partition == null then name else "${lib.head partition}%n";
+
+  vm =
+    host:
     (machine {
-      host = workstation {
-        disks.bulk = {
-          device = "/dev/disk/by-id/ata-example";
-          holds = [ "data" ];
-          type = "hdd";
-        };
-      };
-    }).config.system.build.vm.text;
+      inherit host;
+      person = keyed;
+    }).config.system.build.vm;
+
+  serverScript = (vm (serverHost { })).text;
+
+  disksOf = (serverHost { }).role.server.disks;
+
+  vmOf =
+    changes:
+    import ./vm-server.nix {
+      inherit (machine { host = serverHost { disks = disksOf // changes; }; }) config;
+      inherit lib;
+      pkgs = { };
+    };
 in
 {
-  testInstallsTheVmOnEveryDisk = {
-    expr = lib.filter (disk: lib.hasInfix "file=${disk}.qcow2" script) [
-      "bulk"
-      "main"
+  testRefusesTheRepositoryOfAPlaceholder = {
+    expr = evaluate {
+      settings.monad.nix.origin = lib.mkForce "example--owner/homelab";
+    };
+    expectedError.msg = "monad.nix.origin is example--owner/homelab, of a placeholder";
+  };
+
+  testLeavesItsRepositoryToAPlaceholder = {
+    expr = evaluate {
+      host = workstation { repository = "example--owner/homelab"; } // {
+        placeholder = true;
+      };
+    };
+    expected = "derivation";
+  };
+
+  testFormatsADiskOnlyWithArgumentsThatKeepItsKeyStrong = {
+    expr =
+      lib.mapAttrs
+        (
+          _: content:
+          (builtins.tryEval
+            (machine {
+              settings.disko.devices.disk.main.content.partitions.system.content =
+                content
+                // {
+                  type = "luks";
+                };
+            }).config.disko.devices._create
+          ).success
+        )
+        {
+          crowded.extraFormatArgs = [ "-qvi 1" ];
+          equals.extraFormatArgs = [ "--iter-time=1" ];
+          grouped.extraFormatArgs = [ "-qi 1" ];
+          hook.postCreateHook = "sed -i s/a/b/ file";
+          joined.extraFormatArgs = [ "-i1" ];
+          label.extraFormatArgs = [ "--label monad" ];
+          long.extraFormatArgs = [ "--iter-time 1" ];
+          pbkdf.extraFormatArgs = [ "--pbkdf pbkdf2" ];
+          rounds.extraFormatArgs = [ "--pbkdf-force-iterations 1000" ];
+        };
+    expected = {
+      crowded = false;
+      equals = false;
+      grouped = false;
+      hook = true;
+      joined = false;
+      label = true;
+      long = false;
+      pbkdf = false;
+      rounds = false;
+    };
+  };
+
+  testBuildsNoMachineWithTheQuickKeysOfTheTests = {
+    expr = (machine quick).config.system.build.toplevel.drvPath;
+    expectedError.msg = "its key is quick to guess";
+  };
+
+  testLeavesAQuickKeyOnlyTheScriptsThatFormatNothing = {
+    expr =
+      let
+        inherit (machine quick) config pkgs;
+      in
+      lib.attrNames (
+        lib.filterAttrs (_: script: (builtins.tryEval script.drvPath).success) (
+          config.disko.devices._scripts { inherit pkgs; }
+        )
+      );
+    expected = [
+      "destroy"
+      "destroyNoDeps"
+      "destroyScript"
+      "destroyScriptNoDeps"
+      "mount"
+      "mountNoDeps"
+      "mountScript"
+      "mountScriptNoDeps"
+      "unmount"
+      "unmountNoDeps"
     ];
+  };
+
+  testReadsTheDisksWithoutTheScriptThatFormatsThem = {
+    expr = lib.attrNames (machine quick).config.disko.devices.mdadm;
+    expected = [ "system" ];
+  };
+
+  testInstallsTheVmOnEveryDiskAndGivesEachItsSerial = {
+    expr =
+      lib.filter
+        (
+          disk:
+          lib.hasInfix "id=${disk},format=qcow2,file=${disk}.qcow2 -device virtio-blk-pci,drive=${disk},serial=${disk} " script
+        )
+        [
+          "bulk"
+          "main"
+        ];
     expected = [
       "bulk"
       "main"
@@ -35,5 +237,213 @@ in
   testGivesThePasswordToEveryAccountOfTheVm = {
     expr = lib.hasInfix " /persist/passwords/alice " script;
     expected = true;
+  };
+
+  testGivesTheCloudAloneTheDiskAndTheDriversOfAProvider = {
+    expr =
+      lib.mapAttrs
+        (_: host: {
+          onScsi = lib.hasInfix "-device scsi-hd,drive=main " (vm host).text;
+          qemuDrivers = lib.elem "virtio_balloon" (vm host)
+          .guest.config.boot.initrd.kernelModules;
+        })
+        {
+          cloud = cloudHost { };
+          server = serverHost { };
+          workstation = workstation { };
+        };
+    expected =
+      let
+        home = {
+          onScsi = false;
+          qemuDrivers = true;
+        };
+      in
+      {
+        cloud = {
+          onScsi = true;
+          qemuDrivers = false;
+        };
+        server = home;
+        workstation = home;
+      };
+  };
+
+  testTriesEachHostWithItsMemoryAndItsLock = {
+    expr =
+      lib.mapAttrs
+        (
+          _: host:
+          let
+            built = machine {
+              inherit host;
+              person = keyed;
+              settings = { pkgs, ... }: { system.build.vm = lib.mkForce pkgs.hello; };
+            };
+            test = import ./vm-test/machines.nix {
+              inherit lib;
+              host = built;
+              hostPkgs = built.pkgs;
+            };
+          in
+          lib.filter (part: lib.hasInfix part test.testScript) [
+            "/hello -m 2048\""
+            "asks=True"
+          ]
+        )
+        {
+          cloud = cloudHost { };
+          server = serverHost { };
+          workstation = workstation { };
+        };
+    expected = {
+      cloud = [
+        "/hello -m 2048\""
+        "asks=True"
+      ];
+      server = [ ];
+      workstation = [ "asks=True" ];
+    };
+  };
+
+  testStartsTheVmOfAServerWithItsStickAndItsKey = {
+    expr = lib.filter (part: lib.hasInfix part serverScript) [
+      "drive=disk-0,serial=disk-0"
+      "drive=disk-1,serial=disk-1"
+      "drive=stick,serial=stick"
+      "--post-format-files \"$state/ssh_host_key\" /persist/keys/ssh_host_ed25519_key"
+      "-f ssh_host_key"
+      "'Password of alice: disko'"
+    ];
+    expected = [
+      "drive=disk-0,serial=disk-0"
+      "drive=disk-1,serial=disk-1"
+      "drive=stick,serial=stick"
+      "--post-format-files \"$state/ssh_host_key\" /persist/keys/ssh_host_ed25519_key"
+      "-f ssh_host_key"
+      "'Password of alice: disko'"
+    ];
+  };
+
+  testGivesTheDisksOfAServerTheirNamesInItsVm = {
+    expr =
+      let
+        inherit (vmOf { }) boot disko;
+      in
+      {
+        initrd = lib.splitString "\n" boot.initrd.services.udev.rules;
+        inherit (disko.devices.disk.stick.content.partitions.key) uuid;
+      };
+    expected = {
+      initrd =
+        rulesFor "a" "disk-0" "disk/by-id/nvme-a"
+        ++ rulesFor "b" "disk-1" "disk/by-id/nvme-b"
+        ++ [ "" ];
+      uuid = disksOf.stick;
+    };
+  };
+
+  testKeepsRoomInTheVmForThePartnerOfAServer = {
+    expr =
+      let
+        vm = vmOf {
+          disks = [
+            {
+              device = "/dev/disk/by-id/nvme-a";
+              set = "fast";
+              type = "nvme";
+            }
+            {
+              device = "/dev/disk/by-id/ata-b";
+              set = "none";
+              type = "hdd";
+            }
+          ];
+          fastStack = "md";
+          partner = "/dev/disk/by-id/ata-b";
+          partnerSize = 100000;
+        };
+        inherit (vm.monad.disks.server.content) partnerSize systemSize;
+        rest =
+          disk:
+          1024 * lib.toInt (lib.removeSuffix "G" vm.disko.devices.disk.${disk}.imageSize)
+          - 4096
+          - systemSize;
+      in
+      {
+        fits = partnerSize < rest "disk-1";
+        holdsTheData = partnerSize >= rest "disk-0";
+      };
+    expected = {
+      fits = true;
+      holdsTheData = true;
+    };
+  };
+
+  testNamesInTheVmEveryDiskItsFormatReads = {
+    expr = onHosts (
+      { image, ... }:
+      let
+        read = namesRead image;
+      in
+      {
+        reads = read != [ ];
+        withoutRule = lib.subtractLists (namesGiven image) (map ofItsRule read);
+      }
+    );
+    expected = [
+      {
+        reads = true;
+        withoutRule = [ ];
+      }
+      {
+        reads = true;
+        withoutRule = [ "/dev/disk/by-partuuid/5d4b1808-be76-774d-88af-03c4c3a41761" ];
+      }
+      {
+        reads = true;
+        withoutRule = [ ];
+      }
+    ];
+  };
+
+  testNamesTheDisksOfTheVmByTheSerialOfItsDrives = {
+    expr = onHosts (
+      { image, real }: {
+        added = lib.subtractLists (rulesOf real) (rulesOf image);
+        drives = lib.mapAttrs (_: disk: disk.device) image.disko.devices.disk;
+        lost = lib.subtractLists (rulesOf image) (rulesOf real);
+      }
+    );
+    expected = [
+      {
+        added =
+          rulesFor "a" "bulk" "disk/by-id/ata-example"
+          ++ rulesFor "b" "main" "disk/by-id/nvme-example";
+        drives = {
+          bulk = "/dev/vda";
+          main = "/dev/vdb";
+        };
+        lost = [ ];
+      }
+      {
+        added =
+          rulesFor "a" "disk-0" "disk/by-id/nvme-c"
+          ++ rulesFor "b" "disk-1" "disk/by-id/nvme-a"
+          ++ rulesFor "c" "disk-2" "disk/by-id/nvme-b";
+        drives = {
+          disk-0 = "/dev/vda";
+          disk-1 = "/dev/vdb";
+          disk-2 = "/dev/vdc";
+          stick = "/dev/vdd";
+        };
+        lost = [ ];
+      }
+      {
+        added = rulesFor "a" "main" "disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
+        drives.main = "/dev/vda";
+        lost = [ ];
+      }
+    ];
   };
 }

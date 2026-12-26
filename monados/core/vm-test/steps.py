@@ -3,15 +3,23 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import datetime as dt
+import os
 import re
+import socket
+import subprocess  # ruff: ignore[S404] # The way in is the SSH of this PC.
 import time
 from contextlib import suppress
+from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable
 
     from test_driver.machine import QemuMachine
+
+    Checks = dict[str, tuple[str, str]]
+    Read = Callable[[str, str], str]
 
 OPTIONS = (
     "-display none"
@@ -23,6 +31,24 @@ ROOT = f"echo {TYPED} | sudo --stdin"
 ANSWER = dt.timedelta(minutes=3)
 ATTEMPT = dt.timedelta(seconds=5)
 ATTEMPTS = 60
+LOCKED = dt.timedelta(seconds=180)
+SILENT = "no answer"
+UNREACHABLE = 255
+
+
+@dataclass(frozen=True)
+class Host:
+    command: str
+    name: str
+    person: str
+    kept: str
+    ports: str
+    starts: str
+    desktop: bool
+    key: str
+    ssh: str
+    memory: int
+    asks: bool
 
 
 def within(seconds: int, condition: str) -> str:
@@ -50,14 +76,46 @@ PROTECTED = {
         ),
         "1",
     ),
-    "open-ports": (
+}
+SERVICES = {
+    "services": (
         (
-            "ports=$(ss --listening --numeric --tcp --udp --no-header)"
-            ' && printf %s "$ports"'
-            r" | grep --invert-match --count --extended-regexp"
-            r" ' (127\.|\[::1\])'"
+            "systemctl is-active chronyd.service nix-daemon.socket sshd.service"
+            " systemd-networkd.service systemd-oomd.service"
+            " systemd-resolved.service fstrim.timer nh-clean.timer"
+            " | sort --unique"
+        ),
+        "active",
+    ),
+}
+LIGHT = {
+    "programs-left-out": (
+        (
+            "all=$(nix-store --query --requisites /run/current-system)"
+            r""" && printf '%s\n' "$all" | grep --count --extended-regexp"""
+            " -- '-(llvm|man-db|mesa|python3)-[0-9]'"
         ),
         "0",
+    ),
+    "smaller-than-1700-mib": (
+        (
+            "nix path-info --closure-size /run/current-system"
+            " | awk '{print ($2 < 1700 * 1048576)}'"
+        ),
+        "1",
+    ),
+}
+DISKS = {
+    "disks": (
+        (
+            f"{ROOT} monad-disks status"
+            " | sed --quiet 's/^[^ :]*: //p' | sort --unique"
+        ),
+        "whole",
+    ),
+    "scrub-of-the-disks": (
+        "systemctl is-active btrfs-scrub@-.timer",
+        "active",
     ),
 }
 KEYMAP = {
@@ -126,6 +184,17 @@ DESKTOP = {
         "0",
     ),
 }
+LOCK = {
+    "wrong-passphrases-for-90-seconds": (
+        (
+            f"{ROOT} journalctl --boot --output short-unix"
+            " --unit systemd-cryptsetup@system.service 2>/dev/null"
+            " | awk '/Passphrase incorrect/ { if (!n++) first = $1; last = $1 }"
+            " END { print (n >= 4 && last - first > 90) }'"
+        ),
+        "1",
+    ),
+}
 DRIVER = {
     "abm-level-of-amdgpu": (
         f"{ROOT} modprobe amdgpu; cat /sys/module/amdgpu/parameters/abmlevel",
@@ -134,25 +203,115 @@ DRIVER = {
 }
 
 
-def read(machine: QemuMachine, name: str, command: str) -> str:
-    answer = rf"{name}=<(.*)>"
-    machine.send_console(f"printf '%s=<%s>\\n' {name} \"$({command})\"\n")
-    try:
-        machine.wait_for_console_text(answer, ANSWER)
-    except AssertionError:
-        return "no answer"
-    return re.findall(answer, machine.get_console_log())[-1]
+def open_ports(ports: str) -> Checks:
+    return {
+        "open-ports": (
+            (
+                "ports=$(ss --listening --numeric --tcp --udp --no-header)"
+                r""" && echo open $(printf '%s\n' "$ports" | awk '{print $5}'"""
+                r""" | grep --invert-match --extended-regexp '^(127\.|\[::1)'"""
+                " | sed 's/.*://' | sort --unique --numeric-sort)"
+            ),
+            f"open {ports}".strip(),
+        ),
+    }
 
 
-def compare(
-    machine: QemuMachine, checks: Mapping[str, tuple[str, str]]
-) -> list[str]:
+def compare(read: Read, checks: Checks) -> list[str]:
     wrong = []
     for name, (command, expected) in checks.items():
-        found = read(machine, name, command)
+        found = read(name, command)
         if found != expected:
             wrong.append(f"{name} is {found}, not {expected}")
     return wrong
+
+
+def on_the_console(machine: QemuMachine) -> Read:
+    def read(name: str, command: str) -> str:
+        answer = rf"{name}=<(.*)>"
+        machine.send_console(f"printf '%s=<%s>\\n' {name} \"$({command})\"\n")
+        try:
+            machine.wait_for_console_text(answer, ANSWER)
+        except AssertionError:
+            return SILENT
+        return re.findall(answer, machine.get_console_log())[-1]
+
+    return read
+
+
+def forward_ssh(machine: QemuMachine) -> str:
+    machine.send_monitor_command("hostfwd_add tcp:127.0.0.1:0-:22")
+    return re.findall(
+        r"HOST_FORWARD\S*\s+\S+\s+127\.0\.0\.1\s+(\d+)",
+        machine.send_monitor_command("info usernet"),
+    )[-1]
+
+
+def over_ssh(port: str, host: Host) -> Read:
+    state = Path(os.environ["XDG_CACHE_HOME"], "monados/vm", host.name)
+    identity = state / "trial_key"
+    identity.write_bytes(Path(host.key).read_bytes())
+    identity.chmod(0o600)
+    known = state / "known_hosts"
+    known.write_text(f"{host.name} {(state / 'ssh_host_key.pub').read_text()}")
+
+    client = (
+        host.ssh,
+        *("-F", "none", "-i", str(identity), "-p", port, "-l", host.person),
+        *("-o", "BatchMode=yes", "-o", f"ConnectTimeout={ATTEMPT.seconds}"),
+        *("-o", f"HostKeyAlias={host.name}", "-o", "IdentitiesOnly=yes"),
+        *("-o", f"UserKnownHostsFile={known}", "127.0.0.1"),
+    )
+
+    def read(_: str, command: str) -> str:
+        try:
+            done = subprocess.run(  # ruff: ignore[S603] # Every word is of this file.
+                (*client, command),
+                capture_output=True,
+                check=False,
+                text=True,
+                timeout=ANSWER.seconds,
+            )
+        except subprocess.TimeoutExpired:
+            return SILENT
+        return SILENT if done.returncode == UNREACHABLE else done.stdout.strip()
+
+    return read
+
+
+def wait_for_a_start(
+    read: Read, before: str, unlock: Callable[[], None]
+) -> str:
+    for _ in range(ATTEMPTS):
+        unlock()
+        found = read("start", "cat /proc/sys/kernel/random/boot_id")
+        if found not in {before, SILENT}:
+            return found
+        time.sleep(1)
+    message = "nobody gets in over SSH"
+    raise AssertionError(message)
+
+
+def answers(port: str) -> bool:
+    address = ("127.0.0.1", int(port))
+    with (
+        suppress(OSError),
+        socket.create_connection(address, ATTEMPT.seconds) as connection,
+    ):
+        return connection.recv(4) == b"SSH-"
+    return False
+
+
+def stay_locked(machine: QemuMachine, port: str) -> None:
+    while answers(port):
+        time.sleep(1)
+    end = time.monotonic() + LOCKED.total_seconds()
+    while time.monotonic() < end:
+        machine.send_chars("wrong\n")
+        if answers(port):
+            message = "SSH answers before the disk is open"
+            raise AssertionError(message)
+        time.sleep(ATTEMPT.seconds)
 
 
 def log_in(machine: QemuMachine, person: str) -> None:
@@ -171,8 +330,8 @@ def log_in(machine: QemuMachine, person: str) -> None:
         time.sleep(3)
 
 
-def open_desktop(machine: QemuMachine, person: str) -> list[str]:
-    wrong = compare(machine, KEYMAP)
+def open_desktop(machine: QemuMachine, read: Read, person: str) -> list[str]:
+    wrong = compare(read, KEYMAP)
     machine.send_console(
         f"{ROOT} sh -c 'loadkeys --console=/dev/tty1 us;"
         " systemctl restart getty@tty1.service'\n"
@@ -181,54 +340,103 @@ def open_desktop(machine: QemuMachine, person: str) -> list[str]:
     for text in (person, TYPED):
         machine.send_chars(f"{text}\n")
         time.sleep(3)
-    wrong += compare(machine, SCREEN)
+    wrong += compare(read, SCREEN)
     machine.send_chars("start-hyprland\n")
-    return wrong + compare(machine, DESKTOP)
+    return wrong + compare(read, DESKTOP)
+
+
+def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
+    if not host.key:
+        return on_the_console(machine), lambda: log_in(machine, host.person)
+
+    port = forward_ssh(machine)
+    read = over_ssh(port, host)
+    started = SILENT
+
+    def unlock() -> None:
+        if host.asks:
+            machine.send_chars(f"{TYPED}\n")
+
+    def get_in() -> None:
+        nonlocal started
+        if host.asks and started != SILENT:
+            stay_locked(machine, port)
+        started = wait_for_a_start(read, started, unlock)
+        if not answers(port):
+            message = "SSH is open, but the probe does not hear it"
+            raise AssertionError(message)
+
+    return read, get_in
 
 
 def main(
     create_machine: Callable[[str], QemuMachine],
-    command: str,
-    host: str,
-    person: str,
-    kept: str,
+    host: Host,
 ) -> None:
     home = {
-        "host-name": ("hostname", host),
-        "owner-of-the-home": ("stat --format '%U %a' ~", f"{person} 700"),
+        "host-name": ("hostname", host.name),
+        "owner-of-the-home": (
+            "stat --format '%U %a' ~",
+            f"{host.person} 700",
+        ),
+        "memory-within-the-stated": (
+            (
+                f"awk '/MemTotal/ {{ print $2 <= {host.memory} * 1024 }}'"
+                " /proc/meminfo"
+            ),
+            "1",
+        ),
     }
     marks = {
         "files-written": (
-            f"touch ~/trial ~/{kept}/trial && {ROOT} touch /trial; echo $?",
+            f"touch ~/trial && {ROOT} touch /trial {host.kept}/trial; echo $?",
             "0",
         ),
     }
+    always = PROTECTED | RUNNING | home | open_ports(host.ports)
+    if host.key:
+        always |= SERVICES | LIGHT
+    if host.starts:
+        always |= DISKS | {
+            "start-partitions-not-mounted": (
+                (
+                    f"for each in {host.starts};"
+                    " do mountpoint --quiet $each || echo $each; done"
+                ),
+                "",
+            ),
+        }
 
-    machine = create_machine(f"{command} {OPTIONS}")
+    machine = create_machine(f"{host.command} {OPTIONS}")
     try:
         machine.start(allow_reboot=True)
-        log_in(machine, person)
-        wrong = compare(machine, PROTECTED | RUNNING | FONTS | home)
-        wrong += open_desktop(machine, person)
-        wrong += [
-            f"with the desktop, {difference}"
-            for difference in compare(
-                machine, {"open-ports": PROTECTED["open-ports"]}
-            )
-        ]
-        wrong += compare(machine, DRIVER | marks)
-        identity = read(machine, "machine-id", "cat /etc/machine-id")
+        read, get_in = enter(machine, host)
+        get_in()
+        wrong = compare(read, always)
+        if host.desktop:
+            wrong += compare(read, FONTS)
+            wrong += open_desktop(machine, read, host.person)
+            wrong += [
+                f"with the desktop, {difference}"
+                for difference in compare(read, open_ports(host.ports))
+            ]
+            wrong += compare(read, DRIVER)
+        wrong += compare(read, marks)
+        identity = read("machine-id", "cat /etc/machine-id")
 
-        machine.send_console(f"{ROOT} systemctl reboot\n")
-        log_in(machine, person)
+        read("reboot", f"{ROOT} systemd-run --on-active=2 systemctl reboot")
+        get_in()
         after = {
             "files-lost": ("ls /trial ~/trial 2>/dev/null | wc --lines", "0"),
-            "files-kept": (f"ls ~/{kept}/trial | wc --lines", "1"),
+            "files-kept": (
+                f"{ROOT} ls {host.kept}/trial | wc --lines",
+                "1",
+            ),
             "machine-id": ("cat /etc/machine-id", identity),
-        }
+        } | (LOCK if host.key and host.asks else {})
         wrong += [
             f"after a reboot, {difference}"
-            for difference in compare(machine, RUNNING | home | after)
+            for difference in compare(read, always | after)
         ]
     finally:
         machine.crash()

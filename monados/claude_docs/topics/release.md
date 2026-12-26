@@ -25,9 +25,9 @@ Three speeds, so each new test has its place (the user decided):
 | monadOS Release | Sunday evening, again Monday morning, and by hand | nothing: it publishes, and `stable` stays where it is |
 
 - One rule says where a test goes: without a virtual machine in CI, with one in monadOS
-  (the user decided). A test of a slice also runs in CI, on the pull request that changes
-  it (`claude_docs/topics/ci/slices.md`). The price: a fault only the others show can enter
-  `main`. Rejected: all on each pull request, or in `task verify`.
+  (the user decided). A slice or a host that changed is also tested in CI, on the pull
+  request and after the merge (`claude_docs/topics/ci/slices.md`). The price: a fault only the
+  others show can enter `main`. Rejected: all on each pull request, or in `task verify`.
 - `stable` is the branch the machines update from: a pointer to the last release, on
   which nobody works. Work goes on a short branch and into `main`.
 - Renovate updates `main` only (`claude_docs/topics/ci/renovate.md`); `stable` takes all
@@ -63,13 +63,13 @@ Three speeds, so each new test has its place (the user decided):
   run (ADR 0073). A fault of these steps holds `stable` back, as one of the measure does.
 - Propose has a branch for each commit, `benchmarks/<name>-<commit>`: on one for each
   benchmark, the next result would replace one still open. One that cannot merge waits for
-  the owner, by `../CONTRIBUTING.md`, "A Result That Cannot Merge".
-- While it waits, the next run is compared without it: it may open one in conflict with it,
-  or none, which the first run after it merges opens.
-- So `../scripts/ci/auto-merge` updates it for 25 minutes; then nobody does. The gate and
-  the next run wait too, even for a red one.
-- Rejected: the next run takes up one left open: 60 lines and a token in each Propose, when
-  this leaves none (replayed).
+  the owner (`../CONTRIBUTING.md`).
+- While it waits, the next run is compared without it: it may open one in conflict, or
+  none, which the first run after it merges opens.
+- So `../scripts/ci/auto-merge` updates it for 25 minutes; the gate and the next run
+  wait too, even for a red one.
+- It closes the result while a pull request of a person is up to date (ADR 0154): the next
+  run opens it again if it still differs. Its line is lost: 8 of the last 11.
 - When `main` moves again before Propose, `history:check` turns the pull request red.
 - `monadOS Gate` is green only when all the others are (the user decided): one name says
   that a commit can be published (`claude_docs/topics/ci.md`, "The gates"). It stops no
@@ -79,10 +79,11 @@ Three speeds, so each new test has its place (the user decided):
   back, security fixes included, until "Re-run failed jobs".
 - A run that started always ends, and of the merges that come meanwhile only the last one
   waits (the user decided): stopping a run at each merge could leave no commit green. A
-  run takes about 46 minutes.
-- VM (hosts) runs `test:host` through `../scripts/ci/raise-open-files 524288`, with
+  run takes 46-85 minutes.
+- VM (hosts) and VM (slices) run through `../scripts/ci/raise-open-files 524288`, with
   `sudo`: `virtiofsd` keeps open every file of the store it has read, more than the 65536
-  of a runner. `test:host` refuses a lower limit.
+  of a runner: 185,000 when `installer-workstation` checks its stick (`find` on what it
+  checks). `test:host` refuses a lower limit.
 
 ## The ISO
 
@@ -102,15 +103,15 @@ Three speeds, so each new test has its place (the user decided):
 - Rejected: the jobs of the release inside monadOS; `release-please` or
   `semantic-release`, for a program others depend on.
 - It runs on Sunday at 20:17 and on Monday at 08:17, Europe/Zurich, and by hand: the
-  schedule of GitHub drops runs. Monday chooses as Sunday does, and does nothing when
-  `stable` is already on the last green commit.
+  schedule of GitHub drops runs. Monday chooses as Sunday does.
 - Choose, only on `main` of `andreaaazo/monad`, runs `scripts/release/choose`: the last
-  commit of `main` green in both CI and monadOS, among their last 50 runs of a push.
+  commit of `main` green in both CI and monadOS, whose `Speed judged` passed (ADR 0153),
+  among their last 50 runs of a push.
 - Only of a push: `--branch main` also takes the pull request of a fork whose branch is
   `main` (trial), and nothing after `choose` would stop its release.
 - A commit that is red, still runs or was not tested does not keep back the one before.
-  When `stable` is already there, Publish is skipped; when no commit is green, Choose
-  fails.
+  When `stable` is already there, Publish is skipped; when no commit is green, or each one
+  after `stable` waits for its speed to be judged, Choose fails: known within a week.
 - monadOS Release Token (`../.github/workflows/monados-release-token.yml`) takes the token
   of `monad-release` after each merge into `main` that changes `monados-release.yml` or
   itself, and publishes nothing: its one step is the one of Publish, but for its `id`.
@@ -210,8 +211,6 @@ Three speeds, so each new test has its place (the user decided):
 
 - 25 minutes suffice while CI takes 8.5 at most (replayed); "still open" in Propose reopens
   this.
-- Not yet seen on GitHub: the split of VM (slices), and its jobs beside the others of a
-  merge, 20 at once, the limit of the Free plan (ADR 0056).
 - `release:publish` with no file ran only against a false GitHub, in its test: the first
   release after this change is its first true run.
 - `monad-release` may still hold Attestations read, which nothing asks any more: the owner

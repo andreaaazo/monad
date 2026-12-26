@@ -14,9 +14,9 @@ The first reference is the existing identity in *Personal Brand → Main* in Fig
 The colours of Armorer, the styles of its text, its distances and edges, the measures of its
 slides, covers and A4 pages, those of a drawn result, and the motion of a change are design
 tokens, in [`tokens/`](tokens/). A style sheet of the colours, the distances, the edges and the
-measures of a drawn result, and a JSON file of the colours, are generated from them. The shape
-of a measured result, which a chart will draw, is in [`results/`](results/). There is no
-published package and no component library yet.
+measures of a drawn result, a JSON file of the colours, and a list of the roles of colour, are
+generated from them. The shape of a measured result, which a chart will draw, is in
+[`results/`](results/). There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -33,6 +33,36 @@ different job.
 
 These are contexts of use. Light and dark are separate appearance choices. The
 default appearance for Product is open.
+
+## Use it
+
+### Choose the view
+
+A view is one choice of theme, context and medium. Every colour, size and distance follows it.
+
+| Choice | What to take |
+| --- | --- |
+| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
+| `context` | Take evidence, unless the work is a product or carries the brand. |
+| `medium` | A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow. |
+
+Brand is dark in both themes.
+
+A slide or a cover drawn in a web page is still a slide or a cover. The style sheet cannot know it:
+it gives the distances and the measures of a window, and to a PDF those of A4. Take their own from
+[`tokens/medium/`](tokens/medium/).
+
+### Open the page of what you make
+
+| You make | Read |
+| --- | --- |
+| a web page, or an interface | [Colours in a web page](#colours-in-a-web-page), [Space and shape in a web page](#space-and-shape-in-a-web-page), and [The measures of a result in a web page](#the-measures-of-a-result-in-a-web-page) when it holds one |
+| a program that reads no CSS | [A program that reads no CSS](docs/program.md) |
+| a slide, a cover, a sheet of A4 | no page yet: [Foundations](#foundations) |
+| any of them, in colour | [Colour](docs/colour.md), and the [list of the roles](tokens/generated/roles.md) |
+
+What one role is for is in that list. What one distance, style or measure is for is in its
+`$description`, in [`tokens/`](tokens/). Nothing checks these rules on your work.
 
 ## Foundations
 
@@ -106,7 +136,7 @@ browser imposes a dark theme. Two attributes change that, on `<html>` or on a se
 | Attribute | Values | Use |
 | --- | --- | --- |
 | `data-theme` | `light`, `dark` | The reader chose a theme. It wins over the preference of the system, and over a dark theme that the browser imposes. |
-| `data-context` | `evidence`, `product`, `brand` | The context of use. Without it, evidence. Brand is dark in both themes. |
+| `data-context` | `evidence`, `product`, `brand` | The context of use. Without it, evidence. |
 
 - Nothing goes inside a Brand section: no theme, and no other context.
 - Choose the theme of a page or of a part with `data-theme`, never with `color-scheme`. In a
@@ -199,8 +229,7 @@ progress {
 - A link takes the colour of the words around it, on a highlight too. Keep its underline:
   nothing else says that it is one.
 - The ring of focus stays the one of the browser, but on `.filled`: there it has the colour of
-  the fill and cannot be seen, so the rule draws one with a gap. Never take a ring away: it
-  shows a reader who uses the keyboard where they are.
+  the fill and cannot be seen, so the rule draws one with a gap.
 - Keep `:root` before `::selection`. Alone, `::selection` paints a section with the colours
   of the page, and in a section of the other theme the selection cannot be seen.
 - A selection cannot be seen over words already in `--color-surface-highlight`, nor on a
@@ -339,8 +368,7 @@ The same file gives the distances, the edges and the place of the text. `space.n
   own. With `--page-margin` inside the margin of the browser, the text has less room than its
   measure.
 - The file does not hold the distances of a slide and of a cover yet: they are in
-  [`tokens/medium/`](tokens/medium/). A slide in a web page takes those of a window, and its PDF
-  those of A4.
+  [`tokens/medium/`](tokens/medium/), as [Choose the view](#choose-the-view) says.
 
 A value of your own goes on the context it is for, inside the query of a wide window:
 
@@ -384,44 +412,8 @@ The same file gives the measures of a chart and of a table of results:
 - A narrow window keeps the values of a wide one. Paper has its own, and the properties take them by
   themselves. No context changes one.
 - A slide and a cover have values of their own, in [`tokens/medium/`](tokens/medium/), and the file
-  does not hold them yet: a slide in a web page takes those of a window, and its PDF those of A4.
+  does not hold them yet: [Choose the view](#choose-the-view).
 - Nothing in Armorer draws a result yet: these are the measures alone.
-
-## Colours outside a web page
-
-[`tokens/generated/armorer.views.json`](tokens/generated/armorer.views.json) gives the same
-roles to a program that reads no CSS. Its `views` are a list. Each view is one choice of theme,
-context and medium, the `input`, and holds every role for it in `tokens`. The error on a dark
-page of a product, in a wide window, is `color.state.error` in the view whose `input` is
-`{"context": "product", "medium": "wide", "theme": "dark"}`, `#EABFB9`.
-
-Find a view by its whole `input`, never by its place in the list. Two views that are equal today
-may differ tomorrow.
-
-| Choice | What to take |
-| --- | --- |
-| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
-| `context` | Take evidence, unless the work is a product or carries the brand. |
-| `medium` | A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow. |
-
-| Member of a colour | What it holds |
-| --- | --- |
-| `components` | The exact colour, in OKLCH: lightness, chroma, and hue in degrees. |
-| `hex` | The same colour in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH, such as one in Qt. |
-
-- On a screen, where the reader forces the colours of the system, take those, and none of the
-  views: for a slide shown there too. On a sheet, and for a slide or a cover that a program
-  writes to a file, take those of the views.
-- Brand is dark in both themes: there a toolkit draws its own controls in their dark form.
-- What [On paper](#on-paper) says of the sign and the words of a state, and of the ground and
-  the proof of a Brand page, holds here too.
-- What each role is for is in its description, in [`tokens/theme/`](tokens/theme/), and not in
-  the views. Some are for one size or weight of text alone.
-- The file holds the colours alone, today. The rest of what a token can be is in
-  [`tokens/`](tokens/).
-- The shape of the file is in
-  [`tokens/armorer.views.schema.json`](tokens/armorer.views.schema.json). It may still
-  change, with its line in the [changelog](CHANGELOG.md).
 
 ## A result as data
 
@@ -445,7 +437,7 @@ JSON Schema, draft-07, and the description of each member says what to write the
     changes most of all, in the unit and in percent, or in the unit alone against one that starts
     from none. Then there are two series at least, each with as many values. Where no series does
     both, leave it out. A trend that claims has a `phrase`, a `statistic` and a `rule` whose `apart`
-    is true, since a change holds only where no value of one end passes one of the other. With no
+    is true, since a change holds only where no value of one end reaches one of the other. With no
     `claims` these three do nothing. `source` cites where the values come from, when they are not of
     the study.
   - `answers`: a yes or a no for each of one to three things, with no unit and no runs. Where a
@@ -457,6 +449,19 @@ JSON Schema, draft-07, and the description of each member says what to write the
   title has a rule of its own, below.
 - A condition, the phrase, the basis and `words` take no word that counts either: half, all,
   every, most. Write "on 8 of 8 cores", not "on all cores".
+- `phrase` and the three phrases of `words` take none of the words that deny, multiply or give an
+  amount in a title that holds, which its rule below lists: "less time is not needed" says nothing
+  of the runs. What was not there is said with "without": "in the time to start without a network".
+  Write a time in the singular, as "response time", since "times" multiplies, and another word for
+  one that only ends in fold, as "scaffold". Nor do they name a thing, by its name, its `short` or
+  its `said`: the reading says the names, and "less time with make" would be printed where make
+  took more. Where a thing is called by a common noun of the phrase, as "read", or by an article,
+  as "A", write another word there, or give the thing another name. What failed stands before its
+  noun, as in "failed builds", since "fails to" denies. One space stands between two words, and no
+  full stop at the end, since the sentence goes on. No list sees "less time saved", which says the
+  contrary: read each phrase with both its words. In `words` read `verb` and `ways` with them too,
+  and with the unit: "there are faster to copy a disk" passes, and so does "No run is as short" of
+  MiB.
 - A word counts whole: `faster-whisper` is a name.
 - The unit says what a higher value is. It is a time when it is one of these signs: ns, us, µs,
   ms, s, min, h, d. Or one of these words, alone or in the plural: nanosecond, microsecond,
@@ -467,18 +472,49 @@ JSON Schema, draft-07, and the description of each member says what to write the
   wait, delay, latency, duration, seconds, minutes, hours. And these only of a rate: speed, rate,
   throughput, bandwidth, pace. The place of a value is no way out: of MiB, write "after a day", not
   "after 24 hours" or "over time".
-- `title`, where the kind has one, may be left out, and so may each of its two. `unclear` is for a
-  difference that does not hold. Three results have it alone, since nothing is compared there:
-  `things` with one thing, an outcome, and a trend with no `claims`. `holds` compares once, with two
-  words in brackets, as `[faster|slower]`: the one of a higher value stands first, and the data
-  chooses. In a trend they say how the last values of the first series claimed stand to its first
-  ones: claim first the series that the title names, name no mark between the two ends, and say
-  "most" only where `most` is true, not even in a name. `unclear` speaks of that series alone too,
-  since another of those claimed may hold. Outside the brackets `holds` takes none of the words that
-  compare, but than. Neither title says one of these: best, highest, lowest, worst.
-  Where it compares two things, before the two words name only the thing that is compared with the
-  first, after them only the first. Read the title with each of the two words: "monados saves
-  [more|less] time" says the contrary of the runs. The two words are:
+- `title`, where the kind has one, may be left out, and so may each of its two. `unclear` is
+  printed wherever no difference holds, also for want of a result or of runs, so write words that
+  are true there too: "The two take the same time" is false of one that crashed. Three results have
+  it alone, since they compare nothing: `things` with one thing, an outcome, and a trend with no
+  `claims`. `holds` compares once, with two words in brackets, as `[faster|slower]`: the one of a
+  higher value stands first, and the data chooses. In a trend they say how the last values of the
+  first series claimed stand to its first ones: claim first the series that the title names, name
+  no mark between the two ends, and say "most" only where `most` is true, not even in a name.
+  `unclear` speaks of that series alone too, since another of those claimed may hold. Outside the
+  brackets `holds` takes none of the words that compare, but than. Neither title says one of these:
+  best, highest, lowest, worst. Where it compares things, before the two words name only the thing
+  that is compared with the first, and of two such things the one whose difference the page claims;
+  after them name only the first, and only where the other stands before them. A title may name
+  none. One that names a thing elsewhere is refused where it is asked for. So is one that compares
+  with a thing before them, by one of these: compared with, compared to, unlike, versus, vs. Of a
+  faster cargo, "Compared with cargo, the image is built [slower|faster]" would be printed of the
+  other: write "cargo builds the image [slower|faster] compared with make". Read the title with
+  each of the two words: "monados saves [more|less] time" says the contrary of the runs. And let
+  them part no name: of "disko default" and "disko default with LUKS2", the title "disko default is
+  [slower|faster] with LUKS2" can be read of either, and no check sees it. Outside the brackets
+  `holds` takes no word that denies or multiplies what the data says: no, not, never, nor, none,
+  neither, nobody, nothing, nowhere, cannot, hardly, barely, scarcely, rarely, seldom, almost,
+  nearly, times, thrice, fail to, fails to, failed to, stop being, stops being, stopped being,
+  instead of, half, rather than. Nor a word that ends in n't, in fold, or in -times or a part past
+  a hyphen, as "tenfold", "ten-times" and "two-thirds". "monados is not [slower|faster]" would be
+  printed "monados is not faster" of the faster one. Nor an amount in words, which the runs may
+  deny: the words of a share, below, and these: a third, one third, a quarter, one quarter, a
+  fifth, one fifth, a tenth, one tenth, thirds, quarters, fifths, tenths, order of magnitude,
+  orders of magnitude. An honest word of them is said as in a phrase: "response time", and another
+  word for "scaffold". "Without" may say what was not there, as in "Without a network, monados
+  reads a large file [faster|slower]", where "With no network" is refused: close it with a comma
+  before the two words, or write it after them, and never of a thing that the result measures,
+  since what is done without one is done by the other. A comma before "or" and before "and" closes
+  nothing: "Without a network, or cargo," is refused too. A thing whose name holds such a word, as
+  "disko without LUKS2", has another in its `said` or its `short`, and the title says that one. The
+  lists are English, and closed, and a word counts whole: "monados is far from [slower|faster]"
+  passes, and so do "no-longer", as "no-cache" does, an amount in other words, as "by a factor of
+  ten", "much [slower|faster]", which says too much of a small difference, and "[slower|faster] in
+  every run", which one run can deny. So does a thing named after another word that turns the title
+  round, as in "Before cargo, the image was built [slower|faster]" or after "Next to", and one
+  inside a list, as in "Without a cache, cargo, or a network", or at its end, as in "Without a
+  network, a cache, or cargo". So read each title again, with its numbers in front of you, before
+  you publish it. The two words are:
 
   | The unit | The two words |
   | --- | --- |
@@ -488,37 +524,55 @@ JSON Schema, draft-07, and the description of each member says what to write the
 
   Where `better` is `more`, they may also be better and worse; where it is `less`, worse and
   better.
-- `words`, where the kind has it, holds the phrases of a slide, a sheet and a cover. The data puts
-  its word in place of `{word}`, once in each, and the unit in place of `{unit}`, which only
-  `difference` may have, after its `{word}`. Without it, each of the three phrases says the unit,
-  in its own letters; of a unit that starts with per, `whole` alone does. The words that the data
-  chooses from are less and more or fewer and more, with low and high or, unless the unit is a
-  rate, short and long. Of a rate they may also be slower and faster, with slow and fast. Of a
-  share, `difference` has its `{unit}`, and none of the three has a % or one of these: percent,
-  per cent, percents, percentage, pct, ％. `when` may be left out, and is written as a condition
-  is.
+- `words`, where the kind has it, holds the phrases of a slide, a sheet and a cover. Each starts
+  with `{word}` and a space, since what stands before it could turn it round: the data puts its
+  word there. It puts the unit in place of `{unit}`, which only `difference` may have, once, with a
+  space on each side or at the end. Without it, each of the three phrases says the unit, in its own
+  letters; of a unit that starts with per, `whole` alone does. A unit that is also a common word,
+  as "in" for inches, needs its `{unit}`, since the word is taken for it. With `{unit}`, leave the
+  unit out of `whole`: a slide would say it twice. The three compare two things, each with two runs
+  at least. A cover has no room for two numbers of runs: where they differ, the result needs a
+  condition, or a `when`. The words that the data chooses from are less and more or fewer and more,
+  with low and high or, unless the unit is a rate, short and long. Of a rate they may also be
+  slower and faster, with slow and fast. Of a share, `difference` has its `{unit}`, and none of the
+  three has a % or one of these: percent, per cent, percents, percentage, pct, ％. `when` may be
+  left out, and is written as a condition is.
 - A bracket or a brace marks what the data fills. `holds` and the three phrases of `words` have
   their own alone; `unclear`, `phrase`, a condition, `when` and the basis have none.
+- `phrase` says what was measured, as it follows the claim: "in the load" after "−25%". No sentence
+  is written without it.
+- `basis` says what a run is made of, where it is not one alone: "the median of 5 builds in a row".
+  A page, a slide and a sheet say it, "Each build is the median of 5 builds in a row."; a cover
+  leaves it to the page that it leads to.
+- End the basis, a reason in `missing` and the `long` of a condition or of `when` with no full
+  stop: the sentence that they end has its own.
 - Type no figure that the result does not hold: in `phrase` and in the three phrases of `words`,
   only one of the measure or of the unit; in a title, also one of a name, of a condition or of a
   mark.
 - Give every run, in the order they were measured, and in a trend in the order of its marks. Where the kind is `things`, one that has none
   says why in `missing`. A series has one value at least.
 - A share has the unit `%`. What it is a share of stands in `measure`.
+- A number of times is no unit: times, x, ×. Nor is a word that ends in fold, or past a hyphen in
+  times: of what grew from 3 times to 6 a slide would say "3 times more", and it doubled. Write the
+  size in its unit, as MiB, or as a share, in %. A product takes a hyphen, as GB-seconds.
 - Leave `digits` out: the decimals of the levels are computed, as many as their differences need. It
   sets them, from 0 to 4, and is refused where they hide what was measured: a value written as 0, a
   difference that who subtracts the two levels does not find, one on the other side of what the
   `rule` asks, or two groups of an outcome that touch. A mean that never ends may need it, as of
-  three runs. The refusal says how many to write.
-- The schema does not see that two things have the same name, that the two of a pair do not have
-  as many runs, that a series has more or fewer values than there are marks, that a claim names a
-  series that is not there or asks its ends more values than it has, that another series changes
-  as much as the one said to change most, that the runs of an outcome do not fall in two groups,
-  that `digits` hide what was measured, that a phrase or a title holds a figure that nobody
-  measured, that a phrase leaves its unit out, that a number has more than 40 characters, that a
-  title names the wrong thing or turns its two words round, nor that a condition is false. Nor does
-  it see two rare spellings: a unit that starts with a figure of another script, and a word that
-  compares written with the long s of old print, ſ.
+  three runs. The refusal says the fewest that do, first of those that give the difference that was
+  measured: 1.45% and 1.60% are not 1% and 2%, unless you write so. Two such means can be as far
+  apart as the rule asks in no decimals: 66.67 and 73.33 are a tenth apart, and give 9.99% as they
+  are written. They are taken, and the sentence says "10% or more before rounding".
+- The schema does not see that two things have the same name, that the two of a pair do not have as
+  many runs, that a series has more or fewer values than there are marks, that a claim names a
+  series that is not there or asks its ends more values than it has, that another series changes as
+  much as the one said to change most, that the runs of an outcome do not fall in two groups, that
+  `digits` hide what was measured, that a phrase or a title holds a figure that nobody measured,
+  that a phrase leaves its unit out or names a thing, that a number has more than 40 characters,
+  that a title says what is done without a thing of the result, that it names the wrong thing or
+  that its verb turns its two words round, nor that a condition is false. Nor does it see two rare
+  spellings: a unit that starts with a figure of another script, and a word that compares written
+  with the long s of old print, ſ.
 - That the marks of a trend stand in order is checked by nobody: read them.
 - Its patterns are read by whole characters of Unicode. In JavaScript that is the flag `u`, which
   the JSON service of VS Code and Ajv 8 set by themselves. Ajv 6 does not, and refuses the schema.

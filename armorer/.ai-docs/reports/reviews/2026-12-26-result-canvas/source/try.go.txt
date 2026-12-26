@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Try prints the words of the results that cases.py gives.
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/andreaaazo/monad/armorer/internal/result"
+)
+
+func main() {
+	decoder := json.NewDecoder(os.Stdin)
+	forms := len(os.Args) > 1
+	for {
+		var one struct {
+			Label  string          `json:"label"`
+			Result json.RawMessage `json:"result"`
+		}
+		if decoder.Decode(&one) != nil {
+			return
+		}
+		fmt.Println("==", one.Label)
+		read, err := result.Read(one.Result)
+		if err != nil {
+			fmt.Println("   READ:", err)
+			continue
+		}
+		reading, err := read.Judge()
+		if err != nil {
+			fmt.Println("   JUDGE:", err)
+			continue
+		}
+		title, err := reading.Title()
+		fmt.Println("   title:", title, or(err))
+		alone, err := reading.SentenceAlone()
+		fmt.Println("   alone:", alone, or(err))
+		foot, _ := reading.Foot()
+		above, _ := reading.Sentence()
+		fmt.Println("   page :", above, "||", foot)
+		for _, medium := range []result.Medium{result.Image, result.Slide, result.Cover} {
+			pieces, err := reading.Pieces(medium)
+			if err != nil {
+				fmt.Println("  ", medium, "REFUSED:", err)
+				continue
+			}
+			for index, piece := range pieces {
+				if index > 0 && !forms {
+					break
+				}
+				fmt.Printf("   %s: %s | %s | %s | %s\n", medium, piece.Claim, strings.Join(piece.Proof, " / "), strings.Join(piece.Label, " / "), strings.Join(piece.Zero, " ~ "))
+			}
+			if len(pieces) > 1 && !forms {
+				last := pieces[len(pieces)-1]
+				fmt.Printf("   %s last (%d): %s | %s | %s | %s\n", medium, len(pieces), last.Claim, strings.Join(last.Proof, " / "), strings.Join(last.Label, " / "), strings.Join(last.Zero, " ~ "))
+			}
+		}
+	}
+}
+
+func or(err error) string {
+	if err == nil {
+		return ""
+	}
+	return "REFUSED: " + err.Error()
+}

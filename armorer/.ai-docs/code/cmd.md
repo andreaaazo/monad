@@ -10,16 +10,21 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 
 ## cmd/generate
 
-- `generate DIRECTORY FILE` prints one generated file of that folder of tokens. `FILE` is its
-  path inside the folder: `generated/neutral.tokens.json` or `generated/chromatic.tokens.json`,
-  the steps that one rule derives; `generated/armorer.css`, the style sheet; or
-  `generated/armorer.views.json`, the roles resolved in every view. It writes no file:
-  `scripts/generate` writes it, or compares it, so a failed run never leaves a half-written one.
-- **It only wires,** and it is the one place of the code that knows the names of our files: the
-  two rules, the resolver document, the generated files, the four modifiers, for the style sheet its
-  layer, the media that are a narrow window and paper, its ground and its ink, and for the views
-  the address of their schema. `internal/dtcg` reads and writes tokens, `internal/ramp` derives,
-  `internal/css` writes the style sheet, `internal/views` the views (principle 12).
+- `generate DIRECTORY FILE` prints one generated file of that folder of tokens. `FILE` is its path
+  inside the folder: `generated/neutral.tokens.json` or `generated/chromatic.tokens.json`, the steps
+  that one rule derives; `generated/armorer.css`, the style sheet; `generated/armorer.views.json`,
+  the roles resolved in every view; or `generated/roles.md`, the list of the roles to read. It
+  writes no file: `scripts/generate` writes it, or compares it, so a failed run never leaves a
+  half-written one.
+- **It only wires,** and it is the one place of the code that knows the names of our files: the two
+  rules, the resolver document, the generated files, the four modifiers, for the style sheet its
+  layer, the media that are a narrow window and paper, its ground and its ink, for the views the
+  address of their schema, and for the list its opening and its three columns. `internal/dtcg` reads
+  and writes tokens, `internal/ramp` derives, `internal/css` writes the style sheet,
+  `internal/views` the views, `internal/roles` the list (principle 12).
+- **The list is made from what the views hold,** by one function, `resolveColors`: the colours
+  alone, with no motion. Its columns are the light and the dark theme in the default context, and
+  Brand, each in the default medium. A new group of colours enters it by itself.
 - **To derive the steps of one rule it opens neither file of steps,** so a broken or missing one is
   made again, in any state of the other, and its output is never its own input: with each leaving out
   itself alone, a families file broken by a merge stopped the neutrals too (tried). The test gives it
@@ -73,6 +78,7 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 - `run` takes the arguments and the output, so its tests need no process. One test runs
   `main`, as the test program started again: were its exit status 0 on a failure,
   `scripts/generate` would replace the file with an empty one.
+- Of a step that fails the tests read the start of the message, up to the cause, never its end.
 - A test compares each generated file with what its sources give, as `task generate:check`
   does: no test runs that script, and a check that never fails says nothing.
 - Another holds the list of that script, and its order, against the files in

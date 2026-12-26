@@ -1,0 +1,131 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@layer fixed.marks {
+  .icon {
+    white-space: nowrap;
+  }
+  .icon > svg {
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    vertical-align: round((1cap - 1em) / 2, 1px);
+  }
+  .icon:not(:empty):has(+ .word)::after {
+    content: "\2060";
+    margin-inline-end: 0.4444em;
+  }
+  .word + .icon:not(:empty)::before {
+    content: "\2060";
+    margin-inline-start: 0.4444em;
+  }
+  [data-icons] .icon-only > .icon::after {
+    margin: 0;
+  }
+  .node {
+    display: inline-block;
+    flex: none;
+    inline-size: var(--mark-node);
+    block-size: var(--mark-node);
+    border: var(--mark-ring) solid var(--color-mark-ring);
+    border-radius: 50%;
+    background: var(--color-mark-node);
+    print-color-adjust: exact;
+  }
+  .plot > svg {
+    inline-size: 100%;
+    block-size: var(--plot-height, var(--data-plot-height));
+    overflow: visible;
+  }
+  .plot line {
+    stroke-linecap: butt;
+  }
+  .plot .scale {
+    stroke: var(--color-border-structure);
+    stroke-width: var(--data-scale-thickness);
+    shape-rendering: crispedges;
+  }
+  .plot .run {
+    stroke: var(--color-data-series);
+    stroke-width: var(--data-run-thickness);
+  }
+  .plot .run-small,
+  .runs .run-small {
+    stroke: var(--color-data-series);
+    stroke-width: var(--data-run-small-thickness);
+  }
+  .plot .step {
+    stroke: var(--color-data-step);
+    stroke-width: var(--data-step-thickness);
+  }
+  .plot .corner {
+    overflow: visible;
+  }
+  .plot .corner-node {
+    fill: var(--color-mark-node);
+    stroke: var(--color-mark-ring);
+    stroke-width: var(--mark-ring);
+  }
+  .plot .bar {
+    fill: var(--color-data-series);
+  }
+  .plot .bar.other {
+    fill: var(--color-data-series-4);
+  }
+  .plot text {
+    fill: var(--color-text-primary);
+    font: 400 1.125rem/1.5556 "Inter", sans-serif;
+  }
+  .plot .bar.fault {
+    fill: var(--color-state-error);
+  }
+  .plot .bar.now {
+    fill: none;
+    stroke: var(--color-data-series);
+    stroke-width: 1px;
+  }
+  .swatch {
+    display: inline-block;
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    vertical-align: -0.125em;
+  }
+  .choice {
+    display: grid;
+  }
+  .choice > * {
+    grid-area: 1 / 1;
+  }
+  .choice > .icon {
+    place-self: center end;
+    margin-inline: 0 var(--choice-end, 0.5em);
+    pointer-events: none;
+  }
+  .choice:has(:disabled) > .icon {
+    color: var(--color-text-disabled);
+  }
+  .span {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 8rem;
+    block-size: 1lh;
+    overflow: visible;
+  }
+  .span .bar {
+    fill: var(--color-data-series);
+  }
+  .span .bar.fault {
+    fill: var(--color-state-error);
+  }
+  .plot .plot-x {
+    display: flex;
+    justify-content: space-between;
+  }
+  .runs {
+    display: inline-block;
+    inline-size: 6rem;
+    block-size: 1lh;
+    vertical-align: bottom;
+    overflow: visible;
+  }
+}

@@ -1,0 +1,4825 @@
+{
+  "contrast, Lc": {
+    "dark": {
+      "control edge on the page": -49.1,
+      "cover on raised": 0.0,
+      "disabled text on the page": -61.0,
+      "pressed on raised": 0.0,
+      "raised on the page": 0.0
+    },
+    "light": {
+      "control edge on the page": 58.9,
+      "cover on the page": 0.0,
+      "disabled edge on the page": 58.9,
+      "disabled text on the page": 69.8,
+      "first button, hovered on rest": 0.0,
+      "first button, pressed on rest": -8.2,
+      "pressed on raised": 9.3,
+      "raised on the page": 0.0
+    }
+  },
+  "cut": {
+    "dialog-390-asis": {
+      "box": [
+        18,
+        243,
+        372,
+        725
+      ],
+      "cut": [],
+      "gone": 8,
+      "goneWords": [
+        "with",
+        "the",
+        "NixOS",
+        "default.",
+        "Median",
+        "of",
+        "3",
+        "boots."
+      ]
+    },
+    "dialog-390-cut": {
+      "box": [
+        18,
+        243,
+        372,
+        725
+      ],
+      "cut": [
+        "15",
+        "s"
+      ],
+      "gone": 0,
+      "goneWords": []
+    },
+    "dialog-896-asis": {
+      "box": [
+        324,
+        207,
+        850,
+        661
+      ],
+      "cut": [],
+      "gone": 14,
+      "goneWords": [
+        "7.34",
+        "15",
+        "Not",
+        "loaded:",
+        "the",
+        "file",
+        "of",
+        "this",
+        "run",
+        "was",
+        "not",
+        "found.",
+        "Try",
+        "again"
+      ]
+    },
+    "dialog-896-cut": {
+      "box": [
+        324,
+        207,
+        850,
+        661
+      ],
+      "cut": [
+        "Audio",
+        "Boot",
+        "Disks",
+        "Memory"
+      ],
+      "gone": 0,
+      "goneWords": []
+    },
+    "dialog-1024-asis": {
+      "box": [
+        324,
+        207,
+        928,
+        661
+      ],
+      "cut": [],
+      "gone": 14,
+      "goneWords": [
+        "7.34",
+        "15",
+        "Not",
+        "loaded:",
+        "the",
+        "file",
+        "of",
+        "this",
+        "run",
+        "was",
+        "not",
+        "found.",
+        "Try",
+        "again"
+      ]
+    },
+    "dialog-1024-cut": {
+      "box": [
+        324,
+        207,
+        928,
+        661
+      ],
+      "cut": [
+        "Audio",
+        "Boot",
+        "Disks",
+        "Memory"
+      ],
+      "gone": 0,
+      "goneWords": []
+    },
+    "dialog-1440-asis": {
+      "box": [
+        362,
+        235,
+        902,
+        689
+      ],
+      "cut": [],
+      "gone": 14,
+      "goneWords": [
+        "7.34",
+        "15",
+        "Not",
+        "loaded:",
+        "the",
+        "file",
+        "of",
+        "this",
+        "run",
+        "was",
+        "not",
+        "found.",
+        "Try",
+        "again"
+      ]
+    },
+    "dialog-1440-cut": {
+      "box": [
+        362,
+        235,
+        902,
+        689
+      ],
+      "cut": [
+        "Audio",
+        "Boot",
+        "Disks",
+        "Memory"
+      ],
+      "gone": 0,
+      "goneWords": []
+    },
+    "menu-390-asis": {
+      "box": [
+        18,
+        494,
+        367,
+        674
+      ],
+      "cut": [],
+      "gone": 3,
+      "goneWords": [
+        "Unit",
+        "of",
+        "time"
+      ]
+    },
+    "menu-390-cut": {
+      "box": [
+        18,
+        494,
+        367,
+        674
+      ],
+      "cut": [],
+      "gone": 0,
+      "goneWords": []
+    },
+    "menu-896-asis": {
+      "box": [
+        352,
+        550,
+        701,
+        730
+      ],
+      "cut": [],
+      "gone": 3,
+      "goneWords": [
+        "Unit",
+        "of",
+        "time"
+      ]
+    },
+    "menu-896-cut": {
+      "box": [
+        352,
+        550,
+        701,
+        730
+      ],
+      "cut": [],
+      "gone": 0,
+      "goneWords": []
+    },
+    "menu-1024-asis": {
+      "box": [
+        352,
+        550,
+        701,
+        730
+      ],
+      "cut": [],
+      "gone": 3,
+      "goneWords": [
+        "Unit",
+        "of",
+        "time"
+      ]
+    },
+    "menu-1024-cut": {
+      "box": [
+        352,
+        550,
+        701,
+        730
+      ],
+      "cut": [],
+      "gone": 0,
+      "goneWords": []
+    },
+    "menu-1440-asis": {
+      "box": [
+        958,
+        629,
+        1307,
+        809
+      ],
+      "cut": [],
+      "gone": 3,
+      "goneWords": [
+        "Unit",
+        "of",
+        "time"
+      ]
+    },
+    "menu-1440-cut": {
+      "box": [
+        958,
+        629,
+        1307,
+        809
+      ],
+      "cut": [],
+      "gone": 0,
+      "goneWords": []
+    }
+  },
+  "forced colours, changed pixels": {
+    "a button, as signed": 849,
+    "a button, ground alone": 428,
+    "a row, as signed": 146,
+    "a row, ground alone": 0
+  },
+  "harm": {
+    "brand": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 1101,
+      "headings": [
+        [
+          "Controlled Performance",
+          56,
+          809.6,
+          102
+        ],
+        [
+          "monados",
+          355,
+          584,
+          601.6
+        ],
+        [
+          "Armorer",
+          374,
+          584,
+          734.2
+        ],
+        [
+          "Boot benchmark",
+          174.1,
+          584,
+          866.8
+        ]
+      ],
+      "rows": [],
+      "styles": [],
+      "units": [],
+      "w": 1440
+    },
+    "contributing": {
+      "controls": 11,
+      "controlsSeen": 11,
+      "full": 9216,
+      "headings": [
+        [
+          "Contributing",
+          598,
+          763,
+          115
+        ],
+        [
+          "Setup",
+          522,
+          584,
+          441
+        ],
+        [
+          "Making a Change",
+          410,
+          584,
+          1113
+        ],
+        [
+          "Names",
+          511,
+          584,
+          1813
+        ],
+        [
+          "How the Commands Fit Togethe",
+          242,
+          584,
+          2700
+        ],
+        [
+          "How CI Works",
+          442,
+          584,
+          3036
+        ],
+        [
+          "When a Check Fails",
+          382,
+          584,
+          5024
+        ],
+        [
+          "Where Things Go",
+          406,
+          584,
+          8116
+        ]
+      ],
+      "longestLine": 68,
+      "rows": [
+        {
+          "max": 113,
+          "min": 57,
+          "n": 4
+        },
+        {
+          "max": 225,
+          "min": 57,
+          "n": 22
+        },
+        {
+          "max": 113,
+          "min": 57,
+          "n": 6
+        }
+      ],
+      "styles": [],
+      "text": {
+        "freeRight": 330,
+        "w": 512,
+        "x": 598
+      },
+      "units": [],
+      "w": 1440
+    },
+    "dialog": {
+      "blankAndCovered": [
+        "Audio",
+        "Boot",
+        "Disks"
+      ],
+      "blankButNotCovered": [
+        "Not loaded: the file of this r"
+      ],
+      "controls": 18,
+      "controlsSeen": 13,
+      "cover": [
+        362,
+        235,
+        902,
+        689
+      ],
+      "full": 1071,
+      "ground": [
+        "rgb(243, 241, 244)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(243, 241, 244)",
+        "rgb(129, 127, 136)"
+      ],
+      "headings": [
+        [
+          "Choose the run to compare",
+          390,
+          1057.5,
+          112
+        ],
+        [
+          "Audio",
+          316,
+          376,
+          246
+        ],
+        [
+          "Boot",
+          326,
+          376,
+          331
+        ],
+        [
+          "Disks",
+          319,
+          376,
+          528
+        ],
+        [
+          "Memory",
+          292,
+          376,
+          613
+        ],
+        [
+          "Network",
+          287,
+          376,
+          812
+        ],
+        [
+          "Compare with",
+          958,
+          1104,
+          234
+        ],
+        [
+          "Show",
+          958,
+          1015,
+          416
+        ],
+        [
+          "Unit of time",
+          958,
+          1081,
+          598
+        ],
+        [
+          "Add a run",
+          390,
+          488,
+          262
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add a run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(105, 103, 114)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Entry before",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(105, 103, 114)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(105, 103, 114)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "More",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ]
+      ],
+      "text": {
+        "freeRight": 552,
+        "w": 498,
+        "x": 390
+      },
+      "units": [],
+      "w": 1440,
+      "wordsBlankNotCovered": [
+        "0.00 ms",
+        "with monados in fast. Median of 10 sound",
+        "60 ms",
+        "with the NixOS default. Median of 10 sou",
+        "209 MiB",
+        "of programs with monados. Median of 3 ru",
+        "400 MiB",
+        "of programs with the disko default. Medi",
+        "Not loaded: the file of this run was not"
+      ]
+    },
+    "dialog-dark": {
+      "blankAndCovered": [
+        "Audio",
+        "Boot",
+        "Disks"
+      ],
+      "blankButNotCovered": [
+        "Not loaded: the file of this r"
+      ],
+      "controls": 18,
+      "controlsSeen": 13,
+      "cover": [
+        362,
+        235,
+        902,
+        689
+      ],
+      "full": 1071,
+      "ground": [
+        "rgb(18, 19, 25)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(18, 19, 25)",
+        "rgb(159, 157, 165)"
+      ],
+      "headings": [
+        [
+          "Choose the run to compare",
+          390,
+          1057.5,
+          112
+        ],
+        [
+          "Audio",
+          316,
+          376,
+          246
+        ],
+        [
+          "Boot",
+          326,
+          376,
+          331
+        ],
+        [
+          "Disks",
+          319,
+          376,
+          528
+        ],
+        [
+          "Memory",
+          292,
+          376,
+          613
+        ],
+        [
+          "Network",
+          287,
+          376,
+          812
+        ],
+        [
+          "Compare with",
+          958,
+          1104,
+          234
+        ],
+        [
+          "Show",
+          958,
+          1015,
+          416
+        ],
+        [
+          "Unit of time",
+          958,
+          1081,
+          598
+        ],
+        [
+          "Add a run",
+          390,
+          488,
+          262
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add a run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(181, 179, 185)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Entry before",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(181, 179, 185)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(181, 179, 185)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "More",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(240, 237, 241)",
+          "rgb(18, 19, 25)",
+          "rgb(240, 237, 241)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(240, 237, 241)",
+          "rgb(30, 31, 38)"
+        ]
+      ],
+      "text": {
+        "freeRight": 552,
+        "w": 498,
+        "x": 390
+      },
+      "units": [],
+      "w": 1440,
+      "wordsBlankNotCovered": [
+        "0.00 ms",
+        "with monados in fast. Median of 10 sound",
+        "60 ms",
+        "with the NixOS default. Median of 10 sou",
+        "209 MiB",
+        "of programs with monados. Median of 3 ru",
+        "400 MiB",
+        "of programs with the disko default. Medi",
+        "Not loaded: the file of this run was not"
+      ]
+    },
+    "dialog-noblank": {
+      "blankAndCovered": [
+        "Audio",
+        "Boot",
+        "Disks"
+      ],
+      "blankButNotCovered": [
+        "Not loaded: the file of this r"
+      ],
+      "controls": 18,
+      "controlsSeen": 13,
+      "cover": [
+        362,
+        235,
+        902,
+        689
+      ],
+      "full": 1071,
+      "ground": [
+        "rgb(243, 241, 244)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(243, 241, 244)",
+        "rgb(129, 127, 136)"
+      ],
+      "headings": [
+        [
+          "Choose the run to compare",
+          390,
+          1057.5,
+          112
+        ],
+        [
+          "Audio",
+          316,
+          376,
+          246
+        ],
+        [
+          "Boot",
+          326,
+          376,
+          331
+        ],
+        [
+          "Disks",
+          319,
+          376,
+          528
+        ],
+        [
+          "Memory",
+          292,
+          376,
+          613
+        ],
+        [
+          "Network",
+          287,
+          376,
+          812
+        ],
+        [
+          "Compare with",
+          958,
+          1104,
+          234
+        ],
+        [
+          "Show",
+          958,
+          1015,
+          416
+        ],
+        [
+          "Unit of time",
+          958,
+          1081,
+          598
+        ],
+        [
+          "Add a run",
+          390,
+          488,
+          262
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add a run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(105, 103, 114)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Entry before",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(105, 103, 114)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(105, 103, 114)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "More",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ]
+      ],
+      "text": {
+        "freeRight": 552,
+        "w": 498,
+        "x": 390
+      },
+      "units": [],
+      "w": 1440,
+      "wordsBlankNotCovered": [
+        "0.00 ms",
+        "with monados in fast. Median of 10 sound",
+        "60 ms",
+        "with the NixOS default. Median of 10 sou",
+        "209 MiB",
+        "of programs with monados. Median of 3 ru",
+        "400 MiB",
+        "of programs with the disko default. Medi",
+        "Not loaded: the file of this run was not"
+      ]
+    },
+    "menu": {
+      "blankAndCovered": [
+        "Seconds",
+        "Milliseconds"
+      ],
+      "blankButNotCovered": [],
+      "controls": 18,
+      "controlsSeen": 15,
+      "cover": [
+        958,
+        629,
+        1307,
+        809
+      ],
+      "full": 1071,
+      "ground": [
+        "rgb(243, 241, 244)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(243, 241, 244)",
+        "rgb(129, 127, 136)"
+      ],
+      "headings": [
+        [
+          "Choose the run to compare",
+          390,
+          1057.5,
+          112
+        ],
+        [
+          "Audio",
+          316,
+          376,
+          246
+        ],
+        [
+          "Boot",
+          326,
+          376,
+          331
+        ],
+        [
+          "Disks",
+          319,
+          376,
+          528
+        ],
+        [
+          "Memory",
+          292,
+          376,
+          613
+        ],
+        [
+          "Network",
+          287,
+          376,
+          812
+        ],
+        [
+          "Compare with",
+          958,
+          1104,
+          234
+        ],
+        [
+          "Show",
+          958,
+          1015,
+          416
+        ],
+        [
+          "Unit of time",
+          958,
+          1081,
+          598
+        ],
+        [
+          "Add a run",
+          0,
+          0,
+          0
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Add a run",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Entry before",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "More",
+          false,
+          "solid",
+          "2px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ]
+      ],
+      "text": {
+        "freeRight": 552,
+        "w": 498,
+        "x": 390
+      },
+      "units": [],
+      "w": 1440,
+      "wordsBlankNotCovered": [
+        "Unit of time"
+      ]
+    },
+    "menu-noblank": {
+      "blankAndCovered": [
+        "Seconds",
+        "Milliseconds"
+      ],
+      "blankButNotCovered": [],
+      "controls": 18,
+      "controlsSeen": 15,
+      "cover": [
+        958,
+        629,
+        1307,
+        809
+      ],
+      "full": 1071,
+      "ground": [
+        "rgb(243, 241, 244)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(243, 241, 244)",
+        "rgb(129, 127, 136)"
+      ],
+      "headings": [
+        [
+          "Choose the run to compare",
+          390,
+          1057.5,
+          112
+        ],
+        [
+          "Audio",
+          316,
+          376,
+          246
+        ],
+        [
+          "Boot",
+          326,
+          376,
+          331
+        ],
+        [
+          "Disks",
+          319,
+          376,
+          528
+        ],
+        [
+          "Memory",
+          292,
+          376,
+          613
+        ],
+        [
+          "Network",
+          287,
+          376,
+          812
+        ],
+        [
+          "Compare with",
+          958,
+          1104,
+          234
+        ],
+        [
+          "Show",
+          958,
+          1015,
+          416
+        ],
+        [
+          "Unit of time",
+          958,
+          1081,
+          598
+        ],
+        [
+          "Add a run",
+          0,
+          0,
+          0
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Add a run",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Entry before",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "More",
+          false,
+          "solid",
+          "2px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ]
+      ],
+      "text": {
+        "freeRight": 552,
+        "w": 498,
+        "x": 390
+      },
+      "units": [],
+      "w": 1440,
+      "wordsBlankNotCovered": [
+        "Unit of time"
+      ]
+    },
+    "net-895": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 4860,
+      "headings": [
+        [
+          "Network benchmark",
+          18,
+          283,
+          115
+        ],
+        [
+          "Cable",
+          18,
+          77,
+          1183.2
+        ],
+        [
+          "Wi-Fi",
+          18,
+          75,
+          2166.4
+        ],
+        [
+          "History",
+          18,
+          94,
+          4185.4
+        ]
+      ],
+      "longestLine": 72,
+      "rows": [
+        {
+          "max": 85,
+          "min": 85,
+          "n": 5
+        },
+        {
+          "max": 85,
+          "min": 85,
+          "n": 5
+        },
+        {
+          "max": 85,
+          "min": 85,
+          "n": 3
+        },
+        {
+          "max": 85,
+          "min": 85,
+          "n": 6
+        },
+        {
+          "max": 85,
+          "min": 85,
+          "n": 1
+        }
+      ],
+      "styles": [],
+      "text": {
+        "freeRight": 301,
+        "w": 576,
+        "x": 18
+      },
+      "units": [
+        {
+          "claim": [
+            18,
+            207,
+            877,
+            247.6
+          ],
+          "proof": [
+            18,
+            261.6,
+            594,
+            373.6
+          ]
+        },
+        {
+          "claim": [
+            18,
+            401.6,
+            877,
+            442.2
+          ],
+          "proof": [
+            18,
+            456.2,
+            594,
+            540.2
+          ]
+        },
+        {
+          "claim": [
+            18,
+            1240.2,
+            877,
+            1280.8
+          ],
+          "proof": [
+            18,
+            1294.8,
+            594,
+            1350.8
+          ]
+        }
+      ],
+      "w": 895
+    },
+    "net-896": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 4614,
+      "headings": [
+        [
+          "Network benchmark",
+          352,
+          617,
+          115
+        ],
+        [
+          "Cable",
+          279,
+          338,
+          1130
+        ],
+        [
+          "Wi-Fi",
+          281,
+          338,
+          1987
+        ],
+        [
+          "History",
+          262,
+          338,
+          4020
+        ]
+      ],
+      "longestLine": 68,
+      "rows": [
+        {
+          "max": 85,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 141,
+          "min": 85,
+          "n": 5
+        },
+        {
+          "max": 113,
+          "min": 85,
+          "n": 3
+        },
+        {
+          "max": 113,
+          "min": 85,
+          "n": 6
+        },
+        {
+          "max": 85,
+          "min": 85,
+          "n": 1
+        }
+      ],
+      "styles": [],
+      "text": {
+        "freeRight": 18,
+        "w": 526,
+        "x": 352
+      },
+      "units": [
+        {
+          "claim": [
+            197.7,
+            214.4,
+            338,
+            255
+          ],
+          "proof": [
+            352,
+            207,
+            878,
+            319
+          ]
+        },
+        {
+          "claim": [
+            163.3,
+            354.4,
+            338,
+            395
+          ],
+          "proof": [
+            352,
+            347,
+            878,
+            431
+          ]
+        },
+        {
+          "claim": [
+            85.6,
+            1194.4,
+            338,
+            1235
+          ],
+          "proof": [
+            352,
+            1187,
+            878,
+            1271
+          ]
+        }
+      ],
+      "w": 896
+    },
+    "net-1024": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 3970,
+      "headings": [
+        [
+          "Network benchmark",
+          352,
+          617,
+          115
+        ],
+        [
+          "Cable",
+          279,
+          338,
+          1074
+        ],
+        [
+          "Wi-Fi",
+          281,
+          338,
+          1763
+        ],
+        [
+          "History",
+          262,
+          338,
+          3404
+        ]
+      ],
+      "longestLine": 72,
+      "rows": [
+        {
+          "max": 57,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 85,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 85,
+          "min": 57,
+          "n": 3
+        },
+        {
+          "max": 85,
+          "min": 57,
+          "n": 6
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 1
+        }
+      ],
+      "styles": [],
+      "text": {
+        "freeRight": 96,
+        "w": 576,
+        "x": 352
+      },
+      "units": [
+        {
+          "claim": [
+            197.7,
+            214.4,
+            338,
+            255
+          ],
+          "proof": [
+            352,
+            207,
+            928,
+            319
+          ]
+        },
+        {
+          "claim": [
+            163.3,
+            354.4,
+            338,
+            395
+          ],
+          "proof": [
+            352,
+            347,
+            928,
+            431
+          ]
+        },
+        {
+          "claim": [
+            85.6,
+            1138.4,
+            338,
+            1179
+          ],
+          "proof": [
+            352,
+            1131,
+            928,
+            1187
+          ]
+        }
+      ],
+      "w": 1024
+    },
+    "net-1199": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 3802,
+      "headings": [
+        [
+          "Network benchmark",
+          352,
+          617,
+          115
+        ],
+        [
+          "Cable",
+          279,
+          338,
+          1074
+        ],
+        [
+          "Wi-Fi",
+          281,
+          338,
+          1763
+        ],
+        [
+          "History",
+          262,
+          338,
+          3236
+        ]
+      ],
+      "longestLine": 72,
+      "rows": [
+        {
+          "max": 57,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 85,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 3
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 6
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 1
+        }
+      ],
+      "styles": [],
+      "text": {
+        "freeRight": 271,
+        "w": 576,
+        "x": 352
+      },
+      "units": [
+        {
+          "claim": [
+            197.7,
+            214.4,
+            338,
+            255
+          ],
+          "proof": [
+            352,
+            207,
+            928,
+            319
+          ]
+        },
+        {
+          "claim": [
+            163.3,
+            354.4,
+            338,
+            395
+          ],
+          "proof": [
+            352,
+            347,
+            928,
+            431
+          ]
+        },
+        {
+          "claim": [
+            85.6,
+            1138.4,
+            338,
+            1179
+          ],
+          "proof": [
+            352,
+            1131,
+            928,
+            1187
+          ]
+        }
+      ],
+      "w": 1199
+    },
+    "net-1200": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 4551,
+      "headings": [
+        [
+          "Network benchmark",
+          598,
+          863,
+          115
+        ],
+        [
+          "Cable",
+          525,
+          584,
+          1150.6
+        ],
+        [
+          "Wi-Fi",
+          527,
+          584,
+          2007.6
+        ],
+        [
+          "History",
+          508,
+          584,
+          3928.6
+        ]
+      ],
+      "longestLine": 64,
+      "rows": [
+        {
+          "max": 85,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 113,
+          "min": 85,
+          "n": 5
+        },
+        {
+          "max": 113,
+          "min": 85,
+          "n": 3
+        },
+        {
+          "max": 85,
+          "min": 85,
+          "n": 6
+        },
+        {
+          "max": 85,
+          "min": 85,
+          "n": 1
+        }
+      ],
+      "styles": [],
+      "text": {
+        "freeRight": 90,
+        "w": 512,
+        "x": 598
+      },
+      "units": [
+        {
+          "claim": [
+            257.6,
+            214.4,
+            584,
+            311
+          ],
+          "proof": [
+            598,
+            207,
+            1110,
+            319
+          ]
+        },
+        {
+          "claim": [
+            176.4,
+            347,
+            584,
+            443.6
+          ],
+          "proof": [
+            598,
+            367.6,
+            1110,
+            451.6
+          ]
+        },
+        {
+          "claim": [
+            166.4,
+            1215,
+            584,
+            1283.6
+          ],
+          "proof": [
+            598,
+            1207.6,
+            1110,
+            1291.6
+          ]
+        }
+      ],
+      "w": 1200
+    },
+    "net-1280": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 4271,
+      "headings": [
+        [
+          "Network benchmark",
+          598,
+          863,
+          115
+        ],
+        [
+          "Cable",
+          525,
+          584,
+          1150.6
+        ],
+        [
+          "Wi-Fi",
+          527,
+          584,
+          1923.6
+        ],
+        [
+          "History",
+          508,
+          584,
+          3648.6
+        ]
+      ],
+      "longestLine": 64,
+      "rows": [
+        {
+          "max": 85,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 85,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 85,
+          "min": 85,
+          "n": 3
+        },
+        {
+          "max": 85,
+          "min": 57,
+          "n": 6
+        },
+        {
+          "max": 85,
+          "min": 85,
+          "n": 1
+        }
+      ],
+      "styles": [],
+      "text": {
+        "freeRight": 170,
+        "w": 512,
+        "x": 598
+      },
+      "units": [
+        {
+          "claim": [
+            257.6,
+            214.4,
+            584,
+            311
+          ],
+          "proof": [
+            598,
+            207,
+            1110,
+            319
+          ]
+        },
+        {
+          "claim": [
+            176.4,
+            347,
+            584,
+            443.6
+          ],
+          "proof": [
+            598,
+            367.6,
+            1110,
+            451.6
+          ]
+        },
+        {
+          "claim": [
+            166.4,
+            1215,
+            584,
+            1283.6
+          ],
+          "proof": [
+            598,
+            1207.6,
+            1110,
+            1291.6
+          ]
+        }
+      ],
+      "w": 1280
+    },
+    "net-1440": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 3991,
+      "headings": [
+        [
+          "Network benchmark",
+          598,
+          863,
+          115
+        ],
+        [
+          "Cable",
+          525,
+          584,
+          1150.6
+        ],
+        [
+          "Wi-Fi",
+          527,
+          584,
+          1895.6
+        ],
+        [
+          "History",
+          508,
+          584,
+          3396.6
+        ]
+      ],
+      "longestLine": 64,
+      "rows": [
+        {
+          "max": 57,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 85,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 3
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 6
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 1
+        }
+      ],
+      "styles": [],
+      "text": {
+        "freeRight": 330,
+        "w": 512,
+        "x": 598
+      },
+      "units": [
+        {
+          "claim": [
+            257.6,
+            214.4,
+            584,
+            311
+          ],
+          "proof": [
+            598,
+            207,
+            1110,
+            319
+          ]
+        },
+        {
+          "claim": [
+            176.4,
+            347,
+            584,
+            443.6
+          ],
+          "proof": [
+            598,
+            367.6,
+            1110,
+            451.6
+          ]
+        },
+        {
+          "claim": [
+            166.4,
+            1215,
+            584,
+            1283.6
+          ],
+          "proof": [
+            598,
+            1207.6,
+            1110,
+            1291.6
+          ]
+        }
+      ],
+      "w": 1440
+    },
+    "net-1920": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 3991,
+      "headings": [
+        [
+          "Network benchmark",
+          838,
+          1103,
+          115
+        ],
+        [
+          "Cable",
+          765,
+          824,
+          1150.6
+        ],
+        [
+          "Wi-Fi",
+          767,
+          824,
+          1895.6
+        ],
+        [
+          "History",
+          748,
+          824,
+          3396.6
+        ]
+      ],
+      "longestLine": 64,
+      "rows": [
+        {
+          "max": 57,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 85,
+          "min": 57,
+          "n": 5
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 3
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 6
+        },
+        {
+          "max": 57,
+          "min": 57,
+          "n": 1
+        }
+      ],
+      "styles": [],
+      "text": {
+        "freeRight": 570,
+        "w": 512,
+        "x": 838
+      },
+      "units": [
+        {
+          "claim": [
+            497.6,
+            214.4,
+            824,
+            311
+          ],
+          "proof": [
+            838,
+            207,
+            1350,
+            319
+          ]
+        },
+        {
+          "claim": [
+            416.4,
+            347,
+            824,
+            443.6
+          ],
+          "proof": [
+            838,
+            367.6,
+            1350,
+            451.6
+          ]
+        },
+        {
+          "claim": [
+            406.4,
+            1215,
+            824,
+            1283.6
+          ],
+          "proof": [
+            838,
+            1207.6,
+            1350,
+            1291.6
+          ]
+        }
+      ],
+      "w": 1920
+    },
+    "prod-896": {
+      "controls": 18,
+      "controlsSeen": 9,
+      "full": 1731,
+      "headings": [
+        [
+          "Choose the run to compare",
+          352,
+          707,
+          115
+        ],
+        [
+          "Audio",
+          278,
+          338,
+          218
+        ],
+        [
+          "Boot",
+          288,
+          338,
+          303
+        ],
+        [
+          "Disks",
+          281,
+          338,
+          500
+        ],
+        [
+          "Memory",
+          254,
+          338,
+          585
+        ],
+        [
+          "Network",
+          249,
+          338,
+          784
+        ],
+        [
+          "Compare with",
+          352,
+          498,
+          986
+        ],
+        [
+          "Show",
+          352,
+          409,
+          1168
+        ],
+        [
+          "Unit of time",
+          352,
+          475,
+          1350
+        ],
+        [
+          "Add a run",
+          0,
+          0,
+          0
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Add a run",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Entry before",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "More",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ]
+      ],
+      "text": {
+        "freeRight": 32,
+        "w": 512,
+        "x": 352
+      },
+      "units": [],
+      "w": 896
+    },
+    "prod-1199": {
+      "controls": 18,
+      "controlsSeen": 9,
+      "full": 1731,
+      "headings": [
+        [
+          "Choose the run to compare",
+          352,
+          707,
+          115
+        ],
+        [
+          "Audio",
+          278,
+          338,
+          218
+        ],
+        [
+          "Boot",
+          288,
+          338,
+          303
+        ],
+        [
+          "Disks",
+          281,
+          338,
+          500
+        ],
+        [
+          "Memory",
+          254,
+          338,
+          585
+        ],
+        [
+          "Network",
+          249,
+          338,
+          784
+        ],
+        [
+          "Compare with",
+          352,
+          498,
+          986
+        ],
+        [
+          "Show",
+          352,
+          409,
+          1168
+        ],
+        [
+          "Unit of time",
+          352,
+          475,
+          1350
+        ],
+        [
+          "Add a run",
+          0,
+          0,
+          0
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Add a run",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Entry before",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "More",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ]
+      ],
+      "text": {
+        "freeRight": 285,
+        "w": 562,
+        "x": 352
+      },
+      "units": [],
+      "w": 1199
+    },
+    "prod-1200": {
+      "controls": 18,
+      "controlsSeen": 9,
+      "full": 1759,
+      "headings": [
+        [
+          "Choose the run to compare",
+          390,
+          1057.5,
+          112
+        ],
+        [
+          "Audio",
+          316,
+          376,
+          246
+        ],
+        [
+          "Boot",
+          326,
+          376,
+          331
+        ],
+        [
+          "Disks",
+          319,
+          376,
+          528
+        ],
+        [
+          "Memory",
+          292,
+          376,
+          613
+        ],
+        [
+          "Network",
+          287,
+          376,
+          812
+        ],
+        [
+          "Compare with",
+          390,
+          536,
+          1014
+        ],
+        [
+          "Show",
+          390,
+          447,
+          1196
+        ],
+        [
+          "Unit of time",
+          390,
+          513,
+          1378
+        ],
+        [
+          "Add a run",
+          0,
+          0,
+          0
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Add a run",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Entry before",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "More",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ]
+      ],
+      "text": {
+        "freeRight": 312,
+        "w": 498,
+        "x": 390
+      },
+      "units": [],
+      "w": 1200
+    },
+    "prod-1440": {
+      "controls": 18,
+      "controlsSeen": 17,
+      "full": 1071,
+      "headings": [
+        [
+          "Choose the run to compare",
+          390,
+          1057.5,
+          112
+        ],
+        [
+          "Audio",
+          316,
+          376,
+          246
+        ],
+        [
+          "Boot",
+          326,
+          376,
+          331
+        ],
+        [
+          "Disks",
+          319,
+          376,
+          528
+        ],
+        [
+          "Memory",
+          292,
+          376,
+          613
+        ],
+        [
+          "Network",
+          287,
+          376,
+          812
+        ],
+        [
+          "Compare with",
+          958,
+          1104,
+          234
+        ],
+        [
+          "Show",
+          958,
+          1015,
+          416
+        ],
+        [
+          "Unit of time",
+          958,
+          1081,
+          598
+        ],
+        [
+          "Add a run",
+          0,
+          0,
+          0
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Add a run",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Entry before",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "More",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ]
+      ],
+      "text": {
+        "freeRight": 552,
+        "w": 498,
+        "x": 390
+      },
+      "units": [],
+      "w": 1440
+    },
+    "settings": {
+      "controls": 13,
+      "controlsSeen": 9,
+      "full": 1531,
+      "headings": [
+        [
+          "Settings of the benchmarks",
+          390,
+          1072.9,
+          112
+        ],
+        [
+          "Machine",
+          289,
+          376,
+          329
+        ],
+        [
+          "What is kept",
+          247,
+          376,
+          644
+        ],
+        [
+          "Compare with",
+          230,
+          376,
+          840
+        ],
+        [
+          "Delete the results",
+          188,
+          376,
+          1287
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "The median",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Every sample",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(21, 22, 28)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Entry before",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Save the settings",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Undo the changes",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Delete 23 results",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ]
+      ],
+      "units": [],
+      "w": 1440
+    },
+    "two-levels": {
+      "blankAndCovered": [
+        "Audio",
+        "Boot",
+        "Disks"
+      ],
+      "blankButNotCovered": [
+        "Not loaded: the file of this r"
+      ],
+      "controls": 18,
+      "controlsSeen": 13,
+      "cover": [
+        362,
+        235,
+        902,
+        689
+      ],
+      "full": 1071,
+      "ground": [
+        "rgb(243, 241, 244)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(243, 241, 244)",
+        "rgb(129, 127, 136)"
+      ],
+      "headings": [
+        [
+          "Choose the run to compare",
+          390,
+          1057.5,
+          112
+        ],
+        [
+          "Audio",
+          316,
+          376,
+          246
+        ],
+        [
+          "Boot",
+          326,
+          376,
+          331
+        ],
+        [
+          "Disks",
+          319,
+          376,
+          528
+        ],
+        [
+          "Memory",
+          292,
+          376,
+          613
+        ],
+        [
+          "Network",
+          287,
+          376,
+          812
+        ],
+        [
+          "Compare with",
+          958,
+          1104,
+          234
+        ],
+        [
+          "Show",
+          958,
+          1015,
+          416
+        ],
+        [
+          "Unit of time",
+          958,
+          1081,
+          598
+        ],
+        [
+          "Add a run",
+          390,
+          488,
+          262
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add a run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(105, 103, 114)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Entry before",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(105, 103, 114)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(105, 103, 114)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "More",
+          false,
+          "dashed",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(105, 103, 114)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)",
+          "rgb(21, 22, 28)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(129, 127, 136)",
+          "rgb(21, 22, 28)",
+          "rgb(253, 251, 254)"
+        ],
+        [
+          "Cable",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Wi-Fi",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Both",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(21, 22, 28)",
+          "rgba(0, 0, 0, 0)"
+        ]
+      ],
+      "text": {
+        "freeRight": 552,
+        "w": 498,
+        "x": 390
+      },
+      "units": [],
+      "w": 1440,
+      "wordsBlankNotCovered": [
+        "0.00 ms",
+        "with monados in fast. Median of 10 sound",
+        "60 ms",
+        "with the NixOS default. Median of 10 sou",
+        "209 MiB",
+        "of programs with monados. Median of 3 ru",
+        "400 MiB",
+        "of programs with the disko default. Medi",
+        "Not loaded: the file of this run was not"
+      ]
+    },
+    "two-levels-dark": {
+      "blankAndCovered": [
+        "Audio",
+        "Boot",
+        "Disks"
+      ],
+      "blankButNotCovered": [
+        "Not loaded: the file of this r"
+      ],
+      "controls": 18,
+      "controlsSeen": 13,
+      "cover": [
+        362,
+        235,
+        902,
+        689
+      ],
+      "full": 1071,
+      "ground": [
+        "rgb(18, 19, 25)",
+        "rgba(0, 0, 0, 0)",
+        "rgb(18, 19, 25)",
+        "rgb(159, 157, 165)"
+      ],
+      "headings": [
+        [
+          "Choose the run to compare",
+          390,
+          1057.5,
+          112
+        ],
+        [
+          "Audio",
+          316,
+          376,
+          246
+        ],
+        [
+          "Boot",
+          326,
+          376,
+          331
+        ],
+        [
+          "Disks",
+          319,
+          376,
+          528
+        ],
+        [
+          "Memory",
+          292,
+          376,
+          613
+        ],
+        [
+          "Network",
+          287,
+          376,
+          812
+        ],
+        [
+          "Compare with",
+          958,
+          1104,
+          234
+        ],
+        [
+          "Show",
+          958,
+          1015,
+          416
+        ],
+        [
+          "Unit of time",
+          958,
+          1081,
+          598
+        ],
+        [
+          "Add a run",
+          390,
+          488,
+          262
+        ]
+      ],
+      "rows": [],
+      "styles": [
+        [
+          "Try again",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add a run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "NixOS default",
+          false,
+          "solid",
+          "5px",
+          "rgb(181, 179, 185)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Entry before",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Every measure",
+          false,
+          "solid",
+          "5px",
+          "rgb(181, 179, 185)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Differences of at least ",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Seconds",
+          false,
+          "solid",
+          "5px",
+          "rgb(181, 179, 185)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Milliseconds",
+          true,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Compare the run",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "More",
+          false,
+          "dashed",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(181, 179, 185)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the result",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Copy the command",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Open the entry of 14 Dec",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Read the script of the b",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Add the run",
+          false,
+          "solid",
+          "1px",
+          "rgb(240, 237, 241)",
+          "rgb(18, 19, 25)",
+          "rgb(240, 237, 241)"
+        ],
+        [
+          "Cancel",
+          false,
+          "solid",
+          "1px",
+          "rgb(159, 157, 165)",
+          "rgb(240, 237, 241)",
+          "rgb(30, 31, 38)"
+        ],
+        [
+          "Cable",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Wi-Fi",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        [
+          "Both",
+          false,
+          "solid",
+          "0px",
+          "rgba(0, 0, 0, 0)",
+          "rgb(240, 237, 241)",
+          "rgba(0, 0, 0, 0)"
+        ]
+      ],
+      "text": {
+        "freeRight": 552,
+        "w": 498,
+        "x": 390
+      },
+      "units": [],
+      "w": 1440,
+      "wordsBlankNotCovered": [
+        "0.00 ms",
+        "with monados in fast. Median of 10 sound",
+        "60 ms",
+        "with the NixOS default. Median of 10 sou",
+        "209 MiB",
+        "of programs with monados. Median of 3 ru",
+        "400 MiB",
+        "of programs with the disko default. Medi",
+        "Not loaded: the file of this run was not"
+      ]
+    },
+    "voice": {
+      "controls": 4,
+      "controlsSeen": 4,
+      "full": 1107,
+      "headings": [
+        [
+          "Armorer",
+          598,
+          708,
+          115
+        ],
+        [
+          "What comes next",
+          401,
+          584,
+          823
+        ]
+      ],
+      "longestLine": 45,
+      "rows": [],
+      "styles": [],
+      "text": {
+        "freeRight": 330,
+        "w": 512,
+        "x": 598
+      },
+      "units": [],
+      "w": 1440
+    }
+  },
+  "keep": {
+    "areas": [
+      [
+        "The median",
+        3974,
+        4018,
+        44
+      ],
+      [
+        "Every sample",
+        4046,
+        4090,
+        44
+      ],
+      [
+        "The median",
+        3974,
+        4002,
+        28
+      ],
+      [
+        "Every sample",
+        4002,
+        4030,
+        28
+      ]
+    ],
+    "cells": [
+      {
+        "across": [
+          222,
+          87
+        ],
+        "down": 36
+      },
+      {
+        "across": [
+          315,
+          55,
+          41
+        ],
+        "down": 36
+      },
+      {
+        "across": [
+          188,
+          58,
+          56
+        ],
+        "down": 36
+      },
+      {
+        "across": [
+          294,
+          71,
+          46
+        ],
+        "down": 36
+      }
+    ],
+    "cl-brand": [
+      [
+        "monados",
+        "title",
+        229
+      ],
+      [
+        "Armorer",
+        "title",
+        210
+      ],
+      [
+        "Boot benchmark",
+        "title",
+        410
+      ]
+    ],
+    "cl-contributing": [
+      [
+        "Setup",
+        "heading",
+        62
+      ],
+      [
+        "Making a Change",
+        "heading",
+        174
+      ],
+      [
+        "Names",
+        "heading",
+        73
+      ],
+      [
+        "How the Commands Fit Together",
+        "heading",
+        342
+      ],
+      [
+        "How CI Works",
+        "heading",
+        142
+      ],
+      [
+        "When a Check Fails",
+        "heading",
+        202
+      ],
+      [
+        "Where Things Go",
+        "heading",
+        178
+      ]
+    ],
+    "cl-network": [
+      [
+        "38 ms",
+        "claim claim-4",
+        326
+      ],
+      [
+        "405 ms",
+        "claim claim-4",
+        408
+      ],
+      [
+        "Cable",
+        "heading",
+        59
+      ],
+      [
+        "388 Mbit/s",
+        "claim claim-3",
+        418
+      ],
+      [
+        "123 Mbit/s",
+        "claim claim-3",
+        401
+      ],
+      [
+        "Wi-Fi",
+        "heading",
+        57
+      ],
+      [
+        "History",
+        "heading",
+        76
+      ]
+    ],
+    "cl-product": [
+      [
+        "Audio",
+        "heading",
+        60
+      ],
+      [
+        "Boot",
+        "heading",
+        50
+      ],
+      [
+        "Disks",
+        "heading",
+        57
+      ],
+      [
+        "Memory",
+        "heading",
+        84
+      ],
+      [
+        "Network",
+        "heading",
+        89
+      ]
+    ],
+    "cl-settings": [
+      [
+        "Machine",
+        "heading",
+        87
+      ],
+      [
+        "What is kept",
+        "heading",
+        129
+      ],
+      [
+        "Compare with",
+        "heading",
+        146
+      ],
+      [
+        "Delete the results",
+        "heading",
+        188
+      ]
+    ],
+    "cl-voice": [
+      [
+        "What comes next",
+        "heading",
+        183
+      ]
+    ],
+    "hit": [
+      [
+        "NixOS default",
+        {
+          "answers": 56,
+          "bot": 318,
+          "box": 56,
+          "top": 263
+        }
+      ],
+      [
+        "Entry before",
+        {
+          "answers": 56,
+          "bot": 374,
+          "box": 56,
+          "top": 319
+        }
+      ],
+      [
+        "Every measure",
+        {
+          "answers": 56,
+          "bot": 500,
+          "box": 56,
+          "top": 445
+        }
+      ],
+      [
+        "Differences of at least 10%",
+        {
+          "answers": 56,
+          "bot": 556,
+          "box": 56,
+          "top": 501
+        }
+      ],
+      [
+        "click 2 px under its top edge chooses it",
+        true
+      ]
+    ],
+    "pane": {
+      "cols": "528px 0px",
+      "pad": "56px",
+      "pane": 600,
+      "textStartsInPane": 598,
+      "textWidth": 0,
+      "window": 1440
+    },
+    "s-brand-1440": {
+      "items": [
+        [
+          "monados",
+          355,
+          602,
+          584,
+          672
+        ],
+        [
+          "Armorer",
+          374,
+          734,
+          584,
+          804
+        ],
+        [
+          "Boot benchmark",
+          174,
+          867,
+          584,
+          937
+        ]
+      ],
+      "monad": [
+        56,
+        27,
+        124,
+        56
+      ]
+    },
+    "s-contributing-1440": {
+      "items": [
+        [
+          "Setup",
+          522,
+          441,
+          584,
+          470
+        ],
+        [
+          "Making a Change",
+          410,
+          1113,
+          584,
+          1142
+        ],
+        [
+          "Names",
+          511,
+          1813,
+          584,
+          1842
+        ],
+        [
+          "How the Commands Fit T",
+          242,
+          2700,
+          584,
+          2729
+        ],
+        [
+          "How CI Works",
+          442,
+          3036,
+          584,
+          3065
+        ],
+        [
+          "When a Check Fails",
+          382,
+          5024,
+          584,
+          5053
+        ],
+        [
+          "Where Things Go",
+          406,
+          8116,
+          584,
+          8145
+        ]
+      ],
+      "monad": [
+        56,
+        27,
+        124,
+        56
+      ]
+    },
+    "s-network-1440": {
+      "items": [
+        [
+          "Cable",
+          525,
+          1151,
+          584,
+          1180
+        ],
+        [
+          "Wi-Fi",
+          527,
+          1896,
+          584,
+          1925
+        ],
+        [
+          "History",
+          508,
+          3397,
+          584,
+          3426
+        ]
+      ],
+      "monad": [
+        56,
+        27,
+        124,
+        56
+      ]
+    },
+    "s-product-1440": {
+      "items": [
+        [
+          "Audio",
+          316,
+          246,
+          376,
+          275
+        ],
+        [
+          "Boot",
+          326,
+          331,
+          376,
+          360
+        ],
+        [
+          "Disks",
+          319,
+          528,
+          376,
+          557
+        ],
+        [
+          "Memory",
+          292,
+          613,
+          376,
+          642
+        ],
+        [
+          "Try again",
+          404,
+          754,
+          482,
+          775
+        ],
+        [
+          "Network",
+          287,
+          812,
+          376,
+          841
+        ],
+        [
+          "Add a run",
+          404,
+          926,
+          486,
+          947
+        ],
+        [
+          "Compare with",
+          958,
+          234,
+          1104,
+          263
+        ],
+        [
+          "NixOS default",
+          958,
+          280,
+          1108,
+          301
+        ],
+        [
+          "Entry before",
+          958,
+          336,
+          1099,
+          357
+        ],
+        [
+          "Show",
+          958,
+          416,
+          1015,
+          445
+        ],
+        [
+          "Every measure",
+          958,
+          462,
+          1119,
+          483
+        ],
+        [
+          "Differences of at leas",
+          958,
+          518,
+          1227,
+          539
+        ],
+        [
+          "Unit of time",
+          958,
+          598,
+          1081,
+          627
+        ],
+        [
+          "Seconds",
+          958,
+          644,
+          1064,
+          665
+        ],
+        [
+          "Milliseconds",
+          958,
+          700,
+          1094,
+          721
+        ]
+      ],
+      "monad": [
+        56,
+        27,
+        124,
+        56
+      ]
+    },
+    "s-settings-390": {
+      "items": [
+        [
+          "Machine",
+          18,
+          368,
+          105,
+          397
+        ],
+        [
+          "Name",
+          18,
+          428,
+          68,
+          449
+        ],
+        [
+          "Boots of each run",
+          18,
+          542,
+          171,
+          563
+        ],
+        [
+          "What is kept",
+          18,
+          736,
+          147,
+          765
+        ],
+        [
+          "The median",
+          18,
+          782,
+          150,
+          803
+        ],
+        [
+          "Every sample",
+          18,
+          838,
+          166,
+          859
+        ],
+        [
+          "Compare with",
+          18,
+          974,
+          164,
+          1003
+        ],
+        [
+          "NixOS default",
+          18,
+          1020,
+          168,
+          1041
+        ],
+        [
+          "Entry before",
+          18,
+          1076,
+          159,
+          1097
+        ],
+        [
+          "Save the settings",
+          32,
+          1266,
+          182,
+          1287
+        ],
+        [
+          "Undo the changes",
+          32,
+          1324,
+          186,
+          1345
+        ],
+        [
+          "Delete the results",
+          18,
+          1524,
+          206,
+          1553
+        ],
+        [
+          "Delete 23 results",
+          32,
+          1662,
+          180,
+          1683
+        ]
+      ],
+      "monad": [
+        18,
+        27,
+        86,
+        56
+      ]
+    },
+    "s-settings-1440": {
+      "items": [
+        [
+          "Machine",
+          289,
+          329,
+          376,
+          358
+        ],
+        [
+          "Name",
+          390,
+          336,
+          440,
+          357
+        ],
+        [
+          "Boots of each run",
+          390,
+          450,
+          543,
+          471
+        ],
+        [
+          "What is kept",
+          247,
+          644,
+          376,
+          673
+        ],
+        [
+          "The median",
+          390,
+          648,
+          522,
+          669
+        ],
+        [
+          "Every sample",
+          390,
+          704,
+          538,
+          725
+        ],
+        [
+          "Compare with",
+          230,
+          840,
+          376,
+          869
+        ],
+        [
+          "NixOS default",
+          390,
+          844,
+          540,
+          865
+        ],
+        [
+          "Entry before",
+          390,
+          900,
+          531,
+          921
+        ],
+        [
+          "Save the settings",
+          404,
+          1090,
+          554,
+          1111
+        ],
+        [
+          "Undo the changes",
+          596,
+          1090,
+          750,
+          1111
+        ],
+        [
+          "Delete the results",
+          188,
+          1287,
+          376,
+          1316
+        ],
+        [
+          "Delete 23 results",
+          404,
+          1386,
+          552,
+          1407
+        ]
+      ],
+      "monad": [
+        56,
+        27,
+        124,
+        56
+      ]
+    },
+    "s-voice-1440": {
+      "items": [
+        [
+          "What comes next",
+          401,
+          823,
+          584,
+          852
+        ]
+      ],
+      "monad": [
+        56,
+        27,
+        124,
+        56
+      ]
+    }
+  }
+}

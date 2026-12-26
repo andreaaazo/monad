@@ -1,0 +1,13 @@
+import os,json,subprocess,re,shutil
+S=os.environ['LAB']; C=S+'/five'; shutil.rmtree(C,ignore_errors=True); shutil.copytree(S+'/new',C)
+b=json.load(open(C+'/internal/result/testdata/bases.json'))['wait']
+w=dict(b); w.update(unit='%',digits=1,rule={'apart':True},things=[{'name':'one','runs':[1.41,1.41]},{'name':'two','runs':[1.55,1.55]}])
+open(C+'/results/testdata/found.jsonl','w').write(json.dumps({'name':'zz','result':w})+'\n')
+open(C+'/results/zz_test.go','w').write('package results\n\nimport (\n\t"testing"\n\n\t"github.com/andreaaazo/monad/armorer/internal/result"\n)\n\nfunc TestZZ(t *testing.T) {\n\tfor _, w := range foundResults(t) {\n\t\tr, err := result.Read(w)\n\t\tif err != nil {\n\t\t\tt.Log("READ", err)\n\t\t\tcontinue\n\t\t}\n\t\tj, err := r.Judge()\n\t\tif err != nil {\n\t\t\tt.Log("JUDGE", err)\n\t\t\tcontinue\n\t\t}\n\t\tx, err := j.Sentence()\n\t\tt.Log("SAYS", x, err)\n\t}\n}\n')
+def go():
+    p=subprocess.run([S+'/gt',C,'-v','-count=1','-run','WhatWasFound|ZZ','./results'],capture_output=True,text=True); o=p.stdout+p.stderr; return p.returncode,re.findall(r'truth_test.go:\d+: ([^{].*)',o),re.findall(r'((?:READ|JUDGE|SAYS|zz_test|undefined).*)',o)[:3]
+print('as it is',go())
+p=C+'/internal/result/digits.go'; s=open(p).read(); H="func (reading *Reading) hides() bool {\n"; assert s.count(H)==1
+U='slices.ContainsFunc(reading.Verdicts, func(v Verdict) bool { if v.Why != Holds { return false }; _, _, s := reading.figure(&v); return !s })'
+open(p,'w').write(s.replace(H,H+"\tif reading.digits == 1 && "+U+" { return true }\n"))
+print('refused wrongly',go()); shutil.rmtree(C)

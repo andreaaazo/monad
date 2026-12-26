@@ -13,12 +13,32 @@
     inherit lib;
     inherit (inputs.nixpkgs.lib) nixosSystem;
     module = config.flake.nixosModules.default;
-    packages = config.flake.packages.x86_64-linux;
+    packages =
+      config.flake.packages.x86_64-linux // config.flake.legacyPackages.x86_64-linux;
   };
 
   perSystem = { pkgs, ... }: {
     packages = {
       monad-disks = pkgs.callPackage ../modules/disks/program { };
+      monad-guard = pkgs.callPackage ../modules/boot/program { };
+      test-disk-readable = import ../modules/disks/readable-test.nix {
+        inherit lib pkgs;
+        inherit (config.flake.nixosConfigurations.lando.config.system.build)
+          formatScript
+          ;
+      };
+      test-disks-arrays = import ../modules/disks/arrays-test.nix {
+        inherit lib pkgs;
+      };
+      test-disks-cards = import ../modules/disks/cards-test.nix { inherit lib pkgs; };
+      test-installer-shapes = import ../installer/program/shapes-test.nix {
+        inherit lib pkgs;
+        inherit (inputs.nixpkgs.lib) nixosSystem;
+        inherit (config.flake.nixosModules) slices;
+      };
+      test-scrub-cancel = import ../modules/disks/cancel-test.nix {
+        inherit lib pkgs;
+      };
       test-seal = import ../modules/boot/seal-test.nix { inherit lib pkgs; };
       test-secrets-key = import ../modules/secrets/check-test.nix {
         inherit lib pkgs;

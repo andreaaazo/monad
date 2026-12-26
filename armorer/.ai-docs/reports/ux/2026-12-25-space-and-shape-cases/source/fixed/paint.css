@@ -1,0 +1,156 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@property --edge {
+  syntax: "*";
+  inherits: false;
+}
+@property --mark {
+  syntax: "*";
+  inherits: false;
+}
+@layer fixed.paint {
+  a {
+    color: inherit;
+  }
+  :root ::selection {
+    background-color: var(--color-surface-highlight);
+    color: var(--color-text-inverse);
+  }
+  :is(.t-claim-2, .t-claim-3, .t-claim-4) {
+    color: var(--color-text-display);
+  }
+  .help,
+  .dim,
+  .tab,
+  .seg-item,
+  .example,
+  .note,
+  .count {
+    color: var(--color-text-secondary);
+  }
+  :is(.part, .group, .unit, .tile, .top, .foot, .filters, .crumbs, .toc, .empty, .notice, .plot, .tools, .tool-group, .status, table, th, td, tr, pre, .facts > div, .tree, .nav, .panel, .app, .app-bar, .app-nav, .app-list, .app-main, .app-side, .app-status, .tag, .line, .list, .entries, .entry, .group-head, .part-head, .dialog-head, .dialog-foot, .tile-head, .steps, .pager, .code, .window-bar, .settings, .setting, .fold, .stage) {
+    --edge: var(--color-border-structure);
+  }
+  :is(.btn, .in, .select, .area, .search, .tick, .ring, .switch, .seg, .seg-item) {
+    --edge: var(--color-border-control);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-primary);
+  }
+  :is(.row, .item, .tab) {
+    --edge: var(--color-border-control);
+  }
+  .btn.quiet {
+    --edge: transparent;
+    background-color: transparent;
+  }
+  .search > .in {
+    --edge: transparent;
+    background-color: transparent;
+  }
+  :is(.in, .area)::placeholder {
+    color: var(--color-text-placeholder);
+    opacity: 1;
+  }
+  .btn.first {
+    --edge: var(--color-action-primary);
+    background-color: var(--color-action-primary);
+    color: var(--color-text-inverse);
+  }
+  .btn.danger.first {
+    --edge: var(--color-action-destructive-pressed);
+    background-color: var(--color-action-destructive-pressed);
+    color: var(--color-text-inverse);
+  }
+  .tick:checked,
+  .tick:indeterminate,
+  .switch:checked {
+    --edge: var(--color-action-primary);
+    --mark: var(--color-text-inverse);
+    background-color: var(--color-action-primary);
+  }
+  .switch {
+    --mark: var(--color-border-control);
+  }
+  .ring:checked {
+    --edge: var(--color-text-primary);
+    --mark: var(--color-text-primary);
+  }
+  :is(.row[aria-selected="true"], .item[aria-checked="true"], .item[aria-selected="true"], .tab[aria-selected="true"], [aria-current]:not([aria-current="false"]), .seg-item:has(:checked)) {
+    --mark: var(--color-mark-node);
+    --edge: var(--color-text-primary);
+    color: var(--color-text-primary);
+  }
+  :is(.btn, .in, .select, .area, .search, .tick, .ring, .switch, .row, .item, .tab, .seg-item):is(:hover, [data-force~="hover"]):not(:disabled, [aria-disabled="true"], .first, .quiet) {
+    --edge: var(--color-border-control-hover);
+  }
+  :is(.btn, .item, .row, .tab, .seg-item):is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"], .first) {
+    --edge: var(--color-border-control-pressed);
+    background-color: var(--color-surface-pressed);
+  }
+  .btn.first:not(.danger, :disabled):is(:hover, [data-force~="hover"]) {
+    --edge: var(--color-action-primary-hover);
+    background-color: var(--color-action-primary-hover);
+  }
+  .btn.first:not(.danger, :disabled):is(:active, [data-force~="pressed"]) {
+    --edge: var(--color-action-primary-pressed);
+    background-color: var(--color-action-primary-pressed);
+  }
+  .btn.danger:is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"]) {
+    --edge: var(--color-action-destructive-pressed);
+    background-color: var(--color-action-destructive-pressed);
+    color: var(--color-text-inverse);
+  }
+  :is(.in, .area)[readonly] {
+    --edge: var(--color-border-structure);
+    background-color: transparent;
+  }
+  :is(.in, .select, .area, .tick, .ring, .switch, .btn, .search)[aria-invalid="true"],
+  :is(.search, .seg, .seg-item):has([aria-invalid="true"]) {
+    --edge: var(--color-state-error);
+  }
+  :is(.btn, .btn.first, .btn.danger.first, .in, .select, .area, .tick, .ring, .switch, .tab):disabled,
+  :is(.btn, .item, .row)[aria-disabled="true"],
+  .seg-item:has(:disabled) {
+    --edge: var(--color-border-control);
+    --mark: var(--color-text-disabled);
+    background-color: transparent;
+    color: var(--color-text-disabled);
+  }
+  .btn.quiet:is(:disabled, [aria-disabled="true"]) {
+    --edge: transparent;
+  }
+  .opt:has(:disabled) {
+    color: var(--color-text-disabled);
+  }
+  :is(.menu, .popover, .tip, .dialog, .window) {
+    --edge: var(--color-border-control);
+    background-color: var(--color-surface-page);
+    color: var(--color-text-primary);
+  }
+  :is(.state, .notice)[data-state="error"],
+  .error {
+    --edge: var(--color-state-error);
+  }
+  :is(.state, .notice)[data-state="warning"] {
+    --edge: var(--color-state-warning);
+  }
+  :is(.state, .notice)[data-state="success"] {
+    --edge: var(--color-state-success);
+  }
+  :is(.state, .notice)[data-state="info"] {
+    --edge: var(--color-state-info);
+  }
+  .state[data-state="error"],
+  .notice[data-state="error"] > .state,
+  .error {
+    color: var(--color-state-error);
+  }
+  .state[data-state="warning"],
+  .notice[data-state="warning"] > .state {
+    color: var(--color-state-warning);
+  }
+  .state[data-state="success"],
+  .notice[data-state="success"] > .state {
+    color: var(--color-state-success);
+  }
+}

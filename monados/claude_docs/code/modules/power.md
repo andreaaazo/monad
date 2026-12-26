@@ -14,12 +14,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `governor.nix` | the governor, behind its gate |
 | `options.nix` | the schema |
-| `pci.nix` | the PCI devices that sleep on battery, and the drivers left alone |
+| `pci.nix` | the PCI devices that sleep on battery, the drivers left alone |
 | `profiles.nix` | TLP, with the two profiles |
-| `report.nix` | whether every processor lists `cppc`; a value, not a module |
+| `report.nix` | whether every processor lists `cppc`; no module |
 | `sata.nix` | with no battery, the SATA links at full power |
+| `server.nix` | a server (`claude_docs/code/modules/power/server.md`) |
 | `tests.nix` | the unit tests |
-| `vm-test/` | `test:slice`, a machine with a test charger |
+| `vm-test/` | `test:slice`, with a test charger |
 
 ## How it works
 

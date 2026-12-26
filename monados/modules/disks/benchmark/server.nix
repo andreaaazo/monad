@@ -29,13 +29,7 @@ let
 
   machine = modules: (hostPkgs.nixos { imports = [ slices ] ++ modules; }).config;
 
-  quick = {
-    type = "luks";
-    extraFormatArgs = [
-      "--pbkdf pbkdf2"
-      "--pbkdf-force-iterations 1000"
-    ];
-  };
+  quick = import ../vm-test/quick-keys.nix;
 
   onlyOneKey = quick // {
     additionalKeyFiles = lib.mkForce [ ];
@@ -310,7 +304,7 @@ in
 {
   name = "disks-server";
 
-  globalTimeout = 70 * 60;
+  globalTimeout = 85 * 60;
 
   qemu.forceAccel = true;
 

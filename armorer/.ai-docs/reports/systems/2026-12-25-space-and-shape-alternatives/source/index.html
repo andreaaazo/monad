@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space and shape: three solutions compared</title>
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+<p class="notice">Fictitious examples, made only to compare rules. Not the design of any product or component: every real design starts from its own problem.</p>
+<form id="controls">
+<fieldset>
+<legend>Case</legend>
+<div class="row" id="cases"></div>
+</fieldset>
+<fieldset>
+<legend>Compare</legend>
+<div class="row" id="modes"></div>
+</fieldset>
+<div class="line">
+<label>Starting from <select name="base"></select></label>
+<label>Taking from <select name="other"></select></label>
+<label>State <select name="state"></select></label>
+<label>Window <select name="size"></select></label>
+<label>Theme <select name="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Text <select name="text"><option value="100">100%</option><option value="200">200%</option></select></label>
+<label>Motion <select name="motion"><option value="full">As the system asks</option><option value="reduced">Reduced</option></select></label>
+<label>Zoom <select name="zoom"><option value="fit">Fit the column</option><option value="1">Actual size, cut at the column</option></select></label>
+<label class="check"><input type="checkbox" name="together" checked> Scroll together</label>
+</div>
+</form>
+<main id="panes"></main>
+<details id="roles">
+<summary>Colour roles each solution uses</summary>
+<p>No value of a colour changes. A solution may give another role of the palette to a hover, to a quiet button and to the ground of what covers. "Colour roles" switches these grounds alone, apart from the lines and from the elevation.</p>
+<div id="changed"></div>
+</details>
+<details id="figures">
+<summary>Measures of this case at this window</summary>
+<p>Of the whole solutions, as each case opens. A jump is a step of 40 px that narrows the text by more than 8 px, moves its start by more than 40, or changes the length of the page by more than 12%.</p>
+<div id="table"></div>
+</details>
+<details>
+<summary>Keys and what the variables hold</summary>
+<ul>
+<li><kbd>0</kbd>: whole solutions. <kbd>1</kbd> to <kbd>6</kbd>: one variable at a time, on the solution of "Starting from". <kbd>7</kbd>: the lines and the grounds of "Taking from", alone and together. <kbd>8</kbd>: its elevation and its grounds, alone and together. <kbd>9</kbd>: four ways to cover, where D changes only the dialog of C. <kbd>p</kbd>: one pane.</li>
+<li><kbd>a</kbd> <kbd>b</kbd> <kbd>c</kbd>: change the starting solution; with one pane it changes in place, and the page stays where it is.</li>
+<li><kbd>t</kbd>: light or dark. <kbd>[</kbd> and <kbd>]</kbd>: the window before and after.</li>
+<li>Grid: where things stand, their columns, the longest line, the widths where a page changes. Spacing: every distance and the density. Corners: every radius. Edges and states: every line, and how a control says what it does. Elevation: how what covers is told from what it covers, and where it stands.</li>
+<li>Colour roles: which role of the palette a hover, a quiet button and the ground of what covers take. The table "Colour roles each solution uses" lists them.</li>
+<li>Judge lines and corners at their actual size: a browser drops or blurs a line of 1 px when it shrinks a page. "Only corners" and "Only edges and states" open at the actual size.</li>
+<li>Colours, type, icons and words are the same everywhere. Each menu over a pane mixes the variables freely.</li>
+<li>Text at 200% gives the page half the room at twice the size, as the zoom of a browser does. Forced colours cannot be shown by a page: their images are <a href="../states-forced.png">the states</a> and <a href="../dialog-forced.png">the dialog</a>, without icons.</li>
+<li>Scrolling keeps the same piece of content at the top of every pane, even where the pages have other heights.</li>
+</ul>
+</details>
+<script src="cases.js"></script>
+<script src="measures.js"></script>
+<script src="roles.js"></script>
+<script src="index.js"></script>
+</body>
+</html>

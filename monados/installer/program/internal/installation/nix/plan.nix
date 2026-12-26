@@ -6,6 +6,10 @@ config:
 let
   disks = config.disko.devices.disk;
   person = config.users.users.${config.monad.users.name};
+
+  inherit (config.boot.loader) grub;
+
+  inherit (config.monad) boot;
 in
 {
   disks = map (name: disks.${name}.device) (builtins.attrNames disks);
@@ -13,15 +17,23 @@ in
   group = config.users.groups.${person.group}.gid;
   key = config.monad.secrets.keyFile;
   keyMap = "${config.console.keyMap}";
-  keys = if config.monad.boot.enable then config.monad.boot.keys else null;
+  keys = if boot.enable then boot.keys else null;
   log = "${config.monad.persistence.root}/installer.log";
   mainDisk = config.monad.disks.main.device;
+  menu = boot.enable && grub.enable;
   name = config.monad.users.name;
   origin = "https://github.com/${config.monad.nix.origin}.git";
   password = person.hashedPasswordFile;
   persistence = config.monad.persistence.root;
   repository = config.monad.nix.repository;
   reserved = config.monad.disks.reservedSize;
+  starts =
+    if !boot.enable then
+      [ ]
+    else if grub.enable then
+      map (menu: menu.path) grub.mirroredBoots
+    else
+      boot.server.partitions;
   system = config.system.build.toplevel.drvPath;
   user = person.uid;
 }

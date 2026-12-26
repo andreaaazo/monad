@@ -34,6 +34,8 @@ GONE = object()
 Edits = dict[str, object] | object
 Tree = dict | list
 FAILED = "${{ failure() }}"
+INSTALL = "../scripts/ci/raise-open-files 524288 -- task test:host"
+FEW_FILES = {"jobs.slices.steps.2.run": 'task test:slice -- "${SLICE}"'}
 WITH_A_KEY = {"KEY": "${{ secrets.KEY }}"}
 RELOCK = "packageRules.postUpgradeTasks.postUpgradeTasks"
 
@@ -96,6 +98,11 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"concurrency": GONE}, "sets no concurrency"),
         ({"concurrency.cancel-in-progress": True}, "in [concurrency of the"),
         ({"env": WITH_A_KEY}, "check of ci.yml writes or holds a key"),
+        ({"env": GONE}, "ci.yml lets a git fetch that gets no data"),
+        (
+            {"jobs.check.steps.2.env": {"GIT_HTTP_LOW_SPEED_TIME": 0}},
+            "ci.yml lets a git fetch that gets no data",
+        ),
         ({"jobs.check.name": GONE}, "the job check of ci.yml has no name"),
         ({"jobs.check.name": "Lint"}, "the job Lint of ci.yml has no row"),
         ({"jobs.check.timeout-minutes": GONE}, "has no timeout-minutes"),
@@ -151,15 +158,24 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         (
             {"jobs.list": GONE, "jobs.gate.needs.list": GONE},
-            "ci.yml has no jobs list and slices",
+            "ci.yml has no jobs hosts, list and slices",
         ),
         ({"jobs.list.steps.0.with.fetch-depth": 1}, "the job list of ci.yml"),
+        ({"jobs.list.permissions.actions": GONE}, "the job list of ci.yml"),
+        ({"jobs.list.steps.2.run": "true"}, "the job list of ci.yml"),
+        ({"jobs.list.steps.3.env.SINCE": "HEAD"}, "the job list of ci.yml"),
+        ({"jobs.list.outputs.hosts": GONE}, "the job list of ci.yml"),
+        ({"jobs.hosts.strategy.fail-fast": True}, "the job hosts of ci.yml"),
+        ({"jobs.hosts.steps.0.if": GONE}, "the job hosts of ci.yml"),
+        ({"jobs.hosts.steps.2.run": "true"}, "the job hosts of ci.yml"),
         ({"jobs.slices.strategy.fail-fast": True}, "the job slices of ci.yml"),
         ({"jobs.slices.steps.2.run": "true"}, "step 3 of the job slices"),
+        (FEW_FILES, "step 3 of the job slices"),
     ),
     ".github/workflows/labels.yml": (
         (GONE, "no workflow labels.yml"),
-        ({"run-name": "Labels"}, "sets more at its top"),
+        ({"run-name": "x"}, "sets more at its top"),
+        ({"env.A": "b"}, "labels.yml lets a git fetch that gets no data"),
         ({"permissions.issues": "read"}, "does not only read at its top"),
         ({"on.push.branches.+": "x"}, "does not run after each push to main"),
         ({"concurrency.queue": GONE}, "labels.yml can drop a run"),
@@ -177,6 +193,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ),
     ".github/workflows/monados-benchmarks.yml": (
         (
+            {"env.GIT_HTTP_LOW_SPEED_TIME": 600},
+            "benchmarks.yml lets a git fetch that gets no data",
+        ),
+        (
             {"jobs.new": {"name": "New", "continue-on-error": True}},
             "the job new of monados-benchmarks.yml can hide",
         ),
@@ -187,6 +207,12 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             "says that a benchmark with no entry failed",
         ),
         ({"jobs.measure.steps.4": GONE}, "or it can miss it"),
+        ({"jobs.measure.steps.5": GONE}, "the job measure of"),
+        ({"jobs.measure.steps.6": GONE}, "the job measure of"),
+        (
+            {"on.workflow_call.outputs.speed.value": ""},
+            "stable can take a run that left a speed not judged",
+        ),
         (
             {"jobs.measure.steps.3.run": 'a | tee "${RUNNER_TEMP}/run.log"'},
             "does not keep its whole log",
@@ -220,6 +246,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
                     "benchmark",
                     "hosts",
                     "iso",
+                    "judged",
                     "list",
                     "slices",
                 ],
@@ -234,6 +261,16 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"jobs.alert.if": "${{ cancelled() }}"}, "differs in [if]"),
         ({"jobs.alert.continue-on-error": False}, "in [continue-on-error]"),
+        ({"jobs.alert.needs.judged": GONE}, "the alert of monados.yml needs"),
+        *(
+            (edits, "stable can take a run that left a speed not judged")
+            for edits in (
+                {"jobs.judged.name": "ISO"},
+                {"jobs.judged.if": "true"},
+                {"jobs.judged.steps.0.run": "exit 0"},
+            )
+        ),
+        ({"jobs.judged": GONE}, "exceptions of tools/maps"),
         ({"jobs.gate.steps.0.run": "exit 0"}, "the gate of monados.yml can be"),
         (
             {"jobs.slices": GONE, "jobs.gate.needs.slices": GONE},
@@ -241,6 +278,18 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"jobs.list.outputs": {}}, "does not hand on every test"),
         ({"jobs.slices.strategy.fail-fast": True}, "slices of monados.yml can"),
+        (FEW_FILES, "slices of monados.yml can"),
+        (
+            {"jobs.hosts": GONE, "jobs.gate.needs.hosts": GONE},
+            "has no job hosts",
+        ),
+        *(
+            (
+                {"jobs.hosts.steps.2.run": f"{INSTALL} {rest}"},
+                "the job hosts of monados.yml can be",
+            )
+            for rest in ("-- vader", "-- --help")
+        ),
         ({"jobs.iso": GONE, "jobs.gate.needs.iso": GONE}, "has no job iso"),
         ({"jobs.iso.env": {"A": "b"}}, "the job iso of monados.yml can be"),
         (
@@ -286,7 +335,6 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"concurrency.cancel-in-progress": True}, "in [concurrency of the"),
         ({"concurrency.group": "${{ github.run_id }}"}, "in [concurrency of"),
-        ({"env": {"BASH_ENV": "x"}}, "differs in [env of the workflow]"),
         ({"jobs.alert.steps.1.with.modules": True}, "of every module in it"),
         ({"jobs.check.steps.1.with.modules": True}, "of every module in it"),
     ),

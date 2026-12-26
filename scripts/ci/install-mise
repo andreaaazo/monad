@@ -35,8 +35,8 @@ readonly EX_CANTCREAT=73
 
 readonly PROGRAM_NAME=${0##*/}
 
-readonly RELEASE_TAG=v2026.12.12
-readonly RELEASE_SHA256=7b130a79144013d061e64ad7fd18815a261ad94b78ee5ab42eb750a5d2160dce
+readonly RELEASE_TAG=v2026.12.13
+readonly RELEASE_SHA256=c1a69e60a850dd2b35cf6ab781e450a469e91c3276360481df8b49286953cf62
 readonly RELEASE_ASSET=mise-${RELEASE_TAG}-linux-x64-musl
 readonly RELEASE_URL=https://github.com/jdx/mise/releases/download/${RELEASE_TAG}/${RELEASE_ASSET}
 
@@ -72,7 +72,9 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--print-version] DIRECTORY
 
 Install mise ${RELEASE_TAG#v} as DIRECTORY/mise on machines that start empty,
 such as CI runners, after checking its pinned sha256. A matching
-DIRECTORY/mise is left as it is.
+DIRECTORY/mise is left as it is. A download that fails, whatever the error, or
+stands still for 10 seconds is tried again, up to six times in two minutes; one
+with another sha256 never is, nor one the server puts off for longer.
 
 Options:
   --print-version  Print the version of mise it installs, and exit.
@@ -203,10 +205,18 @@ main() {
   staged_file=$(mktemp -- "${target_dir}/.mise.XXXXXX") \
     || die "${EX_CANTCREAT}" "cannot create a file in: ${target_dir}"
 
-  "${curl_bin}" --fail --silent --show-error --location \
-    --proto '=https' --proto-redir '=https' --retry 3 \
-    --output "${staged_file}" "${RELEASE_URL}" \
-    || die "${EX_UNAVAILABLE}" "cannot download: ${RELEASE_URL}"
+  local answer curl_status=0
+  answer=$("${curl_bin}" --fail --silent --show-error --location \
+    --proto '=https' --proto-redir '=https' \
+    --connect-timeout 10 --speed-time 10 \
+    --retry 6 --retry-all-errors --retry-max-time 120 \
+    --write-out '%{http_code} from %{urle.host}, retries: %{num_retries}' \
+    --output "${staged_file}" "${RELEASE_URL}") || curl_status=$?
+  readonly answer curl_status
+
+  [[ ${curl_status} == 0 && ${answer} == '200 '* ]] \
+    || die "${EX_UNAVAILABLE}" \
+      "cannot download: ${RELEASE_URL}: curl exit ${curl_status}, status ${answer}"
 
   local actual_sha256
   actual_sha256=$(file_sha256 "${sha256sum_bin}" "${staged_file}")

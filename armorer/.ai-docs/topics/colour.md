@@ -11,6 +11,9 @@ on 2026-12-19. The Brand Book is old and is not a source (the user decided). The
 identifiers below are the labels in the specification. They describe the identity.
 A control needs its own roles for text, surface, focus and state.
 
+**How to use the colours is outside:** `docs/colour.md`, and for one role its description, read in
+`tokens/generated/roles.md` (ADR 0141). Here are the values, the reasons and what was rejected.
+
 ## Brand colours
 
 | Label | Name | OKLCH (L, C, H°) | sRGB fallback | Use |
@@ -45,7 +48,8 @@ leaving sRGB. Computed on 2026-12-19 with the CSS Color 4 matrices, in
 The cards of Color Specification keep Signal Violet for rare focal signals and
 refuse functional meanings to all three chromatic colours. Repeating violet on
 every action would remove its emphasis. Assigning Ember to warnings or Flux Blue
-to information would give those colours a second meaning.
+to information would give those colours a second meaning. The rule for who uses them, and where each
+stands: `docs/colour.md`, "The colours of the brand".
 
 Main's cards report APCA-W3 0.1.9 against absolute black and white. The cards
 do not measure text on the actual surfaces of a product. Even Void and Paper

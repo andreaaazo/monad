@@ -30,9 +30,12 @@ table-keys-order = { enabled = true }
 deprecated = "error"
 
 [[schemas]]
-path = "https://raw.githubusercontent.com/jdx/mise/v2026.12.12/schema/mise.json"
+path = "mise-schema/mise.json"
 include = [".mise.toml", "mise.toml"]
 
 [[schemas]]
-path = "https://raw.githubusercontent.com/astral-sh/ruff/0.17.8/ruff.schema.json"
+path = "ruff-schema/ruff.schema.json"
 include = [".ruff.toml", "ruff.toml"]
+
+[extensions."tombi-toml/tombi".lint.rules]
+missing-schema-path = "off"

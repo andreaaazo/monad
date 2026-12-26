@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib, ... }:
+let
+  words = [
+    "--iter-time"
+    "--pbkdf"
+    "disabledModules"
+    "luksAddKey"
+    "luksConvertKey"
+    "luksFormat"
+  ];
+
+  names = file: lib.any (word: lib.hasInfix word (lib.readFile file)) words;
+
+  code =
+    file:
+    lib.any file.hasExt [
+      "go"
+      "json"
+      "nix"
+      "py"
+      "sh"
+    ];
+
+  sources = lib.fileset.toList (
+    lib.fileset.intersection (lib.fileset.fileFilter code ../.) (
+      lib.fileset.unions [
+        ../contracts
+        ../core
+        ../flake-modules
+        ../hosts
+        ../installer
+        ../modules
+        ../people
+        ../roles
+      ]
+    )
+  );
+in
+{
+  testOnlyTheseFilesCouldWeakenTheKeyOfADisk = {
+    expr = map (lib.path.removePrefix ../.) (lib.filter names sources);
+    expected = [
+      "./core/tests.nix"
+      "./core/true-keys.nix"
+      "./installer/vm-test/workstation.nix"
+      "./modules/disks/program/cmd/monad-disks/join_test.go"
+      "./modules/disks/program/cmd/monad-disks/replace_test.go"
+      "./modules/disks/server.nix"
+      "./modules/disks/tests.nix"
+      "./modules/disks/vm-test/quick-keys.nix"
+      "./modules/disks/vm-test/server.py"
+    ];
+  };
+}

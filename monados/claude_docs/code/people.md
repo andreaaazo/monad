@@ -44,9 +44,8 @@ machines (the user decided, ADR 0075): no logic (principle 12).
   the two asks only the rest. Of the person of another role it asks nothing.
 - For `user` it offers "someone new", then each folder of `people/`; it refuses a new name
   that is taken. A person who is complete is left as they are.
-- "someone new" is the first, whoever is there: the test of the ISO answers by number, in a
-  fork too. Its person is `tester`: a fork may have an `alice`, and the name of
-  its host, `trial`, would hide a mix of the two.
+- "someone new" is the first: the test of the ISO answers by number, in a fork too. Its person
+  is `tester`: a fork may have an `alice`.
 - It says when a file is new: a mistyped `user` in `host.nix` shows.
 - After `user` it asks `repository`, offering "another one" and those of the other
   workstations of that person, each once, with its hosts. None is taken without an answer:
@@ -64,14 +63,20 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 - On an installed machine the switch is refused (`claude_docs/code/modules/users.md`), since
   nobody could log in: `/var/lib/nixos` keeps the old account on the uid 1000, so userborn
   1.0.1 makes no new one and locks the old one (trial), and `root` is locked.
-- `nh os boot` and `nixos-rebuild` set the profile before the check: the version they made
-  gets into the menu of GRUB at the next switch. An older version unlocks the account from
-  its password file (trial).
+- `nh os boot` and `nixos-rebuild` set the profile before the check: their version enters
+  GRUB's menu at the next switch. An older one unlocks the account by its password file
+  (trial).
 
 ## vader
 
-- The placeholder of the owner, for the host of the same name: their real Git author and
-  email, no keyboard and no SSH key.
+- The placeholder of the owner, for its host: their real Git author and email, no keyboard
+  or SSH key.
+
+## luke
+
+- The person of `r2d2`, invented. Their SSH key reads "placeholder: nobody has this key", no
+  point of the curve: no signature passes. A `user` with no folder or key is told what to
+  write (tests).
 
 ## Open points
 

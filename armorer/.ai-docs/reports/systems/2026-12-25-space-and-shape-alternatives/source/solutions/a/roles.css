@@ -1,0 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:is(.btn, .select, .item, .row, .tab, .seg-item):is(:hover, [data-force~="hover"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"], .first, .danger:active, .danger[data-force~="pressed"], .tree [aria-expanded]:not(:hover), :has(:disabled)) {
+  background-color: var(--color-surface-pressed);
+}

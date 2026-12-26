@@ -30,8 +30,10 @@ const (
 	mapper   = "dmsetup"
 	mdadm    = "mdadm"
 	mebibyte = 1 << 20
+	named    = "dm/name"
 	patience = 30 * time.Second
 	pause    = 100 * time.Millisecond
+	readable = "monad-disk-readable"
 	sector   = 512
 	sgdisk   = "sgdisk"
 	start    = "start"
@@ -42,6 +44,8 @@ const (
 )
 
 var (
+	errMoved = errors.New("gave its number to another device: nothing was written on that one, " +
+		"run this again")
 	errNoPlace = errors.New("the new disk is not a copy yet")
 	errStopped = errors.New("the balance was stopped before its end: run monad-disks again")
 )
@@ -90,11 +94,15 @@ func (reason RefusalError) Error() string {
 
 // Join adds a blank disk that the layout declares to each of its sets. When one
 // of them holds the disk already, it goes on with the others.
+// Last, it mounts the start partition of the disk.
 func (host *Host) Join(ctx context.Context, layout *Layout, device string) error {
 	machine := look(host.Files, host.Namer)
 	held, parts, unfit := machine.owner(layout, device)
 	if unfit != nil {
 		return unfit
+	}
+	if unread := host.strays(ctx, machine, parts); unread != nil {
+		return unread
 	}
 	taken, refusal := machine.admits(parts, "no disk can join now", machine.unready)
 	if refusal != nil {
@@ -114,7 +122,11 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 		}
 	}
 
-	return host.spread(ctx, machine, parts)
+	if spreadErr := host.spread(ctx, machine, parts); spreadErr != nil {
+		return spreadErr
+	}
+
+	return host.mount(ctx, held.Start)
 }
 
 func (host *Host) add(ctx context.Context, machine *server, held *part) error {
@@ -130,11 +142,7 @@ func (host *Host) add(ctx context.Context, machine *server, held *part) error {
 			return forgetErr
 		}
 	}
-	commands := make([][]string, 0, len(steps))
-	for _, step := range steps {
-		commands = append(commands, []string{mdadm, "/dev/" + held.array, step, mapped + held.Name})
-	}
-	if stepErr := host.each(ctx, commands); stepErr != nil {
+	if stepErr := host.move(ctx, machine, held, steps); stepErr != nil {
 		return stepErr
 	}
 
@@ -179,12 +187,15 @@ func (host *Host) blank(ctx context.Context, machine *server, stick, device stri
 	if plugged && machine.exists(path.Join(blocks, name, key)) {
 		return refuse("%s is the stick that unlocks this server", device)
 	}
+	if _, readErr := host.Run(ctx, "", readable, device); readErr != nil {
+		return refuse("%s cannot be read, and nothing was written to it: %v", device, readErr)
+	}
 	if claimErr := host.Claim(device); claimErr != nil {
 		return refuse("%s is in use, see lsblk, or cannot be read: %v", device, claimErr)
 	}
-	found, readErr := host.Run(ctx, "", "wipefs", "--noheadings", "--output", "TYPE", device)
-	if readErr != nil {
-		return refuse("%s cannot be read: %v", device, readErr)
+	found, searchErr := host.Run(ctx, "", "wipefs", "--noheadings", "--output", "TYPE", device)
+	if searchErr != nil {
+		return refuse("%s cannot be searched: %v", device, searchErr)
 	}
 	if found == "" {
 		return nil
@@ -334,6 +345,28 @@ func (host *Host) measure(
 	return block * machine.count(sectors(printed)), nil
 }
 
+func (host *Host) mount(ctx context.Context, partition string) error {
+	commands := [][]string{{systemctl, "daemon-reload"}, {systemctl, start, partition}}
+	if mountErr := host.each(ctx, commands); mountErr != nil {
+		return fmt.Errorf("%w\nthis run has ended its copies, but the start partition of the new "+
+			"disk is not mounted: run sudo systemctl daemon-reload && sudo systemctl start %s\n"+
+			"Keep any disk it replaces until monad-disks status exits 0", mountErr, partition)
+	}
+
+	return nil
+}
+
+func (host *Host) move(ctx context.Context, machine *server, held *part, steps []string) error {
+	names, array := []string{held.Name}, "/dev/"+held.array
+	for _, step := range steps {
+		if stepErr := host.touch(ctx, machine, names, mdadm, array, step); stepErr != nil {
+			return stepErr
+		}
+	}
+
+	return nil
+}
+
 func (host *Host) room(ctx context.Context, machine *server, held *disk, each *part) error {
 	if each.array == "" {
 		return nil
@@ -363,6 +396,35 @@ func (host *Host) spread(ctx context.Context, machine *server, parts []*part) er
 	}
 
 	return machine.failure
+}
+
+func (host *Host) strays(ctx context.Context, machine *server, parts []*part) error {
+	for _, held := range parts {
+		if !machine.stray(held) {
+			continue
+		}
+		if readErr := host.touch(ctx, machine, []string{held.Name}, readable); readErr != nil {
+			return refuse("%s, of %s, cannot be read, and nothing was written to it: %v",
+				held.Partition, held.array, readErr)
+		}
+	}
+
+	return nil
+}
+
+func (host *Host) touch(
+	ctx context.Context, machine *server, names []string, words ...string,
+) error {
+	for _, name := range names {
+		leg, movedErr := machine.node(name)
+		if movedErr != nil {
+			return movedErr
+		}
+		words = append(words, leg)
+	}
+	_, runErr := host.Run(ctx, "", words...)
+
+	return runErr
 }
 
 func (layout *Layout) parts(owner *disk) []*part {
@@ -413,11 +475,15 @@ func (machine *server) admits(
 }
 
 func (machine *server) apart(held *part) []string {
-	if held.array == "" || machine.carrier(held.member) != "" ||
-		machine.exists(machine.entry(held.array, held.Name)) {
+	if !machine.stray(held) {
 		return nil
 	}
-	leg, openErr := machine.files.Open(strings.TrimPrefix(mapped, "/") + held.Name)
+	node, openErr := machine.node(held.Name)
+	machine.remember(openErr)
+	if openErr != nil {
+		return nil
+	}
+	leg, openErr := machine.files.Open(strings.TrimPrefix(node, "/"))
 	machine.remember(openErr)
 	if openErr != nil {
 		return nil
@@ -512,10 +578,23 @@ func (machine *server) owner(
 	return &layout.Disks[place], layout.parts(&layout.Disks[place]), nil
 }
 
+func (machine *server) node(name string) (string, error) {
+	if machine.value(path.Join(blocks, machine.opened[name]), named) != name {
+		return "", fmt.Errorf("%s %w", name, errMoved)
+	}
+
+	return "/dev/" + machine.opened[name], nil
+}
+
 func (machine *server) placed(entry string) bool {
 	_, parseErr := strconv.Atoi(machine.value(entry, slot))
 
 	return parseErr == nil
+}
+
+func (machine *server) stray(held *part) bool {
+	return held.array != "" && machine.carrier(held.member) == "" &&
+		!machine.exists(machine.entry(held.array, held.Name))
 }
 
 func (machine *server) ungrown(held *part) []string {
@@ -563,7 +642,7 @@ func (machine *server) unspread(held *part) []string {
 	faults := slices.Concat(
 		machine.closed(held.mount), machine.kinds(folder),
 		machine.devices(folder, held.mount, held.scrub.Unit, held.peers),
-		machine.members(machine.within(folder, held.peers), "", nil),
+		machine.members(machine.within(folder, held.peers), "", "", nil),
 	)
 	if work := machine.value(folder, exclusive); work != unplaced {
 		faults = append(faults, held.mount+" is at work: "+work)

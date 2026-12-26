@@ -1,0 +1,132 @@
+"""A strict reader: from the printed numbers alone, is what the sentence says true? Usage: gen SEED N FILE | read FILE OUT"""
+import json,sys,random,re
+from fractions import Fraction as Q
+from decimal import Decimal
+mode=sys.argv[1]
+def dec(x): return format(Decimal(x),'f')
+def gen(rng):
+    unit=rng.choice(['ms','ms','%'])
+    stat=rng.choice(['median','mean','mean'])
+    pl=rng.choice([0,0,1,2,3])
+    p=rng.choice(['10','10','10','5','12.5','7.25','0.25','2.3','50','150','100'])
+    rule={'apart':rng.random()<.4}
+    k=rng.random()
+    if k<.75: rule['percent']=p
+    mag=rng.choice([1,10,100,1000,100000]); base=rng.uniform(1,10)*mag
+    if k>=.75 or rng.random()<.2:
+        least=base*float(p)/100*rng.choice([.5,.9,1,1.1,3])
+        s='%.*f'%(rng.choice([0,1,2]),least)
+        if float(s)>0: rule['least']=s
+        elif 'percent' not in rule: rule['percent']=p
+    ask=float(rule.get('percent',0))/100*base; ask=max(ask,float(rule.get('least',0)))
+    things=[]
+    n0=rng.choice([2,3,3,4])
+    spread=rng.choice([0,0,1,2])
+    def group(center):
+        n=rng.choice([2,3,3,4,6,7]); step=10**-pl
+        return [('%.*f'%(pl,max(0,center+rng.randint(-spread,spread)*step))) for _ in range(n)]
+    things.append(group(base))
+    for _ in range(rng.choice([1,1,1,2])):
+        way=rng.choice([1,1,-1]); d=ask*rng.choice([1,1,1,1.0005,.9995,1.005,.995,1.02,.98,1.05,.95,2])
+        things.append(group(max(0,base+way*d)))
+    r={'unit':unit,'statistic':stat,'rule':rule,'things':things}
+    if rng.random()<.25: r['digits']=rng.choice([0,1,2,3,4])
+    return r
+def text(r):
+    def num(x): return x
+    rule='{"apart":%s%s%s}'%(str(r['rule']['apart']).lower(), ',"percent":'+r['rule']['percent'] if 'percent' in r['rule'] else '', ',"least":'+r['rule']['least'] if 'least' in r['rule'] else '')
+    th=','.join('{"name":"%s","runs":[%s]}'%(n,','.join(g)) for n,g in zip(['one','two','three'],r['things']))
+    d=',"digits":%d'%r['digits'] if 'digits' in r else ''
+    return '{"kind":"things","measure":"m","unit":"%s","phrase":"in the load","each":{"one":"run","many":"runs"},"conditions":[],"statistic":"%s","rule":%s,"things":[%s]%s}'%(r['unit'],r['statistic'],rule,th,d)
+def level(st,g):
+    g=sorted(Q(x) for x in g)
+    if st=='mean': return sum(g)/len(g)
+    m=len(g)//2
+    return g[m] if len(g)%2 else (g[m-1]+g[m])/2
+def rnd(x,d):
+    s=x*10**d; f=s.numerator//s.denominator
+    if s-f>=Q(1,2): f+=1
+    return Q(f,10**d)
+if mode=='gen':
+    rng=random.Random(int(sys.argv[2]))
+    with open(sys.argv[4],'w') as f, open(sys.argv[4]+'.data','w') as g:
+        for _ in range(int(sys.argv[3])):
+            r=gen(rng); f.write(text(r)+'\n'); g.write(json.dumps(r)+'\n')
+    sys.exit()
+N=r'([\d,]+(?:\.\d+)?)'
+head=re.compile(r'in the load: '+N+r'(%|\u00a0ms) with (\w+), '+N+r'(%?) with one\. (Median|Mean)s of (.*?)\. (It holds|It does not hold)(: .*)?\.$')
+val=lambda s:Q(s.replace(',',''))
+data=[json.loads(l) for l in open(sys.argv[2]+'.data')]
+from collections import Counter
+C=Counter(); ex={}
+def note(k,line):
+    C[k]+=1; ex.setdefault(k,[]).append(line)
+for l in open(sys.argv[3]):
+    p=l.rstrip('\n').split('\t')
+    if not p[0].isdigit(): continue
+    r=data[int(p[0])-1]
+    if 'REFUSED' in p[1]:
+        C['refused']+=1; C['refused: '+re.sub(r'.*(write \d|smaller unit).*',r'\1',p[2])[:40]]+=1; continue
+    alone=p[5]; m=head.match(alone)
+    if not m: note('unread',(p[1],alone)); continue
+    v2,_,who,v1,_,st,cnt,verdict,why=m.groups()
+    a,b=val(v1),val(v2); i=['one','two','three'].index(who)
+    A,B=level(r['statistic'],r['things'][0]),level(r['statistic'],r['things'][i])
+    rule=r['rule']; P=Q(rule['percent']) if 'percent' in rule else None; L=Q(rule['least']) if 'least' in rule else None
+    ga,gb=[Q(x) for x in r['things'][0]],[Q(x) for x in r['things'][i]]
+    apart=max(ga)<min(gb) or max(gb)<min(ga)
+    chg=abs(B-A); part=chg/A*100 if A else None
+    true=chg>0 and (apart or not rule['apart']) and (P is None or A==0 or part>=P) and (L is None or chg>=L)
+    if true!=(verdict=='It holds'): note('WRONG VERDICT',(json.dumps(r),alone)); continue
+    dg=len(v1.split('.')[1]) if '.' in v1 else 0
+    if rnd(A,dg)!=a or rnd(B,dg)!=b: note('WRONG LEVEL',(json.dumps(r),alone))
+    gap=abs(b-a); wp=gap/a*100 if a else None
+    if verdict=='It holds':
+        C['holds']+=1
+        if (b>a)!=(B>A) or a==b: note('WRONG WAY',(json.dumps(r),alone))
+        claim=p[1].split(' | ')[1]
+        cm=re.match(r'([+−])'+N+r'(%| \w+)$',claim)
+        if (cm[1]=='+')!=(B>A): note('WRONG SIGN',(json.dumps(r),alone,claim))
+        c=val(cm[2]); cd=len(cm[2].split('.')[1]) if '.' in cm[2] else 0
+        if cm[3]=='%':
+            if rnd(wp,cd)!=c or rnd(part,cd)!=c: note('CLAIM not found',(claim,float(wp),float(part),json.dumps(r),alone))
+        elif c!=gap: note('CLAIM not found',(claim,json.dumps(r),alone))
+        short=[]
+        if P is not None and a and wp<P: short.append(('percent',float(wp),float(P)))
+        if L is not None and gap<L: short.append(('least',float(gap),float(L)))
+        if short:
+            places=max(len(x.split('.')[1]) if '.' in x else 0 for g in r['things'] for x in g)
+            ok=[]
+            for d in range(0,5):
+                x,y=rnd(A,d),rnd(B,d)
+                if not x: continue
+                q=abs(y-x)
+                if x!=y and (P is None or q/x*100>=P) and (L is None or q>=L): ok.append(d)
+            typed='typed' if 'digits' in r else 'free'
+            av='avoidable' if [d for d in ok if d<=places+1] else 'unavoidable'
+            key=f"HOLDS but printed miss the rule, {typed}, {av}, {r['unit']}"
+            note(key,(short,'places',places,'would do',ok,'now',dg,claim,json.dumps(r),alone))
+    else:
+        w=why[2:]
+        if 'mix' in w: C['mixed']+=1; continue
+        if 'equal' in w: C['equal']+=1; continue
+        C['too little']+=1
+        mm=re.match(N+r'(%|\u00a0ms|\u00a0points?), and the rule asks '+N+r'(%|\u00a0ms|\u00a0points?)(?: of '+N+r'(%|\u00a0ms))?$',w)
+        if not mm: note('UNREAD miss',(w,)); continue
+        x,xu,y,yu,z,_=mm.groups(); x,y=val(x),val(y)
+        if z:
+            asked=y*val(z)/100
+            if x!=gap: note('MISS not the gap',(json.dumps(r),alone))
+            if x>=asked: note('MISS not under',(json.dumps(r),alone))
+            if P!=y or val(z)!=a: note('MISS wrong ask',(json.dumps(r),alone))
+        elif xu=='%':
+            if x>=y or P!=y: note('MISS not under',(json.dumps(r),alone))
+            xd=len(mm[1].split('.')[1]) if '.' in mm[1] else 0
+            if rnd(wp,xd)!=x: note('MISS pct not found',(json.dumps(r),alone,float(wp)))
+            if wp>=P: note('MISS printed values meet the rule',(json.dumps(r),alone,float(wp)))
+        else:
+            if x!=gap or x>=y or L!=y: note('MISS unit',(json.dumps(r),alone))
+for k,v in sorted(C.items()): print(v,k)
+for k,v in ex.items():
+    print('\n##',k,len(v))
+    for e in v[:int(sys.argv[4]) if len(sys.argv)>4 else 3]: print('  ',*e,sep='\n      ')

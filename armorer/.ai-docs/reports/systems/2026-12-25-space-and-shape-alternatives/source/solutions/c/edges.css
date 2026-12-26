@@ -1,0 +1,171 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:is(.btn, .in, .select, .area, .search, .tick, .ring, .switch, .seg-item) {
+  --e: 1px;
+}
+.btn.quiet {
+  --edge: var(--color-border-control);
+}
+.seg {
+  background-color: transparent;
+}
+.search > .in {
+  --e: 0px;
+}
+:root {
+  --seg-join: -1px;
+}
+:is(.btn, .in, .select, .area, .search, .tick, .ring, .switch, .seg-item):is(:hover, [data-force~="hover"]):not(:disabled, [aria-disabled="true"], :has(:disabled)),
+:is(.btn, .select)[aria-expanded="true"] {
+  --e: 2px;
+  --edge: var(--color-border-control-hover);
+  z-index: 1;
+}
+.btn.first:is(:hover, [data-force~="hover"]):not(:disabled, [aria-disabled="true"]) {
+  --edge: var(--color-action-primary-hover);
+}
+.btn.first:not(.danger):is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"]) {
+  --edge: var(--color-action-primary-pressed);
+}
+.btn.first:is(:hover, :active, [data-force~="hover"], [data-force~="pressed"]):not(:disabled, [aria-disabled="true"])::after,
+.btn.danger:is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-text-inverse);
+  pointer-events: none;
+}
+.btn.first.danger:is(:hover, [data-force~="hover"], :active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"]) {
+  --edge: var(--color-action-destructive-pressed);
+}
+:is(.btn, .select, .tick, .ring, .switch, .seg-item):is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"], :has(:disabled), :checked, .first, .danger),
+.opt:active > :is(.tick, .ring, .switch):enabled:not(:checked) {
+  --e: 6px;
+  --e-style: double;
+  --edge: var(--color-border-control-pressed);
+}
+.btn:is(.first, .danger):is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"])::after {
+  border: 6px double var(--color-text-inverse);
+}
+.btn.danger:not(.first):is(:active, [data-force~="pressed"]):not(:disabled, [aria-disabled="true"]) {
+  --e: 2px;
+  --edge: var(--color-action-destructive-pressed);
+}
+.btn:is(.first, .danger) {
+  position: relative;
+}
+:is(.in, .area, .select, .tick, .ring, .switch, .search)[aria-invalid="true"],
+:is(.in, .area, .select, .tick, .ring, .switch, .search)[aria-invalid="true"]:is(:hover, [data-force~="hover"]):not(:disabled, :active, [data-force~="pressed"]),
+.search:has([aria-invalid="true"]) {
+  --e: 2px;
+  --edge: var(--color-state-error);
+}
+.ring.ring:checked:enabled:enabled:enabled:enabled:enabled:not([aria-invalid="true"]) {
+  --e: 0.3125em;
+  --e-style: solid;
+  --edge: var(--color-text-primary);
+}
+.ring:checked:disabled {
+  --e: 1px;
+}
+.ring:checked:enabled:not([aria-invalid="true"])::before {
+  display: none;
+}
+:is(.btn, .in, .select, .area, .search, .tick, .ring, .switch):is(:disabled, [aria-disabled="true"]),
+.seg-item:has(:disabled) {
+  --e-style: dashed;
+}
+:is(.btn, .in, .select, .area, .search, .tick, .ring, .switch, .tab, .link-alone):focus-visible:not(.search > .in),
+[data-force~="focus"]:not(.search > .in),
+.search:has(> .in:is(:focus-visible, [data-force~="focus"])),
+.seg-item:has(:focus-visible),
+a:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+:is(.item, .row):focus-visible,
+:is(.item.item, .row.row)[data-force~="focus"],
+.row:has(> .unseen:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -4px;
+}
+:is(tr, .row, .facts > div) {
+  --e-b: 1px;
+  --edge: var(--color-border-control);
+}
+:is(.item, .row:not(tr), .tab)::after,
+tr.row > :first-child::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+tr.row > :first-child {
+  position: relative;
+}
+:is(.item, .row:not(tr), .tab):is(:hover, [data-force~="hover"]):not([aria-disabled="true"])::after,
+tr.row:is(:hover, [data-force~="hover"]) > :first-child::after {
+  content: "";
+  --e-l: 2px;
+  --edge: var(--color-border-control-hover);
+}
+:is(.item, .row:not(tr), .tab):is(:active, [data-force~="pressed"]):not([aria-disabled="true"])::after,
+tr.row:is(:active, [data-force~="pressed"]) > :first-child::after {
+  content: "";
+  --e-l: 6px;
+  --e-style: double;
+  --edge: var(--color-border-control-pressed);
+}
+:is(.app-bar, .app-status) {
+  --e-b: 1px;
+}
+.app-status {
+  --e-b: 0px;
+  --e-t: 1px;
+}
+:is(.app-nav, .app-list) {
+  --e-r: 1px;
+}
+.app-side {
+  --e-l: 1px;
+}
+.tab[aria-selected="true"]::before,
+.nav [aria-current]::before,
+.row:not(tr)[aria-selected="true"]::before {
+  content: "";
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.4444em;
+  border: 2px solid var(--color-mark-ring);
+  border-radius: 50%;
+  background: var(--color-mark-node);
+}
+.row:not(tr)[aria-selected="false"]::before {
+  content: "";
+  flex: none;
+  width: 1em;
+}
+.row:not(tr)[aria-selected]::before {
+  margin-inline: calc(-0.5 * var(--d-row-x)) calc(0.4444em - var(--d-acts));
+}
+.row[aria-selected] > .swatch ~ .word.word.word {
+  max-width: calc(100% + 0.5 * var(--d-row-x) - 3.4444em - 2 * var(--d-acts));
+}
+.nav > ul > li > .row {
+  --e-b: 1px;
+}
+.window-bar {
+  --e-b: 1px;
+}
+.toc [aria-current]::before {
+  content: "";
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.4444em;
+  border: 2px solid var(--color-mark-ring);
+  border-radius: 50%;
+  background: var(--color-mark-node);
+}
+tfoot tr:not(.row):not(.row) {
+  --e-b: 0px;
+}

@@ -10,10 +10,12 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-SCRIPT = Path(__file__).resolve().parent / "check"
-MODULE = SCRIPT.parents[2]
+SCRIPTS = Path(__file__).resolve().parent
+MODULE = SCRIPTS.parents[1]
 INSTALL_MISE = MODULE.parents[1] / "scripts/ci/install-mise"
 RAW = "https://raw.githubusercontent.com"
+MISE_URL = RAW + "/jdx/mise/v{{ version }}/schema/mise.json"
+RUFF_URL = RAW + "/astral-sh/ruff/{{ version }}/ruff.schema.json"
 PROXIES = ("ALL_PROXY", "HTTPS_PROXY", "HTTP_PROXY")
 OFFLINE = {
     **dict.fromkeys(PROXIES, "http://127.0.0.1:9"),
@@ -29,22 +31,26 @@ FILES = {
     "mise.toml": MISE,
     "ruff.toml": RUFF,
 }
+FORMAT = ("fmt", "--check")
+LINT = ("lint",)
 
 
 class CheckTest(unittest.TestCase):
     def setUp(self) -> None:
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.empty = str(Path(folder.name) / "cache")
+        self.data = Path(folder.name) / "data"
         self.repo = Path(folder.name) / "repo"
         self.environment = {
             **{
                 name: value
                 for name, value in os.environ.items()
-                if not name.startswith(("GIT_", "TOMBI_"))
+                if not name.startswith(("GIT_", "MISE_CACHE", "TOMBI_"))
             },
+            **OFFLINE,
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
+            "XDG_CACHE_HOME": str(Path(folder.name) / "cache"),
             "XDG_CONFIG_HOME": "/dev/null",
         }
         git = shutil.which("git")
@@ -55,11 +61,19 @@ class CheckTest(unittest.TestCase):
             env=self.environment,
         )
 
-    def ends(self, status: int, name: str, text: str, **more: str) -> str:
+    def ends(
+        self,
+        status: int,
+        command: tuple[str, ...],
+        name: str,
+        text: str,
+        **more: str,
+    ) -> str:
         file = self.repo / name
         file.write_text(text)
+        script, *options = command
         ended = subprocess.run(
-            [SCRIPT, "."],
+            [SCRIPTS / script, *options, "."],
             capture_output=True,
             check=False,
             cwd=self.repo,
@@ -71,23 +85,51 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(ended.returncode, status, said)
         return said
 
-    def test_a_key_its_schema_lacks_is_refused_with_no_network_too(
+    def installed(self, tool: str) -> Path:
+        mise = shutil.which("mise")
+        self.assertIsNotNone(mise, "mise not found in PATH")
+        return Path(
+            subprocess.run(
+                [mise, "-C", SCRIPTS, "where", tool],
+                check=True,
+                stdout=subprocess.PIPE,
+                text=True,
+            ).stdout.strip()
+        )
+
+    def test_with_no_network_and_no_cache_only_a_right_file_passes(
         self,
     ) -> None:
-        for network in ({}, OFFLINE):
-            for name, (good, bad) in FILES.items():
-                with self.subTest(name, network=network):
-                    self.ends(0, name, good, **network)
-                    said = self.ends(1, name, bad, **network)
-                    self.assertIn(bad.split()[0], said)
+        for name, (good, bad) in FILES.items():
+            with self.subTest(name):
+                self.ends(0, FORMAT, name, good)
+                self.ends(1, FORMAT, name, good.replace(" = ", "="))
+                self.ends(0, LINT, name, good)
+                self.assertIn(bad.split()[0], self.ends(1, LINT, name, bad))
 
     def test_a_schema_that_is_missing_is_red(self) -> None:
-        for name, (good, _) in FILES.items():
-            with self.subTest(name):
-                said = self.ends(
-                    69, name, good, **OFFLINE, XDG_CACHE_HOME=self.empty
-                )
-                self.assertIn("says nothing of your files: run it", said)
+        for schema, name in (("mise", "mise.toml"), ("ruff", "ruff.toml")):
+            tool = f"http:{schema}-schema"
+            left_out = self.installed(tool).parent
+            installs = self.data / schema / "installs"
+            installs.mkdir(parents=True)
+            for other in left_out.parent.iterdir():
+                if other != left_out:
+                    (installs / other.name).symlink_to(other)
+            for command in (FORMAT, LINT):
+                with self.subTest(schema, command=command):
+                    said = self.ends(
+                        69,
+                        command,
+                        name,
+                        FILES[name][0],
+                        MISE_DATA_DIR=str(installs.parent),
+                    )
+                    self.assertIn(
+                        f"{tool} is not pinned or not installed, run task"
+                        " bootstrap",
+                        said,
+                    )
 
     def test_each_schema_is_that_of_the_pinned_tool(self) -> None:
         mise = subprocess.run(
@@ -99,14 +141,27 @@ class CheckTest(unittest.TestCase):
         pins = tomllib.loads((MODULE / "mise.toml").read_text())["tools"]
         config = tomllib.loads((MODULE / "config/toml/tombi.toml").read_text())
         self.assertEqual(
+            {name: pins[name] for name in pins if name.endswith("-schema")},
+            {
+                "http:mise-schema": {"version": mise, "url": MISE_URL},
+                "http:ruff-schema": {"version": pins["ruff"], "url": RUFF_URL},
+            },
+        )
+        self.assertEqual(
             config["schema"]["catalog"],
             {"paths": ["tombi://www.schemastore.org/api/json/catalog.json"]},
         )
         self.assertEqual(
-            [schema["path"] for schema in config["schemas"]],
+            config["schemas"],
             [
-                f"{RAW}/jdx/mise/v{mise}/schema/mise.json",
-                f"{RAW}/astral-sh/ruff/{pins['ruff']}/ruff.schema.json",
+                {
+                    "path": "mise-schema/mise.json",
+                    "include": [".mise.toml", "mise.toml"],
+                },
+                {
+                    "path": "ruff-schema/ruff.schema.json",
+                    "include": [".ruff.toml", "ruff.toml"],
+                },
             ],
         )
 

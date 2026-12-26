@@ -36,7 +36,9 @@ var (
 		"the name of a host has small letters, digits and dashes, and starts with a letter",
 	)
 
-	errStopped = errors.New("stopped")
+	errNotYet      = errors.New("this USB stick cannot install this role yet")
+	errPlaceholder = errors.New("the data of this host are invented")
+	errStopped     = errors.New("stopped")
 )
 
 const (
@@ -45,6 +47,7 @@ const (
 	prepareAction = "prepare"
 
 	checkFirmwareStep = "check the keys of the firmware"
+	checkHostStep     = "check that the host is a real one"
 	enrollKeysStep    = "enroll the keys of the boot"
 )
 
@@ -58,14 +61,6 @@ const erasedFormat = `The erase of the disks had started: what they held may be 
 %[1]s is not installed. Once the cause is gone, run again: installer install %[1]s
 It finds the files of this host in %[2]s, until this machine turns off.
 Of the recovery keys, only those that the last run shows open its disks.`
-
-const installedFormat = `%[1]s is installed, and starts from its disks.
-Its repository is not whole there.
-The files of this host are in %[2]s alone, until this machine turns off.
-To keep the system as it is, copy them to a disk, then run: reboot
-To have it whole, once the cause is gone, run again: installer install %[1]s
-It erases the disks once more. Of the recovery keys, only those that the last run
-shows open its disks.`
 
 const wholeFormat = `%s is installed, and starts from its disks.
 Remove the USB stick and run: reboot
@@ -171,22 +166,25 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 func (installation *Installation) Install(ctx context.Context, host string) error {
 	return installation.work(ctx, installAction, host, func(todo *job) []step {
 		return append(
-			append([]step{{name: "forget the old key of the host", run: todo.forgetKey}},
-				todo.preparation()...),
+			append([]step{
+				{name: checkHostStep, run: todo.checkHost},
+				{name: "forget the old key of the host", run: todo.forgetKey},
+			}, todo.preparation()...),
 			step{name: checkFirmwareStep, run: todo.checkFirmware},
 			step{name: "build the system", run: todo.build},
 			step{name: "check the room on the disk", run: todo.checkRoom},
 			step{name: "check the USB stick", run: todo.checkStick},
 			step{name: "load the keyboard layout", run: todo.loadKeys},
-			step{name: "ask before erasing", run: todo.confirm},
 			step{name: "ask for the password", run: todo.askPassword},
+			step{name: "ask before erasing", run: todo.confirm},
 			step{name: "format the disks", run: todo.eraseDisks},
 			step{name: "check the persistence root is mounted", run: todo.checkMounted},
 			step{name: "write the password", run: todo.writePassword},
 			step{name: "write the machine key", run: todo.writeKey},
 			step{name: "make the keys of the boot", run: todo.makeBootKeys},
-			step{name: "install the system", run: todo.installSystem},
 			step{name: "copy the repository", run: todo.copyRepository},
+			step{name: "install the system", run: todo.installSystem},
+			step{name: "read the start back", run: todo.readStarts},
 			step{name: enrollKeysStep, run: todo.enrollKeys, late: true},
 			step{name: "keep the log", run: todo.keepLog},
 			step{name: "say what comes next", run: todo.sayNext},
@@ -197,15 +195,18 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 // Prepare writes the files of a host, and checks that they make a system.
 func (installation *Installation) Prepare(ctx context.Context, host string) error {
 	return installation.work(ctx, prepareAction, host, func(todo *job) []step {
-		return append(todo.preparation(), step{
-			name: "say where the files are",
-			run: func(context.Context) error {
-				return todo.person.Say(
-					host + " is ready in " + todo.paths.Working +
-						".\nTo install it: installer install " + host,
-				)
+		return append(
+			append([]step{{name: checkHostStep, run: todo.checkHost}}, todo.preparation()...),
+			step{
+				name: "say where the files are",
+				run: func(context.Context) error {
+					return todo.person.Say(
+						host + " is ready in " + todo.paths.Working +
+							".\nTo install it: installer install " + host,
+					)
+				},
 			},
-		})
+		)
 	})
 }
 

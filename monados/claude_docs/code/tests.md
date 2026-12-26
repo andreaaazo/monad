@@ -11,11 +11,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `default.nix` | what builds a machine, or one per role; the list of `tests.nix`, by hand |
-| `host.nix`, `person.nix` | the example host, a workstation, and `alice` |
+| `{host,server,cloud,person}.nix`, `laptop.nix` | each role, and `alice`; the report of a laptop |
 | `slices.nix` | an off slice sets nothing outside `monad` |
-| `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
+| `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
+| `evaluated.nix` | what `nix-eval-jobs` evaluates, by `nodes.nix`'s rules |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
-| `nodes.nix` | no test or benchmark adds documentation outputs |
+| `keys.nix` | what may weaken a key (ADR 0143) |
+| `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
+| `pieces.nix` | each piece of a test is in the list; its steps: `scripts/test/test_slice.py` |
 
 - A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
   `test_*.py`.
@@ -24,45 +27,42 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Level | What it catches | Task | Where |
 | --- | --- | --- | --- |
-| static | what a linter or parser refuses, a generated file out of line | the root `task check` | the PC, CI |
-| evaluation | an error, a failed assertion, a warning | `flake:check`, in `check` | the PC, CI |
+| static | a linter's or parser's refusal, a stale generated file | the root `task check` (`claude_docs/topics/ci/checks.md`) | the PC, CI |
+| evaluation | an error, a failed assertion, a warning | `flake:check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after a merge, a changed slice before |
-
-- Static: `claude_docs/topics/ci/checks.md`. `flake:check` aborts on a warning.
+| virtual machine | what only a machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): all in monadOS, those changed in CI |
 
 ## Unit tests
 
 - `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
-  TOML's and those of `../tools/maps/`, builds what `BUILDS` lists, runs nix-unit
-  on `lib.tests`, names each red; Go tests run shuffled.
+  TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, runs nix-unit
+  on pieces of `lib.tests` within a limit (ADR 0149), four parts at once (ADR 0114), Go tests
+  shuffled.
 - A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).
-- That of `scripts/secrets/` types into its own terminal (ADR 0050).
+- `scripts/secrets/`'s types into its own terminal (ADR 0050).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
-- Three unit tests read a pinned source, TLP's, sbctl's and nixos-facter's, never a module
-  (the user decided, ADR 0017; the last, ADR 0107).
-- A refusal is tested by its message.
-- A test covers a rule of ours, not what NixOS does, nor a setting word for word unless it
-  is a decision of the owner that breaks in silence (the user decided).
-- Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
-  change; coverage, which no tool measures for Nix.
-- The machine comes from `tests/host.nix`, `tests/person.nix` and a report of the test, never
+- Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
+  (the user decided, ADR 0017, 0107).
+- A refusal: by message. A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless an
+  owner's decision that breaks in silence (the user decided).
+- Rejected: `lib.runTests`, no message; a saved layout, often red; coverage, unmeasured.
+- The machine comes from `tests/{host,server,cloud,person}.nix` and the test's report, not
   `hosts/` or `people/`.
-- With no `virtualisation` in the report the machine is neither: a real one gives `none`, a
-  virtual one `kvm` (the user decided).
-- `evaluate` returns the `type` of the toplevel: assertions, not a missing setting; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
+- With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,
+  `kvm` (the user decided).
+- `evaluate` returns the toplevel's `type`: assertions only.
 
 ## Tests in virtual machines
 
-- Three jobs (the user decided): `test:slice`, a job per test, in
-  `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
-  `test:iso`, the installation, in `installer/vm-test/`.
+- Three jobs (the user decided): `test:slice`, a job per test, in `vm-test/` of a slice or
+  of `installer/`; `test:host`, every host, in `core/vm-test/`; `test:iso`, in
+  `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py`; a slice adds its line to
-  `flake-modules/vm-tests.nix`, a host none.
-- They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
-  the job's, to keep the log.
+  `flake-modules/vm-tests.nix`, naming its `pieces` if cut (ADR 0140).
+- They run outside the Nix build, which may lack `/dev/kvm`; a `globalTimeout` under the job's
+  keeps the log.
 - The driver reads the console by line: a prompt without newline shows late. Wait, with a
   timeout, for the line before it, for systemd `Starting password query on /dev/ttyS0`:
   later input stays.
@@ -70,23 +70,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `! a | grep b` passes when `a` fails. A program left behind prints to `>&2`, or the
   step hangs. systemd refuses a sixth start in 10 seconds.
 - A shutdown soon after a first boot loses the `machine-id`: wait for
-  `systemd-machine-id-commit.service`. A switch soon after the last session of a person
+  `systemd-machine-id-commit.service`. A switch soon after a person's last session
   fails: `linger` keeps theirs.
-- After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
-- `test:host` starts the machine of `task run`, unlocks, logs in, checks:
-  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall loaded, no
-    port beyond the loopback, with the desktop too;
-  - the person: login, keyboard layout, fonts, Hyprland, kitty,
-    PipeWire with a sound card, no failed unit;
+- After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
+- `test:host` starts the machine of `task run`, gets in, checks:
+  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall, no port but
+    SSH's;
+  - on a server: its services, size, what it leaves out, sets whole, start partitions mounted;
+  - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire
+    with a sound card;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
-  - after a reboot: `/` and the home empty again, the persistent files and
+  - after a reboot: the same, `/` and the home empty, the persistent files and
     `machine-id` kept.
-- Only a workstation passes the steps of person and driver.
-- It types in US layout: QEMU sends key positions.
-- A VM has no Wi-Fi, Bluetooth or real card; QEMU cannot unplug its Q35's disks.
+- By console or SSH; the disk's passphrase in US layout: QEMU sends key positions.
+- A VM has no Wi-Fi, Bluetooth or real card, nor unplugs its disks.
 
 ## Open points
 
-- Only after the merge: what only a build sees, as a wrong time zone, by `test:host`,
-  earlier not decided; a build tool the ISO lacks, by `test:iso` (the user decided).
+- Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
+- Perhaps read too early: `expect`, `answers`, `sound-server`.

@@ -1,0 +1,29 @@
+pages, median words, shortest, longest
+  GOV.UK components: 37, 623, 88, 2161
+    with 'when to use' 37, with 'when not to use' 25
+  GOV.UK patterns: 35, 589, 10, 1415
+  GOV.UK brand: 62, 383, 52, 1621
+  Carbon usage, archived: 43, 1580, 153, 6024
+    with 'when to use' 39, with 'when not to use' 33
+  GNOME HIG guidelines: 11, 607, 333, 941
+  GNOME HIG patterns: 35, 264, 101, 681
+    with 'when to use' 14, with 'when not to use' 0
+  elementary HIG: 33, 286, 2, 2889
+  Codex components: 39, 1016, 229, 3134
+    with 'when to use' 39, with 'when not to use' 0
+  Helsinki components: 43, 395, 70, 2297
+Primer tokens
+  $value 3457, $description 319
+  org.primer.llm 170, with rules 161
+  DESIGN_TOKENS_GUIDE.md: | `--bgColor-*-emphasis` | `--fgColor-onEmphasis` | MUST pair                 |
+  DESIGN_TOKENS_SPEC.md: | **attention** | Warnings, caution states requiring user awareness | warning banners, caution labels, pending states | fg.attention (muted bg) or fg.default (emphasis bg, due to yellow contrast) |
+Spectrum guidelines: files 58, blocks {'purpose': 58, 'guideline': 901, 'do-dont': 5}, with agents text 0
+  purpose that is the title, or four words or fewer: 51
+Atlassian llms-tokens.txt against @atlaskit/tokens 20.17.0: rows 147, compared 112
+  equal in light 8, in dark 1
+  different in light or dark 111
+  color.background.brand.bold: served #0c66e4 / #1d7afc, package #1868db / #669df1
+  color.background.brand.bold.hovered: served #0055cc / #388bff, package #1558bc / #8fb8f6
+  color.background.brand.bold.pressed: served #09326c / #1d7afc, package #144794 / #adcbfb
+USWDS colours of the site against the package: compared 522, different 1
+  gray-90: site #171717, package #1b1b1b

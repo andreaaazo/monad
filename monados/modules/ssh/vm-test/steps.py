@@ -271,8 +271,7 @@ def expect_only_the_cables(
 
 
 def expect_only_the_person(clients: Clients, server: str) -> None:
-    other, person = clients.machine, clients.person
-    owner, stranger = clients.near[0], clients.stranger
+    other, person, owner = clients.machine, clients.person, clients.near[0]
     sudo = f'echo {TYPED} | sudo --stdin --prompt="" id --user'
     account = f"{person}@{server}"
     expect("who administers", ssh(other, owner, account, sudo), "0")
@@ -281,14 +280,18 @@ def expect_only_the_person(clients: Clients, server: str) -> None:
     another = other.succeed("cat /root/another.pub").strip()
     home = f"mkdir --mode 700 .ssh && echo {another} > .ssh/authorized_keys"
     expect("the key in the home", ssh(other, owner, account, home), "")
+    expect_refusals(clients, server)
 
+
+def expect_refusals(clients: Clients, server: str) -> None:
+    other, person = clients.machine, clients.person
     for name, refused, key in (
         ("root", "root", "/etc/key"),
         ("another person", "bob", "/etc/key"),
         ("the key in the home", person, "/root/another"),
         ("a password", person, "/dev/null"),
     ):
-        answer = ssh(other, stranger, f"{refused}@{server}", key=key)
+        answer = ssh(other, clients.stranger, f"{refused}@{server}", key=key)
         expected = f"{refused}@{server}: Permission denied (publickey)."
         expect(name, answer, expected)
 
@@ -451,6 +454,9 @@ def main(server: QemuMachine, clients: Clients) -> None:
     here = addresses_of(server)
     expect_answers(clients, clients.far, here)
     expect_answers(clients, clients.visitor, clients.card)
+    expect_refusals(clients, here[0])
+    for address in here:
+        expect_one_door(server, other, address)
     expect_in_during_a_flood_of_the_internet(clients, here)
 
     server.succeed(SWITCH.format(""))

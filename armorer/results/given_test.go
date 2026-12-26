@@ -19,38 +19,65 @@ type (
 	decimal struct{ big.Rat }
 	// Given is a result decoded apart from the reader, which the tests never ask what is true.
 	given struct {
-		Claims    *givenClaims `json:"claims"`
-		Digits    *int         `json:"digits"`
-		Rule      *givenRule   `json:"rule"`
-		Thing     *measured    `json:"thing"`
-		Words     *givenWords  `json:"words"`
-		Kind      string       `json:"kind"`
-		Statistic string       `json:"statistic"`
-		Unit      string       `json:"unit"`
-		Marks     []any        `json:"marks"`
-		Series    []*measured  `json:"series"`
-		Things    []*measured  `json:"things"`
+		slip func(text string) string
+
+		Claims     *givenClaims `json:"claims"`
+		Digits     *int         `json:"digits"`
+		Each       givenEach    `json:"each"`
+		Rule       *givenRule   `json:"rule"`
+		Thing      *measured    `json:"thing"`
+		Title      *givenTitle  `json:"title"`
+		Words      *givenWords  `json:"words"`
+		Basis      string       `json:"basis"`
+		Better     string       `json:"better"`
+		Kind       string       `json:"kind"`
+		Measure    string       `json:"measure"`
+		Phrase     string       `json:"phrase"`
+		Statistic  string       `json:"statistic"`
+		Unit       string       `json:"unit"`
+		Conditions []givenForm  `json:"conditions"`
+		Marks      []any        `json:"marks"`
+		Series     []*measured  `json:"series"`
+		Things     []*measured  `json:"things"`
 	}
 	givenClaims struct {
 		Series []string `json:"series"`
 		Ends   int      `json:"ends"`
 		Most   bool     `json:"most"`
 	}
+	givenEach struct {
+		Many string `json:"many"`
+		One  string `json:"one"`
+	}
+	givenForm struct {
+		Long  string `json:"long"`
+		Short string `json:"short"`
+	}
 	givenRule struct {
 		Least   *decimal `json:"least"`
 		Percent *decimal `json:"percent"`
 		Apart   bool     `json:"apart"`
 	}
+	givenTitle struct {
+		Holds   string `json:"holds"`
+		Unclear string `json:"unclear"`
+	}
 	givenWords struct {
-		Difference string `json:"difference"`
-		Percent    string `json:"percent"`
-		Whole      string `json:"whole"`
+		When       *givenForm `json:"when"`
+		Difference string     `json:"difference"`
+		Percent    string     `json:"percent"`
+		Verb       string     `json:"verb"`
+		Whole      string     `json:"whole"`
+		Ways       []string   `json:"ways"`
+		Words      []string   `json:"words"`
 	}
 	measured struct {
-		Name  string     `json:"name"`
-		Said  string     `json:"said"`
-		Short string     `json:"short"`
-		Runs  []*decimal `json:"runs"`
+		Missing string     `json:"missing"`
+		Name    string     `json:"name"`
+		Said    string     `json:"said"`
+		Short   string     `json:"short"`
+		Runs    []*decimal `json:"runs"`
+		Code    bool       `json:"code"`
 	}
 )
 
@@ -110,6 +137,8 @@ func (whole *given) breaks() string {
 		return "a name that nobody can tell"
 	case !whole.saysUnit():
 		return "a phrase with no unit"
+	case len(whole.namedIn(strings.Join(whole.phrases(), ";"))) != 0:
+		return "a phrase that names a thing"
 	case whole.Kind == "pairs" && len(whole.Things[0].Runs) != len(whole.Things[1].Runs):
 		return "a pair with a run too many"
 	case slices.ContainsFunc(whole.Series, func(one *measured) bool {
@@ -118,9 +147,21 @@ func (whole *given) breaks() string {
 		return "a series with a value too few"
 	case !whole.hasEnds():
 		return "a claim of values that are not there"
+	case whole.isWithoutAThing():
+		return "a title without a thing"
 	default:
 		return ""
 	}
+}
+
+// ClausesOf gives the parts of a title between its commas and its two words, as they are seen: a
+// comma before "or" and before "and" parts nothing.
+func clausesOf(title string) []string {
+	title = strings.NewReplacer(", or ", " or ", ", and ", " and ").Replace(looksLike(title))
+
+	return strings.FieldsFunc(title, func(letter rune) bool {
+		return letter == ',' || letter == '['
+	})
 }
 
 // HasEnds says whether each series that the claims compare is there, with enough values for two
@@ -164,6 +205,39 @@ func (whole *given) isNamed() bool {
 	}
 
 	return true
+}
+
+// IsWithoutAThing says whether a title says what is done without a thing of the result, in one of
+// its clauses: that is said of the other one.
+func (whole *given) isWithoutAThing() bool {
+	if whole.Title == nil {
+		return false
+	}
+
+	for _, part := range clausesOf(whole.Title.Holds) {
+		_, after, is := strings.Cut(" "+part+" ", " without ")
+		if is && len(whole.namedIn(after)) != 0 {
+			return true
+		}
+	}
+
+	return false
+}
+
+// Phrases gives each text that a sentence takes in after a difference, as it is typed around the
+// places that the reading fills.
+func (whole *given) phrases() []string {
+	phrases := []string{whole.Phrase}
+	if whole.Words != nil {
+		phrases = append(phrases,
+			whole.Words.Difference, whole.Words.Percent, whole.Words.Whole)
+	}
+
+	for index, phrase := range phrases {
+		phrases[index] = strings.NewReplacer("{word}", "", "{unit}", "").Replace(phrase)
+	}
+
+	return phrases
 }
 
 // SaysUnit says whether the phrases say what is counted: with the place of the unit, or with the

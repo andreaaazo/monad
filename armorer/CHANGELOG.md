@@ -89,6 +89,10 @@ released yet.
   CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
   has the choice in `input` and each colour role in `tokens`, with its `colorSpace`, its
   `components` in OKLCH and its `hex`. The shape is in `tokens/armorer.views.schema.json`.
+- The list of the roles of colour, `tokens/generated/roles.md`, to read: what each is for, and its
+  HEX in light, in dark and in Brand.
+- Two pages on how to use Armorer, in `docs/`: the colour, and a program that reads no CSS, whose
+  section leaves `README.md`. There, "Use it" says which view to take and which page to open.
 - The rules of `README.md` for what the sheet does not draw: a link, the selection, the native
   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
@@ -100,6 +104,14 @@ released yet.
   each thing. All have their conditions, and all but the answers a unit. Where the kind has them,
   `title` and `words` hold what a slide, a sheet and a cover say of it, and the unit decides which
   words may compare. A title that compares asks for two things, or for a trend that claims a change.
+  Before its two words it names only the thing that the difference is of, and after them only the
+  first, beside that one: a title that names a thing elsewhere is refused, and so is one that
+  compares with a thing before the two, as after unlike or compared with, and one with a word of a
+  closed list that denies or multiplies them, as not, hardly or times, or that gives an amount, as a
+  third. No phrase takes one either, nor the name of a thing, and each of those of `words` starts
+  with the word that the data chooses. A number of times, as x or tenfold, is no unit.
+  A text that ends a sentence, as a condition or a reason, has no full stop of its own, and neither
+  has a phrase. A slide and a sheet say the `basis` of a run, as a page does.
   Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the four faces
   and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper

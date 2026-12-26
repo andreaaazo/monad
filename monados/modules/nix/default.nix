@@ -8,6 +8,7 @@
     ./flakes.nix
     ./options.nix
     ./repository.nix
+    ./tools.nix
     ./updates.nix
   ];
 }
