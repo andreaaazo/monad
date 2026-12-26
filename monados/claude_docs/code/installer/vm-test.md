@@ -56,6 +56,9 @@ job of CI.
   each just before `erase` is typed: the screen names it, and for the key no image grew. The disk copied
   to then dies while the system is copied: the installer goes on to the end and says what to do, three
   power cuts hit the first starts, and the owner enters all the same, with both copies whole.
+- It then runs `installer enroll` three times, a wrong passphrase first: with both disks, with one gone,
+  and with that one back and left behind by a write to the other. The server starts again with both, and
+  brings that one in line. The firmware of the test takes no key, so nothing is enrolled.
 - `machine.crash()` is a power cut with a disk that kept each write it had acknowledged.
 - The second machine's card has no ROM (`romfile=`): with one, the firmware looks for the network, a
   minute at a time, before it says that nothing starts.

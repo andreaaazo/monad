@@ -73,7 +73,7 @@ on again.
 
 The installer could not add them, or an update of the firmware put its own back. Do step 3
 of "Install" again, start from the stick, run `installer enroll <name of the host>`, which
-asks for the passphrase of the disk and erases nothing, and restart.
+asks for the passphrase of the disk, on a server the recovery one, and erases nothing, and restart.
 
 ## Take the Keys of monadOS Out of the Firmware
 

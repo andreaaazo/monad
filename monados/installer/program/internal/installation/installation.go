@@ -124,6 +124,8 @@ type job struct {
 	password   []byte
 	erased     []machine.Disk
 	untouched  []machine.Disk
+	reasons    map[*machine.Details]string
+	copies     []*held
 	killed     uint64
 	isErasing  bool
 	isReadBack bool
@@ -168,6 +170,7 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 	}()
 
 	return todo.follow(ctx, []step{
+		{name: "look at the disks", run: todo.lookAtDisks},
 		{name: "open the disk", run: todo.openDisk},
 		{name: "check whose disk it is", run: todo.checkDisk},
 		{name: checkFirmwareStep, run: todo.checkAgain},

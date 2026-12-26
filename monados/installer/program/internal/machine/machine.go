@@ -58,9 +58,11 @@ type Disk struct {
 	USB     bool
 }
 
-// Details says what the owner checks before a disk is erased.
+// Details says what the owner checks before a disk is erased, and which part of it holds the
+// system of a server.
 type Details struct {
 	Number string
+	System string
 	Holds  []string
 	Sets   []string
 }
@@ -206,6 +208,7 @@ func (facts *Facts) add(
 			Number: identities[candidate.Name].number,
 			Holds:  slices.Compact(heldBy(candidate)),
 			Sets:   sets,
+			System: systemOf(candidate),
 		},
 		Claim:  claim,
 		Links:  links,
@@ -422,6 +425,16 @@ func readDisks(
 	}
 
 	return nil
+}
+
+func systemOf(candidate *device) string {
+	for _, child := range candidate.Children {
+		if regexp.MustCompile(`^system-\d+$`).MatchString(textOf(child.Label)) {
+			return devices + child.Name
+		}
+	}
+
+	return ""
 }
 
 func serialPrefixes() []string { return []string{ataPrefix, "nvme-"} }

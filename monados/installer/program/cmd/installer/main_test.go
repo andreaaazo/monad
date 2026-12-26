@@ -64,7 +64,7 @@ func TestEachActionStartsWithItsOwnStep(t *testing.T) {
 		Installed: &installation.Installed{}, Repository: repository,
 	}
 	for action, first := range map[string]string{
-		enrollAction:  "open the disk: ",
+		enrollAction:  "look at the disks: ",
 		installAction: "forget the old key of the host: ",
 		prepareAction: "read the machine: ",
 	} {

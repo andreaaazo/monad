@@ -208,8 +208,9 @@ func TestInstallOfAServerGoesNoFurtherThanAnError(t *testing.T) {
 		if stop.at != "" && !strings.HasSuffix(fmt.Sprint(tried.failure), left) {
 			t.Errorf("%q failed, and Install() = %q, want %q", stop.at, tried.failure, left)
 		}
-		if strings.Contains(fmt.Sprint(tried.failure), "installer enroll") {
-			t.Errorf("Install() sends a server to a command that cannot open it: %v", tried.failure)
+		if told := fmt.Sprint(tried.failure); strings.Contains(told, "Secure Boot off:") !=
+			strings.Contains(told, "run: installer enroll trial") {
+			t.Errorf("Install() = %v, and does not say how to add the keys", tried.failure)
 		}
 		if !slices.Equal(stop.after, rest) {
 			t.Errorf("after %q failed, Install() went on with %q", stop.at, stop.after)

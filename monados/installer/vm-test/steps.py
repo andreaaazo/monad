@@ -987,12 +987,16 @@ def pull_stick(machine: QemuMachine, sizes: dict[str, int]) -> None:
     plug(machine, "back", "stick")
 
 
-def lose_disk(machine: QemuMachine) -> None:
-    follow(machine, "copying path", BUILD)
+def remove_quick(machine: QemuMachine) -> None:
     machine.succeed(
         "echo 1 > /sys/block/$(basename $(realpath"
         f" {DISKS}/nvme-QEMU_NVMe_Ctrl_quick_1))/device/device/remove"
     )
+
+
+def lose_disk(machine: QemuMachine) -> None:
+    follow(machine, "copying path", BUILD)
+    remove_quick(machine)
     number = "serial number: quick"
     stops(machine, UNPLUGGED, number, "installed and starts, but one of")
 
@@ -1012,7 +1016,7 @@ def cut_starts(
     pull_medium(machine, "pair", serve("rossi/hosts", (QUICK, SLOW)))
     pull_stick(machine, sizes)
 
-    reach_erase(machine, "pair")
+    passphrase = reach_erase(machine, "pair")
     machine.send_console("erase\n")
     lose_disk(machine)
     check_mark(machine, OTHER)
@@ -1025,6 +1029,42 @@ def cut_starts(
         time.sleep(seconds)
         installed.crash()
     enter_server(machine, installed, paths, SERVED)
+
+    enroll_pair(machine, passphrase)
+    enter_server(machine, installed, paths, SERVED)
+
+
+ALONE = """
+integritysetup open --allow-discards /dev/disk/by-partlabel/system-* alone
+mdadm --assemble --run /dev/md/alone /dev/mapper/alone
+dd if=/dev/md/alone of=/dev/md/alone bs=4096 count=1 oflag=direct
+mdadm --stop /dev/md/alone
+integritysetup close alone
+"""
+
+
+def enroll_pair(machine: QemuMachine, passphrase: str) -> None:
+    quick = "serial number: quick"
+    for lost, told in (
+        (False, ("USED", quick, "NOT TOUCHED")),
+        (True, ("NOT TOUCHED", "Go on without it")),
+        (False, ("NOT TOUCHED", quick, "the server went on without it")),
+    ):
+        machine.start()
+        follow(machine, "Welcome to NixOS", BOOT)
+        time.sleep(1)
+        if lost:
+            remove_quick(machine)
+        machine.send_console(f"installer enroll pair; {ECHO}\n")
+        if lost:
+            answer(machine, "connect it, and start again", "y")
+        answer(machine, 'it" does, and start again', passphrase[::-1])
+        answer(machine, "No key available with this", passphrase)
+        stops(machine, *told, "the firmware was not changed")
+        machine.fail("dmsetup ls | grep 'look-\\|part-'")
+        if lost:
+            machine.succeed(ALONE)
+        machine.shutdown()
 
 
 def main(

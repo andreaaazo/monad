@@ -68,7 +68,7 @@ ISO's stick gone; memory that ran out (`oom_kill`, or no room before the erase).
 | a disk died in the copy | the row above, and that the copy goes on by itself; for the disk to copy from, begin again |
 
 - After a power cut, the ISO's first screen explains each start.
-- `installer enroll` cannot open a server yet: no message names it.
+- `installer enroll` opens a server by `installation/opened.md`, beside this doc.
 
 ## Open points
 

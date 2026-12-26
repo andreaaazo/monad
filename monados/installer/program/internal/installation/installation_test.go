@@ -118,6 +118,7 @@ type programs struct {
 	once     error
 	format   func() error
 	stop     *fault
+	watch    func(run string)
 	answers  map[string]string
 	key      string
 	table    string
@@ -219,6 +220,9 @@ func (fake *programs) keepConfig(name string, arguments []string) error {
 
 func (fake *programs) record(run string) error {
 	fake.ran = append(fake.ran, run)
+	if fake.watch != nil {
+		fake.watch(run)
+	}
 	if fake.failing != "" && strings.HasPrefix(run, fake.failing) ||
 		fake.refusing != "" && strings.Contains(run, fake.refusing) {
 		return cmp.Or(fake.failure, errProgram)
