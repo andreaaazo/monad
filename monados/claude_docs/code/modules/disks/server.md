@@ -16,8 +16,9 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   fast disk needs a `partner` of another kind, faster too: a server grows with no
   reformat.
 - Disk `<n>`: `esp-<n>`, 4 GiB, `nofail`, at `/boot/esp-<n>` (`startPartitions`); `system-<n>`, `systemSize`;
-  `data-<n>`, the rest; on the partner also `partner-<n>`, `partnerSize`, fourth, so the
-  numbers stay when it leaves.
+  `data-<n>`, the rest, but for the last 64 MiB of a lone fast disk, so that one a few MiB
+  smaller holds its copy (ADR 0130); on the partner also `partner-<n>`, `partnerSize`,
+  fourth, so the numbers stay when it leaves.
 - Every partition is `<device>-part<k>`, not its label (the user decided, ADR 0049).
 - The system: `md_system`, RAID1 over dm-integrity on each disk (`integrity-system-<n>`,
   crc32c, the journal, 4096-byte sectors), then LUKS `system`, then btrfs with the
@@ -28,8 +29,10 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   LUKS `fast-<n>` on each `data-<n>`. A server alone is `md`: a second disk joins it.
 - The large data, `@large` at `/persist/large`: btrfs RAID1 over LUKS `large-<n>`. The
   metadata of a btrfs set of three or more is `raid1c3`.
-- Reads avoid a partner or a spare slower than the fast disks (write-mostly); writes wait
-  for the partner.
+- Reads come from the fastest kind among the fast disks and the partner: each slower leg is
+  write-mostly, the fast disk beside a faster partner too, since md reads the first idle one
+  (`choose_best_rdev`, `raid1.c` of Linux 6.18.68; trial). Writes wait for both. Trim and
+  `autodefrag` follow the faster one too.
 - A power cut can lose the last seconds of data not synced, as on plain NixOS; a
   real disk's cache is not tried.
 - The system unlocks with the first 4096 bytes of the stick's partition, waiting 10 s,
@@ -55,7 +58,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - Disks that ran apart, three or more: `disks/halves.md`.
 - For the rest of increment C:
-  - `join` makes no large set of two `none`.
+  - `join` makes no large set of two `none`, and marks only the disk it adds: a faster
+    partner that comes later, or leaves, does not change where the fast disk is read.
   - Only the initrd opens integrity: later than 60 s, a spare is out until the next start.
   - A fast disk replaces the partner before it is declared: once declared, the partner
     leaves `integritytab`, and a reboot halfway leaves the fast data unmounted.

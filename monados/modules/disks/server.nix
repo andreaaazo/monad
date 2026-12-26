@@ -81,7 +81,7 @@ let
 
   spares = lib.filter (disk: disk.set != "fast" && !isPartner disk) disks;
 
-  kind = lib.head fast;
+  active = fast ++ partners;
 
   speeds = {
     hdd = 0;
@@ -89,7 +89,10 @@ let
     nvme = 2;
   };
 
-  slower = disk: speeds.${disk.type} < speeds.${kind.type};
+  slower =
+    disk: lib.any (other: speeds.${disk.type} < speeds.${other.type}) active;
+
+  kind = lib.findFirst (disk: !slower disk) null active;
 
   slowest = legs: lib.findFirst (disk: disk.type == "hdd") (lib.head legs) legs;
 
@@ -111,7 +114,7 @@ let
   members = {
     system = disks;
   }
-  // lib.optionalAttrs md { fast = fast ++ partners; };
+  // lib.optionalAttrs md { fast = active; };
 
   setsOf =
     disk: lib.filter (set: lib.elem disk members.${set}) (lib.attrNames members);
@@ -170,11 +173,15 @@ let
     lib.optional (disk.set != "fast") "system"
     ++ lib.optional (isPartner disk) "fast";
 
+  avoid = set: disk: ''
+    member=/sys/class/block/$(basename "$(realpath /dev/md/${set})")/md/dev-$(basename "$(realpath ${opened set disk})")
+    ${lib.optionalString (slower disk) ''echo writemostly > "$member/state"''}
+  '';
+
   spare = set: disk: ''
     ${readable (opened set disk)}
     mdadm --examine ${opened set disk} > /dev/null 2>&1 || mdadm /dev/md/${set} --add-spare ${opened set disk}
-    member=/sys/class/block/$(basename "$(realpath /dev/md/${set})")/md/dev-$(basename "$(realpath ${opened set disk})")
-    ${lib.optionalString (slower disk) ''echo writemostly > "$member/state"''}
+    ${avoid set disk}
   '';
 
   mirror = set: disk: ''
@@ -204,9 +211,8 @@ let
     '';
     postCreateHook =
       lib.concatMapStrings (mirror set) partners
-      + lib.optionalString (set == "system") (
-        lib.concatMapStrings (spare set) spares
-      );
+      + lib.optionalString (set == "system") (lib.concatMapStrings (spare set) spares)
+      + lib.concatMapStrings (avoid set) (lib.filter slower fast);
     preMountHook = lib.concatMapStrings (reopen set) members.${set};
     inherit content;
   };
@@ -258,7 +264,7 @@ let
     subvolumes."@${set}" = {
       mountpoint = mounts.${set};
       mountOptions =
-        btrfs (slowest (inSet set)) false
+        btrfs (if set == "fast" then kind else slowest (inSet set)) false
         ++ hardened
         ++ [ "nofail" ]
         ++ lib.optional (set == "fast" && md) "x-systemd.device-timeout=180";
@@ -590,7 +596,13 @@ in
                       label = "data-${disk.n}";
                       priority = numbers.data;
                       device = partition "data" disk;
-                      end = if isPartner disk then "-${toString server.partnerSize}M" else "-0";
+                      end =
+                        if isPartner disk then
+                          "-${toString server.partnerSize}M"
+                        else if fast == [ disk ] then
+                          "-64M"
+                        else
+                          "-0";
                       content = dataContent disk;
                     };
                   }
