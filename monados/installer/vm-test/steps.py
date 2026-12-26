@@ -26,25 +26,26 @@ WWN = "0x5254000000000002"
 
 BOOT = dt.timedelta(minutes=5)
 BUILD = dt.timedelta(minutes=15)
+LIST = dt.timedelta(seconds=5)
 QUESTION = dt.timedelta(minutes=2)
 
 ROLE = r"role\.workstation"
 ANSWERS = (
-    ("Exactly one", "2"),
-    (rf"{ROLE}\.user", "1"),
+    ("Exactly one", ("workstation",)),
+    (rf"{ROLE}\.user", ("someone new",)),
     (rf"{ROLE}\.user", PERSON),
     (rf"{ROLE}\.repository", "rossi/hosts"),
-    (rf"{ROLE}\.audio", "1"),
-    (rf"{ROLE}\.bluetooth", "1"),
-    (rf"{ROLE}\.desktop", "1"),
-    (rf"{ROLE}\.disks\.main\.device", "2"),
-    (rf"{ROLE}\.disks\.main\.holds", "1 4"),
+    (rf"{ROLE}\.audio", ("fast",)),
+    (rf"{ROLE}\.bluetooth", ("fast",)),
+    (rf"{ROLE}\.desktop", ("hyprland",)),
+    (rf"{ROLE}\.disks\.main\.device", ("QEMU NVMe Ctrl",)),
+    (rf"{ROLE}\.disks\.main\.holds", ("ai", "vms")),
     (rf"{ROLE}\.disks\.bulk", "y"),
-    (rf"{ROLE}\.disks\.bulk\.device", "1"),
-    (rf"{ROLE}\.disks\.bulk\.holds", "2"),
+    (rf"{ROLE}\.disks\.bulk\.device", ("QEMU HARDDISK",)),
+    (rf"{ROLE}\.disks\.bulk\.holds", ("data",)),
     (rf"{ROLE}\.hibernation", "y"),
     (rf"{ROLE}\.keyboard\.layout", "zz\nch"),
-    (rf"{ROLE}\.wifi", "2"),
+    (rf"{ROLE}\.wifi", ("saving",)),
     ("timeZone", "Europe/Zurigo\nEurope/Zurich"),
     (r"git\.author", "Alice Rossi"),
     (r"git\.email", "alice@example.org"),
@@ -202,13 +203,44 @@ def answer(
     machine.send_console(f"{text}\n")
 
 
-def prepare(machine: QemuMachine) -> None:
-    answer(machine, "Welcome to NixOS", f"installer install {HOST}", BOOT)
-    for question, text in ANSWERS:
+def choose(machine: QemuMachine, question: str, names: tuple[str, ...]) -> str:
+    end = time.monotonic() + LIST.total_seconds()
+    while True:
+        offered = re.split(question, machine.get_console_log())[-1]
+        numbers = [
+            re.findall(
+                rf"^ *(\d+)\) {re.escape(name)}(?:, .*)?$",
+                offered,
+                re.MULTILINE,
+            )
+            for name in names
+        ]
+        if all(len(found) == 1 for found in numbers):
+            return " ".join(number for (number,) in numbers)
+        if time.monotonic() > end:
+            message = f"{question}: not each of {names} once in:{offered}"
+            raise AssertionError(message)
+        time.sleep(0.1)
+
+
+def interview(machine: QemuMachine) -> None:
+    for question, wanted in ANSWERS:
+        machine.wait_for_console_text(question, QUESTION)
+        text = (
+            choose(machine, question, wanted)
+            if isinstance(wanted, tuple)
+            else wanted
+        )
         first, *others = text.split("\n")
-        answer(machine, question, first)
+        time.sleep(1)
+        machine.send_console(f"{first}\n")
         for other in others:
             answer(machine, "there is nothing with this name", other)
+
+
+def prepare(machine: QemuMachine) -> None:
+    answer(machine, "Welcome to NixOS", f"installer install {HOST}", BOOT)
+    interview(machine)
     answer(machine, "will be lost", "no", BUILD)
     machine.wait_for_console_text("no disk was touched", QUESTION)
 

@@ -1,0 +1,167 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import datetime as dt
+import json
+import os
+import pty
+import re
+import select
+import subprocess  # ruff: ignore[S404]  # The program of the questions.
+import sys
+import time
+from contextlib import suppress
+from types import SimpleNamespace
+from unittest import mock
+
+import steps
+
+PATIENCE = dt.timedelta(seconds=20)
+QUESTION = r"role\.disk"
+
+WRITTEN = {
+    "git": {"author": "Alice Rossi", "email": "alice@example.org"},
+    "keyboards": {},
+    "role": {
+        "workstation": {
+            "audio": "fast",
+            "battery": False,
+            "bluetooth": "fast",
+            "desktop": "hyprland",
+            "disks": {
+                "bulk": {
+                    "device": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
+                    "holds": ["data"],
+                    "type": "hdd",
+                },
+                "main": {
+                    "device": "/dev/disk/by-id/nvme-QEMU_NVMe_Ctrl_main",
+                    "holds": ["ai", "vms"],
+                    "type": "nvme",
+                },
+            },
+            "hibernation": True,
+            "keyboard": {"layout": "ch"},
+            "repository": "rossi/hosts",
+            "user": "tester",
+            "wifi": "saving",
+        }
+    },
+    "sshKeys": {},
+    "timeZone": "Europe/Zurich",
+}
+
+LISTS = """role.disk
+  1) fast
+Number: 7
+type one of the numbers
+
+role.disk
+Another fast disk.
+
+  1) Slow, 64 GiB, fast
+  2) fast-low
+  3) fast, 64 GiB, nvme-one
+  4) twice
+  5) twice
+  6) v1x5
+  7) v1.5"""
+
+
+class Console:
+    def __init__(self, command: list[str]) -> None:
+        self.asked = False
+        self.log: list[str] = []
+        self.read = 0
+        self.rest = b""
+        self.terminal, child = pty.openpty()
+        self.program = subprocess.Popen(  # ruff: ignore[S603]  # Nix gives it.
+            command, stdin=child, stdout=child, stderr=child
+        )
+        os.close(child)
+
+    def fill(self, seconds: float) -> None:
+        while select.select([self.terminal], [], [], seconds)[0]:
+            with suppress(OSError):
+                self.rest += os.read(self.terminal, 4096)
+            *lines, self.rest = self.rest.split(b"\n")
+            self.log += [line.decode().rstrip() for line in lines]
+            if not lines:
+                return
+
+    def get_console_log(self) -> str:
+        self.fill(0)
+        return "\n".join(self.log)
+
+    def wait_for_console_text(self, regex: str, timeout: dt.timedelta) -> None:
+        end = time.monotonic() + min(timeout, PATIENCE).total_seconds()
+        seen = ""
+        while time.monotonic() < end:
+            self.fill(0.01)
+            while self.read < len(self.log):
+                seen += self.log[self.read]
+                self.read += 1
+                if re.search(regex, seen):
+                    self.asked = True
+                    return
+        message = f"nobody asked {regex}; the last lines: {self.log[-9:]}"
+        raise AssertionError(message)
+
+    def send_console(self, chars: str) -> None:
+        expect(self.asked, wanted=True)
+        self.asked = False
+        os.write(self.terminal, chars.encode())
+
+
+def expect(found: object, wanted: object) -> None:
+    if found != wanted:
+        message = f"found {found}, not {wanted}"
+        raise AssertionError(message)
+
+
+def answer(command: list[str]) -> None:
+    console = Console(command)
+    try:
+        steps.interview(console)
+        console.wait_for_console_text("answers: ", PATIENCE)
+    finally:
+        console.program.kill()
+    written = json.loads(
+        console.log[console.read - 1].partition("answers: ")[2]
+    )
+    expect(written, WRITTEN | {"stateVersion": written["stateVersion"]})
+    refused = console.get_console_log().count("there is nothing with this name")
+    expect(refused, wanted=2)
+
+
+def choose() -> None:
+    late = iter([LISTS.rpartition("  1) Slow")[0], LISTS])
+    arriving = SimpleNamespace(get_console_log=lambda: next(late))
+    expect(steps.choose(arriving, QUESTION, ("Slow",)), "1")
+
+    shown = SimpleNamespace(get_console_log=lambda: LISTS)
+    expect(steps.choose(shown, QUESTION, ("fast", "Slow")), "3 1")
+    expect(steps.choose(shown, QUESTION, ("v1.5",)), "7")
+
+
+def refuse(name: str) -> None:
+    console = SimpleNamespace(get_console_log=lambda: LISTS)
+    try:
+        steps.choose(console, QUESTION, (name,))
+    except AssertionError as refusal:
+        told = str(refusal)
+    else:
+        told = "nothing"
+    offered = LISTS.rpartition("role.disk")[2]
+    expect(told, f"{QUESTION}: not each of ('{name}',) once in:{offered}")
+
+
+if __name__ == "__main__":
+    clock = SimpleNamespace(monotonic=time.monotonic, sleep=lambda _: None)
+    with mock.patch.object(steps, "time", clock):
+        answer(sys.argv[1:])
+        choose()
+        with mock.patch.object(steps, "LIST", dt.timedelta()):
+            refuse("low")
+            refuse("twice")
