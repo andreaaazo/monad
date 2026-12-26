@@ -51,19 +51,27 @@ BUILDS = (
 AT_ONCE = 4
 TESTS_OF_NIX = """{
   audio = {
-    test1 = 1;
-    test2 = 2;
-    test3 = 3;
-    test4 = 4;
-    test5 = 5;
-    test6 = throw "red, and listed";
+    test01 = 1;
+    test02 = 2;
+    test03 = 3;
+    test04 = 4;
+    test05 = 5;
+    test06 = throw "red, and listed";
   };
-  boot.test1 = 1;
+  boot = {
+    test07 = 7;
+    test08 = 8;
+    test09 = 9;
+    test10 = 10;
+    test11 = 11;
+  };
 }"""
 NIX = {
-    "nix-unit/audio/1": [f"audio.test{number}" for number in range(1, 6)],
-    "nix-unit/audio/2": ["audio.test6"],
-    "nix-unit/boot/1": ["boot.test1"],
+    "nix-unit/1": [
+        *(f"audio.test{number:02}" for number in range(1, 7)),
+        *(f"boot.test{number:02}" for number in range(7, 11)),
+    ],
+    "nix-unit/2": ["boot.test11"],
 }
 PARTS = {*SUITES, *MODULES, *BUILDS, *NIX}
 RUNNER = 16
@@ -87,10 +95,10 @@ elif [[ ${{part}} == test ]]; then
 elif [[ $* == *' --attr '* ]]; then
   part=nix-unit/${{!#}}
   if [[ ${{part}} == *.test* ]]; then
-    part=${{part%.test*}}/$(((${{part##*.test}} + 4) / 5))
+    part=nix-unit/$(((10#${{part##*.test}} + 9) / 10))
   fi
 else
-  part=nix-unit
+  part=nix-unit/1
 fi
 if [[ $* == *' eval '* ]]; then
   echo "${{0##*/}} ${{*:1:$#-1}}" >>'{work}/asked'
@@ -241,7 +249,8 @@ class Unit(Trial):
     def test_nix_tests_that_do_not_list_run_whole(self) -> None:
         self.environment["TESTS_OF_NIX"] = 'throw "broken"'
         self.assertEqual(
-            self.ends(1, {"nix-unit"}), sorted(PARTS - {*NIX} | {"nix-unit"})
+            self.ends(1, {"nix-unit/1"}),
+            sorted(PARTS - {*NIX} | {"nix-unit/1"}),
         )
         asked = (self.work / "asked").read_text().splitlines()
         whole = f"git+file://{self.repo}?dir=monados&shallow=1#lib.tests"
@@ -249,18 +258,13 @@ class Unit(Trial):
 
     def test_a_file_of_nix_tests_that_is_broken_stops_no_other(self) -> None:
         self.environment["TESTS_OF_NIX"] = (
-            '{ audio = throw "broken"; boot = { }; ssh.test1 = 1; }'
+            '{ "1" = throw "broken"; "2" = { }; "3".test01 = 1; }'
         )
-        groups = {"nix-unit/audio", "nix-unit/boot", "nix-unit/ssh"}
+        groups = {"nix-unit/1", "nix-unit/2", "nix-unit/3"}
         self.assertEqual(
-            self.ends(1, {"nix-unit/audio"}), sorted(PARTS - {*NIX} | groups)
+            self.ends(1, {"nix-unit/1"}), sorted(PARTS - {*NIX} | groups)
         )
         self.assertIn("std::bad_alloc", self.said)
-
-    def test_a_group_with_no_test_runs(self) -> None:
-        self.environment["TESTS_OF_NIX"] = "{ boot = { }; ssh.test1 = 1; }"
-        groups = {"nix-unit/boot", "nix-unit/ssh/1"}
-        self.assertEqual(self.ends(0, set()), sorted(PARTS - {*NIX} | groups))
 
     def test_the_nix_tests_that_run_at_once_fit_in_a_runner(self) -> None:
         self.ends(0, set())
@@ -305,9 +309,8 @@ echo -1 >>'{at}'
         self.assertEqual(max(itertools.accumulate(steps)), AT_ONCE)
 
     def test_the_longest_builds_start_first_the_nix_tests_last(self) -> None:
-        self.environment["TESTS_OF_NIX"] = (
-            "{ a.test1 = 1; b.test1 = 1; c.test1 = 1; d.test1 = 1; }"
-        )
+        names = " ".join(f"test{number:02} = 1;" for number in range(1, 41))
+        self.environment["TESTS_OF_NIX"] = f"{{ audio = {{ {names} }}; }}"
         order = self.work / "order"
         order.touch()
         after = "".join(
@@ -359,17 +362,17 @@ for line in 1 2 3; do
   echo "$part says $line" >&"$((line % 2 + 1))"
   sleep 0.05
 done
-while [[ $part == nix-unit/audio/1 && ! -e '{self.work}/first' ]]; do
+while [[ $part == nix-unit/1 && ! -e '{self.work}/first' ]]; do
   sleep 0.1
 done
-[[ $part != nix-unit/audio/1 ]] || sleep 0.5
+[[ $part != nix-unit/1 ]] || sleep 0.5
 [[ $part != installer ]] || touch '{self.work}/first'
 """
         )
         ended = subprocess.run(
             [self.unit],
             check=False,
-            env=self.environment | {"RED": "installer nix-unit/audio/1"},
+            env=self.environment | {"RED": "installer nix-unit/1"},
             input="typed says nothing",
             stderr=subprocess.STDOUT,
             stdout=subprocess.PIPE,
@@ -384,20 +387,18 @@ done
         ]
         self.assertEqual(said, whole)
         self.assertEqual(len(said), 3 * len(PARTS))
-        self.assertEqual(said[-4], "nix-unit/audio/1 says 3")
+        self.assertEqual(said[-4], "nix-unit/1 says 3")
         self.assertEqual(said[-1], "installer says 3")
         titles = re.findall(
             r"^unit: (\S+), \d+ s\n\1 says 1$", ended.stdout, re.MULTILINE
         )
         self.assertEqual(sorted(titles), sorted(PARTS))
         last = [line.split(": ")[2] for line in lines[-2:]]
-        self.assertEqual(last, ["nix-unit/audio/1", "installer"])
+        self.assertEqual(last, ["nix-unit/1", "installer"])
 
     def test_what_stops_it_stops_every_part(self) -> None:
         pids, told = self.work / "pids", self.work / "told"
-        immune = (
-            "$([[ $part == nix-unit/boot/1 ]] || echo --ignore-signal=TERM)"
-        )
+        immune = "$([[ $part == nix-unit/2 ]] || echo --ignore-signal=TERM)"
         for stop, status, child in (
             (signal.SIGHUP, 129, "sleep 60"),
             (signal.SIGINT, 130, f"env {immune} sleep 20"),

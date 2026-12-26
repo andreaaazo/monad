@@ -36,12 +36,12 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly AT_ONCE=4
 readonly LARGEST_HEAP=3G
-readonly LARGEST_PIECE=5
+readonly LARGEST_PIECE=10
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
 readonly GROUPS_EXPR='tests: with builtins; concatStringsSep "\n" (attrNames tests)'
-readonly TESTS_EXPR='tests: with builtins; concatStringsSep "\n" (map (group: toString ([ group ] ++ attrNames (getAttr group tests))) (attrNames tests))'
+readonly TESTS_EXPR='tests: with builtins; concatStringsSep "\n" (concatLists (map (group: map (test: group + "." + test) (attrNames (getAttr group tests))) (attrNames tests)))'
 
 readonly -a BUILDS=(
   'monad-disks: it does not build, or its tests failed'
@@ -176,13 +176,13 @@ pinned by its hash. It finds each Go module of monados
 too, and runs its tests in a random order, with the Go that mise pins.
 
 It runs four parts at once. The tests in Nix are cut in pieces of at most
-${LARGEST_PIECE} of a group, each a process that holds at most ${LARGEST_HEAP} of memory: more tests take
-more time and no more memory. The builds start first, from the longest, and these
-pieces last, so that no long part is left to run alone. The log of a part comes
-whole when it ends, with its seconds; those of the parts that failed come last,
-then their names, the first to fail at the very end. A part that fails stops no
-other. Stopping this script stops every part, and shows the logs of those that
-had failed or still ran.
+${LARGEST_PIECE}, each a process that holds at most ${LARGEST_HEAP} of memory: more tests take more time and
+no more memory. The builds start first, from the longest, and these pieces last,
+so that no long part is left to run alone. The log of a part comes whole when it
+ends, with its seconds; those of the parts that failed come last, then their
+names, the first to fail at the very end. A part that fails stops no other.
+Stopping this script stops every part, and shows the logs of those that had
+failed or still ran.
 
 Every test is read as CI reads it: only the files that Git tracks. Run git add
 on a new file first.
@@ -334,11 +334,12 @@ main() {
     "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file
     "${flake}#lib.tests" --apply
   )
-  local listed
-  listed=$("${list[@]}" "${TESTS_EXPR}") \
-    || listed=$("${list[@]}" "${GROUPS_EXPR}") \
-    || listed=''
-  readonly listed
+  local listed size=${LARGEST_PIECE}
+  listed=$("${list[@]}" "${TESTS_EXPR}") || {
+    size=1
+    listed=$("${list[@]}" "${GROUPS_EXPR}") || listed=''
+  }
+  readonly listed size
 
   local build
   for build in "${BUILDS[@]}"; do
@@ -370,25 +371,16 @@ main() {
     "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${flake}#lib.tests"
   )
   local -r red="a unit test in Nix failed; std::bad_alloc means that it passed ${LARGEST_HEAP} of memory"
-  if [[ -z ${listed} ]]; then
-    start "nix-unit: ${red}" "${nix_tests[@]}"
-  fi
-  local group from
+  local from name
   local -a names piece
-  while read -r -a names; do
-    group=${names[0]-}
-    if ((${#names[@]} == 1)); then
-      start "nix-unit/${group}: ${red}" "${nix_tests[@]}" --attr "${group}"
-    fi
-    for ((from = 1; from < ${#names[@]}; from += LARGEST_PIECE)); do
-      piece=()
-      for test in "${names[@]:from:LARGEST_PIECE}"; do
-        piece+=(--attr "${group}.${test}")
-      done
-      start "nix-unit/${group}/$((from / LARGEST_PIECE + 1)): ${red}" \
-        "${nix_tests[@]}" "${piece[@]}"
+  mapfile -t names <<<"${listed}"
+  for ((from = 0; from < ${#names[@]}; from += size)); do
+    piece=()
+    for name in "${names[@]:from:size}"; do
+      [[ -z ${name} ]] || piece+=(--attr "${name}")
     done
-  done <<<"${listed}"
+    start "nix-unit/$((from / size + 1)): ${red}" "${nix_tests[@]}" "${piece[@]}"
+  done
 
   while ((${#running[@]} > 0)); do
     collect

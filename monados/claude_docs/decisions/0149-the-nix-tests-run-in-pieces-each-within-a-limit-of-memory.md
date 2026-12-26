@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# 0149. The Nix tests run in pieces of five, each within a limit of memory
+# 0149. The Nix tests run in pieces, each within a limit of memory
 
 - Status: Accepted
 - Date: 2026-12-26
@@ -36,15 +36,15 @@ The Nix tests alone, on 4 processors of the PC, at `c07096a6`.
 | Status quo | 6.2 GB, grows | yes | 155 s | nothing |
 | A. A limit on the two | red once they pass it | yes | as today | one line |
 | B. A process for each group | `core` 3.4 GB, grows | yes | 107 s | 15 lines |
-| C. A process for five tests of a group, the slice tests' machines read by `flake:check` | 4.3 GB; a process holds five tests | each rule red on its breach | 95 s | 300 lines, half tests |
+| C. A process for ten tests, the slice tests' machines read by `flake:check` | 5.6 GB; a process holds ten tests | each rule red on its breach | 105 s | 300 lines, half tests |
 
 ## Decision
 
-- Chosen: C. `scripts/test/unit` cuts each group of `lib.tests` in pieces, four at once, each
+- Chosen: C. `scripts/test/unit` cuts the names of `lib.tests` in pieces of ten, four at once, each
   within 3 GB; with no list, each group runs whole. Tests of the VM and the layouts free each
   machine once read.
-- Each process starts Nix again: 830 s of work for 702 on a runner, at equal speed. So the long
-  builds start first, and the pieces last.
+- Each process starts Nix again, 1.5 s on a runner: 95 pieces of five made Test slower. So ten, and
+  the long builds start first, the pieces last.
 - In Checks, `tests/evaluated.nix` refuses a test whose machine breaks a rule of `tests/nodes.nix`.
 - Wins on driver 1, loses on 4.
 - Details: `claude_docs/code/tests.md`.
@@ -62,7 +62,7 @@ The Nix tests alone, on 4 processors of the PC, at `c07096a6`.
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| A piece passes its limit | the red names it | 1.2 GB alive at most, 1.6 for the five heaviest of `core`; ten green runs |
+| A piece passes its limit | the red names it | 1.6 GB alive in the five heaviest pieces, and in ten heavy tests together; ten green runs |
 | Four fill the runner | four limits are under 16 GB | `scripts/test/test_unit.py` |
 
 ## Confirmation
@@ -71,7 +71,7 @@ The Nix tests alone, on 4 processors of the PC, at `c07096a6`.
 
 ## Critique
 
-- One critic, normal level: 17 findings, all accepted. The strongest: two tests let any machine
+- One critic, normal level: 20 findings, 19 accepted. The strongest: two tests let any machine
   make true keys.
 
 ## Revisit when
