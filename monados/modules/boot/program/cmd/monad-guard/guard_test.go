@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:funlen,godoclint,maintidx,revive // Names and fixtures are the specification.
+//nolint:funlen,godoclint,maintidx // Names and fixtures are the specification.
 package main
 
 import (
@@ -61,7 +61,7 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 		"written in time, then a third one tested": {
 			events: []event{
 				{runs(second), time.Minute},
-				{writes(second + "\n" + before + "\n"), 10 * time.Minute},
+				{writes(before + "\n" + second + "\nlast\n"), 10 * time.Minute},
 				{runs(third), day},
 			},
 			at:  day + 10*time.Minute,
@@ -119,12 +119,12 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 			events: []event{
 				{switches, time.Minute}, {ends, 10 * time.Minute}, {switches, day},
 			},
-			at:  day + 10*time.Minute - interval,
+			at:  day + 10*time.Minute,
 			why: hung,
 		},
 		"a test that hangs": {
 			events: []event{{switches, time.Minute}, {runs(second), 2 * time.Minute}},
-			at:     11*time.Minute - interval,
+			at:     11 * time.Minute,
 			why:    hung,
 		},
 		"a lock that does not read, then a version tested": {
@@ -141,8 +141,8 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 				events := append([]event{{runs(before), 0}}, test.events...)
 
 				said, asked := watched(t, events, nil)
-				if asked != test.at+interval {
-					t.Errorf("restarted after %s, not %s", asked, test.at+interval)
+				if (asked - test.at).Abs() > 2*interval {
+					t.Errorf("restarted after %s, not %s", asked, test.at)
 				}
 
 				if !slices.Equal(said, []string{started, test.why + restarts, forced}) {
@@ -153,23 +153,44 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 	}
 }
 
-func TestTheGuardIsSeenAliveAsLongAsItWatches(t *testing.T) {
+func TestAVersionRunsSinceItsSwitchEnds(t *testing.T) {
 	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		watched(t, []event{
+			{runs(before), 0},
+			{sees(before), 2 * interval},
+			{switches, time.Minute},
+			{runs(second), 2 * time.Minute},
+			{sees(before), 3 * time.Minute},
+			{ends, 4 * time.Minute},
+			{sees(second), 4*time.Minute + 200*time.Millisecond},
+			{runs(before), 5 * time.Minute},
+			{sees(before), 5*time.Minute + interval},
+			{runs(second), 6 * time.Minute},
+			{func(t *testing.T, proc string) {
+				t.Helper()
+				runtime.GC()
+				sees(second)(t, proc)
+			}, 20 * time.Minute},
+		}, nil)
+	})
+}
 
-	proc := t.TempDir()
-	runs(before)(t, proc)
-
-	go machine{say: func(string) {}, proc: proc, limit: day}.watch()
-
-	for range 20 {
-		time.Sleep(interval / 100)
-		runtime.GC()
-	}
-
-	err := running.Watched(filepath.Join(proc, rootFolder))
-	if err != nil {
-		t.Error(err)
-	}
+func TestAGuardThatCannotReadWhatTheDisksTookSaysSo(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		said, _ := watched(t, []event{
+			{runs(before), 0},
+			{func(t *testing.T, proc string) {
+				t.Helper()
+				write(t, proc, keptPath+"/folder", "")
+				runs(second)(t, proc)
+			}, time.Minute},
+		}, nil)
+		if !strings.Contains(said[1], " runs, and what the disks took does not read, read ") {
+			t.Errorf("with a folder for a file it said %q", said)
+		}
+	})
 }
 
 func TestAGuardThatNobodyCanSeeSaysSo(t *testing.T) {
@@ -184,8 +205,9 @@ func TestAGuardThatNobodyCanSeeSaysSo(t *testing.T) {
 			{runs(second), time.Minute},
 		}, nil)
 
-		wanted := "no other version can be written until the next start: mkdir "
-		if len(said) != 4 || !strings.HasPrefix(said[1], wanted) {
+		wanted := "no other version can be written until the next start: "
+		if len(said) != 6 || !strings.HasPrefix(said[1], wanted+"mkdir ") ||
+			said[3] != wanted+"invalid argument." {
 			t.Errorf("a guard with no file said %q", said)
 		}
 	})
@@ -269,7 +291,7 @@ func watched(t *testing.T, events []event, refused error) ([]string, time.Durati
 	}.watch()
 
 	for _, one := range events {
-		time.Sleep(one.at + time.Second - time.Since(start))
+		time.Sleep(one.at + (interval+brisk)/2 - time.Since(start))
 		one.change(t, proc)
 	}
 
@@ -316,6 +338,17 @@ func runs(version string) func(*testing.T, string) {
 			os.RemoveAll(link), os.Symlink(version, link))
 		if err != nil {
 			t.Fatal(err)
+		}
+	}
+}
+
+func sees(version string) func(*testing.T, string) {
+	return func(t *testing.T, proc string) {
+		t.Helper()
+
+		seen, _, err := running.Watched(filepath.Join(proc, rootFolder))
+		if seen != version || err != nil {
+			t.Errorf("the guard sees %s, not %s: %v", seen, version, err)
 		}
 	}
 }

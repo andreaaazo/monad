@@ -38,6 +38,11 @@ SIGNATURE = -1
 QUERY = "Starting password query on /dev/ttyS0"
 STICK_IMAGE = "empty2.qcow2"
 PERSON, TYPED = "alice", "trial"
+PERSISTED = (
+    "mkdir --parents --mode=0700 /persist/keys /persist/passwords",
+    f"mkpasswd {TYPED} >/persist/passwords/{PERSON}",
+    "ssh-keygen -qt ed25519 -N '' -C '' -f /persist/keys/ssh_host_ed25519_key",
+)
 SSH = (
     "ssh -n -F none -o BatchMode=yes -o ConnectTimeout=3 -o IdentitiesOnly=yes"
     " -o StrictHostKeyChecking=no -i /etc/key"
@@ -47,6 +52,11 @@ WRITES = "NIXOS_INSTALL_BOOTLOADER=1 {}/bin/switch-to-configuration boot"
 PROFILE = "/nix/var/nix/profiles/system"
 HUNG = "a switch did not end"
 UNWRITTEN = "{} runs, and no switch wrote it on a disk"
+FAULTS = {
+    "cable": "Connection timed out",
+    "key": "Permission denied (publickey)",
+    "sudo": "sudo must be owned by uid 0",
+}
 
 
 @dataclass(frozen=True)
@@ -606,6 +616,21 @@ def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
     machine.shutdown()
 
 
+def enter(machine: QemuMachine, client: QemuMachine) -> str:
+    address = machine.wait_until_succeeds(
+        "ip -4 -brief address show scope global | grep --only-matching"
+        " '192[^/]*'",
+        timeout=60,
+    ).strip()
+    entry = (
+        f"{SSH} {PERSON}@{address} 'echo {TYPED} | sudo --stdin --prompt= {{}}'"
+    )
+    client.wait_until_succeeds(
+        entry.format("id --user") + " | grep -qx 0", timeout=60
+    )
+    return entry
+
+
 def reach(machine: QemuMachine, client: QemuMachine, server: Server) -> None:
     client.start()
     machine.start(allow_reboot=True)
@@ -619,16 +644,7 @@ def reach(machine: QemuMachine, client: QemuMachine, server: Server) -> None:
     machine.wait_until_succeeds(
         "findmnt --mountpoint /persist/fast", timeout=60
     )
-    address = machine.wait_until_succeeds(
-        "ip -4 -brief address show scope global | grep --only-matching"
-        " '192[^/]*'",
-        timeout=60,
-    ).strip()
-    client.wait_until_succeeds(
-        f"{SSH} {PERSON}@{address}"
-        f" 'echo {TYPED} | sudo --stdin --prompt= id --user' | grep -qx 0",
-        timeout=60,
-    )
+    enter(machine, client)
 
 
 def stopped(machine: QemuMachine, failed: str) -> str:
@@ -685,14 +701,7 @@ def parts(
     client: QemuMachine,
     server: Server,
 ) -> None:
-    host_key = "/persist/keys/ssh_host_ed25519_key"
-    keys, recovery = install_server(
-        installer,
-        server,
-        "mkdir --parents --mode=0700 /persist/keys /persist/passwords",
-        f"mkpasswd {TYPED} >/persist/passwords/{PERSON}",
-        f"ssh-keygen -q -t ed25519 -N '' -C '' -f {host_key}",
-    )
+    keys, recovery = install_server(installer, server, *PERSISTED)
     for one in (machine, changed):
         shutil.copyfile(keys / Path(ENROLLED).name, one.efi_vars_path)
     keep(installer.state_dir, machine.state_dir)
@@ -766,7 +775,8 @@ def running(
         f"test $(readlink /run/current-system) = {server.first}",
         "test ! -e /run/monad-boot/kept",
     )
-    switch(machine, server.second, "test", "boot")
+    switch(machine, server.second, "test")
+    machine.succeed(WRITES.format(server.second))
     stays(machine, server.second)
 
     machine.succeed("touch /persist/fault")
@@ -796,3 +806,50 @@ def running(
     machine.wait_for_console_text("a monadOS with another number", timeout=90)
     stays(machine, server.second)
     machine.crash()
+
+
+def update_whole(
+    machine: QemuMachine, client: QemuMachine, version: str
+) -> str:
+    entry = enter(machine, client)
+    switch = f"{version}/bin/switch-to-configuration"
+    seen = f"tail -n 1 /run/monad-boot/guard | grep --quiet {version}"
+    whole = (
+        f'systemd-run --wait sh -lc "{switch} test;'
+        f' until {seen}; do sleep 0.1; done; {switch} boot"'
+    )
+    client.succeed(f"{entry.format(whole)} >/dev/null 2>&1 &")
+    machine.wait_until_succeeds(
+        "journalctl --boot --quiet --grep"
+        f" 'nobody entered from another machine since {version} runs'",
+        timeout=60,
+    )
+    return entry
+
+
+def shut_out(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+) -> None:
+    keys, _ = install_server(installer, server, *PERSISTED)
+    keep(installer.state_dir, machine.state_dir)
+    shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
+    client.start()
+    machine.start(allow_reboot=True)
+    entry = update_whole(machine, client, server.second)
+    written = f"{server.second}/bin/switch-to-configuration switch"
+    client.succeed(entry.format(f"systemd-run --wait {written}"))
+    stays(machine, server.second)
+    for fault, why in FAULTS.items():
+        broken = machine.succeed(
+            f"readlink --canonicalize {server.first}/specialisation/{fault}"
+        ).strip()
+        entry = update_whole(machine, client, broken)
+        said = client.fail(entry.format("id --user") + " 2>&1")
+        if why not in said:
+            message = f"{fault} shuts nobody out as it should: {said}"
+            raise AssertionError(message)
+        goes_back(machine, server, UNWRITTEN.format(broken))
+    enter(machine, client)

@@ -89,8 +89,9 @@ btrfs with no room for the copy stops it. One with no room for two copies of all
 keeps the new disk and gives the data back, but ends in error. Both say how to make room.
 
 Both start from a deploy that fails, on the start partition of a disk still blank: type nh
-os test, then nh os switch --continue-on-activation-failure. Without the second, nothing is
-written, and the server goes back alone to the version before, in the middle of the copy.
+os test, then, over a new connection from another machine, nh os switch
+--continue-on-activation-failure. Without the second, nothing is written, and the server goes
+back alone to the version before, in the middle of the copy.
 
 join and replace end by mounting the start partition of the new disk. When it does not mount,
 they fail, and say how to finish. The server starts from that disk alone once its start is

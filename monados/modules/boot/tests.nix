@@ -63,9 +63,9 @@ in
       {
         asks = lib.last (lib.splitString "\n" (lib.trim hook.text));
         writes =
-          lib.match ".*PATH=\"[^:]*-monad-boot-mirror/bin\".*" (
-            lib.replaceStrings [ "\n" ] [ " " ] confirm.text
-          ) != null;
+          lib.match
+            ".*PATH=\"[^:]*-monad-boot-mirror/bin:[^:]*-systemd-[0-9][^:]*/bin\".*"
+            (lib.replaceStrings [ "\n" ] [ " " ] confirm.text) != null;
       };
     expected = {
       asks = ''exec /run/booted-system/sw/bin/monad-boot confirm "$1"'';

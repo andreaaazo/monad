@@ -59,7 +59,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Confirmation
 
-- None yet: the slice tests `update-running` and `update-restarted`, with increments 3 and 4.
+- The slice tests `update-running` and `update-shut-out`; `update-restarted` with increment 4.
 
 ## Critique
 
