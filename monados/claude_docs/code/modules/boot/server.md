@@ -20,7 +20,7 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0
 
 ## How it works
 
-- `server.partitions`, set, turns NixOS's menu and Plymouth off. A role, none yet, passes it
+- `server.partitions`, set, turns NixOS's menu and Plymouth off. The server passes it
   `monad.disks.startPartitions`.
 - `monad.boot.versions` is 2, the slots of a disk, which the Nix slice reads.
 - The hook, at the installation and each switch, gives every disk one serial: the highest

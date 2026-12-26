@@ -89,21 +89,24 @@ let
       device.value = lib.fromHexString device;
     };
 
+    serverHost =
+      changes:
+      let
+        base = import ./server.nix;
+      in
+      base // { role.server = base.role.server // changes; };
+
     workstation =
       changes: lib.recursiveUpdate example { role.workstation = changes; };
+
+    keyed = alice // {
+      sshKeys.laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "A"}";
+    };
 
     onEachRole =
       see:
       lib.mapAttrs (_: changes: see (machine changes).config) {
-        server = {
-          host = example // {
-            role.server.user = "alice";
-          };
-          settings.fileSystems."/persist" = {
-            device = "/dev/disk/by-id/example";
-            fsType = "ext4";
-          };
-        };
+        server.host = import ./server.nix;
         workstation = { };
       };
 

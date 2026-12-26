@@ -7,6 +7,7 @@
   lib,
   machine,
   onEachRole,
+  serverHost,
   workstation,
   ...
 }:
@@ -18,9 +19,7 @@ let
       .config.networking.wireless.iwd.settings
       [ "General" ];
 
-  server = example // {
-    role.server.user = "alice";
-  };
+  server = serverHost { };
 
   answers =
     host:
