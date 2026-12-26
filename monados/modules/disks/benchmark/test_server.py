@@ -1155,6 +1155,7 @@ class Page(unittest.TestCase):
             for disk, tables in (("a", [first, second]), ("b", [third]))
         ]
         with (
+            tempfile.TemporaryDirectory() as folder,
             mock.patch.object(
                 server, "LIMITS", [("Second", "latency", 0.5, "it is worth it")]
             ),
@@ -1169,7 +1170,7 @@ class Page(unittest.TestCase):
             ) as processors,
             mock.patch.object(history, "record") as record,
         ):
-            steps = mock.Mock()
+            steps = mock.Mock(out_dir=Path(folder))
             steps.attach_mock(processors, "processors")
             steps.attach_mock(record, "record")
             said = stopped(
@@ -1235,26 +1236,22 @@ class Page(unittest.TestCase):
                 self.assertIn(stop, stopped_by)
                 self.assertEqual(logged[-1], f"{loss}: {said}: it is worth it")
 
-    def test_log_page_and_file_say_that_a_speed_is_not_judged(self) -> None:
+    def test_log_page_and_file_say_whether_a_speed_is_judged(self) -> None:
         said = (
             "Speed not judged: CPU family 19, model 1, has fewer than the 3"
             " runs that set its limits"
         )
-        for processor, first, left in (
-            (EPYC, [], []),
-            (XEON, [], []),
-            (
-                UNSEEN,
-                [said],
-                [("disks-server.not-judged", "19-1\n")],
-            ),
+        for processor, first, speed in (
+            (EPYC, [], "judged\n"),
+            (XEON, [], "judged\n"),
+            (UNSEEN, [said], "not-judged-19-1\n"),
         ):
             with self.subTest(processor=processor):
                 _, logged, page, files = measured_on(processor)
                 self.assertEqual(logged[:-1], first)
                 listed = "".join(f"- {line}\n" for line in logged)
                 self.assertIn(f"\n\n{listed}\n", page)
-                self.assertEqual(files, left)
+                self.assertEqual(files, [("disks-server.speed", speed)])
 
     def test_the_losses_are_listed_or_none(self) -> None:
         runs = {"one.fast": [RUN] * 3, "ours.fast": [RUN] * 3}

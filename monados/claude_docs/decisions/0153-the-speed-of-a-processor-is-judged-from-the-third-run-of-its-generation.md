@@ -10,8 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Supersedes: 0141
 - Date: 2026-12-26
 - Area: `modules/disks`, `benchmarks`, `ci`
-- Decided by: the session `manager-sessioni-claude`, which the user delegated; the user
-  confirms before the first server
+- Decided by: the session `manager-sessioni-claude`, which the user delegated
 
 ## Context
 
@@ -38,15 +37,15 @@ made 1.3, 1.6 and 2 times worse, those past.
 
 ## Decision
 
-- Chosen: from the third. The first three runs of a generation set its limits: a slower one
-  later is red, and never loosens them.
+- Chosen: from the third. The first three runs of a generation set its limits: a later
+  one never loosens them.
 - A generation is the CPU family and model of `/proc/cpuinfo`: a new name of a known one, as
-  6973P-C and 6975P-C (logs of the runs), is judged at once.
+  6973P-C and 6975P-C, is judged at once.
 - As in 0141, an EPYC keeps the common limits; a Xeon has its own where one of the three came
   within 10% of them.
 - Before, page and log say so, and only the space of the programs can be red. That run is
-  neutral: it skips the job `Speed judged`, so `alert` closes no issue, `choose` takes the last
-  commit judged, and the next red names the merges since then.
+  neutral: it skips the job `Speed judged`, as a lost signal does, so `alert` closes no issue,
+  `choose` takes the last commit judged, and the next red names the merges since then.
 - It loses on 2: 15 of the 35 runs.
 
 ## Rejected
@@ -62,8 +61,9 @@ made 1.3, 1.6 and 2 times worse, those past.
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| Too tight a limit | twice in three measures (ADR 0121) | 0 of 22 later runs red, two after the choice |
-| Runs not judged hold `stable`, security fixes too | an issue at the third, its own change | a hope |
+| Too tight a limit | twice in three measures (ADR 0121) | 0 of 22 later runs red |
+| Runs not judged hold `stable`, security fixes too | `choose` is red at the next release, within a week | `test_release.py` |
+| A slowdown merged meanwhile sets the limits | set them once a later commit is judged green | a hope |
 | The job is renamed | red | `tools/maps` |
 
 ## Confirmation
@@ -73,12 +73,11 @@ made 1.3, 1.6 and 2 times worse, those past.
 
 ## Critique
 
-- `choose` refused each run older than the job, so no release could move. Accepted: it refuses
-  only a skipped one.
+- `stable` could stay behind with each release green. Accepted: `choose` turns red.
 
 ## Consequences
 
-- On the user's list before the first server: these limits, and the losses of 0141.
+- The user confirms, before the first server, these limits and the losses of 0141.
 
 ## Revisit when
 

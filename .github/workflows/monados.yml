@@ -113,14 +113,14 @@ jobs:
         working-directory: monados
     timeout-minutes: 120
   judged:
-    if: ${{ !needs.benchmark.outputs.unjudged }}
+    if: ${{ needs.benchmark.outputs.speed == 'disks-server-judged' }}
     name: Speed judged
     needs:
       - benchmark
     runs-on: ubuntu-26.04
     steps:
-      - name: Say that no benchmark left its speed without a judgement
-        run: echo "Each benchmark judged its speed"
+      - name: Say that disks-server judged its speed
+        run: echo "disks-server judged its speed"
     timeout-minutes: 5
   list:
     name: List the slices

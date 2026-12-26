@@ -508,9 +508,9 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
         server_page(results, [loss for loss, _ in lost], versions, held),
         run,
     )
-    if not_judged(generation):
-        (driver.out_dir / "disks-server.not-judged").write_text(
-            f"{generation}\n", encoding="utf-8"
-        )
+    (driver.out_dir / "disks-server.speed").write_text(
+        f"not-judged-{generation}\n" if not_judged(generation) else "judged\n",
+        encoding="utf-8",
+    )
     if past := [loss for loss, is_past in lost if is_past]:
         raise AssertionError("; ".join([*past, where]))

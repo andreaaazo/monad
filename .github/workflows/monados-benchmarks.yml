@@ -16,7 +16,7 @@ jobs:
     name: Measure
     outputs:
       entry: ${{ steps.history.outputs.changed }}
-      unjudged: ${{ steps.judged.outputs.unjudged }}
+      speed: ${{ steps.speed.outputs.speed }}
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -44,12 +44,22 @@ jobs:
       - if: steps.run.outcome == 'failure'
         name: Say that it was not measured
         run: scripts/ci/missed-measure "${BENCHMARK}" "${RUNNER_TEMP}/run.log"
-      - id: judged
+      - id: speed
         if: steps.run.outcome == 'success'
-        name: Tell whether its processor has too few runs to be judged
+        name: Tell whether it judged its speed
         run: >-
-          if [[ -e "${RUNNER_TEMP}/run.json.not-judged" ]]; then echo
-          "unjudged=true" >>"${GITHUB_OUTPUT}"; fi
+          if [[ -e "${RUNNER_TEMP}/run.json.speed" ]]; then echo
+          "speed=${BENCHMARK}-$(<"${RUNNER_TEMP}/run.json.speed")"
+          >>"${GITHUB_OUTPUT}"; fi
+      - if: contains(steps.speed.outputs.speed, '-not-judged-')
+        name: Keep the run for the limits of its processor
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          if-no-files-found: error
+          name: ${{ steps.speed.outputs.speed }}
+          overwrite: true
+          path: ${{ runner.temp }}/run.json
+          retention-days: 90
       - if: steps.run.outcome == 'success'
         name: Check out the latest main beside it
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -171,11 +181,11 @@ name: monadOS Benchmarks
         required: true
         type: string
     outputs:
-      unjudged:
+      speed:
         description: >-
-          true when the processor has too few runs to judge its speed, else
-          empty
-        value: ${{ jobs.measure.outputs.unjudged }}
+          <benchmark>-judged, or the artifact of a run whose processor has too
+          few runs to be judged; empty for a benchmark that does not say
+        value: ${{ jobs.measure.outputs.speed }}
     secrets:
       BENCHMARK_APP_PRIVATE_KEY:
         description: >-

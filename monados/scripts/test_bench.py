@@ -19,8 +19,8 @@ if [[ -n ${RUN} ]]; then
     echo entry >>"${history}"
     echo page >"${history%.jsonl}.md"
     echo "${RUN}" >"${history%.jsonl}.run.json"
-    if [[ -n ${UNJUDGED} ]]; then
-      echo "${UNJUDGED}" >"${history%.jsonl}.not-judged"
+    if [[ -n ${SPEED} ]]; then
+      echo "${SPEED}" >"${history%.jsonl}.speed"
     fi
   done
 fi
@@ -59,7 +59,7 @@ class KeepingTheRun(unittest.TestCase):
         *options: str,
         status: int,
         run: str,
-        unjudged: str = "",
+        speed: str = "",
     ) -> tuple[int, str]:
         done = subprocess.run(
             [self.work / "monados/scripts/bench" / name, *options],
@@ -69,9 +69,9 @@ class KeepingTheRun(unittest.TestCase):
             | {
                 "PATH": f"{self.work}/store/bin:{os.environ['PATH']}",
                 "RUN": run,
+                "SPEED": speed,
                 "STATUS": str(status),
                 "TMPDIR": str(self.work),
-                "UNJUDGED": unjudged,
             },
             stderr=subprocess.PIPE,
             text=True,
@@ -104,20 +104,20 @@ class KeepingTheRun(unittest.TestCase):
                     self.assertEqual(results.read_text("utf-8"), history)
                     self.assertTrue(said.startswith(shown), said)
 
-    def test_a_run_that_judged_no_speed_says_so_beside_it(self) -> None:
-        for unjudged, files in (
-            ("too few runs", {"run.json.not-judged": "too few runs"}),
+    def test_whether_a_run_judged_its_speed_is_said_beside_it(self) -> None:
+        for speed, files in (
+            ("judged", {"run.json.speed": "judged"}),
             ("", {}),
         ):
-            with self.subTest(unjudged=unjudged):
-                self.write("kept/run.json.not-judged", "old")
+            with self.subTest(speed=speed):
+                self.write("kept/run.json.speed", "old")
                 self.bench(
                     "disks-server",
                     "--run",
                     "run.json",
                     status=0,
                     run="run",
-                    unjudged=unjudged,
+                    speed=speed,
                 )
                 self.assertEqual(self.kept(), {"run.json": "run", **files})
 

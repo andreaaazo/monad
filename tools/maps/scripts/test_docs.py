@@ -209,8 +209,9 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"jobs.measure.steps.4": GONE}, "or it can miss it"),
         ({"jobs.measure.steps.5": GONE}, "the job measure of"),
+        ({"jobs.measure.steps.6": GONE}, "the job measure of"),
         (
-            {"on.workflow_call.outputs.unjudged.value": ""},
+            {"on.workflow_call.outputs.speed.value": ""},
             "stable can take a run that left a speed not judged",
         ),
         (
