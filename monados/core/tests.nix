@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  evaluate,
+  keyed,
   lib,
   machine,
   serverHost,
@@ -87,8 +89,40 @@ let
       partition = builtins.match "(.+-part)[0-9]+" name;
     in
     if partition == null then name else "${lib.head partition}%n";
+
+  serverScript =
+    (machine {
+      host = serverHost { };
+      person = keyed;
+    }).config.system.build.vm.text;
+
+  disksOf = (serverHost { }).role.server.disks;
+
+  vmOf =
+    changes:
+    import ./vm-server.nix {
+      inherit (machine { host = serverHost { disks = disksOf // changes; }; }) config;
+      inherit lib;
+      pkgs = { };
+    };
 in
 {
+  testRefusesTheRepositoryOfAPlaceholder = {
+    expr = evaluate {
+      settings.monad.nix.origin = lib.mkForce "example--owner/homelab";
+    };
+    expectedError.msg = "monad.nix.origin is example--owner/homelab, of a placeholder";
+  };
+
+  testLeavesItsRepositoryToAPlaceholder = {
+    expr = evaluate {
+      host = workstation { repository = "example--owner/homelab"; } // {
+        placeholder = true;
+      };
+    };
+    expected = "derivation";
+  };
+
   testInstallsTheVmOnEveryDisk = {
     expr = lib.filter (disk: lib.hasInfix "file=${disk}.qcow2" script) [
       "bulk"
@@ -103,6 +137,77 @@ in
   testGivesThePasswordToEveryAccountOfTheVm = {
     expr = lib.hasInfix " /persist/passwords/alice " script;
     expected = true;
+  };
+
+  testStartsTheVmOfAServerWithItsStickAndItsKey = {
+    expr = lib.filter (part: lib.hasInfix part serverScript) [
+      "file=disk-0.qcow2"
+      "file=disk-1.qcow2"
+      "file=stick.qcow2"
+      "--post-format-files \"$state/ssh_host_key\" /persist/keys/ssh_host_ed25519_key"
+      "-f ssh_host_key"
+      "'Password of alice: disko'"
+    ];
+    expected = [
+      "file=disk-0.qcow2"
+      "file=disk-1.qcow2"
+      "file=stick.qcow2"
+      "--post-format-files \"$state/ssh_host_key\" /persist/keys/ssh_host_ed25519_key"
+      "-f ssh_host_key"
+      "'Password of alice: disko'"
+    ];
+  };
+
+  testGivesTheDisksOfAServerTheirNamesInItsVm = {
+    expr =
+      let
+        inherit (vmOf { }) boot disko;
+      in
+      {
+        initrd = lib.hasInfix "KERNEL==\"vdb\", SYMLINK+=\"disk/by-id/nvme-b\"" boot.initrd.services.udev.rules;
+        inherit (disko.devices.disk.stick.content.partitions.key) uuid;
+      };
+    expected = {
+      initrd = true;
+      uuid = disksOf.stick;
+    };
+  };
+
+  testKeepsRoomInTheVmForThePartnerOfAServer = {
+    expr =
+      let
+        vm = vmOf {
+          disks = [
+            {
+              device = "/dev/disk/by-id/nvme-a";
+              set = "fast";
+              type = "nvme";
+            }
+            {
+              device = "/dev/disk/by-id/ata-b";
+              set = "none";
+              type = "hdd";
+            }
+          ];
+          fastStack = "md";
+          partner = "/dev/disk/by-id/ata-b";
+          partnerSize = 100000;
+        };
+        inherit (vm.monad.disks.server.content) partnerSize systemSize;
+        rest =
+          disk:
+          1024 * lib.toInt (lib.removeSuffix "G" vm.disko.devices.disk.${disk}.imageSize)
+          - 4096
+          - systemSize;
+      in
+      {
+        fits = partnerSize < rest "disk-1";
+        holdsTheData = partnerSize >= rest "disk-0";
+      };
+    expected = {
+      fits = true;
+      holdsTheData = true;
+    };
   };
 
   testNamesInTheVmEveryDiskItsFormatReads = {
@@ -161,6 +266,7 @@ in
           disk-0 = "/dev/vda";
           disk-1 = "/dev/vdb";
           disk-2 = "/dev/vdc";
+          stick = "/dev/vdd";
         };
         lost = [ ];
       }

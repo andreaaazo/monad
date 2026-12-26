@@ -2,16 +2,46 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ host, lib, ... }:
+{
+  host,
+  hostPkgs,
+  lib,
+  ...
+}:
 let
-  inherit (host) config;
+  keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
 
-  person = config.monad.users.name;
+  inherit
+    (host.extendModules {
+      modules = [
+        ({ config, ... }: {
+          _file = toString ./machines.nix;
+          monad.ssh = lib.mkIf config.monad.ssh.enable {
+            keys.trial = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
+          };
+        })
+      ];
+    })
+    config
+    options
+    ;
+
+  inherit (config) monad networking;
+
+  person = monad.users.name;
+
+  kept =
+    if monad.home.enable then
+      "${config.users.users.${person}.home}/${
+        lib.head monad.persistence.users.${person}.directories
+      }"
+    else
+      monad.disks.data.fast;
 in
 {
   name = "host";
 
-  globalTimeout = 40 * 60;
+  globalTimeout = 20 * 60;
 
   nodes = { };
 
@@ -19,10 +49,17 @@ in
     ${builtins.readFile ./steps.py}
     main(
         create_machine,
-        "${lib.getExe config.system.build.vm}",
-        "${config.networking.hostName}",
-        "${person}",
-        "${lib.head config.monad.persistence.users.${person}.directories}",
+        Host(
+            command="${lib.getExe config.system.build.vm}",
+            name="${networking.hostName}",
+            person="${person}",
+            kept="${kept}",
+            ports="${lib.optionalString monad.ssh.enable "22"}",
+            starts="${lib.optionalString options.monad.disks.server.isDefined (toString monad.disks.startPartitions)}",
+            desktop=${if monad.desktop.enable then "True" else "False"},
+            key="${lib.optionalString monad.ssh.enable keys.snakeOilEd25519PrivateKey}",
+            ssh="${lib.getExe hostPkgs.openssh}",
+        ),
     )
   '';
 }

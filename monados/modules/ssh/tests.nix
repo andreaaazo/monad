@@ -51,7 +51,7 @@ in
 
   testRefusesAServerWhosePersonHasNoFolder = {
     expr = evaluate { host = serverHost { user = "alic"; }; };
-    expectedError.msg = "monad.host.role.server.user' is not of type .name of a folder of people/";
+    expectedError.msg = "monad.host.role.server.user' is not of type .name of a folder of people/, which holds their person.nix, written as people/luke/person.nix";
   };
 
   testRefusesAPersonWithNoKey = {

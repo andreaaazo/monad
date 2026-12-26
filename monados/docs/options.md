@@ -1078,7 +1078,7 @@ attribute-tagged union with choices: server, workstation
 
 
 
-Server at home, whole with these settings alone, whatever its hardware\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\.
+Server at home, whole with these settings alone, whatever its hardware\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
 
 
@@ -1313,7 +1313,7 @@ Person who uses the machine, by the name of their folder in ` people/ `, which i
 
 
 *Type:*
-name of a folder of people/, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
+name of a folder of people/, which holds their person\.nix, written as people/luke/person\.nix, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
 
 *Declared by:*
  - [roles/server\.nix](../roles/server.nix)
@@ -1611,7 +1611,7 @@ Person who uses the machine, by the name of their folder in ` people/ `, which i
 
 
 *Type:*
-name of a folder of people/, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
+name of a folder of people/, which holds their person\.nix, written as people/luke/person\.nix, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
 
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)

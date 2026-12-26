@@ -273,6 +273,6 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `mount` from an ISO stops.
 - After an ISO restart `format` stops, but `mount` puts wrong keys in
   `/persist/keys`; the passphrase opens them.
-- The installer of the ISO formats no server yet (ADR 0039); it will need
+- The installer of the ISO formats no server yet (ADR 0117); it will need
   `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
   meet the dead one at the deploy before `replace`.
