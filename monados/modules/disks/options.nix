@@ -241,7 +241,7 @@ in
     startPartitions = lib.mkOption {
       type = types.nonEmptyListOf types.path;
       readOnly = true;
-      description = "Mount point of the EFI system partition of each disk of a server, in the order of its disks, for `monad.boot.server.partitions`. Each is the first partition of its disk.";
+      description = "Mount point of the EFI system partition of each disk that starts the machine, in the order of the disks, for `monad.boot.server.partitions`. Each is the first partition of its disk.";
     };
     hibernation = lib.mkOption {
       type = types.bool;

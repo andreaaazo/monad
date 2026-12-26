@@ -39,14 +39,19 @@ let
 
   installKey = "/tmp/bulk.key";
 
+  sets = lib.optionals options.monad.disks.server.isDefined (
+    [ "fast" ]
+    ++ lib.optional (lib.any (disk: disk.set == "large") cfg.server.disks) "large"
+  );
+
   inherit (import ./shared.nix { inherit lib aes pkgs; })
     bootSize
-    espOptions
+    esp
     hardened
     btrfs
     luks
     readable
-    readsFirst
+    root
     subvolumes
     ;
 
@@ -132,6 +137,15 @@ in
             message = "monad.disks empties / at every boot, so only monad.persistence keeps the state of the system: enable monad.persistence.";
           }
         ];
+
+        monad.disks = {
+          data = lib.genAttrs sets (set: "${persist}/${set}");
+          startPartitions =
+            if options.monad.disks.server.isDefined then
+              lib.imap0 (index: _: "/boot/esp-${toString index}") cfg.server.disks
+            else
+              [ "/boot" ];
+        };
       }
       (lib.mkIf options.monad.disks.main.isDefined {
         assertions = [
@@ -155,17 +169,7 @@ in
                   ESP = {
                     size = "${toString bootSize}M";
                     type = "EF00";
-                    content = {
-                      type = "filesystem";
-                      format = "vfat";
-                      preCreateHook = readsFirst;
-                      extraArgs = [
-                        "-F"
-                        "32"
-                      ];
-                      mountpoint = "/boot";
-                      mountOptions = espOptions;
-                    };
+                    content = esp (lib.head cfg.startPartitions) [ ];
                   };
                   system = {
                     size = "100%";
@@ -174,15 +178,7 @@ in
                       name = "system";
                       disk = main;
                       inherit battery;
-                      content = {
-                        type = "btrfs";
-                        extraArgs = [
-                          "-f"
-                          "--csum"
-                          "xxhash"
-                          "-L"
-                          "monad"
-                        ];
+                      content = root // {
                         postCreateHook = properties main true;
                         subvolumes =
                           subvolumes main system

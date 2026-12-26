@@ -768,7 +768,7 @@ positive integer, meaning >0
 
 
 
-Mount point of the EFI system partition of each disk of a server, in the order of its disks, for ` monad.boot.server.partitions `\. Each is the first partition of its disk\.
+Mount point of the EFI system partition of each disk that starts the machine, in the order of the disks, for ` monad.boot.server.partitions `\. Each is the first partition of its disk\.
 
 
 

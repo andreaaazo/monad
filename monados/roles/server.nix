@@ -10,8 +10,6 @@
 }:
 let
   cfg = config.monad.host.role.server or null;
-
-  person = config.monad.people.${cfg.user};
 in
 {
   options.monad.host = lib.mkOption {
@@ -36,44 +34,18 @@ in
   };
 
   config = lib.mkIf (cfg != null) {
-    monad = {
-      awake.enable = true;
-      boot = {
-        enable = true;
-        server = {
-          menu = 2;
-          partitions = config.monad.disks.startPartitions;
-        };
-      };
-      disks = {
-        enable = true;
-        server = cfg.disks;
-      };
-      firmware.enable = true;
-      journal.enable = true;
-      memory.enable = true;
-      network = {
-        enable = true;
-        clients = "wired";
-      };
-      nix = {
-        enable = true;
-        origin = cfg.repository;
-      };
-      persistence.enable = true;
-      power.server.enable = true;
-      secrets = {
-        enable = true;
-        inherit (config.monad.host) recipient;
-      };
-      ssh = {
-        enable = true;
-        keys = person.sshKeys;
-      };
-      users = {
-        enable = true;
-        name = cfg.user;
-      };
-    };
+    monad = lib.mkMerge [
+      (import ./base.nix {
+        inherit config;
+        role = cfg;
+      })
+      {
+        boot.server.menu = 2;
+        disks.server = cfg.disks;
+        firmware.enable = true;
+        network.clients = "wired";
+        power.server.enable = true;
+      }
+    ];
   };
 }
