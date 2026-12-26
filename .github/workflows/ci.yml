@@ -63,7 +63,7 @@ jobs:
         uses: ./.github/actions/setup
       - name: Run every check of the repository
         run: task check
-    timeout-minutes: 30
+    timeout-minutes: 15
   commits:
     name: Commits
     runs-on: ubuntu-26.04

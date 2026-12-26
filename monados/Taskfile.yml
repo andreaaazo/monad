@@ -75,7 +75,7 @@ tasks:
   flake:check:
     cmds:
       - "{{.SCRIPTS}}/flake/check"
-    desc: Check every host and the ISO, without building them
+    desc: Check every host, the ISO and every test, without building them
   fmt:
     cmds:
       - task: go:fmt
