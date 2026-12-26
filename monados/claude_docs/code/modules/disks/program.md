@@ -30,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sudo monad-disks join <disk>`: a disk declared last and deployed enters its sets. The
   JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
   `extraOpenArgs`.
-  - Before it writes, it refuses a trial (`boot/confirm.md`), a set not whole, at work or with
+  - Before it writes, it refuses a trial (`boot/confirm.md`), an update (`disks/turn.md`), a set not whole, at work or with
     disks not declared; a disk in use, unread, signed or too small for md; a member open
     elsewhere; a wrong passphrase.
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with

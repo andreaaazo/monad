@@ -830,9 +830,27 @@ def header(machine: QemuMachine, serial: str) -> str:
     )
 
 
+def hold_updates_back(machine: QemuMachine, disk: str) -> None:
+    joins = f"monad-disks join {disk}"
+    asks = "pgrep systemd-ask-pas"
+    update = "/run/current-system/bin/switch-to-configuration check 2>&1"
+    machine.succeed(
+        f"sleep infinity | script --quiet --command '{joins}' /dev/null >&2 &"
+        f" timeout {WAIT.seconds} sh -c 'until {asks}; do sleep 0.01; done'"
+    )
+    refused(machine, update, f"({joins}) changes the disks", 1)
+    refused(machine, f"{joins} 2>&1", f"({joins}) runs. Wait for its end")
+    machine.succeed(
+        "pkill monad-disks",
+        "while pgrep monad-disks; do sleep 0.01; done",
+        update,
+    )
+
+
 def grow(machine: QemuMachine, recovery: str) -> None:
     disk = "/dev/disk/by-id/virtio-c"
     unhealthy(machine, "virtio-c: fast-2 is not open")
+    hold_updates_back(machine, disk)
     refused(
         machine,
         joining("c", "wrong"),

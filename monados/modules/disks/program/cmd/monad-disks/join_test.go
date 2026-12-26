@@ -90,7 +90,9 @@ type trial struct {
 	effects map[string]map[string]string
 	prints  map[string]string
 	fails   string
+	holder  string
 	how     error
+	unheld  error
 	later   map[string]string
 	layout  string
 	old     string
@@ -624,8 +626,9 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Read: func(ctx context.Context, _ string, words ...string) (string, error) {
 			return step(ctx, "read", words...)
 		},
-		Run: step,
-		Say: func(message ...any) { seen = append(seen, fmt.Sprint(message...)) },
+		Run:  step,
+		Say:  func(message ...any) { seen = append(seen, fmt.Sprint(message...)) },
+		Take: func() (string, error) { return test.holder, test.unheld },
 	}, 0)
 	test.goesOn(t)
 

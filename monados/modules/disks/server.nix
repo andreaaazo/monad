@@ -806,6 +806,8 @@ in
 
         environment.systemPackages = [ program ];
 
+        system.preSwitchChecks.monad-disks = "${lib.getExe' program "monad-disks"} lets-update";
+
         environment.etc = {
           "monad-disks/layout.json".text = builtins.toJSON layout;
         }

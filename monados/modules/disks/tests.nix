@@ -2079,6 +2079,23 @@ in
       };
   };
 
+  testAsksBeforeEachUpdateWhetherADiskEnters = {
+    expr =
+      let
+        check = (server { }).config.system.preSwitchChecks.monad-disks;
+      in
+      {
+        asks = script check;
+        elsewhere = (machine { }).config.system.preSwitchChecks ? monad-disks;
+        ofTheNewVersion = lib.hasPrefix "${builtins.storeDir}/" check;
+      };
+    expected = {
+      asks = [ "monad-disks lets-update" ];
+      elsewhere = false;
+      ofTheNewVersion = true;
+    };
+  };
+
   testGivesTheProgramTheDiskOfEachMember = {
     expr = {
       members = map (held: "${held.name} ${held.disk} ${baseNameOf held.partition}") (

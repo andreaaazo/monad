@@ -1041,6 +1041,12 @@ def hung(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:
         "until [ $(systemctl is-active slow) = activating ]; do sleep .1; done",
         "pkill --signal STOP --full switch-to-configuration",
     )
+    code, said = machine.execute(
+        "monad-disks join /dev/disk/by-id/virtio-b 2>&1"
+    )
+    if code != REFUSED or "switch-to-configuration test) runs" not in said:
+        message = f"a disk joins during an update: {code}, {said}"
+        raise AssertionError(message)
     goes_back(machine, server, HUNG)
 
     lost = Path(server.second).name

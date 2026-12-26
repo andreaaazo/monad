@@ -57,16 +57,19 @@ type Asker func(ctx context.Context, command ...string) (string, error)
 type Runner func(ctx context.Context, input string, command ...string) (string, error)
 
 // Host is the server whose sets a disk enters; Claim fails on a disk in use, and Read
-// runs a command that changes nothing.
+// runs a command that changes nothing. Disks names the program that changes the disks now,
+// and Take what keeps this one from it.
 type Host struct {
 	Files fs.FS
 	Namer Namer
 	Ask   Asker
 	Claim func(device string) error
+	Disks func() (holder string, failure error)
 	Now   func() time.Time
 	Read  Runner
 	Run   Runner
 	Say   func(message ...any)
+	Take  func() (holder string, failure error)
 }
 
 // RefusalError says why a disk cannot enter, before anything is written on it.

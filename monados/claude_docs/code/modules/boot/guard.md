@@ -52,6 +52,7 @@ is on with `monad.boot.server`.
   does not read, no version was written.
 - The guard reads `/proc/locks` and never tries the lock, which would fail a switch: each second,
   and each 100 ms during one, so that `nh os test && nh os switch` finds the version seen.
+- It never reads the turn of a disk that enters (`disks/turn.md`): a trial still ends.
 
 ## Tests
 
@@ -75,3 +76,4 @@ is on with `monad.boot.server`.
 - A `switch` to a version with no `monad.boot.server`, or from before the guard, writes no `kept`:
   the server restarts once, `minutes` later.
 - A new guard takes effect one restart after its version.
+- Any account that holds NixOS's lock for `minutes` restarts the server (inferred).
