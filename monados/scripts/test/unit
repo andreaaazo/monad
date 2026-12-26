@@ -35,8 +35,13 @@ readonly EX_CONFIG=78
 readonly PROGRAM_NAME=${0##*/}
 
 readonly AT_ONCE=4
+readonly LARGEST_HEAP=3G
+readonly LARGEST_PIECE=10
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
+readonly GROUPS_EXPR='tests: with builtins; concatStringsSep "\n" (attrNames tests)'
+readonly TESTS_EXPR='tests: with builtins; concatStringsSep "\n" (concatLists (map (group: map (test: group + "." + test) (attrNames (getAttr group tests))) (attrNames tests)))'
 
 readonly -a BUILDS=(
   'monad-disks: it does not build, or its tests failed'
@@ -170,12 +175,14 @@ then shuts the network to these tests: only the daemon of Nix still brings what 
 pinned by its hash. It finds each Go module of monados
 too, and runs its tests in a random order, with the Go that mise pins.
 
-It runs four parts at once, and the tests in Nix are two of them. The builds
-start from the longest, so that no long one is left to run alone. The log of a
-part comes whole when it ends, with its seconds; those of the parts that failed
-come last, then their names, the first to fail at the very end. A part that fails
-stops no other. Stopping this script stops every part, and shows the logs of
-those that had failed or still ran.
+It runs four parts at once. The tests in Nix are cut in pieces of at most
+${LARGEST_PIECE}, each a process that holds at most ${LARGEST_HEAP} of memory: more tests take more time and
+no more memory. The builds start first, from the longest, and these pieces last,
+so that no long part is left to run alone. The log of a part comes whole when it
+ends, with its seconds; those of the parts that failed come last, then their
+names, the first to fail at the very end. A part that fails stops no other.
+Stopping this script stops every part, and shows the logs of those that had
+failed or still ran.
 
 Every test is read as CI reads it: only the files that Git tracks. Run git add
 on a new file first.
@@ -323,26 +330,23 @@ main() {
   readonly work_dir
   export TMPDIR=${work_dir}
 
-  local -a groups=() odd=() even=()
-  local group listed
-  listed=$("${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file \
-    "${flake}#lib.tests" --apply 'tests: toString (builtins.attrNames tests)') \
-    || listed=''
-  readonly listed
-  read -r -a groups <<<"${listed}"
-  for group in "${groups[@]}"; do
-    if ((${#odd[@]} > ${#even[@]})); then
-      even+=(--attr "${group}")
-    else
-      odd+=(--attr "${group}")
-    fi
-  done
+  local -ra list=(
+    "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file
+    "${flake}#lib.tests" --apply
+  )
+  local listed size=${LARGEST_PIECE}
+  listed=$("${list[@]}" "${TESTS_EXPR}") || {
+    size=1
+    listed=$("${list[@]}" "${GROUPS_EXPR}") || listed=''
+  }
+  readonly listed size
 
-  local -ra nix_tests=("${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${flake}#lib.tests")
-  start 'nix-unit/1: a unit test in Nix failed' "${nix_tests[@]}" "${odd[@]}"
-  if ((${#even[@]} > 0)); then
-    start 'nix-unit/2: a unit test in Nix failed' "${nix_tests[@]}" "${even[@]}"
-  fi
+  local build
+  for build in "${BUILDS[@]}"; do
+    start "${build}" \
+      "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+      --print-build-logs "${flake}#${build%%:*}"
+  done
 
   local -A listed_suites=()
   local test suite
@@ -362,11 +366,20 @@ main() {
       "${root_dir}/tools/checks/scripts/go/test" "${root_dir}/${module}"
   done <<<"${modules}"
 
-  local build
-  for build in "${BUILDS[@]}"; do
-    start "${build}" \
-      "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-      --print-build-logs "${flake}#${build%%:*}"
+  local -ra nix_tests=(
+    env "GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP}"
+    "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${flake}#lib.tests"
+  )
+  local -r red="a unit test in Nix failed; std::bad_alloc means that it passed ${LARGEST_HEAP} of memory"
+  local from name
+  local -a names piece
+  mapfile -t names <<<"${listed}"
+  for ((from = 0; from < ${#names[@]}; from += size)); do
+    piece=()
+    for name in "${names[@]:from:size}"; do
+      [[ -z ${name} ]] || piece+=(--attr "${name}")
+    done
+    start "nix-unit/$((from / size + 1)): ${red}" "${nix_tests[@]}" "${piece[@]}"
   done
 
   while ((${#running[@]} > 0)); do
