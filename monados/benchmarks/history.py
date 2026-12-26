@@ -58,15 +58,20 @@ class Measure:
 type Results = dict[str, dict[str, Measure]]
 
 
+def processor_field(name: str) -> str:
+    lines = Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines()
+    fields = (line.partition(":") for line in lines)
+    return next(
+        value.strip() for key, _, value in fields if key.strip() == name
+    )
+
+
 def this_processor() -> str:
-    names = [
-        line.partition(":")[2].strip()
-        for line in Path("/proc/cpuinfo")
-        .read_text(encoding="utf-8")
-        .splitlines()
-        if line.startswith("model name")
-    ]
-    return names[0]
+    return processor_field("model name")
+
+
+def this_generation() -> str:
+    return f"{processor_field('cpu family')}-{processor_field('model')}"
 
 
 @dataclass(frozen=True, kw_only=True)
