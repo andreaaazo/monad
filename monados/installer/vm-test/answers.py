@@ -52,6 +52,42 @@ WRITTEN = {
     "timeZone": "Europe/Zurich",
 }
 
+FAST, NEAR, WIDE = ("QEMU NVMe Ctrl", "QEMU USB", "QEMU HARDDISK")
+
+SERVED = {
+    "role": {
+        "server": {
+            "disks": {
+                "alone": False,
+                "disks": [
+                    {
+                        "device": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
+                        "set": "large",
+                        "type": "hdd",
+                    },
+                    {
+                        "device": "/dev/disk/by-id/nvme-QEMU_NVMe_Ctrl_main",
+                        "set": "fast",
+                        "type": "nvme",
+                    },
+                    {
+                        "device": "/dev/disk/by-id/usb-QEMU_HARDDISK_1-0:0",
+                        "set": "large",
+                        "type": "ssd",
+                    },
+                ],
+                "fastStack": "md",
+                "partner": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
+                "partnerSize": 884172,
+                "systemSize": 65536,
+            },
+            "repository": "rossi/hosts",
+            "user": "alice",
+        }
+    },
+    "timeZone": "Europe/Zurich",
+}
+
 LISTS = """role.disk
   1) fast
 Number: 7
@@ -120,19 +156,43 @@ def expect(found: object, wanted: object) -> None:
         raise AssertionError(message)
 
 
-def answer(command: list[str]) -> None:
+def answer(command: list[str], answers: steps.Answers) -> tuple[dict, str]:
     console = Console(command)
     try:
-        steps.interview(console)
+        steps.interview(console, answers)
         console.wait_for_console_text("answers: ", PATIENCE)
     finally:
         console.program.kill()
     written = json.loads(
         console.log[console.read - 1].partition("answers: ")[2]
     )
-    expect(written, WRITTEN | {"stateVersion": written["stateVersion"]})
-    refused = console.get_console_log().count("there is nothing with this name")
-    expect(refused, wanted=2)
+    del written["stateVersion"]
+    return written, console.get_console_log()
+
+
+def prepare_workstation(command: list[str]) -> None:
+    written, log = answer(command, steps.ANSWERS)
+    expect(written, WRITTEN)
+    expect(log.count("there is nothing with this name"), wanted=2)
+
+
+def prepare_server(command: list[str]) -> None:
+    disks = (FAST, NEAR, WIDE)
+    kinds = ("Is this disk a hard disk or an SSD", ("SSD",))
+    ways = "These disks can work in two ways"
+    answers = steps.serve(
+        "rossi/hosts",
+        disks,
+        kinds,
+        (ways, ("Fast",)),
+        (steps.AGREED, "n"),
+        (rf"{steps.SERVER}\.disks", disks),
+        kinds,
+        (ways, ("More room",)),
+    )
+    written, _ = answer(command, answers)
+    del written["role"]["server"]["disks"]["stick"]
+    expect(written, SERVED)
 
 
 def choose() -> None:
@@ -200,8 +260,9 @@ def end(shell: str) -> None:
 if __name__ == "__main__":
     clock = SimpleNamespace(monotonic=time.monotonic, sleep=lambda _: None)
     with mock.patch.object(steps, "time", clock):
-        shell, *questions = sys.argv[1:]
-        answer(questions)
+        shell, questions, workstation, server = sys.argv[1:]
+        prepare_workstation([questions, workstation])
+        prepare_server([questions, server])
         choose()
         end(shell)
         with mock.patch.object(steps, "LIST", dt.timedelta()):

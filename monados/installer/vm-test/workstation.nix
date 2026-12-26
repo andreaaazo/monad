@@ -11,6 +11,16 @@
   ...
 }:
 let
+  node = import ./node.nix {
+    inherit
+      hostPkgs
+      installer
+      lib
+      reference
+      sources
+      ;
+  };
+
   host = lib.recursiveUpdate (import ../../tests/host.nix) {
     role.workstation = {
       disks.main = {
@@ -20,20 +30,6 @@ let
       user = "tester";
     };
   };
-
-  source = lib.fileset.toSource {
-    root = ../../.;
-    fileset = import ./copied.nix { inherit lib; };
-  };
-
-  repository = hostPkgs.runCommand "repository" { } ''
-    mkdir --parents "$out/monados/hosts/trial" "$out/monados/people/tester"
-    cp --recursive ${source}/. "$out/monados"
-    cp ${
-      builtins.toFile "host.nix" (lib.generators.toPretty { } host)
-    } "$out/monados/hosts/trial/host.nix"
-    cp ${../../tests/person.nix} "$out/monados/people/tester/person.nix"
-  '';
 in
 {
   name = "installer-workstation";
@@ -42,35 +38,18 @@ in
 
   qemu.forceAccel = true;
 
-  nodes.installer = { config, ... }: {
-    imports = [ ../iso ];
-
-    disabledModules = [ ../iso/squashfs.nix ];
-
-    _module.args = {
-      inherit
-        installer
-        reference
-        repository
-        sources
-        ;
-      revision = "trial";
-    };
-
-    systemd.services = {
-      register-nix-paths.script = lib.mkForce ''
-        [[ $(</proc/cmdline) =~ regInfo=([^ ]*) ]]
-        ${lib.getExe' config.nix.package.out "nix-store"} --load-db <"''${BASH_REMATCH[1]}"
-      '';
-      "serial-getty@ttyS0".enable = lib.mkForce true;
-    };
-
-    users.users.root.hashedPasswordFile = lib.mkForce null;
+  nodes.installer = {
+    imports = [
+      (node {
+        "hosts/trial/host.nix" = builtins.toFile "host.nix" (
+          lib.generators.toPretty { } host
+        );
+        "people/tester/person.nix" = ../../tests/person.nix;
+      })
+    ];
 
     virtualisation = {
-      additionalPaths = config.isoImage.storeContents;
       cores = 4;
-      diskImage = null;
       efi.keepVariables = false;
       emptyDiskImages = [
         {
@@ -78,11 +57,8 @@ in
           driveConfig.deviceExtraOpts.serial = "main";
         }
       ];
-      graphics = false;
-      memorySize = 4096;
       qemu.networkingOptions = lib.mkForce [ "-nic none" ];
       useEFIBoot = true;
-      vlans = [ ];
     };
   };
 

@@ -27,7 +27,14 @@ import (
 
 const (
 	aliceKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBsYWNlaG9sZGVyOiBub2JvZHkgaGFzIHRoaXMga2V5"
-	diskSize = 64 << 30
+
+	hdd = "hdd"
+
+	fastSize = 1_000_204_886_016
+	nearSize = 960_197_124_096
+	wideSize = 8_001_563_222_016
+	memory   = 4 << 30
+	threads  = 2
 )
 
 func main() {
@@ -54,7 +61,7 @@ func ask(ctx context.Context, path string) error {
 	}
 
 	person := terminal.New(os.Stdin, os.Stdout, nil)
-	asked := interview.New(person, disks(), image.Release, image.Folders, others)
+	asked := interview.New(person, facts(), image.Release, image.Folders, others)
 	answers := make(map[string]any)
 	for _, fields := range []*schema.Field{image.Schema, image.Person} {
 		answered, askErr := asked.Complete(ctx, fields, nil)
@@ -62,6 +69,9 @@ func ask(ctx context.Context, path string) error {
 			return fmt.Errorf("ask: %w", askErr)
 		}
 		maps.Copy(answers, answered)
+		if role, isGroup := answered["role"].(map[string]any); isGroup && role["server"] != nil {
+			break
+		}
 	}
 
 	printed, encodeErr := json.Marshal(answers)
@@ -93,21 +103,33 @@ func entrants() []interview.Person {
 	return []interview.Person{{Name: "alice", Keys: map[string]string{"laptop": aliceKey}}}
 }
 
-func disks() *machine.Facts {
-	return &machine.Facts{Disks: []machine.Disk{
-		{
-			Links:  []string{machine.Links + "/ata-QEMU_HARDDISK_QM00001"},
-			Model:  "QEMU HARDDISK",
-			Serial: true,
-			Size:   diskSize,
-			Type:   "hdd",
+func facts() *machine.Facts {
+	return &machine.Facts{
+		Disks: []machine.Disk{
+			{
+				Links:  []string{machine.Links + "/ata-QEMU_HARDDISK_QM00001"},
+				Model:  "QEMU HARDDISK",
+				Serial: true,
+				Size:   wideSize,
+				Type:   hdd,
+			},
+			{
+				Links:  []string{machine.Links + "/nvme-QEMU_NVMe_Ctrl_main"},
+				Model:  "QEMU NVMe Ctrl",
+				Serial: true,
+				Size:   fastSize,
+				Type:   "nvme",
+			},
+			{
+				Links:  []string{machine.Links + "/usb-QEMU_HARDDISK_1-0:0"},
+				Claim:  hdd,
+				Model:  "QEMU USB",
+				Serial: true,
+				Size:   nearSize,
+			},
 		},
-		{
-			Links:  []string{machine.Links + "/nvme-QEMU_NVMe_Ctrl_main"},
-			Model:  "QEMU NVMe Ctrl",
-			Serial: true,
-			Size:   diskSize,
-			Type:   "nvme",
-		},
-	}}
+		Memory:    memory,
+		Processor: machine.Processor{Maker: "GenuineIntel", Name: "Intel", Threads: threads},
+		Wired:     1,
+	}
 }

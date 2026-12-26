@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import datetime as dt
+import json
 import re
 import subprocess  # ruff: ignore[S404]  # virt-fw-vars is a program.
 import time
@@ -15,6 +16,9 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from test_driver.machine import QemuMachine
+
+    Answer = tuple[str, str | tuple[str, ...]]
+    Answers = tuple[Answer, ...]
 
 GIB = 1 << 30
 DISKS = ("main", "bulk")
@@ -30,7 +34,9 @@ LIST = dt.timedelta(seconds=5)
 QUESTION = dt.timedelta(minutes=2)
 
 ROLE = r"role\.workstation"
-ANSWERS = (
+SERVER = r"role\.server"
+AGREED = "another way means to install again"
+ANSWERS: Answers = (
     ("Exactly one", ("workstation",)),
     (rf"{ROLE}\.user", ("someone new",)),
     (rf"{ROLE}\.user", PERSON),
@@ -232,7 +238,7 @@ def choose(machine: QemuMachine, question: str, names: tuple[str, ...]) -> str:
         offered = re.split(question, machine.get_console_log())[-1]
         numbers = [
             re.findall(
-                rf"^ *(\d+)\) {re.escape(name)}(?:, .*)?$",
+                rf"^ *(\d+)\) {re.escape(name)}(?:[,:] .*)?$",
                 offered,
                 re.MULTILINE,
             )
@@ -246,8 +252,22 @@ def choose(machine: QemuMachine, question: str, names: tuple[str, ...]) -> str:
         time.sleep(0.1)
 
 
-def interview(machine: QemuMachine) -> None:
-    for question, wanted in ANSWERS:
+def serve(
+    repository: str | tuple[str, ...], disks: tuple[str, ...], *others: Answer
+) -> Answers:
+    return (
+        ("Exactly one", ("server",)),
+        (rf"{SERVER}\.user", ("alice",)),
+        (rf"{SERVER}\.repository", repository),
+        (rf"{SERVER}\.disks", disks),
+        *others,
+        (AGREED, "y"),
+        ("timeZone", "Europe/Zurich"),
+    )
+
+
+def interview(machine: QemuMachine, answers: Answers = ANSWERS) -> None:
+    for question, wanted in answers:
         machine.wait_for_console_text(question, QUESTION)
         text = (
             choose(machine, question, wanted)
@@ -585,6 +605,92 @@ def cut_and_install(
     finally:
         installed.crash()
     follow(installer, "Done", BUILD)
+
+
+def disks_of(machine: QemuMachine, host: str) -> dict:
+    written = machine.succeed(
+        "nix-instantiate --eval --strict --json"
+        f" /root/monad/monados/hosts/{host}/host.nix"
+    )
+    disks = json.loads(written)["role"]["server"]["disks"]
+    del disks["stick"]
+    return disks
+
+
+def roles(machine: QemuMachine, array: str) -> dict[str, str]:
+    lines = machine.succeed(
+        f"for i in /sys/block/$(basename $(readlink -f /dev/md/{array}))"
+        "/md/dev-*; do"
+        " echo $(cat /sys/class/block/${i##*/dev-}/dm/name) $(cat $i/state);"
+        " done"
+    ).splitlines()
+    return dict(line.split() for line in lines)
+
+
+def differ(found: object, wanted: object) -> None:
+    if found != wanted:
+        message = f"found {found}, not {wanted}"
+        raise AssertionError(message)
+
+
+def whole(machine: QemuMachine, array: str) -> None:
+    state = f"/sys/block/$(basename $(readlink -f /dev/md/{array}))/md"
+    machine.wait_until_succeeds(
+        f"grep -qx 0 {state}/degraded && grep -qx idle {state}/sync_action",
+        BUILD,
+    )
+
+
+def format_pair(machine: QemuMachine, script: str, stick: str) -> None:
+    machine.succeed(
+        "echo kept > /dev/disk/by-id/virtio-other",
+        f"printf 'label: gpt\\nsize=1MiB, uuid={stick}\\n'"
+        " | sfdisk /dev/disk/by-id/virtio-stick",
+        "udevadm settle",
+        f"dd if=/dev/urandom of=/dev/disk/by-partuuid/{stick} bs=1M count=1",
+        f"IN_DISKO_TEST=1 {script}",
+        "sysctl --write dev.raid.speed_limit_max=2000000",
+        "grep --quiet --line-regexp kept"
+        " <(head --lines=1 /dev/disk/by-id/virtio-other)",
+    )
+    for array in ("system", "fast"):
+        whole(machine, array)
+        differ(
+            roles(machine, array),
+            {
+                f"integrity-{array}-0": "in_sync,write_mostly",
+                f"integrity-{array}-1": "in_sync",
+            },
+        )
+
+
+def prepare_servers(
+    machine: QemuMachine,
+    sizes: dict[str, int],
+    pair: dict,
+    formatted: tuple[str, str],
+) -> None:
+    for name, size in sizes.items():
+        with (machine.state_dir / name).open("wb") as image:
+            image.truncate(size << 20)
+    quick, slow = ("QEMU NVMe Ctrl", "QEMU HARDDISK")
+    machine.start()
+    answer(machine, "Welcome to NixOS", "installer prepare least", BOOT)
+    interview(machine, serve("rossi/hosts", (slow,)))
+    answer(machine, "least is ready in", "installer prepare pair", BUILD)
+    interview(machine, serve(("rossi/hosts",), (quick, slow)))
+    machine.wait_for_console_text("pair is ready in", BUILD)
+    differ("luke" in machine.get_console_log(), wanted=False)
+
+    alone = {
+        "alone": True,
+        "disks": pair["disks"][:1],
+        "partner": None,
+        "partnerSize": None,
+    }
+    differ(disks_of(machine, "least"), pair | alone)
+    differ(disks_of(machine, "pair"), pair)
+    format_pair(machine, *formatted)
 
 
 def main(

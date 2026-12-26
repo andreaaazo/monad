@@ -239,6 +239,32 @@ in
     };
   };
 
+  testPlansEveryRoleAndTheMainDiskOfAWorkstationAlone = {
+    expr = onEachRole (
+      config:
+      let
+        planned = plan config;
+      in
+      builtins.deepSeq (removeAttrs planned [ "system" ]) {
+        inherit (planned) mainDisk reserved;
+      }
+    );
+    expected = {
+      cloud = {
+        mainDisk = null;
+        reserved = null;
+      };
+      server = {
+        mainDisk = null;
+        reserved = null;
+      };
+      workstation = {
+        mainDisk = "/dev/disk/by-id/nvme-example";
+        reserved = 4096;
+      };
+    };
+  };
+
   testReadsBackEachPartitionThatStartsAMachine = {
     expr =
       onEachRole (config: {

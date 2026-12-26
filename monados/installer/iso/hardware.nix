@@ -3,6 +3,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 { lib, pkgs, ... }: {
+  boot.swraid = {
+    enable = true;
+    mdadmConf = ''
+      AUTO -all
+      PROGRAM ${lib.getExe' pkgs.util-linux "logger"}
+    '';
+  };
+
   hardware = {
     enableAllHardware = true;
     enableRedistributableFirmware = lib.mkForce false;

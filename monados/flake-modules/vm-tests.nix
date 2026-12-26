@@ -74,6 +74,13 @@
           disks-spares = slice ../modules/disks/vm-test/spares.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
           home = slice ../modules/home/vm-test/machines.nix;
+          installer-server = driver (
+            offline
+            // {
+              inherit (self'.packages) installer;
+              inherit (config.flake.nixosModules) slices;
+            }
+          ) ../installer/vm-test/server.nix;
           installer-workstation = driver (
             offline // { inherit (self'.packages) installer; }
           ) ../installer/vm-test/workstation.nix;

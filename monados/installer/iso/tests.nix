@@ -45,6 +45,34 @@ let
       [ path ];
 in
 {
+  testMakesTheMirrorsOfAServerAndStartsNoneItFinds = {
+    expr =
+      let
+        inherit (iso.config) boot environment services;
+        starts = text: lib.elem "AUTO -all" (lib.splitString "\n" text);
+      in
+      {
+        rules = map (udev: lib.elem iso.pkgs.mdadm udev.packages) [
+          services.udev
+          boot.initrd.services.udev
+        ];
+        none = map starts [
+          environment.etc."mdadm.conf".text
+          boot.initrd.systemd.contents."/etc/mdadm.conf".text
+        ];
+      };
+    expected = {
+      rules = [
+        true
+        true
+      ];
+      none = [
+        true
+        true
+      ];
+    };
+  };
+
   testIsCompressedWithoutTheRacesOfMksquashfs = {
     expr =
       let

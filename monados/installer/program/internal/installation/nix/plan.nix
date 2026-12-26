@@ -10,6 +10,8 @@ let
   inherit (config.boot.loader) grub;
 
   inherit (config.monad) boot;
+
+  onMain = value: if config.monad.host.role ? workstation then value else null;
 in
 {
   disks = map (name: disks.${name}.device) (builtins.attrNames disks);
@@ -19,14 +21,14 @@ in
   keyMap = "${config.console.keyMap}";
   keys = if boot.enable then boot.keys else null;
   log = "${config.monad.persistence.root}/installer.log";
-  mainDisk = config.monad.disks.main.device;
+  mainDisk = onMain config.monad.disks.main.device;
   menu = boot.enable && grub.enable;
   name = config.monad.users.name;
   origin = "https://github.com/${config.monad.nix.origin}.git";
   password = person.hashedPasswordFile;
   persistence = config.monad.persistence.root;
   repository = config.monad.nix.repository;
-  reserved = config.monad.disks.reservedSize;
+  reserved = onMain config.monad.disks.reservedSize;
   starts =
     if !boot.enable then
       [ ]

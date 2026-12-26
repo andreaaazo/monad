@@ -54,6 +54,10 @@ in
           }
         ];
       };
+
+      withServer = iso.extendModules {
+        modules = [ ../installer/vm-test/with-server.nix ];
+      };
     in
     {
       packages = {
@@ -65,6 +69,7 @@ in
           inherit lib pkgs;
           inherit (config.packages) installer;
           image = iso.config.environment.etc."installer.json".source;
+          serverImage = withServer.config.environment.etc."installer.json".source;
         };
 
         test-iso =

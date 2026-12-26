@@ -10,14 +10,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The ISO that installs every host offline (`installer/iso/`), its Go program
 (`installer/program/`), its test (`installer/vm-test/`) and the steps
-(`installer/README.md`).
+(`installer/README.md`). The files of the test, and its slice of a server:
+`claude_docs/code/installer/vm-test.md`.
 
 ## Files of the ISO
 
 | File | What it holds |
 | --- | --- |
 | `default.nix` | the modules of the ISO |
-| `hardware.nix` | drivers and firmware |
+| `hardware.nix` | drivers, firmware and md |
 | `image.nix` | the image's format |
 | `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
 | `network.nix` | the cable, with DHCP by networkd, and nftables |
@@ -52,6 +53,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `hardware.enableAllHardware` brings the drivers of every disk and all the firmware,
   which `mkForce false` takes back: the ISO keeps that of AMD and Intel graphics and
   of Realtek network cards.
+- `boot.swraid` brings the rules of md, without which the format of a server stops at its first
+  array, and `AUTO -all` starts no array it finds: an old one would hold its disks.
 - nixos-facter reports only a card whose driver starts, hence that firmware; NixOS drops
   `nouveau` from the report.
 - Workaround (principle 8): `system.build.image` is the ISO of NixOS rebuilt with

@@ -46,7 +46,7 @@ in
     expected = [
       "./core/tests.nix"
       "./core/true-keys.nix"
-      "./installer/vm-test/workstation.nix"
+      "./installer/vm-test/node.nix"
       "./modules/disks/program/cmd/monad-disks/join_test.go"
       "./modules/disks/program/cmd/monad-disks/replace_test.go"
       "./modules/disks/server.nix"
