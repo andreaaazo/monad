@@ -122,6 +122,33 @@ jobs:
       - name: Say that disks-server judged its speed
         run: echo "disks-server judged its speed"
     timeout-minutes: 5
+  limits:
+    continue-on-error: true
+    if: ${{ contains(needs.benchmark.outputs.speed, '-not-judged-') }}
+    name: Ask for limits
+    needs:
+      - benchmark
+    permissions:
+      actions: read  # zizmor: ignore[undocumented-permissions] # Counts the runs that kept the artifact.
+      contents: read
+      issues: write  # zizmor: ignore[undocumented-permissions] # Opens the issue that asks for the limits.
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools of the root
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+          nix: false
+      - env:
+          ARTIFACT: ${{ needs.benchmark.outputs.speed }}
+          GH_TOKEN: ${{ github.token }}
+        name: Open an issue once the runs of its processor can set them
+        run: scripts/ci/ask-for-limits "${ARTIFACT}"
+    timeout-minutes: 10
   list:
     name: List the slices
     outputs:

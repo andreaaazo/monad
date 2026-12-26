@@ -90,6 +90,9 @@ hosts of ci.yml:
 judged of monados.yml:
   because: a run that left a speed not judged moves neither stable nor an issue, and a skipped job is what says so
   hides: job if
+limits of monados.yml:
+  because: a count that fails does not hold stable, and only a run that left a speed not judged counts
+  hides: continue-on-error, job if
 measure of monados-benchmarks.yml:
   because: a first run has no limits yet, and each run goes to the history of the latest main
   hides: continue-on-error, if, more than one command in a run, ref
@@ -121,6 +124,29 @@ needs:
   - benchmark
 steps:
   - run: echo "disks-server judged its speed"
+` }}
+{{- $limits := data.YAML `
+continue-on-error: true
+if: ${{ contains(needs.benchmark.outputs.speed, '-not-judged-') }}
+name: Ask for limits
+needs:
+  - benchmark
+permissions:
+  actions: read
+  contents: read
+  issues: write
+steps:
+  - uses: actions/checkout
+    with:
+      persist-credentials: false
+  - uses: ./.github/actions/setup
+    with:
+      modules: false
+      nix: false
+  - env:
+      ARTIFACT: ${{ needs.benchmark.outputs.speed }}
+      GH_TOKEN: ${{ github.token }}
+    run: scripts/ci/ask-for-limits "${ARTIFACT}"
 ` }}
 {{- $monados := ds "workflows" "monados.yml" }}
 {{- $proving := coll.Slice "monados.yml" }}
@@ -165,7 +191,7 @@ steps:
 {{-       test.Assert (printf "the job %s can hide a red, or be green on other code: it has [%s], and may have [%s] because %s. Take away the rest, or change the exceptions of tools/maps/templates/workflows.tmpl, with the reason" $key $hides $may.hides $may.because) (eq $hides $may.hides) }}
 {{-     end }}
 {{-     if not (has (coll.Slice "alert" "gate") $name) }}
-{{-       if ne $key "judged of monados.yml" }}{{ $others = $others | coll.Append $name }}{{ end }}
+{{-       if not (has (coll.Slice "judged of monados.yml" "limits of monados.yml") $key) }}{{ $others = $others | coll.Append $name }}{{ end }}
 {{-       if and (not $called) (has $job "uses") }}
 {{-         range $calleeName, $callee := (ds "workflows" (path.Base $job.uses)).jobs }}
 {{-           if not (has (coll.Slice "alert" "gate") $calleeName) }}
@@ -257,6 +283,15 @@ steps:
 {{- range $speed.steps }}{{ $says = $says | coll.Append (coll.Omit "name" .) }}{{ end }}
 {{- $told := conv.ToString (index (ds "workflows" "monados-benchmarks.yml") "on" "workflow_call" "outputs" "speed" "value") }}
 {{- test.Assert "stable can take a run that left a speed not judged, or its green close an issue: make the job judged of monados.yml the one of $judged in tools/maps/templates/workflows.tmpl, by whose name scripts/ci/alert and monados/scripts/release/choose know it, and the output speed of monados-benchmarks.yml the one of its job measure" (and (eq (coll.Merge (dict "steps" $says) (coll.Omit "runs-on" "timeout-minutes" $speed) | data.ToJSON) (data.ToJSON $judged)) (eq $told "${{ jobs.measure.outputs.speed }}")) }}
+{{- $asks := dict "steps" coll.Slice }}
+{{- if has $monados.jobs "limits" }}{{ $asks = $monados.jobs.limits }}{{ end }}
+{{- $does := coll.Slice }}
+{{- range $asks.steps }}
+{{-   $step := coll.Omit "name" . }}
+{{-   if has . "uses" }}{{ $step = coll.Merge (dict "uses" (regexp.Replace `@.*$` "" .uses)) $step }}{{ end }}
+{{-   $does = $does | coll.Append $step }}
+{{- end }}
+{{- test.Assert "nobody is asked for the limits of a processor that disks-server does not judge, and its runs hold stable: make the job limits of monados.yml the one of $limits in tools/maps/templates/workflows.tmpl" (eq (coll.Merge (dict "steps" $does) (coll.Omit "runs-on" "timeout-minutes" $asks) | data.ToJSON) (data.ToJSON $limits)) }}
 {{- $release := ds "workflows" "monados-release.yml" }}
 {{- test.Assert "monados-release.yml starts on more than its schedule and a start by hand: drop the rest, since each run can publish a release that nobody can take back" (eq (coll.Sort (coll.Keys (index $release "on")) | data.ToJSON) `["schedule","workflow_dispatch"]`) }}
 {{- test.Assert "no workflow monados-release-token.yml takes the token of the release after a merge: add it back, or a permission that GitHub refuses shows only at the next release" (has (ds "workflows") "monados-release-token.yml") }}

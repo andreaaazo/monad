@@ -271,6 +271,14 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             )
         ),
         ({"jobs.judged": GONE}, "exceptions of tools/maps"),
+        *(
+            ({f"jobs.limits.{key}": value}, "nobody is asked for the limits")
+            for key, value in (
+                ("env", {"A": "b"}),
+                ("permissions.issues", "read"),
+                ("steps.-1.run", "scripts/ci/ask-for-limits --help"),
+            )
+        ),
         ({"jobs.gate.steps.0.run": "exit 0"}, "the gate of monados.yml can be"),
         (
             {"jobs.slices": GONE, "jobs.gate.needs.slices": GONE},

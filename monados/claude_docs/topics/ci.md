@@ -39,7 +39,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 ## The gates
 
 - `Gate` in CI and `monadOS Gate` in monadOS need every other job of their workflow but
-  `alert` and `Speed judged`, run `always()`, and fail unless each one succeeded.
+  `alert`, `Speed judged` and `Ask for limits`, run `always()`, and fail unless each one succeeded.
 - No other job may hide a red, or be green on other code: `tools/maps` refuses a
   `continue-on-error`, `defaults`, an `if` but the guard of `main`, a `shell`, a `ref` or
   `repository`, and a `run` of more than one command but a pipe: a `|| true`, a `set +e` or
@@ -65,7 +65,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - mise is installed by `../scripts/ci/install-mise`, pinned by version and sha256, and the
   cache keyed by `../scripts/ci/cache-key` (the user decided): `jdx/mise-action` is not
   proposed again.
-- A download of mise that fails, a 403 too, or stands still is tried up to six times more:
+- A download of mise that fails or stands still is tried up to six times more:
   GitHub refused 3 of about 2,400 (December 2026).
 - A checkout that, once connected, gets under 1,000 bytes a second for 60 seconds is tried
   up to twice more, by the `env` that `tools/maps` wants in each workflow: 4 of 4,569

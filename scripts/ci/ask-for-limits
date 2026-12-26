@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'ask-for-limits: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'ask-for-limits: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly APP=github-actions
+readonly NEEDED_RUNS=3
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] ARTIFACT
+
+Ask for the limits of a generation of processors that a benchmark does not
+judge yet, once ${NEEDED_RUNS} runs can set them. ARTIFACT is what each of these runs keeps,
+<benchmark>-not-judged-<CPU family>-<model>: the two numbers of /proc/cpuinfo
+that every processor of a generation shares.
+
+It counts the runs of main that kept ARTIFACT, this one included. The count goes
+to the log. From ${NEEDED_RUNS} on it opens one issue that lists them, and none while that
+one is open.
+
+It reads the run from the variables that GitHub Actions sets (GITHUB_REPOSITORY,
+GITHUB_RUN_ID, GITHUB_SERVER_URL), and needs GH_TOKEN, with the permissions to
+read actions and to write issues. It uses the gh pinned in the root mise
+configuration.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 69 when GitHub does not answer or refuses the issue, and 78 when
+a variable is missing.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  if (($# != 1)); then
+    usage_error 'one argument is required: ARTIFACT'
+  fi
+
+  if [[ ${1} == -h || ${1} == --help ]]; then
+    usage
+    exit 0
+  fi
+
+  [[ ${1} =~ ^([a-z][a-z-]*)-not-judged-([0-9]+)-([0-9]+)$ ]] \
+    || usage_error "not the artifact of a run that was not judged: ${1}"
+  benchmark=${BASH_REMATCH[1]}
+  generation="CPU family ${BASH_REMATCH[2]}, model ${BASH_REMATCH[3]}"
+}
+
+main() {
+  local benchmark generation
+  parse_arguments "$@"
+  local -r artifact=${1}
+  readonly benchmark generation
+
+  local variable
+  for variable in GH_TOKEN GITHUB_REPOSITORY GITHUB_RUN_ID GITHUB_SERVER_URL; do
+    [[ -n ${!variable:-} ]] \
+      || die "${EX_CONFIG}" "${variable} is missing: only a run of GitHub Actions has runs to count"
+  done
+
+  local -r repository=${GITHUB_REPOSITORY:-}
+  local -r runs_url=${GITHUB_SERVER_URL:-}/${repository}/actions/runs
+
+  local source_path script_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  root_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir root_dir
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local gh_bin
+  gh_bin=$("${mise_bin}" -C "${root_dir}" which gh) \
+    || die "${EX_UNAVAILABLE}" "gh is not pinned or not installed for: ${root_dir}"
+  readonly gh_bin
+
+  local found
+  found=$("${gh_bin}" api --method GET --paginate "repos/${repository}/actions/artifacts" \
+    -f "name=${artifact}" -F per_page=100 \
+    --jq '.artifacts[] | select(.expired | not) | .workflow_run
+      | select(.head_branch == "main" and .head_repository_id == .repository_id).id') \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the runs that kept: ${artifact}"
+  found=$(printf '%s\n' "${GITHUB_RUN_ID:-}" "${found}" | sed '/^$/d' | sort -n -u)
+  readonly found
+
+  local -a runs
+  mapfile -t runs <<<"${found}"
+  readonly runs
+  printf '%s did not judge %d runs on %s; %d set its limits\n' \
+    "${benchmark}" "${#runs[@]}" "${generation}" "${NEEDED_RUNS}"
+  if ((${#runs[@]} < NEEDED_RUNS)); then
+    return
+  fi
+
+  local -r title="${benchmark} has the runs that set the limits of ${generation}"
+  local issues
+  issues=$("${gh_bin}" api --method GET --paginate \
+    "repos/${repository}/issues?creator=${APP}%5Bbot%5D&state=open&per_page=100" \
+    --jq '.[] | select(.pull_request | not) | .title') \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the open issues of: ${repository}"
+  readonly issues
+  if [[ $'\n'${issues}$'\n' == *$'\n'"${title}"$'\n'* ]]; then
+    printf 'An open issue already asks for them: %s\n' "${title}"
+    return
+  fi
+
+  local run listed=''
+  for run in "${runs[@]}"; do
+    listed+=$'\n'"- ${runs_url}/${run}"
+  done
+  readonly listed
+
+  "${gh_bin}" issue create --repo "${repository}" --title "${title}" --body \
+    "\`${benchmark}\` judges no speed on ${generation}: until its limits are set, a run there moves neither \`stable\` nor the issue of a red. Once a later commit of main is green with Speed judged green, set them from the first ${NEEDED_RUNS} of these runs, each in the artifact \`${artifact}\`, which GitHub deletes after 90 days, as \"A Processor with No Limits\" of ${GITHUB_SERVER_URL:-}/${repository}/blob/main/CONTRIBUTING.md#a-processor-with-no-limits says:"$'\n'"${listed}" \
+    || die "${EX_UNAVAILABLE}" "GitHub refused the issue in: ${repository}"
+}
+
+main "$@"

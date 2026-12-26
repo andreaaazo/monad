@@ -140,11 +140,12 @@ What the layouts share, and the one of a workstation. Its parts:
 - A generation is `<CPU family>-<model>` of `/proc/cpuinfo`. One not in `OWN_LIMITS` is judged
   only on that space: page and log say so, and the run is neutral (ADR 0153,
   `claude_docs/topics/release.md`). It keeps the artifact `disks-server-not-judged-<generation>`.
-- At its third run, once a later commit is green with `Speed judged`, or a slowdown merged
-  meanwhile would set its limits, add it: for each, in `runs.csv`, the two columns
-  `<8 digits of the commit> <generation> <processor> plain` and `… monados`, the medians of its
-  `run.json`. The unit test then prints the line of `OWN_LIMITS`, from the first three; a later
-  run only adds its columns.
+- At the third, the job Ask for limits opens an issue (`../scripts/ci/ask-for-limits`):
+  `../CONTRIBUTING.md`, "A Processor with No Limits", says when and how to add them, and the unit
+  test then prints the line of `OWN_LIMITS`, from the first three. A later run only adds its
+  columns.
+- A job of its own, since `alert` does not start after a skipped need; it writes with the token
+  of the workflow, as `alert` does (`claude_docs/topics/ci/alerts.md`).
 
 ## Rejected
 
@@ -186,8 +187,10 @@ What the layouts share, and the one of a workstation. Its parts:
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
 - The limits pass +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 37 runs tighten none.
-- Nothing says yet that a generation has its three runs, and no task adds them.
-- Not yet seen on GitHub: a run not judged, whose `Speed judged` is skipped, and its artifact.
+- No task adds a run to `runs.csv`: 66 numbers each.
+- A run in progress while the limits of its generation merge opens their issue again: close it.
+- Not yet seen on GitHub: a run not judged, whose `Speed judged` is skipped, its artifact and
+  its issue.
 - Older than ADR 0153: a red on an EPYC closes at the next run on a Xeon whose own limit is
   looser, as synced writes on two NVMe between 35% and 50%, and `stable` takes it. What settles
   it: a red whose next run, on another generation, closed it with no fix between.
