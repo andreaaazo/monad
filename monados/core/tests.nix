@@ -134,6 +134,49 @@ in
     expected = "derivation";
   };
 
+  testFormatsADiskOnlyWithArgumentsThatKeepItsKeyStrong = {
+    expr =
+      lib.mapAttrs
+        (
+          _: content:
+          (builtins.tryEval
+            (machine {
+              settings.disko.devices.disk.main.content.partitions.system.content =
+                content
+                // {
+                  type = "luks";
+                };
+            }).config.disko.devices._create
+          ).success
+        )
+        {
+          grouped.extraFormatArgs = [ "-qi 1" ];
+          hook.postCreateHook = "sed -i s/a/b/ file";
+          joined.extraFormatArgs = [ "-i1" ];
+          label.extraFormatArgs = [ "--label monad" ];
+          long.extraFormatArgs = [ "--iter-time 1" ];
+          pbkdf.extraFormatArgs = [ "--pbkdf pbkdf2" ];
+        };
+    expected = {
+      grouped = false;
+      hook = true;
+      joined = false;
+      label = true;
+      long = false;
+      pbkdf = false;
+    };
+  };
+
+  testRefusesTheQuickKeysOfTheTests = {
+    expr =
+      (machine {
+        host = serverHost { };
+        settings.disko.devices.mdadm.system.content =
+          import ../modules/disks/vm-test/quick-keys.nix;
+      }).config.disko.devices._create;
+    expectedError.msg = "its key is quick to guess";
+  };
+
   testInstallsTheVmOnEveryDiskAndGivesEachItsSerial = {
     expr =
       lib.filter

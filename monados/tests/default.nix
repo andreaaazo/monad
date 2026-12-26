@@ -152,6 +152,7 @@ in
   iso = import ../installer/iso/tests.nix arguments;
   journal = import ../modules/journal/tests.nix arguments;
   keyboard = import ../modules/keyboard/tests.nix arguments;
+  keys = import ./keys.nix arguments;
   machine = import ./machine.nix arguments;
   memory = import ../modules/memory/tests.nix arguments;
   network = import ../modules/network/tests.nix arguments;
