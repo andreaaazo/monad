@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
-| `nodes.nix` | no test or benchmark adds documentation outputs |
+| `nodes.nix` | no test or benchmark adds documentation outputs, or builds an image of its system |
 
 - A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
   `test_*.py`.

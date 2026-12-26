@@ -8,17 +8,26 @@ let
     packages.test-slice.entries
     // lib.filterAttrs (name: _: lib.hasPrefix "benchmark-" name) packages;
 
-  documented =
-    _: test:
-    lib.attrNames (
-      lib.filterAttrs (
-        _: node: node.environment.extraOutputsToInstall != [ ]
-      ) test.nodes
+  nodesThat =
+    holds:
+    lib.filterAttrs (_: nodes: nodes != [ ]) (
+      lib.mapAttrs (
+        _: test: lib.attrNames (lib.filterAttrs (_: holds) test.nodes)
+      ) tests
     );
 in
 {
   testNoMachineOfATestInstallsDocumentation = {
-    expr = lib.filterAttrs (_: nodes: nodes != [ ]) (lib.mapAttrs documented tests);
+    expr = nodesThat (node: node.environment.extraOutputsToInstall != [ ]);
+    expected = { };
+  };
+
+  testNoMachineOfATestBuildsAnImageOfItsSystem = {
+    expr = nodesThat (
+      { virtualisation, ... }:
+      virtualisation.useBootLoader && virtualisation.useDefaultFilesystems
+      || virtualisation.useEFIBoot && virtualisation.efi.keepVariables
+    );
     expected = { };
   };
 }

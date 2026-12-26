@@ -85,15 +85,15 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 ## Open points
 
 - Not yet seen: the relock in the pull requests of the browser, `renovate/test-browser`, and
-  of the schemas. Dry runs gave both branches, on 2026-12-23 and 25.
+  of the schemas. Dry runs gave both branches.
 - Not yet seen: the `sender` of an auto-merge. Were it `ghost`, as GitHub allows,
   `gh run list --workflow renovate.yml --event push` would show every run `skipped`.
-- From 17 to 22 December 2026 GitHub started the hourly cron 2.3 to 9.9 hours apart, 5.4
-  on average. Over 3 hours, the next step is Renovate on the homelab, on a systemd timer:
-  no such machine yet.
+- From 17 to 22 December 2026 GitHub started the hourly cron 5.4 hours apart on average. Over
+  3, the next step is a systemd timer on the homelab: no such machine yet.
 - When a PyPI tool moves, `renovate/artifacts` is red: Renovate's own `mise lock` runs
   before `postUpgradeTasks` installs `uv` and relocks. No ruleset requires it (#167).
-- Renovate 45 is not yet proposed: on 2026-12-18 the Dependency Dashboard (issue #5)
-  lists `renovate/renovate` 44.257.9 to 45.41.3 under "Pending Status Checks", with no
-  branch, though 45.15.x, of 4 December, was older than 7 days on GitHub. Whether Docker
-  Hub dates a tag pushed again as new: not verified.
+- Renovate 45 is not yet proposed: on 2026-12-18 issue #5 holds it as pending, though 45.15.x
+  was older than 7 days. Whether Docker Hub dates a tag pushed again as new: not verified.
+- #335 waits for `nixos-unstable` with NixOS/nixpkgs#607347. The manager session looks each
+  day: red on 2026-12-30, or a grave fix before, starts action 3 of
+  `claude_docs/reports/incidents/2026-12-26-ci-red-on-pr-335.md`.

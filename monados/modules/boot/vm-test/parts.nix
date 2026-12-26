@@ -77,6 +77,10 @@ in
       cores = 2;
       diskImage = null;
       efi.keepVariables = false;
+      fileSystems."/" = {
+        device = "tmpfs";
+        fsType = "tmpfs";
+      };
       graphics = false;
       installBootLoader = false;
       memorySize = 3072;
@@ -101,6 +105,7 @@ in
         ];
       };
       useBootLoader = true;
+      useDefaultFilesystems = false;
       useEFIBoot = true;
       vlans = [ ];
     };
