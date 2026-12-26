@@ -35,14 +35,15 @@ const (
 	exitUsage    = 64
 	exitWhole    = 0
 
-	boots     = "run/booted-system/sw/bin/monad-boot"
-	checkName = "check-array"
-	joined    = " is in its sets. monad-disks status shows what is still being copied.\n"
-	joinName  = "join"
-	joinWords = 2
-	prefix    = "monad-disks: "
-	noSpace   = "No space left on device"
-	onTrial   = "the version that runs is on trial: the server may restart without it, in " +
+	boots       = "run/booted-system/sw/bin/monad-boot"
+	checkName   = "check-array"
+	joined      = " is in its sets. monad-disks status shows what is still being copied.\n"
+	joinName    = "join"
+	joinWords   = 2
+	missingName = "missing-from"
+	prefix      = "monad-disks: "
+	noSpace     = "No space left on device"
+	onTrial     = "the version that runs is on trial: the server may restart without it, in " +
 		"the middle of the copy. Type nh os switch over a new connection from another machine, " +
 		"then this command again"
 	tooOld = "the version that started the server cannot say whether the one that runs stays. " +
@@ -56,7 +57,7 @@ const (
 	unread       = "A btrfs skips what it cannot read: keep the old disk until monad-disks " +
 		"status exits 0.\n"
 	older = "A monadOS from before %s was declared starts without it: an older one of the " +
-		"start menu, or one that nh os rollback or nh os switch brings back. The data of its " +
+		"start menu, or one that nh writes once you type monad-boot without. The data of its " +
 		"sets may stay unmounted, as its monad-disks status says: they are still there. To go " +
 		"back, when nh brought the older one, run nh os test on the commit that declares the " +
 		"disk, then nh os switch over a new connection from another machine; then sudo " +
@@ -69,6 +70,7 @@ const (
        monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
        monad-disks return-disks
+       monad-disks missing-from <version> <known version>...
 
 status says whether each set of the disks of this server is whole: the system, with the
 start partition of each disk mounted, the fast data and the large data. Under a set that is
@@ -124,10 +126,11 @@ they fail, and say how to finish. The server starts from that disk alone once it
 written there, which waits for md to copy the system.
 
 After both, a monadOS from before the disk was declared starts without it: the data of its sets
-may stay unmounted, and lose nothing. Once the newer one starts again, the disk comes back by
-itself, but for two cases. When status says that it is a spare, not a copy, a spare took its
-place: sudo monad-disks replace /dev/disk/by-id/none <disk> gives it back. When it stays out, as
-it can when each disk in use had itself been put in later, or had come back, the journal of
+may stay unmounted, and lose nothing. The start menu still offers it, and nh refuses to write it.
+Once the newer one starts again, the disk comes back by itself, but for two cases. When status
+says that it is a spare, not a copy, a spare took its place:
+sudo monad-disks replace /dev/disk/by-id/none <disk> gives it back. When it stays out, as it can
+when each disk in use had itself been put in later, or had come back, the journal of
 monad-disks-return says why: leave it as it is, take it out, and replace it with a new one.
 
 check-array, record-scrub and return-disks are for the units of the monthly check and scrub
@@ -135,6 +138,9 @@ and of each start, which a person starts instead, by the name that status gives.
 adds again each disk that the start left out, once a disk in use shows that it holds nothing
 of its own, unless it is a spare on which a copy may have been cut. Any other disk that is out
 stays as it is, and it says why.
+
+missing-from is for the update of a server: it prints each disk that a set of a known version
+holds now, and that <version>, the store path of a system, does not declare.
 
 Exit status: 0 when every set is whole and was read in the last 35 days, or the disk is in
 its sets; 1 when a set is not whole; 3 when every set is whole, and a scrub or a check is
@@ -267,6 +273,15 @@ func inside(host *sets.Host, layout *sets.Layout, device string) string {
 	return fmt.Sprintf(older, device)
 }
 
+func missing(host *sets.Host, version string, known []string) (text string, code int) {
+	disks, readErr := host.Missing(version, known...)
+	if readErr != nil {
+		return prefix + readErr.Error() + "\n", exitSoftware
+	}
+
+	return strings.Join(append(disks, ""), "\n"), exitWhole
+}
+
 func quiet(output io.Writer) sets.Runner {
 	return func(ctx context.Context, given string, words ...string) (string, error) {
 		said := &strings.Builder{}
@@ -290,6 +305,8 @@ func run(ctx context.Context, words []string, host *sets.Host, user int) (text s
 		return usage, exitWhole
 	case slices.Equal(words, []string{"status"}):
 		return status(host)
+	case len(words) >= replaceWords && words[0] == missingName:
+		return missing(host, words[1], words[2:])
 	case len(words) == 0 || takes[words[0]] != len(words):
 		return usage, exitUsage
 	case user != 0:

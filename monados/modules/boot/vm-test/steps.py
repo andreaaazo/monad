@@ -973,6 +973,12 @@ def starts(
     expect(machine, server, (version, True), moment)
 
 
+def special(machine: QemuMachine, server: Server, name: str) -> str:
+    return machine.succeed(
+        f"readlink --canonicalize {server.first}/specialisation/{name}"
+    ).strip()
+
+
 def first_started(
     installer: QemuMachine, machine: QemuMachine, server: Server
 ) -> str:
@@ -980,15 +986,26 @@ def first_started(
     keep(installer.state_dir, machine.state_dir)
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
     starts(machine, server, "first", "a server just installed")
-    return machine.succeed(
-        f"readlink --canonicalize {server.first}/specialisation/third"
-    ).strip()
+    return special(machine, server, "third")
+
+
+def lack_a_disk(machine: QemuMachine, server: Server) -> None:
+    fewer = special(machine, server, "fewer")
+    disk = "/dev/disk/by-id/virtio-b"
+    refused(
+        machine,
+        fewer,
+        f"{fewer} does not declare these disks, which are in use: {disk}. ",
+    )
+    machine.succeed(f"monad-boot without {disk}")
+    refused(machine, fewer, f"{server.first} runs, not")
 
 
 def running(
     installer: QemuMachine, machine: QemuMachine, server: Server
 ) -> None:
     third = first_started(installer, machine, server)
+    lack_a_disk(machine, server)
     refused(machine, server.second, f"{server.first} runs, not")
     machine.succeed(
         f"test $(readlink /run/current-system) = {server.first}",
@@ -1110,9 +1127,7 @@ def shut_out(
     tried(machine, client, server.second)
     stays(machine, server.second)
     for fault, why in FAULTS.items():
-        broken = machine.succeed(
-            f"readlink --canonicalize {server.first}/specialisation/{fault}"
-        ).strip()
+        broken = special(machine, server, fault)
         entry = update_whole(machine, client, broken)
         client.succeed(f"{entry.format('id; sleep 60')} >/tmp/said 2>&1 &")
         client.wait_until_succeeds(

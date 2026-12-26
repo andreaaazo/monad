@@ -9,8 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Status: Accepted
 - Date: 2026-12-26
 - Area: `modules/boot`
-- Decided by: the session `manager-sessioni-claude`, which the user delegated, for the limit; its
-  numbers are of Claude, **to be confirmed**
+- Decided by: the session `manager-sessioni-claude`, which the user delegated, with its numbers: three
+  restarts, an hour, 10 seconds
 
 ## Context
 

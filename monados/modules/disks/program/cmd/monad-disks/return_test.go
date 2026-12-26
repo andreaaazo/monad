@@ -562,7 +562,7 @@ func TestReturnWritesDownHowTheDisksRanApart(t *testing.T) {
 			putDown("/disk/b 1797672600 40 1797667200 30\n"),
 			0,
 		},
-		"with one that is missing": {missing(""), putDown("/disk/b 1797672600 40 " + unseen), 0},
+		"with one that is missing": {absent(""), putDown("/disk/b 1797672600 40 " + unseen), 0},
 		"when the other one does not answer": {func(test *trial) {
 			apart(test, later)
 			test.fails = backs + "1"
@@ -605,9 +605,9 @@ func TestReturnKeepsHowTheDisksPartedUntilTheyJoin(t *testing.T) {
 			apart(test, "1797679800 50")
 			test.changed[apartFile] = parted
 		}, putDown("/disk/b 1797660000 20 1797679800 50\n"), 0},
-		"while the other is missing": {missing(parted), nil, 0},
+		"while the other is missing": {absent(parted), nil, 0},
 		"while the other is missing, and a spare has its place": {func(test *trial) {
-			missing(parted)(test)
+			absent(parted)(test)
 			test.changed[system+"degraded"] = "0"
 		}, nil, 0},
 		"while md copies it":     {inside("degraded", "1"), nil, 0},
@@ -637,7 +637,7 @@ func apart(test *trial, ran string) {
 	test.prints[raw+"system-1"+block] = written(ourArray, 1, idle, 1, idle, idle)
 }
 
-func missing(parted string) func(test *trial) {
+func absent(parted string) func(test *trial) {
 	return func(test *trial) {
 		test.gone = []string{system + "dev-dm-1/", "disk/b", "sys/class/block/dm-1/"}
 		test.changed[apartFile], test.changed[ranFile] = parted, wroteA

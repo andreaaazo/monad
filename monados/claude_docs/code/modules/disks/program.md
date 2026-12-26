@@ -6,8 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The program of the disks of a server
 
-`monad-disks`, in Go, in `program/`: `status`, `join`, `replace`, `check-array`,
-`record-scrub`, `return-disks`; `monad-arrays`: `choice.md`. In its tests, late changes follow `synctest.Wait`.
+`monad-disks`, in Go, in `program/`; `monad-arrays`: `choice.md`. In its tests, late changes follow `synctest.Wait`.
 
 ## How it works
 
@@ -21,39 +20,39 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     btrfs: it exits 0 without one, 3 with one pulled (trial).
   - A cut one keeps the last full date; a power cut, or `btrfs` by hand, records nothing.
 - A scrub reads one copy of an md mirror: each month `monad-disks-md-check@` reads both.
-  `KillMode=mixed`, or a stop kills its `tee` to md (`unit.c`, 262.2; trial).
+  `KillMode=mixed`, or a stop kills its `tee` to md (`unit.c`, 262.2).
   - A check is full when `sync_max`, a number before, is `max` again, reset only at the
     end (`md.c:9916`), with two disks: a reduced mirror reads nothing.
-  - Good copies differ where md dropped a TRIM, on an HDD partner (`raid1-10.c:125`).
+  - Copies differ where md dropped a TRIM, on an HDD partner (`raid1-10.c:125`).
   - 64 KiB that no copy reads whole cut every check, and no spare takes a place until a disk
     is added or a reboot (`raid1.c:2315`): the journal names the `dd` (trial).
   - `join` and `replace` refuse during one, and drop its date when they add a copy.
 - `sudo monad-disks join <disk>`: a disk declared last and deployed enters its sets. The
   JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
-  `extraOpenArgs`, empty here.
+  `extraOpenArgs`.
   - Before it writes, it refuses a trial (`boot/confirm.md`), a set not whole, at work or with
     disks not declared; a disk in use, unread, signed or too small for md; a member open
-    elsewhere; a passphrase that does not open the system.
+    elsewhere; a wrong passphrase.
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
     no room it stops, the metadata untouched, until some is freed (trial).
   - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
-  - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
-    The next join closes them, then asks a `wipefs`, the partitions first: under a new
-    table an old superblock returns (trial).
+  - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too. The next join closes
+    them, then asks a `wipefs`, the partitions first: under a new table an old superblock returns
+    (trial).
   - A member not grown is added again: a reboot changes the newest spare.
   - Last, as `replace` does, it reloads systemd and mounts the new ESP. Both say, once it is in a
     set, that a version from before starts without it, its data unmounted (VM).
+- `monad-disks missing-from <version> <known>...`, for `boot/confirm.md`: the disks in use, spares
+  too, of the known versions, that `<version>` does not declare.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
   and deployed, takes its copies, the data in use. Cut, it goes on.
   - The deploy waits 90 s for the new ESP (trial).
   - It refuses as `join` does; also `<old>` there or declared, a btrfs that misses a second
     disk, whose place it could take, and, unmounted, one not open.
-  - md is measured by `component_size`, known once it runs: the dead disk may be the
-    smallest (trial).
-  - A spare that took the place gives it back.
+  - md is measured by `component_size`, once it runs: the dead disk may be the smallest (trial).
+  - A spare that took the place gives it back; the dead LUKS is `<name>-old`.
   - It works through `/run/monad-disks/<set>`, mounted `degraded`: on a lost mount point, a
-    command acts on the btrfs of the system (trial).
-  - The dead LUKS is `<name>-old` until the end.
+    command acts on the system's btrfs (trial).
   - systemd takes a LUKS whose file system cannot be read as not ready
     (`99-systemd.rules:35`), and unmounted the data (trial): a udev rule keeps what the
     disk held. `x-systemd.device-bound=no` does nothing: btrfs names `/dev/dm-<n>`.

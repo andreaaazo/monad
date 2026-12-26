@@ -18,19 +18,32 @@
       journal.enable = true;
     };
 
-    specialisation.third.configuration = {
-      boot.loader.grub.enable = false;
-      monad.boot.enable = lib.mkForce false;
-      systemd.services = {
-        broken.enable = lib.mkForce false;
-        slow = {
-          wantedBy = [ "multi-user.target" ];
-          preStop = "sleep 20; touch /persist/stopped";
-          serviceConfig = {
-            RemainAfterExit = true;
-            Type = "oneshot";
+    specialisation = {
+      fewer.configuration.monad.disks.server = {
+        alone = lib.mkForce true;
+        disks = lib.mkForce [
+          {
+            device = "/dev/disk/by-id/virtio-a";
+            type = "nvme";
+            set = "fast";
+          }
+        ];
+        fastStack = lib.mkForce "md";
+      };
+      third.configuration = {
+        boot.loader.grub.enable = false;
+        monad.boot.enable = lib.mkForce false;
+        systemd.services = {
+          broken.enable = lib.mkForce false;
+          slow = {
+            wantedBy = [ "multi-user.target" ];
+            preStop = "sleep 20; touch /persist/stopped";
+            serviceConfig = {
+              RemainAfterExit = true;
+              Type = "oneshot";
+            };
+            script = "sleep 5";
           };
-          script = "sleep 5";
         };
       };
     };

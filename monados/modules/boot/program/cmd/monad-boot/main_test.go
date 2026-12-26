@@ -8,6 +8,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"net"
 	"os"
@@ -255,6 +256,7 @@ func TestTheWordsAnotherVersionTypes(t *testing.T) {
 		"write /nix/store/a-started":        {usage, 64},
 		"stays /nix/store/a-started":        {usage, 64},
 		"before /nix/store/a-started":       {usage, 64},
+		"without":                           {usage, 64},
 	} {
 		text, code := run(strings.Fields(words), host)
 		if text != want.text || code != want.code {
@@ -478,7 +480,8 @@ func serves(t *testing.T, runs, kept, seen string) (server, time.Duration) {
 
 	host := server{
 		root: t.TempDir(), addresses: func() ([]net.Addr, error) { return nil, nil },
-		faults: fail(),
+		faults: fail(), talk: io.Discard,
+		lacks: func(string, []string) ([]string, error) { return nil, nil },
 	}
 
 	err := errors.Join(os.MkdirAll(filepath.Join(host.root, state), 0o700),

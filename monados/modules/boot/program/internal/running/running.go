@@ -25,6 +25,7 @@ const (
 	held    = folder + "/guard"
 	kept    = folder + "/kept"
 	failed  = folder + "/failed"
+	given   = folder + "/without"
 	private = 0o700
 	secret  = 0o600
 
@@ -69,29 +70,27 @@ func (record *Record) See(version string) error {
 
 // Fail keeps the units of root that fail before another version runs.
 func Fail(root string, units []string) error {
-	path := filepath.Join(root, failed)
-
-	err := os.MkdirAll(filepath.Dir(path), private)
-	if err != nil {
-		return err
-	}
-
-	err = os.WriteFile(path+".new", []byte(strings.Join(units, "\n")), secret)
-	if err != nil {
-		return err
-	}
-
-	return os.Rename(path+".new", path)
+	return keep(root, failed, units)
 }
 
 // Forget drops the units that Fail kept last.
 func Forget(root string) error {
-	err := os.Remove(filepath.Join(root, failed))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
+	return drop(root, failed)
+}
 
-	return err
+// Give keeps the disks of root that the next version written may lack.
+func Give(root string, disks []string) error {
+	return keep(root, given, disks)
+}
+
+// Given names the disks that Give kept last.
+func Given(root string) ([]string, error) {
+	return words(root, given)
+}
+
+// Spend drops the disks that Give kept last, once a version is written.
+func Spend(root string) error {
+	return drop(root, given)
 }
 
 // Failed names the units that Fail kept last.
@@ -146,6 +145,31 @@ func Watched(root string) (version string, since time.Duration, failure error) {
 	_, err = fmt.Sscanf(lines[len(lines)-1], "%d %s", (*int64)(&since), &version)
 
 	return version, since, err
+}
+
+func drop(root, file string) error {
+	err := os.Remove(filepath.Join(root, file))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+
+	return err
+}
+
+func keep(root, file string, names []string) error {
+	path := filepath.Join(root, file)
+
+	err := os.MkdirAll(filepath.Dir(path), private)
+	if err != nil {
+		return err
+	}
+
+	err = os.WriteFile(path+".new", []byte(strings.Join(names, "\n")), secret)
+	if err != nil {
+		return err
+	}
+
+	return os.Rename(path+".new", path)
 }
 
 func words(root, file string) ([]string, error) {

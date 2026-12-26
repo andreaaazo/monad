@@ -70,7 +70,7 @@ const (
 		"not mounted: run sudo systemctl daemon-reload && sudo " + mountE + "\n" +
 		"Keep any disk it replaces until monad-disks status exits 0\n"
 	warning = "A monadOS from before /disk/e was declared starts without it: an older one of the " +
-		"start menu, or one that nh os rollback or nh os switch brings back. The data of its " +
+		"start menu, or one that nh writes once you type monad-boot without. The data of its " +
 		"sets may stay unmounted, as its monad-disks status says: they are still there. To go " +
 		"back, when nh brought the older one, run nh os test on the commit that declares the " +
 		"disk, then nh os switch over a new connection from another machine; then sudo " +

@@ -1,0 +1,179 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:godoclint,gosec,maintidx // Names and fixtures are the specification.
+package main
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+const (
+	first  = "/dev/disk/by-id/a"
+	second = "/dev/disk/by-id/b"
+	gives  = "without"
+)
+
+func TestAVersionWithoutADiskInUseIsNotWritten(t *testing.T) {
+	t.Parallel()
+
+	refusal := "monad-boot: nothing was written: " + started + " does not declare these disks, " +
+		"which are in use: " + first + ", " + second + ". A server that starts it leaves them " +
+		"out, and the data of their sets may stay unmounted. Update to a version that declares " +
+		"them; take a dead one out of the server first. To write this one all the same, as when " +
+		"you give them up or the newer version is broken, type sudo monad-boot without " + first +
+		" " + second + ", then the same command again. Otherwise, when it runs on trial, the " +
+		"server goes back alone.\n"
+
+	two := []string{first, second}
+
+	for name, test := range map[string]struct {
+		given, said string
+		missing     []string
+		code        int
+	}{
+		"one that declares each of them": {"", "", nil, 0},
+		"one that lacks two":             {"", refusal, two, 65},
+		"one that may lack only one":     {second, refusal, two, 65},
+		"one that may lack them":         {second + " " + first, "", two, 0},
+	} {
+		host, _ := serves(t, tried, other, "")
+		wrote, compared := writing(&host), ""
+		host.lacks = func(version string, known []string) ([]string, error) {
+			compared = version + " " + strings.Join(known, " ")
+
+			return test.missing, nil
+		}
+
+		_, _ = run(append([]string{gives}, strings.Fields(test.given)...), host)
+
+		said, code := run([]string{word, started}, host)
+		if said != test.said || code != test.code || (*wrote == started) != (code == 0) {
+			t.Errorf("%s: it wrote %q, and said %d: %s", name, *wrote, code, said)
+		}
+
+		if compared != strings.Join([]string{started, started, tried, other}, " ") {
+			t.Errorf("%s: it compares %s", name, compared)
+		}
+	}
+}
+
+func TestTheWordServesOneVersion(t *testing.T) {
+	t.Parallel()
+
+	host, _ := serves(t, tried, "", "")
+	host.lacks = func(string, []string) ([]string, error) { return []string{first}, nil }
+	wrote := writing(&host)
+
+	_, given := run([]string{gives, first}, host)
+	_, untested := run([]string{word, other}, host)
+	_, once := run([]string{word, started}, host)
+	_, again := run([]string{word, started}, host)
+
+	if given != 0 || untested != 65 || once != 0 || again != 65 || *wrote != started {
+		t.Errorf("%d, then %d, %d, %d: it wrote %s", given, untested, once, again, *wrote)
+	}
+}
+
+func TestDisksThatDoNotReadStopNoVersion(t *testing.T) {
+	t.Parallel()
+
+	for why, breaks := range map[string]func(host *server) error{
+		errFull.Error(): func(host *server) error {
+			host.lacks = func(string, []string) ([]string, error) { return nil, errFull }
+
+			return nil
+		},
+		"read which version runs":                   loses(currentPath),
+		"read which versions the disks took: read ": folds(disks),
+	} {
+		host, _ := serves(t, tried, "", "")
+		wrote, said := writing(&host), &strings.Builder{}
+		host.talk = said
+		err := breaks(&host)
+
+		text, code := run([]string{word, started}, host)
+		if err != nil || text != "" || code != 0 || *wrote != started ||
+			!strings.HasPrefix(said.String(), "monad-boot: whether "+started+" declares each disk "+
+				"in use is not known, and this does not stop it: "+why) ||
+			!strings.HasSuffix(said.String(), ". Before a restart, compare its disks with those "+
+				"of monad-disks status.\n") {
+			t.Errorf("%s: %v, %d, %q, it wrote %q after %q", why, err, code, text, *wrote, said)
+		}
+	}
+}
+
+func TestTheDisksAreAskedOfTheVersionThatStarted(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	program := filepath.Join(root, bootedLink, "sw", "bin", "monad-disks")
+
+	found, err := lacks(root)(tried, []string{started, other})
+	if found != nil || err != nil {
+		t.Errorf("with no server disks: %v, %v", found, err)
+	}
+
+	for text, want := range map[string][]string{
+		`[ "$*" = "missing-from ` + tried + " " + started + " " + other + `" ] || exit 2
+echo ` + first + "; echo " + second: {first, second},
+		fails: {},
+	} {
+		err = errors.Join(os.MkdirAll(filepath.Dir(program), 0o700),
+			os.WriteFile(program, []byte("#!/bin/sh\n"+text+"\n"), 0o700))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		found, err = lacks(root)(tried, []string{started, other})
+		if !slices.Equal(found, want) || (err != nil) != (len(want) == 0) {
+			t.Errorf("%s: %v, %v", text, found, err)
+		}
+	}
+}
+
+func TestTheWordIsReadAndForgotten(t *testing.T) {
+	t.Parallel()
+
+	host, _ := serves(t, tried, "", "")
+	wrote, folder := writing(&host), filepath.Join(host.root, state)
+	fails := func(why string, broken error, words ...string) {
+		t.Helper()
+
+		said, code := run(words, host)
+		if broken != nil || code != exitSoftware || *wrote != "" ||
+			!strings.HasPrefix(said, prefix+why) {
+			t.Errorf("%v, %d, %s, it wrote %q", broken, code, said, *wrote)
+		}
+	}
+
+	fails("read which disks it may lack: read ", errors.Join(folds(gives)(&host),
+		os.WriteFile(filepath.Join(folder, gives, "full"), nil, 0o600)), word, started)
+	fails("keep which disks the next version may lack: rename ", nil, gives, first)
+
+	err := errors.Join(os.RemoveAll(filepath.Join(folder, gives)),
+		os.WriteFile(filepath.Join(folder, gives), nil, 0o600), os.Chmod(folder, 0o500))
+	fails("forget which disks it may lack: remove ", err, word, started)
+
+	err = os.Chmod(folder, 0o700)
+	if err != nil {
+		t.Error(err)
+	}
+}
+
+func writing(host *server) *string {
+	wrote := ""
+	host.write = func(version string) error {
+		wrote = version
+
+		return nil
+	}
+
+	return &wrote
+}

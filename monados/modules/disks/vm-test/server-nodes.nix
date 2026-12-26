@@ -112,8 +112,10 @@ let
   quickKeys = import ./quick-keys.nix;
 
   withQuickKeys =
-    { disks, fastStack, ... }:
+    { config, ... }:
     let
+      inherit (config.monad.disks.server) disks fastStack;
+
       encrypted =
         disk: disk.set == "large" || disk.set == "fast" && fastStack == "btrfs";
     in
@@ -154,7 +156,7 @@ in
 
   server = sizes: settings: {
     imports = [
-      (withQuickKeys settings)
+      withQuickKeys
       (withTrueKeys sizes settings)
     ];
   };

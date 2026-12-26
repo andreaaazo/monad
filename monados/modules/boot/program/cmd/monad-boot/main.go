@@ -55,6 +55,7 @@ const (
 		"command again, over a new connection from another machine"
 
 	usage = `Usage: monad-boot confirm <version>
+       monad-boot without <disk>...
        monad-boot restarts
        monad-boot stays
        monad-boot before
@@ -69,6 +70,12 @@ it that did not before, and the sudo that asks must be one of a connection from 
 machine, opened since it runs. nh os boot --install-bootloader, which sets
 NIXOS_INSTALL_BOOTLOADER=1, writes with none of these checks: a version that shuts you out
 then stays.
+
+Before all that, a version that does not declare a disk in use is refused, and the disk named,
+even the version that started: once started, it would leave that disk out, and the data kept
+there may stay unmounted. sudo monad-boot without <disk>... lets the next version written lack
+those disks, once: for a disk given up, or when the newer version is broken. When the disks in
+use cannot be read, a warning says so, and nothing is refused for them.
 
 before keeps which units fail, for confirm. Each switch runs it first. While a version is on
 trial it keeps nothing.
@@ -94,6 +101,7 @@ var (
 type server struct {
 	addresses func() ([]net.Addr, error)
 	faults    func() ([]string, error)
+	lacks     func(version string, known []string) ([]string, error)
 	sessions  func() ([]session, error)
 	talk      io.Writer
 	write     func(version string) error
@@ -116,7 +124,21 @@ func main() {
 	os.Exit(code)
 }
 
+func (server server) booted() (string, error) {
+	version, err := os.Readlink(filepath.Join(server.root, bootedLink))
+	if err != nil {
+		return "", fmt.Errorf("read which version started: %w", err)
+	}
+
+	return version, nil
+}
+
 func (server server) confirm(version string) error {
+	err := server.declares(version)
+	if err != nil {
+		return err
+	}
+
 	kept, err := server.keeps(version)
 	if err == nil && !kept {
 		err = server.proved(version)
@@ -124,6 +146,11 @@ func (server server) confirm(version string) error {
 
 	if err != nil {
 		return err
+	}
+
+	err = running.Spend(server.root)
+	if err != nil {
+		return fmt.Errorf("forget which disks it may lack: %w", err)
 	}
 
 	return server.write(version)
@@ -153,21 +180,27 @@ func (server server) entered(since time.Duration) (bool, error) {
 }
 
 func (server server) keeps(version string) (bool, error) {
-	booted, err := os.Readlink(filepath.Join(server.root, bootedLink))
+	booted, err := server.booted()
 	if err != nil {
-		return false, fmt.Errorf("read which version started: %w", err)
+		return false, err
 	}
 
 	if version == booted {
 		return true, nil
 	}
 
+	kept, err := server.kept()
+
+	return slices.Contains(kept, version), err
+}
+
+func (server server) kept() ([]string, error) {
 	kept, err := running.Kept(server.root)
 	if err != nil {
-		return false, fmt.Errorf("read which versions the disks took: %w", err)
+		return nil, fmt.Errorf("read which versions the disks took: %w", err)
 	}
 
-	return slices.Contains(kept, version), nil
+	return kept, nil
 }
 
 func (server server) proved(version string) error {
@@ -237,6 +270,7 @@ func here() server {
 	return server{
 		net.InterfaceAddrs,
 		faults,
+		lacks("/"),
 		func() ([]session, error) { return asking("/proc") },
 		os.Stderr,
 		write,
@@ -258,6 +292,8 @@ func run(words []string, server server) (text string, code int) {
 		err = server.restarts()
 	case len(words) == confirmWords && words[0] == "confirm":
 		err = server.confirm(words[1])
+	case len(words) >= confirmWords && words[0] == "without":
+		err = server.without(words[1:])
 	default:
 		return usage, exitUsage
 	}

@@ -25,8 +25,8 @@ leg back, or why it stays out. It writes on no disk; `return-disks` does, for an
   came back once proves nothing (ADR 0132). An array born with one disk may give 1 twice, but `raid_disks` then
   differs: mdadm refuses too (`compare_super1`).
 - A copy gets the new writes too (`raid1_write_request`): with its source out, it may hold the only one. md
-  can turn it back into a spare (`raid1_remove_conf`), so a spare needs a witness too: with any number, or it
-  would never return after two replacements.
+  can turn it back into a spare (`raid1_remove_conf`): a spare needs a witness too, with any number, or two
+  replacements would shut it out.
 - `Return` cannot tell that copy on a spare: `return-disks` does (ADR 0129). A spare lists no free place (`R`: held
   twice), and its bitmap is all marked, as `mdadm` writes it (`write_bitmap1`), until md writes its own
   (`md_start_sync`).
@@ -37,11 +37,11 @@ leg back, or why it stays out. It writes on no disk; `return-disks` does, for an
 
 ## Why only --add-spare
 
-Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
+In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 
 - **An old disk by `--re-add`**: a spare takes its place, its copy ends, and the bitmap is cleared
   (`md-bitmap.c`). md then says `in_sync`, `degraded` 0, and 65536 sectors differ.
-- `--add-spare` copies all, gives a new number, checks nothing.
+- `--add-spare` copies all, with a new number and no check.
 
 ## What the start does
 
@@ -50,20 +50,17 @@ Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Man
   another: the data stay closed until mounted by hand.
 - The journal names one that stays out, and why; `status` exits 1. The unit fails only when a read or mdadm does,
   which stops no update (`boot/confirm.md`). A disk that had a place, maybe a half, gets no command that erases
-  it: `status` gives its step (`status.md`). So too after a version from before it (VM).
+  it: `status` gives its step (`status.md`).
 
 ## Tests
 
-- `halves_test.go`: each case; bytes that mdadm wrote; that the stories catch `--re-add` and a rule that lets
-  every disk in.
-- `stories_test.go`: the judge, written without seeing the rule: a confirmed write stays on a whole disk, and
-  whole disks in use never differ. 20000 stories for each of 7 shapes, without joined halves (`halves.md`),
-  replacements, and blocks bad or written in part.
+- `halves_test.go`: each case; bytes that mdadm wrote; the stories catch `--re-add` and a rule for every disk.
+- `stories_test.go`: the judge, blind to the rule: a confirmed write stays on a whole disk, and whole disks in
+  use never differ. 20000 stories for each of 7 shapes, with no joined halves, replacements, or bad blocks.
 - `cut_test.go`: the same, with copies that md gives up and disks added after, by each sign.
-- `disks-halves`: an old disk back in both arrays, whole, its number above 1; the other half, unwritten.
+- `disks-halves`: an old disk back in both arrays, whole; the other half, unwritten.
 - A new judge or rule turns `TestTheRuleKeepsWhatAWrongOneLoses` red: it wants a new seed.
-- The numbers of ADR 0123: A, seeds 0 to 999999 of each shape, with `stories` raised; the rest, and ADR 0132,
-  0 to 99999; those on a trusted number, 0 to 49999, in a copy.
+- The counts of ADR 0123 take the seeds from 0, with `stories` raised.
 
 ## Open points
 
@@ -71,5 +68,8 @@ Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Man
   server goes into use before** a read of the disk in use comes first. The check of md skips all with one disk
   (`raid1.c`).
 - A disk back after a spare took its place becomes a spare, until a `replace` (`--help`, VM).
+- A disk still out once all the others are back wants a new one in its place: merely old, or with the only copy
+  of a write, it reads the same. `/progetta the proof that tells a merely old disk from one with the only copy
+  of a write, once all the others are back`.
 - The rule holds only with a start that names no spare to mdadm (ADR 0124, `test-disks-arrays`): an old spare
-  whose number was given again would start as whole with no copy (VM: 61440 sectors differ), and prove nothing.
+  whose number was given again would start as whole with no copy (VM).
