@@ -2137,7 +2137,7 @@ in
         slots=(/sys/block/md_fast/md/rd*)
         read -r expected < /sys/block/md_fast/md/raid_disks
         if ((''${#slots[@]} != expected)); then
-          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Before mdadm --re-add, read Array State in mdadm --examine /dev/mapper/integrity-fast-*: when each disk marks the other with a dot, both were written apart, and --re-add erases what the added one holds." >&2
+          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Never use mdadm --re-add: it may copy too little. mdadm /dev/md/fast --add-spare writes over all of the disk it adds. That is safe only on a server with two disks, that never had another, when mdadm --examine /dev/mapper/integrity-fast-<n> of the one that was out says Array State : AA, and mdadm --examine-badblocks of the one in use says that its list is empty. Otherwise leave it out: it may hold writes that this one lacks." >&2
           exit 1
         fi
       '';
