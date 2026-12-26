@@ -110,7 +110,7 @@ subjects collide between kinds of report. The skill names it, never starts it (A
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify failed on an untracked folder; now in a clean worktree |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
-| `/implementa` | 0 | 13 | 0 | 2026-12-26: #361 read disk names the image of a host lacks; a line proposed |
+| `/implementa` | 0 | 14 | 0 | 2026-12-26: #355 builds an image no machine starts; a unit test |
 | `/devops-analizza` | 1 | 0 | 0 | 2026-12-24: known data loss skipped; a line of its Phase 1 |
 | every other skill | 0 | 0 | 0 | none |
 
