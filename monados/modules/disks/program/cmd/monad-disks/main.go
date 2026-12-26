@@ -99,9 +99,9 @@ written there, which waits for md to copy the system.
 
 check-array, record-scrub and return-disks are for the units of the monthly check and scrub
 and of each start, which a person starts instead, by the name that status gives. return-disks
-adds again each spare that the start left out, once a disk in use shows that it holds nothing
-of its own, unless a copy on it may have been cut. Any other disk that is out stays as it is,
-and it says why.
+adds again each disk that the start left out, once a disk in use shows that it holds nothing
+of its own, unless it is a spare on which a copy may have been cut. Any other disk that is out
+stays as it is, and it says why.
 
 Exit status: 0 when every set is whole and was read in the last 35 days, or the disk is in
 its sets; 1 when a set is not whole; 3 when every set is whole, and a scrub or a check is

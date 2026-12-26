@@ -440,12 +440,8 @@ def in_line(machine: QemuMachine, server: Server, disk: int) -> None:
     entries(machine, server, "0", "1")
 
 
-def whole(machine: QemuMachine, disk: int) -> None:
+def whole(machine: QemuMachine) -> None:
     state = "/sys/block/md_system/md"
-    machine.succeed(
-        "mdadm /dev/md/system --re-add"
-        f" /dev/mapper/integrity-system-{disk} || true"
-    )
     machine.wait_until_succeeds(
         f"grep -qx 0 {state}/degraded && grep -qx idle {state}/sync_action",
         timeout=120,
@@ -518,7 +514,7 @@ def update_without_a_disk(
 def old_disk_back(machine: QemuMachine, server: Server) -> None:
     start(machine)
     expect(machine, server, ("second", True), "started by the old disk")
-    whole(machine, 0)
+    whole(machine)
     in_line(machine, server, 0)
     machine.shutdown()
     (machine.state_dir / DISKS[1]).unlink()

@@ -29,29 +29,31 @@ increment: with two disks, nothing is written over.
 - `md_fast` has no `--run`: with a declared disk missing it does not run. One that ran reduced
   before does, and `systemd-cryptsetup@fast` keeps it closed. `replace` starts it with the open
   legs that have a place.
-- `monad-disks-return`, in stage 2, adds back by `--add-spare` each spare that is out and that
-  the rule of `return.md` lets back: not one that was out during a `--grow`. One that had a place,
-  or gives no answer in 15 seconds, stays out, named in the journal. `status` gives the command.
-  - Logins wait for it, 90 seconds at most, so nobody reads a fault about to end;
-    services do not.
+- `monad-disks-return`, in stage 2, adds back by `--add-spare` each disk that is out and that
+  the rule of `return.md` lets back: not a half, nor a spare that was out during a `--grow`. That
+  one, or one that gives no answer in 15 seconds, stays out, named in the journal. `status` gives
+  the command. A server alone has no such unit.
+  - Logins and the fast data wait for it, 90 seconds at most, and the mount 180: nobody reads a fault about to
+    end, and `systemd-cryptsetup@fast` finds the disk in its place. Services do not.
 - `--add-spare` writes over a leg with no check (`Manage.c:884`). So `join` and `replace` refuse a
   disk whose leg is open, out, and has a superblock or does not read (`unread.md`).
 
 ## A disk that was out
 
-It stays out, and is not written, until its owner adds it: `return.md` says which one may come
-back, and how.
+Merely old, it comes back alone, copied whole, and with two disks the fast data open in the same start. A
+half stays out and is not written: `return.md`.
 
 To see the other half, start with its disks alone. Its counter grows: from then on it may win.
 
 ## Tests
 
 - `test-disks-arrays`: which legs the start names. nix-unit: the units.
-- `vm-test/halves.nix`: a disk merely old; two halves, six starts, the checksum of the leg
-  left out; a leg of another array.
+- `vm-test/halves.nix`: a disk merely old, back in both arrays; the data opened by the step that
+  `systemd-cryptsetup@fast` names; two halves, six starts, the checksum of the leg left out; a
+  leg of another array.
 - `vm-test/spares.nix`, the real script and unit: a number given again, a copy cut, torn or given
-  up by md, one disk grown to two, a late disk, a mute one.
-- `disks-server`: `--re-add` of an old disk. `disks-joined`: `replace` with `md_fast` closed.
+  up by md, one disk grown to two, a late disk, a mute one, two halves of each array.
+- `disks-server`, `boot-server`: an old disk back alone. `disks-joined`: `replace` with `md_fast` closed.
 
 ## Open points
 
@@ -59,7 +61,6 @@ To see the other half, start with its disks alone. Its counter grows: from then 
   use before this ends, nor before increment 4** (the manager session, delegated by the user).
   No signal ends `mdadm --examine`. Needed: a limit on each read in the initrd, and a VM start
   with a leg suspended.
-- Until its unit ships, an old disk does not come back alone (`return.md`).
 - Until increment 4 mdadm picks the half, by a counter with no order between halves: it may lack
   the version GRUB loaded, and then the start stops (inferred).
 - With three or more disks, spares counted, two halves whose counters differ by one at most join,

@@ -90,4 +90,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
-- Read once, perhaps too early: `mdadm --re-add`, `expect`, `answers`, `sound-server`.
+- Read once, perhaps too early: `expect`, `answers`, `sound-server`.
