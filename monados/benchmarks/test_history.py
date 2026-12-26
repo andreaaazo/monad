@@ -6,7 +6,9 @@ import os
 import re
 import sys
 import unittest
+from contextlib import redirect_stdout
 from dataclasses import replace
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -279,12 +281,15 @@ class Adding(unittest.TestCase):
             )
         )
 
-    def add(self, seconds: float) -> list[float]:
+    def add(self, seconds: float, **others: Measure) -> list[float]:
         measured = self.module / "measured"
-        measured.mkdir()
-        (measured / "wifi.jsonl").touch()
+        measured.mkdir(exist_ok=True)
+        (measured / "wifi.jsonl").write_text("")
         history.record(
-            measured, "wifi", "# Page\n", run(lost=wait(307, seconds))
+            measured,
+            "wifi",
+            "# Page\n",
+            run(lost=wait(307, seconds), **others),
         )
         arguments = [
             "history.py",
@@ -293,8 +298,13 @@ class Adding(unittest.TestCase):
             str(measured / "wifi.run.json"),
             str(measured / "wifi.md"),
         ]
-        with mock.patch.object(sys, "argv", arguments):
+        said = StringIO()
+        with (
+            mock.patch.object(sys, "argv", arguments),
+            redirect_stdout(said),
+        ):
             history.main()
+        self.said = said.getvalue()
         return [
             history.read(line).results["Network"]["lost"].samples["fast"][0]
             for line in self.kept.read_text().splitlines()
@@ -319,3 +329,24 @@ class Adding(unittest.TestCase):
     def test_a_run_like_an_older_entry_opens_one(self) -> None:
         self.main_has(67, 37)
         self.assertEqual(self.add(67), [67, 37, 67])
+
+    def test_a_worse_result_that_opens_an_entry_warns_in_the_run(self) -> None:
+        self.main_has(37)
+        self.add(67, copy=speed([100], [200]))
+        self.add(97, copy=speed([100], [120]))
+        self.assertEqual(
+            self.said,
+            "::warning title=wifi got worse::"
+            "| Network: lost | fast | 67 s | 97 s | worse |%0A"
+            "| Network: copy | fast | 200 MiB/s (+100%25)"
+            " | 120 MiB/s (+20%25) | worse |\n",
+        )
+
+    def test_a_better_result_and_one_like_the_last_warn_of_nothing(
+        self,
+    ) -> None:
+        self.main_has(67)
+        for seconds in (68, 37):
+            with self.subTest(seconds):
+                self.add(seconds)
+                self.assertEqual(self.said, "")

@@ -142,6 +142,7 @@ in
   boot = import ../modules/boot/tests.nix arguments;
   changed = import ./changed-test.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;
+  copied = import ../installer/vm-test/copied-test.nix arguments;
   core = import ../core/tests.nix arguments;
   disks = import ../modules/disks/tests.nix arguments;
   evaluated = import ./evaluated-test.nix arguments;

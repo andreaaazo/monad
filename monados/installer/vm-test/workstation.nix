@@ -23,15 +23,7 @@ let
 
   source = lib.fileset.toSource {
     root = ../../.;
-    fileset = lib.fileset.unions [
-      ../../contracts
-      ../../core
-      ../../flake-modules
-      ../../flake.lock
-      ../../flake.nix
-      ../../modules
-      ../../roles
-    ];
+    fileset = import ./copied.nix { inherit lib; };
   };
 
   repository = hostPkgs.runCommand "repository" { } ''

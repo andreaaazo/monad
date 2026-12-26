@@ -113,8 +113,8 @@ in `claude_docs/topics/release.md`.
 - Rejected: only those of the slices that changed, which misses an update of a dependency
   (the user decided).
 - Measure adds its run to the history of the latest `main`, not of the commit it measured.
-  An entry gets its own pull request, which merges by itself: a worse result is seen
-  after its merge (`claude_docs/topics/release.md`).
+  An entry gets its own pull request, which merges or gives way to a person's
+  (`claude_docs/topics/release.md`); if worse, its run warns.
 - The samples of each run, red too, stay 90 days in its artifact `<name>-run-<attempt>`: limits
   set on green runs miss the worst (ADR 0120). One red before its last measure leaves none.
 
