@@ -255,6 +255,7 @@ class Unit(Trial):
         self.assertEqual(
             self.ends(1, {"nix-unit/audio"}), sorted(PARTS - {*NIX} | groups)
         )
+        self.assertIn("std::bad_alloc", self.said)
 
     def test_a_group_with_no_test_runs(self) -> None:
         self.environment["TESTS_OF_NIX"] = "{ boot = { }; ssh.test1 = 1; }"
@@ -303,21 +304,31 @@ echo -1 >>'{at}'
         steps = map(int, at.read_text().split())
         self.assertEqual(max(itertools.accumulate(steps)), AT_ONCE)
 
-    def test_the_longest_build_starts_first(self) -> None:
-        ran = self.work / "ran"
+    def test_the_longest_builds_start_first_the_nix_tests_last(self) -> None:
+        self.environment["TESTS_OF_NIX"] = (
+            "{ a.test1 = 1; b.test1 = 1; c.test1 = 1; d.test1 = 1; }"
+        )
+        order = self.work / "order"
+        order.touch()
+        after = "".join(
+            f"  {part}) after={before} ;;\n"
+            for before, part in itertools.pairwise(BUILDS)
+        )
         (self.work / "during").write_text(
-            f"""case $part in
-  nix-unit/*)
-    timeout 20 bash -c "until grep -qx '{BUILDS[-1]}' '{ran}'; do
-      sleep 0.05
-    done" || exit 1
-    ;;
+            f"""after=
+case $part in
+{after}  nix-unit/*) after={max(MODULES)} ;;
+  */*) after={BUILDS[-1]} ;;
 esac
+if [[ -n $after ]]; then
+  timeout 20 bash -c "until grep -qx '$after' '{order}'; do
+    sleep 0.05
+  done" || exit 1
+fi
+echo "$part" >>'{order}'
 """
         )
         self.ends(0, set())
-        builds = [part for part in ran.read_text().split() if part in BUILDS]
-        self.assertEqual(builds, list(BUILDS))
 
     def test_each_part_is_told_as_it_ends(self) -> None:
         said = self.work / "said"
@@ -435,7 +446,7 @@ wait
         at.touch()
         (self.work / "during").write_text(
             f"""echo "$part speaks"
-if [[ $part != nix-unit/boot/1 ]]; then
+if [[ $part != monad-disks ]]; then
   echo "$part" >>'{at}'
   sleep 20
 fi
@@ -443,7 +454,7 @@ fi
         )
         running = subprocess.Popen(
             ["/usr/bin/env", "--default-signal", self.unit],
-            env=self.environment | {"RED": "nix-unit/boot/1"},
+            env=self.environment | {"RED": "monad-disks"},
             stderr=subprocess.STDOUT,
             stdout=subprocess.PIPE,
             text=True,
@@ -461,8 +472,7 @@ fi
                 for part in at.read_text().split()
             ),
         )
-        self.assertEqual(named[-1][0], "nix-unit/boot/1")
-        self.assertIn("std::bad_alloc", named[-1][1])
+        self.assertEqual(named[-1][0], "monad-disks")
         for part, _ in named:
             self.assertRegex(said, rf"\nunit: {part}, \d+ s\n{part} speaks\n")
 
