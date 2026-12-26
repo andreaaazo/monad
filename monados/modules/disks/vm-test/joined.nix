@@ -33,23 +33,31 @@ in
       alone = true;
     };
 
-    monados = servers.server sizes {
-      disks = [
-        (nvme "a")
-        (nvme "b")
-        (
-          nvme "c"
-          // {
-            type = "hdd";
-            set = "none";
-          }
-        )
+    monados = { pkgs, ... }: {
+      imports = [
+        (servers.server sizes {
+          disks = [
+            (nvme "a")
+            (nvme "b")
+            (
+              nvme "c"
+              // {
+                type = "hdd";
+                set = "none";
+              }
+            )
+          ];
+          systemSize = 1536;
+          partner = null;
+          partnerSize = null;
+          fastStack = "md";
+          alone = false;
+        })
       ];
-      systemSize = 1536;
-      partner = null;
-      partnerSize = null;
-      fastStack = "md";
-      alone = false;
+
+      environment.systemPackages = [
+        (pkgs.callPackage ../readable.nix { seconds = 5; })
+      ];
     };
   };
 

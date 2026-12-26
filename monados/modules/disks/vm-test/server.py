@@ -33,6 +33,7 @@ MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
 SPARE = "write_mostly,spare"
 REFUSED = 65
 STOPPED = 70
+UNREAD = 74
 UNSCRUBBED = 3
 UNITS_FAILED = 4
 QUIET = "status=none"
@@ -617,7 +618,47 @@ def refused(
         raise AssertionError(message)
 
 
-def join(machine: QemuMachine) -> None:
+def unreadable(machine: QemuMachine, disk: str, again: str) -> None:
+    formats = "/dev/disk/by-id/virtio-a"
+    good = machine.succeed(f"realpath {disk} {formats}").split()
+    blocks = 64 * 256
+    machine.succeed(
+        "echo -n kept | cryptsetup luksFormat --batch-mode --pbkdf pbkdf2"
+        f" --pbkdf-force-iterations 1000 {disk} -",
+        "udevadm settle",
+        f"dmsetup create bad --table '0 {blocks * 8} dust {good[0]} 0 4096'",
+        "dmsetup message bad 0 enable",
+        f"ln --symbolic --force $(realpath /dev/mapper/bad) {disk}",
+        f"ln --symbolic --force $(realpath /dev/mapper/bad) {formats}",
+    )
+    for block in (blocks - 1, 1):
+        machine.succeed(
+            "dmsetup message bad 0 clearbadblocks",
+            f"dmsetup message bad 0 addbadblock {block}",
+            "echo 3 > /proc/sys/vm/drop_caches",
+            f'test -z "$(wipefs --noheadings {disk})"',
+        )
+        refused(machine, f"monad-disks join {disk} 2>&1", "does not read")
+        refused(machine, f"{again} 2>&1", "does not read", UNREAD)
+    machine.fail(f"cryptsetup isLuks {disk}")
+    machine.succeed(
+        f"dd if={disk} bs=16K skip=1 count=1 {QUIET} | grep -qa SKUL",
+        "dmsetup message bad 0 clearbadblocks",
+    )
+    opens(machine, "kept", disk)
+    machine.succeed("dmsetup suspend bad")
+    refused(machine, f"monad-disk-readable {disk} 2>&1", "no answer", UNREAD)
+    machine.succeed(
+        "dmsetup resume bad",
+        f"blkdiscard --force --zeroout {disk}",
+        f"monad-disk-readable {disk}",
+        "dmsetup remove bad",
+        f"ln --symbolic --force {good[0]} {disk}",
+        f"ln --symbolic --force {good[1]} {formats}",
+    )
+
+
+def join(machine: QemuMachine, again: str) -> None:
     disk = "/dev/disk/by-id/virtio-b"
     refused(machine, joining("stick", "wrong"), "is not a disk of this server")
     machine.fail(
@@ -637,6 +678,7 @@ def join(machine: QemuMachine) -> None:
     for array in ("system", "fast"):
         whole(machine, array)
     spare = "/dev/disk/by-id/virtio-c"
+    unreadable(machine, spare, again)
     machine.succeed(f"dmsetup create held --table '0 8 linear {spare} 0'")
     refused(machine, joining("c", "wrong"), "is in use")
     machine.succeed(
@@ -667,7 +709,7 @@ def joined(
         "virtio-b: integrity-fast-1 is not open",
         "virtio-b: integrity-system-1 is not open",
     )
-    join(machine)
+    join(machine, scripts[1])
     healthy(machine)
     machine.shutdown()
 

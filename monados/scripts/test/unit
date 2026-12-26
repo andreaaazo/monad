@@ -41,6 +41,7 @@ readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 readonly -a BUILDS=(
   'installer: it does not build, or its tests failed'
   'monad-disks: it does not build, or its tests failed'
+  'test-disk-readable: a disk that does not read passes for a blank one'
   'test-disks-cards: a server does not start from the disks of a card of this kernel'
   'test-seal: a cut of the signing of the boot leaves no signed set that starts'
   'test-secrets-key: the check of the key of the secrets takes one key for another'
@@ -150,10 +151,11 @@ with another key of its secrets, a damaged one or none, that a switch to a perso
 with no password or with no key of the machine for SSH is refused, and that the
 key of the owner is made, encrypts the secrets for their readers and is
 recovered, what monad-disks says of the disks of a server and does to join or to
-replace one, which commit is released, how long CI waits for a result to merge,
-and what both write on GitHub, a false one, and what the benchmark of the disks
-of a server counts as lost, and that each script whose fault shows nowhere refuses
-what it must. No machine is built.
+replace one, that a disk that does not read is not taken for blank, which commit
+is released, how long CI waits for a result to merge, and what both write on
+GitHub, a false one, and what the benchmark of the disks of a server counts as
+lost, and that each script whose fault shows nowhere refuses what it must. No
+machine is built.
 
 It finds every test_*.py of the repository, but those kept with a report, and
 those of tools/maps, of the check of TOML and of what the linters refuse, which

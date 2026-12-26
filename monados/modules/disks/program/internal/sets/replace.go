@@ -60,12 +60,11 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 	if unfit != nil {
 		return unfit
 	}
-	if slices.ContainsFunc(layout.Disks, func(other disk) bool { return other.Device == dead }) {
-		return refuse("%s is still declared: declare %s in its place, and deploy", dead, device)
+	if stayed := machine.stays(layout, dead, device); stayed != nil {
+		return stayed
 	}
-	if _, present := machine.target(dead); present {
-		return refuse("%s is still in this server: replace takes the place of a disk that is "+
-			"dead and taken out", dead)
+	if unread := host.strays(ctx, machine, parts); unread != nil {
+		return unread
 	}
 	taken, refusal := machine.admits(parts, "no disk can be replaced now", machine.unfilled)
 	if refusal != nil {
@@ -490,6 +489,18 @@ func (machine *server) shut(held *part) []string {
 
 func (machine *server) size(device string) int {
 	return machine.count(machine.value(path.Join(blocks, device), "size"))
+}
+
+func (machine *server) stays(layout *Layout, dead, device string) error {
+	if slices.ContainsFunc(layout.Disks, func(other disk) bool { return other.Device == dead }) {
+		return refuse("%s is still declared: declare %s in its place, and deploy", dead, device)
+	}
+	if _, present := machine.target(dead); present {
+		return refuse("%s is still in this server: replace takes the place of a disk that is "+
+			"dead and taken out", dead)
+	}
+
+	return nil
 }
 
 func (machine *server) survivor(held *part) member {

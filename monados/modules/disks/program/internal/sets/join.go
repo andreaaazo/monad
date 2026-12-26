@@ -32,6 +32,7 @@ const (
 	mebibyte = 1 << 20
 	patience = 30 * time.Second
 	pause    = 100 * time.Millisecond
+	readable = "monad-disk-readable"
 	sector   = 512
 	sgdisk   = "sgdisk"
 	start    = "start"
@@ -96,6 +97,9 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 	held, parts, unfit := machine.owner(layout, device)
 	if unfit != nil {
 		return unfit
+	}
+	if unread := host.strays(ctx, machine, parts); unread != nil {
+		return unread
 	}
 	taken, refusal := machine.admits(parts, "no disk can join now", machine.unready)
 	if refusal != nil {
@@ -184,12 +188,15 @@ func (host *Host) blank(ctx context.Context, machine *server, stick, device stri
 	if plugged && machine.exists(path.Join(blocks, name, key)) {
 		return refuse("%s is the stick that unlocks this server", device)
 	}
+	if _, readErr := host.Run(ctx, "", readable, device); readErr != nil {
+		return refuse("%s cannot be read, and nothing was written to it: %v", device, readErr)
+	}
 	if claimErr := host.Claim(device); claimErr != nil {
 		return refuse("%s is in use, see lsblk, or cannot be read: %v", device, claimErr)
 	}
-	found, readErr := host.Run(ctx, "", "wipefs", "--noheadings", "--output", "TYPE", device)
-	if readErr != nil {
-		return refuse("%s cannot be read: %v", device, readErr)
+	found, searchErr := host.Run(ctx, "", "wipefs", "--noheadings", "--output", "TYPE", device)
+	if searchErr != nil {
+		return refuse("%s cannot be searched: %v", device, searchErr)
 	}
 	if found == "" {
 		return nil
@@ -381,6 +388,20 @@ func (host *Host) spread(ctx context.Context, machine *server, parts []*part) er
 	return machine.failure
 }
 
+func (host *Host) strays(ctx context.Context, machine *server, parts []*part) error {
+	for _, held := range parts {
+		if !machine.stray(held) {
+			continue
+		}
+		if _, readErr := host.Run(ctx, "", readable, mapped+held.Name); readErr != nil {
+			return refuse("%s, of %s, cannot be read, and nothing was written to it: %v",
+				held.Partition, held.array, readErr)
+		}
+	}
+
+	return nil
+}
+
 func (layout *Layout) parts(owner *disk) []*part {
 	var parts []*part
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
@@ -429,8 +450,7 @@ func (machine *server) admits(
 }
 
 func (machine *server) apart(held *part) []string {
-	if held.array == "" || machine.carrier(held.member) != "" ||
-		machine.exists(machine.entry(held.array, held.Name)) {
+	if !machine.stray(held) {
 		return nil
 	}
 	leg, openErr := machine.files.Open(strings.TrimPrefix(mapped, "/") + held.Name)
@@ -532,6 +552,11 @@ func (machine *server) placed(entry string) bool {
 	_, parseErr := strconv.Atoi(machine.value(entry, slot))
 
 	return parseErr == nil
+}
+
+func (machine *server) stray(held *part) bool {
+	return held.array != "" && machine.carrier(held.member) == "" &&
+		!machine.exists(machine.entry(held.array, held.Name))
 }
 
 func (machine *server) ungrown(held *part) []string {
