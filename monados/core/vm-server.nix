@@ -10,34 +10,19 @@
 let
   inherit (config.monad.disks) server;
 
-  disks = config.disko.devices.disk // {
-    stick = { };
-  };
-
   gib = {
     data = 4;
     start = 4;
     system = 4;
   };
-
-  renamed = lib.concatStrings (
-    lib.imap0 (
-      index: name:
-      let
-        kernel = "vd${lib.elemAt lib.lowerChars index}";
-        link = lib.removePrefix "/dev/" disks.${name}.device;
-      in
-      lib.optionalString (disks.${name} ? device) ''
-        KERNEL=="${kernel}", SYMLINK+="${link}"
-        KERNEL=="${kernel}[0-9]*", SYMLINK+="${link}-part%n"
-      ''
-    ) (lib.attrNames disks)
-  );
 in
 {
   _file = toString ./vm-server.nix;
 
-  boot.initrd.services.udev.rules = renamed;
+  boot.initrd.services.udev.rules = import ./vm-names.nix {
+    inherit (config.disko.devices) disk;
+    inherit lib;
+  };
 
   disko = {
     devices.disk =
