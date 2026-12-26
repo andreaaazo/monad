@@ -50,7 +50,6 @@ read, but no list sees what nobody thought of, as a percent over 100 before a re
 - **How many decimals a level has,** between those that the least level needs and one more than those
   of its runs; in pairs and outcomes, any that are alike and write nothing as none. The foot and the
   image have those of the sentence, whatever they are.
-- **The short name of a thing,** which no sentence says.
 - **The words of a refusal,** but for the digits that it asks for: the way out that it gives is
   always tried.
 - **The space before a unit,** which may break a line or not, in a claim, in a short form and in a
@@ -60,7 +59,13 @@ read, but no list sees what nobody thought of, as a percent over 100 before a re
   is another one. 1.41% and 1.55% with one decimal are "+0.2 points"; refused, "write 2", they read
   as "+0.14", and the refusal passes. One that is wrong for all of these is red, by the results where
   the two claims are the same.
-- **The rules that the reader has alone,** past the five of `breaks()`.
+- **That the general test asks `Check()` of each piece** (`checked()`), and that a canvas has no form
+  twice: with either switched off, every test of `results/` is green, since no text is false. The
+  reader has both of its own: `check_test.go`, on an example, and a listed case with each form.
+- **What a canvas has no words for in the general test:** the headings of a sheet, where its rows are
+  cut, and a form that is missing or in another place. It reads what a piece says, and not how many
+  there are: `internal/result/testdata/canvases.jsonl` lists each form, in its order.
+- **The rules that the reader has alone,** past the seven of `breaks()`.
 - **Which refusal comes first,** and a member that is absent or of another type: a random result is
   whole, but for one member at times.
 - **"Most", where another series ties in per cent alone:** no random trend has two such series.

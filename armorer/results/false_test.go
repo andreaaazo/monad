@@ -7,9 +7,16 @@ package results
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/andreaaazo/monad/armorer/internal/result"
 )
+
+// TwoThings opens a result, up to the runs of the first of two things or more.
+const twoThings = `"kind":"things","rule":{"apart":true,"percent":10},"things":[{"name":"one",`
 
 // Slip is the runs of two things, a part of their sentence, and what a slip writes there.
 type slip struct{ first, second, more, right, wrong, seen string }
@@ -37,11 +44,121 @@ func TestAFalseSentenceIsSeen(t *testing.T) {
 func TestAFalsePieceIsSeen(t *testing.T) {
 	t.Parallel()
 
-	for name, slip := range pieceSlips() {
+	all := pieceSlips()
+	maps.Copy(all, madeSlips())
+
+	for name, slip := range all {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			slip.isSeen(t)
 		})
+	}
+}
+
+// TestAFalseCanvasIsSeen does the same with a cover, a slide and a sheet of two things, the second
+// with one run more.
+func TestAFalseCanvasIsSeen(t *testing.T) {
+	t.Parallel()
+
+	all := coverSlips()
+	all["a slide that does not say what a run is made of"] = slip{
+		first: "slide", second: "15,15,15", more: `,"basis":"the median of 3 moves"`,
+		right: " Each run is the median of 3 moves.", wrong: "", seen: `no " Each run is`,
+	}
+
+	maps.Copy(all, slideSlips())
+
+	for name, slip := range all {
+		slip.more = canvasOf(slip.second) + slip.more
+
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			slip.isSeen(t)
+		})
+	}
+}
+
+// TestAFalseFormIsSeen gives the readers a claim that ends elsewhere, and a cover of one row more
+// than it has room for: no slip of a text shows them.
+func TestAFalseFormIsSeen(t *testing.T) {
+	t.Parallel()
+
+	whole := wholeOf(`"conditions":[{"long":"on a bench","short":"bench"}],` +
+		canvasOf("15,15,15"))
+	held := decoded(t, whole)
+	slides, covers := piecesOf(t, whole, result.Slide), piecesOf(t, whole, result.Cover)
+	facts, longest := held.facts(), result.Piece{Zero: covers[0].Zero, Claim: covers[0].Claim}
+
+	for _, form := range covers {
+		if len(form.Proof) > len(longest.Proof) {
+			longest.Proof = form.Proof
+		}
+
+		if len(form.Label) > len(longest.Label) {
+			longest.Label = form.Label
+		}
+	}
+
+	slides[0].Claim += " time"
+	slides[0].Proof = []string{strings.TrimPrefix(slides[0].Proof[0], "time ")}
+
+	for want, texts := range map[string][]*scan{
+		"a claim that ends elsewhere": held.slid(facts, &slides[0], newCounts()),
+		"a row too many":              held.covered(facts, &longest, newCounts()),
+	} {
+		if !slices.ContainsFunc(texts, func(text *scan) bool {
+			return strings.HasPrefix(text.fault, want)
+		}) {
+			t.Errorf("nobody says %q", want)
+		}
+	}
+}
+
+// TestAFalseTitleIsSeen gives the reader titles that the contract refuses, as if one were let in.
+func TestAFalseTitleIsSeen(t *testing.T) {
+	t.Parallel()
+
+	for title, seen := range map[string]string{
+		"two is [slower|faster]":                 "",
+		"two is [faster|slower]":                 `it is not "faster"`,
+		"two is not [slower|faster]":             "it denies its two words",
+		"Without one two is [slower|faster]":     "without what, and it goes on",
+		"two is slower, or it is [later|sooner]": "a comparison typed by hand",
+		"The time of two is [longer|shorter]":    "",
+		"The speed of two is [higher|lower]":     "a speed in ms",
+	} {
+		held := &given{Unit: "ms", Title: &givenTitle{Holds: title}}
+		before, after := held.typed()
+		word, _, _ := strings.Cut(title[len(before)+1:], "|")
+
+		text := held.reads(nil, before+word+after)
+		text.chosen(true)
+
+		if text.fault != seen && (seen == "" || !strings.HasPrefix(text.fault, seen)) {
+			t.Errorf("%s: got %q, want %q", title, text.fault, seen)
+		}
+	}
+}
+
+// TestAPairTheWrongWayRoundIsSeen does the same with the words of a canvas, of which the first is
+// that of the lower value.
+func TestAPairTheWrongWayRoundIsSeen(t *testing.T) {
+	t.Parallel()
+
+	held := &given{Unit: "ms"}
+
+	for _, pair := range [][]string{{"less", "more"}, {"fewer", "more"}, {"short", "long"}} {
+		for _, way := range []int{-1, 1} {
+			facts := []fact{{}, {way: way}}
+			right, wrong := held.reads(facts, ""), held.reads(facts, "")
+
+			right.turned(pair)
+			wrong.turned([]string{pair[1], pair[0]})
+
+			if right.fault != "" || !strings.Contains(wrong.fault, "went the other way") {
+				t.Errorf("%v, %d: %q, and turned %q", pair, way, right.fault, wrong.fault)
+			}
+		}
 	}
 }
 
@@ -59,7 +176,8 @@ func (slip *slip) faultWith(t *testing.T, whole []byte, part string) string {
 	})
 
 	for _, piece := range []string{
-		"verdicts", "levels", "sentence", "foot", "image", "title", "page",
+		"verdicts", "levels", "sentence", "foot", "image", "title", "page", "cover", "sheet",
+		"slide",
 	} {
 		if len(texts[piece]) == 0 {
 			t.Errorf("nothing reads the %s", piece)
@@ -78,8 +196,7 @@ func (slip *slip) faultWith(t *testing.T, whole []byte, part string) string {
 func (slip *slip) isSeen(t *testing.T) {
 	t.Helper()
 
-	whole := fmt.Appendf(nil, `{"measure":"Wait","unit":"ms","phrase":"in the load",`+
-		`"each":{"one":"run","many":"runs"},"conditions":[],"statistic":"median",%s}`, slip.more)
+	whole := wholeOf(`"conditions":[],` + slip.more)
 
 	for _, one := range []struct{ part, seen string }{{slip.right, ""}, {slip.wrong, slip.seen}} {
 		fault := slip.faultWith(t, whole, one.part)
@@ -89,9 +206,103 @@ func (slip *slip) isSeen(t *testing.T) {
 	}
 }
 
+func piecesOf(t *testing.T, whole []byte, medium result.Medium) []result.Piece {
+	t.Helper()
+
+	read, err := result.Read(whole)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	reading, err := read.Judge()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	pieces, err := reading.Pieces(medium)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return pieces
+}
+
+// WholeOf gives a result with the members that a slip adds.
+func wholeOf(more string) []byte {
+	return fmt.Appendf(nil, `{"measure":"Wait","unit":"ms","phrase":"in the load",`+
+		`"each":{"one":"run","many":"runs"},"statistic":"median",%s}`, more)
+}
+
+// CanvasOf gives the members of a canvas of two things, with the runs of the second.
+func canvasOf(second string) string {
+	return fmt.Sprintf(`"kind":"things","rule":{"apart":true,"percent":10},"things":[`+
+		`{"name":"one","runs":[10,10]},{"name":"two","runs":[%s]}],"better":"less","words":{`+
+		`"words":["less","more"],"ways":["short","long"],"verb":"it is",`+
+		`"difference":"{word} {unit} to read","percent":"{word} time to read",`+
+		`"whole":"{word} time to read a file","when":{"long":"after a wait","short":"wait"}}`,
+		second)
+}
+
+func coverSlips() map[string]slip {
+	const rise = "15,15,15"
+
+	return map[string]slip{
+		"a cover of another level": {
+			first: "cover", second: rise, right: "two: 15", wrong: "two: 16", seen: "no level of",
+		},
+		"a cover that says the contrary": {
+			first: "cover", second: rise, right: "more time", wrong: "less time", seen: `no "more`,
+		},
+		"a cover of another figure": {
+			first: "cover", second: rise, right: "50%", wrong: "52%", seen: "another sh",
+		},
+		"a cover of one level with a decimal more": {
+			first: "cover", second: rise, right: "two: 15", wrong: "two: 15.0",
+			seen: "other decimals",
+		},
+		"a cover that says nothing of how it was measured": {
+			first: "cover", second: rise, right: "Wait", wrong: "Bench",
+			seen: "not how it was measured",
+		},
+		"a cover with no order": {
+			first: "cover", second: "15,15,16", right: "0, lowest first", wrong: "0",
+			seen: `no ", lowest first`,
+		},
+	}
+}
+
+// MadeSlips gives what is false of how many runs a number is made of, and of whose they are.
+func madeSlips() map[string]slip {
+	const rule = twoThings
+
+	return map[string]slip{
+		"a sentence alone that does not say what its number is": {
+			first: "sentence", more: rule + `"runs":[10,10]},{"name":"two","missing":"it broke"}]`,
+			right: " Median of 2\u00a0runs.", wrong: "", seen: `no "Median of "`,
+		},
+		"a sentence whose numbers of runs change places": {
+			first: "sentence", more: rule + `"runs":[10,10]},{"name":"two","runs":[20]}]`,
+			right: "Medians of one run and of 2", wrong: "Medians of 2\u00a0runs and of one",
+			seen: `no "one run"`,
+		},
+		"a foot of three whose numbers of runs change places": {
+			first: "foot", more: rule + `"runs":[10,10]},{"name":"two","runs":[20,20,20]},` +
+				`{"name":"three","runs":[30,30]}]`,
+			right: "2\u00a0runs with one, 3 with two", wrong: "3\u00a0runs with one, 2 with two",
+			seen: `no "2`,
+		},
+		"a foot of three whose numbers of runs have no name": {
+			first: "foot", more: rule + `"runs":[10,10]},{"name":"two","runs":[20,20,20]},` +
+				`{"name":"three","runs":[30,30]}]`,
+			right: "2\u00a0runs with one, 3 with two and 2 with three",
+			wrong: "2\u00a0runs, of 3 and of 2", seen: `no " with one"`,
+		},
+	}
+}
+
 func pieceSlips() map[string]slip {
 	const (
-		rule = `"kind":"things","rule":{"apart":true,"percent":10},"things":[{"name":"one",`
+		rule = twoThings
 		rise = rule + `"runs":[10,10]},{"name":"two","runs":[20,20]}]`
 		miss = rule + `"runs":[100,100]},{"name":"two","runs":[108,108]}]`
 	)
@@ -140,6 +351,70 @@ func pieceSlips() map[string]slip {
 				`{"name":"two","runs":[1.02,1.03,1.04]}],"digits":2`,
 			right: "one: +0.02 to +0.04", wrong: "one: +0.020 to +0.040",
 			seen: "not the decimals asked for",
+		},
+	}
+}
+
+// SlideSlips gives what is false of a slide, and of a sheet, which has its words.
+func slideSlips() map[string]slip {
+	const rise, miss = "15,15,15", "10.5,10.5,10.5"
+
+	return map[string]slip{
+		"a slide of other decimals than those asked for": {
+			first: "slide", second: rise, more: `,"digits":1`,
+			right: "15.0\u00a0ms, not 10.0", wrong: "15.00\u00a0ms, not 10.00",
+			seen: "not the decimals asked for",
+		},
+		"a sheet that says nowhere which way is better": {
+			first: "sheet", second: rise,
+			right: ", less is better", wrong: "", seen: `no ", less is better"`,
+		},
+		"a slide of a miss whose values are as far apart as the rule asks": {
+			first:  "slide",
+			second: miss,
+			right:  "10.5\u00a0ms, not 10.0",
+			wrong:  "11\u00a0ms, not 10",
+			seen:   "two values as far apart",
+		},
+		"a slide whose values give another figure": {
+			first: "slide", second: "12.4,12.4,12.4",
+			right: "12.4\u00a0ms, not 10.0", wrong: "12\u00a0ms, not 10",
+			seen: "24%, and the two values give 20.0000",
+		},
+		"a slide whose numbers of runs change places": {
+			first: "slide", second: rise,
+			right: "3 with two and 2 with one", wrong: "2 with two and 3 with one",
+			seen: `no "3"`,
+		},
+		"a slide whose numbers of runs have no name": {
+			first: "slide", second: rise,
+			right: "3 with two and 2 with one", wrong: "3 and 2", seen: `no " with two"`,
+		},
+		"a slide that says the contrary way": {
+			first: "slide", second: rise, right: "as long", wrong: "as short", seen: "as long",
+		},
+		"a slide whose values change places": {
+			first: "slide", second: rise,
+			right: "15\u00a0ms, not 10", wrong: "10\u00a0ms, not 15", seen: "no level of",
+		},
+		"a slide of a miss that says what it does not": {
+			first: "slide", second: miss, right: "less than 10%", wrong: "less than 5%",
+			seen: "another percent",
+		},
+		"a slide of a miss that is told as a difference": {
+			first: "slide", second: miss, right: "Not clear if it is more time",
+			wrong: "5% more time", seen: `no "Not clear if "`,
+		},
+		"a slide with another zero": {
+			first: "slide", second: rise, right: "0\u00a0ms", wrong: "5\u00a0ms", seen: `no "0"`,
+		},
+		"a sheet that leaves its condition out": {
+			first: "sheet", second: rise, right: " After a wait.", wrong: "",
+			seen: `no " "`,
+		},
+		"a sheet that says another way is better": {
+			first: "sheet", second: rise, right: "ess is better", wrong: "ore is better",
+			seen: "is better",
 		},
 	}
 }

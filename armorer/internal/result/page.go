@@ -35,15 +35,13 @@ const (
 // Sentence gives what a page says after the claim of the verdict that leads, or by itself where
 // nothing is claimed.
 func (reading *Reading) Sentence() (string, error) {
-	return reading.sentenceWith(func() string { return itHolds + "." })
+	return reading.sentenceWith(false)
 }
 
 // SentenceAlone gives the sentence for a page that no foot follows: it also says the rule that
-// the difference meets.
+// the difference meets, and what its numbers are where nothing is judged.
 func (reading *Reading) SentenceAlone() (string, error) {
-	return reading.sentenceWith(func() string {
-		return itHolds + ": " + strings.Join(reading.rules(), andThen) + "."
-	})
+	return reading.sentenceWith(true)
 }
 
 // Alone names the things with one run, for which nothing is claimed, and says whether all have one.
@@ -94,14 +92,16 @@ func (reading *Reading) gap(number *big.Rat) string {
 	return signed(number, reading.digits)
 }
 
-// Reason says why the difference does not hold, or that it does. Of what is not judged it claims
-// nothing.
-func (reading *Reading) reason(verdict *Verdict, held func() string) string {
+// Reason says why the difference does not hold, or that it does, and alone also by which rule. Of
+// what is not judged it claims nothing.
+func (reading *Reading) reason(verdict *Verdict, alone bool) string {
 	const fails = "It does not hold: "
 
 	switch {
+	case verdict.Why == Holds && alone:
+		return itHolds + ": " + strings.Join(reading.rules(), andThen) + "."
 	case verdict.Why == Holds:
-		return held()
+		return itHolds + "."
 	case verdict.Why == Mixed:
 		return fails + "the " + reading.Result.Each.Many + " mix."
 	case verdict.Why != TooLittle:
@@ -152,7 +152,7 @@ func (reading *Reading) rounding() string {
 	return ""
 }
 
-func (reading *Reading) sayDifference(held func() string) string {
+func (reading *Reading) sayDifference(alone bool) string {
 	result, verdict := reading.Result, &reading.Verdicts[reading.Lead]
 	first, second := &reading.Groups[0], &reading.Groups[reading.Lead+1]
 	start := result.Phrase
@@ -163,10 +163,10 @@ func (reading *Reading) sayDifference(held func() string) string {
 
 	return closed(start+": "+reading.values(second, first)+result.on()) + " " +
 		result.opens(result.taken(len(second.Runs), len(first.Runs))) + stop +
-		reading.reason(verdict, held)
+		reading.reason(verdict, alone)
 }
 
-func (reading *Reading) sayMissing() string {
+func (reading *Reading) sayMissing(alone bool) string {
 	phrase := reading.Result.opens(reading.Result.Phrase)
 	there, gone := make([]*Group, 0), make([]string, 0)
 
@@ -186,7 +186,13 @@ func (reading *Reading) sayMissing() string {
 	}
 
 	said := phrase + ": no result" + reading.Result.on()
-	if len(there) != 0 {
+
+	switch {
+	case len(there) == 0:
+	case alone:
+		said = closed(phrase+": "+reading.values(there...)+reading.Result.on()) + " " +
+			reading.Result.opens(reading.Result.made(there...))
+	default:
 		said = phrase + ": " + reading.values(there...) + reading.Result.on()
 	}
 
@@ -195,17 +201,14 @@ func (reading *Reading) sayMissing() string {
 
 func (reading *Reading) sayOne() string {
 	result, group := reading.Result, &reading.Groups[0]
-	count := result.Each.counted(len(group.Runs))
-
-	if len(group.Runs) > 1 {
-		count = result.Statistic + " of " + count
-	}
 
 	return closed(result.opens(result.Phrase)+": "+reading.values(group)+result.on()) + " " +
-		closed(result.opens(count))
+		closed(result.opens(result.made(group)))
 }
 
-func (reading *Reading) sayOneRun() string {
+// SayOneRun says what the numbers are too, where they differ and no foot says it: under two things
+// a foot would say it in the order of its rows, which is not that of their names here.
+func (reading *Reading) sayOneRun(alone bool) string {
 	result, groups := reading.Result, make([]*Group, 0, len(reading.Groups))
 	for index := range reading.Groups {
 		groups = append(groups, &reading.Groups[index])
@@ -217,12 +220,17 @@ func (reading *Reading) sayOneRun() string {
 
 	said := closed(result.opens(result.Phrase) + ": " + reading.values(groups...) + result.on())
 
-	alone, each := reading.alone()
-	if each && result.Basis != "" {
+	few, each := reading.alone()
+
+	switch {
+	case each && !alone && result.Basis != "":
 		return said
+	case !each && (alone || len(groups) == twoThings):
+		said += " " + closed(result.opens(result.made(groups...)))
+	default:
 	}
 
-	return said + " " + alone + ", so nothing is claimed."
+	return said + " " + few + ", so nothing is claimed."
 }
 
 func (reading *Reading) sayOutcomes() string {
@@ -254,7 +262,7 @@ func (reading *Reading) sayPairs() string {
 		result.on() + "."
 }
 
-func (reading *Reading) sentenceWith(held func() string) (string, error) {
+func (reading *Reading) sentenceWith(alone bool) (string, error) {
 	result := reading.Result
 
 	err := result.checkSentence()
@@ -270,13 +278,13 @@ func (reading *Reading) sentenceWith(held func() string) (string, error) {
 	case result.Kind == Pairs:
 		sentence = reading.sayPairs()
 	case reading.uncompared():
-		sentence = reading.sayMissing()
+		sentence = reading.sayMissing(alone)
 	case reading.Lead == noVerdict:
 		sentence = reading.sayOne()
 	case reading.Verdicts[reading.Lead].Why == OneRun:
-		sentence = reading.sayOneRun()
+		sentence = reading.sayOneRun(alone)
 	default:
-		sentence = reading.sayDifference(held)
+		sentence = reading.sayDifference(alone)
 	}
 
 	return sentence + result.based(), nil
@@ -352,6 +360,23 @@ func (result *Result) on() string {
 	return comma + limits
 }
 
+// Made says what the levels of some things are, in the order in which they are named.
+func (result *Result) made(groups ...*Group) string {
+	counts := make([]int, 0, len(groups))
+	for _, group := range groups {
+		counts = append(counts, len(group.Runs))
+	}
+
+	switch {
+	case slices.Max(counts) == 1:
+		return result.ofEach(counts)
+	case len(counts) == 1:
+		return result.Statistic + " of " + result.Each.counted(counts[0])
+	default:
+		return result.taken(counts...)
+	}
+}
+
 // Opens starts a sentence with a capital, but for a first word that has one, or that is a unit:
 // "mW" is not "MW", and "ms" is not "Ms". A space that does not break ends a word too.
 func (result *Result) opens(text string) string {
@@ -366,28 +391,28 @@ func (result *Result) opens(text string) string {
 }
 
 // StartsInUnit says whether a text starts with the unit of the result, or with the sign of a time.
+// A unit that starts with "per" starts with a word.
 func (result *Result) startsInUnit(text string) bool {
 	rest, is := strings.CutPrefix(oneMicro(text), oneMicro(result.Unit))
 	next, _ := utf8.DecodeRuneInString(rest)
 
-	return is && !unicode.IsLetter(next) && !unicode.IsNumber(next) || signs.MatchString(text)
+	return is && !rate(result.Unit) && !unicode.IsLetter(next) && !unicode.IsNumber(next) ||
+		signs.MatchString(text)
 }
 
 // Taken says what the levels of some things are made of, in the order in which they are named.
 func (result *Result) taken(counts ...int) string {
-	taken := result.Statistic + "s of " + result.Each.counted(counts[0])
-	last := len(counts) - 1
+	parts := []string{result.Statistic + "s of " + result.Each.counted(counts[0])}
 
 	if slices.Min(counts) == slices.Max(counts) {
-		return taken + " " + memberEach
+		return parts[0] + " " + memberEach
 	}
 
-	between := make([]string, 0, last)
-	for _, count := range counts[1:last] {
-		between = append(between, comma+"of "+spelled(count))
+	for _, count := range counts[1:] {
+		parts = append(parts, "of "+spelled(count))
 	}
 
-	return taken + strings.Join(between, "") + and + "of " + spelled(counts[last])
+	return listed(parts)
 }
 
 func (noun *Noun) counted(number int) string {
@@ -419,6 +444,13 @@ func (thing *Thing) typed() string {
 // Closed gives a sentence its full stop, which its last word may have already: "Acme Inc.", "in.".
 func closed(sentence string) string {
 	return strings.TrimSuffix(sentence, ".") + "."
+}
+
+// Listed joins two parts or more, the last with "and".
+func listed(parts []string) string {
+	last := len(parts) - 1
+
+	return strings.Join(parts[:last], comma) + and + parts[last]
 }
 
 // Span says from which value to which, or the one that they all are.

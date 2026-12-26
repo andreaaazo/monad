@@ -1,0 +1,87 @@
+the simple way: 0 of 4 signed pass
+the simple way: 0 of 4 of the examples pass
+the simple way: 0 of 77 of the cases pass
+the simple way: 0 of 14 false ones pass, listed
+the simple way: 0 of 8 false ones pass, outside
+the closed list: 4 of 4 signed pass
+the closed list: 4 of 4 of the examples pass
+the closed list: 77 of 77 of the cases pass
+the closed list: 0 of 14 false ones pass, listed
+the closed list: 8 of 8 false ones pass, outside
+  monados is far from [slower|faster]
+  monados is anything but [slower|faster]
+  monados is no-longer [slower|faster]
+  monados is [slower|faster] by a factor of ten
+  monados is much [slower|faster]
+  monados is [slower|faster] in every run
+  Except with monados, a clock is set [slower|faster]
+  Without it, a clock is set [slower|faster]
+the thing apart, first: 38 of 82 not said, 4 of them signed
+  A large file is read [slower|faster]
+  After a silence, the card of `fast` answers [later|at once]
+  After a silence, the card of `saving` answers [later|at once]
+  All files are read [slower|faster]
+  Arctic sea ice [grew|shrank]
+  Arctic sea ice [grew|shrank] in March
+  Arctic sea ice [grew|shrank] in September
+  Arctic sea ice [grew|shrank] in September, as in any almanac
+  Arctic sea ice [grew|shrank] most in September
+  Beside monados, the NixOS default takes [more|less] time
+  In NixOS-like systems monados takes [more|less] time
+  It takes [more|less] time beside NixOS
+  Next to it, other than now, monados takes [more|less] time
+  NixOS-based images take [more|less] time
+  Of a file, without a cache, the speed with monados [grew|shrank]
+  On a simulated NVMe, monados writes the programs [faster|slower]
+  Since 1981, the Arctic sea ice [grew|shrank] most in September
+  Sometimes monados reads the notes of a folder [faster|slower], with a timeout
+  Than before, it takes [more|less] time
+  Than monados, NixOS takes [more|less] time
+  Than the new release, the old one takes [more|less] time
+  The Arctic sea ice is [worse|better] in September
+  The battery of monados drains [slower|faster]
+  The battery of monados runs out [later|sooner]
+  The card of `fast` answers [later|sooner]
+  The card of `fast` answers [later|sooner] than with `saving`
+  The card of `saving` answers [later|sooner]
+  The card of `saving` answers [later|sooner] than with NixOS default
+  The file takes [more|less] time with NixOS
+  The other takes [more|less] time than monados
+  The speed of monados [grew|shrank]
+  WITH MONADOS, [MORE|Less] TIME GOES BY
+  With 4 GiB, monados reads a file [faster|slower]
+  With LUKS2, a file is read [faster|slower]
+  With monados, the tail of swapped reads [grew|shrank]
+  Without AES in the processor, monados reads a file [faster|slower]
+  Without AES in the processor, monados reads a large file [faster|slower]
+  Without a network, monados reads the third file of a quarterly backup [faster|slower]
+the thing apart, after a complement: 29 of 82 not said, 2 of them signed
+  A large file is read [slower|faster]
+  After a silence, the card of `fast` answers [later|at once]
+  After a silence, the card of `saving` answers [later|at once]
+  All files are read [slower|faster]
+  Arctic sea ice [grew|shrank]
+  Arctic sea ice [grew|shrank] in March
+  Arctic sea ice [grew|shrank] in September
+  Arctic sea ice [grew|shrank] in September, as in any almanac
+  Arctic sea ice [grew|shrank] most in September
+  In NixOS-like systems monados takes [more|less] time
+  It takes [more|less] time beside NixOS
+  NixOS-based images take [more|less] time
+  Of a file, without a cache, the speed with monados [grew|shrank]
+  Since 1981, the Arctic sea ice [grew|shrank] most in September
+  Sometimes monados reads the notes of a folder [faster|slower], with a timeout
+  Than before, it takes [more|less] time
+  The Arctic sea ice is [worse|better] in September
+  The battery of monados drains [slower|faster]
+  The battery of monados runs out [later|sooner]
+  The card of `fast` answers [later|sooner]
+  The card of `fast` answers [later|sooner] than with `saving`
+  The card of `saving` answers [later|sooner]
+  The card of `saving` answers [later|sooner] than with NixOS default
+  The file takes [more|less] time with NixOS
+  The other takes [more|less] time than monados
+  The speed of monados [grew|shrank]
+  WITH MONADOS, [MORE|Less] TIME GOES BY
+  With LUKS2, a file is read [faster|slower]
+  With monados, the tail of swapped reads [grew|shrank]

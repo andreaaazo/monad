@@ -457,6 +457,19 @@ JSON Schema, draft-07, and the description of each member says what to write the
   title has a rule of its own, below.
 - A condition, the phrase, the basis and `words` take no word that counts either: half, all,
   every, most. Write "on 8 of 8 cores", not "on all cores".
+- `phrase` and the three phrases of `words` take none of the words that deny, multiply or give an
+  amount in a title that holds, which its rule below lists: "less time is not needed" says nothing
+  of the runs. What was not there is said with "without": "in the time to start without a network".
+  Write a time in the singular, as "response time", since "times" multiplies, and another word for
+  one that only ends in fold, as "scaffold". Nor do they name a thing, by its name, its `short` or
+  its `said`: the reading says the names, and "less time with make" would be printed where make
+  took more. Where a thing is called by a common noun of the phrase, as "read", or by an article,
+  as "A", write another word there, or give the thing another name. What failed stands before its
+  noun, as in "failed builds", since "fails to" denies. One space stands between two words, and no
+  full stop at the end, since the sentence goes on. No list sees "less time saved", which says the
+  contrary: read each phrase with both its words. In `words` read `verb` and `ways` with them too,
+  and with the unit: "there are faster to copy a disk" passes, and so does "No run is as short" of
+  MiB.
 - A word counts whole: `faster-whisper` is a name.
 - The unit says what a higher value is. It is a time when it is one of these signs: ns, us, µs,
   ms, s, min, h, d. Or one of these words, alone or in the plural: nanosecond, microsecond,
@@ -467,27 +480,49 @@ JSON Schema, draft-07, and the description of each member says what to write the
   wait, delay, latency, duration, seconds, minutes, hours. And these only of a rate: speed, rate,
   throughput, bandwidth, pace. The place of a value is no way out: of MiB, write "after a day", not
   "after 24 hours" or "over time".
-- `title`, where the kind has one, may be left out, and so may each of its two. `unclear` is printed
-  wherever no difference holds, also for want of a result or of runs, so write words that are true
-  there too: "The two take the same time" is false of one that crashed. Three results have it alone,
-  since they compare nothing: `things` with one thing, an outcome, and a trend with no `claims`.
-  `holds` compares once, with two words in brackets, as `[faster|slower]`: the one of a higher value
-  stands first, and the data chooses. In a trend they say how the last values of the first series
-  claimed stand to its first ones: claim first the series that the title names, name no mark between
-  the two ends, and say "most" only where `most` is true, not even in a name. `unclear` speaks of
-  that series alone too, since another of those claimed may hold. Outside the brackets `holds` takes
-  none of the words that compare, but than. Neither title says one of these: best, highest, lowest,
-  worst.
-  Where it compares things, before the two words name only the thing that is compared with the
-  first, and of two such things the one whose difference the page claims; after them name only the
-  first, and only where the other stands before them. A title may name none. One that names a thing
-  elsewhere is refused where it is asked for. Read the title with each of the two words: "monados
-  saves [more|less] time" says the contrary of the runs. And let them part no name: of "disko
-  default" and "disko default with LUKS2", the title "disko default is [slower|faster] with LUKS2"
-  can be read of either, and no check sees it. Outside the brackets write no word that denies or
-  multiplies what they say, as not, never, without, hardly or ten times: "monados is not
-  [slower|faster]" is printed "monados is not faster" of the faster one, and no check sees that
-  either. The two words are:
+- `title`, where the kind has one, may be left out, and so may each of its two. `unclear` is
+  printed wherever no difference holds, also for want of a result or of runs, so write words that
+  are true there too: "The two take the same time" is false of one that crashed. Three results have
+  it alone, since they compare nothing: `things` with one thing, an outcome, and a trend with no
+  `claims`. `holds` compares once, with two words in brackets, as `[faster|slower]`: the one of a
+  higher value stands first, and the data chooses. In a trend they say how the last values of the
+  first series claimed stand to its first ones: claim first the series that the title names, name
+  no mark between the two ends, and say "most" only where `most` is true, not even in a name.
+  `unclear` speaks of that series alone too, since another of those claimed may hold. Outside the
+  brackets `holds` takes none of the words that compare, but than. Neither title says one of these:
+  best, highest, lowest, worst. Where it compares things, before the two words name only the thing
+  that is compared with the first, and of two such things the one whose difference the page claims;
+  after them name only the first, and only where the other stands before them. A title may name
+  none. One that names a thing elsewhere is refused where it is asked for. So is one that compares
+  with a thing before them, by one of these: compared with, compared to, unlike, versus, vs. Of a
+  faster cargo, "Compared with cargo, the image is built [slower|faster]" would be printed of the
+  other: write "cargo builds the image [slower|faster] compared with make". Read the title with
+  each of the two words: "monados saves [more|less] time" says the contrary of the runs. And let
+  them part no name: of "disko default" and "disko default with LUKS2", the title "disko default is
+  [slower|faster] with LUKS2" can be read of either, and no check sees it. Outside the brackets
+  `holds` takes no word that denies or multiplies what the data says: no, not, never, nor, none,
+  neither, nobody, nothing, nowhere, cannot, hardly, barely, scarcely, rarely, seldom, almost,
+  nearly, times, thrice, fail to, fails to, failed to, stop being, stops being, stopped being,
+  instead of, half, rather than. Nor a word that ends in n't, in fold, or in -times or a part past
+  a hyphen, as "tenfold", "ten-times" and "two-thirds". "monados is not [slower|faster]" would be
+  printed "monados is not faster" of the faster one. Nor an amount in words, which the runs may
+  deny: the words of a share, below, and these: a third, one third, a quarter, one quarter, a
+  fifth, one fifth, a tenth, one tenth, thirds, quarters, fifths, tenths, order of magnitude,
+  orders of magnitude. An honest word of them is said as in a phrase: "response time", and another
+  word for "scaffold". "Without" may say what was not there, as in "Without a network, monados
+  reads a large file [faster|slower]", where "With no network" is refused: close it with a comma
+  before the two words, or write it after them, and never of a thing that the result measures,
+  since what is done without one is done by the other. A comma before "or" and before "and" closes
+  nothing: "Without a network, or cargo," is refused too. A thing whose name holds such a word, as
+  "disko without LUKS2", has another in its `said` or its `short`, and the title says that one. The
+  lists are English, and closed, and a word counts whole: "monados is far from [slower|faster]"
+  passes, and so do "no-longer", as "no-cache" does, an amount in other words, as "by a factor of
+  ten", "much [slower|faster]", which says too much of a small difference, and "[slower|faster] in
+  every run", which one run can deny. So does a thing named after another word that turns the title
+  round, as in "Before cargo, the image was built [slower|faster]" or after "Next to", and one
+  inside a list, as in "Without a cache, cargo, or a network", or at its end, as in "Without a
+  network, a cache, or cargo". So read each title again, with its numbers in front of you, before
+  you publish it. The two words are:
 
   | The unit | The two words |
   | --- | --- |
@@ -497,19 +532,26 @@ JSON Schema, draft-07, and the description of each member says what to write the
 
   Where `better` is `more`, they may also be better and worse; where it is `less`, worse and
   better.
-- `words`, where the kind has it, holds the phrases of a slide, a sheet and a cover. The data puts
-  its word in place of `{word}`, once in each, and the unit in place of `{unit}`, which only
-  `difference` may have, after its `{word}`. Without it, each of the three phrases says the unit,
-  in its own letters; of a unit that starts with per, `whole` alone does. The words that the data
-  chooses from are less and more or fewer and more, with low and high or, unless the unit is a
-  rate, short and long. Of a rate they may also be slower and faster, with slow and fast. Of a
-  share, `difference` has its `{unit}`, and none of the three has a % or one of these: percent,
-  per cent, percents, percentage, pct, ％. `when` may be left out, and is written as a condition
-  is.
+- `words`, where the kind has it, holds the phrases of a slide, a sheet and a cover. Each starts
+  with `{word}` and a space, since what stands before it could turn it round: the data puts its
+  word there. It puts the unit in place of `{unit}`, which only `difference` may have, once, with a
+  space on each side or at the end. Without it, each of the three phrases says the unit, in its own
+  letters; of a unit that starts with per, `whole` alone does. A unit that is also a common word,
+  as "in" for inches, needs its `{unit}`, since the word is taken for it. With `{unit}`, leave the
+  unit out of `whole`: a slide would say it twice. The three compare two things, each with two runs
+  at least. A cover has no room for two numbers of runs: where they differ, the result needs a
+  condition, or a `when`. The words that the data chooses from are less and more or fewer and more,
+  with low and high or, unless the unit is a rate, short and long. Of a rate they may also be
+  slower and faster, with slow and fast. Of a share, `difference` has its `{unit}`, and none of the
+  three has a % or one of these: percent, per cent, percents, percentage, pct, ％. `when` may be
+  left out, and is written as a condition is.
 - A bracket or a brace marks what the data fills. `holds` and the three phrases of `words` have
   their own alone; `unclear`, `phrase`, a condition, `when` and the basis have none.
 - `phrase` says what was measured, as it follows the claim: "in the load" after "−25%". No sentence
   is written without it.
+- `basis` says what a run is made of, where it is not one alone: "the median of 5 builds in a row".
+  A page, a slide and a sheet say it, "Each build is the median of 5 builds in a row."; a cover
+  leaves it to the page that it leads to.
 - End the basis, a reason in `missing` and the `long` of a condition or of `when` with no full
   stop: the sentence that they end has its own.
 - Type no figure that the result does not hold: in `phrase` and in the three phrases of `words`,
@@ -518,6 +560,9 @@ JSON Schema, draft-07, and the description of each member says what to write the
 - Give every run, in the order they were measured, and in a trend in the order of its marks. Where the kind is `things`, one that has none
   says why in `missing`. A series has one value at least.
 - A share has the unit `%`. What it is a share of stands in `measure`.
+- A number of times is no unit: times, x, ×. Nor is a word that ends in fold, or past a hyphen in
+  times: of what grew from 3 times to 6 a slide would say "3 times more", and it doubled. Write the
+  size in its unit, as MiB, or as a share, in %. A product takes a hyphen, as GB-seconds.
 - Leave `digits` out: the decimals of the levels are computed, as many as their differences need. It
   sets them, from 0 to 4, and is refused where they hide what was measured: a value written as 0, a
   difference that who subtracts the two levels does not find, one on the other side of what the
@@ -526,15 +571,16 @@ JSON Schema, draft-07, and the description of each member says what to write the
   measured: 1.45% and 1.60% are not 1% and 2%, unless you write so. Two such means can be as far
   apart as the rule asks in no decimals: 66.67 and 73.33 are a tenth apart, and give 9.99% as they
   are written. They are taken, and the sentence says "10% or more before rounding".
-- The schema does not see that two things have the same name, that the two of a pair do not have
-  as many runs, that a series has more or fewer values than there are marks, that a claim names a
-  series that is not there or asks its ends more values than it has, that another series changes
-  as much as the one said to change most, that the runs of an outcome do not fall in two groups,
-  that `digits` hide what was measured, that a phrase or a title holds a figure that nobody
-  measured, that a phrase leaves its unit out, that a number has more than 40 characters, that a
-  title names the wrong thing or turns its two words round, nor that a condition is false. Nor does
-  it see two rare spellings: a unit that starts with a figure of another script, and a word that
-  compares written with the long s of old print, ſ.
+- The schema does not see that two things have the same name, that the two of a pair do not have as
+  many runs, that a series has more or fewer values than there are marks, that a claim names a
+  series that is not there or asks its ends more values than it has, that another series changes as
+  much as the one said to change most, that the runs of an outcome do not fall in two groups, that
+  `digits` hide what was measured, that a phrase or a title holds a figure that nobody measured,
+  that a phrase leaves its unit out or names a thing, that a number has more than 40 characters,
+  that a title says what is done without a thing of the result, that it names the wrong thing or
+  that its verb turns its two words round, nor that a condition is false. Nor does it see two rare
+  spellings: a unit that starts with a figure of another script, and a word that compares written
+  with the long s of old print, ſ.
 - That the marks of a trend stand in order is checked by nobody: read them.
 - Its patterns are read by whole characters of Unicode. In JavaScript that is the flag `u`, which
   the JSON service of VS Code and Ajv 8 set by themselves. Ajv 6 does not, and refuses the schema.

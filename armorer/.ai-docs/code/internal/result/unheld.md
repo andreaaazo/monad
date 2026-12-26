@@ -26,8 +26,11 @@ review ran the last two again on the lines of both, whole, with the faults that 
 (`.ai-docs/reports/reviews/2026-12-25-result-verdict/source/faults.py`). Those of the title, of the
 foot and of the image came with their piece
 (`.ai-docs/reports/reviews/2026-12-26-implementation-result-piece/source/faults.py`), and again with
-its fixes, each undone too, in the same script of `2026-12-26-implementation-result-piece-2`. These pass
-every test:
+its fixes, each undone too, in the same script of `2026-12-26-implementation-result-piece-2`; those
+of the canvases, of the closed list and of the sentence alone in that of
+`2026-12-26-implementation-result-canvas`, and again with their fixes in that of
+`2026-12-26-implementation-result-canvas-2`.
+These pass every test:
 
 - **The words of a refusal and of its name.** `TestRefusalSaysWhatWhereAndWhatToWrite` holds that
   a line gives the four parts, and the review reads them. The limits of a number come from the
@@ -41,7 +44,8 @@ every test:
 - **The advice for the name of a member:** one with a space at its end is told to write words on
   one line, as a text is, where "leave it out" is meant.
 - **What cannot happen:** a number of JSON that `big.Rat` does not read; an outcome of no thing, or
-  of two, since `thing` is asked for and is one.
+  of two, since `thing` is asked for and is one; a page whose sentence or foot is refused, of a result
+  that `Judge()` took.
 - **That `kind` is asked for:** without it there is no kind to ask for anything.
 - **The order of the checks,** but for a member absent before one unknown: no other case has two
   faults.
@@ -54,11 +58,18 @@ every test:
   nobody reads, and those of one that the levels give neither whole nor with a decimal, which is
   refused or asks for more either way; the verdicts of a kind that has none; a kind that `Read` has
   refused already.
-- **The names of the two media,** "image" and "page", that `Pieces()` takes: who draws one passes
-  them, from piece 9 on.
 - **What changes nothing:** a claimed name compared in any case, since the names of the series are
-  told apart in any case already; a letter more among those that join a word or mark an exponent, the
-  space that both names of a pair get, the room that a list is given before it is filled, what
+  told apart in any case already; a letter more among those that join a word or mark an exponent,
+  the space that both names of a pair get, the room that a list is given before it is filled, what
   stands in place of a pair, of `{word}` or of an apostrophe as long as it joins or parts as they
   do, the step of the search of a unit, but for one that starts with a sign, what is written over a
-  name already found in a title, and the empty `default` that the linter asks of a `switch`.
+  name already found in a title, which of two equal levels or numbers of runs a slide writes, a
+  list read to its first two where it never has more, as the labels of a sheet, and the empty
+  `default` that the linter asks of a `switch`.
+- **The letters past ASCII beside "without", "or" and "and"** in what a title does without or compares
+  with (`upTo`), and before the "fold" that ends a unit: `text_test.go` holds them for each word of a
+  list, and not there.
+- **"Per cent" in a phrase of shares,** which `checkShares()` looks for: the list of the words that deny
+  has it, and is read first.
+- **Which form a refused piece is told against** where two are as close, and how the last word of a
+  row parts from the first of the next in what `Check()` says is left out.

@@ -4,7 +4,7 @@
 
 // Package result reads a result that follows its contract, refuses by name each part that leaves
 // it, judges its differences by the rule of its study, and writes the title, the sentence and the
-// foot of a page, and the words of an image.
+// foot of a page, and the words of an image, a slide, a sheet and a cover.
 //
 //nolint:maintidx // The members of each kind stay in one table.
 package result

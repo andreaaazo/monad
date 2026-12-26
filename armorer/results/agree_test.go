@@ -295,9 +295,9 @@ func FuzzSchemaAndReaderAgree(f *testing.F) {
 	})
 	f.Cleanup(func() {
 		tally.check(f, added, "refused by the schema", "a name that nobody can tell",
-			"a phrase with no unit", "a pair with a run too many", "a series with a value too few",
-			"a claim of values that are not there",
-			"answers", "outcomes", "pairs", "things", "trend")
+			"a phrase with no unit", "a phrase that names a thing", "a pair with a run too many",
+			"a series with a value too few", "a claim of values that are not there", "answers",
+			"outcomes", "pairs", "things", "trend")
 	})
 }
 
@@ -370,8 +370,8 @@ func brokenValues() map[string]any {
 		"no list": make([]any, 0), "one": []any{"zz"}, "five of them": []any{1, 1, 1, 1, 1},
 		"object": members{}, "member": members{"zz": "zz"},
 		"compared": "Twice the zz", "counted": "in every zz", "quoted": "z`z",
-		"edge": " it is {word} {unit}", "end": "it is {word} ", "title": " [grew|shrank]",
-		"fits": "it is {word}", "fits the unit": "it is {word} {unit}",
+		"edge": " {word} {unit} of it", "end": "{word} of it ", "title": " [grew|shrank]",
+		"fits": "{word} of it", "fits the unit": "{word} {unit} of it",
 		"fits a title": "[grew|shrank]",
 		"huge":         number("1e15"), "under huge": number("999999999999999"),
 		"tiny": number("9.9e-13"), "over tiny": number("1e-12"),

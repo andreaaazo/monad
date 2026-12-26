@@ -32,7 +32,7 @@
 {"name": "runs, and a reason why there are none", "of": "read", "at": "/things/1/missing", "want": "count", "to": "it stopped", "field": "/things/1"}
 {"name": "an empty list of runs", "of": "read", "at": "/things/1/runs", "want": "count", "to": []}
 {"name": "an empty list of things", "of": "read", "at": "/things", "want": "count", "to": []}
-{"name": "four things", "of": "read", "at": "/things", "want": "count", "to": [{"name": "a", "runs": [1]}, {"name": "b", "runs": [1]}, {"name": "c", "runs": [1]}, {"name": "d", "runs": [1]}], "says": "write 1 at least, 3 at most"}
+{"name": "four things", "of": "read", "at": "/things", "want": "count", "to": [{"name": "aa", "runs": [1]}, {"name": "bb", "runs": [1]}, {"name": "cc", "runs": [1]}, {"name": "dd", "runs": [1]}], "says": "write 1 at least, 3 at most"}
 {"name": "one name twice", "of": "read", "at": "/things/1/name", "want": "names", "to": "Disko default", "alone": true}
 {"name": "one short name twice", "of": "read", "at": "/things/1/short", "want": "names", "to": "Disko", "alone": true}
 {"name": "one name twice in a sentence", "of": "read", "at": "/things/1/said", "want": "names", "to": "The disko default", "alone": true}
@@ -82,9 +82,9 @@
 {"name": "a comparison in a phrase in per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} to read a file than ever, a winner"}
 {"name": "a comparison in a phrase of a slide", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read a large file, and Better"}
 {"name": "a figure in the phrase", "of": "read", "at": "/phrase", "want": "typed", "to": "in the speed to read 9 files", "alone": true}
-{"name": "a figure in a phrase of the unit", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit}, by 90%, to read a file", "alone": true}
-{"name": "a figure in a phrase of per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word}, by 90%, to read a file", "alone": true}
-{"name": "a figure in a phrase of a slide", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word}, by 90%, to read a large file", "alone": true}
+{"name": "a figure in a phrase of the unit", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit} to read a file, by 90%", "alone": true}
+{"name": "a figure in a phrase of per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} to read a file, by 90%", "alone": true}
+{"name": "a figure in a phrase of a slide", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read a large file, by 90%", "alone": true}
 {"name": "a backquote in a name", "of": "read", "at": "/things/1/name", "want": "typed", "to": "mon`ados"}
 {"name": "a backquote in what a sentence says", "of": "read", "at": "/things/1/said", "want": "typed", "to": "mon`ados"}
 {"name": "a backquote in a short name", "of": "read", "at": "/things/1/short", "want": "typed", "to": "mon`ados"}
@@ -288,7 +288,7 @@
 {"name": "digits a hair over a whole number", "of": "read", "at": "/digits", "want": "number", "to": 2.00000000000000000001, "alone": true, "says": "write a whole number from 0 to 4"}
 {"name": "a bracket that opens between the word and its unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} [{unit} to read a file"}
 {"name": "a bracket that closes between the word and its unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word}] {unit} to read a file"}
-{"name": "a unit joined to the place of the word", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word}s to set a clock", "alone": true, "says": "write {unit} after {word} in difference, or", "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
+{"name": "a unit joined to the place of the word", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word}s to set a clock", "says": "start it with {word}, once", "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
 {"name": "a kind that is not there", "of": "login", "at": "/kind", "want": "kind", "to": "answer", "says": "answers outcomes pairs things trend"}
 {"name": "no thing", "of": "moves", "at": "/thing", "want": "absent"}
 {"name": "a member of another kind", "of": "login", "at": "/unit", "want": "member", "to": "ms"}
@@ -479,3 +479,103 @@
 {"name": "a basis that ends with a full stop", "of": "memory", "at": "/basis", "want": "stop", "to": "the median of 3 moves.", "says": "leave out the full stop"}
 {"name": "a reason that ends with a full stop", "of": "memory", "at": "/things/0/missing", "want": "stop", "to": "it stopped.", "says": "leave out the full stop"}
 {"name": "what the phrases leave out, with a full stop", "of": "memory", "at": "/words/when/long", "want": "stop", "to": "with 4 GiB of memory.", "says": "leave out the full stop"}
+{"name": "a title that denies its own words", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados is not [slower|faster]", "says": "leave it out, and write what was measured and the two words alone: the data says which way and how much"}
+{"name": "a title of a file read without the thing that it is of", "of": "clock", "at": "/title/holds", "want": "typed", "to": "Without monados a file is read [slower|faster]", "says": "say it by its name of the thing that the difference is of"}
+{"name": "a title that multiplies its own words", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados is ten times [slower|faster]", "says": "the data says which way and how much"}
+{"name": "a title that says hardly", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados takes hardly [more|less] time than NixOS default", "says": "the data says which way and how much"}
+{"name": "a title without the thing that it is of, closed by a comma", "of": "clock", "at": "/title/holds", "want": "typed", "to": "Without monados, a file is read [slower|faster]", "alone": true, "says": "say it by its name of the thing that the difference is of"}
+{"name": "a title without the first thing, after its words", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados is [slower|faster] WITHOUT the NixOS  default", "alone": true, "says": "say it by its name of the thing that the difference is of"}
+{"name": "a title without a thing, by its short name, past another complement", "of": "clock", "at": "/title/holds", "want": "typed", "to": "With LUKS2, without NixOS, monados is [slower|faster]", "alone": true}
+{"name": "a title without a thing, after two that are none", "of": "clock", "at": "/title/holds", "want": "typed", "to": "Without AES, without a cache, without NixOS, monados is [slower|faster]", "alone": true}
+{"name": "a title without a thing, between round brackets", "of": "clock", "at": "/title/holds", "want": "typed", "to": "On one disk (without NixOS), monados is [slower|faster]", "alone": true}
+{"name": "a title that denies with an apostrophe", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados isn't [slower|faster]"}
+{"name": "a title that denies with the apostrophe of print, after its words", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados is [slower|faster], and it wasn’t"}
+{"name": "a title of a word that ends in fold", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados is ten-fold [slower|faster]"}
+{"name": "a title that multiplies its own words, past a hyphen that never breaks", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados is ten‑fold [slower|faster]"}
+{"name": "a title that multiplies its own words, joined by a hyphen", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados is ten-times [slower|faster]"}
+{"name": "a title that multiplies its own words, joined by a hyphen that never breaks", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados is TEN‑TIMES [slower|faster]"}
+{"name": "a title that denies with an acute accent", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados isn´t [slower|faster]"}
+{"name": "a title that denies with the letter of an apostrophe", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados isnʼt [slower|faster]"}
+{"name": "a title that denies with the opening quote", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados isn‘t [slower|faster]"}
+{"name": "a title that denies with a backquote", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados isn`t [slower|faster]"}
+{"name": "a title that denies with a prime", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados isn′t [slower|faster]"}
+{"name": "a title that denies with a wide apostrophe", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados isn＇t [slower|faster]"}
+{"name": "a title of a part in words", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados takes a third [more|less] time than NixOS default"}
+{"name": "a title of a part in words, joined by a hyphen", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados takes two-thirds [more|less] time"}
+{"name": "a title of a share in words", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados takes ten percent [more|less] time"}
+{"name": "a title that denies with no", "of": "clock", "at": "/title/holds", "want": "typed", "to": "With no network, monados is [slower|faster]", "says": "What was not there is said with without, as \"Without a network, \""}
+{"name": "a phrase that denies the word of the data after it", "of": "clock", "at": "/words/percent", "want": "typed", "to": "{word} time is not needed", "says": "say what was measured, with no word that denies or multiplies"}
+{"name": "a phrase that multiplies the word of the data after it", "of": "clock", "at": "/words/whole", "want": "typed", "to": "{word} time, by ten times", "says": "with no word that denies or multiplies"}
+{"name": "a phrase of a page that denies", "of": "clock", "at": "/phrase", "want": "typed", "to": "not in the time to set a clock", "says": "with no word that denies or multiplies"}
+{"name": "a thing whose name holds without, in its title", "of": "clock", "at": "/title/holds", "want": "typed", "to": "disko without LUKS2 takes [more|less] time", "with": {"/things/1/name": "disko without LUKS2"}, "says": "name the thing by its said or its short"}
+{"name": "a thing whose name holds no, in its title", "of": "clock", "at": "/title/holds", "want": "typed", "to": "no swap takes [more|less] time", "with": {"/things/1/name": "no swap"}, "says": "name the thing by its said or its short"}
+{"name": "the first thing, whose name holds no, in the title", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados takes [more|less] time than no swap", "with": {"/things/0": {"name": "no swap", "runs": [38, 38, 38]}}, "says": "name the thing by its said or its short"}
+{"name": "the third thing, whose name holds no, in the title", "of": "clock", "at": "/title/holds", "want": "typed", "to": "no swap takes [more|less] time", "with": {"/things": [{"name": "one", "runs": [38, 38, 38]}, {"name": "two", "runs": [34, 34, 34]}, {"name": "no swap", "runs": [30, 30, 30]}]}, "says": "name the thing by its said or its short"}
+{"name": "a thing whose said holds no, in its title", "of": "clock", "at": "/title/holds", "want": "typed", "to": "the disk with no swap takes [more|less] time", "with": {"/things/1/name": "diskless", "/things/1/said": "the disk with no swap"}, "says": "name the thing by its said or its short"}
+{"name": "a thing whose short holds no, in its title", "of": "clock", "at": "/title/holds", "want": "typed", "to": "no swap takes [more|less] time", "with": {"/things/1/name": "swapless", "/things/1/short": "no swap"}, "says": "name the thing by its said or its short"}
+{"name": "a title of one part in words, joined by a hyphen", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados takes one-third [more|less] time"}
+{"name": "a title of quarters in words, joined by a hyphen", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados takes three-quarters [more|less] time"}
+{"name": "a title of fifths in words, joined by a hyphen", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados takes two-fifths [more|less] time"}
+{"name": "a title of tenths in words, joined by a hyphen", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados takes three-tenths [more|less] time"}
+{"name": "a title of without, up to the two words with no space", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados goes on without[more|less] time"}
+{"name": "a title that fails to be so", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados fails to be [slower|faster]"}
+{"name": "a title that stops being so, with a space that does not break", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados stops being [slower|faster]"}
+{"name": "a title of a trend that denies its own words", "of": "ice", "at": "/title/holds", "want": "typed", "to": "Arctic sea ice never [grew|shrank] in September"}
+{"name": "a word that turns the phrase round, on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "far from {word} to read a large file", "says": "start it with {word}, once"}
+{"name": "a word before the word of the data, in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "to read, {word} time", "says": "start it with {word}, once"}
+{"name": "a word before the word of the data, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "to read, {word} {unit}", "says": "start it with {word}, once"}
+{"name": "the unit joined to the word", "of": "read", "at": "/words/difference", "want": "place", "to": "{word}{unit} to read a file", "says": "start it with {word}, once"}
+{"name": "a unit joined to a word before it", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} of{unit} to read a file"}
+{"name": "a unit joined to a word after it", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} {unit}s to read a file"}
+{"name": "the word with nothing after it, in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "{word}"}
+{"name": "the word with nothing after it, on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "{word}"}
+{"name": "the word with nothing after it, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word}"}
+{"name": "a title without what is no thing of it, that no comma closes", "of": "clock", "at": "/title/holds", "want": "typed", "to": "A clock without its battery is set [slower|faster]", "says": "close it with a comma before the two words"}
+{"name": "a phrase that gives the difference to a thing", "of": "clock", "at": "/words/whole", "want": "typed", "to": "{word} time with monados", "says": "say what was measured without \"monados\", the name of a thing, or give the thing another name: the reading says the names", "alone": true}
+{"name": "a phrase without a thing, by its short name, in other capitals", "of": "clock", "at": "/words/difference", "want": "typed", "to": "{word} {unit} to set a clock without nixos", "alone": true}
+{"name": "a phrase of what a thing takes, as a sentence says it, with a space that does not break", "of": "clock", "at": "/words/percent", "want": "typed", "to": "{word} time that the NixOS default takes", "alone": true}
+{"name": "a phrase of a page that gives the difference to a thing", "of": "clock", "at": "/phrase", "want": "typed", "to": "in the time that monados's clock takes", "alone": true}
+{"name": "a phrase of what a thing takes, by words of a sentence that hold no name", "of": "clock", "at": "/phrase", "want": "typed", "to": "in the time that the stock system takes", "alone": true, "with": {"/things/0/said": "the stock system"}, "says": "say what was measured without \"the stock system\""}
+{"name": "a phrase with the common noun that a thing is called by", "of": "clock", "at": "/words/difference", "want": "typed", "to": "{word} {unit} to set a clock", "alone": true, "with": {"/things/1/short": "Clock"}, "says": "say what was measured without \"Clock\""}
+{"name": "a phrase of an outcome that names its thing", "of": "moves", "at": "/phrase", "want": "typed", "to": "while `fast` moves to another access point", "alone": true}
+{"name": "a phrase of a trend that names a series", "of": "ice", "at": "/phrase", "want": "typed", "to": "in the extent of the ice in September", "alone": true}
+{"name": "a phrase of pairs that names the second", "of": "pairs", "at": "/phrase", "want": "typed", "to": "while moving with fast", "alone": true}
+{"name": "a phrase that denies with no, and has a way out", "of": "clock", "at": "/phrase", "want": "typed", "to": "in the time to start with no network", "says": "What was not there is said with without, as \"without a network\""}
+{"name": "a phrase with a time in the plural", "of": "clock", "at": "/phrase", "want": "typed", "to": "in the response times of the clock", "says": "A time is said in the singular, as \"response time\""}
+{"name": "a phrase with a word that only ends in fold", "of": "clock", "at": "/words/whole", "want": "typed", "to": "{word} time to scaffold a clock", "says": "A word that only ends in fold, as scaffold, needs another in its place"}
+{"name": "a title with a time in the plural", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados has [longer|shorter] response times", "says": "A time is said in the singular, as \"response time\""}
+{"name": "a title with a word that only ends in fold", "of": "clock", "at": "/title/holds", "want": "typed", "to": "The Scaffold of monados is built [slower|faster]", "says": "A word that only ends in fold, as scaffold, needs another in its place"}
+{"name": "a phrase with a full stop", "of": "clock", "at": "/phrase", "want": "stop", "to": "in the time to set the clock.", "says": "leave out the full stop at its end: its sentence goes on"}
+{"name": "a phrase of a cover with a full stop, in the unit", "of": "clock", "at": "/words/difference", "want": "stop", "to": "{word} {unit} to set a clock."}
+{"name": "a phrase of a cover with a full stop, in per cent", "of": "clock", "at": "/words/percent", "want": "stop", "to": "{word} time to set a clock."}
+{"name": "a phrase of a slide with a full stop", "of": "clock", "at": "/words/whole", "want": "stop", "to": "{word} time to set the clock right."}
+{"name": "a phrase with two spaces", "of": "clock", "at": "/phrase", "want": "empty", "to": "in the time  to set the clock", "says": "write one space between two words"}
+{"name": "a phrase of a cover with two spaces, in the unit", "of": "clock", "at": "/words/difference", "want": "empty", "to": "{word}  {unit} to set a clock"}
+{"name": "a phrase of a cover with two spaces, in per cent", "of": "clock", "at": "/words/percent", "want": "empty", "to": "{word}  time to set a clock"}
+{"name": "a phrase of a slide with two spaces, of two sorts", "of": "clock", "at": "/words/whole", "want": "empty", "to": "{word} time  to set the clock right"}
+{"name": "a unit that is a number of times", "of": "read", "at": "/unit", "want": "choice", "to": "times", "says": "write the size in its unit, as MiB, as a share, in %, or a product with a hyphen, as GB-seconds: from 3 times to 6 is not \"3 times more\""}
+{"name": "a unit that is a number of times something, in capitals", "of": "read", "at": "/unit", "want": "choice", "to": "TIMES the source"}
+{"name": "a unit that is an x", "of": "read", "at": "/unit", "want": "choice", "to": "x"}
+{"name": "a unit that is a sign of times", "of": "pairs", "at": "/unit", "want": "choice", "to": "×"}
+{"name": "a unit that ends in fold", "of": "moves", "at": "/unit", "want": "choice", "to": "tenfold"}
+{"name": "a unit of a trend that is a number of times", "of": "ice", "at": "/unit", "want": "choice", "to": "times"}
+{"name": "a title that denies with fail to", "of": "clock", "at": "/title/holds", "want": "typed", "to": "Clocks of monados fail to start [slower|faster]"}
+{"name": "a title that denies with failed to, and more spaces", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados failed  to start [slower|faster]"}
+{"name": "a title that denies with fails to, and more spaces", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados fails  to start [slower|faster]"}
+{"name": "a title that denies with stop being", "of": "clock", "at": "/title/holds", "want": "typed", "to": "Clocks of monados stop being [slower|faster]"}
+{"name": "a title that denies with stops being, and more spaces", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados stops  being [slower|faster]"}
+{"name": "a title that denies with stopped being", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados stopped being [slower|faster]"}
+{"name": "a title that says instead of, and more spaces", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados, instead  of a clock, is [slower|faster]"}
+{"name": "a title that gives an amount in words, and more spaces", "of": "clock", "at": "/title/holds", "want": "typed", "to": "monados is a  third [slower|faster]"}
+{"name": "a title without a thing, past a comma and or", "of": "clock", "at": "/title/holds", "want": "typed", "to": "Without a network, or monados, a clock is set [slower|faster]", "says": "say it by its name of the thing that the difference is of", "alone": true}
+{"name": "a title without a thing, past two commas and AND", "of": "clock", "at": "/title/holds", "want": "typed", "to": "Without a network, or a cache, AND the NixOS default, monados is [slower|faster]", "alone": true}
+{"name": "a title without what is no thing of it, that a comma and or do not close", "of": "clock", "at": "/title/holds", "want": "typed", "to": "A clock without a battery, or a network is set [slower|faster]", "says": "close it with a comma before the two words"}
+{"name": "a title of two things whose names hold without and with", "of": "clock", "at": "/title/holds", "want": "typed", "to": "disko with LUKS2 is [slower|faster] than disko without LUKS2", "says": "name the thing by its said or its short", "alone": true, "with": {"/things": [{"name": "disko without LUKS2", "short": "plain", "runs": [1, 2]}, {"name": "disko with LUKS2", "short": "LUKS2", "runs": [3, 4]}]}}
+{"name": "a title with no, that names no thing whose name holds it", "of": "clock", "at": "/title/holds", "want": "typed", "to": "With no network, monados is [slower|faster]", "says": "What was not there is said with without", "with": {"/things/0/name": "a clock with no battery"}}
+{"name": "a phrase with an article that a thing is called by", "of": "clock", "at": "/words/difference", "want": "typed", "to": "{word} {unit} to set a clock", "alone": true, "with": {"/things/1/short": "A"}, "says": "or give the thing another name"}
+{"name": "a phrase of what fails to end", "of": "clock", "at": "/phrase", "want": "typed", "to": "in the time of the starts that fail to end", "says": "What failed is said before its noun, as \"failed builds\""}
+{"name": "a phrase of what stops being there", "of": "clock", "at": "/phrase", "want": "typed", "to": "in the time that a clock stops being right", "says": "no amount. What failed is said before its noun"}
+{"name": "a phrase that hardly says it, with no way out but its words", "of": "clock", "at": "/phrase", "want": "typed", "to": "in the time that hardly passes", "says": "with no word that denies or multiplies, and no amount"}
+{"name": "a unit that ends in times, past a hyphen", "of": "read", "at": "/unit", "want": "choice", "to": "ten-times"}
+{"name": "a unit that is a product with a sign", "of": "read", "at": "/unit", "want": "choice", "to": "GB × s", "says": "a product with a hyphen, as GB-seconds"}
+{"name": "a title without a network, and with its own thing", "of": "clock", "at": "/title/holds", "want": "typed", "to": "Without a network, and with monados, a clock is set [slower|faster]", "says": "What else was not there may stand after the two words, with no thing beside it", "alone": true}

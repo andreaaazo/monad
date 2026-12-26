@@ -46,17 +46,20 @@ func (result *Result) ofEach(counts []int) string {
 }
 
 // Count says how many runs an outcome has, or each thing. Where they differ the sentence says it of
-// the two that it judges, so the foot says it of three, and where nothing is judged.
+// the two that it judges, and of the only two that there are, so the foot says it of three, and
+// whose they are: the sentence names two of them in another order.
 func (reading *Reading) count() string {
 	counts := reading.counts()
 
 	switch {
 	case reading.Result.Kind == Outcomes:
 		return reading.Result.Each.counted(len(reading.Result.Thing.Runs))
-	case len(counts) != 0 && slices.Min(counts) == slices.Max(counts):
+	case len(counts) == 0:
+		return ""
+	case slices.Min(counts) == slices.Max(counts):
 		return reading.Result.ofEach(counts)
-	case !reading.judged() || len(counts) > twoThings:
-		return reading.countAlone()
+	case len(counts) > twoThings || !reading.judged() && len(reading.Groups) > twoThings:
+		return reading.countNamed()
 	default:
 		return ""
 	}
@@ -76,6 +79,25 @@ func (reading *Reading) countAlone() string {
 	default:
 		return result.Statistic + " of " + result.ofEach(counts)
 	}
+}
+
+// CountNamed says what the levels are, and how many runs stand for each, by its name.
+func (reading *Reading) countNamed() string {
+	result, parts := reading.Result, make([]string, 0, len(reading.Groups))
+
+	for index := range reading.Groups {
+		group := &reading.Groups[index]
+
+		switch runs := len(group.Runs); {
+		case runs == 0:
+		case len(parts) == 0:
+			parts = append(parts, result.Each.counted(runs)+with+group.Thing.says())
+		default:
+			parts = append(parts, spelled(runs)+with+group.Thing.says())
+		}
+	}
+
+	return result.Statistic + "s of " + listed(parts)
 }
 
 // Counts gives how many runs stand for each level.

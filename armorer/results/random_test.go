@@ -123,7 +123,13 @@ func called(whole members) []string {
 	names := []string{"it", "the other"}
 
 	things, _ := whole["things"].([]members) //nolint:errcheck,revive // Not every kind has them.
-	for _, thing := range things {
+	series, _ := whole["series"].([]members) //nolint:errcheck,revive // A trend alone has them.
+
+	if thing, is := whole["thing"].(members); is {
+		things = append(things, thing)
+	}
+
+	for _, thing := range slices.Concat(things, series) {
 		for _, member := range []string{"name", "name", "said", "short"} {
 			if name, is := thing[member].(string); is {
 				names = append(names, name, strings.ReplaceAll(name, " ", "\u00a0"))
@@ -202,7 +208,7 @@ func (from *choices) conditions() []any {
 	}
 	some := make([]any, 0, len(all))
 
-	for range from.below(3) {
+	for range []int{0, 0, 0, 1, 2, 3}[from.below(6)] {
 		one := all[from.below(len(all))]
 		some = append(some, members{"long": one[0], "short": one[1]})
 	}
@@ -265,7 +271,12 @@ func (from *choices) level() float64 {
 // Means gives, now and then, two means that no few decimals write as they are.
 func (from *choices) means(whole members, named []members) {
 	switch from.below(16) {
-	case 13, 14:
+	case 9, 10, 11:
+		whole["rule"] = []members{
+			{"apart": true}, {"apart": false, "percent": numberOf(10, 0)},
+		}[from.below(2)]
+		from.ones(named)
+	case 12, 13, 14:
 		whole["statistic"] = "mean"
 		from.eighths(named)
 	case 15:
@@ -273,7 +284,8 @@ func (from *choices) means(whole members, named []members) {
 		whole["rule"] = []members{
 			{"apart": true, "percent": numberOf(10, 0)},
 			{"apart": true, "percent": numberOf(10, 0), "least": numberOf(0.01, 2)},
-		}[from.below(2)]
+			{"apart": false, "percent": numberOf(10, 0)},
+		}[from.below(3)]
 		from.thirds(named)
 	default:
 	}
@@ -310,7 +322,25 @@ func (from *choices) measured(whole members, kind, unit string) {
 		whole["title"] = from.title(whole, unit)
 	}
 
+	from.misname(whole)
 	from.spoil(whole)
+}
+
+// Misname writes, now and then, the name of a thing in a phrase, which gives the difference to it,
+// or a word that is none.
+func (from *choices) misname(whole members) {
+	if !from.rarely() {
+		return
+	}
+
+	owner, member := whole, "phrase"
+	if words, is := whole["words"].(members); is && from.below(4) != 3 {
+		owner, member = words, from.word("difference", "percent", "whole")
+	}
+
+	owner[member] = fmt.Sprint(
+		owner[member], from.word(" with ", " without ", "\u00a0of "), from.word(called(whole)...),
+	)
 }
 
 func (from *choices) moves(whole members) {
@@ -336,6 +366,9 @@ func (from *choices) names(count int) []members {
 		{"Fedora 43", "", "Fedora"},
 		{"R&D <new>, Inc.", "", ""},
 		{"ms", "", ""},
+		{"unit", "", ""},
+		{"word", "", ""},
+		{"9 reads per second", "", ""},
 	}
 	start, step := from.below(len(all)), 1+2*from.below(len(all)/2)
 	named := make([]members, 0, count)
@@ -383,6 +416,17 @@ func (from *choices) noun(unit string) string {
 		return "speed"
 	default:
 		return "part"
+	}
+}
+
+// Ones gives two things that stand one apart, from none too: one point where they are shares. Now
+// and then they are one level.
+func (from *choices) ones(named []members) {
+	first := from.below(4)
+
+	for index, size := range []int{first, first + []int{1, 1, -min(first, 1), 0}[from.below(4)]} {
+		delete(named[index], "missing")
+		named[index]["runs"] = from.runs(float64(size), 0, 2, 1)
 	}
 }
 
@@ -568,14 +612,15 @@ func (from *choices) things(whole members, unit string) {
 	first, digits, count := from.level(), from.below(6), []int{3, 3, 3, 2, 4, 1, 12}[from.below(7)]
 	size := first
 	rule, share := from.rule(first)
+	isLost := from.rarely()
 
 	for _, thing := range named {
 		many := count
-		if from.rarely() {
+		if from.below(6) == 5 {
 			many = 1 + from.below(5)
 		}
 
-		if from.rarely() {
+		if isLost || from.rarely() {
 			thing["missing"] = from.word("it stopped", "the disk was full")
 		} else {
 			thing["runs"] = from.runs(size, digits, many, awayMost)
@@ -617,7 +662,15 @@ func (from *choices) title(whole members, unit string) members {
 			"Than ",
 			"Than\u00a0",
 			"Next to ",
+			"Compared with ",
+			"Compared to ",
+			"Unlike ",
+			"Versus ",
+			"Without AES, or ",
+			"Without AES, and ",
+			"Without AES, ",
 			"With ",
+			"Without ",
 		) + from.word(
 			names...,
 		) + ", " + holds + pair
@@ -625,7 +678,7 @@ func (from *choices) title(whole members, unit string) members {
 		holds = pair + " with " + from.word(names...)
 	default:
 		holds += pair + " " + from.noun(unit) +
-			from.word(" than ", " than\u00a0", " next to ", " and not ") + from.word(names...)
+			from.word(" than ", " than\u00a0", " next to ", " without ") + from.word(names...)
 	}
 
 	title := members{"holds": holds, "unclear": "they stand together"}
@@ -634,7 +687,11 @@ func (from *choices) title(whole members, unit string) members {
 	case 13:
 		delete(title, from.word("holds", "unclear"))
 	case 14:
-		title["holds"] = holds + " and " + from.word("[more|less]", from.typed())
+		title["holds"] = from.word("", "Not that ", "It isn't so: ", "It isn´t so: ",
+			"In no way ", "Without AES ") +
+			holds + from.word("", " and "+from.word("[more|less]", from.typed()), " tenfold",
+			" four times", " ten-times", " by a third", " rather than so", " and fails to end",
+			" and stopped being so")
 	case 15:
 		return members{"unclear": "the " + from.typed() + " of two"}
 	default:
@@ -725,7 +782,8 @@ func (from *choices) typed() string {
 
 func (from *choices) unit() string {
 	if from.rarely() {
-		return from.word("percent", "% of the CPU", "ms faster", "100 ms", "FEWER ms", "pct", "％")
+		return from.word("percent", "% of the CPU", "ms faster", "100 ms", "FEWER ms", "pct", "％",
+			"times", "x", "×", "tenfold of it")
 	}
 
 	return from.word(
@@ -801,6 +859,11 @@ func (from *choices) words(unit string) members {
 		words["whole"] = "{word} time to read the file" + from.word("'", "’") + "s head"
 	}
 
+	if from.rarely() {
+		words[from.word("difference", "percent", "whole")] = "{word} " + from.noun(unit) +
+			from.word(" is not needed", ", by ten times", ", by a third")
+	}
+
 	if from.below(3) == 2 {
 		words["when"] = members{"long": "after random writes", "short": "random writes"}
 	}
@@ -819,6 +882,8 @@ func (tally *counts) add(name string) {
 // reached: a run of one seed alone, or one that looks for others, reaches few.
 func (tally *counts) check(f *testing.F, added int, names ...string) {
 	f.Helper()
+	tally.lock.Lock()
+	defer tally.lock.Unlock()
 	f.Log(tally.held)
 
 	if isPart("test.run", "/") || isPart("test.skip", "/") || isPart("test.fuzz", "") {
