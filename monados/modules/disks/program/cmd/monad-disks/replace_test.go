@@ -40,7 +40,10 @@ const (
 	makeCopy = "with /persist/large mounted, move files away and run btrfs balance start " +
 		"-dusage=90 /persist/large, until btrfs device usage /persist/large shows 2 GiB " +
 		"unallocated on each disk, then run the replace again"
-	makeRoom = "move files away, run btrfs balance start -dusage=90 "
+	makeRoom = "/run/monad-disks/large stays mounted until a restart, after which the replace " +
+		"mounts it again; with /run/monad-disks/large mounted, move files away and run btrfs " +
+		"balance start -dusage=90 /run/monad-disks/large, until btrfs device usage " +
+		"/run/monad-disks/large shows 2 GiB unallocated on each disk, then run the replace again"
 	mirrored = "btrfs balance start -dconvert=raid1,soft,profiles=single " +
 		"-mconvert=raid1,soft,profiles=single /run/monad-disks/large"
 	moveLarge = "dmsetup rename large-2 large-2-old"
@@ -156,8 +159,7 @@ func TestReplaceOfAFullDiskEmptiesNoOtherChunk(t *testing.T) {
 		full, broken := volume(files), volume(files)
 		full.fails, full.how, broken.fails = line, syscall.ENOSPC, line
 		joins(t, full, 70, "monad-disks: no space left on device: the btrfs has no room for the "+
-			"copy: "+makeRoom+"/run/monad-disks/large, which stays mounted for it, then run the "+
-			"replace again\n", copies[:place+1])
+			"copy: "+makeRoom+"\n", copies[:place+1])
 		joins(t, broken, 70, "monad-disks: a step failed\n",
 			append(slices.Clone(copies[:place+1]), leave))
 	}
