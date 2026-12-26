@@ -87,6 +87,7 @@ type trial struct {
 	busy    error
 	changed map[string]string
 	cut     string
+	lost    error
 	hangs   string
 	large   string
 	effects map[string]map[string]string
@@ -514,6 +515,23 @@ func TestCommandsReachTheMachine(t *testing.T) {
 	}
 }
 
+func TestTheTerminalReachesACommand(t *testing.T) {
+	t.Parallel()
+
+	for exit, want := range map[string]string{
+		"0": "", "3": "sh -c cat; echo said >&2; exit 3: exit status 3",
+	} {
+		shown, output := &strings.Builder{}, &strings.Builder{}
+		words := "cat; echo said >&2; exit " + exit
+		handErr := hand(strings.NewReader("typed"), shown, output)(t.Context(), "sh", "-c", words)
+		if said := "monad-disks: sh -c " + words + "\nsaid\n"; shown.String() != "typed" ||
+			output.String() != said || (handErr == nil) != (want == "") ||
+			(handErr != nil && handErr.Error() != want) {
+			t.Errorf("hand() = %v, shows %q and says %q, want %q", handErr, shown, output, want)
+		}
+	}
+}
+
 func TestAReadSaysNothingUnlessItFails(t *testing.T) {
 	t.Parallel()
 
@@ -602,6 +620,9 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		defer lock.Unlock()
 		line := strings.TrimPrefix(given+" | "+strings.Join(words, " "), " | ")
 		seen = append(seen, line)
+		if line == test.cut {
+			cancel()
+		}
 		if test.stops(seen, line) {
 			return "", cmp.Or(test.how, errStep)
 		}
@@ -609,9 +630,6 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 			return "", errStep
 		}
 		outside(lock, func() { test.waits(ctx, line) })
-		if line == test.cut {
-			cancel()
-		}
 		if ctx.Err() != nil {
 			return "", ctx.Err()
 		}
@@ -628,7 +646,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 	text, code = run(ctx, test.words(), &sets.Host{
 		Files: os.DirFS(root), Now: today,
 		Namer: test.names(namer(os.DirFS(root))), Scrub: scrubber(step),
-		Hide:  hider(step),
+		Hand: hander(step), Hide: hider(step),
 		Claim: func(string) error { return test.busy },
 		Ask: func(ctx context.Context, words ...string) (string, error) {
 			return step(ctx, "", words...)
@@ -638,6 +656,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		},
 		Run:  step,
 		Say:  sayer(lock, &seen),
+		Self: func() (string, error) { return "/self", test.lost },
 		Take: func() (string, error) { return test.holder, test.unheld },
 	}, 0)
 	test.goesOn(t)

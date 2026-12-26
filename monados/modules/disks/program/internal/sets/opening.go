@@ -59,6 +59,7 @@ type volume struct {
 	shown string
 	key   []string
 	room  int
+	asks  bool
 }
 
 // Hide is the Hider of the kernel. The file is gone once nothing holds it, after a power cut too.
@@ -210,6 +211,9 @@ func (host *Host) unlocks(ctx context.Context, held *volume) error {
 	words := []string{cryptsetup, unlock, readOnly, "--disable-locks"}
 	names := []string{held.from, held.name}
 	_, openErr := host.Run(ctx, "", slices.Concat(words, held.key, names)...)
+	if openErr != nil && held.asks {
+		openErr = host.Hand(ctx, slices.Concat(words, names)...)
+	}
 
 	return openErr
 }
@@ -244,7 +248,7 @@ func (held *part) name() string {
 func (machine *server) closedBy(held *part, name, place string) *volume {
 	closed := &volume{
 		name: name, from: "/dev/" + held.array, open: "", store: "", shown: place,
-		key: []string{"--key-file=" + held.read.Key}, room: 0,
+		key: []string{"--key-file=" + held.read.Key}, room: 0, asks: false,
 	}
 	if machine.opened[held.name()] != "" {
 		closed.open = held.name()

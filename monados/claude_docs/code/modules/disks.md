@@ -20,6 +20,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/status.md`: what `monad-disks status` says of a set, in which order;
 - `claude_docs/code/modules/disks/names.md`: how the program reaches a leg;
 - `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
+- `claude_docs/code/modules/disks/look.md`: what a disk that is out holds, seen read only;
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
 - `claude_docs/code/modules/disks/turn.md`: a disk that enters and an update, one at a time;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs.

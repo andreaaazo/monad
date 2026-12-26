@@ -33,6 +33,7 @@ ROOM = 1024
 MUTE = {"bps_rd": 1, "bps_rd_max": 24 << 20}
 METADATA = "Metadata/RAID1"
 LOG = ("/persist/r2", f"{FAST}/r2")
+LOOK = "look /dev/disk/by-id/virtio-a"
 LOGS = (*LOG, f"{LARGE}/r2")
 MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
 SPARE = "write_mostly,spare"
@@ -1566,6 +1567,31 @@ def reads_the_fast_data(machine: QemuMachine) -> None:
     machine.wait_until_succeeds("dmsetup info read-fast-copy")
 
 
+def keeps_looking(machine: QemuMachine) -> None:
+    machine.succeed(
+        "(echo touch /run/looks; exec sleep infinity) | script --quiet"
+        f" --command 'monad-disks {LOOK}' /dev/null > /dev/null 2>&1 &"
+    )
+    machine.wait_until_succeeds("test -e /run/looks")
+
+
+def looks_at_both_disks(machine: QemuMachine) -> None:
+    machine.succeed(
+        asked(
+            LOOK,
+            "'test $(wc -l < old/fast/@fast/r2) -lt $(wc -l < fast/@fast/r2)"
+            " && touch /run/older; touch fast/x old/fast/x"
+            " || touch /run/unwritten; exit 3'",
+        ),
+        "test -e /run/older -a -e /run/unwritten",
+    )
+    keeps_looking(machine)
+    machine.fail("findmnt | grep monad-disks-look")
+    machine.succeed("pkill -KILL -x script")
+    machine.wait_until_fails("dmsetup ls | grep look-")
+    machine.wait_until_fails("systemctl is-active monad-disks-look")
+
+
 def reads_the_closed_data(machine: QemuMachine) -> None:
     at = loses_a_closed_block(machine)
     pull_under_writes(machine, "a")
@@ -1573,6 +1599,7 @@ def reads_the_closed_data(machine: QemuMachine) -> None:
 
     left = stays_closed(machine)
     whole(machine, "system")
+    looks_at_both_disks(machine)
     reads_the_fast_data(machine)
     machine.crash()
     if stays_closed(machine) != left:
@@ -1636,7 +1663,12 @@ def read_first(
         message = "a start wrote on the disk that it left out"
         raise AssertionError(message)
 
-    machine.succeed("rm /persist/kept", "sync")
+    machine.succeed(
+        asked(LOOK, "'cp old/system/@persist/kept /persist/kept; exit'"), "sync"
+    )
+    if machine.succeed("sha256sum /dev/mapper/integrity-system-0") != left:
+        message = "a look wrote on the disk that it shows"
+        raise AssertionError(message)
     reads_slowly(machine)
     machine.succeed(f"systemctl start {READ}")
     whole(machine, "system")

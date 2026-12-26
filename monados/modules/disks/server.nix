@@ -48,6 +48,8 @@ let
 
   stick = "/dev/disk/by-partuuid/${server.stick}";
 
+  stickSize = 4096;
+
   numbers = {
     esp = 1;
     system = 2;
@@ -305,7 +307,7 @@ let
     // {
       settings = base.settings // {
         keyFile = stick;
-        keyFileSize = 4096;
+        keyFileSize = stickSize;
         keyFileTimeout = 10;
         crypttabExtraOpts = [
           "tries=0"
@@ -519,6 +521,7 @@ let
       fastStack
       stick
       ;
+    inherit stickSize;
     disks = map (disk: {
       inherit (disk) device type set;
       partitions = lib.genAttrs (

@@ -39,10 +39,13 @@ const (
 	boots       = "run/booted-system/sw/bin/monad-boot"
 	broke       = "%s: %w"
 	checkName   = "check-array"
+	closeName   = "close-disk"
 	joined      = " is in its sets. monad-disks status shows what is still being copied.\n"
 	joinName    = "join"
 	joinWords   = 2
+	lookName    = "look"
 	missingName = "missing-from"
+	openName    = "open-disk"
 	prefix      = "monad-disks: "
 	noSpace     = "No space left on device"
 	onTrial     = "an update is not over: the server may start another version, in the middle " +
@@ -71,10 +74,13 @@ const (
 	usage = `Usage: monad-disks status
        monad-disks join <disk>
        monad-disks replace <old> <new>
+       monad-disks look <disk>
        monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
        monad-disks return-disks
        monad-disks read-disks
+       monad-disks open-disk <MiB> <disk>
+       monad-disks close-disk
        monad-disks lets-update
        monad-disks missing-from <version> <known version>...
 
@@ -130,6 +136,14 @@ An update, a join and a replace run one at a time: the second stops at once, and
 One that ended, however it ended, holds back nothing. Only a monadOS from before this check starts
 all the same: do not switch to one, nor roll back, until the copy ends.
 
+look opens a shell in which a disk that is out of its arrays shows what it holds, as on the day
+it went out, in old/system and old/fast; and the fast data, in fast, while they stay closed. Each
+is read only, and no disk changes: what an opening changes stays in memory, in at most half of
+what is free. One that does not open is named, and the others are shown. Copy a file out of
+there with cp --archive. No other session sees them, and they close with the shell, however it
+ends. It needs root, and the recovery passphrase when the stick is not there. It stops
+read-disks, and says how to go on.
+
 join and replace end by mounting the start partition of the new disk. When it does not mount,
 they fail, and say how to finish. The server starts from that disk alone once its start is
 written there, which waits for md to copy the system.
@@ -143,7 +157,8 @@ when each disk in use had itself been put in later, or had come back, the journa
 monad-disks-return says why: leave it as it is, take it out, and replace it with a new one.
 
 check-array, record-scrub, return-disks and read-disks are for the units of the monthly check
-and scrub and of each start, which a person starts instead, by the name that status gives.
+and scrub and of each start, which a person starts instead, by the name that status gives;
+open-disk and close-disk are for the unit of look.
 return-disks adds again each disk that the start left out, once a disk in use shows that it
 holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
 that is out stays as it is, and it says why.
@@ -162,11 +177,11 @@ lets-update and missing-from are for the update of a server. lets-update is refu
 join or a replace runs. missing-from prints each disk that a set of a known version holds now,
 and that <version>, the store path of a system, does not declare.
 
-Exit status: 0 when every set is whole and was read in the last 35 days, or the disk is in
-its sets; 1 when a set is not whole; 3 when every set is whole, and a scrub or a check is
-missing, cut or old; 64 for wrong arguments; 65 when the disk, the set or the update is
-refused; 70 when the kernel cannot be read or a step fails; 77 without root; 78 when this
-machine declares no server disks.
+Exit status: 0 when every set is whole and was read in the last 35 days, the disk is in its
+sets, or the shell of look ended; 1 when a set is not whole; 3 when every set is whole, and a
+scrub or a check is missing, cut or old; 64 for wrong arguments; 65 when the disk, the set or
+the update is refused; 70 when the kernel cannot be read or a step fails; 77 without root; 78
+when this machine declares no server disks.
 `
 )
 
@@ -176,18 +191,18 @@ func main() {
 	)
 	text, code := run(ctx, os.Args[1:], &sets.Host{
 		Files: os.DirFS(root), Namer: sets.NameDevice, Claim: claim, Hide: sets.Hide,
-		Ask: ask(os.Stdin, os.Stderr), Now: time.Now, Read: quiet(os.Stderr),
-		Run: command(os.Stderr), Say: log.New(os.Stderr, prefix, 0).Print,
+		Ask: ask(os.Stdin, os.Stderr), Hand: hand(os.Stdin, os.Stdout, os.Stderr),
+		Now: time.Now, Read: quiet(os.Stderr), Run: command(os.Stderr), Scrub: sets.ScrubPart,
+		Self: os.Executable, Say: log.New(os.Stderr, prefix, 0).Print,
 		Disks: func() (string, error) { return turn.Disks(root) },
 		Take:  func() (string, error) { return turn.Take(root) },
-		Scrub: sets.ScrubPart,
 	}, os.Geteuid())
 	stop()
 	output := os.Stdout
 	if code > exitStale {
 		output = os.Stderr
 	}
-	if _, writeErr := output.WriteString(text); writeErr != nil {
+	if _, writeErr := output.WriteString(text); text != "" && writeErr != nil {
 		code = exitSoftware
 	}
 	os.Exit(code)
@@ -207,9 +222,12 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	device := words[len(words)-1]
 	enter := map[string]func() error{
 		checkName: func() error { return host.CheckArray(ctx, layout, device) },
+		closeName: func() error { return host.CloseDisk(ctx) },
 		joinName: func() error {
 			return enters(ctx, host, func() error { return host.Join(ctx, layout, device) })
 		},
+		lookName:   func() error { return host.Look(ctx, layout, device) },
+		openName:   func() error { return host.OpenDisk(ctx, layout, device, words[1]) },
 		readName:   func() error { return host.ReadDisks(ctx, layout) },
 		recordName: func() error { return host.RecordScrub(ctx, layout, words[1], device) },
 		replaceName: func() error {
@@ -287,6 +305,18 @@ func execute(
 	return string(printed), nil
 }
 
+func hand(input io.Reader, shown, output io.Writer) sets.Hander {
+	return func(ctx context.Context, words ...string) error {
+		program := prepare(ctx, input, output, words)
+		program.Stdout = shown
+		if runErr := program.Run(); runErr != nil {
+			return fmt.Errorf(broke, strings.Join(words, " "), runErr)
+		}
+
+		return nil
+	}
+}
+
 func prepare(
 	ctx context.Context, input io.Reader, output io.Writer, words []string,
 ) *exec.Cmd {
@@ -331,8 +361,9 @@ func quiet(output io.Writer) sets.Runner {
 
 func run(ctx context.Context, words []string, host *sets.Host, user int) (text string, code int) {
 	takes := map[string]int{
-		checkName: joinWords, joinName: joinWords, readName: 1, recordName: replaceWords,
-		replaceName: replaceWords, returnName: 1, updateName: 1,
+		checkName: joinWords, closeName: 1, joinName: joinWords, lookName: joinWords,
+		openName: replaceWords, readName: 1, recordName: replaceWords, replaceName: replaceWords,
+		returnName: 1, updateName: 1,
 	}
 	switch {
 	case slices.Equal(words, []string{"--help"}):

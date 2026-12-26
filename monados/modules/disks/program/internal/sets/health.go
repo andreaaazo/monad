@@ -78,12 +78,13 @@ var ErrIncomplete = errors.New("the layout names no disk of the system")
 
 // Layout is what the configuration of the server declares.
 type Layout struct {
-	Mounts map[string]string   `json:"mounts"`
-	Apart  string              `json:"apart"`
-	Notes  string              `json:"notes"`
-	Sets   map[string]declared `json:"sets"`
-	Stick  string              `json:"stick"`
-	Disks  []disk              `json:"disks"`
+	Mounts    map[string]string   `json:"mounts"`
+	Apart     string              `json:"apart"`
+	Notes     string              `json:"notes"`
+	Sets      map[string]declared `json:"sets"`
+	Stick     string              `json:"stick"`
+	Disks     []disk              `json:"disks"`
+	StickSize int                 `json:"stickSize"`
 }
 
 // Set is what is wrong with one set, nothing when it is whole, and what its last scrub and

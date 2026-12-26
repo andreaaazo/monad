@@ -1996,6 +1996,7 @@ in
         };
       };
       inherit stick;
+      stickSize = 4096;
       systemSize = 1536;
       partner = null;
       partnerSize = null;

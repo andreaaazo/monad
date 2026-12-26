@@ -26,6 +26,7 @@ const (
 	checked  = " is being checked: wait, or run sudo mdadm --action=idle /dev/"
 	creates  = "create"
 	detach   = "--remove"
+	examines = "--examine"
 	kibibyte = 1 << 10
 	listed   = "\n  "
 	mapped   = "/dev/mapper/"
@@ -60,20 +61,26 @@ type Asker func(ctx context.Context, command ...string) (string, error)
 // Runner gives an input to a command, and returns what the command prints.
 type Runner func(ctx context.Context, input string, command ...string) (string, error)
 
+// Hander gives the terminal of the person to a command until it ends.
+type Hander func(ctx context.Context, command ...string) error
+
 // Host is the server whose sets a disk enters; Claim fails on a disk in use, Read runs a
-// command that changes nothing, Scrub reads a part of a btrfs, and Hide makes a file with no name.
-// Disks names the program that changes the disks now, and Take what keeps this one from it.
+// command that changes nothing, Scrub reads a part of a btrfs, Hide makes a file with no name, and
+// Self gives the path of this program. Disks names the program that changes the disks now, and
+// Take what keeps this one from it.
 type Host struct {
 	Files fs.FS
 	Namer Namer
 	Ask   Asker
 	Claim func(device string) error
 	Disks func() (holder string, failure error)
+	Hand  Hander
 	Hide  Hider
 	Now   func() time.Time
 	Read  Runner
 	Run   Runner
 	Scrub Scrubber
+	Self  func() (string, error)
 	Say   func(message ...any)
 	Take  func() (holder string, failure error)
 }

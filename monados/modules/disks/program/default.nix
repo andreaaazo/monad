@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  bashInteractive,
   btrfs-progs,
   buildGoModule,
   callPackage,
@@ -26,6 +27,7 @@ buildGoModule {
   postInstall = ''
     wrapProgram $out/bin/monad-disks --set PATH ${
       lib.makeBinPath [
+        bashInteractive
         btrfs-progs
         (callPackage ../answers.nix { })
         (callPackage ../readable.nix { })
