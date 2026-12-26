@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# 0156. The checks evaluate each test in a nix of its own, within a limit of memory
+# 0158. The checks evaluate each test in a nix of its own, within a limit of memory
 
 - Status: Accepted
 - Supersedes: 0148

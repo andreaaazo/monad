@@ -81,7 +81,7 @@ composition root; with them, how every Nix that does work is the pinned one.
 - `flake:check` runs with `--store 'dummy://?read-only=false'`, an empty store in memory:
   nothing in the PC's store helps it.
 - `nix flake check` reads only the names of `legacyPackages`: `flake:check` evaluates each
-  alone, its heap within 2500 MiB (ADR 0156).
+  alone, its heap within 2500 MiB (ADR 0158).
 - `docs`, `run`, `test:slice`, `test:host`, `test:changed` and the benchmarks read `path:`.
   For `run` and `test:changed` it is the point: through `path:` the flake has no commit, so
   `system.configurationRevision` is `null`, and no commit alone installs the VM again or
