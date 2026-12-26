@@ -110,8 +110,8 @@ func (run *renewal) begin(ctx context.Context, held *part) error {
 			mapped+held.Name, held.reached)
 	}
 	if errors.Is(startErr, syscall.ENOSPC) {
-		return fmt.Errorf("%w: %w: move files away, run btrfs balance start -dusage=90 %s, which "+
-			"stays mounted for it, then run the replace again", startErr, errNoRoom, held.reached)
+		return fmt.Errorf("%w: %w: %s stays mounted until a restart, after which the replace "+
+			"mounts it again; %s", startErr, errNoRoom, held.reached, makeRoom(held.reached))
 	}
 	if errors.Is(startErr, syscall.EINPROGRESS) {
 		return fmt.Errorf("%w: run btrfs scrub cancel %s, then run the replace again",
@@ -254,9 +254,7 @@ func (run *renewal) mirror(ctx context.Context, held *part) error {
 	}
 	steps := "restart the server and run the replace again"
 	if errors.Is(mirrorErr, syscall.ENOSPC) {
-		room := fmt.Sprintf("with %[1]s mounted, move files away and run btrfs balance start "+
-			"-dusage=90 %[1]s, until btrfs device usage %[1]s shows 2 GiB unallocated on each "+
-			"disk, then run the replace again", held.mount)
+		room := makeRoom(held.mount)
 		steps += "; refused again, " + room
 		if fresh {
 			steps = room
@@ -588,6 +586,12 @@ func (machine *server) writable(held *part) int {
 	}
 
 	return writable
+}
+
+func makeRoom(mount string) string {
+	return fmt.Sprintf("with %[1]s mounted, move files away and run btrfs balance start "+
+		"-dusage=90 %[1]s, until btrfs device usage %[1]s shows 2 GiB unallocated on each disk, "+
+		"then run the replace again", mount)
 }
 
 func trails(printed, device string) bool {
