@@ -11,78 +11,79 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 
 ## The job alert
 
-- Each workflow that runs on `main` or a schedule has a job `alert`, for when the jobs it
-  needs all succeeded or one failed, never for a run cancelled or skipped; `tools/maps`
-  compares its `if` and its step.
-- In CI it runs only on a push to `main` or on a pull request whose author is a bot
-  (`user.type == 'Bot'`): a person sees the red of their own pull request.
-- Why: GitHub notifies only who started a run, or who created or last changed a schedule
+- Each workflow that runs on `main` or a schedule has a job `alert`, for a green or red
+  run, never one cancelled or skipped; `tools/maps` compares its `if` and its step.
+- In CI it runs only on a push to `main` or on the pull request of a bot: a person sees their
+  own red.
+- Why: GitHub notifies only who started a run, or last changed a schedule
   (`notifications-for-workflow-runs.md` of `github/docs`), so nobody for a run of a bot.
-- Rejected: a push notification, which needs a third party and a secret; the `gh` of the
-  runner, which moves with the image.
 
 ## The issue
 
-- The job runs `../scripts/ci/alert`: one issue with the label `red` for each workflow and
-  branch or pull request, titled `<workflow> is red on <place>`, opened at the first red
-  and commented at each one after, while it is open.
-- Both name the jobs that failed, also a Propose the result that turned nothing red, or say
-  that GitHub listed none (ADR 0058); the issue links to "When a Check Fails" of
-  `../CONTRIBUTING.md`.
-- The script lists the issues by label and author, `github-actions[bot]`, so it never
-  touches one of a person; with the REST API, since `gh issue list` reads the search index
-  (`list.go` of gh 2.108.0), late: a red could comment an issue just closed.
-- It uses the `gh` pinned in the root `mise.toml`, so Renovate relocks the root too.
-- The label `red` must exist on GitHub, or the job fails; `../.github/settings.json`
-  records it.
-- The setup installs no tool of a module, which may be the very red to report.
+- The job runs `../scripts/ci/alert`: one issue with the label `red` of
+  `../.github/settings.json` for each workflow and branch or pull request, `<workflow> is red on <place>`, commented at each later
+  red while open.
+- Both name the jobs that failed, also one that turned nothing red (ADR 0058).
+- The script lists the issues by label and author, so never one of a person;
+  by REST, since `gh issue list` reads a late index.
+
+## The merges it names
+
+On a red gate of `main`, from the checks of the last 50 merges and their pull requests (ADR
+0131):
+
+- The merges the run covers: those since the last green gate.
+- For each other job, the merges since it last passed that changed it, the first one first:
+  a pull request says it in the name of its job, `VM (slices) (true, boot)`.
+- "Not known", with every merge named, when one says nothing (always for the ISO and the
+  benchmarks), changes over 100 files, or what runs the test (`runs_the_tests`, by hand).
+- A test passed only where it ran, never under `(false, …)`; also in the pull request, when
+  its tree is the same.
+- No merge changed it: each test that its log names, `<test>: failed` or a Go test of its
+  build, is intermittent. With none, it was the build, the runner or the network.
+- What GitHub hides, or shows after 60 seconds, is not known.
+
+An intermittent test has one issue, `<test> is intermittent`, for every job: each red run
+comments its date, link and lines that say why. Only the pull request of its cure
+closes it, and a later failure opens it again.
 
 ## How it closes
 
 - A green run closes the issue of its workflow and place, and names itself there (ADR
   0115). Green is `success` for each job that `alert` needs.
-- Not when the issue names a run with a higher id: on `main` the CI of an older commit can
-  end green after a newer one is red. A run repeated green closes its own red.
-- Each run of any `alert` also closes the issues of the pull requests merged or closed:
-  after a merge with Labels, otherwise hours later at worst (ADR 0115).
-- A skipped job is no green: the issue of monadOS Release waits for a release.
-- The pull request of the fix may close it first, with `Closes #<number>` (the user
-  decided); a later red opens a new issue.
-- When GitHub refuses, `alert` is red, and its log names each issue left open and the
-  command to close it; a later run tries again, and may repeat the comment.
-- In CI and monadOS `alert` has `continue-on-error`: `scripts/release/choose` takes only
-  green runs, and an issue left open must not hold `stable`. On a red the gate still
-  turns the run red.
+- Not when the issue names a run with a higher id: the CI of an older commit can end green
+  after a newer one is red. So a red names merges, never another run.
+- Each run also closes the issues of the pull requests merged or closed.
+- The pull request of the fix may close it first (the user decided); a later red opens a
+  new issue.
+- When GitHub refuses, `alert` is red, and logs the command to run.
+- In CI and monadOS `alert` has `continue-on-error`: an issue left open must not hold
+  `stable`; the gate still turns red.
 
 ## The token
 
 - The job writes with the `GITHUB_TOKEN`, `actions: read` and `issues: write`, compared by
-  `tools/maps`, one of two exceptions to one App for each job that writes
-  (`claude_docs/topics/ci.md`): an environment that only `main` may use is out of reach of
-  a pull request.
-- In CI the job runs as the pull request defines it (`events-that-trigger-workflows.md` of
-  `github/docs`). It checks out `main`, for the script of `main`; a pull request that
-  changes the job is bound by two things.
-- A pull request from a fork gets no write token (`forked-write-permission.md` of
-  `github/docs`; this repository is public).
-- Only the owner, `monad-deps` and `monad-bench` write a branch other than `main` and
-  `stable`, by the ruleset `side-branches` (`claude_docs/topics/ci/github.md`).
+  `tools/maps`: an exception to one App for each job that writes
+  (`claude_docs/topics/ci.md`), whose environment a pull request cannot reach.
+- In CI the job runs as the pull request defines it, and checks out `main` for its script.
+  A pull request that changes the job is bound: one from a fork gets no write
+  token (`forked-write-permission.md` of `github/docs`), and only the owner, `monad-deps`
+  and `monad-bench` write another branch (`claude_docs/topics/ci/github.md`).
 
 ## Order
 
-- In CI each push has a concurrency group of its own, and the script takes no lock: two red
-  pushes would open two issues.
-- So the `alert` of `ci.yml` has a group for each ref, held by `tools/maps`, with
-  `queue: max`: without it GitHub drops a red that waits
-  (`actions-group-concurrency.md` of `github/docs`).
-- The other workflows run one at a time.
+- In CI each push has a concurrency group of its own, so the `alert` of `ci.yml` has a group
+  for each ref, held by `tools/maps`, with `queue: max`: without it two reds open two issues,
+  or GitHub drops one that waits (`actions-group-concurrency.md` of `github/docs`).
 
 ## Open points
 
-- Not yet seen on GitHub: an `alert` of Renovate, Settings, monadOS Release Token or
-  Labels; two red pushes in a row on the group of CI; an issue that closes by itself; a red
-  `alert` in a green run.
-- An older red of CI that ends after a newer green opens an issue until the next green:
-  likelier since a push tests slices.
+- Not yet seen on GitHub: a red that names its merges, whose token must read the checks of a
+  pull request; two red pushes in a row; a red `alert` in a green run.
+- CI and monadOS red on one intermittent test in the same second open two issues.
+- Intermittent tests of pull requests are not counted: 5 of 11 since 24 December.
 - The anchor `#when-a-check-fails` of the script has no check.
-- `tools/maps` accepts in an `alert` a `strategy`, an `env`, a `container`, another step.
+- An older red of CI, ending after a newer green, opens an issue until the next.
+- Read the same: two installs that hang, two messages alike for 10,000 characters.
+- A line `<name>: failed` in an error is taken for a test.
+- `tools/maps` accepts in an `alert` a `strategy`, an `env`, another step.

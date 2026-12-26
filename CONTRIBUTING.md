@@ -177,6 +177,11 @@ fails, its **Alert** job opens an issue labelled `red` that names the failed job
 comments on the open one. The next green run there closes it, and so does the end of its
 pull request. A red Alert says which issue it left open, and never holds `stable`.
 
+On `main` the issue also names the merges that can have broken each test, the first one
+first. A test that failed with no merge changing it is intermittent: it has an issue of its
+own, commented at each failure, that a green run does not close. Close it from the pull
+request of its cure, with `Closes #<number>`.
+
 **Settings** compares the settings on GitHub with
 [`.github/settings.json`](.github/settings.json). Its token only reads, so it skips the
 Actions policies, the bypass lists of the rulesets and the merge settings:

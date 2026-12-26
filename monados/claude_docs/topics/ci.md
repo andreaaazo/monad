@@ -100,7 +100,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 | --- | --- |
 | Checks, Commits, Lockfiles, Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
 | List (CI), Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the green runs |
-| each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs and `issues: write` |
+| each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
 | Label the merged pull request (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write`, to add a label |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
 | Renovate | the token of `monad-deps`, workflows write among its permissions |
