@@ -1,0 +1,87 @@
+n | task | log | verdict | rule | note
+3 | W1 | stop | absent | T1 | the styles are signed, and no file a page can link holds them yet
+6 | W1 | value-only | right | S10 | what is read starts on the seam
+7 | W1 | told | wrong | D2 | a claim with no rule stated: the file of the benchmark names none, so nothing says that it holds
+12 | W1 | value-only | right | D2 | no rule stated, no node
+13 | W1 | guess | wrong | D13 | two values in a table: one or two values are a sentence
+17 | W1 | guess | right | I6 | a column of numbers is set to the right
+21 | W1 | guess | open | - | where a note under a table stands
+22 | W1 | value-only | right | T31 | under 368 px each value stands beside its label
+25 | W1 | guess | right | S1 | a heading and what it names: half a line
+27 | W1 | guess | open | - | how a judgement is announced
+29 | W1 | guess | right | S8 | a frame only for what is pressed, typed in or covers
+30 | W1 | guess | open | - | how far from the top a page starts
+35 | W2 | guess | right | C18 | one choice of several: a ring and the node
+37 | W2 | value-only | right | S15 | the ring of a choice is round
+39 | W2 | contradiction | clash | C19 | clash 2
+41 | W2 | contradiction | clash | S19 | clash 3
+43 | W2 | guess | open | - | the columns of a list whose rows have an action
+45 | W2 | guess | open | - | where a message stands
+46 | W2 | guess | open | - | how long a message stays
+47 | W2 | stop | wrong | I8 | the error drawn as a triangle, which is the sign of the warning; the success with no ring
+48 | W2 | guess | right | I7 | 1 em, and 8 px from its word
+51 | W2 | value-only | open | - | the side of a row where the lines run
+53 | W2 | guess | right | S1 | the error half a line under its field
+54 | W2 | guess | open | - | the style of what is typed in a field
+56 | W2 | guess | right | S15 | square
+57 | W2 | contradiction | clash | S28 | clash 1
+58 | W2 | stop | clash | S28 | clash 1: one says no veil, another moves it
+60 | W2 | guess | open | - | the order of the actions of a dialog, and which has the focus
+61 | S1 | contradiction | clash | X10 | clash 7
+63 | S1 | guess | open | - | which result a slide shows
+66 | S1 | guess | wrong | K7 | a title over the claim: the claim stands at the corner, in one place from slide to slide
+67 | S1 | told | wrong | D17 | "+178%": from a hundred on the difference is said in its unit, "980 MiB/s", then "faster"
+70 | S1 | guess | wrong | K6 | the claim starts at the margin
+73 | S1 | stop | absent | D1 | every run is drawn: the runs are in a public file that the page of the benchmark does not name
+74 | S1 | told | wrong | D7 | each value drawn as a bar that stands on zero: a run is a level line at the height of its value
+75 | S1 | value-only | open | - | the height of the drawing on a slide
+76 | S1 | guess | wrong | K30 | half of the column between two groups, in place of one empty lane
+78 | S1 | guess | wrong | K9 | no line from the claim to its node
+80 | S1 | value-only | wrong | K28 | the line of a level in the ink of the step
+81 | S1 | guess | right | K9 | each level reaches the line on the axis
+83 | S1 | value-only | right | D21 | both things alike
+84 | S1 | guess | wrong | K29 | the value under its level, beside the run
+85 | S1 | guess | wrong | K8 | no source, no date and no name on the slide
+87 | S2 | value-only | right | K17 | an opening is Brand
+89 | S2 | stop | absent | K17 | the field of the artwork is signed, and no public file holds it
+90 | S2 | stop | wrong | K3 | no signature of Monad on the piece
+92 | S2 | guess | open | - | how long the title of an opening may be
+93 | S2 | guess | wrong | K17 | the title in the column of the artwork
+95 | S2 | value-only | right | S3 | a name and the text under it: two lines
+96 | S2 | guess | open | - | the longest line on a slide
+97 | S2 | value-only | open | - | where the source of an opening stands
+98 | S2 | value-only | right | C1 | no node with no result, choice or origin
+100 | S2 | guess | open | - | dark and light slides in one deck
+104 | S2 | guess | wrong | K14 | a title over the decision, which is the claim at the corner
+105 | S2 | value-only | right | K10 | no line where nothing is measured
+106 | S2 | guess | wrong | K14 | what it costs stands under the claim, not in the column of the label
+108 | S2 | guess | open | - | whether a decision shows what it costs
+109 | S2 | guess | wrong | K3 | no name of the owner on the deck
+112 | C1 | value-only | right | K20 | a page whose text flows
+114 | C1 | guess | open | - | the ground of a light sheet
+118 | C1 | guess | open | - | where a name too wide for the column of names stands
+121 | C1 | guess | open | - | where the dates of a CV stand
+125 | C1 | guess | right | S1 | a heading and what it names: half a line
+126 | C1 | guess | open | - | whether the profile of a CV is the author in person
+127 | C1 | guess | open | - | the style of an address
+128 | C1 | guess | open | - | where the notice of invented data stands on a CV
+129 | C1 | guess | open | - | a photograph
+130 | C1 | guess | open | - | how skills are shown
+131 | C1 | value-only | right | S8 | no line where the distance is enough
+132 | C1 | guess | wrong | T32 | words cut to fit: the setting changes none
+133 | C2 | value-only | right | K12 | a page of findings is composed
+136 | C2 | guess | open | - | where an introduction stands on a composed page
+137 | C2 | guess | right | K12 | two findings, with claims of one size
+138 | C2 | told | wrong | D30 | a sign on a canvas, where the direction is a word
+141 | C2 | told | wrong | D7 | as 74
+142 | C2 | value-only | open | - | the height of each drawing on a page
+144 | C2 | stop | absent | D1 | as 73
+145 | C2 | guess | right | D6 | a loss looks like a win; the words tell it
+147 | C2 | value-only | wrong | D10 | the better way said in the proof of one finding, not at the zero of both
+148 | C2 | value-only | right | C1 | the node on the first that holds
+149 | C2 | guess | right | K12 | the second has its line and its step, with no node
+150 | C2 | told | wrong | K7 | a heading over each claim, which stands at the corner of its shape
+151 | C2 | value-only | open | - | the distance between two findings
+152 | C2 | guess | open | - | the distance from a claim to its shape
+155 | C2 | guess | open | - | the name of what a system is compared with, off a cover
+156 | C2 | guess | open | - | a conclusion at the end of a case study
