@@ -4,6 +4,7 @@
 
 {
   card,
+  evaluate,
   lib,
   machine,
   workstation,
@@ -329,6 +330,17 @@ let
 
   aLaptopWithNoProcessor = laptopWith { cpus = [ ]; };
 
+  serverWith =
+    cpu:
+    machine {
+      cpus = [ cpu ];
+      virtualisation = "none";
+      settings.monad.power = {
+        enable = lib.mkForce false;
+        server.enable = true;
+      };
+    };
+
   zen = {
     features = [ "cppc" ];
     vendor_name = "AuthenticAMD";
@@ -544,6 +556,55 @@ rec {
   testRefusesALaptopWhoseReportListsNoProcessor = {
     expr = aLaptopWithNoProcessor.settings;
     expectedError.msg = "The facter report lists no CPU.";
+  };
+
+  testLetsTheProcessorOfAServerRest = {
+    expr =
+      map
+        (
+          cpu:
+          let
+            inherit ((serverWith cpu).config) boot powerManagement services;
+          in
+          {
+            modes = lib.filter (lib.hasPrefix "amd_pstate=") boot.kernelParams;
+            governor = powerManagement.cpuFreqGovernor;
+            profiles = services.tlp.enable;
+          }
+        )
+        [
+          zen
+          intelWithoutHwp
+        ];
+    expected =
+      map
+        (modes: {
+          inherit modes;
+          governor = null;
+          profiles = false;
+        })
+        [
+          [
+            "amd_pstate=active"
+            "amd_pstate=passive"
+          ]
+          [ "amd_pstate=passive" ]
+        ];
+  };
+
+  testRefusesTheTwoProfilesOnAServer = {
+    expr = evaluate { settings.monad.power.server.enable = true; };
+    expectedError.msg = "monad.power.server.enable lets it rest: turn on one of them.";
+  };
+
+  testRefusesTheTwoProfilesOnAServerWithABattery = {
+    expr = evaluate {
+      settings.monad.power = {
+        battery = lib.mkForce true;
+        server.enable = true;
+      };
+    };
+    inherit (testRefusesTheTwoProfilesOnAServer) expectedError;
   };
 
   testWritesOnlyTheKeysThatTlpReads = {

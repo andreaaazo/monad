@@ -138,9 +138,9 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - That is not enough: md starts `md_fast` reduced after a disk that died running.
   `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
   against `raid_disks`, and fails until each slot is taken again (trial).
-- `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, for any
-  account. btrfs counts a repaired block as lost, so each error is a fault until a scrub
-  and a reset, stored by the next write (trial). Exit 3: ADR 0074.
+- `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, and each
+  ESP's mount, for any account. btrfs counts a repaired block as lost, so each error is a
+  fault until a scrub and a reset, stored by the next write (trial). Exit 3: ADR 0074.
 - Each month `btrfs-scrub@` of nixpkgs reads `/` and each set, and `record-scrub` keeps the
   result: btrfs's own is root's.
   - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the
@@ -256,7 +256,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   NVMe fall at times, 3450 to 2660.
 - `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 14 runs tighten none.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
-- `status` names no unmounted ESP.
+- `server.py`: a second `declare()` in one start empties its files.
 - Disks that ran apart, three or more: `disks/halves.md`.
 - `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
   page bad on both. A check stopped before its save is lost.

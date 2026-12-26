@@ -565,6 +565,7 @@ def servers(
     secure_boot(machine, "on")
     expect(machine, server, ("first", True), "a server just installed")
     mounted(machine, *server.partitions)
+    aligned(machine, *range(len(server.partitions)))
     machine.succeed(f"{server.first}/bin/switch-to-configuration boot")
     entries(machine, server, "0", "1")
     machine.shutdown()

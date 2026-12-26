@@ -27,6 +27,10 @@ const (
 	erased = "nothing, as the file goes away"
 	folder = "a folder, which cannot be read as a file"
 	layout = "etc/monad-disks/layout.json"
+	starts = "31 21 8:1 / /boot/esp-1 rw - vfat /dev/sdb1 rw,fmask=0077\n" +
+		"32 21 8:2 / /boot/esp-2 rw - vfat /dev/sdc1 rw,fmask=0077\n" +
+		"33 21 8:3 / /boot/esp-3 rw - vfat /dev/sdd1 rw,fmask=0077\n" +
+		"34 21 8:4 / /boot/esp-4 rw - vfat /dev/sde1 rw,fmask=0077\n"
 	system = "sys/block/md_system/md/"
 )
 
@@ -190,6 +194,79 @@ system: not whole
 	}
 }
 
+func TestStatusNamesEachStartThatIsNotMounted(t *testing.T) {
+	t.Parallel()
+
+	const sound = "fast: whole\nlarge: whole\nsystem: "
+	lines := strings.SplitAfter(starts, "\n")
+	first, last := lines[0], lines[3]
+	data := mounted("/", "/persist/fast", "/persist/large")
+	booting := strings.Replace(declared, `{"systemSize"`,
+		`{"disks": [{`+starting(1)+`}, {`+starting(4)+`}], "systemSize"`, 1)
+	for name, test := range map[string]struct {
+		files map[string]string
+		want  string
+		gone  []string
+		code  int
+	}{
+		"each mounted": {want: sound + "whole\n"},
+		"one not mounted": {
+			files: map[string]string{
+				"proc/self/mountinfo": data + last,
+			},
+			want: sound + "not whole\n  /disk/b: not mounted at /boot/esp-1\n", code: 1,
+		},
+		"one that the kernel made read-only": {
+			files: map[string]string{
+				"proc/self/mountinfo": strings.Replace(whole(), "rw,fmask", "ro,fmask", 1),
+			},
+			want: sound + "not whole\n  /disk/b: /boot/esp-1 is read-only\n", code: 1,
+		},
+		"one of a disk that went away, below that of its successor, and the reverse": {
+			files: map[string]string{
+				"proc/self/mountinfo": strings.Replace(first, "8:1", "8:9", 1) + whole() +
+					strings.Replace(last, "8:4", "8:9", 1),
+			},
+			want: sound + "not whole\n  /disk/e: another disk is mounted at /boot/esp-4\n",
+			code: 1,
+		},
+		"a blank disk": {
+			files: map[string]string{"proc/self/mountinfo": data + first},
+			gone:  []string{"disk/e-part1"},
+			want:  sound + "not whole\n  /disk/e: not mounted at /boot/esp-4\n", code: 1,
+		},
+		"a blank disk below the mount of the dead one": {
+			files: map[string]string{
+				"proc/self/mountinfo": data + first + strings.Replace(last, "8:4", "8:9", 1),
+			},
+			gone: []string{"disk/e-part1"},
+			want: sound + "not whole\n  /disk/e: another disk is mounted at /boot/esp-4\n",
+			code: 1,
+		},
+		"one not mounted beside a dead disk": {
+			files: map[string]string{"proc/self/mountinfo": data},
+			gone:  []string{"disk/b"},
+			want: strings.ReplaceAll("fast?large?system?", "?",
+				": not whole\n  /disk/b: the disk is missing\n") +
+				"  /disk/e: not mounted at /boot/esp-4\n",
+			code: 1,
+		},
+		"a dead disk": {
+			files: map[string]string{"proc/self/mountinfo": data + first},
+			gone:  []string{"disk/e"},
+			want:  sound + "whole\n",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			files := map[string]string{layout: booting}
+			maps.Copy(files, test.files)
+			answers(t, "status", server(t, files, test.gone...), test.code, test.want)
+		})
+	}
+}
+
 func TestStatusNamesTheDiskOfEachError(t *testing.T) {
 	t.Parallel()
 
@@ -314,12 +391,19 @@ func server(t *testing.T, changed map[string]string, gone ...string) fs.FS {
 	return os.DirFS(tree(t, changed, gone...))
 }
 
+func starting(number int) string {
+	disk := "/disk/" + "abcde"[number:number+1]
+
+	return fmt.Sprintf(`"device": %q, "start": "/boot/esp-%d", "partitions": {"esp": %q}`,
+		disk, number, disk+"-part1")
+}
+
 func tree(t *testing.T, changed map[string]string, gone ...string) string {
 	t.Helper()
 
 	files := map[string]string{
 		layout:                                declared,
-		"proc/self/mountinfo":                 mounted("/", "/persist/fast", "/persist/large"),
+		"proc/self/mountinfo":                 whole(),
 		btrfs + "allocation/global_size":      "1",
 		btrfs + "allocation/data/raid1/total": "1",
 		btrfs + "allocation/metadata/raid1":   folder,
@@ -337,9 +421,13 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		name, partition, _ := strings.Cut(held, " ")
 		block := fmt.Sprintf("sys/class/block/dm-%d/", device)
 		files[block+"dm/name"], files[block+"slaves/"+partition] = name, ""
-		files["disk/"+partition[2:3]] = "->../dev/" + partition[:3]
 		files["disk/"+partition[2:3]+"-part"+partition[3:]] = "->../dev/" + partition
 		files["sys/class/block/"+partition+"/size"] = "2048000"
+	}
+	for number, disk := range []string{"a", "b", "c", "d", "e"} {
+		files["disk/"+disk] = "->../dev/sd" + disk
+		files["disk/"+disk+"-part1"] = "->../dev/sd" + disk + "1"
+		files["sys/class/block/sd"+disk+"1/dev"] = fmt.Sprintf("8:%d", number)
 	}
 	for member, held := range map[string][2]string{
 		fast + "dev-dm-4/":   {"in_sync", "0"},

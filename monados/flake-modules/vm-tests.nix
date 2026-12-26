@@ -36,6 +36,7 @@
           disks-scrubbed = slice ../modules/disks/vm-test/scrubbed.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;
           home = slice ../modules/home/vm-test/machines.nix;
+          network = slice ../modules/network/vm-test/machines.nix;
           persistence = slice ../modules/persistence/vm-test/machines.nix;
           power = slice ../modules/power/vm-test/machines.nix;
           secrets = slice ../modules/secrets/vm-test/machines.nix;

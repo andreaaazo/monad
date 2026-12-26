@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Network: who gets an answer
 
 `clients.nix`, the part of `claude_docs/code/modules/network.md` on who the machine answers
-(ADR 0100). Its VM test is the one of the SSH slice (`claude_docs/code/modules/ssh.md`).
+(ADR 0100). Its VM tests are those of this slice and of SSH (`claude_docs/code/modules/ssh.md`).
 
 ## How it works
 
@@ -38,6 +38,7 @@ Never locked out; each line is a step of the VM test.
 
 - Two cables in one network: in by each. So the question does not name the card: Linux looks at
   one route of a network, and the other cable would be silent.
+- One cable in any card, also moved while it runs, and two cables in two networks.
 - After forged "Packet Too Big" messages about the PC of the owner itself, IPv4 and IPv6.
 - After a switch that changes the firewall, and one from `anywhere` to `wired`.
 - With the cable out: the console asks name and password as ever.
@@ -66,7 +67,7 @@ Never locked out; each line is a step of the VM test.
   (`networkd-ndisc.c`, read).
 - A slice that gives a card a default route in the main table, as a VPN, opens the server to the
   Internet by the cable: it sends that route to table 100.
-- A port of a container is forwarded, so this chain does not see it: no server runs one.
-- A default route given only by DHCP option 121 is refused with the others: no way out, and near
-  clients still enter (read).
+- A port of a container is forwarded, unseen by this chain: no server runs one.
+- A default route given only by DHCP option 121 is refused too: no way out, and near clients
+  still enter (read).
 - Not tested: a real router or card.

@@ -45,7 +45,8 @@ Options:
                      give it its entry and, for what is older, damaged or missing,
                      the files of another partition with their signatures. Nothing
                      is signed. A version this system does not know is named, and
-                     left alone.
+                     left alone; so is a partition that cannot be read, when it
+                     shows fewer than two versions.
 
 Exit status: 0 when at least one partition holds VERSION, or PARTITION is in line,
 64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
@@ -214,6 +215,27 @@ holds_store() {
   done <"${work}/members"
 }
 
+refuse_foreign() {
+  local -r n=${1} record=${2}
+  local state
+  state=$(compare "${n}" "${record}")
+  [[ ${state} != foreign* ]] || die "${EX_SOFTWARE}" "disk ${n} is left alone: ${MONAD_ESPS[n]} holds ${state#* }, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, switch again."
+}
+
+refuse_unknown() {
+  local -r n=${1} esp=${MONAD_ESPS[${1}]} record=${2}
+  local device listed
+  refuse_foreign "${n}" "${record}"
+  listed=$(wc --lines <"${work}/slots")
+  ((listed < 2)) || return 0
+  device=$(findmnt --noheadings --output SOURCE --mountpoint "${esp}")
+  if ! dd if="${device}" of=/dev/null bs=1M iflag=direct status=none \
+    || ! ls -l --recursive -- "${esp}" >"${work}/names"; then
+    die "${EX_SOFTWARE}" "disk ${n} is left alone: ${esp} cannot be read, and nothing was written to it. It may hold a version that this system did not write, and a switch would write over it. Check its cable and its port, then restart. If it still does not read, replace the disk."
+  fi
+  refuse_foreign "${n}" "${record}"
+}
+
 take_lock() {
   flock --timeout 600 "${lock}" || die "${EX_SOFTWARE}" "another run has held ${roots} for 10 minutes"
 }
@@ -227,14 +249,14 @@ align() {
   mounted "${target}" || die "${EX_SOFTWARE}" "${partition} is not mounted"
   record=$(last_written)
   [[ -n ${record} ]] || die "${EX_SOFTWARE}" "${roots} does not say which version was written last: switch to one"
-  state=$(compare "${target}" "${record}")
-  [[ ${state} != foreign* ]] || die "${EX_SOFTWARE}" "disk ${target} is left alone: ${partition} holds ${state#* }, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, switch again."
+  [[ -n ${waiting} ]] || refuse_unknown "${target}" "${record}"
   state=$(holds_store "${target}")
   if [[ ${state} != whole ]]; then
     [[ -n ${waiting} ]] || printf '%s: disk %d waits until md holds the store whole on it: /proc/mdstat says how far it is\n' "${PROGRAM_NAME}" "${target}"
     waiting=true
     return 0
   fi
+  [[ -z ${waiting} ]] || refuse_unknown "${target}" "${record}"
   for n in "${!MONAD_ESPS[@]}"; do
     [[ ${n} == "${target}" ]] || sources+=("${n}")
   done

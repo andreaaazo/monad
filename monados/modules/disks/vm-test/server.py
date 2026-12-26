@@ -893,6 +893,7 @@ def delay_spare(machine: QemuMachine) -> None:
 
 def promote(machine: QemuMachine) -> None:
     partitions(machine, "e", n=4, system=SMALL)
+    machine.succeed(f"mkfs.vfat -F 32 {partition('e', 1)}")
     for array, number in (("system", 2), ("fast", 3)):
         old, new = (f"integrity-{array}-{n}" for n in (1, 4))
         machine.succeed(
@@ -915,6 +916,7 @@ def boot_whole(machine: QemuMachine) -> None:
     machine.wait_for_unit("persist-large.mount")
     for array in ("system", "fast"):
         whole(machine, array)
+    healthy(machine)
 
 
 def refill(machine: QemuMachine) -> None:

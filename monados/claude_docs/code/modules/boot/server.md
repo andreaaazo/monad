@@ -25,20 +25,23 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0
 - `monad.boot.versions` is 2, the slots of a disk, which the Nix slice reads.
 - The hook, at the installation and each switch, gives every disk one serial: the highest
   found, plus one, or the same when every newest slot holds this version.
-- Then it seals each partition: `image`, `entry`, `slot`, last, since it makes the version
+- Then it seals each partition: `image`, `entry`, `slot`, last, as it makes the version
   start.
 - A disk not mounted, or whose seal fails, is named, left out, and loses its firmware
   entry, or an old GRUB could start first. The switch fails (70) when no disk took the
   version, or a root or an old entry cannot be changed.
-- `/nix/var/nix/gcroots/monad-boot` holds a root of the store for each slot, a dead disk's
-  too, and the record, `newest-<serial>`: the last version written, synced before any slot.
+- `/nix/var/nix/gcroots/monad-boot` holds a store root for each slot, a dead disk's too,
+  and the record, `newest-<serial>`: the last version written, synced before any slot.
 
 ## A disk that returns
 
 - `monad-boot-align-<n>` starts with the mount of its partition: at each boot, and at the
   end of `monad-disks join` or `replace`. A disk plugged in by hand waits for the next boot.
-- On a version this store did not write the unit fails and touches nothing. A switch writes
-  over it.
+- On a version this store did not write, or a partition that does not read, the unit fails and
+  touches nothing. A switch writes over both.
+- With fewer than two signed slots it reads the partition whole, past the cache, before and
+  after its wait: on a FAT an unread slot looks missing, also once it reads again,
+  until `ls -l` asks each name anew (trial).
 - It waits until the md member of that disk is `in_sync`, or a free spare of a whole array.
 - Then it gives the disk its firmware entry and, for what is older, damaged or missing, the
   files of a disk whose newest slot is the record. With none whole, it fails. It never signs.
@@ -64,7 +67,7 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0
 ## Tests
 
 - `test-seal`, on folders: each state above, a wrong byte, a full firmware, cuts.
-- `boot-server`, one disk of 4096-byte sectors: starts from each alone; an update with one
+- `boot-server`, one disk of 4096-byte sectors: each alone; an update with one
   pulled; that disk back, then alone; a blank one, by `monad-disks replace`, alone with no
   restart between; damaged copies.
 - `boot-parts`: four wrong passphrases; a disk and a service that fail; the person logs in
@@ -74,18 +77,15 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0
 
 ## Open points
 
-- Two disks that each ran without the other: no serial says which version is newer.
-  - With both, one half of the system starts, always the same, maybe not the newer; the other
-    stays as it was (`claude_docs/code/modules/disks/halves.md`). `monad-disks status` never
-    says that both wrote (trial).
-  - To do: start with the disk to keep alone. Do not add the other: after `mdadm --re-add`
-    some files did not read (trial).
-- After the unlock no fault restarts the server: increment 4 counts the restarts, tested by
-  a panic at each start.
+- Two disks that each ran without the other: no serial says which version is newer
+  (`claude_docs/code/modules/disks/halves.md`).
+- `monad-disks status` says neither that both wrote (trial), nor which version a disk starts.
+- After the unlock no fault restarts the server: increment 4 counts restarts, tested by a
+  panic at each start.
 - Each panic writes up to 10 KiB in the firmware, until 5 are left (`efi-pstore.c`).
 - A switch writes the partition of a disk out of md too, whose store lacks that version.
 - A damaged `boot.cfg` falls to its slot `a`, maybe the older: accepted, as in ADR 0048.
-- A `boot.json` lacking a field names every disk left out.
-- After some errors GRUB waits 10 seconds (trial).
-- A disk behind a RAID card changes its name: not found (inferred).
+- A `boot.json` lacking a field leaves every disk out.
+- After some errors GRUB waits 10 s (trial).
+- A disk behind a RAID card changes its name (inferred).
 - Not tested: hardware, three disks, `mpt3sas`, `megaraid_sas`.

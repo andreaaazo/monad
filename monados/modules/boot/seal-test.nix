@@ -60,10 +60,22 @@ let
         exec ${pkgs.coreutils}/bin/sync "$@"
       '')
       (pkgs.writeShellScriptBin "dd" ''
+        if [[ $* == "if=/dev/part-"?" of=/dev/null bs=1M iflag=direct status=none" ]]; then
+          disk=server/''${1##*-}
+          if [[ -e $disk.missed ]]; then mv "$disk.missed" "$disk.read"; fi
+          [[ ! -e $disk.unread ]]
+          exit
+        fi
         if [[ -n ''${BAD:-} && $* == "if=$BAD iflag=nocache count=0 "* ]] && cmp --silent "$BAD" "$TMPDIR/on-disk"; then
           ${lib.getExe flip} "$BAD" 100
         fi
         exec ${pkgs.coreutils}/bin/dd "$@"
+      '')
+      (pkgs.writeShellScriptBin "ls" ''
+        if [[ $* == "-l --recursive -- server/"? && -e ''${!#}.read ]]; then
+          mv "''${!#}.read" "''${!#}/monados/a/grub.cfg.sig"
+        fi
+        exec ${pkgs.coreutils}/bin/ls "$@"
       '')
       (pkgs.writeShellScriptBin "sleep" ''
         echo >>"$TMPDIR/polls"
@@ -835,10 +847,14 @@ pkgs.runCommand "test-seal"
     same() {
       equal "$1: what differs from the disk in line" "$(diff <(files 0) <(files 1))" ""
     }
-    waits() {
-      timeout 60 ${lib.getExe mirror} --roots roots --align server/1 >waits 2>&1 &
+    polls() {
       : >"$TMPDIR/polls"
       while kill -0 $! 2>/dev/null && (($(wc --lines <"$TMPDIR/polls") < 3)); do sleep 0.1; done
+    }
+
+    waits() {
+      timeout 60 ${lib.getExe mirror} --roots roots --align server/1 >waits 2>&1 &
+      polls
       flock --timeout 5 roots true
       equal "$1: what the disk holds" "$(slots 1) $(<waits)" \
         "2:2 1:1  monad-boot-mirror: disk 1 waits until md holds the store whole on it: /proc/mdstat says how far it is"
@@ -1040,6 +1056,56 @@ pkgs.runCommand "test-seal"
     rm roots/newest-*
     align 1 70
     equal "no version written" "$(said)" "roots does not say which version was written last: switch to one"
+
+    unread="disk 1 is left alone: server/1 cannot be read, and nothing was written to it. It may hold a version that this system did not write, and a switch would write over it. Check its cable and its port, then restart. If it still does not read, replace the disk."
+    behind
+    touch server/1.unread
+    align 1
+    equal "a disk whose two versions read" "$(slots 1)" "4:4 3:3 "
+    rm server/1/monados/b/grub.cfg.sig
+    files 1 >kept-files
+    align 1 70
+    equal "a disk in line, whose other slot does not read" "$(said) $(files 1 | diff kept-files -)" "$unread "
+    rm server/1.unread
+    align 1
+    equal "a disk in line, whose other slot is damaged" "$(slots 1)" "4:4 3:3 "
+
+    behind
+    touch server/1.unread
+    rm server/1/monados/?/grub.cfg.sig
+    align 1 70
+    equal "an old disk that does not read" "$(slots 1) $(said)" " $unread"
+    rm server/1.unread
+
+    behind
+    member "spare" none 1
+    waits "a disk that reads, before its mirror writes it"
+    rm server/1/monados/b/grub.cfg.sig
+    touch server/1.unread
+    polls
+    equal "a disk that no longer reads while it waits" "$(slots 1) $(grep --count "cannot be read" waits)" "1:1  0"
+    member in_sync 1
+    wait $! || true
+    equal "a disk that no longer reads once its mirror wrote it" "$(slots 1) $(grep --count "cannot be read" waits)" "1:1  1"
+    rm server/1.unread
+
+    behind
+    chmod 0 server/1/monados/b
+    align 1 70
+    chmod 700 server/1/monados/b
+    equal "an old disk with a folder that does not open" "$(slots 1) $(said)" "2:2 1:1  $unread"
+
+    disks split
+    mv server/1/monados/a/grub.cfg.sig server/1.missed
+    align 1 70
+    equal "a version of the other half that is missed once" "$(slots 1) $(foreign)" \
+      "3:4 2:2  disk 1 is left alone: server/1 holds v4"
+    rm server/1/monados/b/grub.cfg.sig
+    touch server/1.unread
+    align 1 70
+    equal "a version of the other half beside a slot that does not read" "$(slots 1) $(foreign)" \
+      "3:4  disk 1 is left alone: server/1 holds v4"
+    rm server/1.unread
 
     behind
     touch server/1.unmounted
