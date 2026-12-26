@@ -1,0 +1,111 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.page {
+  padding: 24px;
+}
+:is(.top, .opening, .part, .part-head, .part-body, .unit, .tile, .group, .entry, .setting, .filters, .tools, .notice, .empty, .foot, .panel, .nav, .toc, .aside, .code, .stage, .app-bar, .app-nav, .app-list, .app-main, .app-side, .app-status, .menu, .popover, .tip, .dialog, .window, .table-wrap, .plot) {
+  padding: 8px;
+  outline: 1px solid var(--color-border-structure);
+  outline-offset: -1px;
+}
+:is(.btn, .in, .select, .area, .search, .tab, .seg-item, .item, .tag) {
+  padding: 4px 8px;
+  outline: 1px solid var(--color-border-control);
+}
+.search > .in {
+  outline: none;
+}
+:is(.top, .acts, .tools, .tool-group, .filters, .tabs, .crumbs ol, .pager, .foot, .nav ul, .seg, .pair, .entry-head, .dialog-head, .window-bar, .app-bar, .app-status, .search, .row, .item, .opt) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+:is(.opening, .part-body, .group, .fields, .text, .panel, .settings, .entries, .opts, .dialog-body, .field) {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+:is(.units, .tiles) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.tile[data-size="l"] {
+  grid-column: 1 / -1;
+}
+.pair > .in {
+  flex: 1;
+}
+.setting {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+}
+.setting[data-width="full"] {
+  grid-template-columns: 1fr;
+}
+:is(.beside) {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+}
+.beside .nav ul {
+  display: block;
+}
+:is(th, td) {
+  padding: 4px 8px;
+  outline: 1px solid var(--color-border-structure);
+}
+.table-wrap {
+  overflow-x: auto;
+}
+:is(.tick, .ring, .switch) {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  outline: 1px solid var(--color-border-control);
+}
+.switch {
+  width: 32px;
+}
+:is(.menu, .popover, .tip, .dialog) {
+  position: fixed;
+  inset: var(--at-y, 80px) auto auto var(--at-x, 80px);
+  margin-top: var(--at-h, 0);
+  max-width: min(900px, 90vw);
+}
+.dialog {
+  inset: 80px auto auto 240px;
+  margin: 0;
+}
+.app {
+  display: grid;
+  height: calc(100vh - 28px);
+  grid-template: "bar bar bar bar" auto "nav list main side" minmax(0, 1fr) "status status status status" auto / 220px 340px minmax(0, 1fr) 300px;
+}
+:is(.app-nav, .app-list, .app-main, .app-side) {
+  overflow: auto;
+}
+.app-bar {
+  grid-area: bar;
+}
+.app-status {
+  grid-area: status;
+}
+.window {
+  position: fixed;
+  z-index: var(--window-order);
+  inset: var(--window-y) auto auto var(--window-x);
+  width: min(var(--window-w), 100vw - var(--window-x));
+  height: min(var(--window-h), 100vh - var(--window-y));
+  overflow: auto;
+}
+@media (width < 48rem) {
+  :is(.beside, .setting) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app {
+    display: block;
+    height: auto;
+  }
+}

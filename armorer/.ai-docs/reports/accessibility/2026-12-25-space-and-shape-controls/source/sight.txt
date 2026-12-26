@@ -1,0 +1,6 @@
+light: error | pointer, focus: typical 0.287, deuteranopia 0.284, protanopia 0.225, tritanopia 0.303, no colour 0.257
+light: error | rest: typical 0.166, deuteranopia 0.139, protanopia 0.183, tritanopia 0.182, no colour 0.142
+light: rest | pointer, focus: typical 0.399, deuteranopia 0.399, protanopia 0.398, tritanopia 0.399, no colour 0.399
+dark: error | pointer, focus: typical 0.119, deuteranopia 0.110, protanopia 0.130, tritanopia 0.125, no colour 0.114
+dark: error | rest: typical 0.150, deuteranopia 0.149, protanopia 0.123, tritanopia 0.158, no colour 0.136
+dark: rest | pointer, focus: typical 0.249, deuteranopia 0.250, protanopia 0.249, tritanopia 0.250, no colour 0.250

@@ -1,0 +1,124 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+{"title": "Tokens of Armorer", "context": "product", "views": ["full", "fault", "unchosen", "nomatch"], "hold": {"row": ".app-list .row[aria-selected=\"true\"] + .row", "branch": ".tree .row[aria-selected=\"true\"]", "tab": ".tab[aria-selected=\"false\"]", "field": ".app-side .area", "button": "#compare .btn", "item": "#token-more .item + .item"}}
+---
+<div class="app">
+<header class="app-bar">
+<h1 class="t-strong">Tokens</h1>
+<div class="tool-group" role="menubar" aria-label="Application">
+{{menu_button File}}{{menu_button Edit}}{{menu_button View}}{{menu_button Token}}
+</div>
+<div class="search">{{icon search}}<input class="in" type="search" aria-label="Find a token" placeholder="Find a token, Ctrl K"></div>
+<div class="seg" role="radiogroup" aria-label="Theme of the samples"><label class="seg-item" data-control><input type="radio" name="sample"><span class="word">Light</span></label><label class="seg-item" data-control><input type="radio" name="sample"><span class="word">Dark</span></label><label class="seg-item" data-control><input type="radio" name="sample" checked><span class="word">Both</span></label></div>
+<button class="btn first" type="button"><span class="word">Generate</span></button>
+</header>
+<nav class="app-nav" aria-label="Sets of tokens">
+<ul class="tree" role="tree" aria-label="Sets of tokens">
+{{token_tree}}
+</ul>
+</nav>
+<section class="app-list" aria-labelledby="list-title">
+<div class="part-head"><h2 class="t-strong" id="list-title">color</h2><p class="help"><span data-when="full fault unchosen">{{role_count}} tokens</span><span data-when="nomatch" hidden role="status">None of {{role_count}}</span></p></div>
+<div class="tools" role="toolbar" aria-label="The list">
+<div class="search"><input class="in" type="search" aria-label="Filter this list" placeholder="Filter" data-in-nomatch='{"value": "border.radius"}'></div>
+<button class="btn" type="button" popovertarget="sort" aria-haspopup="menu"><span class="word">Sort</span>{{icon expand}}</button>
+</div>
+<ul class="list" role="listbox" aria-label="Tokens of color" data-when="full fault unchosen">
+{{token_rows}}
+</ul>
+<div class="empty" data-when="nomatch" hidden><p class="t-strong">No token of color has “border.radius” in its name.</p><p>Armorer has no radius today.</p><p class="acts"><button class="btn" type="button"><span class="word">Clear the filter</span></button></p></div>
+</section>
+<main class="app-main">
+<div data-when="unchosen nomatch" class="empty" hidden><p class="t-strong">No token is open.</p><p>Choose one in the list, or find it by its name.</p></div>
+<div class="panel" data-when="full fault">
+<div class="part-head"><h2 class="t-heading">color.border.control</h2><p class="help">{{chosen_description}}</p></div>
+<div class="tools" role="toolbar" aria-label="The open token">
+<div class="tool-group"><button class="btn" type="button" data-opens="ramp"><span class="word">Ramp</span></button><button class="btn" type="button" data-opens="compare"><span class="word">Compare</span></button></div>
+<div class="tool-group"><button class="btn" type="button">{{icon copy}}<span class="word">Copy the name</span></button>{{more token-more | More about color.border.control}}</div>
+</div>
+<div class="tabs" role="tablist" aria-label="Parts of the token"><button class="tab" type="button" role="tab" id="tab-values" aria-controls="values" aria-selected="true" tabindex="0">Values</button><button class="tab" type="button" role="tab" id="tab-contrast" aria-controls="contrast" aria-selected="false" tabindex="-1">Contrast</button><button class="tab" type="button" role="tab" id="tab-source" aria-controls="source" aria-selected="false" tabindex="-1">Source</button><button class="tab" type="button" role="tab" aria-selected="false" tabindex="-1" disabled>History</button></div>
+<div id="values" role="tabpanel" aria-labelledby="tab-values" tabindex="0">
+<div class="table-wrap"><table><thead><tr><th scope="col">Context and medium</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody>
+{{value_rows}}
+</tbody></table></div>
+</div>
+<div id="contrast" role="tabpanel" aria-labelledby="tab-contrast" tabindex="0" hidden>
+<div class="table-wrap"><table><thead><tr><th scope="col">On</th><th scope="col" class="num">Light</th><th scope="col" class="num">Dark</th><th scope="col" class="num">Asked</th></tr></thead><tbody>
+{{contrast_rows}}
+</tbody></table></div>
+<p class="help">Lightness contrast, Lc. The least for the edge of a control is {{asked}}.</p>
+</div>
+<div id="source" role="tabpanel" aria-labelledby="tab-source" tabindex="0" hidden>
+<pre tabindex="0"><code>{{chosen_source}}</code></pre>
+</div>
+</div>
+</main>
+<aside class="app-side" aria-labelledby="inspector">
+<div class="part-head"><h2 class="t-strong" id="inspector">Inspector</h2></div>
+<div class="empty" data-when="unchosen nomatch" hidden><p>Its fields come with a token.</p></div>
+<form class="fields" data-when="full fault" novalidate>
+<div class="field"><label for="token-name">Name</label><input class="in" id="token-name" value="color.border.control" readonly></div>
+<div class="field"><label for="token-words">Description</label><textarea class="area" id="token-words" rows="4">{{chosen_description}}</textarea></div>
+<div class="field"><span class="label" id="light-label">In light</span><button class="btn" type="button" popovertarget="light-step" aria-haspopup="listbox" aria-labelledby="light-label light-value"><span class="word" id="light-value">{{chosen_reference light}}</span>{{icon expand}}</button></div>
+<div class="field"><label for="dark-step">In dark</label><input class="in" id="dark-step" value="{{chosen_reference dark}}" spellcheck="false" data-in-fault='{"value": "neutral.71", "aria-invalid": "true", "aria-describedby": "dark-error"}'><p class="error" id="dark-error" data-when="fault" hidden>{{icon error}}<span class="word">No step is called neutral.71. The nearest are 70 and 76.</span></p></div>
+<fieldset class="field"><legend>Written in</legend><div class="opts">
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">The style sheet</span></label>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">The resolved views</span></label>
+<label class="opt"><input class="tick" type="checkbox" disabled><span class="word">The printed sheet</span></label>
+</div></fieldset>
+<label class="opt"><input class="switch" type="checkbox" role="switch" checked><span class="word">Hold its contrast</span></label>
+<div class="acts"><button class="btn first" type="button" data-in-fault='{"aria-disabled": "true"}'><span class="word">Save</span></button><button class="btn" type="button" data-in-full='{"disabled": ""}'><span class="word">Undo</span></button><button class="btn danger" type="button" commandfor="delete-token" command="show-modal">{{icon delete}}<span class="word">Delete</span></button></div>
+</form>
+</aside>
+<footer class="app-status" role="status">
+<span data-when="full unchosen nomatch">{{state success | Generated files in line}}</span><span data-when="fault" hidden>{{state error | 1 value to change}}</span>
+<span>{{role_count}} roles of colour</span><span>30 views</span><span class="t-data">Line 41, column 9</span>
+</footer>
+<section class="window" id="ramp" data-layer="1" data-window="24% 16% 26rem 30rem" role="dialog" aria-labelledby="ramp-title" tabindex="-1" hidden>
+<div class="window-bar"><h2 class="t-strong" id="ramp-title">Ramp of neutral</h2><button class="btn quiet icon-only" type="button" data-closes="ramp">{{icon close}}<span class="word">Close</span></button></div>
+<div class="window-body"><ul class="list" role="listbox" aria-label="Steps of neutral">
+{{ramp_rows}}
+</ul></div>
+</section>
+<section class="window" id="compare" data-layer="2" data-window="42% 34% 36rem 20rem" role="dialog" aria-labelledby="compare-title" tabindex="-1" hidden>
+<div class="window-bar"><h2 class="t-strong" id="compare-title">Compare on the page</h2>{{more compare-more | More about the comparison}}<button class="btn quiet icon-only" type="button" data-closes="compare">{{icon close}}<span class="word">Close</span></button></div>
+<div class="window-body"><div class="table-wrap"><table><thead><tr><th scope="col">Token</th><th scope="col" class="num">Light</th><th scope="col" class="num">Dark</th></tr></thead><tbody>
+{{compare_rows}}
+</tbody></table></div><p class="help">Lightness contrast, Lc, on surface.page.</p></div>
+</section>
+</div>
+<div class="menu" id="file-menu" popover role="menu" aria-label="File" data-layer="1">
+{{menu_items Open a folder… ~Ctrl O | Save ~Ctrl S | - | Export the style sheet… ~Ctrl E | Export the views… | - | Close ~Ctrl W}}
+</div>
+<div class="menu" id="edit-menu" popover role="menu" aria-label="Edit" data-layer="1">
+{{menu_items ! Undo ~Ctrl Z | ! Redo ~Ctrl Shift Z | - | Copy the name ~Ctrl C | Copy as CSS ~Ctrl Shift C | - | Find ~Ctrl F | Replace a reference… ~Ctrl H}}
+</div>
+<div class="menu" id="view-menu" popover role="menu" aria-label="View" data-layer="1">
+{{menu_items * Sets of tokens ~Ctrl 1 | * Inspector ~Ctrl 2 | * Status bar | - | Larger ~Ctrl + | Smaller ~Ctrl - | - | Full screen ~F11}}
+</div>
+<div class="menu" id="token-menu" popover role="menu" aria-label="Token" data-layer="1">
+{{menu_items New token… ~Ctrl N | Duplicate ~Ctrl D | - | Go to its reference ~F12 | Find every use ~Shift F12 | - | Delete… ~Del}}
+</div>
+<div class="menu" id="sort" popover role="menu" aria-label="Sort" data-layer="1">
+<button class="item" type="button" role="menuitemradio" aria-checked="true"><span class="word">By name</span></button>
+<button class="item" type="button" role="menuitemradio" aria-checked="false"><span class="word">By lightness</span></button>
+<button class="item" type="button" role="menuitemradio" aria-checked="false"><span class="word">By number of uses</span></button>
+</div>
+<div class="menu" id="light-step" popover role="listbox" aria-labelledby="light-label" data-layer="1">
+{{step_options light}}
+</div>
+<div class="menu" id="token-more" popover role="menu" aria-label="More about this token" data-layer="1">
+{{menu_items Rename… ~F2 | Duplicate ~Ctrl D | Copy as CSS ~Ctrl Shift C | - | Go to its reference ~F12 | Find every use ~Shift F12 | ! Move to another set | - | Delete… ~Del}}
+</div>
+<div class="menu" id="compare-more" popover role="menu" aria-label="More about the comparison" data-layer="3">
+{{menu_items Add a token… | Compare on surface.raised | Compare on surface.pressed | - | Copy as a table ~Ctrl C | ! Send to the report}}
+</div>
+<div class="veil" data-for="delete-token" hidden></div>
+<dialog class="dialog" id="delete-token" aria-labelledby="delete-token-title" data-layer="1" data-subject="inspector">
+<div class="dialog-head"><h2 class="t-heading" id="delete-token-title">Delete color.border.control?</h2></div>
+<div class="dialog-body"><p>Every control, row and table that draws its edge with it loses that edge. Say what takes its place first, or delete it everywhere.</p></div>
+<div class="dialog-foot acts"><button class="btn danger first" type="button" commandfor="delete-token" command="close"><span class="word">Delete it everywhere</span></button><button class="btn" type="button" commandfor="delete-token" command="close"><span class="word">Choose what replaces it</span></button><button class="btn" type="button" commandfor="delete-token" command="close"><span class="word">Keep it</span></button></div>
+</dialog>

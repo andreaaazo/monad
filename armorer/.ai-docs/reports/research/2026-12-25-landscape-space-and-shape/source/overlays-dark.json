@@ -1,0 +1,192 @@
+{
+  "blueprint": {
+    "d": {
+      "bd": "0px none rgb(246, 247, 249)",
+      "bf": "",
+      "bg": "rgb(28, 33, 39)",
+      "ol": "",
+      "pb": " | ",
+      "r": "4px",
+      "sh": "rgba(255, 255, 255, 0.2) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.3) 0px 20px 25px -5px, rgba(255, 255, 255, 0.3) 0px 0px 0.5px 0px inset, rgba(255, 255, 255, 0.08) 0px 0.5px 0px 0px inset, rgba(0, 0, 0, 0.3) 0px 10px 30px -5px"
+    },
+    "page": "rgba(0, 0, 0, 0)",
+    "v": {
+      "bd": "0px none rgb(246, 247, 249)",
+      "bf": "",
+      "bg": "color(srgb 0.0666667 0.0784314 0.0941176 / 0.7)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  },
+  "carbon": {
+    "d": {
+      "bd": "1px solid rgb(82, 82, 82)",
+      "bf": "",
+      "bg": "rgb(38, 38, 38)",
+      "ol": "3px solid rgba(0, 0, 0, 0)",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "m": {
+      "bd": "0px none rgb(244, 244, 244)",
+      "bf": "",
+      "bg": "rgb(38, 38, 38)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.8) 0px 2px 6px 0px"
+    },
+    "page": "rgb(22, 22, 22)",
+    "v": {
+      "bd": "0px none rgb(244, 244, 244)",
+      "bf": "",
+      "bg": "rgba(0, 0, 0, 0.6)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  },
+  "gitlab": {
+    "d": {
+      "bd": "0px solid rgba(5, 4, 8, 0.2)",
+      "bf": "",
+      "bg": "rgb(40, 39, 45)",
+      "ol": "",
+      "pb": " | ",
+      "r": "16px",
+      "sh": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(5, 5, 6, 0.4) 0px 0px 2px 0px, rgba(5, 5, 6, 0.4) 0px 0px 2px 0px, rgba(5, 5, 6, 0.4) 0px 4px 12px 0px"
+    },
+    "page": "rgb(24, 23, 29)",
+    "wrap": ""
+  },
+  "patternfly": {
+    "d": {
+      "bd": "0px solid rgba(255, 255, 255, 0)",
+      "bf": "",
+      "bg": "rgb(56, 56, 56)",
+      "ol": "",
+      "pb": " | ",
+      "r": "24px",
+      "sh": "rgba(0, 0, 0, 0.5) 0px 10px 20px 0px"
+    },
+    "m": {
+      "bd": "0px solid rgba(255, 255, 255, 0)",
+      "bf": "",
+      "bg": "rgb(56, 56, 56)",
+      "ol": "",
+      "pb": " | ",
+      "r": "10px",
+      "sh": "rgba(0, 0, 0, 0.5) 0px 4px 10px 0px"
+    },
+    "page": "rgba(0, 0, 0, 0)",
+    "v": {
+      "bd": "0px none rgb(255, 255, 255)",
+      "bf": "",
+      "bg": "rgba(21, 21, 21, 0.8)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  },
+  "radix": {
+    "d": {
+      "bd": "0px none rgb(237, 238, 240)",
+      "bf": "",
+      "bg": "rgb(24, 25, 27)",
+      "ol": "",
+      "pb": " | ",
+      "r": "12px",
+      "sh": "oklab(0.55714 -0.00704223 -0.0170579 / 0.391176) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 12px 60px 0px, rgba(0, 0, 0, 0.4) 0px 16px 64px 0px, rgba(0, 0, 0, 0.9) 0px 16px 36px -20px"
+    },
+    "m": {
+      "bd": "0px none rgb(237, 238, 240)",
+      "bf": "",
+      "bg": "rgb(24, 25, 27)",
+      "ol": "",
+      "pb": " | ",
+      "r": "8px",
+      "sh": "oklab(0.55714 -0.00704223 -0.0170579 / 0.391176) 0px 0px 0px 1px, rgba(0, 0, 0, 0.3) 0px 12px 60px 0px, rgba(0, 0, 0, 0.5) 0px 12px 32px -16px"
+    },
+    "page": "rgba(0, 0, 0, 0)",
+    "v": {
+      "bd": "0px none rgb(237, 238, 240)",
+      "bf": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "ol": "",
+      "pb": "rgba(0, 0, 0, 0.6) none 0px rgb(237, 238, 240) | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": "rgba(0, 0, 0, 0)"
+  },
+  "salt": {
+    "d": {
+      "bd": "1px solid rgb(76, 80, 91)",
+      "bf": "",
+      "bg": "rgb(36, 37, 38)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.55) 0px 6px 10px 0px"
+    },
+    "m": {
+      "bd": "1px solid rgb(100, 177, 228)",
+      "bf": "",
+      "bg": "rgb(36, 37, 38)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.55) 0px 6px 10px 0px"
+    },
+    "page": "rgba(0, 0, 0, 0)",
+    "v": {
+      "bd": "0px none rgb(255, 255, 255)",
+      "bf": "",
+      "bg": "rgba(0, 0, 0, 0.65)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": "rgba(0, 0, 0, 0)"
+  },
+  "vanilla": {
+    "d": {
+      "bd": "0px none rgb(255, 255, 255)",
+      "bf": "",
+      "bg": "rgb(38, 38, 38)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.15) 0px 1px 1px 0px, rgba(0, 0, 0, 0.15) 0px 2px 2px -1px, rgba(0, 0, 0, 0.2) 0px 0px 3px 0px"
+    },
+    "m": {
+      "bd": "0px none rgb(255, 255, 255)",
+      "bf": "",
+      "bg": "rgb(38, 38, 38)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "rgba(0, 0, 0, 0.15) 0px 1px 1px 0px, rgba(0, 0, 0, 0.15) 0px 2px 2px -1px, rgba(0, 0, 0, 0.2) 0px 0px 3px 0px"
+    },
+    "page": "rgb(38, 38, 38)",
+    "v": {
+      "bd": "0px none rgb(255, 255, 255)",
+      "bf": "",
+      "bg": "rgba(17, 17, 17, 0.85)",
+      "ol": "",
+      "pb": " | ",
+      "r": "0px",
+      "sh": "none"
+    },
+    "wrap": ""
+  }
+}

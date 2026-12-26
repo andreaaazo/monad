@@ -1,0 +1,23 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --cover-gap: 0.25rem;
+  --cover-edge: 1rem;
+  --cover-blanks: 0;
+  --dialog-at: centre;
+  --shade: oklch(0.1015 0.0087 273.81);
+  --shadow-1: 0 1px 2px color-mix(in oklab, var(--shade) 16%, transparent),
+    0 6px 16px color-mix(in oklab, var(--shade) 14%, transparent);
+  --shadow-2: 0 2px 4px color-mix(in oklab, var(--shade) 16%, transparent),
+    0 16px 40px color-mix(in oklab, var(--shade) 22%, transparent);
+}
+:is(.menu, .popover, .dialog, .tip, .window) {
+  --e: 1px;
+  box-shadow: var(--shadow-1);
+}
+:is(.dialog, .window) {
+  box-shadow: var(--shadow-2);
+}
+.veil {
+  background-color: color-mix(in oklab, var(--shade) 32%, transparent);
+}
