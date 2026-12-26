@@ -1074,7 +1074,7 @@ in
     ];
   };
 
-  testStartsTheSystemFromTheDisksThatRanTogether = {
+  testStartsEachArrayFromTheDisksThatHaveAPlace = {
     expr =
       map
         (
@@ -1083,8 +1083,7 @@ in
             unit = serverMachine.config.boot.initrd.systemd.services.monad-arrays;
           in
           {
-            script = script unit.script;
-            inherit (unit) wantedBy before;
+            inherit (unit) script wantedBy before;
             inherit (unit.unitConfig) DefaultDependencies;
             inherit (unit.serviceConfig) Type RemainAfterExit;
           }
@@ -1095,37 +1094,45 @@ in
           alone
         ];
     expected =
-      map
-        (text: {
-          script = script text;
+      let
+        legs =
+          names: map (name: "/dev/mapper/integrity-${name}") (lib.splitString " " names);
+        disk = serial: names: {
+          device = "/dev/disk/by-id/${serial}";
+          legs = legs names;
+        };
+        start = disks: system: fast: {
+          script = import ./arrays.nix {
+            inherit
+              disks
+              fast
+              lib
+              system
+              ;
+            screen = "/dev/kmsg";
+          };
           wantedBy = [ "initrd.target" ];
           before = [ "initrd.target" ];
           DefaultDependencies = false;
           Type = "oneshot";
           RemainAfterExit = true;
-        })
-        [
-          ''
-            udevadm wait --timeout=30 /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 || true
-            mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-1
-          ''
-          ''
-            udevadm wait --timeout=30 /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1 /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 /dev/mapper/integrity-system-2 /dev/mapper/integrity-system-3 || true
-            mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 /dev/mapper/integrity-system-2 /dev/mapper/integrity-system-3 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-1 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-2 ||
-              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-3
-            mdadm --assemble --name=fast /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
-          ''
-          ''
-            udevadm wait --timeout=30 /dev/mapper/integrity-fast-0 /dev/mapper/integrity-system-0 || true
-            mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0
-            mdadm --assemble --name=fast /dev/md/fast /dev/mapper/integrity-fast-0
-          ''
+        };
+        four = [
+          (disk "nvme-a" "fast-0 system-0")
+          (disk "ata-b" "fast-1 system-1")
+          (disk "ata-c" "system-2")
+          (disk "ata-d" "system-3")
         ];
+        two = [
+          (disk "nvme-a" "system-0")
+          (disk "nvme-b" "system-1")
+        ];
+      in
+      [
+        (start two (legs "system-0 system-1") [ ])
+        (start four (legs "system-0 system-1 system-2 system-3") (legs "fast-0 fast-1"))
+        (start [ (lib.head four) ] (legs "system-0") (legs "fast-0"))
+      ];
   };
 
   testOpensEveryIntegrityInTheInitrd = {
@@ -1480,6 +1487,50 @@ in
     ];
   };
 
+  testAddsTheSparesAgainAtEachStart = {
+    expr = lib.filter (line: !lib.hasPrefix "Environment=" line) (
+      script partnered.config.systemd.units."monad-disks-return.service".text
+    );
+    expected = script ''
+      [Unit]
+      Before=systemd-user-sessions.service
+      Description=Add again the spares that the start left out of their arrays
+      [Service]
+      X-RestartIfChanged=false
+      CapabilityBoundingSet=CAP_SYS_ADMIN
+      DeviceAllow=block-device-mapper rw
+      DeviceAllow=block-md rw
+      DevicePolicy=closed
+      ExecStart=monad-disks return-disks
+      LockPersonality=true
+      MemoryDenyWriteExecute=true
+      NoNewPrivileges=true
+      PrivateNetwork=true
+      PrivateTmp=true
+      ProtectClock=true
+      ProtectControlGroups=true
+      ProtectHome=true
+      ProtectHostname=true
+      ProtectKernelLogs=true
+      ProtectKernelModules=true
+      ProtectSystem=strict
+      ReadWritePaths=-/run/mdadm
+      RemainAfterExit=true
+      RestrictAddressFamilies=AF_UNIX
+      RestrictNamespaces=true
+      RestrictRealtime=true
+      RestrictSUIDSGID=true
+      StateDirectory=monad-disks
+      SystemCallArchitectures=native
+      SystemCallFilter=@system-service
+      TimeoutStartSec=50
+      TimeoutStopSec=10
+      Type=oneshot
+      [Install]
+      WantedBy=multi-user.target
+    '';
+  };
+
   testReadsEachPlaceBeforeItFormatsIt =
     let
       below =
@@ -1692,6 +1743,7 @@ in
           };
           array = "md_fast";
           members = [ "integrity-fast-0" ];
+          return = "monad-disks-return.service";
         };
         system = {
           scrub = {
@@ -1701,6 +1753,7 @@ in
           array = "md_system";
           members = [ "integrity-system-0" ];
           spares = [ ];
+          return = "monad-disks-return.service";
         };
       };
       inherit stick;
@@ -1854,7 +1907,10 @@ in
             keyFile = "/dev/disk/by-partuuid/${stick}";
             keyFileSize = 4096;
             keyFileTimeout = 10;
-            crypttabExtraOpts = [ "tries=0" ];
+            crypttabExtraOpts = [
+              "tries=0"
+              "x-systemd.device-timeout=120"
+            ];
           }
           { keyFile = "/tmp/fast.key"; }
           { keyFile = "/tmp/fast.key"; }
@@ -2047,6 +2103,7 @@ in
             "integrity-fast-0"
             "integrity-fast-1"
           ];
+          return = "monad-disks-return.service";
         };
         large = {
           scrub = {
@@ -2077,6 +2134,7 @@ in
             "integrity-system-2"
             "integrity-system-3"
           ];
+          return = "monad-disks-return.service";
         };
       };
       disks = [

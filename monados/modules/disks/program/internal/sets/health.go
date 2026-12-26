@@ -77,6 +77,7 @@ type Set struct {
 type declared struct {
 	Array    string   `json:"array"`
 	Metadata string   `json:"metadata"`
+	Return   string   `json:"return"`
 	Check    job      `json:"check"`
 	Scrub    job      `json:"scrub"`
 	Members  []member `json:"members"`
@@ -182,7 +183,9 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 
 func (machine *server) array(set *declared, mount string) []string {
 	folder := path.Join(arrays, set.Array, "md")
-	entries, copies, spares := folder+"/dev-", machine.copyFault, machine.spareFault
+	entries := folder + "/dev-"
+	copies := machine.mended(set.Return, machine.copyFault)
+	spares := machine.mended(set.Return, machine.spareFault)
 	if machine.value(folder, degraded) == "" {
 		copies, spares = nil, nil
 	}
@@ -322,6 +325,22 @@ func (machine *server) members(members []member, entries string, judged judge) [
 	}
 
 	return faults
+}
+
+func (machine *server) mended(unit string, judged judge) judge {
+	return func(entry, name string) string {
+		fault := judged(entry, name)
+		if machine.value(entry, role) == "" {
+			fault += fmt.Sprintf(
+				": run sudo systemctl restart %s; if it stays out, sudo journalctl "+
+					"--unit=%s says why",
+				unit,
+				unit,
+			)
+		}
+
+		return fault
+	}
 }
 
 func (machine *server) mounted(mount string) []string {

@@ -39,7 +39,8 @@ const declared = `{"systemSize": 512,
 		"fast": {"check": {"unit": "monad-disks-md-check@md_fast.service",
 			"result": "/var/lib/monad-disks/md_fast.json"},
 			"scrub": {"unit": "btrfs-scrub@persist-fast.service",
-			"result": "/var/lib/monad-disks/fast.json"}, "array": "md_fast", "members": [
+			"result": "/var/lib/monad-disks/fast.json"},
+			"return": "monad-disks-return.service", "array": "md_fast", "members": [
 			{"name": "integrity-fast-0", "disk": "/disk/a", "partition": "/disk/a-part3"},
 			{"name": "integrity-fast-1", "disk": "/disk/b", "partition": "/disk/b-part4"}]},
 		"large": {"scrub": {"unit": "btrfs-scrub@persist-large.service",
@@ -49,7 +50,8 @@ const declared = `{"systemSize": 512,
 		"system": {"check": {"unit": "monad-disks-md-check@md_system.service",
 			"result": "/var/lib/monad-disks/md_system.json"},
 			"scrub": {"unit": "btrfs-scrub@-.service",
-			"result": "/var/lib/monad-disks/system.json"}, "array": "md_system", "members": [
+			"result": "/var/lib/monad-disks/system.json"},
+			"return": "monad-disks-return.service", "array": "md_system", "members": [
 			{"name": "integrity-system-0", "disk": "/disk/a", "partition": "/disk/a-part2"},
 			{"name": "integrity-system-1", "disk": "/disk/b", "partition": "/disk/b-part2"}
 		], "spares": [
@@ -115,16 +117,14 @@ system: whole
 				btrfs + "devices/dm-6", fast + "dev-dm-5/", system + "dev-dm-3/",
 			},
 			want: `fast: not whole
-  /disk/b: integrity-fast-1 is not in its array
-large: not whole
+  /disk/b: integrity-fast-1` + strayed + `large: not whole
   its data has one copy of what a missing disk did not get
   its metadata has one copy of what a missing disk did not get
   its system has one copy of what a missing disk did not get
   device 1 is gone
   /disk/b: large-1 is not in its btrfs
 system: not whole
-  /disk/d: integrity-system-3 is not in its array
-`,
+  /disk/d: integrity-system-3` + strayed,
 		},
 		"a btrfs whose join was cut before its end": {
 			files: map[string]string{

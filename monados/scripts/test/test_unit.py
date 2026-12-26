@@ -37,6 +37,7 @@ BUILDS = (
     "installer",
     "monad-disks",
     "test-disk-readable",
+    "test-disks-arrays",
     "test-disks-cards",
     "test-installer-answers",
     "test-scrub-cancel",
