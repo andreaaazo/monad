@@ -262,10 +262,12 @@ flowchart TD
         monados_gate["monadOS Gate"]
         monados_hosts["VM (hosts)<br/>task test:host"]
         monados_iso["ISO<br/>task test:iso"]
+        monados_judged["Speed judged"]
         monados_list["List the slices<br/>task test:slice"]
         monados_slices["VM (slices)<br/>task test:slice"]
     end
     monados_gate --> monados_alert
+    monados_judged --> monados_alert
     main --> monados_benchmark
     monados_benchmark -->|"starts"| monados_benchmarks
     monados_benchmark --> monados_gate
@@ -275,6 +277,7 @@ flowchart TD
     monados_slices --> monados_gate
     main --> monados_hosts
     main --> monados_iso
+    monados_benchmark --> monados_judged
     main --> monados_list
     monados_list --> monados_slices
 
@@ -349,8 +352,9 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Benchmark (disks-server) / Measure, in the monadOS workflow | `task bench:disks-server` in `monados/` | a step failed; its page only lists a slow disk. With no entry yet it stays green: a warning, its log's end in the summary |
 | Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message gives each measure past its limit, with its value: look in `monados/modules/network/`, or in the packages updated, for what moved it |
+| Speed judged, in the monadOS workflow | nothing: it only tells that `disks-server` judged its speed | red, the runner failed: "Re-run failed jobs". Skipped after a green benchmark, it is no fault: that kind of processor has too few runs, so `stable` and the open issue wait for the next run |
 | Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": "A Result That Cannot Merge", below |
-| Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS: re-run or fix the red one, then start monadOS Release by hand |
+| Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS with its speed judged: re-run or fix the red one, then start monadOS Release by hand. "`stable` stays behind": every green commit after it waits for a run that judges its speed: on the run it names, re-run only Benchmark (disks-server) / Measure |
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
 | Compare, in the Settings workflow | `task settings:check`, as the owner | "GitHub did not return": give the App read access to it, never write; if only write shows it, make `--read-only` of `scripts/settings` skip it |

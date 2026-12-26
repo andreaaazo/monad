@@ -215,6 +215,16 @@ class Describing(unittest.TestCase):
         )
 
 
+class Naming(unittest.TestCase):
+    def test_a_processor_has_a_name_and_the_numbers_of_its_generation(
+        self,
+    ) -> None:
+        cpu = "model name\t: Xeon: a\nmodel\t\t: 173\ncpu family\t: 6\n"
+        with mock.patch.object(Path, "read_text", return_value=cpu * 2):
+            self.assertEqual(history.this_processor(), "Xeon: a")
+            self.assertEqual(history.this_generation(), "6-173")
+
+
 class Recording(unittest.TestCase):
     def setUp(self) -> None:
         folder = TemporaryDirectory()

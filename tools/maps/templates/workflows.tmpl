@@ -87,6 +87,9 @@ commits of ci.yml:
 hosts of ci.yml:
   because: a host that the pull request does not change is not installed
   hides: if
+judged of monados.yml:
+  because: a run that left a speed not judged moves neither stable nor an issue, and a skipped job is what says so
+  hides: job if
 measure of monados-benchmarks.yml:
   because: a first run has no limits yet, and each run goes to the history of the latest main
   hides: continue-on-error, if, more than one command in a run, ref
@@ -110,6 +113,14 @@ steps:
       ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') ||
       contains(needs.*.result, 'skipped') }}
     run: exit 1
+` }}
+{{- $judged := data.YAML `
+if: ${{ needs.benchmark.outputs.speed == 'disks-server-judged' }}
+name: Speed judged
+needs:
+  - benchmark
+steps:
+  - run: echo "disks-server judged its speed"
 ` }}
 {{- $monados := ds "workflows" "monados.yml" }}
 {{- $proving := coll.Slice "monados.yml" }}
@@ -154,7 +165,7 @@ steps:
 {{-       test.Assert (printf "the job %s can hide a red, or be green on other code: it has [%s], and may have [%s] because %s. Take away the rest, or change the exceptions of tools/maps/templates/workflows.tmpl, with the reason" $key $hides $may.hides $may.because) (eq $hides $may.hides) }}
 {{-     end }}
 {{-     if not (has (coll.Slice "alert" "gate") $name) }}
-{{-       $others = $others | coll.Append $name }}
+{{-       if ne $key "judged of monados.yml" }}{{ $others = $others | coll.Append $name }}{{ end }}
 {{-       if and (not $called) (has $job "uses") }}
 {{-         range $calleeName, $callee := (ds "workflows" (path.Base $job.uses)).jobs }}
 {{-           if not (has (coll.Slice "alert" "gate") $calleeName) }}
@@ -196,6 +207,7 @@ steps:
 {{-     test.Assert (printf "the alert of %s does not ask exactly what names the failed jobs, and opens, comments or closes the issue: give it actions: read, contents: read and issues: write, and no other permission" $file) (eq (index $workflow.jobs.alert "permissions" | data.ToJSON) `{"actions":"read","contents":"read","issues":"write"}`) }}
 {{-     $watched := $others }}
 {{-     if has $workflow.jobs "gate" }}{{ $watched = coll.Slice "gate" }}{{ end }}
+{{-     if eq $file "monados.yml" }}{{ $watched = $watched | coll.Append "judged" }}{{ end }}
 {{-     template "needs" (coll.Slice (printf "the alert of %s" $file) (coll.Flatten (coll.Slice $workflow.jobs.alert.needs)) $watched) }}
 {{-     $ended := "${{ !cancelled() && (success() || failure()) }}" }}
 {{-     if has $on "pull_request" }}{{ $ended = "${{ !cancelled() && (success() || failure()) && (github.event_name == 'push' || github.event.pull_request.user.type == 'Bot') }}" }}{{ end }}
@@ -239,6 +251,12 @@ steps:
 {{- test.Assert "monados.yml has no job iso: add it back, or nobody tries the ISO that a person builds from stable" (has $monados.jobs "iso") }}
 {{- $iso := $monados.jobs.iso }}
 {{- test.Assert "the job iso of monados.yml can be skipped, hide its red, or do more than install a host from the ISO: give it name, runs-on, steps and timeout-minutes, nothing else, and three steps: a checkout with persist-credentials: false alone, the setup with kvm: true and modules: false alone, and task test:iso, in monados" (and (eq (coll.Sort (coll.Keys $iso) | data.ToJSON) `["name","runs-on","steps","timeout-minutes"]`) (eq (len $iso.steps) 3) (tmpl.Exec "checkout" (index $iso.steps 0)) (eq (coll.Omit "name" (index $iso.steps 1) | data.ToJSON) `{"uses":"./.github/actions/setup","with":{"kvm":true,"modules":false}}`) (eq (coll.Omit "name" (index $iso.steps 2) | data.ToJSON) `{"run":"task test:iso","working-directory":"monados"}`)) }}
+{{- $speed := dict "steps" coll.Slice }}
+{{- if has $monados.jobs "judged" }}{{ $speed = $monados.jobs.judged }}{{ end }}
+{{- $says := coll.Slice }}
+{{- range $speed.steps }}{{ $says = $says | coll.Append (coll.Omit "name" .) }}{{ end }}
+{{- $told := conv.ToString (index (ds "workflows" "monados-benchmarks.yml") "on" "workflow_call" "outputs" "speed" "value") }}
+{{- test.Assert "stable can take a run that left a speed not judged, or its green close an issue: make the job judged of monados.yml the one of $judged in tools/maps/templates/workflows.tmpl, by whose name scripts/ci/alert and monados/scripts/release/choose know it, and the output speed of monados-benchmarks.yml the one of its job measure" (and (eq (coll.Merge (dict "steps" $says) (coll.Omit "runs-on" "timeout-minutes" $speed) | data.ToJSON) (data.ToJSON $judged)) (eq $told "${{ jobs.measure.outputs.speed }}")) }}
 {{- $release := ds "workflows" "monados-release.yml" }}
 {{- test.Assert "monados-release.yml starts on more than its schedule and a start by hand: drop the rest, since each run can publish a release that nobody can take back" (eq (coll.Sort (coll.Keys (index $release "on")) | data.ToJSON) `["schedule","workflow_dispatch"]`) }}
 {{- test.Assert "no workflow monados-release-token.yml takes the token of the release after a merge: add it back, or a permission that GitHub refuses shows only at the next release" (has (ds "workflows") "monados-release-token.yml") }}
@@ -308,6 +326,7 @@ env:
   BENCHMARK: ${{ inputs.benchmark }}
 outputs:
   entry: ${{ steps.history.outputs.changed }}
+  speed: ${{ steps.speed.outputs.speed }}
 steps:
   - uses: actions/checkout
     with:
@@ -329,6 +348,20 @@ steps:
     working-directory: monados
   - if: steps.run.outcome == 'failure'
     run: scripts/ci/missed-measure "${BENCHMARK}" "${RUNNER_TEMP}/run.log"
+  - id: speed
+    if: steps.run.outcome == 'success'
+    run: >-
+      if [[ -e "${RUNNER_TEMP}/run.json.speed" ]]; then
+      echo "speed=${BENCHMARK}-$(<"${RUNNER_TEMP}/run.json.speed")"
+      >>"${GITHUB_OUTPUT}"; fi
+  - if: contains(steps.speed.outputs.speed, '-not-judged-')
+    uses: actions/upload-artifact
+    with:
+      if-no-files-found: error
+      name: ${{ steps.speed.outputs.speed }}
+      overwrite: true
+      path: ${{ runner.temp }}/run.json
+      retention-days: 90
   - if: steps.run.outcome == 'success'
     uses: actions/checkout
     with:
