@@ -2,19 +2,14 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  hostPkgs,
-  lib,
-  slices,
-  ...
-}:
-let
-  servers = import ../../disks/vm-test/server-nodes.nix { inherit lib slices; };
-in
-{
+{ lib, ... }: {
   imports = [ ./server.nix ];
 
   name = lib.mkForce "update-running";
+  passthru.pieces = lib.mkForce {
+    update-hung = "hung(installer, monados, server)";
+    update-running = "running(installer, monados, server)";
+  };
   globalTimeout = lib.mkForce (25 * 60);
 
   nodes.monados = { pkgs, ... }: {
@@ -48,15 +43,4 @@ in
 
     virtualisation.writableStoreUseTmpfs = false;
   };
-
-  testScript = lib.mkForce (
-    { nodes, ... }: ''
-      ${import ./server-script.nix {
-        inherit hostPkgs lib;
-        inherit (nodes) monados;
-        inherit (servers) stick;
-      }}
-      running(installer, monados, server)
-    ''
-  );
 }

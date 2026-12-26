@@ -17,7 +17,7 @@ is in `guard.md`, who writes in `confirm.md`.
 | `menu.nix` | no menu of NixOS, `monad-boot-align-<n>` for each disk |
 | `mirror.nix`, `mirror.sh` | what the hook runs; with `--align`, the unit |
 | `grub/server.cfg` | the menu |
-| `vm-test/{server,parts}.nix` | `test:slice`: `boot-server`, `boot-parts` |
+| `vm-test/{server,parts}.nix` | `test:slice`: `boot-each-disk`, `boot-server`, `boot-parts` |
 
 ## How it works
 
@@ -69,8 +69,8 @@ is in `guard.md`, who writes in `confirm.md`.
 ## Tests
 
 - `test-seal`, on folders: each state above, a wrong byte, a full firmware, cuts.
-- `boot-server`, one disk of 4096-byte sectors: each alone; an update with one
-  pulled; that disk back, then alone; a blank one, by `monad-disks replace`, alone with no
+- `boot-each-disk`: each disk alone, one of 4096-byte sectors. `boot-server`: an update with
+  one pulled; that disk back, then alone; a blank one, by `monad-disks replace`, alone with no
   restart between; damaged copies.
 - `boot-parts`: four wrong passphrases; a disk and a service that fail; the person logs in
   on another board, with no screen; a start that fails before the unlock, and after, the

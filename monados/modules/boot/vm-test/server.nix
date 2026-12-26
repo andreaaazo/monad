@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  choose,
+  config,
   hostPkgs,
   lib,
   slices,
@@ -24,6 +26,10 @@ let
 in
 {
   name = "boot-server";
+  passthru.pieces = {
+    boot-each-disk = "alone(installer, monados, server)";
+    boot-server = "servers(installer, monados, server)";
+  };
 
   globalTimeout = 15 * 60;
 
@@ -96,6 +102,6 @@ in
       inherit (nodes) monados;
       inherit (servers) stick;
     }}
-    servers(installer, monados, server)
+    ${choose config}
   '';
 }

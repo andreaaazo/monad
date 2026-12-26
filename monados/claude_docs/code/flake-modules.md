@@ -78,15 +78,14 @@ of the flake, and hold no logic.
   with `nixosModules.slices` as the argument `slices` and `benchmarks/` as a Python
   package of the driver (`claude_docs/code/benchmarks.md`). Each benchmark is one line.
 - `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, one
-  line each; `test-host` a folder with one for every host of `nixosConfigurations`, so a
-  new host is tested without a change (`claude_docs/code/tests.md`).
+  line each, `pieces` for the rest of one that is cut (ADR 0140); `test-host` a folder with one for
+  every host, so a new host needs no change (`claude_docs/code/tests.md`).
 - `vm-tests.nix` and `benchmarks.nix` turn off the documentation of the packages, not
   `man-db`: one that does not build would stop the test (`tests/nodes.nix`).
 - `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
   packages of the flake, which `benchmarks/tests.nix` compares with the files of each
   benchmark and `tests/nodes.nix` reads. They are under `lib` because `nix flake check` knows that output, and warns
-  about an output `tests` ("unknown flake output 'tests'", tried on 2026-12-18 with the
-  nix 2.34.3 of the machine).
+  about an output `tests` (tried on 2026-12-18 with nix 2.34.3).
 
 ## Open points
 

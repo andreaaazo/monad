@@ -16,6 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
 | `nodes.nix` | no test or benchmark adds documentation outputs, or builds an image of its system |
+| `pieces.nix` | each piece of a test is in the list; its steps: `scripts/test/test_slice.py` |
 
 - A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
   `test_*.py`.
@@ -29,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | unit | a rule of ours | `test:unit` | the PC, CI |
 | virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): all in monadOS, those changed in CI |
 
-- Static: `claude_docs/topics/ci/checks.md`. `flake:check` aborts on a warning.
+- Static: `claude_docs/topics/ci/checks.md`.
 
 ## Unit tests
 
@@ -41,13 +42,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - That of `scripts/secrets/` types into its own terminal (ADR 0050).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
-- Four unit tests read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
+- Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
 - A refusal: by message.
 - A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless a
   decision of the owner that breaks in silence (the user decided).
-- Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
-  change; coverage, unmeasured for Nix.
+- Rejected: `lib.runTests`: no message; a saved layout: red at each change; coverage: unmeasured.
 - The machine comes from `tests/{host,server,cloud,person}.nix` and a report of the test, not
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,
@@ -60,7 +60,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   of `installer/`; `test:host`, every host, in `core/vm-test/`; `test:iso`, in
   `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py`; a slice adds its line to
-  `flake-modules/vm-tests.nix`, a host none.
+  `flake-modules/vm-tests.nix`, naming its `pieces` if cut (ADR 0140).
 - They run outside the Nix build, which may lack `/dev/kvm`; a `globalTimeout` under the job's
   keeps the log.
 - The driver reads the console by line: a prompt without newline shows late. Wait, with a
@@ -77,14 +77,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall, no port but
     SSH's;
   - on a server: its services, size, what it leaves out, sets whole, start partitions mounted;
-  - with the desktop: login, keyboard layout, fonts, Hyprland, kitty,
-    PipeWire with a sound card, no failed unit;
+  - with the desktop: login, keyboard, fonts, Hyprland, kitty,
+    PipeWire with a sound card;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
-  - after a reboot: the same, `/` and the home empty again, the persistent files and
+  - after a reboot: the same, `/` and the home empty, the persistent files and
     `machine-id` kept.
-- It enters by the console, or SSH, and types the disk's passphrase, in US layout: QEMU sends
-  key positions.
+- By the console, or SSH; the disk's passphrase in US layout: QEMU sends key positions.
 - A VM has no Wi-Fi, Bluetooth or real card, and cannot unplug its disks.
 
 ## Open points

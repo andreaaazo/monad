@@ -568,14 +568,12 @@ def spread(machine: QemuMachine, command: str) -> None:
     written(machine)
 
 
-def replaced(
+def corrupted(
     installer: QemuMachine,
     machine: QemuMachine,
-    replacement: tuple[QemuMachine, str],
     scripts: tuple[str, str],
     stick: str,
 ) -> None:
-    renewed, deployed = replacement
     recovery = install(installer, machine, scripts, stick)
 
     boot(machine)
@@ -599,6 +597,21 @@ def replaced(
     btrfs_leg(machine, "b", data_b)
     mend(machine, "a: fast-0", "b: fast-1")
 
+
+def replaced(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    replacement: tuple[QemuMachine, str],
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    renewed, deployed = replacement
+    recovery = install(installer, machine, scripts, stick)
+
+    boot(machine)
+    machine.succeed(
+        filling("/persist/r3", 600), filling(f"{FAST}/r3", 1024), "sync"
+    )
     pull_under_writes(machine, "b")
     come_back(machine)
     refused(machine, replacing("b", "a", recovery), "b is still declared")
@@ -975,7 +988,6 @@ def lose_partner(machine: QemuMachine) -> None:
 def partnered(
     installer: QemuMachine,
     machine: QemuMachine,
-    renewed: QemuMachine,
     scripts: tuple[str, str],
     stick: str,
 ) -> None:
@@ -1001,7 +1013,15 @@ def partnered(
         md_leg(machine, leg, other, f"{FAST}/r3", at)
     lose_fast(machine)
 
-    copy(installer, machine)
+
+def promoted(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    renewed: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    install(installer, machine, scripts, stick)
     lose_partner(machine)
 
     copy(installer, machine)
