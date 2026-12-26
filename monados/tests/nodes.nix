@@ -56,4 +56,18 @@ in
     );
     expected = { };
   };
+
+  testOnlyTheseTestsMakeTheTrueKeysOfADisk = {
+    expr = nodesThat (
+      node:
+      node ? disko
+      && lib.any (
+        line: lib.hasInfix "luksFormat" line && !lib.hasInfix "--pbkdf pbkdf2" line
+      ) (lib.splitString "\n" node.disko.devices._create)
+    );
+    expected = {
+      disks = [ "monados" ];
+      disks-true-keys = [ "monados" ];
+    };
+  };
 }

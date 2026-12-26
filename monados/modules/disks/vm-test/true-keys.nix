@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib, slices, ... }:
+let
+  servers = import ./server-nodes.nix { inherit lib slices; };
+
+  sizes = {
+    a = 5120;
+    b = 7336;
+    c = 6656;
+    d = 6656;
+  };
+
+  disk = type: set: serial: {
+    device = "/dev/disk/by-id/virtio-${serial}";
+    inherit type set;
+  };
+in
+{
+  name = "disks-true-keys";
+
+  globalTimeout = 15 * 60;
+
+  qemu.forceAccel = true;
+
+  nodes = {
+    installer = servers.installer sizes;
+
+    monados = servers.withTrueKeys sizes {
+      disks = [
+        (disk "nvme" "fast" "a")
+        (disk "hdd" "large" "b")
+        (disk "hdd" "large" "c")
+      ];
+      systemSize = 512;
+      partner = "/dev/disk/by-id/virtio-b";
+      partnerSize = 600;
+      fastStack = "md";
+      alone = false;
+    };
+  };
+
+  testScript = { nodes, ... }: ''
+    ${builtins.readFile ./server.py}
+    true_keys(
+        installer,
+        monados,
+        (
+            "${nodes.monados.system.build.diskoScript}",
+            "${nodes.monados.system.build.formatScript}",
+        ),
+        "${servers.stick}",
+    )
+  '';
+}

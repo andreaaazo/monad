@@ -19,6 +19,7 @@ What every machine needs, with no option.
 | `placeholder.nix` | refuses a placeholder's repository elsewhere (ADR 0117) |
 | `vm.nix` | `system.build.vm`, the machine of `task run` and `task test:host` |
 | `vm-server.nix`, `vm-names.nix` | what it changes in a server; the names of its disks |
+| `true-keys.nix` | refuses a format that weakens a key (ADR 0143) |
 | `tests.nix` | its unit tests |
 | `vm-test/` | `test:host`: `machines.nix` and `steps.py` (`claude_docs/code/tests.md`) |
 
@@ -43,16 +44,15 @@ What every machine needs, with no option.
 
 - `hardware.nix` points NixOS at `monad.host.facter`, which it reads itself
   (`claude_docs/code/hosts.md`).
-- `identity.nix` maps the contract to NixOS's options. A time zone that does not exist (`Europe/Zurigo`) is caught by a derivation of
+- A time zone that does not exist (`Europe/Zurigo`) is caught by a derivation of
   `system.checks`: only a build sees `tzdata`, so `test:host` is the first that does.
 
 ## The virtual machine
 
-- `vm.nix` is the whole machine on virtual disks, with its partitions, its encryption,
-  GRUB, Plymouth and the login: `task run` tries the host itself (the user decided).
+- `vm.nix` is the whole machine on virtual disks, with its partitions, encryption,
+  GRUB, Plymouth and login: `task run` tries the host (the user decided).
 - Rejected: `vmWithDisko` of disko, which starts the kernel without GRUB and reads the
   programs of the PC; a host made only for the VM, a copy to keep in line.
-- It reads `disko.devices` and `users.users`.
 - `diskoImagesScript` of disko installs the host, and QEMU starts it. Unlike the machine: disks of 1 TB in qcow2, the QEMU drivers (`profiles/qemu-guest.nix`, but in
   the cloud), and the password `disko` for the disks and each account with one.
 - The hash has a fixed salt (principle 5).

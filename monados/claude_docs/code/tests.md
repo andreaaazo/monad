@@ -16,6 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `evaluated.nix` | what `nix-eval-jobs` evaluates |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
+| `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image or mounts a server's disk by letter |
 | `pieces.nix` | each piece of a test is in the list; its steps: `scripts/test/test_slice.py` |
 
@@ -52,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,
   `kvm` (the user decided).
-- `evaluate` returns the `type` of the toplevel: assertions only; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
+- `evaluate` returns the `type` of the toplevel: assertions only.
 
 ## Tests in virtual machines
 

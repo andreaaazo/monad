@@ -104,6 +104,14 @@ What the layouts share, and the one of a workstation. Its parts:
   `joined.nix`: a second disk, a spare, one unread; `grown.nix`: a third, replaced, each
   cut; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
   `halves.nix`, `spares.nix`, `mute.nix`. How they fill a btrfs, and what timing would decide there: `disks/room.md`.
+- Their servers, and those of `boot` and `update`, come from `server-nodes.nix` with `quick-keys.nix`: the slot of the
+  key file is pbkdf2, 1000 rounds, and the recovery one argon2id, since disko gives `luksAddKey` no argument
+  (ADR 0143). They do not see how long a key file takes to open at a start, nor the memory it wants.
+- `true-keys.nix` sees both, on 1 GiB of RAM, for each way a disk opens: the system, `fast` on md, `large` on
+  btrfs, as `fast` there. It installs, starts and replaces a disk, every slot argon2id. `tests/nodes.nix` lists the
+  tests with true keys.
+- `core/true-keys.nix` refuses a weak key on every machine that is not of a slice's test or benchmark, by what
+  disko runs; `tests/keys.nix` lists each file that makes a key, names a quick one or drops a module, the ISO's included.
 
 ## Benchmark
 
@@ -118,7 +126,7 @@ What the layouts share, and the one of a workstation. Its parts:
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
 - `task bench:disks-server`, 30-82 minutes: the server. An HDD is throttled
-  only while measured, and each LUKS has one quick key, on no machine (unit test):
+  only while measured, and each LUKS has one quick key, that of the tests:
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
   choose nothing. It fails on programs not compressed, or a loss off or past its limit twice in
   three measures: that of `OWN_LIMITS` for its processor, else `LIMITS`; on one not there, the
