@@ -72,7 +72,7 @@ its facts.
 
 - On a pull request into `main`, and after each merge, CI (`../.github/workflows/ci.yml`)
   runs the tasks of the root `task verify`, one job each, the title of the pull request,
-  and the tests in virtual machines of the slices it changes; `Gate` is green when all of
+  and the tests in virtual machines of the slices and hosts it changes; `Gate` is green when all of
   them are.
 - After a merge, and of those that come during a run only after the last, monadOS
   (`../.github/workflows/monados.yml`) runs `test:slice`, `test:host`, `test:iso` and the

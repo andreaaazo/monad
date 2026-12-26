@@ -38,6 +38,7 @@ readonly OPEN_FILES=524288
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
+host=''
 work_dir=''
 
 on_error() {
@@ -54,18 +55,18 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help]
+Usage: ${PROGRAM_NAME} [-h | --help] [HOST]
 
 Install every host of hosts/ on virtual disks, in virtual machines without a
 window, and use it: the passphrase, the login, the desktop, the sound, and what
 is left after a reboot. It is the machine of \`run\`. It needs KVM, a hard limit of
-${OPEN_FILES} open files, and takes long.
+${OPEN_FILES} open files, and takes long. With HOST, install and use that one alone.
 
 Options:
   -h, --help  Show this help and exit.
 
 Exit status is 1 when a host does not work: the logs of its install and of its
-machine are then printed.
+machine are then printed. It is 64 when no host is called HOST.
 EOF
 }
 
@@ -107,7 +108,10 @@ parse_arguments() {
         ;;
 
       *)
-        usage_error "unexpected argument: ${1}"
+        [[ -z ${host} ]] || usage_error "unexpected argument: ${1}"
+        [[ -n ${1} ]] || usage_error 'the name of the host is empty'
+        host=${1}
+        shift
         ;;
     esac
   done
@@ -115,6 +119,7 @@ parse_arguments() {
 
 main() {
   parse_arguments "$@"
+  readonly host
 
   local source_path script_dir module_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -148,31 +153,38 @@ main() {
 
   local -r nix_bin=${pinned_nix}/bin/nix
 
-  local tests
-  tests=$(
-    "${nix_bin}" "${NIX_FLAGS[@]}" build \
-      --no-link \
-      --no-update-lock-file \
-      --print-out-paths \
-      "path:${module_dir}#test-host"
-  )
-  readonly tests
+  local -r suite="path:${module_dir}#test-host"
 
-  local names
-  names=$(ls -- "${tests}")
+  if [[ -n ${host} ]]; then
+    local known
+    known=$("${nix_bin}" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file \
+      "${suite}.entries" --apply 'tests: builtins.concatStringsSep "\n" (builtins.attrNames tests)')
+    [[ $'\n'${known}$'\n' == *$'\n'"${host}"$'\n'* ]] \
+      || usage_error "no host is called ${host}; there are: ${known//$'\n'/, }"
+  fi
+
+  local built
+  built=$("${nix_bin}" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+    --print-out-paths "${suite}${host:+.entries.${host}}")
+  readonly built
+
+  local names=${host}
+  [[ -n ${names} ]] || names=$(ls -- "${built}")
   readonly names
 
   work_dir=$(mktemp --directory)
   readonly work_dir
 
-  local name host_dir install_log failed=0
+  local name driver host_dir install_log failed=0
   while IFS= read -r name; do
+    driver=${built}
+    [[ -n ${host} ]] || driver=${built}/${name}
     host_dir=${work_dir}/${name}
     install_log=${host_dir}/monados/vm/${name}/install.log
     mkdir -- "${host_dir}"
 
     if TMPDIR=${host_dir} XDG_CACHE_HOME=${host_dir} XDG_RUNTIME_DIR=${host_dir} \
-      "${tests}/${name}/bin/nixos-test-driver" \
+      "${driver}/bin/nixos-test-driver" \
       --no-interactive \
       --output_directory "${host_dir}" \
       </dev/null >"${work_dir}/${name}.log" 2>&1; then

@@ -92,6 +92,7 @@ jobs:
     needs:
       - check
       - commits
+      - hosts
       - list
       - lock
       - slices
@@ -104,10 +105,40 @@ jobs:
         name: Fail unless every job succeeded
         run: exit 1
     timeout-minutes: 5
+  hosts:
+    cache-mode: none
+    name: VM (hosts)
+    needs: list
+    runs-on: ubuntu-26.04
+    steps:
+      - if: matrix.changed
+        name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - if: matrix.changed
+        name: Set up the pinned tools of the root and nix
+        uses: ./.github/actions/setup
+        with:
+          kvm: true
+          modules: false
+      - env:
+          HOST: ${{ matrix.host }}
+        if: matrix.changed
+        name: Install one host in a virtual machine and use it
+        run: >-
+          ../scripts/ci/raise-open-files 524288 -- task test:host -- "${HOST}"
+        working-directory: monados
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.list.outputs.hosts) }}
+    timeout-minutes: 60
   list:
     cache-mode: none
-    name: List the slices
+    name: List the hosts and the slices
     outputs:
+      hosts: ${{ steps.list.outputs.hosts }}
       slices: ${{ steps.list.outputs.slices }}
     runs-on: ubuntu-26.04
     steps:
@@ -123,8 +154,8 @@ jobs:
       - env:
           SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^' || 'HEAD' }}
         id: list
-        name: List the tests of the slices, and which the pull request changes
-        run: task test:slice -- --list --since "${SINCE}" >>"${GITHUB_OUTPUT}"
+        name: List the hosts and the slices, and which the pull request changes
+        run: task test:changed -- "${SINCE}" >>"${GITHUB_OUTPUT}"
         working-directory: monados
     timeout-minutes: 10
   lock:

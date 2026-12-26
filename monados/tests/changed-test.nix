@@ -8,6 +8,7 @@ let
     before: now:
     import ./changed.nix {
       before = builtins.toJSON before;
+      kind = "slice";
       now = builtins.toJSON now;
     };
 in

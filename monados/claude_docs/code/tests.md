@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `default.nix` | what builds a machine, or one per role; the list of `tests.nix`, by hand |
 | `host.nix`, `server.nix`, `person.nix` | a workstation, a server, and `alice` |
 | `slices.nix` | an off slice sets nothing outside `monad` |
-| `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
+| `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
 | `nodes.nix` | no test or benchmark adds documentation outputs |
 
@@ -27,7 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | static | what a linter or parser refuses, a generated file out of line | the root `task check` | the PC, CI |
 | evaluation | an error, a failed assertion, a warning | `flake:check`, in `check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after a merge, a changed slice before |
+| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after a merge, a changed slice or host before |
 
 - Static: `claude_docs/topics/ci/checks.md`. `flake:check` aborts on a warning.
 
@@ -88,6 +88,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Only after the merge: what a build sees, as a wrong time zone, by `test:host`;
-  a build tool the ISO lacks, by `test:iso` (the user decided).
+- Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Read once, perhaps too early: `mdadm --re-add`, `expect`, `answers`, `sound-server`.

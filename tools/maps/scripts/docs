@@ -104,12 +104,14 @@ scripts/ci/alert with their results and the tools of the root only, an input tha
 setup action honours, and with the permissions to read actions and contents and to
 write issues alone; the job slices of
 monados.yml, one for each test that task test:slice -- --list prints in the job list,
-with none left out; the same two jobs in ci.yml, with the steps
-of those of monados.yml, run only for a test that the pull request changes; the job iso
-of monados.yml, which installs a host from the ISO and does no more; a release that
-starts only on its schedule or by hand, and the workflow that takes its token, and does
-no more, after a merge that changes monados-release.yml, with the very step and
-environment of the release; the jobs, whole, that keep each entry of the histories of the
+with none left out; in ci.yml the job list, which says with task test:changed what the
+pull request changes, the job slices, with the steps of the one of monados.yml, run only
+for a changed test, and the job hosts, whole, which installs each changed host; the job
+hosts of monados.yml, which installs every host; the job iso of monados.yml, which
+installs a host from the ISO and does no more; a release that starts only on its
+schedule or by hand, and the workflow that takes its token, and does no more, after a
+merge that changes monados-release.yml, with the very step and environment of the
+release; the jobs, whole, that keep each entry of the histories of the
 benchmarks: the one that measures, keeps its run for 90 days, a red one too, and adds it
 to the latest main, or says, with the end of its log, that a benchmark with no entry
 failed, the one that proposes it, with a branch for each commit, which tests the entry
