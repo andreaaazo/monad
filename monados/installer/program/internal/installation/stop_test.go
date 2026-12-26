@@ -146,8 +146,8 @@ func TestInstallSaysWhyItTouchedNoDisk(t *testing.T) {
 	for told, change := range map[string]func(tried *attempt){
 		`ask before erasing: stopped. To choose other disks, remove this file:
   WORKING/monados/hosts/trial/host.nix`: func(tried *attempt) { tried.human.word = "y" },
-		`check the room on the disk: the main disk is too small: Fast, 1024 GiB, nvme.
-This host needs 1025 GiB for its system, /boot and the swap file, which takes twice
+		`check the room on the disk: the main disk is too small: Fast, 1.0 TB, NVMe SSD.
+This host needs 1100 GB for its system, /boot and the swap file, which takes twice
 the RAM with hibernation. To choose other disks, remove this file:
   WORKING/monados/hosts/trial/host.nix`: func(tried *attempt) {
 			tried.fake.answers["nix eval"] = strings.Replace(
@@ -198,7 +198,7 @@ func TestInstallNamesEveryDiskThatItErases(t *testing.T) {
 	t.Parallel()
 
 	tried := install(t, func(tried *attempt) {
-		tried.addOldDisk("DEVLINKS=/dev/disk/by-id/scsi-2")
+		tried.addOldDisk("DEVLINKS=/dev/disk/by-id/scsi-2\nID_PATH=pci-0000:00:17.0-ata-2.0")
 		tried.fake.answers["nix eval"] = strings.Replace(
 			tried.fake.answers["nix eval"], `["/dev/disk/by-id/nvme-Fast_1"`,
 			`["/dev/disk/by-id/nvme-Fast_1","/dev/disk/by-id/scsi-2"`, 1,
@@ -206,9 +206,9 @@ func TestInstallNamesEveryDiskThatItErases(t *testing.T) {
 	})
 	asked := `
 Everything on these disks will be lost:
-  Fast, 1024 GiB, nvme, holds partitions
+  Fast, 1.0 TB, NVMe SSD, holds partitions
     /dev/disk/by-id/nvme-Fast_1
-  Large, 2048 GiB, hdd, holds partitions of a monadOS
+  Large, 2.1 TB, hard disk, SATA port 2 of controller 00:17.0, holds partitions of a monadOS
     /dev/disk/by-id/scsi-2
 Type erase to go on, anything else to stop: `
 	if tried.failure != nil || !slices.Contains(tried.human.said, asked) {
@@ -244,7 +244,7 @@ func TestInstallErasesNoTwinOfADiskThatIsUnplugged(t *testing.T) {
 			[]string{
 				told,
 				"nvme-Fast_GONE for itself alone",
-				"1) Fast, 1024 GiB, nvme, nvme-Fast_1",
+				"1) Fast, 1.0 TB, NVMe SSD, nvme-Fast_1",
 			},
 			func(want string) bool { return strings.Contains(shown.String(), want) },
 		)

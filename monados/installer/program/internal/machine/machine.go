@@ -24,11 +24,17 @@ import (
 const Links = "/dev/disk/by-id"
 
 const (
+	ataPrefix = "ata-"
 	devices   = "/dev/"
 	gibibyte  = 1 << 30
+	gigabyte  = 1_000_000_000
 	medium    = "/iso"
+	megabyte  = 1_000_000
 	mmcPrefix = "mmc-"
 	nvme      = "nvme"
+	ssd       = "ssd"
+	tenths    = 10
+	terabyte  = 1_000_000_000_000
 	wholeDisk = "disk"
 )
 
@@ -36,6 +42,7 @@ const (
 // or the one of the kernel, which a restart can change, when it has none.
 type Disk struct {
 	Model   string
+	Place   string
 	Type    string
 	Links   []string
 	Size    uint64
@@ -61,6 +68,7 @@ type device struct {
 	Label       *string   `json:"partlabel"`
 	Model       *string   `json:"model"`
 	Transport   *string   `json:"tran"`
+	Vendor      *string   `json:"vendor"`
 	Name        string    `json:"name"`
 	Type        string    `json:"type"`
 	Children    []*device `json:"children"`
@@ -70,6 +78,7 @@ type device struct {
 }
 
 type identity struct {
+	place  string
 	links  []string
 	serial bool
 }
@@ -89,6 +98,30 @@ func Read(ctx context.Context, programs Reader, root fs.FS) (*Facts, error) {
 	return facts, nil
 }
 
+// Amount writes a size as the label of a disk does, never larger than it is.
+func Amount(size uint64) string {
+	switch {
+	case size >= terabyte:
+		return fmt.Sprintf("%d.%d TB", size/terabyte, size%terabyte*tenths/terabyte)
+	case size >= gigabyte:
+		return fmt.Sprintf("%d GB", size/gigabyte)
+	default:
+		return fmt.Sprintf("%d MB", size/megabyte)
+	}
+}
+
+// Kind writes the type of a disk as a shop does.
+func Kind(diskType string) string {
+	switch diskType {
+	case nvme:
+		return "NVMe SSD"
+	case ssd:
+		return "SSD"
+	default:
+		return "hard disk"
+	}
+}
+
 // Find returns the disk with this name.
 func (facts *Facts) Find(link string) (Disk, bool) {
 	position := slices.IndexFunc(facts.Disks, func(disk Disk) bool {
@@ -102,7 +135,7 @@ func (facts *Facts) Find(link string) (Disk, bool) {
 }
 
 // Contents says what the disk holds already, so that a person knows it from an equal one.
-func (disk Disk) Contents() string {
+func (disk Disk) Contents() string { //nolint:gocritic // A disk is a value, as its String needs.
 	switch {
 	case disk.Monados:
 		return ", holds partitions of a monadOS"
@@ -115,13 +148,18 @@ func (disk Disk) Contents() string {
 
 // Link is the name to write in a host file: one with the serial number of the disk,
 // which no equal disk has, when there is one.
-func (disk Disk) Link() string {
+func (disk Disk) Link() string { //nolint:gocritic // A disk is a value, as its String needs.
 	return disk.Links[0]
 }
 
-// String describes the disk to the person.
+// String describes the disk to the person, with its place in the machine when it is known.
 func (disk Disk) String() string {
-	return fmt.Sprintf("%s, %d GiB, %s", disk.Model, disk.Size/gibibyte, disk.Type)
+	told := disk.Model + ", " + Amount(disk.Size) + ", " + Kind(disk.Type)
+	if disk.Place == "" {
+		return told
+	}
+
+	return told + ", " + disk.Place
 }
 
 func (facts *Facts) add(candidate *device, identities map[string]identity) {
@@ -132,16 +170,13 @@ func (facts *Facts) add(candidate *device, identities map[string]identity) {
 	}
 	disk := Disk{
 		Links:  links,
-		Model:  "disk without a model",
+		Model:  modelOf(candidate),
 		Parted: len(candidate.Children) > 0,
+		Place:  identities[candidate.Name].place,
 		Serial: tellsSerial(links[0], identities[candidate.Name].serial),
 		Size:   candidate.Size,
 		Type:   kindOf(candidate),
 	}
-	if candidate.Model != nil {
-		disk.Model = strings.TrimSpace(*candidate.Model)
-	}
-
 	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
 
 	switch {
@@ -192,7 +227,7 @@ func identify(
 
 		printed, runErr := programs.Read(
 			ctx, "", "udevadm", "info", "--query=property",
-			"--property=DEVLINKS,ID_SERIAL_SHORT", "--name="+devices+candidate.Name,
+			"--property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT", "--name="+devices+candidate.Name,
 		)
 		if runErr != nil {
 			return nil, fmt.Errorf("ask for the names of %s: %w", candidate.Name, runErr)
@@ -204,6 +239,8 @@ func identify(
 			switch property {
 			case "DEVLINKS":
 				found.links = strings.Fields(value)
+			case "ID_PATH":
+				found.place = placeOf(value)
 			case "ID_SERIAL_SHORT":
 				found.serial = true
 			default:
@@ -247,8 +284,24 @@ func kindOf(candidate *device) string {
 	case candidate.Rotational:
 		return "hdd"
 	default:
-		return "ssd"
+		return ssd
 	}
+}
+
+func modelOf(candidate *device) string {
+	if candidate.Model == nil {
+		return "disk without a model"
+	}
+	model := strings.TrimSpace(*candidate.Model)
+	if candidate.Vendor == nil {
+		return model
+	}
+	brand := strings.TrimSpace(*candidate.Vendor)
+	if brand == "ATA" || strings.HasPrefix(model, brand) {
+		return model
+	}
+
+	return brand + " " + model
 }
 
 func ownLinks(disk string, identities map[string]identity) []string {
@@ -274,6 +327,22 @@ func ownLinks(disk string, identities map[string]identity) []string {
 	return own
 }
 
+func placeOf(way string) string {
+	port := regexp.MustCompile(
+		`^pci-(?:0000:)?([0-9a-f:.]+)-(ata-|sas-(?:exp0x[0-9a-f]+-)?phy)(\d+)`,
+	).FindStringSubmatch(way)
+	switch {
+	case strings.Contains(way, "-usb-"):
+		return "on USB"
+	case port == nil:
+		return ""
+	case port[2] == ataPrefix:
+		return "SATA port " + port[3] + " of controller " + port[1]
+	default:
+		return "SAS port " + port[3] + " of controller " + port[1]
+	}
+}
+
 func rank(link string) int {
 	prefixes := serialPrefixes()
 	position := slices.IndexFunc(prefixes, func(prefix string) bool {
@@ -289,7 +358,7 @@ func rank(link string) int {
 func readDisks(ctx context.Context, programs Reader, facts *Facts) error {
 	printed, runErr := programs.Read(
 		ctx, "", "lsblk", "--json", "--bytes", "--tree",
-		"--output", "NAME,TYPE,TRAN,ROTA,SIZE,MODEL,MOUNTPOINTS,PARTLABEL",
+		"--output", "NAME,TYPE,TRAN,ROTA,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL",
 	)
 	if runErr != nil {
 		return fmt.Errorf("list the disks: %w", runErr)
@@ -314,7 +383,7 @@ func readDisks(ctx context.Context, programs Reader, facts *Facts) error {
 	return nil
 }
 
-func serialPrefixes() []string { return []string{"ata-", "nvme-"} }
+func serialPrefixes() []string { return []string{ataPrefix, "nvme-"} }
 
 func tellsSerial(link string, hasSerial bool) bool {
 	return strings.HasPrefix(path.Base(link), mmcPrefix) ||

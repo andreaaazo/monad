@@ -292,8 +292,8 @@ func TestCompleteStopsWithoutADisk(t *testing.T) {
 		told: nil,
 		told + `
 Left out, as no name in /dev/disk/by-id is theirs alone:
-  Twin, 1 GiB, ssd, /dev/sda
-  Plain, 1 GiB, hdd, /dev/vda`: {
+  Twin, 1 GB, SSD, /dev/sda
+  Plain, 1 GB, hard disk, /dev/vda`: {
 			{Links: []string{"/dev/sda"}, Model: "Twin", Size: 1 << 30, Type: "ssd"},
 			{Links: []string{"/dev/vda"}, Model: "Plain", Size: 1 << 30, Type: "hdd"},
 		},
@@ -317,7 +317,7 @@ func TestCompleteNeverTakesTheTwinOfADiskThatIsUnplugged(t *testing.T) {
 	asking.facts.Disks[0].Monados = true
 
 	_, askErr := asking.Complete(t.Context(), host(), answers())
-	offered := []string{"Fast, 0 GiB, nvme, nvme-Fast_TWIN_1, holds partitions of a monadOS"}
+	offered := []string{"Fast, 0 MB, NVMe SSD, nvme-Fast_TWIN_1, holds partitions of a monadOS"}
 	if !errors.Is(askErr, errAsked) || len(human.said) != 1 ||
 		!strings.Contains(human.said[0], mainLink) || !slices.Equal(human.offered[:1], offered) {
 		t.Errorf("Complete() = %v, said %q, offered %q", askErr, human.said, human.offered)
@@ -346,11 +346,11 @@ role.workstation.disks.main.device
 The host file gets the name of the disk, which holds its serial number,` +
 		` and the repository is public.
 Left out, as no name in /dev/disk/by-id is theirs alone:
-  Twin, 0 GiB, ssd, /dev/sda
+  Twin, 0 MB, SSD, /dev/sda
 `
 	offered := []string{
-		"Fast, 0 GiB, nvme, nvme-Fast_SERIAL_1",
-		"Slow, 0 GiB, hdd, scsi-2 (without the serial number of the disk itself:" +
+		"Fast, 0 MB, NVMe SSD, nvme-Fast_SERIAL_1",
+		"Slow, 0 MB, hard disk, scsi-2 (without the serial number of the disk itself:" +
 			" another one in its place can have this name)",
 	}
 	if human.menu != menu || !slices.Equal(human.offered, offered) {

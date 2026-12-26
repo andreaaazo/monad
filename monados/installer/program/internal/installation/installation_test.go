@@ -1188,7 +1188,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		"nix path-info": `{"info": {"system": {"closureSize": 1048576}}}`,
 		"nixos-facter":  report,
 		"gpgv":          "", "nix store": "", "sysctl": "",
-		"udevadm info --query=property --property=DEVLINKS,ID_SERIAL_SHORT" +
+		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Fast_1" +
 			" /dev/disk/by-id/nvme-Fast_1_1\nID_SERIAL_SHORT=1\n",
 	}}, &person{word: eraseWord}, paths

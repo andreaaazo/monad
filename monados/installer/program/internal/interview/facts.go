@@ -43,7 +43,7 @@ func (interview *Interview) battery(ctx context.Context, asked *question) (any, 
 func (interview *Interview) chooseDisk(ctx context.Context, asked *question) (any, error) {
 	free := slices.DeleteFunc(
 		slices.Clone(interview.facts.Disks),
-		func(disk machine.Disk) bool { return interview.isTaken(disk) },
+		func(disk machine.Disk) bool { return interview.isTaken(disk.Links) },
 	)
 	if len(free) == 0 {
 		return nil, noDisk(interview.leftOut())
@@ -51,7 +51,7 @@ func (interview *Interview) chooseDisk(ctx context.Context, asked *question) (an
 
 	options := make([]string, 0, len(free))
 	for _, disk := range free {
-		options = append(options, describe(disk))
+		options = append(options, describe(&disk))
 	}
 
 	chosen, askErr := interview.person.Choose(
@@ -93,7 +93,7 @@ func (interview *Interview) device(ctx context.Context, asked *question) (any, e
 	}
 
 	disk, found := interview.facts.Find(link)
-	if found && !interview.isTaken(disk) {
+	if found && !interview.isTaken(disk.Links) {
 		interview.taken[link] = true
 
 		return link, nil
@@ -128,8 +128,8 @@ func (interview *Interview) diskType(ctx context.Context, asked *question) (any,
 	}
 }
 
-func (interview *Interview) isTaken(disk machine.Disk) bool {
-	return slices.ContainsFunc(disk.Links, func(link string) bool { return interview.taken[link] })
+func (interview *Interview) isTaken(links []string) bool {
+	return slices.ContainsFunc(links, func(link string) bool { return interview.taken[link] })
 }
 
 func (interview *Interview) leftOut() string {
@@ -193,7 +193,7 @@ func (interview *Interview) user(ctx context.Context, asked *question) (any, err
 	)
 }
 
-func describe(disk machine.Disk) string {
+func describe(disk *machine.Disk) string {
 	shown := disk.String() + ", " + path.Base(disk.Link()) + disk.Contents()
 	if disk.Serial {
 		return shown

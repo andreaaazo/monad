@@ -16,6 +16,8 @@ import (
 )
 
 const (
+	archivesRoom  = "Room for the archives, such as photos and films: "
+	servicesRoom  = "Room for the fast data, such as services: "
 	systemAndData = "the system and the fast data"
 
 	spareWords = `
@@ -31,6 +33,24 @@ If a second one dies before you replace it, these are lost:%s
 Two copies are no backup: a mistake, a theft or a fire takes both. Keep one elsewhere.`
 )
 
+// Choices says what each of the two ways gives, and which one is recommended: the fast one,
+// but when it leaves more than half of the room unused.
+func Choices(ways []*Layout) []string {
+	names := []string{"Fast", "More room"}
+	recommended := 0
+	if ways[0].isWasteful() {
+		recommended = 1
+	}
+	names[recommended] += ", recommended"
+
+	choices := make([]string, 0, len(ways))
+	for position, way := range ways {
+		choices = append(choices, names[position]+way.gives())
+	}
+
+	return choices
+}
+
 // Words says in plain words what each disk holds, the room for the data, and what is lost
 // when a disk dies.
 func (plan *Layout) Words(disks []machine.Disk) string {
@@ -41,19 +61,32 @@ func (plan *Layout) Words(disks []machine.Disk) string {
 			position+1, disks[position], path.Base(held.Device), plan.uses(held),
 		))
 	}
-	lines = append(lines, "", "Room for the fast data, such as services: "+plan.kept(fast))
+	lines = append(lines, "", servicesRoom+amount(plan.kept(fast)))
 	if plan.Partner != nil {
 		lines = append(lines, plan.waits())
 	}
 	if plan.count(large) > 0 {
-		lines = append(lines, "Room for the archives: "+plan.kept(large))
+		lines = append(lines, archivesRoom+amount(plan.kept(large)))
 	}
 	lines = append(lines, plan.unused()...)
 
 	return strings.Join(lines, "\n") + "\n" + plan.losses()
 }
 
-func (plan *Layout) kept(set string) string {
+func (plan *Layout) gives() string {
+	archives := "none"
+	if plan.count(large) > 0 {
+		archives = amount(plan.kept(large))
+	}
+
+	return strings.Join([]string{
+		": the fast data are saved at the speed of the " + machine.Kind(plan.speeds()[0]),
+		servicesRoom + amount(plan.kept(fast)), archivesRoom + archives,
+		"Not used: " + amount(plan.wasted()),
+	}, "\n     ")
+}
+
+func (plan *Layout) kept(set string) uint64 {
 	var room uint64
 	for position, held := range plan.Disks {
 		if held.Set == set {
@@ -64,11 +97,20 @@ func (plan *Layout) kept(set string) string {
 		room /= 2
 	}
 
-	return gibibytes(room)
+	return room
 }
 
 func (plan *Layout) isPartner(held Disk) bool {
 	return plan.Partner != nil && held.Device == *plan.Partner
+}
+
+func (plan *Layout) isWasteful() bool {
+	total := *plan.PartnerSize
+	for _, room := range plan.rooms {
+		total += room
+	}
+
+	return plan.wasted() > total/2
 }
 
 func (plan *Layout) isMirrored(set string) bool {
@@ -105,6 +147,26 @@ func (plan *Layout) losses() string {
 	return fmt.Sprintf(deathWords, spared, lost)
 }
 
+func (plan *Layout) rest(position int) uint64 {
+	if plan.Disks[position].Set == none {
+		return plan.rooms[position]
+	}
+
+	return plan.uncopied(position)
+}
+
+func (plan *Layout) speeds() []string {
+	kinds := make([]string, 0, pair)
+	for _, held := range plan.Disks {
+		if held.Set == fast || plan.isPartner(held) {
+			kinds = append(kinds, held.Type)
+		}
+	}
+	slices.SortFunc(kinds, bySpeed)
+
+	return kinds
+}
+
 func (plan *Layout) uncopied(position int) uint64 {
 	set := plan.Disks[position].Set
 	if !plan.isMirrored(set) {
@@ -124,16 +186,16 @@ func (plan *Layout) uncopied(position int) uint64 {
 func (plan *Layout) unused() []string {
 	var lines []string
 	for position, held := range plan.Disks {
-		rest, why := plan.uncopied(position), "no other disk has the room for its copy"
+		rest, why := plan.rest(position), "no other disk has the room for its copy"
 		if held.Set == none {
-			rest, why = plan.rooms[position], "it waits for another disk"
+			why = "it waits for another disk"
 		}
 		if held.Set == none && plan.count(large) > 0 {
 			why = "it is too little beside the archives"
 		}
 		if rest >= leastData {
 			lines = append(lines, fmt.Sprintf(
-				"Not used: %s of disk %d, as %s", gibibytes(rest), position+1, why,
+				"Not used: %s of disk %d, as %s", amount(rest), position+1, why,
 			))
 		}
 	}
@@ -158,23 +220,30 @@ func (plan *Layout) uses(held Disk) string {
 }
 
 func (plan *Layout) waits() string {
-	kinds := make([]string, 0, pair)
-	for _, held := range plan.Disks {
-		if held.Set == fast || plan.isPartner(held) {
-			kinds = append(kinds, held.Type)
-		}
-	}
-	slices.SortFunc(kinds, bySpeed)
-
+	kinds := plan.speeds()
 	told := fmt.Sprintf(
-		"Its reads come from the %s; each write waits for the %s too.", kinds[1], kinds[0],
+		"They are read at the speed of the %s, and saved at that of the %s.",
+		machine.Kind(kinds[1]), machine.Kind(kinds[0]),
 	)
 	if plan.given > 0 {
-		told += "\nGiven up: " + gibibytes(plan.given) +
-			" of fast data, so that no write waits for a slower disk."
+		told += "\nGiven up: " + amount(plan.given) +
+			" of fast data, so that no save waits for a slower disk."
 	}
 
 	return told
+}
+
+func amount(size uint64) string {
+	return machine.Amount(size * mebibyte)
+}
+
+func (plan *Layout) wasted() uint64 {
+	var room uint64
+	for position := range plan.Disks {
+		room += plan.rest(position)
+	}
+
+	return room
 }
 
 func both(what string, disks []string) string {
@@ -186,12 +255,4 @@ func both(what string, disks []string) string {
 
 	return "\n  " + what + ", if they " + which +
 		strings.Join(disks[:last], ", ") + " and " + disks[last]
-}
-
-func gibibytes(size uint64) string {
-	if size < 1<<10 {
-		return strconv.FormatUint(size, 10) + " MiB"
-	}
-
-	return strconv.FormatUint(size>>10, 10) + " GiB"
 }

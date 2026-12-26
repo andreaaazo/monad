@@ -70,36 +70,17 @@ type Layout struct {
 	Alone       bool   `json:"alone"`
 }
 
-// For works out the layout of the disks that the owner chose, each of Least bytes or more.
-func For(chosen []machine.Disk) *Layout {
-	plan := &Layout{
-		Alone: len(chosen) == 1, FastStack: btrfsStack, Stick: uuid.NewV4().String(),
-		SystemSize: systemSize,
-	}
-	quickest := slices.MaxFunc(chosen, func(left, right machine.Disk) int {
-		return bySpeed(left.Type, right.Type)
-	})
-	for _, disk := range chosen {
-		set := none
-		if disk.Type == quickest.Type {
-			set = fast
-		}
-		plan.Disks = append(plan.Disks, Disk{Device: disk.Link(), Set: set, Type: disk.Type})
-		if disk.Size < smallDisk {
-			plan.SystemSize = smallSystem
-		}
-	}
-	for _, disk := range chosen {
-		plan.rooms = append(plan.rooms, end(disk)-firstPart-startPart-plan.SystemSize)
+type order func(plan *Layout, left, right int) int
+
+// Ways works out the layouts of the disks that the owner chose, each of Least bytes or
+// more: the fastest one, then the roomiest, when the first gives up more than a tenth.
+func Ways(chosen []machine.Disk) []*Layout {
+	fastest, roomiest := work(chosen, faster), work(chosen, roomier)
+	if fastest.data()*tenths < roomiest.data()*nearTenths {
+		return []*Layout{fastest, roomiest}
 	}
 
-	if plan.count(fast) == 1 {
-		plan.FastStack = mdStack
-		plan.mirror(chosen)
-	}
-	plan.share()
-
-	return plan
+	return []*Layout{fastest}
 }
 
 func (plan *Layout) count(set string) int {
@@ -113,7 +94,9 @@ func (plan *Layout) count(set string) int {
 	return found
 }
 
-func (plan *Layout) mirror(chosen []machine.Disk) {
+func (plan *Layout) data() uint64 { return plan.kept(fast) + plan.kept(large) }
+
+func (plan *Layout) mirror(better order) {
 	lone := slices.IndexFunc(plan.Disks, func(held Disk) bool { return held.Set == fast })
 	var most uint64
 	for other, room := range plan.rooms {
@@ -122,18 +105,7 @@ func (plan *Layout) mirror(chosen []machine.Disk) {
 		}
 	}
 	most = min(most, plan.rooms[lone])
-	near := most / tenths * nearTenths
-
-	partner := lone
-	for other, disk := range chosen {
-		better := cmp.Or(
-			bySpeed(disk.Type, chosen[partner].Type),
-			cmp.Compare(plan.rooms[other], plan.rooms[partner]),
-		)
-		if other != lone && plan.rooms[other] >= near && (partner == lone || better > 0) {
-			partner = other
-		}
-	}
+	partner := plan.partnerOf(lone, most/tenths*nearTenths, better)
 	if plan.rooms[partner]+spared <= plan.rooms[lone] {
 		lone, partner = partner, lone
 		plan.Disks[lone].Set, plan.Disks[partner].Set = fast, none
@@ -146,6 +118,17 @@ func (plan *Layout) mirror(chosen []machine.Disk) {
 		plan.rooms[partner] -= copied
 		plan.given = most - min(most, copied+spared)
 	}
+}
+
+func (plan *Layout) partnerOf(lone int, near uint64, better order) int {
+	partner := lone
+	for other, room := range plan.rooms {
+		if other != lone && room >= near && (partner == lone || better(plan, other, partner) > 0) {
+			partner = other
+		}
+	}
+
+	return partner
 }
 
 func (plan *Layout) share() {
@@ -175,6 +158,47 @@ func bySpeed(left, right string) int {
 	return slices.Index(speeds, left) - slices.Index(speeds, right)
 }
 
-func end(disk machine.Disk) uint64 {
-	return (disk.Size/sector - backupTable) / (mebibyte / sector)
+func end(size uint64) uint64 {
+	return (size/sector - backupTable) / (mebibyte / sector)
+}
+
+func faster(plan *Layout, left, right int) int {
+	return cmp.Or(
+		bySpeed(plan.Disks[left].Type, plan.Disks[right].Type), roomier(plan, left, right),
+	)
+}
+
+func roomier(plan *Layout, left, right int) int {
+	return cmp.Compare(plan.rooms[left], plan.rooms[right])
+}
+
+func work(chosen []machine.Disk, better order) *Layout {
+	plan := &Layout{
+		Alone: len(chosen) == 1, FastStack: btrfsStack, Stick: uuid.NewV4().String(),
+		SystemSize: systemSize,
+	}
+	quickest := slices.MaxFunc(chosen, func(left, right machine.Disk) int {
+		return bySpeed(left.Type, right.Type)
+	})
+	for _, disk := range chosen {
+		set := none
+		if disk.Type == quickest.Type {
+			set = fast
+		}
+		plan.Disks = append(plan.Disks, Disk{Device: disk.Link(), Set: set, Type: disk.Type})
+		if disk.Size < smallDisk {
+			plan.SystemSize = smallSystem
+		}
+	}
+	for _, disk := range chosen {
+		plan.rooms = append(plan.rooms, end(disk.Size)-firstPart-startPart-plan.SystemSize)
+	}
+
+	if plan.count(fast) == 1 {
+		plan.FastStack = mdStack
+		plan.mirror(better)
+	}
+	plan.share()
+
+	return plan
 }

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/andreaaazo/monad/monados/installer/program/internal/layout"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
@@ -20,7 +21,7 @@ import (
 const (
 	leftOutWords = `
 Left out, as a server takes disks of 40 GB or more:
-  Small, 37 GiB, ssd, /dev/disk/by-id/ata-Small_1`
+  Small, 39 GB, SSD, /dev/disk/by-id/ata-Small_1`
 
 	serverMenu = `
 role.server.disks
@@ -28,7 +29,13 @@ The disks of the server. Each one is erased whole; the others are not touched.
 The host file gets the name of the disk, which holds its serial number,` +
 		` and the repository is public.` + leftOutWords + `
 Left out, as no name in /dev/disk/by-id is theirs alone:
-  Twin, 0 GiB, ssd, /dev/sda
+  Twin, 0 MB, SSD, /dev/sda
+`
+
+	waysMenu = `
+role.server.disks
+These disks can work in two ways. Either way, any one of them can break and nothing is lost.
+Once they are formatted, the other way means to install again.
 `
 )
 
@@ -53,10 +60,10 @@ func TestCompleteWorksOutTheDisksOfAServer(t *testing.T) {
 	}
 
 	offered := []string{
-		"Fast, 931 GiB, nvme, nvme-Fast_SERIAL_1",
-		"Slow, 931 GiB, hdd, scsi-2 (without the serial number of the disk itself:" +
+		"Fast, 1.0 TB, NVMe SSD, nvme-Fast_SERIAL_1",
+		"Slow, 1.0 TB, hard disk, scsi-2 (without the serial number of the disk itself:" +
 			" another one in its place can have this name)",
-		"Edge, 37 GiB, ssd, ata-Edge_1",
+		"Edge, 40 GB, SSD, ata-Edge_1",
 	}
 	if human.menu != serverMenu || human.least != 1 || !slices.Equal(human.offered, offered) {
 		t.Errorf("Complete() asked %q of %q", human.menu, human.offered)
@@ -67,6 +74,26 @@ func TestCompleteWorksOutTheDisksOfAServer(t *testing.T) {
 Once they are formatted, another way means to install again.
 Use these disks this way? With n you choose them again.`,
 	})
+}
+
+func TestCompleteLetsTheOwnerChooseBetweenSpeedAndRoom(t *testing.T) {
+	t.Parallel()
+
+	for way, partner := range map[string]string{
+		"Fast": "/dev/disk/by-id/ata-Edge_1", "More room": bulkLink,
+	} {
+		human := &person{answers: map[string]any{
+			serverDisks: []any{[]int{0, 1, 2}, way}, "Disk": true,
+		}}
+		plan, isLayout := askServer(t, human, threeKinds(), nil).(*layout.Layout)
+		if !isLayout || *plan.Partner != partner {
+			t.Errorf("%s: Complete() = %+v, want the copy on %s", way, plan, partner)
+		}
+		choices := layout.Choices(layout.Ways(threeKinds()))
+		if human.menu != waysMenu || !slices.Equal(human.offered, choices) {
+			t.Errorf("%s: Complete() asked %q of %q", way, human.menu, human.offered)
+		}
+	}
 }
 
 func TestCompleteKeepsTheDisksOfAServer(t *testing.T) {
@@ -96,6 +123,11 @@ func TestCompleteStopsWithoutTheDisksOfAServer(t *testing.T) {
 		"none is chosen": {
 			disks: here, human: &person{}, want: errAsked,
 			told: "role: disks: nothing should be asked",
+		},
+		"no way is chosen": {
+			disks: threeKinds(), want: errAsked,
+			human: &person{answers: map[string]any{serverDisks: []any{[]int{0, 1, 2}, 0}}},
+			told:  "role: disks: nothing should be asked",
 		},
 		"the owner does not answer": {
 			disks: here, human: &person{answers: map[string]any{serverDisks: []int{0}}},
@@ -176,4 +208,11 @@ func serverDisksHere() []machine.Disk {
 			Size: 39_999_999_999, Type: "ssd",
 		},
 	}
+}
+
+func threeKinds() []machine.Disk {
+	disks := serverDisksHere()[:3]
+	disks[1].Size, disks[2].Size = 4*disks[0].Size, disks[0].Size
+
+	return disks
 }
