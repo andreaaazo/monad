@@ -140,9 +140,10 @@ What the layouts share, and the one of a workstation. Its parts:
   only on that space: page and log say so, and the run is neutral (ADR 0153,
   `claude_docs/topics/release.md`). It keeps the artifact `disks-server-not-judged-<generation>`.
 - At its third run, once a later commit is green with `Speed judged`, or a slowdown merged
-  meanwhile would set its limits, add it: for each, in `runs.csv`, the two columns `<8 digits of the commit>
-  <generation> <processor> plain` and `… monados`, the medians of its `run.json`. The unit test
-  then prints the line of `OWN_LIMITS`, from the first three; a later run only adds its columns.
+  meanwhile would set its limits, add it: for each, in `runs.csv`, the two columns
+  `<8 digits of the commit> <generation> <processor> plain` and `… monados`, the medians of its
+  `run.json`. The unit test then prints the line of `OWN_LIMITS`, from the first three; a later
+  run only adds its columns.
 
 ## Rejected
 
