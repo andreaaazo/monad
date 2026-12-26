@@ -2,32 +2,71 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import json
+import itertools
 import os
 import shutil
 import subprocess
+import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 MODULE = Path(__file__).resolve().parents[2]
-FILES = ("flake.lock", "scripts/flake/check", "tests/evaluated.nix")
-GOOD = {"attr": "test-slice.boot", "drvPath": "/nix/store/a.drv"}
-BAD = {"attr": "test-slice.ssh", "error": "it says ''no'' to ${x}\nand why"}
-MOST = 10 * 1024
+FILES = ("flake.lock", "scripts/flake/check")
+TESTS = ("benchmark-boot", *(f"test-slice.s{number}" for number in range(8)))
+BESIDE_ITS_HEAP = 600
+MOST = 13 * 1024
+UNITS = {"G": 1024, "M": 1}
+STRICT = "--option abort-on-warn true --store dummy://?read-only=false "
 NIX = """#!/usr/bin/env bash
 if [[ " $* " == *' build '* ]]; then
   echo "${WORK}"
   exit
 fi
-echo "${GC_MAXIMUM_HEAP_SIZE:-none}" >"${WORK}/heap"
-exit "${CHECK}"
+echo "$*" >>"${WORK}/calls"
+if [[ " $* " == *' flake check '* ]]; then
+  echo "${GC_MAXIMUM_HEAP_SIZE:-none}" >"${WORK}/heap"
+  exit "${CHECK}"
+fi
+if [[ " $* " == *' --apply '* ]]; then
+  echo -n "${NAMES}"
+  exit "${LIST}"
+fi
+name=${!#}
+name=${name#*#lib.evaluated.\\"}
+name=${name%\\".drvPath}
+echo "${name} ${GC_MAXIMUM_HEAP_SIZE:-none}" >>"${WORK}/evaluated"
+echo 1 >>"${WORK}/at"
+echo $$ >>"${WORK}/pids"
+[[ -z ${SLEEP:-} ]] || exec sleep "${SLEEP}"
+sleep 0.3
+[[ ${name} != "${KILLED}" ]] || kill -KILL $$
+echo -1 >>"${WORK}/at"
+[[ " ${BAD} " != *" ${name} "* ]] || {
+  echo "${name} says ''no'' to \\${x}"
+  exit 1
+}
 """
-JOBS = """#!/usr/bin/env bash
-printf '%s\\n' "$@" >"${WORK}/words"
-cat "${WORK}/answer"
-exit "${JOBS}"
-"""
+
+
+def alive(process: int) -> bool:
+    try:
+        os.kill(process, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def wait_until(holds: Callable[[], bool]) -> None:
+    end = time.monotonic() + 10
+    while not holds():
+        if time.monotonic() > end:
+            raise TimeoutError
+        time.sleep(0.05)
 
 
 class CheckTest(unittest.TestCase):
@@ -39,62 +78,127 @@ class CheckTest(unittest.TestCase):
             file = self.work / "repo/monados" / name
             file.parent.mkdir(exist_ok=True, parents=True)
             shutil.copy(MODULE / name, file)
-        (self.work / "bin").mkdir()
-        for name, text in (("nix", NIX), ("nix-eval-jobs", JOBS)):
-            program = self.work / "bin" / name
-            program.write_text(text)
-            program.chmod(0o755)
-        (self.work / "bin/jq").symlink_to(str(shutil.which("jq")))
+        for name in ("bin", "tmp"):
+            (self.work / name).mkdir()
+        nix = self.work / "bin/nix"
+        nix.write_text(NIX)
+        nix.chmod(0o755)
+        (self.work / "evaluated").touch()
+
+    def environment(self, **said: str) -> dict[str, str]:
+        return {
+            **os.environ,
+            "BAD": "",
+            "CHECK": "0",
+            "KILLED": "",
+            "LIST": "0",
+            "NAMES": "\n".join(TESTS),
+            "PATH": f"{self.work}/bin:{os.environ['PATH']}",
+            "TMPDIR": str(self.work / "tmp"),
+            "WORK": str(self.work),
+            **said,
+        }
 
     def ends(
-        self, *answers: dict[str, str], check: int = 0, jobs: int = 0
+        self,
+        bad: tuple[str, ...] = (),
+        check: int = 0,
+        killed: str = "",
+        names: tuple[str, ...] = TESTS,
+        reads: int = 0,
     ) -> tuple[int, str]:
-        lines = "".join(f"{json.dumps(answer)}\n" for answer in answers)
-        (self.work / "answer").write_text(lines)
         ended = subprocess.run(
             [self.work / "repo/monados/scripts/flake/check"],
             capture_output=True,
             check=False,
-            env=os.environ
-            | {
-                "CHECK": str(check),
-                "JOBS": str(jobs),
-                "PATH": f"{self.work}/bin:{os.environ['PATH']}",
-                "WORK": str(self.work),
-            },
+            env=self.environment(
+                BAD=" ".join(bad),
+                CHECK=str(check),
+                KILLED=killed,
+                LIST=str(reads),
+                NAMES="\n".join(names),
+            ),
             text=True,
             timeout=60,
         )
+        self.assertEqual(list((self.work / "tmp").iterdir()), [])
         return ended.returncode, ended.stderr
 
-    def test_it_is_green_when_every_test_evaluates(self) -> None:
-        self.assertEqual(self.ends(GOOD), (0, ""))
+    def evaluated(self) -> list[str]:
+        lines = (self.work / "evaluated").read_text().splitlines()
+        return sorted(line.split()[0] for line in lines)
 
-    def test_a_test_that_does_not_evaluate_is_named(self) -> None:
-        status, said = self.ends(GOOD, BAD)
+    def test_it_is_green_when_every_test_evaluates_once(self) -> None:
+        self.assertEqual(self.ends(), (0, ""))
+        self.assertEqual(self.evaluated(), sorted(TESTS))
+
+    def test_each_test_that_does_not_evaluate_is_named(self) -> None:
+        for bad in ((TESTS[0],), (TESTS[-1],), TESTS):
+            with self.subTest(bad=bad):
+                (self.work / "evaluated").write_text("")
+                status, said = self.ends(bad)
+                self.assertEqual(status, 1)
+                for name in TESTS:
+                    told = f"{name} does not evaluate:\n{name} says ''no'' to"
+                    self.assertEqual(told in said, name in bad)
+                self.assertEqual(self.evaluated(), sorted(TESTS))
+
+    def test_stopping_it_stops_every_evaluation(self) -> None:
+        pids = self.work / "pids"
+        pids.touch()
+        begun = subprocess.Popen(
+            [self.work / "repo/monados/scripts/flake/check"],
+            env=self.environment(SLEEP="30"),
+            stderr=subprocess.DEVNULL,
+        )
+        self.addCleanup(begun.kill)
+        wait_until(lambda: len(pids.read_text().splitlines()) > 1)
+        begun.terminate()
+        self.assertEqual(begun.wait(10), 143)
+        evaluations = [int(pid) for pid in pids.read_text().split()]
+        wait_until(lambda: not any(map(alive, evaluations)))
+        self.assertEqual(list((self.work / "tmp").iterdir()), [])
+
+    def test_a_test_whose_nix_is_killed_says_so(self) -> None:
+        status, said = self.ends(killed=TESTS[1])
         self.assertEqual(status, 1)
-        self.assertIn(f"{BAD['attr']}: {BAD['error']}", said)
+        self.assertIn(
+            f"{TESTS[1]} does not evaluate:\nnix ended with status 137", said
+        )
 
-    def test_no_answer_is_an_error(self) -> None:
-        self.assertEqual(self.ends()[0], 70)
+    def test_a_warning_is_an_error_and_the_store_is_empty(self) -> None:
+        self.ends()
+        calls = (self.work / "calls").read_text().splitlines()
+        self.assertEqual(len(calls), len(TESTS) + 2)
+        for call in calls:
+            self.assertIn(STRICT, call)
 
-    def test_an_evaluator_that_stops_is_an_error(self) -> None:
-        self.assertEqual(self.ends(GOOD, jobs=1)[0], 70)
+    def test_no_test_is_an_error(self) -> None:
+        status, said = self.ends(names=())
+        self.assertEqual(status, 70)
+        self.assertIn("no test in lib.evaluated", said)
+
+    def test_names_that_do_not_evaluate_are_an_error(self) -> None:
+        self.assertEqual(self.ends(reads=1)[0], 1)
 
     def test_a_flake_that_does_not_check_is_an_error(self) -> None:
-        self.assertEqual(self.ends(GOOD, check=1)[0], 1)
+        self.assertEqual(self.ends(check=1)[0], 1)
+        self.assertEqual(self.evaluated(), [])
 
     def test_both_evaluations_have_a_limit_of_memory(self) -> None:
-        self.ends(GOOD)
-        heap = (self.work / "heap").read_text().strip()
-        self.assertRegex(heap, r"^\d+G$")
-        self.assertLessEqual(int(heap[:-1]) * 1024, MOST)
-        words = (self.work / "words").read_text().splitlines()
-        workers, memory = (
-            int(words[words.index(name) + 1])
-            for name in ("--workers", "--max-memory-size")
-        )
-        self.assertLessEqual(workers * memory, MOST)
+        self.ends()
+        lines = (self.work / "evaluated").read_text().splitlines()
+        heaps = {line.split()[1] for line in lines}
+        self.assertEqual(len(heaps), 1)
+        steps = map(int, (self.work / "at").read_text().split())
+        at_once = max(itertools.accumulate(steps))
+        self.assertGreater(at_once, 1)
+        flake = (self.work / "heap").read_text().strip()
+        for heap, processes in ((flake, 1), (heaps.pop(), at_once)):
+            self.assertRegex(heap, r"^\d+[GM]$")
+            held = int(heap[:-1]) * UNITS[heap[-1]]
+            whole = (held + BESIDE_ITS_HEAP) * processes
+            self.assertLessEqual(whole, MOST)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0148. The checks evaluate each test in processes that start again past a limit of memory
 
-- Status: Accepted
+- Status: Superseded by 0155
 - Date: 2026-12-26
 - Area: `ci`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated

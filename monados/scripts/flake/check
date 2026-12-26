@@ -36,11 +36,15 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
-readonly WORKERS=3
-readonly WORKER_MEMORY=2600
+readonly AT_ONCE=4
 readonly LARGEST_HEAP=8G
+readonly LARGEST_TEST=2500M
 
-readonly ERRORS_FILTER='if length == 0 then error("no test was evaluated") else .[] | select(.error) | "\(.attr): \(.error)" end'
+readonly NAMES_EXPR='tests: builtins.concatStringsSep "\n" (builtins.attrNames tests)'
+
+work_dir=''
+declare -A running=()
+declare -a refused=()
 
 on_error() {
   local -r status=${1}
@@ -68,13 +72,13 @@ git add on a new file first.
 Options:
   -h, --help  Show this help and exit.
 
-The tests in virtual machines and the benchmarks are evaluated apart, by
-${WORKERS} processes that start again past ${WORKER_MEMORY} MiB, so more of them
-take more time and no more memory. nix flake check itself holds at most
-${LARGEST_HEAP}: past it, it ends with "out of memory".
+nix flake check has a heap of at most ${LARGEST_HEAP}. Each test in virtual machines and each
+benchmark is evaluated apart, by a process with a heap of at most ${LARGEST_TEST}, ${AT_ONCE} at
+once, so more of them take more time and no more memory. A process holds up to
+600M beside its heap; past its limit it ends with "out of memory".
 
-Exit status is 1 when an output does not evaluate, and 70 when the tests were
-not all evaluated.
+Exit status is 1 when an output or a test does not evaluate, and 70 when no test
+is found.
 EOF
 }
 
@@ -90,6 +94,32 @@ usage_error() {
   printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
   usage >&2
   exit "${EX_USAGE}"
+}
+
+cleanup() {
+  ((${#running[@]} == 0)) || kill -- "${!running[@]}" 2>/dev/null || true
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir:?}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+collect() {
+  wait -n || true
+
+  local pid status
+  for pid in "${!running[@]}"; do
+    ! kill -0 -- "${pid}" 2>/dev/null || continue
+    status=0
+    wait "${pid}" || status=$?
+    ((status == 0)) || refused+=("${running[${pid}]}")
+    printf 'nix ended with status %d\n' "${status}" >>"${work_dir}/${running[${pid}]}"
+    unset "running[${pid}]"
+  done
 }
 
 parse_arguments() {
@@ -129,40 +159,54 @@ main() {
     || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
   readonly bootstrap_nix_bin
 
-  local pinned_nix pinned_jobs pinned_jq
+  local pinned_nix
   pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
     --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
     || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
-  pinned_jobs=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
-    --inputs-from "path:${module_dir}" 'nixpkgs#nix-eval-jobs') \
-    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix-eval-jobs pinned by: ${module_dir}/flake.lock"
-  pinned_jq=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
-    --inputs-from "path:${module_dir}" 'nixpkgs#jq^bin') \
-    || die "${EX_UNAVAILABLE}" "nix cannot fetch the jq pinned by: ${module_dir}/flake.lock"
-  readonly pinned_nix pinned_jobs pinned_jq
+  readonly pinned_nix
 
   local -r nix_bin=${pinned_nix}/bin/nix
   local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&shallow=1"
 
-  GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP} "${nix_bin}" "${NIX_FLAGS[@]}" \
-    --option abort-on-warn true \
-    --store 'dummy://?read-only=false' \
-    flake check \
+  local -ra nix=(
+    "${nix_bin}" "${NIX_FLAGS[@]}"
+    --option abort-on-warn true
+    --store 'dummy://?read-only=false'
+  )
+
+  GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP} "${nix[@]}" flake check \
     --no-build \
     --no-update-lock-file \
     "${flake}" || exit
 
-  local jobs errors
-  jobs=$("${pinned_jobs}/bin/nix-eval-jobs" \
-    --option extra-experimental-features 'nix-command flakes' \
-    --option abort-on-warn true \
-    --option store 'dummy://?read-only=false' \
-    --flake "${flake}" --select "$(<"${module_dir}/tests/evaluated.nix")" --force-recurse --no-instantiate \
-    --workers "${WORKERS}" --max-memory-size "${WORKER_MEMORY}") \
-    || die "${EX_SOFTWARE}" 'nix-eval-jobs stopped before it evaluated every test'
-  errors=$("${pinned_jq}/bin/jq" --raw-output --slurp "${ERRORS_FILTER}" <<<"${jobs}") \
-    || die "${EX_SOFTWARE}" 'the answer of nix-eval-jobs does not read'
-  [[ -z ${errors} ]] || die 1 "tests that do not evaluate:"$'\n'"${errors}"
+  work_dir=$(mktemp --directory)
+  readonly work_dir
+
+  local names
+  names=$("${nix[@]}" eval --raw --no-eval-cache --no-update-lock-file \
+    "${flake}#lib.evaluated" --apply "${NAMES_EXPR}") \
+    || die 1 'the names of the tests do not evaluate'
+  [[ -n ${names} ]] || die "${EX_SOFTWARE}" 'no test in lib.evaluated'
+  readonly names
+
+  local name
+  while IFS='' read -r name; do
+    while ((${#running[@]} >= AT_ONCE)); do
+      collect
+    done
+    GC_MAXIMUM_HEAP_SIZE=${LARGEST_TEST} "${nix[@]}" eval --raw --no-eval-cache --no-update-lock-file \
+      "${flake}#lib.evaluated.\"${name}\".drvPath" >"${work_dir}/${name}" 2>&1 &
+    running[$!]=${name}
+  done <<<"${names}"
+  while ((${#running[@]} > 0)); do
+    collect
+  done
+
+  for name in "${refused[@]}"; do
+    printf '%s: error: %s does not evaluate:\n%s\n' \
+      "${PROGRAM_NAME}" "${name}" "$(<"${work_dir}/${name}")" >&2
+  done
+  ((${#refused[@]} == 0)) || exit 1
 }
 
 main "$@"

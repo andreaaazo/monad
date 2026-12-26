@@ -22,9 +22,8 @@ let
   };
 
   evaluated = import ./evaluated.nix {
-    inputs.nixpkgs = { inherit lib; };
-    outPath = ../.;
-    outputs.legacyPackages.x86_64-linux = {
+    inherit lib;
+    tests = {
       benchmark-loud = loud;
       benchmark-memory = test;
       lost = null;
@@ -43,35 +42,25 @@ let
 in
 {
   testEachTestIsEvaluatedAlone = {
-    expr = {
-      alone = lib.attrNames evaluated;
-      hosts = lib.attrNames evaluated.test-host;
-      slices = lib.attrNames evaluated.test-slice;
-    };
-    expected = {
-      alone = [
-        "benchmark-loud"
-        "benchmark-memory"
-        "lost"
-        "test-host"
-        "test-slice"
-      ];
-      hosts = [ "r2d2" ];
-      slices = [
-        "boot"
-        "empty"
-        "loud"
-      ];
-    };
+    expr = lib.attrNames evaluated;
+    expected = [
+      "benchmark-loud"
+      "benchmark-memory"
+      "lost"
+      "test-host.r2d2"
+      "test-slice.boot"
+      "test-slice.empty"
+      "test-slice.loud"
+    ];
   };
 
   testWhatIsNoDerivationIsRefused = {
     expr = map (one: (builtins.tryEval one).success) [
       evaluated.benchmark-memory
       evaluated.lost
-      evaluated.test-host.r2d2
-      evaluated.test-slice.boot
-      evaluated.test-slice.empty
+      evaluated."test-host.r2d2"
+      evaluated."test-slice.boot"
+      evaluated."test-slice.empty"
     ];
     expected = [
       true
@@ -83,7 +72,7 @@ in
   };
 
   testASliceWhoseMachineBreaksARuleIsRefused = {
-    expr = evaluated.test-slice.loud;
+    expr = evaluated."test-slice.loud";
     expectedError.msg = "^its machine one installs documentation$";
   };
 

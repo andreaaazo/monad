@@ -39,8 +39,7 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 
 - A change: `/implementa`, then `/consegna`, two steps for each pull request (ADR 0051).
   `/progetta` comes first only for a one-way door, or in a critical part with more than one
-  real solution. Each runs the critics of its level and makes their fixes in the same run;
-  `/revisiona` reads a work again only when the user asks.
+  real solution. Each runs the critics of its level and makes their fixes in the same run.
 - While the long tests are red on `main`, the skills merge only their repair. Renovate goes
   on (the user decided, 2026-12-23): a chance red would stop it.
 - A product idea: `/pm-definisci`, then `/progetta` or `/staff-pianifica`. The direction:
@@ -112,7 +111,7 @@ subjects collide between kinds of report. The skill names it, never starts it (A
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
 | `/implementa` | 0 | 17 | 0 | 2026-12-26: #428 mixes the network cards a test names (#435); a line proposed |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
-| every other skill | 0 | 0 | 0 | none |
+| `/devops-implementa` | 0 | 1 | 0 | 2026-12-26: #433's run passed its 7800 MiB and lost a worker, unread; a line proposed |
 
 ## Open points
 

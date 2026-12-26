@@ -2,13 +2,9 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-flake:
+{ lib, tests }:
 let
-  inherit (flake.inputs.nixpkgs) lib;
-
-  tests = flake.outputs.legacyPackages.x86_64-linux;
-
-  inherit (import (flake.outPath + "/tests/nodes.nix") { inherit lib; }) faults;
+  inherit (import ./nodes.nix { inherit lib; }) faults;
 
   derivation =
     test:
@@ -23,6 +19,12 @@ let
       found = faults name (derivation test);
     in
     if found == [ ] then test else throw (lib.concatStringsSep ", " found);
+
+  within =
+    folder: read:
+    lib.mapAttrs' (
+      name: test: lib.nameValuePair "${folder}.${name}" (read name test)
+    ) tests.${folder}.entries;
 in
 lib.mapAttrs checked (
   removeAttrs tests [
@@ -30,7 +32,5 @@ lib.mapAttrs checked (
     "test-slice"
   ]
 )
-// {
-  test-host = lib.mapAttrs (_: derivation) tests.test-host.entries;
-  test-slice = lib.mapAttrs checked tests.test-slice.entries;
-}
+// within "test-host" (_: derivation)
+// within "test-slice" checked
