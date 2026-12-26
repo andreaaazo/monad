@@ -110,7 +110,7 @@ subjects collide between kinds of report. The skill names it, never starts it (A
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify failed on an untracked folder; now in a clean worktree |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
-| `/implementa` | 0 | 16 | 0 | 2026-12-26: #414 stops a mount and its LUKS with no order (#427); a line proposed |
+| `/implementa` | 0 | 17 | 0 | 2026-12-26: #428 mixes the network cards a test names (#435); a line proposed |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
 | every other skill | 0 | 0 | 0 | none |
 

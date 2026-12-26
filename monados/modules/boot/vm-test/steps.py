@@ -859,6 +859,9 @@ def shut_out(
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
     client.start()
     machine.start(allow_reboot=True)
+    machine.wait_until_succeeds(
+        "ip -4 address show dev cable | grep --quiet 'inet 192'", timeout=60
+    )
     entry = update_whole(machine, client, server.second)
     written = f"{server.second}/bin/switch-to-configuration switch"
     client.succeed(entry.format(f"systemd-run --wait {written}"))
@@ -868,8 +871,8 @@ def shut_out(
             f"readlink --canonicalize {server.first}/specialisation/{fault}"
         ).strip()
         entry = update_whole(machine, client, broken)
-        said = client.fail(entry.format("id --user") + " 2>&1")
-        if why not in said:
+        code, said = client.execute(entry.format("id --user") + " 2>&1")
+        if code == 0 or why not in said:
             message = f"{fault} shuts nobody out as it should: {said}"
             raise AssertionError(message)
         goes_back(machine, server, UNWRITTEN.format(broken))

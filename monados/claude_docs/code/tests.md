@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `evaluated.nix` | what `nix-eval-jobs` evaluates |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
 | `keys.nix` | what may weaken a key (ADR 0143) |
-| `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image or mounts a server's disk by letter |
+| `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN` |
 | `pieces.nix` | each piece of a test is in the list; its steps: `scripts/test/test_slice.py` |
 
 - A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or

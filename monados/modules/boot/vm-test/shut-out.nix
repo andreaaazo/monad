@@ -28,7 +28,7 @@ in
       cable.configuration.systemd.services.cable = {
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
-          ExecStart = "${lib.getExe' pkgs.iproute2 "ip"} link set eth1 down";
+          ExecStart = "${lib.getExe' pkgs.iproute2 "ip"} link set cable down";
           Type = "oneshot";
         };
       };
@@ -38,7 +38,7 @@ in
       sudo.configuration.users.users.alice.extraGroups = lib.mkForce [ ];
     };
 
-    virtualisation.vlans = lib.mkForce [ 1 ];
+    virtualisation.interfaces.cable.vlan = 1;
   };
 
   testScript = lib.mkOverride 40 (
