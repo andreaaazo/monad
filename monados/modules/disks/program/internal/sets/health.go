@@ -695,7 +695,7 @@ func look(files fs.FS, namer Namer) *server {
 		machine.silent[device] = start
 	}
 	for _, device := range machine.children(blocks) {
-		if name := machine.value(path.Join(blocks, device.Name()), "dm/name"); name != "" {
+		if name := machine.value(path.Join(blocks, device.Name()), named); name != "" {
 			machine.opened[name] = device.Name()
 		}
 	}

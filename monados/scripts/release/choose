@@ -58,7 +58,10 @@ Print the last commit of main that can be released:
 
 It is the last one where both the CI and the monadOS workflow passed after a push,
 among their last ${RUNS} runs: a pull request of a fork whose branch is named main
-does not count. Print nothing when ${CHANNEL} is already on it.
+does not count, nor one that did not judge its speed. Print nothing when ${CHANNEL} is already on it.
+
+Exit status is 69 when none can, or when each green commit after ${CHANNEL} waits for a
+run that judges its speed.
 
 Options:
   -h, --help  Show this help and exit.
@@ -84,8 +87,15 @@ usage_error() {
 green() {
   local -r workflow=${1}
 
-  "${gh_bin}" run list --branch main --event push --jq '.[].headSha' --json headSha \
-    --limit "${RUNS}" --status success --workflow "${workflow}"
+  "${gh_bin}" run list --branch main --event push --jq '.[] | "\(.headSha) \(.databaseId)"' \
+    --json databaseId,headSha --limit "${RUNS}" --status success --workflow "${workflow}"
+}
+
+judged() {
+  local -r run=${1}
+
+  "${gh_bin}" api --jq '.jobs[] | select(.name == "Speed judged").conclusion' --paginate \
+    "repos/{owner}/{repo}/actions/runs/${run}/jobs?per_page=100"
 }
 
 parse_arguments() {
@@ -119,19 +129,26 @@ main() {
     "repos/{owner}/{repo}/git/matching-refs/heads/${CHANNEL}")
   readonly checked tested released
 
-  local commit
-  while read -r commit; do
-    if [[ -n ${commit} && $'\n'${checked}$'\n' == *$'\n'"${commit}"$'\n'* ]]; then
+  local commit run speed waiting=''
+  while read -r commit run; do
+    if [[ -n ${commit} && $'\n'${checked} == *$'\n'"${commit} "* ]]; then
       if [[ ${commit} == "${released}" ]]; then
+        [[ -z ${waiting} ]] \
+          || die "${EX_UNAVAILABLE}" "${CHANNEL} stays behind: no run after its commit judged its speed. Run \"Benchmark (disks-server) / Measure\" of the run ${waiting} again, on another processor if GitHub gives one, then start monadOS Release"
         printf '%s is already on the last green commit: %s\n' "${CHANNEL}" "${commit}" >&2
-      else
-        printf 'commit=%s\n' "${commit}"
+        return
       fi
-      return
+      speed=$(judged "${run}")
+      if [[ -z ${speed} || ${speed} == success ]]; then
+        printf 'commit=%s\n' "${commit}"
+        return
+      fi
+      printf '%s is not chosen: its run %s did not judge its speed\n' "${commit}" "${run}" >&2
+      waiting=${waiting:-${run}}
     fi
   done <<<"${tested}"
 
-  die "${EX_UNAVAILABLE}" 'no commit of main passed both CI and monadOS: see which one is red, then run it again or fix it'
+  die "${EX_UNAVAILABLE}" 'no commit of main passed both CI and monadOS with its speed judged: run a red one again or fix it, and wait for the next run after one not judged'
 }
 
 main "$@"

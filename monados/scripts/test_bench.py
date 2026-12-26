@@ -19,6 +19,9 @@ if [[ -n ${RUN} ]]; then
     echo entry >>"${history}"
     echo page >"${history%.jsonl}.md"
     echo "${RUN}" >"${history%.jsonl}.run.json"
+    if [[ -n ${SPEED} ]]; then
+      echo "${SPEED}" >"${history%.jsonl}.speed"
+    fi
   done
 fi
 exit "${STATUS}"
@@ -51,7 +54,12 @@ class KeepingTheRun(unittest.TestCase):
         file.chmod(0o755)
 
     def bench(
-        self, name: str, *options: str, status: int, run: str
+        self,
+        name: str,
+        *options: str,
+        status: int,
+        run: str,
+        speed: str = "",
     ) -> tuple[int, str]:
         done = subprocess.run(
             [self.work / "monados/scripts/bench" / name, *options],
@@ -61,6 +69,7 @@ class KeepingTheRun(unittest.TestCase):
             | {
                 "PATH": f"{self.work}/store/bin:{os.environ['PATH']}",
                 "RUN": run,
+                "SPEED": speed,
                 "STATUS": str(status),
                 "TMPDIR": str(self.work),
             },
@@ -94,6 +103,23 @@ class KeepingTheRun(unittest.TestCase):
                     self.assertEqual(self.kept(), {kept: name})
                     self.assertEqual(results.read_text("utf-8"), history)
                     self.assertTrue(said.startswith(shown), said)
+
+    def test_whether_a_run_judged_its_speed_is_said_beside_it(self) -> None:
+        for speed, files in (
+            ("judged", {"run.json.speed": "judged"}),
+            ("", {}),
+        ):
+            with self.subTest(speed=speed):
+                self.write("kept/run.json.speed", "old")
+                self.bench(
+                    "disks-server",
+                    "--run",
+                    "run.json",
+                    status=0,
+                    run="run",
+                    speed=speed,
+                )
+                self.assertEqual(self.kept(), {"run.json": "run", **files})
 
     def test_a_run_that_stops_before_its_last_measure_keeps_none(self) -> None:
         for name in SCRIPTS:

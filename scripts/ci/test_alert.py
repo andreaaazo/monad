@@ -183,11 +183,14 @@ def left_open(why: str, number: int) -> str:
     )
 
 
-def checks(ends: dict[str, bool], *, more: bool = False) -> dict[str, object]:
+def checks(
+    ends: dict[str, bool | str], *, more: bool = False
+) -> dict[str, object]:
     nodes: list[dict[str, str]] = [{}]
     nodes += [
-        {"conclusion": "SUCCESS" if passed else "FAILURE", "name": name}
-        for name, passed in ends.items()
+        {"conclusion": {True: "SUCCESS", False: "FAILURE"}.get(end, end)}
+        | {"name": name}
+        for name, end in ends.items()
     ]
     contexts = {"nodes": nodes, "pageInfo": {"hasNextPage": more}}
     return {"statusCheckRollup": {"contexts": contexts}}
@@ -201,7 +204,7 @@ def files(path: str, *, more: bool = False) -> dict[str, object]:
 def merge(
     number: int,
     pull: dict[str, bool] | None = None,
-    main: dict[str, bool] | None = None,
+    main: dict[str, bool | str] | None = None,
     *,
     same: bool = False,
     more: bool = False,
@@ -574,15 +577,17 @@ class AlertTest(Trial):
 
 
 class MergesTest(Trial):
-    def says(self, *merges: dict[str, object], test: str = BOOT) -> list[str]:
-        self.github.jobs = [(test, "failure"), ("Gate", "failure")]
+    def says(
+        self, *merges: dict[str, object], test: str = BOOT, gate: str = "Gate"
+    ) -> list[str]:
+        self.github.jobs = [(test, "failure"), (gate, "failure")]
         self.github.merges = list(merges)
         self.github.written = []
         self.github.issues[7] = Issue(MAIN)
         self.ends(0)
         _, issue, said = self.github.written[0]
         self.assertEqual(issue, "ISSUE 7")
-        first = f"Red again: {RUN}. Failed jobs: {test}, Gate."
+        first = f"Red again: {RUN}. Failed jobs: {test}, {gate}."
         self.assertEqual(said.split("\n")[:2], [first, ""])
         return said.split("\n")[2:]
 
@@ -611,6 +616,30 @@ class MergesTest(Trial):
                 f"- {BOOT}: it passed at none of the last 2 merges.",
             ],
         )
+
+    def test_a_run_that_judged_no_speed_is_not_the_last_green(self) -> None:
+        measure = "Benchmark (disks-server) / Measure"
+        memory = "Benchmark (memory) / Measure"
+        green = {"monadOS Gate": True, measure: True, memory: True}
+        for end, last in (("SKIPPED", "#2"), (True, "#3")):
+            with self.subTest(end):
+                said = self.says(
+                    merge(5),
+                    merge(4),
+                    merge(3, main={**green, "Speed judged": end}),
+                    merge(2, main={**green, "Speed judged": True}),
+                    test=measure,
+                    gate="monadOS Gate",
+                )
+                self.assertIn(f"the merges since {last}, the last", said[0])
+                self.assertIn(f"{measure}: it passed at {last}.", said[1])
+        said = self.says(
+            merge(5),
+            merge(3, main={**green, "Speed judged": "SKIPPED"}),
+            test=memory,
+            gate="monadOS Gate",
+        )
+        self.assertIn(f"{memory}: it passed at #3.", said[1])
 
     def test_a_red_test_names_the_merges_that_changed_it(self) -> None:
         old = merge(1, main={BOOT: True})

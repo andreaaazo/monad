@@ -17,12 +17,12 @@ import (
 
 const (
 	active = "Active device 1"
-	backs  = "read | monad-disk-answers /dev/mapper/integrity-"
+	backs  = "read | monad-disk-answers /dev/dm-"
 	byHand = leaveIt + ". Last, as it erases this one for good: " +
 		"sudo mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-"
-	bits     = "read | mdadm --examine-bitmap /dev/mapper/integrity-"
+	bits     = "read | mdadm --examine-bitmap /dev/dm-"
 	block    = " bs=4096 skip=1 count=1 iflag=direct status=none"
-	enterOld = "mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-1"
+	enterOld = "mdadm /dev/md_system --add-spare /dev/dm-1"
 	failed   = "monad-disks: a disk stays out for a failure, which is named above" + updating
 	foreign  = "it stays out: its superblock is not that of a mirror, or is broken"
 	idle     = 0xffff
@@ -32,9 +32,9 @@ const (
 	noProof    = "no disk in use shows that it holds nothing of its own" + byHand
 	ourArray   = "ours"
 	out2       = "integrity-system-2 stays out of md_system, as it is: "
-	raw        = "read | dd if=/dev/mapper/integrity-"
+	raw        = "read | dd if=/dev/dm-"
 	renews     = "; or take this one out, and put a new one in its place"
-	returnLast = "mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-3"
+	returnLast = "mdadm /dev/md_system --add-spare /dev/dm-3"
 	silent     = " is not in its array, for its disk gave no answer at the last start: " +
 		"run sudo systemctl restart monad-disks-return.service; if it stays out, sudo " +
 		"journalctl --unit=monad-disks-return.service says why"
@@ -74,7 +74,7 @@ func TestReturnAddsEachSpareThatTheStartLeftOut(t *testing.T) {
 	t.Parallel()
 
 	first, whole, last := asked()
-	enter := []string{bits + "system-2", enterRest, markRest}
+	enter := []string{bits + "2", enterRest, markRest}
 	both := slices.Concat(first, whole, enter, last)
 	alone := slices.Concat(last[:2], whole, last[2:])
 	returns(t, map[string]returned{
@@ -107,7 +107,7 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 	t.Parallel()
 
 	reads := []string{
-		backs + "fast-1", backs + "system-1", raw + "system-1" + block, raw + "system-0" + block,
+		backs + "5", backs + "1", raw + "1" + block, raw + "0" + block,
 	}
 	enter := append(unchecked("md_system"), enterOld,
 		"writemostly | tee /sys/block/md_system/md/dev-dm-1/state")
@@ -124,7 +124,7 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 			wasIn(test)
 			test.gone = append(test.gone, fast+"dev-dm-5/")
 			test.changed[fast+"degraded"] = "1"
-			test.prints[raw+"fast-1"+block] = written(ourArray, 1, 0, 1)
+			test.prints[raw+"5"+block] = written(ourArray, 1, 0, 1)
 			test.effects[returnFast()[9]] = map[string]string{fast + "dev-dm-5/slot": "1"}
 		}, slices.Concat(returnFast()[:4], returnFast()[5:], reads[2:], enter)},
 		"a spare that had taken one": {func(test *trial) {
@@ -164,7 +164,7 @@ func TestReturnListsTheDisksThatItLeavesAside(t *testing.T) {
 	apart := func(listed string) *trial {
 		test := away()
 		wasIn(test)
-		test.prints[raw+"system-1"+block] = written(ourArray, 1, idle, 1, idle, idle)
+		test.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
 		test.changed[asideDisks] = listed
 
 		return test
@@ -174,24 +174,24 @@ func TestReturnListsTheDisksThatItLeavesAside(t *testing.T) {
 	stays := "integrity-system-1 stays out of md_system, as it is: it had a place, and may hold " +
 		"writes that the disks in use lack" + leaveIt + "; then do what it says"
 	seen := []string{
-		backs + "fast-1",
-		backs + "system-1",
-		raw + "system-1" + block,
-		raw + "system-0" + block,
+		backs + "5",
+		backs + "1",
+		raw + "1" + block,
+		raw + "0" + block,
 		stays,
 	}
 	joins(t, apart("integrity-fast-1 of a run before\n"), 0, "", append(seen[:5:5], line))
 	joins(t, apart(listed), 0, "", seen)
 	other := apart("")
 	other.gone = append(other.gone, system+"dev-dm-3/")
-	other.fails = backs + "system-3"
+	other.fails = backs + "3"
 	joins(t, other, 70, failed, slices.Concat(seen, []string{
-		backs + "system-3", "integrity-system-3 stays out of md_system, as it is: a step failed",
+		backs + "3", "integrity-system-3 stays out of md_system, as it is: a step failed",
 		line,
 	}))
 	synctest.Test(t, func(t *testing.T) {
 		mute := apart("integrity-fast-1 of a run before\n" + listed)
-		mute.hangs = backs + "system-1"
+		mute.hangs = backs + "1"
 		joins(t, mute, 70, failed, append(seen[:2:2],
 			"integrity-system-1 stays out of md_system, as it is: it gave no answer in 15s", line))
 	})
@@ -270,7 +270,7 @@ func TestReturnAddsASpareOnlyByTheWordOfAWholeDisk(t *testing.T) {
 	t.Parallel()
 
 	first, whole, last := asked()
-	enter := []string{bits + "system-2", enterRest, markRest}
+	enter := []string{bits + "2", enterRest, markRest}
 	unread := "integrity-system-0, in use: a step failed"
 	returns(t, map[string]returned{
 		"none that knows only a disk that is out": {func(test *trial) {
@@ -335,14 +335,14 @@ func TestReturnJudgesByEachDiskInUse(t *testing.T) {
 		}, slices.Concat(first, whole, []string{unwritten})},
 		"each of two arrays by its own superblocks": {func(test *trial) {
 			test.gone = append(test.gone[:1:1], fast+"dev-dm-5/")
-			test.prints[raw+"fast-0"+block] = written("fast", 0, 0, idle, idle)
-			test.prints[raw+"fast-1"+block] = written("fast", 2, 0, 1, idle)
+			test.prints[raw+"4"+block] = written("fast", 0, 0, idle, idle)
+			test.prints[raw+"5"+block] = written("fast", 2, 0, 1, idle)
 		}, slices.Concat(returnFast(), first, whole, []string{
-			bits + "system-2", enterRest, markRest,
+			bits + "2", enterRest, markRest,
 		})},
 		"none, with the mark of a slow disk that is no spare": {func(test *trial) {
 			test.gone = []string{fast + "dev-dm-5/"}
-			test.prints[raw+"fast-1"+block] = written(ourArray, 2, idle, 1, idle)
+			test.prints[raw+"5"+block] = written(ourArray, 2, idle, 1, idle)
 		}, append(returnFast()[:4:4], strings.NewReplacer("md_system", "md_fast", "system-2",
 			"fast-1", "dm-2", "dm-5").Replace(out2+noProof+slower))},
 	})
@@ -352,7 +352,7 @@ func TestReturnLeavesOutASpareWhoseCopyMayHaveBeenCut(t *testing.T) {
 	t.Parallel()
 
 	first, whole, last := asked()
-	asks := bits + "system-2"
+	asks := bits + "2"
 	short := out2 + "it lists an array not whole, so it may hold part of a cut copy"
 	held := out2 + "it had a place, so it may hold part of a cut copy"
 	unclear := out2 + "its bitmap does not say whether it had a place"
@@ -393,15 +393,15 @@ func TestReturnKeepsTheOnlyCopyOfAWrite(t *testing.T) {
 	t.Parallel()
 
 	for place, change := range map[string][2]string{
-		backs + "system-3": {fullState, shortState},
-		bits + "system-3":  {fullBits, copiedBits},
+		backs + "3": {fullState, shortState},
+		bits + "3":  {fullBits, copiedBits},
 	} {
 		test := away()
 		test.gone = []string{system + "dev-dm-0/", "sys/class/block/dm-0/", system + "dev-dm-3/"}
 		test.changed[system+"dev-dm-2/state"] = "in_sync"
-		test.prints[raw+"system-1"+block] = written(ourArray, 1, idle, 1, 0, idle)
-		test.prints[raw+"system-2"+block] = written(ourArray, 2, idle, 1, 0, idle)
-		test.prints[raw+"system-3"+block] = written(ourArray, 3, idle, idle, 0, idle)
+		test.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, 0, idle)
+		test.prints[raw+"2"+block] = written(ourArray, 2, idle, 1, 0, idle)
+		test.prints[raw+"3"+block] = written(ourArray, 3, idle, idle, 0, idle)
 		test.prints[place] = strings.Replace(test.prints[place], change[0], change[1], 1)
 		code, text, seen := attempt(t, test)
 		if code != 0 || slices.Contains(seen, returnLast) {
@@ -420,7 +420,7 @@ func TestReturnLeavesOutWhatDoesNotReadAndGoesOn(t *testing.T) {
 	joins(t, broken, 70, failed, slices.Concat(first, []string{out2 + foreign}, rest))
 	for step, seen := range map[string][]string{
 		first[0]: first[:1], first[1]: first,
-		bits + "system-2": slices.Concat(first, whole, []string{bits + "system-2"}),
+		bits + "2": slices.Concat(first, whole, []string{bits + "2"}),
 	} {
 		unread, others := away(), rest
 		unread.fails = step
@@ -433,15 +433,15 @@ func TestReturnLeavesOutWhatDoesNotReadAndGoesOn(t *testing.T) {
 	refused := away()
 	refused.fails = enterRest
 	joins(t, refused, 70, failed,
-		slices.Concat(first, whole, []string{bits + "system-2", enterRest, "a step failed"}, last))
+		slices.Concat(first, whole, []string{bits + "2", enterRest, "a step failed"}, last))
 
 	half := away()
 	wasIn(half)
-	half.gone, half.fails = append(half.gone, fast+"dev-dm-5/"), backs+"fast-1"
+	half.gone, half.fails = append(half.gone, fast+"dev-dm-5/"), backs+"5"
 	joins(t, half, 70, failed, slices.Concat([]string{
-		half.fails, backs + "system-1",
+		half.fails, backs + "1",
 		"integrity-fast-1 stays out of md_fast, as it is: a step failed",
-		raw + "system-1" + block, raw + "system-0" + block,
+		raw + "1" + block, raw + "0" + block,
 	}, unchecked("md_system"), []string{
 		enterOld, "writemostly | tee /sys/block/md_system/md/dev-dm-1/state",
 	}))
@@ -495,8 +495,8 @@ func TestReturnNamesADiskInUseThatDoesNotRead(t *testing.T) {
 	})
 	quiet := []string{out2 + "it gave no answer in 15s"}
 	for step, want := range map[string][]string{
-		first[0]:          slices.Concat(first[:1], quiet, last[:2], whole, last[2:]),
-		bits + "system-2": slices.Concat(first, whole, []string{bits + "system-2"}, quiet, last),
+		first[0]:   slices.Concat(first[:1], quiet, last[:2], whole, last[2:]),
+		bits + "2": slices.Concat(first, whole, []string{bits + "2"}, quiet, last),
 	} {
 		synctest.Test(t, func(t *testing.T) {
 			silent, began := away(), time.Now()
@@ -515,7 +515,7 @@ func TestReturnLeavesOutADiskWithOneSilentPart(t *testing.T) {
 	silent := " stays out of md_%s, as it is: it gave no answer in 15s"
 	system1 := "integrity-system-1" + fmt.Sprintf(silent, "system")
 	fast1 := "integrity-fast-1" + fmt.Sprintf(silent, "fast")
-	both := []string{backs + "fast-1", backs + "system-1"}
+	both := []string{backs + "5", backs + "1"}
 	for name, test := range map[string]struct {
 		hangs      string
 		gone, want []string
@@ -564,30 +564,30 @@ func returns(t *testing.T, cases map[string]returned) {
 
 func returnFast() []string {
 	return slices.Concat([]string{
-		backs + "fast-1", backs + "system-1",
-		raw + "fast-1" + block, raw + "fast-0" + block, bits + "fast-1",
+		backs + "5", backs + "1",
+		raw + "5" + block, raw + "4" + block, bits + "5",
 	}, unchecked("md_fast"), []string{
-		"mdadm /dev/md_fast --add-spare /dev/mapper/integrity-fast-1",
+		"mdadm /dev/md_fast --add-spare /dev/dm-5",
 		"writemostly | tee /sys/block/md_fast/md/dev-dm-5/state",
 	})
 }
 
 func asked() (first, whole, last []string) {
-	return []string{backs + "system-2", raw + "system-2" + block},
-		[]string{raw + "system-0" + block, raw + "system-1" + block},
-		[]string{backs + "system-3", raw + "system-3" + block, bits + "system-3", returnLast}
+	return []string{backs + "2", raw + "2" + block},
+		[]string{raw + "0" + block, raw + "1" + block},
+		[]string{backs + "3", raw + "3" + block, bits + "3", returnLast}
 }
 
 func away() *trial {
 	prints := map[string]string{
-		backs + "fast-1": superblock, backs + "system-2": superblock,
-		backs + "system-3": superblock,
-		bits + "fast-1":    untouched, bits + "system-2": untouched, bits + "system-3": untouched,
-		raw + "fast-0" + block: written(ourArray, 0, 0, idle, idle),
-		raw + "fast-1" + block: written(ourArray, 2, 0, 1, idle),
+		backs + "5": superblock, backs + "2": superblock,
+		backs + "3": superblock,
+		bits + "5":  untouched, bits + "2": untouched, bits + "3": untouched,
+		raw + "4" + block: written(ourArray, 0, 0, idle, idle),
+		raw + "5" + block: written(ourArray, 2, 0, 1, idle),
 	}
 	for number := range uint32(4) {
-		line := fmt.Sprint(raw, "system-", number, block)
+		line := fmt.Sprint(raw, number, block)
 		prints[line] = written(ourArray, number, 0, 1, idle, idle)
 	}
 
@@ -605,7 +605,7 @@ func away() *trial {
 
 func wasIn(test *trial) {
 	test.gone = []string{system + "dev-dm-1/"}
-	test.prints[backs+"system-1"] = superblock
+	test.prints[backs+"1"] = superblock
 	test.changed[system+"degraded"] = "1"
 	test.effects[enterOld] = map[string]string{system + "dev-dm-1/slot": "1"}
 }

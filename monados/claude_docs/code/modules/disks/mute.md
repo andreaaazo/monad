@@ -22,7 +22,8 @@ Design: `claude_docs/reports/designs/2026-12-26-a-disk-that-gives-no-answer.md`,
 - The start (`arrays.nix`) asks every leg at once, for 90 seconds from the start of the unit, the 60 to open a leg
   included. After 5 the screen names the disks it waits for; once it has chosen, each silent one, and the step.
 - The step, `sudo systemctl restart monad-disks-return.service`, asks every leg of the disk again, 15 seconds each at
-  most, and adds it back by the rule of `return.md`. A restart of the server does not end while the disk is mute.
+  most, and adds it back by the rule of `return.md`, with no name too (`names.md`). A restart of the server does not
+  end while the disk is mute.
 - `monad-disks status` names each leg of a silent disk out of a running array, with the reason and the step. The unit
   leaves the names in `/run/monad-disks-silent`, until a restart, each `out` or `used`. It says to put a new
   disk in for one left out and still silent, when no other set may need it (`status.md`).
@@ -50,9 +51,8 @@ Design: `claude_docs/reports/designs/2026-12-26-a-disk-that-gives-no-answer.md`,
 - `return_test.go`: a disk with one silent leg stays out whole. `main_test.go`: what the status says of one. nix-unit:
   the units and the kernel's line.
 - `disks-mute`: a disk mute once open, from its first read, to writes alone, nothing written on it; the step brings it
-  back; one asleep for 70 seconds stays in. `MUTE` is a count of bytes, past what the opening reads (14 MiB, both
-  legs) and before the last question (48), so the machine's speed does not move it. One more question, or another
-  layout, does: read `query-blockstats` again.
+  back; one asleep for 70 seconds stays in. `MUTE` is bytes, before the last question (48 MiB); in the first three
+  starts a rule of udev reads the system's leg until then, so it gets no name (`names.md`).
 - In the test servers a start partition has 30 seconds to appear (`server-nodes.nix`), 90 on a real one: a
   sound one took 1.5 to over 10 at load 35 (tried), and a deploy to a blank disk waits them all.
 

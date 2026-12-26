@@ -21,23 +21,18 @@ const (
 		"did not get\nsystem: whole\n" + unread
 	anew = "mount --mkdir=0700 --types btrfs --options subvolid=5,nosuid,nodev,noexec " +
 		"/dev/mapper/large-2 /run/monad-disks/large"
-	advanced  = "btrfs balance start --force -s /run/monad-disks/large"
-	copyLarge = "btrfs replace start -B -r 2 /dev/mapper/large-2 /run/monad-disks/large"
-	dropFast  = "mdadm /dev/md_fast --fail /dev/mapper/integrity-fast-0 --remove " +
-		"/dev/mapper/integrity-fast-0"
+	advanced   = "btrfs balance start --force -s /run/monad-disks/large"
+	copyLarge  = "btrfs replace start -B -r 2 /dev/mapper/large-2 /run/monad-disks/large"
+	dropFast   = "mdadm /dev/md_fast --fail /dev/dm-4 --remove /dev/dm-4"
 	dropDate   = "{} | tee /" + results + "large.json.new"
 	dropOld    = "dmsetup remove --retry large-2-old"
-	dropSystem = "mdadm /dev/md_system --fail /dev/mapper/integrity-system-0 --remove " +
-		"/dev/mapper/integrity-system-0"
-	emptied   = "btrfs balance start -dusage=0 -musage=0 /run/monad-disks/large"
-	enterFast = "mdadm /dev/md_fast --add-spare /dev/mapper/integrity-fast-0"
-	enterRest = "mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-2"
-	enterRoot = "mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-0"
-	dropRest  = "mdadm /dev/md_system --fail /dev/mapper/integrity-system-2 --remove " +
-		"/dev/mapper/integrity-system-2"
-	leave    = "umount /run/monad-disks/large"
-	listed   = "read | btrfs inspect-internal list-chunks --raw /run/monad-disks/large"
-	makeCopy = "with /persist/large mounted, move files away and run btrfs balance start " +
+	dropSystem = "mdadm /dev/md_system --fail /dev/dm-0 --remove /dev/dm-0"
+	emptied    = "btrfs balance start -dusage=0 -musage=0 /run/monad-disks/large"
+	enterRest  = "mdadm /dev/md_system --add-spare /dev/dm-2"
+	dropRest   = "mdadm /dev/md_system --fail /dev/dm-2 --remove /dev/dm-2"
+	leave      = "umount /run/monad-disks/large"
+	listed     = "read | btrfs inspect-internal list-chunks --raw /run/monad-disks/large"
+	makeCopy   = "with /persist/large mounted, move files away and run btrfs balance start " +
 		"-dusage=90 /persist/large, until btrfs device usage /persist/large shows 2 GiB " +
 		"unallocated on each disk, then run the replace again"
 	makeRoom = "/run/monad-disks/large stays mounted until a restart, after which the replace " +
@@ -52,7 +47,6 @@ const (
 		"which the death of a disk it had before can lose whole: "
 	reach = "mount --mkdir=0700 --types btrfs --options degraded,subvolid=5,nosuid,nodev," +
 		"noexec /dev/mapper/large-1 /run/monad-disks/large"
-	readRest   = "monad-disk-readable /dev/mapper/integrity-system-2"
 	renewed    = replaced + "fast: whole\nlarge: whole\nsystem: whole\n" + unread
 	reread     = "udevadm trigger --settle /dev/mapper/large-2"
 	restart    = "restart the server and run the replace again"
@@ -63,30 +57,29 @@ const (
 	single     = btrfs + "allocation/system/single/total"
 	soon       = ": right after a start, try again in a minute"
 	startFast  = "systemctl start /persist/fast"
-	askFast    = "read | mdadm --examine /dev/mapper/integrity-fast-1"
-	runFast    = "mdadm --assemble --run --name=fast /dev/md/fast /dev/mapper/integrity-fast-1"
+	askFast    = "read | mdadm --examine /dev/dm-5"
+	runFast    = "mdadm --assemble --run --name=fast /dev/md/fast /dev/dm-5"
 	startLarge = "systemctl start /persist/large"
 	stopScrub  = "systemctl stop " + largeScrub
-	swapSpare  = "mdadm /dev/md_system --replace /dev/mapper/integrity-system-2 --with " +
-		"/dev/mapper/integrity-system-0"
-	syncDate = "sync --file-system /" + results + "large.json"
-	takeRest = "mdadm /dev/md_system --remove /dev/mapper/integrity-system-2"
-	markRest = "writemostly | tee /sys/block/md_system/md/dev-dm-2/state"
-	waits    = "replace waits for the %s of /persist/large, which can take hours"
+	swapSpare  = "mdadm /dev/md_system --replace /dev/dm-2 --with /dev/dm-8"
+	syncDate   = "sync --file-system /" + results + "large.json"
+	takeRest   = "mdadm /dev/md_system --remove /dev/dm-2"
+	markRest   = "writemostly | tee /sys/block/md_system/md/dev-dm-2/state"
+	waits      = "replace waits for the %s of /persist/large, which can take hours"
 )
 
 func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 	t.Parallel()
 
 	newCopies := slices.Concat(
-		unchecked("md_fast"), []string{enterFast}, unchecked("md_system"), []string{enterRoot},
+		unchecked("md_fast"), []string{addFast}, unchecked("md_system"), []string{addSystem},
 	)
 	mirrors := append([]string{
 		readable, signatures, tryFast, trySystem, dropFast, shutFast, dropSystem, shutRoot,
 		partitions, "make e",
 	}, newCopies...)
 	checks := []string{readable, signatures, trySystem, askKey, keyOpens, reach, tryFast}
-	formats := append([]string{partitions, "make e", addKey, enterRest}, begins()[1:]...)
+	formats := append([]string{partitions, "make e", addKey, addSystem}, begins()[1:]...)
 	copies := []string{copyLarge, emptied, mirrored, leave, reread}
 	running := slices.Concat(checks, []string{moveLarge, dropRest, shutRest}, formats, copies)
 	released := mirror(nil)
@@ -304,7 +297,7 @@ func TestReplaceWaitsForWhatTheKernelCopies(t *testing.T) {
 		})
 
 		rebuilt := mirror(nil)
-		rebuilt.effects[enterRoot] = map[string]string{
+		rebuilt.effects[addSystem] = map[string]string{
 			newSystem + "state": "spare", newSystem + "slot": "0",
 			system + "sync_action": "recover",
 		}
@@ -313,7 +306,7 @@ func TestReplaceWaitsForWhatTheKernelCopies(t *testing.T) {
 			system + "degraded": "0",
 		}
 		for _, state := range []string{"spare", "in_sync"} {
-			rebuilt.effects[enterRoot][newSystem+"state"] = state
+			rebuilt.effects[addSystem][newSystem+"state"] = state
 			begun := time.Now()
 			code, text, _ := attempt(t, rebuilt)
 			if took := time.Since(begun); code != 0 || took < time.Hour {
@@ -360,7 +353,7 @@ func TestReplaceSaysWhatMdDoesNotCopy(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		for _, placed := range []string{"0", "none"} {
 			alone := mirror(nil)
-			alone.effects[enterRoot] = map[string]string{
+			alone.effects[addSystem] = map[string]string{
 				newSystem + "state": "spare", newSystem + "slot": placed,
 				system + "sync_action": "idle", system + "degraded": "0",
 			}
@@ -387,10 +380,10 @@ func TestReplaceStopsWhileItWaits(t *testing.T) {
 
 		taken := spared()
 		taken.leaves = time.Minute
-		taken.effects[enterRoot][system+"sync_action"] = "recover"
+		taken.effects[addSystem][system+"sync_action"] = "recover"
 		code, text, seen := attempt(t, taken)
 		if code != 70 || text != "monad-disks: context deadline exceeded\n" ||
-			seen[len(seen)-1] != enterRoot {
+			seen[len(seen)-1] != addSystem {
 			t.Errorf("run() = %d, %q after %q, want no step once stopped", code, text, seen)
 		}
 	})
@@ -410,7 +403,7 @@ func TestReplaceGoesOnWhileASpareGivesItsPlaceBack(t *testing.T) {
 			newSystem + "state": "spare,replacement", newSystem + "slot": "0",
 			system + "sync_action": "recover", system + "dev-dm-3/state": "faulty",
 		}))
-		third := strings.Replace(enterRest, "system-2", "system-3", 1)
+		third := strings.Replace(enterRest, "dm-2", "dm-3", 1)
 		cut.effects[third] = map[string]string{system + "dev-dm-3/state": "spare"}
 		cut.late, cut.later = time.Hour, map[string]string{
 			newSystem + "state": "in_sync", system + "sync_action": "idle",
@@ -418,7 +411,7 @@ func TestReplaceGoesOnWhileASpareGivesItsPlaceBack(t *testing.T) {
 		}
 		joins(t, cut, 0, "/disk/e"+renewed, []string{
 			takeRest, enterRest, markRest,
-			strings.Replace(takeRest, "system-2", "system-3", 1), third,
+			strings.Replace(takeRest, "dm-2", "dm-3", 1), third,
 		})
 
 		whole := spared()
@@ -458,7 +451,7 @@ func TestReplaceSaysWhatIsNotWhole(t *testing.T) {
 	t.Parallel()
 
 	shut, bad := mirror(map[string]string{"sys/class/block/dm-2/dm/name": ""}), mirror(nil)
-	bad.effects[enterRoot][newSystem+"bad_blocks"] = "8 16"
+	bad.effects[addSystem][newSystem+"bad_blocks"] = "8 16"
 	apart := mirror(nil)
 	apart.gone = append(apart.gone, system+"dev-dm-2/")
 	delete(apart.changed, system+"dev-dm-2/state")
@@ -470,9 +463,9 @@ func TestReplaceSaysWhatIsNotWhole(t *testing.T) {
 		trial *trial
 		last  string
 	}{
-		"/disk/c: integrity-system-2 is not open":                         {shut, enterRoot},
-		"/disk/c: integrity-system-2" + strings.TrimSuffix(strayed, "\n"): {apart, enterRoot},
-		"/disk/e: integrity-system-0 has blocks that it could not write":  {bad, enterRoot},
+		"/disk/c: integrity-system-2 is not open":                         {shut, addSystem},
+		"/disk/c: integrity-system-2" + strings.TrimSuffix(strayed, "\n"): {apart, addSystem},
+		"/disk/e: integrity-system-0 has blocks that it could not write":  {bad, addSystem},
 		"/disk/a: integrity-system-0 is a spare, not a copy\n  /disk/d: the spare " +
 			"integrity-system-3 is in use": {beside, dropOld},
 	} {
@@ -514,7 +507,7 @@ func TestReplaceStopsOnWhatItCannotRead(t *testing.T) {
 	dark := volume(entered(map[string]string{btrfs + "devinfo/2/writeable": folder}))
 	torn := volume(map[string]string{results + "large.json": folder})
 	torn.breaks = emptied
-	late.effects[enterRoot] = map[string]string{newSystem + "slot": folder}
+	late.effects[addSystem] = map[string]string{newSystem + "slot": folder}
 	refuses(t, volume(map[string]string{"sys/class/block/dm-6/size": ""}), 70,
 		`read the kernel: strconv.Atoi: parsing "": invalid syntax`+"\n")
 	for unread, test := range map[string]struct {
@@ -524,7 +517,7 @@ func TestReplaceStopsOnWhatItCannotRead(t *testing.T) {
 		btrfs + "exclusive_operation":   {busy, leave},
 		"sys/class/block/dm-12/dm/name": {blind, leave},
 		btrfs + "devinfo/2/writeable":   {dark, leave},
-		newSystem + "slot":              {late, enterRoot},
+		newSystem + "slot":              {late, addSystem},
 		results + "large.json":          {torn, leave},
 	} {
 		code, text, seen := attempt(t, test.trial)
@@ -584,7 +577,7 @@ func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 			[]string{readable, signatures, tryFast, trySystem, askFast, runFast, tryFast})
 	}
 
-	three, runBoth := closed("1024001"), runFast+" /dev/mapper/integrity-fast-2"
+	three, runBoth := closed("1024001"), runFast+" /dev/dm-10"
 	three.layout = strings.Replace(three.layout, `"/disk/b-part4"}`, `"/disk/b-part4"},
 		{"name": "integrity-fast-2", "disk": "/disk/c", "partition": "/disk/c-part4"}`, 1)
 	maps.Copy(three.changed, map[string]string{
@@ -592,7 +585,7 @@ func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 		"sys/class/block/dm-10/slaves/sdc4": "", "sys/class/block/sdc4/size": "4096000",
 	})
 	three.effects[runBoth] = three.effects[runFast]
-	askThird := strings.Replace(askFast, "fast-1", "fast-2", 1)
+	askThird := strings.Replace(askFast, "dm-5", "dm-10", 1)
 	three.prints[askThird] = "   Device Role : Replacement device 1\n"
 	joins(t, three, 65, short,
 		[]string{readable, signatures, tryFast, trySystem, askFast, askThird, runBoth, tryFast})
@@ -670,10 +663,10 @@ func TestReplaceRefusesALegLeftOut(t *testing.T) {
 	copied := volume(entered(map[string]string{newLarge: ""}))
 	delete(copied.changed, newSystem+"state")
 	delete(copied.changed, newSystem+"slot")
-	copied.changed["dev/mapper/integrity-system-2"] = leg(mark)
+	copied.changed["dev/dm-8"] = leg(mark)
 	refuses(t, copied, 65, "no disk can be replaced now:\n  "+
 		strings.Replace(leftOut, "system-4", "system-2", 1))
-	copied.fails = readRest
+	copied.fails = readSystem
 	refuses(t, copied, 65, unreadLeg)
 	copied.old = "/disk/b"
 	refuses(t, copied, 65, "/disk/b is still declared: declare /disk/e in its place, and deploy\n")
@@ -800,10 +793,10 @@ func mirror(more map[string]string) *trial {
 				"sys/class/block/dm-8/dm/name": "integrity-system-0",
 				"sys/class/block/dm-9/dm/name": "integrity-fast-0",
 			}),
-			enterFast: {
+			addFast: {
 				newFast + "state": "in_sync", newFast + "slot": "0", fast + "degraded": "0",
 			},
-			enterRoot: {
+			addSystem: {
 				newSystem + "state": "in_sync", newSystem + "slot": "0", system + "degraded": "0",
 			},
 		},
@@ -819,7 +812,7 @@ func spared() *trial {
 		newSystem + "state": "in_sync", newSystem + "slot": "0",
 		system + "dev-dm-2/state": "faulty", system + "dev-dm-2/slot": "none",
 	}
-	test.effects[enterRoot] = map[string]string{
+	test.effects[addSystem] = map[string]string{
 		newSystem + "state": "spare", newSystem + "slot": "none",
 	}
 	test.effects[enterRest] = map[string]string{system + "dev-dm-2/state": "spare"}
@@ -863,7 +856,7 @@ func volume(more map[string]string) *trial {
 				"sys/class/block/dm-8/dm/name": "integrity-system-2",
 				"sys/class/block/dm-9/dm/name": "large-2",
 			}),
-			enterRest: {newSystem + "state": "spare", newSystem + "slot": "none"},
+			addSystem: {newSystem + "state": "spare", newSystem + "slot": "none"},
 			copyLarge: {newLarge: "", btrfs + "devinfo/2/missing": "0"},
 			leave:     {"proc/self/mountinfo": whole()},
 			anew:      {"proc/self/mountinfo": whole("/run/monad-disks/large")},

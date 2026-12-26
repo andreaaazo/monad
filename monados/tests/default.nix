@@ -142,6 +142,7 @@ in
   boot = import ../modules/boot/tests.nix arguments;
   changed = import ./changed-test.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;
+  copied = import ../installer/vm-test/copied-test.nix arguments;
   core = import ../core/tests.nix arguments;
   disks = import ../modules/disks/tests.nix arguments;
   evaluated = import ./evaluated-test.nix arguments;
@@ -157,7 +158,7 @@ in
   memory = import ../modules/memory/tests.nix arguments;
   network = import ../modules/network/tests.nix arguments;
   nix = import ../modules/nix/tests.nix arguments;
-  nodes = import ./nodes.nix arguments;
+  nodes = import ./nodes-test.nix arguments;
   persistence = import ../modules/persistence/tests.nix arguments;
   pieces = import ./pieces.nix arguments;
   person = import ../contracts/person/tests.nix arguments;

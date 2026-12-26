@@ -4,17 +4,33 @@
 
 flake:
 let
+  inherit (flake.inputs.nixpkgs) lib;
+
   tests = flake.outputs.legacyPackages.x86_64-linux;
 
-  folders = { inherit (tests) test-host test-slice; };
+  inherit (import (flake.outPath + "/tests/nodes.nix") { inherit lib; }) faults;
 
-  derivations = builtins.mapAttrs (
-    _: test:
+  derivation =
+    test:
     if test.type or null == "derivation" then
       test
     else
-      throw "this test is not a derivation"
-  );
+      throw "this test is not a derivation";
+
+  checked =
+    name: test:
+    let
+      found = faults name (derivation test);
+    in
+    if found == [ ] then test else throw (lib.concatStringsSep ", " found);
 in
-derivations (removeAttrs tests (builtins.attrNames folders))
-// builtins.mapAttrs (_: folder: derivations folder.entries) folders
+lib.mapAttrs checked (
+  removeAttrs tests [
+    "test-host"
+    "test-slice"
+  ]
+)
+// {
+  test-host = lib.mapAttrs (_: derivation) tests.test-host.entries;
+  test-slice = lib.mapAttrs checked tests.test-slice.entries;
+}

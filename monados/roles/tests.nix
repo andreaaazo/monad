@@ -69,10 +69,6 @@ let
     }
   ];
 
-  onLayouts = map (
-    disks: built { host = serverHost { disks = settings.disks // disks; }; }
-  ) layouts;
-
   named = names: lib.genAttrs names (_: true);
 
   seen = config: {
@@ -105,6 +101,20 @@ let
         lib.attrNames (before // now.${kind})
       )
     ) base;
+
+  onAnyDisks = map (
+    disks:
+    let
+      config = built { host = serverHost { disks = settings.disks // disks; }; };
+
+      read = {
+        differs = others config;
+        made = config.system.build.toplevel.type;
+        starts = lib.length config.monad.boot.server.partitions;
+      };
+    in
+    lib.deepSeq read read
+  ) layouts;
 
   processors =
     vendor: count: features:
@@ -247,10 +257,7 @@ in
   };
 
   testMakesAServerOfAnyDisks = {
-    expr = map (config: {
-      made = config.system.build.toplevel.type;
-      starts = lib.length config.monad.boot.server.partitions;
-    }) onLayouts;
+    expr = map (server: { inherit (server) made starts; }) onAnyDisks;
     expected =
       map
         (starts: {
@@ -361,7 +368,7 @@ in
     expr = lib.zipAttrsWith (
       _: names:
       lib.naturalSort (lib.unique (map withoutNumber (lib.concatLists names)))
-    ) (map others onLayouts);
+    ) (map (server: server.differs) onAnyDisks);
     expected = {
       etc = [
         "crypttab"

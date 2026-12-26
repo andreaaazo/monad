@@ -22,6 +22,23 @@ same text under two names.
   date. `evals/`: seeded faults that measure the skills. `templates/`: the shape of a new
   doc, module or ADR, and of `topics/design.md`.
 
+## The module file
+
+- `go.mod` makes this folder a module of its own, so Go leaves it out of the package `armorer`.
+  Tried on 2026-12-25 as a consumer, with a module that fetches Armorer from a clone: the zip goes
+  from 174.3 MB to 3.4, and from 5,736 files to 522, all 5,214 left out being these. The program of
+  the consumer, and `cmd/generate` run from it, gave the same bytes.
+- It names no version of Go and no dependency: nothing here is built, and Renovate finds nothing to
+  update. No test holds it, since code never names this folder. Without it nothing breaks but the
+  size.
+- **The package still holds `AGENTS.md`, `CLAUDE.md` and `.claude/`** (326 KB), which send an agent to
+  this folder, and there it is not. They bind who builds Armorer, and a tool that works on a project
+  reads the files of that project, not those of a package it uses (inferred). Whether `.claude/` goes
+  out too is open.
+- **To run a Go program that a report keeps,** delete this file in a scratch copy: they import
+  `internal/`, and are run from the root of the module, as before. Of the 13 folders that hold one,
+  three still build there today.
+
 ## Writing
 
 - English, plain words, short sentences. Every file starts with the license header of the

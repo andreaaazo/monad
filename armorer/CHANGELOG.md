@@ -89,6 +89,10 @@ released yet.
   CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
   has the choice in `input` and each colour role in `tokens`, with its `colorSpace`, its
   `components` in OKLCH and its `hex`. The shape is in `tokens/armorer.views.schema.json`.
+- The list of the roles of colour, `tokens/generated/roles.md`, to read: what each is for, and its
+  HEX in light, in dark and in Brand.
+- Two pages on how to use Armorer, in `docs/`: the colour, and a program that reads no CSS, whose
+  section leaves `README.md`. There, "Use it" says which view to take and which page to open.
 - The rules of `README.md` for what the sheet does not draw: a link, the selection, the native
   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
