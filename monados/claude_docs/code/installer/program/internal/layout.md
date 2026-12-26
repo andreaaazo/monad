@@ -6,8 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The disks of a server, worked out
 
-What each disk holds follows from the disks its owner chose, by one rule (ADR 0130, 0136).
-The interview does not ask for them yet, and `notYet` of `schema.nix` leaves the role out.
+What each disk holds follows from the disks its owner chose, by one rule, and the owner reads
+in plain words what that keeps and what it loses (ADR 0130, 0136). No installation reaches it yet:
+`notYet` of `schema.nix` still leaves the role out.
 
 ## The rule (`layout.go`)
 
@@ -30,6 +31,16 @@ The interview does not ask for them yet, and `notYet` of `schema.nix` leaves the
 - `partnerSize` is the whole of the fast data, to the MiB: `end` counts as `sgdisk` does.
 - `stick` is a new UUID each time.
 
+## The words (`words.go`)
+
+- `Words` says what each disk holds, the room, what stays unused and why, and which two
+  deaths lose which data. The interview (`internal/interview/server.go`) shows them, and
+  asks for a yes or another choice.
+- Room is what the data can fill: a mirror counts once, and what btrfs cannot copy is unused.
+- For a pair they say which disk is read and which one each write waits for; and the fast room
+  given up for speed, when there is any.
+- A spare saves the system from a second death, once it is rebuilt: then only the fast data are lost.
+
 ## Tests
 
 - `testdata/shapes.txt`, one shape a line, from 1 to 12 disks, was written by another program
@@ -38,7 +49,8 @@ The interview does not ask for them yet, and `notYet` of `schema.nix` leaves the
 
 ## Open points
 
-- The owner does not read the layout yet, nor what it keeps and loses.
-- A lone fast disk whose copy goes on a slower one may leave a large disk unused. Asking the owner between speed and room comes next, with the check of a written
+- The words do not say how long the format takes.
+- A lone fast disk whose copy goes on a slower one may leave a large disk unused: the words
+  say so. Asking the owner between speed and room comes next, with the check of a written
   `host.nix` and what `lsblk` cannot tell of a disk behind USB or a RAID card.
 - `replace` of a lone fast disk by one a few MiB smaller is refused.

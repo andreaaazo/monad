@@ -34,9 +34,11 @@ var (
 type person struct {
 	answers map[string]any
 	menu    string
+	agreed  []string
 	asked   []string
 	offered []string
 	said    []string
+	least   int
 }
 
 func (human *person) Choose(_ context.Context, question string, options []string) (int, error) {
@@ -55,8 +57,9 @@ func (human *person) Choose(_ context.Context, question string, options []string
 }
 
 func (human *person) ChooseSome(
-	_ context.Context, question string, _ []string, _ int,
+	_ context.Context, question string, options []string, least int,
 ) ([]int, error) {
+	human.menu, human.offered, human.least = question, options, least
 	answer, askErr := human.answer(question)
 	positions, isList := answer.([]int)
 	if !isList {
@@ -67,6 +70,7 @@ func (human *person) ChooseSome(
 }
 
 func (human *person) Confirm(_ context.Context, question string) (bool, error) {
+	human.agreed = append(human.agreed, question)
 	answer, askErr := human.answer(question)
 	if askErr != nil {
 		return false, askErr
@@ -112,6 +116,11 @@ func (human *person) answer(question string) (any, error) {
 		return nil, errAsked
 	}
 	if queue, isQueue := answer.([]string); isQueue && len(queue) > 0 {
+		human.answers[path] = queue[1:]
+
+		return queue[0], nil
+	}
+	if queue, isQueue := answer.([]any); isQueue {
 		human.answers[path] = queue[1:]
 
 		return queue[0], nil
