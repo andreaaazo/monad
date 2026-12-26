@@ -365,7 +365,7 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 	}
 
 	password := paths.Target + "/persist/passwords/alice"
-	if content := read(t, password); content != "$y$hash\n" {
+	if content := read(t, password); content != aHash(43) {
 		t.Errorf("the password is %q", content)
 	}
 	if asked := "\nPassword of alice, for the login and for sudo"; !slices.Contains(
@@ -410,7 +410,7 @@ func TestInstallWritesThePasswordBeforeTheSystemChecksIt(t *testing.T) {
 	if !errors.Is(installErr, errProgram) {
 		t.Fatalf("Install() did not stop at the system: %v", installErr)
 	}
-	if content := read(t, paths.Target+"/persist/passwords/alice"); content != "$y$hash\n" {
+	if content := read(t, paths.Target+"/persist/passwords/alice"); content != aHash(43) {
 		t.Errorf("the password is %q", content)
 	}
 }
@@ -1091,6 +1091,10 @@ func read(t *testing.T, name string) string {
 	return string(content)
 }
 
+func aHash(length int) string {
+	return "$y$j9T$" + strings.Repeat("s", 22) + "$" + strings.Repeat("h", length) + "\n"
+}
+
 func tied(fake *programs, human *person, paths Paths) *Installation {
 	started := workstations(fake, human, paths)
 	asked := started.image.Schema.Fields["role"].Fields["workstation"]
@@ -1149,7 +1153,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 				{"name": "nvme0n1p1", "type": "part", "partn": 1, "partlabel": "disk-main-ESP"}
 			]}]}`,
 		"age-keygen -y": "age1pq1trial\n",
-		"mkpasswd":      "$y$hash\n",
+		"mkpasswd":      aHash(43),
 		"nix build --no-link --print-out-paths /format.drv^out": "/format\n",
 		"nix build --no-link --print-out-paths /system.drv^out": "/system\n",
 		"nix eval":      string(decided),

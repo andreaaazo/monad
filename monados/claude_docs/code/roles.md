@@ -54,7 +54,8 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   formats; changing it later does not change the disk. The description of the workstation
   says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`,
   `user` and `wifi`), and they stay in `host.nix` with every other choice.
-- The server is whole with its three settings (tests, on one to five disks): `base.nix` turns on
+- The server is whole with its three settings, the same on one to twelve disks and on four
+  reports (tests; `claude_docs/code/modules/headless.md`). `base.nix` turns on
   what every server needs, with `sshKeys` of the person; `server.nix` adds firmware, a 2-second
   menu, the kernel's power, answers for the wire alone, so no Wi-Fi.
 - A service is a slice, turned on in `server.nix`; its data go in `monad.disks.data`.
@@ -80,5 +81,3 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 
 - No real server before the installer installs one: `notYet` of
   `installer/program/schema.nix` holds the role out.
-- A server's hardware report alone turns on Mesa, Bluetooth and `fprintd` (trial), against
-  its spec, S16.

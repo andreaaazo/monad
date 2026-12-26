@@ -16,6 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `cleanup.nix` | what is deleted, when, and what stays; the assertion that GRUB is the boot loader |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
 | `repository.nix` | the owner of the repo, while the users slice is on |
+| `tools.nix` | the commands a server leaves out |
 | `updates.nix` | where nh takes a new version of the system from |
 | `tests.nix` | the unit tests |
 
@@ -45,7 +46,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   of the system, for 209 MiB of sources (measured).
 - `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the Nix
   daemon. Nobody is in `trusted-users`, which is the same as root.
-- nh is a command too: `nh os switch` shows what changes between two versions, and with
+- `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
+  Python, `man`. nh calls none (its source).
+- `nh os switch` shows what changes between two versions, and with
   `--ask` waits for a yes; it works as a user in `wheel`, through sudo-rs (trial).
 - Nix calls Git to write a `flake.lock` in a repo: Git is in the home slice
   (`claude_docs/code/modules/home.md`).
@@ -81,12 +84,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `nix-env --delete-generations +3` before `nix.gc` | a command of ours in a unit of nixpkgs, and after a rollback it keeps every newer version |
 | `nix.optimise`, `auto-optimise-store` | equal files were 7% of a store; worth it with a disk nearly full, and the second can slow every build |
 | `min-free`, `max-free` | they collect during a build when the disk is almost full: for build servers and small disks |
-| `keep-outputs` | it keeps the build tools too; for working offline |
+| `keep-outputs` | it keeps build tools too; for offline work |
 | `harmonia-gc` | faster, but it does not choose which versions stay; for a very large store |
 | `beesd` | it deduplicates btrfs all the time, with 1 GiB of memory by default |
 | `nh os switch` from the folder of the repo | it installs whatever branch is checked out there (the user decided) |
 | The machines on `main` | Renovate changes it twice a day, and nothing was installed from it yet (the user decided) |
-| Following the last tag | its name changes at every release, so it needs a script (the user decided) |
+| Following the last tag | its name changes each time: it needs a script (the user decided) |
 | Packages one month late, as in Omarchy | fixes are late too; the tests do that work (the user decided) |
 | The stable channel of NixOS | older programs; for a server (the user decided) |
 | `system.autoUpgrade` | updates go through Renovate and a pull request; for a server nobody looks after (the user decided) |

@@ -1216,6 +1216,7 @@ in
             inherit (scrub) restartIfChanged;
             inherit (scrub.serviceConfig) StateDirectory;
             after = script scrub.serviceConfig.ExecStopPost;
+            cancel = lib.hasSuffix "-monad-scrub-cancel/bin/monad-scrub-cancel %f" scrub.serviceConfig.ExecStop;
             kept = lib.intersectLists [
               "/var/lib/btrfs"
               "/var/lib/monad-disks"
@@ -1242,6 +1243,7 @@ in
             "monad-disks"
           ];
           after = [ "monad-disks record-scrub %f \${EXIT_STATUS}" ];
+          cancel = true;
           kept = [
             "/var/lib/btrfs"
             "/var/lib/monad-disks"

@@ -84,6 +84,8 @@ let
       packages
       ;
 
+    laptop = import ./laptop.nix;
+
     card = vendor: device: {
       vendor.hex = vendor;
       device.value = lib.fromHexString device;
@@ -135,6 +137,7 @@ in
   core = import ../core/tests.nix arguments;
   disks = import ../modules/disks/tests.nix arguments;
   graphics = import ../modules/graphics/tests.nix arguments;
+  headless = import ../modules/headless/tests.nix arguments;
   home = import ../modules/home/tests.nix arguments;
   installer = import ../installer/program/tests.nix arguments;
   iso = import ../installer/iso/tests.nix arguments;

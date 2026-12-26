@@ -648,6 +648,7 @@ in
               "btrfs-scrub@" = {
                 restartIfChanged = false;
                 serviceConfig = {
+                  ExecStop = lib.mkForce "${lib.getExe (pkgs.callPackage ./cancel.nix { })} %f";
                   ExecStopPost = "${lib.getExe' program "monad-disks"} record-scrub %f \${EXIT_STATUS}";
                   StateDirectory = [ results ];
                 };

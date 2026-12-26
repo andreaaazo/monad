@@ -133,8 +133,8 @@ What it does, in order (`internal/installation/installation.go`):
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
 7. It shows each disk it erases, and goes on only after the word `erase`.
-8. It asks for the password twice; only its hash is written, in `passwords/<name>` under
-   `/persist`.
+8. It asks for the password twice, and stops unless its hash is a whole yescrypt one;
+   only that is written, `/persist/passwords/<name>`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, runs `nixos-install --system`.
@@ -216,10 +216,10 @@ password, the key and the boot's keys by hand, `keys/` at 0o700.
   another one: `task test:iso` sees it.
 - The refusals of a small disk and a damaged USB stick have unit tests only.
 - Not tested: a real machine or stick. For a black screen: "Options", "No modesetting".
-- Two machines stop at the build, and need a network and a build by hand: a guest of
+- Two machines stop at the build, and need a network: a guest of
   VirtualBox, and the laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).
 - An old monadOS disk added later has the same labels: either may open (inferred).
-- The `mkForce` of `services.getty.helpLine` overrides nothing.
+- `mkForce` of `services.getty.helpLine` overrides nothing.
 - `nixos-install` hides an activation that fails (pinned source, `nixos-enter.sh`).
 - The `//nolint:gosec` of `keepLog`, there for G703, hides G306 too (trial);
   `TestInstallLeavesThePasswordAndTheRepository` holds the mode of the log instead.

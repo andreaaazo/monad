@@ -13,6 +13,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
@@ -31,6 +32,7 @@ const (
 	gnupgBatch      = "--batch"
 	gnupgHome       = "--homedir"
 	gnupgProgram    = "gpg"
+	wholeHash       = `^\$y\$[./A-Za-z0-9]+\$[./A-Za-z0-9]{0,86}\$[./A-Za-z0-9]{43}\n$`
 )
 
 const nextFormat = `
@@ -69,6 +71,7 @@ var (
 		"the USB stick is damaged: write the ISO again, on another stick",
 	)
 	errNoDisk     = errors.New("no disk of this machine has, for itself alone, the name")
+	errNoHash     = errors.New("mkpasswd gave no whole hash of it: nobody could log in")
 	errNotMounted = errors.New("nothing is mounted at")
 	errTooSmall   = errors.New("the main disk is too small")
 )
@@ -86,6 +89,9 @@ func (todo *job) askPassword(ctx context.Context) error {
 	)
 	if hashErr != nil {
 		return fmt.Errorf("hash it: %w", hashErr)
+	}
+	if !regexp.MustCompile(wholeHash).Match(hash) {
+		return errNoHash
 	}
 	todo.password = hash
 

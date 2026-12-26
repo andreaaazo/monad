@@ -9,12 +9,14 @@
     server.partitions = config.monad.disks.startPartitions;
   };
   disks.enable = true;
+  headless.enable = true;
   journal.enable = true;
   memory.enable = true;
   network.enable = true;
   nix = {
     enable = true;
     origin = role.repository;
+    tools = false;
   };
   persistence.enable = true;
   secrets = {
