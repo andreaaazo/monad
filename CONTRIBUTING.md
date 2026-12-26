@@ -263,6 +263,7 @@ flowchart TD
         monados_hosts["VM (hosts)<br/>task test:host"]
         monados_iso["ISO<br/>task test:iso"]
         monados_judged["Speed judged"]
+        monados_limits["Ask for limits"]
         monados_list["List the slices<br/>task test:slice"]
         monados_slices["VM (slices)<br/>task test:slice"]
     end
@@ -278,6 +279,7 @@ flowchart TD
     main --> monados_hosts
     main --> monados_iso
     monados_benchmark --> monados_judged
+    monados_benchmark --> monados_limits
     main --> monados_list
     monados_list --> monados_slices
 
@@ -353,6 +355,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message gives each measure past its limit, with its value: look in `monados/modules/network/`, or in the packages updated, for what moved it |
 | Speed judged, in the monadOS workflow | nothing: it only tells that `disks-server` judged its speed | red, the runner failed: "Re-run failed jobs". Skipped after a green benchmark, it is no fault: that kind of processor has too few runs, so `stable` and the open issue wait for the next run |
+| Ask for limits, in the monadOS workflow | its log | it turns nothing red, and the next run that is not judged asks again. The issue it opens: "A Processor with No Limits", below |
 | Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": "A Result That Cannot Merge", below |
 | Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS with its speed judged: re-run or fix the red one, then start monadOS Release by hand. "`stable` stays behind": every green commit after it waits for a run that judges its speed: on the run it names, re-run only Benchmark (disks-server) / Measure |
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. Once fixed, start monadOS Release by hand |
@@ -387,6 +390,22 @@ task history:add -- "${name}" /tmp/run.json /tmp/page.md
 
 Open a pull request with the two files it changed, then close the other and delete its
 branch. When `benchmarks/results/` did not change, the result opens no entry: only close.
+
+### A Processor with No Limits
+
+GitHub picks the processor of each run. On one whose generation has fewer than three runs in
+`monados/modules/disks/benchmark/runs.csv`, `disks-server` judges no speed, and the run moves
+neither `stable` nor the issue of a red. At the third, an issue lists the runs:
+
+1. Wait until a later commit of `main` is green with Speed judged green, and no monadOS
+   issue is open: a slowdown merged while these ran would set their limits.
+2. Take the `run.json` of the first three:
+   `gh run download <run> --name <artifact of the issue>`.
+3. Give each two columns in `runs.csv`, `<8 digits of the commit> <CPU family>-<model>
+   <processor> plain` and `… monados`, with the medians of the samples of Plain NixOS and of
+   monados.
+4. `task test:unit` then prints the line to add to `OWN_LIMITS` of `server.py`, beside that file.
+5. Open a pull request that closes the issue.
 
 If GitGuardian finds a secret, revoke it first: once pushed it is public, and a new
 commit does not hide it.
