@@ -14,9 +14,9 @@ The first reference is the existing identity in *Personal Brand → Main* in Fig
 The colours of Armorer, the styles of its text, its distances and edges, the measures of its
 slides, covers and A4 pages, those of a drawn result, and the motion of a change are design
 tokens, in [`tokens/`](tokens/). A style sheet of the colours, the distances, the edges and the
-measures of a drawn result, and a JSON file of the colours, are generated from them. The shape
-of a measured result, which a chart will draw, is in [`results/`](results/). There is no
-published package and no component library yet.
+measures of a drawn result, a JSON file of the colours, and a list of the roles of colour, are
+generated from them. The shape of a measured result, which a chart will draw, is in
+[`results/`](results/). There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -33,6 +33,36 @@ different job.
 
 These are contexts of use. Light and dark are separate appearance choices. The
 default appearance for Product is open.
+
+## Use it
+
+### Choose the view
+
+A view is one choice of theme, context and medium. Every colour, size and distance follows it.
+
+| Choice | What to take |
+| --- | --- |
+| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
+| `context` | Take evidence, unless the work is a product or carries the brand. |
+| `medium` | A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow. |
+
+Brand is dark in both themes.
+
+A slide or a cover drawn in a web page is still a slide or a cover. The style sheet cannot know it:
+it gives the distances and the measures of a window, and to a PDF those of A4. Take their own from
+[`tokens/medium/`](tokens/medium/).
+
+### Open the page of what you make
+
+| You make | Read |
+| --- | --- |
+| a web page, or an interface | [Colours in a web page](#colours-in-a-web-page), [Space and shape in a web page](#space-and-shape-in-a-web-page), and [The measures of a result in a web page](#the-measures-of-a-result-in-a-web-page) when it holds one |
+| a program that reads no CSS | [A program that reads no CSS](docs/program.md) |
+| a slide, a cover, a sheet of A4 | no page yet: [Foundations](#foundations) |
+| any of them, in colour | [Colour](docs/colour.md), and the [list of the roles](tokens/generated/roles.md) |
+
+What one role is for is in that list. What one distance, style or measure is for is in its
+`$description`, in [`tokens/`](tokens/). Nothing checks these rules on your work.
 
 ## Foundations
 
@@ -106,7 +136,7 @@ browser imposes a dark theme. Two attributes change that, on `<html>` or on a se
 | Attribute | Values | Use |
 | --- | --- | --- |
 | `data-theme` | `light`, `dark` | The reader chose a theme. It wins over the preference of the system, and over a dark theme that the browser imposes. |
-| `data-context` | `evidence`, `product`, `brand` | The context of use. Without it, evidence. Brand is dark in both themes. |
+| `data-context` | `evidence`, `product`, `brand` | The context of use. Without it, evidence. |
 
 - Nothing goes inside a Brand section: no theme, and no other context.
 - Choose the theme of a page or of a part with `data-theme`, never with `color-scheme`. In a
@@ -199,8 +229,7 @@ progress {
 - A link takes the colour of the words around it, on a highlight too. Keep its underline:
   nothing else says that it is one.
 - The ring of focus stays the one of the browser, but on `.filled`: there it has the colour of
-  the fill and cannot be seen, so the rule draws one with a gap. Never take a ring away: it
-  shows a reader who uses the keyboard where they are.
+  the fill and cannot be seen, so the rule draws one with a gap.
 - Keep `:root` before `::selection`. Alone, `::selection` paints a section with the colours
   of the page, and in a section of the other theme the selection cannot be seen.
 - A selection cannot be seen over words already in `--color-surface-highlight`, nor on a
@@ -339,8 +368,7 @@ The same file gives the distances, the edges and the place of the text. `space.n
   own. With `--page-margin` inside the margin of the browser, the text has less room than its
   measure.
 - The file does not hold the distances of a slide and of a cover yet: they are in
-  [`tokens/medium/`](tokens/medium/). A slide in a web page takes those of a window, and its PDF
-  those of A4.
+  [`tokens/medium/`](tokens/medium/), as [Choose the view](#choose-the-view) says.
 
 A value of your own goes on the context it is for, inside the query of a wide window:
 
@@ -384,44 +412,8 @@ The same file gives the measures of a chart and of a table of results:
 - A narrow window keeps the values of a wide one. Paper has its own, and the properties take them by
   themselves. No context changes one.
 - A slide and a cover have values of their own, in [`tokens/medium/`](tokens/medium/), and the file
-  does not hold them yet: a slide in a web page takes those of a window, and its PDF those of A4.
+  does not hold them yet: [Choose the view](#choose-the-view).
 - Nothing in Armorer draws a result yet: these are the measures alone.
-
-## Colours outside a web page
-
-[`tokens/generated/armorer.views.json`](tokens/generated/armorer.views.json) gives the same
-roles to a program that reads no CSS. Its `views` are a list. Each view is one choice of theme,
-context and medium, the `input`, and holds every role for it in `tokens`. The error on a dark
-page of a product, in a wide window, is `color.state.error` in the view whose `input` is
-`{"context": "product", "medium": "wide", "theme": "dark"}`, `#EABFB9`.
-
-Find a view by its whole `input`, never by its place in the list. Two views that are equal today
-may differ tomorrow.
-
-| Choice | What to take |
-| --- | --- |
-| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
-| `context` | Take evidence, unless the work is a product or carries the brand. |
-| `medium` | A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow. |
-
-| Member of a colour | What it holds |
-| --- | --- |
-| `components` | The exact colour, in OKLCH: lightness, chroma, and hue in degrees. |
-| `hex` | The same colour in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH, such as one in Qt. |
-
-- On a screen, where the reader forces the colours of the system, take those, and none of the
-  views: for a slide shown there too. On a sheet, and for a slide or a cover that a program
-  writes to a file, take those of the views.
-- Brand is dark in both themes: there a toolkit draws its own controls in their dark form.
-- What [On paper](#on-paper) says of the sign and the words of a state, and of the ground and
-  the proof of a Brand page, holds here too.
-- What each role is for is in its description, in [`tokens/theme/`](tokens/theme/), and not in
-  the views. Some are for one size or weight of text alone.
-- The file holds the colours alone, today. The rest of what a token can be is in
-  [`tokens/`](tokens/).
-- The shape of the file is in
-  [`tokens/armorer.views.schema.json`](tokens/armorer.views.schema.json). It may still
-  change, with its line in the [changelog](CHANGELOG.md).
 
 ## A result as data
 

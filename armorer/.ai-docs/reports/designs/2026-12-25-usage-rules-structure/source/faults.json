@@ -1,0 +1,182 @@
+[
+  [
+    "a value of the page changed",
+    "docs/slide.md",
+    "| 84 px |",
+    "| 80 px |"
+  ],
+  [
+    "a computed value of the page changed",
+    "docs/slide.md",
+    "| 1184 px |",
+    "| 1180 px |"
+  ],
+  [
+    "a value of the token changed",
+    "tokens/medium/slide.tokens.json",
+    "\"value\": 84",
+    "\"value\": 90"
+  ],
+  [
+    "a size of the text changed in the page",
+    "docs/slide.md",
+    "197 px",
+    "190 px"
+  ],
+  [
+    "a row of the table removed",
+    "docs/slide.md",
+    "| a run, and its gap | `data.run.thickness`, `data.run.gap` | 12 px, 4 px |\n",
+    ""
+  ],
+  [
+    "a measure of the example changed",
+    "docs/slide.html",
+    "--layout-thing: 1064px",
+    "--layout-thing: 1000px"
+  ],
+  [
+    "a token renamed in the page alone",
+    "docs/results.md",
+    "`color.data.step`",
+    "`color.data.stair`"
+  ],
+  [
+    "a role named in the page on colour that is gone",
+    "docs/colour.md",
+    "`color.border.structure`",
+    "`color.border.frame`"
+  ],
+  [
+    "a run of the example changed",
+    "docs/results.md",
+    "298.2, 297.3",
+    "398.2, 397.3"
+  ],
+  [
+    "the claim of the example changed in words",
+    "docs/results.md",
+    "is \"+97%\"",
+    "is \"+87%\""
+  ],
+  [
+    "the wrong example made right",
+    "docs/results.md",
+    "{ \"measure\": \"Upload to a far server, faster with monados\" }",
+    "{\"kind\":\"answers\",\"measure\":\"Upload\",\"better\":\"more\",\"conditions\":[],\"things\":[{\"name\":\"a\",\"answer\":true}]}"
+  ],
+  [
+    "the mark Refused left without its example",
+    "docs/results.md",
+    "```json refused",
+    "```json"
+  ],
+  [
+    "a page the README does not lead to",
+    "README.md",
+    "](docs/program.md)",
+    "](docs/)"
+  ],
+  [
+    "a link to a heading that is gone",
+    "docs/web.md",
+    "## In forced colours",
+    "## Forced colours"
+  ],
+  [
+    "a rule in words turned round",
+    "docs/slide.md",
+    "No title\n   stands over it.",
+    "A title\n   stands over it."
+  ],
+  [
+    "a rule in words removed",
+    "docs/results.md",
+    "Never cut the scale. ",
+    ""
+  ],
+  [
+    "a description copied into a page",
+    "docs/colour.md",
+    "- **Words are in ink,**",
+    "- The fill of the primary action while pressed: one step further toward the page than hover.\n- **Words are in ink,**"
+  ],
+  [
+    "a rule of a page copied into a description",
+    "tokens/theme/light.tokens.json",
+    "\"The one node: the result, the selection or the origin; one meaning per view.",
+    "\"The one node: the result, the selection or the origin; one meaning per view. Signal Violet is never a text, a fill, a button, a link, a state."
+  ],
+  [
+    "a rule of one page copied into another",
+    "docs/slide.md",
+    "One subject for each slide.",
+    "Show the spread. Draw every run, or write its range. One subject for each slide."
+  ],
+  [
+    "a rule of one role, in new words, written in a page with its name",
+    "docs/colour.md",
+    "- **Words are in ink,**",
+    "- `color.data.series` stays quieter than the result.\n- **Words are in ink,**"
+  ],
+  [
+    "a rule that joins two roles, moved into a description with their names",
+    "tokens/theme/light.tokens.json",
+    "\"The one node: the result, the selection or the origin; one meaning per view.",
+    "\"The one node: the result, the selection or the origin; one meaning per view. Beside color.text.primary it takes color.mark.ring."
+  ],
+  [
+    "a repeat taken out of the README, its count left",
+    "README.md",
+    "one to three things measured in the same way",
+    "one to three things"
+  ],
+  [
+    "a rule of one role, in new words, written in a page without its name",
+    "docs/colour.md",
+    "- **Words are in ink,**",
+    "- A lone series stays quieter than the result.\n- **Words are in ink,**"
+  ],
+  [
+    "a rule that joins two roles, moved into a description without their names",
+    "tokens/theme/light.tokens.json",
+    "\"The one node: the result, the selection or the origin; one meaning per view.",
+    "\"The one node: the result, the selection or the origin; one meaning per view. Never beside a state."
+  ],
+  [
+    "the example claims another number",
+    "docs/slide.html",
+    "<h1>97% faster</h1>",
+    "<h1>87% faster</h1>"
+  ],
+  [
+    "a run of the slide changed",
+    "docs/slide.html",
+    "class=\"run\" style=\"--lane: 5; --value: 298.2\"",
+    "class=\"run\" style=\"--lane: 5; --value: 398.2\""
+  ],
+  [
+    "the step of the slide in the colour of the node",
+    "docs/slide.html",
+    "solid var(--color-data-step)",
+    "solid var(--color-mark-node)"
+  ],
+  [
+    "the claim of the slide set smaller",
+    "docs/slide.html",
+    "--type-claim-3: 197px",
+    "--type-claim-3: 150px"
+  ],
+  [
+    "the example turned round in words, slower for faster",
+    "docs/slide.html",
+    "<h1>97% faster</h1>",
+    "<h1>97% slower</h1>"
+  ],
+  [
+    "a colour and a thickness of the table given to the wrong part",
+    "docs/results.md",
+    "| `color.data.series` | `data.run.thickness`",
+    "| `color.data.series` | `data.scale.thickness`"
+  ]
+]

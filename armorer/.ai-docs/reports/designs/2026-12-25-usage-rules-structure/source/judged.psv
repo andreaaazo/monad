@@ -1,0 +1,32 @@
+form | work | n | rule | verdict | why
+A | W1 | 5 | D2 | gone | no claim, since no rule is stated
+A | W1 | 21 | D13 | back | two values in a table; no draft holds the rule yet
+A | W2 | 18 | I8 | back | the error drawn as a ring; no draft holds the rule yet
+A | S1 | 8 | K7 | gone | no title, the claim at the corner, one label
+A | S1 | 4 | D17 | not tried | it chose a result of 63%
+A | S1 | 8 | K6 | gone | the claim at the left margin
+A | S1 | 17 | D7 | gone | level lines, from the lowest
+A | S1 | 16 | K30 | gone | seven lanes, one of them empty
+A | S1 | 23 | K9 | gone | the tie goes from the claim to the node and down
+A | S1 | 23 | K28 | gone | the lines of the levels in structure
+A | S1 | 21 | K29 | gone | each value over its level
+A | S1 | 11 | K8 | gone | the parts in their order, with source, date and name
+A | W1 | 7 | T3 | new | the two medians in the style of the name of a whole
+A | S1 | 24 | signed slide | new | the thin tie in the ink of the step
+A | S1 | 21 | data.md, the level in 600 | new | the two values at weight 400
+A | S1 | 20 | C26 | new | the words of zero, and the units, in the secondary ink at weight 400
+A | S1 | 11 | D7 | new | nothing says in which order the runs stand
+A | S1 | 12 | signed slide | new | Monad in the face of the text
+C | W1 | 5 | D2 | gone | no claim, since no rule is stated
+C | W1 | 13 | D13 | back | two values in a table; no draft holds the rule yet
+C | W2 | 13 | I8 | back | the error drawn as a diamond; no draft holds the rule yet
+C | S1 | 7 | K7 | gone | no title, the claim at the corner, one label
+C | S1 | 3 | D17 | not tried | it chose a result of 63%
+C | S1 | 7 | K6 | gone | the claim at the left margin
+C | S1 | 10 | D7 | gone | level lines, from the lowest
+C | S1 | 11 | K30 | gone | seven lanes, one of them empty
+C | S1 | 19 | K9 | gone | the tie goes from the claim to the node and down
+C | S1 | 16 | K28 | gone | the lines of the levels in structure
+C | S1 | 21 | K29 | gone | each value over its level
+C | S1 | 25 | K8 | gone | the parts in their order, with source, date and name
+C | W1 | 7 | K10 | new | the two medians in the style of a claim, which names the difference
