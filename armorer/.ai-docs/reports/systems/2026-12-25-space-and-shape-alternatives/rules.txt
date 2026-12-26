@@ -1,0 +1,203 @@
+What `source/check-rules.mjs` answered: does each solution draw what its own rules say?
+The rules, with the values expected of each solution, are in `source/rules.js`, written by hand and apart from the pages.
+Seen at 390, 768, 1440 and 2560 px; the states light, dark and in forced colours; what covers at 1440, 390 and 320 px.
+
+THESE PAGES
+
+C
+  states: 200 read, 0 wrong
+  states in forced colours: 38 read, 0 wrong
+  distances: 626 read, 0 wrong
+  page: 1354 read, 0 wrong
+  targets: 2012 read, 0 wrong
+  corners and shadows: 6695 read, 0 wrong
+  what covers: 99 read, 0 wrong
+  the end of what covers: 21 read, 0 wrong
+
+A
+  states: 148 read, 0 wrong
+  states in forced colours: 38 read, 0 wrong
+  distances: 523 read, 0 wrong
+  targets: 2006 read, 0 wrong
+  corners and shadows: 6663 read, 0 wrong
+  what covers: 99 read, 0 wrong
+  the end of what covers: 22 read, 0 wrong
+
+B
+  states: 150 read, 0 wrong
+  states in forced colours: 38 read, 0 wrong
+  distances: 523 read, 0 wrong
+  targets: 2012 read, 0 wrong
+  corners and shadows: 6622 read, 0 wrong
+  what covers: 99 read, 0 wrong
+  the end of what covers: 14 read, 0 wrong
+
+THE PAGES BEFORE THEM, dad947c5, read by the same check
+Each fault is told once, with the places where it was found; sizes are left out.
+
+C
+  states: 200 read, 24 wrong
+  states in forced colours: 38 read, 20 wrong
+  distances: 626 read, 0 wrong
+  page: 1354 read, 8 wrong
+  targets: 2012 read, 203 wrong
+  corners and shadows: 6674 read, 0 wrong
+  what covers: 99 read, 653 wrong
+  the end of what covers: 21 read, 21 wrong
+  WRONG states: quiet rest: ground rgba(0, 0, 0, 0). 4 in 2 places, first light
+  WRONG states: quiet hover: ground rgba(0, 0, 0, 0). 2 in 2 places, first light
+  WRONG states: select pressed: ground oklch(0.99 0.0046 314.65). 1 in 1 place, first light
+  WRONG states: quiet focus: ground rgba(0, 0, 0, 0). 2 in 2 places, first light
+  WRONG states: ring invalid chosen: edge 5px solid oklch(0.2 0.0121 278.34). 1 in 1 place, first light
+  WRONG states: first pressed: edge 2px solid oklch(0.3 0.0155 282.93). 1 in 1 place, first light
+  WRONG states: danger rest: edge 1px solid oklch(0.6 0.0141 296.73). 2 in 1 place, first light
+  WRONG states: danger pressed: edge 6px double oklch(0.2 0.0121 278.34), mark none. 1 in 1 place, first light
+  WRONG states: entry focus: ring 2px at 2px. 2 in 2 places, first light
+  WRONG states: row focus: ring 2px at 2px. 2 in 2 places, first light
+  WRONG states in forced colours: a disabled opt has words like the others. 12 in 2 places, first light
+  WRONG states in forced colours: a disabled in has words like the others. 4 in 2 places, first light
+  WRONG states in forced colours: a disabled seg-item has words like the others. 2 in 2 places, first light
+  WRONG states in forced colours: a disabled row has words like the others. 2 in 2 places, first light
+  WRONG states: select pressed: ground oklch(0.24 0.0135 280.18). 1 in 1 place, first dark
+  WRONG states: ring invalid chosen: edge 5px solid oklch(0.95 0.0055 312.81). 1 in 1 place, first dark
+  WRONG states: first pressed: edge 2px solid oklch(0.9 0.0068 310.52). 1 in 1 place, first dark
+  WRONG states: danger rest: edge 1px solid oklch(0.7 0.0117 301.32). 2 in 1 place, first dark
+  WRONG states: danger pressed: edge 6px double oklch(0.95 0.0055 312.81), mark none. 1 in 1 place, first dark
+  WRONG targets: A.link-alone answers on less than it should. 16 in 8 places, first landing 390
+  WRONG targets: A answers on less than it should. 125 in 12 places, first article 390
+  WRONG page: the head "Commit" stands over no value of its own. 2 in 2 places, first dashboard 390
+  WRONG page: the head "Started" stands over no value of its own. 2 in 2 places, first dashboard 390
+  WRONG page: the head "Time" stands over no value of its own. 2 in 2 places, first dashboard 390
+  WRONG page: the head "What it says" stands over no value of its own. 2 in 2 places, first dashboard 390
+  WRONG targets: LABEL.opt answers on less than it should. 14 in 2 places, first dashboard 390
+  WRONG targets: BUTTON.btn quiet answers on less than it should. 16 in 2 places, first dashboard 390
+  WRONG targets: LI.row answers on less than it should. 32 in 1 place, first desktop 390
+  WRONG what covers: dialog image: words 30 px inside, not 28. 2 in 2 places, first landing, Dialog: get it, 1440 light
+  WRONG what covers: dialog image: too near the edge. 3 in 3 places, first landing, Dialog: get it, 1440 light
+  WRONG what covers: dialog image: words 2 px from the seam. 1 in 1 place, first landing, Dialog: get it, 1440 light
+  WRONG what covers: behind the dialog words keep their ink. 406 in 6 places, first landing, Dialog: get it, 1440 light
+  WRONG what covers: dialog image: words 30 px inside, not 14. 1 in 1 place, first landing, Dialog: get it, 320 light
+  WRONG what covers: dialog retry: words 30 px inside, not 28. 2 in 2 places, first dashboard, Dialog: retry a run, 1440 light
+  WRONG what covers: dialog retry: too near the edge. 3 in 3 places, first dashboard, Dialog: retry a run, 1440 light
+  WRONG what covers: dialog retry: words 2 px from the seam. 1 in 1 place, first dashboard, Dialog: retry a run, 1440 light
+  WRONG what covers: dialog retry: words 30 px inside, not 14. 1 in 1 place, first dashboard, Dialog: retry a run, 320 light
+  WRONG what covers: dialog delete-logs: words 30 px inside, not 28. 2 in 2 places, first dashboard, Dialog: delete the logs, 1440 light
+  WRONG what covers: dialog delete-logs: words 2 px from the seam. 1 in 1 place, first dashboard, Dialog: delete the logs, 1440 light
+  WRONG what covers: dialog delete-logs: too near the edge. 2 in 2 places, first dashboard, Dialog: delete the logs, 390 dark
+  WRONG what covers: dialog delete-logs: words 30 px inside, not 14. 1 in 1 place, first dashboard, Dialog: delete the logs, 320 light
+  WRONG what covers: menu run-more: its action goes blank. 6 in 6 places, first dashboard, Menu of a row, 1440 light
+  WRONG the end of what covers: menu run-more: a part of it cannot be reached. 2 in 2 places, first dashboard, Menu of a row, 320 light
+  WRONG what covers: outcome: covers words and leaves them. 3 in 3 places, first dashboard, Popover of the filters, 1440 light
+  WRONG the end of what covers: popover outcome: a part of it cannot be reached. 2 in 2 places, first dashboard, Popover of the filters, 390 dark
+  WRONG what covers: dialog review: words 30 px inside, not 28. 4 in 4 places, first settings, Dialog: review the changes, 1440 light
+  WRONG what covers: dialog review: too near the edge. 6 in 6 places, first settings, Dialog: review the changes, 1440 light
+  WRONG what covers: dialog review: words 2 px from the seam. 2 in 2 places, first settings, Dialog: review the changes, 1440 light
+  WRONG what covers: review: covers words and leaves them. 12 in 2 places, first settings, Dialog: review the changes, 1440 light
+  WRONG what covers: dialog review: words 30 px inside, not 14. 2 in 2 places, first settings, Dialog: review the changes, 320 light
+  WRONG the end of what covers: dialog review: a part of it cannot be reached. 2 in 2 places, first settings, Dialog: review the changes, 320 light
+  WRONG what covers: review-more: covers words and leaves them. 2 in 1 place, first settings, A menu in a dialog, 1440 light
+  WRONG what covers: menu review-more: opens from an action out of sight. 1 in 1 place, first settings, A menu in a dialog, 320 light
+  WRONG what covers: dialog forget-machine: words 30 px inside, not 28. 2 in 2 places, first settings, Dialog: forget the machine, 1440 light
+  WRONG what covers: dialog forget-machine: words 2 px from the seam. 1 in 1 place, first settings, Dialog: forget the machine, 1440 light
+  WRONG what covers: forget-machine: covers words and leaves them. 16 in 3 places, first settings, Dialog: forget the machine, 1440 light
+  WRONG what covers: dialog forget-machine: words 30 px inside, not 14. 1 in 1 place, first settings, Dialog: forget the machine, 320 light
+  WRONG what covers: tip apply-why: past the margin. 1 in 1 place, first settings, A tip, 320 light
+  WRONG what covers: edit-menu: covers words and leaves them. 9 in 2 places, first desktop, A menu of the bar, 390 dark
+  WRONG what covers: menu light-step: its action goes blank. 1 in 1 place, first desktop, A long list of choices, 1440 light
+  WRONG what covers: light-step: covers words and leaves them. 2 in 1 place, first desktop, A long list of choices, 1440 light
+  WRONG the end of what covers: menu light-step: a part of it cannot be reached. 3 in 3 places, first desktop, A long list of choices, 1440 light
+  WRONG the end of what covers: menu token-more: a part of it cannot be reached. 2 in 2 places, first desktop, The menu of a row, 320 light
+  WRONG what covers: dialog delete-token: words 30 px inside, not 28. 2 in 2 places, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: dialog delete-token: too near the edge. 3 in 3 places, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: delete-token: covers words and leaves them. 4 in 1 place, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: behind the dialog a btn still answers in its lines or its ground. 39 in 3 places, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: behind the dialog a search still answers in its lines or its ground. 6 in 3 places, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: behind the dialog a seg-item still answers in its lines or its ground. 9 in 3 places, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: behind the dialog a in still answers in its lines or its ground. 6 in 3 places, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: behind the dialog a area still answers in its lines or its ground. 3 in 3 places, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: behind the dialog a tick still answers in its lines or its ground. 6 in 3 places, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: behind the dialog a switch still answers in its lines or its ground. 3 in 3 places, first desktop, Dialog: delete a token, 1440 light
+  WRONG what covers: dialog delete-token: words 30 px inside, not 14. 1 in 1 place, first desktop, Dialog: delete a token, 320 light
+  WRONG what covers: dialog find-disk: words 30 px inside, not 28. 6 in 6 places, first form, A list of choices in a dialog, 1440 light
+  WRONG what covers: dialog find-disk: too near the edge. 9 in 9 places, first form, A list of choices in a dialog, 1440 light
+  WRONG what covers: dialog find-disk: words 2 px from the seam. 3 in 3 places, first form, A list of choices in a dialog, 1440 light
+  WRONG what covers: find-disk: covers words and leaves them. 18 in 9 places, first form, A list of choices in a dialog, 1440 light
+  WRONG what covers: find-kind: covers words and leaves them. 2 in 2 places, first form, A list of choices in a dialog, 1440 light
+  WRONG the end of what covers: dialog find-disk: a part of it cannot be reached. 9 in 9 places, first form, A list of choices in a dialog, 1440 light
+  WRONG what covers: dialog find-disk: words 30 px inside, not 14. 3 in 3 places, first form, A list of choices in a dialog, 320 light
+  WRONG what covers: menu found-more: its action goes blank. 3 in 3 places, first form, The menu of a row in a dialog, 1440 light
+  WRONG what covers: menu disk-set: stands on its action. 2 in 2 places, first form, A menu and its submenu, 390 dark
+  WRONG what covers: disk-set: covers words and leaves them. 12 in 2 places, first form, A menu and its submenu, 390 dark
+  WRONG what covers: dialog discard: words 30 px inside, not 28. 2 in 2 places, first form, Dialog: discard, 1440 light
+  WRONG what covers: dialog discard: words 2 px from the seam. 1 in 1 place, first form, Dialog: discard, 1440 light
+  WRONG what covers: discard: covers words and leaves them. 3 in 3 places, first form, Dialog: discard, 1440 light
+  WRONG what covers: dialog discard: words 30 px inside, not 14. 1 in 1 place, first form, Dialog: discard, 320 light
+  WRONG the end of what covers: menu more: a part of it cannot be reached. 1 in 1 place, first controls, A menu open, 320 light
+  WRONG what covers: popover legend: its action goes blank. 1 in 1 place, first controls, A popover open, 320 light
+  WRONG what covers: tip tip: past the margin. 1 in 1 place, first controls, A tip open, 320 light
+  WRONG what covers: dialog confirm: words 30 px inside, not 28. 2 in 2 places, first controls, A dialog open, 1440 light
+  WRONG what covers: dialog confirm: too near the edge. 3 in 3 places, first controls, A dialog open, 1440 light
+  WRONG what covers: dialog confirm: words 2 px from the seam. 1 in 1 place, first controls, A dialog open, 1440 light
+  WRONG what covers: dialog confirm: words 30 px inside, not 14. 1 in 1 place, first controls, A dialog open, 320 light
+
+A
+  states: 148 read, 8 wrong
+  states in forced colours: 38 read, 20 wrong
+  distances: 523 read, 0 wrong
+  targets: 2006 read, 300 wrong
+  corners and shadows: 6606 read, 0 wrong
+  what covers: 99 read, 5 wrong
+  the end of what covers: 22 read, 22 wrong
+  WRONG states: danger rest: edge 1px solid oklch(0.6 0.0141 296.73). 2 in 1 place, first light
+  WRONG states: entry focus: ring 2px at 2px. 2 in 2 places, first light
+  WRONG states: row focus: ring 2px at 2px. 2 in 2 places, first light
+  WRONG states in forced colours: a disabled opt has words like the others. 12 in 2 places, first light
+  WRONG states in forced colours: a disabled in has words like the others. 4 in 2 places, first light
+  WRONG states in forced colours: a disabled seg-item has words like the others. 2 in 2 places, first light
+  WRONG states in forced colours: a disabled row has words like the others. 2 in 2 places, first light
+  WRONG states: danger rest: edge 1px solid oklch(0.7 0.0117 301.32). 2 in 1 place, first dark
+  WRONG targets: A.link-alone answers on less than it should. 12 in 4 places, first landing 390
+  WRONG targets: LABEL.seg-item answers on less than it should. 132 in 20 places, first dashboard 390
+  WRONG targets: LABEL.opt answers on less than it should. 42 in 4 places, first dashboard 390
+  WRONG targets: A answers on less than it should. 78 in 4 places, first dashboard 390
+  WRONG targets: BUTTON.btn quiet answers on less than it should. 4 in 2 places, first dashboard 1440
+  WRONG targets: LI.row answers on less than it should. 32 in 1 place, first desktop 390
+  WRONG the end of what covers: dialog retry: a part of it cannot be reached. 1 in 1 place, first dashboard, Dialog: retry a run, 320 light
+  WRONG the end of what covers: menu run-more: a part of it cannot be reached. 2 in 2 places, first dashboard, Menu of a row, 320 light
+  WRONG the end of what covers: popover outcome: a part of it cannot be reached. 1 in 1 place, first dashboard, Popover of the filters, 320 light
+  WRONG the end of what covers: dialog review: a part of it cannot be reached. 2 in 2 places, first settings, Dialog: review the changes, 320 light
+  WRONG what covers: menu review-more: opens from an action out of sight. 1 in 1 place, first settings, A menu in a dialog, 320 light
+  WRONG what covers: tip apply-why: past the margin. 1 in 1 place, first settings, A tip, 320 light
+  WRONG the end of what covers: menu light-step: a part of it cannot be reached. 3 in 3 places, first desktop, A long list of choices, 1440 light
+  WRONG the end of what covers: menu token-more: a part of it cannot be reached. 2 in 2 places, first desktop, The menu of a row, 320 light
+  WRONG the end of what covers: dialog find-disk: a part of it cannot be reached. 9 in 9 places, first form, A list of choices in a dialog, 1440 light
+  WRONG what covers: menu disk-set: stands on its action. 2 in 2 places, first form, A menu and its submenu, 390 dark
+  WRONG the end of what covers: menu disk-more: a part of it cannot be reached. 2 in 2 places, first form, A menu and its submenu, 320 light
+  WRONG what covers: tip tip: past the margin. 1 in 1 place, first controls, A tip open, 320 light
+
+B
+  states: 150 read, 8 wrong
+  states in forced colours: 38 read, 20 wrong
+  distances: 523 read, 0 wrong
+  targets: 2012 read, 125 wrong
+  corners and shadows: 6602 read, 0 wrong
+  what covers: 99 read, 4 wrong
+  the end of what covers: 14 read, 14 wrong
+  WRONG states: danger rest: edge 1px solid oklch(0.6 0.0141 296.73). 2 in 1 place, first light
+  WRONG states: entry focus: ring 2px at 2px. 2 in 2 places, first light
+  WRONG states: row focus: ring 2px at 2px. 2 in 2 places, first light
+  WRONG states in forced colours: a disabled opt has words like the others. 12 in 2 places, first light
+  WRONG states in forced colours: a disabled in has words like the others. 4 in 2 places, first light
+  WRONG states in forced colours: a disabled seg-item has words like the others. 2 in 2 places, first light
+  WRONG states in forced colours: a disabled row has words like the others. 2 in 2 places, first light
+  WRONG states: danger rest: edge 1px solid oklch(0.7 0.0117 301.32). 2 in 1 place, first dark
+  WRONG targets: A.link-alone answers on less than it should. 12 in 4 places, first landing 390
+  WRONG targets: A answers on less than it should. 69 in 4 places, first dashboard 390
+  WRONG targets: LI.row answers on less than it should. 32 in 1 place, first desktop 390
+  WRONG targets: LABEL.opt answers on less than it should. 12 in 4 places, first form 390
+  WRONG the end of what covers: dialog review: a part of it cannot be reached. 2 in 2 places, first settings, Dialog: review the changes, 320 light
+  WRONG what covers: tip apply-why: past the margin. 1 in 1 place, first settings, A tip, 320 light
+  WRONG the end of what covers: menu light-step: a part of it cannot be reached. 3 in 3 places, first desktop, A long list of choices, 1440 light
+  WRONG the end of what covers: dialog find-disk: a part of it cannot be reached. 9 in 9 places, first form, A list of choices in a dialog, 1440 light
+  WRONG what covers: menu disk-set: stands on its action. 2 in 2 places, first form, A menu and its submenu, 390 dark
+  WRONG what covers: tip tip: past the margin. 1 in 1 place, first controls, A tip open, 320 light

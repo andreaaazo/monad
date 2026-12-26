@@ -1,0 +1,97 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --d-control-x: 1rem;
+  --d-control-h: 2.75rem;
+  --d-acts: 0.5rem;
+  --d-label: 0.25rem;
+  --d-help: 0.25rem;
+  --d-field: 1.5rem;
+  --d-choice-x: 0.75rem;
+  --d-choice-y: 0.5rem;
+  --d-para: 1.75rem;
+  --d-voice: 2.5rem;
+  --d-li: 0.75rem;
+  --d-sub: 2.5rem;
+  --d-subhead: 0.5rem;
+  --d-lead: 1rem;
+  --d-head: 1.5rem;
+  --d-block: 2.5rem;
+  --d-part: 6rem;
+  --d-proof: 1rem;
+  --d-unit: 2.5rem;
+  --d-tile: 1.5rem;
+  --d-tile-in: 1.5rem;
+  --d-tile-head: 0.75rem;
+  --d-cell-x: 1.5rem;
+  --d-cell-y: 0.5rem;
+  --d-row-x: 0.75rem;
+  --d-row-y: 0.5rem;
+  --d-item-x: 0.75rem;
+  --d-item-y: 0.5rem;
+  --d-menu: 0.25rem;
+  --d-cover: 1.5rem;
+  --d-cover-acts: 2rem;
+  --d-pane: 1.5rem;
+  --d-bar: 0.5rem;
+  --d-top: 0.75rem;
+  --d-links: 1.5rem;
+  --d-box: 1rem;
+  --d-tag: 0.5rem;
+  --d-col: 1.5rem;
+  --d-region: 3rem;
+  --d-near: 1.5rem;
+  --d-bullet: 1.25rem;
+  --d-tab-x: 0.75rem;
+  --d-tab-gap: 0rem;
+  --d-tab-out: 0rem;
+  --d-group-head: 0.75rem;
+  --d-quiet-x: 0.75rem;
+  --d-entry: 1rem;
+  --d-setting: 1rem;
+  --d-toc-h: 2rem;
+}
+:is([data-case="dashboard"], [data-case="desktop"]) {
+  --d-control-x: 0.75rem;
+  --d-field: 1rem;
+  --d-head: 1rem;
+  --d-block: 1.5rem;
+  --d-part: 3rem;
+  --d-unit: 1.5rem;
+  --d-tile: 1rem;
+  --d-tile-in: 1rem;
+  --d-tile-head: 0.5rem;
+  --d-cell-x: 1rem;
+  --d-cell-y: 0.25rem;
+  --d-pane: 1rem;
+  --d-region: 2.5rem;
+}
+@media not (pointer: coarse) {
+  :is([data-case="dashboard"], [data-case="desktop"]) {
+    --d-control-h: 2.25rem;
+    --d-item-y: 0.25rem;
+    --d-row-y: 0.25rem;
+    --d-choice-y: 0.25rem;
+  }
+}
+@container page (width < 48rem) {
+  .page {
+    --d-part: 4rem;
+    --d-tile-in: 1rem;
+    --d-tile: 1rem;
+    --d-col: 1rem;
+    --d-pane: 1rem;
+  }
+}
+@media (pointer: coarse) {
+  :root {
+    --d-reach: 0.5rem;
+    --d-toc-h: 2.75rem;
+  }
+  .link-alone {
+    min-height: 2.75rem;
+  }
+  :is(.link-alone, .crumbs a) {
+    min-width: 2.75rem;
+  }
+}

@@ -1,0 +1,139 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  src: url("../../../../../fonts/inter/InterVariable.woff2");
+}
+:root {
+  color-scheme: light;
+  font: 14px / 20px "Inter", sans-serif;
+  background: #8c8b92;
+  color: #111;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.notice {
+  margin: 0;
+  padding: 8px 16px;
+  background: #111;
+  color: #fff;
+}
+form {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #dcdbe0;
+}
+fieldset {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  float: left;
+  width: 72px;
+  padding: 0;
+  font-weight: 600;
+}
+.row,
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  cursor: pointer;
+}
+select {
+  font: inherit;
+}
+main {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(var(--across, 1), minmax(0, 1fr));
+  gap: 0 12px;
+  padding: 12px 16px;
+}
+.pane {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 2;
+  align-items: start;
+  margin-block-end: 12px;
+}
+.pane header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 0;
+}
+.pane h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+}
+.pane .scale {
+  margin-inline-start: auto;
+}
+.pane label {
+  font-size: 12px;
+  gap: 4px;
+}
+.pane label.differs {
+  font-weight: 700;
+}
+.mix {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 0 12px;
+}
+.stage {
+  overflow: auto hidden;
+  background: #fff;
+}
+.stage iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+}
+details {
+  margin: 0 16px 12px;
+  padding: 8px 12px;
+  background: #dcdbe0;
+}
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 4px 16px 4px 0;
+  border-bottom: 1px solid #8c8b92;
+  text-align: start;
+}
+#table td {
+  text-align: end;
+}
+:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "css": ":root,:root .page{--space-within:1.75rem !important;--space-next:3.5rem !important;--space-group:7rem !important;--space-part:14rem !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "scale-28-56-112-224",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": ":root,:root .page{--space-within:1rem !important;--space-next:2rem !important;--space-group:4rem !important;--space-part:8rem !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "scale-16-32-64-128",
+    "page": "out/product.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": "th,td{padding:0 !important} tr{border:0 !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "table-zero",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": ".ring:checked{border:1px solid var(--color-border-control) !important;background:var(--color-surface-raised) !important} .run,.run *{background:transparent !important} .node{background:var(--color-surface-raised) !important;border:1px solid var(--color-border-control) !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "chosen-as-rest",
+    "page": "out/product.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": "",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "jump-1199",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 1199
+  },
+  {
+    "css": "",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "jump-1200",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 1200
+  },
+  {
+    "css": "",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "jump-895",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 895
+  },
+  {
+    "css": "",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "jump-896",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 896
+  }
+]

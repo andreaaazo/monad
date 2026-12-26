@@ -1,0 +1,127 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+{"title": "monadOS", "context": "evidence", "views": ["full"], "hold": {"first": ".opening .btn.first", "button": ".opening a.btn", "fold": ".fold .row", "link": ".foot a", "item": "#guides .item + .item"}}
+---
+<div class="page">
+<div class="stage" data-context="brand">
+<header class="top">
+<a class="link-alone t-strong" href="#">monadOS</a>
+<nav class="nav" aria-label="Site"><ul>
+<li><a href="#">Install</a></li>
+<li><a href="#roles">Roles</a></li>
+<li><a href="#">Options</a></li>
+<li><a href="#">Benchmarks</a></li>
+<li><a href="#">Source {{icon external}}</a></li>
+</ul></nav>
+<div class="acts"><button class="btn" type="button" popovertarget="guides" aria-haspopup="menu"><span class="word">Guides</span>{{icon expand}}</button><button class="btn icon-only" type="button">{{icon search}}<span class="word">Search</span></button></div>
+</header>
+<div class="opening">
+<h1 class="t-title">An operating system that is empty again at every start, and keeps only what you listed</h1>
+<p class="t-voice">One folder describes the machine: its disks, its keys, its person. Start it a hundred times and it is the machine you wrote, never the one it became.</p>
+<p class="acts"><button class="btn first" type="button" commandfor="image" command="show-modal"><span class="word">Get monadOS</span></button><a class="btn" href="#cost"><span class="word">Read what it costs</span></a></p>
+{{start_plot}}
+</div>
+</div>
+<main>
+<section class="part" aria-labelledby="measured">
+<div class="part-head"><h2 class="t-heading" id="measured">Measured, against plain NixOS</h2><p class="help">Every number has its page, with the runs behind it.</p></div>
+<div class="part-body units">
+<article class="unit"><h3 class="t-heading">Wait of a packet by Wi-Fi</h3><p class="claim t-claim-4">{{measured network | Wait of a packet, median | 2}} <span class="node" aria-hidden="true"></span></p><div class="proof"><p>when you choose fast, against {{measured network | Wait of a packet, median | 0}} with plain NixOS. The radio is simulated: the wait is that of the kernel.</p><p><a class="link-alone" href="#">The network benchmark</a></p></div></article>
+<article class="unit"><h3 class="t-heading">Read of 4 KiB with the memory full</h3><p class="claim t-claim-2">{{measured memory | Data that shrinks to a third, 99 reads of 100 under | 1}}</p><div class="proof"><p>for 99 reads of 100, against {{measured memory | Data that shrinks to a third, 99 reads of 100 under | 0}}. The program keeps 2560&nbsp;MiB of data in 2&nbsp;GiB of memory.</p><p><a class="link-alone" href="#">The memory benchmark</a></p></div></article>
+<article class="unit"><h3 class="t-heading">Upload to a far server</h3><p class="claim t-claim-2">{{measured network | Upload to a far server, median | 1}}</p><div class="proof"><p>by cable, on a line of 500&nbsp;Mbit/s and 100&nbsp;ms, against {{measured network | Upload to a far server, median | 0}}.</p><p><a class="link-alone" href="#">The network benchmark</a></p></div></article>
+</div>
+</section>
+<section class="part" aria-labelledby="folder">
+<div class="part-head"><h2 class="t-heading" id="folder">The machine is a folder</h2></div>
+<div class="part-body">
+<div class="text"><p>Six answers make a workstation. The rest follows from the role: the firewall with no open port, the names asked over TLS, the disk that asks for its passphrase before anything else runs.</p><p>What you did not write is gone at the next start. A program you tried, a file it left, a setting nobody remembers: the machine has no place to keep them.</p></div>
+{{code_block hosts/atlas/host.nix | role.workstation = {
+  user = "operator";
+  desktop = "hyprland";
+  keyboard.layout = "ch";
+  audio = "fast";
+  wifi = "fast";
+  bluetooth = "saving";
+};
+timeZone = "Europe/Zurich";}}
+</div>
+</section>
+<section class="part" aria-labelledby="roles">
+<div class="part-head"><h2 class="t-heading" id="roles">Two roles, one system</h2><p class="help">A machine has exactly one.</p></div>
+<div class="part-body">
+<div class="table-wrap wide" role="region" aria-labelledby="roles" tabindex="0"><table>
+<thead><tr><td></td><th scope="col">Workstation</th><th scope="col">Server</th></tr></thead>
+<tbody>
+{{role_rows}}
+</tbody>
+<tfoot><tr><td></td><td><a class="btn" href="#"><span class="word">Set up a workstation</span></a></td><td><a class="btn" href="#"><span class="word">Set up a server</span></a></td></tr></tfoot>
+</table></div>
+</div>
+</section>
+<section class="part" aria-labelledby="cost">
+<div class="part-head"><h2 class="t-heading" id="cost">What it costs</h2><p class="help">Where plain NixOS does better.</p></div>
+<div class="part-body units">
+<article class="unit"><h3 class="t-heading">A name asked after a silence</h3><p class="claim t-claim-2">{{measured network | Name looked up after 20 s of silence, median | 1}}</p><div class="proof"><p>against {{measured network | Name looked up after 20 s of silence, median | 0}}: the question is encrypted, and the line opens again.</p></div></article>
+<article class="unit"><h3 class="t-heading">A clock that is one hour ahead</h3><p class="claim t-claim-2">{{measured network | Clock one hour ahead, right after, median | 1}}</p><div class="proof"><p>to be right again, against {{measured network | Clock one hour ahead, right after, median | 0}}. In exchange, a false clock on the network is refused.</p></div></article>
+<article class="unit"><h3 class="t-heading">Programs, written on an NVMe</h3><p class="claim t-claim-2">{{measured disks | Programs, written | 2}}</p><div class="proof"><p>against {{measured disks | Programs, written | 1}}: they are compressed, and take half the space.</p></div></article>
+</div>
+</section>
+<section class="part" aria-labelledby="install">
+<div class="part-head"><h2 class="t-heading" id="install">Install it</h2><p class="help">With no network, from a USB stick.</p></div>
+<div class="part-body">
+<ol class="steps text">
+<li><p class="t-strong">Build the image.</p><p>On a PC with Linux and Nix. It takes long.</p></li>
+<li><p class="t-strong">Write it on a USB stick.</p><p>Keep the stick: the repairs start from it.</p></li>
+<li><p class="t-strong">Clear the Platform Key of the firmware.</p><p>That one alone: Windows and the cards need the others.</p></li>
+<li><p class="t-strong">Start from the stick, and name the machine.</p><p>The installer asks before it erases a disk.</p></li>
+</ol>
+{{code_block On the machine | $ installer install atlas}}
+</div>
+</section>
+<section class="part" aria-labelledby="questions">
+<div class="part-head"><h2 class="t-heading" id="questions">Before you start</h2></div>
+<div class="part-body">
+<div class="entries">
+{{question Does it stand beside Windows? | Yes, on another disk. The menu finds Windows while Secure Boot is off. Keep the BitLocker recovery key at hand: Windows may ask for it once a key of the firmware changes.}}
+{{question Where do my documents go? | In the directories you list, which survive a restart. The rest of the home is empty again, like the rest of the system.}}
+{{question What happens when a version does not start? | The menu holds the versions before it. On a server each disk holds two, and the start goes on to the next copy when one does not load.}}
+{{question Can I change the disks later? | Not on a workstation: the layout is made at install, and changing it needs a new one. On a server you add a disk, or replace a dead one, while it works.}}
+{{question Which graphics cards does it know? | Those with a free driver, and those of NVIDIA from the GTX 16 and the RTX 20 on.}}
+</div>
+</div>
+</section>
+<section class="part" aria-labelledby="last">
+<div class="part-head"><h2 class="t-heading" id="last">Try it without a disk</h2></div>
+<div class="part-body"><div class="text"><p>The repository starts any of its machines in a virtual one, from the first question of the installer to the login.</p></div>
+<p class="acts"><button class="btn first" type="button" commandfor="image" command="show-modal"><span class="word">Get monadOS</span></button><a class="btn" href="#"><span class="word">Start a virtual one</span></a></p></div>
+</section>
+</main>
+<footer class="foot">
+{{link_list Use it | Install | Workstation | Server | Repairs}}
+{{link_list Reference | Options | Installer | Disks of a server | Secrets}}
+{{link_list Evidence | Start | Memory | Network | Disks | Sound}}
+{{link_list The project | Source | Releases | Decisions | Licence, AGPL-3.0}}
+<p class="help">monadOS is free software. It is built in the open, from one repository.</p>
+</footer>
+</div>
+<div class="menu" id="guides" popover role="menu" aria-label="Guides" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Start a server from any of its disks</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Replace a dead disk</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Turn on Secure Boot</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Every guide</span></button>
+</div>
+<div class="veil" data-for="image" hidden></div>
+<dialog class="dialog" id="image" aria-labelledby="image-title" data-layer="1" data-subject="measured">
+<div class="dialog-head"><h2 class="t-heading" id="image-title">Get monadOS</h2><button class="btn quiet icon-only" type="button" commandfor="image" command="close">{{icon close}}<span class="word">Close</span></button></div>
+<div class="dialog-body">
+<p>The image is built on your PC, so that nobody but you holds it. It needs Linux on x86_64 and Nix.</p>
+<div class="seg" role="radiogroup" aria-label="Version"><label class="seg-item" data-control><input type="radio" name="version" checked><span class="word">Stable</span></label><label class="seg-item" data-control><input type="radio" name="version"><span class="word">Release of 23 December</span></label></div>
+<pre tabindex="0"><code>nix --extra-experimental-features 'nix-command flakes' build \
+  'github:owner/monad/stable?dir=monados#iso'</code></pre>
+</div>
+<div class="dialog-foot acts"><button class="btn first" type="button">{{icon copy}}<span class="word">Copy the command</span></button><a class="btn" href="#"><span class="word">Read the steps</span></a></div>
+</dialog>

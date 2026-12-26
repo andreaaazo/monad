@@ -1,0 +1,238 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-context="product">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pipeline of monadOS</title>
+<link rel="stylesheet" href="../fixed/fonts.css">
+<link rel="stylesheet" href="../fixed/colour.css">
+<link rel="stylesheet" href="../fixed/reset.css">
+<link rel="stylesheet" href="../fixed/type.css">
+<link rel="stylesheet" href="../fixed/paint.css">
+<link rel="stylesheet" href="../fixed/marks.css">
+<script src="../fixed/signs.js"></script>
+<script src="../fixed/set.js"></script>
+<script src="../fixed/case.js"></script>
+<script src="../layers.js"></script>
+</head>
+<body data-case="dashboard" data-views="full loading empty error" data-hold="{&quot;row&quot;: &quot;#runs tr[aria-selected=\&quot;true\&quot;] + tr[aria-selected=\&quot;false\&quot;]&quot;, &quot;tick&quot;: &quot;#runs tr[aria-selected=\&quot;true\&quot;] + tr[aria-selected=\&quot;false\&quot;] .tick&quot;, &quot;quiet&quot;: &quot;#runs tr[aria-selected=\&quot;true\&quot;] + tr[aria-selected=\&quot;false\&quot;] .btn.quiet&quot;, &quot;segment&quot;: &quot;.seg-item:has(input:not(:checked, :disabled))&quot;, &quot;field&quot;: &quot;#words&quot;, &quot;first&quot;: &quot;.opening .btn.first&quot;, &quot;item&quot;: &quot;#run-more .item + .item&quot;}">
+<p class="example">Fictitious examples, made only to compare rules. Not the design of any product or component: every real design starts from its own problem.</p>
+<div class="page">
+<header class="top">
+<a class="link-alone t-strong" href="#">monad</a>
+<nav class="nav" aria-label="Site"><ul>
+<li><a href="#" aria-current="page">Pipeline</a></li>
+<li><a href="#">Benchmarks</a></li>
+<li><a href="#">Releases</a></li>
+<li><a href="#">Updates</a></li>
+</ul></nav>
+<button class="btn icon-only" type="button"><span class="icon" data-icon="search" aria-hidden="true"></span><span class="word">Search</span></button>
+</header>
+<main>
+<div class="opening">
+<h1 class="t-title">The pipeline of monadOS</h1>
+<p>Every merge on <code>main</code> starts a run of 30 jobs. A newer merge takes the place of the run before it. Times in UTC, read on <time datetime="2026-12-25T18:00Z">25 December 2026 at 18:00</time>.</p>
+<p class="acts"><button class="btn first" type="button"><span class="word">Start a run</span></button><button class="btn" type="button" aria-busy="false"><span class="icon" data-icon="retry" aria-hidden="true"></span><span class="word">Read again</span></button><button class="btn" type="button"><span class="icon" data-icon="download" aria-hidden="true"></span><span class="word">Download the runs</span></button></p>
+</div>
+<div class="notice" data-state="error" role="alert" data-when="error" hidden><span class="state" data-state="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">The forge did not answer.</span></span><p>These numbers are those of 17:35. The forge refuses more than 5000 questions an hour: the next one is free at 18:12.</p><p class="acts"><button class="btn" type="button"><span class="icon" data-icon="retry" aria-hidden="true"></span><span class="word">Read again</span></button></p></div>
+<div class="filters" role="search" aria-label="Filter the runs">
+<div class="field"><span class="label" id="workflow-label">Workflow</span><button class="btn" type="button" popovertarget="workflow" aria-haspopup="listbox" aria-labelledby="workflow-label workflow-value"><span class="word" id="workflow-value">monadOS</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+<div class="field"><span class="label" id="period-label">Period</span><div class="seg" role="radiogroup" aria-labelledby="period-label"><label class="seg-item" data-control><input type="radio" name="period" checked><span class="word">24 hours</span></label><label class="seg-item" data-control><input type="radio" name="period"><span class="word">3 days</span></label><label class="seg-item" data-control><input type="radio" name="period"><span class="word">30 days</span></label><label class="seg-item" data-control><input type="radio" name="period" disabled aria-describedby="period-why"><span class="word">A year</span></label></div><p class="unseen" id="period-why">The forge keeps the logs for 90 days.</p></div>
+<div class="field"><span class="label" id="outcome-label">Outcome</span><button class="btn" type="button" popovertarget="outcome" aria-haspopup="dialog" aria-labelledby="outcome-label outcome-value"><span class="word" id="outcome-value">4 of 5</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div>
+<div class="field" data-width="half"><label for="words">Title or commit</label><div class="search"><span class="icon" data-icon="search" aria-hidden="true"></span><input class="in" id="words" type="search" placeholder="disks, 93afa503"></div></div>
+<label class="opt"><input class="switch" type="checkbox" role="switch"><span class="word">Only what I merged</span></label>
+<button class="btn quiet" type="button"><span class="word">Clear the filters</span></button>
+</div>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">The last 24 hours</h2></div>
+<div class="part-body tiles">
+<article class="tile" data-size="s"><div class="tile-head"><h3 class="t-label">Green runs, median</h3></div><div class="tile-body"><p class="claim t-claim-2">57&nbsp;min</p><p class="proof">of 26 runs. The day before: 60&nbsp;min, of 11.</p></div></article>
+<article class="tile" data-size="s"><div class="tile-head"><h3 class="t-label">Red</h3><button class="btn quiet" type="button" popovertarget="red-more" aria-haspopup="menu" aria-label="More about the red runs"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div><div class="tile-body"><p class="t-heading">3 of 87 runs</p><p class="proof">The day before: 4 of 20.</p></div></article>
+<article class="tile" data-size="s"><div class="tile-head"><h3 class="t-label">Cancelled by a newer merge</h3></div><div class="tile-body"><p class="t-heading">56 of 87 runs</p><p class="proof">Their minutes are spent: none gave an answer.</p></div></article>
+<article class="tile" data-size="s"><div class="tile-head"><h3 class="t-label">Now</h3></div><div class="tile-body"><p class="t-heading">1 running, 1 waiting</p><p class="proof">Started 41&nbsp;min ago. The one that waits starts when it ends.</p></div></article>
+<article class="tile" data-size="m"><div class="tile-head"><h3 class="t-heading">How long a green run takes</h3></div><div class="tile-body"><figure class="plot" data-plot="trend">
+<svg role="img" aria-label="Minutes of each of the 26 green runs of the last 24 hours, by time: from 42 to 91, median 57.">
+<line class="scale" x1="0%" x2="100%" y1="100%" y2="100%"/>
+<line class="scale" x1="0%" x2="100%" y1="70%" y2="70%"/>
+<text x="0%" y="70%" dy="-0.4em">30 min</text>
+<line class="scale" x1="0%" x2="100%" y1="40%" y2="40%"/>
+<text x="0%" y="40%" dy="-0.4em">60 min</text>
+<line class="scale" x1="0%" x2="100%" y1="10%" y2="10%"/>
+<text x="0%" y="10%" dy="-0.4em">90 min</text>
+<line class="run" x1="0.2%" x2="3.65%" y1="56.2%" y2="56.2%"/>
+<line class="run" x1="4.05%" x2="7.49%" y1="39.3%" y2="39.3%"/>
+<line class="run" x1="7.89%" x2="11.34%" y1="43.5%" y2="43.5%"/>
+<line class="run" x1="11.74%" x2="15.18%" y1="57.6%" y2="57.6%"/>
+<line class="run" x1="15.58%" x2="19.03%" y1="42.9%" y2="42.9%"/>
+<line class="run" x1="19.43%" x2="22.88%" y1="38.7%" y2="38.7%"/>
+<line class="run" x1="23.28%" x2="26.72%" y1="42.3%" y2="42.3%"/>
+<line class="run" x1="27.12%" x2="30.57%" y1="57.2%" y2="57.2%"/>
+<line class="run" x1="30.97%" x2="34.42%" y1="44.1%" y2="44.1%"/>
+<line class="run" x1="34.82%" x2="38.26%" y1="53.3%" y2="53.3%"/>
+<line class="run" x1="38.66%" x2="42.11%" y1="25.1%" y2="25.1%"/>
+<line class="run" x1="42.51%" x2="45.95%" y1="57.5%" y2="57.5%"/>
+<line class="run" x1="46.35%" x2="49.8%" y1="53.5%" y2="53.5%"/>
+<line class="run" x1="50.2%" x2="53.65%" y1="53.8%" y2="53.8%"/>
+<line class="run" x1="54.05%" x2="57.49%" y1="56.4%" y2="56.4%"/>
+<line class="run" x1="57.89%" x2="61.34%" y1="49.8%" y2="49.8%"/>
+<line class="run" x1="61.74%" x2="65.18%" y1="18.9%" y2="18.9%"/>
+<line class="run" x1="65.58%" x2="69.03%" y1="8.8%" y2="8.8%"/>
+<line class="run" x1="69.43%" x2="72.88%" y1="13.4%" y2="13.4%"/>
+<line class="run" x1="73.28%" x2="76.72%" y1="21.3%" y2="21.3%"/>
+<line class="run" x1="77.12%" x2="80.57%" y1="37%" y2="37%"/>
+<line class="run" x1="80.97%" x2="84.42%" y1="26%" y2="26%"/>
+<line class="run" x1="84.82%" x2="88.26%" y1="22%" y2="22%"/>
+<line class="run" x1="88.66%" x2="92.11%" y1="29.8%" y2="29.8%"/>
+<line class="run" x1="92.51%" x2="95.95%" y1="57%" y2="57%"/>
+<line class="run" x1="96.35%" x2="99.8%" y1="40.3%" y2="40.3%"/>
+</svg>
+<p class="plot-x"><span>24 December, 19:10</span><span>25 December, 16:30</span></p>
+</figure></div></article>
+<article class="tile" data-size="m"><div class="tile-head"><h3 class="t-heading">How the runs end</h3></div><div class="tile-body"><figure class="plot" data-plot="outcomes">
+<svg role="img" aria-label="Runs of three days, each up to 18:00: 5 green, 9 cancelled, 10 red; 11 green, 5 cancelled, 4 red; 26 green, 56 cancelled, 3 red.">
+<line class="scale" x1="0%" x2="100%" y1="100%" y2="100%"/>
+<rect class="bar" x="0.5%" y="92.56%" width="8.09%" height="7.44%"/>
+<text x="4.55%" y="92.56%" dy="-0.4em" text-anchor="middle">5</text>
+<rect class="bar other" x="9.59%" y="86.61%" width="8.09%" height="13.39%"/>
+<text x="13.64%" y="86.61%" dy="-0.4em" text-anchor="middle">9</text>
+<rect class="bar fault" x="18.68%" y="85.12%" width="8.09%" height="14.88%"/>
+<text x="22.73%" y="85.12%" dy="-0.4em" text-anchor="middle">10</text>
+<rect class="bar" x="36.86%" y="83.63%" width="8.09%" height="16.37%"/>
+<text x="40.91%" y="83.63%" dy="-0.4em" text-anchor="middle">11</text>
+<rect class="bar other" x="45.95%" y="92.56%" width="8.09%" height="7.44%"/>
+<text x="50%" y="92.56%" dy="-0.4em" text-anchor="middle">5</text>
+<rect class="bar fault" x="55.05%" y="94.05%" width="8.09%" height="5.95%"/>
+<text x="59.09%" y="94.05%" dy="-0.4em" text-anchor="middle">4</text>
+<rect class="bar" x="73.23%" y="61.31%" width="8.09%" height="38.69%"/>
+<text x="77.27%" y="61.31%" dy="-0.4em" text-anchor="middle">26</text>
+<rect class="bar other" x="82.32%" y="16.67%" width="8.09%" height="83.33%"/>
+<text x="86.36%" y="16.67%" dy="-0.4em" text-anchor="middle">56</text>
+<rect class="bar fault" x="91.41%" y="95.54%" width="8.09%" height="4.46%"/>
+<text x="95.45%" y="95.54%" dy="-0.4em" text-anchor="middle">3</text>
+</svg>
+<p class="plot-x"><span>23 December</span><span>24 December</span><span>25 December</span></p>
+<figcaption>Each day in the same order: green, cancelled, red.</figcaption>
+</figure></div></article>
+<article class="tile" data-size="l"><div class="tile-head"><h3 class="t-heading">Where the last green run spent its time</h3><p class="help">The jobs of <code>f35276bb</code> that took 9 minutes or more, on one line of time.</p></div><div class="tile-body"><div class="table-wrap" role="region" aria-label="Jobs of the last green run" tabindex="0"><table><thead><tr><th scope="col">Job</th><th scope="col">From its start to its end</th><th scope="col" class="num">Time</th></tr></thead><tbody>
+<tr><th scope="row">Benchmark (disks) / Measure</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0%" y="35%" width="99.06%" height="30%"/></svg></td><td class="num">42 min</td></tr>
+<tr><th scope="row">Benchmark (disks-server) / Measure</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0%" y="35%" width="87.76%" height="30%"/></svg></td><td class="num">37 min</td></tr>
+<tr><th scope="row">ISO</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0%" y="35%" width="84%" height="30%"/></svg></td><td class="num">36 min</td></tr>
+<tr><th scope="row">Benchmark (network) / Measure</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0%" y="35%" width="68.47%" height="30%"/></svg></td><td class="num">29 min</td></tr>
+<tr><th scope="row">VM (slices) (disks-server)</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="1.41%" y="35%" width="30.12%" height="30%"/></svg></td><td class="num">13 min</td></tr>
+<tr><th scope="row">VM (slices) (boot-server)</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="1.41%" y="35%" width="25.41%" height="30%"/></svg></td><td class="num">11 min</td></tr>
+<tr><th scope="row">VM (slices) (disks-halves)</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="1.41%" y="35%" width="25.41%" height="30%"/></svg></td><td class="num">11 min</td></tr>
+<tr><th scope="row">Benchmark (audio) / Measure</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0%" y="35%" width="24.71%" height="30%"/></svg></td><td class="num">10 min</td></tr>
+<tr><th scope="row">VM (slices) (disks-partner)</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="1.41%" y="35%" width="24.71%" height="30%"/></svg></td><td class="num">10 min</td></tr>
+<tr><th scope="row">VM (slices) (boot)</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="1.41%" y="35%" width="24%" height="30%"/></svg></td><td class="num">10 min</td></tr>
+<tr><th scope="row">VM (slices) (disks-grown)</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="1.41%" y="35%" width="22.59%" height="30%"/></svg></td><td class="num">10 min</td></tr>
+<tr><th scope="row">VM (slices) (disks-scrubbed)</th><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="1.41%" y="35%" width="22.35%" height="30%"/></svg></td><td class="num">10 min</td></tr>
+</tbody></table></div><p><button class="btn quiet" type="button"><span class="word">Show the other 18 jobs</span></button></p></div></article>
+</div>
+</section>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">Runs</h2><p class="help"><span data-when="full error">87 runs, the newest first</span><span data-when="loading" hidden role="status">6 of 87 runs read</span><span data-when="empty" hidden role="status">No run</span></p></div>
+<div class="part-body" data-when="full loading error">
+<div class="tools" role="toolbar" aria-label="The runs you chose" data-chosen-of="runs">
+<p class="t-label"><span data-count>3</span> chosen</p>
+<div class="tool-group"><button class="btn" type="button" data-tip="retry-why" aria-disabled="true" aria-describedby="retry-why"><span class="icon" data-icon="retry" aria-hidden="true"></span><span class="word">Retry</span></button><button class="btn" type="button"><span class="word">Compare the times</span></button><button class="btn" type="button"><span class="icon" data-icon="copy" aria-hidden="true"></span><span class="word">Copy the links</span></button></div>
+<div class="tool-group"><button class="btn danger" type="button" commandfor="delete-logs" command="show-modal"><span class="icon" data-icon="delete" aria-hidden="true"></span><span class="word">Delete the logs</span></button></div>
+<button class="btn quiet" type="button"><span class="word">Choose none</span></button>
+</div>
+<div class="table-wrap wide" role="region" aria-label="Runs" tabindex="0"><table id="runs">
+<thead><tr><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose every run"></label></td><th scope="col">Outcome</th><th scope="col">Merge</th><th scope="col" class="num">Commit</th><th scope="col" class="num" aria-sort="descending"><button class="btn quiet" type="button"><span class="icon" data-icon="descending" aria-hidden="true"></span><span class="word">Started</span></button></th><th scope="col" class="num"><button class="btn quiet" type="button"><span class="word">Time</span></button></th><td></td><th scope="col">What it says</th><td></td></tr></thead>
+<tbody>
+<tr aria-selected="false" data-menu="run-more" data-when="full loading error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 0aa66843"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Waiting</span></span></td><th scope="row"><a href="#">chore(deps): update dependency jdx/mise to v2026.12.12 (#362)</a></th><td class="num"><code>0aa66843</code></td><td class="num"><time datetime="2026-12-25T17:51:37Z">17:51</time></td><td class="num">8 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="9.21%" height="30%"/></svg></td><td>Starts when the run before it ends</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 0aa66843"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="true" data-menu="run-more" data-when="full loading error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose debb0a9b" checked></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">test(monados): install no documentation in the test machines (#360)</a></th><td class="num"><code>debb0a9b</code></td><td class="num"><time datetime="2026-12-25T17:35:45Z">17:35</time></td><td class="num">16 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="17.43%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about debb0a9b"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full loading error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose b935dc14"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Running</span></span></td><th scope="row"><a href="#">ci(repo): close the issue of a red once its workflow is green again (#357)</a></th><td class="num"><code>b935dc14</code></td><td class="num"><time datetime="2026-12-25T17:19:23Z">17:19</time></td><td class="num">41 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="44.52%" height="30%"/></svg></td><td>Not ended yet</td><td><div class="acts"><button class="btn quiet" type="button" aria-label="Cancel b935dc14"><span class="word">Cancel</span></button><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about b935dc14"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="true" data-menu="run-more" data-when="full loading error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 2d14cae8" checked></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">chore(deps): update actions/create-github-app-token action to v3.5.0 (#359)</a></th><td class="num"><code>2d14cae8</code></td><td class="num"><time datetime="2026-12-25T17:07:35Z">17:07</time></td><td class="num">12 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="12.94%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 2d14cae8"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full loading error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose e43ec821"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">chore(deps): update actions/create-github-app-token action to v3.5.0 (#358)</a></th><td class="num"><code>e43ec821</code></td><td class="num"><time datetime="2026-12-25T16:58:40Z">16:58</time></td><td class="num">9 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="9.76%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about e43ec821"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="true" data-menu="run-more" data-when="full loading error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose d146086f" checked></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">feat(monados): fail the disks-server benchmark past its accepted losses (#353)</a></th><td class="num"><code>d146086f</code></td><td class="num"><time datetime="2026-12-25T16:49:58Z">16:49</time></td><td class="num">9 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="9.54%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about d146086f"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose f35276bb"></label></td><td><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">Green</span></span></td><th scope="row"><a href="#">test(armorer): read the claims of random results (#356)</a></th><td class="num"><code>f35276bb</code></td><td class="num"><time datetime="2026-12-25T16:30:40Z">16:30</time></td><td class="num">60 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="65.46%" height="30%"/></svg></td><td>Every job</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about f35276bb"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose ffceb0c7"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">test(armorer): try the schema and the reader on random results (#352)</a></th><td class="num"><code>ffceb0c7</code></td><td class="num"><time datetime="2026-12-25T16:19:37Z">16:19</time></td><td class="num">11 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="12.17%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about ffceb0c7"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose c11891ee"></label></td><td><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">Green</span></span></td><th scope="row"><a href="#">feat(monados): keep the halves of a server&#x27;s disks apart at the start (#351)</a></th><td class="num"><code>c11891ee</code></td><td class="num"><time datetime="2026-12-25T16:04:44Z">16:04</time></td><td class="num">43 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="47.15%" height="30%"/></svg></td><td>Every job</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about c11891ee"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 0bd82f3e"></label></td><td><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">Green</span></span></td><th scope="row"><a href="#">test(repo): break each script whose fault shows nowhere (#350)</a></th><td class="num"><code>0bd82f3e</code></td><td class="num"><time datetime="2026-12-25T14:47:58Z">14:47</time></td><td class="num">70 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="76.97%" height="30%"/></svg></td><td>Every job</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 0bd82f3e"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 727faead"></label></td><td><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">Green</span></span></td><th scope="row"><a href="#">test(monados): wait for the resumed balance of a grown disk set (#348)</a></th><td class="num"><code>727faead</code></td><td class="num"><time datetime="2026-12-25T13:58:22Z">13:58</time></td><td class="num">78 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="85.53%" height="30%"/></svg></td><td>Every job</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 727faead"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 351ce23e"></label></td><td><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">Green</span></span></td><th scope="row"><a href="#">feat(monados): name a disk by its model and serial (#346)</a></th><td class="num"><code>351ce23e</code></td><td class="num"><time datetime="2026-12-25T13:20:14Z">13:20</time></td><td class="num">74 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="81.14%" height="30%"/></svg></td><td>Every job</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 351ce23e"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 93afa503"></label></td><td><span class="state" data-state="error"><span class="icon" data-icon="error" aria-hidden="true"></span><span class="word">Red</span></span></td><th scope="row"><a href="#">ci(repo): pin the toml schemas, and hold the copied scripts equal (#344)</a></th><td class="num"><code>93afa503</code></td><td class="num"><time datetime="2026-12-25T12:59:20Z">12:59</time></td><td class="num">52 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar fault" x="0" y="35%" width="57.46%" height="30%"/></svg></td><td>VM (slices) (disks-grown) failed</td><td><div class="acts"><button class="btn quiet" type="button" commandfor="retry" command="show-modal" aria-label="Retry 93afa503"><span class="icon" data-icon="retry" aria-hidden="true"></span><span class="word">Retry</span></button><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 93afa503"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 503ee298"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">feat(monados): bring a disk that returns in line with the last version (#337)</a></th><td class="num"><code>503ee298</code></td><td class="num"><time datetime="2026-12-25T12:48:02Z">12:48</time></td><td class="num">11 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="12.39%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 503ee298"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 95b46eb1"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">feat(armorer): judge what a trend claims (#343)</a></th><td class="num"><code>95b46eb1</code></td><td class="num"><time datetime="2026-12-25T12:27:04Z">12:27</time></td><td class="num">21 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="23.03%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 95b46eb1"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 5163b24f"></label></td><td><span class="state" data-state="success"><span class="icon" data-icon="success" aria-hidden="true"></span><span class="word">Green</span></span></td><th scope="row"><a href="#">feat(armorer): judge the difference of a result (#342)</a></th><td class="num"><code>5163b24f</code></td><td class="num"><time datetime="2026-12-25T12:07:28Z">12:07</time></td><td class="num">63 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="69.08%" height="30%"/></svg></td><td>Every job</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 5163b24f"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 2f9bf485"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">feat(monados): let only judged fields of a hardware report pass (#341)</a></th><td class="num"><code>2f9bf485</code></td><td class="num"><time datetime="2026-12-25T11:57:50Z">11:57</time></td><td class="num">10 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="10.64%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 2f9bf485"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 36aa8b16"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">test(repo): shuffle the go tests, and shut out personal git settings (#340)</a></th><td class="num"><code>36aa8b16</code></td><td class="num"><time datetime="2026-12-25T11:50:10Z">11:50</time></td><td class="num">8 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="8.44%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 36aa8b16"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose 8c051e05"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">fix(monados): fit the disks-server benchmark in its 70 minutes (#338)</a></th><td class="num"><code>8c051e05</code></td><td class="num"><time datetime="2026-12-25T11:40:21Z">11:40</time></td><td class="num">10 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="10.75%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about 8c051e05"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr aria-selected="false" data-menu="run-more" data-when="full error"><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose af641636"></label></td><td><span class="state" data-state="info"><span class="icon" data-icon="info" aria-hidden="true"></span><span class="word">Cancelled</span></span></td><th scope="row"><a href="#">ci(monados): warn when a benchmark with no entry fails, with its log (#339)</a></th><td class="num"><code>af641636</code></td><td class="num"><time datetime="2026-12-25T11:26:24Z">11:26</time></td><td class="num">14 min</td><td><svg class="span" aria-hidden="true" focusable="false"><rect class="bar" x="0" y="35%" width="15.35%" height="30%"/></svg></td><td>A newer merge took its place</td><td><div class="acts"><button class="btn quiet" type="button" popovertarget="run-more" aria-haspopup="menu" aria-label="More about af641636"><span class="word">More</span><span class="icon" data-icon="expand" aria-hidden="true"></span></button></div></td></tr>
+<tr data-when="loading" hidden><td></td><td colspan="8" aria-busy="true"><p class="dim">Reading the other runs…</p></td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Pages of runs"><button class="btn" type="button" disabled><span class="icon" data-icon="previous" aria-hidden="true"></span><span class="word">Newer</span></button><p class="t-data">1 to 20 of 87</p><button class="btn" type="button"><span class="word">Older</span><span class="icon" data-icon="next" aria-hidden="true"></span></button></nav>
+</div>
+<div class="part-body empty" data-when="empty" hidden>
+<p class="t-strong">No run has “raid6” in its title or its commit.</p>
+<p>You also ask for monadOS alone, in the last 24 hours.</p>
+<p class="acts"><button class="btn first" type="button"><span class="word">Clear the filters</span></button><button class="btn" type="button"><span class="word">Look in 30 days</span></button></p>
+</div>
+</section>
+</main>
+<footer class="foot"><p class="help">Read from the forge every 5 minutes.</p><a class="link-alone" href="#">How the pipeline works</a></footer>
+</div>
+<div class="menu" id="workflow" popover role="listbox" aria-labelledby="workflow-label" data-layer="1">
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">CI</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">Labels</span></button>
+<button class="item" type="button" role="option" aria-selected="true"><span class="word">monadOS</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">monadOS Benchmarks</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">monadOS Release</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">monadOS Release Token</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">Renovate</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">Settings</span></button>
+</div>
+<div class="popover" id="outcome" popover role="dialog" aria-labelledby="outcome-label" data-layer="1">
+<fieldset class="opts"><legend class="unseen">Outcome</legend>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">Green, 26</span></label>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">Red, 3</span></label>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">Cancelled, 56</span></label>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">Running or waiting, 2</span></label>
+<label class="opt"><input class="tick" type="checkbox" disabled><span class="word">Skipped, 0</span></label>
+</fieldset>
+<p class="acts"><button class="btn first" type="button" popovertarget="outcome" popovertargetaction="hide"><span class="word">Show 87 runs</span></button><button class="btn quiet" type="button"><span class="word">All</span></button></p>
+</div>
+<div class="menu" id="run-more" popover role="menu" aria-label="More about this run" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Open the log</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Copy the link</span><kbd>Ctrl L</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Compare with the last green run</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Retry every job</span></button>
+<button class="item" type="button" role="menuitem" aria-disabled="true"><span class="word">Retry only what failed</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Delete the logs</span></button>
+</div>
+<div class="menu" id="red-more" popover role="menu" aria-label="More about the red runs" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Show only the red runs</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Open the issue of the last red</span></button>
+</div>
+<div class="tip" id="retry-why" popover="manual" role="tooltip" data-layer="1">Only a red run can be retried: none of these 3 is red.</div>
+<div class="veil" data-for="retry" hidden></div>
+<dialog class="dialog" id="retry" aria-labelledby="retry-title" data-layer="1" data-subject="runs">
+<div class="dialog-head"><h2 class="t-heading" id="retry-title">Retry the run of <code>93afa503</code>?</h2><button class="btn quiet icon-only" type="button" commandfor="retry" command="close"><span class="icon" data-icon="close" aria-hidden="true"></span><span class="word">Close</span></button></div>
+<div class="dialog-body">
+<p>The job <code>VM (slices) (disks-grown)</code> stopped after 277 seconds, on this line:</p>
+<pre tabindex="0"><code>RequestedAssertionFailed: command `dmesg | grep 'balance: resume'` failed (exit code 1)
+disks-grown: failed in 277 s</code></pre>
+<fieldset class="opts"><legend class="t-label">What to retry</legend>
+<label class="opt"><input class="ring" type="radio" name="what" checked><span class="word">Only what failed: 2 jobs, about 6 minutes</span></label>
+<label class="opt"><input class="ring" type="radio" name="what"><span class="word">Every job: 30 jobs, about 57 minutes</span></label>
+</fieldset>
+</div>
+<div class="dialog-foot acts"><button class="btn first" type="button" commandfor="retry" command="close"><span class="word">Retry</span></button><button class="btn" type="button" commandfor="retry" command="close"><span class="word">Cancel</span></button></div>
+</dialog>
+<div class="veil" data-for="delete-logs" hidden></div>
+<dialog class="dialog" id="delete-logs" aria-labelledby="delete-title" data-layer="1" data-subject="runs">
+<div class="dialog-head"><h2 class="t-heading" id="delete-title">Delete the logs of the runs you chose?</h2></div>
+<div class="dialog-body"><p>The outcome and the times stay. The lines of the logs cannot be brought back.</p></div>
+<div class="dialog-foot acts"><button class="btn danger first" type="button" commandfor="delete-logs" command="close"><span class="word">Delete the logs</span></button><button class="btn" type="button" commandfor="delete-logs" command="close"><span class="word">Keep them</span></button></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,98 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@layer fixed.reset {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  :is(h1, h2, h3, h4, sup) {
+    font: inherit;
+  }
+  sup {
+    line-height: 0;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  :is(ul, ol, menu) {
+    list-style: none;
+  }
+  table {
+    border-collapse: collapse;
+    border-spacing: 0;
+    text-align: start;
+  }
+  :is(th, td, caption) {
+    text-align: start;
+    vertical-align: baseline;
+  }
+  .num {
+    text-align: end;
+  }
+  fieldset {
+    min-width: 0;
+  }
+  .answers {
+    display: contents;
+  }
+  :is(button, input, select, textarea) {
+    appearance: none;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  :is(button, summary, select, label, [role="switch"]):not(:disabled) {
+    cursor: pointer;
+  }
+  :is(button, input, select, textarea):disabled {
+    opacity: 1;
+  }
+  textarea {
+    resize: vertical;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  svg {
+    display: block;
+  }
+  :is(dialog, [popover]) {
+    max-width: none;
+    max-height: none;
+    color: inherit;
+    background: none;
+  }
+  dialog::backdrop,
+  [popover]::backdrop {
+    background: none;
+  }
+  .seg-item {
+    position: relative;
+  }
+  .seg-item > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .unseen,
+  [data-icons] .icon-only > .word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

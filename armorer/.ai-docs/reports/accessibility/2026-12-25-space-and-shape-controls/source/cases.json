@@ -1,0 +1,410 @@
+{
+  "pages": [
+    {
+      "measure": [
+        "states"
+      ],
+      "name": "controls",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/controls.html",
+      "prints": [
+        "normal@1",
+        "normal@1.5",
+        "normal@2",
+        "forced@1",
+        "text200@1",
+        "reduced@1"
+      ],
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "covers": [
+            "#more"
+          ],
+          "name": "menu",
+          "open": [
+            "[popovertarget=more]"
+          ]
+        },
+        {
+          "covers": [
+            "#legend"
+          ],
+          "name": "popover",
+          "open": [
+            "[popovertarget=legend]"
+          ]
+        },
+        {
+          "covers": [
+            "#tip"
+          ],
+          "hover": "[data-tip=tip]",
+          "name": "tip"
+        },
+        {
+          "covers": [
+            "#confirm"
+          ],
+          "name": "dialog",
+          "open": [
+            "[commandfor=confirm]"
+          ]
+        }
+      ],
+      "measure": [
+        "layers"
+      ],
+      "name": "controls-covers",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/controls.html",
+      "prints": [
+        "normal@1",
+        "forced@1"
+      ],
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        }
+      ]
+    },
+    {
+      "measure": [
+        "states"
+      ],
+      "name": "items",
+      "openFirst": [
+        "#more"
+      ],
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/controls.html",
+      "prints": [
+        "normal@1",
+        "normal@1.5",
+        "normal@2",
+        "forced@1"
+      ],
+      "ready": "[data-ready]",
+      "scope": "#more",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "covers": [
+            "#review",
+            "#review-more"
+          ],
+          "name": "menu-on-dialog",
+          "reopen": "open=review,review-more"
+        }
+      ],
+      "measure": [
+        "views",
+        "layers"
+      ],
+      "name": "settings",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/settings.html",
+      "prints": [
+        "normal@1",
+        "forced@1",
+        "text200@1"
+      ],
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        },
+        {
+          "height": 844,
+          "width": 390
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "covers": [
+            "#run-more"
+          ],
+          "name": "menu",
+          "reopen": "open=run-more"
+        },
+        {
+          "covers": [
+            "#delete-logs"
+          ],
+          "name": "dialog",
+          "reopen": "open=delete-logs"
+        }
+      ],
+      "measure": [
+        "views",
+        "layers"
+      ],
+      "name": "dashboard",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/dashboard.html",
+      "prints": [
+        "normal@1",
+        "forced@1",
+        "text200@1"
+      ],
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        },
+        {
+          "height": 844,
+          "width": 390
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "covers": [
+            "#find-disk",
+            "#find-kind"
+          ],
+          "name": "list-on-dialog",
+          "reopen": "open=find-disk,find-kind"
+        },
+        {
+          "covers": [
+            "#find-disk",
+            "#found-more"
+          ],
+          "name": "menu-on-dialog",
+          "reopen": "open=find-disk,found-more"
+        },
+        {
+          "covers": [
+            "#disk-more",
+            "#disk-set"
+          ],
+          "name": "submenu",
+          "reopen": "open=disk-more,disk-set"
+        }
+      ],
+      "measure": [
+        "views",
+        "layers"
+      ],
+      "name": "form",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/form.html",
+      "prints": [
+        "normal@1",
+        "forced@1",
+        "text200@1"
+      ],
+      "query": "view=full",
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        },
+        {
+          "height": 844,
+          "width": 390
+        }
+      ]
+    },
+    {
+      "measure": [
+        "states"
+      ],
+      "name": "form-errors",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/form.html",
+      "prints": [
+        "normal@1",
+        "forced@1"
+      ],
+      "query": "view=errors",
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "covers": [
+            "#ramp",
+            "#compare",
+            "#compare-more"
+          ],
+          "name": "windows",
+          "reopen": "open=ramp,compare,compare-more"
+        },
+        {
+          "covers": [
+            "#light-step"
+          ],
+          "name": "list",
+          "reopen": "open=light-step"
+        }
+      ],
+      "measure": [
+        "views",
+        "layers"
+      ],
+      "name": "desktop",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/desktop.html",
+      "prints": [
+        "normal@1",
+        "forced@1",
+        "text200@1"
+      ],
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        }
+      ]
+    },
+    {
+      "measure": [
+        "states"
+      ],
+      "name": "rows",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/desktop.html",
+      "prints": [
+        "normal@1",
+        "forced@1"
+      ],
+      "ready": "[data-ready]",
+      "scope": ".tree, .list",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "covers": [
+            "#against"
+          ],
+          "name": "list",
+          "reopen": "open=against"
+        }
+      ],
+      "measure": [
+        "views",
+        "layers"
+      ],
+      "name": "benchmark",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/benchmark.html",
+      "prints": [
+        "normal@1",
+        "text200@1"
+      ],
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        },
+        {
+          "height": 844,
+          "width": 390
+        }
+      ]
+    },
+    {
+      "measure": [
+        "views"
+      ],
+      "name": "form-sending",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/form.html",
+      "prints": [
+        "normal@1"
+      ],
+      "query": "view=sending",
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        }
+      ]
+    },
+    {
+      "measure": [
+        "views"
+      ],
+      "name": "landing",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/landing.html",
+      "prints": [
+        "normal@1",
+        "text200@1"
+      ],
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        },
+        {
+          "height": 844,
+          "width": 390
+        }
+      ]
+    },
+    {
+      "measure": [
+        "views"
+      ],
+      "name": "article",
+      "path": "ux/2026-12-25-space-and-shape-cases/source/cases/article.html",
+      "prints": [
+        "normal@1",
+        "text200@1"
+      ],
+      "ready": "[data-ready]",
+      "views": [
+        {
+          "height": 900,
+          "width": 1440
+        },
+        {
+          "height": 844,
+          "width": 390
+        }
+      ]
+    }
+  ],
+  "solutions": {
+    "a": "all=a",
+    "b": "all=b",
+    "c": "all=c",
+    "c-edges-a": "all=c&edges=a",
+    "c-edges-a-roles-a": "all=c&edges=a&roles=a",
+    "c-edges-b": "all=c&edges=b",
+    "c-roles-a": "all=c&roles=a",
+    "c-roles-b": "all=c&roles=b",
+    "d": "all=c&elevation=d"
+  }
+}
