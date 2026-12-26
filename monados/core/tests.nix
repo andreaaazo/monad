@@ -13,17 +13,15 @@
   ...
 }:
 let
-  twoDisks = machine {
-    host = workstation {
-      disks.bulk = {
-        device = "/dev/disk/by-id/ata-example";
-        holds = [ "data" ];
-        type = "hdd";
-      };
+  twoDisks = workstation {
+    disks.bulk = {
+      device = "/dev/disk/by-id/ata-example";
+      holds = [ "data" ];
+      type = "hdd";
     };
   };
 
-  script = twoDisks.config.system.build.vm.text;
+  script = (machine { host = twoDisks; }).config.system.build.vm.text;
 
   imageOf =
     host:
@@ -36,38 +34,43 @@ let
       modules = [ { disko.devices = lib.mkForce disko.devices; } ];
     }).config;
 
-  server = machine {
-    host = serverHost {
-      disks = (serverHost { }).role.server.disks // {
-        disks =
-          map
-            (name: {
-              device = "/dev/disk/by-id/${name}";
-              set = "fast";
-              type = "nvme";
-            })
-            [
-              "nvme-c"
-              "nvme-a"
-              "nvme-b"
-            ];
-      };
+  server = serverHost {
+    disks = (serverHost { }).role.server.disks // {
+      disks =
+        map
+          (name: {
+            device = "/dev/disk/by-id/${name}";
+            set = "fast";
+            type = "nvme";
+          })
+          [
+            "nvme-c"
+            "nvme-a"
+            "nvme-b"
+          ];
     };
   };
 
-  hosts =
+  onHosts =
+    see:
     map
-      (host: {
-        image = imageOf host;
-        real = host.config;
-      })
+      (
+        host:
+        let
+          built = machine { inherit host; };
+        in
+        see {
+          image = imageOf built;
+          real = built.config;
+        }
+      )
       [
         twoDisks
         server
-        (machine { host = cloudHost { }; })
+        (cloudHost { })
       ];
 
-  quick = machine {
+  quick = {
     host = serverHost { };
     person = keyed;
     settings.disko.devices.mdadm.system.content =
@@ -181,16 +184,20 @@ in
   };
 
   testBuildsNoMachineWithTheQuickKeysOfTheTests = {
-    expr = quick.config.system.build.toplevel.drvPath;
+    expr = (machine quick).config.system.build.toplevel.drvPath;
     expectedError.msg = "its key is quick to guess";
   };
 
   testLeavesAQuickKeyOnlyTheScriptsThatFormatNothing = {
-    expr = lib.attrNames (
-      lib.filterAttrs (_: script: (builtins.tryEval script.drvPath).success) (
-        quick.config.disko.devices._scripts { inherit (quick) pkgs; }
-      )
-    );
+    expr =
+      let
+        inherit (machine quick) config pkgs;
+      in
+      lib.attrNames (
+        lib.filterAttrs (_: script: (builtins.tryEval script.drvPath).success) (
+          config.disko.devices._scripts { inherit pkgs; }
+        )
+      );
     expected = [
       "destroy"
       "destroyNoDeps"
@@ -206,7 +213,7 @@ in
   };
 
   testReadsTheDisksWithoutTheScriptThatFormatsThem = {
-    expr = lib.attrNames quick.config.disko.devices.mdadm;
+    expr = lib.attrNames (machine quick).config.disko.devices.mdadm;
     expected = [ "system" ];
   };
 
@@ -374,7 +381,7 @@ in
   };
 
   testNamesInTheVmEveryDiskItsFormatReads = {
-    expr = map (
+    expr = onHosts (
       { image, ... }:
       let
         read = namesRead image;
@@ -383,7 +390,7 @@ in
         reads = read != [ ];
         withoutRule = lib.subtractLists (namesGiven image) (map ofItsRule read);
       }
-    ) hosts;
+    );
     expected = [
       {
         reads = true;
@@ -401,11 +408,13 @@ in
   };
 
   testNamesTheDisksOfTheVmByTheSerialOfItsDrives = {
-    expr = map ({ image, real }: {
-      added = lib.subtractLists (rulesOf real) (rulesOf image);
-      drives = lib.mapAttrs (_: disk: disk.device) image.disko.devices.disk;
-      lost = lib.subtractLists (rulesOf image) (rulesOf real);
-    }) hosts;
+    expr = onHosts (
+      { image, real }: {
+        added = lib.subtractLists (rulesOf real) (rulesOf image);
+        drives = lib.mapAttrs (_: disk: disk.device) image.disko.devices.disk;
+        lost = lib.subtractLists (rulesOf image) (rulesOf real);
+      }
+    );
     expected = [
       {
         added =

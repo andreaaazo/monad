@@ -157,7 +157,7 @@ in
   memory = import ../modules/memory/tests.nix arguments;
   network = import ../modules/network/tests.nix arguments;
   nix = import ../modules/nix/tests.nix arguments;
-  nodes = import ./nodes.nix arguments;
+  nodes = import ./nodes-test.nix arguments;
   persistence = import ../modules/persistence/tests.nix arguments;
   pieces = import ./pieces.nix arguments;
   person = import ../contracts/person/tests.nix arguments;
