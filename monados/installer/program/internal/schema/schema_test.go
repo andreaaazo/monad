@@ -52,6 +52,7 @@ func TestFieldReadsEveryKindThatTheISOWrites(t *testing.T) {
 			Kind:        Variant,
 			NotYet:      []string{"server"},
 		},
+		"worked": {Description: "The worked.", Kind: Worked},
 	}
 	if read.Kind != Group || len(read.Fields) != len(want) {
 		t.Errorf("read a %s of %d fields, want %d", read.Kind, len(read.Fields), len(want))

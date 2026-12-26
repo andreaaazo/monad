@@ -13,6 +13,11 @@ let
 
   asked = import ./schema.nix { inherit lib; };
 
+  withServer = import ./schema.nix {
+    inherit lib;
+    notYet = [ "cloud" ];
+  };
+
   plan = import ./internal/installation/nix/plan.nix;
 
   host = (asked options.monad.host.type).fields;
@@ -39,11 +44,11 @@ let
 
   read = lib.importJSON ./internal/schema/testdata/questions.json;
 
-  tables =
-    path: field:
-    lib.optional (field.kind == "table") (lib.concatStringsSep "." path)
+  find =
+    kind: path: field:
+    lib.optional (field.kind == kind) (lib.concatStringsSep "." path)
     ++ lib.concatLists (
-      lib.mapAttrsToList (name: tables (path ++ [ name ])) (field.fields or { })
+      lib.mapAttrsToList (name: find kind (path ++ [ name ])) (field.fields or { })
     );
 in
 {
@@ -106,8 +111,8 @@ in
 
   testLeavesTheKeyboardsAndTheKeysUnasked = {
     expr = {
-      host = tables [ ] (asked options.monad.host.type);
-      person = tables [ ] person;
+      host = find "table" [ ] (withServer options.monad.host.type);
+      person = find "table" [ ] person;
     };
     expected = {
       host = [ ];
@@ -116,6 +121,15 @@ in
         "sshKeys"
       ];
     };
+  };
+
+  testLeavesToTheProgramOnlyTheDisksOfAServer = {
+    expr = find "worked" [ ] (withServer options.monad.host.type);
+    expected = [
+      "role.server.disks.disks"
+      "role.server.disks.partnerSize"
+      "role.server.disks.systemSize"
+    ];
   };
 
   testLetsThePersonLeaveOutTheSecondDisk = {
@@ -185,6 +199,7 @@ in
                 one = lib.mkOption { type = lib.types.submodule { }; };
                 server = lib.mkOption { type = lib.types.int; };
               };
+              worked = lib.types.ints.positive;
             };
       }
     );
@@ -193,7 +208,7 @@ in
 
   testWritesNoKindThatTheTestOfTheProgramDoesNotRead = {
     expr = lib.subtractLists (kinds read) (
-      kinds (asked options.monad.host.type) ++ kinds person
+      kinds (withServer options.monad.host.type) ++ kinds person
     );
     expected = [ ];
   };

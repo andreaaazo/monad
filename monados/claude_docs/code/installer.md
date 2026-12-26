@@ -123,7 +123,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 What it does, in order (`internal/installation/installation.go`):
 
 1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. It
-   refuses a `host.nix` with `placeholder` (ADR 0079) or a role of `notYet`, or unreadable.
+   refuses a `host.nix` unreadable, with `placeholder` or a person who has it (ADR 0079), or a role
+   of `notYet`.
    `install` then drops the host's `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`,
    names each field dropped, and shows the changes.

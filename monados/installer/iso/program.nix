@@ -10,11 +10,10 @@
   reference,
   repository,
   revision,
+  schema,
   ...
 }:
 let
-  schema = import ../program/schema.nix { inherit lib; };
-
   inherit (reference.config) disko fileSystems monad;
 
   inherit (disko.devices.disk.main.content.partitions) system;
@@ -26,6 +25,10 @@ let
   };
 in
 {
+  _module.args.schema = lib.mkDefault (
+    import ../program/schema.nix { inherit lib; }
+  );
+
   environment = {
     etc."installer.json".text = builtins.toJSON {
       inherit (config.console) keyMap;

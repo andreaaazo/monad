@@ -183,7 +183,7 @@ func TestCompleteAsksEveryKindThatTheISOWrites(t *testing.T) {
 		"switch":       true,
 		"text":         "abc",
 		"variant":      "one",
-	}}).Complete(t.Context(), asked, nil)
+	}}).Complete(t.Context(), asked, map[string]any{"worked": 512})
 	want := map[string]any{
 		"choice":   "two",
 		"group":    map[string]any{"inside": "in"},
@@ -194,6 +194,7 @@ func TestCompleteAsksEveryKindThatTheISOWrites(t *testing.T) {
 		"table":    make(map[string]any),
 		"text":     "abc",
 		"variant":  map[string]any{"one": make(map[string]any)},
+		"worked":   512,
 	}
 	if askErr != nil || !reflect.DeepEqual(answered, want) {
 		t.Errorf("Complete = %v, %v, want %v", answered, askErr, want)
@@ -463,7 +464,7 @@ func TestCompleteAsksForThePersonOfTheHost(t *testing.T) {
 			t.Parallel()
 
 			human := &person{answers: map[string]any{"user": trial.answers}}
-			asking := New(human, &machine.Facts{}, "27.05", nil, Others{People: trial.people})
+			asking := New(human, &machine.Facts{}, "27.05", nil, known(trial.people...))
 			complete, askErr := asking.Complete(t.Context(), user(), trial.current)
 			if askErr != nil || complete["user"] != trial.user {
 				t.Errorf("Complete() = %v, %v, want %q", complete, askErr, trial.user)
@@ -487,7 +488,7 @@ func TestCompleteRefusesANewPersonWhoCannotBe(t *testing.T) {
 			&machine.Facts{},
 			"27.05",
 			nil,
-			Others{People: []string{"alice", "bob"}},
+			known("alice", "bob"),
 		)
 
 		_, askErr := asking.Complete(t.Context(), user(), nil)
@@ -598,7 +599,7 @@ func TestCompleteStopsWhenNothingIsChosen(t *testing.T) {
 	t.Parallel()
 
 	human := &person{}
-	asking := New(human, &machine.Facts{}, "27.05", nil, Others{People: []string{"alice"}})
+	asking := New(human, &machine.Facts{}, "27.05", nil, known("alice"))
 
 	_, askErr := asking.Complete(t.Context(), user(), nil)
 	if !errors.Is(askErr, errAsked) || len(human.asked) != 1 {
@@ -660,7 +661,7 @@ func TestCompleteTakesTheNameOfAPersonAsAnotherText(t *testing.T) {
 		"author": {Kind: schema.Text},
 	}}
 	human := &person{answers: map[string]any{"author": []string{"alice"}}}
-	asking := New(human, &machine.Facts{}, "27.05", nil, Others{People: []string{"alice"}})
+	asking := New(human, &machine.Facts{}, "27.05", nil, known("alice"))
 
 	complete, askErr := asking.Complete(t.Context(), author, nil)
 	if askErr != nil || complete["author"] != "alice" {
@@ -669,12 +670,26 @@ func TestCompleteTakesTheNameOfAPersonAsAnotherText(t *testing.T) {
 }
 
 func aliceWith(hosts []Host) Others {
-	return Others{Hosts: func(_ context.Context, user string) ([]Host, error) {
+	others := known()
+	others.Hosts = func(_ context.Context, user string) ([]Host, error) {
 		if user != "alice" {
 			return nil, errHosts
 		}
 
 		return hosts, nil
+	}
+
+	return others
+}
+
+func known(names ...string) Others {
+	return Others{People: names, Real: func(context.Context) ([]Person, error) {
+		people := make([]Person, 0, len(names))
+		for _, name := range names {
+			people = append(people, Person{Name: name})
+		}
+
+		return people, nil
 	}}
 }
 

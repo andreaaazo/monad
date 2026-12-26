@@ -23,6 +23,7 @@ var (
 	errPattern = errors.New("it must match")
 	errTaken   = errors.New("there is already a person with this name")
 	errUnknown = errors.New("there is nothing with this name")
+	errWorked  = errors.New("the installer works it out, with all that is beside it")
 )
 
 // Questioner asks the person.
@@ -44,10 +45,18 @@ type Interview struct {
 	others  Others
 }
 
-// Others is who and what the copy of the repository already holds.
+// Others is who and what the copy of the repository already holds: the names that are taken,
+// and who of them is a real person, to be offered.
 type Others struct {
 	Hosts  func(ctx context.Context, user string) ([]Host, error)
+	Real   func(ctx context.Context) ([]Person, error)
 	People []string
+}
+
+// Person is a person of the repository, with the SSH keys that let them in.
+type Person struct {
+	Keys map[string]string
+	Name string
 }
 
 // Host is a host of a person, and the repository it updates from.
@@ -123,12 +132,7 @@ func (interview *Interview) answer(ctx context.Context, asked *question) (any, e
 func (interview *Interview) ask(ctx context.Context, asked *question) (any, error) {
 	switch asked.field.Kind {
 	case schema.Choice:
-		chosen, askErr := interview.person.Choose(ctx, asked.String(), asked.field.Values)
-		if askErr != nil {
-			return nil, askErr
-		}
-
-		return asked.field.Values[chosen], nil
+		return interview.one(ctx, asked)
 	case schema.Group:
 		return interview.optional(ctx, asked)
 	case schema.List:
@@ -141,6 +145,8 @@ func (interview *Interview) ask(ctx context.Context, asked *question) (any, erro
 		return interview.text(ctx, asked)
 	case schema.Variant:
 		return interview.variant(ctx, asked)
+	case schema.Worked:
+		return nil, errWorked
 	default:
 		return nil, errUnknown
 	}
@@ -197,6 +203,12 @@ func (interview *Interview) group(
 	}
 
 	return answers, nil
+}
+
+func (interview *Interview) one(ctx context.Context, asked *question) (any, error) {
+	chosen, askErr := interview.person.Choose(ctx, asked.String(), asked.field.Values)
+
+	return asked.field.Values[chosen], askErr
 }
 
 func (interview *Interview) optional(ctx context.Context, asked *question) (any, error) {

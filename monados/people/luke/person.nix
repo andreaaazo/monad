@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  placeholder = true;
   git = {
     author = "Luke Skywalker";
     email = "luke@example.org";

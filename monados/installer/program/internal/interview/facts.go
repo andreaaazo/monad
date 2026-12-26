@@ -228,13 +228,24 @@ func (interview *Interview) settle(
 }
 
 func (interview *Interview) user(ctx context.Context, asked *question) (any, error) {
-	if asked.known {
+	if asked.known && asked.path != serverUser {
 		return asked.current, nil
 	}
 
-	return interview.offer(
-		ctx, asked, someoneNew, interview.others.People, interview.others.People,
-	)
+	people, readErr := interview.others.Real(ctx)
+	if readErr != nil {
+		return nil, readErr
+	}
+	if asked.path == serverUser {
+		return interview.entrant(ctx, asked, people)
+	}
+
+	names := make([]string, 0, len(people))
+	for _, person := range people {
+		names = append(names, person.Name)
+	}
+
+	return interview.offer(ctx, asked, someoneNew, names, names)
 }
 
 func describe(disk *machine.Disk) string {

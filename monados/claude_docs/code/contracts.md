@@ -41,7 +41,7 @@ which depends on `lib` only.
   machine has one, a server too (the user decided). Its type, `UTC` or `Area/City`,
   refuses a name that cannot be a zone (`Zurich`, a test); a well-formed one that does not
   exist is caught when the toplevel is built (`claude_docs/code/core.md`).
-- `placeholder` marks invented data: the installer refuses it (ADR 0079).
+- `placeholder` marks invented data, of a person too: the installer refuses it (ADR 0079).
 - `role` is an `attrTag` with no variant: each file of `roles/` adds its own
   (`claude_docs/code/roles.md`).
 - `recipient` (ADR 0028): `null` in `tests/default.nix` and `installer/iso/reference.nix`;
@@ -80,7 +80,7 @@ which depends on `lib` only.
   the RAM; the toplevel of vader is the same (trial).
 - The filter is a workaround (principle 8): the pinned nixos-facter has no option for it.
   Rejected: a filter in jq, since the contract would need the rule twice. It goes
-  when nixos-facter gets such an option, by the note at the top of `../README.md`.
+  when nixos-facter gets one, by the note at the top of `../README.md`.
 
 ## Open points
 

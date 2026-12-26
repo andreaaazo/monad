@@ -7,9 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Installer
 
 Installs any workstation of monados, new or not, without a network. It refuses, before it
-touches a disk, a server, which it cannot install yet, and a host whose `host.nix` says
-`placeholder`: its data are invented. These steps are for the ISO of
-the same version: read them on the branch
+touches a disk, a server, which it cannot install yet, and a host whose `host.nix`, or the
+`person.nix` of its person, says `placeholder`: its data are invented. These steps are for the
+ISO of the same version: read them on the branch
 [`stable`](https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md), or on
 the tag of a release. A [release](https://github.com/andreaaazo/monad/releases) without
 this page holds its ISO, and its own steps in its notes.

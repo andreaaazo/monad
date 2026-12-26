@@ -13,9 +13,11 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
@@ -33,6 +35,8 @@ const (
 	publicFolder = 0o755
 	redactFile   = "monados/contracts/host/redact.nix"
 	userSetting  = "user"
+
+	workstationRole = "workstation"
 )
 
 //go:embed nix/plan.nix
@@ -72,8 +76,7 @@ func (todo *job) checkHost(ctx context.Context) error {
 		return readErr
 	}
 
-	mark, marked := host["placeholder"]
-	if invented, isBool := mark.(bool); marked && (invented || !isBool) {
+	if isInvented(host) {
 		return fmt.Errorf(
 			"%w: %s says placeholder. Write there what is true of this machine,"+
 				" then remove that line", errPlaceholder, name,
@@ -88,6 +91,25 @@ func (todo *job) checkHost(ctx context.Context) error {
 					" of a release that installs it", errNotYet, name, later,
 			)
 		}
+	}
+
+	return todo.checkPerson(ctx, name, settingsOf(host).text(userSetting))
+}
+
+func (todo *job) checkPerson(ctx context.Context, host, user string) error {
+	name := path.Join(peopleFolder, user, personFile)
+	person, _, readErr := todo.readFile(ctx, name)
+	if errors.Is(readErr, fs.ErrNotExist) {
+		return nil
+	}
+	if readErr != nil {
+		return readErr
+	}
+	if isInvented(person) {
+		return fmt.Errorf(
+			"%w: %s says placeholder, and %s names %s as its user. Write yourself there,"+
+				" or remove that line to be asked", errPlaceholder, name, host, user,
+		)
 	}
 
 	return nil
@@ -110,7 +132,12 @@ func (todo *job) complete(
 
 	asking := interview.New(
 		todo.person, todo.facts, todo.image.Release, todo.image.Folders,
-		interview.Others{Hosts: todo.hostsOf, People: people},
+		interview.Others{
+			Hosts: todo.hostsOf, People: people,
+			Real: func(ctx context.Context) ([]interview.Person, error) {
+				return todo.realPeople(ctx, people)
+			},
+		},
 	)
 	complete, askErr := asking.Complete(ctx, asked, current)
 	if askErr != nil {
@@ -140,7 +167,9 @@ func (todo *job) completeHost(ctx context.Context) error {
 	host, completeErr := todo.complete(
 		ctx, path.Join(hostsFolder, todo.host, hostFile), todo.image.Schema,
 	)
-	todo.user = settingOf(host, userSetting)
+	if settings := settingsOf(host); settings.role == workstationRole {
+		todo.user = settings.text(userSetting)
+	}
 
 	return completeErr
 }
@@ -221,8 +250,9 @@ func (todo *job) hostsOf(ctx context.Context, user string) ([]interview.Host, er
 			return nil, readErr
 		}
 
-		repository := settingOf(host, "repository")
-		if repository != "" && settingOf(host, userSetting) == user {
+		settings := settingsOf(host)
+		repository := settings.text("repository")
+		if repository != "" && settings.text(userSetting) == user {
 			hosts = append(hosts, interview.Host{Name: name, Repository: repository})
 		}
 	}
@@ -324,6 +354,25 @@ func (todo *job) writeReport(ctx context.Context) error {
 	)
 }
 
+func (todo *job) realPeople(
+	ctx context.Context, names []string,
+) ([]interview.Person, error) {
+	people := make([]interview.Person, 0, len(names))
+	for _, name := range names {
+		file, _, readErr := todo.readFile(ctx, path.Join(peopleFolder, name, personFile))
+		if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
+			return nil, readErr
+		}
+		if isInvented(file) {
+			continue
+		}
+
+		people = append(people, interview.Person{Name: name, Keys: keysOf(file)})
+	}
+
+	return people, nil
+}
+
 func (todo *job) saveReport(report []byte) error {
 	folder := path.Join(hostsFolder, todo.host)
 	if folderErr := todo.repository.MkdirAll(folder, publicFolder); folderErr != nil {
@@ -359,19 +408,45 @@ func (todo *job) saveReport(report []byte) error {
 	)
 }
 
-func settingOf(host map[string]any, setting string) string {
-	var found any = host
-	for _, name := range []string{"role", "workstation", setting} {
-		group, isGroup := found.(map[string]any)
-		if !isGroup {
-			return ""
-		}
-		found = group[name]
-	}
+type settings struct {
+	written map[string]any
+	role    string
+}
 
-	if text, isText := found.(string); isText {
+func (found settings) text(name string) string {
+	if text, isText := found.written[name].(string); isText {
 		return text
 	}
 
 	return ""
+}
+
+func isInvented(file map[string]any) bool {
+	mark, marked := file["placeholder"]
+	invented, isBool := mark.(bool)
+
+	return marked && (invented || !isBool)
+}
+
+func keysOf(person map[string]any) map[string]string {
+	keys := make(map[string]string)
+	if written, isTable := person["sshKeys"].(map[string]any); isTable {
+		for name, key := range written {
+			keys[name] = fmt.Sprint(key)
+		}
+	}
+
+	return keys
+}
+
+func settingsOf(host map[string]any) settings {
+	if roles, hasRoles := host["role"].(map[string]any); hasRoles {
+		for _, role := range slices.Sorted(maps.Keys(roles)) {
+			if written, isGroup := roles[role].(map[string]any); isGroup {
+				return settings{role: role, written: written}
+			}
+		}
+	}
+
+	return settings{}
 }

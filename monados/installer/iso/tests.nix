@@ -27,6 +27,7 @@ let
       installer = null;
       repository = null;
       revision = null;
+      schema = import ../program/schema.nix { inherit lib; };
     };
 
   written = builtins.fromJSON (

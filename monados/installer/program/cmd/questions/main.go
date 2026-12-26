@@ -25,7 +25,10 @@ import (
 	"github.com/andreaaazo/monad/monados/installer/program/internal/terminal"
 )
 
-const diskSize = 64 << 30
+const (
+	aliceKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBsYWNlaG9sZGVyOiBub2JvZHkgaGFzIHRoaXMga2V5"
+	diskSize = 64 << 30
+)
 
 func main() {
 	if len(os.Args) != 2 {
@@ -73,6 +76,7 @@ func ask(ctx context.Context, path string) error {
 func inRepository(repository string) (interview.Others, error) {
 	others := interview.Others{
 		Hosts: func(context.Context, string) ([]interview.Host, error) { return nil, nil },
+		Real:  func(context.Context) ([]interview.Person, error) { return entrants(), nil },
 	}
 	people, listErr := os.ReadDir(filepath.Join(repository, "monados", "people"))
 	if listErr != nil {
@@ -83,6 +87,10 @@ func inRepository(repository string) (interview.Others, error) {
 	}
 
 	return others, nil
+}
+
+func entrants() []interview.Person {
+	return []interview.Person{{Name: "alice", Keys: map[string]string{"laptop": aliceKey}}}
 }
 
 func disks() *machine.Facts {

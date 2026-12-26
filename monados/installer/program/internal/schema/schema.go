@@ -23,6 +23,7 @@ const (
 	Table   Kind = "table"
 	Text    Kind = "text"
 	Variant Kind = "variant"
+	Worked  Kind = "worked"
 )
 
 // Field is one field of a host file, with the fields inside it.

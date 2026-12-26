@@ -42,18 +42,19 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 - It asks for the host first, then for the person of a workstation: a run stopped between
   the two asks only the rest. Of the person of another role it asks nothing.
-- For `user` it offers "someone new", then each folder of `people/`; it refuses a new name
-  that is taken. A person who is complete is left as they are.
+- For `user` it offers "someone new", then each real person; it refuses a new name that is
+  taken, by an invented one too. A person who is complete is left as they are.
+- For a server only real people with a key, never someone new
+  (`claude_docs/code/installer/program/internal/interview.md`).
 - "someone new" is the first: the test of the ISO answers by number, in a fork too. Its person
   is `tester`: a fork may have an `alice`.
 - It says when a file is new: a mistyped `user` in `host.nix` shows.
-- After `user` it asks `repository`, offering "another one" and those of the other
-  workstations of that person, each once, with its hosts. None is taken without an answer:
-  root's code comes from there (ADR 0075).
+- After `user` it asks `repository`, offering "another one" and those of the other hosts of
+  that person, each once, with its hosts. None is taken unasked: root's code comes from
+  there (ADR 0075).
 - Only a host that lacks its `repository` reads the others. One it cannot read, or with a
   malformed one, stops it by name: left out unsaid, it could be the right one. So the two
   questions come first, with no answer to lose.
-- With real Nix only a trial saw that menu: in `task test:iso` the person is new.
 - `schema.nix` reads a pattern in the type: `user` replaces the description, where it was.
 
 ## Changing the name
@@ -74,7 +75,7 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 ## luke
 
-- The person of `r2d2`, invented. Their SSH key reads "placeholder: nobody has this key", no
+- The person of `r2d2`, invented: `placeholder` says so. Their SSH key reads "placeholder: nobody has this key", no
   point of the curve: no signature passes. A `user` with no folder or key is told what to
   write (tests).
 
@@ -82,7 +83,6 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 - A mistyped email of the right shape passes: no test knows the right one.
 - No test holds `_file`: without it an error on a person names `flake.nix`.
-- A folder whose name cannot be a login (`Rossi`) passes until a host names it; the
-  installer offers it, and fails at the check of the host.
+- A folder whose name cannot be a login (`Rossi`) passes until a host names it.
 - The copy of the repository on a machine holds every person: open, for the first machine
   that strangers can reach.

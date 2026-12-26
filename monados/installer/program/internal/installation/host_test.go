@@ -57,6 +57,46 @@ func TestNothingStartsForAHostThatCannotBeInstalled(t *testing.T) {
 	}
 }
 
+func TestNothingStartsForAHostOfSomeoneInventedOrUnreadable(t *testing.T) {
+	t.Parallel()
+
+	invented := refusal{
+		cause: errPlaceholder,
+		said:  aliceNix + " says placeholder, and " + hostNix + " names alice as its user.",
+	}
+	for person, tried := range map[string]struct {
+		role string
+		want refusal
+	}{
+		`{"placeholder": true}`:  {role: "server", want: invented},
+		`{"placeholder": "yes"}`: {role: "workstation", want: invented},
+		"broken": {
+			role: "server", want: refusal{cause: errProgram, said: aliceNix},
+		},
+	} {
+		eachAction(t, person, func(t *testing.T, act func(*Installation) error) {
+			t.Helper()
+
+			fake, human, paths := trial(t)
+			write(t, filepath.Join(paths.Working, hostNix), "the host")
+			write(t, filepath.Join(paths.Working, hostKey), "the key")
+			write(t, filepath.Join(paths.Working, aliceNix), "the person")
+			fake.answers = map[string]string{
+				readNix + "the host": `{"role": {"` + tried.role + `": {"user": "alice"}}}`,
+			}
+			if person != "broken" {
+				fake.answers[readNix+"the person"] = person
+			}
+
+			checkRefusal(t, act(workstations(fake, human, paths)), tried.want)
+			if len(fake.ran) != 2 || human.said != nil || human.offered != nil {
+				t.Errorf("it went on: it ran %q, and said %q", fake.ran, human.said)
+			}
+			keptKey(t, paths)
+		})
+	}
+}
+
 func TestNothingStartsForAHostThatCannotBeRead(t *testing.T) {
 	t.Parallel()
 
@@ -100,6 +140,15 @@ func keptKey(t *testing.T, paths Paths) {
 
 	if key := read(t, filepath.Join(paths.Working, hostKey)); key != "the key" {
 		t.Errorf("the key of the host is now %q", key)
+	}
+}
+
+func checkRefusal(t *testing.T, failure error, want refusal) {
+	t.Helper()
+
+	if !errors.Is(failure, want.cause) || !strings.Contains(failure.Error(), want.said) ||
+		!strings.Contains(failure.Error(), checkHostStep) {
+		t.Errorf("it gives %v, want %v, with %q", failure, want.cause, want.said)
 	}
 }
 

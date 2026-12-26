@@ -27,6 +27,15 @@ server the disks are one question, `role.server.disks`, whose answer is worked o
 - A disk controller with no driver is named beside the disks left out, for a workstation too:
   its disks are missing from the list, not from the machine.
 
+## Who enters a server (`entrant.go`)
+
+- Only a real person with an SSH key is offered, each key by the number that `ssh-keygen -l` gives,
+  which the owner compares on their own computer: a wrong key locks them out of a machine with no
+  screen, or lets someone else in.
+- Who is already in `host.nix` is shown with the same numbers, and nothing is asked.
+- Nobody left, no key, or one that cannot be read, stops it before the disks, with the steps: the key in
+  `person.nix`, a new ISO. The program writes no key: typed by hand, one would be wrong.
+
 ## The kind of a disk (`facts.go`)
 
 - Each chosen disk whose kind Linux cannot be sure of has its question, hard disk or SSD, with what
@@ -37,5 +46,6 @@ server the disks are one question, `role.server.disks`, whose answer is worked o
 
 ## The disks (`server.go`)
 
-- The owner chooses the disks, says the kinds in doubt, then chooses between speed and room when there are two ways (ADR 0138),
-  then reads what each disk will hold and says yes, or chooses again.
+- The owner chooses the disks, says the kinds in doubt, then chooses between speed and room when
+  there are two ways (ADR 0138), then reads what each disk will hold and says yes, or chooses
+  again.

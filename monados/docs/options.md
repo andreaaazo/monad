@@ -2179,6 +2179,30 @@ attribute set of string matching the pattern \[a-z]{2,}
 
 
 
+## monad\.people\.\<name>\.placeholder
+
+
+
+Whether this person is invented, for the hosts that are placeholders: the installer neither offers them nor installs a host that names them\. Remove it once every value is the one of a real person\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [contracts/person](../contracts/person)
+
+
+
 ## monad\.people\.\<name>\.sshKeys
 
 

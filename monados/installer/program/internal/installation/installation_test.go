@@ -23,6 +23,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
@@ -730,8 +731,11 @@ func TestPrepareAsksForThePersonOfANewHost(t *testing.T) {
 
 	fake, human, paths := trial(t)
 	people := filepath.Join(paths.Working+".iso", peopleFolder)
-	write(t, filepath.Join(people, "vader", personFile), "{ }")
+	write(t, filepath.Join(people, "vader", personFile), "the person")
+	write(t, filepath.Join(people, "luke", personFile), "invented")
 	write(t, filepath.Join(people, "nobody"), "")
+	fake.answers[readNix+"the person"] = `{}`
+	fake.answers[readNix+"invented"] = `{"placeholder": true}`
 	first := 0
 	human.picks, human.word = &first, "alice"
 	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
@@ -758,6 +762,59 @@ func TestPrepareAsksForThePersonOfANewHost(t *testing.T) {
 	}
 }
 
+func TestPrepareStopsAtSomeoneItCannotRead(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	first := 0
+	human.picks = &first
+	vader := path.Join(peopleFolder, "vader", personFile)
+	write(t, filepath.Join(paths.Working+".iso", vader), "broken")
+	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+	if !errors.Is(prepareErr, errProgram) || !strings.Contains(prepareErr.Error(), vader) {
+		t.Errorf("Prepare() = %v, want it to name %s", prepareErr, vader)
+	}
+	if want := []string{"workstation"}; !slices.Equal(human.offered, want) {
+		t.Errorf("Prepare() went on, and offered %q", human.offered)
+	}
+}
+
+func TestRealPeopleHaveTheirKeysAndNobodyInvented(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	for name, answered := range map[string]string{
+		"alice": `{"sshKeys": {"laptop": "ssh-ed25519 AAAA", "phone": "ssh-ed25519 BBBB"}}`,
+		"bob":   `{}`,
+		"luke":  `{"placeholder": true, "sshKeys": {"laptop": "ssh-ed25519 AAAA"}}`,
+	} {
+		write(t, filepath.Join(paths.Working, peopleFolder, name, personFile), "of "+name)
+		fake.answers[readNix+"of "+name] = answered
+	}
+	repository, openErr := os.OpenRoot(paths.Working)
+	if openErr != nil {
+		t.Fatal(openErr)
+	}
+	t.Cleanup(func() {
+		if closeErr := repository.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	todo := &job{Installation: installer(fake, human, paths), repository: repository}
+	people, readErr := todo.realPeople(t.Context(), []string{"alice", "bob", "luke", "new"})
+	want := []interview.Person{
+		{Name: "alice", Keys: map[string]string{
+			"laptop": "ssh-ed25519 AAAA", "phone": "ssh-ed25519 BBBB",
+		}},
+		{Name: "bob", Keys: make(map[string]string)},
+		{Name: "new", Keys: make(map[string]string)},
+	}
+	if readErr != nil || !reflect.DeepEqual(people, want) {
+		t.Errorf("realPeople() = %v, %v, want %v", people, readErr, want)
+	}
+}
+
 func TestPrepareOffersTheRepositoriesOfTheOtherHostsOfThePerson(t *testing.T) {
 	t.Parallel()
 
@@ -775,7 +832,7 @@ func TestPrepareOffersTheRepositoriesOfTheOtherHostsOfThePerson(t *testing.T) {
 	write(t, filepath.Join(paths.Working+".iso", hostsFolder, "empty", "facter.json"), "{}")
 	write(t, filepath.Join(paths.Working+".iso", aliceNix), "the person")
 	fake.answers[readNix+"the person"] = `{"git": {"author": "Alice Rossi"}, "keyboards": {}}`
-	last := 2
+	last := 3
 	human.picks = &last
 	prepareErr := tied(fake, human, paths).Prepare(t.Context(), "trial")
 	if prepareErr != nil {
@@ -783,7 +840,8 @@ func TestPrepareOffersTheRepositoriesOfTheOtherHostsOfThePerson(t *testing.T) {
 	}
 
 	want := []string{
-		"another one", "alice/monad, used by desk", "alice/older, used by lab",
+		"another one", "alice/server, used by closet", "alice/monad, used by desk",
+		"alice/older, used by lab",
 	}
 	if !slices.Equal(human.offered, want) {
 		t.Errorf("Prepare() offered %q, want %q", human.offered, want)

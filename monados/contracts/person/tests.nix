@@ -12,6 +12,10 @@
 let
   withBob = bob: evaluate { settings.monad.people = { inherit bob; }; };
 
+  shipped = lib.mapAttrs (name: _: import ../../people/${name}/person.nix) (
+    builtins.readDir ../../people
+  );
+
   others = lib.genAttrs [ "aaron" "zoe" ] (name: {
     git = {
       author = name;
@@ -39,6 +43,15 @@ let
     };
 in
 {
+  testMarksEachPersonWhoseKeyIsInvented = {
+    expr = lib.attrNames (
+      lib.filterAttrs (_: person: person.sshKeys ? placeholder) shipped
+    );
+    expected = lib.attrNames (
+      lib.filterAttrs (_: person: person.placeholder or false) shipped
+    );
+  };
+
   testRefusesAHostWhosePersonHasNoFolder = {
     expr = evaluate { host = workstation { user = "alic"; }; };
     expectedError.msg = "monad.host.role.workstation.user' is not of type .name of a folder of people/, which holds their person.nix, written as people/luke/person.nix, a string matching the pattern \\[a-z_]\\[a-z0-9_-]\\{0,30}(.|\n)*alic";
@@ -89,6 +102,16 @@ in
   testTakesAPersonWhoStatesOnlyWhatTheirMachinesRead = {
     expr = withBob { };
     expected = "derivation";
+  };
+
+  testTakesAPersonForRealUnlessTheirFileSaysPlaceholder = {
+    expr =
+      lib.mapAttrs (_: person: person.placeholder)
+        (machine { settings.monad.people.bob.placeholder = true; }).config.monad.people;
+    expected = {
+      alice = false;
+      bob = true;
+    };
   };
 
   testRefusesAFieldThatDoesNotExistForAPersonNobodyUses = {

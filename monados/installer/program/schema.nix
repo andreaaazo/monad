@@ -2,13 +2,14 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib }:
-let
-  notYet = [
+{
+  lib,
+  notYet ? [
     "cloud"
     "server"
-  ];
-
+  ],
+}:
+let
   group =
     options:
     lib.mapAttrs (_: field) (
@@ -49,6 +50,10 @@ let
       }
     else if type.name == "nullOr" then
       element // { optional = true; }
+    else if
+      type.name == "positiveInt" || type.name == "listOf" && element.kind == "group"
+    then
+      { kind = "worked"; }
     else if type.name == "listOf" then
       {
         inherit (element) values;
