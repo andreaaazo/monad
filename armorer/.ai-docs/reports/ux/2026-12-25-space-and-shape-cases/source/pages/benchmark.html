@@ -1,0 +1,106 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+{"title": "Disks of a server, benchmarks, monadOS", "context": "evidence", "views": ["full", "empty"], "hold": {"tab": ".tab[aria-selected=\"false\"]", "field": "#measure", "button": ".opening .btn", "item": "#against .item[aria-selected=\"false\"]"}}
+---
+<div class="page">
+<header class="top">
+<a class="link-alone t-strong" href="#">monadOS</a>
+<nav class="nav" aria-label="Site"><ul>
+<li><a href="#">Install</a></li>
+<li><a href="#">Options</a></li>
+<li><a href="#" aria-current="page">Benchmarks</a></li>
+<li><a href="#">Decisions</a></li>
+<li><a href="#">Source {{icon external}}</a></li>
+</ul></nav>
+<button class="btn icon-only" type="button">{{icon search}}<span class="word">Search</span></button>
+</header>
+<main>
+<div class="opening">
+<nav class="crumbs" aria-label="Where you are"><ol><li><a href="#">Benchmarks</a></li><li><a href="#">Disks</a></li><li aria-current="page">Disks of a server</li></ol></nav>
+<h1 class="t-title">What a server gains and loses on its disks, against plain NixOS with the same encryption and the same copies</h1>
+<p>Six layouts, from one NVMe to three hard disks on RAID5, each measured three times in a virtual machine. Only the difference has a meaning: a difference counts when it is at least 10% and the three runs of a layout are all better or all worse than those of the other.</p>
+<p class="acts"><button class="btn" type="button">{{icon download}}<span class="word">Download the results</span></button><button class="btn" type="button">{{icon copy}}<span class="word">Copy the command</span></button></p>
+</div>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">What holds</h2><p class="help">Two gains and one loss, on two NVMe.</p></div>
+<div class="part-body units">
+<article class="unit"><h3 class="t-heading">Space of the programs</h3><p class="claim t-claim-2">209&nbsp;MiB <span class="node" aria-hidden="true"></span></p><div class="proof"><p>with monadOS, against 400&nbsp;MiB with plain NixOS: 48% less. The same in all 3 runs.</p></div></article>
+<article class="unit"><h3 class="t-heading">CPU to write 1 GiB of fast data</h3><p class="claim t-claim-2">3.92&nbsp;s</p><div class="proof"><p>with monadOS, against 5.45&nbsp;s with plain NixOS: 28% less. Median of 3 runs.</p></div></article>
+<article class="unit"><h3 class="t-heading">Wait of a 4 KiB read on the system</h3><p class="claim t-claim-2">132&nbsp;µs</p><div class="proof"><p>with monadOS, against 68&nbsp;µs with plain NixOS: 94% more, a loss. Median of 3 runs. The system stands over dm-integrity, which checks each block.</p></div></article>
+</div>
+</section>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">Every measure of each layout</h2><p class="help">Plain NixOS is disko with the same encryption and copies, and no options.</p></div>
+<div class="part-body">
+<div class="filters" role="search" aria-label="Filter the measures">
+<div class="field" data-width="half"><label for="measure">Measure</label><div class="search">{{icon search}}<input class="in" id="measure" type="search" placeholder="4 KiB, CPU, large file"></div></div>
+<div class="field" data-width="half"><span class="label" id="against-label">Compared with</span><button class="btn" type="button" popovertarget="against" aria-haspopup="listbox" aria-labelledby="against-label against-value"><span class="word" id="against-value">Plain NixOS</span>{{icon expand}}</button></div>
+<label class="opt"><input class="tick" type="checkbox"><span class="word">Only what holds</span></label>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">Every run</span></label>
+</div>
+<div class="tabs" role="tablist" aria-label="Layout">
+{{layout_tabs Two NVMe, the system}}
+</div>
+<div data-when="full">
+{{layout_panels Two NVMe, the system}}
+</div>
+<div class="empty" data-when="empty" hidden>
+<p class="t-strong">No measure is called “latency”.</p>
+<p>The waits of the disks are under “4 KiB read, median wait”.</p>
+<p class="acts"><button class="btn" type="button">Show every measure</button></p>
+</div>
+<p class="aside help">To empty the cache of a disk costs nothing here, and time on a real one: a layout that does it more often looks better than it is, most of all in the synced writes.</p>
+</div>
+</section>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">Less work for the processor on the fast data</h2></div>
+<div class="part-body">
+<div class="text"><p>On the fast data of two NVMe, btrfs keeps the two copies itself, over one encrypted volume on each disk. The three runs of monadOS are all under the lowest of plain NixOS.</p></div>
+{{run_plot Two NVMe, the fast data | CPU to write 1 GiB | Plain NixOS | monados | s | CPU to write 1 GiB on two NVMe, the fast data: 5.45 s with plain NixOS and 3.92 s with monadOS, medians of 3 runs, in a virtual machine.}}
+</div>
+</section>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">What is lost</h2><p class="help">What is 10% or more worse than plain NixOS, and what is below its share of the speed of one disk: 90% of its reads, and 90% of its writes, or 45% where the journal of dm-integrity writes each block twice.</p></div>
+<div class="part-body">
+{{disk_losses}}
+</div>
+</section>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">How it is measured</h2></div>
+<div class="part-body">
+<div class="text">
+<p>Each server is formatted by the script that installs a real one. The disks are simulated in a virtual machine: the NVMe are in memory, and each hard disk is held at 200&nbsp;MiB/s and 120 operations per second while it is measured, not while it is formatted.</p>
+<p>Each encrypted volume has one quick key, as no real server has: a key only opens its volume.</p>
+</div>
+<div class="code wide"><p class="acts"><button class="btn quiet" type="button">{{icon copy}}<span class="word">Copy</span></button></p>
+<pre tabindex="0"><code>cd monados
+task bench:disks-server
+git diff docs/benchmarks/disks-server.md</code></pre></div>
+<dl class="facts">
+<div><dt>Processor</dt><dd>AMD EPYC 7763 64-Core Processor</dd></div>
+<div><dt>Runs</dt><dd>3 for each layout, the median shown</dd></div>
+{{versions}}
+</dl>
+</div>
+</section>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">History</h2><p class="help">An entry is added when a setting or the list of the measures changes, or when a result moves by at least 10%.</p></div>
+<div class="part-body">
+<div class="field" data-width="half"><label for="earlier">Compare with an earlier entry</label><select class="select" id="earlier" disabled aria-describedby="earlier-why"><option>No earlier entry</option></select><p class="help" id="earlier-why">The first entry has nothing before it.</p></div>
+<ol class="entries"><li><p class="t-strong"><time datetime="2026-12-25">25 December 2026</time>, <code>5163b24fadef</code></p><p>The first result kept.</p></li></ol>
+</div>
+</section>
+</main>
+<footer class="foot">
+<nav class="pager" aria-label="Other benchmarks"><a href="#">{{icon previous}}<span class="word">Disks of a workstation</span></a><a href="#"><span class="word">Memory</span>{{icon next}}</a></nav>
+<p class="help">Written by <code>task bench:disks-server</code> on 25 December 2026.</p>
+</footer>
+</div>
+<div class="menu" id="against" popover role="listbox" aria-labelledby="against-label" data-layer="1">
+<button class="item" type="button" role="option" aria-selected="true"><span class="word">Plain NixOS</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">One disk of the same kind, alone</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">The entry before</span></button>
+</div>

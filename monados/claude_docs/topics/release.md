@@ -25,9 +25,9 @@ Three speeds, so each new test has its place (the user decided):
 | monadOS Release | Sunday evening, again Monday morning, and by hand | nothing: it publishes, and `stable` stays where it is |
 
 - One rule says where a test goes: without a virtual machine in CI, with one in monadOS
-  (the user decided). A test of a slice also runs in CI, on the pull request that changes
-  it (`claude_docs/topics/ci/slices.md`). The price: a fault only the others show can enter
-  `main`. Rejected: all on each pull request, or in `task verify`.
+  (the user decided). A slice or a host that changed is also tested in CI, on the pull
+  request and after the merge (`claude_docs/topics/ci/slices.md`). The price: a fault only the
+  others show can enter `main`. Rejected: all on each pull request, or in `task verify`.
 - `stable` is the branch the machines update from: a pointer to the last release, on
   which nobody works. Work goes on a short branch and into `main`.
 - Renovate updates `main` only (`claude_docs/topics/ci/renovate.md`); `stable` takes all
@@ -79,10 +79,11 @@ Three speeds, so each new test has its place (the user decided):
   back, security fixes included, until "Re-run failed jobs".
 - A run that started always ends, and of the merges that come meanwhile only the last one
   waits (the user decided): stopping a run at each merge could leave no commit green. A
-  run takes about 46 minutes.
-- VM (hosts) runs `test:host` through `../scripts/ci/raise-open-files 524288`, with
+  run takes 46-85 minutes.
+- VM (hosts) and VM (slices) run through `../scripts/ci/raise-open-files 524288`, with
   `sudo`: `virtiofsd` keeps open every file of the store it has read, more than the 65536
-  of a runner. `test:host` refuses a lower limit.
+  of a runner: 185,000 when `installer-workstation` checks its stick (`find` on what it
+  checks). `test:host` refuses a lower limit.
 
 ## The ISO
 
@@ -210,8 +211,6 @@ Three speeds, so each new test has its place (the user decided):
 
 - 25 minutes suffice while CI takes 8.5 at most (replayed); "still open" in Propose reopens
   this.
-- Not yet seen on GitHub: the split of VM (slices), and its jobs beside the others of a
-  merge, 20 at once, the limit of the Free plan (ADR 0056).
 - `release:publish` with no file ran only against a false GitHub, in its test: the first
   release after this change is its first true run.
 - `monad-release` may still hold Attestations read, which nothing asks any more: the owner

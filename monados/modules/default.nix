@@ -12,6 +12,7 @@
     ./disks
     ./firmware
     ./graphics
+    ./headless
     ./home
     ./journal
     ./keyboard

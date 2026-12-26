@@ -1,0 +1,11 @@
+import os,re,subprocess,shutil,sys
+S=os.environ['LAB']
+src=open(S+'/after.py').read(); ns={}
+exec("lab='new'\n"+src[src.index('P,D='):src.index('G=[')],ns)
+C=S+'/whole'; shutil.rmtree(C,ignore_errors=True); shutil.copytree(S+'/new',C)
+for n,f,a,b in ns['F']:
+    if not any(k in n for k in ('0.07','more than ten','two decimals of three','"mix"')): continue
+    q=f'{C}/{f}'; s=open(q).read(); assert s.count(a)==1; open(q,'w').write(s.replace(a,b))
+    p=subprocess.run([S+'/gt',C,'-count=1','-timeout','60s','./internal/result','./results'],capture_output=True,text=True); open(q,'w').write(s)
+    print(n,'|','green' if p.returncode==0 else sorted(set(re.findall(r'--- FAIL: (\S+)',p.stdout+p.stderr))) or p.stdout[-300:],flush=True)
+shutil.rmtree(C)

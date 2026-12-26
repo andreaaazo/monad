@@ -6,6 +6,7 @@
   config,
   inputs,
   lib,
+  offline,
   ...
 }:
 let
@@ -23,6 +24,13 @@ let
   );
 in
 {
+  _module.args.offline = {
+    inherit reference;
+    sources = map (input: input.outPath) (
+      lib.attrValues (removeAttrs inputs [ "self" ])
+    );
+  };
+
   perSystem =
     {
       config,
@@ -30,28 +38,34 @@ in
       system,
       ...
     }:
+    let
+      iso = nixosSystem {
+        modules = [
+          ../installer/iso
+          {
+            _file = toString ./installer.nix;
+            _module.args = {
+              inherit revision;
+              inherit (config.packages) installer;
+              inherit (offline) reference sources;
+              repository = inputs.self.sourceInfo.outPath;
+            };
+            nixpkgs.hostPlatform = system;
+          }
+        ];
+      };
+    in
     {
       packages = {
         installer = pkgs.callPackage ../installer/program { };
 
-        iso =
-          (nixosSystem {
-            modules = [
-              ../installer/iso
-              {
-                _file = toString ./installer.nix;
-                _module.args = {
-                  inherit reference revision;
-                  inherit (config.packages) installer;
-                  repository = inputs.self.sourceInfo.outPath;
-                  sources = map (input: input.outPath) (
-                    lib.attrValues (removeAttrs inputs [ "self" ])
-                  );
-                };
-                nixpkgs.hostPlatform = system;
-              }
-            ];
-          }).config.system.build.image;
+        iso = iso.config.system.build.image;
+
+        test-installer-answers = import ../installer/vm-test/answers-test.nix {
+          inherit lib pkgs;
+          inherit (config.packages) installer;
+          image = iso.config.environment.etc."installer.json".source;
+        };
 
         test-iso =
           (pkgs.testers.runNixOSTest {

@@ -2,9 +2,15 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, lib, ... }: {
+{
+  config,
+  lib,
+  offline,
+  ...
+}:
+{
   perSystem =
-    { pkgs, ... }:
+    { pkgs, self', ... }:
     let
       driver =
         arguments: test:
@@ -14,10 +20,36 @@
           defaults.documentation.enable = false;
         }).driver;
 
-      slice = driver { inherit (config.flake.nixosModules) slices; };
+      slice = driver {
+        inherit (config.flake.nixosModules) slices;
+        choose = test: ''
+          import os
+          {
+          ${lib.concatStrings (
+            lib.mapAttrsToList (name: call: ''
+              "${name}": lambda: ${call},
+            '') test.passthru.pieces
+          )}
+          }[os.environ.get("PIECE", "${test.name}")]()
+        '';
+      };
+
+      tests = self'.legacyPackages.test-slice.entries;
+
+      pieces =
+        test:
+        lib.mapAttrs (
+          name: _:
+          pkgs.runCommand name
+            {
+              inherit (test) passthru;
+              nativeBuildInputs = [ pkgs.makeWrapper ];
+            }
+            "makeWrapper ${lib.getExe test} $out/bin/nixos-test-driver --set PIECE ${name}"
+        ) test.pieces;
     in
     {
-      packages = {
+      legacyPackages = {
         test-host = pkgs.linkFarm "test-host" (
           lib.mapAttrs (
             _: host: driver { inherit host; } ../core/vm-test/machines.nix
@@ -26,19 +58,33 @@
 
         test-slice = pkgs.linkFarm "test-slice" {
           boot = slice ../modules/boot/vm-test/machines.nix;
+          inherit (pieces tests.boot-server) boot-each-disk;
+          boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
+          inherit (pieces tests.disks-server) disks-corrupted;
           disks-grown = slice ../modules/disks/vm-test/grown.nix;
           disks-halves = slice ../modules/disks/vm-test/halves.nix;
           disks-joined = slice ../modules/disks/vm-test/joined.nix;
+          disks-mute = slice ../modules/disks/vm-test/mute.nix;
           disks-partner = slice ../modules/disks/vm-test/partner.nix;
+          inherit (pieces tests.disks-partner) disks-promoted;
           disks-scrubbed = slice ../modules/disks/vm-test/scrubbed.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;
+          disks-spares = slice ../modules/disks/vm-test/spares.nix;
+          disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
           home = slice ../modules/home/vm-test/machines.nix;
+          installer-workstation = driver (
+            offline // { inherit (self'.packages) installer; }
+          ) ../installer/vm-test/workstation.nix;
+          network = slice ../modules/network/vm-test/machines.nix;
           persistence = slice ../modules/persistence/vm-test/machines.nix;
           power = slice ../modules/power/vm-test/machines.nix;
           secrets = slice ../modules/secrets/vm-test/machines.nix;
           ssh = slice ../modules/ssh/vm-test/machines.nix;
+          inherit (pieces tests.update-running) update-hung;
+          update-running = slice ../modules/boot/vm-test/running.nix;
+          update-shut-out = slice ../modules/boot/vm-test/shut-out.nix;
         };
       };
     };

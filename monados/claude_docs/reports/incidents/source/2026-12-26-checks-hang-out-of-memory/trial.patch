@@ -1,0 +1,242 @@
+diff --git a/monados/flake-modules/benchmarks.nix b/monados/flake-modules/benchmarks.nix
+index 34dc250b..947e4dbe 100644
+--- a/monados/flake-modules/benchmarks.nix
++++ b/monados/flake-modules/benchmarks.nix
+@@ -16,7 +16,7 @@
+         }).driver;
+     in
+     {
+-      packages = {
++      legacyPackages = {
+         benchmark-audio = benchmark ../modules/audio/benchmark/machines.nix;
+         benchmark-boot = benchmark ../modules/boot/benchmark/machines.nix;
+         benchmark-disks = benchmark ../modules/disks/benchmark/machines.nix;
+diff --git a/monados/flake-modules/tests.nix b/monados/flake-modules/tests.nix
+index e97afa2c..4ec4c138 100644
+--- a/monados/flake-modules/tests.nix
++++ b/monados/flake-modules/tests.nix
+@@ -13,7 +13,8 @@
+     inherit lib;
+     inherit (inputs.nixpkgs.lib) nixosSystem;
+     module = config.flake.nixosModules.default;
+-    packages = config.flake.packages.x86_64-linux;
++    packages =
++      config.flake.packages.x86_64-linux // config.flake.legacyPackages.x86_64-linux;
+   };
+ 
+   perSystem = { pkgs, ... }: {
+diff --git a/monados/flake-modules/vm-tests.nix b/monados/flake-modules/vm-tests.nix
+index a0725f04..cfecf979 100644
+--- a/monados/flake-modules/vm-tests.nix
++++ b/monados/flake-modules/vm-tests.nix
+@@ -34,7 +34,7 @@
+         '';
+       };
+ 
+-      tests = self'.packages.test-slice.entries;
++      tests = self'.legacyPackages.test-slice.entries;
+ 
+       pieces =
+         test:
+@@ -49,7 +49,7 @@
+         ) test.pieces;
+     in
+     {
+-      packages = {
++      legacyPackages = {
+         test-host = pkgs.linkFarm "test-host" (
+           lib.mapAttrs (
+             _: host: driver { inherit host; } ../core/vm-test/machines.nix
+diff --git a/monados/scripts/flake/check b/monados/scripts/flake/check
+index 169278b8..c9729d54 100755
+--- a/monados/scripts/flake/check
++++ b/monados/scripts/flake/check
+@@ -36,6 +36,21 @@ readonly PROGRAM_NAME=${0##*/}
+ 
+ readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+ 
++readonly WORKERS=3
++readonly WORKER_MEMORY=2600
++readonly LARGEST_HEAP=8G
++
++readonly SELECT_EXPR='flake:
++let
++  tests = flake.outputs.legacyPackages.x86_64-linux;
++  folders = [ "test-host" "test-slice" ];
++in
++removeAttrs tests folders // builtins.listToAttrs (
++  map (name: { inherit name; value = tests.${name}.entries; }) folders
++)'
++
++readonly ERRORS_FILTER='if length == 0 then error("no test was evaluated") else .[] | select(.error) | "\(.attr): \(.error)" end'
++
+ on_error() {
+   local -r status=${1}
+   local -r line=${2}
+@@ -62,7 +77,13 @@ git add on a new file first.
+ Options:
+   -h, --help  Show this help and exit.
+ 
+-Exit status is nix flake check's own.
++The tests in virtual machines and the benchmarks are evaluated apart, by ${WORKERS}
++processes that start again past ${WORKER_MEMORY} MiB, so more of them take more time and no
++more memory. nix flake check itself holds at most ${LARGEST_HEAP}: past
++it, it ends with "out of memory".
++
++Exit status is 1 when an output does not evaluate, and 70 when the tests were not
++all evaluated.
+ EOF
+ }
+ 
+@@ -117,22 +138,40 @@ main() {
+     || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+   readonly bootstrap_nix_bin
+ 
+-  local pinned_nix
++  local pinned_nix pinned_jobs pinned_jq
+   pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+     --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
+     || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
+-  readonly pinned_nix
++  pinned_jobs=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
++    --inputs-from "path:${module_dir}" 'nixpkgs#nix-eval-jobs') \
++    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix-eval-jobs pinned by: ${module_dir}/flake.lock"
++  pinned_jq=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
++    --inputs-from "path:${module_dir}" 'nixpkgs#jq^bin') \
++    || die "${EX_UNAVAILABLE}" "nix cannot fetch the jq pinned by: ${module_dir}/flake.lock"
++  readonly pinned_nix pinned_jobs pinned_jq
+ 
+   local -r nix_bin=${pinned_nix}/bin/nix
+   local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&shallow=1"
+ 
+-  exec "${nix_bin}" "${NIX_FLAGS[@]}" \
++  GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP} "${nix_bin}" "${NIX_FLAGS[@]}" \
+     --option abort-on-warn true \
+     --store 'dummy://?read-only=false' \
+     flake check \
+     --no-build \
+     --no-update-lock-file \
+-    "${flake}"
++    "${flake}" || exit
++
++  local jobs errors
++  jobs=$("${pinned_jobs}/bin/nix-eval-jobs" \
++    --option extra-experimental-features 'nix-command flakes' \
++    --option abort-on-warn true \
++    --option store 'dummy://?read-only=false' \
++    --flake "${flake}" --select "${SELECT_EXPR}" --force-recurse --no-instantiate \
++    --workers "${WORKERS}" --max-memory-size "${WORKER_MEMORY}") \
++    || die "${EX_SOFTWARE}" 'nix-eval-jobs stopped before it evaluated every test'
++  errors=$("${pinned_jq}/bin/jq" --raw-output --slurp "${ERRORS_FILTER}" <<<"${jobs}") \
++    || die "${EX_SOFTWARE}" 'the answer of nix-eval-jobs does not read'
++  [[ -z ${errors} ]] || die 1 "tests that do not evaluate:"$'\n'"${errors}"
+ }
+ 
+ main "$@"
+diff --git a/monados/scripts/flake/test_check.py b/monados/scripts/flake/test_check.py
+new file mode 100644
+index 00000000..c4d7edbc
+--- /dev/null
++++ b/monados/scripts/flake/test_check.py
+@@ -0,0 +1,101 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import json
++import os
++import shutil
++import subprocess
++import unittest
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++MODULE = Path(__file__).resolve().parents[2]
++FILES = ("flake.lock", "scripts/flake/check")
++GOOD = {"attr": "test-slice.boot", "drvPath": "/nix/store/a.drv"}
++BAD = {"attr": "test-slice.ssh", "error": "it says ''no'' to ${x}\nand why"}
++MOST = 10 * 1024
++NIX = """#!/usr/bin/env bash
++if [[ " $* " == *' build '* ]]; then
++  echo "${WORK}"
++  exit
++fi
++echo "${GC_MAXIMUM_HEAP_SIZE:-none}" >"${WORK}/heap"
++exit "${CHECK}"
++"""
++JOBS = """#!/usr/bin/env bash
++printf '%s\\n' "$@" >"${WORK}/words"
++cat "${WORK}/answer"
++exit "${JOBS}"
++"""
++
++
++class CheckTest(unittest.TestCase):
++    def setUp(self) -> None:
++        folder = TemporaryDirectory()
++        self.addCleanup(folder.cleanup)
++        self.work = Path(folder.name).resolve()
++        for name in FILES:
++            file = self.work / "repo/monados" / name
++            file.parent.mkdir(exist_ok=True, parents=True)
++            shutil.copy(MODULE / name, file)
++        (self.work / "bin").mkdir()
++        for name, text in (("nix", NIX), ("nix-eval-jobs", JOBS)):
++            program = self.work / "bin" / name
++            program.write_text(text)
++            program.chmod(0o755)
++        (self.work / "bin/jq").symlink_to(str(shutil.which("jq")))
++
++    def ends(
++        self, *answers: dict[str, str], check: int = 0, jobs: int = 0
++    ) -> tuple[int, str]:
++        lines = "".join(f"{json.dumps(answer)}\n" for answer in answers)
++        (self.work / "answer").write_text(lines)
++        ended = subprocess.run(
++            [self.work / "repo/monados/scripts/flake/check"],
++            capture_output=True,
++            check=False,
++            env=os.environ
++            | {
++                "CHECK": str(check),
++                "JOBS": str(jobs),
++                "PATH": f"{self.work}/bin:{os.environ['PATH']}",
++                "WORK": str(self.work),
++            },
++            text=True,
++            timeout=60,
++        )
++        return ended.returncode, ended.stderr
++
++    def test_it_is_green_when_every_test_evaluates(self) -> None:
++        self.assertEqual(self.ends(GOOD), (0, ""))
++
++    def test_a_test_that_does_not_evaluate_is_named(self) -> None:
++        status, said = self.ends(GOOD, BAD)
++        self.assertEqual(status, 1)
++        self.assertIn(f"{BAD['attr']}: {BAD['error']}", said)
++
++    def test_no_answer_is_an_error(self) -> None:
++        self.assertEqual(self.ends()[0], 70)
++
++    def test_an_evaluator_that_stops_is_an_error(self) -> None:
++        self.assertEqual(self.ends(GOOD, jobs=1)[0], 70)
++
++    def test_a_flake_that_does_not_check_is_an_error(self) -> None:
++        self.assertEqual(self.ends(GOOD, check=1)[0], 1)
++
++    def test_both_evaluations_have_a_limit_of_memory(self) -> None:
++        self.ends(GOOD)
++        heap = (self.work / "heap").read_text().strip()
++        self.assertRegex(heap, r"^\d+G$")
++        self.assertLessEqual(int(heap[:-1]) * 1024, MOST)
++        words = (self.work / "words").read_text().splitlines()
++        workers, memory = (
++            int(words[words.index(name) + 1])
++            for name in ("--workers", "--max-memory-size")
++        )
++        self.assertLessEqual(workers * memory, MOST)
++
++
++if __name__ == "__main__":
++    unittest.main()

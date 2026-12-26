@@ -36,6 +36,12 @@ let
       description = "path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui., nvme-uuid., wwn-), which equal disks can share";
     };
 
+  place =
+    types.strMatching "/dev/disk/by-path/pci-[0-9a-f]{4}(:[0-9a-f]{2}){2}[.][0-7](-scsi-[0-9]+(:[0-9]+){3}|-ata-[0-9]+([.][0-9]+)?|-nvme-[0-9]+)?"
+    // {
+      description = "path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which holds no number or address of its machine";
+    };
+
   diskType = types.enum [
     "nvme"
     "ssd"
@@ -98,7 +104,7 @@ let
           description = ''
             Which data the partition `data-<n>` of the disk holds:
 
-            - `fast`: services, builds and games, at `/persist/fast`. Disks of one kind, the fastest at format.
+            - `fast`: services, builds and games, at `/persist/fast`. Disks of one kind: the fastest at format, or one slower and larger, whose partner is faster.
             - `large`: archives, at `/persist/large`, on two disks or more. Each block has two copies: the space is half of the disks, or the sum of the others when one is larger than all of them.
             - `none`: nothing, until a second disk makes the large data with it.
 
@@ -205,12 +211,12 @@ in
             };
             partner = lib.mkOption {
               type = declared (types.nullOr wholeDisk);
-              description = "Path of the disk that mirrors a lone `fast` disk, for the system and the fast data, or `null`. It is of another kind and out of `fast`: each write waits for it, and reads avoid it when it is slower than the `fast` disk.";
+              description = "Path of the disk that mirrors a lone `fast` disk, for the system and the fast data, or `null`. It is of another kind and out of `fast`: each write waits for both, and reads come from the faster of the two.";
               example = "/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_WD-WX12D3000000";
             };
             partnerSize = lib.mkOption {
               type = declared (types.nullOr types.ints.positive);
-              description = "Size of `partner-<n>`, the copy of the fast data on the partner, in MiB, or `null` without a partner. It is at least that of `data-<n>` on the fast disk, or the format stops. The rest of the partner is its own `data-<n>`.";
+              description = "Size of `partner-<n>`, the copy of the fast data on the partner, in MiB, or `null` without a partner. It is at least that of `data-<n>` on the fast disk, or the format stops. The rest of the partner is its own `data-<n>`. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy.";
             };
             fastStack = lib.mkOption {
               type = types.enum [
@@ -231,7 +237,12 @@ in
         }
       );
       apply = refuse;
-      description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`. `monad-disks status`, for any account, says whether each of them is whole, names the disk that is not, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies. `sudo monad-disks join <disk>` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it. It makes no new set. `sudo monad-disks replace <old> <new>` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error. Both say how to make room.";
+      description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`. `monad-disks status`, for any account, says whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies. `sudo monad-disks join <disk>` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it. It makes no new set. `sudo monad-disks replace <old> <new>` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error. Both say how to make room. `join` and `replace` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, `replace` may ask to try again in a minute.";
+    };
+    virtual = lib.mkOption {
+      type = place;
+      description = "Path of the one disk of a virtual machine at a provider, in `/dev/disk/by-path`, by its place and not by a name that holds the number of the machine, since the host is public. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk. Not with `main` or `server`. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones. The disk is never told which of the encrypted space is free, so a copy of it does not show it either.";
+      example = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
     };
     data = lib.mkOption {
       type = types.attrsOf types.path;
@@ -241,7 +252,7 @@ in
     startPartitions = lib.mkOption {
       type = types.nonEmptyListOf types.path;
       readOnly = true;
-      description = "Mount point of the EFI system partition of each disk of a server, in the order of its disks, for `monad.boot.server.partitions`. Each is the first partition of its disk.";
+      description = "Mount point of the EFI system partition of each disk that starts the machine, in the order of the disks, for `monad.boot.server.partitions`. Each is the first partition of its disk.";
     };
     hibernation = lib.mkOption {
       type = types.bool;

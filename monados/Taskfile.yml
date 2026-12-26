@@ -52,6 +52,9 @@ tasks:
       - task: go:check
         vars:
           MODULE: "{{.DISKS}}"
+      - task: go:check
+        vars:
+          MODULE: "{{.GUARD}}"
       - task: docs:check
       - task: flake:check
       - task: secrets:check
@@ -72,7 +75,7 @@ tasks:
   flake:check:
     cmds:
       - "{{.SCRIPTS}}/flake/check"
-    desc: Check every host and the ISO, without building them
+    desc: Check every host, the ISO and every test, without building them
   fmt:
     cmds:
       - task: go:fmt
@@ -81,7 +84,10 @@ tasks:
       - task: go:fmt
         vars:
           MODULE: "{{.DISKS}}"
-    desc: Format the Go code of the installer and of the disks
+      - task: go:fmt
+        vars:
+          MODULE: "{{.GUARD}}"
+    desc: Format the Go code of the installer, the disks and the guard
   fmt:check:
     cmds:
       - task: go:fmt:check
@@ -90,6 +96,9 @@ tasks:
       - task: go:fmt:check
         vars:
           MODULE: "{{.DISKS}}"
+      - task: go:fmt:check
+        vars:
+          MODULE: "{{.GUARD}}"
     desc: Check the format of the Go code without changing it
   history:add:
     cmds:
@@ -115,7 +124,10 @@ tasks:
       - task: go:lint
         vars:
           MODULE: "{{.DISKS}}"
-    desc: Lint the Go code of the installer and of the disks
+      - task: go:lint
+        vars:
+          MODULE: "{{.GUARD}}"
+    desc: Lint the Go code of the installer, the disks and the guard
   lock:
     cmds:
       - "{{.SCRIPTS}}/lock"
@@ -161,10 +173,18 @@ tasks:
       - task: test:host
       - task: test:iso
     desc: Run every test. Long, so CI runs it before a release
+  test:changed:
+    cmds:
+      - "{{.SCRIPTS}}/test/changed {{.CLI_ARGS}}"
+    desc: >-
+      List the hosts and the slice tests, and which changed since a commit, e.g.
+      task test:changed -- origin/main
   test:host:
     cmds:
-      - "{{.SCRIPTS}}/test/host"
-    desc: Install every host in a VM and use it. Long, so CI runs it
+      - "{{.SCRIPTS}}/test/host {{.CLI_ARGS}}"
+    desc: >-
+      Install every host in a VM and use it, or one, e.g. task test:host --
+      vader. Long, so CI runs it
   test:iso:
     cmds:
       - "{{.SCRIPTS}}/test/iso"
@@ -192,6 +212,7 @@ tasks:
     desc: Run checks, history and lockfile checks and the unit tests
 vars:
   DISKS: "{{.TASKFILE_DIR}}/modules/disks/program"
+  GUARD: "{{.TASKFILE_DIR}}/modules/boot/program"
   INSTALLER: "{{.TASKFILE_DIR}}/installer/program"
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"

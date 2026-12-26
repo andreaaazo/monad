@@ -16,13 +16,13 @@ of the flake, and hold no logic.
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
 | `hosts.nix` | `nixosConfigurations.<name>` for every folder of `hosts/`, and `checks.<system>.<name>` |
-| `installer.nix` | `packages.<system>.installer`, `iso` and `test-iso` |
+| `installer.nix` | `packages.<system>.installer`, `iso`, `test-iso` and `test-installer-answers` |
 | `docs.nix` | `packages.<system>.docs` |
-| `benchmarks.nix` | `packages.<system>.benchmark-<name>`, one for each benchmark of a slice |
-| `vm-tests.nix` | `packages.<system>.test-slice` and `test-host` |
+| `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
+| `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0148) |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output it does not declare |
 | `secrets.nix` | `lib.secrets.plan`, who owns, enters and leaves each secret |
-| `tests.nix` | `lib.tests`, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, `monad-disks`, the unit tests |
+| `tests.nix` | `lib.tests`, `test-disk-readable`, `test-disks-arrays`, `test-disks-cards`, `test-installer-shapes`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-guard`, the unit tests |
 
 ## One list of modules
 
@@ -62,7 +62,7 @@ of the flake, and hold no logic.
 - `checks.<system>.<name>` lists every host as its toplevel. `nix flake check` alone asks
   each `nixosConfigurations` only for the `type` of its toplevel, which checks the
   assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, `top-level.nix` of the pinned nixpkgs); a check output
-  evaluates the derivation, whose `buildCommand` checks the warnings too (line 64), and
+  evaluates the derivation, whose `buildCommand` checks the warnings too, and
   an error deeper in the configuration.
 
 ## The other outputs
@@ -78,15 +78,14 @@ of the flake, and hold no logic.
   with `nixosModules.slices` as the argument `slices` and `benchmarks/` as a Python
   package of the driver (`claude_docs/code/benchmarks.md`). Each benchmark is one line.
 - `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, one
-  line each; `test-host` a folder with one for every host of `nixosConfigurations`, so a
-  new host is tested without a change (`claude_docs/code/tests.md`).
+  line each, `pieces` for the rest of one that is cut (ADR 0140); `test-host` a folder with one for
+  every host, so a new host needs no change (`claude_docs/code/tests.md`).
 - `vm-tests.nix` and `benchmarks.nix` turn off the documentation of the packages, not
   `man-db`: one that does not build would stop the test (`tests/nodes.nix`).
 - `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
   packages of the flake, which `benchmarks/tests.nix` compares with the files of each
   benchmark and `tests/nodes.nix` reads. They are under `lib` because `nix flake check` knows that output, and warns
-  about an output `tests` ("unknown flake output 'tests'", tried on 2026-12-18 with the
-  nix 2.34.3 of the machine).
+  about an output `tests` (tried on 2026-12-18 with nix 2.34.3).
 
 ## Open points
 

@@ -9,7 +9,7 @@ let
     text = import ./key.nix {
       file = "/build/persist/keys/ssh_host_ed25519_key";
       inherit (pkgs) openssh;
-      inherit lib;
+      inherit lib pkgs;
     };
   };
 
@@ -53,6 +53,10 @@ let
     refuses 'no key'
     remedy 'sh -c'
     accepts 'the key made by the command'
+    : >/build/nobody
+    LD_PRELOAD=$LD_PRELOAD:${pkgs.nss_wrapper}/lib/libnss_wrapper.so \
+      NSS_WRAPPER_PASSWD=/build/nobody NSS_WRAPPER_GROUP=/build/nobody \
+      accepts 'the key on a machine with no users yet'
     [[ $(remedy 'ssh-keygen -l') == *' SHA256:'*' (ED25519)' ]] || fail 'the key is of another type'
     [[ $(stat --format=%a "$file" "''${file%/*}" | paste --serial) == $'600\t700' ]] \
       || fail 'the command leaves the key open'

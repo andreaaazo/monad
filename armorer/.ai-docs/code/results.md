@@ -7,9 +7,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # results
 
 The contract of a result: what a comparison, a trend, a row of a table and a canvas are given,
-as a schema, with the cases it takes and refuses (ADRs 0110, 0116 and 0118). It holds the five
+as a schema, with the cases it takes and refuses (ADRs 0110, 0116, 0118 and 0152). It holds the five
 kinds, `things`, `outcomes`, `pairs`, `trend` and `answers`, with their words and titles. Its
 reader is `internal/result/` (`.ai-docs/code/internal/result.md`), which no program calls yet.
+
+Its parts: `.ai-docs/code/results/random.md` has the random results and the general test, and
+`.ai-docs/code/results/unheld.md` what no test holds.
 
 Words used here: a *thing* is what is measured, as a system or a setting. A *run* is one
 execution of a measurement. A *text* is a member that a person types in words. A *phrase* is a
@@ -27,8 +30,9 @@ one end to the other.
 | `text_test.go` | tries each word and each character that a text refuses, each pair of a title with each unit, a value of another type at each place, and that the examples hold every member and `README.md` every kind, word and pair |
 | `agree_test.go`, `refusal_test.go` | hold the reader to the same examples and cases, and to the schema |
 | `random_test.go` | makes results at random, and reads those of `testdata/found.jsonl` |
+| `false_test.go` | gives the general test false sentences, titles, feet, images, slides, sheets and covers, which it must see |
 | `given_test.go` | reads a result apart from the reader, and says which rule it breaks of those that no schema can say |
-| `truth_test.go`, `scan_test.go`, `levels_test.go` | the general test: what is true of a result, what a text says, and what its levels say |
+| `truth_test.go`, `scan_test.go`, `levels_test.go`, `page_test.go`, `title_test.go`, `canvas_test.go`, `slide_test.go` | the general test: what is true of a result, what a text says, what its levels say, and what the sentence of a page, its title, its foot, an image, and a slide, a sheet or a cover say |
 | `testdata/examples.json` | whole results, which the schema takes |
 | `testdata/refused.jsonl` | results that leave the contract |
 | `testdata/taken.jsonl` | results that only look as if they did |
@@ -68,6 +72,19 @@ one end to the other.
 - **A title compares once, in its pair.** Its `not` finds a comparing word anywhere but right
   after a bracket or a bar. "Than" may follow the pair: "[more|less] than". Extremes, as "best",
   stand in no title, since a pair of three things says nothing of the third.
+- **Nothing around the pair of a title turns it round** (ADR 0152). `denies` holds the words that deny
+  or multiply, and those of an amount, as "a third" and "percent". `holds` refuses them, with `phrase`
+  and the three phrases of `words`; `unclear` has no pair. "Without" is no word of that list, since a
+  signed title has it: before the pair a comma closes it, which the schema writes as "without" with no
+  comma up to the bracket; a comma that "or" or "and" follows closes nothing. That it names no thing of
+  the result only the reader sees. "Rather than"
+  stands in the list since "than" alone may follow the pair. A hyphen joins a word to the one beside
+  it, so "no-cache" passes; "ten-times" and "two-thirds" have a rule of their own. A thing that a title
+  compares with before its two words, as after "unlike", is refused by `Title()` alone.
+- **A phrase names no thing,** which only the reader sees, since the reading says the names. The schema
+  refuses its two spaces (`spaced`) and its full stop (`unstopped`), as the sentence goes on after it.
+- **A number of times is no unit:** times, x, × and a word that ends in fold or in "-times", since a
+  canvas would say "3 times more" of what doubled.
 - **One thing is compared with nothing,** so an outcome and a result of one thing have the title
   `unclear` alone: a title that `holds` would never be said. One whose other things are `missing`
   keeps both, since who writes the title does not know yet how the measurement ends. A trend
@@ -84,11 +101,17 @@ one end to the other.
 - **`source` alone may compare,** since it cites the title of another's work.
 - **A trend may have a `least`,** as ADR 0112 says and the signed reading does, between the two ends
   of a series. What a limit between two dates never judges is two things (ADR 0119).
-- **The places of a phrase:** `{word}` once, `{unit}` in `difference` alone, and no other brace or
-  bracket. A text that a sentence takes as it is has none (`filled`), nor has `unclear`: a pair
-  moved there from `holds` would be printed with its brackets.
+- **The places of a phrase:** it starts with `{word}` and a space, so nothing stands before the word of the
+  data (ADR 0152); `{word}` once, `{unit}` in `difference` alone, between two spaces or
+  at the end, since "{word}{unit}" was printed "lessms"; and no other brace or bracket. A text that a
+  sentence takes as it is has none (`filled`), nor has `unclear`: a pair moved there from `holds` would
+  be printed with its brackets.
   With `%` as the unit, `difference` has its `{unit}`, which the reading fills with points, and
   none of the three holds `shares`. `when` is no phrase: it is a condition, and follows its rules.
+- **A text that ends a sentence has no full stop** (`unstopped`): the basis, a reason, and the `long`
+  of a condition and of `when`. The sentence has its own, and would print two. A name may end with
+  one, as "Acme Inc.", and so may what a cover shows alone: the reading then writes no other. A
+  question mark and "…" pass.
 - **A rule on `words` is written once for its three phrases,** with `patternProperties`.
 - **What a thing is called is written once,** in `name`, `short`, `said` and `code`, and so are
   its `runs`: the three records of a thing point there. `thing` has runs or a reason, `measured`
@@ -117,10 +140,11 @@ what it proves is that edit alone.
 - **To add a rule:** a case just past its edge in `refused.jsonl`, and one just inside in
   `taken.jsonl`.
 - **To add a word** that a text refuses: the lists of the schema, of `words.go`, of
-  `README.md` and of `text_test.go`. The test has seven, each with the unit it is tried with and
+  `README.md` and of `text_test.go`. The test has sixteen, each with the unit it is tried with and
   the places that refuse it, and tries each word in each text: at both ends, in capitals and in
-  brackets. `TestALetterBesideAWordJoinsIt` holds what joins a word, once for each pattern: a new
-  pattern gets a line there.
+  brackets, and with a space that does not break. `TestALetterBesideAWordJoinsIt` holds what joins a word, once for each pattern: a new
+  pattern gets a line there. A word that denies a title joins `denies` and `denying` the same way, and
+  its false title is a case of `refused.jsonl`.
 - **To add a pair:** a row of the table of `README.md`, `turned` in `words.go`, and the schema,
   which has it twice: among the pairs, and in the condition of the units that do not take it.
   `TestReadmeListsThePairsThatATitleTakes` tries each pair both ways round with a unit of each
@@ -142,7 +166,8 @@ what it proves is that edit alone.
 - `alone` marks what draft-07 cannot say: two names that are one, a number of more than 40
   characters, a zero written with an exponent, digits or `ends` a hair over a whole number, a unit
   that starts with a figure of another script, a word with the long s of old print, ſ, which Go
-  takes for an s, and the six rules between members: a figure of a phrase or of a title that nobody
+  takes for an s, and the rules between members: a thing named in a phrase, or without which a title says
+  that something is done, and six more: a figure of a phrase or of a title that nobody
   measured, a phrase that leaves its unit out, a pair with more runs of one thing than of the other,
   a series with more or fewer values than the marks, a claim of a series that is not there, and one
   of more values at an end than half of those of a series. `apartRules` of `agree_test.go` names
@@ -156,128 +181,24 @@ what it proves is that edit alone.
   that the schema and the reader both lose for that kind is seen by those alone. Then the number in
   `TestSchemaTakesAnExampleOfEachKindAndNothingMore`, `README.md` and the changelog.
 
-## Random results
-
-`random_test.go` turns 96 bytes into a result: each choice takes one. `FuzzSchemaAndReaderAgree`
-gives 8,000 of them to the schema and to the reader, and wants both to take each one or both to
-refuse it. Nearly half are taken.
-
-The reader refuses more, by the rules that draft-07 cannot say. `breaks()` of `given_test.go` works
-out five of them again, from the result alone: a name that nobody can tell from another, a phrase
-that leaves its unit out, a pair with a run too many, a series with a value too few, a claim of what
-is not there. The reader must refuse a result that breaks one, and no other that the schema takes.
-No random result breaks the other rules of the reader alone, listed under "A case": one that does
-enters `found.jsonl` only with its rule in `breaks()`.
-
-- **They change at each run,** so that each run looks where none did. The design had chosen the
-  same 8,000 for ever, since a red that comes and goes is worse than a fault found later; the user's
-  delegate asked for others at each run on 2026-12-25, on two conditions, the next two points.
-- **A red says what to do:** the result, the line that does all of them again, `RESULTS_START=<n> go
-  test -run '^<the test>$' ./results`, and to try it on main, since the fault may be older than the
-  change under test. The start is good for one version of `random_test.go`: a choice more there
-  changes every result. The line is written as the test starts too: a fault that never ends stops it
-  at the time limit, where nothing else is said.
-- **What was found is tried for ever.** The fix of a fault adds the result that showed it to
-  `testdata/found.jsonl`, whole, with a `name` that says what was wrong. Those there today come from
-  faults planted by hand, most of them ones that 8,000 results meet fewer than ten times: each was
-  seen to stop the fault it is named after.
-- **To look for longer,** by hand and never in a check: `go test -run '^$'
-  -fuzz=FuzzSchemaAndReaderAgree -fuzztime=10m ./results`, which changes bytes as it learns, or the
-  same test again and again with `-count=1`, or Go answers from its cache. What `-fuzz` finds it
-  leaves in `testdata/fuzz/`, as bytes that mean another result at the next change of the generator:
-  the result goes to `found.jsonl`, and the file away.
-- **To add a rule, a word or a kind,** the generator types it, right and wrong: what it never types
-  is never tried. The test fails when no result reaches one of the kinds, or breaks one of those
-  five rules.
-- It takes about a second, and the general test another.
-
-## The general test
-
-`FuzzEveryWordIsTrue` gives the random results to `Judge()`, and reads what comes back as a person
-with the numbers at hand would. It works out each level, each difference and each verdict by itself,
-with whole fractions, and never asks the reading what is true. `TestEveryWordIsTrueOfWhatWasFound`
-does the same on `testdata/found.jsonl`. Two rules have no source but the code and its doc, and the
-test has them by the same steps: the order in which a verdict leads, and the digits of a share.
-
-| It reads | It wants |
-| --- | --- |
-| each verdict (`truth_test.go`) | the reason, the sign and the one that leads to be those of the runs; "most" said only where no other series changes as much, in the unit or in per cent |
-| each claim and each short form (`scan_test.go`) | every character understood from the left: the sign, a number that rounds to the measured one, the unit in its own letters; a share where there is one that rounds under 100%, on its side of what the rule asks; what is too little told as the larger of the two that the rule asks, and less than it as it is said too |
-| the levels (`levels_test.go`) | each to stand for the runs of the thing that it names; with each number of decimals from none to four, or to one more than the runs have: who rounds the two levels and subtracts them finds what is said, on its side of the rule; nothing measured is written as none; the two groups of an outcome stay apart |
-| the decimals that nobody asked for | to say what one of those numbers says, to be one more than those of the runs at most, and to give each share whole where that many can: so the decimal of a share, "+12.5%", stands only where no levels give the whole one |
-| each refusal | to be right: no two groups, another series that changes as much, or decimals that do not say what is read with others: those typed, or one more than the runs have; and to have a way out: the test writes the digits that it asks for, or leaves them out and takes a smaller unit, and wants a verdict |
-
-- **What it does not read yet:** the title, the words, the phrase, the measure, the conditions and
-  the names, which no verdict says. Pieces 7 to 9, which say them, add how to read each.
-- **It fails when no random result reaches** a kind, one of the five verdicts or of the three
-  refusals of `Judge()`, or a share that needs its decimal.
-- **To add a sort of text,** write what a person reads in it: a rule copied from the code is wrong
-  with it.
-
-## What no test holds
-
-Each value of the schema was changed alone, 584 faults made from the schema itself: taken out,
-a step narrower and wider, and one value, member or bound more. So were the words and the titles,
-with the reader beside them, 1,131 faults more; the three kinds after `things`, in one place and in
-the schema and the reader together; and the trend, with each rule of the contract lifted from each
-of the five kinds. Each has its `source/faults.py` in `.ai-docs/reports/reviews/`, in
-`2026-12-25-implementation-result-contract`, `-words`, `-kinds` and `-trend`. That of
-`2026-12-25-result-trend` runs all of the trend again, and cuts each loop short, to its first item,
-to its first two and to its last. These pass every test:
-
-- **The words of a title and of a description.** `TestEveryPartOfTheContractIsDescribed` holds
-  that each stands, and the review reads what it says. So for the section "A result as data"
-  of `README.md` and the entry of the changelog, but for the kinds they name, the lists of
-  words and of units, and the pairs of a title. The numbers they repeat are words too: three
-  things, four series, two marks, three values at an end, 40 characters, 1e-12 and 1e15. That a
-  program needs the flag `u` is one of those sentences: no test runs JavaScript.
-- **Which record a member stands in.** `TestExamplesHoldEachMemberOfTheContract` compares the last
-  name alone: `short` of a condition stands for `short` of a thing.
-- **What repeats another rule:** `type` beside a `not`, which already refuses every value that is
-  no text, and in the record of a kind, since the top has it; `kind` at the top, and in the
-  `required` of its record; the bracket after a word, in the `not` of a title, where the end of
-  the pattern finds it too.
-
-The random results alone, with no listed case beside them, were tried on faults of the reading too
-(`.ai-docs/reports/reviews/2026-12-25-implementation-random-results/source/faults.py`). They miss
-what follows. The listed cases of `internal/result/testdata/` see each of these that changes what is
-read, but no list sees what nobody thought of, as a percent over 100 before a review planted it.
-
-- **What the generator never writes:** more than four values at an end, a group of more than ten
-  runs, runs of more than five decimals or with an exponent, a percent of three decimals.
-- **How many decimals a level has,** past those that its differences need, and the other names of a
-  thing: no verdict writes them. The sentence, piece 7, is the first.
-- **The words of a refusal,** but for the digits that it asks for: the way out that it gives is
-  always tried.
-- **The space before a unit,** which may break a line or not, and a number under none.
-- **The rules that the reader has alone,** past the five of `breaks()`.
-- **Which refusal comes first,** and a member that is absent or of another type: a random result is
-  whole, but for one member at times.
-- **"Most", where another series ties in per cent alone:** no random trend has two such series.
-
 ## The lines of each piece
 
-The contract comes in thirteen pull requests: the ten of
+The contract comes in sixteen pull requests: the ten of
 `.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", with 4b, the trend, 5b, its
-verdict, and 6b, the general test. A reader with an empty context found what their drafts leave out,
-each planted again. Who writes a piece takes its line, and then the line goes. The four drafts that
-are left are in the design.
+verdict, 6b, the general test, the fix of the limits, 7b, the random results of the sentence, and
+the last, on "at once". A reader with an empty context found what their drafts leave out, each
+planted again. Who writes a piece takes its line, and then the line goes. The draft that is left is in
+the design.
 
 | With | It takes |
 | --- | --- |
-| 7, 8, 9 | each brings to `given`, in `given_test.go`, the members that its texts read, as they stand in the draft of 6: `Title`, the rest of `Words`, `Each`, `Basis`, `Better`, `Measure`, `Phrase` and `Conditions`; and adds its names to `seen()` by hand, since the list there has grown |
-| 7, the sentence | its hunk of `answersOf` in `says_test.go` by hand: a refusal answers with its `line` too. the constants `slower` and `fewer`, which their first caller brings, and so what the verdict has and nobody read: `figure()`, `amount()`, `pointed()`, and `by` and `left` of a `Verdict`, what the rule asks and the unit that left the claim. `noPlus` is `plus` now, in 8 and 9 too. `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes. A trend has its verdict, and no draft from here on names one: it is refused by name, with a case, or it would be told as two things, and the foot of one that claims nothing would find no group and stop the program. Its words and its drawing stay with the increment 7 of the foundations, which takes the title of `Verdicts[0]` and puts the node on `Lead`. It decides whether a mean of whole runs is refused where whole levels would do: the first of the open points. And it corrects the words on two equal values, about three lines: "passes" is "reaches", in `rule/apart` of the schema and in `README.md`, since its "No run of one is as fast" says the same |
-| 8 | what waits for the next one is named in the text of the pull request: `Piece.Zero`. It refuses a trend by name, as 7. Its hunks of `random_test.go` by hand: its `title()`, `pair()` and `titled()`, which name the things and choose words that go with the unit, take the place of the `title()` that stands there |
-| 9, the canvases | `number` and `share` of a `Verdict`, the claim with no sign and whether it is a share. A trend is refused by name, as in 7. The constant `wordPlace` and `holds()`, a word looked for in any case, which their first caller brings. Five of its signed answers, the rows 4, 33, 40, 41 and 44, copy the words of a refusal that changed since: "write {unit} after {word} in difference, or the unit in it as a word". One more, a cover that is refused for its decimals, says "digits that do not write the difference that holds", which is "digits that hide what was measured" now |
-| 10, the published results | the register of monados in the rows of `results/` in `CLAUDE.md`, `AGENTS.md` and the overview. A refusal says the measure only once the types are read, so who calls the reader adds which result of the file it was. Its test reads the results where they are, so `internal/result/testdata/published.jsonl`, a photo of them, goes |
-| each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
+| 10, the published results | **first, a published result that shows a difference that is not there:** the RAM of the kernel tables, 27.33 and 27.59 MiB, is written 27 and 28, and 43 of 608 do the like: `.ai-docs/code/internal/result.md`, "Open points". Then the register of monados in the rows of `results/` in `CLAUDE.md`, `AGENTS.md` and the overview. A refusal says the measure only once the types are read, so who calls the reader adds which result of the file it was. Its test reads the results where they are, so `internal/result/testdata/published.jsonl`, a photo of them, goes |
+| after 10, before 1.0.0 | the title that says "at once" of a value that is not written as none, refused with the word to use: "Open points" |
+| before 1.0.0 | the choice between the closed list of a title and a title that the data puts together: "Open points" |
+| each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. 0110, 0111, 0114, 0115, 0116 and 0118 have it whole; 0119 waits for the results of monados, piece 10. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
 
 ## Open points
 
-- **For piece 7 to decide: a mean of whole runs can be refused where whole levels would do.** The
-  means of 10, 10, 10, 11 and 12, 12, 12, 13 are 10.25 and 12.25: one decimal is not enough to say
-  "+20%", and the refusal asks for two, though 10 and 12 say it too. Nothing false is said, and the
-  way out is good. The general test met it twice in 184,000 results.
 - **That the first series claimed changes most is seen by the verdict alone:** a trend that says it
   falsely, with `most`, is read, and `Judge()` refuses it. All that is written or drawn passes
   through there. That its marks stand in order no check can say, since they are words: a person
@@ -286,15 +207,48 @@ are left are in the design.
   words: `README.md` and the schema say "from zero", as the signed drawings do. The drawing of a
   trend adds one or drops the exception.
 - **Which series the title of a trend names is not read:** it speaks of the first one claimed. The
-  words of a trend read it, as piece 8 reads the title of two things.
-- **What a title names is not read yet:** "monados is [faster|slower] than Debian" passes over a
-  difference of anything. The sentence, piece 8, refuses a title about a thing that the difference
-  is not of: before the pair only that thing, after it only the first one. So a title that starts
-  with its pair can name the first thing alone, as "[More|Less] time goes by with Debian". In
-  `taken.jsonl` the title in capitals names its thing before the pair for this reason.
+  words of a trend read it, as `Title()` reads the title of two things.
+- **A title that names the wrong thing is read by `Read()`, and refused by `Title()` alone:** which
+  thing the difference is of is known only after `Judge()`. So a title that starts with its pair can
+  name no thing: "[More|Less] time goes by with Debian" is refused where it is asked for, since the
+  first thing stands there alone.
+- **"At once" is said of any fall:** `[later|at once]` is a pair of a time, which a signed title says
+  of 0 ms, and from 10 to 5 seconds the data writes "answers at once", which is false. No published
+  result does. A piece of its own, after piece 10 and before 1.0.0: `Title()` refuses it unless the
+  level is written as none, and says which word to use (decided by the session
+  `manager-sessioni-claude`, delegated by the user, 2026-12-26).
+- **A title that names something the result does not hold passes,** as "beside Debian" where no thing
+  is Debian: no list has every name. A person reads it.
 - **A verb can turn the two words round:** "monados saves [more|less] time" says the contrary of the
   runs, and no list sees it. `README.md` asks to read a title with each of its words.
+- **A name that the two words split is not found,** and `README.md` says not to write one: of "disko
+  default with LUKS2" and "disko default", the title "disko default is [slower|faster] with LUKS2"
+  passes, and gives to the one the difference of the other. A person reads it.
+- **To decide before 1.0.0: whether a title is put together by the data.** The list of words that deny or
+  multiply is English and closed (ADR 0152), and each reading of it found another way round it: today
+  "far from", "by a factor of ten", "much" and "in every run" pass, and so do a thing after "before" or
+  "next to", and one inside a list or at its end, "Without a cache, cargo, or a network" and "Without a
+  network, a cache, or cargo", since the first comma closes it; `README.md` asks to read each title with
+  its numbers in front. The review of the canvases found more, and what turns them round is the name of a
+  thing and where it stands, never a word of the list. Of make, 39 s, and cargo, 25, these were printed,
+  each the contrary of the data: "Compared with cargo, the image is built faster", "Unlike cargo, the
+  image is built faster", "Before cargo, the image was built faster", "Without a network, or cargo, the
+  image is built faster"; and on a cover, from a phrase typed by hand, "36% less time with make", "36%
+  less time that make takes" and "36% less time to build without cargo"
+  (`.ai-docs/reports/reviews/2026-12-26-result-canvas.md`, findings 1 and 3, closed since, all but
+  "Before"). The other form has the thing that was measured in a field of its own, a verb of a short
+  list, and the title written by the data, so nobody can deny or multiply. It could not say 38 of the 82
+  honest titles tried, which begin with no thing, as "The battery of monados runs out [later|sooner]"; or
+  29, if a complement may stand first (`source/two_ways.txt` of the report that ADR 0152 names). After
+  1.0.0 it cannot be chosen without a major version, so the session `manager-sessioni-claude`, delegated
+  by the user, asks for the decision before it (2026-12-26). To start it: `/progetta the title of a
+  result put together by the data: the thing in a field of its own, a verb from a short list, the two
+  words and a complement, against the closed list of ADR 0152; say what becomes of the 38 honest titles
+  that begin with no thing, of trends, and of "Without AES in the processor"`.
 - **A time per time counts as a rate,** as `min per month` of silence, where a higher value is not
   faster. No published result has one, and `README.md` sends it to a share, in %.
-- **A letter can touch a place:** `{word}{unit}` reads "lessms". Piece 9 is the first to show it.
+- **The noun of a run is read after "a",** "Each line is a run", "no run of one reaches a run of the
+  other": one that starts with a vowel sound, as "attempt", would read "a attempt". No study has one:
+  they say run, result, pass, year, step, value and login. The first that does mends the words, or says
+  "each" and "any".
 - The words `half`, `all`, `every` and `most` pass in a name, as "the most used": a person reads it.

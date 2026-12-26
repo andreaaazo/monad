@@ -9,6 +9,9 @@ concurrency:
 defaults:
   run:
     shell: bash
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
 jobs:
   alert:
     cache-mode: none
@@ -60,7 +63,7 @@ jobs:
         uses: ./.github/actions/setup
       - name: Run every check of the repository
         run: task check
-    timeout-minutes: 30
+    timeout-minutes: 15
   commits:
     name: Commits
     runs-on: ubuntu-26.04
@@ -92,6 +95,7 @@ jobs:
     needs:
       - check
       - commits
+      - hosts
       - list
       - lock
       - slices
@@ -104,27 +108,67 @@ jobs:
         name: Fail unless every job succeeded
         run: exit 1
     timeout-minutes: 5
-  list:
+  hosts:
     cache-mode: none
-    name: List the slices
-    outputs:
-      slices: ${{ steps.list.outputs.slices }}
+    name: VM (hosts)
+    needs: list
     runs-on: ubuntu-26.04
     steps:
-      - name: Check out the repository with the commit it is merged into
+      - if: matrix.changed
+        name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 2
+          persist-credentials: false
+      - if: matrix.changed
+        name: Set up the pinned tools of the root and nix
+        uses: ./.github/actions/setup
+        with:
+          kvm: true
+          modules: false
+      - env:
+          HOST: ${{ matrix.host }}
+        if: matrix.changed
+        name: Install one host in a virtual machine and use it
+        run: >-
+          ../scripts/ci/raise-open-files 524288 -- task test:host -- "${HOST}"
+        working-directory: monados
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.list.outputs.hosts) }}
+    timeout-minutes: 60
+  list:
+    cache-mode: none
+    name: List the hosts and the slices
+    outputs:
+      hosts: ${{ steps.list.outputs.hosts }}
+      slices: ${{ steps.list.outputs.slices }}
+    permissions:
+      actions: read  # zizmor: ignore[undocumented-permissions] # Reads which commits of main have a green CI.
+      contents: read
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository with its whole history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Set up the pinned tools of the root and nix
         uses: ./.github/actions/setup
         with:
           modules: false
       - env:
-          SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^' || 'HEAD' }}
+          GH_TOKEN: ${{ github.token }}
+        id: tested
+        name: >-
+          Find the commit the pull request enters, or the last of main whose CI
+          passed
+        run: scripts/ci/last-tested >>"${GITHUB_OUTPUT}"
+      - env:
+          SINCE: ${{ steps.tested.outputs.commit }}
         id: list
-        name: List the tests of the slices, and which the pull request changes
-        run: task test:slice -- --list --since "${SINCE}" >>"${GITHUB_OUTPUT}"
+        name: List the hosts and the slices, and which changed since that commit
+        run: task test:changed -- "${SINCE}" >>"${GITHUB_OUTPUT}"
         working-directory: monados
     timeout-minutes: 10
   lock:
@@ -163,7 +207,8 @@ jobs:
           SLICE: ${{ matrix.slice }}
         if: matrix.changed
         name: Test one slice in virtual machines
-        run: task test:slice -- "${SLICE}"
+        run: >-
+          ../scripts/ci/raise-open-files 524288 -- task test:slice -- "${SLICE}"
         working-directory: monados
     strategy:
       fail-fast: false

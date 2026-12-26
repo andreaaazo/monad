@@ -11,7 +11,9 @@
   ...
 }:
 let
-  inherit (config.monad.disks) server;
+  inherit (config.monad.disks) server startPartitions;
+
+  mounts = config.monad.disks.data;
 
   persist = config.monad.persistence.root;
 
@@ -19,12 +21,14 @@ let
 
   inherit (import ./report.nix { inherit config lib; }) aes;
 
-  inherit (import ./shared.nix { inherit lib aes; })
+  inherit (import ./shared.nix { inherit lib aes pkgs; })
     bootSize
-    espOptions
+    esp
     hardened
     btrfs
     luks
+    readable
+    root
     subvolumes
     ;
 
@@ -47,15 +51,17 @@ let
     partner = 4;
   };
 
-  mountPoint = set: "${persist}/${set}";
-
-  startPartition = disk: "/boot/esp-${disk.n}";
+  startPartition = disk: lib.elemAt startPartitions (lib.toInt disk.n);
 
   program = pkgs.callPackage ./program { };
+
+  answers = pkgs.callPackage ./answers.nix { };
 
   results = "monad-disks";
 
   check = "monad-disks-md-check@";
+
+  returning = "monad-disks-return";
 
   md = server.fastStack == "md";
 
@@ -77,7 +83,7 @@ let
 
   spares = lib.filter (disk: disk.set != "fast" && !isPartner disk) disks;
 
-  kind = lib.head fast;
+  active = fast ++ partners;
 
   speeds = {
     hdd = 0;
@@ -85,7 +91,10 @@ let
     nvme = 2;
   };
 
-  slower = disk: speeds.${disk.type} < speeds.${kind.type};
+  slower =
+    disk: lib.any (other: speeds.${disk.type} < speeds.${other.type}) active;
+
+  kind = lib.findFirst (disk: !slower disk) null active;
 
   slowest = legs: lib.findFirst (disk: disk.type == "hdd") (lib.head legs) legs;
 
@@ -107,7 +116,10 @@ let
   members = {
     system = disks;
   }
-  // lib.optionalAttrs md { fast = fast ++ partners; };
+  // lib.optionalAttrs md { fast = active; };
+
+  setsOf =
+    disk: lib.filter (set: lib.elem disk members.${set}) (lib.attrNames members);
 
   integrity = set: disk: "integrity-${set}-${disk.n}";
 
@@ -137,11 +149,12 @@ let
       held = partition (part set disk) disk;
     in
     ''
+      ${readable held}
       signature=$(head -c 7 ${held})
       if [ "$signature" = integrt ]; then
         ${reopen set disk}
         mdadm --examine ${opened set disk} > /dev/null || {
-          echo "${held}: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+          echo "${held}: a format cut halfway, or blocks that do not read, so it was not formatted. If it may hold data, check its cable and its port, then try again. To give up all that every disk holds, destroy the layout and format it again." >&2
           exit 1
         }
       else
@@ -162,10 +175,15 @@ let
     lib.optional (disk.set != "fast") "system"
     ++ lib.optional (isPartner disk) "fast";
 
-  spare = set: disk: ''
-    mdadm --examine ${opened set disk} > /dev/null 2>&1 || mdadm /dev/md/${set} --add-spare ${opened set disk}
+  avoid = set: disk: ''
     member=/sys/class/block/$(basename "$(realpath /dev/md/${set})")/md/dev-$(basename "$(realpath ${opened set disk})")
     ${lib.optionalString (slower disk) ''echo writemostly > "$member/state"''}
+  '';
+
+  spare = set: disk: ''
+    ${readable (opened set disk)}
+    mdadm --examine ${opened set disk} > /dev/null 2>&1 || mdadm /dev/md/${set} --add-spare ${opened set disk}
+    ${avoid set disk}
   '';
 
   mirror = set: disk: ''
@@ -182,19 +200,21 @@ let
       "--bitmap=internal"
     ];
     preCreateHook = ''
-      if [ ! -e /dev/md/${set} ] && { ${
-        lib.concatMapStringsSep " || " (
-          disk: "mdadm --examine ${opened set disk}"
-        ) members.${set}
-      }; } > /dev/null 2>&1; then
-        mdadm --assemble /dev/md/${set} ${every set}
+      if [ ! -e /dev/md/${set} ]; then
+        ${readable (every set)}
+        if { ${
+          lib.concatMapStringsSep " || " (
+            disk: "mdadm --examine ${opened set disk}"
+          ) members.${set}
+        }; } > /dev/null 2>&1; then
+          mdadm --assemble /dev/md/${set} ${every set}
+        fi
       fi
     '';
     postCreateHook =
       lib.concatMapStrings (mirror set) partners
-      + lib.optionalString (set == "system") (
-        lib.concatMapStrings (spare set) spares
-      );
+      + lib.optionalString (set == "system") (lib.concatMapStrings (spare set) spares)
+      + lib.concatMapStrings (avoid set) (lib.filter slower fast);
     preMountHook = lib.concatMapStrings (reopen set) members.${set};
     inherit content;
   };
@@ -215,6 +235,10 @@ let
       base = luks {
         inherit name disk content;
         battery = false;
+        prepare = ''
+          [ -e ${installKey set} ] || (umask 077 && dd if=/dev/urandom of=${installKey set} bs=64 count=1 status=none)
+          ${recoverable}
+        '';
       };
     in
     base
@@ -225,10 +249,6 @@ let
       initrdUnlock = false;
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
-      preCreateHook = ''
-        [ -e ${installKey set} ] || (umask 077 && dd if=/dev/urandom of=${installKey set} bs=64 count=1 status=none)
-        ${recoverable}
-      '';
     };
 
   filesystem = set: extraArgs: {
@@ -244,8 +264,15 @@ let
       [ ! -e ${installKey set} ] || install -D -m 0400 ${installKey set} ${config.disko.rootMountPoint}${keys.${set}}
     '';
     subvolumes."@${set}" = {
-      mountpoint = mountPoint set;
-      mountOptions = btrfs (slowest (inSet set)) false ++ hardened ++ [ "nofail" ];
+      mountpoint = mounts.${set};
+      mountOptions =
+        btrfs (if set == "fast" then kind else slowest (inSet set)) false
+        ++ hardened
+        ++ [ "nofail" ]
+        ++ lib.optionals (set == "fast" && md) [
+          "x-systemd.device-timeout=180"
+          "x-systemd.requires=systemd-cryptsetup@fast.service"
+        ];
     };
   };
 
@@ -255,15 +282,8 @@ let
         name = "system";
         disk = kind;
         battery = false;
-        content = {
-          type = "btrfs";
-          extraArgs = [
-            "-f"
-            "--csum"
-            "xxhash"
-            "-L"
-            "monad"
-          ];
+        prepare = recoverable;
+        content = root // {
           subvolumes = subvolumes kind system;
         };
       };
@@ -274,10 +294,13 @@ let
         keyFile = stick;
         keyFileSize = 4096;
         keyFileTimeout = 10;
+        crypttabExtraOpts = [
+          "tries=0"
+          "x-systemd.device-timeout=150"
+        ];
       };
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
-      preCreateHook = recoverable;
       postCreateHook = ''
         (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat ${recovery})")
         [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
@@ -363,6 +386,9 @@ let
             )
             // {
               device = "/dev/mapper/${leg (lib.head legs)}";
+              preCreateHook = readable (
+                lib.concatMapStringsSep " " (other: "/dev/mapper/${leg other}") legs
+              );
             }
           else
             null;
@@ -411,6 +437,29 @@ let
       ))
     ];
 
+  confined = {
+    Type = "oneshot";
+    StateDirectory = results;
+    CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
+    LockPersonality = true;
+    MemoryDenyWriteExecute = true;
+    NoNewPrivileges = true;
+    PrivateNetwork = true;
+    PrivateTmp = true;
+    ProtectClock = true;
+    ProtectControlGroups = true;
+    ProtectHome = true;
+    ProtectHostname = true;
+    ProtectKernelLogs = true;
+    ProtectKernelModules = true;
+    ProtectSystem = "strict";
+    RestrictNamespaces = true;
+    RestrictRealtime = true;
+    RestrictSUIDSGID = true;
+    SystemCallArchitectures = "native";
+    SystemCallFilter = [ "@system-service" ];
+  };
+
   steps =
     disk:
     [
@@ -420,7 +469,7 @@ let
     ++ lib.concatMap (set: [
       "integritysetup ${formatting (partition (part set disk) disk)}"
       "integritysetup ${opening set disk}"
-    ]) (lib.filter (set: lib.elem disk members.${set}) (lib.attrNames members))
+    ]) (setsOf disk)
     ++ lib.optionals (onBtrfs disk) (encryption disk);
 
   layout = {
@@ -443,6 +492,7 @@ let
       ) (part: partition part disk);
       table = table disk;
       format = steps disk;
+      start = startPartition disk;
       recovery =
         if onBtrfs disk then
           "cryptsetup luksAddKey --batch-mode ${unlocked disk} -"
@@ -457,7 +507,7 @@ let
         spares = map (integrityOf "system") spares;
         scrub = scrub "system" "/";
       }
-      // checkOf "md_system";
+      // mirrorOf "md_system";
       fast =
         if md then
           {
@@ -465,7 +515,7 @@ let
             members = map (integrityOf "fast") members.fast;
             scrub = scrub "fast" mounts.fast;
           }
-          // checkOf "md_fast"
+          // mirrorOf "md_fast"
         else
           btrfsSet "fast";
     }
@@ -494,33 +544,24 @@ let
     result = "/var/lib/${results}/${set}.json";
   };
 
-  checkOf =
+  mirrorOf =
     array:
     lib.optionalAttrs (lib.elem array mirrors) {
+      return = "${returning}.service";
       check = {
         unit = "${check}${array}.service";
         result = "/var/lib/${results}/${array}.json";
       };
     };
-
-  mounts = lib.genAttrs (
-    [ "fast" ] ++ lib.optional (large != [ ]) "large"
-  ) mountPoint;
 in
 {
   config =
     lib.mkIf (config.monad.disks.enable && options.monad.disks.server.isDefined)
       {
-        monad = {
-          disks = {
-            data = mounts;
-            startPartitions = map startPartition disks;
-          };
-          persistence.directories = [
-            "/var/lib/btrfs"
-            "/var/lib/${results}"
-          ];
-        };
+        monad.persistence.directories = [
+          "/var/lib/btrfs"
+          "/var/lib/${results}"
+        ];
 
         services.btrfs.autoScrub = {
           enable = true;
@@ -534,6 +575,9 @@ in
               lib.nameValuePair (diskName disk) {
                 type = "disk";
                 inherit (disk) device;
+                preCreateHook = readable (
+                  lib.concatMapStringsSep " " (other: other.device) disks
+                );
                 postCreateHook = lib.concatMapStrings (set: format set disk) (joins disk);
                 content = {
                   type = "gpt";
@@ -544,16 +588,7 @@ in
                       device = partition "esp" disk;
                       size = "${toString bootSize}M";
                       type = "EF00";
-                      content = {
-                        type = "filesystem";
-                        format = "vfat";
-                        extraArgs = [
-                          "-F"
-                          "32"
-                        ];
-                        mountpoint = startPartition disk;
-                        mountOptions = espOptions ++ [ "nofail" ];
-                      };
+                      content = esp (startPartition disk) [ "nofail" ];
                     };
                     system = {
                       label = "system-${disk.n}";
@@ -566,7 +601,13 @@ in
                       label = "data-${disk.n}";
                       priority = numbers.data;
                       device = partition "data" disk;
-                      end = if isPartner disk then "-${toString server.partnerSize}M" else "-0";
+                      end =
+                        if isPartner disk then
+                          "-${toString server.partnerSize}M"
+                        else if fast == [ disk ] then
+                          "-64M"
+                        else
+                          "-0";
                       content = dataContent disk;
                     };
                   }
@@ -597,6 +638,8 @@ in
         };
 
         boot = {
+          kernelParams = [ "module.async_probe=1" ];
+
           swraid.mdadmConf = ''
             AUTO -all
             CREATE names=yes
@@ -608,7 +651,8 @@ in
               "dm_integrity"
               "usb_storage"
               "uas"
-            ];
+            ]
+            ++ import ./cards.nix;
 
             systemd = {
               additionalUpstreamUnits = [
@@ -628,25 +672,37 @@ in
                 '') members.${set}
               ) ([ "system" ] ++ lib.optional md "fast");
 
-              services.monad-arrays = {
-                description = "Start each array from the disks that ran together";
-                wantedBy = [ "initrd.target" ];
-                before = [ "initrd.target" ];
-                unitConfig.DefaultDependencies = false;
-                enableStrictShellChecks = true;
-                serviceConfig = {
-                  Type = "oneshot";
-                  RemainAfterExit = true;
+              extraBin = {
+                blockdev = lib.getExe' pkgs.util-linux "blockdev";
+                monad-disk-answers = lib.getExe answers;
+              };
+
+              services = {
+                systemd-udevd.serviceConfig.TimeoutStopSec = 5;
+
+                monad-arrays = {
+                  description = "Start each array from the disks that ran together";
+                  wantedBy = [ "initrd.target" ];
+                  before = [ "initrd.target" ];
+                  unitConfig.DefaultDependencies = false;
+                  enableStrictShellChecks = true;
+                  serviceConfig = {
+                    Type = "oneshot";
+                    RemainAfterExit = true;
+                    KillMode = "process";
+                    RuntimeDirectory = "monad-arrays";
+                    TimeoutStartSec = 120;
+                  };
+                  script = import ./arrays.nix {
+                    inherit lib;
+                    disks = map (disk: {
+                      inherit (disk) device;
+                      legs = map (set: opened set disk) (setsOf disk);
+                    }) disks;
+                    fast = map (opened "fast") (members.fast or [ ]);
+                    system = map (opened "system") members.system;
+                  };
                 };
-                script = ''
-                  udevadm wait --timeout=30 ${
-                    lib.concatMapStringsSep " " every (lib.attrNames members)
-                  } || true
-                  ${lib.concatMapStringsSep " ||\n  " (
-                    legs: "mdadm --assemble --run --name=system /dev/md/system ${legs}"
-                  ) (lib.unique ([ (every "system") ] ++ map (opened "system") members.system))}
-                  ${lib.optionalString md "mdadm --assemble --name=fast /dev/md/fast ${every "fast"}"}
-                '';
               };
             };
           };
@@ -659,6 +715,7 @@ in
               "btrfs-scrub@" = {
                 restartIfChanged = false;
                 serviceConfig = {
+                  ExecStop = lib.mkForce "${lib.getExe (pkgs.callPackage ./cancel.nix { })} %f";
                   ExecStopPost = "${lib.getExe' program "monad-disks"} record-scrub %f \${EXIT_STATUS}";
                   StateDirectory = [ results ];
                 };
@@ -666,31 +723,36 @@ in
               ${check} = {
                 description = "Read both copies of each block of %i";
                 restartIfChanged = false;
-                serviceConfig = {
-                  Type = "oneshot";
+                serviceConfig = confined // {
                   ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
                   KillMode = "mixed";
-                  StateDirectory = results;
-                  CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
-                  LockPersonality = true;
-                  MemoryDenyWriteExecute = true;
-                  NoNewPrivileges = true;
                   PrivateDevices = true;
-                  PrivateNetwork = true;
-                  PrivateTmp = true;
-                  ProtectClock = true;
-                  ProtectControlGroups = true;
-                  ProtectHome = true;
-                  ProtectHostname = true;
-                  ProtectKernelLogs = true;
-                  ProtectKernelModules = true;
-                  ProtectSystem = "strict";
                   RestrictAddressFamilies = "none";
-                  RestrictNamespaces = true;
-                  RestrictRealtime = true;
-                  RestrictSUIDSGID = true;
-                  SystemCallArchitectures = "native";
-                  SystemCallFilter = [ "@system-service" ];
+                };
+              };
+            }
+            // lib.optionalAttrs (!server.alone) {
+              ${returning} = {
+                description = "Add again the disks that the start left out of their arrays";
+                wantedBy = [ "multi-user.target" ];
+                before = [
+                  "systemd-user-sessions.service"
+                ]
+                ++ lib.optional md "systemd-cryptsetup@fast.service";
+                restartIfChanged = false;
+                serviceConfig = confined // {
+                  ExecStart = "${lib.getExe' program "monad-disks"} return-disks";
+                  RemainAfterExit = true;
+                  KillMode = "process";
+                  TimeoutStartSec = 50;
+                  TimeoutStopSec = 10;
+                  DeviceAllow = [
+                    "block-device-mapper rw"
+                    "block-md rw"
+                  ];
+                  DevicePolicy = "closed";
+                  ReadWritePaths = [ "-/run/mdadm" ];
+                  RestrictAddressFamilies = "AF_UNIX";
                 };
               };
             }
@@ -702,7 +764,7 @@ in
                   slots=(/sys/block/md_fast/md/rd*)
                   read -r expected < /sys/block/md_fast/md/raid_disks
                   if ((''${#slots[@]} != expected)); then
-                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Before mdadm --re-add, read Array State in mdadm --examine /dev/mapper/integrity-fast-*: when each disk marks the other with a dot, both were written apart, and --re-add erases what the added one holds." >&2
+                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the one that is out is back or replaced. monad-disks status names it. Then sudo systemctl start ${mounts.fast} opens them." >&2
                     exit 1
                   fi
                 '';

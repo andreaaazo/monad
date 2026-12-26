@@ -1,0 +1,42 @@
+package result
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"testing"
+)
+
+// TestLab prints what the reading says of each whole result in the file LAB, one a line.
+func TestLab(t *testing.T) {
+	file, err := os.Open(os.Getenv("LAB"))
+	if err != nil {
+		t.Skip("no LAB")
+	}
+	defer file.Close()
+	lines := bufio.NewScanner(file)
+	lines.Buffer(nil, 1<<22)
+	for n := 1; lines.Scan(); n++ {
+		read, err := Read(lines.Bytes())
+		if err != nil {
+			fmt.Printf("%d\tREAD REFUSED\t%v\n", n, err)
+			continue
+		}
+		reading, err := read.Judge()
+		if err != nil {
+			fmt.Printf("%d\tJUDGE REFUSED\t%v\n", n, err)
+			continue
+		}
+		page, err := reading.Sentence()
+		if err != nil {
+			fmt.Printf("%d\tSENTENCE REFUSED\t%v\n", n, err)
+			continue
+		}
+		alone, _ := reading.SentenceAlone()
+		claim := ""
+		if reading.Lead >= 0 {
+			claim = string(reading.Verdicts[reading.Lead].Why) + " | " + reading.Verdicts[reading.Lead].Claim + " | " + reading.Verdicts[reading.Lead].Short
+		}
+		fmt.Printf("%d\t%s\tPAGE\t%s\tALONE\t%s\n", n, claim, page, alone)
+	}
+}

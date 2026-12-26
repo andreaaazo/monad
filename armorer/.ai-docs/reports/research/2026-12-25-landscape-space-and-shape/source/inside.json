@@ -1,0 +1,204 @@
+{
+  "blueprint": {
+    "check": 8,
+    "dense": {
+      "fs": "14px/18.0013px",
+      "pad": "6px 11px",
+      "row": 30
+    },
+    "field": {
+      "boxGap": 4,
+      "inkGap": 5
+    },
+    "menu": {
+      "fromEdge": 12,
+      "fs": "14px",
+      "left": 8,
+      "panelTop": 4,
+      "row": 30
+    },
+    "table": {
+      "fs": "14px/18.0013px",
+      "pad": "11px",
+      "row": 40
+    }
+  },
+  "carbon": {
+    "dense": {
+      "fs": "14px/18.0001px",
+      "pad": "2px 16px",
+      "row": 24
+    },
+    "field": {
+      "boxGap": 8,
+      "inkGap": 9
+    },
+    "menu": {
+      "fromEdge": 16,
+      "fs": "14px",
+      "left": 16,
+      "panelTop": 4,
+      "row": 32
+    },
+    "pair": 0,
+    "table": {
+      "fs": "14px/18.0001px",
+      "pad": "0px 16px",
+      "row": 48
+    }
+  },
+  "gitlab": {
+    "dense": {
+      "fs": "14px/16px",
+      "pad": "8px",
+      "row": 33
+    },
+    "table": {
+      "fs": "14px/16px",
+      "pad": "16px",
+      "row": 49
+    }
+  },
+  "govuk": {
+    "check": 15,
+    "dense": {
+      "fs": "19px/25px",
+      "pad": "10px 0px",
+      "row": 45.5
+    },
+    "field": {
+      "boxGap": 5,
+      "inkGap": 7
+    },
+    "pair": 15,
+    "table": {
+      "fs": "19px/25px",
+      "pad": "10px 20px 10px 0px",
+      "row": 45.5
+    }
+  },
+  "patternfly": {
+    "check": 8,
+    "dense": {
+      "fs": "14px/21px",
+      "pad": "8px 16px 8px 24px",
+      "row": 37.5
+    },
+    "field": {
+      "boxGap": 10,
+      "inkGap": 10
+    },
+    "menu": {
+      "fromEdge": 16,
+      "fs": "16px",
+      "left": 16,
+      "panelTop": 0,
+      "row": 37
+    },
+    "table": {
+      "fs": "14px/21px",
+      "pad": "16px 16px 16px 24px",
+      "row": 53.5
+    }
+  },
+  "radix": {
+    "dense": {
+      "fs": "14px/20px",
+      "pad": "8px",
+      "row": 36
+    },
+    "menu": {
+      "fromEdge": 20,
+      "fs": "14px",
+      "left": 12,
+      "panelTop": 8,
+      "row": 32
+    },
+    "table": {
+      "fs": "14px/20px",
+      "pad": "12px",
+      "row": 44
+    }
+  },
+  "salt": {
+    "check": 8,
+    "dense": {
+      "fs": "11px/14px",
+      "pad": "5px 4px",
+      "row": 25
+    },
+    "field": {
+      "boxGap": 6,
+      "inkGap": 6
+    },
+    "menu": {
+      "fromEdge": 9,
+      "fs": "12px",
+      "left": 8,
+      "panelTop": 1,
+      "row": 36
+    },
+    "table": {
+      "fs": "12px/16px",
+      "pad": "10px 8px",
+      "row": 37
+    }
+  },
+  "slds": {
+    "field": {
+      "boxGap": 2,
+      "inkGap": 4
+    },
+    "menu": {
+      "fromEdge": 12,
+      "fs": "12px",
+      "left": 12,
+      "panelTop": 0,
+      "row": 34
+    },
+    "pair": 4,
+    "table": {
+      "fs": "13px/19.5px",
+      "pad": "4px 8px 4px 24px",
+      "row": 28.5
+    }
+  },
+  "uswds": {
+    "check": 12,
+    "dense": {
+      "fs": "16.96px/25.44px",
+      "pad": "4px 12px",
+      "row": 34.4
+    },
+    "field": {
+      "boxGap": 8,
+      "inkGap": 8
+    },
+    "pair": 8,
+    "table": {
+      "fs": "16.96px/25.44px",
+      "pad": "8px 16px",
+      "row": 42.4
+    }
+  },
+  "vanilla": {
+    "check": 16,
+    "field": {
+      "boxGap": 9.4,
+      "inkGap": 12.4
+    },
+    "menu": {
+      "fromEdge": 16,
+      "fs": "16px",
+      "left": 16,
+      "panelTop": 0,
+      "row": 32
+    },
+    "pair": 16,
+    "table": {
+      "fs": "16px/24px",
+      "pad": "7px 8px 8px",
+      "row": 39
+    }
+  }
+}

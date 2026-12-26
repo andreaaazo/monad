@@ -1,0 +1,1726 @@
+planted
+
+no fault: general green, results green, listed green
+147 faults
+trial, a unit takes a capital, as before: general red, results red, listed red
+trial, a capital anywhere keeps the phrase: general red, results red, listed red
+trial, a capital past the second letter is not seen: general red, results red, listed red
+trial, a space that does not break joins two words, as before: general red, results red, listed red
+trial, the sign of another time takes a capital: general red, results red, listed red
+trial, a unit that is no time takes a capital: general red, results red, listed red
+trial, a word that starts as the unit does keeps its letters: general red, results red, listed red
+trial, than is looked for after the two words too: general red, results red, listed red
+trial, a title may name another thing before the two words: general red, results red, listed red
+trial, a title speaks of the second thing, whichever leads: general red, results red, listed red
+trial, the first may stand alone after the two words: general red, results red, listed red
+trial, any thing may stand after the two words: general red, results red, listed red
+trial, the shortest name is found first: general red, results red, listed red
+trial, the names are looked for in the order of the things: general red, results red, listed red
+trial, the two words are turned round: general red, results red, listed red
+trial, the way is that of the first difference: general red, results red, listed red
+trial, what is too little has the title of what holds: general red, results red, listed red
+trial, where a result is missing the foot has no runs, as before: general red, results red, listed red
+trial, runs that differ are left out where nothing is compared, as signed: general red, results red, listed red
+trial, runs that differ are said for want of a result alone: general red, results red, listed red
+trial, runs that differ stand under each sentence: general red, results red, listed red
+trial, a step is said of two things: general red, results red, listed red
+trial, a step is said of runs that all mix: general red, results red, listed red
+trial, a step is said of what holds alone: general red, results red, listed red
+trial, runs that are all alike have an order: general red, results red, listed red
+trial, a pair of shares differs by per cent, as signed: general red, results red, listed red
+trial, pairs that differ by as much have a span, as signed: general red, results red, listed red
+trial, the two signs of micro are two: general red, results red, listed red
+trial, T1, a typed thing is not known by what is said of it: general red, results red, listed red
+trial, T2, the way out names the second thing, whichever leads: general red, results red, listed red
+trial, T3, a thing with no result is not looked for: general red, results red, listed red
+trial, T4, than is looked for with a plain space after it: general red, results red, listed red
+trial, T5, the spaces of a title are not one: general red, results red, listed red
+trial, T6, pairs are alike by their runs, not as written: general red, results red, listed red
+trial, an image does not say whose the difference is, as signed: general red, results red, listed red
+trial, an image gives the difference to the second thing: general red, results red, listed red
+trial, an image does not say that a miss is not clear, as signed: general red, results red, listed red
+trial, a row says a name as a sentence does: general red, results red, listed red
+trial, an image leaves its conditions out: general red, results red, listed red
+trial, a page claims the first difference: general red, results red, listed red
+trial, a page has the short words of an image: general red, results red, listed red
+trial, the numbers of runs of a slide change places: general red, results red, listed red
+trial, the numbers of runs of a slide have no name, as signed: general red, results red, listed red
+trial, the numbers of runs are named in the order of the data: general red, results red, listed red
+trial, a cover has no colon before a value, as signed: general red, results red, listed red
+trial, a cover with nothing that says how it was measured is written, as signed: general red, results red, listed red
+trial, a cover whose unit alone says how it was measured is written: general red, results red, listed red
+trial, the zero of a slide stands beside a level that is none: general red, results red, listed red
+trial, a difference of shares is a share of them: general red, results red, listed red
+trial, a difference in the unit takes the words of the study on a cover: general red, results red, listed red
+trial, what is counted is less, and not fewer: general red, results red, listed red
+trial, the way of a reason is that of the lower value: general red, results red, listed red
+trial, two levels that are equal are less than the rule asks: general red, results red, listed red
+trial, a rule that is met before rounding does not say so: general red, results red, listed red
+trial, a slide reads its rule of a difference in the unit: general red, results red, listed red
+trial, a cover has five rows: general red, results red, listed red
+trial, a cover has a full proof in three rows alone: general red, results red, listed red
+trial, a typed name has no backquotes on a canvas, as signed: general red, results red, listed red
+trial, a canvas says a name as a sentence does: general red, results red, listed red
+trial, a canvas is written of one run: general red, results red, listed red
+trial, a canvas is written of the first two of three: general red, results red, listed red
+trial, a slide says which way is better twice: general red, results red, listed red
+trial, the second value of a share has no sign, as signed: general red, results red, listed red
+trial, a sheet has the headings of each other: general red, results red, listed red
+trial, a page over a foot is taken with no foot: general red, results red, listed red
+trial, a page does not carry its foot: general red, results red, listed red
+trial, a page with no foot has the sentence of one with a foot: general red, results red, listed red
+trial, a piece in another order is taken: general green, results green, listed red
+trial, beside a missing result a page alone does not say what its numbers are: general red, results red, listed red
+trial, of one run a page alone does not say what its numbers are: general red, results red, listed red
+trial, two things of one run and more do not say it over a foot: general red, results red, listed red
+trial, three things of one run and more say it twice: general red, results red, listed red
+trial, the numbers of one run and more stand in the order of the data: general red, results red, listed red
+trial, where each has one run a page alone with a basis claims in silence: general red, results red, listed red
+trial, a unit that starts with per keeps its letters: general red, results red, listed red
+trial, the numbers of a foot of three have no name: general red, results red, listed red
+trial, a foot of two says its numbers in the order of the data: general red, results red, listed red
+trial, a title may deny its two words: general red, results red, listed green
+trial, a title says what is done without a thing: general green, results red, listed green
+trial, what a title does without goes on to the two words: general green, results red, listed green
+trial, a phrase may start with another word: general green, results red, listed green
+trial, a unit is joined to the word: general green, results red, listed green
+trial, times passes behind a hyphen: general green, results red, listed green
+trial, another apostrophe hides a word that denies: general green, results red, listed green
+trial, the conditions of a result are written over: general red, results red, listed red
+trial, a cover has one form twice: general red, results red, listed red
+trial, a claim is compared by its length: general green, results green, listed red
+trial, a claim is compared in any case: general green, results green, listed red
+trial, the zero is compared by its length: general green, results green, listed red
+trial, points are never said to be before rounding: general green, results green, listed red
+trial, a word that denies in two needs a plain space: general green, results red, listed green
+trial, a part in words passes past a hyphen: general green, results red, listed green
+trial, an amount in words passes: general red, results red, listed green
+trial, a phrase that denies passes: general red, results red, listed green
+trial, a space that does not break parts per from cent: general green, results red, listed green
+trial, a name that holds the word has no other name offered: general green, results red, listed green
+trial, a foot of three that are all missing stops the reader: general red, results red, listed red
+trial, V1, a name loses its three full stops: general red, results red, listed red
+trial, V2, one pair of shares is one points apart: general green, results green, listed red
+trial, V2, pairs of shares are each one points apart: general green, results green, listed red
+trial, V3, a step is said of the difference that leads alone: general red, results red, listed red
+trial, 1, a run too few of three is not told: general red, results red, listed red
+trial, 1, the runs of two are told twice: general red, results red, listed red
+trial, 1, the runs are told of three, one of them missing: general red, results red, listed red
+trial, 2, A, a decimal more in a foot of pairs: general red, results red, listed red
+trial, 2, P, the decimals of the runs in the rows, where they mix: general red, results red, listed red
+trial, 2, Q, the same where nothing is judged: general red, results red, listed red
+trial, 3, one run or missing, of the whole measure: general red, results red, listed red
+trial, 3, no result with each, where none has one: general red, results red, listed red
+trial, 3, the first that is missing alone: general red, results red, listed red
+trial, 3, one run of each, as a page says: general red, results red, listed red
+trial, 3, the first of one run alone: general red, results red, listed red
+trial, 3, what has one run is told before what is missing: general red, results red, listed red
+trial, 3, two runs are one: general red, results red, listed red
+trial, 3, what is missing has the name of a sentence: general red, results red, listed red
+trial, 3, what has one run has the name of a sentence: general red, results red, listed red
+trial, 4, a claim has the name of a sentence: general red, results red, listed red
+trial, 4, the step of an image has the name of a sentence: general red, results red, listed red
+trial, 4, the step of a page has the name of a row: general red, results red, listed red
+trial, 5, what is missing does not hold: general green, results green, listed red
+trial, 5, what does not hold is not compared: general green, results green, listed red
+trial, 5, a name out of its place is no title: general red, results red, listed red
+trial, 7, an outcome of flat groups has no order: general red, results red, listed red
+trial, 8, two full stops, everywhere: general red, results red, listed red
+trial, 8, no full stop: general red, results red, listed red
+trial, 8, two full stops of a difference: general red, results red, listed red
+trial, 8, two full stops of a miss: general red, results red, listed red
+trial, 8, two full stops beside no result: general red, results red, listed red
+trial, 8, two full stops of one alone: general red, results red, listed red
+trial, 8, two full stops of its runs: general green, results green, listed red
+trial, 8, two full stops of one run: general red, results red, listed red
+trial, 8, two full stops of two groups: general red, results red, listed red
+trial, 8, two full stops of an image: general red, results red, listed red
+trial, 8, two full stops before the step: general red, results red, listed red
+trial, 10, B5, an empty title where nothing is judged: general green, results green, listed red
+trial, 10, an empty title of one run: general green, results green, listed red
+trial, 10, an empty title of what is missing: general green, results green, listed red
+trial, 11, a span of shares is one point: general green, results green, listed red
+trial, 12, a step where nothing changed: general red, results red, listed red
+trial, 14, a share with no sign in its row: general red, results red, listed red
+trial, 14, each unit in its row: general red, results red, listed red
+trial, 15, an order of what is all alike: general red, results red, listed red
+trial, the rows of a label may be cut elsewhere: general green, results green, listed red
+trial, a claim is compared with no commas: general green, results green, listed red
+trial, a claim is compared with one sign for two: general green, results green, listed red
+trial, a proof is compared in any case: general green, results green, listed red
+trial, rather than needs a plain space: general green, results red, listed green
+
+checks
+
+no fault: general green, results green
+35 faults
+off, the order of the runs: general red, results red
+off, the numbers of runs by name: general green, results red
+off, what the numbers alone are: general red, results red
+off, the words of a canvas: general green, results red
+off, the reason of a slide: general green, results red
+off, the decimals of a canvas: general green, results red
+off, the figure of a canvas: general green, results red
+off, where a claim ends: general green, results red
+off, how a cover was measured: general green, results red
+off, the rows of a cover: general green, results red
+off, a piece that leaves its words out: general green, results green
+off, a title that denies its words: general green, results red
+off, which way is better, on a slide: general green, results red
+off, a miss that the rule would take: general green, results red
+off, one form twice: general green, results green
+off, nobody reads a cover: general green, results red
+off, nobody reads a slide: general green, results red
+off, nobody reads a sheet: general green, results red
+off, 2, the decimals are not those of the sentence: general green, results red
+off, 9, the level of a row: general green, results red
+off, 9, the claim agrees with the rows: general green, results red
+off, 9, not clear: general green, results red
+off, 9, the step: general red, results red
+off, 9, the decimals of a foot of pairs: general green, results red
+off, 9, the word of a title: general green, results red
+off, 8, a full stop after another: general green, results red
+off, trial, the full stops of a name are a fault: general red, results red
+off, trial, the full stops of a name are not looked at: general green, results red
+off, trial, nobody reads a foot: general green, results red
+off, trial, nobody reads an image: general green, results red
+off, trial, nobody reads whether a page is its claim and its sentence: general green, results red
+off, trial, nobody compares the decimals of two texts: general green, results red
+off, trial, a refused result is not counted: general red, results red
+off, trial, no two things have other runs: general red, results red
+off, 8, a full stop at the end: general green, results red
+
+lines
+
+no fault: listed green
+1316 faults
+internal/result/canvas.go:19: without ErrPiece  = errors.New("result: a piece of other words"): listed does not build
+internal/result/canvas.go:28: without Cover Medium = "cover": listed does not build
+internal/result/canvas.go:31: without Sheet Medium = "sheet": listed does not build
+internal/result/canvas.go:32: without Slide Medium = "slide": listed does not build
+internal/result/canvas.go:43: without Zero  []string: listed does not build
+internal/result/canvas.go:49: without forms, err := reading.Pieces(medium): listed does not build
+internal/result/canvas.go:51: without return err: listed red
+internal/result/canvas.go:54: without least := forms[0].lost(piece): listed does not build
+internal/result/canvas.go:58: without return nil: listed red
+internal/result/canvas.go:62: without least = lost: listed red
+internal/result/canvas.go:66: without instead := "write one of its forms to the letter, spaces too: listed does not build
+internal/result/canvas.go:69: without least[index] = strconv.Quote(least[index]): listed does not build
+internal/result/canvas.go:73: without instead += ": it leaves out " + strings.Join(least, comma): listed red
+internal/result/canvas.go:77: without Cause: ErrPiece, Field: "the " + string(medium), Found: piec: listed red
+internal/result/canvas.go:85: without case Cover, Sheet, Slide:: listed does not build
+internal/result/canvas.go:86: without return reading.canvases(medium): listed does not build
+internal/result/canvas.go:97: without said, err := reading.speak(): listed does not build
+internal/result/canvas.go:99: without return nil, err: listed red
+internal/result/canvas.go:103: without return said.covers(): listed red
+internal/result/canvas.go:106: without pieces := said.slides(): listed does not build
+internal/result/canvas.go:109: without pieces[index].Label = headed(pieces[index].Label): listed does not build
+internal/result/canvas.go:113: without return pieces, nil: listed does not build
+internal/result/canvas.go:222: without above, err := reading.Sentence(): listed does not build
+internal/result/canvas.go:224: without return nil, err: listed green
+internal/result/canvas.go:227: without alone, err := reading.SentenceAlone(): listed does not build
+internal/result/canvas.go:229: without return nil, err: listed green
+internal/result/canvas.go:232: without foot, err := reading.Foot(): listed does not build
+internal/result/canvas.go:234: without return nil, err: listed green
+internal/result/canvas.go:238: without {Claim: claim, Proof: []string{above}, Zero: []string{foot}}: listed does not build
+internal/result/canvas.go:239: without {Claim: claim, Proof: []string{alone}},: listed does not build
+internal/result/canvas.go:240: without }, nil: listed does not build
+internal/result/canvas.go:244: without return piece.Claim == other.Claim && slices.Equal(piece.Proo: listed does not build
+internal/result/canvas.go:245: without slices.Equal(piece.Label, other.Label) && slices.Equal(piece: listed does not build
+internal/result/canvas.go:250: without there := make(map[string]int): listed does not build
+internal/result/canvas.go:252: without there[word]++: listed does not build
+internal/result/canvas.go:256: without there[word]--: listed red
+internal/result/canvas.go:258: without return there[word] >= 0: listed does not build
+internal/result/canvas.go:263: without rows := slices.Concat([]string{piece.Claim}, piece.Proof, pi: listed does not build
+internal/result/canvas.go:265: without return strings.Fields(strings.Join(rows, " ")): listed does not build
+internal/result/canvas.go:270: without heads, rows := []string{"How it was measured", "The conditio: listed does not build
+internal/result/canvas.go:272: without rows = append(rows, heads[index], label): listed does not build
+internal/result/canvas.go:275: without return rows: listed does not build
+internal/result/canvas.go:19: "result: a piece of other words" with zz: listed red
+internal/result/canvas.go:28: "cover" with zz: listed red
+internal/result/canvas.go:31: "sheet" with zz: listed red
+internal/result/canvas.go:32: "slide" with zz: listed red
+internal/result/canvas.go:50: if err != nil: false: listed red
+internal/result/canvas.go:50: if err != nil: true: listed red
+internal/result/canvas.go:50: != is ==: listed red
+internal/result/canvas.go:54: 0 is 1: listed red
+internal/result/canvas.go:54: 0 is -1: listed does not build
+internal/result/canvas.go:57: if forms[index].equals(piece): false: listed red
+internal/result/canvas.go:57: if forms[index].equals(piece): true: listed red
+internal/result/canvas.go:61: if len(lost) < len(least): false: listed red
+internal/result/canvas.go:61: if len(lost) < len(least): true: listed red
+internal/result/canvas.go:66: "write one of its forms to the letter, spaces too" with zz: listed red
+internal/result/canvas.go:72: if len(least) != 0: false: listed red
+internal/result/canvas.go:72: if len(least) != 0: true: listed red
+internal/result/canvas.go:72: != is ==: listed red
+internal/result/canvas.go:72: 0 is 1: listed red
+internal/result/canvas.go:72: 0 is -1: listed red
+internal/result/canvas.go:73: ": it leaves out " with zz: listed red
+internal/result/canvas.go:77: ErrPiece is ErrRead: listed red
+internal/result/canvas.go:77: "the " with zz: listed red
+internal/result/canvas.go:98: if err != nil: false: listed red
+internal/result/canvas.go:98: if err != nil: true: listed red
+internal/result/canvas.go:98: != is ==: listed red
+internal/result/canvas.go:102: if medium == Cover: false: listed red
+internal/result/canvas.go:102: if medium == Cover: true: listed red
+internal/result/canvas.go:102: == is !=: listed red
+internal/result/canvas.go:107: if medium == Sheet: false: listed red
+internal/result/canvas.go:107: if medium == Sheet: true: listed red
+internal/result/canvas.go:107: == is !=: listed red
+internal/result/canvas.go:223: if err != nil: false: listed green
+internal/result/canvas.go:223: if err != nil: true: listed red
+internal/result/canvas.go:223: != is ==: listed red
+internal/result/canvas.go:228: if err != nil: false: listed green
+internal/result/canvas.go:228: if err != nil: true: listed red
+internal/result/canvas.go:228: != is ==: listed red
+internal/result/canvas.go:233: if err != nil: false: listed green
+internal/result/canvas.go:233: if err != nil: true: listed red
+internal/result/canvas.go:233: != is ==: listed red
+internal/result/canvas.go:244: == is !=: listed red
+internal/result/canvas.go:244: && is ||: listed red
+internal/result/canvas.go:244: && is ||: listed red
+internal/result/canvas.go:245: && is ||: listed red
+internal/result/canvas.go:258: 0 is 1: listed red
+internal/result/canvas.go:258: 0 is -1: listed red
+internal/result/canvas.go:265: " " with zz: listed green
+internal/result/canvas.go:270: "How it was measured" with zz: listed red
+internal/result/canvas.go:270: "The conditions" with zz: listed red
+internal/result/canvas.go:270: 0 is 1: listed red
+internal/result/canvas.go:270: 0 is -1: listed does not build
+internal/result/canvas.go:54: 0 is oneMore, at 1619: listed red
+internal/result/canvas.go:61: < is <=, at 1765: listed green
+internal/result/canvas.go:61: < is >, at 1765: listed red
+internal/result/canvas.go:72: 0 is oneMore, at 1963: listed red
+internal/result/canvas.go:73: + is -, at 1999: listed does not build
+internal/result/canvas.go:73: comma is stop, at 2021: listed red
+internal/result/canvas.go:73: comma is andThen, at 2021: listed red
+internal/result/canvas.go:77: + is -, at 2109: listed does not build
+internal/result/canvas.go:77: Claim is Short, at 2140: listed does not build
+internal/result/canvas.go:238: Claim is Short, at 6030: listed does not build
+internal/result/canvas.go:239: Claim is Short, at 6094: listed does not build
+internal/result/canvas.go:244: Claim is Short, at 6206: listed does not build
+internal/result/canvas.go:244: Claim is Short, at 6221: listed does not build
+internal/result/canvas.go:252: ++ is --, at 6568: listed red
+internal/result/canvas.go:256: - is +, at 6654: listed does not build
+internal/result/canvas.go:256: - is +, at 6655: listed does not build
+internal/result/canvas.go:258: >= is >, at 6679: listed red
+internal/result/canvas.go:258: >= is <=, at 6679: listed red
+internal/result/canvas.go:258: 0 is oneMore, at 6682: listed red
+internal/result/canvas.go:263: Claim is Short, at 6768: listed does not build
+internal/result/canvas.go:265: " " is noBreak, at 6857: listed green
+internal/result/canvas.go:270: 0 is oneMore, at 7071: listed red
+internal/result/canvas.go:56: forms read to its first item: listed red
+internal/result/canvas.go:56: forms read to its first two: listed red
+internal/result/canvas.go:56: forms read to all but its first: listed red
+internal/result/canvas.go:68: least read to its first item: listed red
+internal/result/canvas.go:68: least read to its first two: listed red
+internal/result/canvas.go:68: least read to all but its first: listed red
+internal/result/canvas.go:108: pieces read to its first item: listed red
+internal/result/canvas.go:108: pieces read to its first two: listed red
+internal/result/canvas.go:108: pieces read to all but its first: listed red
+internal/result/canvas.go:251: other.words() read to its first item: listed red
+internal/result/canvas.go:251: other.words() read to its first two: listed red
+internal/result/canvas.go:251: other.words() read to all but its first: listed red
+internal/result/canvas.go:271: labels read to its first item: listed red
+internal/result/canvas.go:271: labels read to its first two: listed green
+internal/result/canvas.go:271: labels read to all but its first: listed red
+internal/result/foot.go:57: without case len(counts) == 0:: listed red
+internal/result/foot.go:58: without return "": listed does not build
+internal/result/foot.go:59: without case slices.Min(counts) == slices.Max(counts):: listed red
+internal/result/foot.go:61: without case len(counts) > twoThings || !reading.judged() && len(rea: listed red
+internal/result/foot.go:62: without return reading.countNamed(): listed does not build
+internal/result/foot.go:86: without result, parts := reading.Result, make([]string, 0, len(readi: listed does not build
+internal/result/foot.go:89: without group := &reading.Groups[index]: listed does not build
+internal/result/foot.go:92: without case runs == 0:: listed red
+internal/result/foot.go:93: without case len(parts) == 0:: listed red
+internal/result/foot.go:94: without parts = append(parts, result.Each.counted(runs)+with+group.T: listed red
+internal/result/foot.go:95: without default:: listed red
+internal/result/foot.go:96: without parts = append(parts, spelled(runs)+with+group.Thing.says()): listed red
+internal/result/foot.go:100: without return result.Statistic + "s of " + listed(parts): listed does not build
+internal/result/foot.go:57: case len(counts) == 0: false: listed red
+internal/result/foot.go:57: == is !=: listed red
+internal/result/foot.go:57: 0 is 1: listed red
+internal/result/foot.go:57: 0 is -1: listed red
+internal/result/foot.go:59: case slices.Min(counts) == slices.Max(counts): false: listed red
+internal/result/foot.go:59: == is !=: listed red
+internal/result/foot.go:61: case len(counts) > twoThings || !reading.judged() && len(reading.: false: listed red
+internal/result/foot.go:61: > is >=: listed red
+internal/result/foot.go:61: || is &&: listed red
+internal/result/foot.go:61: ! left out: listed red
+internal/result/foot.go:61: && is ||: listed red
+internal/result/foot.go:61: > is >=: listed red
+internal/result/foot.go:86: 0 is 1: listed red
+internal/result/foot.go:86: 0 is -1: listed does not build
+internal/result/foot.go:92: case runs == 0: false: listed red
+internal/result/foot.go:92: == is !=: listed red
+internal/result/foot.go:92: 0 is 1: listed red
+internal/result/foot.go:92: 0 is -1: listed red
+internal/result/foot.go:93: case len(parts) == 0: false: listed red
+internal/result/foot.go:93: == is !=: listed red
+internal/result/foot.go:93: 0 is 1: listed red
+internal/result/foot.go:93: 0 is -1: listed red
+internal/result/foot.go:100: "s of " with zz: listed red
+internal/result/foot.go:57: 0 is oneMore, at 1812: listed red
+internal/result/foot.go:61: > is <, at 1932: listed red
+internal/result/foot.go:61: Groups is Verdicts, at 1980: listed red
+internal/result/foot.go:61: > is <, at 1988: listed red
+internal/result/foot.go:86: 0 is oneMore, at 2685: listed red
+internal/result/foot.go:86: Groups is Verdicts, at 2700: listed green
+internal/result/foot.go:88: Groups is Verdicts, at 2738: listed red
+internal/result/foot.go:89: Groups is Verdicts, at 2767: listed does not build
+internal/result/foot.go:91: runs is levels, at 2791: listed does not build
+internal/result/foot.go:92: runs is levels, at 2825: listed does not build
+internal/result/foot.go:92: 0 is oneMore, at 2833: listed red
+internal/result/foot.go:93: 0 is oneMore, at 2857: listed red
+internal/result/foot.go:94: runs is levels, at 2905: listed does not build
+internal/result/foot.go:94: + is -, at 2910: listed does not build
+internal/result/foot.go:94: + is -, at 2915: listed does not build
+internal/result/foot.go:96: runs is levels, at 2980: listed does not build
+internal/result/foot.go:96: + is -, at 2985: listed does not build
+internal/result/foot.go:96: + is -, at 2990: listed does not build
+internal/result/foot.go:100: + is -, at 3044: listed does not build
+internal/result/foot.go:100: + is -, at 3054: listed does not build
+internal/result/foot.go:88: reading.Groups read to its first item: listed red
+internal/result/foot.go:88: reading.Groups read to its first two: listed red
+internal/result/foot.go:88: reading.Groups read to all but its first: listed red
+internal/result/page.go:38: without return reading.sentenceWith(false): listed does not build
+internal/result/page.go:44: without return reading.sentenceWith(true): listed does not build
+internal/result/page.go:101: without case verdict.Why == Holds && alone:: listed does not build
+internal/result/page.go:102: without return itHolds + ": " + strings.Join(reading.rules(), andThe: listed does not build
+internal/result/page.go:104: without return itHolds + ".": listed does not build
+internal/result/page.go:166: without reading.reason(verdict, alone): listed does not build
+internal/result/page.go:191: without case len(there) == 0:: listed red
+internal/result/page.go:192: without case alone:: listed red
+internal/result/page.go:193: without said = closed(phrase+": "+reading.values(there...)+reading.R: listed red
+internal/result/page.go:194: without reading.Result.opens(reading.Result.made(there...)): listed does not build
+internal/result/page.go:195: without default:: listed red
+internal/result/page.go:206: without closed(result.opens(result.made(group))): listed does not build
+internal/result/page.go:223: without few, each := reading.alone(): listed does not build
+internal/result/page.go:226: without case each && !alone && result.Basis != "":: listed does not build
+internal/result/page.go:228: without case !each && (alone || len(groups) == twoThings):: listed red
+internal/result/page.go:229: without said += " " + closed(result.opens(result.made(groups...))): listed red
+internal/result/page.go:230: without default:: listed green
+internal/result/page.go:233: without return said + " " + few + ", so nothing is claimed.": listed does not build
+internal/result/page.go:281: without sentence = reading.sayMissing(alone): listed red
+internal/result/page.go:285: without sentence = reading.sayOneRun(alone): listed red
+internal/result/page.go:287: without sentence = reading.sayDifference(alone): listed red
+internal/result/page.go:365: without counts := make([]int, 0, len(groups)): listed does not build
+internal/result/page.go:367: without counts = append(counts, len(group.Runs)): listed does not build
+internal/result/page.go:371: without case slices.Max(counts) == 1:: listed does not build
+internal/result/page.go:372: without return result.ofEach(counts): listed does not build
+internal/result/page.go:373: without case len(counts) == 1:: listed red
+internal/result/page.go:374: without return result.Statistic + " of " + result.Each.counted(count: listed does not build
+internal/result/page.go:375: without default:: listed does not build
+internal/result/page.go:376: without return result.taken(counts...): listed does not build
+internal/result/page.go:399: without return is && !rate(result.Unit) && !unicode.IsLetter(next) &: listed does not build
+internal/result/page.go:400: without signs.MatchString(text): listed does not build
+internal/result/page.go:405: without parts := []string{result.Statistic + "s of " + result.Each.c: listed does not build
+internal/result/page.go:408: without return parts[0] + " " + memberEach: listed red
+internal/result/page.go:412: without parts = append(parts, "of "+spelled(count)): listed does not build
+internal/result/page.go:415: without return listed(parts): listed does not build
+internal/result/page.go:451: without last := len(parts) - 1: listed does not build
+internal/result/page.go:453: without return strings.Join(parts[:last], comma) + and + parts[last]: listed does not build
+internal/result/page.go:101: case verdict.Why == Holds && alone: false: listed red
+internal/result/page.go:101: == is !=: listed red
+internal/result/page.go:101: && is ||: listed red
+internal/result/page.go:102: ": " with zz: listed red
+internal/result/page.go:102: "." with zz: listed red
+internal/result/page.go:104: "." with zz: listed red
+internal/result/page.go:191: case len(there) == 0: false: listed red
+internal/result/page.go:191: == is !=: listed red
+internal/result/page.go:191: 0 is 1: listed red
+internal/result/page.go:191: 0 is -1: listed red
+internal/result/page.go:193: ": " with zz: listed red
+internal/result/page.go:193: " " with zz: listed red
+internal/result/page.go:226: case each && !alone && result.Basis != "": false: listed red
+internal/result/page.go:226: && is ||: listed red
+internal/result/page.go:226: ! left out: listed red
+internal/result/page.go:226: && is ||: listed red
+internal/result/page.go:226: != is ==: listed red
+internal/result/page.go:228: case !each && (alone || len(groups) == twoThings): false: listed red
+internal/result/page.go:228: ! left out: listed red
+internal/result/page.go:228: && is ||: listed red
+internal/result/page.go:228: || is &&: listed red
+internal/result/page.go:228: == is !=: listed red
+internal/result/page.go:229: " " with zz: listed red
+internal/result/page.go:233: " " with zz: listed red
+internal/result/page.go:233: ", so nothing is claimed." with zz: listed red
+internal/result/page.go:365: 0 is 1: listed red
+internal/result/page.go:365: 0 is -1: listed does not build
+internal/result/page.go:371: case slices.Max(counts) == 1: false: listed red
+internal/result/page.go:371: == is !=: listed red
+internal/result/page.go:371: 1 is 2: listed red
+internal/result/page.go:371: 1 is 0: listed red
+internal/result/page.go:373: case len(counts) == 1: false: listed red
+internal/result/page.go:373: == is !=: listed red
+internal/result/page.go:373: 1 is 2: listed red
+internal/result/page.go:373: 1 is 0: listed red
+internal/result/page.go:374: " of " with zz: listed red
+internal/result/page.go:374: 0 is 1: listed red
+internal/result/page.go:374: 0 is -1: listed does not build
+internal/result/page.go:399: && is ||: listed red
+internal/result/page.go:399: ! left out: listed red
+internal/result/page.go:399: && is ||: listed red
+internal/result/page.go:399: ! left out: listed red
+internal/result/page.go:399: && is ||: listed red
+internal/result/page.go:399: ! left out: listed red
+internal/result/page.go:399: || is &&: listed red
+internal/result/page.go:405: "s of " with zz: listed red
+internal/result/page.go:405: 0 is 1: listed red
+internal/result/page.go:405: 0 is -1: listed does not build
+internal/result/page.go:408: 0 is 1: listed red
+internal/result/page.go:408: 0 is -1: listed does not build
+internal/result/page.go:408: " " with zz: listed red
+internal/result/page.go:411: 1 is 2: listed red
+internal/result/page.go:411: 1 is 0: listed red
+internal/result/page.go:412: "of " with zz: listed red
+internal/result/page.go:451: 1 is 2: listed red
+internal/result/page.go:451: 1 is 0: listed red
+internal/result/page.go:101: Holds is TooLittle, at 2984: listed red
+internal/result/page.go:101: Holds is Missing, at 2984: listed red
+internal/result/page.go:102: + is -, at 3017: listed does not build
+internal/result/page.go:102: + is -, at 3024: listed does not build
+internal/result/page.go:102: andThen is comma, at 3056: listed red
+internal/result/page.go:102: + is -, at 3065: listed does not build
+internal/result/page.go:104: + is -, at 3116: listed does not build
+internal/result/page.go:191: 0 is oneMore, at 5709: listed red
+internal/result/page.go:193: + is -, at 5747: listed does not build
+internal/result/page.go:193: + is -, at 5752: listed does not build
+internal/result/page.go:193: + is -, at 5777: listed does not build
+internal/result/page.go:193: + is -, at 5799: listed does not build
+internal/result/page.go:193: " " is noBreak, at 5801: listed red
+internal/result/page.go:193: + is -, at 5805: listed does not build
+internal/result/page.go:229: " " is noBreak, at 6996: listed red
+internal/result/page.go:229: + is -, at 7000: listed does not build
+internal/result/page.go:233: + is -, at 7074: listed does not build
+internal/result/page.go:233: " " is noBreak, at 7076: listed red
+internal/result/page.go:233: + is -, at 7080: listed does not build
+internal/result/page.go:233: + is -, at 7086: listed does not build
+internal/result/page.go:365: 0 is oneMore, at 11023: listed red
+internal/result/page.go:374: + is -, at 11240: listed does not build
+internal/result/page.go:374: + is -, at 11249: listed does not build
+internal/result/page.go:374: 0 is oneMore, at 11278: listed red
+internal/result/page.go:405: + is -, at 12423: listed does not build
+internal/result/page.go:405: + is -, at 12433: listed does not build
+internal/result/page.go:405: 0 is oneMore, at 12462: listed red
+internal/result/page.go:408: 0 is oneMore, at 12530: listed red
+internal/result/page.go:408: + is -, at 12533: listed does not build
+internal/result/page.go:408: " " is noBreak, at 12535: listed red
+internal/result/page.go:408: + is -, at 12539: listed does not build
+internal/result/page.go:412: + is -, at 12621: listed does not build
+internal/result/page.go:451: - is +, at 13533: listed red
+internal/result/page.go:453: comma is stop, at 13573: listed red
+internal/result/page.go:453: comma is andThen, at 13573: listed red
+internal/result/page.go:453: + is -, at 13580: listed does not build
+internal/result/page.go:453: + is -, at 13586: listed does not build
+internal/result/page.go:366: groups read to its first item: listed red
+internal/result/page.go:366: groups read to its first two: listed red
+internal/result/page.go:366: groups read to all but its first: listed red
+internal/result/page.go:411: counts[1:] read to its first item: listed red
+internal/result/page.go:411: counts[1:] read to its first two: listed green
+internal/result/page.go:411: counts[1:] read to all but its first: listed red
+internal/result/spoken.go:17: without var (: listed does not build
+internal/result/spoken.go:18: without ErrClaimless = errors.New("result: nothing that a canvas cla: listed does not build
+internal/result/spoken.go:19: without ErrCover     = errors.New("result: a cover that does not say: listed does not build
+internal/result/spoken.go:20: without ErrTwo       = errors.New("result: a canvas compares two thi: listed does not build
+internal/result/spoken.go:21: without ErrUnworded  = errors.New("result: no words for a canvas"): listed does not build
+internal/result/spoken.go:25: without const mostRows = 4: listed does not build
+internal/result/spoken.go:30: without *Reading: listed does not build
+internal/result/spoken.go:32: without verdict *Verdict: listed does not build
+internal/result/spoken.go:33: without words   *Words: listed does not build
+internal/result/spoken.go:34: without first   string: listed does not build
+internal/result/spoken.go:35: without second  string: listed does not build
+internal/result/spoken.go:36: without number  string: listed does not build
+internal/result/spoken.go:37: without more    string: listed does not build
+internal/result/spoken.go:38: without word    string: listed does not build
+internal/result/spoken.go:39: without way     string: listed does not build
+internal/result/spoken.go:40: without asShare bool: listed does not build
+internal/result/spoken.go:44: without result := reading.Result: listed does not build
+internal/result/spoken.go:47: without case result.Kind != Things:: listed does not build
+internal/result/spoken.go:48: without return refuse(ErrTwo, memberKind, string(result.Kind),: listed does not build
+internal/result/spoken.go:49: without "only things have one: outcomes and pairs have a page, a yes: listed red
+internal/result/spoken.go:50: without "table, and a trend has none yet"): listed does not build
+internal/result/spoken.go:51: without case len(reading.Groups) != twoThings:: listed red
+internal/result/spoken.go:52: without return refuse(ErrTwo, string(Things), strconv.Itoa(len(readi: listed does not build
+internal/result/spoken.go:53: without "write a page of them, or a result of two"): listed does not build
+internal/result/spoken.go:54: without case !reading.judged():: listed red
+internal/result/spoken.go:55: without return refuse(ErrClaimless, string(Things), string(reading.V: listed does not build
+internal/result/spoken.go:56: without "give each thing two runs at least, or write a page, which c: listed does not build
+internal/result/spoken.go:57: without case result.Words == nil:: listed red
+internal/result/spoken.go:58: without return refuse(ErrUnworded, memberWords, "", addIt): listed does not build
+internal/result/spoken.go:59: without default:: listed does not build
+internal/result/spoken.go:60: without return nil: listed does not build
+internal/result/spoken.go:67: without err := reading.checkCanvas(): listed does not build
+internal/result/spoken.go:69: without return nil, reading.Result.named(err): listed red
+internal/result/spoken.go:72: without verdict, words := &reading.Verdicts[0], reading.Result.Words: listed does not build
+internal/result/spoken.go:73: without change, digits, share := reading.figure(verdict): listed does not build
+internal/result/spoken.go:75: without Reading: reading, verdict: verdict, words: words, asShare: s: listed does not build
+internal/result/spoken.go:76: without first: reading.Groups[0].Thing.brief(), second: reading.Grou: listed red
+internal/result/spoken.go:77: without number: written(change, digits),: listed does not build
+internal/result/spoken.go:78: without more:   less, word: words.Words[0], way: words.Ways[0],: listed red
+internal/result/spoken.go:82: without said.more = fewer: listed red
+internal/result/spoken.go:86: without said.more, said.word, said.way = more, words.Words[1], words: listed red
+internal/result/spoken.go:89: without return said, nil: listed does not build
+internal/result/spoken.go:95: without verdict, miss := said.verdict, "": listed does not build
+internal/result/spoken.go:98: without return said.asks(verdict, said.miss(verdict)): listed red
+internal/result/spoken.go:102: without miss = percent: listed red
+internal/result/spoken.go:105: without asked := said.asks(verdict, miss): listed does not build
+internal/result/spoken.go:107: without asked += said.rounding(): listed red
+internal/result/spoken.go:110: without return asked: listed does not build
+internal/result/spoken.go:116: without return said.amount(said.written(group)): listed red
+internal/result/spoken.go:119: without return said.written(group): listed does not build
+internal/result/spoken.go:124: without case said.verdict.Why != Holds:: listed does not build
+internal/result/spoken.go:125: without return notClear: listed does not build
+internal/result/spoken.go:126: without case said.asShare:: listed red
+internal/result/spoken.go:127: without return said.number + percent: listed does not build
+internal/result/spoken.go:128: without default:: listed does not build
+internal/result/spoken.go:129: without return said.number: listed does not build
+internal/result/spoken.go:136: without zero, pieces := said.zeros("", said.order(), ""), make([]Pie: listed does not build
+internal/result/spoken.go:142: without Claim: said.claim(), Proof: proof, Label: label, Zero: zero,: listed does not build
+internal/result/spoken.go:149: without return nil, said.Result.named(refuse(ErrCover, memberConditi: listed does not build
+internal/result/spoken.go:150: without "add one, or as many runs of each thing: a cover has no room: listed does not build
+internal/result/spoken.go:153: without return pieces, nil: listed does not build
+internal/result/spoken.go:158: without split := make([][]string, 0, len(items)): listed does not build
+internal/result/spoken.go:162: without said.Result.opens(strings.Join(items[:index], comma)) + ",",: listed red
+internal/result/spoken.go:163: without strings.Join(items[index:], comma),: listed red
+internal/result/spoken.go:168: without return max(utf8.RuneCountInString(rows[0]), utf8.RuneCountIn: listed does not build
+internal/result/spoken.go:171: without slices.SortStableFunc(split, func(one, two []string) int { r: listed does not build
+internal/result/spoken.go:173: without return slices.Concat([][]string{{said.Result.opens(strings.J: listed does not build
+internal/result/spoken.go:178: without result, first, second := said.Result, len(said.Groups[0].Run: listed does not build
+internal/result/spoken.go:180: without runs := "the " + strconv.Itoa(first): listed does not build
+internal/result/spoken.go:183: without strconv.Itoa(second) + with + said.second, strconv.Itoa(firs: listed red
+internal/result/spoken.go:187: without return closed("Each line is a " + result.Each.One + ", from : listed does not build
+internal/result/spoken.go:188: without result.Statistic + " of " + runs): listed does not build
+internal/result/spoken.go:193: without return strings.NewReplacer(wordPlace, word, unitPlace, said.: listed does not build
+internal/result/spoken.go:198: without result, runs, limits := said.Result, len(said.Groups[0].Runs: listed does not build
+internal/result/spoken.go:199: without first, last, middle := make([]string, 0, 1), make([]string, : listed does not build
+internal/result/spoken.go:202: without first = append(first, result.Unit): listed red
+internal/result/spoken.go:206: without last = append(last, limit.Short): listed does not build
+internal/result/spoken.go:210: without count := strconv.Itoa(runs) + " " + result.Each.Many: listed does not build
+internal/result/spoken.go:211: without middle = [][]string{{result.Statistic + " of " + count}, {co: listed does not build
+internal/result/spoken.go:214: without labels := make([][]string, 0): listed does not build
+internal/result/spoken.go:218: without labels = append(labels, said.cuts(slices.Concat(first, count: listed red
+internal/result/spoken.go:222: without return labels: listed does not build
+internal/result/spoken.go:227: without limits := make([]Forms, 0, 1+len(said.Result.Conditions)): listed does not build
+internal/result/spoken.go:229: without limits = append(limits, *said.words.When): listed red
+internal/result/spoken.go:232: without return append(limits, said.Result.Conditions...): listed does not build
+internal/result/spoken.go:238: without first, second := said.bare(&said.Groups[0]), said.bare(&said: listed does not build
+internal/result/spoken.go:239: without open, tail := "", "": listed does not build
+internal/result/spoken.go:242: without open = "if ": listed red
+internal/result/spoken.go:246: without tail = comma + said.Result.Unit: listed red
+internal/result/spoken.go:249: without row := said.second + ": " + second + comma + said.first + ":: listed does not build
+internal/result/spoken.go:251: without said.second + ": " + said.value(&said.Groups[1]) + ",",: listed red
+internal/result/spoken.go:252: without said.first + ": " + said.value(&said.Groups[0]),: listed red
+internal/result/spoken.go:254: without gap := open + said.fill(said.words.Difference, said.more) + : listed does not build
+internal/result/spoken.go:255: without share := open + said.fill(said.words.Percent, said.word): listed does not build
+internal/result/spoken.go:257: without own := [][]string{{share + tail + ":", row}, slices.Concat([: listed does not build
+internal/result/spoken.go:258: without plain := [][]string{{gap, row}, slices.Concat([]string{gap},: listed does not build
+internal/result/spoken.go:261: without case said.verdict.Why == Holds && !said.asShare:: listed does not build
+internal/result/spoken.go:262: without return plain: listed does not build
+internal/result/spoken.go:263: without case said.word == said.more:: listed red
+internal/result/spoken.go:264: without return slices.CompactFunc(: listed does not build
+internal/result/spoken.go:265: without [][]string{own[0], plain[0], own[1], plain[1]}, slices.Equal: listed does not build
+internal/result/spoken.go:267: without default:: listed does not build
+internal/result/spoken.go:268: without return slices.Concat(own, plain): listed does not build
+internal/result/spoken.go:273: without result := said.Result: listed does not build
+internal/result/spoken.go:276: without case said.verdict.Why == Mixed:: listed does not build
+internal/result/spoken.go:277: without return "The " + result.Each.Many + " of the two mix.": listed does not build
+internal/result/spoken.go:278: without case said.verdict.change.Sign() == 0:: listed red
+internal/result/spoken.go:279: without return "The two " + result.Statistic + "s are equal.": listed does not build
+internal/result/spoken.go:280: without case said.verdict.Why != Holds:: listed red
+internal/result/spoken.go:281: without return closed("They are less than " + said.asked() + " apart: listed does not build
+internal/result/spoken.go:282: without case *result.Rule.Apart:: listed red
+internal/result/spoken.go:283: without return "No " + result.Each.One + " of " + said.first + " is : listed does not build
+internal/result/spoken.go:284: without default:: listed does not build
+internal/result/spoken.go:285: without return closed("The rule asks " + said.asked()): listed does not build
+internal/result/spoken.go:292: without wish, unit := said.Result.wish(), said.Result.Unit: listed does not build
+internal/result/spoken.go:293: without pieces := said.slidesWith(said.each(), said.zeros(unit, wish: listed does not build
+internal/result/spoken.go:296: without return pieces: listed red
+internal/result/spoken.go:299: without return append(pieces, said.slidesWith(: listed does not build
+internal/result/spoken.go:300: without said.each()+" "+said.Result.opens(wish)+".", said.zeros(unit: listed does not build
+internal/result/spoken.go:301: without )...): listed does not build
+internal/result/spoken.go:305: without told, label := said.told(), []string{how}: listed does not build
+internal/result/spoken.go:306: without pieces := make([]Piece, 0, len(told)): listed does not build
+internal/result/spoken.go:309: without long := make([]string, 0, len(limits)): listed does not build
+internal/result/spoken.go:311: without long = append(long, limit.Long): listed does not build
+internal/result/spoken.go:314: without label = append(label, closed(said.Result.opens(strings.Join(: listed red
+internal/result/spoken.go:319: without Claim: proof[0], Proof: proof[1:], Label: label, Zero: zero,: listed does not build
+internal/result/spoken.go:323: without return pieces: listed does not build
+internal/result/spoken.go:329: without whole := said.fill(said.words.Whole, said.word): listed does not build
+internal/result/spoken.go:330: without first, second := said.bare(&said.Groups[0]), said.bare(&said: listed does not build
+internal/result/spoken.go:332: without pair := said.value(&said.Groups[1]) + ", not " + first: listed does not build
+internal/result/spoken.go:334: without pair = said.value(&said.Groups[1]) + " with both": listed red
+internal/result/spoken.go:337: without end := closed(with+said.second+" than with "+said.first+": ": listed does not build
+internal/result/spoken.go:340: without return [][]string{{notClear, "if " + said.words.Verb + " " +: listed red
+internal/result/spoken.go:343: without claim, unit := said.claim(), "": listed does not build
+internal/result/spoken.go:345: without unit = " " + said.unit(): listed red
+internal/result/spoken.go:348: without word, rest, _ := strings.Cut(whole, " "): listed does not build
+internal/result/spoken.go:349: without told := [][]string{{claim + unit + " " + word, rest + end}, : listed does not build
+internal/result/spoken.go:352: without told = append(told, []string{claim, unit[1:] + " " + whole +: listed red
+internal/result/spoken.go:355: without return told: listed does not build
+internal/result/spoken.go:362: without return said.Result.apart(""): listed red
+internal/result/spoken.go:365: without return said.Result.apart(said.number): listed does not build
+internal/result/spoken.go:371: without return said.amount(said.written(group)): listed red
+internal/result/spoken.go:374: without return said.bare(group): listed does not build
+internal/result/spoken.go:381: without return group.Level.Sign() == 0: listed does not build
+internal/result/spoken.go:385: without case isTaken && unit == "":: listed does not build
+internal/result/spoken.go:386: without return []string{zero}: listed red
+internal/result/spoken.go:387: without case isTaken:: listed red
+internal/result/spoken.go:388: without zero = unit: listed red
+internal/result/spoken.go:389: without case unit != "":: listed red
+internal/result/spoken.go:390: without zero = said.amount(zero): listed red
+internal/result/spoken.go:391: without default:: listed green
+internal/result/spoken.go:394: without zeros := make([]string, 0, len(asides)): listed does not build
+internal/result/spoken.go:396: without zeros = append(zeros, joined(zero, aside)): listed does not build
+internal/result/spoken.go:399: without return slices.Compact(zeros): listed does not build
+internal/result/spoken.go:405: without return thing.Short: listed red
+internal/result/spoken.go:408: without return thing.typed(): listed does not build
+internal/result/spoken.go:18: "result: nothing that a canvas claims" with zz: listed red
+internal/result/spoken.go:19: "result: a cover that does not say how it was measured" with zz: listed red
+internal/result/spoken.go:20: "result: a canvas compares two things" with zz: listed red
+internal/result/spoken.go:21: "result: no words for a canvas" with zz: listed red
+internal/result/spoken.go:25: 4 is 5: listed red
+internal/result/spoken.go:25: 4 is 3: listed red
+internal/result/spoken.go:37: more is less: listed does not build
+internal/result/spoken.go:47: case result.Kind != Things: false: listed red
+internal/result/spoken.go:47: != is ==: listed red
+internal/result/spoken.go:48: ErrTwo is ErrRead: listed red
+internal/result/spoken.go:49: "only things have one: outcomes and pairs have a page, a yes with zz: listed red
+internal/result/spoken.go:50: "table, and a trend has none yet" with zz: listed red
+internal/result/spoken.go:51: case len(reading.Groups) != twoThings: false: listed red
+internal/result/spoken.go:51: != is ==: listed red
+internal/result/spoken.go:52: ErrTwo is ErrRead: listed red
+internal/result/spoken.go:53: "write a page of them, or a result of two" with zz: listed red
+internal/result/spoken.go:54: case !reading.judged(): false: listed red
+internal/result/spoken.go:54: ! left out: listed red
+internal/result/spoken.go:55: ErrClaimless is ErrRead: listed red
+internal/result/spoken.go:55: 0 is 1: listed red
+internal/result/spoken.go:55: 0 is -1: listed does not build
+internal/result/spoken.go:56: "give each thing two runs at least, or write a page, which c with zz: listed red
+internal/result/spoken.go:57: case result.Words == nil: false: listed red
+internal/result/spoken.go:57: == is !=: listed red
+internal/result/spoken.go:58: ErrUnworded is ErrRead: listed red
+internal/result/spoken.go:68: if err != nil: false: listed red
+internal/result/spoken.go:68: if err != nil: true: listed red
+internal/result/spoken.go:68: != is ==: listed red
+internal/result/spoken.go:72: 0 is 1: listed red
+internal/result/spoken.go:72: 0 is -1: listed does not build
+internal/result/spoken.go:76: 0 is 1: listed red
+internal/result/spoken.go:76: 0 is -1: listed does not build
+internal/result/spoken.go:76: 1 is 2: listed red
+internal/result/spoken.go:76: 1 is 0: listed red
+internal/result/spoken.go:78: more is less: listed does not build
+internal/result/spoken.go:78: less is more: listed red
+internal/result/spoken.go:78: 0 is 1: listed red
+internal/result/spoken.go:78: 0 is -1: listed does not build
+internal/result/spoken.go:78: 0 is 1: listed red
+internal/result/spoken.go:78: 0 is -1: listed does not build
+internal/result/spoken.go:81: if words.Words[0] == fewer: false: listed red
+internal/result/spoken.go:81: if words.Words[0] == fewer: true: listed red
+internal/result/spoken.go:81: 0 is 1: listed red
+internal/result/spoken.go:81: 0 is -1: listed does not build
+internal/result/spoken.go:81: == is !=: listed red
+internal/result/spoken.go:82: more is less: listed does not build
+internal/result/spoken.go:85: if verdict.Sign == plus: false: listed red
+internal/result/spoken.go:85: if verdict.Sign == plus: true: listed red
+internal/result/spoken.go:85: == is !=: listed red
+internal/result/spoken.go:86: more is less: listed does not build
+internal/result/spoken.go:86: more is less: listed red
+internal/result/spoken.go:86: 1 is 2: listed red
+internal/result/spoken.go:86: 1 is 0: listed red
+internal/result/spoken.go:86: 1 is 2: listed red
+internal/result/spoken.go:86: 1 is 0: listed red
+internal/result/spoken.go:97: if verdict.Why != Holds: false: listed red
+internal/result/spoken.go:97: if verdict.Why != Holds: true: listed red
+internal/result/spoken.go:97: != is ==: listed red
+internal/result/spoken.go:101: if said.asShare || said.Result.Unit != percent && verdict.from.: false: listed red
+internal/result/spoken.go:101: if said.asShare || said.Result.Unit != percent && verdict.from.: true: listed red
+internal/result/spoken.go:101: || is &&: listed red
+internal/result/spoken.go:101: != is ==: listed red
+internal/result/spoken.go:101: && is ||: listed red
+internal/result/spoken.go:101: != is ==: listed red
+internal/result/spoken.go:101: 0 is 1: listed red
+internal/result/spoken.go:101: 0 is -1: listed red
+internal/result/spoken.go:106: if verdict.byShare: false: listed red
+internal/result/spoken.go:106: if verdict.byShare: true: listed red
+internal/result/spoken.go:115: if said.Result.Unit == percent: false: listed red
+internal/result/spoken.go:115: if said.Result.Unit == percent: true: listed red
+internal/result/spoken.go:115: == is !=: listed red
+internal/result/spoken.go:124: case said.verdict.Why != Holds: false: listed red
+internal/result/spoken.go:124: != is ==: listed red
+internal/result/spoken.go:136: 0 is 1: listed red
+internal/result/spoken.go:136: 0 is -1: listed does not build
+internal/result/spoken.go:140: if len(proof)+len(label) <= mostRows: false: listed red
+internal/result/spoken.go:140: if len(proof)+len(label) <= mostRows: true: listed red
+internal/result/spoken.go:148: if len(pieces) == 0: false: listed red
+internal/result/spoken.go:148: if len(pieces) == 0: true: listed red
+internal/result/spoken.go:148: == is !=: listed red
+internal/result/spoken.go:148: 0 is 1: listed red
+internal/result/spoken.go:148: 0 is -1: listed red
+internal/result/spoken.go:149: ErrCover is ErrRead: listed red
+internal/result/spoken.go:150: "add one, or as many runs of each thing: a cover has no room with zz: listed red
+internal/result/spoken.go:158: 0 is 1: listed red
+internal/result/spoken.go:158: 0 is -1: listed does not build
+internal/result/spoken.go:160: 1 is 2: listed red
+internal/result/spoken.go:160: 1 is 0: listed red
+internal/result/spoken.go:162: "," with zz: listed red
+internal/result/spoken.go:168: 0 is 1: listed red
+internal/result/spoken.go:168: 0 is -1: listed does not build
+internal/result/spoken.go:168: 1 is 2: listed red
+internal/result/spoken.go:168: 1 is 0: listed red
+internal/result/spoken.go:178: 0 is 1: listed red
+internal/result/spoken.go:178: 0 is -1: listed does not build
+internal/result/spoken.go:178: 1 is 2: listed red
+internal/result/spoken.go:178: 1 is 0: listed red
+internal/result/spoken.go:180: "the " with zz: listed red
+internal/result/spoken.go:181: if first != second: false: listed red
+internal/result/spoken.go:181: if first != second: true: listed red
+internal/result/spoken.go:181: != is ==: listed red
+internal/result/spoken.go:182: "its " with zz: listed red
+internal/result/spoken.go:187: "Each line is a " with zz: listed red
+internal/result/spoken.go:187: ", from the lowest; each value is the " with zz: listed red
+internal/result/spoken.go:188: " of " with zz: listed red
+internal/result/spoken.go:198: 0 is 1: listed red
+internal/result/spoken.go:198: 0 is -1: listed does not build
+internal/result/spoken.go:199: 0 is 1: listed red
+internal/result/spoken.go:199: 0 is -1: listed does not build
+internal/result/spoken.go:199: 1 is 2: listed green
+internal/result/spoken.go:199: 1 is 0: listed green
+internal/result/spoken.go:199: 0 is 1: listed red
+internal/result/spoken.go:199: 0 is -1: listed does not build
+internal/result/spoken.go:201: if rate(result.Unit): false: listed red
+internal/result/spoken.go:201: if rate(result.Unit): true: listed red
+internal/result/spoken.go:209: if runs == len(said.Groups[1].Runs): false: listed red
+internal/result/spoken.go:209: if runs == len(said.Groups[1].Runs): true: listed red
+internal/result/spoken.go:209: == is !=: listed red
+internal/result/spoken.go:209: 1 is 2: listed red
+internal/result/spoken.go:209: 1 is 0: listed red
+internal/result/spoken.go:210: " " with zz: listed red
+internal/result/spoken.go:211: " of " with zz: listed red
+internal/result/spoken.go:214: 0 is 1: listed red
+internal/result/spoken.go:214: 0 is -1: listed does not build
+internal/result/spoken.go:217: if len(count)+len(last) != 0: false: listed red
+internal/result/spoken.go:217: if len(count)+len(last) != 0: true: listed red
+internal/result/spoken.go:217: != is ==: listed red
+internal/result/spoken.go:217: 0 is 1: listed red
+internal/result/spoken.go:217: 0 is -1: listed red
+internal/result/spoken.go:227: 0 is 1: listed red
+internal/result/spoken.go:227: 0 is -1: listed does not build
+internal/result/spoken.go:227: 1 is 2: listed green
+internal/result/spoken.go:227: 1 is 0: listed green
+internal/result/spoken.go:228: if said.words.When != nil: false: listed red
+internal/result/spoken.go:228: if said.words.When != nil: true: listed red
+internal/result/spoken.go:228: != is ==: listed red
+internal/result/spoken.go:238: 0 is 1: listed red
+internal/result/spoken.go:238: 0 is -1: listed does not build
+internal/result/spoken.go:238: 1 is 2: listed red
+internal/result/spoken.go:238: 1 is 0: listed red
+internal/result/spoken.go:241: if said.verdict.Why != Holds: false: listed red
+internal/result/spoken.go:241: if said.verdict.Why != Holds: true: listed red
+internal/result/spoken.go:241: != is ==: listed red
+internal/result/spoken.go:242: "if " with zz: listed red
+internal/result/spoken.go:245: if said.Result.Unit != percent && said.words.unitFilled(): false: listed red
+internal/result/spoken.go:245: if said.Result.Unit != percent && said.words.unitFilled(): true: listed red
+internal/result/spoken.go:245: != is ==: listed red
+internal/result/spoken.go:245: && is ||: listed red
+internal/result/spoken.go:249: ": " with zz: listed red
+internal/result/spoken.go:249: ": " with zz: listed red
+internal/result/spoken.go:251: ": " with zz: listed red
+internal/result/spoken.go:251: 1 is 2: listed red
+internal/result/spoken.go:251: 1 is 0: listed red
+internal/result/spoken.go:251: "," with zz: listed red
+internal/result/spoken.go:252: ": " with zz: listed red
+internal/result/spoken.go:252: 0 is 1: listed red
+internal/result/spoken.go:252: 0 is -1: listed does not build
+internal/result/spoken.go:254: more is less: listed does not build
+internal/result/spoken.go:254: ":" with zz: listed red
+internal/result/spoken.go:257: ":" with zz: listed red
+internal/result/spoken.go:257: ":" with zz: listed red
+internal/result/spoken.go:261: case said.verdict.Why == Holds && !said.asShare: false: listed red
+internal/result/spoken.go:261: == is !=: listed red
+internal/result/spoken.go:261: && is ||: listed red
+internal/result/spoken.go:261: ! left out: listed red
+internal/result/spoken.go:263: case said.word == said.more: false: listed red
+internal/result/spoken.go:263: == is !=: listed red
+internal/result/spoken.go:263: more is less: listed does not build
+internal/result/spoken.go:265: 0 is 1: listed red
+internal/result/spoken.go:265: 0 is -1: listed does not build
+internal/result/spoken.go:265: 0 is 1: listed red
+internal/result/spoken.go:265: 0 is -1: listed does not build
+internal/result/spoken.go:265: 1 is 2: listed red
+internal/result/spoken.go:265: 1 is 0: listed red
+internal/result/spoken.go:265: 1 is 2: listed red
+internal/result/spoken.go:265: 1 is 0: listed red
+internal/result/spoken.go:276: case said.verdict.Why == Mixed: false: listed red
+internal/result/spoken.go:276: == is !=: listed red
+internal/result/spoken.go:277: "The " with zz: listed red
+internal/result/spoken.go:277: " of the two mix." with zz: listed red
+internal/result/spoken.go:278: case said.verdict.change.Sign() == 0: false: listed red
+internal/result/spoken.go:278: == is !=: listed red
+internal/result/spoken.go:278: 0 is 1: listed red
+internal/result/spoken.go:278: 0 is -1: listed red
+internal/result/spoken.go:279: "The two " with zz: listed red
+internal/result/spoken.go:279: "s are equal." with zz: listed red
+internal/result/spoken.go:280: case said.verdict.Why != Holds: false: listed red
+internal/result/spoken.go:280: != is ==: listed red
+internal/result/spoken.go:281: "They are less than " with zz: listed red
+internal/result/spoken.go:281: " apart" with zz: listed red
+internal/result/spoken.go:283: "No " with zz: listed red
+internal/result/spoken.go:283: " of " with zz: listed red
+internal/result/spoken.go:283: " is as " with zz: listed red
+internal/result/spoken.go:283: "." with zz: listed red
+internal/result/spoken.go:285: "The rule asks " with zz: listed red
+internal/result/spoken.go:295: if wish == "": false: listed red
+internal/result/spoken.go:295: if wish == "": true: listed red
+internal/result/spoken.go:295: == is !=: listed red
+internal/result/spoken.go:300: " " with zz: listed red
+internal/result/spoken.go:300: "." with zz: listed red
+internal/result/spoken.go:306: 0 is 1: listed red
+internal/result/spoken.go:306: 0 is -1: listed does not build
+internal/result/spoken.go:308: if len(limits) != 0: false: listed red
+internal/result/spoken.go:308: if len(limits) != 0: true: listed red
+internal/result/spoken.go:308: != is ==: listed red
+internal/result/spoken.go:308: 0 is 1: listed red
+internal/result/spoken.go:308: 0 is -1: listed red
+internal/result/spoken.go:309: 0 is 1: listed red
+internal/result/spoken.go:309: 0 is -1: listed does not build
+internal/result/spoken.go:319: 0 is 1: listed red
+internal/result/spoken.go:319: 0 is -1: listed does not build
+internal/result/spoken.go:319: 1 is 2: listed red
+internal/result/spoken.go:319: 1 is 0: listed red
+internal/result/spoken.go:330: 0 is 1: listed red
+internal/result/spoken.go:330: 0 is -1: listed does not build
+internal/result/spoken.go:330: 1 is 2: listed red
+internal/result/spoken.go:330: 1 is 0: listed red
+internal/result/spoken.go:332: 1 is 2: listed red
+internal/result/spoken.go:332: 1 is 0: listed red
+internal/result/spoken.go:332: ", not " with zz: listed red
+internal/result/spoken.go:333: if first == second: false: listed red
+internal/result/spoken.go:333: if first == second: true: listed red
+internal/result/spoken.go:333: == is !=: listed red
+internal/result/spoken.go:334: 1 is 2: listed red
+internal/result/spoken.go:334: 1 is 0: listed green
+internal/result/spoken.go:334: " with both" with zz: listed red
+internal/result/spoken.go:337: " than with " with zz: listed red
+internal/result/spoken.go:337: ": " with zz: listed red
+internal/result/spoken.go:337: " " with zz: listed red
+internal/result/spoken.go:339: if said.verdict.Why != Holds: false: listed red
+internal/result/spoken.go:339: if said.verdict.Why != Holds: true: listed red
+internal/result/spoken.go:339: != is ==: listed red
+internal/result/spoken.go:340: "if " with zz: listed red
+internal/result/spoken.go:340: " " with zz: listed red
+internal/result/spoken.go:344: if !said.asShare && said.words.unitFilled(): false: listed red
+internal/result/spoken.go:344: if !said.asShare && said.words.unitFilled(): true: listed red
+internal/result/spoken.go:344: ! left out: listed red
+internal/result/spoken.go:344: && is ||: listed red
+internal/result/spoken.go:345: " " with zz: listed red
+internal/result/spoken.go:348: " " with zz: listed red
+internal/result/spoken.go:349: " " with zz: listed red
+internal/result/spoken.go:351: if unit != "": false: listed red
+internal/result/spoken.go:351: if unit != "": true: listed red
+internal/result/spoken.go:351: != is ==: listed red
+internal/result/spoken.go:352: 1 is 2: listed red
+internal/result/spoken.go:352: 1 is 0: listed red
+internal/result/spoken.go:352: " " with zz: listed red
+internal/result/spoken.go:361: if said.verdict.Why != Holds: false: listed red
+internal/result/spoken.go:361: if said.verdict.Why != Holds: true: listed red
+internal/result/spoken.go:361: != is ==: listed red
+internal/result/spoken.go:370: if said.words.unitFilled(): false: listed red
+internal/result/spoken.go:370: if said.words.unitFilled(): true: listed red
+internal/result/spoken.go:380: "0" with zz: listed red
+internal/result/spoken.go:381: == is !=: listed red
+internal/result/spoken.go:381: 0 is 1: listed red
+internal/result/spoken.go:381: 0 is -1: listed red
+internal/result/spoken.go:385: case isTaken && unit == "": false: listed red
+internal/result/spoken.go:385: && is ||: listed red
+internal/result/spoken.go:385: == is !=: listed red
+internal/result/spoken.go:389: case unit != "": false: listed red
+internal/result/spoken.go:389: != is ==: listed red
+internal/result/spoken.go:394: 0 is 1: listed red
+internal/result/spoken.go:394: 0 is -1: listed does not build
+internal/result/spoken.go:404: if thing.Short != "": false: listed red
+internal/result/spoken.go:404: if thing.Short != "": true: listed red
+internal/result/spoken.go:404: != is ==: listed red
+internal/result/spoken.go:34: first is second, at 986: listed does not build
+internal/result/spoken.go:35: second is first, at 1002: listed does not build
+internal/result/spoken.go:49: + is -, at 1354: listed does not build
+internal/result/spoken.go:51: Groups is Verdicts, at 1413: listed red
+internal/result/spoken.go:52: Groups is Verdicts, at 1500: listed red
+internal/result/spoken.go:55: Verdicts is Groups, at 1643: listed does not build
+internal/result/spoken.go:55: 0 is oneMore, at 1652: listed red
+internal/result/spoken.go:72: Verdicts is Groups, at 2208: listed does not build
+internal/result/spoken.go:72: 0 is oneMore, at 2217: listed red
+internal/result/spoken.go:73: change is from, at 2243: listed does not build
+internal/result/spoken.go:73: change is part, at 2243: listed does not build
+internal/result/spoken.go:76: first is second, at 2380: listed does not build
+internal/result/spoken.go:76: Groups is Verdicts, at 2395: listed does not build
+internal/result/spoken.go:76: 0 is oneMore, at 2402: listed red
+internal/result/spoken.go:76: second is first, at 2420: listed does not build
+internal/result/spoken.go:76: Groups is Verdicts, at 2436: listed does not build
+internal/result/spoken.go:77: change is from, at 2479: listed does not build
+internal/result/spoken.go:77: change is part, at 2479: listed does not build
+internal/result/spoken.go:78: 0 is oneMore, at 2530: listed red
+internal/result/spoken.go:78: 0 is oneMore, at 2550: listed red
+internal/result/spoken.go:81: 0 is oneMore, at 2574: listed red
+internal/result/spoken.go:85: plus is minus, at 2632: listed red
+internal/result/spoken.go:97: Holds is TooLittle, at 2939: listed red
+internal/result/spoken.go:97: Holds is Missing, at 2939: listed red
+internal/result/spoken.go:98: asks is needs, at 2961: listed does not build
+internal/result/spoken.go:101: percent is points, at 3039: listed red
+internal/result/spoken.go:101: from is level, at 3058: listed red
+internal/result/spoken.go:101: from is change, at 3058: listed red
+internal/result/spoken.go:101: 0 is oneMore, at 3073: listed red
+internal/result/spoken.go:102: percent is points, at 3086: listed red
+internal/result/spoken.go:105: asks is needs, at 3113: listed does not build
+internal/result/spoken.go:115: percent is points, at 3358: listed red
+internal/result/spoken.go:116: amount is pointed, at 3382: listed red
+internal/result/spoken.go:124: Holds is TooLittle, at 3518: listed red
+internal/result/spoken.go:124: Holds is Missing, at 3518: listed red
+internal/result/spoken.go:127: + is -, at 3584: listed does not build
+internal/result/spoken.go:127: percent is points, at 3586: listed red
+internal/result/spoken.go:136: 0 is oneMore, at 3934: listed red
+internal/result/spoken.go:140: + is -, at 4033: listed red
+internal/result/spoken.go:140: <= is <, at 4045: listed red
+internal/result/spoken.go:140: <= is >=, at 4045: listed red
+internal/result/spoken.go:142: Claim is Short, at 4099: listed does not build
+internal/result/spoken.go:148: 0 is oneMore, at 4199: listed red
+internal/result/spoken.go:158: 0 is oneMore, at 4562: listed red
+internal/result/spoken.go:160: < is <=, at 4601: listed red
+internal/result/spoken.go:160: < is >, at 4601: listed red
+internal/result/spoken.go:160: ++ is --, at 4620: listed red
+internal/result/spoken.go:162: comma is stop, at 4708: listed red
+internal/result/spoken.go:162: comma is andThen, at 4708: listed red
+internal/result/spoken.go:162: + is -, at 4716: listed does not build
+internal/result/spoken.go:163: comma is stop, at 4754: listed red
+internal/result/spoken.go:163: comma is andThen, at 4754: listed red
+internal/result/spoken.go:168: max is min, at 4817: listed red
+internal/result/spoken.go:168: 0 is oneMore, at 4849: listed red
+internal/result/spoken.go:171: - is +, at 4970: listed red
+internal/result/spoken.go:173: comma is stop, at 5060: listed red
+internal/result/spoken.go:173: comma is andThen, at 5060: listed red
+internal/result/spoken.go:178: first is second, at 5217: listed does not build
+internal/result/spoken.go:178: second is first, at 5224: listed does not build
+internal/result/spoken.go:178: Groups is Verdicts, at 5256: listed does not build
+internal/result/spoken.go:178: 0 is oneMore, at 5263: listed red
+internal/result/spoken.go:178: Groups is Verdicts, at 5282: listed does not build
+internal/result/spoken.go:180: runs is levels, at 5300: listed does not build
+internal/result/spoken.go:180: + is -, at 5315: listed does not build
+internal/result/spoken.go:180: first is second, at 5330: listed green
+internal/result/spoken.go:181: first is second, at 5341: listed red
+internal/result/spoken.go:181: second is first, at 5350: listed red
+internal/result/spoken.go:182: runs is levels, at 5361: listed does not build
+internal/result/spoken.go:182: + is -, at 5375: listed does not build
+internal/result/spoken.go:182: Many is One, at 5389: listed red
+internal/result/spoken.go:182: + is -, at 5394: listed does not build
+internal/result/spoken.go:182: comma is stop, at 5396: listed red
+internal/result/spoken.go:182: comma is andThen, at 5396: listed red
+internal/result/spoken.go:182: + is -, at 5402: listed does not build
+internal/result/spoken.go:183: second is first, at 5437: listed red
+internal/result/spoken.go:183: + is -, at 5445: listed does not build
+internal/result/spoken.go:183: + is -, at 5452: listed does not build
+internal/result/spoken.go:183: second is first, at 5459: listed red
+internal/result/spoken.go:183: first is second, at 5480: listed red
+internal/result/spoken.go:183: + is -, at 5487: listed does not build
+internal/result/spoken.go:183: + is -, at 5494: listed does not build
+internal/result/spoken.go:183: first is second, at 5501: listed red
+internal/result/spoken.go:187: + is -, at 5550: listed does not build
+internal/result/spoken.go:187: One is Many, at 5564: listed red
+internal/result/spoken.go:187: + is -, at 5568: listed does not build
+internal/result/spoken.go:187: + is -, at 5610: listed does not build
+internal/result/spoken.go:188: + is -, at 5631: listed does not build
+internal/result/spoken.go:188: + is -, at 5640: listed does not build
+internal/result/spoken.go:188: runs is levels, at 5642: listed does not build
+internal/result/spoken.go:198: runs is levels, at 6009: listed does not build
+internal/result/spoken.go:198: Groups is Verdicts, at 6047: listed does not build
+internal/result/spoken.go:198: 0 is oneMore, at 6054: listed red
+internal/result/spoken.go:199: first is second, at 6079: listed does not build
+internal/result/spoken.go:199: 0 is oneMore, at 6117: listed red
+internal/result/spoken.go:199: 0 is oneMore, at 6139: listed red
+internal/result/spoken.go:202: first is second, at 6199: listed does not build
+internal/result/spoken.go:202: first is second, at 6214: listed does not build
+internal/result/spoken.go:206: Short is Claim, at 6298: listed does not build
+internal/result/spoken.go:206: Short is Long, at 6298: listed red
+internal/result/spoken.go:209: runs is levels, at 6313: listed does not build
+internal/result/spoken.go:209: Groups is Verdicts, at 6330: listed does not build
+internal/result/spoken.go:210: runs is levels, at 6372: listed does not build
+internal/result/spoken.go:210: + is -, at 6378: listed does not build
+internal/result/spoken.go:210: " " is noBreak, at 6380: listed red
+internal/result/spoken.go:210: + is -, at 6384: listed does not build
+internal/result/spoken.go:210: Many is One, at 6398: listed red
+internal/result/spoken.go:211: + is -, at 6443: listed does not build
+internal/result/spoken.go:211: + is -, at 6452: listed does not build
+internal/result/spoken.go:214: 0 is oneMore, at 6508: listed red
+internal/result/spoken.go:217: + is -, at 6559: listed red
+internal/result/spoken.go:217: 0 is oneMore, at 6573: listed red
+internal/result/spoken.go:218: first is second, at 6628: listed does not build
+internal/result/spoken.go:227: 0 is oneMore, at 6838: listed red
+internal/result/spoken.go:227: + is -, at 6842: listed red
+internal/result/spoken.go:238: first is second, at 7183: listed does not build
+internal/result/spoken.go:238: second is first, at 7190: listed does not build
+internal/result/spoken.go:238: Groups is Verdicts, at 7216: listed does not build
+internal/result/spoken.go:238: 0 is oneMore, at 7223: listed red
+internal/result/spoken.go:238: Groups is Verdicts, at 7244: listed does not build
+internal/result/spoken.go:241: Holds is TooLittle, at 7302: listed red
+internal/result/spoken.go:241: Holds is Missing, at 7302: listed red
+internal/result/spoken.go:245: percent is points, at 7353: listed red
+internal/result/spoken.go:246: comma is stop, at 7399: listed red
+internal/result/spoken.go:246: comma is andThen, at 7399: listed red
+internal/result/spoken.go:246: + is -, at 7405: listed does not build
+internal/result/spoken.go:249: second is first, at 7441: listed red
+internal/result/spoken.go:249: + is -, at 7448: listed does not build
+internal/result/spoken.go:249: + is -, at 7455: listed does not build
+internal/result/spoken.go:249: second is first, at 7457: listed does not build
+internal/result/spoken.go:249: + is -, at 7464: listed does not build
+internal/result/spoken.go:249: comma is stop, at 7466: listed red
+internal/result/spoken.go:249: comma is andThen, at 7466: listed red
+internal/result/spoken.go:249: + is -, at 7472: listed does not build
+internal/result/spoken.go:249: first is second, at 7479: listed red
+internal/result/spoken.go:249: + is -, at 7485: listed does not build
+internal/result/spoken.go:249: + is -, at 7492: listed does not build
+internal/result/spoken.go:249: first is second, at 7494: listed does not build
+internal/result/spoken.go:251: second is first, at 7526: listed red
+internal/result/spoken.go:251: + is -, at 7533: listed does not build
+internal/result/spoken.go:251: + is -, at 7540: listed does not build
+internal/result/spoken.go:251: Groups is Verdicts, at 7559: listed does not build
+internal/result/spoken.go:251: + is -, at 7570: listed does not build
+internal/result/spoken.go:252: first is second, at 7584: listed red
+internal/result/spoken.go:252: + is -, at 7590: listed does not build
+internal/result/spoken.go:252: + is -, at 7597: listed does not build
+internal/result/spoken.go:252: Groups is Verdicts, at 7616: listed does not build
+internal/result/spoken.go:252: 0 is oneMore, at 7623: listed red
+internal/result/spoken.go:254: + is -, at 7644: listed does not build
+internal/result/spoken.go:254: + is -, at 7690: listed does not build
+internal/result/spoken.go:255: + is -, at 7711: listed does not build
+internal/result/spoken.go:255: Percent is Least, at 7734: listed does not build
+internal/result/spoken.go:257: + is -, at 7781: listed does not build
+internal/result/spoken.go:257: + is -, at 7788: listed does not build
+internal/result/spoken.go:257: + is -, at 7830: listed does not build
+internal/result/spoken.go:261: Holds is TooLittle, at 7951: listed red
+internal/result/spoken.go:261: Holds is Missing, at 7951: listed red
+internal/result/spoken.go:265: 0 is oneMore, at 8067: listed red
+internal/result/spoken.go:265: 0 is oneMore, at 8077: listed red
+internal/result/spoken.go:276: Mixed is OneRun, at 8277: listed red
+internal/result/spoken.go:276: Mixed is TooLittle, at 8277: listed red
+internal/result/spoken.go:277: + is -, at 8300: listed does not build
+internal/result/spoken.go:277: Many is One, at 8314: listed red
+internal/result/spoken.go:277: + is -, at 8319: listed does not build
+internal/result/spoken.go:278: change is from, at 8359: listed red
+internal/result/spoken.go:278: change is part, at 8359: listed red
+internal/result/spoken.go:278: 0 is oneMore, at 8376: listed red
+internal/result/spoken.go:279: + is -, at 8399: listed does not build
+internal/result/spoken.go:279: + is -, at 8418: listed does not build
+internal/result/spoken.go:280: Holds is TooLittle, at 8461: listed red
+internal/result/spoken.go:280: Holds is Missing, at 8461: listed red
+internal/result/spoken.go:281: + is -, at 8506: listed does not build
+internal/result/spoken.go:281: + is -, at 8521: listed does not build
+internal/result/spoken.go:283: + is -, at 8574: listed does not build
+internal/result/spoken.go:283: One is Many, at 8588: listed red
+internal/result/spoken.go:283: + is -, at 8592: listed does not build
+internal/result/spoken.go:283: + is -, at 8601: listed does not build
+internal/result/spoken.go:283: first is second, at 8608: listed red
+internal/result/spoken.go:283: + is -, at 8614: listed does not build
+internal/result/spoken.go:283: + is -, at 8626: listed does not build
+internal/result/spoken.go:283: + is -, at 8637: listed does not build
+internal/result/spoken.go:285: + is -, at 8686: listed does not build
+internal/result/spoken.go:300: + is -, at 9125: listed does not build
+internal/result/spoken.go:300: " " is noBreak, at 9126: listed red
+internal/result/spoken.go:300: + is -, at 9129: listed does not build
+internal/result/spoken.go:300: + is -, at 9153: listed does not build
+internal/result/spoken.go:306: 0 is oneMore, at 9327: listed red
+internal/result/spoken.go:308: 0 is oneMore, at 9386: listed red
+internal/result/spoken.go:309: 0 is oneMore, at 9415: listed red
+internal/result/spoken.go:311: Long is Short, at 9493: listed red
+internal/result/spoken.go:314: comma is stop, at 9572: listed red
+internal/result/spoken.go:314: comma is andThen, at 9572: listed red
+internal/result/spoken.go:319: Claim is Short, at 9652: listed does not build
+internal/result/spoken.go:319: 0 is oneMore, at 9665: listed red
+internal/result/spoken.go:330: first is second, at 10022: listed does not build
+internal/result/spoken.go:330: second is first, at 10029: listed does not build
+internal/result/spoken.go:330: Groups is Verdicts, at 10055: listed does not build
+internal/result/spoken.go:330: 0 is oneMore, at 10062: listed red
+internal/result/spoken.go:330: Groups is Verdicts, at 10083: listed does not build
+internal/result/spoken.go:332: Groups is Verdicts, at 10121: listed does not build
+internal/result/spoken.go:332: + is -, at 10132: listed does not build
+internal/result/spoken.go:332: + is -, at 10143: listed does not build
+internal/result/spoken.go:332: first is second, at 10145: listed red
+internal/result/spoken.go:333: first is second, at 10155: listed red
+internal/result/spoken.go:333: second is first, at 10164: listed does not build
+internal/result/spoken.go:334: Groups is Verdicts, at 10199: listed does not build
+internal/result/spoken.go:334: + is -, at 10210: listed does not build
+internal/result/spoken.go:337: + is -, at 10248: listed does not build
+internal/result/spoken.go:337: second is first, at 10254: listed red
+internal/result/spoken.go:337: + is -, at 10260: listed does not build
+internal/result/spoken.go:337: + is -, at 10274: listed does not build
+internal/result/spoken.go:337: first is second, at 10280: listed red
+internal/result/spoken.go:337: + is -, at 10285: listed does not build
+internal/result/spoken.go:337: + is -, at 10290: listed does not build
+internal/result/spoken.go:337: + is -, at 10297: listed does not build
+internal/result/spoken.go:337: " " is noBreak, at 10299: listed red
+internal/result/spoken.go:337: + is -, at 10303: listed does not build
+internal/result/spoken.go:339: Holds is TooLittle, at 10344: listed red
+internal/result/spoken.go:339: Holds is Missing, at 10344: listed red
+internal/result/spoken.go:340: + is -, at 10389: listed does not build
+internal/result/spoken.go:340: + is -, at 10407: listed does not build
+internal/result/spoken.go:340: " " is noBreak, at 10409: listed red
+internal/result/spoken.go:340: + is -, at 10413: listed does not build
+internal/result/spoken.go:340: + is -, at 10421: listed does not build
+internal/result/spoken.go:345: " " is noBreak, at 10522: listed red
+internal/result/spoken.go:345: + is -, at 10526: listed does not build
+internal/result/spoken.go:348: " " is noBreak, at 10581: listed red
+internal/result/spoken.go:349: + is -, at 10613: listed does not build
+internal/result/spoken.go:349: + is -, at 10620: listed does not build
+internal/result/spoken.go:349: " " is noBreak, at 10622: listed red
+internal/result/spoken.go:349: + is -, at 10626: listed does not build
+internal/result/spoken.go:349: + is -, at 10639: listed does not build
+internal/result/spoken.go:349: + is -, at 10654: listed does not build
+internal/result/spoken.go:349: + is -, at 10668: listed does not build
+internal/result/spoken.go:352: + is -, at 10741: listed does not build
+internal/result/spoken.go:352: " " is noBreak, at 10743: listed red
+internal/result/spoken.go:352: + is -, at 10747: listed does not build
+internal/result/spoken.go:352: + is -, at 10755: listed does not build
+internal/result/spoken.go:361: Holds is TooLittle, at 10948: listed red
+internal/result/spoken.go:361: Holds is Missing, at 10948: listed red
+internal/result/spoken.go:371: amount is pointed, at 11194: listed red
+internal/result/spoken.go:380: Groups is Verdicts, at 11525: listed does not build
+internal/result/spoken.go:381: 0 is oneMore, at 11589: listed red
+internal/result/spoken.go:390: amount is pointed, at 11720: listed red
+internal/result/spoken.go:394: 0 is oneMore, at 11772: listed red
+internal/result/spoken.go:404: Short is Claim, at 12005: listed does not build
+internal/result/spoken.go:404: Short is Long, at 12005: listed does not build
+internal/result/spoken.go:405: Short is Claim, at 12034: listed does not build
+internal/result/spoken.go:405: Short is Long, at 12034: listed does not build
+internal/result/spoken.go:138: said.labels() read to its first item: listed red
+internal/result/spoken.go:138: said.labels() read to its first two: listed red
+internal/result/spoken.go:138: said.labels() read to all but its first: listed red
+internal/result/spoken.go:139: said.proofs() read to its first item: listed red
+internal/result/spoken.go:139: said.proofs() read to its first two: listed red
+internal/result/spoken.go:139: said.proofs() read to all but its first: listed red
+internal/result/spoken.go:205: limits read to its first item: listed red
+internal/result/spoken.go:205: limits read to its first two: listed red
+internal/result/spoken.go:205: limits read to all but its first: listed red
+internal/result/spoken.go:216: middle read to its first item: listed red
+internal/result/spoken.go:216: middle read to its first two: listed red
+internal/result/spoken.go:216: middle read to all but its first: listed red
+internal/result/spoken.go:310: limits read to its first item: listed red
+internal/result/spoken.go:310: limits read to its first two: listed red
+internal/result/spoken.go:310: limits read to all but its first: listed red
+internal/result/spoken.go:317: told read to its first item: listed red
+internal/result/spoken.go:317: told read to its first two: listed red
+internal/result/spoken.go:317: told read to all but its first: listed red
+internal/result/spoken.go:395: asides read to its first item: listed red
+internal/result/spoken.go:395: asides read to its first two: listed green
+internal/result/spoken.go:395: asides read to all but its first: listed red
+internal/result/title.go:92: without return refuse(ErrTyped, titleHolds, word[2], result.renamed(: listed does not build
+internal/result/title.go:93: without ", and write what was measured and the two words alone: the : listed green
+internal/result/title.go:94: without `how much. What was not there is said with without, as "With: listed does not build
+internal/result/title.go:97: without return result.checkWithout(): listed does not build
+internal/result/title.go:104: without found := strings.TrimSpace(part[2] + part[3]): listed does not build
+internal/result/title.go:106: without return refuse(ErrTyped, titleHolds, found, "say it by its na: listed does not build
+internal/result/title.go:107: without "difference is of: without one, it is said of the other"): listed does not build
+internal/result/title.go:111: without return refuse(ErrTyped, titleHolds, found, result.renamed(pa: listed does not build
+internal/result/title.go:112: without `comma before the two words, as "Without AES in the processo: listed green
+internal/result/title.go:113: without "after them")): listed does not build
+internal/result/title.go:117: without return nil: listed does not build
+internal/result/title.go:125: without words := folded(name.words): listed does not build
+internal/result/title.go:126: without if standing(words, folded(word)) != nowhere &&: listed does not build
+internal/result/title.go:128: without return "name the thing by its said or its short, with no suc: listed green
+internal/result/title.go:133: without return instead: listed does not build
+internal/result/title.go:139: without return name.words != "" && standing(folded(words), folded(na: listed does not build
+internal/result/title.go:91: if word != nil: false: listed green
+internal/result/title.go:91: if word != nil: true: listed red
+internal/result/title.go:91: != is ==: listed red
+internal/result/title.go:92: ErrTyped is ErrRead: listed green
+internal/result/title.go:92: 2 is 3: listed green
+internal/result/title.go:92: 2 is 1: listed green
+internal/result/title.go:92: 2 is 3: listed green
+internal/result/title.go:92: 2 is 1: listed green
+internal/result/title.go:93: ", and write what was measured and the two words alone: the  with zz: listed green
+internal/result/title.go:94: `how much. What was not there is said with without, as "With with zz: listed green
+internal/result/title.go:103: 1 is 2: listed green
+internal/result/title.go:103: 1 is 0: listed green
+internal/result/title.go:104: 2 is 3: listed green
+internal/result/title.go:104: 2 is 1: listed green
+internal/result/title.go:104: 3 is 4: listed green
+internal/result/title.go:104: 3 is 2: listed green
+internal/result/title.go:105: if result.namesIn(found): false: listed green
+internal/result/title.go:105: if result.namesIn(found): true: listed green
+internal/result/title.go:106: ErrTyped is ErrRead: listed green
+internal/result/title.go:106: "say it by its name of the thing that the " with zz: listed green
+internal/result/title.go:107: "difference is of: without one, it is said of the other" with zz: listed green
+internal/result/title.go:110: if part[4] != "": false: listed green
+internal/result/title.go:110: if part[4] != "": true: listed green
+internal/result/title.go:110: 4 is 5: listed green
+internal/result/title.go:110: 4 is 3: listed green
+internal/result/title.go:110: != is ==: listed green
+internal/result/title.go:111: ErrTyped is ErrRead: listed green
+internal/result/title.go:111: 2 is 3: listed green
+internal/result/title.go:111: 2 is 1: listed green
+internal/result/title.go:111: "close it with a " with zz: listed green
+internal/result/title.go:112: `comma before the two words, as "Without AES in the processo with zz: listed green
+internal/result/title.go:113: "after them" with zz: listed green
+internal/result/title.go:126: != is ==: listed green
+internal/result/title.go:126: && is ||: listed green
+internal/result/title.go:127: != is ==: listed green
+internal/result/title.go:128: "name the thing by its said or its short, with no such word  with zz: listed green
+internal/result/title.go:139: != is ==: listed green
+internal/result/title.go:139: && is ||: listed green
+internal/result/title.go:139: != is ==: listed green
+internal/result/title.go:92: 2 is oneMore, at 2602: listed green
+internal/result/title.go:92: 2 is oneMore, at 2626: listed green
+internal/result/title.go:92: + is -, at 2640: listed does not build
+internal/result/title.go:93: + is -, at 2730: listed does not build
+internal/result/title.go:103: part is change, at 3092: listed does not build
+internal/result/title.go:103: Holds is TooLittle, at 3149: listed does not build
+internal/result/title.go:103: Holds is Missing, at 3149: listed does not build
+internal/result/title.go:103: - is +, at 3156: listed green
+internal/result/title.go:104: part is change, at 3191: listed does not build
+internal/result/title.go:104: 2 is oneMore, at 3196: listed green
+internal/result/title.go:104: + is -, at 3199: listed does not build
+internal/result/title.go:104: part is change, at 3201: listed does not build
+internal/result/title.go:104: 3 is mostDigits, at 3206: listed green
+internal/result/title.go:106: + is -, at 3328: listed does not build
+internal/result/title.go:110: part is change, at 3402: listed does not build
+internal/result/title.go:111: part is change, at 3479: listed does not build
+internal/result/title.go:111: 2 is oneMore, at 3484: listed green
+internal/result/title.go:111: + is -, at 3506: listed does not build
+internal/result/title.go:112: + is -, at 3591: listed does not build
+internal/result/title.go:127: Holds is TooLittle, at 4043: listed does not build
+internal/result/title.go:127: Holds is Missing, at 4043: listed does not build
+internal/result/title.go:103: without.FindAllStringSubmatch(result.Tit read to its first item: listed green
+internal/result/title.go:103: without.FindAllStringSubmatch(result.Tit read to its first two: listed green
+internal/result/title.go:103: without.FindAllStringSubmatch(result.Tit read to all but its first: listed green
+internal/result/title.go:123: result.all() read to its first item: listed green
+internal/result/title.go:123: result.all() read to its first two: listed green
+internal/result/title.go:123: result.all() read to all but its first: listed green
+internal/result/title.go:124: thing.names() read to its first item: listed green
+internal/result/title.go:124: thing.names() read to its first two: listed green
+internal/result/title.go:124: thing.names() read to all but its first: listed green
+internal/result/words.go:20: without fewer = "fewer": listed does not build
+internal/result/words.go:25: without perCent = edge + `per\p{Zs}?cent(age|s)?|pct` + edgeEnd: listed does not build
+internal/result/words.go:32: without wordPlace = "{word}": listed does not build
+internal/result/words.go:36: without amounts   = `(a|one)\p{Zs}+(third|quarter|fifth|tenth)|(thir: listed does not build
+internal/result/words.go:37: without `orders?\p{Zs}+of\p{Zs}+magnitude|per\p{Zs}?cent(age|s)?|pct: listed does not build
+internal/result/words.go:38: without denying = amounts + `|no|not|never|nor|none|neither|nobody|n: listed does not build
+internal/result/words.go:39: without `hardly|barely|scarcely|rarely|seldom|almost|nearly|times|th: listed green
+internal/result/words.go:40: without `stops\p{Zs}+being|instead\p{Zs}+of|rather\p{Zs}+than|[` + i: listed green
+internal/result/words.go:41: without inWord + `]*(fold|[` + hyphens + `](times|(third|quarter|fif: listed does not build
+internal/result/words.go:42: without extreme = `best|highest|lowest|worst`: listed does not build
+internal/result/words.go:43: without lasting = `time|wait|delay|latency|duration|seconds|minutes|: listed does not build
+internal/result/words.go:44: without outside = `more|less|fewer|better|worse|faster|fastest|slowe: listed does not build
+internal/result/words.go:72: without denied       = regexp.MustCompile(edge + denying + edgeEnd): listed does not build
+internal/result/words.go:86: without without      = regexp.MustCompile(edge + "without)([^,\\[" +: listed does not build
+internal/result/words.go:87: without wordAlone    = regexp.MustCompile(`^\{word\} ` + rest + "$"): listed does not build
+internal/result/words.go:88: without wordThenUnit = regexp.MustCompile(: listed does not build
+internal/result/words.go:89: without `^\{word\} (` + rest + `|(` + rest + ` )?\{unit\}( ` + rest : listed does not build
+internal/result/words.go:262: without refuseTyped(claimed, result.told(), result.Words.phrases()),: listed green
+internal/result/words.go:264: without result.checkPhrases(),: listed green
+internal/result/words.go:319: without phrases := append(result.Words.phrases(), text{field: member: listed does not build
+internal/result/words.go:323: without return refuse(ErrTyped, phrase.field, found[2],: listed does not build
+internal/result/words.go:324: without "say what was measured, with no word that denies or multipli: listed does not build
+internal/result/words.go:328: without return nil: listed does not build
+internal/result/words.go:417: without return refuse(ErrPlace, titleHolds, title.Holds,: listed does not build
+internal/result/words.go:418: without "bracket the two words alone, with no brace"): listed does not build
+internal/result/words.go:421: without err := result.checkDenials(around): listed does not build
+internal/result/words.go:423: without return err: listed green
+internal/result/words.go:426: without return result.checkPair(pairs[0]): listed does not build
+internal/result/words.go:430: without turned := result.turned(): listed does not build
+internal/result/words.go:505: without form, asks := wordAlone, "start it with {word}, once, a spac: listed does not build
+internal/result/words.go:507: without form, asks = wordThenUnit, asks+": {unit} stands in it once : listed red
+internal/result/words.go:20: "fewer" with zz: listed red
+internal/result/words.go:25: edge is "(^| )((?i)": listed green
+internal/result/words.go:25: `per\p{Zs}?cent(age|s)?|pct` with zz: listed green
+internal/result/words.go:25: '?' always there of `per\p{Zs}?cent(age|: listed green
+internal/result/words.go:25: '?' always there of `per\p{Zs}?cent(age|: listed green
+internal/result/words.go:25: 'age|' out of `per\p{Zs}?cent(age|: listed green
+internal/result/words.go:25: '|s' out of `per\p{Zs}?cent(age|: listed green
+internal/result/words.go:25: 'per\\p{Zs}?cent(age|s)?|' out of `per\p{Zs}?cent(age|: listed green
+internal/result/words.go:25: '|pct' out of `per\p{Zs}?cent(age|: listed green
+internal/result/words.go:25: edgeEnd is ")( |$)": listed green
+internal/result/words.go:32: "{word}" with zz: listed red
+internal/result/words.go:36: `(a|one)\p{Zs}+(third|quarter|fifth|tenth)|(third|quarter|fi with zz: listed green
+internal/result/words.go:36: 'a|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: '|one' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: 'third|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: 'quarter|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: 'fifth|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: '|tenth' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: 'third|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: 'quarter|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: 'fifth|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: '|tenth' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: '(a|one)\\p{Zs}+(third|quarter|fifth|tenth)|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: '(third|quarter|fifth|tenth)s|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:36: '|' out of `(a|one)\p{Zs}+(thir: listed green
+internal/result/words.go:37: `orders?\p{Zs}+of\p{Zs}+magnitude|per\p{Zs}?cent(age|s)?|pct with zz: listed green
+internal/result/words.go:37: '?' always there of `orders?\p{Zs}+of\p{: listed green
+internal/result/words.go:37: '?' always there of `orders?\p{Zs}+of\p{: listed green
+internal/result/words.go:37: '?' always there of `orders?\p{Zs}+of\p{: listed green
+internal/result/words.go:37: 'age|' out of `orders?\p{Zs}+of\p{: listed green
+internal/result/words.go:37: '|s' out of `orders?\p{Zs}+of\p{: listed green
+internal/result/words.go:37: 'orders?\\p{Zs}+of\\p{Zs}+magnitude|' out of `orders?\p{Zs}+of\p{: listed green
+internal/result/words.go:37: 'per\\p{Zs}?cent(age|s)?|' out of `orders?\p{Zs}+of\p{: listed green
+internal/result/words.go:37: '|pct' out of `orders?\p{Zs}+of\p{: listed green
+internal/result/words.go:38: `|no|not|never|nor|none|neither|nobody|nothing|nowhere|canno with zz: listed green
+internal/result/words.go:38: '|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'no|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'not|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'never|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'nor|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'none|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'neither|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'nobody|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'nothing|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'nowhere|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: 'cannot|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:38: '|' out of `|no|not|never|nor|n: listed green
+internal/result/words.go:39: `hardly|barely|scarcely|rarely|seldom|almost|nearly|times|th with zz: listed green
+internal/result/words.go:39: 'hardly|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'barely|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'scarcely|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'rarely|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'seldom|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'almost|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'nearly|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'times|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'thrice|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'half|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: 'fails\\p{Zs}+to|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:39: '|' out of `hardly|barely|scarc: listed green
+internal/result/words.go:40: `stops\p{Zs}+being|instead\p{Zs}+of|rather\p{Zs}+than|[` with zz: listed green
+internal/result/words.go:40: 'stops\\p{Zs}+being|' out of `stops\p{Zs}+being|i: listed green
+internal/result/words.go:40: 'instead\\p{Zs}+of|' out of `stops\p{Zs}+being|i: listed green
+internal/result/words.go:40: 'rather\\p{Zs}+than|' out of `stops\p{Zs}+being|i: listed green
+internal/result/words.go:40: '|[' out of `stops\p{Zs}+being|i: listed green
+internal/result/words.go:40: inWord is "\\w-": listed green
+internal/result/words.go:40: `]*n['‘’´ʼ′＇\x60]t|[` with zz: listed green
+internal/result/words.go:40: "]*n['\u2018\u2019\xb4\u02bc\u2032\uff07\\x60]t|" out of `]*n['‘’´ʼ′＇\x60]t|[: listed red
+internal/result/words.go:40: '|[' out of `]*n['‘’´ʼ′＇\x60]t|[: listed green
+internal/result/words.go:41: inWord is "\\w-": listed green
+internal/result/words.go:41: `]*(fold|[` with zz: listed green
+internal/result/words.go:41: `](times|(third|quarter|fifth|tenth)s?))` with zz: listed green
+internal/result/words.go:41: '?' always there of `](times|(third|quar: listed green
+internal/result/words.go:41: 'third|' out of `](times|(third|quar: listed green
+internal/result/words.go:41: 'quarter|' out of `](times|(third|quar: listed green
+internal/result/words.go:41: 'fifth|' out of `](times|(third|quar: listed green
+internal/result/words.go:41: '|tenth' out of `](times|(third|quar: listed green
+internal/result/words.go:41: 'times|' out of `](times|(third|quar: listed green
+internal/result/words.go:41: '|(third|quarter|fifth|tenth)s?' out of `](times|(third|quar: listed green
+internal/result/words.go:42: extreme is counting: listed does not build
+internal/result/words.go:42: `best|highest|lowest|worst` with zz: listed green
+internal/result/words.go:42: 'best|' out of `best|highest|lowest: listed green
+internal/result/words.go:42: 'highest|' out of `best|highest|lowest: listed green
+internal/result/words.go:42: 'lowest|' out of `best|highest|lowest: listed green
+internal/result/words.go:42: '|worst' out of `best|highest|lowest: listed green
+internal/result/words.go:43: `time|wait|delay|latency|duration|seconds|minutes|hours` with zz: listed green
+internal/result/words.go:43: 'time|' out of `time|wait|delay|lat: listed green
+internal/result/words.go:43: 'wait|' out of `time|wait|delay|lat: listed green
+internal/result/words.go:43: 'delay|' out of `time|wait|delay|lat: listed green
+internal/result/words.go:43: 'latency|' out of `time|wait|delay|lat: listed green
+internal/result/words.go:43: 'duration|' out of `time|wait|delay|lat: listed green
+internal/result/words.go:43: 'seconds|' out of `time|wait|delay|lat: listed green
+internal/result/words.go:43: 'minutes|' out of `time|wait|delay|lat: listed green
+internal/result/words.go:43: '|hours' out of `time|wait|delay|lat: listed green
+internal/result/words.go:44: outside is comparing: listed does not build
+internal/result/words.go:44: `more|less|fewer|better|worse|faster|fastest|slower|slowest| with zz: listed green
+internal/result/words.go:44: 'more|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'less|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'fewer|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'better|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'worse|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'faster|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'fastest|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'slower|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'slowest|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'higher|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: 'lower|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:44: '|' out of `more|less|fewer|bet: listed green
+internal/result/words.go:72: edge is "(^| )((?i)": listed green
+internal/result/words.go:72: edgeEnd is ")( |$)": listed green
+internal/result/words.go:86: edge is "(^| )((?i)": listed green
+internal/result/words.go:86: "without)([^,\\[" with zz: listed green
+internal/result/words.go:86: inWord is "\\w-": listed green
+internal/result/words.go:86: "][^,\\[]*)?(\\[|)" with zz: listed green
+internal/result/words.go:86: '?' always there of "][^,\\[]*)?(\\[|)": listed green
+internal/result/words.go:87: wordAlone is wordThenUnit: listed does not build
+internal/result/words.go:87: `^\{word\} ` with zz: listed red
+internal/result/words.go:87: "$" with zz: listed red
+internal/result/words.go:88: wordThenUnit is wordAlone: listed does not build
+internal/result/words.go:89: `^\{word\} (` with zz: listed red
+internal/result/words.go:89: `|(` with zz: listed green
+internal/result/words.go:89: '|' out of `|(`: listed red
+internal/result/words.go:89: '|(' out of `|(`: listed red
+internal/result/words.go:89: ` )?\{unit\}( ` with zz: listed red
+internal/result/words.go:89: ")?)$" with zz: listed red
+internal/result/words.go:262: claimed is compared: listed green
+internal/result/words.go:322: if found != nil: false: listed green
+internal/result/words.go:322: if found != nil: true: listed red
+internal/result/words.go:322: != is ==: listed red
+internal/result/words.go:323: ErrTyped is ErrRead: listed green
+internal/result/words.go:323: 2 is 3: listed green
+internal/result/words.go:323: 2 is 1: listed green
+internal/result/words.go:324: "say what was measured, with no word that denies or multipli with zz: listed green
+internal/result/words.go:417: ErrPlace is ErrRead: listed green
+internal/result/words.go:418: "bracket the two words alone, with no brace" with zz: listed green
+internal/result/words.go:422: if err != nil: false: listed green
+internal/result/words.go:422: if err != nil: true: listed green
+internal/result/words.go:422: != is ==: listed green
+internal/result/words.go:426: 0 is 1: listed red
+internal/result/words.go:426: 0 is -1: listed does not build
+internal/result/words.go:505: wordAlone is wordThenUnit: listed green
+internal/result/words.go:505: "start it with {word}, once, a space and what was measured" with zz: listed green
+internal/result/words.go:507: wordThenUnit is wordAlone: listed red
+internal/result/words.go:507: ": {unit} stands in it once at most, between two spaces" with zz: listed green
+internal/result/words.go:25: + is -, at 395: listed does not build
+internal/result/words.go:25: + is -, at 426: listed does not build
+internal/result/words.go:36: + is -, at 688: listed does not build
+internal/result/words.go:38: + is -, at 773: listed does not build
+internal/result/words.go:38: + is -, at 839: listed does not build
+internal/result/words.go:39: + is -, at 930: listed does not build
+internal/result/words.go:40: + is -, at 991: listed does not build
+internal/result/words.go:40: + is -, at 1000: listed does not build
+internal/result/words.go:40: + is -, at 1024: listed does not build
+internal/result/words.go:41: + is -, at 1035: listed does not build
+internal/result/words.go:41: + is -, at 1049: listed does not build
+internal/result/words.go:41: + is -, at 1059: listed does not build
+internal/result/words.go:44: + is -, at 1296: listed does not build
+internal/result/words.go:72: + is -, at 2506: listed does not build
+internal/result/words.go:72: + is -, at 2516: listed does not build
+internal/result/words.go:86: + is -, at 3373: listed does not build
+internal/result/words.go:86: + is -, at 3393: listed does not build
+internal/result/words.go:86: + is -, at 3402: listed does not build
+internal/result/words.go:87: + is -, at 3473: listed does not build
+internal/result/words.go:87: + is -, at 3480: listed does not build
+internal/result/words.go:89: + is -, at 3539: listed does not build
+internal/result/words.go:89: + is -, at 3546: listed does not build
+internal/result/words.go:89: + is -, at 3553: listed does not build
+internal/result/words.go:89: + is -, at 3560: listed does not build
+internal/result/words.go:89: + is -, at 3578: listed does not build
+internal/result/words.go:89: + is -, at 3585: listed does not build
+internal/result/words.go:323: 2 is oneMore, at 10023: listed green
+internal/result/words.go:417: Holds is TooLittle, at 12577: listed does not build
+internal/result/words.go:417: Holds is Missing, at 12577: listed does not build
+internal/result/words.go:426: 0 is oneMore, at 12738: listed red
+internal/result/words.go:505: asks is needs, at 15044: listed does not build
+internal/result/words.go:507: asks is needs, at 15150: listed does not build
+internal/result/words.go:507: asks is needs, at 15171: listed does not build
+internal/result/words.go:507: + is -, at 15175: listed does not build
+internal/result/words.go:321: phrases read to its first item: listed green
+internal/result/words.go:321: phrases read to its first two: listed green
+internal/result/words.go:321: phrases read to all but its first: listed green
+internal/result/words.go:659: slices.Concat(texts...) read to its first item: listed green
+internal/result/words.go:659: slices.Concat(texts...) read to its first two: listed green
+internal/result/words.go:659: slices.Concat(texts...) read to all but its first: listed green
+then 213 on every test of results/
+internal/result/canvas.go:224: without return nil, err: results green
+internal/result/canvas.go:229: without return nil, err: results green
+internal/result/canvas.go:234: without return nil, err: results green
+internal/result/canvas.go:223: if err != nil: false: results green
+internal/result/canvas.go:228: if err != nil: false: results green
+internal/result/canvas.go:233: if err != nil: false: results green
+internal/result/canvas.go:265: " " with zz: results green
+internal/result/canvas.go:61: < is <=, at 1765: results green
+internal/result/canvas.go:265: " " is noBreak, at 6857: results green
+internal/result/canvas.go:271: labels read to its first two: results green
+internal/result/foot.go:86: Groups is Verdicts, at 2700: results green
+internal/result/page.go:230: without default:: results green
+internal/result/page.go:411: counts[1:] read to its first two: results green
+internal/result/spoken.go:391: without default:: results green
+internal/result/spoken.go:199: 1 is 2: results green
+internal/result/spoken.go:199: 1 is 0: results green
+internal/result/spoken.go:227: 1 is 2: results green
+internal/result/spoken.go:227: 1 is 0: results green
+internal/result/spoken.go:334: 1 is 0: results green
+internal/result/spoken.go:180: first is second, at 5330: results green
+internal/result/spoken.go:395: asides read to its first two: results green
+internal/result/title.go:93: without ", and write what was measured and the two words alone: the : results red
+internal/result/title.go:112: without `comma before the two words, as "Without AES in the processo: results red
+internal/result/title.go:128: without return "name the thing by its said or its short, with no suc: results red
+internal/result/title.go:91: if word != nil: false: results red
+internal/result/title.go:92: ErrTyped is ErrRead: results red
+internal/result/title.go:92: 2 is 3: results red
+internal/result/title.go:92: 2 is 1: results red
+internal/result/title.go:92: 2 is 3: results red
+internal/result/title.go:92: 2 is 1: results red
+internal/result/title.go:93: ", and write what was measured and the two words alone: the  with zz: results red
+internal/result/title.go:94: `how much. What was not there is said with without, as "With with zz: results green
+internal/result/title.go:103: 1 is 2: results green
+internal/result/title.go:103: 1 is 0: results red
+internal/result/title.go:104: 2 is 3: results red
+internal/result/title.go:104: 2 is 1: results red
+internal/result/title.go:104: 3 is 4: results red
+internal/result/title.go:104: 3 is 2: results red
+internal/result/title.go:105: if result.namesIn(found): false: results red
+internal/result/title.go:105: if result.namesIn(found): true: results red
+internal/result/title.go:106: ErrTyped is ErrRead: results red
+internal/result/title.go:106: "say it by its name of the thing that the " with zz: results red
+internal/result/title.go:107: "difference is of: without one, it is said of the other" with zz: results green
+internal/result/title.go:110: if part[4] != "": false: results red
+internal/result/title.go:110: if part[4] != "": true: results red
+internal/result/title.go:110: 4 is 5: results red
+internal/result/title.go:110: 4 is 3: results red
+internal/result/title.go:110: != is ==: results red
+internal/result/title.go:111: ErrTyped is ErrRead: results red
+internal/result/title.go:111: 2 is 3: results red
+internal/result/title.go:111: 2 is 1: results red
+internal/result/title.go:111: "close it with a " with zz: results red
+internal/result/title.go:112: `comma before the two words, as "Without AES in the processo with zz: results green
+internal/result/title.go:113: "after them" with zz: results green
+internal/result/title.go:126: != is ==: results red
+internal/result/title.go:126: && is ||: results red
+internal/result/title.go:127: != is ==: results red
+internal/result/title.go:128: "name the thing by its said or its short, with no such word  with zz: results green
+internal/result/title.go:139: != is ==: results red
+internal/result/title.go:139: && is ||: results red
+internal/result/title.go:139: != is ==: results red
+internal/result/title.go:92: 2 is oneMore, at 2602: results red
+internal/result/title.go:92: 2 is oneMore, at 2626: results red
+internal/result/title.go:103: - is +, at 3156: results red
+internal/result/title.go:104: 2 is oneMore, at 3196: results red
+internal/result/title.go:104: 3 is mostDigits, at 3206: results red
+internal/result/title.go:111: 2 is oneMore, at 3484: results red
+internal/result/title.go:103: without.FindAllStringSubmatch(result.Tit read to its first item: results red
+internal/result/title.go:103: without.FindAllStringSubmatch(result.Tit read to its first two: results red
+internal/result/title.go:103: without.FindAllStringSubmatch(result.Tit read to all but its first: results red
+internal/result/title.go:123: result.all() read to its first item: results red
+internal/result/title.go:123: result.all() read to its first two: results red
+internal/result/title.go:123: result.all() read to all but its first: results red
+internal/result/title.go:124: thing.names() read to its first item: results red
+internal/result/title.go:124: thing.names() read to its first two: results red
+internal/result/title.go:124: thing.names() read to all but its first: results red
+internal/result/words.go:39: without `hardly|barely|scarcely|rarely|seldom|almost|nearly|times|th: results red
+internal/result/words.go:40: without `stops\p{Zs}+being|instead\p{Zs}+of|rather\p{Zs}+than|[` + i: results red
+internal/result/words.go:262: without refuseTyped(claimed, result.told(), result.Words.phrases()),: results red
+internal/result/words.go:264: without result.checkPhrases(),: results red
+internal/result/words.go:423: without return err: results red
+internal/result/words.go:25: edge is "(^| )((?i)": results red
+internal/result/words.go:25: `per\p{Zs}?cent(age|s)?|pct` with zz: results red
+internal/result/words.go:25: '?' always there of `per\p{Zs}?cent(age|: results red
+internal/result/words.go:25: '?' always there of `per\p{Zs}?cent(age|: results red
+internal/result/words.go:25: 'age|' out of `per\p{Zs}?cent(age|: results red
+internal/result/words.go:25: '|s' out of `per\p{Zs}?cent(age|: results red
+internal/result/words.go:25: 'per\\p{Zs}?cent(age|s)?|' out of `per\p{Zs}?cent(age|: results red
+internal/result/words.go:25: '|pct' out of `per\p{Zs}?cent(age|: results red
+internal/result/words.go:25: edgeEnd is ")( |$)": results red
+internal/result/words.go:36: `(a|one)\p{Zs}+(third|quarter|fifth|tenth)|(third|quarter|fi with zz: results red
+internal/result/words.go:36: 'a|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: '|one' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: 'third|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: 'quarter|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: 'fifth|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: '|tenth' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: 'third|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: 'quarter|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: 'fifth|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: '|tenth' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: '(a|one)\\p{Zs}+(third|quarter|fifth|tenth)|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: '(third|quarter|fifth|tenth)s|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:36: '|' out of `(a|one)\p{Zs}+(thir: results red
+internal/result/words.go:37: `orders?\p{Zs}+of\p{Zs}+magnitude|per\p{Zs}?cent(age|s)?|pct with zz: results red
+internal/result/words.go:37: '?' always there of `orders?\p{Zs}+of\p{: results red
+internal/result/words.go:37: '?' always there of `orders?\p{Zs}+of\p{: results red
+internal/result/words.go:37: '?' always there of `orders?\p{Zs}+of\p{: results red
+internal/result/words.go:37: 'age|' out of `orders?\p{Zs}+of\p{: results red
+internal/result/words.go:37: '|s' out of `orders?\p{Zs}+of\p{: results red
+internal/result/words.go:37: 'orders?\\p{Zs}+of\\p{Zs}+magnitude|' out of `orders?\p{Zs}+of\p{: results red
+internal/result/words.go:37: 'per\\p{Zs}?cent(age|s)?|' out of `orders?\p{Zs}+of\p{: results red
+internal/result/words.go:37: '|pct' out of `orders?\p{Zs}+of\p{: results red
+internal/result/words.go:38: `|no|not|never|nor|none|neither|nobody|nothing|nowhere|canno with zz: results red
+internal/result/words.go:38: '|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'no|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'not|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'never|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'nor|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'none|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'neither|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'nobody|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'nothing|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'nowhere|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: 'cannot|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:38: '|' out of `|no|not|never|nor|n: results red
+internal/result/words.go:39: `hardly|barely|scarcely|rarely|seldom|almost|nearly|times|th with zz: results red
+internal/result/words.go:39: 'hardly|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'barely|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'scarcely|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'rarely|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'seldom|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'almost|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'nearly|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'times|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'thrice|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'half|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: 'fails\\p{Zs}+to|' out of `hardly|barely|scarc: results red
+internal/result/words.go:39: '|' out of `hardly|barely|scarc: results red
+internal/result/words.go:40: `stops\p{Zs}+being|instead\p{Zs}+of|rather\p{Zs}+than|[` with zz: results green
+internal/result/words.go:40: 'stops\\p{Zs}+being|' out of `stops\p{Zs}+being|i: results red
+internal/result/words.go:40: 'instead\\p{Zs}+of|' out of `stops\p{Zs}+being|i: results red
+internal/result/words.go:40: 'rather\\p{Zs}+than|' out of `stops\p{Zs}+being|i: results red
+internal/result/words.go:40: '|[' out of `stops\p{Zs}+being|i: results red
+internal/result/words.go:40: inWord is "\\w-": results green
+internal/result/words.go:40: `]*n['‘’´ʼ′＇\x60]t|[` with zz: results green
+internal/result/words.go:40: '|[' out of `]*n['‘’´ʼ′＇\x60]t|[: results red
+internal/result/words.go:41: inWord is "\\w-": results red
+internal/result/words.go:41: `]*(fold|[` with zz: results green
+internal/result/words.go:41: `](times|(third|quarter|fifth|tenth)s?))` with zz: results red
+internal/result/words.go:41: '?' always there of `](times|(third|quar: results red
+internal/result/words.go:41: 'third|' out of `](times|(third|quar: results red
+internal/result/words.go:41: 'quarter|' out of `](times|(third|quar: results red
+internal/result/words.go:41: 'fifth|' out of `](times|(third|quar: results red
+internal/result/words.go:41: '|tenth' out of `](times|(third|quar: results red
+internal/result/words.go:41: 'times|' out of `](times|(third|quar: results red
+internal/result/words.go:41: '|(third|quarter|fifth|tenth)s?' out of `](times|(third|quar: results red
+internal/result/words.go:42: `best|highest|lowest|worst` with zz: results red
+internal/result/words.go:42: 'best|' out of `best|highest|lowest: results red
+internal/result/words.go:42: 'highest|' out of `best|highest|lowest: results red
+internal/result/words.go:42: 'lowest|' out of `best|highest|lowest: results red
+internal/result/words.go:42: '|worst' out of `best|highest|lowest: results red
+internal/result/words.go:43: `time|wait|delay|latency|duration|seconds|minutes|hours` with zz: results red
+internal/result/words.go:43: 'time|' out of `time|wait|delay|lat: results red
+internal/result/words.go:43: 'wait|' out of `time|wait|delay|lat: results red
+internal/result/words.go:43: 'delay|' out of `time|wait|delay|lat: results red
+internal/result/words.go:43: 'latency|' out of `time|wait|delay|lat: results red
+internal/result/words.go:43: 'duration|' out of `time|wait|delay|lat: results red
+internal/result/words.go:43: 'seconds|' out of `time|wait|delay|lat: results red
+internal/result/words.go:43: 'minutes|' out of `time|wait|delay|lat: results red
+internal/result/words.go:43: '|hours' out of `time|wait|delay|lat: results red
+internal/result/words.go:44: `more|less|fewer|better|worse|faster|fastest|slower|slowest| with zz: results red
+internal/result/words.go:44: 'more|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'less|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'fewer|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'better|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'worse|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'faster|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'fastest|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'slower|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'slowest|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'higher|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: 'lower|' out of `more|less|fewer|bet: results red
+internal/result/words.go:44: '|' out of `more|less|fewer|bet: results red
+internal/result/words.go:72: edge is "(^| )((?i)": results red
+internal/result/words.go:72: edgeEnd is ")( |$)": results red
+internal/result/words.go:86: edge is "(^| )((?i)": results red
+internal/result/words.go:86: "without)([^,\\[" with zz: results green
+internal/result/words.go:86: inWord is "\\w-": results green
+internal/result/words.go:86: "][^,\\[]*)?(\\[|)" with zz: results red
+internal/result/words.go:86: '?' always there of "][^,\\[]*)?(\\[|)": results red
+internal/result/words.go:89: `|(` with zz: results red
+internal/result/words.go:262: claimed is compared: results red
+internal/result/words.go:322: if found != nil: false: results red
+internal/result/words.go:323: ErrTyped is ErrRead: results red
+internal/result/words.go:323: 2 is 3: results red
+internal/result/words.go:323: 2 is 1: results red
+internal/result/words.go:324: "say what was measured, with no word that denies or multipli with zz: results green
+internal/result/words.go:417: ErrPlace is ErrRead: results red
+internal/result/words.go:418: "bracket the two words alone, with no brace" with zz: results green
+internal/result/words.go:422: if err != nil: false: results red
+internal/result/words.go:422: if err != nil: true: results red
+internal/result/words.go:422: != is ==: results red
+internal/result/words.go:505: wordAlone is wordThenUnit: results red
+internal/result/words.go:505: "start it with {word}, once, a space and what was measured" with zz: results green
+internal/result/words.go:507: ": {unit} stands in it once at most, between two spaces" with zz: results green
+internal/result/words.go:323: 2 is oneMore, at 10023: results red
+internal/result/words.go:321: phrases read to its first item: results red
+internal/result/words.go:321: phrases read to its first two: results red
+internal/result/words.go:321: phrases read to all but its first: results red
+internal/result/words.go:659: slices.Concat(texts...) read to its first item: results red
+internal/result/words.go:659: slices.Concat(texts...) read to its first two: results red
+internal/result/words.go:659: slices.Concat(texts...) read to all but its first: results red

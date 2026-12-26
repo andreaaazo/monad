@@ -31,11 +31,21 @@ readonly EX_USAGE=64
 readonly EX_NOINPUT=66
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
+readonly EX_CANTCREAT=73
 readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
 target_dir=''
+work_dir=''
+
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir}"
+  fi
+}
+
+trap cleanup EXIT
 
 on_error() {
   local -r status=${1}
@@ -55,13 +65,13 @@ Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
 Lint the TOML files in DIRECTORY with Tombi, which also validates against
 its schema each file that has one: those of Cargo, pyproject and Tombi, which
-Tombi carries, and those of config/toml/tombi.toml, at their pinned version.
+Tombi carries, and those of mise and Ruff, which mise.toml pins.
 
 Options:
   -h, --help  Show this help and exit.
 
 Exit status: 0 when every file is clean, 1 when Tombi reports an error or
-a warning, 69 when it can neither fetch a schema nor find it in its cache.
+a warning, 69 when a tool or a schema is not installed.
 EOF
 }
 
@@ -150,6 +160,21 @@ select_toml_files() {
   done
 }
 
+link_config() {
+  local -r mise_bin=${1}
+  local -r script_dir=${2}
+  local -r config_dir=${3}
+  local tool installed
+
+  ln -s -- "${config_dir}/tombi.toml" "${work_dir}/tombi.toml"
+
+  for tool in mise-schema ruff-schema; do
+    installed=$("${mise_bin}" -C "${script_dir}" where "http:${tool}") \
+      || die "${EX_UNAVAILABLE}" "http:${tool} is not pinned or not installed, run task bootstrap: ${script_dir}"
+    ln -s -- "${installed}" "${work_dir}/${tool}"
+  done
+}
+
 main() {
   parse_arguments "$@"
   validate_arguments
@@ -199,20 +224,14 @@ main() {
     exit 0
   fi
 
-  cd -- "${config_dir}"
+  work_dir=$(mktemp -d) \
+    || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
+  readonly work_dir
 
-  local said lint_status=0
-  said=$("${tombi_bin}" lint --error-on-warnings -- "${files[@]}" 2>&1) \
-    || lint_status=$?
-  readonly said lint_status
-  printf '%s\n' "${said}" >&2
+  link_config "${mise_bin}" "${script_dir}" "${config_dir}"
+  cd -- "${work_dir}"
 
-  [[ ${said} != *'failed to fetch schema'* ]] \
-    || die "${EX_UNAVAILABLE}" "a schema did not arrive, which says nothing of your files: run it again. If the reason above is a 404, its URL is wrong in: ${config_dir}/tombi.toml"
-
-  if ((lint_status != 0)); then
-    exit "${lint_status}"
-  fi
+  "${tombi_bin}" lint --error-on-warnings -- "${files[@]}" || exit "$?"
 }
 
 main "$@"

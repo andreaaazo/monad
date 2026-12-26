@@ -1,0 +1,677 @@
+{
+  "cloudscape-dash": {
+    "at1440": {
+      "controls": {
+        "bordered": 6,
+        "controls": 34,
+        "filled": 9,
+        "h25": 20,
+        "h50": 28,
+        "h75": 28,
+        "quiet": 91,
+        "under24": 38,
+        "under44": 97
+      },
+      "spaces": {
+        "all": {
+          "count": 337,
+          "under14": 82
+        },
+        "gaps": {
+          "count": 14,
+          "under14": 79
+        },
+        "margins": {
+          "count": 39,
+          "under14": 92
+        },
+        "paddingElsewhere": {
+          "count": 177,
+          "under14": 70
+        },
+        "paddingInControls": {
+          "count": 107,
+          "under14": 97
+        }
+      }
+    },
+    "at1920": {
+      "from": 295,
+      "selector": "main *",
+      "to": 1906,
+      "width": 1611
+    },
+    "title": "Cloudscape Demos - Service dashboard",
+    "url": "https://cloudscape.design/examples/react/dashboard.html"
+  },
+  "cloudscape-form": {
+    "at1440": {
+      "controls": {
+        "bordered": 24,
+        "controls": 21,
+        "filled": 24,
+        "h25": 16,
+        "h50": 30,
+        "h75": 32,
+        "quiet": 76,
+        "under24": 48,
+        "under44": 86
+      },
+      "spaces": {
+        "all": {
+          "count": 215,
+          "under14": 83
+        },
+        "gaps": {
+          "count": 10,
+          "under14": 50
+        },
+        "margins": {
+          "count": 33,
+          "under14": 91
+        },
+        "paddingElsewhere": {
+          "count": 107,
+          "under14": 79
+        },
+        "paddingInControls": {
+          "count": 65,
+          "under14": 91
+        }
+      }
+    },
+    "at1920": {
+      "from": 150,
+      "selector": "main *",
+      "to": 1770,
+      "width": 1620
+    },
+    "title": "Cloudscape Demos - Single page create",
+    "url": "https://cloudscape.design/examples/react/form.html"
+  },
+  "cloudscape-table": {
+    "at1440": {
+      "controls": {
+        "bordered": 5,
+        "controls": 95,
+        "filled": 6,
+        "h25": 20,
+        "h50": 24,
+        "h75": 30,
+        "quiet": 94,
+        "under24": 54,
+        "under44": 99
+      },
+      "spaces": {
+        "all": {
+          "count": 1417,
+          "under14": 84
+        },
+        "gaps": {
+          "count": 10,
+          "under14": 90
+        },
+        "margins": {
+          "count": 64,
+          "under14": 95
+        },
+        "paddingElsewhere": {
+          "count": 1006,
+          "under14": 80
+        },
+        "paddingInControls": {
+          "count": 337,
+          "under14": 94
+        }
+      }
+    },
+    "at1920": {
+      "from": 305,
+      "selector": "main *",
+      "to": 1896,
+      "width": 1591
+    },
+    "title": "Cloudscape Demos - Table view",
+    "url": "https://cloudscape.design/examples/react/table.html"
+  },
+  "desmos": {
+    "at1440": {
+      "controls": {
+        "bordered": 17,
+        "controls": 24,
+        "filled": 13,
+        "h25": 35,
+        "h50": 40,
+        "h75": 46,
+        "quiet": 79,
+        "under24": 0,
+        "under44": 96
+      },
+      "spaces": {
+        "all": {
+          "count": 71,
+          "under14": 77
+        },
+        "gaps": {
+          "count": 5,
+          "under14": 60
+        },
+        "margins": {
+          "count": 13,
+          "under14": 85
+        },
+        "paddingElsewhere": {
+          "count": 29,
+          "under14": 86
+        },
+        "paddingInControls": {
+          "count": 24,
+          "under14": 67
+        }
+      }
+    },
+    "at1920": {
+      "from": 500,
+      "selector": ".dcg-graph-outer",
+      "to": 1920,
+      "width": 1420
+    },
+    "title": "Desmos | Graphing Calculator",
+    "url": "https://www.desmos.com/calculator"
+  },
+  "devdocs": {
+    "at1440": {
+      "controls": {
+        "bordered": 3,
+        "controls": 34,
+        "filled": 94,
+        "h25": 30,
+        "h50": 30,
+        "h75": 30,
+        "quiet": 6,
+        "under24": 0,
+        "under44": 100
+      },
+      "spaces": {
+        "all": {
+          "count": 222,
+          "under14": 70
+        },
+        "gaps": {
+          "count": 0,
+          "under14": null
+        },
+        "margins": {
+          "count": 62,
+          "under14": 77
+        },
+        "paddingElsewhere": {
+          "count": 38,
+          "under14": 45
+        },
+        "paddingInControls": {
+          "count": 122,
+          "under14": 75
+        }
+      }
+    },
+    "at1920": {
+      "from": 334,
+      "selector": "._content",
+      "to": 1921,
+      "width": 1587
+    },
+    "title": "CSS documentation — DevDocs",
+    "url": "https://devdocs.io/css/"
+  },
+  "drawio": {
+    "at1440": {
+      "controls": {
+        "bordered": 0,
+        "controls": 27,
+        "filled": 7,
+        "h25": 36,
+        "h50": 36,
+        "h75": 36,
+        "quiet": 93,
+        "under24": 11,
+        "under44": 96
+      },
+      "spaces": {
+        "all": {
+          "count": 55,
+          "under14": 98
+        },
+        "gaps": {
+          "count": 14,
+          "under14": 100
+        },
+        "margins": {
+          "count": 9,
+          "under14": 100
+        },
+        "paddingElsewhere": {
+          "count": 20,
+          "under14": 100
+        },
+        "paddingInControls": {
+          "count": 12,
+          "under14": 92
+        }
+      }
+    },
+    "at1920": {
+      "from": 0,
+      "selector": ".geDiagramContainer",
+      "to": 1920,
+      "width": 1920
+    },
+    "title": "Untitled Diagram - Page-1",
+    "url": "https://app.diagrams.net/?splash=0"
+  },
+  "excalidraw": {
+    "at1440": {
+      "controls": {
+        "bordered": 7,
+        "controls": 28,
+        "filled": 14,
+        "h25": 36,
+        "h50": 36,
+        "h75": 36,
+        "quiet": 86,
+        "under24": 4,
+        "under44": 93
+      },
+      "spaces": {
+        "all": {
+          "count": 82,
+          "under14": 91
+        },
+        "gaps": {
+          "count": 15,
+          "under14": 67
+        },
+        "margins": {
+          "count": 11,
+          "under14": 91
+        },
+        "paddingElsewhere": {
+          "count": 16,
+          "under14": 100
+        },
+        "paddingInControls": {
+          "count": 40,
+          "under14": 98
+        }
+      }
+    },
+    "at1920": {
+      "from": 0,
+      "selector": "canvas",
+      "to": 1920,
+      "width": 1920
+    },
+    "title": "Excalidraw Whiteboard",
+    "url": "https://excalidraw.com/"
+  },
+  "github-issues": {
+    "at1440": {
+      "controls": {
+        "bordered": 5,
+        "controls": 63,
+        "filled": 5,
+        "h25": 28,
+        "h50": 32,
+        "h75": 32,
+        "quiet": 94,
+        "under24": 24,
+        "under44": 98
+      },
+      "spaces": {
+        "all": {
+          "count": 398,
+          "under14": 91
+        },
+        "gaps": {
+          "count": 80,
+          "under14": 98
+        },
+        "margins": {
+          "count": 74,
+          "under14": 91
+        },
+        "paddingElsewhere": {
+          "count": 93,
+          "under14": 70
+        },
+        "paddingInControls": {
+          "count": 151,
+          "under14": 100
+        }
+      }
+    },
+    "at1920": {
+      "from": 448,
+      "selector": "[class*=\"PageLayout-Content-\"]",
+      "to": 1728,
+      "width": 1280
+    },
+    "title": "Issues · microsoft/vscode · GitHub",
+    "url": "https://github.com/microsoft/vscode/issues"
+  },
+  "github-pr": {
+    "at1440": {
+      "controls": {
+        "bordered": 8,
+        "controls": 60,
+        "filled": 8,
+        "h25": 20,
+        "h50": 30,
+        "h75": 32,
+        "quiet": 90,
+        "under24": 30,
+        "under44": 98
+      },
+      "spaces": {
+        "all": {
+          "count": 444,
+          "under14": 90
+        },
+        "gaps": {
+          "count": 108,
+          "under14": 98
+        },
+        "margins": {
+          "count": 106,
+          "under14": 91
+        },
+        "paddingElsewhere": {
+          "count": 110,
+          "under14": 72
+        },
+        "paddingInControls": {
+          "count": 120,
+          "under14": 100
+        }
+      }
+    },
+    "at1920": {
+      "from": 320,
+      "selector": "[class*=\"PageLayout-Content-\"]",
+      "to": 1600,
+      "width": 1280
+    },
+    "title": "Pull requests · grafana/grafana · GitHub",
+    "url": "https://github.com/grafana/grafana/pulls"
+  },
+  "gitlab-issues": {
+    "at1440": {
+      "controls": {
+        "bordered": 5,
+        "controls": 147,
+        "filled": 7,
+        "h25": 20,
+        "h50": 20,
+        "h75": 28,
+        "quiet": 92,
+        "under24": 68,
+        "under44": 94
+      },
+      "spaces": {
+        "all": {
+          "count": 817,
+          "under14": 97
+        },
+        "gaps": {
+          "count": 102,
+          "under14": 99
+        },
+        "margins": {
+          "count": 81,
+          "under14": 100
+        },
+        "paddingElsewhere": {
+          "count": 122,
+          "under14": 83
+        },
+        "paddingInControls": {
+          "count": 512,
+          "under14": 100
+        }
+      }
+    },
+    "at1920": {
+      "from": 253,
+      "selector": "main",
+      "to": 1884,
+      "width": 1631
+    },
+    "title": "Work items · GitLab · GitLab",
+    "url": "https://gitlab.com/gitlab-org/gitlab/-/issues"
+  },
+  "godbolt": {
+    "at1440": {
+      "controls": {
+        "bordered": 67,
+        "controls": 36,
+        "filled": 72,
+        "h25": 31,
+        "h50": 38,
+        "h75": 38,
+        "quiet": 28,
+        "under24": 3,
+        "under44": 92
+      },
+      "spaces": {
+        "all": {
+          "count": 192,
+          "under14": 94
+        },
+        "gaps": {
+          "count": 0,
+          "under14": null
+        },
+        "margins": {
+          "count": 37,
+          "under14": 78
+        },
+        "paddingElsewhere": {
+          "count": 27,
+          "under14": 93
+        },
+        "paddingInControls": {
+          "count": 128,
+          "under14": 98
+        }
+      }
+    },
+    "at1920": {
+      "from": 0,
+      "selector": ".lm_root",
+      "to": 1920,
+      "width": 1920
+    },
+    "title": "Compiler Explorer",
+    "url": "https://godbolt.org/"
+  },
+  "grafana": {
+    "at1440": {
+      "controls": {
+        "bordered": 5,
+        "controls": 56,
+        "filled": 14,
+        "h25": 16,
+        "h50": 22,
+        "h75": 28,
+        "quiet": 86,
+        "under24": 57,
+        "under44": 98
+      },
+      "spaces": {
+        "all": {
+          "count": 374,
+          "under14": 93
+        },
+        "gaps": {
+          "count": 132,
+          "under14": 92
+        },
+        "margins": {
+          "count": 30,
+          "under14": 83
+        },
+        "paddingElsewhere": {
+          "count": 169,
+          "under14": 94
+        },
+        "paddingInControls": {
+          "count": 43,
+          "under14": 98
+        }
+      }
+    },
+    "at1920": {
+      "from": 320,
+      "selector": "main *",
+      "to": 1920,
+      "width": 1600
+    },
+    "title": "Dashboards - Grafana",
+    "url": "https://play.grafana.org/dashboards"
+  },
+  "osm": {
+    "at1440": {
+      "controls": {
+        "bordered": 32,
+        "controls": 31,
+        "filled": 45,
+        "h25": 29,
+        "h50": 35,
+        "h75": 40,
+        "quiet": 39,
+        "under24": 3,
+        "under44": 97
+      },
+      "spaces": {
+        "all": {
+          "count": 139,
+          "under14": 94
+        },
+        "gaps": {
+          "count": 9,
+          "under14": 100
+        },
+        "margins": {
+          "count": 20,
+          "under14": 80
+        },
+        "paddingElsewhere": {
+          "count": 26,
+          "under14": 85
+        },
+        "paddingInControls": {
+          "count": 84,
+          "under14": 100
+        }
+      }
+    },
+    "at1920": {
+      "from": 0,
+      "selector": "#map",
+      "to": 1920,
+      "width": 1920
+    },
+    "title": "OpenStreetMap",
+    "url": "https://www.openstreetmap.org/#map=12/45.46/9.19"
+  },
+  "ui5-worklist": {
+    "at1440": {
+      "controls": {
+        "bordered": 0,
+        "controls": 39,
+        "filled": 3,
+        "h25": 32,
+        "h50": 32,
+        "h75": 32,
+        "quiet": 97,
+        "under24": 0,
+        "under44": 85
+      },
+      "spaces": {
+        "all": {
+          "count": 447,
+          "under14": 85
+        },
+        "gaps": {
+          "count": 0,
+          "under14": null
+        },
+        "margins": {
+          "count": 25,
+          "under14": 96
+        },
+        "paddingElsewhere": {
+          "count": 362,
+          "under14": 87
+        },
+        "paddingInControls": {
+          "count": 60,
+          "under14": 72
+        }
+      }
+    },
+    "at1920": {
+      "from": 320,
+      "selector": ".sapMShellCentralBox",
+      "to": 1600,
+      "width": 1280
+    },
+    "title": "Manage Products",
+    "url": "https://ui5.sap.com/test-resources/sap/m/demokit/tutorial/worklist/07/webapp/test/mockServer.html"
+  },
+  "vscode-dev": {
+    "at1440": {
+      "controls": {
+        "bordered": 11,
+        "controls": 47,
+        "filled": 28,
+        "h25": 22,
+        "h50": 26,
+        "h75": 34,
+        "quiet": 72,
+        "under24": 30,
+        "under44": 94
+      },
+      "spaces": {
+        "all": {
+          "count": 289,
+          "under14": 97
+        },
+        "gaps": {
+          "count": 6,
+          "under14": 100
+        },
+        "margins": {
+          "count": 109,
+          "under14": 96
+        },
+        "paddingElsewhere": {
+          "count": 45,
+          "under14": 96
+        },
+        "paddingInControls": {
+          "count": 129,
+          "under14": 98
+        }
+      }
+    },
+    "at1920": {
+      "from": 534,
+      "selector": ".gettingStartedCategoriesContainer",
+      "to": 1734,
+      "width": 1200
+    },
+    "title": "Welcome - Workspace - Visual Studio Code",
+    "url": "https://vscode.dev/"
+  }
+}

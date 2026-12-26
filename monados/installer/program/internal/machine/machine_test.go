@@ -61,12 +61,13 @@ func (machine programs) Read(
 	}
 	run := name + " " + strings.Join(arguments, " ")
 	if run == "lsblk --json --bytes --tree"+
-		" --output NAME,TYPE,TRAN,ROTA,SIZE,MODEL,MOUNTPOINTS,PARTLABEL" {
+		" --output NAME,TYPE,TRAN,ROTA,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL" {
 		return []byte(machine.listing), nil
 	}
 
 	links, isKnown := machine.links[strings.TrimPrefix(
-		run, "udevadm info --query=property --property=DEVLINKS,ID_SERIAL_SHORT --name=/dev/",
+		run, "udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT"+
+			" --name=/dev/",
 	)]
 	if !isKnown {
 		return nil, errProgram
@@ -80,8 +81,8 @@ func TestReadListsOnlyTheDisksToInstallOn(t *testing.T) {
 
 	facts := look(t, desktop())
 	want := []string{
-		"Fast, 1024 GiB, nvme /dev/disk/by-id/nvme-Fast_SERIAL_1",
-		"Slow, 2048 GiB, hdd /dev/disk/by-id/ata-Slow_SERIAL",
+		"Fast, 1.0 TB, NVMe SSD /dev/disk/by-id/nvme-Fast_SERIAL_1",
+		"Slow, 2.1 TB, hard disk /dev/disk/by-id/ata-Slow_SERIAL",
 	}
 	if found := show(facts.Disks); !slices.Equal(found, want) {
 		t.Fatalf("Read() found %q, want %q", found, want)
@@ -116,6 +117,48 @@ func TestReadKnowsADiskByWhatItHolds(t *testing.T) {
 
 	if found := look(t, desktop()).Disks[1].Contents(); found != "" {
 		t.Errorf("of an empty disk, Contents() = %q", found)
+	}
+}
+
+func TestReadTellsTheBrandAndThePlaceOfADisk(t *testing.T) {
+	t.Parallel()
+
+	for place, want := range map[string]string{
+		"pci-0000:00:17.0-ata-3.0":                     ", SATA port 3 of controller 00:17.0",
+		"pci-10000:e1:00.0-ata-1.2.0":                  ", SATA port 1 of controller 10000:e1:00.0",
+		"pci-0000:03:00.0-sas-phy12-lun-0":             ", SAS port 12 of controller 03:00.0",
+		"pci-0000:03:00.0-sas-exp0x500a0b8-phy7-lun-0": ", SAS port 7 of controller 03:00.0",
+		"pci-0000:03:00.0-sas-0x5000c5009a-lun-0":      "",
+		"pci-0000:00:14.0-usb-0:2:1.0-scsi-0:0:0:0":    ", on USB",
+		"pci-0000:00:14.0-usb-0:2:1.0-ata-1.0":         ", on USB",
+		"pci-0000:01:00.0-nvme-1":                      "",
+	} {
+		found := look(t, programs{
+			links: map[string]string{
+				"sda": properties("A1", "ata-A1") + "ID_PATH=" + place + "\n",
+			},
+			listing: `{"blockdevices": [{"name": "sda", "type": "disk", "size": 1999999999999,
+				"vendor": "SanDisk ", "model": "Ultra "}]}`,
+		}).Disks[0].String()
+		if want = "SanDisk Ultra, 1.9 TB, SSD" + want; found != want {
+			t.Errorf("of a disk at %s, String() = %q, want %q", place, found, want)
+		}
+	}
+
+	for written, want := range map[string]string{
+		`"vendor": "ATA     ", "model": "WDC WD40"`:  "WDC WD40, 999 GB, SSD",
+		`"vendor": "QEMU    ", "model": "QEMU DISK"`: "QEMU DISK, 999 GB, SSD",
+		`"vendor": "0x1af4", "model": null`:          "disk without a model, 999 GB, SSD",
+		`"vendor": null, "model": "Fast "`:           "Fast, 999 GB, SSD",
+	} {
+		found := look(t, programs{
+			links: map[string]string{"sda": properties("A1", "ata-A1")},
+			listing: `{"blockdevices": [{"name": "sda", "type": "disk", "size": 999999999999, ` +
+				written + `}]}`,
+		}).Disks[0].String()
+		if found != want {
+			t.Errorf("of %s, String() = %q, want %q", written, found, want)
+		}
 	}
 }
 

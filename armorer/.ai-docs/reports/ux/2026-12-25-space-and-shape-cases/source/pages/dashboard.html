@@ -1,0 +1,128 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+{"title": "The pipeline of monadOS", "context": "product", "views": ["full", "loading", "empty", "error"], "hold": {"row": "#runs tr[aria-selected=\"true\"] + tr[aria-selected=\"false\"]", "tick": "#runs tr[aria-selected=\"true\"] + tr[aria-selected=\"false\"] .tick", "quiet": "#runs tr[aria-selected=\"true\"] + tr[aria-selected=\"false\"] .btn.quiet", "segment": ".seg-item:has(input:not(:checked, :disabled))", "field": "#words", "first": ".opening .btn.first", "item": "#run-more .item + .item"}}
+---
+<div class="page">
+<header class="top">
+<a class="link-alone t-strong" href="#">monad</a>
+<nav class="nav" aria-label="Site"><ul>
+<li><a href="#" aria-current="page">Pipeline</a></li>
+<li><a href="#">Benchmarks</a></li>
+<li><a href="#">Releases</a></li>
+<li><a href="#">Updates</a></li>
+</ul></nav>
+<button class="btn icon-only" type="button">{{icon search}}<span class="word">Search</span></button>
+</header>
+<main>
+<div class="opening">
+<h1 class="t-title">The pipeline of monadOS</h1>
+<p>Every merge on <code>main</code> starts a run of {{job_count green}} jobs. A newer merge takes the place of the run before it. Times in UTC, read on <time datetime="2026-12-25T18:00Z">25 December 2026 at 18:00</time>.</p>
+<p class="acts"><button class="btn first" type="button"><span class="word">Start a run</span></button><button class="btn" type="button" aria-busy="false">{{icon retry}}<span class="word">Read again</span></button><button class="btn" type="button">{{icon download}}<span class="word">Download the runs</span></button></p>
+</div>
+<div class="notice" data-state="error" role="alert" data-when="error" hidden>{{state error | The forge did not answer.}}<p>These numbers are those of 17:35. The forge refuses more than 5000 questions an hour: the next one is free at 18:12.</p><p class="acts"><button class="btn" type="button">{{icon retry}}<span class="word">Read again</span></button></p></div>
+<div class="filters" role="search" aria-label="Filter the runs">
+<div class="field"><span class="label" id="workflow-label">Workflow</span><button class="btn" type="button" popovertarget="workflow" aria-haspopup="listbox" aria-labelledby="workflow-label workflow-value"><span class="word" id="workflow-value">monadOS</span>{{icon expand}}</button></div>
+<div class="field"><span class="label" id="period-label">Period</span><div class="seg" role="radiogroup" aria-labelledby="period-label"><label class="seg-item" data-control><input type="radio" name="period" checked><span class="word">24 hours</span></label><label class="seg-item" data-control><input type="radio" name="period"><span class="word">3 days</span></label><label class="seg-item" data-control><input type="radio" name="period"><span class="word">30 days</span></label><label class="seg-item" data-control><input type="radio" name="period" disabled aria-describedby="period-why"><span class="word">A year</span></label></div><p class="unseen" id="period-why">The forge keeps the logs for 90 days.</p></div>
+<div class="field"><span class="label" id="outcome-label">Outcome</span><button class="btn" type="button" popovertarget="outcome" aria-haspopup="dialog" aria-labelledby="outcome-label outcome-value"><span class="word" id="outcome-value">4 of 5</span>{{icon expand}}</button></div>
+<div class="field" data-width="half"><label for="words">Title or commit</label><div class="search">{{icon search}}<input class="in" id="words" type="search" placeholder="disks, 93afa503"></div></div>
+<label class="opt"><input class="switch" type="checkbox" role="switch"><span class="word">Only what I merged</span></label>
+<button class="btn quiet" type="button"><span class="word">Clear the filters</span></button>
+</div>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">The last 24 hours</h2></div>
+<div class="part-body tiles">
+<article class="tile" data-size="s"><div class="tile-head"><h3 class="t-label">Green runs, median</h3></div><div class="tile-body"><p class="claim t-claim-2">{{green_minutes 0}}&nbsp;min</p><p class="proof">of {{count green}} runs. The day before: {{green_minutes 1}}&nbsp;min, of {{count green | 1}}.</p></div></article>
+<article class="tile" data-size="s"><div class="tile-head"><h3 class="t-label">Red</h3><button class="btn quiet" type="button" popovertarget="red-more" aria-haspopup="menu" aria-label="More about the red runs"><span class="word">More</span>{{icon expand}}</button></div><div class="tile-body"><p class="t-heading">{{count red}} of {{total}} runs</p><p class="proof">The day before: {{count red | 1}} of {{total 1}}.</p></div></article>
+<article class="tile" data-size="s"><div class="tile-head"><h3 class="t-label">Cancelled by a newer merge</h3></div><div class="tile-body"><p class="t-heading">{{count cancelled}} of {{total}} runs</p><p class="proof">Their minutes are spent: none gave an answer.</p></div></article>
+<article class="tile" data-size="s"><div class="tile-head"><h3 class="t-label">Now</h3></div><div class="tile-body"><p class="t-heading">1 running, 1 waiting</p><p class="proof">Started 41&nbsp;min ago. The one that waits starts when it ends.</p></div></article>
+<article class="tile" data-size="m"><div class="tile-head"><h3 class="t-heading">How long a green run takes</h3></div><div class="tile-body">{{green_plot}}</div></article>
+<article class="tile" data-size="m"><div class="tile-head"><h3 class="t-heading">How the runs end</h3></div><div class="tile-body">{{outcome_plot}}</div></article>
+<article class="tile" data-size="l"><div class="tile-head"><h3 class="t-heading">Where the last green run spent its time</h3><p class="help">The jobs of <code>{{last_commit green}}</code> that took 9 minutes or more, on one line of time.</p></div><div class="tile-body"><div class="table-wrap" role="region" aria-label="Jobs of the last green run" tabindex="0"><table><thead><tr><th scope="col">Job</th><th scope="col">From its start to its end</th><th scope="col" class="num">Time</th></tr></thead><tbody>
+{{job_rows green | 9}}
+</tbody></table></div><p><button class="btn quiet" type="button"><span class="word">Show the other {{job_rest green | 9}} jobs</span></button></p></div></article>
+</div>
+</section>
+<section class="part">
+<div class="part-head"><h2 class="t-heading">Runs</h2><p class="help"><span data-when="full error">{{total}} runs, the newest first</span><span data-when="loading" hidden role="status">6 of {{total}} runs read</span><span data-when="empty" hidden role="status">No run</span></p></div>
+<div class="part-body" data-when="full loading error">
+<div class="tools" role="toolbar" aria-label="The runs you chose" data-chosen-of="runs">
+<p class="t-label"><span data-count>3</span> chosen</p>
+<div class="tool-group"><button class="btn" type="button" data-tip="retry-why" aria-disabled="true" aria-describedby="retry-why">{{icon retry}}<span class="word">Retry</span></button><button class="btn" type="button"><span class="word">Compare the times</span></button><button class="btn" type="button">{{icon copy}}<span class="word">Copy the links</span></button></div>
+<div class="tool-group"><button class="btn danger" type="button" commandfor="delete-logs" command="show-modal">{{icon delete}}<span class="word">Delete the logs</span></button></div>
+<button class="btn quiet" type="button"><span class="word">Choose none</span></button>
+</div>
+<div class="table-wrap wide" role="region" aria-label="Runs" tabindex="0"><table id="runs">
+<thead><tr><td><label class="opt"><input class="tick" type="checkbox" aria-label="Choose every run"></label></td><th scope="col">Outcome</th><th scope="col">Merge</th><th scope="col" class="num">Commit</th><th scope="col" class="num" aria-sort="descending"><button class="btn quiet" type="button">{{icon descending}}<span class="word">Started</span></button></th><th scope="col" class="num"><button class="btn quiet" type="button"><span class="word">Time</span></button></th><td></td><th scope="col">What it says</th><td></td></tr></thead>
+<tbody>
+{{run_rows}}
+<tr data-when="loading" hidden><td></td><td colspan="8" aria-busy="true"><p class="dim">Reading the other runs…</p></td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Pages of runs"><button class="btn" type="button" disabled>{{icon previous}}<span class="word">Newer</span></button><p class="t-data">1 to 20 of {{total}}</p><button class="btn" type="button"><span class="word">Older</span>{{icon next}}</button></nav>
+</div>
+<div class="part-body empty" data-when="empty" hidden>
+<p class="t-strong">No run has “raid6” in its title or its commit.</p>
+<p>You also ask for monadOS alone, in the last 24 hours.</p>
+<p class="acts"><button class="btn first" type="button"><span class="word">Clear the filters</span></button><button class="btn" type="button"><span class="word">Look in 30 days</span></button></p>
+</div>
+</section>
+</main>
+<footer class="foot"><p class="help">Read from the forge every 5 minutes.</p><a class="link-alone" href="#">How the pipeline works</a></footer>
+</div>
+<div class="menu" id="workflow" popover role="listbox" aria-labelledby="workflow-label" data-layer="1">
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">CI</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">Labels</span></button>
+<button class="item" type="button" role="option" aria-selected="true"><span class="word">monadOS</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">monadOS Benchmarks</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">monadOS Release</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">monadOS Release Token</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">Renovate</span></button>
+<button class="item" type="button" role="option" aria-selected="false"><span class="word">Settings</span></button>
+</div>
+<div class="popover" id="outcome" popover role="dialog" aria-labelledby="outcome-label" data-layer="1">
+<fieldset class="opts"><legend class="unseen">Outcome</legend>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">Green, {{count green}}</span></label>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">Red, {{count red}}</span></label>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">Cancelled, {{count cancelled}}</span></label>
+<label class="opt"><input class="tick" type="checkbox" checked><span class="word">Running or waiting, 2</span></label>
+<label class="opt"><input class="tick" type="checkbox" disabled><span class="word">Skipped, 0</span></label>
+</fieldset>
+<p class="acts"><button class="btn first" type="button" popovertarget="outcome" popovertargetaction="hide"><span class="word">Show 87 runs</span></button><button class="btn quiet" type="button"><span class="word">All</span></button></p>
+</div>
+<div class="menu" id="run-more" popover role="menu" aria-label="More about this run" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Open the log</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Copy the link</span><kbd>Ctrl L</kbd></button>
+<button class="item" type="button" role="menuitem"><span class="word">Compare with the last green run</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Retry every job</span></button>
+<button class="item" type="button" role="menuitem" aria-disabled="true"><span class="word">Retry only what failed</span></button>
+<hr class="line">
+<button class="item" type="button" role="menuitem"><span class="word">Delete the logs</span></button>
+</div>
+<div class="menu" id="red-more" popover role="menu" aria-label="More about the red runs" data-layer="1">
+<button class="item" type="button" role="menuitem"><span class="word">Show only the red runs</span></button>
+<button class="item" type="button" role="menuitem"><span class="word">Open the issue of the last red</span></button>
+</div>
+<div class="tip" id="retry-why" popover="manual" role="tooltip" data-layer="1">Only a red run can be retried: none of these 3 is red.</div>
+<div class="veil" data-for="retry" hidden></div>
+<dialog class="dialog" id="retry" aria-labelledby="retry-title" data-layer="1" data-subject="runs">
+<div class="dialog-head"><h2 class="t-heading" id="retry-title">Retry the run of <code>{{last_commit red}}</code>?</h2><button class="btn quiet icon-only" type="button" commandfor="retry" command="close">{{icon close}}<span class="word">Close</span></button></div>
+<div class="dialog-body">
+<p>The job <code>VM (slices) (disks-grown)</code> stopped after 277 seconds, on this line:</p>
+<pre tabindex="0"><code>RequestedAssertionFailed: command `dmesg | grep 'balance: resume'` failed (exit code 1)
+disks-grown: failed in 277 s</code></pre>
+<fieldset class="opts"><legend class="t-label">What to retry</legend>
+<label class="opt"><input class="ring" type="radio" name="what" checked><span class="word">Only what failed: 2 jobs, about 6 minutes</span></label>
+<label class="opt"><input class="ring" type="radio" name="what"><span class="word">Every job: {{job_count green}} jobs, about {{green_minutes 0}} minutes</span></label>
+</fieldset>
+</div>
+<div class="dialog-foot acts"><button class="btn first" type="button" commandfor="retry" command="close"><span class="word">Retry</span></button><button class="btn" type="button" commandfor="retry" command="close"><span class="word">Cancel</span></button></div>
+</dialog>
+<div class="veil" data-for="delete-logs" hidden></div>
+<dialog class="dialog" id="delete-logs" aria-labelledby="delete-title" data-layer="1" data-subject="runs">
+<div class="dialog-head"><h2 class="t-heading" id="delete-title">Delete the logs of the runs you chose?</h2></div>
+<div class="dialog-body"><p>The outcome and the times stay. The lines of the logs cannot be brought back.</p></div>
+<div class="dialog-foot acts"><button class="btn danger first" type="button" commandfor="delete-logs" command="close"><span class="word">Delete the logs</span></button><button class="btn" type="button" commandfor="delete-logs" command="close"><span class="word">Keep them</span></button></div>
+</dialog>

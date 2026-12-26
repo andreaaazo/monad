@@ -13,6 +13,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
@@ -21,16 +22,19 @@ import (
 const (
 	ageKeygen       = "age-keygen"
 	eraseWord       = "erase"
-	gibibyte        = 1 << 30
+	gigabyte        = 1_000_000_000
 	logFile         = 0o600
 	mebibyte        = 1 << 20
 	outputFlag      = "--output"
 	privateFile     = 0o400
 	privateFolder   = 0o700
+	quietFlag       = "--quiet"
 	revisionSetting = "monad.revision"
 	gnupgBatch      = "--batch"
 	gnupgHome       = "--homedir"
 	gnupgProgram    = "gpg"
+	grubKey         = "grub.pub"
+	wholeHash       = `^\$y\$[./A-Za-z0-9]+\$[./A-Za-z0-9]{0,86}\$[./A-Za-z0-9]{43}\n$`
 )
 
 const nextFormat = `
@@ -58,7 +62,7 @@ const notMountedFormat = `%w %s: the password and the key would stay on the root
 which the first boot erases`
 
 const tooSmallFormat = `%w: %s.
-This host needs %d GiB for its system, /boot and the swap file, which takes twice
+This host needs %d GB for its system, /boot and the swap file, which takes twice
 the RAM with hibernation. %s`
 
 const chooseAgainFormat = `To choose other disks, remove this file:
@@ -69,8 +73,12 @@ var (
 		"the USB stick is damaged: write the ISO again, on another stick",
 	)
 	errNoDisk     = errors.New("no disk of this machine has, for itself alone, the name")
+	errNoHash     = errors.New("mkpasswd gave no whole hash of it: nobody could log in")
 	errNotMounted = errors.New("nothing is mounted at")
 	errTooSmall   = errors.New("the main disk is too small")
+	errUnchecked  = errors.New(
+		"the USB stick could not be checked: if it keeps failing, write the ISO on another stick",
+	)
 )
 
 func (todo *job) askPassword(ctx context.Context) error {
@@ -86,6 +94,9 @@ func (todo *job) askPassword(ctx context.Context) error {
 	)
 	if hashErr != nil {
 		return fmt.Errorf("hash it: %w", hashErr)
+	}
+	if !regexp.MustCompile(wholeHash).Match(hash) {
+		return errNoHash
 	}
 	todo.password = hash
 
@@ -150,7 +161,7 @@ func (todo *job) checkRoom(ctx context.Context) error {
 	}
 
 	return fmt.Errorf(
-		tooSmallFormat, errTooSmall, disk, (needed+gibibyte-1)/gibibyte, todo.chooseAgain(),
+		tooSmallFormat, errTooSmall, disk, (needed+gigabyte-1)/gigabyte, todo.chooseAgain(),
 	)
 }
 
@@ -163,11 +174,11 @@ func (todo *job) checkStick(ctx context.Context) error {
 	}
 
 	_, verifyErr := todo.programs.Read(
-		ctx, "", nixProgram, "store", "verify", "--recursive", "--no-trust",
+		ctx, "", nixProgram, "store", "verify", quietFlag, "--recursive", "--no-trust",
 		todo.system, todo.format,
 	)
 	if verifyErr != nil {
-		return fmt.Errorf("%w: %w", errDamaged, verifyErr)
+		return fmt.Errorf("%w: %w", stickError(verifyErr), verifyErr)
 	}
 
 	return nil
@@ -206,7 +217,7 @@ func (todo *job) copyRepository(ctx context.Context) error {
 	}
 
 	for _, arguments := range [][]string{
-		{"init", "--quiet", "--initial-branch=main"},
+		{"init", quietFlag, "--initial-branch=main"},
 		{"remote", "add", "origin", todo.plan.Origin},
 		{"config", "set", revisionSetting, todo.image.Revision},
 	} {
@@ -216,14 +227,7 @@ func (todo *job) copyRepository(ctx context.Context) error {
 		}
 	}
 
-	if giveErr := todo.giveRepository(target); giveErr != nil {
-		return giveErr
-	}
-	todo.state = stateError(
-		fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting),
-	)
-
-	return nil
+	return todo.giveRepository(target)
 }
 
 func (todo *job) eraseDisks(ctx context.Context) error {
@@ -278,16 +282,10 @@ func (todo *job) giveRepository(target string) (err error) {
 }
 
 func (todo *job) installSystem(ctx context.Context) error {
-	installErr := todo.programs.Run(
+	return todo.programs.Run(
 		ctx, "nixos-install", "--root", todo.paths.Target, "--system", todo.system,
 		"--no-root-password", "--no-channel-copy",
 	)
-	if installErr != nil {
-		return installErr
-	}
-	todo.state = stateError(fmt.Sprintf(installedFormat, todo.host, todo.paths.Working))
-
-	return nil
 }
 
 func (todo *job) keepLog(context.Context) error {
@@ -363,12 +361,22 @@ func (todo *job) makeBootKeys(ctx context.Context) error {
 		return keyErr
 	}
 	exportErr := todo.programs.Run(ctx, gnupgProgram, gnupgHome, gnupg, gnupgBatch, "--yes",
-		"--export", outputFlag, filepath.Join(folder, "grub.pub"))
+		"--export", outputFlag, filepath.Join(folder, grubKey))
 	if exportErr != nil {
 		return exportErr
 	}
 
 	return todo.programs.Run(ctx, "gpgconf", gnupgHome, gnupg, "--kill", "gpg-agent")
+}
+
+func stickError(verifyErr error) error {
+	for _, sign := range []string{"was modified!", "Input/output error"} {
+		if strings.Contains(verifyErr.Error(), sign) {
+			return errDamaged
+		}
+	}
+
+	return errUnchecked
 }
 
 func (todo *job) writePassword(context.Context) error {

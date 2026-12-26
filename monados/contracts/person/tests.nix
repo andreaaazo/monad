@@ -41,7 +41,7 @@ in
 {
   testRefusesAHostWhosePersonHasNoFolder = {
     expr = evaluate { host = workstation { user = "alic"; }; };
-    expectedError.msg = "monad.host.role.workstation.user' is not of type .name of a folder of people/, a string matching the pattern \\[a-z_]\\[a-z0-9_-]\\{0,30}(.|\n)*alic";
+    expectedError.msg = "monad.host.role.workstation.user' is not of type .name of a folder of people/, which holds their person.nix, written as people/luke/person.nix, a string matching the pattern \\[a-z_]\\[a-z0-9_-]\\{0,30}(.|\n)*alic";
   };
 
   testGivesAMachineOnlyThePersonItNames = {

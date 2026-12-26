@@ -24,6 +24,7 @@ const (
 	chunkKind = 2
 	private   = "/run/monad-disks/"
 	replacing = "device replace"
+	soon      = ": right after a start, try again in a minute"
 	systemctl = "systemctl"
 	through   = "subvolid=5,nosuid,nodev,noexec"
 	umount    = "umount"
@@ -34,6 +35,7 @@ const (
 var ErrOneCopy = errors.New("the new disk has its place, but one copy is left of a part")
 
 var (
+	errNoCopy  = errors.New("no open disk has a place in the array")
 	errNoRoom  = errors.New("the btrfs has no room for the copy")
 	errUnknown = errors.New("the kernel does not name each device of the btrfs")
 )
@@ -52,18 +54,18 @@ type renewal struct {
 // of its sets, and ends once it holds their copies. When one of them holds the disk
 // already, it goes on with the others. A btrfs with no room for two copies of all it
 // holds is an error at the end, once its data are back in use.
+// Last, it mounts the start partition of the disk.
 func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device string) error {
 	machine := look(host.Files, host.Namer)
 	held, parts, unfit := machine.owner(layout, device)
 	if unfit != nil {
 		return unfit
 	}
-	if slices.ContainsFunc(layout.Disks, func(other disk) bool { return other.Device == dead }) {
-		return refuse("%s is still declared: declare %s in its place, and deploy", dead, device)
+	if stayed := machine.stays(layout, dead, device); stayed != nil {
+		return stayed
 	}
-	if _, present := machine.target(dead); present {
-		return refuse("%s is still in this server: replace takes the place of a disk that is "+
-			"dead and taken out", dead)
+	if unread := host.strays(ctx, machine, parts); unread != nil {
+		return unread
 	}
 	taken, refusal := machine.admits(parts, "no disk can be replaced now", machine.unfilled)
 	if refusal != nil {
@@ -84,6 +86,9 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 	}
 	if copyErr == nil {
 		copyErr = run.finish(context.WithoutCancel(ctx))
+	}
+	if copyErr == nil {
+		copyErr = run.mount(context.WithoutCancel(ctx), held.Start)
 	}
 
 	return errors.Join(copyErr, leaveErr, run.single)
@@ -106,8 +111,8 @@ func (run *renewal) begin(ctx context.Context, held *part) error {
 			mapped+held.Name, held.reached)
 	}
 	if errors.Is(startErr, syscall.ENOSPC) {
-		return fmt.Errorf("%w: %w: move files away, run btrfs balance start -dusage=90 %s, which "+
-			"stays mounted for it, then run the replace again", startErr, errNoRoom, held.reached)
+		return fmt.Errorf("%w: %w: %s stays mounted until a restart, after which the replace "+
+			"mounts it again; %s", startErr, errNoRoom, held.reached, makeRoom(held.reached))
 	}
 	if errors.Is(startErr, syscall.EINPROGRESS) {
 		return fmt.Errorf("%w: run btrfs scrub cancel %s, then run the replace again",
@@ -250,9 +255,7 @@ func (run *renewal) mirror(ctx context.Context, held *part) error {
 	}
 	steps := "restart the server and run the replace again"
 	if errors.Is(mirrorErr, syscall.ENOSPC) {
-		room := fmt.Sprintf("with %[1]s mounted, move files away and run btrfs balance start "+
-			"-dusage=90 %[1]s, until btrfs device usage %[1]s shows 2 GiB unallocated on each "+
-			"disk, then run the replace again", held.mount)
+		room := makeRoom(held.mount)
 		steps += "; refused again, " + room
 		if fresh {
 			steps = room
@@ -386,14 +389,23 @@ func (run *renewal) wake(ctx context.Context, each *part) error {
 	if run.machine.value(path.Join(arrays, each.array, "md"), degraded) != "" {
 		return run.machine.failure
 	}
-	name := strings.TrimPrefix(each.array, "md_")
-	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
+	legs, failure := make([]string, 0, len(each.peers)), error(nil)
 	for _, peer := range each.peers {
-		if run.machine.carrier(peer) == "" {
-			command = append(command, mapped+peer.Name)
+		if run.machine.carrier(peer) != "" {
+			continue
+		}
+		said, readErr := run.examine(ctx, mdadm, "--examine", mapped+peer.Name)
+		failure = errors.Join(failure, readErr)
+		if readErr == nil && strings.Contains(said[placing], " device ") {
+			legs = append(legs, mapped+peer.Name)
 		}
 	}
-	if _, runErr := run.Run(ctx, "", command...); runErr != nil {
+	if len(legs) == 0 {
+		return errors.Join(fmt.Errorf("%w: %s", errNoCopy, each.array), failure)
+	}
+	name := strings.TrimPrefix(each.array, "md_")
+	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
+	if _, runErr := run.Run(ctx, "", slices.Concat(command, legs)...); runErr != nil {
 		return runErr
 	}
 
@@ -476,7 +488,7 @@ func (machine *server) shut(held *part) []string {
 	for _, peer := range held.peers {
 		fault := machine.carrier(peer)
 		if _, present := machine.target(peer.Disk); present && fault != "" && peer != held.member {
-			faults = append(faults, fault)
+			faults = append(faults, fault+soon)
 		}
 	}
 
@@ -485,6 +497,18 @@ func (machine *server) shut(held *part) []string {
 
 func (machine *server) size(device string) int {
 	return machine.count(machine.value(path.Join(blocks, device), "size"))
+}
+
+func (machine *server) stays(layout *Layout, dead, device string) error {
+	if slices.ContainsFunc(layout.Disks, func(other disk) bool { return other.Device == dead }) {
+		return refuse("%s is still declared: declare %s in its place, and deploy", dead, device)
+	}
+	if _, present := machine.target(dead); present {
+		return refuse("%s is still in this server: replace takes the place of a disk that is "+
+			"dead and taken out", dead)
+	}
+
+	return nil
 }
 
 func (machine *server) survivor(held *part) member {
@@ -518,7 +542,7 @@ func (machine *server) unfilled(held *part) []string {
 
 func (machine *server) unrenewed(held *part) []string {
 	if machine.survivor(held) == (member{}) {
-		return []string{"no other disk of " + held.mount + " is open"}
+		return []string{"no other disk of " + held.mount + " is open" + soon}
 	}
 	folder := machine.mountedAs(held.peers)
 	if folder == "" {
@@ -536,7 +560,7 @@ func (machine *server) unrenewed(held *part) []string {
 func (machine *server) unvacant(held *part) []string {
 	folder := path.Join(arrays, held.array, "md")
 	if !machine.exists(folder) && machine.survivor(held) == (member{}) {
-		return []string{held.array + " does not run, and none of its disks is open"}
+		return []string{held.array + " does not run, and none of its disks is open" + soon}
 	}
 	switch work := machine.value(folder, syncAction); work {
 	case "", idle:
@@ -572,6 +596,12 @@ func (machine *server) writable(held *part) int {
 	}
 
 	return writable
+}
+
+func makeRoom(mount string) string {
+	return fmt.Sprintf("with %[1]s mounted, move files away and run btrfs balance start "+
+		"-dusage=90 %[1]s, until btrfs device usage %[1]s shows 2 GiB unallocated on each disk, "+
+		"then run the replace again", mount)
 }
 
 func trails(printed, device string) bool {

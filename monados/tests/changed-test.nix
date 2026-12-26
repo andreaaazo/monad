@@ -8,10 +8,29 @@ let
     before: now:
     import ./changed.nix {
       before = builtins.toJSON before;
+      kind = "slice";
       now = builtins.toJSON now;
     };
 in
 {
+  testReadsEachLine = {
+    expr = import ./changed.nix {
+      before = "{\"boot\":\"boot.drv\"}\n{\"power\":\"power.drv\"}";
+      kind = "slice";
+      now = "{\"power\":\"power.drv\"}\n{}\n{\"boot\":\"other.drv\"}";
+    };
+    expected = [
+      {
+        changed = true;
+        slice = "boot";
+      }
+      {
+        changed = false;
+        slice = "power";
+      }
+    ];
+  };
+
   testChangedByAnotherDerivation = {
     expr =
       changed

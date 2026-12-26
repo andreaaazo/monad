@@ -94,6 +94,10 @@ func (interview *Interview) Complete(
 }
 
 func (interview *Interview) answer(ctx context.Context, asked *question) (any, error) {
+	if asked.path == serverDisks {
+		return interview.server(ctx, asked)
+	}
+
 	switch asked.name {
 	case batteryField:
 		return interview.battery(ctx, asked)

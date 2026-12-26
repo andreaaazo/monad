@@ -1,0 +1,101 @@
+[
+  {
+    "css": "",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "0-network-as-is",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": "",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "0-product-as-is",
+    "page": "out/product.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": "html:root{--page-names:46rem !important} [data-context]{--page-names:46rem !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "A1-network-names-46rem",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": ".run{min-height:420px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "A2-product-one-row-per-screen",
+    "page": "out/product.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": ".page{margin-right:0 !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "A3-network-page-hung-right",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 2560
+  },
+  {
+    "css": ".btn,.btn.first{background:var(--color-surface-page) !important;color:var(--color-text-primary) !important;border-color:var(--color-border-control) !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "A4-product-raised-rows-look-pressable-buttons-flat",
+    "page": "out/product.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": ".text > * + *{margin-top:24px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "B1-network-paragraphs-24",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": "td,th{padding-top:7px !important;padding-bottom:7px !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "B2-network-rows-43",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": ".btn{border-radius:4px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "B3-product-radius-4",
+    "page": "out/product.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": ".part > h2{justify-self:start !important;text-align:start !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "B4-network-names-at-left",
+    "page": "out/network.html",
+    "shot": true,
+    "w": 1440
+  },
+  {
+    "css": ":root,[data-context]{--space-within:1rem !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "B5-product-step-of-4",
+    "page": "out/product.html",
+    "shot": true,
+    "w": 1440
+  }
+]
