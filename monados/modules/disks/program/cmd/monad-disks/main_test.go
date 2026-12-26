@@ -126,6 +126,17 @@ system: whole
 system: not whole
   /disk/d: integrity-system-3` + strayed,
 		},
+		"a leg out of its array, on a server where no unit adds it": {
+			files: map[string]string{
+				layout: strings.ReplaceAll(declared, "monad-disks-return.service", ""),
+			},
+			gone: []string{system + "dev-dm-1/"},
+			want: `fast: whole
+large: whole
+system: not whole
+  /disk/b: integrity-system-1 is not in its array
+`,
+		},
 		"a btrfs whose join was cut before its end": {
 			files: map[string]string{
 				btrfs + "allocation/metadata/raid1c3": folder,

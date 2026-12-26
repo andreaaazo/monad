@@ -379,6 +379,7 @@ in
       units = [
         "dbus-broker.service"
         "monad-boot-align-.service"
+        "monad-disks-return.service"
         "systemd-cryptsetup@fast.service"
         "timers.target"
         "unlock-fast-.service"

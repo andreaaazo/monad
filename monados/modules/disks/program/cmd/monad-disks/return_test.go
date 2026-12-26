@@ -13,22 +13,22 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
-
-	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/halves"
 )
 
 const (
 	active = "Active device 1"
 	backs  = "read | mdadm --examine /dev/mapper/integrity-"
-	byHand = ". It may be the only copy of the last writes, so leave it. First connect each " +
-		"disk that monad-disks status calls missing, and restart; or take this one out, and " +
-		"put a new one in its place. Last, as it erases this one for good: " +
+	byHand = leaveIt + ". Last, as it erases this one for good: " +
 		"sudo mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-"
-	bits       = "read | mdadm --examine-bitmap /dev/mapper/integrity-"
-	block      = " bs=4096 skip=1 count=1 iflag=direct status=none"
-	failed     = "monad-disks: a disk stays out for a failure, which is named above\n"
-	foreign    = "it stays out: its superblock is not that of a mirror, or is broken"
-	idle       = 0xffff
+	bits     = "read | mdadm --examine-bitmap /dev/mapper/integrity-"
+	block    = " bs=4096 skip=1 count=1 iflag=direct status=none"
+	enterOld = "mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-1"
+	failed   = "monad-disks: a disk stays out for a failure, which is named above" + updating
+	foreign  = "it stays out: its superblock is not that of a mirror, or is broken"
+	idle     = 0xffff
+	leaveIt  = ". It may be the only copy of the last writes, so leave it. First connect each " +
+		"disk that monad-disks status calls missing, and restart; or take this one out, and " +
+		"put a new one in its place"
 	noProof    = "no disk in use shows that it holds nothing of its own" + byHand
 	ourArray   = "ours"
 	out2       = "integrity-system-2 stays out of md_system, as it is: "
@@ -45,6 +45,8 @@ Internal Bitmap : 8 sectors from superblock
    Device Role : spare
    Array State : AA ('A' == active, '.' == missing, 'R' == replacing)
 `
+	updating = ". Until this unit succeeds, update by nh os switch " +
+		"--continue-on-activation-failure\n"
 	untouched = `        Filename : /dev/mapper/integrity-system-2
            State : OK
           Bitmap : 63 bits (chunks), 63 dirty (100.0%)
@@ -68,9 +70,6 @@ func TestReturnAddsEachSpareThatTheStartLeftOut(t *testing.T) {
 	enter := []string{bits + "system-2", enterRest, markRest}
 	both := slices.Concat(first, whole, enter, last)
 	alone := slices.Concat(last[:2], whole, last[2:])
-	placed := func(n string) string {
-		return "integrity-system-" + n + ", of md_system: " + halves.ErrApart.Error()
-	}
 	returns(t, map[string]returned{
 		"to a whole array": {func(*trial) {}, both},
 		"to an array that was replacing a disk": {func(test *trial) {
@@ -94,11 +93,114 @@ func TestReturnAddsEachSpareThatTheStartLeftOut(t *testing.T) {
 			},
 			returnFast(),
 		},
-		"no disk that had a place": {func(test *trial) {
-			test.prints[first[0]] = strings.Replace(superblock, "spare", active, 1)
-			test.prints[last[0]] = strings.Replace(superblock, "spare", "Replacement device 1", 1)
-		}, []string{first[0], placed("2"), last[0], placed("3")}},
 	})
+}
+
+func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
+	t.Parallel()
+
+	reads := []string{backs + "system-1", raw + "system-1" + block, raw + "system-0" + block}
+	enter := append(unchecked("md_system"), enterOld,
+		"writemostly | tee /sys/block/md_system/md/dev-dm-1/state")
+	first, whole, _ := asked()
+	stays := "integrity-system-1 stays out of md_system, as it is: "
+	wrote := "it had a place, and may hold writes that the disks in use lack" + leaveIt
+	returns(t, map[string]returned{
+		"that a disk in use replaced, whatever its places say": {func(test *trial) {
+			wasIn(test)
+			test.prints[reads[0]] = strings.Replace(superblock, fullState, shortState, 1)
+		}, slices.Concat(reads, enter)},
+		"to both arrays": {func(test *trial) {
+			wasIn(test)
+			test.gone = append(test.gone, fast+"dev-dm-5/")
+			test.changed[fast+"degraded"] = "1"
+			test.prints[raw+"fast-1"+block] = written(ourArray, 1, 0, 1)
+			test.effects[returnFast()[6]] = map[string]string{fast + "dev-dm-5/slot": "1"}
+		}, slices.Concat(returnFast()[:3], returnFast()[4:], reads, enter)},
+		"a spare that had taken one": {func(test *trial) {
+			test.gone = test.gone[:1]
+			test.prints[first[1]] = written(ourArray, 2, 0, idle, 1)
+		}, slices.Concat(first, whole, []string{enterRest, markRest})},
+		"none that ran alone, and gives no command that erases it": {func(test *trial) {
+			wasIn(test)
+			test.prints[reads[1]] = written(ourArray, 1, idle, 1, idle, idle)
+		}, append(reads[:3:3], stays+wrote)},
+		"none that was faulty, with no such command too": {func(test *trial) {
+			wasIn(test)
+			test.prints[reads[1]] = written(ourArray, 1, 0, 0xfffe, idle, idle)
+		}, append(reads[:3:3], stays+wrote)},
+		"no spare that ran alone in a place, with no such command too": {func(test *trial) {
+			test.gone = test.gone[:1]
+			test.prints[first[1]] = written(ourArray, 2, idle, idle, 0, idle)
+		}, slices.Concat(first, whole, []string{out2 + wrote})},
+		"none that may hold what a disk in use could not write": {func(test *trial) {
+			wasIn(test)
+			test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
+		}, append(reads[:3:3], stays+"integrity-system-0, in use: it has blocks that it could "+
+			"not write, which this one may hold")},
+		"none of another array": {func(test *trial) {
+			wasIn(test)
+			test.prints[reads[1]] = written("hers", 1, 0, 1, idle, idle)
+		}, append(reads[:3:3], stays+"no disk in use is a whole copy of its array")},
+	})
+}
+
+func TestReturnWaitsForThePlaceOfADisk(t *testing.T) {
+	t.Parallel()
+
+	place := system + "dev-dm-1/slot"
+	noPlace := "integrity-system-1 is in md_system, with no place yet: md gives it one, and " +
+		"copies it, when it ends its other work"
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		want   time.Duration
+	}{
+		"until md gives it": {func(test *trial) {
+			test.effects[enterOld] = map[string]string{place: "none"}
+			test.later, test.late = map[string]string{place: "1"}, time.Second
+		}, time.Second},
+		"for 5 seconds at most": {func(*trial) {}, 5 * time.Second},
+		"never of a whole array": {func(test *trial) {
+			test.changed[system+"degraded"] = "0"
+		}, 0},
+		"never for a spare": {func(test *trial) {
+			test.gone = append(test.gone, system+"dev-dm-2/")
+			test.effects[enterOld] = map[string]string{place: "1"}
+		}, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			synctest.Test(t, func(t *testing.T) {
+				returned, began := away(), time.Now()
+				wasIn(returned)
+				delete(returned.effects, enterOld)
+				test.change(returned)
+				code, text, seen := attempt(t, returned)
+				took := time.Since(began).Truncate(time.Second)
+				if code != 0 || text != "" || !slices.Contains(seen, enterOld) ||
+					took != test.want || slices.Contains(seen, noPlace) != (took == 5*time.Second) {
+					t.Errorf("run() = %d, %q, %q in %v, want %v", code, text, seen, took, test.want)
+				}
+			})
+		})
+	}
+	synctest.Test(t, func(t *testing.T) {
+		slow, began := away(), time.Now()
+		wasIn(slow)
+		slow.hangs, slow.leaves = enterOld, 10*time.Second
+		code, text, seen := attempt(t, slow)
+		if took := time.Since(began); took != slow.leaves {
+			t.Errorf("run() = %d, %q, %q in %v, want mdadm not cut", code, text, seen, took)
+		}
+	})
+	unknown := away()
+	wasIn(unknown)
+	unknown.effects[enterOld] = map[string]string{place + "/none": ""}
+	code, text, seen := attempt(t, unknown)
+	if code != 70 || !strings.HasPrefix(seen[len(seen)-1], "read the kernel: ") {
+		t.Errorf("run() = %d, %q, %q, want a place that does not read named", code, text, seen)
+	}
 }
 
 func TestReturnAddsASpareOnlyByTheWordOfAWholeDisk(t *testing.T) {
@@ -274,6 +376,7 @@ func TestReturnLeavesOutWhatDoesNotReadAndGoesOn(t *testing.T) {
 	unknown.changed[system+"dev-dm-1/state"] = folder
 	code, text, seen := attempt(t, unknown)
 	if code != 70 || !strings.Contains(text, "read the kernel: ") ||
+		!strings.HasSuffix(text, updating) ||
 		slices.Contains(seen, enterRest) {
 		t.Errorf("run() = %d, %q, %q, want no disk added by an unknown state", code, text, seen)
 	}
@@ -383,6 +486,12 @@ func away() *trial {
 		prints:  prints,
 		effects: map[string]map[string]string{enterRest: {system + "dev-dm-2/state": "spare"}},
 	}
+}
+
+func wasIn(test *trial) {
+	test.gone = []string{system + "dev-dm-1/"}
+	test.changed[system+"degraded"] = "1"
+	test.effects[enterOld] = map[string]string{system + "dev-dm-1/slot": "1"}
 }
 
 func written(array string, number uint32, places ...uint16) string {

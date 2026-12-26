@@ -6,9 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Which disk comes back
 
-The rule for a leg that was out of its array while the others ran (ADR 0108, 0123; the words, in
-`halves.md`): `program/internal/halves`. `Read` decodes a superblock; `Return` gives the option of mdadm
-that brings the leg back, or why it stays out. It writes on no disk, and `return-disks` calls it.
+The rule for a leg that was out of its array while the others ran (ADR 0108, 0123; words: `halves.md`):
+`program/internal/halves`. `Read` decodes a superblock; `Return` gives the option of mdadm that brings the
+leg back, or why it stays out. It writes on no disk; `return-disks` does, for any leg (ADR 0132).
 
 ## The rule
 
@@ -20,55 +20,56 @@ that brings the leg back, or why it stays out. It writes on no disk, and `return
 
 - md ends a write only once the superblocks say which disk is gone: a leg that lists a disk has no write
   that this disk lacks. But the writes under way as it dies, and a flush, end at once
-  (`raid1_end_write_request`, `md_flush_request`; new ones wait, `md_write_start`): an accepted loss.
-- The number tells, not the place: a place is given again, and a number from `raid_disks` up too. An array
-  born with one disk may give 1 twice, but `raid_disks` then differs: mdadm refuses too (`compare_super1`).
+  (`raid1_end_write_request`, `md_flush_request`): an accepted loss.
+- The number tells, not the place: a place is given again, and a number from `raid_disks` up too, so a disk that
+  came back once proves nothing (ADR 0132). An array born with one disk may give 1 twice, but `raid_disks` then
+  differs: mdadm refuses too (`compare_super1`).
 - A copy gets the new writes too (`raid1_write_request`): with its source out, it may hold the only one. md
-  can turn it back into a spare (`raid1_remove_conf`), so a spare needs a witness too, with any number, or
-  after two replacements it would never return.
-- `Return` cannot tell that copy: `return-disks` does (ADR 0129). A spare lists no free place (`R` is one
-  held twice), and its bitmap is all marked, as `mdadm` writes it (`write_bitmap1`), until md writes its own
+  can turn it back into a spare (`raid1_remove_conf`), so a spare needs a witness too: with any number, or it
+  would never return after two replacements.
+- `Return` cannot tell that copy on a spare: `return-disks` does (ADR 0129). A spare lists no free place (`R`: held
+  twice), and its bitmap is all marked, as `mdadm` writes it (`write_bitmap1`), until md writes its own
   (`md_start_sync`).
 - Out too: another `raid_disks`; a leg that is faulty, or a replacement; a superblock with a wrong
   checksum, or a feature that `Read` does not know.
-- A leg in use proves something only when it is whole: not while it is copied, nor with blocks it could
-  not write (`MD_FEATURE_BAD_BLOCKS`), which the other may hold.
+- A leg in use proves something only when whole: not while it is copied, nor with blocks it could not write
+  (`MD_FEATURE_BAD_BLOCKS`), which the other may hold.
 
 ## Why only --add-spare
 
-Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`), so it does the same.
+Tried in a VM, mdadm 4.6 and Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 
 - **An old disk by `--re-add`**: a spare takes its place, its copy ends, and the bitmap is cleared
   (`md-bitmap.c`). md then says `in_sync`, `degraded` 0, and 65536 sectors differ.
-- `--add-spare` copies all and gives a new number, but checks nothing: it erases a leg that must stay out.
+- `--add-spare` copies all, gives a new number, checks nothing.
 
-## By hand
+## What the start does
 
-- `mdadm --examine` shows places, never numbers. So a person can tell only on a server with two disks that
-  never had another: `Array State : AA` on the leg that was out, and an empty list from `mdadm
-  --examine-badblocks` on the one in use. `Return` and `systemd-cryptsetup@fast` say so.
-- Then `sudo mdadm /dev/md/system --add-spare /dev/mapper/integrity-system-<n>`.
-- A spare that may hold a cut copy: connect the missing disks, or pull and `replace` it. A disk back after the
-  server ran without it stays out, whole: its writes are kept, not in use (VM).
+- `return-disks` adds back each leg that the rule lets in, and waits 5 seconds for its place: then
+  `systemd-cryptsetup@fast`, ordered after it, opens the data. It names one with no place yet, as when md copies
+  another: the data stay closed until a person mounts them.
+- The journal names one that stays out, and why; `status` exits 1. The unit fails only when a read or mdadm does,
+  and says how to update meanwhile: `nh` writes nothing with a unit failed. A disk that had a place, maybe a half,
+  gets no command that erases it: connect the missing ones, or `replace` it.
 
 ## Tests
 
-- `halves_test.go`: each case; bytes that mdadm wrote; that the stories catch `--re-add` and a person who skips
-  a check; and that no disk is written over with a write that its source lacks.
-- `stories_test.go`: the judge, written without seeing the rule. It reads only the data: a confirmed write
-  stays on a whole disk, and whole disks in use never differ. 20000 stories for each of 7 shapes. It
-  leaves out the joined halves of `halves.md`, replacements, blocks written in part, and bad blocks.
+- `halves_test.go`: each case; bytes that mdadm wrote; that the stories catch `--re-add` and a rule that lets
+  every disk in.
+- `stories_test.go`: the judge, written without seeing the rule: a confirmed write stays on a whole disk, and
+  whole disks in use never differ. 20000 stories for each of 7 shapes, without joined halves (`halves.md`),
+  replacements, and blocks bad or written in part.
 - `cut_test.go`: the same, with copies that md gives up and disks added after, by each sign.
-- When the judge or the rule changes, `TestTheRuleKeepsWhatAWrongOneLoses` turns red, and wants a new seed.
-- The numbers of ADR 0123: A, seeds 0 to 999999 of each shape, with `stories` raised; the rest, 0 to 99999. B
-  is `--re-add` for whole legs, where `offer` first sets every bit of `s.log.marks`; read back, only while the
-  array is short of a disk.
+- `disks-halves`: an old disk back in both arrays, whole, its number above 1; the other half, unwritten.
+- A new judge or rule turns `TestTheRuleKeepsWhatAWrongOneLoses` red: it wants a new seed.
+- The numbers of ADR 0123: A, seeds 0 to 999999 of each shape, with `stories` raised; the rest, and ADR 0132,
+  0 to 99999; those on a trusted number, 0 to 49999, in a copy.
 
 ## Open points
 
-- No test holds what `--re-add` does in mdadm, nor opens `md_fast` by the step that the message of
-  `systemd-cryptsetup@fast` names. `vm-test/server.py` and `modules/boot/vm-test/steps.py` mend `md_system`
-  by `--re-add`: right there, as nobody took the place.
-- Both signs of a cut copy wrong at once lose a write: the user signs ADR 0129.
+- **The copy erases a block that only the old disk can still read** (VM: `degraded` 0; `status` names the disks). **No
+  server goes into use before** a read of the disk in use comes first. The check of md skips all with one disk
+  (`raid1.c`).
+- A disk back after a spare took its place becomes a spare: `status` exits 1 with no step.
 - The rule holds only with a start that names no spare to mdadm (ADR 0124, `test-disks-arrays`): an old spare
   whose number was given again would start as whole with no copy (VM: 61440 sectors differ), and prove nothing.

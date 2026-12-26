@@ -19,11 +19,7 @@ import (
 )
 
 const (
-	apart = "it stays out, as it may hold writes that the disks in use lack: " +
-		"mdadm --add-spare would write over all of it. That is safe only on a server with two " +
-		"disks, that never had another, when mdadm --examine of this one says Array State : AA " +
-		"and mdadm --examine-badblocks of the one in use says that its list is empty. " +
-		"Otherwise leave it out"
+	apart    = "it stays out: it may hold writes that the disks in use lack"
 	stranger = "it stays out: no disk in use is a whole copy of its array"
 	anew     = "--add-spare"
 
@@ -155,19 +151,15 @@ func TestReadsNoSuperblockThatItCannotJudge(t *testing.T) {
 	}
 }
 
-func TestTheStoriesTellASafeAnswerFromAWrongOne(t *testing.T) {
+func TestTheStoriesTellAWrongAnswer(t *testing.T) {
 	t.Parallel()
 
 	for name, test := range map[string]struct {
-		ask    rule
-		shape  [2]uint16
-		losing bool
+		ask   rule
+		shape [2]uint16
 	}{
-		"a person, as told":              {person(1, 2), [2]uint16{2, 2}, false},
-		"a person who skips Array State": {person(), [2]uint16{2, 2}, true},
-		"a person with a third disk":     {person(1, 2), [2]uint16{3, 2}, true},
-		"--re-add, with a spare":         {instead("--re-add"), [2]uint16{3, 2}, true},
-		"a person, from one disk":        {person(1, 2), [2]uint16{2, 1}, false},
+		"any disk that is out":   {always, [2]uint16{2, 2}},
+		"--re-add, with a spare": {instead("--re-add"), [2]uint16{3, 2}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -176,8 +168,8 @@ func TestTheStoriesTellASafeAnswerFromAWrongOne(t *testing.T) {
 			for seed := uint64(0); seed < stories && fault == ""; seed++ {
 				fault = play(test.shape, seed, test.ask, func(string, ...any) {}).fault
 			}
-			if (fault != "") != test.losing {
-				t.Errorf("the first story that loses a write: %q", fault)
+			if fault == "" {
+				t.Error("no story loses a write")
 			}
 		})
 	}
@@ -248,6 +240,8 @@ func (held block) with(features uint32) block {
 	return held
 }
 
+func always(*disk, []*disk) ([]string, error) { return []string{halves.Anew}, nil }
+
 func changed(content []byte, at int, value uint32) []byte {
 	content = slices.Clone(content)
 	binary.LittleEndian.PutUint32(content[at:], value)
@@ -285,20 +279,6 @@ func instead(option string) rule {
 
 func leg(number uint32, places string) block {
 	return block{array: "ours", places: places, features: 1, number: number, size: 2}
-}
-
-func person(letters ...uint16) rule {
-	return func(left *disk, inside []*disk) ([]string, error) {
-		options, reason := consult(left, inside)
-		dotted := slices.ContainsFunc(letters, func(place uint16) bool {
-			return !slices.Contains(left.super.roles[:], place)
-		})
-		if errors.Is(reason, halves.ErrApart) && left.super.places == 2 && !dotted {
-			return []string{halves.Anew}, nil
-		}
-
-		return options, reason
-	}
 }
 
 func read(t *testing.T, content []byte) *halves.Leg {

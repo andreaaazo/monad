@@ -330,7 +330,7 @@ func (machine *server) members(members []member, entries string, judged judge) [
 func (machine *server) mended(unit string, judged judge) judge {
 	return func(entry, name string) string {
 		fault := judged(entry, name)
-		if machine.value(entry, role) == "" {
+		if unit != "" && machine.value(entry, role) == "" {
 			fault += fmt.Sprintf(
 				": run sudo systemctl restart %s; if it stays out, sudo journalctl "+
 					"--unit=%s says why",
