@@ -326,8 +326,9 @@ A job fails where its task fails: run that task locally. A job that holds a key 
 has shows the cause in its log. Read the message first: many say what to do. VM (hosts),
 VM (slices) and the jobs of monadOS need KVM; those of monadOS run after the merge, so
 their fix is a new pull request. The summary of a CI run on `main` names the merges that a
-red covers. After a fix outside the repository, press "Re-run failed jobs". Each job but
-the gates and the alerts needs a row here, or `task check` fails.
+red covers. After a fix outside the repository, press "Re-run failed jobs"; also when the
+checkout is what failed, with "Operation too slow": GitHub sent nothing three times. Each
+job but the gates and the alerts needs a row here, or `task check` fails.
 
 | CI job | Run | Usual fix |
 | --- | --- | --- |

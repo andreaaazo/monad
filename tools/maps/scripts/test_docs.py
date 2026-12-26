@@ -96,6 +96,11 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"defaults": GONE}, "with bash alone"),
         ({"concurrency": GONE}, "sets no concurrency"),
         ({"env": WITH_A_KEY}, "check of ci.yml writes or holds a key"),
+        ({"env": GONE}, "ci.yml lets a git fetch that gets no data"),
+        (
+            {"jobs.check.steps.2.env": {"GIT_HTTP_LOW_SPEED_TIME": 0}},
+            "ci.yml lets a git fetch that gets no data",
+        ),
         ({"jobs.check.name": GONE}, "the job check of ci.yml has no name"),
         ({"jobs.check.name": "Lint"}, "the job Lint of ci.yml has no row"),
         ({"jobs.check.timeout-minutes": GONE}, "has no timeout-minutes"),
@@ -168,7 +173,8 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ),
     ".github/workflows/labels.yml": (
         (GONE, "no workflow labels.yml"),
-        ({"env": {"A": "b"}}, "sets more at its top"),
+        ({"run-name": "x"}, "sets more at its top"),
+        ({"env.A": "b"}, "labels.yml lets a git fetch that gets no data"),
         ({"permissions.issues": "read"}, "does not only read at its top"),
         ({"on.push.branches.+": "x"}, "does not run after each push to main"),
         ({"concurrency.queue": GONE}, "labels.yml can drop a run"),
@@ -185,6 +191,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"jobs.label.steps.run.run": "true"}, "runs more than its checkout"),
     ),
     ".github/workflows/monados-benchmarks.yml": (
+        (
+            {"env.GIT_HTTP_LOW_SPEED_TIME": 600},
+            "benchmarks.yml lets a git fetch that gets no data",
+        ),
         (
             {"jobs.new": {"name": "New", "continue-on-error": True}},
             "the job new of monados-benchmarks.yml can hide",

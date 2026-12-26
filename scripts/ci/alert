@@ -282,6 +282,10 @@ read_failures() {
       error = ""
       raised = 0
     }
+    /^(building .\/nix\/store\/|[a-z0-9-]+: passed$)/ {
+      lines = 0
+      next
+    }
     step == "" && $0 != "" { install[++lines] = $0 }
   ' <<<"${log}"
 }
