@@ -5,9 +5,9 @@
 {
   alice,
   evaluate,
-  example,
   lib,
   machine,
+  serverHost,
   ...
 }:
 let
@@ -19,29 +19,14 @@ let
 
   desk = key "B";
 
-  serverOf = server: {
-    host = example // {
-      role = { inherit server; };
-    };
-    settings = {
-      boot.loader.grub.enable = false;
-      fileSystems = lib.genAttrs [ "/" "/persist" ] (_: {
-        device = "/dev/disk/by-id/example";
-        fsType = "ext4";
-      });
-    };
-  };
-
   server =
     keys: changes:
-    lib.recursiveUpdate (
-      serverOf { user = "alice"; }
-      // {
-        person = alice // {
-          sshKeys = keys;
-        };
-      }
-    ) changes;
+    lib.recursiveUpdate {
+      host = serverHost { };
+      person = alice // {
+        sshKeys = keys;
+      };
+    } changes;
 
   written = line: evaluate (server { laptop = line; } { });
 
@@ -58,26 +43,27 @@ let
 in
 {
   testRefusesAServerThatNamesNobody = {
-    expr = evaluate (serverOf { });
+    expr = evaluate {
+      host.role.server = removeAttrs (serverHost { }).role.server [ "user" ];
+    };
     expectedError.msg = "monad.host.role.server.user' was accessed but has no value defined";
   };
 
   testRefusesAServerWhosePersonHasNoFolder = {
-    expr = evaluate (serverOf {
-      user = "alic";
-    });
+    expr = evaluate { host = serverHost { user = "alic"; }; };
     expectedError.msg = "monad.host.role.server.user' is not of type .name of a folder of people/";
   };
 
   testRefusesAPersonWithNoKey = {
     expr = evaluate (server { } { });
-    expectedError.msg = "monad.ssh lets nobody in: alice has no key. Write one in sshKeys of their person.nix";
+    expectedError.msg = "monad.ssh lets nobody in: alice has no key. Write one in people/alice/person.nix, as sshKeys.laptop = \"ssh-ed25519 ";
   };
 
   testRefusesAPersonWhoLeavesTheirKeysOut = {
-    expr = evaluate (
-      serverOf { user = "alice"; } // { person = removeAttrs alice [ "sshKeys" ]; }
-    );
+    expr = evaluate {
+      host = serverHost { };
+      person = removeAttrs alice [ "sshKeys" ];
+    };
     expectedError.msg = "monad.people.alice.sshKeys' was accessed but has no value defined";
   };
 
@@ -181,24 +167,24 @@ in
     expr =
       let
         inherit
-          ((machine (
+          (machine (
             server { inherit laptop; } {
               settings.monad.people = lib.genAttrs [ "aaron" "zoe" ] (
                 _: alice // { sshKeys = { inherit desk; }; }
               );
             }
-          )).config.monad
-          )
-          ssh
-          users
+          ))
+          config
           ;
       in
       {
-        inherit (ssh) keys;
-        inherit (users) name;
+        inherit (config.monad.ssh) keys;
+        inherit (config.monad.users) name;
+        letsIn = config.users.users.alice.openssh.authorizedKeys.keys;
       };
     expected = {
       keys = { inherit laptop; };
+      letsIn = [ laptop ];
       name = "alice";
     };
   };

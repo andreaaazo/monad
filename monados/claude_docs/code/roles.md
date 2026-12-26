@@ -16,7 +16,7 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 | `default.nix` | the list of the roles, by hand |
 | `workstation.nix` | the workstation: its settings, and the slices it turns on |
 | `people.nix` | no role: what the roles read of a person (`claude_docs/code/people.md`) |
-| `server.nix` | the server: `user`, and the base it shares with the cloud |
+| `server.nix` | the server at home: `disks`, `repository` and `user`, and the slices it turns on |
 | `user.nix` | no role: the type and the description of `user`, for both |
 | `tests.nix` | its unit tests (`claude_docs/code/tests.md`) |
 
@@ -32,8 +32,6 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   again with its own variant: declarations merge, and so do the variants of `attrTag`.
 - No setting of the workstation has a default (the user decided): every one is stated,
   even when it is `null`, `false` or `[ ]`.
-- Only the workstation turns `monad.disks` on, so a server host does not evaluate: nothing
-  mounts `/persist` (trial).
 
 ## A role passes its settings to the slices
 
@@ -55,12 +53,14 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   formats; changing it later does not change the disk. The description of the workstation
   says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`,
   `user` and `wifi`), and they stay in `host.nix` with every other choice.
-- The server turns on awake, journal, network (answers for the wire alone, so no Wi-Fi),
-  persistence, users and ssh, which gets `sshKeys` of the person.
+- The server is whole with its three settings (tests, on one to five disks): boot, with a menu
+  of 2 seconds and every start partition of the disks, disks, awake, firmware, journal, memory,
+  network (answers for the wire alone, so no Wi-Fi), nix, persistence, secrets, users and ssh,
+  which gets `sshKeys` of the person. No `power`: ADR 0013.
+- A service is a slice, turned on in `server.nix`; its data go in `monad.disks.data`.
 - `keyboards` of the person alone gives a keyboard its own layout, stated even when empty
   (the user decided, ADR 0070).
-- `repository` is here and not in the contract: its type is the one of the Nix slice, which
-  no server turns on yet.
+- `repository` is here and not in the contract: its type is the one of the Nix slice.
 - `keyboard` is a group, as `disks` (the user decided).
 
 ## fast or saving
@@ -78,7 +78,7 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 
 ## Open points
 
-- No server host can exist yet: its role has no disks and no boot (ADR 0039), and the
-  installer makes no folder for its person, nor installs one (`notYet` of
-  `installer/program/schema.nix`).
-- On a server the hardware report alone turns on Mesa, Bluetooth and `fprintd` (trial).
+- No real server before the installer installs one: `notYet` of
+  `installer/program/schema.nix` holds the role out.
+- A server's hardware report alone turns on Mesa, Bluetooth and `fprintd` (trial), against
+  its spec, S16.
