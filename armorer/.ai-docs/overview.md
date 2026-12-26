@@ -45,6 +45,7 @@ validator and a browser. Its one program derives each generated file, and nothin
 | `internal/views/` | writes the roles resolved in JSON, one view for each theme, context and medium, in OKLCH and in HEX | `.ai-docs/code/internal/views.md` |
 | `internal/roles/` | writes the list of the roles: what each is for, and its HEX in each column | `.ai-docs/code/internal/roles.md` |
 | `internal/result/` | reads a result, refuses by name each part that leaves its contract, judges its differences by the rule of its study, and writes the words of a page, an image, a slide, a sheet and a cover | `.ai-docs/code/internal/result.md` |
+| `internal/browser/` | opens a page in the pinned browser, reads what it holds and prints it, with nothing from the network | `.ai-docs/code/internal/browser.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes and its HEX | `.ai-docs/code/internal/oklch.md` |
 | `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs, and the gaps between tokens to what another file asks | `.ai-docs/code/internal/contrast.md` |
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name; for a palette, for each step its rule lists too | `.ai-docs/code/internal/ramp.md` |
@@ -55,7 +56,8 @@ validator and a browser. Its one program derives each generated file, and nothin
   (principle 12). `ramp`, `contrast`, `views` and `roles` use `oklch`; `css` and all five use the types
   of `dtcg`, which imports none. `cmd/generate` wires `ramp`, `css`, `views` and `roles` to the files,
   and alone knows their names; the pairs and the constraints are read by the tests of `tokens/`.
-  `result` stands alone, and only the tests of `results/` call it yet.
+  `result` and `browser` stand alone, and only tests call them yet: those of `results/`, and the
+  test of the style sheet in `tokens/`.
 - **The root knows it by name** in `../Taskfile.yml`, `../mise.toml`,
   `../.github/renovate.json`, the allowed commands of
   `../.github/workflows/renovate.yml`, and the scopes of

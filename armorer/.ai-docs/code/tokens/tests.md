@@ -208,7 +208,10 @@ theme, context, medium and motion: there are 60.
   a heading that is not there: the first of these teaches it to the test. It does not see a link by
   reference, `[words][name]`, and takes a comment in a block of code for a heading.
 - **`browser_test.go` proves the style sheet in the pinned browser** (ADR 0039,
-  `.ai-docs/code/scripts.md`), against the same table of signed values:
+  `.ai-docs/code/internal/browser.md`), against the same table of signed values. A page that throws,
+  or that lacks a file, fails it with the name of the fault. It escapes the path of its page, and a
+  test of its own holds that: without it, a checkout in a folder `a%41b` read the page of the one in
+  `aAb` beside it, and a broken style sheet passed (tried):
   - in each preference of the system, and in each again where the browser imposes a dark theme, 123
     combinations: 12 choices on the page, 105 of a page with a section, a theme inside Brand among
     them, and 6 beside the line of a product that sets `color-scheme: light dark` on `:root`. That
@@ -224,8 +227,7 @@ theme, context, medium and motion: there are 60.
   - 117 of them again on paper, read while the browser prints: everything has the values of light, a
     page with no attribute on a dark system too, but for Brand, which keeps its own; the four states
     have the ink of the text; and only Brand prints its ground. The page reads them in a listener of
-    `matchMedia("print")`, and sends the whole report through the console, since the browser prints
-    after any other way out;
+    `matchMedia("print")`, and keeps the whole report, which the test asks for after the print;
   - on paper too, in 24 combinations that differ, 12 of them in the layer that `README.md` names (a
     count alone passed with half of them written twice, tried), a colour that a product gives the
     error on `:root` and on Brand, and an ink: the error prints as it was set, by its light value in

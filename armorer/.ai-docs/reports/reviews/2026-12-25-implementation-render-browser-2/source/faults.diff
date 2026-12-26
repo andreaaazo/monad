@@ -1,0 +1,64 @@
+--- a/source/faults.py
++++ b/source/faults.py
+@@ -1,7 +1,9 @@
+ # SPDX-FileCopyrightText: 2026 Andrea Zorzi
+ #
+ # SPDX-License-Identifier: AGPL-3.0-or-later
+-"""List each value, condition, message and statement of browser.go, change one at a time, and name
++"""CHANGED holds the numbers of the changed lines, in JSON: only those get a fault by script.
++
++List each value, condition, message and statement of browser.go, change one at a time, and name
+ the first test that fails.
+ 
+ python3 -I faults.py all|hand|EARLIER ARMORER...: scratch copies of armorer/, one worker for each. The
+@@ -12,6 +14,7 @@
+ """
+ 
+ import concurrent.futures
++import json
+ import os
+ import pathlib
+ import queue
+@@ -44,8 +47,29 @@
+     ),
+     (
+         FILE,
+-        "\t\treturn errors.Join(browser.faults...)",
+-        "\t\treturn browser.faults[len(browser.faults)-1]",
++        "\treturn errors.Join(errors.Join(browser.faults...), err)",
++        "\treturn errors.Join(err, errors.Join(browser.faults...))",
++    ),
++    (
++        FILE,
++        "\treturn errors.Join(errors.Join(browser.faults...), err)",
++        "\treturn errors.Join(append(browser.faults[max(0, len(browser.faults)-1):], err)...)",
++    ),
++    (
++        FILE,
++        "\treturn errors.Join(errors.Join(browser.faults...), err)",
++        "\treturn errors.Join(browser.faults...)",
++    ),
++    (
++        FILE,
++        'opened.ErrorText+": "+address)',
++        'opened.ErrorText+": "+opened.LoaderID)',
++    ),
++    (
++        FILE,
++        "result, jsontext.AllowInvalidUTF8(true))\n\tif err != nil {\n"
++        '\t\treturn fmt.Errorf("read what',
++        'result)\n\tif err != nil {\n\t\treturn fmt.Errorf("read what',
+     ),
+     (FILE, "MAP * ~NOTFOUND", "MAP * ~NOTFOUND, EXCLUDE localhost"),
+     (
+@@ -219,7 +243,10 @@
+         seeds.append((name, " ".join(label.split()), changed))
+     if sys.argv[1] != "hand":
+         lines = whole[FILE].splitlines(True)
++        new = set(json.loads(os.environ["CHANGED"]))
+         for number, changed in dict.fromkeys(faults(lines)):
++            if number + 1 not in new:
++                continue
+             seeds.append(
+                 (
+                     f"{FILE}",

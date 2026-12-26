@@ -20,7 +20,7 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
 | `generate:check` | shows how the first file out of line differs, and changes nothing |
 | `lock`, `lock:check` | bring `mise.lock` in line, moving no pin, or check it |
 | `outdated` | says when Go or the browser has a newer release |
-| `test:unit`; `test`, which runs each `test:<kind>` | the Go tests, one of them in the browser, never from the cache and in a random order |
+| `test:unit`; `test`, which runs each `test:<kind>` | the Go tests, two packages of them with the browser, never from the cache and in a random order |
 
 - The names are those of the other modules, and the root task of each name runs the one
   here too. `test` runs each `test:<kind>`, as in monados: a new kind is added to it.
@@ -77,28 +77,13 @@ no window (ADR 0039).
   and the test prints the error of mise. Put first in `PATH` the folder that
   `mise where http:chrome-headless-shell` prints in the real one, and that of Go: the test then
   runs in the copy too, and no trust is given (tried on 2026-12-25).
-- **How the test runs it:** `--print-to-pdf`, on one page of ours, with a new profile; both go
-  into a folder that the test deletes. `--enable-logging=stderr` gives the console of the page,
-  where its report is: `--dump-dom` reads the page before the print, so it cannot see it.
-  `--no-sandbox`, since Ubuntu blocks its own sandbox for a program with no profile:
-  without the flag it does not start (tried). `--blink-settings=preferredColorScheme`, 0 for
-  dark and 1 for light, `forceDarkModeEnabled` and `inForcedColors`: names inside Chromium that
-  may change. The page says what it sees, and a test fails when one of them does nothing (tried
-  on each; an imposed dark on a dark system changes no computed value, so there it is not seen).
-- **No name resolves** (`--host-resolver-rules`): a page of the network does not open (tried).
-  It does not stop a call to a bare address. Traced on 2026-12-23: none is made.
-- **It stays out of the desktop session** of a developer. The test gives it an address of D-Bus
-  where nothing listens, and its own folder as `XDG_RUNTIME_DIR`: without them it called the bus
-  of the session, and opened the file of `dconf` there to write. One call to the bus of the
-  system is left, and a read of the user's `dconf` (traced on 2026-12-24; no test holds it). A
-  new `HOME` would close that too, and double the time of the test.
-- **It has a minute.** `WaitDelay` ends the wait for the children it leaves behind, which
-  would otherwise hold the test after the limit (tried with a program that does it).
-- **What it costs:** 126 MB to download and 282 on disk; under a second of the unit tests, for five
-  runs of it at once. Four
-  jobs of CI restore it with the other tools, whose cache was of 689 MiB. Before it, a job took
-  13 to 26 s to prepare with a full cache, and 58 to 94 with an empty one (two runs of each,
-  2026-12-23). Each update empties that cache.
+- **How it is run,** with which switches, and why nothing reaches the network or the desktop:
+  `.ai-docs/code/internal/browser.md`.
+- **What it costs:** 126 MB to download and 282 on disk. Of the unit tests, on a busy machine, 1.7
+  to 3.0 s in `tokens` and 1.2 to 1.7 in `internal/browser` (2026-12-25). Four jobs of CI restore it
+  with the other tools, whose cache was of 689 MiB. Before it, a job took 13 to 26 s to prepare with
+  a full cache, and 58 to 94 with an empty one (two runs of each, 2026-12-23). Each update empties
+  that cache.
 
 ## Open points
 

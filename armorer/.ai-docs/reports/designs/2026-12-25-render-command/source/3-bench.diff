@@ -1,0 +1,373 @@
+diff --git a/armorer/Taskfile.yml b/armorer/Taskfile.yml
+index 6cacc3df..98b96f36 100644
+--- a/armorer/Taskfile.yml
++++ b/armorer/Taskfile.yml
+@@ -60,6 +60,10 @@ tasks:
+     cmds:
+       - "{{.SCRIPTS}}/outdated"
+     desc: List the pinned tools that have a newer release
++  render:
++    cmds:
++      - "{{.SCRIPTS}}/render {{.CLI_ARGS}}"
++    desc: "Draw pages on screen and on paper: task render -- FOLDER PAGE..."
+   test:
+     cmds:
+       - task: test:unit
+diff --git a/armorer/cmd/render/main_test.go b/armorer/cmd/render/main_test.go
+index 3ca349e5..2beb1b2f 100644
+--- a/armorer/cmd/render/main_test.go
++++ b/armorer/cmd/render/main_test.go
+@@ -229,6 +229,24 @@ func TestRunDrawsAPageTheSameWhenItsFontComesLate(t *testing.T) {
+ 	}
+ }
+ 
++func TestRunDrawsEveryPageOfArmorer(t *testing.T) {
++	t.Parallel()
++
++	if testing.Short() {
++		t.Skip("it draws: task test:render")
++	}
++
++	pages, err := filepath.Glob("../../pages/*.html")
++	if err != nil || len(pages) == 0 {
++		t.Fatalf("finds no page: %v", err)
++	}
++
++	err = run(t.Context(), append([]string{t.TempDir()}, pages...))
++	if err != nil {
++		t.Error(err)
++	}
++}
++
+ func TestRunLeavesNothingWhenItIsStopped(t *testing.T) {
+ 	folder, temporary := t.TempDir(), t.TempDir()
+ 	page := writePage(t, "page.html", "<p>Boot</p><script>for (;;);</script>")
+diff --git a/armorer/go.mod b/armorer/go.mod
+index 9dd59b25..9c236270 100644
+--- a/armorer/go.mod
++++ b/armorer/go.mod
+@@ -7,3 +7,5 @@ module github.com/andreaaazo/monad/armorer
+ go 1.27
+ 
+ require github.com/google/jsonschema-go v0.4.4
++
++tool github.com/andreaaazo/monad/armorer/cmd/render
+diff --git a/armorer/internal/browser/browser.go b/armorer/internal/browser/browser.go
+index 87d5d70b..313837ce 100644
+--- a/armorer/internal/browser/browser.go
++++ b/armorer/internal/browser/browser.go
+@@ -177,6 +177,7 @@ func Start(ctx context.Context, folder, settings string) (*Browser, error) {
+ 		"--no-sandbox",
+ 		"--remote-debugging-pipe",
+ 		"--host-resolver-rules=MAP * ~NOTFOUND",
++		"--allow-file-access-from-files",
+ 		"--disable-lazy-loading",
+ 		"--disable-lcd-text",
+ 		"--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+diff --git a/armorer/pages/roles.html b/armorer/pages/roles.html
+new file mode 100644
+index 00000000..2f78ec5a
+--- /dev/null
++++ b/armorer/pages/roles.html
+@@ -0,0 +1,54 @@
++<!doctype html>
++<!--
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
++-->
++<html lang="en">
++  <head>
++    <meta charset="utf-8" />
++    <meta name="viewport" content="width=device-width" />
++    <title>Bench of the colour roles</title>
++    <link rel="stylesheet" href="../tokens/generated/armorer.css" />
++    <style>
++      @font-face {
++        font-family: Inter;
++        font-weight: 100 900;
++        src: url("../fonts/inter/InterVariable.woff2");
++      }
++      body { max-width: 60rem; margin: 0 auto; padding: 1.5rem; font: 1.125rem/1.75rem Inter; }
++      h1, h2 { margin: 0; font: inherit; font-weight: 600; }
++      h2 { margin-top: 2.5rem; }
++      ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.5rem 1.5rem; padding: 0; list-style: none; }
++      li, .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
++      li i { width: 3rem; height: 1.75rem; border: 1px solid var(--color-border-structure); print-color-adjust: exact; }
++      button, input, select { font: inherit; }
++      .button, .field { min-height: 2.75rem; padding: 0 0.75rem; }
++      .bar, .highlight, .node { print-color-adjust: exact; }
++      .bar { width: 13rem; height: 0.75rem; background-color: var(--color-data-series); }
++      .highlight { padding: 0 0.25rem; background-color: var(--color-surface-highlight); color: var(--color-text-inverse); }
++      .node { box-sizing: border-box; width: 1.125rem; height: 1.125rem; border-radius: 50%; background-color: var(--color-mark-node); }
++      .part { padding: 1rem; border: 1px solid var(--color-border-control); background-color: var(--color-surface-raised); color: var(--color-text-primary); }
++      .error { color: var(--color-state-error); }
++      .info { color: var(--color-state-info); }
++      .success { color: var(--color-state-success); }
++      .warning { color: var(--color-state-warning); }
++    </style>
++  </head>
++  <body>
++    <h1>Bench of the colour roles</h1>
++    <p>A bench, and no showcase: nobody designed the form of this page. It shows each role of the style sheet, and links and native controls by the rules of README.md.</p>
++    <ul></ul>
++    <h2>Words and marks</h2>
++    <p><a href="#link">A link</a>, and <span class="highlight">highlighted words with <a href="#link">a link</a></span></p>
++    <p class="row"><i class="bar"></i> <i class="node"></i> <span class="highlight">Highlighted in a row</span></p>
++    <p class="row part">A part: <span class="error">error</span> <span class="warning">warning</span> <span class="success">success</span> <span class="info">information</span></p>
++    <h2>Controls: at rest, hovered, pressed, disabled; the filled one focused too</h2>
++    <p class="row"><button class="button">Compare</button> <button class="button hovered">Compare</button> <button class="button pressed">Compare</button> <button class="button" disabled>Compare</button></p>
++    <p class="row"><button class="button filled">Compare</button> <button class="button filled hovered">Compare</button> <button class="button filled pressed">Compare</button> <button class="button filled focused">Compare</button> <button class="button filled" disabled>Compare</button></p>
++    <p class="row"><input class="field" aria-label="Empty" placeholder="Find a run" /> <input class="field" aria-label="Filled" value="boot-2026-12-12" /> <input class="field" aria-label="Disabled" value="boot-2026-12-12" disabled /></p>
++    <p class="row"><select class="field" aria-label="Choice"><option>Median</option></select> <select class="field" aria-label="Disabled choice" disabled><option>Median</option></select></p>
++    <p class="row"><input type="checkbox" aria-label="Chosen" checked /> <input type="checkbox" aria-label="Not chosen" /> <input type="radio" aria-label="One of a set" checked /> <input type="range" aria-label="A range" /> <progress aria-label="Progress" value="0.6"></progress></p>
++    <script src="roles.js"></script>
++  </body>
++</html>
+diff --git a/armorer/pages/roles.js b/armorer/pages/roles.js
+new file mode 100644
+index 00000000..fd8fc15a
+--- /dev/null
++++ b/armorer/pages/roles.js
+@@ -0,0 +1,45 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++const find = (text, expression, name) => {
++  const found = [
++    ...text.matchAll(expression),
++  ].map(({ groups }) => groups.found);
++  if (found.length === 0) {
++    throw new Error(`no ${name}`);
++  }
++  return found;
++};
++
++const readme = new XMLHttpRequest();
++readme.open("GET", "../README.md", false);
++readme.send();
++
++const rules = document.createElement("style");
++rules.textContent = find(
++  readme.responseText,
++  /```css\n(?<found>.*?)```/gsu,
++  "rule of CSS in README.md",
++)
++  .join("\n")
++  .replaceAll(":active", ".pressed")
++  .replaceAll(":focus-visible", ".focused")
++  .replaceAll(":hover", ".hovered");
++document.head.append(rules);
++
++const sheet = [
++  ...document.styleSheets[0].cssRules,
++]
++  .map(({ cssText }) => cssText)
++  .join("\n");
++
++for (const role of new Set(
++  find(sheet, /--color-(?<found>[a-z0-9-]+):/gu, "role in the style sheet"),
++)) {
++  const item = document.createElement("li");
++  const sample = document.createElement("i");
++  sample.style.backgroundColor = `var(--color-${role})`;
++  item.append(sample, role);
++  document.querySelector("ul").append(item);
++}
+diff --git a/armorer/scripts/render b/armorer/scripts/render
+new file mode 100755
+index 00000000..4d54f71d
+--- /dev/null
++++ b/armorer/scripts/render
+@@ -0,0 +1,142 @@
++#!/usr/bin/env bash
++
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++# shellcheck disable=SC2292 # Must parse under POSIX sh.
++if [ -z "${BASH_VERSION:-}" ]; then
++  printf 'render: error: this script must be run with Bash\n' >&2
++  exit 69
++fi
++
++if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
++  printf 'render: error: this script must be executed as a file\n' >&2
++  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
++  return 69 2>/dev/null || exit 69
++fi
++
++if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
++  printf '%s: error: Bash >= 4.4 required, found %s\n' \
++    "${0##*/}" "${BASH_VERSION}" >&2
++  exit 69
++fi
++
++set -o errexit -o errtrace -o nounset -o pipefail -o noglob
++shopt -s inherit_errexit
++
++unset CDPATH
++
++readonly EX_USAGE=64
++readonly EX_UNAVAILABLE=69
++readonly EX_SOFTWARE=70
++readonly EX_CONFIG=78
++
++readonly MEMORY_LIMIT=2097152
++
++readonly PROGRAM_NAME=${0##*/}
++
++on_error() {
++  local -r status=${1}
++  local -r line=${2}
++  local -r command=${3}
++
++  printf '%s: error: line %d: command exited with status %d: %s\n' \
++    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
++  exit "${EX_SOFTWARE}"
++}
++
++trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
++
++usage() {
++  cat <<EOF
++Usage: ${PROGRAM_NAME} [-h | --help] FOLDER PAGE...
++
++Draw each PAGE, a file of HTML, as its readers see it, into FOLDER, which is
++new or empty: light, dark, Brand and forced colours, each 320, 390 and 1440
++pixels wide at the scales 1 and 2, as PNG, and on A4 as PDF. Both paths start
++from the folder of this module. Nothing comes from the network, nor from the
++fonts of the machine.
++
++Options:
++  -h, --help  Show this help and exit.
++
++Exit status: 0 when every page is drawn, 1 otherwise: each page that cannot
++be drawn is named with the reason and leaves no file, and the others are drawn.
++EOF
++}
++
++die() {
++  local -r status=${1}
++  local -r message=${2}
++
++  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
++  exit "${status}"
++}
++
++usage_error() {
++  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
++  usage >&2
++  exit "${EX_USAGE}"
++}
++
++parse_arguments() {
++  case ${1:-} in
++    -h | --help)
++      usage
++      exit 0
++      ;;
++
++    -*)
++      usage_error "unknown option: ${1}"
++      ;;
++
++    *) ;;
++  esac
++
++  if (($# < 2)); then
++    usage_error 'FOLDER and one PAGE at least are needed'
++  fi
++}
++
++main() {
++  parse_arguments "$@"
++
++  local source_path script_dir module_dir
++  source_path=$(dirname -- "${BASH_SOURCE[0]}")
++  script_dir=$(cd -- "${source_path}" && pwd -P)
++  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
++  readonly script_dir module_dir
++
++  [[ -f ${module_dir}/go.mod && -r ${module_dir}/go.mod ]] \
++    || die "${EX_CONFIG}" "readable Go module not found: ${module_dir}/go.mod"
++
++  local mise_bin
++  mise_bin=$(type -P mise) \
++    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
++  readonly mise_bin
++
++  "${mise_bin}" -C "${module_dir}" which go >/dev/null \
++    || die "${EX_UNAVAILABLE}" "Go is not pinned or not installed for: ${module_dir}"
++
++  local toolchain
++  toolchain=$("${mise_bin}" -C "${module_dir}" exec -- go env GOTOOLCHAIN) \
++    || die "${EX_UNAVAILABLE}" "Go cannot run for: ${module_dir}"
++  readonly toolchain
++
++  [[ ${toolchain} == local ]] \
++    || die "${EX_CONFIG}" "GOTOOLCHAIN must be local in ${module_dir}/mise.toml, not: ${toolchain}"
++
++  cd -- "${module_dir}"
++
++  local program
++  program=$("${mise_bin}" -C "${module_dir}" exec -- go tool -n render) \
++    || die "${EX_UNAVAILABLE}" 'the program does not build'
++  readonly program
++
++  ulimit -d "${MEMORY_LIMIT}"
++
++  exec "${mise_bin}" -C "${module_dir}" exec -- "${program}" "$@"
++}
++
++main "$@"
+diff --git a/armorer/tokens/browser_test.go b/armorer/tokens/browser_test.go
+index aa26b953..b8e0f8bd 100644
+--- a/armorer/tokens/browser_test.go
++++ b/armorer/tokens/browser_test.go
+@@ -125,6 +125,43 @@ func TestBrowserKeepsTheRulesOfTheReadmeInForcedColors(t *testing.T) {
+ 	seen.checkRings(t, "Highlight", func(*dress) map[string]string { return seen.System })
+ }
+ 
++func TestBenchShowsEveryRoleByTheRulesOfTheReadme(t *testing.T) {
++	t.Parallel()
++
++	opened := openPage(t, fileAddress(t, "../pages/roles.html"), "preferredColorScheme=1", 1440)
++
++	var shown struct {
++		Roles  map[string]string `json:"roles"`
++		Filled string            `json:"filled"`
++	}
++
++	err := opened.Evaluate(`{
++		const ground = (element) => getComputedStyle(element).backgroundColor;
++		({
++			filled: ground(document.querySelector(".filled")),
++			roles: Object.fromEntries([...document.querySelectorAll("li")].map((item) => [
++				"--color-" + item.innerText, ground(item.querySelector("i")),
++			])),
++		});
++	}`, &shown)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	want := view{theme: "light", context: "evidence", medium: "wide"}.colors()
++	maps.DeleteFunc(want, func(name, _ string) bool {
++		return !slices.Contains(propertyNames(), name)
++	})
++
++	if !maps.Equal(shown.Roles, want) {
++		t.Errorf("shows %v, want %v", shown.Roles, want)
++	}
++
++	if primary := want["--color-action-primary"]; shown.Filled != primary {
++		t.Errorf("a filled button is %s, want %s by README.md", shown.Filled, primary)
++	}
++}
++
+ func (shown *dress) check(t *testing.T, medium string, parts, colors map[string]string) {
+ 	t.Helper()
+ 
