@@ -54,10 +54,12 @@ const (
        monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
 
-status says whether each set of the disks of this server is whole: the system, the
-fast data and the large data. Under a set that is not, it names each disk and what is
-wrong with it. It needs no privilege. What a disk missed while its btrfs was mounted
-without it shows only once a read or a scrub meets it.
+status says whether each set of the disks of this server is whole: the system, with the
+start partition of each disk mounted, the fast data and the large data. Under a set that is
+not, it names each disk and what is wrong with it. It needs no privilege. What a disk missed
+while its btrfs was mounted without it shows only once a read or a scrub meets it. Whether a
+start partition holds the last version, it does not say: systemctl --failed names the
+monad-boot-align-<n> that could not write it.
 
 Under each set it says when the monthly scrub of its btrfs last read every block, and, on
 md, when the monthly check last read both copies of each. Where they differed, a bad copy was

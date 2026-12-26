@@ -21,10 +21,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `time.nix` | chrony, its state, and the servers it takes the time from |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
 | `tests.nix` | unit tests, every opening of the firewall among them |
+| `vm-test/` | `test:slice`, a server whose one cable moves between its cards |
 
 ## How it works
 
-- `monad.network.enable`, turned on by both roles. A slice and not part of `core/`.
+- `monad.network.enable`, turned on by both roles.
 - Addresses: systemd-networkd owns the addresses and the routes of the cable and the
   Wi-Fi; NetworkManager is about 80 MiB more. Its state is in `/var/lib/systemd`, which
   persistence keeps; `networking.useDHCP` stays on.
@@ -32,8 +33,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   the report (`40-<name>`), which wins over the general rules of NixOS, so a card listed
   as `wlan0` would skip `Anonymize` and the metric that puts the cable first.
 - Wi-Fi: iwd. `wheel` controls it through D-Bus (`iwctl`), without `sudo` or polkit
-  (pinned source, `iwd-dbus.conf`); without a Wi-Fi card the service stays idle, so there
-  is no option for it. It is off where only the wire answers, as on a server (`clients.md`).
+  (pinned source, `iwd-dbus.conf`); without a Wi-Fi card the service stays idle. It is off
+  where only the wire answers, as on a server (`clients.md`).
 - The passwords of the networks are in `/var/lib/iwd`, kept through
   `monad.persistence.directories`.
 - `AddressRandomization = "network"`: the MAC is derived from the name of the network

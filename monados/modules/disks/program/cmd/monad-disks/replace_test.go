@@ -762,9 +762,8 @@ func begins(more ...string) []string {
 
 func given(old, more string) string {
 	return strings.NewReplacer(
-		`{"systemSize"`, `{"stick": "5d4b", "disks": [{"device": "/disk/b",
-			"start": "/boot/esp-1"}, {"device": "/disk/e", "table": "--new=2",
-			"start": "/boot/esp-4", "format": ["make e"]`+more+`}], "systemSize"`,
+		`{"systemSize"`, `{"stick": "5d4b", "disks": [{`+starting(1)+`}, {`+starting(4)+`,
+			"table": "--new=2", "format": ["make e"]`+more+`}], "systemSize"`,
 		"/disk/"+old, "/disk/e",
 	).Replace(declared)
 }
@@ -781,8 +780,7 @@ func mirror(more map[string]string) *trial {
 	return &trial{
 		old: "/disk/a", gone: []string{"disk/a", "sys/class/block/sda"}, changed: files,
 		layout: strings.Replace(given("a", ""), `}], "systemSize"`,
-			`}, {"device": "/disk/c", "writeMostly": true},
-				{"device": "/disk/d"}], "systemSize"`, 1),
+			`}, {`+starting(2)+`, "writeMostly": true}, {`+starting(3)+`}], "systemSize"`, 1),
 		effects: map[string]map[string]string{
 			shutFast: {"sys/class/block/dm-4/dm/name": ""},
 			shutRoot: {"sys/class/block/dm-0/dm/name": ""},
@@ -862,5 +860,5 @@ func volume(more map[string]string) *trial {
 }
 
 func whole(more ...any) string {
-	return mounted(append([]any{"/", "/persist/fast", "/persist/large"}, more...)...)
+	return mounted(append([]any{"/", "/persist/fast", "/persist/large"}, more...)...) + starts
 }

@@ -32,6 +32,7 @@ const (
 	degraded   = "degraded"
 	devInfo    = "devinfo"
 	deviceInfo = 0xd000941e
+	deviceOf   = 2
 	exclusive  = "exclusive_operation"
 	idle       = "idle"
 	inSync     = "in_sync"
@@ -83,12 +84,13 @@ type declared struct {
 }
 
 type disk struct {
-	Device      string   `json:"device"`
-	Table       string   `json:"table"`
-	Recovery    string   `json:"recovery"`
-	Start       string   `json:"start"`
-	Format      []string `json:"format"`
-	WriteMostly bool     `json:"writeMostly"`
+	Partitions  map[string]string `json:"partitions"`
+	Device      string            `json:"device"`
+	Table       string            `json:"table"`
+	Recovery    string            `json:"recovery"`
+	Start       string            `json:"start"`
+	Format      []string          `json:"format"`
+	WriteMostly bool              `json:"writeMostly"`
 }
 
 type member struct {
@@ -168,6 +170,9 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 		if set.Array == "" {
 			found.Faults = machine.volume(&set, mount)
 		}
+		if name == system {
+			found.Faults = append(found.Faults, machine.unstarted(layout.Disks)...)
+		}
 		machine.reads(&set, &found, now)
 		sets = append(sets, found)
 	}
@@ -212,19 +217,15 @@ func (machine *server) children(folder string) []fs.DirEntry {
 }
 
 func (machine *server) closed(mount string) []string {
-	faults := []string{unmounted + mount}
-	for line := range strings.Lines(machine.value("proc/self", "mountinfo")) {
-		fields := strings.Fields(line)
-		if len(fields) <= mountPoint || fields[mountPoint] != mount {
-			continue
-		}
-		faults = nil
-		if strings.HasPrefix(fields[len(fields)-1]+",", "ro,") {
-			faults = []string{mount + " is read-only"}
-		}
+	fields := machine.mounted(mount)
+	switch {
+	case fields == nil:
+		return []string{unmounted + mount}
+	case strings.HasPrefix(fields[len(fields)-1]+",", "ro,"):
+		return []string{mount + " is read-only"}
+	default:
+		return nil
 	}
-
-	return faults
 }
 
 func (machine *server) copyFault(folder, name string) string {
@@ -323,6 +324,17 @@ func (machine *server) members(members []member, entries string, judged judge) [
 	return faults
 }
 
+func (machine *server) mounted(mount string) []string {
+	var last []string
+	for line := range strings.Lines(machine.value("proc/self", "mountinfo")) {
+		if fields := strings.Fields(line); len(fields) > mountPoint && fields[mountPoint] == mount {
+			last = fields
+		}
+	}
+
+	return last
+}
+
 func (machine *server) mountedAs(members []member) string {
 	for _, volume := range machine.children(volumes) {
 		folder := path.Join(volumes, volume.Name())
@@ -373,6 +385,27 @@ func (machine *server) target(link string) (name string, found bool) {
 	target, linkErr := fs.ReadLink(machine.files, strings.TrimPrefix(link, "/"))
 
 	return path.Base(target), machine.found(linkErr)
+}
+
+func (machine *server) unstarted(disks []disk) []string {
+	var faults []string
+	for place := range disks {
+		held := &disks[place]
+		if _, present := machine.target(held.Device); !present {
+			continue
+		}
+		found := machine.closed(held.Start)
+		partition, _ := machine.target(held.Partitions["esp"])
+		if len(found) == 0 && machine.mounted(held.Start)[deviceOf] !=
+			machine.value(path.Join(blocks, partition), "dev") {
+			found = []string{"another disk is mounted at " + held.Start}
+		}
+		for _, fault := range found {
+			faults = append(faults, held.Device+": "+fault)
+		}
+	}
+
+	return faults
 }
 
 func (machine *server) value(folder, name string) string {

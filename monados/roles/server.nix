@@ -61,6 +61,7 @@ in
         origin = cfg.repository;
       };
       persistence.enable = true;
+      power.server.enable = true;
       secrets = {
         enable = true;
         inherit (config.monad.host) recipient;

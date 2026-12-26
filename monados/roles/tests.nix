@@ -101,6 +101,7 @@ in
       inherit (server.monad.secrets) recipient;
       inherit (server.monad.users) name;
       disks = server.monad.disks.server;
+      rests = server.monad.power.server.enable;
       enabled = lib.attrNames (
         lib.filterAttrs (_: slice: slice.enable or false) server.monad
       );
@@ -127,6 +128,7 @@ in
       name = "alice";
       origin = "rossi/hosts";
       recipient = key;
+      rests = true;
       partitions = [
         "/boot/esp-0"
         "/boot/esp-1"
