@@ -1,0 +1,22 @@
+tokens/generated/armorer.css | no fault | before green | after green
+tokens/generated/armorer.css | 12: color-scheme: only light dark; -> nothing | before red | after red
+tokens/generated/armorer.css | 22: --color-data-series-1: light-dark(oklch(0.41 0.0188 287.99), oklch(0.86 0.0077 308.68)); -> nothing | before red | after red
+tokens/generated/armorer.css | 32: --color-state-info: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81)); -> nothing | before red | after red
+tokens/generated/armorer.css | 42: --color-text-placeholder: light-dark(oklch(0.52 0.0161 293.05), oklch(0.77 0.0099 304.54)); -> nothing | before red | after red
+tokens/generated/armorer.css | 71: --color-action-primary-hover: oklch(0.9 0.0068 310.52); -> nothing | before red | after red
+tokens/generated/armorer.css | 81: --color-data-series-4: oklch(0.7 0.0117 301.32); -> nothing | before red | after red
+tokens/generated/armorer.css | 91: --color-surface-page: oklch(0.1015 0.0087 273.81); -> nothing | before red | after red
+tokens/generated/armorer.css | 106: --color-state-info: var(--color-text-primary); -> nothing | before red | after red
+tokens/generated/armorer.css | 125: --data-run-small-thickness: 0.25rem; -> nothing | before red | after red
+tokens/generated/armorer.css | 135: --page-margin: 3.5rem; -> nothing | before red | after red
+tokens/generated/armorer.css | 151: --page-names: 20rem; -> nothing | before red | after red
+tokens/generated/armorer.css | 173: --data-run-small-thickness: 3.556px; -> nothing | before red | after red
+tokens/generated/armorer.css | 183: --space-within: 12.5px; -> nothing | before red | after red
+tokens/generated/armorer.css | @media print -> @media screen | before red | after red
+tokens/generated/armorer.css | the whole sheet -> nothing | before red | after red
+README.md | dashed -> dotted | before red | after red
+README.md | :focus-visible -> :hover | before red | after red
+tokens/testdata/browser/page.js | a script that throws at once | before red | after red
+tokens/testdata/browser/page.js | a script that throws while it prints | before red | after red
+tokens/testdata/browser/page.js | a script that throws at its end | before green | after red
+tokens/testdata/browser/page.js | a picture that is missing | before green | after red

@@ -195,20 +195,17 @@ paper.addEventListener("change", ({ matches }) => {
     const inkedOnPaper = lookWith(inks);
     rules.textContent = `${drawnRules} ${asked.get("kept")}`;
     const keptOnPaper = lookWith(":root { --color-state-error: rgb(1, 2, 3) }");
-    // biome-ignore lint/suspicious/noConsole: the test reads the report there, since no other way out is open while the browser prints
-    console.log(
-      JSON.stringify({
-        dressed,
-        dressedOnPaper,
-        inkedOnPaper,
-        keptOnPaper,
-        looks,
-        prefersDark,
-        printed,
-        products,
-        system,
-        ...focused,
-      }),
-    );
+    globalThis.report = {
+      dressed,
+      dressedOnPaper,
+      inkedOnPaper,
+      keptOnPaper,
+      looks,
+      prefersDark,
+      printed,
+      products,
+      system,
+      ...focused,
+    };
   }
 });

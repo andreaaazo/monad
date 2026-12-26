@@ -67,7 +67,9 @@ pins, and only the lines it needs (principle 15; ADR 0001).
   `third_party/blink/renderer/core/html/resources/html.css`, its own style of the controls,
   `third_party/blink/renderer/core/dom/document.cc`, what it drops as it prints,
   `services/network/public/cpp/network_switches.cc`,
-  `content/public/common/content_switches.cc`. Its versions:
+  `content/public/common/content_switches.cc`. The commands and the events that `internal/browser`
+  uses are read in what the pinned binary itself serves, at `/json/protocol` of the port that
+  `--remote-debugging-port` opens. Its versions:
   `https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json`. The
   `http` backend of mise: `docs/dev-tools/backends/http.md` of `jdx/mise`, at the version of
   `../scripts/ci/install-mise`.
