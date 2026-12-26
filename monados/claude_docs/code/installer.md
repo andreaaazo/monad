@@ -116,12 +116,13 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
   files are written and checked; `enroll` adds the keys of an installed one to the firmware.
   A bad name exits 64, as wrong arguments; other failures 1.
-- `notYet` of `schema.nix` lists the roles it cannot install, and never offers: a server
-  without its SSH key would stop after the erase.
+- `notYet` of `schema.nix` lists the roles it cannot install, and never offers: a server's
+  owner does not see yet what each disk holds and becomes.
 - A new option needs its answer in `steps.py` and `answers.py`; an unknown type fails the ISO's
   evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `program.nix` goes by the last name (a test).
 
-What it does, in order (`internal/installation/installation.go`):
+What it does, in order (`internal/installation/installation.go`), and what changes for a
+server: `claude_docs/code/installer/program/internal/installation.md`.
 
 1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. It
    refuses a `host.nix` unreadable, with `placeholder` or a person who has it (ADR 0079), or a role
@@ -215,6 +216,8 @@ and the boot's keys, `keys/` at 0o700.
 - The ISO lacks the tools of a file inside a derivation, as a user unit, or made from
   another one: `task test:iso` sees it.
 - Unit tests only: a small disk, a damaged stick.
+- `nixos-install` that fails once the start is written: the screen still says "is not
+  installed".
 - Not tested: real machine or stick. For a black screen: "Options", "No modesetting".
 - Two machines stop at the build, for lack of a network: a VirtualBox guest, and the
   laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).

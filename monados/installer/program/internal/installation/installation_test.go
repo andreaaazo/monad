@@ -45,6 +45,8 @@ var (
 )
 
 type person struct {
+	chooses func(question string, options []string) int
+	types   func(question string) string
 	agrees  *bool
 	picks   *int
 	stop    *fault
@@ -55,6 +57,9 @@ type person struct {
 
 func (human *person) Choose(_ context.Context, question string, options []string) (int, error) {
 	human.offered = options
+	if human.chooses != nil {
+		return human.chooses(question, options), human.stop.next(question)
+	}
 	if human.picks == nil {
 		return 0, errTyped
 	}
@@ -91,8 +96,21 @@ func (human *person) Text(
 	_ context.Context, question string, check func(answer string) error,
 ) (string, error) {
 	human.said = append(human.said, question)
-
-	return human.word, errors.Join(human.stop.next(question), check(human.word))
+	if stopErr := human.stop.next(question); stopErr != nil {
+		return "", stopErr
+	}
+	if human.types == nil {
+		return human.word, check(human.word)
+	}
+	for {
+		word := human.types(question)
+		if check(word) == nil {
+			return word, nil
+		}
+		if human.stop != nil && human.stop.at != "" {
+			return "", errProgram
+		}
+	}
 }
 
 type programs struct {
@@ -100,6 +118,8 @@ type programs struct {
 	format   func() error
 	stop     *fault
 	answers  map[string]string
+	key      string
+	table    string
 	failing  string
 	hashed   string
 	refusing string
@@ -107,6 +127,7 @@ type programs struct {
 	ran      []string
 	configs  []string
 	keyless  bool
+	loses    bool
 }
 
 func (fake *programs) Read(
@@ -117,11 +138,11 @@ func (fake *programs) Read(
 		return nil, failure
 	}
 
-	if name == "mkpasswd" {
-		fake.hashed = input
-	}
+	fake.keep(name, run, input)
 
 	switch {
+	case strings.HasPrefix(run, writeKeyRun+"if="):
+		return []byte(fake.key), nil
 	case name == "nixfmt":
 		return []byte(input), nil
 	case strings.Contains(run, "--arg-from-stdin report"):
@@ -165,6 +186,18 @@ func (fake *programs) Talk(ctx context.Context, name string, arguments ...string
 	}
 
 	return fake.format()
+}
+
+func (fake *programs) keep(name, run, input string) {
+	switch {
+	case name == "mkpasswd":
+		fake.hashed = input
+	case name == "sfdisk":
+		fake.table = input
+	case strings.HasPrefix(run, writeKeyRun+"of=") && !fake.loses:
+		fake.key = input
+	default:
+	}
 }
 
 func (fake *programs) keepConfig(name string, arguments []string) error {

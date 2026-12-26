@@ -34,6 +34,7 @@ const (
 	gnupgHome       = "--homedir"
 	gnupgProgram    = "gpg"
 	grubKey         = "grub.pub"
+	keyLoader       = "loadkeys"
 	wholeHash       = `^\$y\$[./A-Za-z0-9]+\$[./A-Za-z0-9]{0,86}\$[./A-Za-z0-9]{43}\n$`
 )
 
@@ -145,14 +146,16 @@ func (todo *job) checkMounted(context.Context) error {
 }
 
 func (todo *job) checkRoom(ctx context.Context) error {
-	disk, findErr := todo.find(todo.plan.MainDisk)
-	if findErr != nil {
-		return findErr
-	}
-
 	size, measureErr := todo.measure(ctx, todo.system)
 	if measureErr != nil {
 		return fmt.Errorf("measure the system: %w", measureErr)
+	}
+	if todo.plan.Server != nil {
+		return todo.checkSystemRoom(size)
+	}
+	disk, findErr := todo.find(todo.plan.MainDisk)
+	if findErr != nil {
+		return findErr
 	}
 
 	needed := todo.plan.Reserved*mebibyte + size
@@ -211,6 +214,10 @@ func (todo *job) confirm(ctx context.Context) error {
 }
 
 func (todo *job) copyRepository(ctx context.Context) error {
+	if todo.plan.Server != nil {
+		return todo.copyHost(ctx)
+	}
+
 	target := filepath.Join(todo.paths.Target, todo.plan.Repository)
 	if copyErr := os.CopyFS(target, todo.repository.FS()); copyErr != nil {
 		return copyErr
@@ -231,11 +238,18 @@ func (todo *job) copyRepository(ctx context.Context) error {
 }
 
 func (todo *job) eraseDisks(ctx context.Context) error {
-	if sayErr := todo.person.Say(eachDisk); sayErr != nil {
+	told, last := eachDisk, lastKeys
+	if todo.plan.Server != nil {
+		told, last = formatText, lastRecovery
+	}
+	if sayErr := todo.person.Say(told); sayErr != nil {
 		return sayErr
 	}
 
-	todo.state = stateError(fmt.Sprintf(erasedFormat, todo.host, todo.paths.Working))
+	todo.state = stateError(fmt.Sprintf(erasedFormat, todo.host, todo.paths.Working, last))
+	if todo.plan.Server != nil {
+		return todo.programs.Talk(ctx, "env", "MONAD_RECOVERY_KEPT=1", todo.format)
+	}
 
 	return todo.programs.Talk(ctx, todo.format)
 }
@@ -307,7 +321,11 @@ func (todo *job) keepLog(context.Context) error {
 }
 
 func (todo *job) loadKeys(ctx context.Context) error {
-	return todo.programs.Run(ctx, "loadkeys", todo.plan.KeyMap)
+	if todo.plan.Server != nil {
+		return todo.askKeyboard(ctx)
+	}
+
+	return todo.programs.Run(ctx, keyLoader, todo.plan.KeyMap)
 }
 
 func (installation *Installation) openRepository() (*os.Root, error) {
@@ -336,6 +354,12 @@ func (installation *Installation) openRepository() (*os.Root, error) {
 }
 
 func (todo *job) sayNext(context.Context) error {
+	if todo.plan.Server != nil {
+		return todo.person.Say(
+			fmt.Sprintf(nextServerFormat, todo.plan.Log, todo.plan.Repository),
+		)
+	}
+
 	return todo.person.Say(
 		fmt.Sprintf(nextFormat, todo.plan.Log, todo.plan.Repository, revisionSetting),
 	)

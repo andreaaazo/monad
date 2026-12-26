@@ -36,6 +36,7 @@ type attempt struct {
 	variables firmwaretest.Variables
 	paths     Paths
 	keys      string
+	wrong     int
 }
 
 func TestInstallAddsItsKeysToThoseOfTheFirmware(t *testing.T) {

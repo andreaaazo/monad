@@ -1,0 +1,127 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // Each step stays explicit; follow names the step that failed.
+package installation
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
+)
+
+const (
+	keySize    = 4096
+	partitions = "/dev/disk/by-partuuid/"
+
+	stickTable = "label: gpt\nsize=1MiB, uuid=%s, name=monad-key\n"
+)
+
+const stickQuestion = `
+The USB stick that will open the disks of the server at each start. It stays in the server,
+and is erased whole. Not in this list: the stick of this ISO.
+`
+
+const againOption = "none of these: I have plugged in another one now"
+
+const stickFormat = `The key was being written on the USB stick: what the stick held may be lost.
+The disks of the server are whole. Once the cause is gone, run again: installer install %s`
+
+var errKeyDiffers = errors.New(
+	"the USB stick does not give back the key written on it: use another stick",
+)
+
+var errOtherKey = errors.New(
+	"an older key of this server is plugged in, and it could start with that one: unplug it",
+)
+
+func (todo *job) chooseStick(ctx context.Context) error {
+	for {
+		if readErr := todo.readMachine(ctx); readErr != nil {
+			return readErr
+		}
+
+		sticks, options := todo.listSticks()
+
+		position, askErr := todo.person.Choose(ctx, stickQuestion, append(options, againOption))
+		if askErr != nil {
+			return askErr
+		}
+		if position < len(sticks) {
+			todo.stick = &sticks[position]
+
+			return nil
+		}
+	}
+}
+
+func (todo *job) listSticks() (sticks []machine.Disk, options []string) {
+	for _, disk := range todo.facts.Disks {
+		isChosen := slices.ContainsFunc(todo.plan.Disks, func(link string) bool {
+			return slices.Contains(disk.Links, link)
+		})
+		if disk.USB && !isChosen {
+			sticks = append(sticks, disk)
+			options = append(options, nameStick(&disk)+disk.Contents())
+		}
+	}
+
+	return sticks, options
+}
+
+func (todo *job) writeStick(ctx context.Context) error {
+	todo.state = stateError(fmt.Sprintf(stickFormat, todo.host))
+
+	stick, partition := todo.stick.Link(), todo.plan.Server.Layout.Stick
+	_, tableErr := todo.programs.Read(
+		ctx, fmt.Sprintf(stickTable, partition), "sfdisk", "--wipe=always",
+		"--wipe-partitions=always", stick,
+	)
+	if tableErr != nil {
+		return tableErr
+	}
+	if settleErr := todo.programs.Run(ctx, "udevadm", "settle"); settleErr != nil {
+		return settleErr
+	}
+
+	named, nameErr := todo.programs.Read(
+		ctx, "", "blkid", "--cache-file", "/dev/null", "--output=device",
+		"--match-token", "PARTUUID="+partition,
+	)
+	if nameErr != nil {
+		return nameErr
+	}
+	if len(strings.Fields(string(named))) > 1 {
+		return errOtherKey
+	}
+
+	key := draw(keySize)
+	copyKey := []string{"bs=4096", "count=1", "status=none"}
+	_, writeErr := todo.programs.Read(ctx, string(key), "dd", append(
+		copyKey, "of="+stick+"-part1", "iflag=fullblock", "conv=fsync",
+	)...)
+	if writeErr != nil {
+		return writeErr
+	}
+	kept, readErr := todo.programs.Read(
+		ctx, "", "dd", append(copyKey, "if="+partitions+partition, "iflag=direct")...,
+	)
+	if readErr != nil {
+		return readErr
+	}
+	if !bytes.Equal(kept, key) {
+		return errKeyDiffers
+	}
+
+	return nil
+}
+
+func nameStick(stick *machine.Disk) string {
+	return stick.Model + ", " + machine.Amount(stick.Size) + ", on USB"
+}

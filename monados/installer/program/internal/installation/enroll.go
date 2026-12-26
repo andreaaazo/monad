@@ -139,7 +139,7 @@ func (todo *job) enrollKeys(ctx context.Context) error {
 	switch {
 	case addErr == nil:
 		return todo.person.Say(enrolledText)
-	case todo.action == enrollAction:
+	case todo.action == enrollAction || todo.plan.Server != nil:
 		return fmt.Errorf(notEnrolledFormat, todo.host, addErr)
 	default:
 		return fmt.Errorf(enrollLaterFormat, todo.host, addErr, todo.host)

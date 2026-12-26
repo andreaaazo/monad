@@ -509,7 +509,9 @@ func (tried *attempt) left(stopped string) string {
 	}
 
 	switch {
-	case !slices.Contains(tried.fake.ran, "/format"):
+	case !slices.ContainsFunc(tried.fake.ran, func(run string) bool {
+		return run == "/format" || run == formatServer
+	}):
 		return leftUntouched
 	case !done(tried.verifies("/boot", "kernels/linux")):
 		return tried.erased()

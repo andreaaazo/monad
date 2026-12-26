@@ -45,6 +45,9 @@ func (todo *job) readStarts(ctx context.Context) error {
 	todo.state = stateError(
 		fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting),
 	)
+	if todo.plan.Server != nil {
+		todo.state = stateError(fmt.Sprintf(wholeServerFormat, todo.host))
+	}
 
 	return nil
 }
