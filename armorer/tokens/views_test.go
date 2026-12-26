@@ -356,9 +356,11 @@ func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
 	t.Parallel()
 
 	input := resolvedFile().readSchema(t).Properties["views"].Items.Properties["input"].Properties
-	readme := readmeOfTheViews(t)
+	readme := readmeOfTheChoices(t)
+	rows := []string{"---", "Choice"}
 
 	for _, modifier := range choicesOfTheViews(t) {
+		rows = append(rows, "`"+modifier.Name+"`")
 		usual := modifier.Default
 		want := map[string]string{
 			"context: brand evidence product": "Take " + usual +
@@ -390,6 +392,16 @@ func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
 			t.Errorf("README.md does not say %q", row)
 		}
 	}
+
+	slices.Sort(rows)
+
+	if said := rowsIn(readme); !slices.Equal(said, rows) {
+		t.Errorf("README.md has the rows %q, want %q", said, rows)
+	}
+
+	if !strings.Contains(readme, " Brand is dark in both themes. ") {
+		t.Error("README.md does not say that Brand is dark in both themes")
+	}
 }
 
 func TestViewsSchemaTakesTheChoicesOfTheDocumentAlone(t *testing.T) {
@@ -413,12 +425,12 @@ func TestViewsSchemaTakesTheChoicesOfTheDocumentAlone(t *testing.T) {
 	}
 }
 
-func TestReadmeTellsAProgramWhatTheFileCannot(t *testing.T) {
+func TestThePageOfAProgramTellsWhatTheFileCannot(t *testing.T) {
 	t.Parallel()
 
 	want := []string{
-		"[`tokens/generated/armorer.views.json`](tokens/generated/armorer.views.json) gives the " +
-			"same roles to a program that reads no CSS. ",
+		"[`tokens/generated/armorer.views.json`](../tokens/generated/armorer.views.json) gives " +
+			"the roles of color to a program, as an application or a script. ",
 		"Its `views` are a list. ",
 		"Each view is one choice of theme, context and medium, the `input`, and holds every role " +
 			"for it in `tokens`. ",
@@ -428,8 +440,9 @@ func TestReadmeTellsAProgramWhatTheFileCannot(t *testing.T) {
 			"`#EABFB9`. ",
 		"Find a view by its whole `input`, never by its place in the list. ",
 		"Two views that are equal today may differ tomorrow. ",
-		"| Choice | What to take | | --- | --- | theme context medium " +
-			"| Member of a color | What it holds | | --- | --- | " +
+		"Which one to take is in [Choose the view](../README.md#choose-the-view). ",
+		"Nothing checks what your program does with them. ",
+		"| Member of a color | What it holds | | --- | --- | " +
 			"| `components` | The exact color, in OKLCH: lightness, chroma, and hue in degrees. ",
 		"| | `hex` | The same color in sRGB, rounded to 8 bits a channel, for a program that " +
 			"does not take OKLCH, such as one in Qt. ",
@@ -437,35 +450,34 @@ func TestReadmeTellsAProgramWhatTheFileCannot(t *testing.T) {
 			"of the views: for a slide shown there too. ",
 		"On a sheet, and for a slide or a cover that a program writes to a file, take those of " +
 			"the views. ",
-		"- Brand is dark in both themes: there a toolkit draws its own controls in their dark " +
-			"form. ",
-		"- What [On paper](#on-paper) says of the sign and the words of a state, and of the " +
-			"ground and the proof of a Brand page, holds here too. ",
-		"- What each role is for is in its description, in [`tokens/theme/`](tokens/theme/), and " +
-			"not in the views. ",
+		"- In Brand a toolkit draws its own controls in their dark form. ",
+		"- What [On paper](../README.md#on-paper) says of the sign and the words of a state, and " +
+			"of the ground and the proof of a Brand page, holds here too. ",
+		"- What each role is for is in the [list of the roles](../tokens/generated/roles.md), " +
+			"and not in the views. ",
 		"Some are for one size or weight of text alone. ",
+		"What joins several is in [Color](color.md). ",
 		"- The file holds the colors alone, today. ",
-		"The rest of what a token can be is in [`tokens/`](tokens/). ",
+		"The rest of what a token can be is in [`tokens/`](../tokens/). ",
 		"- The shape of the file is in " +
-			"[`tokens/armorer.views.schema.json`](tokens/armorer.views.schema.json). ",
-		"It may still change, with its line in the [changelog](CHANGELOG.md).",
+			"[`tokens/armorer.views.schema.json`](../tokens/armorer.views.schema.json). ",
+		"It may still change, with its line in the [changelog](../CHANGELOG.md).",
 	}
 
-	choices := regexp.MustCompile("\\| `(theme|context|medium)` \\| [^|]+ \\| ")
-	got := strings.SplitAfter(choices.ReplaceAllString(readmeOfTheViews(t), "$1 "), ". ")
+	got := strings.SplitAfter(pageOfTheViews(t), ". ")
 
 	for index, sentence := range got {
 		if index == len(want) {
-			t.Fatalf("README.md says more: %q", sentence)
+			t.Fatalf("docs/program.md says more: %q", sentence)
 		}
 
 		if sentence != want[index] {
-			t.Fatalf("README.md says %q, want %q", sentence, want[index])
+			t.Fatalf("docs/program.md says %q, want %q", sentence, want[index])
 		}
 	}
 
 	if len(got) < len(want) {
-		t.Errorf("README.md does not say %q", want[len(got)])
+		t.Errorf("docs/program.md does not say %q", want[len(got)])
 	}
 }
 
@@ -486,14 +498,14 @@ func TestReadmeOfPaperSaysWhatTheViewsSendTo(t *testing.T) {
 	}
 }
 
-func TestReadmeLooksUpAColorThatTheViewsHold(t *testing.T) {
+func TestThePageOfAProgramLooksUpAColorThatTheViewsHold(t *testing.T) {
 	t.Parallel()
 
 	lookup := regexp.MustCompile("`([^`]+)` in the view whose `input` is `([^`]+)`, `(#\\w+)`")
 
-	found := lookup.FindAllStringSubmatch(readmeOfTheViews(t), -1)
+	found := lookup.FindAllStringSubmatch(pageOfTheViews(t), -1)
 	if len(found) != 1 {
-		t.Fatalf("README.md looks up %d colors, want 1", len(found))
+		t.Fatalf("docs/program.md looks up %d colors, want 1", len(found))
 	}
 
 	input := make(map[string]string)
@@ -504,7 +516,7 @@ func TestReadmeLooksUpAColorThatTheViewsHold(t *testing.T) {
 	}
 
 	if got := tokensOf(t, resolvedViews(t), input)[found[0][1]].Hex; got != found[0][3] {
-		t.Errorf("README.md gives %s for %s, the views %q", found[0][3], found[0][1], got)
+		t.Errorf("docs/program.md gives %s for %s, the views %q", found[0][3], found[0][1], got)
 	}
 }
 
@@ -549,6 +561,19 @@ func TestReadmeLinksToWhatIsThere(t *testing.T) {
 			t.Error(err)
 		}
 	}
+}
+
+func rowsIn(text string) []string {
+	found := regexp.MustCompile(`\| ([^|]+) \| [^|]+ \|`).FindAllStringSubmatch(text, -1)
+
+	names := make([]string, 0, len(found))
+	for _, row := range found {
+		names = append(names, row[1])
+	}
+
+	slices.Sort(names)
+
+	return names
 }
 
 func (shown view) resolved() map[string]resolvedColor {
@@ -643,10 +668,10 @@ func signedHex() map[string]string {
 	return signed
 }
 
-func readmeOfTheViews(t *testing.T) string {
+func readmeOfTheChoices(t *testing.T) string {
 	t.Helper()
 
-	return readmeSection(t, "## Colors outside a web page")
+	return readmeSection(t, "### Choose the view")
 }
 
 func readmeSection(t *testing.T, heading string) string {
@@ -696,6 +721,25 @@ func firstOf(file members) members {
 	}
 
 	return nil
+}
+
+func pageOfTheViews(t *testing.T) string {
+	t.Helper()
+
+	content, err := os.ReadFile("../docs/program.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, page, isThere := strings.Cut(
+		inOneSpelling(string(content)),
+		"\n# A program that reads no CSS\n",
+	)
+	if !isThere {
+		t.Fatal("docs/program.md has no title")
+	}
+
+	return strings.Join(strings.Fields(page), " ")
 }
 
 func choicesOfTheViews(t *testing.T) []dtcg.Modifier {

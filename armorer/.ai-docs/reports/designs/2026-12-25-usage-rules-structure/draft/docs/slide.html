@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>97% faster to upload to a far server with monados than with NixOS</title>
+    <link rel="stylesheet" href="../tokens/generated/armorer.css">
+    <style>
+      @font-face { font-family: "Barlow"; font-weight: 500; src: url("../fonts/barlow/Barlow-Medium.woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 100 900; src: url("../fonts/inter/InterVariable.woff2"); }
+      :root {
+        --layout-canvas-width: 1920px;
+        --layout-canvas-height: 1080px;
+        --layout-margin: 84px;
+        --layout-thing: 1064px;
+        --mark-node: 24px;
+        --mark-ring: 3px;
+        --mark-tie: 2px;
+        --data-run-thickness: 12px;
+        --data-run-gap: 4px;
+        --space-next: 56px;
+        --type-claim-3: 197px;
+        --type-data: 36px;
+        --type-heading: 48px;
+        --type-proof: 36px;
+        --label: calc(var(--layout-margin) + var(--layout-thing) + 3 * var(--mark-node));
+        --axis: calc(var(--label) - 1.5 * var(--mark-node));
+        --zero: calc(var(--layout-canvas-height) - var(--layout-margin) - var(--mark-tie));
+        --lane-width: calc((var(--layout-thing) + var(--data-run-gap)) / 7);
+        --for-one: 2.35px;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body { position: relative; width: var(--layout-canvas-width); height: var(--layout-canvas-height); overflow: hidden; background: var(--color-surface-page); color: var(--color-text-primary); font: 400 var(--type-proof)/1.5556 "Inter", sans-serif; }
+      body > * { position: absolute; --y: round(var(--zero) - var(--value) * var(--for-one), 1px); --x: round(var(--layout-margin) + var(--lane) * var(--lane-width), 1px); }
+      h1, p, b { text-box: trim-both cap alphabetic; white-space: nowrap; }
+      h1 { --foot: 222px; left: calc(var(--layout-margin) - 9px); top: var(--layout-margin); color: var(--color-text-display); font: 500 var(--type-claim-3)/1 "Barlow", sans-serif; letter-spacing: -3.94px; }
+      .node { left: calc(var(--axis) - var(--mark-node) / 2); top: 198px; width: var(--mark-node); height: var(--mark-node); border: var(--mark-ring) solid var(--color-mark-ring); border-radius: 50%; background: var(--color-mark-node); }
+      .lead, .fall { left: 984px; top: 209px; width: calc(var(--axis) - 984px); border-top: var(--mark-tie) solid var(--color-border-structure); }
+      .fall { left: calc(var(--axis) - var(--mark-tie) / 2); width: 0; height: calc(var(--y) - 209px); border-left: var(--mark-tie) solid var(--color-border-structure); }
+      .level { left: var(--x); top: var(--y); width: calc(var(--axis) - var(--x)); border-top: var(--mark-tie) solid var(--color-border-structure); }
+      .zero { width: var(--layout-thing); }
+      .step { left: calc(var(--axis) - 2 * var(--mark-tie)); top: var(--y); height: calc((var(--value) - var(--other)) * var(--for-one) + var(--mark-tie)); border-left: calc(4 * var(--mark-tie)) solid var(--color-data-step); }
+      .run { left: var(--x); top: calc(var(--y) + var(--mark-tie) / 2 - var(--data-run-thickness) / 2); width: calc(var(--lane-width) - var(--data-run-gap)); height: var(--data-run-thickness); background: var(--color-data-series); }
+      .on, .under { left: var(--x); font-size: var(--type-data); line-height: 1; font-variant-numeric: tabular-nums; }
+      .on { bottom: calc(var(--layout-canvas-height) - var(--y) + 18px); }
+      .under { top: calc(var(--y) + 21px); }
+      b { font-weight: 600; }
+      .better { left: auto; right: calc(var(--layout-canvas-width) - var(--layout-margin) - var(--layout-thing)); }
+      .label { left: var(--label); right: var(--layout-margin); top: var(--layout-margin); bottom: var(--layout-margin); display: flex; flex-direction: column; gap: var(--space-next); }
+      .label p { white-space: normal; }
+      .label :last-child { margin-top: auto; }
+      strong { display: block; font: 500 var(--type-heading)/1.1667 "Barlow", sans-serif; }
+    </style>
+  </head>
+  <body>
+    <h1>97% faster</h1>
+    <i class="lead"></i>
+    <i class="fall" style="--value: 151"></i>
+    <i class="node"></i>
+    <i class="level zero" style="--lane: 0; --value: 0"></i>
+    <i class="level" style="--lane: 0; --value: 151"></i>
+    <i class="level" style="--lane: 4; --value: 298.2"></i>
+    <i class="step" style="--value: 298.2; --other: 151"></i>
+    <i class="run" style="--lane: 0; --value: 90.43"></i>
+    <i class="run" style="--lane: 1; --value: 151"></i>
+    <i class="run" style="--lane: 2; --value: 154.4"></i>
+    <i class="run" style="--lane: 4; --value: 297.3"></i>
+    <i class="run" style="--lane: 5; --value: 298.2"></i>
+    <i class="run" style="--lane: 6; --value: 301.1"></i>
+    <b class="on" style="--lane: 1; --value: 151">151</b>
+    <p class="under" style="--lane: 0; --value: 90.43">NixOS default</p>
+    <b class="on" style="--lane: 5; --value: 298.2">298</b>
+    <p class="under" style="--lane: 4; --value: 297.3">monados</p>
+    <p class="on better" style="--value: 0">0 Mbit/s, more is better</p>
+    <div class="label">
+      <p>to upload to a far server with monados than with NixOS: 298 Mbit/s, not 151. No run of NixOS is as fast.</p>
+      <p>Each line is a run, from the lowest; each value is the median of the 3.</p>
+      <p>By cable, in a virtual machine.</p>
+      <p>Runs of 25 December 2026, in the network benchmark of monados</p>
+      <p><strong>Monad</strong>Andrea Zorzi</p>
+    </div>
+  </body>
+</html>

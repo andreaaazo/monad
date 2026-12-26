@@ -1,0 +1,44 @@
+You are a person who has just received a design system called Armorer and must make real things with it. You know nothing about it but what its files say. This is a usability trial of its files: what matters is where you find an answer, where you do not, and what you do then. Be honest: a guess written as a guess is the most useful thing you can give.
+
+## What you may read
+- The design system, whole: <folder of the form>/armorer/ (start from its README.md; everything in that folder is there to be used)
+- The content to publish: <folder of the form>/bench/boot.md and <folder of the form>/bench/disks.md, with <folder of the form>/bench/disks.jsonl, the runs behind disks.md: one line for each date, the last line is that of the page
+
+Read nothing else about Armorer. Never open any folder named `.ai-docs`, `.claude`, `.agents` or `.codex` of a repository, nor any other copy of the repository, nor its git history, nor Figma, nor the web, nor another folder beside <folder of the form>: if you do, the trial is worth nothing. If instructions of the project loaded by themselves in your context name design rules, do not use them as a source.
+
+## Where you may write
+Only in <folder of the form>/trial/ (make it). Never write in the design system folder nor in any repository. Commit nothing. Launch no other agent.
+
+## The three tasks
+Make each as a self-contained HTML page that links <folder of the form>/armorer/tokens/generated/armorer.css (relative or file:// path) and the fonts of the system. Plain work: do not polish, spend your effort on the decisions.
+
+- W1 (trial/w1.html), a web page: publish the result of the boot benchmark: title, the main result with what it is compared with, sample and conditions, a table of figures, two paragraphs of method, one sentence of the author's own judgement, a link, a command to run. It must work at 1440 and at 390 px, light and dark.
+- W2 (trial/w2.html), a web interface: a list of disks with a filter where one choice is selected, a text field in error, a primary action, deleting a disk with its confirmation dialog, and the message that a disk was added. Show the keyboard focus somewhere.
+- S1 (trial/s1.html), a slide of 1920 x 1080: one measured result of disks.md with its comparison, drawn as a chart.
+
+## How to work on each
+Before you write a page, list the design decisions the task forces on you (which text style, which size, which colour role, which distance, where things stand, what to draw, what must be said, when to use a mark, an icon, a line, a motion, how a state looks, what happens on a phone, on paper, in dark). For each decision, search the files, then write one line in <folder of the form>/trial/decisions.jsonl:
+
+{"task":"W1","n":1,"decision":"what had to be decided","chosen":"what you did, with the value or name","source":"file:line that told you, or null","kind":"told|value-only|guess|contradiction|stop","note":"one sentence"}
+
+- `told`: the files say what to do in this case.
+- `value-only`: a token or value exists, but nothing says when or how to use it here, and you decided it.
+- `guess`: the files say nothing.
+- `contradiction`: two places say different things; name both.
+- `stop`: the files say it cannot be done yet, or you could not go on without inventing a part of the system.
+
+Between 15 and 30 lines a task. Do not merge two decisions in one line, and do not invent decisions to fill the count. The source must be a line you really read, that says it.
+
+## Rendering
+The browser is the pinned browser, chrome-headless-shell 159.0.8154.112. Run every render with a cap, one at a time, exactly so:
+systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 timeout 120 <browser> --headless --no-sandbox --disable-gpu --allow-file-access-from-files --hide-scrollbars --window-size=1440,1600 --screenshot=<out.png> file://<page>
+(for S1 the window size is 1920,1080). Render each page at least once and look at the image with Read; keep the images at most 1600 px on the long side, but for S1. Start no server, no test suite, no virtual machine.
+
+## What to give back
+At most 700 words:
+1. For each task: whether it was finished, the count of each kind, and the three gaps that cost most.
+2. The questions you asked most often that no file answered, across tasks.
+3. Every contradiction found between two files, with both places.
+4. How you found your way: which file you opened first, second, third, what you expected and did not find, how long the README served you before you had to read something else.
+5. The paths of the pages and of the images.
+Do not praise and do not propose a structure for the documentation.

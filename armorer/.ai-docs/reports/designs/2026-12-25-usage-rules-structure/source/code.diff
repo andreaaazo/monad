@@ -1,0 +1,760 @@
+--- /dev/null
++++ armorer/docs/docs_test.go
+@@ -0,0 +1,371 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package docs
++
++import (
++	"encoding/json/v2"
++	"os"
++	"path"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++	"github.com/andreaaazo/monad/armorer/internal/result"
++)
++
++const index = "../README.md"
++
++func TestPagesNameTokensThatAreThere(t *testing.T) {
++	t.Parallel()
++
++	paths := pathsOf(t)
++
++	for name, page := range pages(t) {
++		for _, named := range regexp.MustCompile("`([a-z]+(?:\\.[a-z0-9-]+)+)`").FindAllStringSubmatch(page, -1) {
++			if group, _, _ := strings.Cut(named[1], "."); !paths[group] || paths[named[1]] {
++				continue
++			}
++
++			t.Errorf("%s names %s, which is no token", name, named[1])
++		}
++	}
++}
++
++func TestPagesGiveTheValuesOfTheTokens(t *testing.T) {
++	t.Parallel()
++
++	values := valuesOf(t, "slide")
++	rows := 0
++
++	for _, table := range tablesOf(pages(t)["slide.md"]) {
++		names, given := slices.Index(table[0], "Token"), slices.Index(table[0], "Value")
++		if names < 0 {
++			names, given = slices.Index(table[0], "Style"), slices.Index(table[0], "Size")
++		}
++
++		if names < 0 || given < 0 {
++			t.Errorf("slide.md has a table with no value: %v", table[0])
++
++			continue
++		}
++
++		for _, row := range table[1:] {
++			want := wanted(row[names], values)
++			if got := strings.Split(row[given], ", "); !slices.Equal(got, want) {
++				t.Errorf("slide.md gives %s %v, the tokens %v", row[names], got, want)
++			}
++
++			rows += len(want)
++		}
++	}
++
++	if rows != 20 {
++		t.Errorf("slide.md gives %d values that a token holds, want 20", rows)
++	}
++}
++
++func TestTheSlideDrawsWithTheMeasuresOfASlide(t *testing.T) {
++	t.Parallel()
++
++	values := valuesOf(t, "slide")
++	content := read(t, "slide.html")
++	taken := 0
++
++	for _, set := range regexp.MustCompile(`--([a-z0-9-]+): ([0-9.]+px);`).FindAllStringSubmatch(content, -1) {
++		for name, value := range values {
++			if strings.ReplaceAll(name, ".", "-") != set[1] {
++				continue
++			}
++
++			taken++
++
++			if value != set[2] {
++				t.Errorf("slide.html gives %s %s, the token %s", name, set[2], value)
++			}
++		}
++	}
++
++	if taken != 14 {
++		t.Errorf("slide.html takes %d measures of a slide, want 14", taken)
++	}
++}
++
++func TestTheSlideShowsTheResultOfThePage(t *testing.T) {
++	t.Parallel()
++
++	slide := read(t, "slide.html")
++	page := pages(t)["results.md"]
++	example := regexp.MustCompile("(?s)```json\n(.*?)```").FindStringSubmatch(page)[1]
++
++	reading, err := judge(example)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if claim := strings.TrimPrefix(reading.Verdicts[0].Claim, "+"); !strings.Contains(slide, "<h1>"+claim+" ") {
++		t.Errorf("slide.html does not claim %s", claim)
++	}
++
++	var held struct {
++		Things []struct {
++			Name string    `json:"name"`
++			Runs []float64 `json:"runs"`
++		} `json:"things"`
++	}
++
++	if err := json.Unmarshal([]byte(example), &held, json.RejectUnknownMembers(false)); err != nil {
++		t.Fatal(err)
++	}
++
++	var want []string
++
++	for group, thing := range held.Things {
++		slices.Sort(thing.Runs)
++
++		for at, value := range thing.Runs {
++			lane := group*(len(thing.Runs)+1) + at
++			want = append(want, `class="run" style="--lane: `+strconv.Itoa(lane)+`; --value: `+number(value)+`"`)
++		}
++
++		middle := len(thing.Runs) / 2
++		want = append(want,
++			`--lane: `+strconv.Itoa(group*(len(thing.Runs)+1)+middle)+`; --value: `+number(thing.Runs[middle])+`">`+strconv.FormatFloat(thing.Runs[middle], 'f', 0, 64)+`</b>`,
++			`">`+thing.Name+`</p>`)
++	}
++
++	for _, one := range want {
++		if !strings.Contains(slide, one) {
++			t.Errorf("slide.html does not hold %s", one)
++		}
++	}
++
++	if drawn := strings.Count(slide, `class="run"`); drawn != 6 {
++		t.Errorf("slide.html draws %d runs, want 6", drawn)
++	}
++
++	for _, table := range tablesOf(page) {
++		for _, row := range table[1:] {
++			for _, role := range regexp.MustCompile("`(color[^`]*)`").FindAllStringSubmatch(row[1], -1) {
++				if !strings.Contains(slide, "var(--"+strings.ReplaceAll(role[1], ".", "-")+")") {
++					t.Errorf("slide.html draws nothing in %s, the colour of %s", role[1], row[0])
++				}
++			}
++		}
++	}
++}
++
++func TestExamplesAreReadAsTheirPageSays(t *testing.T) {
++	t.Parallel()
++
++	taken, refused := 0, 0
++
++	for name, page := range pages(t) {
++		for _, block := range regexp.MustCompile("(?s)(?:is \"([^\"]*)\":\n\n)?[ ]*```json( refused)?\n(.*?)```").FindAllStringSubmatch(page, -1) {
++			reading, err := judge(block[3])
++
++			switch {
++			case block[2] != "" && err == nil:
++				t.Errorf("%s says that a result is refused, and it is read", name)
++			case block[2] != "":
++				refused++
++			case err != nil:
++				t.Errorf("%s: %v", name, err)
++			default:
++				taken++
++
++				if claim := reading.Verdicts[0].Claim; block[1] != claim {
++					t.Errorf("%s says that its example claims %q, it claims %q", name, block[1], claim)
++				}
++			}
++		}
++
++		if said := strings.Count(page, "*Refused:*"); said != strings.Count(page, "```json refused\n") {
++			t.Errorf("%s calls %d rules refused, and does not show as many", name, said)
++		}
++	}
++
++	if taken != 1 || refused != 1 {
++		t.Errorf("the pages hold %d results and %d refused, want 1 and 1", taken, refused)
++	}
++}
++
++func TestTheReadmeLeadsToEachPage(t *testing.T) {
++	t.Parallel()
++
++	readme := read(t, index)
++
++	for name := range pages(t) {
++		if !strings.Contains(readme, "](docs/"+name) {
++			t.Errorf("README.md does not lead to %s", name)
++		}
++	}
++}
++
++func TestPagesLinkToWhatIsThere(t *testing.T) {
++	t.Parallel()
++
++	for name, page := range pages(t) {
++		for _, link := range regexp.MustCompile(`\]\(([^)]+)\)`).FindAllStringSubmatch(page, -1) {
++			file, heading, _ := strings.Cut(link[1], "#")
++
++			_, err := os.Stat(filepath.Clean(file))
++			if file != "" && err != nil {
++				t.Errorf("%s: %v", name, err)
++
++				continue
++			}
++
++			target := page
++			if strings.HasSuffix(file, ".md") {
++				target = read(t, file)
++			}
++
++			if heading != "" && !strings.Contains(strings.ToLower(target), "# "+strings.ReplaceAll(heading, "-", " ")+"\n") {
++				t.Errorf("%s links to %s, which has no such heading", name, link[1])
++			}
++		}
++	}
++}
++
++func judge(content string) (*result.Reading, error) {
++	read, err := result.Read([]byte(content))
++	if err != nil {
++		return nil, err
++	}
++
++	return read.Judge()
++}
++
++func pages(t *testing.T) map[string]string {
++	t.Helper()
++
++	names, err := filepath.Glob("*.md")
++	if err != nil || len(names) == 0 {
++		t.Fatal("no page", err)
++	}
++
++	found := make(map[string]string)
++	for _, name := range names {
++		found[name] = read(t, name)
++	}
++
++	return found
++}
++
++func pathsOf(t *testing.T) map[string]bool {
++	t.Helper()
++
++	paths := map[string]bool{"primitive": false}
++
++	for _, medium := range []string{"wide", "slide"} {
++		for name := range valuesOf(t, medium) {
++			for ; name != "."; name = path.Dir(strings.ReplaceAll(name, ".", "/")) {
++				paths[strings.ReplaceAll(name, "/", ".")] = true
++			}
++		}
++	}
++
++	return paths
++}
++
++func read(t *testing.T, name string) string {
++	t.Helper()
++
++	content, err := os.ReadFile(filepath.Clean(name))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return string(content)
++}
++
++func tablesOf(page string) [][][]string {
++	var tables [][][]string
++
++	for _, block := range regexp.MustCompile(`(?m)(^\|.*\n)+`).FindAllString(page, -1) {
++		var table [][]string
++
++		for line := range strings.Lines(block) {
++			cells := strings.Split(strings.Trim(strings.TrimSpace(line), "|"), "|")
++			for at := range cells {
++				cells[at] = strings.TrimSpace(cells[at])
++			}
++
++			if cells[0] != "---" {
++				table = append(table, cells)
++			}
++		}
++
++		tables = append(tables, table)
++	}
++
++	return tables
++}
++
++func valuesOf(t *testing.T, medium string) map[string]string {
++	t.Helper()
++
++	document, err := dtcg.Load("../tokens", "armorer.resolver.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	tokens, err := document.Resolve(dtcg.Input{"medium": medium})
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	values := make(map[string]string)
++
++	for _, token := range tokens {
++		name := strings.TrimSuffix(token.Path, ".$root")
++
++		switch value := token.Value.(type) {
++		case dtcg.Dimension:
++			values[name] = written(value)
++		case dtcg.Typography:
++			values[name] = written(value.FontSize)
++		default:
++			values[name] = ""
++		}
++	}
++
++	return values
++}
++
++func wanted(cell string, values map[string]string) []string {
++	var want []string
++
++	for part := range strings.SplitSeq(cell, ", ") {
++		sum := 0.0
++
++		for term := range strings.SplitSeq(part, " + ") {
++			named := regexp.MustCompile("^(?:([0-9.]+) × )?`([^`]+)`").FindStringSubmatch(term)
++			if named == nil {
++				return nil
++			}
++
++			size, _ := strconv.ParseFloat(strings.TrimSuffix(values[named[2]], "px"), 64)
++			times, _ := strconv.ParseFloat(named[1]+strings.Repeat("1", 1-min(1, len(named[1]))), 64)
++			sum += times * size
++		}
++
++		want = append(want, strconv.FormatFloat(sum, 'f', -1, 64)+" px")
++	}
++
++	return want
++}
++
++func number(value float64) string {
++	return strconv.FormatFloat(value, 'f', -1, 64)
++}
++
++func written(length dtcg.Dimension) string {
++	return strconv.FormatFloat(length.Value, 'f', -1, 64) + string(length.Unit)
++}
+--- /dev/null
++++ armorer/docs/home_test.go
+@@ -0,0 +1,189 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package docs
++
++import (
++	"encoding/json/v2"
++	"io/fs"
++	"maps"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++	"testing"
++)
++
++const copied = 7
++
++func TestADescriptionSpeaksOfItsOwnToken(t *testing.T) {
++	t.Parallel()
++
++	paths := pathsOf(t)
++	joined := make(map[string]bool)
++
++	for name, text := range descriptions(t) {
++		if named := namedIn(text, paths); len(named) > 1 {
++			joined[name[strings.LastIndex(name, " ")+1:]] = true
++		}
++	}
++
++	if want := map[string]bool{"type.label": true}; !maps.Equal(joined, want) {
++		t.Errorf("the descriptions of %v name two other tokens or more, want %v: a rule that joins them stands in a page", joined, want)
++	}
++}
++
++func TestAPageOnASubjectJoinsTokens(t *testing.T) {
++	t.Parallel()
++
++	paths := pathsOf(t)
++	made := regexp.MustCompile(`(?m)^\| [^|]*\| \[[^]]*\]\(docs/([a-z]+\.md)\)`)
++	pieces := make(map[string]bool)
++
++	for _, row := range made.FindAllStringSubmatch(read(t, index), -1) {
++		pieces[row[1]] = true
++	}
++
++	for name, page := range pages(t) {
++		for _, said := range parts(page) {
++			if named := namedIn(said, paths); !pieces[name] && len(named) == 1 {
++				t.Errorf("%s speaks of one token alone: its rule stands in the description of %v: %s", name, named, said)
++			}
++		}
++	}
++}
++
++func TestARuleStandsInOnePlace(t *testing.T) {
++	t.Parallel()
++
++	described := make(map[string]string)
++
++	for name, text := range descriptions(t) {
++		for _, run := range runs(text) {
++			described[run] = name
++		}
++	}
++
++	all := pages(t)
++	names := append(slices.Sorted(maps.Keys(all)), "README.md")
++	all["README.md"] = read(t, index)
++
++	for _, name := range names {
++		page, twice := all[name], 0
++
++		for _, said := range parts(page) {
++			for _, run := range runs(said) {
++				if home := described[run]; home != "" {
++					twice++
++
++					if waits[name] == 0 {
++						t.Errorf("%s says again what %s says: %q", name, home, run)
++					}
++
++					break
++				}
++			}
++		}
++
++		if twice != waits[name] {
++			t.Errorf("%s says %d things that stand elsewhere, want %d", name, twice, waits[name])
++		}
++
++		for _, said := range parts(page) {
++			for _, run := range runs(said) {
++				if described[run] == "" {
++					described[run] = name
++				}
++			}
++		}
++	}
++}
++
++var waits = map[string]int{"README.md": 19, "web.md": 5}
++
++func descriptions(t *testing.T) map[string]string {
++	t.Helper()
++
++	found := make(map[string]string)
++
++	for _, root := range []string{"../tokens", "../results"} {
++		err := filepath.WalkDir(root, func(name string, entry fs.DirEntry, err error) error {
++			if err != nil || entry.IsDir() || !(strings.HasSuffix(name, ".tokens.json") || strings.HasSuffix(name, "result.schema.json")) || strings.Contains(name, "generated") {
++				return err
++			}
++
++			var held any
++			if err := json.Unmarshal([]byte(read(t, name)), &held); err != nil {
++				return err
++			}
++
++			gather(held, filepath.Base(name)+" ", found)
++
++			return nil
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	return found
++}
++
++func gather(held any, name string, found map[string]string) {
++	switch held := held.(type) {
++	case []any:
++		for _, one := range held {
++			gather(one, name, found)
++		}
++	case map[string]any:
++		for key, one := range held {
++			text, isText := one.(string)
++
++			switch {
++			case isText && strings.TrimPrefix(key, "$") == "description":
++				found[strings.TrimSuffix(name, ".")] = text
++			case !isText:
++				gather(one, name+key+".", found)
++			}
++		}
++	}
++}
++
++func namedIn(text string, paths map[string]bool) map[string]bool {
++	named := make(map[string]bool)
++
++	for _, word := range regexp.MustCompile(`[a-z]+(?:\.[a-z0-9-]+)+`).FindAllString(text, -1) {
++		if paths[word] {
++			named[word] = true
++		}
++	}
++
++	return named
++}
++
++func parts(page string) []string {
++	page = regexp.MustCompile("(?s)[ ]*```.*?```|<!--.*?-->").ReplaceAllString(page, "")
++
++	var said []string
++
++	for _, part := range regexp.MustCompile(`\n\s*\n|\n\s*(?:- |[0-9]+\. |\|)`).Split(page, -1) {
++		if part = strings.Join(strings.Fields(part), " "); part != "" && part[0] != '#' {
++			said = append(said, part)
++		}
++	}
++
++	return said
++}
++
++func runs(text string) []string {
++	text = regexp.MustCompile(`\[[^]]*\]\([^)]*\)`).ReplaceAllString(text, " link ")
++	words := regexp.MustCompile(`[a-z0-9]+`).FindAllString(strings.ToLower(text), -1)
++
++	var found []string
++	for at := copied; at <= len(words); at++ {
++		found = append(found, strings.Join(words[at-copied:at], " "))
++	}
++
++	return found
++}
+--- /dev/null
++++ armorer/internal/roles/roles.go
+@@ -0,0 +1,111 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++// Package roles writes the colors of design tokens as a page to read: what each one is for, and how
++// it looks in each view that a column names.
++package roles
++
++import (
++	"errors"
++	"fmt"
++	"maps"
++	"slices"
++	"strings"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++	"github.com/andreaaazo/monad/armorer/internal/oklch"
++)
++
++var (
++	// ErrColor says that a token holds another type, which has no form in the page.
++	ErrColor = errors.New("a value that is no color")
++	// ErrDescription says that a token does not say what it is for.
++	ErrDescription = errors.New("no description")
++	// ErrGamut says that sRGB does not hold a color, which then has no HEX.
++	ErrGamut = errors.New("color outside sRGB")
++	// ErrView says that no permutation, or more than one, has the input of a column.
++	ErrView = errors.New("not one view")
++)
++
++// Column is a view of the page, with the words over it.
++type Column struct {
++	Input dtcg.Input
++	Name  string
++}
++
++// Page says how the roles are written. Opening is all that stands before the first group.
++type Page struct {
++	Opening string
++	Columns []Column
++}
++
++// Write gives the page: a table for each group, a row for each role, in the order of the tokens.
++func (page *Page) Write(permutations []dtcg.Permutation) ([]byte, error) {
++	views := make([][]dtcg.Token, 0, len(page.Columns))
++	names := make([]string, 0, len(page.Columns))
++
++	for _, column := range page.Columns {
++		found := slices.DeleteFunc(slices.Clone(permutations), func(one dtcg.Permutation) bool {
++			return !maps.Equal(one.Input, column.Input)
++		})
++		if len(found) != 1 {
++			return nil, fmt.Errorf("%s, %v: %w", column.Name, column.Input, ErrView)
++		}
++
++		views = append(views, found[0].Tokens)
++		names = append(names, column.Name)
++	}
++
++	var text strings.Builder
++
++	text.WriteString(page.Opening)
++
++	last := ""
++
++	for at, token := range views[0] {
++		group := strings.Join(strings.Split(token.Path, ".")[:2], ".")
++		if group != last {
++			fmt.Fprintf(&text, "\n## `%s`\n\n| Role | What it is for | %s |\n| --- | --- |%s\n",
++				group, strings.Join(names, " | "), strings.Repeat(" --- |", len(names)))
++
++			last = group
++		}
++
++		row, err := rowOf(at, views)
++		if err != nil {
++			return nil, err
++		}
++
++		text.WriteString(row)
++	}
++
++	return []byte(text.String()), nil
++}
++
++func rowOf(at int, views [][]dtcg.Token) (string, error) {
++	token := views[0][at]
++	name := strings.TrimSuffix(token.Path, ".$root")
++
++	if token.Description == "" {
++		return "", fmt.Errorf("%s: %w", name, ErrDescription)
++	}
++
++	cells := []string{"`" + name + "`", token.Description}
++
++	for _, tokens := range views {
++		exact, isColor := tokens[at].Value.(dtcg.Color)
++		if !isColor || tokens[at].Path != token.Path {
++			return "", fmt.Errorf("%s: %w", name, ErrColor)
++		}
++
++		shown, held := oklch.ToRGB(exact)
++		if !held {
++			return "", fmt.Errorf("%s: %w", name, ErrGamut)
++		}
++
++		cells = append(cells, "`"+shown.Hex()+"`")
++	}
++
++	return "| " + strings.Join(cells, " | ") + " |\n", nil
++}
+--- armorer/cmd/generate/main.go
++++ armorer/cmd/generate/main.go
+@@ -22,6 +22,7 @@
+ 	"github.com/andreaaazo/monad/armorer/internal/css"
+ 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+ 	"github.com/andreaaazo/monad/armorer/internal/ramp"
++	"github.com/andreaaazo/monad/armorer/internal/roles"
+ 	"github.com/andreaaazo/monad/armorer/internal/views"
+ )
+ 
+@@ -40,10 +41,15 @@
+ 	narrowName         = "narrow"
+ 	neutralDescription = "Generated by task generate from rules/neutral.json and the steps that " +
+ 		"the roles name: never edited by hand."
+-	neutralName      = "generated/neutral.tokens.json"
+-	neutralRule      = "rules/neutral.json"
+-	paperName        = "sheet"
+-	primitivePrefix  = "primitive."
++	neutralName     = "generated/neutral.tokens.json"
++	neutralRule     = "rules/neutral.json"
++	paperName       = "sheet"
++	primitivePrefix = "primitive."
++	rolesName       = "generated/roles.md"
++	rolesOpening    = "<!-- Generated by task generate from the descriptions of the tokens: never edited by " +
++		"hand. -->\n\n# The roles of colour\n\nWhat each role is for, and its colour in the light " +
++		"theme, in the dark one and in Brand. Nothing checks them on your work. On paper the four " +
++		"states take the ink of the text.\n\nWhat joins several roles is in [Colour](../../docs/colour.md).\n"
+ 	sheetName        = "generated/armorer.css"
+ 	slideName        = "slide"
+ 	themeName        = "theme"
+@@ -57,7 +63,7 @@
+ 	errChoice  = errors.New("no view that is kept holds the same")
+ 	errDefault = errors.New("the choice has no default")
+ 	errUsage   = errors.New("usage: generate DIRECTORY FILE, the folder of the tokens and " +
+-		neutralName + ", " + chromaticName + ", " + sheetName + " or " + viewsName)
++		neutralName + ", " + chromaticName + ", " + sheetName + ", " + rolesName + " or " + viewsName)
+ )
+ 
+ func main() {
+@@ -94,6 +100,8 @@
+ 		return deriveSteps(dir, chromaticName, chromaticRule, chromaticDescription, chromatics)
+ 	case sheetName:
+ 		return deriveSheet(dir)
++	case rolesName:
++		return deriveRoles(dir)
+ 	case viewsName:
+ 		return deriveViews(dir)
+ 	default:
+@@ -144,6 +152,31 @@
+ 	}
+ 
+ 	return content, nil
++}
++
++func deriveRoles(dir string) ([]byte, error) {
++	_, permutations, err := resolveRoles(dir, viewsName)
++	if err != nil {
++		return nil, err
++	}
++
++	column := func(name, theme, context string) roles.Column {
++		return roles.Column{Name: name, Input: dtcg.Input{
++			themeName: theme, contextName: context, mediumName: "wide", motionName: "full",
++		}}
++	}
++	page := roles.Page{Opening: rolesOpening, Columns: []roles.Column{
++		column("Light", "light", "evidence"),
++		column("Dark", "dark", "evidence"),
++		column("Brand", "light", "brand"),
++	}}
++
++	content, err := page.Write(permutations)
++	if err != nil {
++		return nil, fmt.Errorf("write the list of the roles: %w", err)
++	}
++
++	return content, nil
+ }
+ 
+ func deriveSheet(dir string) ([]byte, error) {

@@ -257,12 +257,11 @@ Expression Dials, in Visual Alignment `596:3077`: Light–Dark for Product is TB
 Monochrome–Chromatic for Brand is 3 (the landscape of 2026-12-19 had them wrong). "The
 colour scale measures the variety of hues": Evidence at 2 asks for few hues, not for grey.
 
-The selected art direction (`707:37`, `707:68`, `707:79`), which the landscape left out:
-one hue across a field of lines on Void Black, Signal Violet kept for the crests, and glow
-and gradients kept to artwork while the logo, text, icons, controls, status indicators and
-charts stay flat. In the two wallpaper renders of `707:37`, reduced to 512 × 288 on
-2026-12-19, every pixel with C above 0.03 lies at H 296–304, 1.4–2.7% of pixels exceed
-L 0.5, and the brightest reach L 0.70 and C 0.175, close to Signal Violet.
+The selected art direction (`707:37`, `707:68`, `707:79`), which the landscape left out: one hue
+across a field of lines on Void Black, Signal Violet kept for the crests, and glow and gradients
+kept to artwork, all else flat (the rule: `docs/colour.md`). In the two wallpaper renders of
+`707:37`, reduced to 512 × 288 on 2026-12-19, every pixel with C above 0.03 lies at H 296–304,
+1.4–2.7% of pixels exceed L 0.5, and the brightest reach L 0.70 and C 0.175, close to Signal Violet.
 
 | Page | What to read |
 | --- | --- |
