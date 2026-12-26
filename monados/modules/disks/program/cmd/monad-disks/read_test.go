@@ -387,20 +387,26 @@ func TestANewDiskStopsTheRead(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			killed := map[string]string{"sys/class/block/dm-21/dm/name": "read-fast"}
+			killed := map[string]string{
+				"sys/class/block/dm-21/dm/name": "read-fast",
+				"sys/class/block/dm-22/dm/name": "look-fast",
+			}
 			maps.Copy(killed, test.trial.changed)
 			test.trial.layout, test.trial.changed = withRead(test.layout), killed
+			test.trial.effects = maps.Clone(test.trial.effects)
+			if test.trial.effects == nil {
+				test.trial.effects = make(map[string]map[string]string)
+			}
+			test.trial.effects[endLook] = map[string]string{"sys/class/block/dm-22/dm/name": ""}
 			code, text, seen := attempt(t, test.trial)
 			begun, stopped := slices.Index(seen, test.before), slices.Index(seen, stopRead)
-			if code > 1 || stopped < 0 || begun < stopped || seen[stopped+1] != dropRead ||
-				seen[stopped+2] != "dmsetup remove --retry read-fast" {
-				t.Errorf("run() = %d, %q, %q, want the read stopped before", code, text, seen)
+			if code > 1 || stopped < 1 || begun < stopped || !slices.Equal(
+				seen[stopped-1:stopped+3],
+				[]string{endLook, stopRead, dropRead, "dmsetup remove --retry read-fast"},
+			) {
+				t.Errorf("run() = %d, %q, %q, want look and the read ended", code, text, seen)
 			}
-			test.trial.fails = stopRead
-			code, text, seen = attempt(t, test.trial)
-			if code != 70 || slices.Contains(seen, test.before) {
-				t.Errorf("run() = %d, %q, %q, want nothing done in a read", code, text, seen)
-			}
+			endsFirst(t, test.trial, test.before)
 		})
 	}
 }
@@ -480,6 +486,17 @@ func readings() (begins, reads, enters []string) {
 		slices.Concat(judges, []string{dropRead}, unchecked("md_system"), []string{
 			enterOld, "writemostly | tee /sys/block/md_system/md/dev-dm-1/state",
 		})
+}
+
+func endsFirst(t *testing.T, test *trial, before string) {
+	t.Helper()
+
+	for _, step := range []string{endLook, stopRead} {
+		test.fails = step
+		if code, text, seen := attempt(t, test); code != 70 || slices.Contains(seen, before) {
+			t.Errorf("run() = %d, %q, %q, want nothing done after %q", code, text, seen, step)
+		}
+	}
 }
 
 func scrubber(step sets.Runner) sets.Scrubber {

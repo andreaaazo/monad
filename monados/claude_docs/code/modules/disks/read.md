@@ -37,8 +37,8 @@ increments 1 and 2.
 
 ## With other work
 
-- `join` and `replace` stop it, and drop its record, before they write. `look` stops it too, and keeps the record
-  (`look.md`).
+- `join` and `replace` stop it, and drop its record, before they write. `look` stops it too, and keeps the record;
+  it ends `look`, which holds the old disk (`look.md`).
 - A scrub of the month that runs is stopped, its date kept; one that starts later waits (`After=`). One that a person
   began stops the read, which says how to end it.
 - A stop asks the kernel to cancel, 0.14 seconds in the trial. It is no failure: the next start goes on.

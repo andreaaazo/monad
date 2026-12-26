@@ -1590,6 +1590,8 @@ def looks_at_both_disks(machine: QemuMachine) -> None:
     machine.succeed("pkill -KILL -x script")
     machine.wait_until_fails("dmsetup ls | grep look-")
     machine.wait_until_fails("systemctl is-active monad-disks-look")
+    machine.succeed("rm /run/looks")
+    keeps_looking(machine)
 
 
 def reads_the_closed_data(machine: QemuMachine) -> None:

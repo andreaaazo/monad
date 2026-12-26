@@ -38,11 +38,15 @@ built.
   time. The changes take half of what is free beside it, at most 256 MiB a part; under 16 it refuses. A log to replay
   took 300 KiB (VM).
 - `PrivateMounts`: no other session, nor a service, sees the mounts.
+- At the end the data in use go first (`umount --lazy`): a process that waits for an old disk with no answer holds
+  every mount, and `md_fast` would stay taken (VM).
 - `close-disk`, its `ExecStopPost`, asks `dmsetup remove --deferred` of each `look-*`: one still held goes by itself
   when that disk answers (VM).
 
 ## With other work
 
+- The return, the read, `join` and `replace` end it first (`leaves`): they need the leg. Its terminal then says that
+  another command ended it. When a disk with no answer still holds something, they say so; the read and `join` stop.
 - The return and the read write back the first 4 KiB of a leg, to know that it answers (`mute.md`): the same bytes, but the
   journal of dm-integrity below changes. `look` writes neither.
 - `status` says the same while it is open: the disk is out.
@@ -50,7 +54,7 @@ built.
 ## Tests
 
 - `look_test.go`: each refusal, each part that does not open, the passphrase, a disk that gives no answer, each end.
-- `disks-closed`: both disks shown, no write in them, a terminal killed; the checksum of the disks
+- `disks-closed`: both disks shown, no write in them, a terminal killed, a read that ends it; the checksum of the disks
   after it. `disks-read`: a file with a bad block copied back from the old disk, which then comes back.
 - By hand, in a VM: the count of writes of the old disk and each partition, the same before and after; a disk mute
   before and during it; two separate halves; an array that does not run; the LUKS of the data in use erased; the stick
@@ -61,5 +65,5 @@ built.
 - The message of a latent block does not name `look` yet (increment 4).
 - With the array of the fast data stopped, their last copy is not shown.
 - The large data of a server, on btrfs, are not shown: a disk of theirs opens only with the others.
-- A disk that goes mute during a look keeps the data in use taken until it answers.
+- A program killed by `SIGKILL` while a disk is mute keeps the data in use taken until it answers.
 - The wiring of `main.go` (`Hand`, `Self`) has no unit test: `disks-closed` runs it.

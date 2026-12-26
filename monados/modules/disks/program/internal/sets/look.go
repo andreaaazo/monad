@@ -38,7 +38,8 @@ const (
 )
 
 var (
-	errEnded  = errors.New("look ended: a line above says why, or another command ended it")
+	errEnded = errors.New("look ended: a line above says why, or another command ended it, as " +
+		"join, replace, or a start of the return or of the read")
 	errHeader = errors.New("its array header does not say where its data are")
 	errOpen   = errors.New("a disk gives no answer, so what look opened is still held: all of it " +
 		"closes by itself once that disk answers, and a restart of the server does not end before")
@@ -87,8 +88,8 @@ func (host *Host) Look(ctx context.Context, layout *Layout, device string) error
 }
 
 // OpenDisk is the work of the unit of Look: it opens each part that opens, with some MiB of memory
-// for what the opening changes, then runs the shell. The data in use open last, so an old disk that
-// gives no answer does not hold them.
+// for what the opening changes, then runs the shell. The data in use open last and are let go
+// first, so an old disk that stops answering does not hold them.
 func (host *Host) OpenDisk(ctx context.Context, layout *Layout, device, mebibytes string) error {
 	room, roomErr := strconv.Atoi(mebibytes)
 	if roomErr != nil {
@@ -110,10 +111,10 @@ func (host *Host) OpenDisk(ctx context.Context, layout *Layout, device, mebibyte
 	host.Say(fmt.Sprintf(seen, strings.Join(open, joint)))
 	endErr := host.Hand(ctx, "bash", "--login")
 	if ended := (&exec.ExitError{}); errors.As(endErr, &ended) {
-		return ctx.Err()
+		endErr = ctx.Err()
 	}
 
-	return endErr
+	return errors.Join(endErr, host.lets(ctx, open))
 }
 
 // CloseDisk removes what OpenDisk made, once its unit ended, however it ended. What a program that
@@ -137,6 +138,21 @@ func (host *Host) CloseDisk(ctx context.Context) error {
 	}
 
 	return errOpen
+}
+
+// leaves ends the shell of Look, which holds the disk that comes back, and says when a disk with
+// no answer keeps it open.
+func (host *Host) leaves(ctx context.Context) error {
+	machine := look(host.Files, host.Namer)
+	if len(machine.lookedAt()) == 0 {
+		return nil
+	}
+	_, stopErr := host.Run(ctx, "", systemctl, stop, looks+"*")
+	if stopErr == nil && len(look(host.Files, host.Namer).lookedAt()) > 0 {
+		return errOpen
+	}
+
+	return stopErr
 }
 
 // parts gives the data of a leg that is out of its array, a device that holds the leg for itself
@@ -191,6 +207,17 @@ func (host *Host) legs(
 	}
 
 	return legs, faults
+}
+
+func (host *Host) lets(ctx context.Context, open []string) error {
+	steps := make([][]string, 0, 1)
+	for _, name := range open {
+		if !strings.HasPrefix(name, before) {
+			steps = append(steps, []string{umount, "--lazy", path.Join(looking, name)})
+		}
+	}
+
+	return host.each(context.WithoutCancel(ctx), steps)
 }
 
 func (host *Host) shows(ctx context.Context, volumes []*volume) (open, faults []string) {

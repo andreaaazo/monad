@@ -78,6 +78,9 @@ func (host *Host) ReadDisks(ctx context.Context, layout *Layout) error {
 }
 
 func (host *Host) readThenAdd(ctx context.Context, layout *Layout, moves chan<- string) error {
+	if leftErr := host.leaves(ctx); leftErr != nil {
+		return leftErr
+	}
 	read, unread := make(map[string][]string), make([]string, 0)
 	run := host.returning(read)
 	stayed := run.every(ctx, layout)
@@ -112,7 +115,8 @@ func (host *Host) stopReading(ctx context.Context, parts []*part) error {
 		stops := [][]string{
 			{systemctl, stop, held.read.Unit}, {remove, force, held.read.Result},
 		}
-		if stopErr := errors.Join(host.each(ctx, stops), host.clears(ctx)); stopErr != nil {
+		stopErr := errors.Join(host.leaves(ctx), host.each(ctx, stops), host.clears(ctx))
+		if stopErr != nil {
 			return stopErr
 		}
 	}

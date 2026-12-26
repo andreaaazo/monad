@@ -81,6 +81,7 @@ type witness struct {
 // that md gives no place yet. Any other disk that is out stays as it is, and those that may hold
 // writes of their own are listed for who asks how the sets are.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
+	leftErr := host.leaves(ctx)
 	run := host.returning(nil)
 	markErr := run.mark(ctx, layout)
 	stayed := run.every(ctx, layout)
@@ -95,7 +96,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 		stayed = errors.Join(stayed, startErr)
 	}
 
-	return errors.Join(markErr, stayed, run.machine.failure, run.list(ctx))
+	return errors.Join(markErr, stayed, run.machine.failure, leftErr, run.list(ctx))
 }
 
 func (host *Host) returning(read map[string][]string) *returning {

@@ -7,6 +7,7 @@ package main
 
 import (
 	"context"
+	"maps"
 	"os/exec"
 	"slices"
 	"strings"
@@ -18,6 +19,7 @@ import (
 )
 
 const (
+	endLook  = "systemctl stop monad-disks-look*"
 	holdFast = "dmsetup create look-old-fast-leg --readonly --table 0 8192 linear " +
 		"/dev/dm-5 2048"
 	holdSystem = "dmsetup create look-old-system-leg --readonly --table 0 8192 linear " +
@@ -33,6 +35,7 @@ const (
 		"open-disk 256 /disk/b"
 	hidden  = "monad-disks: read the kernel: read sys/class/block/dm-39/dm/name: is a directory\n"
 	places  = "     Array Size : 4096 KiB (4.00 MiB 4.19 MB)\n    Data Offset : 2048 sectors\n"
+	letGo   = "umount --lazy /run/monad-disks-look/fast"
 	resumes = "to go on with the read: sudo systemctl start --no-block monad-disks-read.service. " +
 		"After it /disk/b may be written over: copy first what only that disk holds"
 	shell    = "hand | bash --login"
@@ -132,8 +135,9 @@ func TestLookSaysThatItEnded(t *testing.T) {
 	t.Parallel()
 
 	for want, how := range map[string]error{
-		"look ended: a line above says why, or another command ended it": &exec.ExitError{},
-		"executable file not found in $PATH":                             exec.ErrNotFound,
+		"look ended: a line above says why, or another command ended it, as join, replace, or a " +
+			"start of the return or of the read": &exec.ExitError{},
+		"executable file not found in $PATH": exec.ErrNotFound,
 	} {
 		test := toLook("look /disk/b")
 		test.fails, test.how = openLook, how
@@ -152,7 +156,7 @@ func TestOpenDiskShowsEachPartReadOnly(t *testing.T) {
 		opensLook("fast", "--key-file=/keys/fast /dev/md_fast"),
 	)
 	ends := []string{
-		"not here: large-1 is of a btrfs, which only its other disks open", showsAll, shell,
+		"not here: large-1 is of a btrfs, which only its other disks open", showsAll, shell, letGo,
 	}
 	joins(t, toLook("open-disk 256 /disk/b"), 0, "", slices.Concat(steps, ends))
 	for shown, lines := range map[string][]string{
@@ -290,8 +294,15 @@ func TestOpenDiskEndsAsItsShellDoes(t *testing.T) {
 	}
 	test := toLook("open-disk 256 /disk/b")
 	test.fails, test.how, test.cut = shell, &exec.ExitError{}, shell
-	if code, text, _ := attempt(t, test); code != 70 || text != ended {
-		t.Errorf("run() = %d, %q, want the end by another command said", code, text)
+	code, text, seen := attempt(t, test)
+	if code != 70 || text != ended || seen[len(seen)-1] != letGo {
+		t.Errorf("run() = %d, %q, %q, want the end by another command said", code, text, seen)
+	}
+	held := toLook("open-disk 256 /disk/b")
+	held.fails = letGo
+	code, text, _ = attempt(t, held)
+	if code != 70 || text != "monad-disks: a step failed\n" {
+		t.Errorf("run() = %d, %q, want it to say what it did not let go", code, text)
 	}
 }
 
@@ -320,6 +331,30 @@ func TestCloseDiskRemovesEachDeviceAfterWhatHoldsIt(t *testing.T) {
 			change(left)
 			joins(t, left, map[bool]int{true: 0, false: 70}[want == ""], want, []string{closes})
 		})
+	}
+}
+
+func TestAnOldDiskComesBackOnceLookEnds(t *testing.T) {
+	t.Parallel()
+
+	for _, asked := range []string{returnName, readName} {
+		test, left := lookedAt(asked), lookedAt(asked)
+		test.effects = maps.Clone(test.effects)
+		test.effects[endLook] = unlooked(test)
+		_, _, free := attempt(t, toLook(asked))
+		_, _, seen := attempt(t, test)
+		if !slices.Equal(seen, append([]string{endLook}, free...)) {
+			t.Errorf("run(%s) does %q, want look ended first, then %q", asked, seen, free)
+		}
+		test.fails = endLook
+		code, text, _ := attempt(t, test)
+		if code != 70 || !strings.Contains(text, "a step failed") {
+			t.Errorf("run(%s) = %d, %q, want it to say that look did not end", asked, code, text)
+		}
+		code, text, seen = attempt(t, left)
+		if code != 70 || !strings.HasPrefix(text, stuck) || (asked == readName && len(seen) > 1) {
+			t.Errorf("run(%s) = %d, %q, %q, want it to say what is held", asked, code, text, seen)
+		}
 	}
 }
 
@@ -359,7 +394,8 @@ func showsOthers(t *testing.T, line, others string) {
 		return strings.HasPrefix(said, "not here: ") &&
 			strings.HasSuffix(said, " does not open: a step failed")
 	})
-	if code != 0 || text != "" || !named || !slices.Contains(seen, others) {
+	if code != 0 || text != "" || !named || !slices.Contains(seen, others) ||
+		slices.Contains(seen, letGo) != strings.Contains(others, "and fast,") {
 		t.Errorf("run() = %d, %q, %q, want %q", code, text, seen, others)
 	}
 }
