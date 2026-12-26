@@ -11,7 +11,7 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
 
 ## The order
 
-- From the top: any warning on the start (`choice.md`); what became of the files, for a reader who does not know mirrors; what to do, or what the server does
+- From the top: any warning on the start (`start.md`); what became of the files, for a reader who does not know mirrors; what to do, or what the server does
   alone and until when; then the disks, one a line. A fault that has only a disk to name has no first two.
 - *In use*: a disk that works. *Set aside*: one that stays out until a person chooses, never one that comes back alone.
 - **No line says to take out a disk that another set may need**: only one whose every leg is set aside, or, once it
@@ -48,7 +48,7 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
 
 - `main_test.go`, `start_test.go`: each branch above, whole. `return_test.go`: the list written, left, emptied, and one that cannot be
   written. nix-unit: the folder of the unit.
-- `disks-halves`: step 2, six starts. `boot-halves`: the half that runs, by version and by hand; the command of the
+- `disks-halves`: step 2, at six starts, the warning at each. `boot-halves`: the half that runs, by version and by hand; the command of the
   clock, run as written, then a restart; the disk whose last start had no clock. `disks-spares`: step 3, on both arrays. `disks-scrubbed`: the btrfs.
 
 ## Open points

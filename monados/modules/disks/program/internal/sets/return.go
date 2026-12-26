@@ -75,6 +75,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 		Host: host, machine: look(host.Files, host.Namer),
 		aside: make(map[string]string), heard: make(map[string]*witness),
 	}
+	markErr := run.mark(ctx, layout)
 	var stayed error
 	for place := range layout.Disks {
 		if !run.tried(ctx, layout.parts(&layout.Disks[place])) {
@@ -82,7 +83,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 		}
 	}
 
-	if failure := errors.Join(stayed, run.machine.failure, run.list(ctx)); failure != nil {
+	if failure := errors.Join(markErr, stayed, run.machine.failure, run.list(ctx)); failure != nil {
 		return fmt.Errorf("%w%s", failure, updating)
 	}
 
@@ -246,6 +247,41 @@ func (run *returning) list(ctx context.Context) error {
 	_, writeErr := run.Run(ctx, strings.Join(lines, ""), tee, "/"+asideFile)
 
 	return writeErr
+}
+
+func (run *returning) mark(ctx context.Context, layout *Layout) error {
+	machine, set := run.machine, layout.Sets[system]
+	machine.recall(layout, run.Now())
+	apart := maps.Clone(machine.begun.apart)
+	whole := machine.value(path.Join(arrays, set.Array, "md"), degraded) == "0"
+	for _, held := range slices.Concat(set.Members, set.Spares) {
+		each := machine.parted(&set, &held)
+		switch {
+		case !each.used.last.IsZero():
+			apart[held.Disk] = each
+		case whole && broken(machine.value(machine.entry(set.Array, held.Name), role)) == "":
+			delete(apart, held.Disk)
+		default:
+		}
+	}
+	if unread := machine.begun.unread; unread != nil && len(apart) > 0 {
+		return unread
+	} else if unread == nil && maps.Equal(apart, machine.begun.apart) {
+		return nil
+	}
+
+	return run.save(ctx, layout.Apart, lined(apart))
+}
+
+func lined(apart map[string]parting) string {
+	lines := make([]string, 0, len(apart))
+	for _, device := range slices.Sorted(maps.Keys(apart)) {
+		each := apart[device]
+		lines = append(lines, fmt.Sprintln(device, each.used.last.Unix(), each.used.count,
+			each.left.last.Unix(), each.left.count))
+	}
+
+	return strings.Join(lines, "")
 }
 
 func (run *returning) signs(

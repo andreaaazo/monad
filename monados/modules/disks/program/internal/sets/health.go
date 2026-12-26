@@ -78,6 +78,7 @@ var ErrIncomplete = errors.New("the layout names no disk of the system")
 // Layout is what the configuration of the server declares.
 type Layout struct {
 	Mounts map[string]string   `json:"mounts"`
+	Apart  string              `json:"apart"`
 	Notes  string              `json:"notes"`
 	Sets   map[string]declared `json:"sets"`
 	Stick  string              `json:"stick"`
@@ -194,7 +195,7 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 			machine.silent[device] = partly
 		}
 	}
-	machine.begun = machine.recall(layout, now)
+	machine.recall(layout, now)
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.mount(name)

@@ -1843,6 +1843,14 @@ in
     };
   };
 
+  testTellsEveryServerWhereToWriteDisksThatRanApart = {
+    expr = map (built: (layoutOf built).apart) [
+      partnered
+      tiered
+    ];
+    expected = lib.replicate 2 "/var/lib/monad-disks/apart";
+  };
+
   testWritesTheLayoutForItsProgram = {
     expr = layoutOf alone // {
       sets = namesOf (layoutOf alone).sets;
@@ -1874,6 +1882,7 @@ in
       ];
       fastStack = "md";
       mounts.fast = "/persist/fast";
+      apart = "/var/lib/monad-disks/apart";
       notes = "/run/monad-boot-start/notes";
       sets = {
         fast = {

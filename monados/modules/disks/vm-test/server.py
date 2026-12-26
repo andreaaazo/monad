@@ -63,6 +63,10 @@ LATER = (
     "  /dev/disk/by-id/virtio-a was written after the disk in use, if the clock"
     " was right: its files may be newer\n"
 )
+NEWER = (
+    "  /dev/disk/by-id/virtio-a looked newer than the disk in use at an earlier"
+    " start: its files may be newer\n"
+)
 SILENT = (
     " is not in its array, for its disk gave no answer at the last start:"
     f" run sudo systemctl restart {RETURN}"
@@ -1336,6 +1340,24 @@ def opens_the_data_again(machine: QemuMachine, *, held: bool) -> None:
     whole(machine, "fast")
 
 
+def joins_again(machine: QemuMachine) -> None:
+    apart = "/var/lib/monad-disks/apart"
+    half = machine.state_dir / "half"
+    shutil.copyfile(machine.state_dir / FIRST, half)
+    boot(machine)
+    machine.succeed(
+        f"grep '^/dev/disk/by-id/virtio-a ' {apart}",
+        "mdadm /dev/md/system --add-spare /dev/mapper/integrity-system-0",
+    )
+    whole(machine, "system")
+    machine.shutdown()
+    boot(machine)
+    expect(machine, "system", dict.fromkeys(range(2), "in_sync"))
+    machine.succeed(f"test -e {apart} -a ! -s {apart}")
+    machine.shutdown()
+    half.replace(machine.state_dir / FIRST)
+
+
 def halved(
     installer: QemuMachine,
     machine: QemuMachine,
@@ -1371,7 +1393,7 @@ def halved(
             ", before this start; taken as the one written most\n"
             "  set aside: /dev/disk/by-id/virtio-a, last written ",
         )
-        later = ""
+        later = NEWER
         machine.succeed(
             f"systemctl is-active {RETURN}",
             f"journalctl --boot --unit={RETURN}"
@@ -1385,6 +1407,7 @@ def halved(
     if len(left) != 1:
         message = "a start wrote on the half that it left out"
         raise AssertionError(message)
+    joins_again(machine)
 
     (machine.state_dir / PULLED).unlink()
     boot(machine, fast=False)

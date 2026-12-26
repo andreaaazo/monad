@@ -55,7 +55,7 @@ const (
 	wroteOn  = " last written Sun Dec 20 08:02:11 2026\n"
 )
 
-const declared = `{"systemSize": 512,
+const declared = `{"systemSize": 512, "apart": "/var/lib/monad-disks/apart",
 	"mounts": {"fast": "/persist/fast", "large": "/persist/large"}, "sets": {
 		"fast": {"check": {"unit": "monad-disks-md-check@md_fast.service",
 			"result": "/var/lib/monad-disks/md_fast.json"},

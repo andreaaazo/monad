@@ -65,6 +65,12 @@ Internal Bitmap : 8 sectors from superblock
 	shortState = "Array State : A. ("
 )
 
+type marked struct {
+	change func(test *trial)
+	want   []string
+	code   int
+}
+
 type returned struct {
 	change func(test *trial)
 	want   []string
@@ -544,6 +550,127 @@ func TestReturnLeavesOutADiskWithOneSilentPart(t *testing.T) {
 					t.Errorf("a disk with a silent part took %v, want 15 s", took)
 				}
 			})
+		})
+	}
+}
+
+func TestReturnWritesDownHowTheDisksRanApart(t *testing.T) {
+	t.Parallel()
+
+	const later, wrote = "1797672601 30", "/disk/b 1797672600 40 1797672601 30\n"
+	marks(t, map[string]marked{
+		"with one written later": {func(test *trial) { apart(test, later) }, putDown(wrote), 0},
+		"with one that is older": {
+			func(test *trial) { apart(test, "1797667200 30") },
+			putDown("/disk/b 1797672600 40 1797667200 30\n"),
+			0,
+		},
+		"with one that is missing": {missing(""), putDown("/disk/b 1797672600 40 " + unseen), 0},
+		"when the other one does not answer": {func(test *trial) {
+			apart(test, later)
+			test.fails = backs + "system-1"
+		}, putDown(wrote), 70},
+		"when the one in use cannot judge the other": {func(test *trial) {
+			apart(test, later)
+			test.changed[system+"dev-dm-0/bad_blocks"] = "8 8"
+		}, putDown(wrote), 0},
+		"not when the one in use has no date": {func(test *trial) {
+			apart(test, later)
+			delete(test.changed, ranFile)
+		}, nil, 0},
+		"not over what does not read": {func(test *trial) {
+			apart(test, later)
+			test.changed[apartFile] = folder
+		}, nil, 70},
+		"and fails, when it cannot": {func(test *trial) {
+			apart(test, later)
+			test.fails = putDown(wrote)[0]
+		}, putDown(wrote)[:1], 70},
+	})
+}
+
+func TestReturnKeepsHowTheDisksPartedUntilTheyJoin(t *testing.T) {
+	t.Parallel()
+
+	const parted = "/disk/b 1797660000 20 1797667200 30\n"
+	inside := func(name, state string) func(test *trial) {
+		return func(test *trial) {
+			test.gone = nil
+			test.changed[apartFile], test.changed[system+name] = parted, state
+		}
+	}
+	marks(t, map[string]marked{
+		"at the next start": {func(test *trial) {
+			apart(test, "1797667200 30")
+			test.changed[apartFile] = parted
+		}, nil, 0},
+		"when the other ran again": {func(test *trial) {
+			apart(test, "1797679800 50")
+			test.changed[apartFile] = parted
+		}, putDown("/disk/b 1797660000 20 1797679800 50\n"), 0},
+		"while the other is missing": {missing(parted), nil, 0},
+		"while the other is missing, and a spare has its place": {func(test *trial) {
+			missing(parted)(test)
+			test.changed[system+"degraded"] = "0"
+		}, nil, 0},
+		"while md copies it":     {inside("degraded", "1"), nil, 0},
+		"while it is faulty":     {inside("dev-dm-1/state", "faulty"), nil, 0},
+		"no more, once it joins": {inside("degraded", "0"), putDown(""), 0},
+		"no more, once it is a spare": {
+			inside("dev-dm-1/state", "spare"),
+			putDown(""),
+			0,
+		},
+		"no more, when it did not read, once they join": {
+			func(test *trial) { test.gone, test.changed[apartFile] = nil, folder },
+			putDown(""),
+			0,
+		},
+		"no more, once it joins, as a spare leaves": {func(test *trial) {
+			inside("degraded", "0")(test)
+			test.gone = []string{system + "dev-dm-3/", "sys/class/block/dm-3/", "disk/d"}
+			test.changed[ranFile] = wroteA + "integrity-system-3 1797679800 50\n"
+		}, putDown("/disk/d 1797672600 40 1797679800 50\n"), 0},
+	})
+}
+
+func apart(test *trial, ran string) {
+	wasIn(test)
+	test.changed[ranFile] = wroteA + "integrity-system-1 " + ran
+	test.prints[raw+"system-1"+block] = written(ourArray, 1, idle, 1, idle, idle)
+}
+
+func missing(parted string) func(test *trial) {
+	return func(test *trial) {
+		test.gone = []string{system + "dev-dm-1/", "disk/b", "sys/class/block/dm-1/"}
+		test.changed[apartFile], test.changed[ranFile] = parted, wroteA
+		test.changed[system+"degraded"] = "1"
+	}
+}
+
+func putDown(content string) []string {
+	file := "/" + apartFile
+	line := strings.TrimPrefix(content+" | tee "+file+".new", " | ")
+
+	return []string{line, "mv " + file + ".new " + file, "sync --file-system " + file}
+}
+
+func marks(t *testing.T, cases map[string]marked) {
+	t.Helper()
+
+	for name, test := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			returned := away()
+			test.change(returned)
+			code, text, seen := attempt(t, returned)
+			wrote := slices.DeleteFunc(seen, func(line string) bool {
+				return !strings.Contains(line, "/"+apartFile)
+			})
+			if code != test.code || !slices.Equal(wrote, test.want) {
+				t.Errorf("run() = %d, %q, %q, want %d, %q", code, text, wrote, test.code, test.want)
+			}
 		})
 	}
 }

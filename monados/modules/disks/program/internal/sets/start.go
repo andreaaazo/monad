@@ -6,6 +6,7 @@
 package sets
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"maps"
@@ -17,7 +18,9 @@ import (
 )
 
 const (
-	alone   = "it is for this time alone: the next start goes back to the other disks"
+	anew  = "sudo systemctl restart monad-disks-return.service"
+	alone = "it is for this time alone: the next start goes back to the other disks, and may " +
+		"call this one newer"
 	byHand  = "menu"
 	chosen  = "this start runs from the disk chosen in the menu: its files may not be the newest"
 	copyOut = "what is written now stays on this disk: copy what you need to another machine " +
@@ -25,6 +28,7 @@ const (
 	newer      = ": its files may be newer"
 	plug       = "connect each disk that is missing, then "
 	identities = "dev/disk/by-partuuid"
+	looked     = " looked newer than the disk in use at an earlier start"
 	ranFile    = "run/monad-disks-ran"
 	reasonFile = "run/monad-disks-start"
 	shown      = 8
@@ -32,25 +36,50 @@ const (
 		"disk, starts from the others: to look at their files, "
 	timeless = "the clock had lost the time when this server started: the disk in use may not " +
 		"be the one used last"
+	unread = "what was written down of the disks that ran apart does not read, so a newer one " +
+		"may not be named: run "
 	unheard = "whether the clock was right at this start is not known: " + whyNot
+	unkept  = "which disks ran apart could not be written down, so the next start may not say " +
+		"which may hold newer files: run " + anew + "; if this line stays, sudo journalctl " +
+		"--unit=monad-disks-return.service says why"
 	unnoted = "it is not noted on each of its start partitions, so the next start may run from " +
 		"it again: " + whyNot
 	whyNot = "systemctl status 'monad-boot-align-*' says why"
 )
 
 type beginning struct {
+	unread  error
+	apart   map[string]parting
 	floor   time.Time
 	ran     map[string]writes
 	undated map[string]bool
 	why     string
 	judged  bool
 	late    bool
+	lost    bool
 	noted   bool
+}
+
+type parting struct {
+	used, left writes
 }
 
 type writes struct {
 	last  time.Time
 	count uint64
+}
+
+func (held writes) after(used writes) string {
+	switch {
+	case used.last.IsZero():
+		return ""
+	case held.last.After(used.last):
+		return " was written after the disk in use, if the clock was right"
+	case held.count > used.count:
+		return " was written more times than the disk in use"
+	default:
+		return ""
+	}
 }
 
 func (begun *beginning) note(word, said string, _ bool) {
@@ -65,30 +94,56 @@ func (begun *beginning) note(word, said string, _ bool) {
 	}
 }
 
+func (begun *beginning) reads(line string) {
+	var device string
+	var used, left int64
+	var each parting
+	_, scanErr := fmt.Sscan(line, &device, &used, &each.used.count, &left, &each.left.count)
+	if scanErr == nil {
+		each.used.last, each.left.last = time.Unix(used, 0), time.Unix(left, 0)
+		begun.apart[device] = each
+	}
+}
+
+func (machine *server) ahead(set *declared, held *member) string {
+	each := machine.parted(set, held)
+	said := each.left.after(machine.wrote(set))
+	if said == "" && each.left.after(each.used) != "" {
+		return looked
+	}
+
+	return said
+}
+
 func (machine *server) divided(set *declared) bool {
 	return slices.ContainsFunc(slices.Concat(set.Members, set.Spares), func(held member) bool {
-		return machine.aside[held.Name] != ""
+		return machine.aside[held.Name] != "" || machine.ahead(set, &held) != ""
 	}) || slices.ContainsFunc(set.Members, func(held member) bool {
-		return machine.value(machine.entry(set.Array, held.Name), role) == ""
+		return machine.out(set, &held)
 	})
 }
 
-func (machine *server) doubt(layout *Layout, held *member, used writes) []string {
+func (machine *server) doubt(layout *Layout, set *declared, held *member) []string {
 	at := slices.IndexFunc(layout.Disks, func(each disk) bool { return each.Device == held.Disk })
-	left := machine.begun.ran[held.Name]
+	said := machine.ahead(set, held)
+	if machine.out(set, held) && at >= 0 && machine.begun.undated[layout.Disks[at].Start] {
+		said = " last ran with a clock that had lost the time, so no date says which was used last"
+	}
+	if said == "" {
+		return nil
+	}
+
+	return []string{held.Disk + said + newer}
+}
+
+func (machine *server) forgets(layout *Layout) []string {
 	switch {
-	case at >= 0 && machine.begun.undated[layout.Disks[at].Start]:
-		return []string{held.Disk + " last ran with a clock that had lost the time, so no date " +
-			"says which was used last" + newer}
-	case used.last.IsZero(), left.last.IsZero():
+	case !machine.begun.lost:
 		return nil
-	case left.last.After(used.last):
-		return []string{held.Disk + " was written after the disk in use, if the clock was " +
-			"right" + newer}
-	case left.count > used.count:
-		return []string{held.Disk + " was written more times than the disk in use" + newer}
+	case machine.begun.unread != nil:
+		return []string{unread + "sudo rm " + layout.Apart + " && " + anew}
 	default:
-		return nil
+		return []string{unkept}
 	}
 }
 
@@ -147,10 +202,18 @@ func (machine *server) reason(set *declared, now time.Time) string {
 	return last + "; " + why
 }
 
-func (machine *server) recall(layout *Layout, now time.Time) beginning {
-	begun := beginning{
-		ran: make(map[string]writes), undated: make(map[string]bool),
-		why: machine.value("", reasonFile),
+func (machine *server) recall(layout *Layout, now time.Time) {
+	begun := &machine.begun
+	*begun = beginning{
+		apart: make(map[string]parting), ran: make(map[string]writes),
+		undated: make(map[string]bool), why: machine.value("", reasonFile),
+	}
+	content, readErr := fs.ReadFile(machine.files, layout.Apart[1:])
+	if !errors.Is(readErr, fs.ErrNotExist) {
+		begun.unread = readErr
+	}
+	for line := range strings.Lines(string(content)) {
+		begun.reads(line)
 	}
 	for line := range strings.Lines(machine.value("", ranFile)) {
 		var name string
@@ -167,15 +230,40 @@ func (machine *server) recall(layout *Layout, now time.Time) beginning {
 		}
 	}
 	set := layout.Sets[system]
-	begun.late = now.Before(begun.floor) && machine.divided(&set)
+	apart := machine.divided(&set)
+	begun.late, begun.lost = apart && now.Before(begun.floor), apart && machine.loses(&set)
+}
 
-	return begun
+func (machine *server) loses(set *declared) bool {
+	if machine.begun.unread != nil {
+		return true
+	}
+	noted := func(held member) bool {
+		_, found := machine.begun.apart[held.Disk]
+
+		return found
+	}
+
+	return slices.ContainsFunc(set.Members, func(held member) bool {
+		_, seen := machine.begun.ran[held.Name]
+
+		return !seen && machine.out(set, &held) && !noted(held) && !machine.wrote(set).last.IsZero()
+	}) || slices.ContainsFunc(slices.Concat(set.Members, set.Spares), func(held member) bool {
+		return machine.ahead(set, &held) != "" && !noted(held)
+	})
+}
+
+func (machine *server) out(set *declared, held *member) bool {
+	return machine.value(machine.entry(set.Array, held.Name), role) == ""
 }
 
 func (machine *server) restart() string {
 	var waits []string
 	if machine.begun.late {
 		waits = append(waits, "the clock is right")
+	}
+	if machine.begun.lost {
+		waits = append(waits, "the disks that ran apart are written down")
 	}
 	if len(machine.silent) > 0 {
 		waits = append(waits, strings.Join(slices.Sorted(maps.Keys(machine.silent)), joint)+
@@ -187,6 +275,21 @@ func (machine *server) restart() string {
 	}
 
 	return step
+}
+
+func (machine *server) parted(set *declared, held *member) parting {
+	if !machine.out(set, held) {
+		return parting{}
+	}
+	known, noted := machine.begun.apart[held.Disk]
+	if !noted {
+		known.used = machine.wrote(set)
+	}
+	if left, seen := machine.begun.ran[held.Name]; seen {
+		known.left = left
+	}
+
+	return known
 }
 
 func (machine *server) timed(layout *Layout, now time.Time) []string {
@@ -209,20 +312,18 @@ func (machine *server) timed(layout *Layout, now time.Time) []string {
 
 func (machine *server) warn(layout *Layout, now time.Time) []string {
 	set, begun, told := layout.Sets[system], &machine.begun, machine.timed(layout, now)
+	forgot := machine.forgets(layout)
 	switch {
 	case begun.why == byHand && begun.noted:
-		return append([]string{chosen, alone, copyOut}, told...)
+		return slices.Concat([]string{chosen, alone, copyOut}, told, forgot)
 	case begun.why == byHand:
-		return append([]string{chosen, unnoted, copyOut}, told...)
+		return slices.Concat([]string{chosen, unnoted, copyOut}, told, forgot)
 	}
-	used := machine.wrote(&set)
 	for _, held := range slices.Concat(set.Members, set.Spares) {
-		if machine.aside[held.Name] != "" {
-			told = append(told, machine.doubt(layout, &held, used)...)
-		}
+		told = append(told, machine.doubt(layout, &set, &held)...)
 	}
 
-	return told
+	return append(told, forgot...)
 }
 
 func (machine *server) wrote(set *declared) writes {

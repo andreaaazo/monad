@@ -39,7 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## What the status reads
 
 - `monad.boot.startNotes`, `/run/monad-boot-start/notes`: facts, put into words by `monad-disks status`
-  (`../disks/choice.md`):
+  (`../disks/start.md`):
   - `noted`: chosen by hand, and each partition of the half that is not missing holds its number: the next start goes
     back;
   - `clock <seconds>`: a disk is away and the clock was behind this time, the higher of a number in sight and the last

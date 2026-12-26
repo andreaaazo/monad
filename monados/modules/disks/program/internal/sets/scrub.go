@@ -79,14 +79,17 @@ func (host *Host) keep(ctx context.Context, held job, kept *result) error {
 	if encodeErr != nil {
 		return fmt.Errorf("encode the result: %w", encodeErr)
 	}
-	draft := held.Result + ".new"
-	if _, writeErr := host.Run(ctx, string(content), tee, draft); writeErr != nil {
+
+	return host.save(ctx, held.Result, string(content))
+}
+
+func (host *Host) save(ctx context.Context, name, content string) error {
+	draft := name + ".new"
+	if _, writeErr := host.Run(ctx, content, tee, draft); writeErr != nil {
 		return writeErr
 	}
 
-	return host.each(ctx, [][]string{
-		{"mv", draft, held.Result}, {"sync", "--file-system", held.Result},
-	})
+	return host.each(ctx, [][]string{{"mv", draft, name}, {"sync", "--file-system", name}})
 }
 
 func (kept *result) says(kind, unit string, now time.Time) (line, step string) {
