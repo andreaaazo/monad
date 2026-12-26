@@ -102,7 +102,7 @@ let
             lib.nameValuePair esp.content.mountpoint {
               inherit (esp) device;
               fsType = "vfat";
-              options = esp.content.mountOptions ++ [ "x-systemd.device-timeout=10s" ];
+              options = esp.content.mountOptions ++ [ "x-systemd.device-timeout=30s" ];
             }
           ) devices.disk;
         useDefaultFilesystems = false;
