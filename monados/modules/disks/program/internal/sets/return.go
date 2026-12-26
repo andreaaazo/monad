@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -20,14 +21,23 @@ import (
 const (
 	answers   = 15 * time.Second
 	badBlocks = "bad_blocks"
+	dirtied   = "%d bits (chunks), %d dirty"
+	examined  = "--examine"
 	idler     = "spare"
 	placing   = "Device Role"
+	present   = "AR"
+	rescue    = ". It may be the only copy of the last writes, so leave it. First connect each " +
+		"disk that monad-disks status calls missing, and restart; or take this one out, and " +
+		"put a new one in its place. Last, as it erases this one for good: "
 )
 
 var (
+	errHeld      = errors.New("it had a place, so it may hold part of a cut copy")
 	errNoWhole   = errors.New("no disk in use is a whole copy of its array")
+	errShort     = errors.New("it lists an array not whole, so it may hold part of a cut copy")
 	errSilent    = fmt.Errorf("it gave no answer in %v", answers)
 	errStayed    = errors.New("a disk stays out for a failure, which is named above")
+	errUnclear   = errors.New("its bitmap does not say whether it had a place")
 	errUnproven  = errors.New("no disk in use shows that it holds nothing of its own")
 	errUnwritten = errors.New("it has blocks that it could not write, which this one may hold")
 )
@@ -45,8 +55,8 @@ type witness struct {
 }
 
 // ReturnDisks adds again each spare that the start left out of its array, when a disk in use
-// shows that it holds nothing of its own: md copies all of it when it takes a place. Any other
-// disk that is out stays as it is.
+// shows that it holds nothing of its own, and no copy on it was cut: md copies all of it when
+// it takes a place. Any other disk that is out stays as it is.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	run := &returning{
 		Host: host, machine: look(host.Files, host.Namer), heard: make(map[string]*witness),
@@ -68,7 +78,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 }
 
 func (run *returning) back(ctx context.Context, held *part) error {
-	said, readErr := run.superblock(ctx, held.Name)
+	said, readErr := run.examine(ctx, examined, held.Name)
 	if readErr == nil && said[placing] != idler {
 		run.Say(held.Name, ", of ", held.array, ": ", halves.ErrApart)
 
@@ -76,7 +86,7 @@ func (run *returning) back(ctx context.Context, held *part) error {
 	}
 	var doubt error
 	if readErr == nil {
-		doubt, readErr = run.judge(ctx, held)
+		doubt, readErr = run.doubt(ctx, held, said)
 	}
 	stays := held.Name + " stays out of " + held.array + ", as it is: "
 	switch {
@@ -84,24 +94,53 @@ func (run *returning) back(ctx context.Context, held *part) error {
 		return fmt.Errorf("%s%w", stays, readErr)
 	case doubt == nil:
 		return run.add(ctx, run.machine, held)
-	case errors.Is(doubt, errUnproven):
-		run.Say(stays, doubt, ". Only when the server lacks nothing that you wrote, bring it "+
-			"back, which writes over all of it: ", run.command(held))
-	default:
+	case errors.Is(doubt, errNoWhole), errors.Is(doubt, errUnwritten):
 		run.Say(stays, doubt)
+	default:
+		run.Say(stays, doubt, rescue, held.byHand())
 	}
 
 	return nil
 }
 
-func (run *returning) command(held *part) string {
+func (held *part) byHand() string {
 	line := "sudo mdadm /dev/" + held.array + " --add-spare " + mapped + held.Name
 	if held.slower {
-		line += " && echo writemostly | sudo tee /" +
-			path.Join(run.machine.entry(held.array, held.Name), role)
+		line += " && echo writemostly | sudo tee /" + path.Join(arrays, held.array, "md",
+			"dev-$(basename $(realpath "+mapped+held.Name+"))", role)
 	}
 
 	return line
+}
+
+func (run *returning) doubt(
+	ctx context.Context, held *part, said map[string]string,
+) (doubt, failure error) {
+	doubt, failure = run.judge(ctx, held)
+	if doubt != nil || failure != nil {
+		return doubt, failure
+	}
+	places := strings.Fields(said["Array State"] + " .")[0]
+	if strings.Trim(places, present) != "" || strconv.Itoa(len(places)) != said["Raid Devices"] {
+		return errShort, nil
+	}
+	if said["Internal Bitmap"] == "" {
+		return errUnclear, nil
+	}
+	said, failure = run.examine(ctx, "--examine-bitmap", held.Name)
+	if failure != nil {
+		return nil, failure
+	}
+	var bits, dirty int
+	_, scanErr := fmt.Sscanf(said["Bitmap"], dirtied, &bits, &dirty)
+	switch {
+	case scanErr != nil, bits == 0:
+		return errUnclear, nil
+	case dirty != bits:
+		return errHeld, nil
+	default:
+		return nil, nil
+	}
 }
 
 func (run *returning) hear(ctx context.Context, name string) *witness {
@@ -171,8 +210,10 @@ func (run *returning) witnesses(
 	return inside, doubt, failure
 }
 
-func (host *Host) superblock(ctx context.Context, name string) (map[string]string, error) {
-	printed, readErr := host.answer(ctx, mdadm, "--examine", mapped+name)
+func (host *Host) examine(
+	ctx context.Context, option, name string,
+) (map[string]string, error) {
+	printed, readErr := host.answer(ctx, mdadm, option, mapped+name)
 	said := make(map[string]string)
 	for line := range strings.Lines(printed) {
 		key, value, _ := strings.Cut(line, " : ")

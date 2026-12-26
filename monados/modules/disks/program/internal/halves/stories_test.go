@@ -31,6 +31,7 @@ type (
 
 		data         uint64
 		here, intact bool
+		cut, broken  bool
 		log          bitmap
 		name         string
 		next         int
@@ -44,6 +45,7 @@ type (
 	}
 	story struct {
 		ask                     rule
+		chained                 bool
 		back, left              int
 		dice                    *rand.Rand
 		disks, graves, legs     []*disk
@@ -64,7 +66,7 @@ type (
 func (d *disk) String() string { return fmt.Sprintf("%s (number %d)", d.name, d.number) }
 
 func (s *story) add(blank *disk) {
-	blank.seat, blank.next = seat{number: s.places}, copied
+	blank.seat, blank.next, blank.cut = seat{number: s.places}, copied, false
 	for s.taken(blank.number) {
 		blank.number++
 	}
@@ -108,7 +110,7 @@ func (s *story) fill() {
 	for place := range s.places {
 		held := slices.ContainsFunc(s.legs, func(each *disk) bool { return each.place == place+1 })
 		if spares := s.having(idle, idle); len(spares) > 0 && !held {
-			each := spares[0]
+			each := spares[map[bool]int{true: len(spares) - 1}[s.chained]]
 			each.kind, each.offset, each.place = each.next, 0, place+1
 			s.tellf("%v takes a place of %d, copied whole: %t", each, s.places, each.next == copied)
 			s.update()
@@ -150,6 +152,9 @@ func (s *story) having(low, top int) []*disk {
 }
 
 func (s *story) judge() {
+	if s.chained {
+		return
+	}
 	lost, torn := s.confirmed, uint64(0)
 	for _, each := range slices.Concat(s.disks, s.graves) {
 		if each.intact {
@@ -166,6 +171,9 @@ func (s *story) judge() {
 
 func (s *story) live() {
 	acts := []func(){s.write, s.write, s.write, s.finish, s.finish, s.die, s.grow, s.update}
+	if s.chained {
+		acts = append(acts, s.giveUp)
+	}
 	for left := s.dice.IntN(len(acts)); left > 0 && len(s.legs) > 0; left-- {
 		acts[s.dice.IntN(len(acts))]()
 	}
@@ -200,9 +208,10 @@ func (s *story) short() int    { return int(s.places) - len(s.having(whole, whol
 func (s *story) source() *disk { return s.having(whole, whole)[0] }
 
 func (s *story) start() {
+	s.wear()
 	s.dice.Shuffle(len(s.disks), reflect.Swapper(s.disks))
 	for _, each := range s.disks {
-		each.here, each.seat = !s.toss(3), each.super.seat
+		each.here, each.seat = !s.toss(3) && !each.broken, each.super.seat
 		each.next = []int{copied, guided, copied, guided}[each.kind]
 	}
 	first := slices.IndexFunc(s.disks, func(d *disk) bool { return d.here && d.kind == whole })
@@ -210,6 +219,7 @@ func (s *story) start() {
 		return
 	}
 	s.assemble(s.disks[first])
+	s.renew()
 	for _, left := range s.disks {
 		if left.here && len(s.legs) > 0 && !slices.Contains(s.legs, left) {
 			s.offer(left)
@@ -311,7 +321,10 @@ func consult(left *disk, inside []*disk) ([]string, error) {
 }
 
 func play(shape [2]uint16, seed uint64, ask rule, tellf func(string, ...any)) *story {
-	tale := &story{ask: ask, dice: rand.New(rand.NewPCG(seed, seed)), tellf: tellf}
+	return playOn(&story{ask: ask, dice: rand.New(rand.NewPCG(seed, seed)), tellf: tellf}, shape)
+}
+
+func playOn(tale *story, shape [2]uint16) *story {
 	first := super{events: 10, places: shape[1]}
 	copy(first.roles[:first.places], []uint16{1, 2, 3})
 	for number := range shape[0] {

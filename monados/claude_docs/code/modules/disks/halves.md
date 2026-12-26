@@ -49,8 +49,8 @@ To see the other half, start with its disks alone. Its counter grows: from then 
 - `test-disks-arrays`: which legs the start names. nix-unit: the units.
 - `vm-test/halves.nix`: a disk merely old; two halves, six starts, the checksum of the leg
   left out; a leg of another array.
-- `vm-test/spares.nix`, the real script and unit: a number given again, a copy cut or torn, one
-  disk grown to two, a late disk, a mute one.
+- `vm-test/spares.nix`, the real script and unit: a number given again, a copy cut, torn or given
+  up by md, one disk grown to two, a late disk, a mute one.
 - `disks-server`: `--re-add` of an old disk. `disks-joined`: `replace` with `md_fast` closed.
 
 ## Open points
@@ -67,6 +67,8 @@ To see the other half, start with its disks alone. Its counter grows: from then 
   whole.
 - A `replace` cut before a spare that gave its place back is added again leaves it out:
   `--add-spare` by hand, for that one only.
+- A `replace` cut as its copy begins, before md writes the new places (32 s in a slowed VM), leaves the new disk
+  out, and does not run again: `--add-spare` by hand, as the journal says, then `replace`.
 - Wipe a used disk before it is declared: the array of another server makes one leg start alone.
 - A power cut as a disk enters `md_fast` can keep it closed (trial): `sudo mdadm --assemble --run
   --name=fast /dev/md/fast` with the leg that has a place, then restart `monad-disks-return`.
