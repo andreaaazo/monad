@@ -480,6 +480,33 @@ def start_from_each_disk(
         machine.crash()
 
 
+def update_while_md_lacks_a_disk(
+    machine: QemuMachine, server: Server, kept: Path
+) -> None:
+    keep(kept, machine.state_dir)
+    start(machine)
+    mounted(machine, *server.partitions)
+    aligned(machine, *range(len(server.partitions)))
+    out = "/dev/mapper/integrity-system-0"
+    machine.succeed(f"mdadm /dev/md/system --fail {out} --remove {out}")
+    said = machine.succeed(WRITES.format(server.second) + " 2>&1")
+    if "disk 0 is left out: md " not in said or "disk 1 is left" in said:
+        message = f"the update names no disk, or the wrong one: {said}"
+        raise AssertionError(message)
+    entries(machine, server, "1")
+    taken = f'test -n "{slot_of(server, 0, server.second)}"'
+    machine.fail(taken)
+    machine.succeed("systemctl restart monad-disks-return")
+    whole(machine)
+    machine.succeed("systemctl restart monad-boot-align-0")
+    machine.wait_until_fails(
+        "systemctl is-active monad-boot-align-0", timeout=60
+    )
+    machine.succeed(taken)
+    in_line(machine, server, 0)
+    machine.crash()
+
+
 def update_without_a_disk(
     machine: QemuMachine, server: Server, kept: Path
 ) -> None:
@@ -583,6 +610,7 @@ def installed(
 def alone(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:
     kept, _ = installed(installer, machine, server)
     start_from_each_disk(machine, server, kept)
+    update_while_md_lacks_a_disk(machine, server, kept)
 
 
 def servers(

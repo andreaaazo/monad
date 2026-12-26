@@ -31,11 +31,12 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--roots DIR] VERSION
 
 Write VERSION, the store path of a system, as the newest one on the EFI system
 partition of every disk that its boot.json names, one at a time, each by a seal
-of its own. Each takes the same serial. One that is not mounted, or fails, is named
-and left out, and its entry "monadOS <n>" leaves the firmware, so that no start begins from
-an old disk. Each version a partition holds is a root of the store, and so is the
-last one written, "newest-<serial>". ${MONAD_STATE}/kept names each version that
-a disk took since the start: the guard of the start lets it run.
+of its own. Each takes the same serial. One that is not mounted, fails, or whose copy
+of the store has stopped or goes on, is named and left out, and its entry "monadOS <n>"
+leaves the firmware, so that no start begins from an old disk. Each version a partition
+holds is a root of the store, and so is the last one written, "newest-<serial>".
+${MONAD_STATE}/kept names each version that a disk took since the start: the guard
+of the start lets it run.
 
 Options:
   -h, --help         Show this help and exit.
@@ -149,9 +150,8 @@ mounted() {
 
 write() {
   local -r n=${1} serial=${2}
-  mounted "${n}" \
-    && "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --serial "${serial}" --label "monadOS ${n}" \
-      --bootspec "${version}/boot.json"
+  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --serial "${serial}" --label "monadOS ${n}" \
+    --bootspec "${version}/boot.json"
 }
 
 root() {
@@ -198,7 +198,7 @@ compare() {
       return 0
     fi
     if ((serial >= ${record%% *})) || [[ ! -e ${toplevel} ]]; then
-      printf 'foreign %s' "${toplevel}"
+      printf 'foreign %d %s' "${serial}" "${toplevel}"
       return 0
     fi
   done <"${work}/slots"
@@ -220,12 +220,12 @@ holds_store() {
     return 0
   fi
   while read -r member; do
-    below=$(lsblk --noheadings --raw --inverse --output KNAME -- "/dev/${member##*/dev-}")
+    below=$(lsblk --noheadings --raw --inverse --output KNAME -- "/dev/${member##*/dev-}") || continue
+    [[ $'\n'${below}$'\n' == *$'\n'"${disk}"$'\n'* ]] || continue
     state=$(<"${member}/state")
     slot=$(<"${member}/slot")
     degraded=$(<"${member%/*}/degraded")
-    if [[ $'\n'${below}$'\n' == *$'\n'"${disk}"$'\n'* ]] \
-      && [[ ${state} == *in_sync* || "${state} ${slot} ${degraded}" == *"spare none 0" ]]; then
+    if [[ ${state} == *in_sync* || "${state} ${slot} ${degraded}" == *"spare none 0" ]]; then
       printf 'whole'
       return 0
     fi
@@ -234,9 +234,20 @@ holds_store() {
 
 refuse_foreign() {
   local -r n=${1} record=${2}
-  local state
+  local state held look switch="nh os switch --continue-on-activation-failure"
   state=$(compare "${n}" "${record}")
-  [[ ${state} != foreign* ]] || die "${EX_SOFTWARE}" "disk ${n} is left alone: ${MONAD_ESPS[n]} holds ${state#* }, which this system did not write, so that disk has worked without the others. Before any restart, choose. To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone. To give them up, type nh os switch --continue-on-activation-failure."
+  [[ ${state} == foreign* ]] || return 0
+  state=${state#* }
+  printf '%s: disk %d is left alone: %s holds %s, which this system did not write, so that disk has worked without the others.\n' \
+    "${PROGRAM_NAME}" "${n}" "${MONAD_ESPS[n]}" "${state#* }" >&2
+  look="To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone."
+  held=$(holds_store "${n}")
+  if [[ ${held} == whole ]]; then
+    die "${EX_SOFTWARE}" "before any restart, choose. ${look} To give them up, type ${switch}."
+  elif ((${state%% *} >= ${record%% *})); then
+    die "${EX_SOFTWARE}" "before any restart, type ${switch}: it writes a newer version on the other disks, and nothing on that one. ${look}"
+  fi
+  die "${EX_SOFTWARE}" "the other disks hold a newer version, so a restart starts them. Nothing more to do until that disk is back in the mirror, or replaced. ${look}"
 }
 
 refuse_unknown() {
@@ -248,7 +259,7 @@ refuse_unknown() {
   device=$(findmnt --noheadings --output SOURCE --mountpoint "${esp}")
   if ! dd if="${device}" of=/dev/null bs=1M iflag=direct status=none \
     || ! ls -l --recursive -- "${esp}" >"${work}/names"; then
-    die "${EX_SOFTWARE}" "disk ${n} is left alone: ${esp} cannot be read, and nothing was written to it. It may hold a version that this system did not write, and a switch would write over it. Check its cable and its port, then restart. If it still does not read, replace the disk."
+    die "${EX_SOFTWARE}" "disk ${n} is left alone: ${esp} cannot be read, and nothing was written to it. It may hold a version that this system did not write, and a switch may write over it. Check its cable and its port, then restart. If it still does not read, replace the disk."
   fi
   refuse_foreign "${n}" "${record}"
 }
@@ -307,8 +318,16 @@ ln --symbolic --force --no-dereference -- "${version}" "${roots}/newest-${serial
 sync --file-system -- "${roots}"
 written=()
 for n in "${!MONAD_ESPS[@]}"; do
-  if write "${n}" "${serial}"; then
+  state=missing
+  if mounted "${n}"; then
+    holds_store "${n}" >"${work}/held" &
+    wait "$!" && state=$(<"${work}/held")
+  fi
+  if [[ ${state} == whole ]] && write "${n}" "${serial}"; then
     written[n]=true
+  elif [[ -z ${state} ]]; then
+    printf '%s: warning: disk %d is left out: md does not hold the store whole on it, so alone it could not start this version. sudo monad-disks status says how it is. Once md does, monad-boot-align-%d writes this version there, or says why not.\n' \
+      "${PROGRAM_NAME}" "${n}" "${n}" >&2
   else
     printf '%s: warning: disk %d is left out: %s, for %s, is missing or failed. Once it is mounted there again, it takes this version.\n' \
       "${PROGRAM_NAME}" "${n}" "${MONAD_DEVICES[n]}" "${MONAD_ESPS[n]}" >&2
