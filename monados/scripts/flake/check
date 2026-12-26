@@ -36,6 +36,12 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
+readonly WORKERS=3
+readonly WORKER_MEMORY=2600
+readonly LARGEST_HEAP=8G
+
+readonly ERRORS_FILTER='if length == 0 then error("no test was evaluated") else .[] | select(.error) | "\(.attr): \(.error)" end'
+
 on_error() {
   local -r status=${1}
   local -r line=${2}
@@ -52,9 +58,9 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Evaluate every host and the installer ISO, with their assertions. A warning
-of NixOS is an error. Nothing is built, so what only a build can check, such
-as the name of the time zone, is not checked.
+Evaluate every host, the installer ISO and every test in a virtual machine,
+with their assertions. A warning of NixOS is an error. Nothing is built, so
+what only a build can check, such as the name of the time zone, is not checked.
 
 It sees what CI sees: only the files that Git tracks, and an empty store. Run
 git add on a new file first.
@@ -62,7 +68,13 @@ git add on a new file first.
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is nix flake check's own.
+The tests in virtual machines and the benchmarks are evaluated apart, by
+${WORKERS} processes that start again past ${WORKER_MEMORY} MiB, so more of them
+take more time and no more memory. nix flake check itself holds at most
+${LARGEST_HEAP}: past it, it ends with "out of memory".
+
+Exit status is 1 when an output does not evaluate, and 70 when the tests were
+not all evaluated.
 EOF
 }
 
@@ -117,22 +129,40 @@ main() {
     || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
   readonly bootstrap_nix_bin
 
-  local pinned_nix
+  local pinned_nix pinned_jobs pinned_jq
   pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
     --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
     || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
-  readonly pinned_nix
+  pinned_jobs=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#nix-eval-jobs') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix-eval-jobs pinned by: ${module_dir}/flake.lock"
+  pinned_jq=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#jq^bin') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the jq pinned by: ${module_dir}/flake.lock"
+  readonly pinned_nix pinned_jobs pinned_jq
 
   local -r nix_bin=${pinned_nix}/bin/nix
   local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&shallow=1"
 
-  exec "${nix_bin}" "${NIX_FLAGS[@]}" \
+  GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP} "${nix_bin}" "${NIX_FLAGS[@]}" \
     --option abort-on-warn true \
     --store 'dummy://?read-only=false' \
     flake check \
     --no-build \
     --no-update-lock-file \
-    "${flake}"
+    "${flake}" || exit
+
+  local jobs errors
+  jobs=$("${pinned_jobs}/bin/nix-eval-jobs" \
+    --option extra-experimental-features 'nix-command flakes' \
+    --option abort-on-warn true \
+    --option store 'dummy://?read-only=false' \
+    --flake "${flake}" --select "$(<"${module_dir}/tests/evaluated.nix")" --force-recurse --no-instantiate \
+    --workers "${WORKERS}" --max-memory-size "${WORKER_MEMORY}") \
+    || die "${EX_SOFTWARE}" 'nix-eval-jobs stopped before it evaluated every test'
+  errors=$("${pinned_jq}/bin/jq" --raw-output --slurp "${ERRORS_FILTER}" <<<"${jobs}") \
+    || die "${EX_SOFTWARE}" 'the answer of nix-eval-jobs does not read'
+  [[ -z ${errors} ]] || die 1 "tests that do not evaluate:"$'\n'"${errors}"
 }
 
 main "$@"

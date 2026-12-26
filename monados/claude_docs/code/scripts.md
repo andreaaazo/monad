@@ -30,7 +30,7 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 | `bootstrap` | installs the tools of `mise.toml` and of the root one, from their locks |
 | `check`, `fmt`, `fmt:check`, `lint` | the Go checks of the programs |
 | `docs`, `docs:check` | write or check `docs/options.md` (`claude_docs/code/docs.md`) |
-| `flake:check` | `nix flake check --no-build`: every host, the ISO and every package |
+| `flake:check` | evaluates every host, package and test (`claude_docs/code/flake.md`) |
 | `lock`, `lock:check` | bring `mise.lock` and `flake.lock` in line, moving no pin, or check it |
 | `update -- [input…]` | moves every input of `flake.lock`, or those named |
 | `outdated` | lists what has a newer release |

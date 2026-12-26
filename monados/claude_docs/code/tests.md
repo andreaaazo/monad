@@ -14,6 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, and `alice`; the report of a laptop |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
+| `evaluated.nix` | what `nix-eval-jobs` evaluates |
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image or mounts a server's disk by letter |
 | `pieces.nix` | each piece of a test is in the list; its steps: `scripts/test/test_slice.py` |
@@ -25,17 +26,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Level | What it catches | Task | Where |
 | --- | --- | --- | --- |
-| static | what a linter or parser refuses, a generated file out of line | the root `task check` | the PC, CI |
-| evaluation | an error, a failed assertion, a warning | `flake:check`, in `check` | the PC, CI |
+| static | a linter's or parser's refusal, a stale generated file | the root `task check` | the PC, CI |
+| evaluation | an error, a failed assertion, a warning | `flake:check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): all in monadOS, those changed in CI |
+| virtual machine | what only a machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): all in monadOS, those changed in CI |
 
 - Static: `claude_docs/topics/ci/checks.md`.
 
 ## Unit tests
 
 - `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
-  TOML's and those of `../tools/maps/`, builds `BUILDS`, by hand longest first, runs nix-unit
+  TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, runs nix-unit
   on `lib.tests`, four parts at once (ADR 0114), Go tests shuffled.
 - A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).
@@ -44,10 +45,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   not Nix's daemon, dead proxies.
 - Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
-- A refusal: by message. A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless a
-  decision of the owner that breaks in silence (the user decided).
+- A refusal: by message. A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless an
+  owner's decision that breaks in silence (the user decided).
 - Rejected: `lib.runTests`, no message; a saved layout, often red; coverage, unmeasured.
-- The machine comes from `tests/{host,server,cloud,person}.nix` and a report of the test, not
+- The machine comes from `tests/{host,server,cloud,person}.nix` and the test's report, not
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,
   `kvm` (the user decided).
@@ -69,23 +70,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `! a | grep b` passes when `a` fails. A program left behind prints to `>&2`, or the
   step hangs. systemd refuses a sixth start in 10 seconds.
 - A shutdown soon after a first boot loses the `machine-id`: wait for
-  `systemd-machine-id-commit.service`. A switch soon after the last session of a person
+  `systemd-machine-id-commit.service`. A switch soon after a person's last session
   fails: `linger` keeps theirs.
 - After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
 - `test:host` starts the machine of `task run`, gets in, checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall, no port but
     SSH's;
   - on a server: its services, size, what it leaves out, sets whole, start partitions mounted;
-  - with the desktop: login, keyboard, fonts, Hyprland, kitty,
-    PipeWire with a sound card;
+  - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire
+    with a sound card;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
   - after a reboot: the same, `/` and the home empty, the persistent files and
     `machine-id` kept.
-- By the console, or SSH; the disk's passphrase in US layout: QEMU sends key positions.
-- A VM has no Wi-Fi, Bluetooth or real card, and cannot unplug its disks.
+- By console or SSH; the disk's passphrase in US layout: QEMU sends key positions.
+- A VM has no Wi-Fi, Bluetooth or real card, nor unplugs its disks.
 
 ## Open points
 
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
-- Read once, perhaps too early: `expect`, `answers`, `sound-server`.
+- Perhaps read too early: `expect`, `answers`, `sound-server`.
+- `nix-unit` has no limit: 4.1 and 4.6 GB.

@@ -34,7 +34,7 @@
         '';
       };
 
-      tests = self'.packages.test-slice.entries;
+      tests = self'.legacyPackages.test-slice.entries;
 
       pieces =
         test:
@@ -49,7 +49,7 @@
         ) test.pieces;
     in
     {
-      packages = {
+      legacyPackages = {
         test-host = pkgs.linkFarm "test-host" (
           lib.mapAttrs (
             _: host: driver { inherit host; } ../core/vm-test/machines.nix

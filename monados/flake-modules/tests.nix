@@ -13,7 +13,8 @@
     inherit lib;
     inherit (inputs.nixpkgs.lib) nixosSystem;
     module = config.flake.nixosModules.default;
-    packages = config.flake.packages.x86_64-linux;
+    packages =
+      config.flake.packages.x86_64-linux // config.flake.legacyPackages.x86_64-linux;
   };
 
   perSystem = { pkgs, ... }: {
