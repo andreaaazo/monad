@@ -6,7 +6,10 @@
   awake.enable = true;
   boot = {
     enable = true;
-    server.partitions = config.monad.disks.startPartitions;
+    server = {
+      choice = config.monad.disks.startChoice;
+      partitions = config.monad.disks.startPartitions;
+    };
   };
   disks.enable = true;
   headless.enable = true;

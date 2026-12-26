@@ -28,6 +28,7 @@ in
   name = "boot-server";
   passthru.pieces = {
     boot-each-disk = "alone(installer, monados, server)";
+    boot-halves = "halves(installer, monados, server)";
     boot-server = "servers(installer, monados, server)";
   };
 
@@ -76,10 +77,13 @@ in
       monad.boot = {
         enable = true;
         server = {
+          choice = config.monad.disks.startChoice;
           menu = 1;
           partitions = config.monad.disks.startPartitions;
         };
       };
+
+      boot.kernelParams = [ "no-kvmclock" ];
 
       specialisation.second.configuration = {
         boot.initrd.kernelModules = [ "loop" ];

@@ -48,7 +48,11 @@ Options:
                      another partition with their signatures. Nothing is signed. A
                      version this system does not know is named, and left alone; so
                      is a partition that cannot be read, when it shows fewer than two
-                     versions.
+                     versions. monados/turn on it, a number, says whose turn a start is:
+                     GRUB starts the highest. Disks chosen by hand in its menu get one
+                     below zero, those that start with another one away the time, and
+                     never less than before. ${MONAD_GREETING} tells who enters
+                     that the disks were chosen, or that the clock had lost the time.
 
 Exit status: 0 when at least one partition holds VERSION, or PARTITION is in line,
 64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
@@ -232,6 +236,108 @@ holds_store() {
   done <"${work}/members"
 }
 
+turn_of() {
+  local held=''
+  if [[ -f ${MONAD_ESPS[${1}]}/monados/turn ]]; then
+    held=$(grub-editenv "${MONAD_ESPS[${1}]}/monados/turn" list) || held=
+  fi
+  held=${held#turn=}
+  [[ ${held} =~ ^-?[0-9]{1,10}$ ]] || held=0
+  printf '%d\n' "${held}"
+}
+
+tell() {
+  printf '%s\n' "$@" >"${MONAD_GREETING}"
+}
+
+greet() {
+  tell "This start runs from the disk that was chosen in the menu: its files may not be the newest." "${1}" \
+    "What is written now stays on this disk: copy what you need to another machine before you restart."
+}
+
+greet_noted() {
+  local n state turn
+  for n in "${!MONAD_ESPS[@]}"; do
+    mounted "${n}" || return 0
+    state=$(holds_store "${n}")
+    turn=$(turn_of "${n}")
+    [[ ${state} != whole || ${turn} == -* ]] || return 0
+  done
+  greet "It is for this time alone: the next start goes back to the other disks."
+}
+
+highest_turn() {
+  local n state turn highest=''
+  for n in "${!MONAD_ESPS[@]}"; do
+    mounted "${n}" || continue
+    state=$(holds_store "${n}")
+    [[ ${state} == "${1}" ]] || continue
+    turn=$(turn_of "${n}")
+    if [[ -z ${highest} ]] || ((turn > highest)); then
+      highest=${turn}
+    fi
+  done
+  printf '%d\n' "${highest:-0}"
+}
+
+away() {
+  local n state=whole
+  for n in "${!MONAD_ESPS[@]}"; do
+    if mounted "${n}"; then
+      state=$(holds_store "${n}")
+    else
+      state=
+    fi
+    [[ ${state} == whole ]] || break
+  done
+  [[ ${state} == whole ]] || printf 'away'
+}
+
+number_start() {
+  local out others last turn
+  others=$(highest_turn '')
+  turn=$(highest_turn whole)
+  turn=${turn#-}
+  if [[ ${choice} == menu ]]; then
+    turn=-$((${others#-} + 1))
+  else
+    out=$(away)
+    if [[ -n ${out} ]]; then
+      last=$(stat --format=%Y -- "${roots}/newest-${1%% *}")
+      if ((turn < others)); then turn=${others}; fi
+      if ((started < last || started < turn)); then
+        tell "The clock had lost the time when this server started: it may run from the disk whose files are not the newest." \
+          "To look at the other one, restart with it connected, and choose the last line of the menu: Files missing or old? Start from one disk."
+      fi
+      turn=$((turn + 1))
+      if ((turn < started)); then turn=${started}; fi
+    fi
+  fi
+  printf '%d\n' "${turn}" >"${MONAD_TURN}"
+}
+
+take_turn() {
+  local -r file=${MONAD_ESPS[${1}]}/monados/turn
+  local held out turn
+  [[ -s ${MONAD_TURN} ]] || number_start "${2}"
+  turn=$(<"${MONAD_TURN}")
+  held=$(turn_of "${1}")
+  if [[ ${held} != "${turn}" ]]; then
+    rm --force -- "${file}.new"
+    grub-editenv "${file}.new" create
+    grub-editenv "${file}.new" set "turn=${turn}"
+    sync -- "${file}.new"
+    mv --force -- "${file}.new" "${file}"
+    sync --file-system -- "${MONAD_ESPS[${1}]}"
+  fi
+  if [[ ${choice} == menu ]]; then
+    greet_noted
+  else
+    out=$(away)
+    [[ -n ${out} ]] || rm --force -- "${MONAD_GREETING}"
+  fi
+}
+
 refuse_foreign() {
   local -r n=${1} record=${2}
   local state held look switch="nh os switch --continue-on-activation-failure"
@@ -240,14 +346,12 @@ refuse_foreign() {
   state=${state#* }
   printf '%s: disk %d is left alone: %s holds %s, which this system did not write, so that disk has worked without the others.\n' \
     "${PROGRAM_NAME}" "${n}" "${MONAD_ESPS[n]}" "${state#* }" >&2
-  look="To look for its data, turn the server off and start it with that disk alone: if it does not start, they are already gone."
+  look="To look for its data, restart and choose the last line of the menu, Files missing or old? Start from one disk: if it does not start, they are already gone."
   held=$(holds_store "${n}")
   if [[ ${held} == whole ]]; then
     die "${EX_SOFTWARE}" "before any restart, choose. ${look} To give them up, type ${switch}."
-  elif ((${state%% *} >= ${record%% *})); then
-    die "${EX_SOFTWARE}" "before any restart, type ${switch}: it writes a newer version on the other disks, and nothing on that one. ${look}"
   fi
-  die "${EX_SOFTWARE}" "the other disks hold a newer version, so a restart starts them. Nothing more to do until that disk is back in the mirror, or replaced. ${look}"
+  die "${EX_SOFTWARE}" "a restart starts the other disks, if their monad-boot-align services ended well. Nothing more to do until that disk is back in the mirror, or replaced. ${look}"
 }
 
 refuse_unknown() {
@@ -275,16 +379,20 @@ align() {
   done
   [[ -n ${target} ]] || die "${EX_USAGE}" "${partition} is no partition of this server"
   mounted "${target}" || die "${EX_SOFTWARE}" "${partition} is not mounted"
+  if [[ ${choice} == menu && ! -e ${MONAD_GREETING} ]]; then
+    greet "It is not noted on each of its start partitions, so the next start may run from it again: systemctl status 'monad-boot-align-*' says why."
+  fi
   record=$(last_written)
   [[ -n ${record} ]] || die "${EX_SOFTWARE}" "${roots} does not say which version was written last: switch to one"
-  [[ -n ${waiting} ]] || refuse_unknown "${target}" "${record}"
+  [[ -n ${waiting} || ${choice} == menu ]] || refuse_unknown "${target}" "${record}"
   state=$(holds_store "${target}")
   if [[ ${state} != whole ]]; then
     [[ -n ${waiting} ]] || printf '%s: disk %d waits until md holds the store whole on it: /proc/mdstat says how far it is\n' "${PROGRAM_NAME}" "${target}"
     waiting=true
     return 0
   fi
-  [[ -z ${waiting} ]] || refuse_unknown "${target}" "${record}"
+  take_turn "${target}" "${record}"
+  [[ -z ${waiting} && ${choice} != menu ]] || refuse_unknown "${target}" "${record}"
   for n in "${!MONAD_ESPS[@]}"; do
     [[ ${n} == "${target}" ]] || sources+=("${n}")
   done
@@ -305,6 +413,12 @@ mkdir --parents -- "${roots}"
 exec {lock}<"${roots}"
 take_lock
 waiting=
+choice=
+started=0
+if [[ -f ${MONAD_CHOICE} ]]; then
+  choice=$(<"${MONAD_CHOICE}")
+  started=$(stat --format=%Y -- "${MONAD_CHOICE}")
+fi
 while [[ -n ${partition} ]]; do
   align
   flock --unlock "${lock}"

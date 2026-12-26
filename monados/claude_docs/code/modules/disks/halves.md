@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The halves of the disks of a server
 
-How a server starts when its disks did not all run together (ADRs 0108, 0124). A *half* is a
+How a server starts when its disks did not all run together (ADRs 0108, 0124, 0144). A *half* is a
 set of disks that ran, and wrote, while the others were out; a *leg*, the part of an array on
 one disk.
 
@@ -42,13 +42,13 @@ increment: with two disks, nothing is written over.
 Merely old, it comes back alone, copied whole, and with two disks the fast data open in the same start. A
 half stays out and is not written: `return.md`.
 
-To see the other half, start with its disks alone. Its counter grows: from then on it may win.
+To see the other half, choose its disk in the menu.
 
 ## Tests
 
 - `test-disks-arrays`: which legs the start names, for each word of GRUB, and for a program that
   breaks, hangs or lies. `halves/choose_test.go`: 140000 random stories against what was written.
-  nix-unit: the units.
+  nix-unit: the units. `boot-halves`: the menu, on real disks.
 - `vm-test/halves.nix`: a disk merely old, back in both arrays; the data opened by the step that
   `systemd-cryptsetup@fast` names, LUKS closed or held open; two halves, six starts, the checksum
   of the leg left out; a leg of another array.
@@ -60,7 +60,8 @@ To see the other half, start with its disks alone. Its counter grows: from then 
 
 - **No server goes into use before the status names the half that runs, why, and when each ran
   last** (the manager session, delegated by the user).
-- The highest counter wins, which has no order between halves: `choice.md`.
+- Two halves with one version and no turn: the highest counter wins, which has no order between
+  halves.
 - A `replace` cut before a spare that gave its place back is added again leaves it out:
   `--add-spare` by hand, for that one only.
 - A `replace` cut as its copy begins, before md writes the new places (32 s in a slowed VM), leaves the new disk

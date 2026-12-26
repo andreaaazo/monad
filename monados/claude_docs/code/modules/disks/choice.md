@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Which half of the disks a server starts
 
-`arrays.nix`, once each disk answered (`mute.md`), and `program/cmd/monad-arrays`. *Half*
+`arrays.nix`, once each disk answered (`mute.md`), and `program/cmd/monad-arrays` (ADR 0144). *Half*
 and *leg*: `halves.md`.
 
 - `program/cmd/monad-arrays` reads a copy of each superblock, opens no device, and names the
@@ -21,7 +21,7 @@ and *leg*: `halves.md`.
   the leg that wrote last of those asked, or an old one (its array is whole, and a newer leg is
   out), the next rule holds; after the third, mdadm chooses as before.
 - `/run/monad-disks-start` says which held: `menu`, only when the server would have started
-  from others, `version`, `latest` or `mdadm`.
+  from others, `version`, `latest` or `mdadm`. `monad.boot.server.choice` reads it: `claude_docs/code/modules/boot/turn.md`.
 - `md_fast` is left to mdadm: with one half it stays closed.
 
 ## Why
@@ -39,10 +39,9 @@ and *leg*: `halves.md`.
 
 - `test-disks-arrays`: each rule, a disk that is not here, and the program broken, hung, silent or lying.
 - `internal/halves/choose_test.go`, `stories_test.go`: random starts, pulls and spares, against what was written.
-- `disks-halves`: `latest`, six starts.
+- `disks-halves`: `latest`, six starts. `boot-halves`: `version` and `menu`.
 
 ## Open points
 
 - A leg whose superblock does not copy makes mdadm choose, as before.
-- GRUB sends neither word yet, so the third rule decides: the highest counter wins, which has no order between halves.
-  The half may lack the version GRUB loaded, and then the start stops (inferred).
+- Two halves with one version and no turn: the highest counter wins, and counters have no order between halves.

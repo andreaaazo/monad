@@ -56,5 +56,5 @@ The lines of `monad-disks status` under a set that is not whole: `program/intern
   closed. No server is in use before.
 - A `replace` cut before the new leg enters: until the next start, the status calls the new disk set aside.
 - Neither which half runs, nor why, nor when each ran last is said yet: `/run/monad-disks-start` holds the why
-  (`choice.md`). The way to the other one is said by nobody.
+  (`choice.md`). The way to the other one, the menu, is said by nobody.
 - A btrfs whose disk is there but does not open has no step.

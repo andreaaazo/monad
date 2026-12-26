@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `guard.nix`, `program/` | `claude_docs/code/modules/boot/guard.md` |
 | `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
-| `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg` |
+| `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
 | `splash.nix` | Plymouth |
 | `tests.nix` | nix-unit: the assertions and what GRUB needs |
 | `seal-test.nix` | every cut of the seal, and `entry` |

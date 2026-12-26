@@ -86,15 +86,21 @@ in
               device = "/dev/disk/by-id/${baseNameOf partition}-part1";
               fsType = "vfat";
             });
-            monad.boot.server.partitions = disks;
-          })).config.systemd
+            monad.boot.server = {
+              choice = "/run/choice";
+              partitions = disks;
+            };
+          })).config
           )
-          services
+          systemd
+          users
           ;
+        inherit (systemd) services;
         unit = services.monad-boot-align-1;
       in
       {
         units = lib.filter (lib.hasPrefix "monad-boot-align-") (lib.attrNames services);
+        greeting = users.motdFile;
         inherit (unit)
           after
           requires
@@ -110,6 +116,7 @@ in
         "monad-boot-align-0"
         "monad-boot-align-1"
       ];
+      greeting = "/run/monad-boot-start/greeting";
       after = [
         "boot-esp\\x2d0.mount"
         "boot-esp\\x2d1.mount"
@@ -149,6 +156,8 @@ in
         RestrictNamespaces = true;
         RestrictRealtime = true;
         RestrictSUIDSGID = true;
+        RuntimeDirectory = "monad-boot-start";
+        RuntimeDirectoryPreserve = true;
         SystemCallArchitectures = "native";
         SystemCallFilter = [ "@system-service" ];
         Type = "exec";

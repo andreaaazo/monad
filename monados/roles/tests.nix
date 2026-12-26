@@ -161,7 +161,7 @@ in
 
   testMakesAWholeServerOfItsSettings = {
     expr = {
-      inherit (server.monad.boot.server) menu partitions;
+      inherit (server.monad.boot.server) choice menu partitions;
       inherit (server.monad.network) clients;
       inherit (server.monad.nix) origin;
       inherit (server.monad.ssh) keys;
@@ -173,6 +173,7 @@ in
     };
     expected = {
       inherit (settings) disks;
+      choice = "/run/monad-disks-start";
       clients = "wired";
       enabled = [
         "awake"

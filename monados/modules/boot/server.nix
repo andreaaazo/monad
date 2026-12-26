@@ -66,7 +66,7 @@ in
             if [[ -d /sysroot/nix/store && ! -d /sysroot$version ]]; then
               echo "monad-boot: monadOS of this number is not on the disks it opened: $version"
             fi
-            echo "monad-boot: restart the server with Ctrl+Alt+Del or its power button, and choose in the menu a monadOS with another number. Until then it stays off the network."
+            echo "monad-boot: restart the server with Ctrl+Alt+Del or its power button, and choose in the menu a monadOS with another number, or start from another disk. Until then it stays off the network."
           '';
         };
       };

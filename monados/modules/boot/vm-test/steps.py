@@ -417,15 +417,19 @@ def slot_of(server: Server, disk: int, version: str) -> str:
     )
 
 
-def damage(machine: QemuMachine, server: Server, disk: int) -> None:
-    machine.succeed(f"echo X >>{slot_of(server, disk, server.second)}/initrd")
+def damage(
+    machine: QemuMachine, server: Server, disk: int, version: str
+) -> None:
+    machine.succeed(f"echo X >>{slot_of(server, disk, version)}/initrd")
 
 
-def aligned(machine: QemuMachine, *disks: int) -> None:
+def aligned(
+    machine: QemuMachine, *disks: int, end: str = "Deactivated successfully"
+) -> None:
     for n in disks:
         machine.wait_until_succeeds(
             f"journalctl --boot --quiet --unit monad-boot-align-{n} --grep"
-            " 'Deactivated successfully'",
+            f" '{end}'",
             timeout=60,
         )
 
@@ -561,7 +565,7 @@ def blank_disk_back(
     )
     in_line(machine, server, 1)
     machine.succeed(f"rm --recursive {old}/EFI")
-    damage(machine, server, 0)
+    damage(machine, server, 0, server.second)
     machine.shutdown()
     (machine.state_dir / DISKS[0]).rename(aside := machine.state_dir / "aside")
     shutil.copyfile(machine.state_dir / DISKS[1], machine.state_dir / "new")
@@ -581,7 +585,7 @@ def blank_disk_back(
         f" {slot_of(server, 1, server.second)}/initrd",
     )
     for disk in range(len(server.partitions)):
-        damage(machine, server, disk)
+        damage(machine, server, disk, server.second)
     machine.shutdown()
     start(machine)
     expect(machine, server, ("first", True), "each newest copy damaged")
@@ -605,6 +609,127 @@ def installed(
     kept = machine.state_dir / "kept"
     keep(machine.state_dir, kept)
     return kept, recovery
+
+
+def run_apart(
+    machine: QemuMachine, server: Server, disk: int, kept: Path, apart: Path
+) -> None:
+    keep(kept, machine.state_dir)
+    (machine.state_dir / DISKS[1 - disk]).unlink()
+    start(machine)
+    mounted(machine, server.partitions[disk])
+    aligned(machine, disk)
+    machine.succeed(f"echo {disk} >/persist/disk", "sync")
+    if disk:
+        machine.succeed(WRITES.format(server.second), "sync")
+    machine.shutdown()
+    apart.mkdir(exist_ok=True)
+    shutil.copyfile(machine.state_dir / DISKS[disk], apart / DISKS[disk])
+
+
+def runs_from(
+    machine: QemuMachine,
+    server: Server,
+    disk: int,
+    why: str,
+    end: str = "Deactivated successfully",
+) -> tuple[int, int]:
+    mounted(machine, *server.partitions)
+    aligned(machine, disk, end=end)
+    ran, reason, turn, started = machine.succeed(
+        "cat /persist/disk /run/monad-disks-start",
+        f"{server.editenv} {server.partitions[disk]}/monados/turn list",
+        "stat --format=%Y /run/monad-disks-start",
+    ).split()
+    if [ran, reason] != [str(disk), why]:
+        message = f"disk {ran} runs, by {reason}: not {disk}, by {why}"
+        raise AssertionError(message)
+    return int(turn.removeprefix("turn=")), int(started)
+
+
+def reads_at_the_door(machine: QemuMachine, words: str) -> None:
+    told = machine.succeed(
+        "while sleep 1 && echo exit; do :; done"
+        " | script --quiet --command 'login -f root' /dev/null || true"
+    )
+    if words not in told:
+        message = f"who enters does not read {words}: {told}"
+        raise AssertionError(message)
+
+
+def start_from_the_menu(machine: QemuMachine) -> None:
+    machine.start()
+    machine.wait_for_console_text("GNU GRUB", timeout=60)
+    machine.send_key("end")
+    machine.send_key("ret")
+    machine.wait_for_console_text("GNU GRUB", timeout=60)
+    machine.send_key("home")
+    machine.send_key("ret")
+    machine.wait_for_unit("multi-user.target")
+
+
+def choose_the_other_disk(machine: QemuMachine, server: Server) -> None:
+    machine.start(allow_reboot=True)
+    machine.wait_for_unit("multi-user.target")
+    turn, started = runs_from(machine, server, 1, "version")
+    if turn != started:
+        message = f"the number of a start is {turn}, not its time, {started}"
+        raise AssertionError(message)
+    machine.succeed(
+        "hwclock --set --utc --noadjfile --date='2000-01-01 00:00:00'", "sync"
+    )
+    machine.reboot()
+    machine.wait_for_unit("multi-user.target")
+    lost, _ = runs_from(machine, server, 1, "version")
+    if lost != turn + 1:
+        message = f"with a clock at zero the number is {lost}, after {turn}"
+        raise AssertionError(message)
+    reads_at_the_door(machine, "The clock had lost the time")
+    damage(machine, server, 0, server.first)
+    machine.shutdown()
+    start_from_the_menu(machine)
+    expect(machine, server, ("first", True), "a disk chosen in the menu")
+    turn, _ = runs_from(machine, server, 0, "menu", "disk 0 lacks a whole copy")
+    if turn != -(lost + 1):
+        message = f"the number of the disk chosen is {turn}, beside {lost}"
+        raise AssertionError(message)
+    reads_at_the_door(machine, "for this time alone")
+    machine.succeed(WRITES.format(server.second), "sync")
+    machine.crash()
+    start(machine)
+    runs_from(machine, server, 1, "version")
+    machine.fail("test -e /run/monad-boot-start/greeting")
+    machine.shutdown()
+
+
+def go_on_after_the_other_died(machine: QemuMachine, server: Server) -> None:
+    dead = machine.state_dir / DISKS[1]
+    away = dead.rename(machine.state_dir / "away")
+    start(machine)
+    mounted(machine, server.partitions[0])
+    aligned(machine, 0)
+    machine.shutdown()
+    away.rename(dead)
+    start(machine)
+    runs_from(machine, server, 0, "version")
+    for version in (server.first, server.second):
+        damage(machine, server, 0, version)
+    machine.shutdown()
+    start(machine)
+    runs_from(machine, server, 0, "version")
+    machine.shutdown()
+
+
+def halves(
+    installer: QemuMachine, machine: QemuMachine, server: Server
+) -> None:
+    kept, _ = installed(installer, machine, server)
+    apart = machine.state_dir / "apart"
+    for disk in range(len(DISKS)):
+        run_apart(machine, server, disk, kept, apart)
+    keep(apart, machine.state_dir)
+    choose_the_other_disk(machine, server)
+    go_on_after_the_other_died(machine, server)
 
 
 def alone(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:
@@ -700,7 +825,7 @@ def stop_and_choose(machine: QemuMachine, server: Server) -> None:
     missing = stopped(machine, "initrd-find-nixos-closure.service")
     machine.reboot()
     machine.wait_for_console_text("GNU GRUB", timeout=60)
-    for key in ("down", "down", "ret"):
+    for key in ("down", "ret"):
         machine.send_key(key)
     machine.wait_for_unit("multi-user.target")
     expect(machine, server, ("first", True), "another number, chosen")

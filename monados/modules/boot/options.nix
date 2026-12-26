@@ -41,6 +41,11 @@ in
               "/boot/esp-1"
             ];
           };
+          choice = lib.mkOption {
+            type = types.nullOr types.path;
+            default = null;
+            description = "File that holds `menu` when a person chose in the menu the disks this start runs from, as `monad.disks.startChoice` does: then the next start goes back to the others. Null, no start is taken as chosen.";
+          };
           menu = lib.mkOption {
             type = types.ints.unsigned;
             description = "How many seconds the menu waits before the newest version starts. The version that started writes the next one: a change is seen from the version after.";
@@ -52,7 +57,7 @@ in
           };
         };
       };
-      description = "The start of a server, from any of its disks. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing, fails, or whose copy of the system has stopped or goes on is named, left out, and loses its firmware entry. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as `monad-disks` mounts it, once its copy of the system is whole; so does what is damaged at the next start. A version this system never wrote, and a start partition that cannot be read, are named by the failed unit `monad-boot-align-<n>`, and left alone until a switch writes over them, once the copy of the system on that disk is whole. GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit. Once they are open, a panic stops it, and so does a start that fails, with what to do on the screen, off the network. After it no failure waits at a console: what failed is left out. Not set, the machine starts from one partition, with the menu of NixOS.";
+      description = "The start of a server, from any of its disks. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing, fails, or whose copy of the system has stopped or goes on is named, left out, and loses its firmware entry. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as `monad-disks` mounts it, once its copy of the system is whole; so does what is damaged at the next start. A version this system never wrote, and a start partition that cannot be read, are named by the failed unit `monad-boot-align-<n>`, and left alone until a switch writes over them, once the copy of the system on that disk is whole. GRUB lists each version once, starts the newest of the disks that started last, and goes on to the next copy when one does not load. With more than one disk, its last entry starts from the files of one, for that start alone: the next one goes back to the others, and who enters reads it. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit. Once they are open, a panic stops it, and so does a start that fails, with what to do on the screen, off the network. After it no failure waits at a console: what failed is left out. Not set, the machine starts from one partition, with the menu of NixOS.";
     };
     versions = lib.mkOption {
       type = types.nullOr types.ints.positive;

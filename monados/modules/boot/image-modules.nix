@@ -29,6 +29,7 @@
   "part_msdos"
   "pgp"
   "png"
+  "probe"
   "reboot"
   "regexp"
   "search"

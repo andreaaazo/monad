@@ -13,7 +13,11 @@
 let
   cfg = config.monad.boot;
 
-  inherit (cfg.server) partitions;
+  inherit (cfg.server) choice partitions;
+
+  told = "monad-boot-start";
+
+  greeting = "/run/${told}/greeting";
 
   disks = map (partition: {
     inherit partition;
@@ -21,10 +25,17 @@ let
   }) partitions;
 
   mirror = import ./mirror.nix {
-    inherit lib partitions pkgs;
+    inherit
+      choice
+      greeting
+      lib
+      partitions
+      pkgs
+      ;
     inherit (cfg) keys;
     inherit (config.boot.loader) timeout;
     devices = map (disk: disk.device) disks;
+    turn = "/run/${told}/turn";
   };
 
   confirm = pkgs.writeShellApplication {
@@ -82,6 +93,8 @@ let
         RestrictNamespaces = true;
         RestrictRealtime = true;
         RestrictSUIDSGID = true;
+        RuntimeDirectory = told;
+        RuntimeDirectoryPreserve = true;
         SystemCallArchitectures = "native";
         SystemCallFilter = [ "@system-service" ];
       };
@@ -98,6 +111,8 @@ in
     };
 
     environment.systemPackages = [ confirm ];
+
+    users.motdFile = lib.mkIf (choice != null) greeting;
 
     systemd.services = lib.listToAttrs (lib.imap0 align partitions);
   };

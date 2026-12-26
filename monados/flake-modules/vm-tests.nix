@@ -60,7 +60,7 @@
 
         test-slice = pkgs.linkFarm "test-slice" {
           boot = slice ../modules/boot/vm-test/machines.nix;
-          inherit (pieces tests.boot-server) boot-each-disk;
+          inherit (pieces tests.boot-server) boot-each-disk boot-halves;
           boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;

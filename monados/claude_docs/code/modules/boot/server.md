@@ -17,7 +17,7 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095
 | `menu.nix` | no menu of NixOS, `monad-boot-align-<n>` for each disk |
 | `mirror.nix`, `mirror.sh` | what the hook runs; with `--align`, the unit |
 | `grub/server.cfg` | the menu |
-| `vm-test/{server,parts}.nix` | `test:slice`: `boot-each-disk`, `boot-server`, `boot-parts` |
+| `vm-test/{server,parts}.nix` | `test:slice`: `boot-each-disk`, `boot-halves`, `boot-server`, `boot-parts` |
 
 ## How it works
 
@@ -59,9 +59,7 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095
 ## The menu
 
 - `server.cfg` reads the signed `(*,gpt1)/monados/?/parameters`: the first partition alone.
-  It lists the slots by serial, newest first.
-- An entry tries its copy, then the others by serial, then `exit`: without it GRUB starts
-  the kernel it loaded, with no initrd (trial).
+  What it lists, and from which disks: `turn.md`.
 - A slot with damaged parameters is not listed; damaged, a kernel or initrd does not load
   (trial).
 
@@ -78,9 +76,7 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095
 
 ## Open points
 
-- Two disks that ran apart: no serial says which version is newer
-  (`claude_docs/code/modules/disks/halves.md`).
-- `monad-disks status` says neither that both wrote (trial), nor which version a disk starts.
+- `monad-disks status` does not say which version a disk starts.
 - After the unlock no fault restarts the server until increment 4.
 - Each panic writes up to 10 KiB in the firmware, until 5 are left (`efi-pstore.c`).
 - A damaged `boot.cfg` falls to its slot `a`, maybe the older (accepted, ADR 0048).

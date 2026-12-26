@@ -170,7 +170,7 @@ printf 'keydir: %s\nguid: %s\nfiles_db: %s\nbundles_db: %s\n' \
 
 sign_gpg() {
   local -r file=${1}
-  gpg --homedir "${gnupg}" --batch --yes --detach-sign --digest-algo SHA512 \
+  gpg --homedir "${gnupg}" --batch --yes --ignore-time-conflict --detach-sign --digest-algo SHA512 \
     --output "${file}.sig.new" -- "${file}" \
     || die "${EX_SOFTWARE}" "GnuPG could not sign ${file}"
   sync -- "${file}.sig.new"
@@ -179,7 +179,7 @@ sign_gpg() {
 
 signed_gpg() {
   [[ -f ${1}.sig ]] \
-    && gpg --homedir "${gnupg}" --batch --verify -- "${1}.sig" "${1}" >/dev/null 2>&1
+    && gpg --homedir "${gnupg}" --batch --ignore-time-conflict --verify -- "${1}.sig" "${1}" >/dev/null 2>&1
 }
 
 signed_pe() {
