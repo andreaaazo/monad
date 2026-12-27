@@ -34,6 +34,7 @@ MUTE = {"bps_rd": 1, "bps_rd_max": 24 << 20}
 METADATA = "Metadata/RAID1"
 LOG = ("/persist/r2", f"{FAST}/r2")
 LOOK = "look /dev/disk/by-id/virtio-a"
+WRITE = LOOK.replace(" ", " --write ", 1)
 LOGS = (*LOG, f"{LARGE}/r2")
 MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
 SPARE = "write_mostly,spare"
@@ -1539,18 +1540,15 @@ def reads_slowly(machine: QemuMachine) -> None:
     machine.succeed(f"systemctl stop {scrub}", f"echo 0 | tee {limits}")
 
 
-def loses_a_closed_block(machine: QemuMachine) -> int:
+def loses_a_closed_block(machine: QemuMachine) -> None:
     whole(machine, "fast")
     held = partition("b", 3)
     before = hashes(machine, held, SYSTEM)
     machine.succeed(filling(f"{FAST}/kept", ROOM // 16), "sync")
-    at = written_at(before, hashes(machine, held, SYSTEM), FULL)
-    machine.succeed(
-        f"dd if={held} of=/persist/good bs=64K skip={at * 16 + 8} count=1"
-        f" iflag=direct conv=fsync {QUIET}"
+    machine.succeed(f"sha256sum < {FAST}/kept > /persist/kept.sum", "sync")
+    corrupt(
+        machine, held, written_at(before, hashes(machine, held, SYSTEM), FULL)
     )
-    corrupt(machine, held, at)
-    return at
 
 
 def stays_closed(machine: QemuMachine) -> str:
@@ -1605,8 +1603,33 @@ def looks_at_both_disks(machine: QemuMachine) -> None:
     keeps_looking(machine)
 
 
+def writes(typed: str) -> str:
+    return (
+        f"({typed}) | script --quiet --return --flush"
+        f" --command 'monad-disks {WRITE}' /run/asks"
+    )
+
+
+def puts_a_file_back(machine: QemuMachine) -> None:
+    question = "test $(grep --count 'Write keep' /run/asks) = 2"
+    back = "echo 'cp --archive old/fast/@fast/kept copy/; exit'"
+    machine.succeed(writes(f"{back}; sleep infinity") + " > /dev/null 2>&1 &")
+    machine.wait_until_succeeds(question, timeout=WAIT)
+    machine.crash()
+
+    boot(machine, fast=False)
+    machine.wait_until_succeeds(f"systemctl is-failed {RETURN}", timeout=WAIT)
+    unhealthy(machine, "look --write made on")
+    machine.fail(f"systemctl start {READ}")
+    expect(machine, "fast", {1: "in_sync"})
+    machine.succeed(
+        writes(f"echo exit; until {question}; do sleep 1; done; echo keep"),
+        "grep 'in all 1 changed, 0 added, 0 removed' /run/asks",
+    )
+
+
 def reads_the_closed_data(machine: QemuMachine) -> None:
-    at = loses_a_closed_block(machine)
+    loses_a_closed_block(machine)
     pull_under_writes(machine, "a")
     machine.crash()
 
@@ -1619,13 +1642,10 @@ def reads_the_closed_data(machine: QemuMachine) -> None:
         message = "a read of the closed data wrote on a disk"
         raise AssertionError(message)
 
-    machine.succeed(
-        f"dd if=/persist/good of={partition('b', 3)} bs=64K"
-        f" seek={at * 16 + 8} oflag=direct conv=notrunc {QUIET}",
-        "echo 3 > /proc/sys/vm/drop_caches",
-        f"systemctl start {READ}",
-    )
+    puts_a_file_back(machine)
+    machine.succeed(f"systemctl start {READ}")
     machine.wait_for_unit("uses-the-fast-data.service")
+    machine.succeed(f"sha256sum < {FAST}/kept | cmp - /persist/kept.sum")
     written(machine)
     copied_whole(machine, "integrity-fast-0")
 
