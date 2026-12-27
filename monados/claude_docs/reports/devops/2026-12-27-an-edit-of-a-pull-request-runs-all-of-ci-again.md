@@ -102,7 +102,7 @@ Feedback speed 3; the others not assessed.
 
 You are an independent critic of a focused DevOps audit of the monados project (a NixOS flake in a monorepo on GitHub, `andreaaazo/monad`). Find what is wrong. Each finding with evidence anyone can rerun.
 
-The work, whole: the last commit of the git worktree `/home/andreaaazo/Dev/monad/.claude/worktrees/edited-checks-the-title-alone` (`git show HEAD`), that is:
+The work, whole: the last commit of the git worktree `<repo>` (`git show HEAD`), that is:
 - the report `monados/claude_docs/reports/devops/2026-12-27-an-edit-of-a-pull-request-runs-all-of-ci-again.md` ("Independent critique" and the answer of "To decide" are still PENDING: not a finding);
 - one line each in `monados/claude_docs/topics/ci.md` and `monados/claude_docs/topics/ci/slices.md`.
 
@@ -114,11 +114,11 @@ The bar, read each first:
 - `monados/claude_docs/topics/ci.md`, `monados/claude_docs/topics/ci/github.md`, `monados/claude_docs/topics/ci/alerts.md`, and ADR 0023 in `monados/claude_docs/decisions/`;
 - `.github/workflows/ci.yml`, `.github/settings.json`, `scripts/settings`, `scripts/ci/auto-merge`, `tools/maps/templates/workflows.tmpl`.
 
-The records behind the numbers, to rerun them: in `/home/andreaaazo/.claude/jobs/81b57f9c/tmp/edited`, `runs.tsv` (every CI run of a pull request: id, commit, branch, conclusion, created, updated, attempt, actor), `prs.json` (every pull request with the edits of its text, its renames, reopenings and changes of base), `table.py` (run it there with `/usr/bin/python3 -I table.py`), `rest.json` (the OpenAPI description of GitHub at the commit the report names), and `draft-a.patch` (a first draft of option A, never committed: read it only to judge whether A would do what the report says). GitHub itself read only, with `gh api` (GET alone), and its docs through `gh api repos/github/docs/contents/...?ref=4810584fb4e8cbac9a162cda0bdcad0b35de0dea`.
+The records behind the numbers, to rerun them: in `<scratch>/edited`, `runs.tsv` (every CI run of a pull request: id, commit, branch, conclusion, created, updated, attempt, actor), `prs.json` (every pull request with the edits of its text, its renames, reopenings and changes of base), `table.py` (run it there with `/usr/bin/python3 -I table.py`), `rest.json` (the OpenAPI description of GitHub at the commit the report names), and `draft-a.patch` (a first draft of option A, never committed: read it only to judge whether A would do what the report says). GitHub itself read only, with `gh api` (GET alone), and its docs through `gh api repos/github/docs/contents/...?ref=4810584fb4e8cbac9a162cda0bdcad0b35de0dea`.
 
 In particular: is each claim on GitHub what its docs say at that commit, and is the hole real as written? Are the numbers right, and does "wait lost" measure what it says? Is a road missing, or judged wrongly, above all one that needs no setting? Does the advice follow from the matrix? Are the commands of "To decide" right and safe, run in that order, from where they say? Do the two changed lines of the docs say what the code does?
 
-Limits: change no file of any repository and delete nothing anywhere; no WebFetch; no `task check`, `task verify` or `task test:unit`, no virtual machine, nothing over two minutes; on GitHub only read, never rerun, cancel, comment, edit or change a setting. A trial goes in `/home/andreaaazo/.claude/jobs/81b57f9c/tmp/edited/critic`. If a command asks for a permission, leave it. Reply in at most 400 words, in the shape of your definition, the minor findings dropped first.
+Limits: change no file of any repository and delete nothing anywhere; no WebFetch; no `task check`, `task verify` or `task test:unit`, no virtual machine, nothing over two minutes; on GitHub only read, never rerun, cancel, comment, edit or change a setting. A trial goes in `<scratch>/edited/critic`. If a command asks for a permission, leave it. Reply in at most 400 words, in the shape of your definition, the minor findings dropped first.
 
 ### Reply
 
