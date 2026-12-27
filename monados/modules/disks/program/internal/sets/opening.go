@@ -199,7 +199,7 @@ func (host *Host) opens(ctx context.Context, held *volume) (made []string, failu
 
 	return made, host.each(ctx, [][]string{
 		{
-			mapper, "create", held.name + replayed, "--table", "0 " + strings.TrimSpace(sectors) +
+			mapper, creates, held.name + replayed, table, "0 " + strings.TrimSpace(sectors) +
 				" snapshot " + mapped + from + " " + mapped + held.name + fresh + " N 8",
 		},
 		place.mounts(held.name+replayed, "ro,nosuid,nodev,noexec"),
@@ -207,7 +207,7 @@ func (host *Host) opens(ctx context.Context, held *volume) (made []string, failu
 }
 
 func (host *Host) unlocks(ctx context.Context, held *volume) error {
-	words := []string{cryptsetup, unlock, "--readonly", "--disable-locks"}
+	words := []string{cryptsetup, unlock, readOnly, "--disable-locks"}
 	names := []string{held.from, held.name}
 	_, openErr := host.Run(ctx, "", slices.Concat(words, held.key, names)...)
 

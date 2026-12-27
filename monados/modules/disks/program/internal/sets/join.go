@@ -24,8 +24,10 @@ const (
 	arrays   = "sys/block"
 	btrfs    = "btrfs"
 	checked  = " is being checked: wait, or run sudo mdadm --action=idle /dev/"
+	creates  = "create"
 	detach   = "--remove"
 	kibibyte = 1 << 10
+	listed   = "\n  "
 	mapped   = "/dev/mapper/"
 	mapper   = "dmsetup"
 	mdadm    = "mdadm"
@@ -34,9 +36,11 @@ const (
 	patience = 30 * time.Second
 	pause    = 100 * time.Millisecond
 	readable = "monad-disk-readable"
+	readOnly = "--readonly"
 	sector   = 512
 	sgdisk   = "sgdisk"
 	start    = "start"
+	table    = "--table"
 	tee      = "tee"
 
 	signature  = "\xfc\x4e\x2b\xa9"
@@ -485,7 +489,7 @@ func (machine *server) admits(
 		}
 	}
 	if machine.failure == nil && len(faults) > 0 {
-		return taken, refuse("%s:\n  %s", outcome, strings.Join(faults, "\n  "))
+		return taken, refuse("%s:\n  %s", outcome, strings.Join(faults, listed))
 	}
 
 	return taken, machine.failure

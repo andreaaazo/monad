@@ -37,6 +37,7 @@ const (
 	exitWhole    = 0
 
 	boots       = "run/booted-system/sw/bin/monad-boot"
+	broke       = "%s: %w"
 	checkName   = "check-array"
 	joined      = " is in its sets. monad-disks status shows what is still being copied.\n"
 	joinName    = "join"
@@ -205,34 +206,37 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	}
 	device := words[len(words)-1]
 	enter := map[string]func() error{
-		checkName:   func() error { return host.CheckArray(ctx, layout, device) },
-		joinName:    func() error { return host.Join(ctx, layout, device) },
-		readName:    func() error { return host.ReadDisks(ctx, layout) },
-		recordName:  func() error { return host.RecordScrub(ctx, layout, words[1], device) },
-		replaceName: func() error { return host.Replace(ctx, layout, words[1], device) },
-		returnName:  func() error { return host.ReturnDisks(ctx, layout) },
+		checkName: func() error { return host.CheckArray(ctx, layout, device) },
+		joinName: func() error {
+			return enters(ctx, host, func() error { return host.Join(ctx, layout, device) })
+		},
+		readName:   func() error { return host.ReadDisks(ctx, layout) },
+		recordName: func() error { return host.RecordScrub(ctx, layout, words[1], device) },
+		replaceName: func() error {
+			return enters(ctx, host, func() error {
+				return host.Replace(ctx, layout, words[1], device)
+			})
+		},
+		returnName: func() error { return host.ReturnDisks(ctx, layout) },
 	}[words[0]]
-	changeErr := error(nil)
-	if slices.Contains([]string{joinName, replaceName}, words[0]) {
-		changeErr = enters(ctx, host)
-	}
-	if changeErr == nil {
-		changeErr = enter()
-	}
+	changeErr, warned := enter(), ""
 	if refusal := sets.RefusalError(""); errors.As(changeErr, &refusal) {
 		return prefix + changeErr.Error() + "\n", exitRefused
 	}
-	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
-		return prefix + changeErr.Error() + "\n" + inside(host, layout, device), exitSoftware
+	if slices.Contains([]string{joinName, replaceName}, words[0]) {
+		warned = inside(host, layout, device)
 	}
-	if slices.Contains([]string{checkName, readName, recordName, returnName}, words[0]) {
-		return "", exitWhole
+	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
+		return prefix + changeErr.Error() + "\n" + warned, exitSoftware
 	}
 	if words[0] == joinName {
-		return device + joined + inside(host, layout, device), exitWhole
+		return device + joined + warned, exitWhole
+	}
+	if words[0] != replaceName {
+		return "", exitWhole
 	}
 	text, code = status(host)
-	text += unread + inside(host, layout, device)
+	text += unread + warned
 	if changeErr != nil {
 		return prefix + changeErr.Error() + "\n" + text, exitSoftware
 	}
@@ -274,18 +278,25 @@ func command(output io.Writer) sets.Runner {
 func execute(
 	ctx context.Context, input io.Reader, output io.Writer, words []string,
 ) (string, error) {
-	name := strings.Join(words, " ")
-	log.New(output, prefix, 0).Print(name)
+	program := prepare(ctx, input, output, words)
+	printed, runErr := program.Output()
+	if runErr != nil {
+		return "", fmt.Errorf(broke, strings.Join(words, " "), runErr)
+	}
+
+	return string(printed), nil
+}
+
+func prepare(
+	ctx context.Context, input io.Reader, output io.Writer, words []string,
+) *exec.Cmd {
+	log.New(output, prefix, 0).Print(strings.Join(words, " "))
 	//nolint:gosec // The layout gives the words, and no shell reads them.
 	program := exec.CommandContext(ctx, words[0], words[1:]...)
 	program.Cancel = func() error { return program.Process.Signal(syscall.SIGTERM) }
 	program.Stdin, program.Stderr = input, output
-	printed, runErr := program.Output()
-	if runErr != nil {
-		return "", fmt.Errorf("%s: %w", name, runErr)
-	}
 
-	return string(printed), nil
+	return program
 }
 
 func inside(host *sets.Host, layout *sets.Layout, device string) string {

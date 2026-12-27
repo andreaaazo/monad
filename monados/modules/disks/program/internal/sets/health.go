@@ -58,6 +58,7 @@ const (
 	pair       = "raid1"
 	partly     = "used"
 	oneCopy    = " has one copy of what a missing disk did not get"
+	processes  = "proc"
 	raidDisks  = "raid_disks"
 	role       = "state"
 	silence    = ", for its disk gave no answer at the last start"

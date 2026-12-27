@@ -332,7 +332,7 @@ func (machine *server) inUse(array string) []string {
 }
 
 func (machine *server) swapped(unit string) error {
-	for line := range strings.Lines(machine.value("proc", "swaps")) {
+	for line := range strings.Lines(machine.value(processes, "swaps")) {
 		if held := strings.Fields(line); len(held) > 1 && held[1] == "file" {
 			return fmt.Errorf("%w: run sudo swapoff %s, then sudo systemctl start --no-block %s",
 				errSwapped, held[0], unit)

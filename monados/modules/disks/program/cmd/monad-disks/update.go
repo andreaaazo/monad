@@ -22,7 +22,7 @@ const (
 	waiting = "no disk can enter now: %s runs. Wait for its end, then type this command again"
 )
 
-func enters(ctx context.Context, host *sets.Host) error {
+func enters(ctx context.Context, host *sets.Host, enter func() error) error {
 	holder, takeErr := host.Take()
 	if takeErr != nil {
 		return fmt.Errorf("find whether an update runs: %w", takeErr)
@@ -30,8 +30,11 @@ func enters(ctx context.Context, host *sets.Host) error {
 	if holder != "" {
 		return sets.RefusalError(fmt.Sprintf(waiting, holder))
 	}
+	if trialErr := stays(ctx, host); trialErr != nil {
+		return trialErr
+	}
 
-	return stays(ctx, host)
+	return enter()
 }
 
 func update(host *sets.Host) (text string, code int) {
