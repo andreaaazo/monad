@@ -1255,9 +1255,13 @@ def shut_out(
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
     client.start()
     machine.start(allow_reboot=True)
-    machine.wait_until_succeeds(
-        "ip -4 address show dev cable | grep --quiet 'inet 192'", timeout=60
+    code, cards = machine.execute(
+        "timeout 60 sh -c 'until ip -4 -brief address show dev cable"
+        ' | grep " 192"; do sleep 1; done\' || ! ip -brief address'
     )
+    if code != 0:
+        message = f"the card cable took no address in a minute: {cards}"
+        raise AssertionError(message)
     tried(machine, client, server.second)
     stays(machine, server.second)
     machine.succeed("touch /persist/earlier", "sync")
@@ -1275,6 +1279,11 @@ def shut_out(
         client.wait_until_succeeds(
             f"grep --quiet --fixed-strings '{why}' /tmp/said", timeout=30
         )
+        if fault == "cable":
+            machine.succeed(
+                "ip -brief link show dev cable"
+                " | grep --invert-match '[<,]UP[,>]'"
+            )
         machine.succeed("touch /run/again")
         refusals(machine, broken, 2)
         goes_back(machine, server, UNWRITTEN.format(broken))
