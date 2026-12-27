@@ -51,7 +51,7 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
 - These jobs read no cache and install no tool of a module, as those of monadOS (ADR 0057).
 - A pull request that changes a slice waits 14.9 minutes at the median (15 runs), 5 s for one
   of the 40 jobs at once.
-- An edit of the title or body runs these tests again: rare, mostly Renovate's.
+- An edit of the title or body runs these tests again, mostly the text alone.
 - `tools/maps` compares the three jobs whole, but for the minutes of their timeout, the steps
   of VM (slices) with those of monadOS, and VM (hosts) of monadOS, which must name no host.
 

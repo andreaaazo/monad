@@ -30,8 +30,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - CI runs the tasks of the root `task verify` in four jobs: Checks, Commits, Lockfiles and
   Test. Commits has the whole history, so it also runs `history:check` against the commit
   before (ADR 0073); and `task lint:title`, which needs the title.
-- An edit of the title or body of a pull request runs CI again, so a title fixed there is
-  linted.
+- An edit of a pull request runs CI again and lints its title; a `Gate` skipped there
+  would cover a red
+  (`claude_docs/reports/devops/2026-12-27-an-edit-of-a-pull-request-runs-all-of-ci-again.md`).
 - A new push to a pull request cancels the CI of the one before. On `main` each commit
   has its own group, which nothing cancels (the user decided): the ruleset of `stable`
   wants `Gate` green on the commit released.
