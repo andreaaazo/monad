@@ -190,7 +190,8 @@ func main() {
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
 	text, code := run(ctx, os.Args[1:], &sets.Host{
-		Files: os.DirFS(root), Namer: sets.NameDevice, Claim: claim, Hide: sets.Hide,
+		Files: os.DirFS(root), Namer: sets.NameDevice, Claim: claim,
+		Hide: sets.Hide, Compare: sets.Compare,
 		Ask: ask(os.Stdin, os.Stderr), Hand: hand(os.Stdin, os.Stdout, os.Stderr),
 		Now: time.Now, Read: quiet(os.Stderr), Run: command(os.Stderr), Scrub: sets.ScrubPart,
 		Self: os.Executable, Say: log.New(os.Stderr, prefix, 0).Print,

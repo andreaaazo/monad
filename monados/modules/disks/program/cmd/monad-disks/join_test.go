@@ -673,7 +673,8 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Files: os.DirFS(root), Now: today,
 		Namer: test.names(namer(os.DirFS(root))), Scrub: scrubber(step),
 		Hand: hander(step), Hide: hider(step),
-		Claim: func(string) error { return test.busy },
+		Claim:   func(string) error { return test.busy },
+		Compare: comparer(step),
 		Ask: func(ctx context.Context, words ...string) (string, error) {
 			return step(ctx, "", words...)
 		},

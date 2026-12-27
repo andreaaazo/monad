@@ -67,24 +67,25 @@ type Runner func(ctx context.Context, input string, command ...string) (string, 
 type Hander func(ctx context.Context, command ...string) error
 
 // Host is the server whose sets a disk enters; Claim fails on a disk in use, Read runs a
-// command that changes nothing, Scrub reads a part of a btrfs, Hide makes a file with no name, and
-// Self gives the path of this program. Disks names the program that changes the disks now, and
-// Take what keeps this one from it.
+// command that changes nothing, Scrub reads a part of a btrfs, Hide makes a file with no name,
+// Compare names what differs between two folders, and Self gives the path of this program. Disks
+// names the program that changes the disks now, and Take what keeps this one from it.
 type Host struct {
-	Files fs.FS
-	Namer Namer
-	Ask   Asker
-	Claim func(device string) error
-	Disks func() (holder string, failure error)
-	Hand  Hander
-	Hide  Hider
-	Now   func() time.Time
-	Read  Runner
-	Run   Runner
-	Scrub Scrubber
-	Self  func() (string, error)
-	Say   func(message ...any)
-	Take  func() (holder string, failure error)
+	Files   fs.FS
+	Namer   Namer
+	Ask     Asker
+	Claim   func(device string) error
+	Compare Comparer
+	Disks   func() (holder string, failure error)
+	Hand    Hander
+	Hide    Hider
+	Now     func() time.Time
+	Read    Runner
+	Run     Runner
+	Scrub   Scrubber
+	Self    func() (string, error)
+	Say     func(message ...any)
+	Take    func() (holder string, failure error)
 }
 
 // RefusalError says why a disk cannot enter, before anything is written on it.
