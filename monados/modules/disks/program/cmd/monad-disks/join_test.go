@@ -38,13 +38,15 @@ const (
 	closeSystem = "dmsetup remove --retry integrity-system-4"
 	convert     = "btrfs balance start -mconvert=raid1c3,soft /persist/large"
 	disks       = `{"stick": "5d4b", "disks": [{"start": "/boot/esp-0"}, {"device": "/disk/e",
-		"table": "--new=2", "start": "/boot/esp-4", "format": ["make e"]}], "systemSize"`
+		"table": "--new=2", "start": "/boot/esp-4", "partitions": {"esp": "/disk/e-part1"},
+		"format": ["make e"]}], "systemSize"`
 	growFast   = "mdadm --grow /dev/md_fast --raid-devices=3"
 	growSystem = "mdadm --grow /dev/md_system --raid-devices=3"
 	largest    = "Partition size: 256000 sectors (1000.0 MiB)\n"
 	keyOpens   = "typed | cryptsetup open --test-passphrase --key-file=- /dev/md_system"
 	markFast   = "writemostly | tee /sys/block/md_fast/md/dev-dm-9/state"
 	markSystem = "writemostly | tee /sys/block/md_system/md/dev-dm-8/state"
+	nameE      = "read | systemd-escape --path --template=systemd-fsck@.service /disk/e-part1"
 	newFast    = "sys/block/md_fast/md/dev-dm-9/"
 	newSystem  = "sys/block/md_system/md/dev-dm-8/"
 	newLarge   = btrfs + "devices/dm-9"
@@ -59,6 +61,7 @@ const (
 	readSystem = "monad-disk-readable /dev/dm-8"
 	relocated  = "Done, had to relocate 3 out of 5 chunks\n"
 	signatures = "wipefs --noheadings --output TYPE /disk/e"
+	stopE      = "systemctl stop /boot/esp-4 systemd-fsck@e.service"
 	spreadData = "btrfs balance start -d /persist/large"
 	asksTrial  = "read | /run/booted-system/sw/bin/monad-boot stays"
 	takeFast   = "mdadm /dev/md_fast --remove /dev/dm-9"
@@ -119,12 +122,14 @@ func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 	newFastCopy := []string{addFast, markFast, growFast}
 	newSystemCopy := append(unchecked("md_system"), addSystem, markSystem, growSystem)
 	mirrors := slices.Concat([]string{
-		readable, signatures, tryFast, trySystem, partitions, "make e",
+		readable, signatures, tryFast, trySystem, nameE, stopE, partitions, "make e",
 	}, unchecked("md_fast"), newFastCopy, newSystemCopy)
 	gives(t, map[string]*gift{
 		"a copy of the system and of the fast data": {mirrors, trial{layout: copied()}},
 		"a spare of the system": {
-			[]string{readable, signatures, trySystem, partitions, "make e", addSystem},
+			[]string{
+				readable, signatures, trySystem, nameE, stopE, partitions, "make e", addSystem,
+			},
 			trial{layout: spare()},
 		},
 		"what a join cut before the sets left open": {
@@ -186,6 +191,14 @@ func TestJoinRefusesADisk(t *testing.T) {
 				"sys/class/block/sde/sde1/partition": "1",
 				"sys/class/block/sde/sde2/partition": "2",
 			},
+		},
+		"/disk/e is not blank, /boot/esp-4 is mounted from it: if nothing on it counts, run " +
+			"umount /boot/esp-4 && wipefs --all /disk/e-part1 /disk/e, then try again\n": {
+			changed: startsFromE("8:65"),
+		},
+		"/disk/e is not blank, it holds vfat: if nothing on it counts, run wipefs --all " +
+			"/disk/e-part1 /disk/e, then try again\n": {
+			prints: map[string]string{signatures: "vfat\n"}, changed: startsFromE("8:9"),
 		},
 		"/disk/e has no room for its partitions: a step failed\n": {fails: tryFast},
 		"no passphrase was given: a step failed\n": {
@@ -386,7 +399,7 @@ func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {
 	t.Parallel()
 
 	added := slices.Concat(
-		[]string{readable, signatures, tryFast, trySystem, partitions, "make e"},
+		[]string{readable, signatures, tryFast, trySystem, nameE, stopE, partitions, "make e"},
 		unchecked("md_fast"), []string{addFast, markFast},
 	)
 	synctest.Test(t, func(t *testing.T) {
@@ -430,7 +443,9 @@ func TestJoinStopsOnWhatItCannotRead(t *testing.T) {
 		"make e": opened(map[string]string{"sys/class/block/dm-10/dm/name": folder}),
 	}}, 70, "monad-disks: read the kernel: read sys/class/block/dm-10/dm/name: is a directory\n"+
 		warning,
-		[]string{readable, signatures, trySystem, partitions, "make e", addSystem})
+		[]string{
+			readable, signatures, trySystem, nameE, stopE, partitions, "make e", addSystem,
+		})
 }
 
 func TestJoinSpreadsABtrfsOnTheDisk(t *testing.T) {
@@ -439,15 +454,16 @@ func TestJoinSpreadsABtrfsOnTheDisk(t *testing.T) {
 	gives(t, map[string]*gift{
 		"a spare of the system, and a disk of a btrfs": {
 			[]string{
-				readable, signatures, trySystem, askKey, keyOpens, partitions, "make e",
-				addKey, addLarge, addSystem, spreadData, convert,
+				readable, signatures, trySystem, askKey, keyOpens, nameE, stopE, partitions,
+				"make e", addKey, addLarge, addSystem, spreadData, convert,
 			},
 			trial{layout: spread()},
 		},
 		"a disk of a btrfs that a join cut before the sets left open": {
 			[]string{
 				readSystem, closeSystem, closeLarge, readable, signatures, trySystem, askKey,
-				keyOpens, partitions, "make e", addKey, addLarge, addSystem, spreadData, convert,
+				keyOpens, nameE, stopE, partitions, "make e", addKey, addLarge, addSystem,
+				spreadData, convert,
 			},
 			trial{layout: spread(), changed: unlocked(nil)},
 		},
@@ -605,6 +621,16 @@ func TestTheFakeKernelChangesOnlyBetweenReads(t *testing.T) {
 			}
 		}
 	})
+}
+
+func startsFromE(device string) map[string]string {
+	return map[string]string{
+		"disk/e-part1":                       "->../dev/sde1",
+		"sys/class/block/sde/sde1/partition": "1",
+		"sys/class/block/sde1/dev":           "8:65",
+		"proc/self/mountinfo": whole() + "36 21 " + device +
+			" / /boot/esp-4 rw - vfat /dev/sde1 rw,fmask=0077\n",
+	}
 }
 
 func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
@@ -779,6 +805,7 @@ func outcomes(test *trial) map[string]map[string]string {
 		addSystem:  {newSystem + "state": "spare", newSystem + "slot": "none"},
 		growFast:   {newFast + "slot": "2"},
 		growSystem: {newSystem + "slot": "2"},
+		mountE:     {"disk/e-part1": "->../dev/sde1"},
 	}
 	if test.layout == spread() {
 		effects["make e"] = unlocked(nil)
@@ -844,9 +871,16 @@ func namer(files fs.FS) sets.Namer {
 
 func printed(test *trial) map[string]string {
 	prints := map[string]string{
-		askKey: "typed", convert: relocated, spreadData: relocated, tryFast: largest,
-		trySystem: largest, emptied: relocated, mirrored: relocated, advanced: relocated,
-		listed: chunks("Metadata", "Data", "System"),
+		nameE:      "systemd-fsck@e.service\n",
+		askKey:     "typed",
+		convert:    relocated,
+		spreadData: relocated,
+		tryFast:    largest,
+		trySystem:  largest,
+		emptied:    relocated,
+		mirrored:   relocated,
+		advanced:   relocated,
+		listed:     chunks("Metadata", "Data", "System"),
 	}
 	maps.Copy(prints, test.prints)
 
@@ -866,8 +900,12 @@ func machine(t *testing.T, test *trial) string {
 		files[layout] = copied()
 	}
 	maps.Copy(files, test.changed)
+	gone := slices.Clone(test.gone)
+	if test.changed["disk/e-part1"] == "" {
+		gone = append(gone, "disk/e-part1")
+	}
 
-	return tree(t, files, test.gone...)
+	return tree(t, files, gone...)
 }
 
 func stops(t *testing.T, test *gift, place int) {

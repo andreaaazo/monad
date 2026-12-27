@@ -756,9 +756,19 @@ def join(machine: QemuMachine, again: str) -> None:
         " test -e /dev/mapper/integrity-fast-1; do sleep 0.01; done';"
         " kill $!; wait $!"
     )
+    touched = (
+        "journalctl --boot --output=cat --unit=/boot/esp-1 --unit=$("
+        f"systemd-escape --path --template=systemd-fsck@.service {disk}-part1)"
+        " | grep -E 'Starting|Mounting'"
+    )
+    machine.fail(touched)
     wipe = f"wipefs --all {disk}-part1 {disk}-part2 {disk}-part3 {disk}"
     refused(machine, joining("b", "wrong"), f"run {wipe}, then try again")
+    machine.succeed("systemctl start /boot/esp-1", touched)
+    wipe = f"umount /boot/esp-1 && {wipe}"
+    refused(machine, joining("b", "wrong"), f"run {wipe}, then try again")
     machine.succeed(
+        "mountpoint -q /boot/esp-1",
         wipe,
         f"monad-disks join {disk}",
         "umount /boot/esp-1",

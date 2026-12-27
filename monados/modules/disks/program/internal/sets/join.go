@@ -209,7 +209,8 @@ func (host *Host) balance(ctx context.Context, mount string, chunks []string) er
 	return nil
 }
 
-func (host *Host) blank(ctx context.Context, machine *server, stick, device string) error {
+func (host *Host) blank(ctx context.Context, machine *server, stick string, held *disk) error {
+	device := held.Device
 	name, _ := machine.target(device)
 	key, plugged := machine.target("/dev/disk/by-partuuid/" + stick)
 	if plugged && machine.exists(path.Join(blocks, name, key)) {
@@ -217,6 +218,10 @@ func (host *Host) blank(ctx context.Context, machine *server, stick, device stri
 	}
 	if _, readErr := host.Run(ctx, "", readable, device); readErr != nil {
 		return refuse("%s cannot be read, and nothing was written to it: %v", device, readErr)
+	}
+	if machine.startsFrom(held) {
+		return refuse("%s is not blank, %s is mounted from it: if nothing on it counts, run "+
+			"umount %s && %s, then try again", device, held.Start, held.Start, machine.wipe(device))
 	}
 	if claimErr := host.Claim(device); claimErr != nil {
 		return refuse("%s is in use, see lsblk, or cannot be read: %v", device, claimErr)
@@ -228,17 +233,9 @@ func (host *Host) blank(ctx context.Context, machine *server, stick, device stri
 	if found == "" {
 		return nil
 	}
-	wipe := []string{"wipefs --all"}
-	for _, child := range machine.children(path.Join(blocks, name)) {
-		if strings.HasPrefix(child.Name(), name) {
-			number := machine.value(path.Join(blocks, name, child.Name()), "partition")
-			wipe = append(wipe, device+"-part"+number)
-		}
-	}
 
-	return refuse("%s is not blank, it holds %s: if nothing on it counts, run %s %s, then try "+
-		"again", device, strings.Join(slices.Compact(strings.Fields(found)), ", "),
-		strings.Join(wipe, " "), device)
+	return refuse("%s is not blank, it holds %s: if nothing on it counts, run %s, then try again",
+		device, strings.Join(slices.Compact(strings.Fields(found)), ", "), machine.wipe(device))
 }
 
 func (host *Host) check(ctx context.Context, machine *server, layout *Layout, held *disk) error {
@@ -246,7 +243,7 @@ func (host *Host) check(ctx context.Context, machine *server, layout *Layout, he
 	if freeErr := host.free(ctx, machine, parts); freeErr != nil {
 		return freeErr
 	}
-	if blankErr := host.blank(ctx, machine, layout.Stick, held.Device); blankErr != nil {
+	if blankErr := host.blank(ctx, machine, layout.Stick, held); blankErr != nil {
 		return blankErr
 	}
 	for _, each := range parts {
@@ -300,6 +297,9 @@ func (host *Host) format(
 	}
 	if vacateErr := vacate(); vacateErr != nil {
 		return vacateErr
+	}
+	if releaseErr := host.release(ctx, held); releaseErr != nil {
+		return releaseErr
 	}
 	table := sgdisk + " " + held.Table + " " + held.Device
 	for _, command := range slices.Concat([]string{table}, held.Format) {
@@ -393,6 +393,17 @@ func (host *Host) move(ctx context.Context, machine *server, held *part, steps [
 	}
 
 	return nil
+}
+
+func (host *Host) release(ctx context.Context, held *disk) error {
+	checks, nameErr := host.Read(ctx, "", "systemd-escape", "--path",
+		"--template=systemd-fsck@.service", held.Partitions["esp"])
+	if nameErr != nil {
+		return nameErr
+	}
+	_, stopErr := host.Run(ctx, "", systemctl, stop, held.Start, strings.TrimSpace(checks))
+
+	return stopErr
 }
 
 func (host *Host) room(ctx context.Context, machine *server, held *disk, each *part) error {
@@ -695,4 +706,17 @@ func sectors(printed string) string {
 
 func unmap(name string) []string {
 	return []string{mapper, undo, "--retry", name}
+}
+
+func (machine *server) wipe(device string) string {
+	name, _ := machine.target(device)
+	command := []string{"wipefs --all"}
+	for _, child := range machine.children(path.Join(blocks, name)) {
+		if strings.HasPrefix(child.Name(), name) {
+			number := machine.value(path.Join(blocks, name, child.Name()), "partition")
+			command = append(command, device+"-part"+number)
+		}
+	}
+
+	return strings.Join(append(command, device), " ")
 }

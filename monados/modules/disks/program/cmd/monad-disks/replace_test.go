@@ -76,10 +76,12 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 	)
 	mirrors := append([]string{
 		readable, signatures, tryFast, trySystem, dropFast, shutFast, dropSystem, shutRoot,
-		partitions, "make e",
+		nameE, stopE, partitions, "make e",
 	}, newCopies...)
 	checks := []string{readable, signatures, trySystem, askKey, keyOpens, reach, tryFast}
-	formats := append([]string{partitions, "make e", addKey, addSystem}, begins()[1:]...)
+	formats := append([]string{
+		nameE, stopE, partitions, "make e", addKey, addSystem,
+	}, begins()[1:]...)
 	copies := []string{copyLarge, emptied, mirrored, leave, reread}
 	running := slices.Concat(checks, []string{moveLarge, dropRest, shutRest}, formats, copies)
 	released := mirror(nil)
@@ -99,8 +101,8 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 		},
 		"the fast data that a reboot left closed": {
 			slices.Concat([]string{
-				readable, signatures, tryFast, trySystem, askFast, runFast, tryFast,
-				partitions, "make e",
+				readable, signatures, tryFast, trySystem, askFast, runFast, tryFast, nameE,
+				stopE, partitions, "make e",
 			}, newCopies, []string{startFast}), *closed("1024000"),
 		},
 		"a disk of a btrfs, and a spare": {append(running, dropOld), *volume(nil)},

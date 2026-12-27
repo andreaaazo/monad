@@ -567,6 +567,14 @@ func (machine *server) spareFault(folder, name string) string {
 	return ""
 }
 
+func (machine *server) startsFrom(held *disk) bool {
+	mount := machine.mounted(held.Start)
+	partition, present := machine.target(held.Partitions["esp"])
+
+	return present && len(mount) > 0 &&
+		mount[deviceOf] == machine.value(path.Join(blocks, partition), "dev")
+}
+
 func (machine *server) stuck(set *declared, mount string) []string {
 	if machine.mounted(mount) != nil || !machine.lacks(set.Members) {
 		return nil
@@ -596,9 +604,7 @@ func (machine *server) unstarted(disks []disk) []string {
 			continue
 		}
 		found := machine.closed(held.Start)
-		partition, _ := machine.target(held.Partitions["esp"])
-		if len(found) == 0 && machine.mounted(held.Start)[deviceOf] !=
-			machine.value(path.Join(blocks, partition), "dev") {
+		if len(found) == 0 && !machine.startsFrom(held) {
 			found = []string{"another disk is mounted at " + held.Start}
 		}
 		for _, fault := range found {
