@@ -6,13 +6,23 @@
 let
   passphrase = "/tmp/passphrase";
 
+  disk = serial: size: {
+    inherit size;
+    driveConfig.deviceExtraOpts.serial = serial;
+  };
+
+  wait = lib.mkOverride 10 "20s";
+
+  labels = ''
+    ENV{ID_SERIAL}=="old", OPTIONS+="link_priority=100"
+  '';
+
   machine = {
     virtualisation = {
       emptyDiskImages = [
-        {
-          size = 8192;
-          driveConfig.deviceExtraOpts.serial = "main";
-        }
+        (disk "main" 8192)
+        (disk "bulk" 512)
+        (disk "old" 64)
       ];
       graphics = false;
       restrictNetwork = true;
@@ -23,7 +33,7 @@ in
 {
   name = "disks";
 
-  globalTimeout = 5 * 60;
+  globalTimeout = 15 * 60;
 
   qemu.forceAccel = true;
 
@@ -37,16 +47,16 @@ in
     monados =
       { config, ... }:
       let
+        inherit (config.disko.devices.disk.main.content.partitions) ESP;
         system = config.disko.devices.disk.main.content.partitions.system.content;
+        bulk = config.disko.devices.disk.bulk.content.partitions.bulk.content;
 
-        mount = name: {
-          ${system.content.subvolumes.${name}.mountpoint} = {
-            device = "/dev/mapper/${system.name}";
-            fsType = system.content.type;
-            neededForBoot = true;
-            options = system.content.subvolumes.${name}.mountOptions ++ [
-              "subvol=${name}"
-            ];
+        mount = luks: name: {
+          ${luks.content.subvolumes.${name}.mountpoint} = {
+            device = "/dev/mapper/${luks.name}";
+            fsType = luks.content.type;
+            neededForBoot = luks.name == system.name;
+            options = luks.content.subvolumes.${name}.mountOptions ++ [ "subvol=${name}" ];
           };
         };
       in
@@ -56,13 +66,31 @@ in
           slices
         ];
 
-        disko.devices.disk.main.content.partitions.system.content = {
-          enrollRecovery = lib.mkForce false;
-          extraFormatArgs = [
-            "--cipher"
-            "xchacha12,aes-adiantum-plain64"
-          ];
-          passwordFile = passphrase;
+        boot = {
+          initrd = {
+            services.udev.rules = labels;
+            systemd = {
+              services.panic-on-fail.enable = false;
+              settings.Manager.DefaultDeviceTimeoutSec = wait;
+            };
+          };
+          kernelParams = [ "plymouth.ignore-serial-consoles" ];
+          plymouth.enable = true;
+        };
+
+        disko.devices.disk = {
+          main.content.partitions.system.content = {
+            enrollRecovery = lib.mkForce false;
+            extraFormatArgs = [
+              "--cipher"
+              "xchacha12,aes-adiantum-plain64"
+            ];
+            passwordFile = passphrase;
+          };
+          bulk.content.partitions.bulk.content = {
+            enrollRecovery = lib.mkForce false;
+            passwordFile = passphrase;
+          };
         };
 
         hardware.facter.report = {
@@ -78,7 +106,11 @@ in
           disks = {
             enable = true;
             battery = false;
-            bulk = null;
+            bulk = {
+              device = "/dev/disk/by-id/virtio-bulk";
+              holds = [ "data" ];
+              type = "hdd";
+            };
             hibernation = false;
             main = {
               device = "/dev/disk/by-id/virtio-main";
@@ -90,7 +122,11 @@ in
         };
 
         networking.resolvconf.enable = false;
-        services.userborn.enable = true;
+        services = {
+          udev.extraRules = labels;
+          userborn.enable = true;
+        };
+        systemd.settings.Manager.DefaultDeviceTimeoutSec = wait;
         time.timeZone = "UTC";
         users = {
           mutableUsers = false;
@@ -99,7 +135,16 @@ in
 
         virtualisation = {
           diskImage = null;
-          fileSystems = mount "@root" // mount "@persist";
+          fileSystems =
+            mount system "@root"
+            // mount system "@persist"
+            // mount bulk "@data"
+            // {
+              "/boot" = {
+                inherit (ESP) device;
+                fsType = ESP.content.format;
+              };
+            };
           useDefaultFilesystems = false;
         };
       };

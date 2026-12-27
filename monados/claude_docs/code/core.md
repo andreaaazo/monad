@@ -64,8 +64,8 @@ What every machine needs, with no option.
 - The install runs as the user, not as a Nix build (`diskoImages`), which may lack
   `/dev/kvm` and would leave its disks in the store.
 - For the image, disko makes each `device` `/dev/vda`, `/dev/vdb`…, by order of name
-  (`lib/tests.nix`), but a hook keeps its `by-id` name. So udev rules of the VM alone
-  give each disk and partition its name, read in the host, as disko replaces the guest's
+  (`lib/tests.nix`), but a hook keeps its `by-id` name. So udev rules of the VM alone,
+  in its initrd too, give each disk and partition its name, read in the host, as disko replaces the guest's
   (trial): by the serial of its drive, since a server mixes the letters, or by letter with
   none, as at the install. The cloud's are systemd's.
 - Three workarounds (principle 8) rest on internals of disko: that rule, held by the unit
@@ -79,7 +79,6 @@ What every machine needs, with no option.
 
 ### A server
 
-- The names are in its initrd too.
 - One disk more has the partition that `stick` names, all zeros: the server starts alone.
 - The system is 4 GiB, twice what it needs: dm-integrity writes it whole at format, faster with
   four processors than with disko's one (measured).

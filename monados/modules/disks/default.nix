@@ -9,6 +9,7 @@
     ./initrd.nix
     ./layout.nix
     ./login.nix
+    ./missing.nix
     ./options.nix
     ./root.nix
     ./server.nix

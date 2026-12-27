@@ -146,6 +146,20 @@ func (todo *job) checkMounted(context.Context) error {
 	return fmt.Errorf(notMountedFormat, errNotMounted, root)
 }
 
+func (todo *job) findDisks(ctx context.Context) error {
+	if readErr := todo.readMachine(ctx); readErr != nil {
+		return readErr
+	}
+
+	for _, link := range todo.plan.Disks {
+		if _, findErr := todo.find(link); findErr != nil {
+			return findErr
+		}
+	}
+
+	return nil
+}
+
 func (todo *job) checkRoom(ctx context.Context) error {
 	size, measureErr := todo.measure(ctx, todo.system)
 	if measureErr != nil {

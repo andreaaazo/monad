@@ -1165,7 +1165,7 @@ func TestInstallRefusesANameThatCannotBe(t *testing.T) {
 func installer(fake *programs, human *person, paths Paths) *Installation {
 	return New(&Image{
 		Installed: &Installed{
-			Device: "/dev/system", Keys: "/persist/keys/sbctl", Name: "opened",
+			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
 			Mounts: []Mount{
 				{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"},
 				{Device: "/dev/opened", Options: "subvol=@persist", Path: "/persist"},

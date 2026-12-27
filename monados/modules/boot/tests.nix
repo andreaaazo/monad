@@ -351,7 +351,7 @@ in
       archive = true;
       disks = [
         {
-          device = "/dev/disk/by-partlabel/disk-main-ESP";
+          device = "/dev/disk/by-id/nvme-example-part1";
           partition = "/boot";
         }
       ];

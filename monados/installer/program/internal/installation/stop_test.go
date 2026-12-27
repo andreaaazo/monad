@@ -260,6 +260,29 @@ func TestInstallErasesNoTwinOfADiskThatIsUnplugged(t *testing.T) {
 	}
 }
 
+func TestInstallReadsTheDisksAgainBeforeItAsks(t *testing.T) {
+	t.Parallel()
+
+	plugIn := func(tried *attempt) {
+		tried.fake.watch = func(run string) {
+			if strings.HasPrefix(run, "nix store verify") {
+				tried.fake.watch = nil
+				tried.addOldDisk("DEVLINKS=/dev/disk/by-id/nvme-Fast_1")
+			}
+		}
+	}
+	want := "find the disks again: no disk of this machine has, for itself alone, the name" +
+		" /dev/disk/by-id/nvme-Fast_1" + leftUntouched
+	for role, tried := range map[string]*attempt{
+		"server": serve(t, plugIn), "workstation": install(t, plugIn),
+	} {
+		if failure := fmt.Sprint(tried.failure); failure != want ||
+			strings.Contains(strings.Join(tried.human.said, ""), "Type erase") {
+			t.Errorf("twin, %s: Install() = %q, after %q", role, failure, tried.human.said)
+		}
+	}
+}
+
 func TestInstallHashesThePasswordThatWasTyped(t *testing.T) {
 	t.Parallel()
 

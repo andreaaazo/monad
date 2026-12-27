@@ -24,7 +24,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `network.nix` | the cable, with DHCP by networkd, and nftables |
 | `nix.nix` | Nix with flakes and no registry, and Git |
 | `offline.nix` | what a host needs to be built offline |
-| `program.nix` | the installer, and what it must know, in `/etc/installer.json` |
+| `program.nix` | the installer, `/etc/installer.json`, what it must know, and `/etc/installer.md`, the steps |
 | `recovery.nix` | what opens the disks of a machine that does not start |
 | `reference.nix` | the machine whose system is in the ISO; not a module of the ISO |
 | `server.nix` | the same for a server, with an array of each kind |
@@ -141,7 +141,7 @@ server: `claude_docs/code/installer/program/internal/installation.md`.
    on the US one fails at first boot.
 7. It asks for the password twice, and stops unless its hash is a whole yescrypt one;
    only that is written, `/persist/passwords/<name>`.
-8. It shows each disk it erases, and goes on only after the word `erase`.
+8. It reads the disks again, shows each it erases, and goes on only after the word `erase`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, copies the repo to `monad.nix.repository` and gives it to the person.
@@ -181,8 +181,9 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
   `install` alone keeps its log.
 - sbctl 0.18 refuses a list but of X.509 or SHA-256, and cuts one of external keys as it
   writes it back (trial).
-- `installer enroll` opens the disk that `/etc/installer.json` names, checks the host by its
-  current system, skips its own keys already there, and closes the disk at every exit, or
+- `installer enroll` finds the disk by its label, asks which when two have it (ADR 0134),
+  checks the host by its current system, skips its own keys already there, and closes the disk
+  at every exit, or
   says to restart: `cryptsetup` opens no disk twice (trial). The ISO first clears a
   hibernation (trial).
 - `enroll` cannot load the layout of the host, which is on that disk: it says the stick's,
@@ -221,7 +222,6 @@ and the boot's keys, `keys/` at 0o700.
 - Not tested: real machine or stick. For a black screen: "Options", "No modesetting".
 - Two machines stop at the build, for lack of a network: a VirtualBox guest, and the
   laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).
-- An old monadOS disk added later has the same labels: either may open (inferred).
 - `nixos-install` hides an activation that fails (pinned source, `nixos-enter.sh`).
 - No test holds "keep the log" before "say what comes next" (the user decided).
 - Ctrl+C at a passphrase kills cryptsetup before it turns the echo on again (trial).

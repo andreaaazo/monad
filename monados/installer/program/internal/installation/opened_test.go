@@ -117,7 +117,7 @@ Go on without it?`
 			if machine.failure != nil || !slices.Contains(machine.fake.ran, start) {
 				t.Errorf("Enroll() = %v after %q", machine.failure, machine.fake.ran)
 			}
-			machine.checkSaid(t, []string{trial.told, paper})
+			machine.checkSaid(t, []string{trial.told, paper, " now asks for its passphrase.\n"})
 			if slices.Contains(machine.human.said, question) != trial.asks {
 				t.Errorf("Enroll() said %q", machine.human.said)
 			}

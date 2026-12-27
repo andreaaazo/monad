@@ -4,12 +4,16 @@
 
 import datetime as dt
 import shutil
+from contextlib import suppress
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
-DISK = "empty0.qcow2"
+MAIN = "empty0.qcow2"
+BULK = "empty1.qcow2"
+OLD = "empty2.qcow2"
+SPARE = "spare.qcow2"
 TYPED = "trial"
 CIPHER = "xchacha12,aes-adiantum-plain64"
 
@@ -19,31 +23,58 @@ LOST = ("/lost", "/home/lost", "/var/lib/lost")
 TOP = "/run/disk"
 PREVIOUS = f"{TOP}/@previous"
 
-PROMPT = dt.timedelta(minutes=2)
-QUERY = "Starting password query on /dev/ttyS0"
+NAMED = dt.timedelta(minutes=2)
+ATTEMPT = dt.timedelta(seconds=5)
+ATTEMPTS = 24
+UNLOCKED = "Finished Cryptography Setup for system"
+
+BY_ID = "/dev/disk/by-id/virtio"
+OPENED = "cryptsetup status {} | sed -n 's/^ *device: *//p'"
+LABELS = {
+    "disk-main-ESP": ("main-part1", "findmnt -no SOURCE /boot"),
+    "disk-main-system": ("main-part2", OPENED.format("system")),
+    "disk-bulk-bulk": ("bulk-part1", OPENED.format("bulk")),
+}
+DATA = "/persist/bulk/data"
+NOTICE = f"The data disk is not mounted: {BY_ID}-bulk"
+NOT_FOUND = f"monadOS does not find its disk: {BY_ID}-main"
 
 
 def install(
     installer: QemuMachine, machine: QemuMachine, script: str, passphrase: str
 ) -> None:
     installer.start()
-    installer.succeed(f"echo -n {TYPED} > {passphrase}", script)
+    installer.succeed(
+        f"echo -n {TYPED} > {passphrase}",
+        script,
+        f"printf 'size=16MiB, name=%s\\n' {' '.join(LABELS)}"
+        f" | sfdisk --label gpt {BY_ID}-old",
+    )
     installer.shutdown()
-    shutil.copyfile(installer.state_dir / DISK, machine.state_dir / DISK)
+    for disk in (MAIN, BULK, OLD):
+        shutil.copyfile(installer.state_dir / disk, machine.state_dir / disk)
 
 
 def start(machine: QemuMachine) -> None:
     machine.start()
-    machine.wait_for_console_text(QUERY, timeout=PROMPT)
-    machine.send_console(f"{TYPED}\n")
+    for _ in range(ATTEMPTS):
+        machine.send_chars(f"{TYPED}\n")
+        with suppress(AssertionError):
+            machine.wait_for_console_text(UNLOCKED, timeout=ATTEMPT)
+            break
+    else:
+        message = "no passphrase opens the system"
+        raise AssertionError(message)
+
     machine.wait_for_unit("multi-user.target")
     machine.succeed(
         f"mount --mkdir --options subvolid=5 /dev/mapper/system {TOP}"
     )
 
 
-def restart(machine: QemuMachine) -> None:
+def restart(machine: QemuMachine, disk: str, renamed: str) -> None:
     machine.shutdown()
+    (machine.state_dir / disk).replace(machine.state_dir / renamed)
     start(machine)
 
 
@@ -56,15 +87,48 @@ def expect(
         raise AssertionError(message)
 
 
+def opens_its_own(machine: QemuMachine) -> None:
+    for number, (label, (own, opened)) in enumerate(LABELS.items(), 1):
+        machine.succeed(
+            f"test /dev/disk/by-partlabel/{label} -ef {BY_ID}-old-part{number}",
+            f'test "$({opened})" -ef {BY_ID}-{own}',
+        )
+
+
+def data_disk(machine: QemuMachine, *, out: bool) -> None:
+    if out:
+        machine.wait_until_succeeds(
+            "systemctl is-failed missing-data-disk.service"
+        )
+    else:
+        machine.wait_for_unit("persist-bulk-data.mount")
+    _, shown = machine.execute("setsid --wait bash -ic true 2>/dev/null")
+    _, written = machine.execute(f"touch {DATA}/written 2>&1")
+    if (NOTICE in shown, "Operation not permitted" in written) != (out, out):
+        message = f"data disk out: {out}, shown {shown!r}, written {written!r}"
+        raise AssertionError(message)
+
+
+def name_the_main_disk(machine: QemuMachine) -> None:
+    machine.shutdown()
+    (machine.state_dir / MAIN).unlink()
+    machine.start()
+    machine.wait_for_console_text(NOT_FOUND, timeout=NAMED)
+    machine.crash()
+
+
 def main(
     installer: QemuMachine, machine: QemuMachine, script: str, passphrase: str
 ) -> None:
     install(installer, machine, script, passphrase)
     start(machine)
     machine.succeed(f"cryptsetup status system | grep --fixed-strings {CIPHER}")
-    machine.succeed(f"touch {KEPT} {' '.join(LOST)}")
+    data_disk(machine, out=False)
+    opens_its_own(machine)
+    machine.succeed(f"touch {KEPT} {DATA}/kept {' '.join(LOST)}")
 
-    restart(machine)
+    restart(machine, BULK, SPARE)
+    data_disk(machine, out=True)
     expect(machine, found=True, path=KEPT, otherwise="is lost at the reboot")
     for path in LOST:
         expect(
@@ -80,7 +144,9 @@ def main(
             otherwise="is not in the root of the last boot",
         )
 
-    restart(machine)
+    restart(machine, SPARE, BULK)
+    data_disk(machine, out=False)
+    expect(machine, found=True, path=f"{DATA}/kept", otherwise="left its disk")
     for path in LOST:
         expect(
             machine,
@@ -88,3 +154,5 @@ def main(
             path=f"{PREVIOUS}{path}",
             otherwise="is still there two reboots later",
         )
+
+    name_the_main_disk(machine)

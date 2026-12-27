@@ -105,6 +105,7 @@ let
             '';
           };
         };
+        boot.initrd.services.udev.rules = lib.mkIf (!isServer) diskNames;
         services.udev.extraRules = diskNames;
       }
     ]

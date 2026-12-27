@@ -43,6 +43,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `home.nix` | `@home` mounted in the initrd, always |
 | `login.nix`, `greeting.nix`, `greeting-test.nix` | the state of a server's disks, to who enters: `claude_docs/code/modules/login.md` |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
+| `missing.nix` | `disks/workstation.md` |
 | `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `disks/program.md` |

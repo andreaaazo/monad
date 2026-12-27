@@ -67,13 +67,22 @@ type Details struct {
 	Sets   []string
 }
 
+// Partition is a partition that has a label, which other disks may repeat.
+type Partition struct {
+	Label string
+	Path  string
+	Disk  Disk
+}
+
 // Facts is what the installer knows of the machine: the disks it can install on, those it
-// cannot because no name is theirs alone, the PCI ids of the cards that Linux has no driver
-// for, the bytes of memory it finds and the network cards for a cable that it drives.
+// cannot because no name is theirs alone, the partitions with a label, the PCI ids of the
+// cards that Linux has no driver for, the bytes of memory it finds and the network cards for
+// a cable that it drives.
 type Facts struct {
 	Processor  Processor
 	Disks      []Disk
 	Unnamed    []Disk
+	Partitions []Partition
 	DiskCards  []string
 	WiredCards []string
 	Wired      []string
@@ -221,6 +230,13 @@ func (facts *Facts) add(
 		USB:    textOf(candidate.Transport) == "usb",
 	}
 	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
+	for _, child := range candidate.Children {
+		if child.Label != nil {
+			facts.Partitions = append(facts.Partitions, Partition{
+				Disk: disk, Label: *child.Label, Path: devices + child.Name,
+			})
+		}
+	}
 
 	switch {
 	case candidate.Size < gibibyte:

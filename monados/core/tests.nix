@@ -407,6 +407,20 @@ in
     ];
   };
 
+  testNamesTheDisksOfAWorkstationInTheInitrdOfItsVm = {
+    expr =
+      lib.subtractLists
+        (lib.splitString "\n"
+          (machine { host = twoDisks; })
+          .config.system.build.vm.guest.config.boot.initrd.services.udev.rules
+        )
+        (
+          rulesFor "a" "bulk" "disk/by-id/ata-example"
+          ++ rulesFor "b" "main" "disk/by-id/nvme-example"
+        );
+    expected = [ ];
+  };
+
   testNamesTheDisksOfTheVmByTheSerialOfItsDrives = {
     expr = onHosts (
       { image, real }: {

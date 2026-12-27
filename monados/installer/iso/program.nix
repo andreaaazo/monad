@@ -30,12 +30,13 @@ in
   );
 
   environment = {
+    etc."installer.md".source = ../README.md;
     etc."installer.json".text = builtins.toJSON {
       inherit (config.console) keyMap;
       inherit repository revision;
       installed = {
         inherit (monad.boot) keys;
-        inherit (system) device;
+        inherit (system) label;
         inherit (system.content) name;
         mounts = map mount [
           "/nix"
@@ -68,6 +69,7 @@ in
     To install this machine: installer install <name of the host>
     To prepare its files only: installer prepare <name of the host>
     To add its keys to the firmware, once installed: installer enroll <name of the host>
+    To repair a machine that does not start: less /etc/installer.md
 
     If an installation was cut short, as by a power cut, take this USB stick out and start the
     machine. If the new monadOS starts, it is whole. If the system from before starts, its disks
