@@ -1435,6 +1435,14 @@ pkgs.runCommand "test-seal"
     disks
     runs version in_sync faulty 2000
     align 0
+    rm --recursive server/1/*
+    echo in_sync >blocks/md_system/md/dev-dm-1/state
+    align 1
+    equal "a blank disk in the place of one that died" "$(turns)$(slots 1)" "turn=2000 turn=2000 2:2 1:1 "
+
+    disks
+    runs version in_sync faulty 2000
+    align 0
     equal "a disk that starts alone" "$(turns)$(cat notes 2>&1)" "turn=2000 none "
     touch server/0.unmounted
     runs version faulty in_sync 3000

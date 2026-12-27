@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The menu
 
 - One entry for each version on the disks whose turn it is, newest first: `monadOS 12`. Two halves can write two
-  versions with one number: at one turn the first by store path is listed, the same at each start
+  versions with one number: at one turn the first by store path is listed,
   whatever order the firmware gives the disks, and the other is in the last entry.
 - An entry adds to the kernel's line `monad.disks=`, the disks in turn that hold its version, or the others when none
   does. It tries its copies, then the older versions, then the copies of the disks out of turn, still for
@@ -28,7 +28,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   writes (`md.c:2898`, 6.18), and a switch gives it the highest serial.
 - `monados/turn`, a number in a block of GRUB, not signed. No file, or one GRUB cannot read, is 0. The highest
   starts. Who can write the partition can also delete its files: no signature needed.
-- `monad-boot-align-<n>` writes it, once md holds the store on its disk, so never on the half left out. One
+- `monad-boot-align-<n>` writes it, once md holds the store on its disk, so never on the half left out, and before
+  the versions, so it makes `monados/` on a blank disk. One
   number a start, in `/run/monad-boot-start/turn`:
   - chosen by hand: below zero, one past the highest of the others;
   - not chosen, with a disk away: the time of this start, that of `/run/monad-disks-start`, or one past the
@@ -50,7 +51,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Tests
 
 - `test-seal`: each number, a clock at zero, a partition that cannot be written, a disk missing, a switch, disks that
-  die in turn.
+  die in turn, a blank disk.
 - `boot-halves`, real GRUB: the half that ran last, twice, the second with a clock at zero; the other disk by hand,
   its copy damaged, which the unit names; a power cut after a switch there; the first one dead, then back; each copy
   of the disks in turn damaged. `no-kvmclock`: else the initrd takes the time of the host, and no clock is ever at
@@ -66,6 +67,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   fails to sign. Not tried: whether NTS, which dates certificates, mends the clock alone. By hand: as the status says.
 - A clock once far ahead, as a year 70 read as 2070, leaves a number no later time passes: the order holds, one
   past the highest, but each start with a disk away warns of a right clock.
-- An ESP whose GRUB is older than this has the old menu, until a switch or `--align` writes it.
+- An ESP with an older GRUB has the old menu, until a switch or `--align`.
 - No test holds the order of two versions with one number, nor `start_disk` with no copy left: tried in QEMU.
 - `regexp` takes `-1` as an option: hence its `--`.

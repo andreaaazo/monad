@@ -361,6 +361,7 @@ take_turn() {
   held=$(turn_of "${1}")
   lost=$(clock_of "${1}")
   if [[ "${held} ${lost}" != "${turn} ${clock}" ]]; then
+    mkdir --parents -- "${file%/*}"
     rm --force -- "${file}.new"
     grub-editenv "${file}.new" create
     grub-editenv "${file}.new" set "turn=${turn}" ${clock:+"clock=${clock}"}
