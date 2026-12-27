@@ -673,6 +673,11 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Files: os.DirFS(root), Now: today,
 		Namer: test.names(namer(os.DirFS(root))), Scrub: scrubber(step),
 		Hand: hander(step), Hide: hider(step),
+		Empty: func() error {
+			_, failure := step(ctx, "", untyped)
+
+			return failure //nolint:wrapcheck // The program sees it as the kernel gives it.
+		},
 		Claim:   func(string) error { return test.busy },
 		Compare: comparer(step),
 		Ask: func(ctx context.Context, words ...string) (string, error) {

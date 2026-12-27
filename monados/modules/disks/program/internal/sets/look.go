@@ -50,14 +50,19 @@ var (
 
 // Look gives the terminal to a shell of its own, which sees, read only, what a disk that is out
 // of its arrays holds, and the fast data while they stay closed. A unit holds the shell, so all
-// closes with it, however it ends. It stops the read, which would bring that disk back.
-func (host *Host) Look(ctx context.Context, layout *Layout, device string) error {
+// closes with it, however it ends. It stops the read, which would bring that disk back. Its work is
+// that of OpenDisk, or of WriteDisk.
+func (host *Host) Look(ctx context.Context, layout *Layout, device, work string) error {
 	machine := look(host.Files, host.Namer)
 	if len(machine.lookedAt()) > 0 {
 		return refuse("look is open already. To end it: sudo systemctl stop '%s*' && sudo "+
 			"monad-disks close-disk", looks)
 	}
 	left, _, refusal := machine.left(layout, device)
+	if work == toWrite {
+		_, unwritable := machine.alone(layout)
+		refusal = cmp.Or(unwritable, host.excuses(layout, refusal))
+	}
 	if refusal != nil {
 		return refusal
 	}
@@ -88,7 +93,7 @@ func (host *Host) Look(ctx context.Context, layout *Layout, device string) error
 		fmt.Sprintf("--property=TemporaryFileSystem=%s:mode=0700,size=%dM", looking, parts*room),
 		"--property=WorkingDirectory="+looking, "--property=SendSIGHUP=yes",
 		"--property=TimeoutStopSec=5", "--property=ExecStopPost="+self+" close-disk",
-		self, "open-disk", strconv.Itoa(room), device)
+		self, work, strconv.Itoa(room), device)
 	if ended := (&exec.ExitError{}); errors.As(openErr, &ended) {
 		return errEnded
 	}

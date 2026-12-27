@@ -61,6 +61,8 @@ const (
 	returnName   = "return-disks"
 	root         = "/"
 	scrubbing    = "scrub is in progress"
+	writeName    = "write-disk"
+	writing      = "--write"
 	unread       = "A btrfs skips what it cannot read: keep the old disk until monad-disks " +
 		"status exits 0.\n"
 	older = "A monadOS from before %s was declared starts without it: an older one of the " +
@@ -74,12 +76,13 @@ const (
 	usage = `Usage: monad-disks status
        monad-disks join <disk>
        monad-disks replace <old> <new>
-       monad-disks look <disk>
+       monad-disks look [--write] <disk>
        monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
        monad-disks return-disks
        monad-disks read-disks
        monad-disks open-disk <MiB> <disk>
+       monad-disks write-disk <MiB> <disk>
        monad-disks close-disk
        monad-disks lets-update
        monad-disks missing-from <version> <known version>...
@@ -144,6 +147,14 @@ there with cp --archive. No other session sees them, and they close with the she
 ends. It needs root, and the recovery passphrase when the stick is not there. It stops
 read-disks, and says how to go on.
 
+look --write does it to put a file back in the fast data while they stay closed: in place of fast,
+it shows a copy of them, in copy, to write in. The data themselves stay as they are. On exit it
+lists each file added, changed and removed in the copy, and asks. keep makes the copy the data, in
+one step that nothing undoes; drop removes it. With any other answer, or none, as when the terminal
+closes or the power goes, the copy waits: status says so, no disk comes back, and look --write goes
+on with it. What the copy takes is room of the fast data: on a full disk a keep can be refused, and
+the data are then as before. It refuses data with a btrfs subvolume inside, which a copy leaves out.
+
 join and replace end by mounting the start partition of the new disk. When it does not mount,
 they fail, and say how to finish. The server starts from that disk alone once its start is
 written there, which waits for md to copy the system.
@@ -158,7 +169,7 @@ monad-disks-return says why: leave it as it is, take it out, and replace it with
 
 check-array, record-scrub, return-disks and read-disks are for the units of the monthly check
 and scrub and of each start, which a person starts instead, by the name that status gives;
-open-disk and close-disk are for the unit of look.
+open-disk, write-disk and close-disk are for the unit of look.
 return-disks adds again each disk that the start left out, once a disk in use shows that it
 holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
 that is out stays as it is, and it says why.
@@ -190,8 +201,8 @@ func main() {
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
 	text, code := run(ctx, os.Args[1:], &sets.Host{
-		Files: os.DirFS(root), Namer: sets.NameDevice, Claim: claim,
-		Hide: sets.Hide, Compare: sets.Compare,
+		Files: os.DirFS(root), Namer: sets.NameDevice, Claim: claim, Compare: sets.Compare,
+		Empty: func() error { return sets.Empty(os.Stdin) }, Hide: sets.Hide,
 		Ask: ask(os.Stdin, os.Stderr), Hand: hand(os.Stdin, os.Stdout, os.Stderr),
 		Now: time.Now, Read: quiet(os.Stderr), Run: command(os.Stderr), Scrub: sets.ScrubPart,
 		Self: os.Executable, Say: log.New(os.Stderr, prefix, 0).Print,
@@ -220,14 +231,17 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	if layoutErr != nil {
 		return prefix + layoutErr.Error() + "\n", exitConfig
 	}
-	device := words[len(words)-1]
+	device, work := words[len(words)-1], openName
+	if slices.Contains(words, writing) {
+		work = writeName
+	}
 	enter := map[string]func() error{
 		checkName: func() error { return host.CheckArray(ctx, layout, device) },
 		closeName: func() error { return host.CloseDisk(ctx) },
 		joinName: func() error {
 			return enters(ctx, host, func() error { return host.Join(ctx, layout, device) })
 		},
-		lookName:   func() error { return host.Look(ctx, layout, device) },
+		lookName:   func() error { return host.Look(ctx, layout, device, work) },
 		openName:   func() error { return host.OpenDisk(ctx, layout, device, words[1]) },
 		readName:   func() error { return host.ReadDisks(ctx, layout) },
 		recordName: func() error { return host.RecordScrub(ctx, layout, words[1], device) },
@@ -237,6 +251,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 			})
 		},
 		returnName: func() error { return host.ReturnDisks(ctx, layout) },
+		writeName:  func() error { return host.WriteDisk(ctx, layout, device, words[1]) },
 	}[words[0]]
 	changeErr, warned := enter(), ""
 	if refusal := sets.RefusalError(""); errors.As(changeErr, &refusal) {
@@ -306,6 +321,19 @@ func execute(
 	return string(printed), nil
 }
 
+func fits(words []string) bool {
+	takes := map[string]int{
+		checkName: joinWords, closeName: 1, joinName: joinWords, lookName: joinWords,
+		openName: replaceWords, readName: 1, recordName: replaceWords, replaceName: replaceWords,
+		returnName: 1, updateName: 1, writeName: replaceWords,
+	}
+	if len(words) == replaceWords && words[0] == lookName && words[1] == writing {
+		return true
+	}
+
+	return len(words) > 0 && takes[words[0]] == len(words)
+}
+
 func hand(input io.Reader, shown, output io.Writer) sets.Hander {
 	return func(ctx context.Context, words ...string) error {
 		program := prepare(ctx, input, output, words)
@@ -361,11 +389,6 @@ func quiet(output io.Writer) sets.Runner {
 }
 
 func run(ctx context.Context, words []string, host *sets.Host, user int) (text string, code int) {
-	takes := map[string]int{
-		checkName: joinWords, closeName: 1, joinName: joinWords, lookName: joinWords,
-		openName: replaceWords, readName: 1, recordName: replaceWords, replaceName: replaceWords,
-		returnName: 1, updateName: 1,
-	}
 	switch {
 	case slices.Equal(words, []string{"--help"}):
 		return usage, exitWhole
@@ -373,7 +396,7 @@ func run(ctx context.Context, words []string, host *sets.Host, user int) (text s
 		return status(host)
 	case len(words) >= replaceWords && words[0] == missingName:
 		return missing(host, words[1], words[2:])
-	case len(words) == 0 || takes[words[0]] != len(words):
+	case !fits(words):
 		return usage, exitUsage
 	case user != 0:
 		return prefix + words[0] + " needs root: run it through sudo\n", exitNoRoot

@@ -68,8 +68,9 @@ type Hander func(ctx context.Context, command ...string) error
 
 // Host is the server whose sets a disk enters; Claim fails on a disk in use, Read runs a
 // command that changes nothing, Scrub reads a part of a btrfs, Hide makes a file with no name,
-// Compare names what differs between two folders, and Self gives the path of this program. Disks
-// names the program that changes the disks now, and Take what keeps this one from it.
+// Compare names what differs between two folders, Empty forgets what was typed at the terminal and
+// not read, and Self gives the path of this program. Disks names the program that changes the disks
+// now, and Take what keeps this one from it.
 type Host struct {
 	Files   fs.FS
 	Namer   Namer
@@ -77,6 +78,7 @@ type Host struct {
 	Claim   func(device string) error
 	Compare Comparer
 	Disks   func() (holder string, failure error)
+	Empty   func() error
 	Hand    Hander
 	Hide    Hider
 	Now     func() time.Time
