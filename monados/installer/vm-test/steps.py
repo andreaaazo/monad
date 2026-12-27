@@ -630,7 +630,8 @@ def cut_and_install(
         f"{emulator} -machine q35,accel=kvm -cpu host -smp 4 -m 4096 -nic none"
         f" {flash}=0,readonly=on,file={firmware}"
         f" {flash}=1,{read_only}={installer.efi_vars_path}"
-        " -drive if=virtio,format=qcow2,"
+        " -device virtio-blk-pci,drive=main,serial=main"
+        " -drive if=none,id=main,format=qcow2,"
         f"{read_only}={installer.state_dir}/empty0.qcow2"
         f" -smbios type=11,value={SERIAL_LOGIN}",
         name="installed",
