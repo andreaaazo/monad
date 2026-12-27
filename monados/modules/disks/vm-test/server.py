@@ -52,6 +52,7 @@ STATUS = "runuser --user nobody -- monad-disks status"
 ENTER = "echo exit | script --quiet --command 'login -f root' /dev/null"
 WAITING = "monad-disks: waiting up to 90 seconds for"
 RETURN = "monad-disks-return.service"
+READ = "monad-disks-read.service"
 STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
 
 BARRED = "  they stay closed while one of their disks is set aside\n"
@@ -1467,6 +1468,93 @@ def halved(
     machine.shutdown()
     boot(machine, fast=False)
     runs(machine, "a")
+
+
+def loses_a_block(machine: QemuMachine) -> None:
+    whole(machine, "system")
+    held = partition("b", 2)
+    before = hashes(machine, held, SMALL)
+    machine.succeed(filling("/persist/kept", ROOM // 16), "sync")
+    after = hashes(machine, held, SMALL)
+    corrupt(machine, held, written_at(before, after, FULL))
+    machine.shutdown()
+
+
+def stays_out(machine: QemuMachine) -> str:
+    boot(machine)
+    machine.wait_until_succeeds(f"systemctl is-failed {READ}", timeout=WAIT)
+    machine.succeed(
+        "journalctl --boot --grep='scrub.*path' | grep 'path: .*kept'",
+        f"journalctl --boot --unit={READ}"
+        " | grep 'went out: integrity-system-0 of .*virtio-a,'",
+    )
+    expect(machine, "system", {1: "in_sync"})
+    return machine.succeed("sha256sum /dev/mapper/integrity-system-0")
+
+
+def reads_slowly(machine: QemuMachine) -> None:
+    scrub, limits = SCRUBS["/"], "/sys/fs/btrfs/*/devinfo/1/scrub_speed_max"
+    slow = f"/run/systemd/system/{scrub}.d/slow.conf"
+    machine.succeed(
+        f"echo 1M | tee {limits}",
+        f"mkdir $(dirname {slow})",
+        r"printf '[Service]\nExecStart=\nExecStart=%s scrub start -B --limit 1M"
+        rf" /\n' $(type -P btrfs) > {slow}",
+        "systemctl daemon-reload",
+        f"systemctl start --no-block {scrub}",
+    )
+    machine.wait_until_succeeds("btrfs scrub status / | grep -q running")
+    machine.succeed(f"systemctl restart {RETURN}")
+    machine.wait_until_succeeds(
+        f"journalctl --boot --unit={scrub} | grep 'the scrub was cut'"
+    )
+    machine.wait_until_succeeds("btrfs scrub cancel /")
+    machine.wait_until_succeeds(
+        f"systemctl show --property=Result {READ} | grep -qx Result=exit-code"
+    )
+    expect(machine, "system", {1: "in_sync"})
+    machine.succeed(
+        f"systemctl restart {RETURN}",
+        f"systemctl start --no-block {scrub}",
+        f"systemctl list-jobs | grep '{scrub} *start *waiting'",
+        f"systemctl list-jobs | grep '{READ} *start *running'",
+        "systemctl is-active systemd-user-sessions.service",
+        f"systemctl stop {READ}",
+        f"systemctl show --property=Result {READ} | grep -qx Result=success",
+        f"journalctl --boot --unit={READ} | grep 'stopped before its end'",
+    )
+    expect(machine, "system", {1: "in_sync"})
+    machine.succeed(f"systemctl stop {scrub}", f"echo 0 | tee {limits}")
+
+
+def read_first(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    install(installer, machine, scripts, stick)
+
+    boot(machine)
+    loses_a_block(machine)
+    run_apart(machine, "b", FIRST, writes=1)
+    left = stays_out(machine)
+    machine.crash()
+    if stays_out(machine) != left:
+        message = "a start wrote on the disk that it left out"
+        raise AssertionError(message)
+
+    machine.succeed("rm /persist/kept", "sync")
+    reads_slowly(machine)
+    machine.succeed(f"systemctl start {READ}")
+    whole(machine, "system")
+    expect(machine, "system", dict.fromkeys(range(2), "in_sync"))
+    machine.shutdown()
+
+    aside(machine, PULLED)
+    boot(machine, fast=False)
+    expect(machine, "system", {0: "in_sync"})
+    machine.succeed("sha256sum --check --status /persist/sums")
 
 
 def leg(array: str, n: int) -> str:

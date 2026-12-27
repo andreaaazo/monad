@@ -48,6 +48,7 @@ In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 - `return-disks` asks each disk (`mute.md`), adds back each leg the rule lets in, and waits 5 seconds for its place:
   then `systemd-cryptsetup@fast`, ordered after it, opens the data. It names one with no place yet, as when md copies
   another: the data stay closed until mounted by hand.
+- An old disk of the system waits for `monad-disks-read`: `read.md`.
 - The journal names one that stays out, and why; `status` exits 1. The unit fails only when a read or mdadm does,
   which stops no update (`boot/confirm.md`). A disk that had a place, maybe a half, gets no command that erases
   it: `status` gives its step (`status.md`).
@@ -64,9 +65,8 @@ In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 
 ## Open points
 
-- **The copy erases a block that only the old disk can still read** (VM: `degraded` 0; `status` names the disks). **No
-  server goes into use before** a read of the disk in use comes first. The check of md skips all with one disk
-  (`raid1.c`).
+- **The copy of the fast data erases a block that only the old disk can still read**: `read.md`. **No server goes into
+  use before** they are read first.
 - A disk back after a spare took its place becomes a spare, until a `replace` (`--help`, VM).
 - A disk still out once all the others are back wants a new one in its place: merely old, or with the only copy
   of a write, it reads the same. `/progetta the proof that tells a merely old disk from one with the only copy

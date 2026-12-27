@@ -71,6 +71,7 @@
           disks-mute = slice ../modules/disks/vm-test/mute.nix;
           disks-partner = slice ../modules/disks/vm-test/partner.nix;
           inherit (pieces tests.disks-partner) disks-promoted;
+          disks-read = slice ../modules/disks/vm-test/read.nix;
           disks-scrubbed = slice ../modules/disks/vm-test/scrubbed.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;
           disks-spares = slice ../modules/disks/vm-test/spares.nix;

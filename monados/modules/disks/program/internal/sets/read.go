@@ -83,6 +83,22 @@ func (host *Host) readThenAdd(ctx context.Context, layout *Layout) error {
 	return errors.Join(stayed, run.machine.failure)
 }
 
+func (host *Host) stopReading(ctx context.Context, parts []*part) error {
+	for _, held := range parts {
+		if held.read.Unit == "" {
+			continue
+		}
+		stops := [][]string{
+			{systemctl, stop, held.read.Unit}, {remove, force, held.read.Result},
+		}
+		if stopErr := host.each(ctx, stops); stopErr != nil {
+			return stopErr
+		}
+	}
+
+	return nil
+}
+
 func (kept *record) next(lost []int) int {
 	part := 0
 	for slices.Contains(kept.Parts, part) || slices.Contains(lost, part) {

@@ -42,6 +42,7 @@ const (
 	part2     = "scrub / 17179869184 34359738368"
 	sound     = "each block that md_system holds reads"
 	startRead = "systemctl start --no-block monad-disks-read.service"
+	stopRead  = "systemctl stop monad-disks-read.service"
 	twoLeft   = "reading what md_system holds on integrity-system-0 before it adds " +
 		"integrity-system-1 of /disk/b again: 2 of 2 parts of 16 GiB are left"
 	unwritable = 8
@@ -327,6 +328,44 @@ func TestReadKeepsAnOldDiskOut(t *testing.T) {
 		})
 	}
 	answers(t, "read-disks", nil, 77, "monad-disks: read-disks needs root: run it through sudo\n")
+}
+
+func TestANewDiskStopsTheRead(t *testing.T) {
+	t.Parallel()
+
+	replace, again := mirror(nil), mirror(opened(map[string]string{
+		"sys/class/block/dm-0/dm/name": "", "sys/class/block/dm-4/dm/name": "",
+		"sys/class/block/dm-8/dm/name":  "integrity-system-0",
+		"sys/class/block/dm-9/dm/name":  "integrity-fast-0",
+		"dev/mapper/integrity-system-0": leg("none"),
+		newFast + "state":               "in_sync", newFast + "slot": "0", fast + "degraded": "0",
+	}))
+	for name, test := range map[string]struct {
+		trial  *trial
+		layout string
+		before string
+	}{
+		"that joins":             {&trial{}, copied(), partitions},
+		"that joins again":       {&trial{changed: opened(nil)}, copied(), addSystem},
+		"that replaces another":  {replace, replace.layout, dropFast},
+		"that replaces it again": {again, again.layout, addSystem},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			test.trial.layout = withRead(test.layout)
+			code, text, seen := attempt(t, test.trial)
+			begun, stopped := slices.Index(seen, test.before), slices.Index(seen, stopRead)
+			if code > 1 || stopped < 0 || begun < stopped || seen[stopped+1] != dropRead {
+				t.Errorf("run() = %d, %q, %q, want the read stopped before", code, text, seen)
+			}
+			test.trial.fails = stopRead
+			code, text, seen = attempt(t, test.trial)
+			if code != 70 || slices.Contains(seen, test.before) {
+				t.Errorf("run() = %d, %q, %q, want nothing done in a read", code, text, seen)
+			}
+		})
+	}
 }
 
 func TestAScrubOfAPartWritesNothing(t *testing.T) {

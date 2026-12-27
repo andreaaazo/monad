@@ -44,7 +44,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **A mark of md on a block of the disk in use no longer keeps the other out by itself**: after a clean read it holds
   nothing, or one of two copies of btrfs's own blocks.
 - Why it wins: drivers 1 and 2.
-- Details: `claude_docs/code/modules/disks/return.md`.
+- Details: `claude_docs/code/modules/disks/read.md`.
 
 ## For the user to sign, before the first server
 

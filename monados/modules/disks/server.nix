@@ -67,6 +67,8 @@ let
 
   returning = "monad-disks-return";
 
+  reading = "monad-disks-read";
+
   md = server.fastStack == "md";
 
   mirrors = lib.optionals (!server.alone) (
@@ -473,6 +475,18 @@ let
     SystemCallFilter = [ "@system-service" ];
   };
 
+  adding = confined // {
+    KillMode = "process";
+    TimeoutStopSec = 10;
+    DeviceAllow = [
+      "block-device-mapper rw"
+      "block-md rw"
+    ];
+    DevicePolicy = "closed";
+    ReadWritePaths = [ "-/run/mdadm" ];
+    RestrictAddressFamilies = "AF_UNIX";
+  };
+
   steps =
     disk:
     [
@@ -567,12 +581,27 @@ let
         unit = "${check}${array}.service";
         result = "/var/lib/${results}/${array}.json";
       };
+    }
+    // lib.optionalAttrs (lib.elem array mirrors && array == "md_system") {
+      read = {
+        unit = "${reading}.service";
+        result = "/var/lib/${results}/${array}-read.json";
+      };
     };
 in
 {
   config =
     lib.mkIf (config.monad.disks.enable && options.monad.disks.server.isDefined)
       {
+        assertions = [
+          {
+            assertion =
+              server.alone
+              || lib.all (swap: lib.hasPrefix "/dev/" swap.device) config.swapDevices;
+            message = "monad.disks.server has two disks or more, and swaps to a file: the read before an old disk comes back skips the blocks around it.";
+          }
+        ];
+
         monad.persistence.directories = [
           "/var/lib/btrfs"
           "/var/lib/${results}"
@@ -730,6 +759,7 @@ in
             lib.listToAttrs (map unlock (lib.optionals (!md) fast ++ large))
             // {
               "btrfs-scrub@" = {
+                after = [ "${reading}.service" ];
                 restartIfChanged = false;
                 serviceConfig = {
                   ExecStop = lib.mkForce "${lib.getExe (pkgs.callPackage ./cancel.nix { })} %f";
@@ -757,21 +787,20 @@ in
                 ]
                 ++ lib.optional md "systemd-cryptsetup@fast.service";
                 restartIfChanged = false;
-                serviceConfig = confined // {
+                serviceConfig = adding // {
                   ExecStart = "${lib.getExe' program "monad-disks"} return-disks";
                   RemainAfterExit = true;
-                  KillMode = "process";
                   TimeoutStartSec = 50;
-                  TimeoutStopSec = 10;
-                  DeviceAllow = [
-                    "block-device-mapper rw"
-                    "block-md rw"
-                  ];
-                  DevicePolicy = "closed";
-                  ReadWritePaths = [ "-/run/mdadm" ];
-                  RestrictAddressFamilies = "AF_UNIX";
                   RuntimeDirectory = returning;
                   RuntimeDirectoryPreserve = true;
+                };
+              };
+              ${reading} = {
+                description = "Read what the disks in use hold before an old disk comes back";
+                after = [ "${returning}.service" ];
+                restartIfChanged = false;
+                serviceConfig = adding // {
+                  ExecStart = "${lib.getExe' program "monad-disks"} read-disks";
                 };
               };
             }

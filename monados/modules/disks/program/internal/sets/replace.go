@@ -75,8 +75,10 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 	}
 
 	run := &renewal{Host: host, layout: layout, machine: machine, held: held, parts: parts}
-	copyErr := error(nil)
-	if !taken {
+	var copyErr error
+	if taken {
+		copyErr = host.stopReading(ctx, parts)
+	} else {
 		copyErr = host.format(ctx, machine, layout, held, func() error { return run.vacate(ctx) })
 	}
 	if copyErr == nil {
@@ -397,6 +399,9 @@ func (run *renewal) spread(ctx context.Context, held *part) error {
 }
 
 func (run *renewal) vacate(ctx context.Context) error {
+	if stopErr := run.stopReading(ctx, run.parts); stopErr != nil {
+		return stopErr
+	}
 	if reachErr := run.reach(ctx); reachErr != nil {
 		return reachErr
 	}

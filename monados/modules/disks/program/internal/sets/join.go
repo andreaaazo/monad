@@ -122,13 +122,16 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 		return refusal
 	}
 
-	if !taken {
-		nothing := func() error { return nil }
-		if formatErr := host.format(ctx, machine, layout, held, nothing); formatErr != nil {
-			return formatErr
-		}
-		machine = look(host.Files, host.Namer)
+	begins := func() error { return host.stopReading(ctx, parts) }
+	if taken {
+		refusal = begins()
+	} else {
+		refusal = host.format(ctx, machine, layout, held, begins)
 	}
+	if refusal != nil {
+		return refusal
+	}
+	machine = look(host.Files, host.Namer)
 	for _, each := range parts {
 		if enterErr := host.enter(ctx, machine, each); enterErr != nil {
 			return enterErr

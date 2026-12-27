@@ -6,6 +6,7 @@
   cloudHost,
   evaluate,
   example,
+  keyed,
   lib,
   machine,
   onEachRole,
@@ -1474,6 +1475,7 @@ in
           {
             inherit (config.services.btrfs.autoScrub) enable fileSystems;
             inherit (scrub) restartIfChanged;
+            waits = lib.elem "monad-disks-read.service" scrub.after;
             inherit (scrub.serviceConfig) StateDirectory;
             after = script scrub.serviceConfig.ExecStopPost;
             cancel = lib.hasSuffix "-monad-scrub-cancel/bin/monad-scrub-cancel %f" scrub.serviceConfig.ExecStop;
@@ -1491,6 +1493,7 @@ in
     expected =
       map
         (large: {
+          waits = true;
           enable = true;
           fileSystems = [
             "/"
@@ -1666,6 +1669,82 @@ in
       [Install]
       WantedBy=multi-user.target
     '';
+  };
+
+  testReadsWhatTheDisksInUseHoldWithNoMoreThanToAddOne =
+    let
+      unit = name: script partnered.config.systemd.units."${name}.service".text;
+
+      added = unit "monad-disks-return";
+
+      read = unit "monad-disks-read";
+    in
+    {
+      expr = {
+        more = lib.subtractLists added read;
+        less = lib.subtractLists read added;
+        alone = alone.config.systemd.services ? monad-disks-read;
+        onBtrfs = (layoutOf (server { })).sets.system.read.unit;
+      };
+      expected = {
+        more = [
+          "After=monad-disks-return.service"
+          "Description=Read what the disks in use hold before an old disk comes back"
+          "ExecStart=monad-disks read-disks"
+        ];
+        less = [
+          "Before=systemd-user-sessions.service systemd-cryptsetup@fast.service"
+          "Description=Add again the disks that the start left out of their arrays"
+          "ExecStart=monad-disks return-disks"
+          "RemainAfterExit=true"
+          "RuntimeDirectory=monad-disks-return"
+          "RuntimeDirectoryPreserve=true"
+          "TimeoutStartSec=50"
+          "[Install]"
+          "WantedBy=multi-user.target"
+        ];
+        alone = false;
+        onBtrfs = "monad-disks-read.service";
+      };
+    };
+
+  testRefusesASwapFileOnlyOnAMirror = {
+    expr =
+      map
+        (
+          { alone, device }:
+          (builtins.tryEval (evaluate {
+            host = serverWith {
+              disks = [ (nvme "a") ] ++ lib.optional (!alone) (nvme "b");
+              fastStack = "md";
+              inherit alone;
+            };
+            person = keyed;
+            settings.swapDevices = [ { inherit device; } ];
+          })).success
+        )
+        [
+          {
+            alone = false;
+            device = "/dev/disk/by-id/nvme-a-part9";
+          }
+          {
+            alone = true;
+            device = "/var/swap";
+          }
+        ];
+    expected = [
+      true
+      true
+    ];
+  };
+
+  testRefusesASwapFileOnAMirror = {
+    expr = evaluate {
+      host = serverHost { };
+      settings.swapDevices = [ { device = "/var/swap"; } ];
+    };
+    expectedError.msg = "has two disks or more, and swaps to a file";
   };
 
   testReadsEachPlaceBeforeItFormatsIt =
@@ -2300,6 +2379,10 @@ in
           scrub = {
             unit = "btrfs-scrub@-.service";
             result = "/var/lib/monad-disks/system.json";
+          };
+          read = {
+            unit = "monad-disks-read.service";
+            result = "/var/lib/monad-disks/md_system-read.json";
           };
           array = "md_system";
           members = [

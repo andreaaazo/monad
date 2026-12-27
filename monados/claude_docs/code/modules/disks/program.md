@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The program of the disks of a server
 
-`monad-disks`, in Go, in `program/`; `monad-arrays`: `choice.md`. No unit runs
-`read-disks` yet (ADR 0139). In its tests, late changes follow `synctest.Wait`.
+`monad-disks`, in Go, in `program/`; `read-disks`: `read.md`; `monad-arrays`: `choice.md`. In its
+tests, late changes follow `synctest.Wait`.
 
 ## How it works
 
