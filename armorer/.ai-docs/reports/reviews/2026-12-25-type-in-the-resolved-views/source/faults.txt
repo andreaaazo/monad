@@ -1,0 +1,243 @@
+tokens/armorer.views.schema.json	1783: ...t of iOS, never one of the display: on -> off	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1757: ...he dp of Android and the pt of iOS, never -> always	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1805: ...the display: on a display of scale 2 -> 1	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1805: ...the display: on a display of scale 2 -> 3	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1819: ...on a display of scale 2, 16 px take 32 -> 31	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1819: ...on a display of scale 2, 16 px take 32 -> 33	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1888: ...on a cover it is one of the canvas, on -> off	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1899: ...it is one of the canvas, on a sheet 1 -> 0	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1921: ...s, on a sheet 1/96 of an inch. rem: 16 -> 15	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1965: ...nlarged as the system of the reader enlarges -> ignores	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1999: ...r enlarges a text of that size. For 1.125 -> 1.124	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	2061: ...m has one number for every text, as 1.5 -> 1.4	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	1899: ...it is one of the canvas, on a sheet 1 -> 2	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	2066: ...one number for every text, as 1.5, 27 -> 26	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	1921: ...s, on a sheet 1/96 of an inch. rem: 16 -> 17	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	2101: ...27 px, never rounded; where it has none -> one	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	1928: ...sheet 1/96 of an inch. rem: 16 px, enlarged -> kept	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	1999: ...r enlarges a text of that size. For 1.125 -> 1.126	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	2107: ..., never rounded; where it has none, 18 -> 17	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	2061: ...m has one number for every text, as 1.5 -> 1.6	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	2198: ...ndroid, iOS and Windows do, give it 18 -> 19	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	2066: ...one number for every text, as 1.5, 27 -> 28	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	2261: ...t gives back; where the toolkit has already -> never	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	2296: ...already enlarged the whole window, 18 -> 19	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	2073: ...mber for every text, as 1.5, 27 px, never -> always	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	2303: ...y enlarged the whole window, 18 px. Never -> Always	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	2107: ..., never rounded; where it has none, 18 -> 19	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	5540: ...its share of the size, and is never enlarged -> kept	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	2123: ...where it has none, 18 px; where it enlarges -> ignores	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	5560: ...e, and is never enlarged by itself: -1 -> -2	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	2198: ...ndroid, iOS and Windows do, give it 18 -> 17	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	5580: ...rged by itself: -1 px on letters of 100 -> 101	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	2269: ...back; where the toolkit has already enlarged -> kept	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	5590: ...self: -1 px on letters of 100 px is -1.2 -> -1.1	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	2296: ...already enlarged the whole window, 18 -> 17	TestAProgramIsToldTheSizeOfARemInEachCase
+tokens/armorer.views.schema.json	5598: ...px on letters of 100 px is -1.2 px on -> off	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	5534: ...keeps its share of the size, and is never -> always	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	5627: ...1.2 px on the same letters drawn at 120 -> 119	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	5560: ...e, and is never enlarged by itself: -1 -> 0	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	5925: ...ure liga where letterSpacing is not 0 -> 1	TestAProgramIsToldEachRuleWhole TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	5566: ...is never enlarged by itself: -1 px on -> off	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	5580: ...rged by itself: -1 px on letters of 100 -> 99	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	5590: ...self: -1 px on letters of 100 px is -1.2 -> -1.3	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	5627: ...1.2 px on the same letters drawn at 120 -> 121	TestAProgramIsToldTheShareOfTheSpace
+tokens/armorer.views.schema.json	5921: ...feature liga where letterSpacing is not -> nothing	TestAProgramIsToldEachRuleWhole TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	5925: ...ure liga where letterSpacing is not 0 -> -1	TestAProgramIsToldEachRuleWhole TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	6292: ...ess, each half is below 0. In those 24 -> 25	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	6315: ...0. In those 24 px, letters with an ascent -> descent	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	6325: ...se 24 px, letters with an ascent of 15 -> 14	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	6345: ...th an ascent of 15 and a descent of 4 -> 5	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	6356: ...t of 15 and a descent of 4 stand at 17.5 -> 17.6	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	6593: .... cap alphabetic: at the top of the capitals -> letters	TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	6292: ...ess, each half is below 0. In those 24 -> 23	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	6660: ...at the line that the letters of its last -> first	TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	6325: ...se 24 px, letters with an ascent of 15 -> 16	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	8669: ...nlarged as the system of the reader enlarges -> ignores	TestReadersOfTheViewsAreToldEachChoice
+tokens/armorer.views.schema.json	6334: ...letters with an ascent of 15 and a descent -> ascent	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	8688: ...em of the reader enlarges a text of 16 -> 15	TestReadersOfTheViewsAreToldEachChoice
+tokens/armorer.views.schema.json	6345: ...th an ascent of 15 and a descent of 4 -> 3	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	8695: ...he reader enlarges a text of 16 px: 1800 -> 1799	TestReadersOfTheViewsAreToldEachChoice
+tokens/armorer.views.schema.json	6356: ...t of 15 and a descent of 4 stand at 17.5 -> 17.4	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	8728: ...x: 1800 where it draws that text at 24 -> 23	TestReadersOfTheViewsAreToldEachChoice
+tokens/armorer.views.schema.json	6609: ...: at the top of the capitals of its first -> last	TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	1282: ...ure liga where letterSpacing is not 0 -> 1	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	8632: ...hich is 1200 px as CSS counts them, enlarged -> kept	TestReadersOfTheViewsAreToldEachChoice
+tokens/extensions.schema.json	2062: .... cap alphabetic: at the top of the capitals -> letters	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	8688: ...em of the reader enlarges a text of 16 -> 17	TestReadersOfTheViewsAreToldEachChoice
+tokens/extensions.schema.json	2129: ...at the line that the letters of its last -> first	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	8695: ...he reader enlarges a text of 16 px: 1800 -> 1801	TestReadersOfTheViewsAreToldEachChoice
+README.md	22752: ...nlarged as the system of the reader enlarges -> ignores	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+tokens/armorer.views.schema.json	8728: ...x: 1800 where it draws that text at 24 -> 25	TestReadersOfTheViewsAreToldEachChoice
+README.md	22771: ...em of the reader enlarges a text of 16 -> 15	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+tokens/extensions.schema.json	1278: ...feature liga where letterSpacing is not -> nothing	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+README.md	22778: ...he reader enlarges a text of 16 px: 1800 -> 1799	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+tokens/extensions.schema.json	1282: ...ure liga where letterSpacing is not 0 -> -1	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+README.md	22811: ...x: 1800 where it draws that text at 24 -> 23	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+tokens/extensions.schema.json	2078: ...: at the top of the capitals of its first -> last	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+README.md	25094: ...ot a font. | | `fontSize` | Takes a `px` -> nothing	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	22715: ...hich is 1200 px as CSS counts them, enlarged -> kept	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+README.md	25121: ...Takes a `px` as CSS counts it, the `dp` -> nothing	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	22771: ...em of the reader enlarges a text of 16 -> 17	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+README.md	25145: ...nts it, the `dp` of Android and the `pt` -> nothing	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	22778: ...he reader enlarges a text of 16 px: 1800 -> 1801	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+README.md	25187: ...f iOS, never as one of the display: on -> off	TestAProgramIsToldTheSizeOfEachUnit
+README.md	22811: ...x: 1800 where it draws that text at 24 -> 25	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+README.md	25209: ...the display: on a display of scale 2 -> 1	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25094: ...ot a font. | | `fontSize` | Takes a `px` -> `pxx`	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	25212: ...e display: on a display of scale 2, 16 -> 15	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25121: ...Takes a `px` as CSS counts it, the `dp` -> `dpx`	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	25223: ...on a display of scale 2, 16 px take 32 -> 31	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25145: ...nts it, the `dp` of Android and the `pt` -> `ptx`	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	25158: ...dp` of Android and the `pt` of iOS, never -> always	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25209: ...the display: on a display of scale 2 -> 3	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25212: ...e display: on a display of scale 2, 16 -> 17	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25223: ...on a display of scale 2, 16 px take 32 -> 33	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25292: ...on a cover it is one of the canvas, on -> off	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25303: ...it is one of the canvas, on a sheet 1 -> 0	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25381: ...nlarged as the system of the reader enlarges -> ignores	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25303: ...it is one of the canvas, on a sheet 1 -> 2	TestAProgramIsToldTheSizeOfEachUnit
+README.md	25344: ...of an inch. Takes a `rem` as 16 px, enlarged -> kept	TestAProgramIsToldTheSizeOfEachUnit
+README.md	26051: ...from the top of that height, at the ascent -> descent	TestReadmePutsTheLettersInTheirLine
+README.md	26192: ...re it has less, both from the table `hhea` -> `hheax`	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	26215: ...om the table `hhea` of the font: at 125.2 -> 125.3	TestReadmePutsTheLettersInTheirLine
+README.md	26231: ...ea` of the font: at 125.2 px of the 140 -> 141	TestReadmePutsTheLettersInTheirLine
+README.md	26238: ...the font: at 125.2 px of the 140 of `type.name` -> `type.namex`	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesTokensThatAreThere TestReadmePutsTheLettersInTheirLine
+README.md	26323: ...lsewhere, so look where: QML at the ascent -> descent	TestReadmePutsTheLettersInTheirLine
+README.md	26192: ...re it has less, both from the table `hhea` -> nothing	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	26331: ..., so look where: QML at the ascent, 138 -> 137	TestReadmePutsTheLettersInTheirLine
+README.md	26215: ...om the table `hhea` of the font: at 125.2 -> 125.1	TestReadmePutsTheLettersInTheirLine
+README.md	26343: ...ere: QML at the ascent, 138 px, and `QTextDocument` -> nothing	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmePutsTheLettersInTheirLine
+README.md	26231: ...ea` of the font: at 125.2 px of the 140 -> 139	TestReadmePutsTheLettersInTheirLine
+README.md	26389: ...ment` at four fifths of the height, 112 -> 111	TestReadmePutsTheLettersInTheirLine
+README.md	26238: ...the font: at 125.2 px of the 140 of `type.name` -> nothing	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmePutsTheLettersInTheirLine
+README.md	26501: ...its share of the size, and is never enlarged -> kept	TestAProgramIsToldTheShareOfTheSpace
+README.md	26331: ..., so look where: QML at the ascent, 138 -> 139	TestReadmePutsTheLettersInTheirLine
+README.md	26525: ...nd is never enlarged by itself: the -1.96 -> -1.97	TestAProgramIsToldTheShareOfTheSpace
+README.md	26343: ...ere: QML at the ascent, 138 px, and `QTextDocument` -> `QTextDocumentx`	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmePutsTheLettersInTheirLine
+README.md	26537: ...enlarged by itself: the -1.96 px of `type.claim.3` -> nothing	TestAProgramIsToldTheShareOfTheSpace TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	26389: ...ment` at four fifths of the height, 112 -> 113	TestReadmePutsTheLettersInTheirLine
+README.md	26584: ....3` in a wide window, on letters of 98 -> 99	TestAProgramIsToldTheShareOfTheSpace
+README.md	26495: ...keeps its share of the size, and is never -> always	TestAProgramIsToldTheShareOfTheSpace
+README.md	26595: ...de window, on letters of 98 px, are -2.4 -> -2.3	TestAProgramIsToldTheShareOfTheSpace
+README.md	26525: ...nd is never enlarged by itself: the -1.96 -> -1.95	TestAProgramIsToldTheShareOfTheSpace
+README.md	26636: ...px where those letters are drawn at 120 -> 121	TestAProgramIsToldTheShareOfTheSpace
+README.md	26537: ...enlarged by itself: the -1.96 px of `type.claim.3` -> `type.claim.3x`	TestAProgramIsToldTheShareOfTheSpace TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesTokensThatAreThere
+README.md	26889: ...ith `calt`. Without it, leaves them on -> off	TestAProgramIsToldEachRuleWhole
+README.md	26570: ...of `type.claim.3` in a wide window, on -> off	TestAProgramIsToldTheShareOfTheSpace
+README.md	26901: ...Without it, leaves them on, but for `liga` -> nothing	TestAProgramIsToldEachRuleWhole TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	26584: ....3` in a wide window, on letters of 98 -> 97	TestAProgramIsToldTheShareOfTheSpace
+README.md	26914: ...eaves them on, but for `liga` where `letterSpacing` -> nothing	TestAProgramIsToldEachRuleWhole TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	26595: ...de window, on letters of 98 px, are -2.4 -> -2.5	TestAProgramIsToldTheShareOfTheSpace
+README.md	26937: ...`liga` where `letterSpacing` is not 0 -> 1	TestAProgramIsToldEachRuleWhole
+README.md	26636: ...px where those letters are drawn at 120 -> 119	TestAProgramIsToldTheShareOfTheSpace
+README.md	27086: ...asures the text from the top of the capitals -> letters	TestAProgramIsToldWhatAToolkitLeavesOut
+README.md	26901: ...Without it, leaves them on, but for `liga` -> `ligax`	TestAProgramIsToldEachRuleWhole TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	27149: ...to the line that the letters of its last -> first	TestAProgramIsToldWhatAToolkitLeavesOut
+README.md	26914: ...eaves them on, but for `liga` where `letterSpacing` -> `letterSpacingx`	TestAProgramIsToldEachRuleWhole TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	27392: ...the system for a larger text, and a `rem` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	26933: ...for `liga` where `letterSpacing` is not -> nothing	TestAProgramIsToldEachRuleWhole
+README.md	27418: ...xt, and a `rem` follows it. For the 1.125 -> 1.124	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	26937: ...`liga` where `letterSpacing` is not 0 -> -1	TestAProgramIsToldEachRuleWhole
+README.md	27424: ...d a `rem` follows it. For the 1.125 `rem` -> nothing	TestAProgramIsToldTheSizeOfARemInEachCase TestReadmeNamesWhatAProgramMeets
+README.md	27102: ...from the top of the capitals of its first -> last	TestAProgramIsToldWhatAToolkitLeavesOut
+README.md	27435: ...ollows it. For the 1.125 `rem` of `type.body` -> nothing	TestAProgramIsToldTheSizeOfARemInEachCase TestReadmeNamesWhatAProgramMeets
+README.md	27392: ...the system for a larger text, and a `rem` -> `remx`	TestReadmeNamesWhatAProgramMeets
+README.md	27531: ...for every text, multiply by it: at 1.5 -> 1.6	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27418: ...xt, and a `rem` follows it. For the 1.125 -> 1.126	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27547: ...multiply by it: at 1.5 the size is 27 -> 28	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27424: ...d a `rem` follows it. For the 1.125 `rem` -> `remx`	TestAProgramIsToldTheSizeOfARemInEachCase TestReadmeNamesWhatAProgramMeets
+README.md	27565: ...t 1.5 the size is 27 px, and at 1.25 -> 1.26	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27435: ...ollows it. For the 1.125 `rem` of `type.body` -> `type.bodyx`	TestAProgramIsToldTheSizeOfARemInEachCase TestReadmeNamesTokensThatAreThere TestReadmeNamesWhatAProgramMeets
+README.md	27576: ...ize is 27 px, and at 1.25 it is 22.5 -> 22.6	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27512: ...stem has one number for every text, multiply -> divide	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27582: ...27 px, and at 1.25 it is 22.5, never -> always	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27531: ...for every text, multiply by it: at 1.5 -> 1.4	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27662: ...program cannot ask it, the size is 18 -> 19	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27547: ...multiply by it: at 1.5 the size is 27 -> 26	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27682: ...it, the size is 18 px; - where it enlarges -> ignores	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27565: ...t 1.5 the size is 27 px, and at 1.25 -> 1.24	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27733: ...ize in its own way, as Android from 14 -> 13	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27576: ...ize is 27 px, and at 1.25 it is 22.5 -> 22.4	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27765: ...rom 14, iOS and Windows do, give it 18 -> 17	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27614: ....5, never rounded; - where it has none -> one	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27826: ...that it gives back: at its scale of 2 -> 1	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27662: ...program cannot ask it, the size is 18 -> 17	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27843: ...k: at its scale of 2, Android gives 30 -> 29	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27733: ...ize in its own way, as Android from 14 -> 15	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27850: ...ts scale of 2, Android gives 30 for 18 -> 17	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27765: ...rom 14, iOS and Windows do, give it 18 -> 19	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27857: ...e of 2, Android gives 30 for 18 and 100 -> 99	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27826: ...that it gives back: at its scale of 2 -> 3	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27869: ...oid gives 30 for 18 and 100 for 100 -> 99	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27843: ...k: at its scale of 2, Android gives 30 -> 31	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27908: ...; - where the toolkit has already enlarged -> kept	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27850: ...ts scale of 2, Android gives 30 for 18 -> 19	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27967: ...ow, as Qt does under X11 by its `devicePixelRatio` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	27857: ...e of 2, Android gives 30 for 18 and 100 -> 101	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27999: ...`devicePixelRatio`, the size is 18 -> 17	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27869: ...oid gives 30 for 18 and 100 for 100 -> 101	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27967: ...ow, as Qt does under X11 by its `devicePixelRatio` -> `devicePixelRatiox`	TestReadmeNamesWhatAProgramMeets
+README.md	27900: ...100; - where the toolkit has already -> never	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	27999: ...`devicePixelRatio`, the size is 18 -> 19	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	28032: ...is 18 px, and a window is wide from 1200 -> 1201	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	28114: ...counts once. - That number, in GTK 3 -> 4	TestAProgramIsToldEachRuleWhole
+README.md	28032: ...is 18 px, and a window is wide from 1200 -> 1199	TestAProgramIsToldTheSizeOfARemInEachCase
+README.md	28139: ...er, in GTK 3, is `gtk-xft-dpi` over 98304 -> 98305	TestAProgramIsToldEachRuleWhole
+README.md	28114: ...counts once. - That number, in GTK 3 -> 2	TestAProgramIsToldEachRuleWhole
+README.md	28150: ...3, is `gtk-xft-dpi` over 98304, and 1 -> 2	TestAProgramIsToldEachRuleWhole
+README.md	28139: ...er, in GTK 3, is `gtk-xft-dpi` over 98304 -> 98303	TestAProgramIsToldEachRuleWhole
+README.md	28164: ...-dpi` over 98304, and 1 where it is -1 -> 0	TestAProgramIsToldEachRuleWhole
+README.md	28150: ...3, is `gtk-xft-dpi` over 98304, and 1 -> 0	TestAProgramIsToldEachRuleWhole
+README.md	28164: ...-dpi` over 98304, and 1 where it is -1 -> -2	TestAProgramIsToldEachRuleWhole
+README.md	28439: ...on KDE and on macOS. - A canvas is 1920 -> 1921	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28447: ...and on macOS. - A canvas is 1920 by 1080 -> 1081	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28461: ...- A canvas is 1920 by 1080 px for a slide -> cover	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28468: ...vas is 1920 by 1080 px for a slide, 1200 -> 1199	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28476: ...920 by 1080 px for a slide, 1200 by 630 -> 629	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28439: ...on KDE and on macOS. - A canvas is 1920 -> 1919	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28496: ...slide, 1200 by 630 for a cover and 794 -> 795	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28447: ...and on macOS. - A canvas is 1920 by 1080 -> 1079	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28503: ...1200 by 630 for a cover and 794 by 1123 -> 1124	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28468: ...vas is 1920 by 1080 px for a slide, 1200 -> 1201	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28543: ...for a page of A4 composed whole: `layout.canvas.width` -> `layout.canvas.widthx`	TestReadmeNamesTokensThatAreThere TestReadmeNamesWhatAProgramMeets
+README.md	28476: ...920 by 1080 px for a slide, 1200 by 630 -> 631	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28569: ...ed whole: `layout.canvas.width` and `layout.canvas.height` -> `layout.canvas.heightx`	TestReadmeNamesTokensThatAreThere TestReadmeNamesWhatAProgramMeets
+README.md	28486: ...0 px for a slide, 1200 by 630 for a cover -> slide	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28598: ...h` and `layout.canvas.height` in [`tokens/medium/` -> `tokens/medium/x`	TestReadmeLinksToThePathsThatItShows TestReadmeNamesWhatAProgramMeets
+README.md	28496: ...slide, 1200 by 630 for a cover and 794 -> 793	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28503: ...1200 by 630 for a cover and 794 by 1123 -> 1122	TestReadmeGivesTheSizeOfEachCanvas
+README.md	28543: ...for a page of A4 composed whole: `layout.canvas.width` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	28569: ...ed whole: `layout.canvas.width` and `layout.canvas.height` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	28598: ...h` and `layout.canvas.height` in [`tokens/medium/` -> nothing	TestReadmeNamesWhatAProgramMeets
+together	the ink from the input, the running text from the tokens	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets
+together	the ligatures turned, in both schemas	TestAProgramIsToldEachRuleWhole
+together	opsz in points	TestAProgramIsToldEachRuleWhole
+together	trim at the small letters, in both schemas	TestAProgramIsToldWhatAToolkitLeavesOut
+together	17 for the name 16	TestAProgramIsToldEachRuleWhole
+together	GTK and GNOME with the name of the other	TestAProgramIsToldEachRuleWhole
+together	a likely slip of 98304	TestAProgramIsToldEachRuleWhole
+tokens/armorer.views.schema.json	1852: ...ke 32 of its pixels. On a slide and on -> off	SURVIVED
+tokens/armorer.views.schema.json	1842: ..., 16 px take 32 of its pixels. On a slide -> cover	SURVIVED
+tokens/armorer.views.schema.json	6280: ...ere it has less, each half is below 0 -> 1	SURVIVED
+tokens/armorer.views.schema.json	1857: ...of its pixels. On a slide and on a cover -> slide	SURVIVED
+README.md	25246: ..., 16 px take 32 of its pixels. On a slide -> cover	SURVIVED
+tokens/armorer.views.schema.json	6280: ...ere it has less, each half is below 0 -> -1	SURVIVED
+README.md	25261: ...of its pixels. On a slide and on a cover -> slide	SURVIVED
+README.md	25256: ...ke 32 of its pixels. On a slide and on -> off	SURVIVED
+README.md	26145: ...he ascent and the descent together, below -> above	SURVIVED
+README.md	26008: ...letters in it. The line they stand on -> off	SURVIVED
+README.md	26151: ...ent and the descent together, below 0 -> -1	SURVIVED
+README.md	26151: ...ent and the descent together, below 0 -> 1	SURVIVED
+README.md	28171: ...ver 98304, and 1 where it is -1. Qt 6.10 -> 6.09	SURVIVED
+README.md	28171: ...ver 98304, and 1 where it is -1. Qt 6.10 -> 6.11	SURVIVED
+README.md	28404: ...was tried on them, nor in GTK 4, on -> off	SURVIVED
+README.md	28379: ...their documents: nothing was tried on -> off	SURVIVED
+CHANGELOG.md	9457: ...` is 16 pixels, as CSS counts them, enlarged -> kept	SURVIVED
+README.md	28415: ...on them, nor in GTK 4, on KDE and on -> off	SURVIVED
+together	the ink from the first view	TestAProgramIsToldWhereEachValueStands
+together	always a multiple of the line of the font	TestAProgramIsToldWhereEachValueStands
+together	the item on WOFF2 taken out	TestAProgramIsToldWhereEachValueStands
+CHANGELOG.md	9496: ...arged as the system of the reader enlarges -> ignores	SURVIVED
+together	a missing member from another view	TestAProgramIsToldWhereEachValueStands
+together	the spacing in font sizes	TestAProgramIsToldWhereEachValueStands

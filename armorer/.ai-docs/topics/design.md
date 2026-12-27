@@ -194,8 +194,8 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   user decided, ADR 0008, superseded by ADR 0024 on the source).
 - Outputs: two (the user decided, ADR 0038): the CSS of the roles, whose theme `color-scheme`
   chooses (`.ai-docs/code/internal/css.md`), and the JSON of the views, a list of every
-  choice but `motion`, each with its `input` (`.ai-docs/code/internal/views.md`; ADRs 0053, 0117 and
-  0120).
+  choice but `motion`, each with its `input`, its colours and its styles of the text
+  (`.ai-docs/code/internal/views.md`; ADRs 0053, 0117, 0120 and 0135).
 - Engine (the user decided, ADR 0024): decisions are authored by hand in DTCG (the five anchors,
   the role pins per theme, context and medium, the resolver document, the contrast rules, the
   constraints), with the parameters of each rule in a file of their own; what a signed rule derives
@@ -284,9 +284,9 @@ The file returned no local variables. Its local styles and libraries remain unve
   "Consequences").
 - Before 1.0.0, what the JSON of the views leaves out by name enters it with its form, or the user
   accepts that it comes with a major version, since its schema is closed: the measures and the
-  lines, the styles of the type, the times of the motion, and with them the choice `motion` in
-  `input` (ADRs 0117 and 0120; decided by the manager session on the user's delegation, and the
-  user confirms it before 1.0.0).
+  lines, the times of the motion, and with them the choice `motion` in `input` (ADRs 0117 and 0120;
+  decided by the manager session on the user's delegation, and the user confirms it before 1.0.0).
+  The styles have entered: ADR 0135, "Due before 1.0.0".
 - In dark, native controls stay under the target until the components (ADR 0038): the edge of
   an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
   at 20. The components also give `.filled` a form in forced colours.

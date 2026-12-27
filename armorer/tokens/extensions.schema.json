@@ -9,7 +9,7 @@
       "minProperties": 1,
       "properties": {
         "figures": {
-          "description": "The digits of a text. tabular: each as wide as the next, to compare them in a column. proportional: each as wide as it is drawn.",
+          "description": "The digits of a text. tabular: each as wide as the next, to compare them in a column, by the feature tnum. proportional: each as wide as it is drawn, by the feature pnum. With no member, each is as the font draws it.",
           "enum": [
             "proportional",
             "tabular"
@@ -22,7 +22,7 @@
         },
         "ligatures": {
           "const": "none",
-          "description": "none: each character is drawn by itself, as a machine reads it."
+          "description": "none: each character is drawn by itself, as a machine reads it, with the features liga and calt off. With no member, the font joins those that it joins, but for the feature liga where letterSpacing is not 0."
         },
         "media": {
           "description": "The media that the value is for, by the names of the resolver document. On any other the token still has a value, and nobody takes it. With no list the token names no limit here: its description, or the one of its group, may say one.",
@@ -42,11 +42,11 @@
         },
         "trim": {
           "const": "cap alphabetic",
-          "description": "Where the box of a text ends. cap alphabetic: at the top of its capitals and at the line they stand on, with no space over and under them."
+          "description": "Where the box of a text ends. cap alphabetic: at the top of the capitals of its first line and at the line that the letters of its last one stand on, with no space over and under them. With no member, the box is as high as the line."
         },
         "wrap": {
           "const": "balance",
-          "description": "How a text breaks. balance: in lines of about one length."
+          "description": "How a text breaks. balance: in as many lines as without it, all of about one length. With no member, each line is filled before the next."
         }
       },
       "type": "object"

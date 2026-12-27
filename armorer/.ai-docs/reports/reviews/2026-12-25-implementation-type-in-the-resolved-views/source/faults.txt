@@ -1,0 +1,627 @@
+CHANGELOG.md	92: ...tyles of the text in the same `tokens` -> `tokensx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...format, `fontFamily` -> `fontFamilyx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...format, `fontFamily`, `fontSize` -> `fontSizex`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...at, `fontFamily`, `fontSize`, `fontWeight` -> `fontWeightx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...y`, `fontSize`, `fontWeight`, `letterSpacing` -> `letterSpacingx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...tWeight`, `letterSpacing` and `lineHeight` -> `lineHeightx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...terSpacing` and `lineHeight`; `ink` -> `inkx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	94: ...here the style asks for them, `figures` -> `figuresx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	94: ...yle asks for them, `figures`, `ligatures` -> `ligaturesx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	94: ...them, `figures`, `ligatures`, `trim` -> `trimx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	95: ...`wrap` -> `wrapx`	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	131: ...- In the views, a `rem` -> `remx`	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	131: ...- In the views, a `rem` is 16 -> 17	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	133: ...system, as 12 -> 13	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	133: ...system, as 12 pixels, went to `wide` -> `widex`	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	133: ...12 pixels, went to `wide` at 900 -> 901	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	133: ...t 900 pixels, and now does at 1200. -> 1200x.	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	92: ...tyles of the text in the same `tokens` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...format, `fontFamily` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...format, `fontFamily`, `fontSize` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...at, `fontFamily`, `fontSize`, `fontWeight` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...y`, `fontSize`, `fontWeight`, `letterSpacing` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...tWeight`, `letterSpacing` and `lineHeight` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	93: ...terSpacing` and `lineHeight`; `ink` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	94: ...here the style asks for them, `figures` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	94: ...yle asks for them, `figures`, `ligatures` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	94: ...them, `figures`, `ligatures`, `trim` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	95: ...`wrap` -> nothing	TestChangelogNamesEachMemberOfAStyle
+CHANGELOG.md	131: ...- In the views, a `rem` -> nothing	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	131: ...- In the views, a `rem` is 16 -> 15	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	133: ...system, as 12 -> 11	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	133: ...system, as 12 pixels, went to `wide` -> nothing	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	133: ...12 pixels, went to `wide` at 900 -> 899	TestChangelogCountsTheWindowsOfTheTwoRems
+CHANGELOG.md	133: ...t 900 pixels, and now does at 1200. -> nothing	TestChangelogCountsTheWindowsOfTheTwoRems
+cmd/generate/main.go	11: `"cmp"`: "cmp" -> "cmpx"	does not build
+cmd/generate/main.go	11: without `"cmp"`	does not build
+cmd/generate/main.go	50: without `substituteSuffix = " fallback"`	does not build
+cmd/generate/main.go	11: `"cmp"`: "cmp" -> "cm"	does not build
+cmd/generate/main.go	50: `substituteSuffix = " fallback"`: " fallback" -> " fallbac"	TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	50: `substituteSuffix = " fallback"`: " fallback" -> " fallbackx"	TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	193: without `Schema: viewsSchema,`	TestGeneratedFilesAreInLine
+cmd/generate/main.go	190: without `nameFaces(permutations)`	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	195: without `Extension: "io.github.andreaaazo.armorer",`	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes
+cmd/generate/main.go	194: without `Description: viewsDescription,`	TestGeneratedFilesAreInLine
+cmd/generate/main.go	195: `Extension: "io.github.andreaaazo.armorer",`: "io.github.andreaaazo.armorer" -> "io.github.andreaaazo.armore"	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes
+cmd/generate/main.go	195: `Extension: "io.github.andreaaazo.armorer",`: "io.github.andreaaazo.armorer" -> "io.github.andreaaazo.armorerx"	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes
+cmd/generate/main.go	231: `if style, isStyle := token.Value.(dtcg.Typography); isStyle {`: always true	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestRunReportsOutputItCannotWrite
+cmd/generate/main.go	214: without `primitivePrefix, motionPrefix,`	TestGeneratedFilesAreInLine TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	232: without `style.FontFamily = facesIn(style.FontFamily)`	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	240: without `inside := map[string]string{"Inter": "Inter Variable"}`	does not build
+cmd/generate/main.go	231: `if style, isStyle := token.Value.(dtcg.Typography); isStyle {`: always false	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	233: without `permutation.Tokens[index].Value = style`	does not build
+cmd/generate/main.go	240: `inside := map[string]string{"Inter": "Inter Variable"}`: "Inter" -> "Inte"	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes
+cmd/generate/main.go	240: `inside := map[string]string{"Inter": "Inter Variable"}`: "Inter" -> "Interx"	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes
+cmd/generate/main.go	240: `inside := map[string]string{"Inter": "Inter Variable"}`: "Inter Variable" -> "Inter Variabl"	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes
+cmd/generate/main.go	240: `inside := map[string]string{"Inter": "Inter Variable"}`: "Inter Variable" -> "Inter Variablex"	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes
+cmd/generate/main.go	241: `names := make(dtcg.FontFamily, 0, len(family))`: 0 -> 1	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	241: without `names := make(dtcg.FontFamily, 0, len(family))`	does not build
+cmd/generate/main.go	241: `names := make(dtcg.FontFamily, 0, len(family))`: 0 -> -1	does not build
+cmd/generate/main.go	244: `if !strings.HasSuffix(name, substituteSuffix) {`: !strings -> strings	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	244: `if !strings.HasSuffix(name, substituteSuffix) {`: always true	TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	244: `if !strings.HasSuffix(name, substituteSuffix) {`: always false	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing
+cmd/generate/main.go	245: without `names = append(names, cmp.Or(inside[name], name))`	does not build
+cmd/generate/main.go	249: without `return names`	does not build
+internal/views/views.go	26: without `ErrForm = errors.New("a value with no form in the file")`	does not build
+internal/views/views.go	26: `ErrForm = errors.New("a value with no form in the file")`: "a value with no form in the file" -> "a value with no form in the filex"	TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	39: without `Extension string`	does not build
+internal/views/views.go	26: `ErrForm = errors.New("a value with no form in the file")`: "a value with no form in the file" -> "a value with no form in the fil"	TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	44: without `Figures string `json:"figures,omitzero"``	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	44: `Figures string `json:"figures,omitzero"``: `json:"figures,omitzero"` -> `json:"figuresx,omitzero"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	45: without `Ink string `json:"ink"``	does not build
+internal/views/views.go	44: `Figures string `json:"figures,omitzero"``: `json:"figures,omitzero"` -> `json:"figures"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	46: without `Ligatures string `json:"ligatures,omitzero"``	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	45: `Ink string `json:"ink"``: `json:"ink"` -> `json:"inkx"`	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	46: `Ligatures string `json:"ligatures,omitzero"``: `json:"ligatures,omitzero"` -> `json:"ligatures"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	46: `Ligatures string `json:"ligatures,omitzero"``: `json:"ligatures,omitzero"` -> `json:"ligaturesx,omitzero"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	47: `Trim string `json:"trim,omitzero"``: `json:"trim,omitzero"` -> `json:"trimx,omitzero"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	47: without `Trim string `json:"trim,omitzero"``	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	48: without `Wrap string `json:"wrap,omitzero"``	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	47: `Trim string `json:"trim,omitzero"``: `json:"trim,omitzero"` -> `json:"trim"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	48: `Wrap string `json:"wrap,omitzero"``: `json:"wrap,omitzero"` -> `json:"wrap"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	48: `Wrap string `json:"wrap,omitzero"``: `json:"wrap,omitzero"` -> `json:"wrapx,omitzero"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	56: without `Unit dtcg.Unit `json:"unit"``	does not build
+internal/views/views.go	57: without `Value float64 `json:"value"``	does not build
+internal/views/views.go	56: `Unit dtcg.Unit `json:"unit"``: `json:"unit"` -> `json:"unitx"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	60: without `aspects`	does not build
+internal/views/views.go	62: `FontFamily dtcg.FontFamily `json:"fontFamily"``: `json:"fontFamily"` -> `json:"fontFamilyx"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	57: `Value float64 `json:"value"``: `json:"value"` -> `json:"valuex"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	62: without `FontFamily dtcg.FontFamily `json:"fontFamily"``	does not build
+internal/views/views.go	63: without `FontSize length `json:"fontSize"``	does not build
+internal/views/views.go	64: without `LetterSpacing length `json:"letterSpacing"``	does not build
+internal/views/views.go	65: without `FontWeight dtcg.FontWeight `json:"fontWeight"``	does not build
+internal/views/views.go	66: without `LineHeight float64 `json:"lineHeight"``	does not build
+internal/views/views.go	69: without `Input dtcg.Input `json:"input"``	does not build
+internal/views/views.go	63: `FontSize length `json:"fontSize"``: `json:"fontSize"` -> `json:"fontSizex"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	70: without `Tokens map[string]any `json:"tokens"``	does not build
+internal/views/views.go	87: without `tokens, err := file.resolved(permutation)`	does not build
+internal/views/views.go	64: `LetterSpacing length `json:"letterSpacing"``: `json:"letterSpacing"` -> `json:"letterSpacingx"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	113: `if exact, isColor := value.(dtcg.Color); isColor {`: always false	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestRunReportsOutputItCannotWrite TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	117: `if text, isStyle := value.(dtcg.Typography); isStyle {`: always true	TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	65: `FontWeight dtcg.FontWeight `json:"fontWeight"``: `json:"fontWeight"` -> `json:"fontWeightx"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	118: without `return file.styled(&text, extensions)`	does not build
+internal/views/views.go	125: without `tokens := make(map[string]any, len(permutation.Tokens))`	does not build
+internal/views/views.go	66: `LineHeight float64 `json:"lineHeight"``: `json:"lineHeight"` -> `json:"lineHeightx"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	131: `if err != nil {`: != -> ==	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestRunReportsOutputItCannotWrite TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	69: `Input dtcg.Input `json:"input"``: `json:"input"` -> `json:"inputx"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	131: `if err != nil {`: always false	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunRefusesFaultsAndWritesNothing TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	70: `Tokens map[string]any `json:"tokens"``: `json:"tokens"` -> `json:"tokensx"`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	132: `return nil, fmt.Errorf("%s in %v: %w", name, permutation.Input, err)`: "%s in %v: %w" -> "%s in %v: %wx"	TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	135: without `tokens[name] = form`	does not build
+internal/views/views.go	113: `if exact, isColor := value.(dtcg.Color); isColor {`: always true	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunRefusesFaultsAndWritesNothing TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	114: without `return colored(exact)`	does not build
+internal/views/views.go	140: `if _, isColor := tokens[text.Ink].(color); isStyle && !isColor {`: && -> ||	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestRunReportsOutputItCannotWrite TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	117: `if text, isStyle := value.(dtcg.Typography); isStyle {`: always false	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	121: without `return nil, ErrForm`	does not build
+internal/views/views.go	130: without `form, err := file.form(token.Value, token.Extensions)`	does not build
+internal/views/views.go	140: `if _, isColor := tokens[text.Ink].(color); isStyle && !isColor {`: isStyle && -> !isStyle &&	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestRunReportsOutputItCannotWrite TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	131: `if err != nil {`: always true	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestRunReportsOutputItCannotWrite TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	140: `if _, isColor := tokens[text.Ink].(color); isStyle && !isColor {`: always false	TestRunRefusesFaultsAndWritesNothing TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	132: without `return nil, fmt.Errorf("%s in %v: %w", name, permutation.Input, err)`	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunRefusesFaultsAndWritesNothing TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	142: `"%s in %v: %q is no ink: %w", name, permutation.Input, text.Ink, ErrForm,`: "%s in %v: %q is no ink: %w" -> "%s in %v: %q is no ink: %wx"	TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	132: `return nil, fmt.Errorf("%s in %v: %w", name, permutation.Input, err)`: "%s in %v: %w" -> "%s in %v: %"	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunRefusesFaultsAndWritesNothing
+internal/views/views.go	139: without `text, isStyle := tokens[name].(style)`	does not build
+internal/views/views.go	151: `if len(text.FontFamily) == 0 {`: 0 -> 1	TestRunRefusesFaultsAndWritesNothing TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	140: `if _, isColor := tokens[text.Ink].(color); isStyle && !isColor {`: !isColor -> isColor	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	151: `if len(text.FontFamily) == 0 {`: == -> !=	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	140: `if _, isColor := tokens[text.Ink].(color); isStyle && !isColor {`: always true	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestRunReportsOutputItCannotWrite TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	142: without `"%s in %v: %q is no ink: %w", name, permutation.Input, text.Ink, ErrForm,`	does not build
+internal/views/views.go	151: `if len(text.FontFamily) == 0 {`: always false	TestRunRefusesFaultsAndWritesNothing TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	142: `"%s in %v: %q is no ink: %w", name, permutation.Input, text.Ink, ErrForm,`: "%s in %v: %q is no ink: %w" -> "%s in %v: %q is no ink: %"	TestRunRefusesFaultsAndWritesNothing
+internal/views/views.go	152: `return style{}, fmt.Errorf("no font: %w", ErrForm)`: "no font: %w" -> "no font: %wx"	TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	155: without `asked := make(map[string]aspects)`	does not build
+internal/views/views.go	151: `if len(text.FontFamily) == 0 {`: 0 -> -1	TestRunRefusesFaultsAndWritesNothing TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	157: `if len(extensions) > 0 {`: 0 -> -1	TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	151: `if len(text.FontFamily) == 0 {`: always true	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	157: `if len(extensions) > 0 {`: > -> <	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	152: without `return style{}, fmt.Errorf("no font: %w", ErrForm)`	TestRunRefusesFaultsAndWritesNothing TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	157: `if len(extensions) > 0 {`: always false	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	152: `return style{}, fmt.Errorf("no font: %w", ErrForm)`: "no font: %w" -> "no font: %"	TestRunRefusesFaultsAndWritesNothing
+internal/views/views.go	158: `err := json.Unmarshal(extensions, &asked, json.RejectUnknownMembers(true))`: true -> false	TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	157: `if len(extensions) > 0 {`: 0 -> 1	TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	159: `if err != nil {`: always true	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	157: `if len(extensions) > 0 {`: > -> >=	TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	160: without `return style{}, fmt.Errorf("%w: %w", ErrForm, err)`	TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	157: `if len(extensions) > 0 {`: always true	TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	158: without `err := json.Unmarshal(extensions, &asked, json.RejectUnknownMembers(true))`	does not build
+internal/views/views.go	160: `return style{}, fmt.Errorf("%w: %w", ErrForm, err)`: "%w: %w" -> "%w: %"	does not build
+internal/views/views.go	159: `if err != nil {`: != -> ==	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	166: without `FontFamily: text.FontFamily,`	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	159: `if err != nil {`: always false	TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	168: without `LetterSpacing: length(text.LetterSpacing),`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	160: `return style{}, fmt.Errorf("%w: %w", ErrForm, err)`: "%w: %w" -> "%w: %wx"	TestWriteRefusesAStyleThatItCannotSay
+internal/views/views.go	170: without `LineHeight: text.LineHeight,`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	165: without `aspects: asked[file.Extension],`	TestGeneratedFilesAreInLine TestRunNamesEachFaceAsItsFileDoes TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	176: `if !held {`: !held -> held	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestRunReportsOutputItCannotWrite TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	167: without `FontSize: length(text.FontSize),`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	176: `if !held {`: always false	TestRunRefusesFaultsAndWritesNothing TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	169: without `FontWeight: text.FontWeight,`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	175: without `shown, held := oklch.ToRGB(exact)`	does not build
+internal/views/views.go	181: without `ColorSpace: "oklch",`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	176: `if !held {`: always true	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunNamesEachFaceAsItsFileDoes TestRunRefusesFaultsAndWritesNothing TestRunReportsOutputItCannotWrite TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile TestWriteLooksForAnInkInItsOwnViewAlone TestWriteNamesTheFirstOfTwoStylesWithNoInk TestWriteRefusesAStyleThatItCannotSay TestWriteRefusesTextThatIsNotUTF8 TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	181: `ColorSpace: "oklch",`: "oklch" -> "oklc"	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	177: without `return color{}, ErrGamut`	TestRunRefusesFaultsAndWritesNothing TestWriteRefusesWhatTheFileCannotSay
+internal/views/views.go	183: without `Components: []float64{exact.Lightness, exact.Chroma, exact.Hue},`	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	181: `ColorSpace: "oklch",`: "oklch" -> "oklchx"	TestGeneratedFilesAreInLine TestWriteDoesNotDependOnTheOrderOfTheTokens TestWriteGivesTheWholeFile
+internal/views/views.go	182: without `Hex: shown.Hex(),`	does not build
+README.md	19: ...[`results/` -> nothing	SURVIVED
+README.md	19: ...[`results/`](results/) -> nothing	SURVIVED
+README.md	97: ...[`tokens/extensions.schema.json` -> nothing	TestReadersOfTheStylesAreToldTheirNames
+README.md	97: ...tokens/extensions.schema.json`](tokens/extensions.schema.json) -> nothing	SURVIVED
+README.md	98: ...hole: [Text outside a web page](#text-outside-a-web-page) -> nothing	SURVIVED
+README.md	407: ...| `medium` -> nothing	TestReadersOfTheViewsAreToldEachChoice TestReadmeTellsAProgramWhatTheFileCannot
+README.md	407: ...e, unless the window is under 75 -> 74	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+README.md	407: ...dow is under 75 rem, which is 1200 -> 1199	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+README.md	422: ...rs and the [styles of the text](#text-outside-a-web-page) -> ](#text-outside-a-web-pagex)	TestReadmeLinksToWhatIsThere TestReadmeTellsAProgramWhatTheFileCannot
+README.md	19: ...[`results/` -> `results/x`	TestReadmeLinksToThePathsThatItShows
+README.md	423: ...of what a token can be is in [`tokens/` -> `tokens/x`	TestReadmeLinksToThePathsThatItShows TestReadmeTellsAProgramWhatTheFileCannot
+README.md	19: ...[`results/`](results/) -> ](results/x)	TestReadmeLinksToThePathsThatItShows TestReadmeLinksToWhatIsThere
+README.md	423: ...token can be is in [`tokens/`](tokens/) -> ](tokens/x)	TestReadmeLinksToThePathsThatItShows TestReadmeLinksToWhatIsThere TestReadmeTellsAProgramWhatTheFileCannot
+README.md	97: ...[`tokens/extensions.schema.json` -> `tokens/extensions.schema.jsonx`	TestReadersOfTheStylesAreToldTheirNames TestReadmeLinksToThePathsThatItShows
+README.md	430: ...text too, beside the colours: `type.body` -> `type.bodyx`	TestReadmeNamesTokensThatAreThere TestReadmeNamesWhatAProgramMeets
+README.md	97: ...tokens/extensions.schema.json`](tokens/extensions.schema.json) -> ](tokens/extensions.schema.jsonx)	TestReadmeLinksToThePathsThatItShows TestReadmeLinksToWhatIsThere
+README.md	431: ...ing text of the medium in its `input` -> `inputx`	TestReadmeNamesWhatAProgramMeets
+README.md	98: ...hole: [Text outside a web page](#text-outside-a-web-page) -> ](#text-outside-a-web-pagex)	TestReadmeLinksToWhatIsThere
+README.md	434: without the row | Member | What a progra	SURVIVED
+README.md	407: ...| `medium` -> `mediumx`	TestReadersOfTheViewsAreToldEachChoice TestReadmeTellsAProgramWhatTheFileCannot
+README.md	436: ...| `ink` -> `inkx`	TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	407: ...e, unless the window is under 75 -> 76	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+README.md	436: ...| `ink` | Looks it up in the `tokens` -> `tokensx`	TestReadmeNamesWhatAProgramMeets
+README.md	407: ...dow is under 75 rem, which is 1200 -> 1201	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+README.md	436: without the row | `ink` | Looks it up in	TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	407: without the row | `medium` | A slide tak	TestReadersOfTheViewsAreToldEachChoice TestReadmeTellsAProgramWhatTheFileCannot TestTheWordsSayWhereAWideWindowStarts
+README.md	437: ...| `fontFamily` -> nothing	TestReadmeNamesTheFileOfEachWeightOfBarlow TestReadmeTellsAProgramEachMemberOfAStyle TestReadmeTellsWhoTakesWhichNameOfAFace
+README.md	422: ...rs and the [styles of the text](#text-outside-a-web-page) -> nothing	TestReadmeTellsAProgramWhatTheFileCannot
+README.md	437: ...the family inside a file of [`fonts/` -> nothing	SURVIVED
+README.md	423: ...of what a token can be is in [`tokens/` -> nothing	TestReadmeTellsAProgramWhatTheFileCannot
+README.md	437: ...ily inside a file of [`fonts/`](fonts/) -> nothing	SURVIVED
+README.md	423: ...token can be is in [`tokens/`](tokens/) -> nothing	TestReadmeTellsAProgramWhatTheFileCannot
+README.md	437: ...or each, and the styles take [`fonts/barlow/Barlow-Medium.woff2` -> nothing	SURVIVED
+README.md	430: ...text too, beside the colours: `type.body` -> nothing	SURVIVED
+README.md	437: ...ts/barlow/Barlow-Medium.woff2`](fonts/barlow/Barlow-Medium.woff2) -> nothing	TestReadmeNamesTheFileOfEachWeightOfBarlow TestReadmeNamesWhatAProgramMeets
+README.md	431: ...ing text of the medium in its `input` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	437: ...her file of Barlow it reports 500 -> 499	TestReadmeNamesTheFileOfEachWeightOfBarlow
+README.md	435: without the row | --- | --- |	SURVIVED
+README.md	437: ...it reports 500 all the same. `Inter Variable` -> nothing	TestReadmeNamesWhatAProgramMeets TestReadmeTellsWhoTakesWhichNameOfAFace
+README.md	436: ...| `ink` -> nothing	TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	437: ...loads the files: a page takes `Inter` -> nothing	TestReadmeNamesWhatAProgramMeets TestReadmeTellsWhoTakesWhichNameOfAFace
+README.md	436: ...| `ink` | Looks it up in the `tokens` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	437: ...akes `Inter`, the name in its `@font-face` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	437: ...| `fontFamily` -> `fontFamilyx`	TestReadmeNamesTheFileOfEachWeightOfBarlow TestReadmeTellsAProgramEachMemberOfAStyle TestReadmeTellsWhoTakesWhichNameOfAFace
+README.md	438: ...| `fontSize` -> `fontSizex`	TestAProgramIsToldTheSizeOfEachUnit TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	437: ...the family inside a file of [`fonts/` -> `fonts/x`	TestReadmeLinksToThePathsThatItShows
+README.md	438: ...| `fontSize` | Takes a `rem` -> `remx`	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	437: ...ily inside a file of [`fonts/`](fonts/) -> ](fonts/x)	TestReadmeLinksToThePathsThatItShows TestReadmeLinksToWhatIsThere TestReadmeNamesTheFileOfEachWeightOfBarlow
+README.md	438: ...`fontSize` | Takes a `rem` as 16 -> 17	TestAProgramIsToldTheSizeOfEachUnit
+README.md	437: ...or each, and the styles take [`fonts/barlow/Barlow-Medium.woff2` -> `fonts/barlow/Barlow-Medium.woff2x`	TestReadmeLinksToThePathsThatItShows
+README.md	437: ...ts/barlow/Barlow-Medium.woff2`](fonts/barlow/Barlow-Medium.woff2) -> ](fonts/barlow/Barlow-Medium.woff2x)	TestReadmeLinksToThePathsThatItShows TestReadmeLinksToWhatIsThere TestReadmeNamesTheFileOfEachWeightOfBarlow
+README.md	438: ...reader has set for the text, 1 -> 2	TestAProgramIsToldTheSizeOfEachUnit
+README.md	438: ...the font of the system, often 12 -> 13	SURVIVED
+README.md	437: ...her file of Barlow it reports 500 -> 501	TestReadmeNamesTheFileOfEachWeightOfBarlow
+README.md	437: ...it reports 500 all the same. `Inter Variable` -> `Inter Variablex`	TestReadmeNamesWhatAProgramMeets TestReadmeTellsWhoTakesWhichNameOfAFace
+README.md	438: ...nt of the system, often 12 or 15 -> 16	SURVIVED
+README.md	437: ...loads the files: a page takes `Inter` -> `Interx`	TestReadmeNamesWhatAProgramMeets TestReadmeTellsWhoTakesWhichNameOfAFace
+README.md	438: ...draws all of it too small. A `px` -> `pxx`	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	437: ...akes `Inter`, the name in its `@font-face` -> `@font-facex`	TestReadmeNamesWhatAProgramMeets
+README.md	438: ...`px` is one of the canvas, or 1 -> 2	TestAProgramIsToldTheSizeOfEachUnit
+README.md	437: without the row | `fontFamily` | Loads t	TestReadmeNamesTheFileOfEachWeightOfBarlow TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle TestReadmeTellsWhoTakesWhichNameOfAFace
+README.md	438: ...x` is one of the canvas, or 1/96 -> 97	TestAProgramIsToldTheSizeOfEachUnit
+README.md	438: ...| `fontSize` -> nothing	TestAProgramIsToldTheSizeOfEachUnit TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	438: ...a sheet. A face with an axis `opsz` -> `opszx`	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	438: ...| `fontSize` | Takes a `rem` -> nothing	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	438: without the row | `fontSize` | Takes a `	TestAProgramIsToldTheSizeOfEachUnit TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	438: ...`fontSize` | Takes a `rem` as 16 -> 15	TestAProgramIsToldTheSizeOfEachUnit
+README.md	439: ...| `fontWeight` -> nothing	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	439: ...Weight` | Sets it on the axis `wght` -> nothing	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	438: ...reader has set for the text, 1 -> 0	TestAProgramIsToldTheSizeOfEachUnit
+README.md	438: ...the font of the system, often 12 -> 11	SURVIVED
+README.md	439: ...o, where the face has one: Qt 6.10 -> nothing	SURVIVED
+README.md	440: ...| `lineHeight` -> `lineHeightx`	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeMeasuresTheLineOfTheRunningText TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	438: ...nt of the system, often 12 or 15 -> 14	SURVIVED
+README.md	440: ...ne of the font, and a line of 28 -> 29	TestReadmeMeasuresTheLineOfTheRunningText
+README.md	438: ...draws all of it too small. A `px` -> nothing	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	440: ...line of 28 px becomes one of 34. -> 34x.	SURVIVED
+README.md	438: ...`px` is one of the canvas, or 1 -> 0	TestAProgramIsToldTheSizeOfEachUnit
+README.md	440: ...eaves the letters at the top, 3 -> 4	SURVIVED
+README.md	438: ...x` is one of the canvas, or 1/96 -> 95	TestAProgramIsToldTheSizeOfEachUnit
+README.md	440: ...at the top, 3 px too high in `type.body` -> `type.bodyx`	TestReadmeNamesTokensThatAreThere TestReadmeNamesWhatAProgramMeets
+README.md	438: ...a sheet. A face with an axis `opsz` -> nothing	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	440: ...x too high in `type.body` and 10 -> 11	SURVIVED
+README.md	439: ...| `fontWeight` -> `fontWeightx`	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	440: ...`type.body` and 10 too low in `type.name` -> `type.namex`	TestReadmeNamesTokensThatAreThere TestReadmeNamesWhatAProgramMeets
+README.md	439: ...Weight` | Sets it on the axis `wght` -> `wghtx`	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	440: without the row | `lineHeight` | Multipl	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeMeasuresTheLineOfTheRunningText TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	439: ...o, where the face has one: Qt 6.10 -> 6.1x0	SURVIVED
+README.md	441: ...| `letterSpacing` -> nothing	TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	439: without the row | `fontWeight` | Sets it	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	441: ...s it after each letter, below 0 -> -1	SURVIVED
+README.md	440: ...| `lineHeight` -> nothing	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeMeasuresTheLineOfTheRunningText TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	442: ...| `figures` -> `figuresx`	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	440: ...ne of the font, and a line of 28 -> 27	TestReadmeMeasuresTheLineOfTheRunningText
+README.md	442: ...| `figures` | `tabular` -> `tabularx`	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	440: ...line of 28 px becomes one of 34. -> nothing	SURVIVED
+README.md	442: ...s` | `tabular` is the feature `tnum` -> `tnumx`	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	440: ...eaves the letters at the top, 3 -> 2	SURVIVED
+README.md	442: ...e feature `tnum` of the font, `proportional` -> `proportionalx`	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	440: ...at the top, 3 px too high in `type.body` -> nothing	SURVIVED
+README.md	442: ...f the font, `proportional` is `pnum` -> `pnumx`	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	440: ...x too high in `type.body` and 10 -> 9	SURVIVED
+README.md	442: without the row | `figures` | `tabular`	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	440: ...`type.body` and 10 too low in `type.name` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	441: ...| `letterSpacing` -> `letterSpacingx`	TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	441: ...s it after each letter, below 0 -> 1	SURVIVED
+README.md	441: without the row | `letterSpacing` | Adds	TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	442: ...| `figures` -> nothing	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	442: ...| `figures` | `tabular` -> nothing	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	444: ...| `trim` -> `trimx`	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	442: ...s` | `tabular` is the feature `tnum` -> nothing	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	444: ...| `trim` | `cap alphabetic` -> `cap alphabeticx`	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	442: ...e feature `tnum` of the font, `proportional` -> nothing	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	444: without the row | `trim` | `cap alphabet	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	442: ...f the font, `proportional` is `pnum` -> nothing	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	445: ...| `wrap` -> nothing	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	445: ...| `wrap` | `balance` -> nothing	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	447: ...setting of the reader. In GTK 3 -> 4	SURVIVED
+README.md	447: ...of the reader. In GTK 3 it is `gtk-xft-dpi` -> `gtk-xft-dpix`	TestReadmeNamesWhatAProgramMeets
+README.md	447: ...TK 3 it is `gtk-xft-dpi` over 98304. -> 98304x.	SURVIVED
+README.md	447: ...`gtk-xft-dpi` over 98304. Qt 6.10 -> 6.1x0	SURVIVED
+README.md	448: ...on GNOME ask the system, for `text-scaling-factor` -> `text-scaling-factorx`	TestReadmeNamesWhatAProgramMeets
+README.md	444: ...| `trim` -> nothing	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	449: ...`org.gnome.desktop.interface` -> `org.gnome.desktop.interfacex`	TestReadmeNamesWhatAProgramMeets
+README.md	444: ...| `trim` | `cap alphabetic` -> nothing	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	449: ...gnome.desktop.interface`. GTK 4 -> 5	SURVIVED
+README.md	445: ...| `wrap` -> `wrapx`	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	455: ...description, in [`tokens/type.tokens.json` -> `tokens/type.tokens.jsonx`	TestReadmeLinksToThePathsThatItShows
+README.md	445: ...| `wrap` | `balance` -> `balancex`	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	455: ...in [`tokens/type.tokens.json`](tokens/type.tokens.json) -> ](tokens/type.tokens.jsonx)	TestReadmeLinksToThePathsThatItShows TestReadmeLinksToWhatIsThere
+README.md	445: without the row | `wrap` | `balance` bre	TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	447: ...setting of the reader. In GTK 3 -> 2	SURVIVED
+README.md	447: ...of the reader. In GTK 3 it is `gtk-xft-dpi` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	447: ...TK 3 it is `gtk-xft-dpi` over 98304. -> nothing	SURVIVED
+README.md	447: ...`gtk-xft-dpi` over 98304. Qt 6.10 -> nothing	SURVIVED
+README.md	448: ...on GNOME ask the system, for `text-scaling-factor` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	449: ...`org.gnome.desktop.interface` -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	449: ...gnome.desktop.interface`. GTK 4 -> 3	SURVIVED
+README.md	455: ...description, in [`tokens/type.tokens.json` -> nothing	SURVIVED
+README.md	455: ...in [`tokens/type.tokens.json`](tokens/type.tokens.json) -> nothing	TestReadmeNamesWhatAProgramMeets
+README.md	443: ...| `ligatures` -> `ligaturesx`	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	443: ...| `ligatures` -> nothing	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+README.md	443: ...| `ligatures` | `none` -> `nonex`	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	443: ...| `ligatures` | `none` -> nothing	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	443: ...`none` turns off the features `liga` -> `ligax`	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	443: ...`none` turns off the features `liga` -> nothing	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	443: ...s off the features `liga` and `calt` -> `caltx`	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	443: ...s off the features `liga` and `calt` -> nothing	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	443: ...ins Mono joins its signs with `calt` -> `caltx`	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	443: ...ins Mono joins its signs with `calt` -> nothing	TestReadmeGivesAProgramTheValuesOfEachMember
+README.md	443: without the row | `ligatures` | `none` t	TestAProgramIsToldWhatAToolkitLeavesOut TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle
+tokens/armorer.views.schema.json	without definitions	TestViewsSchemaSaysWhatAColorHolds TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/length	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaDescribesEveryMember TestViewsSchemaRefusesEachFault TestViewsSchemaRefusesEachFaultOfAStyle TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/additionalProperties	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/description	TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/length/additionalProperties: -> True	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/properties	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/description: ...esign Tokens format 2025.10 -> 2025.10x	TestViewsSchemaNamesTheFormatOfTheTokens
+tokens/armorer.views.schema.json	without definitions/length/properties/unit/description	TestAProgramIsToldTheSizeOfEachUnit TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	without definitions/length/properties/unit	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...rem: 16 -> 17	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...rem -> remx	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...rem: 16 px -> pxx	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...rem: 16 -> 15	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...s set for the text, 1 -> 0	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...s set for the text, 1 -> 2	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ... where none is set; never -> neverx	SURVIVED
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...r the text, 1 where none -> nonex	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...ide and on a cover, 1 -> 2	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...h is often smaller. px -> pxx	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...e and on a cover, 1/96 -> 97	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...ide and on a cover, 1 -> 0	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	without definitions/length/properties/unit/enum	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/length/properties/unit/description: ...e and on a cover, 1/96 -> 95	TestAProgramIsToldTheSizeOfEachUnit
+tokens/armorer.views.schema.json	without definitions/length/properties/unit/enum/0	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/properties/unit/enum/1	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/properties/unit/enum: one more	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember
+tokens/armorer.views.schema.json	without definitions/length/properties/value	TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/properties/unit/enum/0: px -> pxx	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/properties/unit/enum/1: rem -> remx	TestAProgramIsToldTheSizeOfEachUnit TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/properties/value/type	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/length/properties/value/type: number -> object	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/properties/value/description	TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/length/properties/value/type: number -> string	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/properties/value/type: number -> numberx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/properties/value/type: number -> array	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/required	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/length/properties/value/type: number -> integer	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/required/0	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/length/required: one more	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/required/0: unit -> unitx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/required/1	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/length/required/1: value -> valuex	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/type: object -> objectx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/length/type	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/length/type: object -> string	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/type: object -> array	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/type: object -> integer	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/length/type: object -> number	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaCountsALineRight TestViewsSchemaDescribesEveryMember TestViewsSchemaRefusesEachFault TestViewsSchemaRefusesEachFaultOfAStyle TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/additionalProperties	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/additionalProperties: -> True	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/description	TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/description: ...esign Tokens format 2025.10 -> 2025.10x	TestViewsSchemaNamesTheFormatOfTheTokens
+tokens/armorer.views.schema.json	definitions/style/description: ...s there, a space of 0 -> 1	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/description: ...s there, a space of 0 -> -1	SURVIVED
+tokens/armorer.views.schema.json	without definitions/style/properties	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaCountsALineRight TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/figures	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/figures/description	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/properties/figures/description: ...e digits of a text. tabular -> tabularx	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/figures/description: ...umn, by the feature tnum -> tnumx	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/figures/description: ...awn, by the feature pnum -> pnumx	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/figures/description: ...y the feature tnum. proportional -> proportionalx	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/figures/enum: one more	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	without definitions/style/properties/figures/enum	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/figures/enum/0: proportional -> proportionalx	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/figures/enum/0	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/figures/enum/1: tabular -> tabularx	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/figures/enum/1	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily	TestChangelogNamesEachMemberOfAStyle TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/additionalItems	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/additionalItems: -> True	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/description	TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items	TestViewsSchemaDescribesEveryMember TestViewsSchemaRefusesEachFaultOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items: one more	TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/0	TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/0/description	TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/description: ... its file: the name 16 -> 17	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/description: ... its file: the name 16 -> 15	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/description: ...enType, or the name 1 -> 2	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/description: ...enType, or the name 1 -> 0	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/description: ...1 where there is no 16 -> 17	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/description: ...1 where there is no 16 -> 15	SURVIVED
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/0/minLength	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/minLength: 1 -> 2	TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/minLength: 1 -> 1.05	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldTheSizeOfEachUnit TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadersOfTheViewsAreToldEachChoice TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle TestTheWordsSayWhereAWideWindowStarts TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaCountsALineRight TestViewsSchemaDescribesEveryMember TestViewsSchemaRefusesEachFault TestViewsSchemaRefusesEachFaultOfAStyle TestViewsSchemaSaysHowAViewIsFound TestViewsSchemaSaysWhatAColorHolds TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheChoicesOfTheDocumentAlone TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/minLength: 1 -> 0	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/minLength: 1 -> 0.95	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldTheSizeOfEachUnit TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadersOfTheViewsAreToldEachChoice TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle TestTheWordsSayWhereAWideWindowStarts TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaCountsALineRight TestViewsSchemaDescribesEveryMember TestViewsSchemaRefusesEachFault TestViewsSchemaRefusesEachFaultOfAStyle TestViewsSchemaSaysHowAViewIsFound TestViewsSchemaSaysWhatAColorHolds TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheChoicesOfTheDocumentAlone TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/0/type	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/type: string -> stringx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/type: string -> object	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/type: string -> array	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/type: string -> number	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/0/type: string -> integer	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/1	TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/1/description	TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/1/description: ...o file of it. It is not -> notx	SURVIVED
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/1/enum	TestViewsSchemaRefusesEachFaultOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/1/enum: one more	TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/1/enum/0	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/1/enum/0: monospace -> monospacex	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/1/enum/1	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/1/enum/1: sans-serif -> sans-serifx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/items/1/enum/2	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/items/1/enum/2: serif -> serifx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/minItems: 2 -> 3	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/minItems	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/minItems: 2 -> 2.05	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldTheSizeOfEachUnit TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadersOfTheViewsAreToldEachChoice TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle TestTheWordsSayWhereAWideWindowStarts TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaCountsALineRight TestViewsSchemaDescribesEveryMember TestViewsSchemaRefusesEachFault TestViewsSchemaRefusesEachFaultOfAStyle TestViewsSchemaSaysHowAViewIsFound TestViewsSchemaSaysWhatAColorHolds TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheChoicesOfTheDocumentAlone TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/minItems: 2 -> 1	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/minItems: 2 -> 1.95	TestAProgramIsToldTheFeatureOfEachKindOfFigures TestAProgramIsToldTheSizeOfEachUnit TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadersOfTheViewsAreToldEachChoice TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeNamesWhatAProgramMeets TestReadmeTellsAProgramEachMemberOfAStyle TestTheWordsSayWhereAWideWindowStarts TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaCountsALineRight TestViewsSchemaDescribesEveryMember TestViewsSchemaRefusesEachFault TestViewsSchemaRefusesEachFaultOfAStyle TestViewsSchemaSaysHowAViewIsFound TestViewsSchemaSaysWhatAColorHolds TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheChoicesOfTheDocumentAlone TestViewsSchemaTakesTheEdgesOfAStyle TestViewsSchemaTakesTheKindsOfTheFacesAlone
+tokens/armorer.views.schema.json	without definitions/style/properties/fontFamily/type	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/type: array -> object	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/type: array -> arrayx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/type: array -> string	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/type: array -> number	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontFamily/type: array -> integer	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontSize	TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontSize/allOf	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontSize/allOf/0	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontSize/allOf/0/$ref: -> color	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontSize/allOf/0/$ref	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontSize/allOf/1/properties	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontSize/allOf/1	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontSize/allOf/1/properties/value/exclusiveMinimum	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontSize/allOf/1/properties/value	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontSize/allOf/1/properties/value/exclusiveMinimum: 0 -> -1	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontSize/allOf/1/properties/value/exclusiveMinimum: 0 -> 1	TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontSize/allOf/1/properties/value/exclusiveMinimum: 0 -> -0.05	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontSize/allOf/1/properties/value/exclusiveMinimum: 0 -> 0.05	TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontSize/description: ... font with the axis opsz -> opszx	TestAProgramIsToldWhatAToolkitLeavesOut
+tokens/armorer.views.schema.json	without definitions/style/properties/fontSize/description	TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	without definitions/style/properties/fontWeight	TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontWeight/description	TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/description: ... font with the axis wght -> wghtx	TestAProgramIsToldWhatAToolkitLeavesOut
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/description: ... a toolkit may draw 400 -> 401	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/description: ... a toolkit may draw 400 -> 399	SURVIVED
+tokens/armorer.views.schema.json	without definitions/style/properties/fontWeight/maximum	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/maximum: 1000 -> 1001	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/maximum: 1000 -> 999	TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/maximum: 1000 -> 1000.05	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/maximum: 1000 -> 999.95	TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontWeight/minimum	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/minimum: 1 -> 2	TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/minimum: 1 -> 0	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/minimum: 1 -> 1.05	TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/minimum: 1 -> 0.95	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/fontWeight/type	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/type: number -> numberx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/type: number -> object	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/type: number -> array	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/type: number -> string	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/ink	TestChangelogNamesEachMemberOfAStyle TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/fontWeight/type: number -> integer	TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/ink/pattern	TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/ink/description	TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9]+)+	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> color(\.[a-z0-9]+)+$	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-zA-Z0-9]+)+$	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z]+)+$	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9]+)$	TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9-]+)+$	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> ^colors?(\.[a-z0-9]+)+$	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9]+)*$	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> ^color(.[a-z0-9]+)+$	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ink/pattern: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9]*)+$	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ink/type: string -> stringx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/ink/type: string -> array	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/ink/type	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/ink/type: string -> integer	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/ink/type: string -> object	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/letterSpacing/allOf	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/ink/type: string -> number	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/letterSpacing	TestChangelogNamesEachMemberOfAStyle TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/letterSpacing/allOf/0/$ref	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/letterSpacing/allOf/0	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/letterSpacing/description	TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/properties/letterSpacing/allOf/0/$ref: -> color	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/letterSpacing/description: ...ith its unit; below 0 -> -1	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/letterSpacing/description: ...ith its unit; below 0 -> 1	SURVIVED
+tokens/armorer.views.schema.json	without definitions/style/properties/ligatures	TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/ligatures/const	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/ligatures/const: none -> nonex	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/ligatures/description	TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/properties/ligatures/description: ...none -> nonex	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ligatures/description: ..., with the features liga -> ligax	TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	definitions/style/properties/ligatures/description: ...e features liga and calt -> caltx	TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	without definitions/style/properties/lineHeight	TestAProgramIsToldWhatAToolkitLeavesOut TestChangelogNamesEachMemberOfAStyle TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaCountsALineRight TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/lineHeight/description	TestAProgramIsToldWhatAToolkitLeavesOut TestViewsSchemaCountsALineRight TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ...ine, in font sizes: 1.5 -> 1.5x	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ...: 1.5 on letters of 16 -> 17	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ...: 1.5 on letters of 16 -> 15	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ....5 on letters of 16 px -> pxx	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ...letters of 16 px is 24 -> 25	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ...letters of 16 px is 24 -> 23	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ...ters of 16 px is 24 px -> pxx	TestViewsSchemaCountsALineRight
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ...hat it has over the ascent -> ascentx	TestAProgramIsToldWhatAToolkitLeavesOut
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ... the ascent and the descent -> descentx	TestAProgramIsToldWhatAToolkitLeavesOut
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ... of the font stands half -> halfx	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ...ove the letters and half -> halfx	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ...e it has less, each half -> halfx	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ... each half is below 0 -> 1	SURVIVED
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/description: ... each half is below 0 -> -1	SURVIVED
+tokens/armorer.views.schema.json	without definitions/style/properties/lineHeight/exclusiveMinimum	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/exclusiveMinimum: 0 -> 1	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/exclusiveMinimum: 0 -> -1	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/exclusiveMinimum: 0 -> 0.05	TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/exclusiveMinimum: 0 -> -0.05	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/lineHeight/type	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/type: number -> numberx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/type: number -> object	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/type: number -> array	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/type: number -> string	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/lineHeight/type: number -> integer	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/trim	TestChangelogNamesEachMemberOfAStyle TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/trim/const	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/trim/const: cap alphabetic -> cap alphabeticx	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/trim/description	TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/properties/trim/description: ...box of a text ends. cap alphabetic -> cap alphabeticx	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	without definitions/style/properties/wrap	TestChangelogNamesEachMemberOfAStyle TestReadmeGivesAProgramTheValuesOfEachMember TestReadmeTellsAProgramEachMemberOfAStyle TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/wrap/const: balance -> balancex	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/properties/wrap/const	TestReadmeGivesAProgramTheValuesOfEachMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/properties/wrap/description: ...How a text breaks. balance -> balancex	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/armorer.views.schema.json	without definitions/style/properties/wrap/description	TestViewsSchemaAsksOfAStyleWhatTheTokensDo TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	definitions/style/required: one more	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/required	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/required/0: fontFamily -> fontFamilyx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/required/1: fontSize -> fontSizex	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/required/0	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/required/2: fontWeight -> fontWeightx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/required/1	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/required/3: ink -> inkx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/required/4: letterSpacing -> letterSpacingx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/required/2	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/required/5: lineHeight -> lineHeightx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/type: object -> objectx	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/required/3	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/type: object -> string	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without definitions/style/required/4	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	definitions/style/type: object -> integer	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without properties	TestReadersOfTheViewsAreToldEachChoice TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	without properties/views/items	TestTheWordsSayWhereAWideWindowStarts
+tokens/armorer.views.schema.json	without properties/views/items/properties/input	TestReadersOfTheViewsAreToldEachChoice TestViewsSchemaDescribesEveryMember TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without properties/views/items/properties/input/properties/medium	TestTheWordsSayWhereAWideWindowStarts TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	without definitions/style/required/5	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/input/properties/medium/description: ...inted or a page of A4 -> 5	TestReadersOfTheViewsAreToldEachChoice
+tokens/armorer.views.schema.json	without definitions/style/type	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/input/properties/medium/description: ...the window is under 75 -> 76	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+tokens/armorer.views.schema.json	definitions/style/type: object -> array	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	definitions/style/type: object -> number	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/input/properties/medium/description: ... window is under 75 rem -> remx	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+tokens/armorer.views.schema.json	without description	TestViewsSchemaDescribesEveryMember TestViewsSchemaSaysHowAViewIsFound
+tokens/armorer.views.schema.json	without properties/views	TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+tokens/armorer.views.schema.json	without properties/views/items/properties	TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+tokens/armorer.views.schema.json	properties/views/items/properties/input/properties/medium/description: ...er 75 rem, which is 1200 -> 1199	TestReadersOfTheViewsAreToldEachChoice
+tokens/armorer.views.schema.json	without properties/views/items/properties/input/properties	TestTheWordsSayWhereAWideWindowStarts TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	without properties/views/items/properties/input/properties/medium/description	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts TestViewsSchemaDescribesEveryMember
+tokens/armorer.views.schema.json	without properties/views/items/properties/tokens/additionalProperties	TestViewsSchemaRefusesEachFault TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/input/properties/medium/description: ...inted or a page of A4 -> 3	TestReadersOfTheViewsAreToldEachChoice
+tokens/armorer.views.schema.json	without properties/views/items/properties/tokens/description	TestViewsSchemaDescribesEveryMember TestViewsSchemaSaysHowAViewIsFound
+tokens/armorer.views.schema.json	without properties/views/items/properties/tokens/patternProperties	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/input/properties/medium/description: ...the window is under 75 -> 74	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> color(\.[a-z0-9]+)+$	TestViewsSchemaRefusesEachFault
+tokens/armorer.views.schema.json	properties/views/items/properties/input/properties/medium/description: ...er 75 rem, which is 1200 -> 1201	TestReadersOfTheViewsAreToldEachChoice
+tokens/armorer.views.schema.json	without properties/views/items/properties/tokens	TestViewsSchemaSaysHowAViewIsFound
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z]+)+$	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/additionalProperties: -> True	TestViewsSchemaRefusesEachFault TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9-]+)+$	TestViewsSchemaRefusesEachFault
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/description: ... of another type is not -> notx	TestViewsSchemaSaysHowAViewIsFound
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9]+)*$	TestViewsSchemaRefusesEachFault
+tokens/armorer.views.schema.json	without properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9]*)+$	TestViewsSchemaRefusesEachFault
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9]+)+	TestViewsSchemaRefusesEachFault
+tokens/armorer.views.schema.json	without properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$/$ref	TestViewsSchemaRefusesEachFault TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-zA-Z0-9]+)+$	TestViewsSchemaRefusesEachFault
+tokens/armorer.views.schema.json	without properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> ^color(\.[a-z0-9]+)$	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> ^type(\.[a-z0-9]+)+	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> ^colors?(\.[a-z0-9]+)+$	TestViewsSchemaRefusesEachFault
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> ^type(\.[a-zA-Z0-9]+)+$	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$: ^color(\.[a-z0-9]+)+$ -> ^color(.[a-z0-9]+)+$	TestViewsSchemaRefusesEachFault
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> ^type(\.[a-z0-9]+)$	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^color(\.[a-z0-9]+)+$/$ref: -> style	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> ^types?(\.[a-z0-9]+)+$	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> type(\.[a-z0-9]+)+$	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> ^type(\.[a-z]+)+$	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> ^type(.[a-z0-9]+)+$	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$/$ref: -> color	TestViewsSchemaTakesItsEdges TestViewsSchemaTakesTheEdgesOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> ^type(\.[a-z0-9-]+)+$	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> ^type(\.[a-z0-9]+)*$	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$: ^type(\.[a-z0-9]+)+$ -> ^type(\.[a-z0-9]*)+$	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/armorer.views.schema.json	without properties/views/items/properties/tokens/patternProperties/^type(\.[a-z0-9]+)+$/$ref	TestViewsSchemaRefusesEachFaultOfAStyle
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer	TestChangelogNamesEachMemberOfTheExtensions
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer/properties/figures	TestChangelogNamesEachMemberOfTheExtensions TestExtensionsSchemaDescribesEveryMember TestExtensionsSchemaTakesEachToken TestExtensionsSchemaTakesItsEdges
+tokens/extensions.schema.json	properties/io.github.andreaaazo.armorer/properties/figures/description: ...e digits of a text. tabular -> tabularx	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	properties/io.github.andreaaazo.armorer/properties/figures/description: ...y the feature tnum. proportional -> proportionalx	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer/properties/ligatures	TestChangelogNamesEachMemberOfTheExtensions TestExtensionsSchemaDescribesEveryMember TestExtensionsSchemaTakesEachToken TestExtensionsSchemaTakesItsEdges
+tokens/extensions.schema.json	properties/io.github.andreaaazo.armorer/properties/ligatures/description: ...none -> nonex	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	properties/io.github.andreaaazo.armorer/properties/ligatures/description: ...e features liga and calt -> caltx	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer/properties/trim/description	TestExtensionsSchemaDescribesEveryMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer/properties/wrap	TestChangelogNamesEachMemberOfTheExtensions TestExtensionsSchemaDescribesEveryMember TestExtensionsSchemaTakesEachToken TestExtensionsSchemaTakesItsEdges
+tokens/extensions.schema.json	properties/io.github.andreaaazo.armorer/properties/wrap/description: ...How a text breaks. balance -> balancex	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	without properties	TestChangelogNamesEachMemberOfTheExtensions
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer/properties	TestChangelogNamesEachMemberOfTheExtensions TestExtensionsSchemaDescribesEveryMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer/properties/figures/description	TestExtensionsSchemaDescribesEveryMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	properties/io.github.andreaaazo.armorer/properties/figures/description: ...umn, by the feature tnum -> tnumx	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	properties/io.github.andreaaazo.armorer/properties/figures/description: ...awn, by the feature pnum -> pnumx	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer/properties/ligatures/description	TestExtensionsSchemaDescribesEveryMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	properties/io.github.andreaaazo.armorer/properties/ligatures/description: ..., with the features liga -> ligax	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer/properties/trim	TestChangelogNamesEachMemberOfTheExtensions TestExtensionsSchemaDescribesEveryMember TestExtensionsSchemaTakesEachToken TestExtensionsSchemaTakesItsEdges
+tokens/extensions.schema.json	properties/io.github.andreaaazo.armorer/properties/trim/description: ...box of a text ends. cap alphabetic -> cap alphabeticx	TestViewsSchemaAsksOfAStyleWhatTheTokensDo
+tokens/extensions.schema.json	without properties/io.github.andreaaazo.armorer/properties/wrap/description	TestExtensionsSchemaDescribesEveryMember TestViewsSchemaAsksOfAStyleWhatTheTokensDo

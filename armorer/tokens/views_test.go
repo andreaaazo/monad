@@ -7,13 +7,20 @@ package tokens
 
 import (
 	"encoding/json/v2"
+	"fmt"
 	"maps"
+	"math"
 	"os"
 	"path"
+	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/google/jsonschema-go/jsonschema"
 
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 	"github.com/andreaaazo/monad/armorer/internal/oklch"
@@ -21,17 +28,10 @@ import (
 
 const viewsName = "generated/armorer.views.json"
 
-type (
-	resolvedColor struct {
-		ColorSpace string     `json:"colorSpace"`
-		Hex        string     `json:"hex"`
-		Components [3]float64 `json:"components"`
-	}
-	resolvedView struct {
-		Input  map[string]string        `json:"input"`
-		Tokens map[string]resolvedColor `json:"tokens"`
-	}
-)
+type resolvedView struct {
+	Input  map[string]string  `json:"input"`
+	Tokens map[string]members `json:"tokens"`
+}
 
 const choiceLeftOut = "motion"
 
@@ -62,7 +62,7 @@ func TestViewsAreEveryChoiceOfTheDocument(t *testing.T) {
 	}
 }
 
-func TestViewsHoldTheSignedColorsOfTheRolesAlone(t *testing.T) {
+func TestViewsHoldTheSignedColorsAndStylesAlone(t *testing.T) {
 	t.Parallel()
 
 	file := resolvedViews(t)
@@ -74,14 +74,14 @@ func TestViewsHoldTheSignedColorsOfTheRolesAlone(t *testing.T) {
 			input := map[string]string(shown.input())
 			delete(input, choiceLeftOut)
 
-			got, want := tokensOf(t, file, input), shown.resolved()
+			got, want := tokensOf(t, file, input), shown.resolved(t)
 
 			names := maps.Clone(want)
 			maps.Copy(names, got)
 
 			for name := range names {
-				if got[name] != want[name] {
-					t.Errorf("%s: got %+v, want %+v", name, got[name], want[name])
+				if !reflect.DeepEqual(got[name], want[name]) {
+					t.Errorf("%s: got %v, want %v", name, got[name], want[name])
 				}
 			}
 		})
@@ -140,6 +140,564 @@ func TestViewsSchemaTakesItsEdges(t *testing.T) {
 			roles["color.text"] = color
 		}},
 	})
+}
+
+func TestViewsSchemaTakesTheEdgesOfAStyle(t *testing.T) {
+	t.Parallel()
+
+	resolvedStyles().takes(t, []schemaCase{
+		{name: "the least of each number", edit: func(_, _, style members) {
+			style["fontWeight"], style["lineHeight"] = 1, 0.001
+			memberOf(style, "fontSize")["value"] = 0.001
+			memberOf(style, "letterSpacing")["value"] = -9
+		}},
+		{name: "a large and loose style", edit: func(_, _, style members) {
+			style["lineHeight"] = 9
+			memberOf(style, "fontSize")["value"] = 1000
+			memberOf(style, "letterSpacing")["value"] = 9
+		}},
+		{name: "the most of the weight", edit: func(_, _, style members) {
+			style["fontWeight"] = 1000
+		}},
+		{name: "a weight between two", edit: func(_, _, style members) {
+			style["fontWeight"] = 450.5
+		}},
+		{name: "the unit of a window", edit: func(_, _, style members) {
+			memberOf(style, "fontSize")["unit"] = "rem"
+		}},
+		{name: "each other value of ours", edit: func(_, _, style members) {
+			style["figures"], style["ligatures"], style["wrap"] = "tabular", "none", "balance"
+		}},
+		{name: "the least a style can do with", edit: func(_, _, style members) {
+			delete(style, "figures")
+			delete(style, "trim")
+		}},
+		{name: "each other kind", edit: func(_, roles, style members) {
+			style["fontFamily"] = []any{"A", "serif"}
+			memberOf(roles, "type.body")["fontFamily"] = []any{"B", "monospace"}
+		}},
+		{name: "a new style", edit: func(_, roles, style members) {
+			roles["type.claim.10.small"] = style
+		}},
+	})
+}
+
+func TestViewsSchemaRefusesEachFaultOfAStyle(t *testing.T) {
+	t.Parallel()
+
+	set := func(name string, value any) edit {
+		return func(_, _, style members) { style[name] = value }
+	}
+	name := func(name string) edit {
+		return func(_, roles, style members) { roles[name] = style }
+	}
+	without := func(name string) edit {
+		return func(_, _, style members) { delete(style, name) }
+	}
+
+	resolvedStyles().refuses(t, []schemaCase{
+		{name: "a style with the name of a color", edit: name("color.text.body")},
+		{name: "a color with the name of a style", edit: func(_, roles, _ members) {
+			roles["type.body"] = roles["color.text.primary"]
+		}},
+		{name: "a style as text", edit: func(_, roles, _ members) { roles["type.body"] = "" }},
+		{name: "type alone", edit: name("type")},
+		{name: "another first word", edit: name("types.body")},
+		{name: "a style inside a primitive", edit: name("primitive.type.body")},
+		{name: "a capital in a style", edit: name("type.Body")},
+		{name: "a style that ends in a dot", edit: name("type.claim.")},
+		{name: "a style with a dash", edit: name("type.claim-2")},
+		{name: "a member of the tokens alone", edit: set("media", []any{"wide"})},
+		{name: "no face", edit: without("fontFamily")},
+		{name: "no size", edit: without("fontSize")},
+		{name: "no weight", edit: without("fontWeight")},
+		{name: "no ink", edit: without("ink")},
+		{name: "no spacing", edit: without("letterSpacing")},
+		{name: "no line", edit: without("lineHeight")},
+		{name: "a face as text", edit: set("fontFamily", "Barlow")},
+		{name: "a face and no kind", edit: set("fontFamily", []any{"Barlow"})},
+		{
+			name: "a substitute",
+			edit: set("fontFamily", []any{"Barlow", "Barlow fallback", "serif"}),
+		},
+		{name: "a face after the kind", edit: set("fontFamily", []any{"Barlow", "serif", "Inter"})},
+		{name: "another kind", edit: set("fontFamily", []any{"Barlow", "system-ui"})},
+		{name: "a face with no name", edit: set("fontFamily", []any{"", "serif"})},
+		{name: "a face that is no text", edit: set("fontFamily", []any{1, "serif"})},
+		{name: "a size with no unit", edit: set("fontSize", 18)},
+		{name: "a unit left out", edit: set("fontSize", members{"value": 18})},
+		{name: "a value left out", edit: set("fontSize", members{"unit": "px"})},
+		{name: "another unit", edit: set("fontSize", members{"unit": "em", "value": 1})},
+		{name: "a value as text", edit: set("fontSize", members{"unit": "px", "value": "18"})},
+		{name: "a member more of a length", edit: set("fontSize", members{
+			"unit": "rem", "value": 1, "px": 16,
+		})},
+		{name: "a size of 0", edit: set("fontSize", members{"unit": "px", "value": 0})},
+		{name: "a spacing with no unit", edit: set("letterSpacing", -0.5)},
+		{name: "a line with a unit", edit: set("lineHeight", members{"unit": "px", "value": 28})},
+		{name: "a line of 0", edit: set("lineHeight", 0)},
+		{name: "a weight under the least", edit: set("fontWeight", 0.999)},
+		{name: "a weight over the most", edit: set("fontWeight", 1000.001)},
+		{name: "a weight by its name", edit: set("fontWeight", "medium")},
+		{name: "an ink that is a color", edit: set("ink", members{"hex": "#030306"})},
+		{name: "an ink with braces", edit: set("ink", "{color.text.primary}")},
+		{name: "an ink that is no color", edit: set("ink", "type.body")},
+		{name: "other figures", edit: set("figures", "oldstyle")},
+		{name: "no figures, written", edit: set("figures", nil)},
+		{name: "other ligatures", edit: set("ligatures", "common")},
+		{name: "another trim", edit: set("trim", "cap")},
+		{name: "another wrap", edit: set("wrap", "pretty")},
+	})
+}
+
+func TestViewsSchemaAsksOfAStyleWhatTheTokensDo(t *testing.T) {
+	t.Parallel()
+
+	style := membersInSchema(t, "style", "ink")
+	own := extensionsOfTokens().readSchema(t).Properties[extensionsName].Properties
+
+	if got, want := style["ink"].Pattern, own["ink"].Pattern; got != want {
+		t.Errorf("an ink of the views is %q, one of the tokens %q", got, want)
+	}
+
+	for name, want := range own {
+		if name == "ink" || name == "media" {
+			continue
+		}
+
+		if got := style[name]; !reflect.DeepEqual(got, want) {
+			t.Errorf("the views say %+v of %s, the tokens %+v", got, name, want)
+		}
+	}
+}
+
+func TestViewsSchemaTakesTheKindsOfTheFacesAlone(t *testing.T) {
+	t.Parallel()
+
+	family := membersInSchema(t, "style", "fontFamily")["fontFamily"].ItemsArray
+	if len(family) != 2 {
+		t.Fatalf("the schema of the views takes %d names of a family", len(family))
+	}
+
+	got := family[1].Enum
+	kinds := make(map[any]bool)
+
+	for _, family := range facesOfTheViews() {
+		kinds[family[1]] = true
+		if !slices.Contains(got, family[1]) {
+			t.Errorf("the schema of the views does not take the kind %v", family[1])
+		}
+	}
+
+	if len(got) != len(kinds) {
+		t.Errorf("the schema of the views takes the kinds %v, the faces have %v", got, kinds)
+	}
+}
+
+func TestViewsSchemaCountsALineRight(t *testing.T) {
+	t.Parallel()
+
+	told := numbersTold(
+		t, membersInSchema(t, "style", "lineHeight")["lineHeight"].Description,
+		`: (\S+) on letters of (\S+) px is (\S+) px\..* `+
+			`In those (\S+) px, letters with an ascent of (\S+) and a descent of (\S+) `+
+			`stand at (\S+) from the top\.`,
+	)
+
+	if line := told[0] * told[1]; line != told[2] || line != told[3] ||
+		(line-told[4]-told[5])/2+told[4] != told[6] {
+		t.Errorf("the schema of the views counts a line wrong: %v", told)
+	}
+}
+
+func TestAProgramIsToldTheSizeOfEachUnit(t *testing.T) {
+	t.Parallel()
+
+	unit := membersInSchema(t, "length", "unit")["unit"]
+	sizes := map[any]string{
+		"px": "\\bpx`?(:| as) .*CSS counts it, the `?dp`? of Android and the `?pt`? of iOS, " +
+			"never (as )?one of the display: on a display of scale (\\S+), 16 px take (\\S+) " +
+			"of its pixels\\. .* the canvas, on a sheet 1/96 of an inch\\.",
+		"rem": "\\brem`?(:| as) 16 px, enlarged as the system of the reader enlarges a text of " +
+			"that size\\b.* [Nn]ever (as )?the size of the font of the system\\b",
+	}
+
+	for _, name := range unit.Enum {
+		for _, words := range []string{unit.Description, rowOfMember(t, "fontSize")} {
+			size, known := sizes[name]
+			told := regexp.MustCompile(size).FindStringSubmatch(words)
+
+			if !known || len(told) == 0 {
+				t.Errorf("%q does not give the size of a %v", words, name)
+			} else if name == "px" && !slices.Equal(told[3:], []string{"2", "32"}) {
+				t.Errorf("%q does not count 16 px on a display of scale 2", words)
+			}
+		}
+	}
+}
+
+func TestAProgramIsToldTheSizeOfARemInEachCase(t *testing.T) {
+	t.Parallel()
+
+	const root = 16.0
+
+	size := stylesOf(t, view{"light", "evidence", "wide", "full"})["type.body"].size
+	schema := numbersTold(
+		t, membersInSchema(t, "length", "unit")["unit"].Description,
+		`For (\S+) rem: where the system has one number for every text, as (\S+), (\S+) px, `+
+			`never rounded; where it has none, (\S+) px; where it enlarges each size .* give it `+
+			`(\S+) and draw .*; where the toolkit has already enlarged .*, (\S+) px\.`,
+	)
+	want := []float64{size / root, 1.5, size * 1.5, size, size, size}
+
+	if !slices.Equal(schema, want) {
+		t.Errorf("the schema of the views gives a rem the sizes %v, want %v", schema, want)
+	}
+
+	page := numbersTold(
+		t, pageOfTheStyles(t),
+		"For the (\\S+) `rem` of `type.body` in a window: - where the system has one number .*, "+
+			`multiply by it: at (\S+) the size is (\S+) px, and at (\S+) it is (\S+), `+
+			`never rounded; - where it has none, .* the size is (\S+) px; `+
+			`- where it enlarges each size .*, `+
+			`as Android from 14, iOS and Windows do, give it (\S+) and draw .*: `+
+			`at its scale of (\S+), Android gives (\S+) for (\S+) and (\S+) for (\S+); `+
+			`- where the toolkit has already enlarged .*, `+
+			`the size is (\S+) px, and a window is wide from (\S+) of its pixels`,
+	)
+	wide := lengthsOf(t, view{"light", "evidence", "wide", "full"})["window.wide"].Value
+	want = []float64{
+		size / root, 1.5, size * 1.5, 1.25, size * 1.25, size, size,
+		2, 30, size, 100, 100, size, wide * root,
+	}
+
+	if !slices.Equal(page, want) {
+		t.Errorf("docs/program.md gives a rem the sizes %v, want %v", page, want)
+	}
+}
+
+func TestAProgramIsToldTheShareOfTheSpace(t *testing.T) {
+	t.Parallel()
+
+	for name, told := range map[string][]float64{
+		"the schema of the views": numbersTold(
+			t, membersInSchema(t, "style", "letterSpacing")["letterSpacing"].Description,
+			`and is never enlarged by itself: (\S+) px on letters of (\S+) px is (\S+) px `+
+				`on the same letters drawn at (\S+)\.`,
+		),
+		"the row of docs/program.md": numbersTold(
+			t, rowOfMember(t, "letterSpacing"),
+			"and is never enlarged by itself: the (-\\S+) px of `type.claim.3` in a wide window, "+
+				`on letters of (\S+) px, are (\S+) px where those letters are drawn at (\S+)\.`,
+		),
+	} {
+		if drawn := told[0] / told[1] * told[3]; math.Abs(drawn-told[2]) > 1e-9 {
+			t.Errorf("%s gives a space of %v, its share is %v", name, told[2], drawn)
+		}
+	}
+
+	claim := stylesOf(t, view{"light", "evidence", "wide", "full"})["type.claim.3"]
+
+	want := fmt.Sprintf("the %v px of `type.claim.3` in a wide window, on letters of %v px, ",
+		claim.tracking, claim.size)
+	if row := rowOfMember(t, "letterSpacing"); !strings.Contains(row, want) {
+		t.Errorf("docs/program.md does not measure %q in %q", want, row)
+	}
+}
+
+func TestAProgramIsToldEachRuleWhole(t *testing.T) {
+	t.Parallel()
+
+	style := membersInSchema(t, "style", "fontFamily", "fontSize", "ligatures")
+	optical := `\bopsz\b[^.]* in px\b`
+
+	for name, rule := range map[string]struct{ words, form string }{
+		"the family of a font, in the schema": {
+			style["fontFamily"].ItemsArray[0].Description,
+			`: the name 16 of OpenType, or the name 1 where there is no 16\.`,
+		},
+		"the axis opsz, in the schema":      {style["fontSize"].Description, optical},
+		"the axis opsz, in docs/program.md": {rowOfMember(t, "fontSize"), optical},
+		"the features off, in the schema": {
+			style["ligatures"].Description,
+			`: .* with the features liga and calt off\. With no member, .* but for the feature ` +
+				`liga where letterSpacing is not 0\.`,
+		},
+		"the features off, in docs/program.md": {
+			rowOfMember(t, "ligatures"),
+			"^`none` turns off the features `liga` and `calt`: .* Without it, leaves them on, " +
+				"but for `liga` where `letterSpacing` is not 0:",
+		},
+		"the scale of GTK 3": {
+			pageOfTheStyles(t),
+			fmt.Sprintf("in GTK 3, is `gtk-xft-dpi` over %d, and 1 where it is -1\\.", 96*1024),
+		},
+	} {
+		if !regexp.MustCompile(rule.form).MatchString(rule.words) {
+			t.Errorf("%s is not told by %q: %q", name, rule.form, rule.words)
+		}
+	}
+}
+
+func TestAProgramIsToldWhereEachValueStands(t *testing.T) {
+	t.Parallel()
+
+	style := membersInSchema(t, "style", "ink", "letterSpacing", "lineHeight")
+	page := pageOfTheStyles(t)
+
+	for name, rule := range map[string]struct{ words, form string }{
+		"the ink, in the schema": {
+			style["ink"].Description, `a name in the tokens of the same view\b`,
+		},
+		"the ink, in docs/program.md": {rowOfMember(t, "ink"), "in the `tokens` of the same view:"},
+		"a member that is not held": {
+			page, `take every member of it, and nothing from another view\.`,
+		},
+		"the space, in the schema": {
+			style["letterSpacing"].Description, `after each letter, with its unit;`,
+		},
+		"the line, in the schema": {
+			style["lineHeight"].Description,
+			`in font sizes: .* Never a multiple of the line that the font asks for\.`,
+		},
+		"a face in WOFF2": {page, `Pango, .* skips such a file, .* Unpack it to TTF first`},
+	} {
+		if !regexp.MustCompile(rule.form).MatchString(rule.words) {
+			t.Errorf("%s is not told by %q: %q", name, rule.form, rule.words)
+		}
+	}
+}
+
+func TestAProgramIsToldWhatAToolkitLeavesOut(t *testing.T) {
+	t.Parallel()
+
+	style := membersInSchema(
+		t, "style", "figures", "fontSize", "fontWeight", "ligatures", "lineHeight", "trim",
+	)
+
+	for member, names := range map[string][]string{
+		"figures":    {"tnum", "pnum"},
+		"fontSize":   {"opsz"},
+		"fontWeight": {"wght"},
+		"ligatures":  {"liga", "calt"},
+		"lineHeight": {"ascent", "descent", "hhea"},
+		"trim":       {"capitals", "first", "last"},
+	} {
+		for _, name := range names {
+			word := regexp.MustCompile(`\b` + name + `\b`)
+
+			if !word.MatchString(style[member].Description) {
+				t.Errorf("the schema of the views does not name %s in %s", name, member)
+			}
+
+			if !word.MatchString(rowOfMember(t, member)) {
+				t.Errorf("docs/program.md does not name %s in the row of %s", name, member)
+			}
+		}
+	}
+}
+
+func TestAProgramIsToldTheFeatureOfEachKindOfFigures(t *testing.T) {
+	t.Parallel()
+
+	figures := membersInSchema(t, "style", "figures")["figures"]
+
+	for _, words := range []string{figures.Description, rowOfMember(t, "figures")} {
+		for value, want := range map[string]string{"tabular": "tnum", "proportional": "pnum"} {
+			after := regexp.MustCompile(value + `.*?\b([tp]num)\b`).FindStringSubmatch(words)
+			if len(after) == 0 || after[1] != want {
+				t.Errorf("%q does not give %s the feature %s", words, value, want)
+			}
+		}
+	}
+}
+
+func TestThePageOfAProgramGivesTheValuesOfEachMember(t *testing.T) {
+	t.Parallel()
+
+	style := membersInSchema(t, "style", "figures", "fontWeight", "ligatures", "trim", "wrap")
+	style["fontSize"] = membersInSchema(t, "length", "unit")["unit"]
+
+	for _, member := range []string{"fontFamily", "ink", "letterSpacing", "lineHeight"} {
+		style[member] = &jsonschema.Schema{}
+	}
+
+	for member, features := range map[string][]string{
+		"figures": {"tnum", "pnum"},
+		"fontFamily": {
+			"Inter", "Inter Variable", "fonts/", "fonts/barlow/Barlow-Medium.woff2",
+			"fonts/fonts.css",
+		},
+		"fontSize": {"dp", "opsz", "pt"}, "fontWeight": {"wght"}, "ink": {"tokens"},
+		"letterSpacing": {"type.claim.3"},
+		"ligatures":     {"liga", "liga", "calt", "calt", "letterSpacing"},
+		"lineHeight":    {"QTextDocument", "hhea", "type.name"}, "trim": nil, "wrap": nil,
+	} {
+		want := slices.Clone(features)
+		for _, value := range valuesOf(style[member]) {
+			want = append(want, fmt.Sprint(value))
+		}
+
+		slices.Sort(want)
+
+		if got := namesInQuotes(rowOfMember(t, member)); !slices.Equal(got, want) {
+			t.Errorf("docs/program.md gives %s the names %q, want %q", member, got, want)
+		}
+	}
+}
+
+func TestThePageOfAProgramNamesWhatOneMeets(t *testing.T) {
+	t.Parallel()
+
+	section := pageOfTheStyles(t)
+	for member := range membersInSchema(t, "style") {
+		section = strings.Replace(section, "| `"+member+"` | "+rowOfMember(t, member), "", 1)
+	}
+
+	want := []string{
+		"devicePixelRatio", "gtk-xft-dpi", "input", "layout.canvas.height", "layout.canvas.width",
+		"org.gnome.desktop.interface",
+		"rem", "rem", "text-scaling-factor", "tokens/medium/", "tokens/type.tokens.json",
+		"type.body", "type.body",
+	}
+	if got := namesInQuotes(section); !slices.Equal(got, want) {
+		t.Errorf("docs/program.md tells a program the names %q, want %q", got, want)
+	}
+}
+
+func TestThePageOfAProgramTellsWhoTakesWhichNameOfAFace(t *testing.T) {
+	t.Parallel()
+
+	const form = "`%s` is for a program that loads the files: a page takes `%s`"
+
+	want := make([]string, 0, 1)
+
+	for name, family := range facesOfTheViews() {
+		if family[0] != name {
+			want = append(want, fmt.Sprintf(form, family[0], name))
+		}
+	}
+
+	slices.Sort(want)
+
+	said := regexp.MustCompile(strings.ReplaceAll(form, "%s", "[^`]+"))
+	if got := said.FindAllString(rowOfMember(t, "fontFamily"), -1); !slices.Equal(got, want) {
+		t.Errorf("docs/program.md says %q, want %q", got, want)
+	}
+}
+
+func TestThePageOfAProgramNamesTheFileOfEachWeightOfBarlow(t *testing.T) {
+	t.Parallel()
+
+	files := map[dtcg.FontWeight]string{500: "fonts/barlow/Barlow-Medium.woff2"}
+	row := rowOfMember(t, "fontFamily")
+	named := regexp.MustCompile(`\]\(\.\./(fonts/barlow/[^)]+)\).* reports (\d+) `).
+		FindStringSubmatch(row)
+
+	for _, face := range signedFaces() {
+		want := []string{files[face.weight], strconv.Itoa(int(face.weight))}
+		if face.family[0] == "Barlow" && (len(named) == 0 || !slices.Equal(named[1:], want)) {
+			t.Errorf("docs/program.md loads %q for the weights of Barlow, want %q", named, want)
+		}
+	}
+}
+
+func TestThePageOfAProgramSaysWhichViewsHoldAStyleMore(t *testing.T) {
+	t.Parallel()
+
+	page := pageOfTheStyles(t)
+
+	for _, shown := range views() {
+		want := len(view{"light", "evidence", "wide", "full"}.signedStyles())
+		if strings.Contains(page, "those of a "+shown.medium+" one more. ") {
+			want++
+		}
+
+		if got := len(shown.signedStyles()); got != want {
+			t.Errorf("%+v holds %d styles, docs/program.md says %d", shown, got, want)
+		}
+	}
+}
+
+func TestThePageOfAProgramPutsTheLettersInTheirLine(t *testing.T) {
+	t.Parallel()
+
+	const (
+		barlowAscent, barlowDescent = 1.0, 0.2
+		interHeight                 = (1984.0 + 494.0) / 2048.0
+	)
+
+	styles := stylesOf(t, view{"light", "evidence", "wide", "full"})
+	body, name := styles["type.body"], styles["type.name"]
+	ascent := name.size * barlowAscent
+	stands := (name.line-name.size*(barlowAscent+barlowDescent))/2 + ascent
+
+	for _, want := range []string{
+		" at the ascent of the font plus half of what the height has over the ascent and the " +
+			"descent together, ",
+		fmt.Sprintf(" a line of %.0f px becomes one of %.0f. ",
+			body.line, body.line*interHeight),
+		fmt.Sprintf(" at %.1f px of the %.0f of `type.name` in a wide window. ", stands, name.line),
+		fmt.Sprintf(" QML at the ascent, %.0f px, and `QTextDocument` at four fifths of the "+
+			"height, %.0f.", ascent, name.line*4/5),
+	} {
+		if row := rowOfMember(t, "lineHeight"); !strings.Contains(row, want) {
+			t.Errorf("docs/program.md does not measure %q in %q", want, row)
+		}
+	}
+}
+
+func TestThePageOfAProgramGivesTheSizeOfEachCanvas(t *testing.T) {
+	t.Parallel()
+
+	told := numbersTold(
+		t, pageOfTheStyles(t),
+		`A canvas is (\S+) by (\S+) px for a slide, (\S+) by (\S+) for a cover and `+
+			`(\S+) by (\S+) for a page of A4 `,
+	)
+	want := make([]float64, 0, len(told))
+
+	for _, medium := range []string{"slide", "cover", "sheet"} {
+		lengths := lengthsOf(t, view{"light", "evidence", medium, "full"})
+		want = append(want,
+			lengths["layout.canvas.width"].Value, lengths["layout.canvas.height"].Value)
+	}
+
+	if !slices.Equal(told, want) {
+		t.Errorf("docs/program.md gives the canvases %v, the tokens %v", told, want)
+	}
+}
+
+func TestThePageOfAProgramTellsEachMemberOfAStyle(t *testing.T) {
+	t.Parallel()
+
+	want := slices.Sorted(maps.Keys(membersInSchema(t, "style")))
+
+	rows := regexp.MustCompile("\\| `(\\w+)` \\|").
+		FindAllStringSubmatch(pageOfTheStyles(t), -1)
+	got := make([]string, 0, len(rows))
+
+	for _, row := range rows {
+		got = append(got, row[1])
+	}
+
+	slices.Sort(got)
+
+	if !slices.Equal(got, want) {
+		t.Errorf("docs/program.md tells a program the members %q, the schema has %q", got, want)
+	}
+}
+
+func TestChangelogNamesEachMemberOfAStyle(t *testing.T) {
+	t.Parallel()
+
+	want := append(slices.Collect(maps.Keys(membersInSchema(t, "style"))), "tokens")
+	slices.Sort(want)
+
+	item := itemOf(t, changelog(t), "The styles of the text in the same")
+	if got := namesInQuotes(item); !slices.Equal(got, want) {
+		t.Errorf("CHANGELOG.md names %q for a style in the views, want %q", got, want)
+	}
 }
 
 func TestViewsSchemaRefusesEachFault(t *testing.T) {
@@ -247,9 +805,15 @@ func TestViewsSchemaDescribesEveryMember(t *testing.T) {
 		"", "/$schema", "/definitions/color", "/definitions/color/colorSpace",
 		"/definitions/color/components", "/definitions/color/components/0",
 		"/definitions/color/components/1", "/definitions/color/components/2",
-		"/definitions/color/hex", "/description", "/views", "/views/*", "/views/*/input",
-		"/views/*/input/context", "/views/*/input/medium", "/views/*/input/theme",
-		"/views/*/tokens", "/views/*/tokens/propertyNames",
+		"/definitions/color/hex", "/definitions/length", "/definitions/length/unit",
+		"/definitions/length/value", "/definitions/style", "/definitions/style/figures",
+		"/definitions/style/fontFamily", "/definitions/style/fontFamily/0",
+		"/definitions/style/fontFamily/1", "/definitions/style/fontSize",
+		"/definitions/style/fontWeight", "/definitions/style/ink",
+		"/definitions/style/letterSpacing", "/definitions/style/ligatures",
+		"/definitions/style/lineHeight", "/definitions/style/trim", "/definitions/style/wrap",
+		"/description", "/views", "/views/*", "/views/*/input", "/views/*/input/context",
+		"/views/*/input/medium", "/views/*/input/theme", "/views/*/tokens",
 	})
 }
 
@@ -261,6 +825,25 @@ func TestViewsNameTheirSchema(t *testing.T) {
 
 	if got := path.Join(path.Dir(file.file), address); !isText || got != file.schema {
 		t.Errorf("the file names %q, the schema is %q", got, file.schema)
+	}
+}
+
+func TestViewsSchemaNamesTheFormatOfTheTokens(t *testing.T) {
+	t.Parallel()
+
+	schema := string(decision{file: resolvedFile().schema}.read(t))
+	address, isText := readFile(t, "type.tokens.json")["$schema"].(string)
+	want := path.Base(path.Dir(address))
+	named := regexp.MustCompile(`Tokens format (\w+\.\w+)`).FindAllStringSubmatch(schema, -1)
+
+	if !isText || len(named) == 0 {
+		t.Errorf("the schema of the views names the formats %q, the tokens %q", named, address)
+	}
+
+	for _, version := range named {
+		if version[1] != want {
+			t.Errorf("the schema of the views names the format %s, the tokens %s", version[1], want)
+		}
 	}
 }
 
@@ -301,22 +884,21 @@ func TestViewsSchemaSaysHowAViewIsFound(t *testing.T) {
 		"a view":      views.Items.Description,
 		"input":       views.Items.Properties["input"].Description,
 		"tokens":      views.Items.Properties["tokens"].Description,
-		"a role":      views.Items.Properties["tokens"].PropertyNames.Description,
 		"a color":     schema.Definitions["color"].Description,
 		"components":  schema.Definitions["color"].Properties["components"].Description,
 	}
 	want := map[string]string{
-		"the file":    "The colors of Armorer, resolved: every role in every view.",
+		"the file": "The colors and the styles of the text of Armorer, resolved: " +
+			"every role in every view.",
 		"$schema":     "This schema, which editors read.",
 		"description": "What makes the file.",
 		"views": "One view for each choice of theme, context and medium. " +
 			"Find a view by its whole input, never by its place in the list.",
 		"a view": "Every role of the system for one choice.",
-		"tokens": "The color of each role, by its name. " +
-			"Today the colors alone: a token of another type is not in the file.",
+		"tokens": "The color or the style of each role, by its name. " +
+			"A token of another type is not in the file.",
 		"input": "The choice, by the names of the Resolver module of the Design Tokens format " +
 			"2025.10.",
-		"a role": "The name of a role, which says what the color is for.",
 		"a color": "A color, as the Color module of the Design Tokens format 2025.10 writes " +
 			"it.",
 		"components": "The exact color.",
@@ -368,9 +950,9 @@ func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
 			"medium: cover narrow sheet slide wide": "A slide takes slide and a cover takes " +
 				"cover, their PDF too, in a window of any width. A page that is printed or a " +
 				"page of A4, its PDF too, takes sheet. For the rest take " + usual +
-				", unless the window is under 75 rem, 75 times the size of the text of the " +
-				"browser or of the system, which is 1200 CSS pixels where that size is 16: " +
-				"then take narrow.",
+				", unless the window is under 75 rem, which is 1200 px as CSS counts them, " +
+				"enlarged as the browser or the system of the reader enlarges a text of 16 px: " +
+				"1800 where it draws that text at 24. Then take narrow.",
 			"theme: dark light": "Take the choice of the reader, then the preference of the " +
 				"system, then " + usual + ". On a sheet, always light. For a slide or a " +
 				"cover that a program writes to a file, as a PDF or an image, the choice of who " +
@@ -430,10 +1012,11 @@ func TestThePageOfAProgramTellsWhatTheFileCannot(t *testing.T) {
 
 	want := []string{
 		"[`tokens/generated/armorer.views.json`](../tokens/generated/armorer.views.json) gives " +
-			"the roles of color to a program, as an application or a script. ",
+			"the roles of color and the styles of the text to a program, as an application or a " +
+			"script. ",
 		"Its `views` are a list. ",
 		"Each view is one choice of theme, context and medium, the `input`, and holds every role " +
-			"for it in `tokens`. ",
+			"and every style for it in `tokens`. ",
 		"The error on a dark page of a product, in a wide window, is `color.state.error` in the " +
 			"view whose `input` is " +
 			"`{\"context\": \"product\", \"medium\": \"wide\", \"theme\": \"dark\"}`, " +
@@ -457,7 +1040,8 @@ func TestThePageOfAProgramTellsWhatTheFileCannot(t *testing.T) {
 			"and not in the views. ",
 		"Some are for one size or weight of text alone. ",
 		"What joins several is in [Color](color.md). ",
-		"- The file holds the colors alone, today. ",
+		"- The file holds the colors and the [styles of the text](#the-styles-of-the-text) " +
+			"alone, today. ",
 		"The rest of what a token can be is in [`tokens/`](../tokens/). ",
 		"- The shape of the file is in " +
 			"[`tokens/armorer.views.schema.json`](../tokens/armorer.views.schema.json). ",
@@ -515,8 +1099,8 @@ func TestThePageOfAProgramLooksUpAColorThatTheViewsHold(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := tokensOf(t, resolvedViews(t), input)[found[0][1]].Hex; got != found[0][3] {
-		t.Errorf("docs/program.md gives %s for %s, the views %q", found[0][3], found[0][1], got)
+	if got := tokensOf(t, resolvedViews(t), input)[found[0][1]]["hex"]; got != found[0][3] {
+		t.Errorf("docs/program.md gives %s for %s, the views %v", found[0][3], found[0][1], got)
 	}
 }
 
@@ -547,20 +1131,36 @@ func TestReadmeLinksToWhatIsThere(t *testing.T) {
 	}
 
 	for _, link := range found {
-		if heading, isHeading := strings.CutPrefix(link[1], "#"); isHeading {
-			words := strings.ReplaceAll(heading, "-", " ")
-			if !strings.Contains(strings.ToLower(readme), "# "+words+"\n") {
-				t.Errorf("README.md has no heading %q", words)
-			}
+		file, heading, hasHeading := strings.Cut(link[1], "#")
 
-			continue
-		}
-
-		_, err := os.Stat(path.Join("..", link[1]))
+		_, err := os.Stat(path.Join("..", file))
 		if err != nil {
 			t.Error(err)
 		}
+
+		if hasHeading && !isHeadingOf(t, file, heading) {
+			t.Errorf("README.md links to %s, which has no such heading", link[1])
+		}
 	}
+}
+
+func isHeadingOf(t *testing.T, file, heading string) bool {
+	t.Helper()
+
+	page := readReadme(t)
+
+	if file != "" {
+		content, err := os.ReadFile(filepath.Clean(path.Join("..", file)))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		page = string(content)
+	}
+
+	words := "# " + strings.ReplaceAll(heading, "-", " ") + "\n"
+
+	return strings.Contains(strings.ToLower(page), words)
 }
 
 func rowsIn(text string) []string {
@@ -576,9 +1176,11 @@ func rowsIn(text string) []string {
 	return names
 }
 
-func (shown view) resolved() map[string]resolvedColor {
+func (shown view) resolved(t *testing.T) map[string]members {
+	t.Helper()
+
 	signed, colors, hex := shown.signed(), signedColors(), signedHex()
-	resolved := make(map[string]resolvedColor)
+	resolved := make(map[string]members)
 
 	for role, token := range signed {
 		if _, isColor := token.Value.(dtcg.Color); !isRole(role) || !isColor {
@@ -591,14 +1193,58 @@ func (shown view) resolved() map[string]resolvedColor {
 		}
 
 		exact := colors[origin]
-		resolved[roleName(role)] = resolvedColor{
-			ColorSpace: "oklch",
-			Hex:        hex[origin],
-			Components: [3]float64{exact.Lightness, exact.Chroma, exact.Hue},
+		resolved[roleName(role)] = members{
+			"colorSpace": "oklch",
+			"hex":        hex[origin],
+			"components": []any{exact.Lightness, exact.Chroma, exact.Hue},
 		}
 	}
 
+	for role, token := range shown.signedStyles() {
+		resolved[role] = resolvedStyle(t, &token)
+	}
+
 	return resolved
+}
+
+func resolvedStyle(t *testing.T, token *dtcg.Token) members {
+	t.Helper()
+
+	style, isStyle := token.Value.(dtcg.Typography)
+	if !isStyle {
+		t.Fatalf("%s is no style", token.Path)
+	}
+
+	var extensions map[string]members
+
+	err := json.Unmarshal(token.Extensions, &extensions)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	resolved := maps.Clone(extensions[extensionsName])
+	maps.Copy(resolved, members{
+		"fontFamily": facesOfTheViews()[style.FontFamily[0]],
+		"fontSize": members{
+			"unit": string(style.FontSize.Unit), "value": style.FontSize.Value,
+		},
+		"fontWeight": float64(style.FontWeight),
+		"letterSpacing": members{
+			"unit": string(style.LetterSpacing.Unit), "value": style.LetterSpacing.Value,
+		},
+		"lineHeight": style.LineHeight,
+	})
+
+	return resolved
+}
+
+func facesOfTheViews() map[string][]any {
+	return map[string][]any{
+		"Barlow":         {"Barlow", "sans-serif"},
+		"Inter":          {"Inter Variable", "sans-serif"},
+		"JetBrains Mono": {"JetBrains Mono", "monospace"},
+		"Literata":       {"Literata", "serif"},
+	}
 }
 
 func memberOf(object members, name string) members {
@@ -618,6 +1264,18 @@ func resolvedFile() decision {
 			shown := memberOf(firstOf(file), "tokens")
 
 			return shown, shown["color.state.error"]
+		},
+	}
+}
+
+func resolvedStyles() decision {
+	return decision{
+		file:   viewsName,
+		schema: "armorer.views.schema.json",
+		parts: func(file members) (roles, style any) {
+			shown := memberOf(firstOf(file), "tokens")
+
+			return shown, shown["type.claim.3"]
 		},
 	}
 }
@@ -674,6 +1332,81 @@ func readmeOfTheChoices(t *testing.T) string {
 	return readmeSection(t, "### Choose the view")
 }
 
+func membersInSchema(
+	t *testing.T, definition string, members ...string,
+) map[string]*jsonschema.Schema {
+	t.Helper()
+
+	held := resolvedFile().readSchema(t).Definitions[definition]
+	if held == nil {
+		t.Fatalf("the schema of the views has no definition %s", definition)
+	}
+
+	for _, member := range members {
+		if held.Properties[member] == nil {
+			t.Fatalf("the schema of the views has no %s in a %s", member, definition)
+		}
+	}
+
+	return held.Properties
+}
+
+func valuesOf(member *jsonschema.Schema) []any {
+	if member.Const != nil {
+		return []any{*member.Const}
+	}
+
+	return member.Enum
+}
+
+func numbersTold(t *testing.T, words, form string) []float64 {
+	t.Helper()
+
+	told := regexp.MustCompile(form).FindStringSubmatch(words)
+	if len(told) == 0 {
+		t.Fatalf("no %q in %q", form, words)
+	}
+
+	numbers := make([]float64, 0, len(told))
+
+	for _, text := range told[1:] {
+		number, err := strconv.ParseFloat(text, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		numbers = append(numbers, number)
+	}
+
+	return numbers
+}
+
+func namesInQuotes(words string) []string {
+	found := regexp.MustCompile("`([^`]+)`").FindAllStringSubmatch(words, -1)
+	names := make([]string, 0, len(found))
+
+	for _, name := range found {
+		names = append(names, name[1])
+	}
+
+	slices.Sort(names)
+
+	return names
+}
+
+func rowOfMember(t *testing.T, member string) string {
+	t.Helper()
+
+	page := pageOfTheStyles(t)
+
+	_, rest, isThere := strings.Cut(page, "| `"+member+"` | ")
+	if !isThere {
+		t.Fatalf("docs/program.md has no row for %s", member)
+	}
+
+	return strings.SplitN(rest, " |", 2)[0]
+}
+
 func readmeSection(t *testing.T, heading string) string {
 	t.Helper()
 
@@ -700,7 +1433,7 @@ func resolvedViews(t *testing.T) []resolvedView {
 	return file.Views
 }
 
-func tokensOf(t *testing.T, file []resolvedView, input map[string]string) map[string]resolvedColor {
+func tokensOf(t *testing.T, file []resolvedView, input map[string]string) map[string]members {
 	t.Helper()
 
 	held := slices.DeleteFunc(slices.Clone(file), func(shown resolvedView) bool {
@@ -726,20 +1459,29 @@ func firstOf(file members) members {
 func pageOfTheViews(t *testing.T) string {
 	t.Helper()
 
+	return sectionOfTheProgram(t, "# A program that reads no CSS")
+}
+
+func pageOfTheStyles(t *testing.T) string {
+	t.Helper()
+
+	return sectionOfTheProgram(t, "## The styles of the text")
+}
+
+func sectionOfTheProgram(t *testing.T, heading string) string {
+	t.Helper()
+
 	content, err := os.ReadFile("../docs/program.md")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	_, page, isThere := strings.Cut(
-		inOneSpelling(string(content)),
-		"\n# A program that reads no CSS\n",
-	)
+	_, section, isThere := strings.Cut(inOneSpelling(string(content)), "\n"+heading+"\n")
 	if !isThere {
-		t.Fatal("docs/program.md has no title")
+		t.Fatalf("docs/program.md has no %q", heading)
 	}
 
-	return strings.Join(strings.Fields(page), " ")
+	return strings.Join(strings.Fields(strings.SplitN(section, "\n#", 2)[0]), " ")
 }
 
 func choicesOfTheViews(t *testing.T) []dtcg.Modifier {

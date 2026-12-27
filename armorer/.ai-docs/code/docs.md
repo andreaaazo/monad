@@ -33,15 +33,29 @@ data:
   web address and a heading with punctuation, as a path or a heading that is not there. A link is
   written `[words](path)`, in no other form, and words that are a path are the path it opens.
 - Each name with a dot between backticks, outside a link, is a token or a group, with a slash, a
-  comma or a space beside it too. So a file is named in a link, never between backticks alone, and
-  `colour.text.primary` fails too.
+  comma or a space beside it too; `org.gnome.desktop.interface`, a name of GNOME, is the one
+  exception. So a file is named in a link, never between backticks alone, and `colour.text.primary`
+  fails too.
 - The table of the brand: the roles named where a colour stands are every role that takes it, in
   every view. The ring beside the node is the one exception, by its words.
 - Lc 45 is the `nontext` of `contrast.json`.
 - The list of the roles: `.ai-docs/code/internal/roles.md`.
 
-`docs/program.md` is read by `tokens/views_test.go`, sentence by sentence, as when it was a section
-of `README.md` (`.ai-docs/code/internal/views.md`).
+`docs/program.md` is read by `tokens/views_test.go`. What stands before "The styles of the text" is
+held sentence by sentence, as when it was a section of `README.md`
+(`.ai-docs/code/internal/views.md`). The styles are held by their names and values, both ways, there
+and in the schema of the views:
+
+- The rows are the members of the schema, the names of each row are a literal, and so are those of
+  the text around.
+- **Each example is worked out again from its rule,** and never copied: a `rem` in each case, a space
+  on larger letters, where the letters stand in a line, a canvas. What a system or a font says is a
+  literal of the test: Android's 30 for 18, the ascent of Barlow and of Inter.
+- The kinds in the schema are those of the four faces. The four members that two schemas share have
+  one text.
+- Of the words alone, a test holds those that would draw a wrong text: the ink "of the same view", a
+  line "never a multiple" of the one of the font, a space "with its unit", `liga` and `calt` "off".
+  The rest: `.ai-docs/code/tokens/unheld.md`, "A style outside a web page".
 
 **What no test holds, and a review reads:** all the other words. A rule turned round ("take away the
 ring of focus"), the column "Never" of the brand, the notice that nothing checks the rules, and a

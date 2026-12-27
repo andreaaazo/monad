@@ -1,0 +1,11 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html data-context="product" data-theme="light"><head><link rel="stylesheet" href="../../../../../tokens/generated/armorer.css"><link rel="stylesheet" href="../../../../../fonts/fonts.css"></head><body style="margin:16px"><script>
+const n=['body','claim-2','claim-3','claim-4','code','data','heading','label','name','proof','strong','title','voice'];
+for(const s of n){const p=document.createElement('div');const e=document.createElement('span');e.className='type-'+s;e.id=s;e.style.display='inline-block';e.style.whiteSpace='pre';e.style.textBox='normal';e.textContent='Hamburg 0123 != 1111\nsecond';p.append(e);document.body.append(p)}
+Promise.all([...document.fonts].map(f=>f.load().catch(()=>0))).then(()=>{const o=n.map(s=>{const r=document.getElementById(s).getBoundingClientRect();return s+' '+r.width.toFixed(1)+' '+(r.height/2).toFixed(1)});const p=document.createElement('pre');p.id='o';p.textContent=o.join('|');document.body.append(p)})
+</script></body></html>

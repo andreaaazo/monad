@@ -14,9 +14,9 @@ The first reference is the existing identity in *Personal Brand → Main* in Fig
 The colours of Armorer, the styles of its text, its distances and edges, the measures of its
 slides, covers and A4 pages, those of a drawn result, and the motion of a change are design
 tokens, in [`tokens/`](tokens/). A style sheet of the colours, the distances, the edges and the
-measures of a drawn result, a JSON file of the colours, and a list of the roles of colour, are
-generated from them. The shape of a measured result, which a chart will draw, is in
-[`results/`](results/). There is no published package and no component library yet.
+measures of a drawn result, a JSON file of the colours and of the styles of the text, and a list of
+the roles of colour, are generated from them. The shape of a measured result, which a chart will
+draw, is in [`results/`](results/). There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -44,7 +44,7 @@ A view is one choice of theme, context and medium. Every colour, size and distan
 | --- | --- |
 | `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
 | `context` | Take evidence, unless the work is a product or carries the brand. |
-| `medium` | A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow. |
+| `medium` | A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, which is 1200 px as CSS counts them, enlarged as the browser or the system of the reader enlarges a text of 16 px: 1800 where it draws that text at 24. Then take narrow. |
 
 Brand is dark in both themes.
 
@@ -113,11 +113,11 @@ What one role is for is in that list. What one distance, style or measure is for
   A web page takes them as "Fonts in a web page" says.
 - A program that finds a font by the name it is installed with leaves out the names that end in
   `fallback`, which [`fonts/fonts.css`](fonts/fonts.css) alone defines, and asks for Inter as
-  `Inter Variable`, the name inside its files. One that loads a font by the name of its file finds
-  them all in [`fonts/fonts.json`](fonts/fonts.json), each by its path at its origin, whose last
-  part is its name here; the four that the styles take are in `fonts/fonts.css`, written as
-  addresses. The names of the files may change, and each change is a line of the
-  [changelog](CHANGELOG.md).
+  `Inter Variable`, the name inside its files: the JSON file does both by itself. One that loads a
+  font by the name of its file finds them all in [`fonts/fonts.json`](fonts/fonts.json), each by its
+  path at its origin, whose last part is its name here; the four that the styles take are in
+  `fonts/fonts.css`, written as addresses. The names of the files may change, and each change is a
+  line of the [changelog](CHANGELOG.md).
 - The styles of the text are data there too.
   [`tokens/type.tokens.json`](tokens/type.tokens.json) holds each for a wide window. What
   `context` and `medium` change, its size above all, is in
@@ -129,8 +129,10 @@ What one role is for is in that list. What one distance, style or measure is for
   two thirds of its size, on a window of 1280 px, and a cover at a third, on a phone of 390 px:
   the 36 px in the words of two inks are of that size. What the format has no member for, as the
   ink, stands beside each style, and
-  [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means. The style
-  sheet and the JSON file do not hold the styles yet.
+  [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means. The JSON
+  file holds the styles, each whole:
+  [A program that reads no CSS](docs/program.md#the-styles-of-the-text). The style sheet does not hold
+  them yet.
 
 ## Colours in a web page
 

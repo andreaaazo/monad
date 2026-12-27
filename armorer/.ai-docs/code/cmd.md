@@ -13,18 +13,20 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 - `generate DIRECTORY FILE` prints one generated file of that folder of tokens. `FILE` is its path
   inside the folder: `generated/neutral.tokens.json` or `generated/chromatic.tokens.json`, the steps
   that one rule derives; `generated/armorer.css`, the style sheet; `generated/armorer.views.json`,
-  the roles resolved in every view; or `generated/roles.md`, the list of the roles to read. It
-  writes no file: `scripts/generate` writes it, or compares it, so a failed run never leaves a
-  half-written one.
+  the roles and the styles of the text resolved in every view; or `generated/roles.md`, the list of
+  the roles to read. It writes no file: `scripts/generate` writes it, or compares it, so a failed
+  run never leaves a half-written one.
 - **It only wires,** and it is the one place of the code that knows the names of our files: the two
   rules, the resolver document, the generated files, the four modifiers, for the style sheet its
   layer, the media that are a narrow window and paper, its ground and its ink, for the views the
-  address of their schema, and for the list its opening and its three columns. `internal/dtcg` reads
-  and writes tokens, `internal/ramp` derives, `internal/css` writes the style sheet,
-  `internal/views` the views, `internal/roles` the list (principle 12).
-- **The list is made from what the views hold,** by one function, `resolveColors`: the colours
-  alone, with no motion. Its columns are the light and the dark theme in the default context, and
-  Brand, each in the default medium. A new group of colours enters it by itself.
+  address of their schema, the key of our `$extensions` and the names of the faces, and for the list
+  its opening and its three columns. `internal/dtcg` reads and writes tokens, `internal/ramp`
+  derives, `internal/css` writes the style sheet, `internal/views` the views, `internal/roles` the
+  list (principle 12).
+- **The list is made from what the views hold,** by one function, `resolveWithoutMotion`: its
+  colours alone, since it leaves out the styles, which are no colour. Its columns are the light and
+  the dark theme in the default context, and Brand, each in the default medium. A new group of
+  colours enters it by itself.
 - **To derive the steps of one rule it opens neither file of steps,** so a broken or missing one is
   made again, in any state of the other, and its output is never its own input: with each leaving out
   itself alone, a families file broken by a merge stopped the neutrals too (tried). The test gives it
@@ -32,14 +34,14 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 - **What the generated files leave out is named here,** in one list for each file, by the start of
   the path (ADR 0120). What a work adds to each is in `.ai-docs/code/tokens.md`, "The lines of each
   work". The rest goes to `internal/css`, which writes a length and a line and refuses by name any
-  other type, and to `internal/views`, which refuses all that is no colour. A new medium is refused
-  by `internal/css` alone; the views are written with it, and the tests of `tokens/` stop it. A new
-  group of colours is written, and is seen; a group that only a slide or a cover has is dropped
-  unseen from the style sheet, and `TestEachFileHoldsItsOwnKind` of `tokens/` refuses it. Each later
-  work crosses its own word out. Left out are:
+  other type, and to `internal/views`, which refuses all that is neither a colour nor a style. A new
+  medium is refused by `internal/css` alone; the views are written with it, and the tests of `tokens/`
+  stop it. A new group of colours is written, and is seen; a group that only a slide or a cover has is
+  dropped unseen from the style sheet, and `TestEachFileHoldsItsOwnKind` of `tokens/` refuses it. Each
+  later work crosses its own word out. Left out are:
   - the primitives, which no product reads;
   - the motion, `motion.*`, until each file has a form for a time (ADR 0120);
-  - the styles of the text, `type.*`, until each file has a form for a style;
+  - from the style sheet, the styles of the text, `type.*`, until it has a form for a style;
   - from the style sheet, `window.seam` and `window.stack`: a query reads no custom property, so
     `README.md` gives their numbers. `window.wide` is not left out: `css.Sheet` takes it as the width
     of a narrow window, and writes no property for it. A width more is published until it enters
@@ -53,6 +55,12 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
     have one there (ADR 0113), and the style sheet writes them;
   - from the style sheet alone, the views of a slide and of a cover, since it does not draw them
     yet. A colour that only they change would go unseen there, so a test of `tokens/` refuses it.
+- **It names each face for the views as its file does** (ADR 0135): `nameFaces` writes `Inter Variable`
+  for `Inter`, and leaves out the names that end in ` fallback`. A page defines both `Inter` and the
+  substitutes itself; a program that loads the file finds neither, and Qt then draws another font and
+  says nothing. The style sheet will take the names of the tokens as they are.
+  - The ending has its space: a font named `Fogfallback` would stay.
+  - A new version of Inter may call itself another name: `.ai-docs/code/fonts.md`, "Changing a font".
 - **A narrow window starts under `window.wide`** (ADR 0121), named here for the style sheet. A group
   left out here may differ in a narrow window, and nothing says so.
 - **`leaveOutChoice` takes the choice `motion` out with its tokens,** or each colour would be written
@@ -61,8 +69,8 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   same tokens. If one has not, the command stops and names it: a colour that only less motion changes
   would vanish. With no default nothing is kept, and it says that.
   `TestRunRefusesLessMotionThatChangesMore` plants each of these.
-  - It compares the tokens whole, alias and words too: the style sheet reads the alias for paper, and
-    two words for one name are a fault.
+  - It compares the tokens whole, alias, words and `$extensions` too: the style sheet reads the alias
+    for paper, two words for one name are a fault, and the ink of a style is in `$extensions`.
   - Each file calls it for itself, as each has its own list: the style sheet will take the reduced
     views back before the JSON does. The word `motion.` and the call leave together. For the style
     sheet either one alone stops the command. For the views the word alone does; with the call alone

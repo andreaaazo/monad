@@ -296,6 +296,255 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.unclear": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 112
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.12
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.25
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1429
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
         }
       }
     },
@@ -593,6 +842,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03
+          },
+          "lineHeight": 1.0833
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.875
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -890,6 +1369,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5625
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1905
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 85
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.7
+          },
+          "lineHeight": 1.0353
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 27
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1852,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5238
         }
       }
     },
@@ -1187,6 +1896,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 117
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.17
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 197
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -3.94
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 277
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.54
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 276
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.52
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 60
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -1484,6 +2423,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 6.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1225
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1.1034,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -1781,6 +2950,255 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.unclear": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 112
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.12
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.25
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1429
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
         }
       }
     },
@@ -2078,6 +3496,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03
+          },
+          "lineHeight": 1.0833
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.875
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -2375,6 +4023,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5625
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1905
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 85
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.7
+          },
+          "lineHeight": 1.0353
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 27
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1852,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5238
         }
       }
     },
@@ -2672,6 +4550,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 117
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.17
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 197
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -3.94
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 277
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.54
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 276
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.52
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 60
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -2969,6 +5077,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 6.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1225
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.875
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -3266,6 +5604,255 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.unclear": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 112
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.12
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.25
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1429
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
         }
       }
     },
@@ -3563,6 +6150,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03
+          },
+          "lineHeight": 1.0833
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.875
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -3860,6 +6677,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5625
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1905
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 85
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.7
+          },
+          "lineHeight": 1.0353
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 27
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1852,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5238
         }
       }
     },
@@ -4157,6 +7204,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 117
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.17
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 197
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -3.94
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 277
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.54
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 276
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.52
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 60
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -4454,6 +7731,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 6.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1225
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1.1034,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -4751,6 +8258,255 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.unclear": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 112
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.12
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.25
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1429
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
         }
       }
     },
@@ -5048,6 +8804,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03
+          },
+          "lineHeight": 1.0833
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.875
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -5345,6 +9331,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5625
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1905
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 85
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.7
+          },
+          "lineHeight": 1.0353
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 27
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1852,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5238
         }
       }
     },
@@ -5642,6 +9858,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 117
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.17
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 197
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -3.94
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 277
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.54
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 276
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.52
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 60
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -5939,6 +10385,236 @@
             308.68
           ],
           "hex": "#D2D0D5"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 6.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1225
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1.1034,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -6236,6 +10912,255 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.unclear": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 112
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.12
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.25
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1429
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
         }
       }
     },
@@ -6533,6 +11458,236 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03
+          },
+          "lineHeight": 1.0833
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.875
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -6830,6 +11985,236 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5625
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1905
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 85
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.7
+          },
+          "lineHeight": 1.0353
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 27
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1852,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5238
         }
       }
     },
@@ -7127,6 +12512,236 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 117
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.17
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 197
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -3.94
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 277
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.54
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 276
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.52
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 60
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -7424,6 +13039,236 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 6.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1225
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.875
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -7721,6 +13566,255 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 158
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.58
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.unclear": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 112
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.12
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.25
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1429
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 92
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.087,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 56
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.25
         }
       }
     },
@@ -8018,6 +14112,236 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03
+          },
+          "lineHeight": 1.0833
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.875
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -8315,6 +14639,236 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5625
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1905
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 85
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.7
+          },
+          "lineHeight": 1.0353
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5625
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 27
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1852,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 21
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5238
         }
       }
     },
@@ -8612,6 +15166,236 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 117
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.17
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 197
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -3.94
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 277
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.54
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 276
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -5.52
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 36
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 60
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.2,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 48
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     },
@@ -8909,6 +15693,236 @@
             286.61
           ],
           "hex": "#41414C"
+        },
+        "type.body": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.claim.2": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.3": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 6.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1225
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.claim.4": {
+          "figures": "proportional",
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1,
+          "trim": "cap alphabetic"
+        },
+        "type.code": {
+          "fontFamily": [
+            "JetBrains Mono",
+            "monospace"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556
+        },
+        "type.data": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.heading": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.1667
+        },
+        "type.label": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.name": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 8.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.1725
+          },
+          "lineHeight": 1.0145
+        },
+        "type.proof": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.strong": {
+          "fontFamily": [
+            "Inter Variable",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 600,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5556
+        },
+        "type.title": {
+          "fontFamily": [
+            "Barlow",
+            "sans-serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": 500,
+          "ink": "color.text.display",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1.1034,
+          "wrap": "balance"
+        },
+        "type.voice": {
+          "fontFamily": [
+            "Literata",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.5
+          },
+          "fontWeight": 400,
+          "ink": "color.text.primary",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": 0
+          },
+          "lineHeight": 1.5
         }
       }
     }

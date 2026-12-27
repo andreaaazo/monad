@@ -7,6 +7,7 @@ package views
 
 import (
 	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"slices"
 	"strings"
@@ -51,6 +52,43 @@ const written = `{
             298.81
           ],
           "hex": "#B184FF"
+        },
+        "a.line": {
+          "figures": "tabular",
+          "fontFamily": [
+            "Face",
+            "serif"
+          ],
+          "fontSize": {
+            "unit": "rem",
+            "value": 1.125
+          },
+          "fontWeight": 500,
+          "ink": "a.ink",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.5
+          },
+          "ligatures": "none",
+          "lineHeight": 1.5556,
+          "trim": "cap alphabetic",
+          "wrap": "balance"
+        },
+        "a.line.small": {
+          "fontFamily": [
+            "Face"
+          ],
+          "fontSize": {
+            "unit": "px",
+            "value": 16
+          },
+          "fontWeight": 450.5,
+          "ink": "a.ground",
+          "letterSpacing": {
+            "unit": "px",
+            "value": 0
+          },
+          "lineHeight": 1
         }
       }
     },
@@ -91,6 +129,8 @@ const written = `{
   ]
 }
 `
+
+const noForm = "a value with no form in the file"
 
 type edit func(permutations []dtcg.Permutation)
 
@@ -142,15 +182,15 @@ func TestWriteRefusesWhatTheFileCannotSay(t *testing.T) {
 			},
 		},
 		{
-			name: "a length", want: ErrColor,
-			says: "a.ground in map[mode:day place:home] holds a value that is no color",
+			name: "a length", want: ErrForm,
+			says: "a.ground in map[mode:day place:home]: " + noForm,
 			change: func(permutations []dtcg.Permutation) {
 				permutations[1].Tokens[0].Value = dtcg.Dimension{Value: 18, Unit: dtcg.Pixel}
 			},
 		},
 		{
-			name: "no value", want: ErrColor,
-			says: "a.ink in map[mode:night place:cave] holds a value that is no color",
+			name: "no value", want: ErrForm,
+			says: "a.ink in map[mode:night place:cave]: " + noForm,
 			change: func(permutations []dtcg.Permutation) {
 				permutations[0].Tokens[1].Value = nil
 			},
@@ -183,6 +223,60 @@ func TestWriteRefusesWhatTheFileCannotSay(t *testing.T) {
 	}
 }
 
+func TestWriteRefusesAStyleThatItCannotSay(t *testing.T) {
+	t.Parallel()
+
+	for extensions, want := range map[string]string{
+		``:                                 `"" is no ink: ` + noForm,
+		`{"x.z": {"ink": "a.ink"}}`:        `"" is no ink: ` + noForm,
+		`{"x.y": {}}`:                      `"" is no ink: ` + noForm,
+		`{"x.y": {"wrap": "balance"}}`:     `"" is no ink: ` + noForm,
+		`{"x.y": {"ink": "a.inks"}}`:       `"a.inks" is no ink: ` + noForm,
+		`{"x.y": {"ink": "a.line.small"}}`: `"a.line.small" is no ink: ` + noForm,
+		`{"x.y": {"figure": "tabular", "ink": "a.ink"}}`: noForm + `: `,
+		`{"x.y": {"figures": 1, "ink": "a.ink"}}`:        noForm + `: `,
+		`{"x.y": "a.ink"}`:                               noForm + `: `,
+		`1`:                                              noForm + `: `,
+	} {
+		permutations := choices()
+		permutations[0].Tokens[3].Extensions = jsontext.Value(extensions)
+
+		refusesTheLine(t, permutations, want)
+	}
+
+	permutations := choices()
+	permutations[0].Tokens[3].Value = dtcg.Typography{}
+
+	refusesTheLine(t, permutations, "no font: "+noForm)
+}
+
+func TestWriteLooksForAnInkInItsOwnViewAlone(t *testing.T) {
+	t.Parallel()
+
+	permutations := choices()
+	permutations[1].Tokens = append(permutations[1].Tokens, permutations[0].Tokens[3])
+
+	const want = `a.line in map[mode:day place:home]: "a.ink" is no ink: ` + noForm
+
+	got, err := file().Write(permutations)
+	if err == nil || err.Error() != want || got != nil {
+		t.Errorf("wrote %q with %v, want %s", got, err, want)
+	}
+}
+
+func TestWriteNamesTheFirstOfTwoStylesWithNoInk(t *testing.T) {
+	t.Parallel()
+
+	for range 20 {
+		permutations := choices()
+		permutations[0].Tokens[3].Extensions = nil
+		permutations[0].Tokens[4].Extensions = nil
+		slices.Reverse(permutations[0].Tokens)
+
+		refusesTheLine(t, permutations, `"" is no ink: `+noForm)
+	}
+}
+
 func TestWriteRefusesTextThatIsNotUTF8(t *testing.T) {
 	t.Parallel()
 
@@ -192,6 +286,23 @@ func TestWriteRefusesTextThatIsNotUTF8(t *testing.T) {
 	got, err := broken.Write(choices())
 	if err == nil || !strings.HasPrefix(err.Error(), "encode the views: ") {
 		t.Errorf("got %v, want a refusal to encode", err)
+	}
+
+	if got != nil {
+		t.Errorf("got %s beside the refusal", got)
+	}
+}
+
+func refusesTheLine(t *testing.T, permutations []dtcg.Permutation, want string) {
+	t.Helper()
+
+	got, err := file().Write(permutations)
+	if cause, isRead := errors.AsType[*json.SemanticError](err); isRead {
+		want += cause.Error()
+	}
+
+	if !errors.Is(err, ErrForm) || err.Error() != "a.line in map[mode:night place:cave]: "+want {
+		t.Errorf("got %v, want a refusal of a.line: %s", err, want)
 	}
 
 	if got != nil {
@@ -218,6 +329,30 @@ func choices() []dtcg.Permutation {
 						Lightness: 0.709587963, Chroma: 0.176901996, Hue: 298.81,
 					},
 				},
+				{
+					Path: "a.line.$root",
+					Extensions: jsontext.Value(`{"x.y": {"figures": "tabular", "ink": "a.ink",
+						"ligatures": "none", "trim": "cap alphabetic", "wrap": "balance"}}`),
+					Value: dtcg.Typography{
+						FontFamily: dtcg.FontFamily{
+							"Face",
+							"serif",
+						},
+						FontWeight:    500,
+						LineHeight:    1.5556,
+						FontSize:      dtcg.Dimension{Value: 1.125, Unit: dtcg.Rem},
+						LetterSpacing: dtcg.Dimension{Value: -0.5, Unit: dtcg.Pixel},
+					},
+				},
+				{
+					Path:       "a.line.small",
+					Extensions: jsontext.Value(`{"x.y": {"ink": "a.ground"}}`),
+					Value: dtcg.Typography{
+						FontFamily: dtcg.FontFamily{"Face"}, FontWeight: 450.5, LineHeight: 1,
+						FontSize:      dtcg.Dimension{Value: 16, Unit: dtcg.Pixel},
+						LetterSpacing: dtcg.Dimension{Unit: dtcg.Pixel},
+					},
+				},
 			},
 		},
 		{
@@ -235,5 +370,5 @@ func choices() []dtcg.Permutation {
 }
 
 func file() *File {
-	return &File{Schema: "../x.schema.json", Description: "Made by hand."}
+	return &File{Schema: "../x.schema.json", Description: "Made by hand.", Extension: "x.y"}
 }

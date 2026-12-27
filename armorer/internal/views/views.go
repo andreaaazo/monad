@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package views writes the colors of design tokens as JSON, resolved for every choice of
-// contexts: each one in OKLCH, and in HEX for a reader that does not take OKLCH.
+// Package views writes design tokens as JSON, resolved for every choice of contexts: each color
+// in OKLCH, and in HEX for a reader that does not take OKLCH, and each style of text with its ink.
 //
 //nolint:maintidx,wrapcheck // Checks stay linear; every error here already names its cause.
 package views
@@ -22,8 +22,8 @@ import (
 )
 
 var (
-	// ErrColor says that a token holds another type, which has no form in the file.
-	ErrColor = errors.New("a value that is no color")
+	// ErrForm says that a token holds a value that the file cannot say.
+	ErrForm = errors.New("a value with no form in the file")
 	// ErrGamut says that sRGB does not hold a color, which then has no HEX.
 	ErrGamut = errors.New("color outside sRGB")
 	// ErrTwice says that two permutations have one input, so a reader would find two views.
@@ -31,21 +31,43 @@ var (
 )
 
 // File says how the views are written. Schema is the address of their JSON Schema, seen from
-// the file. Description says what makes the file.
+// the file. Description says what makes the file. Extension is the key of $extensions under
+// which a style of text says what the format has no member for.
 type File struct {
 	Schema      string
 	Description string
+	Extension   string
 }
 
 type (
-	view struct {
-		Input  dtcg.Input       `json:"input"`
-		Tokens map[string]color `json:"tokens"`
+	aspects struct {
+		Figures   string `json:"figures,omitzero"`
+		Ink       string `json:"ink"`
+		Ligatures string `json:"ligatures,omitzero"`
+		Trim      string `json:"trim,omitzero"`
+		Wrap      string `json:"wrap,omitzero"`
 	}
 	color struct {
 		ColorSpace string    `json:"colorSpace"`
 		Hex        string    `json:"hex"`
 		Components []float64 `json:"components"`
+	}
+	length struct {
+		Unit  dtcg.Unit `json:"unit"`
+		Value float64   `json:"value"`
+	}
+	style struct {
+		aspects
+
+		FontFamily    dtcg.FontFamily `json:"fontFamily"`
+		FontSize      length          `json:"fontSize"`
+		LetterSpacing length          `json:"letterSpacing"`
+		FontWeight    dtcg.FontWeight `json:"fontWeight"`
+		LineHeight    float64         `json:"lineHeight"`
+	}
+	view struct {
+		Input  dtcg.Input     `json:"input"`
+		Tokens map[string]any `json:"tokens"`
 	}
 )
 
@@ -62,7 +84,7 @@ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
 			return nil, fmt.Errorf("%v: %w", permutation.Input, ErrTwice)
 		}
 
-		tokens, err := resolved(permutation)
+		tokens, err := file.resolved(permutation)
 		if err != nil {
 			return nil, err
 		}
@@ -87,28 +109,77 @@ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
 	return append(value, '\n'), nil
 }
 
-func resolved(permutation dtcg.Permutation) (map[string]color, error) {
-	tokens := make(map[string]color, len(permutation.Tokens))
+func (file *File) form(value dtcg.Value, extensions jsontext.Value) (any, error) {
+	if exact, isColor := value.(dtcg.Color); isColor {
+		return colored(exact)
+	}
+
+	if text, isStyle := value.(dtcg.Typography); isStyle {
+		return file.styled(&text, extensions)
+	}
+
+	return nil, ErrForm
+}
+
+func (file *File) resolved(permutation dtcg.Permutation) (map[string]any, error) {
+	tokens := make(map[string]any, len(permutation.Tokens))
 
 	for _, token := range permutation.Tokens {
 		name := strings.TrimSuffix(token.Path, ".$root")
 
-		exact, isColor := token.Value.(dtcg.Color)
-		if !isColor {
-			return nil, fmt.Errorf("%s in %v holds %w", name, permutation.Input, ErrColor)
+		form, err := file.form(token.Value, token.Extensions)
+		if err != nil {
+			return nil, fmt.Errorf("%s in %v: %w", name, permutation.Input, err)
 		}
 
-		shown, held := oklch.ToRGB(exact)
-		if !held {
-			return nil, fmt.Errorf("%s in %v: %w", name, permutation.Input, ErrGamut)
-		}
+		tokens[name] = form
+	}
 
-		tokens[name] = color{
-			ColorSpace: "oklch",
-			Hex:        shown.Hex(),
-			Components: []float64{exact.Lightness, exact.Chroma, exact.Hue},
+	for _, name := range slices.Sorted(maps.Keys(tokens)) {
+		text, isStyle := tokens[name].(style)
+		if _, isColor := tokens[text.Ink].(color); isStyle && !isColor {
+			return nil, fmt.Errorf(
+				"%s in %v: %q is no ink: %w", name, permutation.Input, text.Ink, ErrForm,
+			)
 		}
 	}
 
 	return tokens, nil
+}
+
+func (file *File) styled(text *dtcg.Typography, extensions jsontext.Value) (style, error) {
+	if len(text.FontFamily) == 0 {
+		return style{}, fmt.Errorf("no font: %w", ErrForm)
+	}
+
+	asked := make(map[string]aspects)
+
+	if len(extensions) > 0 {
+		err := json.Unmarshal(extensions, &asked, json.RejectUnknownMembers(true))
+		if err != nil {
+			return style{}, fmt.Errorf("%w: %w", ErrForm, err)
+		}
+	}
+
+	return style{
+		aspects:       asked[file.Extension],
+		FontFamily:    text.FontFamily,
+		FontSize:      length(text.FontSize),
+		LetterSpacing: length(text.LetterSpacing),
+		FontWeight:    text.FontWeight,
+		LineHeight:    text.LineHeight,
+	}, nil
+}
+
+func colored(exact dtcg.Color) (color, error) {
+	shown, held := oklch.ToRGB(exact)
+	if !held {
+		return color{}, ErrGamut
+	}
+
+	return color{
+		ColorSpace: "oklch",
+		Hex:        shown.Hex(),
+		Components: []float64{exact.Lightness, exact.Chroma, exact.Hue},
+	}, nil
 }

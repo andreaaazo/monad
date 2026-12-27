@@ -147,9 +147,9 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "a group with almost the name of motion, in the views", file: viewsFile,
-			want: views.ErrColor,
+			want: views.ErrForm,
 			step: "write the views: motions.fade in " +
-				"map[context:calm medium:narrow theme:dark] holds ",
+				"map[context:calm medium:narrow theme:dark]: ",
 			change: replace("colors.json", `{"primitive"`, `{"motions": {"fade": {
 				"$type": "duration", "$value": {"value": 0, "unit": "ms"}
 			}}, "primitive"`),
@@ -230,9 +230,9 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			change: replace("armorer.resolver.json", `"narrow": [],`, ""),
 		},
 		{
-			name: "a layout in a window among the views", file: viewsFile, want: views.ErrColor,
+			name: "a layout in a window among the views", file: viewsFile, want: views.ErrForm,
 			step: "write the views: layout.margin in " +
-				"map[context:calm medium:narrow theme:dark] holds ",
+				"map[context:calm medium:narrow theme:dark]: ",
 			change: sized("colors.json", "layout", "margin"),
 		},
 		{
@@ -291,15 +291,15 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			change: replace("colors.json", "0.01, 50]", "0.3, 50]"),
 		},
 		{
-			name: "a size among the views", file: viewsFile, want: views.ErrColor,
-			step: "write the views: size.base in map[context:calm medium:narrow theme:dark] holds ",
+			name: "a size among the views", file: viewsFile, want: views.ErrForm,
+			step: "write the views: size.base in map[context:calm medium:narrow theme:dark]: ",
 			change: replace("colors.json", `{"primitive"`,
 				`{"size": {"base": {"$type": "dimension", "$value": {"value": 1, "unit": "rem"}}},
 				"primitive"`),
 		},
 		{
-			name: "a size on a slide alone", file: viewsFile, want: views.ErrColor,
-			step: "write the views: size.base in map[context:calm medium:slide theme:dark] holds ",
+			name: "a size on a slide alone", file: viewsFile, want: views.ErrForm,
+			step: "write the views: size.base in map[context:calm medium:slide theme:dark]: ",
 			change: func(files folder) {
 				replace(
 					"armorer.resolver.json", `"wide": [],`,
@@ -312,16 +312,22 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "a group with almost the name of the primitives", file: viewsFile,
-			want: views.ErrColor,
+			want: views.ErrForm,
 			step: "write the views: primitives.base in " +
-				"map[context:calm medium:narrow theme:dark] holds ",
+				"map[context:calm medium:narrow theme:dark]: ",
 			change: sized("colors.json", "primitives", "base"),
 		},
 		{
-			name: "a group with almost the name of type", file: viewsFile, want: views.ErrColor,
-			step: "write the views: types.base in " +
-				"map[context:calm medium:narrow theme:dark] holds ",
-			change: sized("colors.json", "types", "base"),
+			name: "a style with no ink", file: viewsFile, want: views.ErrForm,
+			step: "write the views: quote.base in " +
+				`map[context:calm medium:narrow theme:dark]: "" is no ink: `,
+			change: styled("com.example", `"Fog", "serif"`),
+		},
+		{
+			name: "a style of a substitute alone", file: viewsFile, want: views.ErrForm,
+			step: "write the views: quote.base in " +
+				"map[context:calm medium:narrow theme:dark]: no font: ",
+			change: styled("io.github.andreaaazo.armorer", `"Fog fallback"`),
 		},
 		{
 			name: "no document for the roles", file: rolesFile, want: fs.ErrNotExist,
@@ -440,6 +446,12 @@ func TestRunRefusesLessMotionThatChangesMore(t *testing.T) {
 		},
 		"other words": {
 			quieted(`"$description": "Other words.", "$value": "{primitive.dark}"`), first,
+		},
+		"the ink of a style": {
+			func(files folder) {
+				styled("com.example", `"Fog"`)(files)
+				moved(quoted("com.example", `"Fog"`, "color.state.error"))(files)
+			}, first,
 		},
 		"no default": {undecided, "leave out motion: the choice has no default"},
 	} {
@@ -576,8 +588,36 @@ func TestRunLeavesOutTheLengthsThatAFileHasNoUseFor(t *testing.T) {
 		}
 
 		err = run([]string{write(t, near), testCase.file}, t.Output())
-		if !errors.Is(err, css.ErrViews) && !errors.Is(err, views.ErrColor) {
+		if !errors.Is(err, css.ErrViews) && !errors.Is(err, views.ErrForm) {
 			t.Errorf("%s leaves out almost %s: %v", testCase.file, name, err)
+		}
+	}
+}
+
+func TestRunNamesEachFaceAsItsFileDoes(t *testing.T) {
+	t.Parallel()
+
+	for names, want := range map[string]string{
+		`"Fog", "Fog fallback", "serif"`:          `"Fog","serif"`,
+		`"Fog", "serif"`:                          `"Fog","serif"`,
+		`"Inter", "Inter fallback", "sans-serif"`: `"Inter Variable","sans-serif"`,
+		`"Inter Tight", "Fogfallback", "serif"`:   `"Inter Tight","Fogfallback","serif"`,
+	} {
+		files := colors()
+		styled("io.github.andreaaazo.armorer", names)(files)
+
+		var output bytes.Buffer
+
+		err := run([]string{write(t, files), viewsFile}, &output)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		written := strings.Join(strings.Fields(output.String()), "")
+		held := `"fontFamily":[` + strings.ReplaceAll(want, " ", "") + `]`
+
+		if strings.Count(written, held) != strings.Count(written, `"fontFamily"`) {
+			t.Errorf("the views hold %s for the names %s, want %s", output.String(), names, want)
 		}
 	}
 }
@@ -854,6 +894,17 @@ func replace(name, old, with string) edit {
 func sized(file, group, name string) edit {
 	return replace(file, "{", `{"`+group+`": {"`+name+
 		`": {"$type": "dimension", "$value": {"value": 1, "unit": "px"}}}, `)
+}
+
+func styled(extension, names string) edit {
+	return replace("colors.json", "{", "{"+quoted(extension, names, "color.text.primary")+", ")
+}
+
+func quoted(extension, names, ink string) string {
+	return `"quote": {"base": {"$type": "typography", "$value": {
+		"fontFamily": [` + names + `], "fontSize": {"value": 1, "unit": "rem"}, "fontWeight": 400,
+		"letterSpacing": {"value": 0, "unit": "rem"}, "lineHeight": 1
+	}, "$extensions": {"` + extension + `": {"ink": "` + ink + `"}}}}`
 }
 
 func moved(tokens string) edit {

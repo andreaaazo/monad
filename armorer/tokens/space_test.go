@@ -7,6 +7,7 @@ package tokens
 
 import (
 	"encoding/json/jsontext"
+	"fmt"
 	"maps"
 	"os"
 	"regexp"
@@ -136,9 +137,28 @@ func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
 		}
 	}
 
-	pixels := strconv.FormatFloat(wide*16, 'f', -1, 64)
-	if !strings.Contains(readmeOfTheChoices(t), " "+pixels+" CSS pixels where that size is 16") {
-		t.Errorf("README.md does not give the %s pixels of a wide window", pixels)
+	want := fmt.Sprintf(
+		" is %v px as CSS counts them, enlarged as the browser or the system of the reader "+
+			"enlarges a text of 16 px: %v where it draws that text at 24. ",
+		wide*16,
+		wide*24,
+	)
+	if !strings.Contains(readmeOfTheChoices(t), want) {
+		t.Errorf("README.md does not give the pixels of a wide window: %q", want)
+	}
+}
+
+func TestChangelogCountsTheWindowsOfTheTwoRems(t *testing.T) {
+	t.Parallel()
+
+	wide := lengthsOf(t, view{"light", "evidence", "wide", "full"})["window.wide"].Value
+	want := fmt.Sprintf("system, as 12 pixels, went to `wide` at %v pixels, and now does at %v. ",
+		wide*12, wide*16)
+
+	log := strings.Join(strings.Fields(changelog(t)), " ")
+	if !strings.Contains(log, "In the views, a `rem` is 16 pixels, as CSS counts them, ") ||
+		!strings.Contains(log, want) {
+		t.Errorf("CHANGELOG.md does not say that a rem of 16 pixels changed this: %q", want)
 	}
 }
 

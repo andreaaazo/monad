@@ -11,7 +11,7 @@ A part of `.ai-docs/topics/design.md`: the language of the type, by its signed b
 its foundations, by their own brief (ADRs 0094 and 0095), a first round (ADRs 0096 to 0098)
 and the fixes of its crit (ADRs 0099 to 0102), all signed by the user. The reports are in the
 table "Engagement" of `design.md`. The tokens are in `tokens/` (`.ai-docs/code/tokens.md`, "The
-styles of the text"), and no generated file holds them yet.
+styles of the text"); the resolved views hold them, and the style sheet not yet.
 
 ## The language
 
@@ -155,10 +155,10 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 ## Open points
 
 - **To build,** by the report of 2026-12-24, in five increments. The reader and the tokens are built
-  (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`). Of the style sheet the
-  faces are built, `fonts/fonts.css` (`.ai-docs/code/fonts.md`); the classes and the claim are designed,
-  not built: `.ai-docs/reports/designs/2026-12-25-type-styles.md`. Then the check of the pages and the
-  resolved views.
+  (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`), and so are the resolved views
+  (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`
+  (`.ai-docs/code/fonts.md`); the classes and the claim are designed, not built:
+  `.ai-docs/reports/designs/2026-12-25-type-styles.md`. Then the check of the pages.
 - **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the
   manager session on the user's delegation: the names `type.*`, the five members of `$extensions`
   (`ink`, `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the
@@ -170,6 +170,13 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124).
   Before 1.0.0 the schema of those members also needs a version of its own, and a renamed style needs
   its way back: today the reader refuses `$deprecated`, and an alias of a style stops the generator.
+  The form of a style in the resolved views waits for the same yes: one flat object, its ink by name,
+  each length with its unit, a `rem` of 16 px, enlarged as the system of the reader enlarges a text,
+  its face by the name inside its file (ADR 0135). With it goes an exception to ADR 0011 that is only
+  proposed, and the version of that file, which nothing says yet. Each holds 1.0.0 back.
+- **The names of the faces were not tried on macOS and Windows.** With fontconfig, Pango and Qt, on
+  Linux, `Inter Variable`, `Barlow`, `Literata` and `JetBrains Mono` find their files. Pango skips a
+  WOFF2 file, so there the three in that format were unpacked first.
 - **In the style sheet, not built yet,** a page asks for a style with one class, `.type-body`, which
   holds all of it; a style with the ink of the page takes that of the text around it (ADR 0133). A
   claim takes the least of its step, of the letters of its proof and of its column: it shrinks before

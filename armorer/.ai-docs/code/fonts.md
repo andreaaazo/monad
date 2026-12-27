@@ -29,9 +29,17 @@ repository is public: what a push publishes cannot be called back.
   a pattern: quote them. In an address, write `%5B` and `%5D` for the brackets: a strict server, as
   the one of the JDK, answers 400 to the bare ones, and the face never loads (tried).
 - **The two files of Inter call the family "Inter Variable"** (read with `fc-scan` 2.17), and the
-  token says `Inter`: `fonts/fonts.css` gives a page the name of the token, and `README.md` tells the
-  other to a program that finds a font by the name it is installed with. The other three have the name
-  of their token. In a page with the sheet `Inter Variable` draws another font, with no error.
+  token says `Inter`: `fonts/fonts.css` gives a page the name of the token, the resolved views give a
+  program the other (ADR 0135), and `README.md` tells it to one that reads neither. The other three
+  have the name of their token. In a page with the sheet `Inter Variable` draws another font, with no
+  error.
+  - The name of a family is the name 16 of OpenType, or the name 1 where there is no 16.
+    `Barlow-Medium.woff2` has `Barlow` in the first and `Barlow Medium` in the second. The older model
+    of Windows reads the name 1: inferred, not tried.
+  - Every file of Barlow calls itself `Barlow`: with another weight loaded alone, Qt 6.10.2 draws that
+    one and reports 500 (tried on 2026-12-25). So a program must look at the font that is drawn.
+  - Pango 1.57.0, and so GTK, finds none of the WOFF2 files and draws another font. Unpacked to TTF
+    they are found, by the same names (tried on 2026-12-25).
 - The place of a file here is made from the list: the name of the family, then the last
   part of the path at the origin. Two paths that end alike turn the test red.
 
@@ -105,6 +113,10 @@ repository is public: what a push publishes cannot be called back.
 - `fonts/fonts.css` names the files, so a new name of one turns its test red, and is a line of
   `CHANGELOG.md`, as `README.md` promises. The width and the heights of its substitute are measured
   again, and so are the two numbers of `TestAPageDrawsWithEachFile`.
+- With a new Inter, read its name again:
+  `fc-scan --format '%{family}\n' fonts/inter/InterVariable.woff2`. It stands in `facesIn` of
+  `cmd/generate/main.go`, in `README.md`, in `docs/program.md` and in the literal of
+  `tokens/views_test.go`. No test reads it from the file: the standard library of Go reads no WOFF2.
 - A red SHA-256 means that the file is not the one of the list: take the file from its
   origin again. Changing the hash to make the test green hides the fault from every check
   but the one against the origin.

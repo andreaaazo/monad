@@ -61,7 +61,7 @@ released yet.
   `type.claim.4`, `type.voice`, `type.proof`, `type.body`, `type.strong`, `type.label`,
   `type.data` and `type.code`, each with a value for each `medium`, and `type.claim.unclear`, on
   a cover alone. The number of a claim is the lines of its proof. Product and Brand have a larger
-  title in a wide window. The style sheet and the views do not hold the styles yet.
+  title in a wide window. The style sheet does not hold the styles yet.
 - The measures of a drawn result, which the views do not hold yet:
   - in every medium, the line of a run and the space to the next: `data.run.thickness`,
     `data.run.gap`; the same where runs are many: `data.run-small.thickness`,
@@ -95,6 +95,10 @@ released yet.
   CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
   has the choice in `input` and each colour role in `tokens`, with its `colorSpace`, its
   `components` in OKLCH and its `hex`. The shape is in `tokens/armorer.views.schema.json`.
+- The styles of the text in the same `tokens`, each whole: the five members of the Design Tokens
+  format, `fontFamily`, `fontSize`, `fontWeight`, `letterSpacing` and `lineHeight`; `ink`, the name of
+  a colour of the same view; and, where the style asks for them, `figures`, `ligatures`, `trim` and
+  `wrap`. A family is a face, by the name inside its file, then its kind.
 - The list of the roles of colour, `tokens/generated/roles.md`, to read: what each is for, and its
   HEX in light, in dark and in Brand.
 - Two pages on how to use Armorer, in `docs/`: the colour, and a program that reads no CSS, whose
@@ -142,6 +146,10 @@ released yet.
   light their words may be: weight 500 or heavier. `color.text.inverse` says the same of a label on a
   fill, while highlighted text keeps its own weight. At 400 and 18 pixels some of these words miss
   their contrast. The values are the same.
+- In the views, a `rem` is 16 pixels, as CSS counts them, enlarged as the system of the reader
+  enlarges a text of that size. It was the size of the text of the browser or of the system: a
+  program that took it from the font of the system, as 12 pixels, went to `wide` at 900 pixels, and
+  now does at 1200.
 - `wide`, of the choice `medium`, is a window of 75 rem or more: it was every window. Under that,
   take `narrow` in the views. The two have the same colours. In the style sheet `--page-margin`,
   `--page-names` and `--page-measure` change with the window by themselves; a page that reads none

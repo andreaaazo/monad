@@ -57,8 +57,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
   - of the paragraph of `README.md`, two thirds of a slide and a third of a cover, or the two swapped,
     that a proof of one line has no claim, which window the first file is for, a style named for another
     that exists, as `type.heading` for `type.title`, a link whose words are right and whose target is
-    another file that exists, that the last file that holds a style gives the whole of it, that the
-    generated files do not hold them yet. **A test holds**
+    another file that exists, that the last file that holds a style gives the whole of it, and which
+    generated file holds them. **A test holds**
     that each name, choice and file there exists, the pixels, the lines of a claim, and which contexts
     have a larger title in which window;
   - of the limits told there, which text, which fill, which theme and which advice each number goes
@@ -70,6 +70,22 @@ before, and stay, since each is the only one to see a sentence of its own turned
     `proportional` swapped, and the 40 px of `type.claim.unclear`, which the composition gives;
   - a value moved with its row inside its limits, as the 112 px of that claim to 113, or the line of a
     label, which stands on one line.
+- **A style outside a web page** (`.ai-docs/code/docs.md`, "The tests"):
+  - of the table of `docs/program.md` and of the schema of the views, the words around each name: "half
+    above the letters and half below", what the absence of a member means; that JetBrains Mono joins its
+    signs with `calt`, the 400 that a toolkit may draw, on which canvas a px is counted, and what is 0
+    or below it. The members that two schemas share are held to be equal, so one wrong word in both
+    passes, but for `liga` and `calt` off;
+  - what Qt 6.10.2 did in the trials of 2026-12-25, which no test can do again: the weight that it
+    reports and does not draw, the 12 or 15 px of the font of a system, and where QML and
+    `QTextDocument` put the letters. The numbers beside them are worked out again;
+  - of the list under it, which toolkit each name belongs to, the version of Qt, the systems not
+    tried, and that a claim is drawn smaller beside a smaller proof;
+  - the head of the table; of the first lines of `README.md` and of "The styles of the text are data
+    there too", which generated file holds what; any link there taken out whole, but for the names of a
+    row; in `CHANGELOG.md`, what a family is, and that a `rem` is enlarged;
+  - that `Inter Variable` is the name inside the files of Inter: the standard library of Go reads no
+    WOFF2 (`.ai-docs/code/fonts.md`).
 - **The faces of a page:** in `fonts/fonts.css`, a value written wrong there and in the literal of its
   test alike: the `size-adjust`, the three heights and the `local()` of a substitute, one of the two
   rules of `Inter fallback` left out, the weight where the second takes over, `swap`, a weight that no
@@ -101,8 +117,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
 - **The other texts:**
   - what `CHANGELOG.md` says of `medium`, but for where `narrow` starts, which a test holds to
     `window.wide`; and its sentences around the names, as the one that says the style sheet and the
-    views have no measure, no motion and no style yet, or what `reduced` takes. Which choice stands when
-    none is made has its test;
+    views have no motion yet, and the sheet no style, or what `reduced` takes. Which choice stands
+    when none is made has its test;
   - the name of the resolver document and its own words, as the order they tell;
   - the presence of a description on a group and on the document itself;
   - a measure written in words, as "half the chroma": a test refuses only digits and `%`.

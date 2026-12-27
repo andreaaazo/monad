@@ -47,9 +47,125 @@
         "hex"
       ],
       "type": "object"
+    },
+    "length": {
+      "additionalProperties": false,
+      "description": "A length, as the Dimension type of the Design Tokens format 2025.10 writes it.",
+      "properties": {
+        "unit": {
+          "description": "px: a pixel as CSS counts it, the dp of Android and the pt of iOS, never one of the display: on a display of scale 2, 16 px take 32 of its pixels. On a slide and on a cover it is one of the canvas, on a sheet 1/96 of an inch. rem: 16 px, enlarged as the system of the reader enlarges a text of that size. For 1.125 rem: where the system has one number for every text, as 1.5, 27 px, never rounded; where it has none, 18 px; where it enlarges each size in its own way, as Android, iOS and Windows do, give it 18 and draw the size that it gives back; where the toolkit has already enlarged the whole window, 18 px. Never the size of the font of the system, which is often smaller.",
+          "enum": [
+            "px",
+            "rem"
+          ]
+        },
+        "value": {
+          "description": "How many of the unit.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "unit",
+        "value"
+      ],
+      "type": "object"
+    },
+    "style": {
+      "additionalProperties": false,
+      "description": "A style of text, as the Typography type of the Design Tokens format 2025.10 writes it, with five members of Armorer beside: figures, ink, ligatures, trim and wrap. The six that a style cannot do without are always there, a space of 0 too. Each of the other four says what its absence means.",
+      "properties": {
+        "figures": {
+          "description": "The digits of a text. tabular: each as wide as the next, to compare them in a column, by the feature tnum. proportional: each as wide as it is drawn, by the feature pnum. With no member, each is as the font draws it.",
+          "enum": [
+            "proportional",
+            "tabular"
+          ]
+        },
+        "fontFamily": {
+          "additionalItems": false,
+          "description": "The face, then its kind. A program loads the upright file of the face, of its weight, and looks at the font that is drawn: where the file is missing, a toolkit such as Qt draws another, may still report this face and this weight, and says nothing.",
+          "items": [
+            {
+              "description": "The face, by the family inside its file: the name 16 of OpenType, or the name 1 where there is no 16.",
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "description": "The kind of the face, for a program that is given no file of it. It is not the name of a font.",
+              "enum": [
+                "monospace",
+                "sans-serif",
+                "serif"
+              ]
+            }
+          ],
+          "minItems": 2,
+          "type": "array"
+        },
+        "fontSize": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/length"
+            },
+            {
+              "properties": {
+                "value": {
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          ],
+          "description": "The size of the letters. A font with the axis opsz takes it there too, in px: a toolkit may leave that axis where it was."
+        },
+        "fontWeight": {
+          "description": "The weight, as OpenType counts it. A font with the axis wght takes it there too: a toolkit may draw 400 and report this one.",
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "number"
+        },
+        "ink": {
+          "description": "The color of the text: a name in the tokens of the same view, which holds it.",
+          "pattern": "^color(\\.[a-z0-9]+)+$",
+          "type": "string"
+        },
+        "letterSpacing": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/length"
+            }
+          ],
+          "description": "What to add after each letter, with its unit; below 0, what to take away. It keeps its share of the size, and is never enlarged by itself: -1 px on letters of 100 px is -1.2 px on the same letters drawn at 120."
+        },
+        "ligatures": {
+          "const": "none",
+          "description": "none: each character is drawn by itself, as a machine reads it, with the features liga and calt off. With no member, the font joins those that it joins, but for the feature liga where letterSpacing is not 0."
+        },
+        "lineHeight": {
+          "description": "The height of a line, in font sizes: 1.5 on letters of 16 px is 24 px. Never a multiple of the line that the font asks for. What it has over the ascent and the descent of the font, those of its table hhea, stands half above the letters and half below; where it has less, each half is below 0. In those 24 px, letters with an ascent of 15 and a descent of 4 stand at 17.5 from the top.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "trim": {
+          "const": "cap alphabetic",
+          "description": "Where the box of a text ends. cap alphabetic: at the top of the capitals of its first line and at the line that the letters of its last one stand on, with no space over and under them. With no member, the box is as high as the line."
+        },
+        "wrap": {
+          "const": "balance",
+          "description": "How a text breaks. balance: in as many lines as without it, all of about one length. With no member, each line is filled before the next."
+        }
+      },
+      "required": [
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "ink",
+        "letterSpacing",
+        "lineHeight"
+      ],
+      "type": "object"
     }
   },
-  "description": "The colors of Armorer, resolved: every role in every view.",
+  "description": "The colors and the styles of the text of Armorer, resolved: every role in every view.",
   "properties": {
     "$schema": {
       "const": "../armorer.views.schema.json",
@@ -78,7 +194,7 @@
                 ]
               },
               "medium": {
-                "description": "A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow.",
+                "description": "A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, which is 1200 px as CSS counts them, enlarged as the browser or the system of the reader enlarges a text of 16 px: 1800 where it draws that text at 24. Then take narrow.",
                 "enum": [
                   "cover",
                   "narrow",
@@ -103,14 +219,16 @@
             "type": "object"
           },
           "tokens": {
-            "additionalProperties": {
-              "$ref": "#/definitions/color"
-            },
-            "description": "The color of each role, by its name. Today the colors alone: a token of another type is not in the file.",
+            "additionalProperties": false,
+            "description": "The color or the style of each role, by its name. A token of another type is not in the file.",
             "minProperties": 1,
-            "propertyNames": {
-              "description": "The name of a role, which says what the color is for.",
-              "pattern": "^color(\\.[a-z0-9]+)+$"
+            "patternProperties": {
+              "^color(\\.[a-z0-9]+)+$": {
+                "$ref": "#/definitions/color"
+              },
+              "^type(\\.[a-z0-9]+)+$": {
+                "$ref": "#/definitions/style"
+              }
             },
             "type": "object"
           }

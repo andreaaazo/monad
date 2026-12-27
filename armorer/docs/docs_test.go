@@ -25,6 +25,7 @@ const (
 	colorPage = "colour.md"
 	folder    = "docs"
 	listName  = "../tokens/generated/roles.md"
+	ofGNOME   = "org.gnome.desktop.interface"
 )
 
 func TestTheReadmeLeadsToEachPage(t *testing.T) {
@@ -71,7 +72,7 @@ func TestPagesNameTokensThatAreThere(t *testing.T) {
 		}
 
 		for _, token := range named {
-			if !paths[strings.TrimSuffix(token, ".")] {
+			if token != ofGNOME && !paths[strings.TrimSuffix(token, ".")] {
 				t.Errorf("%s names %s, which is no token", name, token)
 			}
 		}

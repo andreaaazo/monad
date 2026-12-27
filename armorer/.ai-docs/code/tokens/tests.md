@@ -133,6 +133,8 @@ theme, context, medium and motion: there are 60.
     changes none, or another schema, is refused. A larger title is told for each context and window
     that has one, and for no other;
   - a style writes neither a face nor a weight, and the faces are the four of `fonts/fonts.json`.
+- **What a program is told of a style,** in the schema of the views and in `docs/program.md`:
+  `.ai-docs/code/docs.md`, "The tests".
 - **The faces of a page,** in `faces_test.go`: the families of the tokens, each with its substitute,
   are those of `fonts/fonts.css`, both ways; each style has a face of its weight in each view, by a
   limit tried on literals; `README.md` and `CHANGELOG.md` name the file and the four substitutes, and
