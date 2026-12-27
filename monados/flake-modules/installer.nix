@@ -51,7 +51,9 @@ in
               inherit revision;
               inherit (config.packages) installer;
               inherit (offline) reference server sources;
-              repository = inputs.self.sourceInfo.outPath;
+              repository = pkgs.callPackage ../installer/iso/repository.nix {
+                source = inputs.self.sourceInfo.outPath;
+              };
             };
             nixpkgs.hostPlatform = system;
           }
@@ -74,6 +76,10 @@ in
           image = iso.config.environment.etc."installer.json".source;
           serverImage = withServer.config.environment.etc."installer.json".source;
         };
+
+        test-installer-repository =
+          pkgs.callPackage ../installer/iso/repository-test.nix
+            { };
 
         test-iso =
           (pkgs.testers.runNixOSTest {

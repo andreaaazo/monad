@@ -9,9 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Budget: 2300 words (the user decided, 2026-12-19)
 
 The ISO that installs every host offline (`installer/iso/`), its Go program
-(`installer/program/`), its test (`installer/vm-test/`) and the steps
-(`installer/README.md`). The files of the test, and its slice of a server:
-`claude_docs/code/installer/vm-test.md`.
+(`installer/program/`), the steps (`installer/README.md`) and its test (`installer/vm-test/`),
+whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`.
 
 ## Files of the ISO
 
@@ -26,7 +25,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `offline.nix` | what a host needs to be built offline |
 | `program.nix` | the installer, `/etc/installer.json`, what it must know, and `/etc/installer.md`, the steps |
 | `recovery.nix` | what opens the disks of a machine that does not start |
-| `reference.nix` | the machine whose system is in the ISO; not a module of the ISO |
+| `reference.nix` | the machine whose system is in the ISO; no module of it |
+| `repository.nix`, `repository-test.nix` | its copy of the repo |
 | `server.nix` | the same for a server, with an array of each kind |
 | `reference.json` | their hardware, read as the `facter.json` of a host |
 | `session.nix` | `root`, logged in |
@@ -39,22 +39,23 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   a host can have, installs every host (the user decided).
 - Rejected by the user: an ISO that downloads the system; a second, small one. Also
   rejected: a copy of each host; `image.repart`, not built on Ubuntu; `zstd`, too large.
-- `task iso:build` reads the flake through `git+file://`: no untracked file is in the ISO.
-- `xz` with a dictionary of the whole block and the x86 filter was for a 2 GiB release
-  (ADR 0066); a faster one is not measured.
+- No untracked file is in the ISO, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
+  64 MiB of repo no ISO builds and `test:unit` is red, naming the largest folders (ADR 0159).
+- `xz`, with a whole-block dictionary and the x86 filter, was for a 2 GiB release (ADR 0066);
+  nothing faster is measured.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - `offline.nix` puts in the ISO the system and the format script of each reference, the
   source of every flake input, what makes its home, built again for each person, and the
   other build tools, by hand: `task test:iso` names only the first missing.
 - What makes its home is the `inputDerivation` of each check and enabled file, which holds
-  the cores of its builder: another count, another ISO (the user decided).
+  its builder's cores: another count, another ISO (the user decided).
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
   again (pinned source, `nixos-install.sh`).
 - No Wi-Fi (the user decided). `root` has an empty password; no service lets the network in.
 - `hardware.enableAllHardware` brings the drivers of every disk. The firmware is the
   server's own package (460 MiB): a disk card that needs one shows its disks.
-- `boot.swraid` brings the rules of md, without which the format of a server stops at its first
-  array, and `AUTO -all` starts no array it finds: an old one would hold its disks.
+- `boot.swraid` brings md's rules, without which a server's format stops at its first array;
+  `AUTO -all` starts none it finds: an old one would hold its disks.
 - nixos-facter reports only a card whose driver starts; NixOS drops `nouveau`.
 - Workaround (principle 8): `system.build.image` is the ISO of NixOS rebuilt with
   `usbBootable`, under a `mkForce`: `makeUsbBootable` needs `makeBiosBootable`, whose
@@ -63,8 +64,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   same, 1 ISO in 5 in CI; `squashfs.nix`, for the ISO only, adds its author's two fixes
   (trial); `../README.md` says until when. Rejected: `-no-duplicates`, larger; `-mem`
   and `-processors`, only rarer.
-- `services.lvm` stays on: without the rules of its package `cryptsetup` waits forever
-  (trial).
+- `services.lvm` stays on: without its rules `cryptsetup` waits forever (trial).
 
 ## The test of the ISO
 
@@ -79,7 +79,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
   a finished read of any disk but virtio (QEMU #4581). Each start checks it;
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
-- Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), and never type
+- Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), never typing
   ahead: sudo-rs and cryptsetup drop it (trial).
 - `installer-workstation`, in `test:slice`, before the merge: the ISO's modules with no
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
@@ -121,8 +121,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - A new option needs its answer in `steps.py` and `answers.py`; an unknown type fails the ISO's
   evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `program.nix` goes by the last name (a test).
 
-What it does, in order (`internal/installation/installation.go`), and what changes for a
-server: `claude_docs/code/installer/program/internal/installation.md`.
+What it does, in order (`internal/installation/installation.go`); for a server, also
+`claude_docs/code/installer/program/internal/installation.md`.
 
 1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. It
    refuses a `host.nix` unreadable, with `placeholder` or a person who has it (ADR 0079), or a role
@@ -134,7 +134,7 @@ server: `claude_docs/code/installer/program/internal/installation.md`.
    rewrites each only when something is missing or does not match this machine.
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
    the keys of the firmware (below).
-5. It builds the system and the script of disko in RAM, then checks the room on the
+5. It builds the system and disko's script in RAM, then checks the room on the
    main disk (`monad.disks.reservedSize`) and every file on the USB stick (`nix store
    verify`): damaged only by its words (trial).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
@@ -142,7 +142,7 @@ server: `claude_docs/code/installer/program/internal/installation.md`.
 7. It asks for the password twice, and stops unless its hash is a whole yescrypt one;
    only that is written, `/persist/passwords/<name>`.
 8. It reads the disks again, shows each it erases, and goes on only after the word `erase`.
-9. It runs the script of disko, which asks for the passphrase of each disk and shows its
+9. It runs disko's script, which asks for the passphrase of each disk and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, copies the repo to `monad.nix.repository` and gives it to the person.
 10. `nixos-install --system` writes the start last: cut before, nothing starts, and the
@@ -150,19 +150,19 @@ server: `claude_docs/code/installer/program/internal/installation.md`.
 11. It reads each start back, the cache dropped: every file outside `EFI/` by its
     signature, GRUB by the seal's hash: `sbctl verify` exits 0 on an unsigned file.
 12. It enrolls the boot's keys, keeps the log, prints how to tie the copy to the host's
-    repository, at `monad.revision`, then `secrets:check`: the owner may have no key.
+    repository, at `monad.revision`, then `secrets:check`: the owner may have no key. The steps
+    write back only what the archives leave out (ADR 0161, a test).
 
 - The machine key (ADR 0028), at `monad.secrets.keyFile`: `age-keygen -pq`, never
   overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
 - It sets `keys/` to 0o700: the format makes it 0o755, for `bulk.key`.
-- The copy of the repo is at `/persist/monad`, on its own subvolume, `@monad` (the user
-  decided): `@persist` is `noexec`.
-- An error stops it: only the log and the last message follow a key not enrolled. No
-  test fills the disk.
-- It says what the disks hold and what to run (`stateError`). The script of disko first
-  closes what was left open.
+- The machine's copy of the repo is `/persist/monad`, on its own subvolume, `@monad` (the user decided):
+  `@persist` is `noexec`.
+- An error stops it: only the log and the last message follow a key not enrolled.
+- It says what the disks hold and what to run (`stateError`). Disko's script first closes what
+  was left open.
 - The log is `/var/log/installer.log` on the ISO, for `root` only, without the password and
-  what the script of disko prints, the recovery keys.
+  what disko's script prints, the recovery keys.
 - A finished installation copies it to `/persist/installer.log`, 0o600, of `root`, in no
   folder, whose mode impermanence copies onto the root (ADR 0011).
 
@@ -188,12 +188,12 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
   hibernation (trial).
 - `enroll` cannot load the layout of the host, which is on that disk: it says the stick's,
   `keyMap` of `installer.json`, and names `loadkeys`.
-- Not in Setup Mode, with both keys of this machine, Secure Boot works beside any list.
+- Outside Setup Mode, with both keys of this machine, Secure Boot works beside any list.
 - The steps restore the factory keys only when a former monadOS no longer starts: they
   drop later updates of db and dbx (the user decided).
 - A certificate Go cannot read is not ours: the ASUS's has a negative serial (trial).
-- The repair and the way back are in `installer/README.md`; unit tests hold their
-  commands but `loadkeys` (ADR 0067).
+- The repair and the way back are in `installer/README.md`; unit tests hold their commands
+  but `loadkeys` (ADR 0067).
 
 How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 
@@ -205,8 +205,8 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 - It never asks `battery`, the `stateVersion` of a new host, the release of the ISO, or a `type`
   that Linux is sure of; one already there is kept.
 
-How it reads the machine: `claude_docs/code/installer/program/internal/machine.md`. What it asks
-of a server: `claude_docs/code/installer/program/internal/interview.md`.
+Under `claude_docs/code/installer/program/internal/`: `machine.md`, how it reads the machine;
+`interview.md`, what it asks of a server.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
 (`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key
@@ -214,14 +214,13 @@ and the boot's keys, `keys/` at 0o700.
 
 ## Open points
 
-- The ISO lacks the tools of a file inside a derivation, as a user unit, or made from
-  another one: `task test:iso` sees it.
-- Unit tests only: a small disk, a damaged stick.
-- `nixos-install` that fails once the start is written: the screen still says "is not
-  installed".
-- Not tested: real machine or stick. For a black screen: "Options", "No modesetting".
-- Two machines stop at the build, for lack of a network: a VirtualBox guest, and the
-  laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).
+- The ISO lacks the tools of a file inside a derivation, as a user unit, or made from another:
+  `task test:iso` sees it.
+- Unit tests only: a small disk, a damaged stick. Untested: a full one.
+- `nixos-install` failing once the start is written: the screen says "is not installed".
+- Untested: a real machine or stick. For a black screen: "Options", "No modesetting".
+- Without a network two builds stop: a VirtualBox guest's, and that of the laptop nixpkgs lists
+  for its camera (`8086:9A19:17AA:508B`).
 - `nixos-install` hides an activation that fails (pinned source, `nixos-enter.sh`).
 - No test holds "keep the log" before "say what comes next" (the user decided).
 - Ctrl+C at a passphrase kills cryptsetup before it turns the echo on again (trial).

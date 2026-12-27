@@ -36,8 +36,8 @@ composition root; with them, how every Nix that does work is the pinned one.
   unit tests and the tasks share (`claude_docs/code/benchmarks.md`,
   `claude_docs/code/tests.md`, `claude_docs/code/scripts.md`).
 - There is no `src/` (the user decided): almost everything here is code, Nix needs no
-  such folder, and none of the six pinned inputs has one (checked on their store paths
-  on 2026-12-18 and 2026-12-20). The folder of what every machine needs is named `core/`
+  such folder, and none of the six pinned inputs has one (checked on 2026-12-20). The folder
+  of what every machine needs is named `core/`
   (`claude_docs/code/core.md`).
 - A new top folder is a new layer: it gets its row in the table of
   `claude_docs/overview.md` and in the map of `CLAUDE.md`.
@@ -76,8 +76,9 @@ composition root; with them, how every Nix that does work is the pinned one.
 - A `path:` flake takes the files that Git does not track; a `git+file:` flake does not.
   So `flake:check`, `test:unit`, `iso:build` and `test:iso` read the repo as
   `git+file://<root>?dir=monados`: a file never added is an error on the PC too, with
-  its name. `flake:check` and `test:unit` add `shallow=1`, as CI fetches the last commit
-  only. The ISO needs it too: it holds the whole repo (`claude_docs/code/installer.md`).
+  its name. `flake:check` and `test:unit` add `shallow=1`, as CI fetches the last commit only.
+- Each `git+file` of `scripts/` has `exportIgnore=1` (ADR 0159, a test): Nix reads what GitHub's
+  archive holds, without `../armorer/.ai-docs`; a needed file marked is an error, by name.
 - `flake:check` runs with `--store 'dummy://?read-only=false'`, an empty store in memory:
   nothing in the PC's store helps it.
 - `nix flake check` reads only the names of `legacyPackages`: `flake:check` evaluates each
@@ -89,5 +90,5 @@ composition root; with them, how every Nix that does work is the pinned one.
 
 ## Open points
 
-- The flake takes the whole monorepo, 257 MB, 241 of them `armorer/.ai-docs`; the ISO and the
-  download of each update carry them. ADR 0159 takes them out, and is not built yet.
+- Not seen: GitHub's own archive with that hash. `nix flake prefetch` of both, before the release.
+- Nix 2.35.6 can ignore a changed mark until its commit (trial).

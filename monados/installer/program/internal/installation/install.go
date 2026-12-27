@@ -48,7 +48,8 @@ const tieFormat = `
 After the first login, tie the repository to the one on GitHub:
   cd %s
   git fetch origin
-  git reset "$(git config get %s)"
+  git reset --quiet "$(git config get %s)" &&
+    git ls-files --deleted -z ':(attr:export-ignore)' | git checkout-index -z --stdin
   git branch --set-upstream-to=origin/main
 Then git status shows what the installer wrote, with the public key of the machine in
 key.pub: send it with a pull request, and on its branch, on your PC, in monados/, run

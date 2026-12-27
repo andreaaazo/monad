@@ -144,7 +144,7 @@ main() {
       --no-link \
       --no-update-lock-file \
       --print-out-paths \
-      "git+file://${root_dir}?dir=${module_dir##*/}#test-iso"
+      "git+file://${root_dir}?dir=${module_dir##*/}&exportIgnore=1#test-iso"
   )
   readonly driver
 

@@ -90,10 +90,9 @@ Three speeds, so each new test has its place (the user decided):
 - A release holds no file: a person builds the ISO from `stable` or from a tag, by
   `installer/README.md`, and CI keeps and signs none (the user decided, ADR 0066).
 - The job ISO only runs `test:iso`: what a person builds has the recipe it tried, since
-  `github:` and Git give one derivation (evaluated).
+  `github:` and Git give one derivation (evaluated before ADR 0159).
 - `tools/maps` compares that job whole: without it nobody would try the installer.
-- Only the disk of the runner limits its size: past it the job fails, with no size shown
-  before.
+- The disk of the runner limits its size, never shown before; its repository, 64 MiB (ADR 0159).
 
 ## monadOS Release
 

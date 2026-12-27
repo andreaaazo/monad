@@ -36,7 +36,8 @@ Remove the USB stick and run: reboot
 After the first login, tie the repository to the one on GitHub:
   cd /persist/monad
   git fetch origin
-  git reset "$(git config get monad.revision)"
+  git reset --quiet "$(git config get monad.revision)" &&
+    git ls-files --deleted -z ':(attr:export-ignore)' | git checkout-index -z --stdin
   git branch --set-upstream-to=origin/main
 Then git status shows what the installer wrote, with the public key of the machine in
 key.pub: send it with a pull request, and on its branch, on your PC, in monados/, run

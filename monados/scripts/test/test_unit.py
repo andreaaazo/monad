@@ -40,6 +40,7 @@ BUILDS = (
     "monad-guard",
     "test-installer-shapes",
     "test-installer-answers",
+    "test-installer-repository",
     "test-disk-readable",
     "test-ssh-key",
     "test-secrets-key",
@@ -227,7 +228,7 @@ class Trial(unittest.TestCase):
 class Unit(Trial):
     def test_every_part_runs_once(self) -> None:
         self.assertEqual(self.ends(0, set()), sorted(PARTS))
-        flake = f"git+file://{self.repo}?dir=monados&shallow=1"
+        flake = f"git+file://{self.repo}?dir=monados&exportIgnore=1&shallow=1"
         tests = f"{flake}#lib.tests"
         self.assertEqual(
             sorted((self.work / "asked").read_text().splitlines()),
@@ -253,7 +254,7 @@ class Unit(Trial):
             sorted(PARTS - {*NIX} | {"nix-unit/1"}),
         )
         asked = (self.work / "asked").read_text().splitlines()
-        whole = f"git+file://{self.repo}?dir=monados&shallow=1#lib.tests"
+        whole = f"git+file://{self.repo}?dir=monados&exportIgnore=1&shallow=1#lib.tests"
         self.assertIn(f"nix-unit {FLAGS} --flake {whole}", asked)
 
     def test_a_file_of_nix_tests_that_is_broken_stops_no_other(self) -> None:

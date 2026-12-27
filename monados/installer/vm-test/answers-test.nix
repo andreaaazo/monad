@@ -32,5 +32,9 @@ pkgs.runCommand "test-installer-answers"
   }
   ''
     installer --help >$out
+    if ! grep --extended-regexp --quiet '"repository":"[^"]+-repository"' ${image}; then
+      echo 'the ISO carries a repository whose size has no limit' >&2
+      exit 1
+    fi
     python3 -B ${test}/answers.py "$SHELL" ${lib.getExe questions} ${image} ${serverImage}
   ''

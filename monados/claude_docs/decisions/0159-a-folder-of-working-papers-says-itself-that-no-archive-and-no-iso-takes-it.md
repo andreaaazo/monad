@@ -46,7 +46,7 @@ history is rewritten.
   git checkout-index -z --stdin`.
 - It wins on 2 and 3, and loses that tested step on 1.
 - A two-way door: a revert undoes it.
-- Details: `claude_docs/code/flake.md`, `claude_docs/code/installer.md`.
+- Details: `claude_docs/code/installer.md`, ADR 0161.
 
 ## Rejected
 

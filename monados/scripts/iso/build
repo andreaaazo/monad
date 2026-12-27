@@ -54,7 +54,8 @@ Usage: ${PROGRAM_NAME} [-h | --help]
 
 Build the installer ISO of monados and print its path. Write it to a USB
 stick to install a machine from it, without a network. The ISO holds the
-whole repository, but not the files that Git does not track.
+repository, but not the files that Git does not track, nor what the archives
+of Git leave out, by export-ignore.
 
 Options:
   -h, --help  Show this help and exit.
@@ -132,7 +133,7 @@ main() {
       --no-link \
       --no-update-lock-file \
       --print-out-paths \
-      "git+file://${root_dir}?dir=${module_dir##*/}#iso"
+      "git+file://${root_dir}?dir=${module_dir##*/}&exportIgnore=1#iso"
   ) || build_status=$?
   readonly build_status
 

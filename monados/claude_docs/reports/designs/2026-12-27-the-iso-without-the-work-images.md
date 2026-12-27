@@ -48,13 +48,13 @@ Compressed as in the ISO, the repository is 204.0 MB; 4.9 without the folder (ch
 ```bash
 git fetch origin
 git reset --quiet "$(git config get monad.revision)" &&
-  git ls-files --deleted -z | git checkout-index -z --stdin
+  git ls-files --deleted -z ':(attr:export-ignore)' | git checkout-index -z --stdin
 git branch --set-upstream-to=origin/main
 ```
 
 - Today's steps would show 6469 files as deleted. The `&&` at the end makes the shell wait for the line that writes them back.
 - Rejected: `checkout-index --all`, which exits 1 when the installer changed a known file; `reset --hard`, which erases what it wrote; a sparse checkout, where Armorer's docs are missing without a word; `.git` in the ISO, the weight again.
-- Risk: a file deleted by hand on the stick comes back; `code/installer.md` will say it.
+- Only marked files come back: one deleted on purpose stays deleted (ADR 0161).
 
 ### 4. The weight
 
@@ -63,7 +63,7 @@ git branch --set-upstream-to=origin/main
 
 ## Conflicts
 
-Lightweight beats Resilient: the clone needs one more step, which has its test.
+Lightweight beats Resilient: the clone needs one more step, with its test.
 
 ## Pre-mortem
 
@@ -89,8 +89,8 @@ No machine chooses anything.
 - A needed file left out: `task check` and `test:unit`, through the flag. Tried: red, by name.
 - The limit: new `test-installer-repository`, with 67108864 and 67108865 bytes, by `testBuildFailure`. Tried: red with 63 and with 65. It counts files alone: `du` adds folders, whose size depends on the disk.
 - The flag: new `scripts/iso/test_build.py` reads every `git+file` address of `scripts/`.
-- The clone: a Go test runs the printed steps, with no setting of the machine, on a changed file, a new host and a missing file: with the pinned Git in the installer's build, with the machine's in `go test`.
-- The real ISO: `task test:iso`, only after the merge.
+- The clone: a Go test runs the printed steps, with no setting of the machine, on a changed file, a new host, a missing file and a deleted one: with the pinned Git in the installer's build, with the machine's in `go test`.
+- The real ISO: `task test:iso`, after the merge.
 
 ## Plan
 

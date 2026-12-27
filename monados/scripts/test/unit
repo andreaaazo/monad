@@ -49,7 +49,8 @@ readonly -a BUILDS=(
   'installer: it does not build, or its tests failed'
   'monad-guard: it does not build, or its tests failed'
   'test-installer-shapes: a layout that the installer works out is refused, or its disks are cut otherwise'
-  'test-installer-answers: the test of the ISO does not answer what its installer asks'
+  'test-installer-answers: the test of the ISO does not answer what its installer asks, or the ISO is past its limit'
+  'test-installer-repository: the ISO carries a repository of any size, or refuses one within its limit'
   'test-disk-readable: a disk that does not read passes for a blank one'
   'test-ssh-key: a switch is let through with no key of the machine, or refused with one'
   'test-secrets-key: the check of the key of the secrets takes one key for another'
@@ -156,17 +157,18 @@ the slices derive from the data of a host, when the history of a benchmark gets
 a new entry and that none is lost, which kills in its kernel log fail the memory
 benchmark, that the network benchmark counts a silence to its end and waits
 under an upload that runs, what the installer asks and does, that the test of
-the ISO answers each of its questions, that each cut of the signing of the boot
-leaves a signed set that starts, what a machine does with another key of its
-secrets, a damaged one or none, that a switch to a person with no password or
-with no key of the machine for SSH is refused, and that the key of the owner is
-made, encrypts the secrets for their readers and is recovered, what monad-disks
-says of the disks of a server and does to join or to replace one, that a disk
-that does not read is not taken for blank, which commit is released, how long CI
-waits for a result to merge, and what both write on GitHub, a false one, and
-when the guard of a server restarts it, and that it does once, and
-what the benchmark of the disks of a server counts as lost, and that each script
-whose fault shows nowhere refuses what it must. No machine is built.
+the ISO answers each of its questions, that the ISO refuses a repository past
+its limit, that each cut of the signing of the boot leaves a signed set that
+starts, what a machine does with another key of its secrets, a damaged one or
+none, that a switch to a person with no password or with no key of the machine
+for SSH is refused, and that the key of the owner is made, encrypts the secrets
+for their readers and is recovered, what monad-disks says of the disks of a
+server and does to join or to replace one, that a disk that does not read is not
+taken for blank, which commit is released, how long CI waits for a result to
+merge, and what both write on GitHub, a false one, and when the guard of a
+server restarts it, and that it does once, and what the benchmark of the disks
+of a server counts as lost, and that each script whose fault shows nowhere
+refuses what it must. No machine is built.
 
 It finds every test_*.py of the repository, but those kept with a report, and
 those of tools/maps, of the check of TOML and of what the linters refuse, which
@@ -298,7 +300,7 @@ main() {
     || die "${EX_UNAVAILABLE}" "nix cannot fetch the python pinned by: ${module_dir}/flake.lock"
   readonly python
 
-  local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&shallow=1"
+  local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&exportIgnore=1&shallow=1"
 
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" flake prefetch-inputs --no-update-lock-file "${flake}" \
     || die "${EX_UNAVAILABLE}" "inputs: they did not come and no test ran: the network failed, or flake.lock is out of line; nix says which above"

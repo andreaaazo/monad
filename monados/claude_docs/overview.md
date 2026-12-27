@@ -32,7 +32,7 @@ its facts.
    default, with its options, one file per topic and its tests; it uses another slice only
    through its options. Details: `claude_docs/code/modules.md`, then
    `claude_docs/code/modules/<slice>.md`.
-7. The installer builds one offline ISO with the whole repo; `installer install <host>`
+7. The installer builds one offline ISO with the repo; `installer install <host>`
    writes `facter.json`, asks only what `host.nix` and `person.nix` lack, then formats with disko and
    installs; `installer enroll <host>` adds the keys of its boot to the firmware later.
    Details: `claude_docs/code/installer.md`.

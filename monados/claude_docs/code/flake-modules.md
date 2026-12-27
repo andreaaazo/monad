@@ -16,7 +16,7 @@ of the flake, and hold no logic.
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
 | `hosts.nix` | `nixosConfigurations.<name>` for every folder of `hosts/`, and `checks.<system>.<name>` |
-| `installer.nix` | `packages.<system>.installer`, `iso`, `test-iso` and `test-installer-answers` |
+| `installer.nix` | `packages.<system>.installer`, `iso`, `test-iso`, `test-installer-answers` and `test-installer-repository` |
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
@@ -68,8 +68,8 @@ of the flake, and hold no logic.
 ## The other outputs
 
 - `installer.nix` evaluates the two reference machines, `nixosModules.default` with
-  `reference.nix` or `server.nix` of `installer/iso/`, and hands the ISO their systems, the program, the whole
-  repository (`self.sourceInfo.outPath`), the store paths of every input but `self`, and
+  `reference.nix` or `server.nix` of `installer/iso/`, and hands the ISO their systems, the program, the
+  repository (`installer/iso/repository.nix`), the store paths of every input but `self`, and
   the commit without `-dirty`. `installer` is the Go program, `test-iso` the driver of
   its test (`claude_docs/code/installer.md`).
 - `docs.nix` evaluates `nixosModules.default` with `_module.check = false` and hands its

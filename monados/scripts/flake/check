@@ -166,7 +166,7 @@ main() {
   readonly pinned_nix
 
   local -r nix_bin=${pinned_nix}/bin/nix
-  local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&shallow=1"
+  local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&exportIgnore=1&shallow=1"
 
   local -ra nix=(
     "${nix_bin}" "${NIX_FLAGS[@]}"
