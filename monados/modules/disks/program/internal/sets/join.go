@@ -57,14 +57,15 @@ type Asker func(ctx context.Context, command ...string) (string, error)
 type Runner func(ctx context.Context, input string, command ...string) (string, error)
 
 // Host is the server whose sets a disk enters; Claim fails on a disk in use, Read runs a
-// command that changes nothing, and Scrub reads a part of a btrfs. Disks names the program that
-// changes the disks now, and Take what keeps this one from it.
+// command that changes nothing, Scrub reads a part of a btrfs, and Hide makes a file with no name.
+// Disks names the program that changes the disks now, and Take what keeps this one from it.
 type Host struct {
 	Files fs.FS
 	Namer Namer
 	Ask   Asker
 	Claim func(device string) error
 	Disks func() (holder string, failure error)
+	Hide  Hider
 	Now   func() time.Time
 	Read  Runner
 	Run   Runner
@@ -174,7 +175,7 @@ func (host *Host) ask(ctx context.Context, layout *Layout, held *disk) (string, 
 	if askErr != nil {
 		return "", refuse("no passphrase was given: %v", askErr)
 	}
-	_, openErr := host.Run(ctx, typed, "cryptsetup", "open", "--test-passphrase",
+	_, openErr := host.Run(ctx, typed, cryptsetup, unlock, "--test-passphrase",
 		"--key-file=-", "/dev/"+layout.Sets[system].Array)
 	if openErr != nil {
 		return "", refuse("the passphrase does not open the system of this server: %v", openErr)
@@ -682,5 +683,5 @@ func sectors(printed string) string {
 }
 
 func unmap(name string) []string {
-	return []string{mapper, "remove", "--retry", name}
+	return []string{mapper, undo, "--retry", name}
 }

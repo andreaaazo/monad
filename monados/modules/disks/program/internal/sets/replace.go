@@ -436,7 +436,7 @@ func (run *renewal) wake(ctx context.Context, each *part) error {
 	if len(placed) == 0 {
 		return errors.Join(fmt.Errorf("%w: %s", errNoCopy, each.array), failure)
 	}
-	name := strings.TrimPrefix(each.array, "md_")
+	name := each.name()
 	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
 	if runErr := run.touch(ctx, run.machine, placed, command...); runErr != nil {
 		return runErr

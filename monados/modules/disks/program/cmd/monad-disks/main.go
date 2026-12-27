@@ -147,10 +147,14 @@ return-disks adds again each disk that the start left out, once a disk in use sh
 holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
 that is out stays as it is, and it says why.
 
-A disk of the system that had a place, whose return copies the disk in use over it, waits for
-read-disks when no two disks in use are whole: it reads each block that the system holds, 16 GiB
-at a time, and goes on from there after a restart. With one that does not read, the disk stays
-out, as it may be the only one that still has it.
+A disk that had a place, whose return copies the disk in use over it, waits for read-disks when
+no two disks in use are whole: it reads each block that the system holds, then those of the fast
+data, 16 GiB at a time, and goes on from there after a restart. With one that does not read, the
+disk stays out, as it may be the only one that still has it.
+
+The fast data stay closed until each place of their array has a disk. read-disks opens them for
+itself alone and writes nothing on them: what their opening changes goes to 1 GiB of the disk of
+the system, under a key that only the memory holds.
 
 lets-update and missing-from are for the update of a server. lets-update is refused while a
 join or a replace runs. missing-from prints each disk that a set of a known version holds now,
@@ -169,7 +173,7 @@ func main() {
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
 	text, code := run(ctx, os.Args[1:], &sets.Host{
-		Files: os.DirFS(root), Namer: sets.NameDevice, Claim: claim,
+		Files: os.DirFS(root), Namer: sets.NameDevice, Claim: claim, Hide: sets.Hide,
 		Ask: ask(os.Stdin, os.Stderr), Now: time.Now, Read: quiet(os.Stderr),
 		Run: command(os.Stderr), Say: log.New(os.Stderr, prefix, 0).Print,
 		Disks: func() (string, error) { return turn.Disks(root) },

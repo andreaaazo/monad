@@ -64,8 +64,8 @@ type returning struct {
 	machine *server
 	aside   map[string]string
 	heard   map[string]*witness
+	read    map[string][]string
 	old     []*part
-	read    []string
 }
 
 type witness struct {
@@ -94,7 +94,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	return errors.Join(markErr, stayed, run.machine.failure, run.list(ctx))
 }
 
-func (host *Host) returning(read []string) *returning {
+func (host *Host) returning(read map[string][]string) *returning {
 	return &returning{
 		Host: host, machine: look(host.Files, host.Namer), aside: make(map[string]string),
 		heard: make(map[string]*witness), old: nil, read: read,
@@ -234,7 +234,7 @@ func (run *returning) judge(
 	}
 	inside, doubt, failure = run.witnesses(ctx, held, true)
 	_, reason = halves.Return(left, inside)
-	if reason == nil && !slices.Equal(run.read, run.machine.inUse(held.array)) {
+	if reason == nil && !slices.Equal(run.read[held.array], run.machine.inUse(held.array)) {
 		return errPending, nil
 	}
 

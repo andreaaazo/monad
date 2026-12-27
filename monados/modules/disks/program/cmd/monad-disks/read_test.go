@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -28,10 +29,10 @@ const (
 	firstRead = `{"began":"2026-12-24T12:00:00Z","disks":["integrity-system-0"],"parts":[0]}`
 	headers   = "read | dd if=/dev/md_system of=/dev/null bs=1M count=17 iflag=direct status=none"
 
-	lostBlocks = "monad-disks: md_system holds blocks that do not read, and sudo journalctl " +
+	lostBlocks = "md_system holds blocks that do not read, and sudo journalctl " +
 		"--boot --grep='scrub.*path' names files that hold them. Not added again, and left as " +
 		"on the day it went out: integrity-system-1 of /disk/b, which may be the only one that " +
-		"still has them. What else that disk holds may be in use: leave it connected\n"
+		"still has them. What else that disk holds may be in use: leave it connected"
 	lastWeek = "2026-12-17T12:00:00Z"
 	later    = ", again"
 	notWhole = "integrity-system-1 stays out of md_system, as it is: no disk in use is a whole " +
@@ -41,7 +42,8 @@ const (
 	part1     = "scrub / 0 17179869184"
 	part2     = "scrub / 17179869184 34359738368"
 	sound     = "each block that md_system holds reads"
-	startRead = "systemctl start --no-block monad-disks-read.service"
+	readUnit  = "monad-disks-read.service"
+	startRead = "systemctl start --no-block " + readUnit
 	stopRead  = "systemctl stop monad-disks-read.service"
 	twoLeft   = "reading what md_system holds on integrity-system-0 before it adds " +
 		"integrity-system-1 of /disk/b again: 2 of 2 parts of 16 GiB are left"
@@ -99,6 +101,13 @@ func TestReturnLeavesToAReadADiskThatHadAPlace(t *testing.T) {
 			})
 		}()},
 	})
+	mute := away()
+	wasOut(mute)
+	mute.gone, mute.fails = append(mute.gone, system+"dev-dm-2/"), raw+"2"+block
+	joins(t, mute, 70, failed, slices.Concat(asks, []string{
+		backs + "2", raw + "2" + block,
+		out2 + errStep.Error(), comesBack, startRead,
+	}))
 	refused := away()
 	wasOut(refused)
 	refused.fails = startRead
@@ -219,41 +228,40 @@ func TestReadGoesOnFromWhatItKept(t *testing.T) {
 func TestReadKeepsAnOldDiskOut(t *testing.T) {
 	t.Parallel()
 
-	begins, reads, enters := readings()
+	begins, reads, _ := readings()
 	second := writes(strings.Replace(firstRead, "[0]", "[1]", 1), "/"+wasRead)
-	const busy = "monad-disks: a step failed: run sudo btrfs scrub cancel /, then sudo systemctl " +
-		"start --no-block monad-disks-read.service\n"
+	const busy = "a step failed: run sudo btrfs scrub cancel /, then sudo systemctl " +
+		"start --no-block monad-disks-read.service"
 	for name, test := range map[string]struct {
 		change func(test *trial)
-		text   string
+		says   string
 		want   []string
-		code   int
 	}{
 		"for a block of a part, with the other read": {func(test *trial) {
 			test.prints[part1] = "damaged"
-		}, lostBlocks, slices.Concat(begins, []string{part1, part2}, second), 70},
+		}, lostBlocks, slices.Concat(begins, []string{part1, part2}, second)},
 		"for a block of a part, with the next that fails": {func(test *trial) {
 			test.prints[part1], test.fails = "damaged", part2
-		}, lostBlocks + "a step failed\n", slices.Concat(
+		}, lostBlocks + "\na step failed", slices.Concat(
 			begins, []string{part1, part2},
-		), 70},
+		)},
 		"for a tree of a part, with the other read": {func(test *trial) {
 			test.fails, test.how = part1, syscall.EIO
 		}, lostBlocks, slices.Concat(
 			begins, []string{part1, syscall.EIO.Error(), part2}, second,
-		), 70},
+		)},
 		"for a tree that contradicts itself": {func(test *trial) {
 			test.fails, test.how = part2, syscall.EUCLEAN
-		}, lostBlocks, slices.Concat(begins, reads[:5], []string{syscall.EUCLEAN.Error()}), 70},
+		}, lostBlocks, slices.Concat(begins, reads[:5], []string{syscall.EUCLEAN.Error()})},
 		"for a block met once the scrub of the month stopped": {func(test *trial) {
 			test.fails, test.how, test.times = part2, syscall.EINPROGRESS, 1
 			test.prints[part2] = "damaged"
 		}, lostBlocks, slices.Concat(
 			begins, reads[:5], []string{"systemctl stop " + systemScrub, part2},
-		), 70},
+		)},
 		"for a block of the last part": {func(test *trial) {
 			test.prints[part2] = "damaged"
-		}, lostBlocks, slices.Concat(begins, reads[:5]), 70},
+		}, lostBlocks, slices.Concat(begins, reads[:5])},
 		"for a block, with two disks out": {func(test *trial) {
 			test.gone, test.size = append(test.gone, system+"dev-dm-2/"), 1
 			test.prints[raw+"2"+block] = written(ourArray, 2, 0, idle, 1, idle)
@@ -262,47 +270,67 @@ func TestReadKeepsAnOldDiskOut(t *testing.T) {
 			begins[:4], []string{backs + "2", raw + "2" + block, strings.NewReplacer(
 				oldLeg, oldLegs, "2 of 2", "1 of 1",
 			).Replace(twoLeft), headers, part1},
-		), 70},
+		)},
 		"for the start of the array, with the rest read": {func(test *trial) {
 			test.fails = headers
-		}, lostBlocks, slices.Concat(begins, reads[:8]), 70},
+		}, lostBlocks, slices.Concat(begins, reads[:8])},
 		"with a scrub that fails": {func(test *trial) {
 			test.fails = part2
-		}, "monad-disks: a step failed\n", slices.Concat(begins, reads[:5]), 70},
+		}, "a step failed", slices.Concat(begins, reads[:5])},
 		"with a scrub that a person began": {func(test *trial) {
 			test.fails, test.how = part1, fmt.Errorf("%w%w", errStep, syscall.EINPROGRESS)
 		}, strings.Replace(busy, "failed", "failed"+syscall.EINPROGRESS.Error(), 1), slices.Concat(
 			begins, []string{part1, "systemctl stop " + systemScrub, part1},
-		), 70},
+		)},
 		"with a scrub of the month that does not stop": {func(test *trial) {
 			test.fails, test.how = part1, syscall.EINPROGRESS
 			test.breaks = "systemctl stop " + systemScrub
-		}, "monad-disks: a step failed\n", slices.Concat(
+		}, "a step failed", slices.Concat(
 			begins, []string{part1, "systemctl stop " + systemScrub},
-		), 70},
+		)},
 		"with a part that is not kept": {func(test *trial) {
 			test.fails = reads[1]
-		}, "monad-disks: a step failed\n", slices.Concat(begins, reads[:2]), 70},
+		}, "a step failed", slices.Concat(begins, reads[:2])},
 		"with no size": {
 			func(test *trial) {
 				test.size = 0
-			}, "monad-disks: the kernel does not say how large the btrfs is\n",
-			begins[:4], 70,
+			}, "the kernel does not say how large the btrfs is",
+			begins[:4],
 		},
 		"with a file that swaps": {
 			func(test *trial) {
-				test.changed["proc/swaps"] = "Filename Type Size\n/dev/dm-9 partition 8\n" +
-					"/swap file 8"
-			}, "monad-disks: a swap file is in use, and a scrub skips the blocks around it: " +
-				"run sudo swapoff /swap, then sudo systemctl start --no-block " +
-				"monad-disks-read.service\n",
-			begins[:4], 70,
+				test.changed["proc/swaps"] = "Filename Type\n/dev/dm-9 partition\n/swap file"
+			}, "a swap file is in use, and a scrub skips the blocks around it: run sudo " +
+				"swapoff /swap, then sudo systemctl start --no-block monad-disks-read.service",
+			begins[:4],
 		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			read := toRead()
+			test.change(read)
+			joins(t, read, 70, failed, slices.Concat(test.want, []string{test.says}))
+		})
+	}
+}
+
+func TestReadSaysWhyItEndsBefore(t *testing.T) {
+	t.Parallel()
+
+	begins, reads, enters := readings()
+	const unread = "read the kernel: read proc/swaps: is a directory"
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		text   string
+		want   []string
+		code   int
+	}{
 		"with a kernel that reads no more": {
 			func(test *trial) {
 				test.effects[part1] = map[string]string{"proc/swaps": folder}
-			}, "monad-disks: read the kernel: read proc/swaps: is a directory\n",
-			slices.Concat(begins, reads[:4]), 70,
+			}, failed + unread + "\n",
+			slices.Concat(begins, reads[:4], []string{unread}), 70,
 		},
 		"with a kernel that does not read": {
 			func(test *trial) {
@@ -313,6 +341,12 @@ func TestReadKeepsAnOldDiskOut(t *testing.T) {
 		"when it is stopped, which is no failure": {func(test *trial) {
 			test.cut = part2
 		}, "", slices.Concat(begins, reads[:5], []string{
+			"stopped before its end: the next start goes on with it",
+		}), 0},
+		"when it is stopped, after a block that does not read": {func(test *trial) {
+			test.prints[part1], test.cut = "damaged", part2
+		}, "", slices.Concat(begins, []string{
+			part1, part2, lostBlocks,
 			"stopped before its end: the next start goes on with it",
 		}), 0},
 		"with what it read not forgotten first": {func(test *trial) {
@@ -353,10 +387,13 @@ func TestANewDiskStopsTheRead(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			test.trial.layout = withRead(test.layout)
+			killed := map[string]string{"sys/class/block/dm-21/dm/name": "read-fast"}
+			maps.Copy(killed, test.trial.changed)
+			test.trial.layout, test.trial.changed = withRead(test.layout), killed
 			code, text, seen := attempt(t, test.trial)
 			begun, stopped := slices.Index(seen, test.before), slices.Index(seen, stopRead)
-			if code > 1 || stopped < 0 || begun < stopped || seen[stopped+1] != dropRead {
+			if code > 1 || stopped < 0 || begun < stopped || seen[stopped+1] != dropRead ||
+				seen[stopped+2] != "dmsetup remove --retry read-fast" {
 				t.Errorf("run() = %d, %q, %q, want the read stopped before", code, text, seen)
 			}
 			test.trial.fails = stopRead
@@ -456,11 +493,16 @@ func scrubber(step sets.Runner) sets.Scrubber {
 
 func (test *trial) names(others sets.Namer) sets.Namer {
 	return func(mount, device string) (name string, size int) {
-		if mount == "/" && device == "1" {
-			return "system", test.size
+		name, size = others(mount, device)
+		if name != "device 1" {
+			return name, size
 		}
 
-		return others(mount, device)
+		if mount == test.large {
+			return name, 17 << 30
+		}
+
+		return name, test.size
 	}
 }
 

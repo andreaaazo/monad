@@ -18,12 +18,16 @@ import (
 )
 
 const (
-	opening = "reading what %s holds on %s before it adds %s again: %d of %d parts of 16 GiB " +
+	adds      = "no old disk came back in %v: one that md takes is very slow, or gives no answer"
+	connected = ". What else that disk holds may be in use: leave it connected"
+	announced = "reading what %s holds on %s before it adds %s again: %d of %d parts of 16 GiB " +
 		"are left"
 	head   = -1
 	latent = "%s %w, and sudo journalctl --boot --grep='scrub.*path' names files that hold " +
 		"them. Not added again, and left as on the day it went out: %s, which may be the only " +
-		"one that still has them. What else that disk holds may be in use: leave it connected"
+		"one that still has them" + connected
+	slow    = " ended in %v: a disk in use is very slow, or gives no answer"
+	slowly  = 30 * time.Minute
 	stretch = 16 << 30
 	week    = 7 * day
 )
@@ -38,11 +42,13 @@ type reading struct {
 	*returning
 
 	held  *part
+	moves chan<- string
 	mount string
 	waits string
 	used  []string
 	lost  []int
 	size  int
+	apart bool
 }
 
 type record struct {
@@ -53,10 +59,13 @@ type record struct {
 
 // ReadDisks tries again each disk that had a place in its array. Before the first comes back, it
 // reads all that the disks in use hold, as the copy would erase, on the one that comes back, the
-// last good copy of a block that no longer reads. Then it judges each again, and adds it. A read
-// that was cut goes on from the parts that it had read.
+// last good copy of a block that no longer reads. Then it judges each again, and adds it. Data that
+// stay closed meanwhile are read on their own. A read that was cut goes on from the parts that it
+// had read.
 func (host *Host) ReadDisks(ctx context.Context, layout *Layout) error {
-	failure := host.readThenAdd(ctx, layout)
+	moves, ends := host.warns(adds)
+	defer ends()
+	failure := host.readThenAdd(ctx, layout, moves)
 	select {
 	case <-ctx.Done():
 		host.Say("stopped before its end: the next start goes on with it")
@@ -67,17 +76,28 @@ func (host *Host) ReadDisks(ctx context.Context, layout *Layout) error {
 	}
 }
 
-func (host *Host) readThenAdd(ctx context.Context, layout *Layout) error {
-	run := host.returning(make([]string, 0))
+func (host *Host) readThenAdd(ctx context.Context, layout *Layout, moves chan<- string) error {
+	read, unread := make(map[string][]string), make([]string, 0)
+	run := host.returning(read)
 	stayed := run.every(ctx, layout)
-	for len(run.old) > 0 {
-		reading := run.reading()
-		readErr := reading.all(ctx)
-		if failure := errors.Join(reading.loss(), readErr); failure != nil {
-			return failure
+	for held := run.next(unread); held != nil; held = run.next(unread) {
+		reading := run.reading(held, moves)
+		sound := reading.whole(ctx)
+		if ctx.Err() != nil {
+			return ctx.Err()
 		}
-		run = host.returning(reading.used)
+		if !sound {
+			unread = append(unread, held.array)
+
+			continue
+		}
+		moves <- adds
+		read[held.array] = reading.used
+		run = host.returning(read)
 		stayed = run.every(ctx, layout)
+	}
+	if len(unread) > 0 {
+		stayed = errStayed
 	}
 
 	return errors.Join(stayed, run.machine.failure)
@@ -91,12 +111,33 @@ func (host *Host) stopReading(ctx context.Context, parts []*part) error {
 		stops := [][]string{
 			{systemctl, stop, held.read.Unit}, {remove, force, held.read.Result},
 		}
-		if stopErr := host.each(ctx, stops); stopErr != nil {
+		if stopErr := errors.Join(host.each(ctx, stops), host.clears(ctx)); stopErr != nil {
 			return stopErr
 		}
 	}
 
 	return nil
+}
+
+// warns says a text again each time that it stands for too long: what this does then may never
+// end, as a question to a disk that gives no answer.
+func (host *Host) warns(text string) (moves chan<- string, ends func()) {
+	next, ended := make(chan string), make(chan struct{})
+	go func() {
+		defer close(ended)
+		for goes := true; goes; {
+			select {
+			case text, goes = <-next:
+			case <-time.After(slowly):
+				host.Say(fmt.Sprintf(text, slowly))
+			}
+		}
+	}()
+
+	return next, func() {
+		close(next)
+		<-ended
+	}
 }
 
 func (kept *record) next(lost []int) int {
@@ -109,13 +150,15 @@ func (kept *record) next(lost []int) int {
 }
 
 func (run *reading) all(ctx context.Context) error {
+	_, run.size = run.Namer(run.mount, "1")
 	if run.size == 0 {
 		return errUnsized
 	}
 	for {
+		run.moves <- "no part of " + run.held.array + slow
 		now := run.machine.inUse(run.held.array)
 		swapped := run.machine.swapped(run.held.read.Unit)
-		if failure := cmp.Or(run.machine.failure, swapped); failure != nil {
+		if failure := cmp.Or(run.machine.failure, swapped, run.left()); failure != nil {
 			return failure
 		}
 		next := run.kept(now).next(run.lost)
@@ -138,7 +181,7 @@ func (run *reading) all(ctx context.Context) error {
 
 func (run *reading) begins(ctx context.Context, used []string) {
 	parts := (run.size + stretch - 1) / stretch
-	run.Say(fmt.Sprintf(opening, run.held.array, strings.Join(used, joint), run.waits,
+	run.Say(fmt.Sprintf(announced, run.held.array, strings.Join(used, joint), run.waits,
 		parts-len(run.kept(used).Parts), parts))
 	run.used = used
 	_, readErr := run.Read(ctx, "", copying, "if=/dev/"+run.held.array, "of=/dev/null", "bs=1M",
@@ -159,6 +202,14 @@ func (run *reading) kept(used []string) *record {
 	return found
 }
 
+func (run *reading) left() error {
+	if run.held.mount == "" || run.machine.mounted(run.mount) != nil {
+		return nil
+	}
+
+	return run.not(errLeft)
+}
+
 func (run *reading) loss() error {
 	if len(run.lost) == 0 {
 		return nil
@@ -167,8 +218,17 @@ func (run *reading) loss() error {
 	return fmt.Errorf(latent, run.held.array, errBlocks, run.waits)
 }
 
+func (run *reading) not(reason error) error {
+	return fmt.Errorf(skipped, run.held.array, reason, run.held.read.Unit)
+}
+
 func (run *reading) reads(ctx context.Context, part int) error {
 	damaged, readErr := run.scrubs(ctx, part)
+	if run.apart {
+		if fullErr := run.filled(ctx); fullErr != nil {
+			return run.not(fullErr)
+		}
+	}
 	if errors.Is(readErr, syscall.EIO) || errors.Is(readErr, syscall.EUCLEAN) {
 		run.Say(readErr)
 		damaged, readErr = true, nil
@@ -176,7 +236,8 @@ func (run *reading) reads(ctx context.Context, part int) error {
 	if damaged {
 		run.lost = append(run.lost, part)
 	}
-	if readErr != nil || damaged || !slices.Equal(run.used, run.machine.inUse(run.held.array)) {
+	if readErr != nil || damaged || run.left() != nil ||
+		!slices.Equal(run.used, run.machine.inUse(run.held.array)) {
 		return readErr
 	}
 	kept := run.kept(run.used)
@@ -203,17 +264,56 @@ func (run *reading) scrubs(ctx context.Context, part int) (damaged bool, failure
 	return damaged, failure
 }
 
-func (run *returning) reading() *reading {
-	held, disks := run.old[0], make([]string, 0, len(run.old))
-	for _, each := range run.old {
-		disks = append(disks, each.Name+" of "+each.Disk)
+func (run *reading) whole(ctx context.Context) (sound bool) {
+	var failure error
+	run.moves <- "no part of " + run.held.array + slow
+	if run.apart {
+		failure = run.reaches(ctx)
 	}
-	mount := cmp.Or(held.mount, "/")
-	_, size := run.Namer(mount, "1")
+	if failure == nil {
+		failure = run.all(ctx)
+	}
+	if ctx.Err() != nil {
+		failure = nil
+	}
+	if run.apart {
+		failure = errors.Join(failure, run.closes(ctx))
+	}
+	failure = errors.Join(run.loss(), failure)
+	if failure != nil {
+		run.Say(failure)
+	}
+
+	return failure == nil
+}
+
+// next gives a disk of an array that was not read yet, those of the system first.
+func (run *returning) next(unread []string) *part {
+	var found *part
+	for _, each := range run.old {
+		if !slices.Contains(unread, each.array) && (found == nil || each.mount == "") {
+			found = each
+		}
+	}
+
+	return found
+}
+
+func (run *returning) reading(held *part, moves chan<- string) *reading {
+	disks, mount := make([]string, 0, len(run.old)), cmp.Or(held.mount, "/")
+	for _, each := range run.old {
+		if each.array == held.array {
+			disks = append(disks, each.Name+" of "+each.Disk)
+		}
+	}
+	apart := run.machine.mounted(mount) == nil
+	if apart {
+		mount = showing
+	}
 
 	return &reading{
-		returning: run, held: held, mount: mount, waits: strings.Join(disks, joint),
-		used: nil, lost: nil, size: size,
+		returning: run, held: held, moves: moves, mount: mount,
+		waits: strings.Join(disks, joint), used: nil, lost: nil, size: 0, apart: apart,
 	}
 }
 

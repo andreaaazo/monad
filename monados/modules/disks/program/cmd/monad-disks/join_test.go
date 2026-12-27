@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"testing/synctest"
@@ -87,6 +88,7 @@ type trial struct {
 	changed map[string]string
 	cut     string
 	hangs   string
+	large   string
 	effects map[string]map[string]string
 	prints  map[string]string
 	fails   string
@@ -98,6 +100,7 @@ type trial struct {
 	old     string
 	gone    []string
 	late    time.Duration
+	takes   time.Duration
 	leaves  time.Duration
 	size    int
 	times   int
@@ -593,8 +596,10 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 	ctx, cancel := context.WithTimeout(t.Context(), cmp.Or(test.leaves, 24*time.Hour))
 	defer cancel()
 	becomes(t, root, test.later, test.late)
-	effects, prints := outcomes(test), printed(test)
+	effects, prints, lock := outcomes(test), printed(test), &sync.Mutex{}
 	step := func(ctx context.Context, given string, words ...string) (string, error) {
+		lock.Lock()
+		defer lock.Unlock()
 		line := strings.TrimPrefix(given+" | "+strings.Join(words, " "), " | ")
 		seen = append(seen, line)
 		if test.stops(seen, line) {
@@ -603,7 +608,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		if line == test.breaks {
 			return "", errStep
 		}
-		test.waits(ctx, line)
+		outside(lock, func() { test.waits(ctx, line) })
 		if line == test.cut {
 			cancel()
 		}
@@ -623,6 +628,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 	text, code = run(ctx, test.words(), &sets.Host{
 		Files: os.DirFS(root), Now: today,
 		Namer: test.names(namer(os.DirFS(root))), Scrub: scrubber(step),
+		Hide:  hider(step),
 		Claim: func(string) error { return test.busy },
 		Ask: func(ctx context.Context, words ...string) (string, error) {
 			return step(ctx, "", words...)
@@ -631,12 +637,26 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 			return step(ctx, "read", words...)
 		},
 		Run:  step,
-		Say:  func(message ...any) { seen = append(seen, fmt.Sprint(message...)) },
+		Say:  sayer(lock, &seen),
 		Take: func() (string, error) { return test.holder, test.unheld },
 	}, 0)
 	test.goesOn(t)
 
 	return code, unscrubbed(text), seen
+}
+
+func outside(lock *sync.Mutex, wait func()) {
+	lock.Unlock()
+	defer lock.Lock()
+	wait()
+}
+
+func sayer(lock *sync.Mutex, seen *[]string) func(message ...any) {
+	return func(message ...any) {
+		lock.Lock()
+		defer lock.Unlock()
+		*seen = append(*seen, fmt.Sprint(message...))
+	}
 }
 
 func (test *trial) goesOn(t *testing.T) {
@@ -854,6 +874,9 @@ func stops(t *testing.T, test *gift, place int) {
 }
 
 func (test *trial) waits(ctx context.Context, line string) {
+	if strings.HasPrefix(line, "scrub ") {
+		time.Sleep(test.takes)
+	}
 	if line == test.hangs {
 		<-ctx.Done()
 		test.ended = true

@@ -1,0 +1,422 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:dogsled,funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
+)
+
+const (
+	copyFast = "dmsetup create read-fast-copy --table 0 4096 snapshot /dev/mapper/read-fast " +
+		"/dev/mapper/read-fast-new N 8"
+	addOld    = "mdadm /dev/md_fast --add-spare /dev/dm-5"
+	keptFast  = results + "md_fast-read.json"
+	fills     = "read | dmsetup status read-fast-copy"
+	hideNew   = "hide /var/lib/monad-disks 1073741824"
+	leaveFast = "umount /run/monad-disks-read"
+	loopNew   = "losetup --find --show /proc/1/fd/3"
+	lostFast  = "md_fast does not open, so it was not read: a step failed. Not added again, and " +
+		"left as on the day it went out: integrity-fast-1 of /disk/b, which may be the only one " +
+		"that still has what it held. What else that disk holds may be in use: leave it connected" +
+		tryAgain
+	mountFast = "mount --mkdir=0700 --types btrfs --options ro,nosuid,nodev,noexec " +
+		"/dev/mapper/read-fast-copy /run/monad-disks-read"
+	newKey = "cryptsetup open --type plain --cipher aes-xts-plain64 --key-size 512 --key-file " +
+		"/dev/urandom /dev/loop7 read-fast-new"
+	openOld = "cryptsetup open --readonly --disable-locks --key-file=/keys/fast /dev/md_fast " +
+		"read-fast"
+	partFast = "scrub /run/monad-disks-read 0 17179869184"
+	tryAgain = ". To try again: sudo systemctl start --no-block monad-disks-read.service"
+	unread1  = "md_fast was not read, so nothing comes back to it: "
+	unwound  = "dmsetup remove --deferred read-fast-copy read-fast-new read-fast"
+)
+
+func TestReadOpensTheClosedDataOnTheirOwn(t *testing.T) {
+	t.Parallel()
+
+	begins, reads, enters := openings()
+	joins(t, toOpen(), 0, "", slices.Concat(begins, reads, enters))
+
+	luks := toOpen()
+	luks.changed["sys/class/block/dm-29/dm/name"] = "fast"
+	luks.prints["read | blockdev --getsz /dev/mapper/fast"] = "4096"
+	if _, _, seen := attempt(t, luks); slices.Contains(seen, openOld) || !slices.Contains(
+		seen, strings.Replace(copyFast, "read-fast ", "fast ", 1),
+	) || !slices.Contains(seen, strings.TrimSuffix(unwound, " read-fast")) {
+		t.Errorf("run() does %q, want the data read through the LUKS that is open", seen)
+	}
+	larger := toOpen()
+	larger.large = "/run/monad-disks-read"
+	_, _, second := attempt(t, larger)
+	inUse := toOpen()
+	inUse.large = "/persist/fast"
+	delete(inUse.changed, "proc/self/mountinfo")
+	inUse.changed[keptFast] = strings.ReplaceAll(firstRead, "system", "fast")
+	_, _, seen := attempt(t, inUse)
+	if slices.Contains(seen, hideNew) ||
+		!slices.Contains(seen, "reading what md_fast holds on integrity-fast-0 before it adds "+
+			"integrity-fast-1 of /disk/b again: 1 of 2 parts of 16 GiB are left") {
+		t.Errorf("run() does %q, want the data in use read at their place", seen)
+	}
+	for mount, lines := range map[string][]string{larger.large: second, inUse.large: seen} {
+		if !slices.Contains(lines, "scrub "+mount+" 17179869184 34359738368") {
+			t.Errorf("run() does %q, want each part of %s read", lines, mount)
+		}
+	}
+}
+
+func TestReadGoesOnWithTheFastDataAfterTheSystem(t *testing.T) {
+	t.Parallel()
+
+	for name, damaged := range map[string]bool{"that reads": false, "that does not": true} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			both, text := toOpen(), ""
+			both.gone = append(both.gone, system+"dev-dm-1/")
+			both.changed[system+"degraded"] = "1"
+			both.effects[enterOld] = map[string]string{system + "dev-dm-1/slot": "1"}
+			if damaged {
+				both.prints["scrub / 0 17179869184"], text = "damaged", failed
+			}
+			_, said, seen := attempt(t, both)
+			first := slices.Index(seen, "scrub / 0 17179869184")
+			if said != text || first < 0 || slices.Index(seen, hideNew) < first ||
+				slices.Contains(seen, enterOld) == damaged ||
+				slices.Contains(seen, lostBlocks) != damaged || !slices.Contains(seen, addOld) {
+				t.Errorf("run() = %q, %q, want the system first, then the fast data", said, seen)
+			}
+		})
+	}
+}
+
+func TestReadReadsAnArrayOnceWhenItsDiskIsRefused(t *testing.T) {
+	t.Parallel()
+
+	for name, refused := range map[string][]string{
+		"by the system": {enterOld, ""}, "by both": {enterOld, addOld},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			both := toOpen()
+			both.gone = append(both.gone, system+"dev-dm-1/")
+			both.changed[system+"degraded"] = "1"
+			both.fails, both.breaks = refused[0], refused[1]
+			both.effects[dropRead] = map[string]string{wasRead: ""}
+			both.effects["rm --force /"+keptFast] = map[string]string{keptFast: ""}
+			code, text, seen := attempt(t, both)
+			if code != 70 || text != failed || times(seen, partFast) != 1 ||
+				times(seen, "scrub / 0 17179869184") != 1 {
+				t.Errorf("run() = %d, %q, %q, want each array read once", code, text, seen)
+			}
+		})
+	}
+}
+
+func TestReadKeepsTheClosedDataAsTheyAre(t *testing.T) {
+	t.Parallel()
+
+	stays, reads, _ := openings()
+	full := unread1 + "the copy of what its opening changes, in 1 GiB of the system, filled up " +
+		"or was not written" + tryAgain
+	left := func(names ...string) []string {
+		lines := make([]string, 0, len(names))
+		for _, name := range names {
+			lines = append(lines, "dmsetup remove --retry "+name)
+		}
+
+		return lines
+	}
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		says   string
+		want   []string
+	}{
+		"with what a cut one left, which does not close": {func(test *trial) {
+			test.changed["sys/class/block/dm-21/dm/name"] = "read-fast"
+			test.fails = left("read-fast")[0]
+		}, unread1 + "a step failed" + tryAgain + "\na step failed", slices.Concat(
+			stays[:4], left("read-fast", "read-fast"),
+		)},
+		"when they do not unmount": {func(test *trial) {
+			test.fails = leaveFast
+		}, "a step failed", slices.Concat(stays, reads)},
+		"with no room": {func(test *trial) {
+			test.fails = hideNew
+		}, unread1 + "a step failed" + tryAgain, stays[:5]},
+		"with no loop, and its file let go": {func(test *trial) {
+			test.fails = loopNew
+		}, unread1 + "a step failed" + tryAgain, stays[:7]},
+		"with a file that is not let go": {func(test *trial) {
+			test.fails = "let go"
+		}, unread1 + "a step failed" + tryAgain, stays[:7]},
+		"with no key for the copy, and its loop let go": {func(test *trial) {
+			test.fails = newKey
+		}, unread1 + "a step failed" + tryAgain, stays[:9]},
+		"with a loop that stays": {func(test *trial) {
+			test.fails = "losetup --detach /dev/loop7"
+		}, unread1 + "a step failed" + tryAgain, append(stays[:9:9], left("read-fast-new")...)},
+		"when they do not open": {func(test *trial) {
+			test.fails, test.breaks = openOld, fills
+		}, lostFast, slices.Concat(stays[:10], []string{fills}, left("read-fast-new"))},
+		"when their size does not read": {func(test *trial) {
+			test.fails, test.breaks = stays[10], fills
+		}, lostFast, slices.Concat(stays[:11], []string{fills}, left(
+			"read-fast", "read-fast-new",
+		))},
+		"when they do not mount": {func(test *trial) {
+			test.fails = mountFast
+		}, lostFast, slices.Concat(stays[:13], []string{fills}, left(
+			"read-fast-copy", "read-fast", "read-fast-new",
+		))},
+		"when the copy fills up as they mount": {func(test *trial) {
+			test.fails, test.prints[fills] = mountFast, "0 4096 snapshot Invalid"
+		}, full, slices.Concat(stays[:13], []string{fills}, left(
+			"read-fast-copy", "read-fast", "read-fast-new",
+		))},
+		"when the copy fills up in the read": {func(test *trial) {
+			test.prints[fills] = "0 4096 snapshot Invalid"
+		}, full, slices.Concat(stays, reads[:4], []string{leaveFast})},
+		"when nothing says whether the copy filled up": {func(test *trial) {
+			test.fails = fills
+		}, unread1 + "a step failed" + tryAgain, slices.Concat(
+			stays, reads[:4], []string{leaveFast},
+		)},
+		"when a block does not read": {func(test *trial) {
+			test.prints[partFast] = "damaged"
+		}, strings.NewReplacer("md_system", "md_fast", "integrity-system", "integrity-fast").
+			Replace(lostBlocks), slices.Concat(stays, reads[:4], []string{leaveFast})},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			closed := toOpen()
+			test.change(closed)
+			joins(t, closed, 70, failed, slices.Concat(test.want, []string{test.says}))
+		})
+	}
+	unmounted := toOpen()
+	delete(unmounted.changed, "proc/self/mountinfo")
+	unmounted.effects["scrub /persist/fast 0 17179869184"] = map[string]string{
+		"proc/self/mountinfo": mounted("/"),
+	}
+	_, _, seen := attempt(t, unmounted)
+	if slices.Contains(seen, addOld) || !slices.Contains(seen, unread1+
+		"its data were unmounted meanwhile"+tryAgain) || slices.ContainsFunc(
+		seen, func(line string) bool { return strings.HasSuffix(line, "-read.json.new") },
+	) {
+		t.Errorf("run() does %q, want nothing added once the data are unmounted", seen)
+	}
+}
+
+func TestReadClosesWhatACutOneLeftOpen(t *testing.T) {
+	t.Parallel()
+
+	cut := toOpen()
+	cut.changed["sys/class/block/dm-21/dm/name"] = "read-fast"
+	const closes = "dmsetup remove --retry read-fast"
+	cut.effects[closes] = map[string]string{"sys/class/block/dm-21/dm/name": ""}
+	_, text, seen := attempt(t, cut)
+	if text != "" || slices.Index(seen, closes) != slices.Index(seen, hideNew)-1 {
+		t.Errorf("run() = %q, %q, want what was left open closed before", text, seen)
+	}
+	loop := toOpen()
+	loop.changed["sys/class/block/dm-20/dm/name"], loop.cut = "read-fast-new", newKey
+	loop.effects["losetup --detach /dev/loop7"] = map[string]string{
+		"sys/class/block/dm-20/dm/name": "",
+	}
+	if _, _, seen = attempt(t, loop); times(seen, closes+"-new") != 1 {
+		t.Errorf("run() does %q, want the loop let go by a stop", seen)
+	}
+	begins, reads, _ := openings()
+	stopped := toOpen()
+	stopped.cut = partFast
+	joins(t, stopped, 0, "", slices.Concat(begins, reads[:4], []string{
+		leaveFast, "stopped before its end: the next start goes on with it",
+	}))
+	stuck := toOpen()
+	stuck.cut, stuck.fails = partFast, leaveFast
+	joins(t, stuck, 0, "", slices.Concat(begins, reads[:4], []string{
+		leaveFast, "a step failed", "stopped before its end: the next start goes on with it",
+	}))
+	synctest.Test(t, func(t *testing.T) {
+		began := time.Now()
+		if _, _, does := attempt(t, toOpen()); time.Since(began) > 0 {
+			t.Errorf("run() does %q in %v, want no wait", does, time.Since(began))
+		}
+		held := toOpen()
+		delete(held.effects, leaveFast)
+		_, _, does := attempt(t, held)
+		at, want := slices.Index(does, leaveFast), closes+"-copy,"+closes+","+closes+"-new"
+		if strings.Join(does[at+1:at+4], ",") != want || time.Since(began) != 2*time.Second {
+			t.Errorf("run() does %q, want %q after 2 seconds", does, want)
+		}
+	})
+}
+
+func TestReadSaysThatItIsSlow(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		const slow = "no part of md_% ended in 30m0s: a disk in use is very slow, or gives " +
+			"no answer"
+		waits := func(mute *trial, step, line string) {
+			mute.hangs, mute.leaves = step, 100*time.Minute
+			_, _, seen := attempt(t, mute)
+			if said := times(seen, line); said != 3 {
+				t.Errorf("run() does %q, and says %d times %q, want 3", seen, said, line)
+			}
+		}
+		waits(toRead(), part1, strings.Replace(slow, "%", "system", 1))
+		waits(toOpen(), openOld, strings.Replace(slow, "%", "fast", 1))
+		waits(toOpen(), mountFast, strings.Replace(slow, "%", "fast", 1))
+		spare := toOpen()
+		spare.prints[raw+"5"+block] = written(ourArray, 2, 0, 1, idle)
+		for _, adds := range []*trial{toOpen(), spare} {
+			waits(adds, addOld, "no old disk came back in 30m0s: one that md takes is very slow, "+
+				"or gives no answer")
+		}
+		steady := toRead()
+		steady.takes = 20 * time.Minute
+		_, _, seen := attempt(t, steady)
+		if slices.Contains(seen, strings.Replace(slow, "%", "system", 1)) {
+			t.Errorf("run() does %q, want no word on a read that goes on", seen)
+		}
+	})
+}
+
+func TestHideMakesAFileThatNobodySees(t *testing.T) {
+	t.Parallel()
+
+	home := t.TempDir()
+	file, letGo, hideErr := sets.Hide(home, 1<<20)
+	if hideErr != nil {
+		t.Fatal(hideErr)
+	}
+	held, statErr := os.Stat(file)
+	if statErr != nil || held.Size() != 1<<20 || held.Mode() != 0o600 {
+		t.Fatalf("Hide() gives %v, %v, want 1 MiB that only root reads", held, statErr)
+	}
+	seen, listErr := os.ReadDir(home)
+	if listErr != nil || len(seen) > 0 {
+		t.Errorf("Hide() leaves %v, %v, want a file with no name", seen, listErr)
+	}
+	if goErr := letGo(); goErr != nil {
+		t.Error(goErr)
+	}
+	after, statErr := os.Stat(file)
+	if statErr == nil && os.SameFile(held, after) {
+		t.Error("Hide() holds the file after it is let go")
+	}
+}
+
+func TestHideSaysWhyItCannot(t *testing.T) {
+	t.Parallel()
+
+	home := t.TempDir()
+	for name, test := range map[string]struct {
+		folder string
+		want   string
+		size   int
+	}{
+		"in a folder that is not there": {home + "/none", "measure " + home + "/none: no such", 0},
+		"in a system that takes no writes": {"/proc/self", "the system takes no writes, and sudo " +
+			"journalctl --boot --grep=BTRFS may say why: open /proc/self: ", 0},
+		"with no room": {home, "too little room in the system: " + home + " has ", 1 << 60},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			_, _, hideErr := sets.Hide(test.folder, test.size)
+			if hideErr == nil || !strings.HasPrefix(hideErr.Error(), test.want) {
+				t.Errorf("Hide() = %v, want %q", hideErr, test.want)
+			}
+		})
+	}
+	_, _, hideErr := sets.Hide(home, 1<<60)
+	var free, size, more int
+	_, said, _ := strings.Cut(hideErr.Error(), " has ")
+	_, scanErr := fmt.Sscanf(
+		said, "%d MiB free of the %d that this needs, so free %d there", &free, &size, &more,
+	)
+	if scanErr != nil || size != 1<<40 || free+more != size && free+more != size+1 {
+		t.Errorf("Hide() = %v, %v, want the room that is missing", hideErr, scanErr)
+	}
+}
+
+func hider(step sets.Runner) sets.Hider {
+	//nolint:wrapcheck // The program under test sees the failure as the kernel gives it.
+	return func(folder string, size int) (string, func() error, error) {
+		_, failure := step(context.Background(), "", "hide", folder, strconv.Itoa(size))
+
+		return "/proc/1/fd/3", func() error {
+			_, goErr := step(context.Background(), "", "let", "go")
+
+			return goErr
+		}, failure
+	}
+}
+
+func openings() (begins, reads, enters []string) {
+	kept := writes(strings.ReplaceAll(firstRead, "system", "fast"), "/"+keptFast)
+	judges := []string{
+		backs + "5", backs + "1", raw + "5" + block, raw + "4" + block,
+	}
+
+	return slices.Concat(judges, []string{
+			hideNew, loopNew, "let go", newKey, "losetup --detach /dev/loop7", openOld,
+			"read | blockdev --getsz /dev/mapper/read-fast", copyFast, mountFast, unwound,
+		}), slices.Concat([]string{
+			"reading what md_fast holds on integrity-fast-0 before it adds integrity-fast-1 of " +
+				"/disk/b again: 1 of 1 parts of 16 GiB are left",
+			strings.Replace(headers, "system", "fast", 1), partFast, fills,
+		}, kept, []string{"each block that md_fast holds reads", leaveFast}),
+		slices.Concat(judges, []string{"rm --force /" + keptFast}, unchecked("md_fast"),
+			[]string{addOld, "writemostly | tee /sys/block/md_fast/md/dev-dm-5/state"})
+}
+
+func toOpen() *trial {
+	const array = `"return": "monad-disks-return.service", "array": "md_fast"`
+	test, names := away(), "sys/class/block/dm-2%/dm/name"
+	name := func(number string) string { return strings.Replace(names, "%", number, 1) }
+	test.asked, test.size = readName, 1<<30
+	test.layout = strings.Replace(withRead(test.layout), array, `"read": {
+		"unit": "monad-disks-read.service", "key": "/keys/fast",
+		"result": "/var/lib/monad-disks/md_fast-read.json"}, `+array, 1)
+	test.gone = []string{fast + "dev-dm-5/"}
+	test.changed[fast+"degraded"] = "1"
+	test.changed["proc/self/mountinfo"] = mounted("/", "/persist/large")
+	test.prints[raw+"5"+block] = written(ourArray, 1, 0, 1)
+	test.prints[loopNew] = "/dev/loop7\n"
+	test.prints["read | blockdev --getsz /dev/mapper/read-fast"] = "4096\n"
+	test.prints[fills] = "0 4096 snapshot 16/2097152 16"
+	test.effects[newKey] = map[string]string{name("0"): "read-fast-new"}
+	test.effects[openOld] = map[string]string{name("1"): "read-fast"}
+	test.effects[copyFast] = map[string]string{name("2"): "read-fast-copy"}
+	test.effects[mountFast] = map[string]string{
+		"proc/self/mountinfo": mounted("/", "/persist/large", "/run/monad-disks-read"),
+	}
+	test.effects[leaveFast] = map[string]string{
+		"proc/self/mountinfo": mounted("/", "/persist/large"),
+		name("0"):             "", name("1"): "", name("2"): "",
+	}
+	test.effects[addOld] = map[string]string{
+		fast + "dev-dm-5/state": "spare", fast + "dev-dm-5/slot": "1",
+	}
+
+	return test
+}

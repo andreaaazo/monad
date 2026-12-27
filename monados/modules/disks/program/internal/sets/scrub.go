@@ -24,6 +24,7 @@ const (
 var errCut = errors.New("the scrub was cut before it read every block")
 
 type job struct {
+	Key    string `json:"key"`
 	Result string `json:"result"`
 	Unit   string `json:"unit"`
 }
