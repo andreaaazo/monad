@@ -8,6 +8,7 @@ package installation
 import (
 	"fmt"
 	"maps"
+	"path"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -25,6 +26,7 @@ this USB stick again: if the memory runs out again, the machine needs more.
 `
 )
 
+//nolint:funlen // Each cause is one case.
 func TestInstallNamesWhatStoppedIt(t *testing.T) {
 	t.Parallel()
 
@@ -51,12 +53,20 @@ func TestInstallNamesWhatStoppedIt(t *testing.T) {
 			gone: []string{"ata-SDB"},
 			told: noKey,
 		},
+		"the stick of the key is unplugged, and udev still names it": {
+			gone: []string{"../../ata-SDB"},
+			told: noKey,
+		},
 		"the twelfth disk of a server stops": {during: map[string]string{
 			"sys/block/md9/md/dev-dm-9/state": "faulty\n",
 			"sys/block/dm-9/dm/name":          "integrity-any-11\n",
 		}},
 		"a disk is unplugged": {
 			gone: []string{"ata-SDA"},
+			told: stoppedWide,
+		},
+		"a disk is unplugged, and udev still names it": {
+			gone: []string{"../../ata-SDA"},
 			told: stoppedWide,
 		},
 		"two disks are unplugged": {
@@ -76,7 +86,7 @@ func TestInstallNamesWhatStoppedIt(t *testing.T) {
 				tried.fake.format = func() error {
 					maps.Copy(system, filesOf(test.during))
 					for _, link := range test.gone {
-						delete(system, "dev/disk/by-id/"+link)
+						delete(system, path.Join("dev/disk/by-id", link))
 					}
 
 					return errProgram

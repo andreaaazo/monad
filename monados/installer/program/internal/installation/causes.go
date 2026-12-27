@@ -65,7 +65,7 @@ func (todo *job) countKilled(ctx context.Context) uint64 {
 }
 
 func (todo *job) lacks(disk *machine.Disk) bool {
-	_, statErr := fs.Lstat(todo.paths.System, strings.TrimPrefix(disk.Link(), "/"))
+	_, statErr := fs.Stat(todo.paths.System, strings.TrimPrefix(disk.Link(), "/"))
 
 	return errors.Is(statErr, fs.ErrNotExist)
 }

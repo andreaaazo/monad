@@ -40,7 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   card, and the `scp` that brings the host's folder to the PC, for a pull request with no key of the
   forge on the server. `secrets:check` reads what Git tracks, so `git add` comes first.
 - `ssh` names no command for an address whose identity changed: the text gives it.
-- No address: networkd asks with the machine id, so the server gets another, on its screen
+- No address: networkd asks with the machine id, so the server gets another
   (`claude_docs/code/modules/login.md`).
 
 ## The copy between two disks (`copies.go`)
@@ -56,8 +56,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## What it says when it stops
 
-First the cause (`causes.go`): each chosen disk or stick that is gone, or that md calls faulty; the
-ISO's stick gone; memory that ran out (`oom_kill`, or no room before the erase). Then what is left:
+First the cause (`causes.go`): each chosen disk or stick whose `/dev` node is gone (udev removes its
+link later), or that md calls faulty; the ISO's stick gone; memory that ran out (`oom_kill`, or no
+room before the erase). Then what is left:
 
 | When | What it says |
 | --- | --- |

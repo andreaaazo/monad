@@ -1315,6 +1315,7 @@ func plugIn(system fstest.MapFS, names ...string) {
 		system["dev/disk/by-id/"+name] = &fstest.MapFile{
 			Data: []byte("../../" + name), Mode: fs.ModeSymlink,
 		}
+		system["dev/"+name] = new(fstest.MapFile)
 	}
 }
 
