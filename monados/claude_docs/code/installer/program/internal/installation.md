@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # How the installer installs a server
 
 `internal/installation/`, for a `server`: what differs from the steps of
-`claude_docs/code/installer.md`. The plan carries the layout as `host.nix` writes it.
+`claude_docs/code/installer.md`.
 
 ## Before the erase
 
@@ -17,12 +17,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | what the disks share | stops when a disk to erase, or the stick, holds a part of a btrfs, ZFS, RAID or LVM set that one not chosen holds too |
 | the room | the system fits `systemSize` |
 | the keyboard | asks the layout for this session, by the names of kbd, tried by `loadkeys`; a host says none |
-| the recovery passphrase (`passphrase.go`) | shows 8 groups of 8 letters, clears the screen, asks two of them back, drawn by chance; a wrong one shows it again |
+| the recovery passphrase (`passphrase.go`) | shows 8 groups of 8 letters, clears the screen, asks two back, by chance; a wrong one shows it again |
 | both ends of each disk | runs `monad.disks.readable` on the disks and the stick (ADR 0118) |
 | the last screen (`server.go`) | each disk with its brand, size, place, number, content and use; what is not touched; what one death costs, and the time |
 
-- LUKS and dm-integrity hide their set: with some on a disk to erase and on another, the screen says
-  what is lost if the two worked together.
+- LUKS and dm-integrity hide their set: with some on a disk to erase and on another, the screen says it.
 
 ## The writes
 
@@ -39,19 +38,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Each ending with a server that starts gives, before the restart, its identity, the MAC of each wired
   card, and the `scp` that brings the host's folder to the PC, for a pull request with no key of the
   forge on the server. `secrets:check` reads what Git tracks, so `git add` comes first.
-- `ssh` names no command for an address whose identity changed: the text gives it.
-- No address: networkd asks with the machine id, so the server gets another
-  (`claude_docs/code/modules/login.md`).
+- No address: the installed server gets another.
 
 ## The copy between two disks (`copies.go`)
 
 - md fills the partner's copy after the format, at 200 MB/s at most: hours for a large disk. Ctrl+C
-  ends the wait, not the installation.
-- A restart loses a sixteenth of it, or all (ADR 0132). Two equal disks have none.
-- An array that ended its copy is read past the cache: when it does not read, the disk to copy from
-  died, and nothing is installed (`array_state` says `broken` only of a clean one). A member left
-  `spare` says the same, with the ISO's stick out.
-- Without the disk copied to, the server starts, and takes it back once it answers.
+  ends the wait, not the installation. Two equal disks have none.
+- `monad-boot-mirror` writes no start on a disk still filled: `findFilled` reads which ones before
+  `nixos-install`, and a start missing there is no error. After the copy `nixos-install` runs again, every
+  start must read, and the log is kept again; after Ctrl+C, the server writes it.
+- A restart loses a sixteenth, or all (ADR 0132).
+- An array that ended its copy is read past the cache, as `array_state` says `broken` only of a clean one:
+  if it does not read, the disk to copy from died, and nothing is installed. A member left `spare` says the
+  same, with the ISO's stick out.
 - md calls whole an array with blocks it could not copy (`bad_blocks`): an error.
 
 ## What it says when it stops
@@ -65,14 +64,15 @@ room before the erase). Then what is left:
 | before the stick | no disk was touched |
 | while it writes the stick | the disks of the server are whole |
 | after the erase began | what they held may be lost; the next run shows another passphrase, the only one that opens them |
-| once a start is read back | it is installed: which stick to take out, and `reboot`; the start of a disk that died is left out |
-| a disk died in the copy | the row above, and that the copy goes on by itself; for the disk to copy from, begin again |
+| once a start is read back | it is installed: which stick to take out, and `reboot`; not from each disk yet, when one has no start |
+| a disk died in the copy, or in the second write | the row above, and that the copy goes on by itself; begin again, when no disk that answers has a start |
 
 - After a power cut, the ISO's first screen explains each start.
-- `installer enroll` opens a server by `installation/opened.md`, beside this doc.
+- `installer enroll`: `installation/opened.md`, beside this doc.
 
 ## Open points
 
 - The passphrase stays in memory until power off.
+- Ctrl+C in the wait: a unit test alone.
 - A set whose other disk did not read goes unseen.
 - A power cut in a disk's own cache is not tried: QEMU keeps each write it acknowledged.

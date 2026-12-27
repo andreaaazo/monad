@@ -28,12 +28,13 @@ whole ISO: `claude_docs/code/installer.md`.
 - `installer prepare` runs twice, for the one disk and for both, up to a `host.nix` that evaluates,
   equal to `pair.json`. An invented person of the repository is not offered.
 - `installer install` then answers every screen as an owner does, the passphrase read from the
-  screen, and stops the wait for the copy with Ctrl+C. md copies at 20 MB/s at most, so that the copy
-  surely still runs. The slower disk is `write_mostly` in both arrays, the disk not chosen keeps its
+  screen. md copies at 20 MB/s at most until the system is written, so that the second disk surely has
+  no start yet; then at its own speed, and both partitions end with the same files. The slower disk is
+  `write_mostly` in both arrays, the disk not chosen keeps its
   first bytes, the passphrase opens both arrays and is in no file kept, and the server holds the
   folder of its own host alone.
 - A second machine then starts from those disks and that stick, with the ISO gone, and the owner
-  enters by SSH: every service runs, and both arrays become whole by themselves. Its screen shows
+  enters by SSH: every service runs, and both arrays are whole. Its screen shows
   the identity and the MAC that the installer gave, and a login the state of the disks. The `scp`
   that the installer printed then runs twice, the second time over the folder of the first, and what
   it brings holds no MAC, address or serial.

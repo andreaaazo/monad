@@ -93,7 +93,13 @@ const unreadServerFormat = `%[1]s is installed, but a part of what it holds has 
 Check the cables of its disks, then run again: installer install %[1]s
 It begins again, and erases the disks. If this happens again, one of them is broken: replace it.`
 
-const wholeServerFormat = `%s is installed, and starts from its disks.
+const (
+	allStart  = ", and starts from its disks."
+	someStart = ` and starts, but not from each of its disks yet. Once it is on, with the copy
+whole, it lets every disk start it.`
+)
+
+const wholeServerFormat = `%s is installed%s
 %sTake out the USB stick of this ISO, leave the one of the key in the server, and run: reboot`
 
 var (

@@ -54,7 +54,7 @@ Locked files cannot be read from here: a disk to erase holds some, and so does o
 not touched. If the two worked together, as in a server, the second loses its files too.
 `
 
-	halfCopied = "one of the disks stopped before the copy was whole"
+	halfCopied = "one of the disks stopped: the copy is not whole"
 
 	stoppedDisk = `This one stopped answering: it was unplugged, or it broke. Check its cable:
   `
@@ -85,8 +85,8 @@ To stop waiting, press Ctrl+C: once it starts, the server goes on with the copy 
 `
 
 	stopped = `
-You stopped waiting. Once it starts, the server goes on with the copy by itself: until that
-is whole, if one of the two disks dies, all may be lost.`
+You stopped waiting. Once it starts, the server goes on with the copy by itself, then lets
+every disk start it. Until then, if one of the two disks dies, all may be lost.`
 
 	askedErase = "\nType erase to go on"
 
@@ -122,6 +122,11 @@ The disks of the server are whole. Once the cause is gone, run again: installer 
 
 	leftServerWhole = `
 trial is installed, and starts from its disks.
+` + reached + takeOut + `reboot`
+
+	leftOneStart = `
+trial is installed and starts, but not from each of its disks yet. Once it is on, with the copy
+whole, it lets every disk start it.
 ` + reached + takeOut + `reboot`
 )
 
@@ -798,6 +803,7 @@ func unreadArray(states [][2]string) string {
 
 type copies struct {
 	since  time.Time
+	others fstest.MapFS
 	states [][2]string
 }
 
@@ -812,6 +818,7 @@ func (now copies) ReadLink(name string) (string, error) { return now.files().Rea
 
 func (now copies) files() fstest.MapFS {
 	files := make(fstest.MapFS)
+	maps.Copy(files, now.others)
 	turn := min(int(time.Since(now.since)/(5*time.Second)), len(now.states)-1)
 	for position, told := range now.states[turn] {
 		if told != "" {
@@ -995,8 +1002,7 @@ func (tried *attempt) becomeServer(t *testing.T) {
 		if name == "sdd" {
 			number = ""
 		}
-		tried.fake.answers["udevadm info --query=property --property=DEVLINKS,ID_PATH,"+
-			"ID_SERIAL_SHORT --name=/dev/"+name] = "DEVLINKS=" + told + number + "\n"
+		tried.fake.answers[udevadm+"/dev/"+name] = "DEVLINKS=" + told + number + "\n"
 	}
 	for _, program := range []string{"/readable", "loadkeys", "sfdisk", writeKeyRun} {
 		tried.fake.answers[program] = ""

@@ -125,14 +125,15 @@ func (todo *job) stoppedMembers(ctx context.Context) []string {
 		state := todo.readNow(ctx, member)
 		if strings.Contains(state, "faulty") ||
 			strings.Contains(state, "in_sync") && !todo.reads(ctx, array) {
-			links = append(links, todo.linkOf(ctx, strings.TrimPrefix(path.Base(folder), "dev-")))
+			links = append(links, todo.linkOf(ctx, folder))
 		}
 	}
 
 	return links
 }
 
-func (todo *job) linkOf(ctx context.Context, device string) string {
+func (todo *job) linkOf(ctx context.Context, member string) string {
+	device := strings.TrimPrefix(path.Base(member), "dev-")
 	name := strings.TrimSpace(todo.readNow(ctx, path.Join(blockDevices, device, "dm/name")))
 	for position, disk := range todo.plan.Server.Layout.Disks {
 		if strings.HasSuffix(name, "-"+strconv.Itoa(position)) {

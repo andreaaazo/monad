@@ -128,8 +128,11 @@ type job struct {
 	untouched  []machine.Disk
 	reasons    map[*machine.Details]string
 	copies     []*held
+	filled     []string
+	starting   []int
 	killed     uint64
 	isErasing  bool
+	isPartial  bool
 	isReadBack bool
 }
 
@@ -209,11 +212,13 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "write the identity of the server", run: todo.onServer(todo.writeIdentity)},
 			step{name: "make the keys of the boot", run: todo.makeBootKeys},
 			step{name: "copy the repository", run: todo.copyRepository},
+			step{name: "see which disks the copy still fills", run: todo.onServer(todo.findFilled)},
 			step{name: "install the system", run: todo.installSystem},
 			step{name: "read the start back", run: todo.readStarts},
 			step{name: enrollKeysStep, run: todo.enrollKeys, late: true},
 			step{name: "keep the log", run: todo.keepLog},
 			step{name: "wait for the copy of the disks", run: todo.onServer(todo.waitForCopies)},
+			step{name: "let each disk start the server", run: todo.writeLateStarts},
 			step{name: "say what comes next", run: todo.sayNext},
 		)
 	})

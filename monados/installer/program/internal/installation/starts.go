@@ -21,7 +21,10 @@ import (
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
-const signature = ".sig"
+const (
+	grubInputs = "EFI/monados/inputs"
+	signature  = ".sig"
+)
 
 var (
 	errNotKept   = errors.New("the disk does not give back what was written on it")
@@ -42,10 +45,33 @@ func (todo *job) readStarts(ctx context.Context) error {
 	)
 	if todo.plan.Server != nil {
 		todo.isReadBack = true
-		todo.state = stateError(fmt.Sprintf(wholeServerFormat, todo.host, todo.reach()))
+		words := allStart
+		if todo.isPartial {
+			words = someStart
+		}
+		todo.state = stateError(
+			fmt.Sprintf(wholeServerFormat, todo.host, words, todo.reach()),
+		)
 	}
 
 	return nil
+}
+
+func (todo *job) writeLateStarts(ctx context.Context) error {
+	if !todo.isPartial || errors.Is(ctx.Err(), context.Canceled) {
+		return nil
+	}
+	writeErr := errors.Join(todo.installSystem(ctx), todo.keepLog(ctx))
+	if writeErr != nil {
+		return writeErr
+	}
+	todo.filled, todo.isPartial = nil, false
+	if readErr := todo.readStarts(ctx); readErr != nil {
+		return readErr
+	}
+	_, copyErr := todo.readCopies(ctx)
+
+	return copyErr
 }
 
 func (todo *job) readEachStart(ctx context.Context) error {
@@ -57,17 +83,36 @@ func (todo *job) readEachStart(ctx context.Context) error {
 			startErr = todo.checkSigned(ctx, folder)
 		}
 		if startErr == nil {
+			todo.starting = append(todo.starting, position)
+
 			continue
 		}
 
 		startErr = fmt.Errorf("%w, in %s: %w", errNotKept, start, startErr)
 		left = append(left, startErr)
-		if !todo.isStopped(ctx, position) || len(left) == len(todo.plan.Starts) {
+		isLeftOut := todo.isLate(position, folder) || todo.isStopped(ctx, position)
+		if !isLeftOut || len(left) == len(todo.plan.Starts) {
 			return startErr
 		}
+		todo.isPartial = true
 	}
 
 	return nil
+}
+
+func (todo *job) isLate(position int, folder string) bool {
+	_, statErr := os.Stat(filepath.Join(folder, grubInputs))
+
+	return errors.Is(statErr, fs.ErrNotExist) && position < len(todo.erased) &&
+		slices.ContainsFunc(todo.filled, func(link string) bool {
+			return slices.Contains(todo.erased[position].Links, link)
+		})
+}
+
+func (todo *job) startsAlone(ctx context.Context) bool {
+	return slices.ContainsFunc(todo.starting, func(position int) bool {
+		return !todo.isStopped(ctx, position)
+	})
 }
 
 func (todo *job) isStopped(ctx context.Context, position int) bool {
@@ -131,7 +176,7 @@ func listSigned(start fs.FS) ([]string, error) {
 }
 
 func checkLoaders(start fs.FS) error {
-	inputs, readErr := fs.ReadFile(start, "EFI/monados/inputs")
+	inputs, readErr := fs.ReadFile(start, grubInputs)
 	if readErr != nil {
 		return fmt.Errorf("read the hash of GRUB: %w", readErr)
 	}

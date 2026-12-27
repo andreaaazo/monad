@@ -33,11 +33,11 @@ To stop waiting, press Ctrl+C: once it starts, the server goes on with the copy 
 const copiedText = "The copy is whole."
 
 const stoppedText = `
-You stopped waiting. Once it starts, the server goes on with the copy by itself: until that
-is whole, if one of the two disks dies, all may be lost.`
+You stopped waiting. Once it starts, the server goes on with the copy by itself, then lets
+every disk start it. Until then, if one of the two disks dies, all may be lost.`
 
 var (
-	errHalfCopied = errors.New("one of the disks stopped before the copy was whole")
+	errHalfCopied = errors.New("one of the disks stopped: the copy is not whole")
 	errLostCopy   = errors.New("the disk to copy from stopped before the copy was whole")
 	errUnread     = errors.New("a part of a disk does not read or write: the disk may be broken")
 )
@@ -50,7 +50,8 @@ func (todo *job) judgeCopies(ctx context.Context, failure error) {
 	_, copyErr := todo.readCopies(ctx)
 	copyErr = errors.Join(failure, copyErr)
 	switch {
-	case errors.Is(copyErr, errLostCopy):
+	case errors.Is(copyErr, errLostCopy),
+		errors.Is(copyErr, errHalfCopied) && !todo.startsAlone(ctx):
 		todo.kept, todo.state = nil, stateError(fmt.Sprintf(lostServerFormat, todo.host))
 	case errors.Is(copyErr, errHalfCopied):
 		todo.state = stateError(fmt.Sprintf(halfServerFormat, todo.host, todo.reach()))
@@ -58,6 +59,18 @@ func (todo *job) judgeCopies(ctx context.Context, failure error) {
 		todo.state = stateError(fmt.Sprintf(unreadServerFormat, todo.host))
 	default:
 	}
+}
+
+func (todo *job) findFilled(ctx context.Context) error {
+	link, linkErr := fs.ReadLink(todo.paths.System, strings.TrimPrefix(systemArray, "/"))
+	if linkErr != nil {
+		return linkErr
+	}
+	for _, member := range todo.spares(ctx, path.Base(link)) {
+		todo.filled = append(todo.filled, todo.linkOf(ctx, path.Dir(member)))
+	}
+
+	return nil
 }
 
 func (todo *job) waitForCopies(ctx context.Context) error {
@@ -133,14 +146,20 @@ func (todo *job) reads(ctx context.Context, array string) bool {
 }
 
 func (todo *job) isLeft(ctx context.Context, array string) bool {
+	return todo.readNow(ctx, path.Join(blockDevices, array, "md", copyState)) == idle &&
+		len(todo.spares(ctx, array)) > 0
+}
+
+func (todo *job) spares(ctx context.Context, array string) []string {
 	folder := path.Join(blockDevices, array, "md")
 	members, listErr := fs.Glob(todo.paths.System, path.Join(folder, "dev-*/state"))
+	if listErr != nil || todo.readNow(ctx, path.Join(folder, degraded)) == none {
+		return nil
+	}
 
-	return listErr == nil && todo.readNow(ctx, path.Join(folder, degraded)) != none &&
-		todo.readNow(ctx, path.Join(folder, copyState)) == idle &&
-		slices.ContainsFunc(members, func(member string) bool {
-			return strings.Contains(todo.readNow(ctx, member), "spare")
-		})
+	return slices.DeleteFunc(members, func(member string) bool {
+		return !strings.Contains(todo.readNow(ctx, member), "spare")
+	})
 }
 
 func (todo *job) readCopy(ctx context.Context, array string) (string, error) {

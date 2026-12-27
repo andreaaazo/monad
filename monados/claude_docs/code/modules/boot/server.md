@@ -30,7 +30,7 @@ another machine: `remote.md`.
 - Then it seals each partition: `image`, `entry`, then `slot`, which makes the version start.
 - A disk not mounted, whose seal fails, or whose md member is neither `in_sync` nor a free
   spare of a whole array, is named, left out, and loses its firmware entry, or an old GRUB
-  could start first. So one that is out keeps what it starts alone; at an install a partner, still copied, waits for the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.
+  could start first. So one that is out keeps what it starts alone; at an install a partner, still copied, waits for the end of the copy, or for the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.
 - `/nix/var/nix/gcroots/monad-boot` holds a store root for each slot, a dead disk's too, and
   `newest-<serial>`: the last version written, synced before any slot.
 

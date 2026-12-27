@@ -713,6 +713,7 @@ def reach_erase(machine: QemuMachine, host: str, answers: Answers = ()) -> str:
 def slow_copies(machine: QemuMachine) -> None:
     machine.succeed(
         "modprobe md_mod",
+        "sysctl --values dev.raid.speed_limit_max >/run/speed",
         f"sysctl --write dev.raid.speed_limit_max={SLOWED}",
     )
 
@@ -722,9 +723,11 @@ def install_pair(machine: QemuMachine) -> str:
     slow_copies(machine)
     passphrase = reach_erase(machine, "pair")
     machine.send_console("erase\n")
-    answer(machine, "still copying one disk to the other", "\x03", BUILD)
-    follow(machine, "You stopped waiting", QUESTION)
-    follow(machine, "Done", QUESTION)
+    follow(machine, "disk 1 is left out", BUILD)
+    follow(machine, "still copying one disk to the other", BUILD)
+    machine.succeed("sysctl --write dev.raid.speed_limit_max=$(cat /run/speed)")
+    follow(machine, "The copy is whole", BUILD)
+    follow(machine, "Done", BUILD)
     return passphrase
 
 
@@ -753,6 +756,12 @@ def check_pair(machine: QemuMachine, passphrase: str) -> None:
         kept.split(),
         [f"{folder}/{name}" for name in ("facter.json", "host.nix", "key.pub")],
     )
+    first, second = (
+        machine.succeed(f"cd /mnt/boot/esp-{disk} && find -type f | sort")
+        for disk in range(2)
+    )
+    differ("./EFI/monados/inputs" in first, wanted=True)
+    differ(second, first)
 
 
 def make_server(
