@@ -136,7 +136,7 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 		return refusal
 	}
 
-	begins := func() error { return host.stopReading(ctx, parts) }
+	begins := func() error { return host.stopReading(ctx, layout, parts) }
 	if taken {
 		refusal = begins()
 	} else {

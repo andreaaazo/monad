@@ -82,6 +82,7 @@ type Layout struct {
 	Apart     string              `json:"apart"`
 	Notes     string              `json:"notes"`
 	Sets      map[string]declared `json:"sets"`
+	Look      string              `json:"look"`
 	Stick     string              `json:"stick"`
 	Disks     []disk              `json:"disks"`
 	StickSize int                 `json:"stickSize"`
@@ -136,6 +137,7 @@ type server struct {
 	aside   map[string]string
 	opened  map[string]string
 	silent  map[string]string
+	asked   *draft
 	begun   beginning
 }
 
@@ -199,14 +201,15 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 		}
 	}
 	machine.recall(layout, now)
+	machine.asked = machine.waiting(layout)
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.mount(name)
 		found := Set{Name: name, Faults: machine.volume(&set, mount), Reads: nil, Fresh: true}
 		if set.Array != "" {
-			found.Faults = append(
-				machine.halves(layout, name, now),
-				machine.array(&set, mount)...,
+			found.Faults = slices.Concat(
+				machine.unanswered(&set), machine.halves(layout, name, now),
+				machine.array(&set, mount),
 			)
 		}
 		if name == system {
@@ -468,10 +471,12 @@ func (machine *server) mend(unit, device string) string {
 		": run sudo systemctl restart %s; if it stays out, sudo journalctl --unit=%s says why",
 		unit, unit,
 	)
-	switch machine.silent[device] {
-	case "":
+	switch start := machine.silent[device]; {
+	case machine.asked != nil:
+		return held
+	case start == "":
 		return step
-	case leftOut:
+	case start == leftOut:
 		return silence + step + again
 	default:
 		return silence + step

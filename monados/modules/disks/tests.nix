@@ -2072,6 +2072,19 @@ in
     expected = lib.replicate 2 "/var/lib/monad-disks/apart";
   };
 
+  testTellsOnlyAServerWithTwoFastDisksOnMdWhereACopyWaits = {
+    expr = map (built: (layoutOf built).look or null) [
+      partnered
+      (server { })
+      alone
+    ];
+    expected = [
+      "/var/lib/monad-disks/look.json"
+      null
+      null
+    ];
+  };
+
   testWritesTheLayoutForItsProgram = {
     expr = layoutOf alone // {
       sets = namesOf (layoutOf alone).sets;

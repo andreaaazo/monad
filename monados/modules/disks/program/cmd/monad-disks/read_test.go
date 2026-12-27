@@ -407,6 +407,7 @@ func TestANewDiskStopsTheRead(t *testing.T) {
 				t.Errorf("run() = %d, %q, %q, want look and the read ended", code, text, seen)
 			}
 			endsFirst(t, test.trial, test.before)
+			waitsFirst(t, test.trial, test.before)
 		})
 	}
 }
@@ -451,12 +452,12 @@ func repeated(seen []string, line string, prints map[string]string) string {
 }
 
 func keptBy(given string, words []string) map[string]string {
-	file, reads := strings.CutSuffix(words[len(words)-1], "-read.json.new")
-	if !reads {
+	file, kept := strings.CutSuffix(words[len(words)-1], ".new")
+	if !kept || !strings.HasSuffix(file, "-read.json") && !strings.HasSuffix(file, "/look.json") {
 		return nil
 	}
 
-	return map[string]string{file + "-read.json": given}
+	return map[string]string{file: given}
 }
 
 func stamped(number uint32, places ...uint16) string {

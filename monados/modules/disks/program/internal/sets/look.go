@@ -70,8 +70,15 @@ func (host *Host) Look(ctx context.Context, layout *Layout, device string) error
 	if selfErr != nil {
 		return selfErr
 	}
-	_, stopErr := host.Run(ctx, "", systemctl, stop, left[0].read.Unit)
-	defer host.Say(fmt.Sprintf(resumes, left[0].read.Unit, device))
+	unit := layout.Sets[system].Read.Unit
+	_, stopErr := host.Run(ctx, "", systemctl, stop, unit)
+	defer func() {
+		goesOn := fmt.Sprintf(resumes, unit, device)
+		if waitErr := host.waits(layout); waitErr != nil {
+			goesOn = waitErr.Error()
+		}
+		host.Say(goesOn)
+	}()
 	if failure := errors.Join(stopErr, host.clears(ctx)); failure != nil {
 		return failure
 	}
@@ -134,8 +141,11 @@ func (host *Host) CloseDisk(ctx context.Context) error {
 }
 
 // leaves ends the shell of Look, which holds the disk that comes back, and says when a disk with
-// no answer keeps it open.
-func (host *Host) leaves(ctx context.Context) error {
+// no answer keeps it open. A copy of the data that waits for an answer stops it first.
+func (host *Host) leaves(ctx context.Context, layout *Layout) error {
+	if waitErr := host.waits(layout); waitErr != nil {
+		return waitErr
+	}
 	machine := look(host.Files, host.Namer)
 	if len(machine.lookedAt()) == 0 {
 		return nil

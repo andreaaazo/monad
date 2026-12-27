@@ -565,6 +565,9 @@ let
     inherit mounts;
     apart = "/var/lib/${results}/apart";
     notes = config.monad.disks.startNotes;
+  }
+  // lib.optionalAttrs (md && !server.alone) {
+    look = "/var/lib/${results}/look.json";
   };
 
   held = name: part: disk: {

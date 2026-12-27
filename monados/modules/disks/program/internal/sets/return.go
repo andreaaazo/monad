@@ -41,6 +41,7 @@ const (
 )
 
 var (
+	errAsked     = errors.New("no disk comes back before look --write has its answer")
 	errHeld      = errors.New("it had a place, so it may hold part of a cut copy")
 	errNoWhole   = errors.New("no disk in use is a whole copy of its array")
 	errPending   = errors.New("the disks in use were not read yet")
@@ -67,6 +68,7 @@ type returning struct {
 	read     map[string][]string
 	old      []*part
 	unplaced []*part
+	waits    bool
 }
 
 type witness struct {
@@ -80,10 +82,12 @@ type witness struct {
 // ReadDisks, which this starts, unless two disks in use are whole; and ReadDisks waits for one
 // that md gives no place yet, and opens the data that waited for one that has it. Any other disk
 // that is out stays as it is, and those that may hold writes of their own are listed for who asks
-// how the sets are.
+// how the sets are. None comes back while a copy of the data waits for an answer, nor when that
+// does not read.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
-	leftErr := host.leaves(ctx)
+	leftErr := host.leaves(ctx, layout)
 	run := host.returning(nil)
+	run.waits = host.waits(layout) != nil
 	markErr := run.mark(ctx, layout)
 	stayed := run.every(ctx, layout)
 	for _, held := range run.old {
@@ -104,6 +108,7 @@ func (host *Host) returning(read map[string][]string) *returning {
 	return &returning{
 		Host: host, machine: look(host.Files, host.Namer), aside: make(map[string]string),
 		heard: make(map[string]*witness), old: nil, unplaced: nil, read: read,
+		waits: false,
 	}
 }
 
@@ -132,7 +137,7 @@ func (run *returning) back(
 ) error {
 	doubt, readErr := error(nil), heard.failure
 	if readErr == nil {
-		doubt, readErr = run.doubt(ctx, held, heard.said)
+		doubt, readErr = run.weighs(ctx, held, heard.said)
 	}
 	stays, ways := held.Name+" stays out of "+held.array+", as it is: ", rescue
 	if len(legs) == 1 {
@@ -147,7 +152,7 @@ func (run *returning) back(
 		return run.enter(ctx, held)
 	case errors.Is(doubt, errPending):
 		run.old = append(run.old, held)
-	case errors.Is(doubt, errNoWhole), errors.Is(doubt, errUnwritten):
+	case errors.Is(doubt, errNoWhole), errors.Is(doubt, errUnwritten), errors.Is(doubt, errAsked):
 		run.Say(stays, doubt)
 	case errors.Is(doubt, errWrote):
 		run.aside[held.Name] = "last written " + heard.said["Update Time"]
@@ -386,6 +391,18 @@ func (run *returning) verdict(
 	default:
 		return errNoWhole, nil
 	}
+}
+
+// weighs holds back a disk that could come back, while a copy of the data waits for an answer.
+func (run *returning) weighs(
+	ctx context.Context, held *part, said map[string]string,
+) (doubt, failure error) {
+	doubt, failure = run.doubt(ctx, held, said)
+	if run.waits && failure == nil && (doubt == nil || errors.Is(doubt, errPending)) {
+		return errAsked, nil
+	}
+
+	return doubt, failure
 }
 
 func (run *returning) witnesses(
