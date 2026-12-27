@@ -99,6 +99,7 @@ type declared struct {
 	Metadata string   `json:"metadata"`
 	Return   string   `json:"return"`
 	Check    job      `json:"check"`
+	Read     job      `json:"read"`
 	Scrub    job      `json:"scrub"`
 	Members  []member `json:"members"`
 	Spares   []member `json:"spares"`

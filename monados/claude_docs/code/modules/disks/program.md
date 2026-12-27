@@ -6,14 +6,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The program of the disks of a server
 
-`monad-disks`, in Go, in `program/`; `monad-arrays`: `choice.md`. In its tests, late changes follow `synctest.Wait`.
+`monad-disks`, in Go, in `program/`; `monad-arrays`: `choice.md`. No unit runs
+`read-disks` yet (ADR 0139). In its tests, late changes follow `synctest.Wait`.
 
 ## How it works
 
 - `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, and each
   ESP's mount, for any account. btrfs counts a repaired block as lost, so each error is a
   fault until a scrub and a reset, stored by the next write (trial). Exit 3: ADR 0074. What it
-  says, and in which order: `disks/status.md`; how it reaches each leg: `disks/names.md`.
+  says: `disks/status.md`; how it reaches each leg: `disks/names.md`.
 - Each month `btrfs-scrub@` of nixpkgs reads `/` and each set, and `record-scrub` keeps the
   result: btrfs's own is root's.
   - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the
@@ -36,8 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
     no room it stops, the metadata untouched, until some is freed (trial).
   - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
-  - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too. The next join closes
-    them, then asks a `wipefs`, the partitions first: under a new table an old superblock returns
+  - Cut halfway, it leaves devices open. The next join closes them, then asks a `wipefs`, the partitions first: under a new table an old superblock returns
     (trial).
   - A member not grown is added again: a reboot changes the newest spare.
   - Last, as `replace` does, it reloads systemd and mounts the new ESP. Both say, once it is in a

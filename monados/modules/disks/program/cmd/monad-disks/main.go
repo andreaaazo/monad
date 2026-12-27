@@ -49,6 +49,7 @@ const (
 		"then this command again"
 	tooOld = "the version that started the server cannot say whether the one that runs stays. " +
 		"Restart the server, then type this command again"
+	readName     = "read-disks"
 	recordName   = "record-scrub"
 	replaced     = " took the place of the disk it replaces.\n"
 	replaceName  = "replace"
@@ -72,6 +73,7 @@ const (
        monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
        monad-disks return-disks
+       monad-disks read-disks
        monad-disks lets-update
        monad-disks missing-from <version> <known version>...
 
@@ -139,11 +141,16 @@ sudo monad-disks replace /dev/disk/by-id/none <disk> gives it back. When it stay
 when each disk in use had itself been put in later, or had come back, the journal of
 monad-disks-return says why: leave it as it is, take it out, and replace it with a new one.
 
-check-array, record-scrub and return-disks are for the units of the monthly check and scrub
-and of each start, which a person starts instead, by the name that status gives. return-disks
-adds again each disk that the start left out, once a disk in use shows that it holds nothing
-of its own, unless it is a spare on which a copy may have been cut. Any other disk that is out
-stays as it is, and it says why.
+check-array, record-scrub, return-disks and read-disks are for the units of the monthly check
+and scrub and of each start, which a person starts instead, by the name that status gives.
+return-disks adds again each disk that the start left out, once a disk in use shows that it
+holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
+that is out stays as it is, and it says why.
+
+A disk of the system that had a place, whose return copies the disk in use over it, waits for
+read-disks when no two disks in use are whole: it reads each block that the system holds, 16 GiB
+at a time, and goes on from there after a restart. With one that does not read, the disk stays
+out, as it may be the only one that still has it.
 
 lets-update and missing-from are for the update of a server. lets-update is refused while a
 join or a replace runs. missing-from prints each disk that a set of a known version holds now,
@@ -167,6 +174,7 @@ func main() {
 		Run: command(os.Stderr), Say: log.New(os.Stderr, prefix, 0).Print,
 		Disks: func() (string, error) { return turn.Disks(root) },
 		Take:  func() (string, error) { return turn.Take(root) },
+		Scrub: sets.ScrubPart,
 	}, os.Geteuid())
 	stop()
 	output := os.Stdout
@@ -194,6 +202,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	enter := map[string]func() error{
 		checkName:   func() error { return host.CheckArray(ctx, layout, device) },
 		joinName:    func() error { return host.Join(ctx, layout, device) },
+		readName:    func() error { return host.ReadDisks(ctx, layout) },
 		recordName:  func() error { return host.RecordScrub(ctx, layout, words[1], device) },
 		replaceName: func() error { return host.Replace(ctx, layout, words[1], device) },
 		returnName:  func() error { return host.ReturnDisks(ctx, layout) },
@@ -211,7 +220,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
 		return prefix + changeErr.Error() + "\n" + inside(host, layout, device), exitSoftware
 	}
-	if slices.Contains([]string{checkName, recordName, returnName}, words[0]) {
+	if slices.Contains([]string{checkName, readName, recordName, returnName}, words[0]) {
 		return "", exitWhole
 	}
 	if words[0] == joinName {
@@ -306,7 +315,7 @@ func quiet(output io.Writer) sets.Runner {
 
 func run(ctx context.Context, words []string, host *sets.Host, user int) (text string, code int) {
 	takes := map[string]int{
-		checkName: joinWords, joinName: joinWords, recordName: replaceWords,
+		checkName: joinWords, joinName: joinWords, readName: 1, recordName: replaceWords,
 		replaceName: replaceWords, returnName: 1, updateName: 1,
 	}
 	switch {

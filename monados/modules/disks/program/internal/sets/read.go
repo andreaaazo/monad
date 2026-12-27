@@ -1,0 +1,225 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // Each step has one function, and each error names its command.
+package sets
+
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"syscall"
+	"time"
+)
+
+const (
+	opening = "reading what %s holds on %s before it adds %s again: %d of %d parts of 16 GiB " +
+		"are left"
+	head   = -1
+	latent = "%s %w, and sudo journalctl --boot --grep='scrub.*path' names files that hold " +
+		"them. Not added again, and left as on the day it went out: %s, which may be the only " +
+		"one that still has them. What else that disk holds may be in use: leave it connected"
+	stretch = 16 << 30
+	week    = 7 * day
+)
+
+var (
+	errBlocks  = errors.New("holds blocks that do not read")
+	errSwapped = errors.New("a swap file is in use, and a scrub skips the blocks around it")
+	errUnsized = errors.New("the kernel does not say how large the btrfs is")
+)
+
+type reading struct {
+	*returning
+
+	held  *part
+	mount string
+	waits string
+	used  []string
+	lost  []int
+	size  int
+}
+
+type record struct {
+	Began time.Time `json:"began"`
+	Disks []string  `json:"disks"`
+	Parts []int     `json:"parts"`
+}
+
+// ReadDisks tries again each disk that had a place in its array. Before the first comes back, it
+// reads all that the disks in use hold, as the copy would erase, on the one that comes back, the
+// last good copy of a block that no longer reads. Then it judges each again, and adds it. A read
+// that was cut goes on from the parts that it had read.
+func (host *Host) ReadDisks(ctx context.Context, layout *Layout) error {
+	failure := host.readThenAdd(ctx, layout)
+	select {
+	case <-ctx.Done():
+		host.Say("stopped before its end: the next start goes on with it")
+
+		return nil
+	default:
+		return failure
+	}
+}
+
+func (host *Host) readThenAdd(ctx context.Context, layout *Layout) error {
+	run := host.returning(make([]string, 0))
+	stayed := run.every(ctx, layout)
+	for len(run.old) > 0 {
+		reading := run.reading()
+		readErr := reading.all(ctx)
+		if failure := errors.Join(reading.loss(), readErr); failure != nil {
+			return failure
+		}
+		run = host.returning(reading.used)
+		stayed = run.every(ctx, layout)
+	}
+
+	return errors.Join(stayed, run.machine.failure)
+}
+
+func (kept *record) next(lost []int) int {
+	part := 0
+	for slices.Contains(kept.Parts, part) || slices.Contains(lost, part) {
+		part++
+	}
+
+	return part
+}
+
+func (run *reading) all(ctx context.Context) error {
+	if run.size == 0 {
+		return errUnsized
+	}
+	for {
+		now := run.machine.inUse(run.held.array)
+		swapped := run.machine.swapped(run.held.read.Unit)
+		if failure := cmp.Or(run.machine.failure, swapped); failure != nil {
+			return failure
+		}
+		next := run.kept(now).next(run.lost)
+		switch {
+		case !slices.Equal(now, run.used):
+			run.begins(ctx, now)
+		case next*stretch < run.size:
+			if partErr := run.reads(ctx, next); partErr != nil {
+				return partErr
+			}
+		case len(run.lost) > 0:
+			return nil
+		default:
+			run.Say("each block that ", run.held.array, " holds reads")
+
+			return nil
+		}
+	}
+}
+
+func (run *reading) begins(ctx context.Context, used []string) {
+	parts := (run.size + stretch - 1) / stretch
+	run.Say(fmt.Sprintf(opening, run.held.array, strings.Join(used, joint), run.waits,
+		parts-len(run.kept(used).Parts), parts))
+	run.used = used
+	_, readErr := run.Read(ctx, "", copying, "if=/dev/"+run.held.array, "of=/dev/null", "bs=1M",
+		"count=17", direct, quietly)
+	if readErr != nil {
+		run.lost = append(run.lost, head)
+	}
+}
+
+func (run *reading) kept(used []string) *record {
+	found, now := &record{}, run.Now().UTC()
+	content := run.machine.value("", run.held.read.Result[1:])
+	if json.Unmarshal([]byte(content), found) != nil || !slices.Equal(found.Disks, used) ||
+		now.Before(found.Began) || now.Sub(found.Began) > week {
+		return &record{Began: now, Disks: used, Parts: nil}
+	}
+
+	return found
+}
+
+func (run *reading) loss() error {
+	if len(run.lost) == 0 {
+		return nil
+	}
+
+	return fmt.Errorf(latent, run.held.array, errBlocks, run.waits)
+}
+
+func (run *reading) reads(ctx context.Context, part int) error {
+	damaged, readErr := run.scrubs(ctx, part)
+	if errors.Is(readErr, syscall.EIO) || errors.Is(readErr, syscall.EUCLEAN) {
+		run.Say(readErr)
+		damaged, readErr = true, nil
+	}
+	if damaged {
+		run.lost = append(run.lost, part)
+	}
+	if readErr != nil || damaged || !slices.Equal(run.used, run.machine.inUse(run.held.array)) {
+		return readErr
+	}
+	kept := run.kept(run.used)
+	kept.Parts = append(kept.Parts, part)
+
+	return run.keep(ctx, run.held.read, kept)
+}
+
+func (run *reading) scrubs(ctx context.Context, part int) (damaged bool, failure error) {
+	from := part * stretch
+	damaged, failure = run.Scrub(ctx, run.mount, from, from+stretch)
+	if !errors.Is(failure, syscall.EINPROGRESS) {
+		return damaged, failure
+	}
+	if _, stopErr := run.Run(ctx, "", systemctl, stop, run.held.scrub.Unit); stopErr != nil {
+		return false, stopErr
+	}
+	damaged, failure = run.Scrub(ctx, run.mount, from, from+stretch)
+	if errors.Is(failure, syscall.EINPROGRESS) {
+		failure = fmt.Errorf("%w: run sudo btrfs scrub cancel %s, then sudo systemctl start "+
+			"--no-block %s", failure, run.mount, run.held.read.Unit)
+	}
+
+	return damaged, failure
+}
+
+func (run *returning) reading() *reading {
+	held, disks := run.old[0], make([]string, 0, len(run.old))
+	for _, each := range run.old {
+		disks = append(disks, each.Name+" of "+each.Disk)
+	}
+	mount := cmp.Or(held.mount, "/")
+	_, size := run.Namer(mount, "1")
+
+	return &reading{
+		returning: run, held: held, mount: mount, waits: strings.Join(disks, joint),
+		used: nil, lost: nil, size: size,
+	}
+}
+
+func (machine *server) inUse(array string) []string {
+	used := make([]string, 0, len(machine.opened))
+	for name := range machine.opened {
+		if machine.serves(array, name) {
+			used = append(used, name)
+		}
+	}
+	slices.Sort(used)
+
+	return used
+}
+
+func (machine *server) swapped(unit string) error {
+	for line := range strings.Lines(machine.value("proc", "swaps")) {
+		if held := strings.Fields(line); len(held) > 1 && held[1] == "file" {
+			return fmt.Errorf("%w: run sudo swapoff %s, then sudo systemctl start --no-block %s",
+				errSwapped, held[0], unit)
+		}
+	}
+
+	return nil
+}

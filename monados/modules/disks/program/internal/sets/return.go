@@ -22,22 +22,28 @@ import (
 const (
 	answers   = 15 * time.Second
 	badBlocks = "bad_blocks"
+	copying   = "dd"
+	direct    = "iflag=direct"
 	dirtied   = "%d bits (chunks), %d dirty"
 	last      = ". Last, as it erases this one for good: "
 	nameless  = ". No command by hand reaches it before that restart, as udev gave it no name"
 	placing   = "Device Role"
 	present   = "AR"
+	quietly   = "status=none"
+	remove    = "rm"
 	renew     = "; or take this one out, and put a new one in its place"
 	rescue    = ". It may be the only copy of the last writes, so leave it. First connect each " +
 		"disk that monad-disks status calls missing, and restart"
 	seating = 5 * time.Second
 	then    = "; then do what it says"
+	twice   = 2
 	waiting = ", with no place yet: md gives it one, and copies it, when it ends its other work"
 )
 
 var (
 	errHeld      = errors.New("it had a place, so it may hold part of a cut copy")
 	errNoWhole   = errors.New("no disk in use is a whole copy of its array")
+	errPending   = errors.New("the disks in use were not read yet")
 	errShort     = errors.New("it lists an array not whole, so it may hold part of a cut copy")
 	errSilent    = fmt.Errorf("it gave no answer in %v", answers)
 	errStayed    = errors.New("a disk stays out for a failure, which is named above")
@@ -58,6 +64,8 @@ type returning struct {
 	machine *server
 	aside   map[string]string
 	heard   map[string]*witness
+	old     []*part
+	read    []string
 }
 
 type witness struct {
@@ -67,22 +75,30 @@ type witness struct {
 
 // ReturnDisks adds again each disk that the start left out of its array, when all of it
 // answers, when a disk in use shows that it holds nothing of its own, and, for a spare, no copy
-// on it was cut: md copies all of it when it takes a place. Any other disk that is out stays as
-// it is, and those that may hold writes of their own are listed for who asks how the sets are.
+// on it was cut: md copies all of it when it takes a place. One that had a place waits for
+// ReadDisks, which this starts, unless two disks in use are whole. Any other disk that is out
+// stays as it is, and those that may hold writes of their own are listed for who asks how the
+// sets are.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
-	run := &returning{
-		Host: host, machine: look(host.Files, host.Namer),
-		aside: make(map[string]string), heard: make(map[string]*witness),
-	}
+	run := host.returning(nil)
 	markErr := run.mark(ctx, layout)
-	var stayed error
-	for place := range layout.Disks {
-		if !run.tried(ctx, layout.parts(&layout.Disks[place])) {
-			stayed = errStayed
-		}
+	stayed := run.every(ctx, layout)
+	for _, held := range run.old {
+		host.Say(held.Name, " comes back to ", held.array, " once ", held.read.Unit, " has read "+
+			"what the disks in use hold: sudo journalctl --unit=", held.read.Unit, " says how it "+
+			"goes")
+		_, startErr := host.Run(ctx, "", systemctl, start, "--no-block", held.read.Unit)
+		stayed = errors.Join(stayed, startErr)
 	}
 
 	return errors.Join(markErr, stayed, run.machine.failure, run.list(ctx))
+}
+
+func (host *Host) returning(read []string) *returning {
+	return &returning{
+		Host: host, machine: look(host.Files, host.Namer), aside: make(map[string]string),
+		heard: make(map[string]*witness), old: nil, read: read,
+	}
 }
 
 func (run *returning) ask(ctx context.Context, legs []*part) map[string]answer {
@@ -118,13 +134,13 @@ func (run *returning) back(
 	}
 	switch {
 	case readErr != nil:
-		if before := run.machine.aside[held.Name]; before != "" {
-			run.aside[held.Name] = before
-		}
+		run.keeps(held.Name)
 
 		return fmt.Errorf("%s%w", stays, readErr)
 	case doubt == nil:
 		return run.enter(ctx, held)
+	case errors.Is(doubt, errPending):
+		run.old = append(run.old, held)
 	case errors.Is(doubt, errNoWhole), errors.Is(doubt, errUnwritten):
 		run.Say(stays, doubt)
 	case errors.Is(doubt, errWrote):
@@ -165,6 +181,11 @@ func (run *returning) doubt(
 }
 
 func (run *returning) enter(ctx context.Context, held *part) error {
+	if held.read.Unit != "" {
+		if _, dropErr := run.Run(ctx, "", remove, force, held.read.Result); dropErr != nil {
+			return dropErr
+		}
+	}
 	if addErr := run.add(ctx, run.machine, held); addErr != nil || held.spare {
 		return addErr
 	}
@@ -183,6 +204,17 @@ func (run *returning) enter(ctx context.Context, held *part) error {
 	return waitErr
 }
 
+func (run *returning) every(ctx context.Context, layout *Layout) error {
+	var stayed error
+	for place := range layout.Disks {
+		if !run.tried(ctx, layout.parts(&layout.Disks[place])) {
+			stayed = errStayed
+		}
+	}
+
+	return stayed
+}
+
 func (run *returning) hear(ctx context.Context, name string) *witness {
 	if run.heard[name] == nil {
 		leg, readErr := run.leg(ctx, name)
@@ -195,25 +227,23 @@ func (run *returning) hear(ctx context.Context, name string) *witness {
 func (run *returning) judge(
 	ctx context.Context, held *part, left *halves.Leg,
 ) (doubt, failure error) {
-	inside, doubt, failure := run.witnesses(ctx, held)
+	inside, doubt, failure := run.witnesses(ctx, held, false)
 	_, reason := halves.Return(left, inside)
-	switch {
-	case reason == nil:
-		if failure != nil {
-			run.Say(failure)
-		}
+	if held.read.Unit == "" || left.Spare() || len(inside) >= twice {
+		return run.verdict(left, reason, doubt, failure)
+	}
+	inside, doubt, failure = run.witnesses(ctx, held, true)
+	_, reason = halves.Return(left, inside)
+	if reason == nil && !slices.Equal(run.read, run.machine.inUse(held.array)) {
+		return errPending, nil
+	}
 
-		return nil, nil
-	case failure != nil:
-		return nil, failure
-	case doubt != nil:
-		return doubt, nil
-	case errors.Is(reason, halves.ErrApart) && !left.Spare():
-		return errWrote, nil
-	case errors.Is(reason, halves.ErrApart):
-		return errUnproven, nil
-	default:
-		return errNoWhole, nil
+	return run.verdict(left, reason, doubt, failure)
+}
+
+func (run *returning) keeps(name string) {
+	if before := run.machine.aside[name]; before != "" {
+		run.aside[name] = before
 	}
 }
 
@@ -222,8 +252,8 @@ func (run *returning) leg(ctx context.Context, name string) (*halves.Leg, error)
 	if readErr != nil {
 		return nil, readErr
 	}
-	content, readErr := run.answer(ctx, "dd", "if="+node, "bs=4096", "skip=1", "count=1",
-		"iflag=direct", "status=none")
+	content, readErr := run.answer(ctx, copying, "if="+node, "bs=4096", "skip=1", "count=1",
+		direct, quietly)
 	if readErr != nil {
 		return nil, readErr
 	}
@@ -309,7 +339,8 @@ func (run *returning) tried(ctx context.Context, legs []*part) bool {
 	var heard map[string]answer
 	back := true
 	for _, each := range legs {
-		if !run.machine.stray(each) || !run.machine.runs(each.array) {
+		if !run.machine.stray(each) || !run.machine.runs(each.array) ||
+			(run.read != nil && each.read.Unit == "") {
 			continue
 		}
 		if heard == nil {
@@ -324,8 +355,31 @@ func (run *returning) tried(ctx context.Context, legs []*part) bool {
 	return back
 }
 
+func (run *returning) verdict(
+	left *halves.Leg, reason, doubt, failure error,
+) (verdict, unread error) {
+	switch {
+	case reason == nil:
+		if failure != nil {
+			run.Say(failure)
+		}
+
+		return nil, nil
+	case failure != nil:
+		return nil, failure
+	case doubt != nil:
+		return doubt, nil
+	case errors.Is(reason, halves.ErrApart) && !left.Spare():
+		return errWrote, nil
+	case errors.Is(reason, halves.ErrApart):
+		return errUnproven, nil
+	default:
+		return errNoWhole, nil
+	}
+}
+
 func (run *returning) witnesses(
-	ctx context.Context, held *part,
+	ctx context.Context, held *part, read bool,
 ) (inside []*halves.Leg, doubt, failure error) {
 	for _, peer := range slices.Concat(held.peers, held.spares) {
 		entry := run.machine.entry(held.array, peer.Name)
@@ -337,10 +391,12 @@ func (run *returning) witnesses(
 		case !run.machine.serves(held.array, peer.Name):
 		case said.failure != nil:
 			failure = errors.Join(failure, used(peer.Name, said.failure))
-		case run.machine.value(entry, badBlocks) != "":
-			doubt = used(peer.Name, errUnwritten)
-		default:
+		case run.machine.value(entry, badBlocks) == "":
 			inside = append(inside, said.leg)
+		case read:
+			inside = append(inside, said.leg.Forgiven())
+		default:
+			doubt = used(peer.Name, errUnwritten)
 		}
 	}
 

@@ -99,6 +99,7 @@ type trial struct {
 	gone    []string
 	late    time.Duration
 	leaves  time.Duration
+	size    int
 	times   int
 	ended   bool
 }
@@ -613,12 +614,15 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		if strings.Contains(line, "--grow") {
 			late = test.late
 		}
+		line = repeated(seen, line, prints)
 		becomes(t, root, effects[line], late)
+		becomes(t, root, keptBy(given, words), 0)
 
 		return prints[line], nil
 	}
 	text, code = run(ctx, test.words(), &sets.Host{
-		Files: os.DirFS(root), Namer: namer(os.DirFS(root)), Now: today,
+		Files: os.DirFS(root), Now: today,
+		Namer: test.names(namer(os.DirFS(root))), Scrub: scrubber(step),
 		Claim: func(string) error { return test.busy },
 		Ask: func(ctx context.Context, words ...string) (string, error) {
 			return step(ctx, "", words...)

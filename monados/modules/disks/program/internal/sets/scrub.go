@@ -65,7 +65,7 @@ func (host *Host) cut(ctx context.Context, machine *server, held job, reason err
 }
 
 func (host *Host) forget(ctx context.Context, machine *server, held job) error {
-	if _, stopErr := host.Run(ctx, "", systemctl, "stop", held.Unit); stopErr != nil {
+	if _, stopErr := host.Run(ctx, "", systemctl, stop, held.Unit); stopErr != nil {
 		return stopErr
 	}
 	kept := machine.result(held)
@@ -74,7 +74,7 @@ func (host *Host) forget(ctx context.Context, machine *server, held job) error {
 	return errors.Join(machine.failure, host.keep(ctx, held, kept))
 }
 
-func (host *Host) keep(ctx context.Context, held job, kept *result) error {
+func (host *Host) keep(ctx context.Context, held job, kept any) error {
 	content, encodeErr := json.Marshal(kept)
 	if encodeErr != nil {
 		return fmt.Errorf("encode the result: %w", encodeErr)

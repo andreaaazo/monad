@@ -22,8 +22,10 @@ const (
 	aside     = "-old"
 	balancing = "balance"
 	chunkKind = 2
+	force     = "--force"
 	private   = "/run/monad-disks/"
 	replacing = "device replace"
+	stop      = "stop"
 	soon      = ": right after a start, try again in a minute"
 	systemctl = "systemctl"
 	through   = "subvolid=5,nosuid,nodev,noexec"
@@ -299,7 +301,7 @@ func (run *renewal) precede(ctx context.Context, held *part, dead string) error 
 		return readErr
 	}
 
-	return run.balance(ctx, held.reached, []string{"--force", "-s"})
+	return run.balance(ctx, held.reached, []string{force, "-s"})
 }
 
 func (run *renewal) reach(ctx context.Context) error {

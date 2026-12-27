@@ -149,6 +149,15 @@ func Return(left *Leg, inside []*Leg) (option string, reason error) {
 	}
 }
 
+// Forgiven gives the leg once all that its array holds was read: the blocks that it could not
+// write hold nothing then.
+func (leg *Leg) Forgiven() *Leg {
+	forgiven := *leg
+	forgiven.features &^= unwritable
+
+	return &forgiven
+}
+
 // Spare says that the leg was a spare: it had no place in its array, and was not faulty.
 func (leg *Leg) Spare() bool {
 	return leg.place() == idle

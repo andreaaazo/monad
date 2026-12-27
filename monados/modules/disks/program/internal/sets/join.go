@@ -56,9 +56,9 @@ type Asker func(ctx context.Context, command ...string) (string, error)
 // Runner gives an input to a command, and returns what the command prints.
 type Runner func(ctx context.Context, input string, command ...string) (string, error)
 
-// Host is the server whose sets a disk enters; Claim fails on a disk in use, and Read
-// runs a command that changes nothing. Disks names the program that changes the disks now,
-// and Take what keeps this one from it.
+// Host is the server whose sets a disk enters; Claim fails on a disk in use, Read runs a
+// command that changes nothing, and Scrub reads a part of a btrfs. Disks names the program that
+// changes the disks now, and Take what keeps this one from it.
 type Host struct {
 	Files fs.FS
 	Namer Namer
@@ -68,6 +68,7 @@ type Host struct {
 	Now   func() time.Time
 	Read  Runner
 	Run   Runner
+	Scrub Scrubber
 	Say   func(message ...any)
 	Take  func() (holder string, failure error)
 }
@@ -83,6 +84,7 @@ type part struct {
 	mount    string
 	reached  string
 	check    job
+	read     job
 	scrub    job
 	peers    []member
 	spares   []member
@@ -447,8 +449,8 @@ func (layout *Layout) parts(owner *disk) []*part {
 				parts = append(parts, &part{
 					member: held, array: set.Array, metadata: set.Metadata,
 					mount: layout.Mounts[name], reached: private + name,
-					check: set.Check, scrub: set.Scrub, peers: set.Members, spares: set.Spares,
-					slower: owner.WriteMostly, spare: place >= len(set.Members),
+					check: set.Check, read: set.Read, scrub: set.Scrub, peers: set.Members,
+					spares: set.Spares, slower: owner.WriteMostly, spare: place >= len(set.Members),
 				})
 			}
 		}
