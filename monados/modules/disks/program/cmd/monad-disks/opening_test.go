@@ -9,10 +9,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"slices"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -41,12 +43,27 @@ const (
 		"/dev/urandom /dev/loop7 read-fast-new"
 	openOld = "cryptsetup open --readonly --disable-locks --key-file=/keys/fast /dev/md_fast " +
 		"read-fast"
-	opensAll = "systemctl start --no-block default.target"
+	opensAll = "systemctl start --no-block /persist/fast default.target"
 	partFast = "scrub /run/monad-disks-read 0 17179869184"
 	tryAgain = ". To try again: sudo systemctl start --no-block monad-disks-read.service"
 	unread1  = "md_fast was not read, so nothing comes back to it: "
 	unwound  = "dmsetup remove --deferred read-fast-copy read-fast-new read-fast"
 )
+
+type leaving struct {
+	fs.ReadLinkFS
+
+	failure error
+	name    string
+}
+
+func (files leaving) Open(name string) (fs.File, error) {
+	if name == files.name {
+		return nil, &fs.PathError{Op: "open", Path: name, Err: files.failure}
+	}
+
+	return files.ReadLinkFS.Open(name) //nolint:wrapcheck // As the files under it give it.
+}
 
 func TestReadOpensTheClosedDataOnTheirOwn(t *testing.T) {
 	t.Parallel()
@@ -369,6 +386,40 @@ func TestTheClosedDataOpenOnceEachDiskHasAPlace(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestTheClosedDataOpenAfterADiskThatNeedsNoRead(t *testing.T) {
+	t.Parallel()
+
+	for mounts, closed := range map[string]bool{
+		mounted("/", "/persist/large"):                  true,
+		mounted("/", "/persist/large", "/persist/fast"): false,
+	} {
+		empty := toOpen()
+		empty.asked, empty.changed["proc/self/mountinfo"] = returnName, mounts
+		empty.prints[raw+"5"+block] = written(ourArray, 2, 0, 1, idle)
+		code, text, seen := attempt(t, empty)
+		if code != 0 || !slices.Contains(seen, addOld) ||
+			(seen[len(seen)-1] == startRead) != closed {
+			t.Errorf("run() = %d, %q, %q, want closed data, %t, to open", code, text, seen, closed)
+		}
+	}
+}
+
+func TestADeviceThatTheKernelRemovesHasNoName(t *testing.T) {
+	t.Parallel()
+
+	const leaves = "sys/class/block/dm-21/dm/name"
+	files, links := server(t, map[string]string{leaves: "read-fast"}).(fs.ReadLinkFS)
+	if !links {
+		t.Fatal("the files have no links")
+	}
+	for _, gone := range []error{syscall.EINVAL, syscall.ENODEV, syscall.EIO} {
+		answers(t, "status", leaving{files, gone, leaves}, 0,
+			"fast: whole\nlarge: whole\nsystem: whole\n")
+	}
+	answers(t, "status", leaving{files, syscall.EACCES, leaves}, 70,
+		"monad-disks: read the kernel: open "+leaves+": permission denied\n")
 }
 
 func TestTheClosedDataSayWhyTheyStayClosed(t *testing.T) {

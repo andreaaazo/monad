@@ -78,8 +78,9 @@ type witness struct {
 // answers, when a disk in use shows that it holds nothing of its own, and, for a spare, no copy
 // on it was cut: md copies all of it when it takes a place. One that had a place waits for
 // ReadDisks, which this starts, unless two disks in use are whole; and ReadDisks waits for one
-// that md gives no place yet. Any other disk that is out stays as it is, and those that may hold
-// writes of their own are listed for who asks how the sets are.
+// that md gives no place yet, and opens the data that waited for one that has it. Any other disk
+// that is out stays as it is, and those that may hold writes of their own are listed for who asks
+// how the sets are.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	leftErr := host.leaves(ctx)
 	run := host.returning(nil)
@@ -205,6 +206,9 @@ func (run *returning) enter(ctx context.Context, held *part) error {
 		run.unplaced = append(run.unplaced, held)
 
 		return nil
+	}
+	if waitErr == nil && held.read.Key != "" && run.machine.mounted(held.mount) == nil {
+		run.unplaced = append(run.unplaced, held)
 	}
 
 	return waitErr

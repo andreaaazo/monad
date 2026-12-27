@@ -47,7 +47,7 @@ In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 
 - `return-disks` asks each disk (`mute.md`), adds back each leg the rule lets in, and waits 5 seconds for its place:
   then `systemd-cryptsetup@fast`, ordered after it, opens the data. For one with no place yet, as when md copies
-  another, `monad-disks-read` waits, then opens them: `opening.md`.
+  another, `monad-disks-read` waits, then opens them, as for one that comes back later: `opening.md`.
 - An old disk waits for `monad-disks-read`, unless two whole ones are in use: `read.md`.
 - The journal names one that stays out, and why; `status` exits 1. The unit fails only when a read or mdadm does,
   which stops no update (`boot/confirm.md`). A disk that had a place, maybe a half, gets no command that erases

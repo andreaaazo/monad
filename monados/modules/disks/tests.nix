@@ -2816,7 +2816,7 @@ in
         slots=(/sys/block/md_fast/md/rd*)
         read -r expected < /sys/block/md_fast/md/raid_disks
         if ((''${#slots[@]} != expected)); then
-          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the one that is out is back or replaced. monad-disks status names it. Then sudo systemctl start /persist/fast opens them." >&2
+          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the one that is out is back or replaced. monad-disks status names it. Then sudo systemctl start /persist/fast default.target opens them." >&2
           exit 1
         fi
       '';

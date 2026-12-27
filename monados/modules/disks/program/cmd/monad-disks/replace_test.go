@@ -56,6 +56,7 @@ const (
 	shutRoot   = "dmsetup remove --retry integrity-system-0"
 	single     = btrfs + "allocation/system/single/total"
 	soon       = ": right after a start, try again in a minute"
+	bootAgain  = "systemctl start --no-block default.target"
 	startFast  = "systemctl start /persist/fast"
 	askFast    = "read | mdadm --examine /dev/dm-5"
 	runFast    = "mdadm --assemble --run --name=fast /dev/md/fast /dev/dm-5"
@@ -103,7 +104,7 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 			slices.Concat([]string{
 				readable, signatures, tryFast, trySystem, askFast, runFast, tryFast, nameE,
 				stopE, partitions, "make e",
-			}, newCopies, []string{startFast}), *closed("1024000"),
+			}, newCopies, []string{startFast, bootAgain}), *closed("1024000"),
 		},
 		"a disk of a btrfs, and a spare": {append(running, dropOld), *volume(nil)},
 		"a btrfs that a reboot left unmounted": {
@@ -112,7 +113,7 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 				formats,
 				[]string{listed, advanced},
 				copies,
-				[]string{startLarge},
+				[]string{startLarge, bootAgain},
 			),
 			*unmounted(),
 		},
@@ -263,13 +264,17 @@ func TestReplaceSaysWhatKeepsOneCopy(t *testing.T) {
 	}
 	_, text, seen := attempt(t, shut)
 	if !strings.HasPrefix(text, noRoom+oneCopy+makeCopy) ||
-		!slices.Equal(seen[len(seen)-5:], []string{leave, reread, startLarge, reload, mountE}) {
+		!slices.Equal(seen[len(seen)-6:], []string{
+			leave, reread, startLarge, bootAgain, reload, mountE,
+		}) {
 		t.Errorf("run() = %q after %q, want the data in use at the end", text, seen)
 	}
 	shut.breaks = anew
 	_, text, seen = attempt(t, shut)
 	if !strings.HasPrefix(text, "monad-disks: a step failed: "+oneCopy+restart+"\n") ||
-		!slices.Equal(seen[len(seen)-5:], []string{anew, reread, startLarge, reload, mountE}) {
+		!slices.Equal(seen[len(seen)-6:], []string{
+			anew, reread, startLarge, bootAgain, reload, mountE,
+		}) {
 		t.Errorf("run() = %q after %q, want the data in use after no new mount", text, seen)
 	}
 

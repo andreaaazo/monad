@@ -58,6 +58,16 @@ in
         systemPackages = [ (pkgs.callPackage ../program { }) ];
       };
 
+      systemd.mounts = [
+        {
+          where = "/persist/fast";
+          what = "tmpfs";
+          type = "tmpfs";
+          wantedBy = [ "local-fs.target" ];
+          unitConfig.ConditionPathExists = "/run/opens";
+        }
+      ];
+
       systemd.services = {
         monad-arrays = {
           inherit (boot.initrd.systemd.services.monad-arrays) script serviceConfig;

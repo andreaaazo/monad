@@ -18,6 +18,7 @@ import (
 )
 
 const (
+	booted     = "default.target"
 	retry      = ". To try again: sudo systemctl start --no-block %s"
 	behind     = "--no-block"
 	closing    = 20
@@ -107,7 +108,7 @@ func (host *Host) starts(ctx context.Context, layout *Layout, moves chan<- strin
 		if waitErr != nil {
 			return waitErr
 		}
-		if wakeErr := host.wakes(ctx); wakeErr != nil {
+		if wakeErr := host.wakes(ctx, layout.Mounts[name]); wakeErr != nil {
 			return wakeErr
 		}
 	}
@@ -115,13 +116,14 @@ func (host *Host) starts(ctx context.Context, layout *Layout, moves chan<- strin
 	return machine.failure
 }
 
-// wakes starts what waited for the closed data, once nothing that a killed read left open holds
-// them.
-func (host *Host) wakes(ctx context.Context) error {
+// wakes mounts the closed data and starts what waited for them, once nothing that a killed read
+// left open holds them. It names the mount, which local-fs.target wants: the start of a target
+// tries again what it wants itself, not what another one wants that was reached before.
+func (host *Host) wakes(ctx context.Context, mount string) error {
 	if clearErr := host.clears(ctx); clearErr != nil {
 		return clearErr
 	}
-	_, startErr := host.Run(ctx, "", systemctl, start, behind, "default.target")
+	_, startErr := host.Run(ctx, "", systemctl, start, behind, mount, booted)
 
 	return startErr
 }

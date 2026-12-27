@@ -214,7 +214,8 @@ func (run *renewal) finish(ctx context.Context) error {
 			commands = append(commands, reread)
 		}
 		if held.mount != "" && len(machine.closed(held.mount)) > 0 {
-			commands = append(commands, []string{systemctl, start, held.mount})
+			commands = append(commands, []string{systemctl, start, held.mount},
+				[]string{systemctl, start, behind, booted})
 		}
 		if name := held.Name + aside; machine.opened[name] != "" {
 			commands = append(commands, unmap(name))

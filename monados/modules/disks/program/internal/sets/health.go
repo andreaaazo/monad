@@ -279,6 +279,20 @@ func (machine *server) back(device string, set *declared) bool {
 	})
 }
 
+// called gives the name of a device of the device mapper: none for one that the kernel removes as
+// it is read, which fails with one of these three errors.
+func (machine *server) called(device string) string {
+	content, readErr := fs.ReadFile(machine.files, path.Join(blocks, device, named))
+	for _, gone := range []error{syscall.EINVAL, syscall.ENODEV, syscall.EIO} {
+		if errors.Is(readErr, gone) {
+			return ""
+		}
+	}
+	machine.found(readErr)
+
+	return strings.TrimSpace(string(content))
+}
+
 func (machine *server) carrier(held member) string {
 	if _, present := machine.target(held.Disk); !present {
 		return "the disk is missing"
@@ -708,7 +722,7 @@ func look(files fs.FS, namer Namer) *server {
 		machine.silent[device] = start
 	}
 	for _, device := range machine.children(blocks) {
-		if name := machine.value(path.Join(blocks, device.Name()), named); name != "" {
+		if name := machine.called(device.Name()); name != "" {
 			machine.opened[name] = device.Name()
 		}
 	}

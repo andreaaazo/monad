@@ -43,8 +43,10 @@ btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologrepl
 - The system is read first; a block lost there is said at once, and the fast data are read all the same.
 - md gives a place only after its other work, as a resync after a power cut or the copy of another disk. The start waits
   5 seconds for it, then leaves the wait to the unit, with no limit while md works.
-- Once each place of `md_fast` has a disk, `systemctl start --no-block default.target` mounts the data and starts each
-  service that needed them. With a disk missing they stay closed: `halves.md`.
+- Once each place of `md_fast` has a disk, `systemctl start --no-block /persist/fast default.target` mounts the data and
+  starts the services that needed them. It names both, as `replace` and the journal do: a mount starts no service, and a
+  target starts again only what it wants itself (`transaction_drop_redundant`, systemd 262.2), while `local-fs.target`
+  wants the mount. With a disk missing they stay closed: `halves.md`.
 - Data in use are read where they are mounted, and one unmounted meanwhile counts as not read.
 - A part, the add of a disk or the wait for a place that takes 30 minutes says so, and again each 30: a disk that gives no
   answer never keeps the other out in silence.
@@ -57,8 +59,9 @@ btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologrepl
 - `disks-closed`, of `vm-test/read.nix`: a log to replay and a bad block; the checksum of `md_fast` after two reads and a
   power cut in one; the block mended, a service that starts by itself; `replace` during a read.
   - Its service has no default dependencies: `multi-user.target` waits for one that has them, 180 seconds with a disk
-    away, as on a real server (VM). Logins do not wait.
-- `disks-spares`: three fast disks, one old, with md at work. `disks-halves`: an old disk back in both arrays.
+    away (VM). Logins do not wait.
+- `disks-spares`: three fast disks, one old, with md at work; a mount that `default.target` does
+  not want. `disks-halves`: an old disk back in both arrays.
 - By hand, in a VM: the copy that fills up, 560 MiB of memory with two writers on the system, a kill, a system
   read-only.
 

@@ -1387,7 +1387,8 @@ def opens_the_data_again(machine: QemuMachine, *, held: bool) -> None:
     machine.fail(f"systemctl start {FAST}")
     machine.wait_until_succeeds(
         "journalctl --boot --unit=systemd-cryptsetup@fast | tail --lines=8"
-        f" | grep 'holds 1 of its 2 disks.* sudo systemctl start {FAST} opens'"
+        " | grep 'holds 1 of its 2 disks.* sudo systemctl start"
+        f" {FAST} default.target opens'"
     )
     machine.succeed(f"systemctl restart {RETURN}")
     machine.wait_until_succeeds(f"mountpoint -q {FAST}", timeout=WAIT)
@@ -2026,6 +2027,7 @@ def waits_for_a_place(machine: QemuMachine) -> None:
     assemble(machine, "fast", 0, 1)
     data = fill(machine, "fast")
     machine.succeed(
+        "touch /run/opens",
         f"echo 1 | tee {state}/sync_speed_min {state}/sync_speed_max",
         f"echo check > {state}/sync_action",
         f"systemctl restart {RETURN}",
@@ -2034,10 +2036,10 @@ def waits_for_a_place(machine: QemuMachine) -> None:
         f"echo 200000 | tee {state}/sync_speed_min {state}/sync_speed_max",
     )
     machine.wait_until_succeeds(
-        f"journalctl --unit={READ} | grep 'start --no-block default.target'",
-        timeout=WAIT,
+        f"mountpoint -q {FAST}", timeout=dt.timedelta(minutes=1)
     )
     holds(machine, "fast", data, dict.fromkeys(range(3), "in_sync"))
+    machine.succeed(f"umount {FAST}")
     stop(machine, "fast")
 
 
