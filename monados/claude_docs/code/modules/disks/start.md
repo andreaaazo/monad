@@ -29,6 +29,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Tests
 
 - `start_test.go`: each sentence, whole. `return_test.go`: what is written down, and what ends it.
+- `disks-spares` makes new arrays many times in one start: `make` and `starts` of `server.py` first remove the two
+  files above, or the status warns of the arrays before.
 - `disks-halves`: the warning at six starts in a row, then gone once the two join. `boot-halves`: the others.
 
 ## Open points
@@ -38,6 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   start after, in the few seconds before `return-disks` writes. md writes on the disk in use as it starts, before
   there is a place to note it, so an earlier unit would only shorten them. Each start still says that each copy may
   hold files that the other lacks.
-- A disk that joined, then left before the next start, still "looked newer". One replaced is named no more.
+- A disk that joined, then left before the next start, still "looked newer". One replaced is named no more, but
+  until the new one enters its line of `monad-disks-ran` speaks of that one, which is blank.
 - A last `sync` that fails shows only in the failed unit: the file is there.
 - A disk chosen in the menu that did not start alone: the status gives the reason of the others, not that.

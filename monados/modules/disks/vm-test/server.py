@@ -1757,6 +1757,7 @@ def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
     machine.succeed(
         f"for leg in /dev/mapper/integrity-{array}-*; do"
         " blkdiscard --force --zeroout $leg; done",
+        "rm --force /var/lib/monad-disks/apart",
         f"mdadm --create /dev/md/{array} --run --force --name={array}"
         f" --homehost=any --level=1 --raid-devices={places} --assume-clean"
         f" --bitmap=internal --bitmap-chunk=1M {held}",
@@ -1765,7 +1766,9 @@ def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
 
 
 def starts(machine: QemuMachine, verb: str = "restart") -> int:
-    machine.execute(f"systemctl {verb} monad-arrays")
+    machine.execute(
+        f"rm --force /run/monad-disks-ran; systemctl {verb} monad-arrays"
+    )
     code, _ = machine.execute(f"systemctl restart {RETURN}")
     machine.succeed("udevadm settle")
     return code
