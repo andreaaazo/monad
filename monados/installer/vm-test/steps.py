@@ -60,7 +60,6 @@ ANSWERS: Answers = (
 
 COPIED = 900
 CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
-DISKS = "/dev/disk/by-id"
 EFIVARS = "/sys/firmware/efi/efivars"
 ECHO = 'echo "installer ended: $?"'
 ENDED = r"installer ended: (\d+)"
@@ -68,6 +67,7 @@ INSTALL = f"installer install {HOST}; {ECHO}"
 GROUP = r"From your paper, group (\d) of the recovery passphrase"
 KEYS = "/persist/keys/sbctl"
 LAST_LINES = 40
+LINKS = "/dev/disk/by-id"
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
 NOTHING = "No bootable option or device was found"
 OTHER = "nvme-QEMU_NVMe_Ctrl_other_1"
@@ -686,11 +686,11 @@ def keep_passphrase(machine: QemuMachine) -> str:
 
 
 def mark(machine: QemuMachine, disk: str) -> None:
-    machine.succeed(f"echo kept > {DISKS}/{disk}")
+    machine.succeed(f"echo kept > {LINKS}/{disk}")
 
 
 def check_mark(machine: QemuMachine, disk: str) -> None:
-    line = machine.succeed(f"head --bytes=5 {DISKS}/{disk}")
+    line = machine.succeed(f"head --bytes=5 {LINKS}/{disk}")
     differ(line, "kept\n")
 
 
@@ -946,18 +946,18 @@ def plug(machine: QemuMachine, name: str, image: str) -> None:
     machine.send_monitor_command(
         f"device_add usb-storage,drive={name},serial={image},id={name}"
     )
-    machine.wait_until_succeeds(f"test -e {DISKS}/usb-{USB}_{image}-0:0")
+    machine.wait_until_succeeds(f"test -e {LINKS}/usb-{USB}_{image}-0:0")
 
 
 def unplug(machine: QemuMachine, name: str, image: str) -> None:
     machine.send_monitor_command(f"device_del {name}")
-    machine.wait_until_fails(f"test -e {DISKS}/usb-{USB}_{image}-0:0")
+    machine.wait_until_fails(f"test -e {LINKS}/usb-{USB}_{image}-0:0")
 
 
 def pull_medium(machine: QemuMachine, host: str, answers: Answers = ()) -> None:
     make_disks(machine, {"medium": 128})
     plug(machine, "medium", "medium")
-    medium = f"{DISKS}/usb-{USB}_medium-0:0"
+    medium = f"{LINKS}/usb-{USB}_medium-0:0"
     machine.succeed(
         f"mkfs.vfat -I {medium} && mount --mkdir {medium} /iso",
         "cp $(command -v installer) /iso && umount /iso",
@@ -990,7 +990,7 @@ def pull_stick(machine: QemuMachine, sizes: dict[str, int]) -> None:
 def remove_quick(machine: QemuMachine) -> None:
     machine.succeed(
         "echo 1 > /sys/block/$(basename $(realpath"
-        f" {DISKS}/nvme-QEMU_NVMe_Ctrl_quick_1))/device/device/remove"
+        f" {LINKS}/nvme-QEMU_NVMe_Ctrl_quick_1))/device/device/remove"
     )
 
 

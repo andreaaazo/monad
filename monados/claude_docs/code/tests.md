@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `machine.nix` | where `machine` writes its kind, read through nixpkgs |
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
-| `pieces.nix` | each piece of a test is in the list; its steps: `scripts/test/test_slice.py` |
+| `pieces.nix` | each piece of a test is in the list; its steps, each name once: `scripts/test/test_slice.py` |
 
 - A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
   `test_*.py`.
@@ -47,7 +47,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (the user decided, ADR 0017, 0107).
 - A refusal: by message. A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless an
   owner's decision that breaks in silence (the user decided).
-- Rejected: `lib.runTests`, no message; a saved layout, often red; coverage, unmeasured.
+- Rejected: `lib.runTests`, no message; a saved layout; coverage.
 - The machine comes from `tests/{host,server,cloud,person}.nix` and the test's report, not
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,

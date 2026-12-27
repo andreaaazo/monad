@@ -5,6 +5,7 @@
 import ast
 import re
 import unittest
+from collections import Counter
 from pathlib import Path
 
 MODULE = Path(__file__).resolve().parents[2]
@@ -48,12 +49,35 @@ def unrun(file: Path) -> set[str]:
     return left
 
 
+def bound(statement: ast.stmt) -> set[str]:
+    match statement:
+        case ast.FunctionDef(name=name) | ast.ClassDef(name=name):
+            return {name}
+        case ast.Assign(targets=targets):
+            return {it.id for it in targets if isinstance(it, ast.Name)}
+        case ast.AnnAssign(target=ast.Name(id=name)):
+            return {name}
+        case _:
+            return set()
+
+
+def bound_again(file: Path) -> set[str]:
+    code = ast.parse(file.read_text(encoding="utf-8")).body
+    given = Counter(name for statement in code for name in bound(statement))
+    return {name for name, times in given.items() if times > 1}
+
+
 class EachStepRuns(unittest.TestCase):
     def test_the_script_of_a_test_reaches_each_step(self) -> None:
         self.assertTrue(FILES)
         for file in FILES:
             with self.subTest(file=str(file.relative_to(MODULE))):
                 self.assertEqual(unrun(file), set())
+
+    def test_a_script_gives_each_name_one_meaning(self) -> None:
+        for file in FILES:
+            with self.subTest(file=str(file.relative_to(MODULE))):
+                self.assertEqual(bound_again(file), set())
 
     def test_the_list_holds_each_test(self) -> None:
         self.assertTrue(TESTS)
