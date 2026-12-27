@@ -22,10 +22,12 @@ import (
 
 const (
 	arrays   = "sys/block"
+	asker    = "systemd-ask-password"
 	btrfs    = "btrfs"
 	checked  = " is being checked: wait, or run sudo mdadm --action=idle /dev/"
 	creates  = "create"
 	detach   = "--remove"
+	forever  = "--timeout=0"
 	examines = "--examine"
 	kibibyte = 1 << 10
 	listed   = "\n  "
@@ -181,7 +183,7 @@ func (host *Host) ask(ctx context.Context, layout *Layout, held *disk) (string, 
 	if held.Recovery == "" {
 		return "", nil
 	}
-	typed, askErr := host.Ask(ctx, "systemd-ask-password", "-n", "--timeout=0",
+	typed, askErr := host.Ask(ctx, asker, "-n", forever,
 		"Recovery passphrase of this server:")
 	if askErr != nil {
 		return "", refuse("no passphrase was given: %v", askErr)

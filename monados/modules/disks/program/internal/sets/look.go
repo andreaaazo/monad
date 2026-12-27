@@ -24,17 +24,19 @@ const (
 	bySector  = "%d sectors"
 	half      = 2
 	inBlocks  = "%d KiB"
+	lazily    = "--lazy"
 	ofLook    = "look-"
 	looking   = "/run/" + looks
 	looks     = "monad-disks-look"
+	notHere   = "not here: "
 	largest   = 256
 	least     = 16
 	resumes   = "to go on with the read: sudo systemctl start --no-block %s. After it %s may be " +
 		"written over: copy first what only that disk holds"
-	seen = "read only in " + looking + ": %s, with their subvolumes at the top. Copy files out " +
-		"of here: no disk changes. exit ends it"
+	seen      = within + ". Copy files out of here: no disk changes. exit ends it"
 	unlocking = 1024
 	unshown   = "%s does not open: %w"
+	within    = "read only in " + looking + ": %s, with their subvolumes at the top"
 )
 
 var (
@@ -95,26 +97,17 @@ func (host *Host) OpenDisk(ctx context.Context, layout *Layout, device, mebibyte
 	if roomErr != nil {
 		return roomErr
 	}
-	machine := look(host.Files, host.Namer)
-	left, others, refusal := machine.left(layout, device)
-	if refusal != nil {
-		return refusal
+	used := look(host.Files, host.Namer).behind(layout, room)
+	open, openErr := host.reveals(ctx, layout, device, room, used)
+	if openErr != nil {
+		return openErr
 	}
-	legs, unheld := host.legs(ctx, layout, left, room)
-	open, closed := host.shows(ctx, append(legs, machine.behind(layout, room)...))
-	for _, other := range slices.Concat(others, unheld, closed) {
-		host.Say("not here: ", other)
-	}
-	if ctx.Err() != nil || len(open) == 0 {
-		return cmp.Or(ctx.Err(), errUnshown)
+	if len(open) == 0 {
+		return errUnshown
 	}
 	host.Say(fmt.Sprintf(seen, strings.Join(open, joint)))
-	endErr := host.Hand(ctx, "bash", "--login")
-	if ended := (&exec.ExitError{}); errors.As(endErr, &ended) {
-		endErr = ctx.Err()
-	}
 
-	return errors.Join(endErr, host.lets(ctx, open))
+	return errors.Join(host.shell(ctx), host.lets(ctx, open))
 }
 
 // CloseDisk removes what OpenDisk made, once its unit ended, however it ended. What a program that
@@ -189,7 +182,7 @@ func (host *Host) parts(
 	return &volume{
 		name: name, from: mapped + name + apartFrom, open: "", store: looking,
 		shown: path.Join(looking, before, held.name()), key: key, asks: true,
-		room: room * mebibyte,
+		room: room * mebibyte, writes: false,
 	}, holdErr
 }
 
@@ -213,11 +206,38 @@ func (host *Host) lets(ctx context.Context, open []string) error {
 	steps := make([][]string, 0, 1)
 	for _, name := range open {
 		if !strings.HasPrefix(name, before) {
-			steps = append(steps, []string{umount, "--lazy", path.Join(looking, name)})
+			steps = append(steps, []string{umount, lazily, path.Join(looking, name)})
 		}
 	}
 
 	return host.each(context.WithoutCancel(ctx), steps)
+}
+
+// reveals opens each part of the disk that is out, and the data in use after them, and names what
+// does not open.
+func (host *Host) reveals(
+	ctx context.Context, layout *Layout, device string, room int, used []*volume,
+) (open []string, failure error) {
+	left, others, refusal := look(host.Files, host.Namer).left(layout, device)
+	if refusal != nil {
+		return nil, refusal
+	}
+	legs, unheld := host.legs(ctx, layout, left, room)
+	open, closed := host.shows(ctx, append(legs, used...))
+	for _, other := range slices.Concat(others, unheld, closed) {
+		host.Say(notHere, other)
+	}
+
+	return open, ctx.Err()
+}
+
+func (host *Host) shell(ctx context.Context) error {
+	endErr := host.Hand(ctx, "bash", "--login")
+	if ended := (&exec.ExitError{}); errors.As(endErr, &ended) {
+		return ctx.Err()
+	}
+
+	return endErr
 }
 
 func (host *Host) shows(ctx context.Context, volumes []*volume) (open, faults []string) {

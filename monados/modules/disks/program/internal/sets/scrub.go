@@ -16,7 +16,9 @@ import (
 
 const (
 	day       = 24 * time.Hour
+	flush     = "sync"
 	freshness = 35
+	onVolume  = "--file-system"
 	repaired  = "0"
 	unhealed  = "3"
 )
@@ -90,7 +92,7 @@ func (host *Host) save(ctx context.Context, name, content string) error {
 		return writeErr
 	}
 
-	return host.each(ctx, [][]string{{"mv", draft, name}, {"sync", "--file-system", name}})
+	return host.each(ctx, [][]string{{"mv", draft, name}, {flush, onVolume, name}})
 }
 
 func (kept *result) says(kind, unit string, now time.Time) (line, step string) {

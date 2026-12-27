@@ -27,6 +27,7 @@ const (
 	looping    = "losetup"
 	fresh      = "-new"
 	ownerOnly  = 0o600
+	noLocks    = "--disable-locks"
 	noPlace    = " gave no place to a disk in %v, so its data stay closed: cat /proc/mdstat says " +
 		"what it does"
 	opening  = "read-fast"
@@ -53,14 +54,15 @@ var (
 type Hider func(folder string, size int) (file string, letGo func() error, failure error)
 
 type volume struct {
-	name  string
-	from  string
-	open  string
-	store string
-	shown string
-	key   []string
-	room  int
-	asks  bool
+	name   string
+	from   string
+	open   string
+	store  string
+	shown  string
+	key    []string
+	room   int
+	asks   bool
+	writes bool
 }
 
 // Hide is the Hider of the kernel. The file is gone once nothing holds it, after a power cut too.
@@ -210,7 +212,10 @@ func (host *Host) opens(ctx context.Context, held *volume) (made []string, failu
 }
 
 func (host *Host) unlocks(ctx context.Context, held *volume) error {
-	words := []string{cryptsetup, unlock, readOnly, "--disable-locks"}
+	words := []string{cryptsetup, unlock, noLocks}
+	if !held.writes {
+		words = []string{cryptsetup, unlock, readOnly, noLocks}
+	}
 	names := []string{held.from, held.name}
 	_, openErr := host.Run(ctx, "", slices.Concat(words, held.key, names)...)
 	if openErr != nil && held.asks {
@@ -250,7 +255,7 @@ func (held *part) name() string {
 func (machine *server) closedBy(held *part, name, place string) *volume {
 	closed := &volume{
 		name: name, from: "/dev/" + held.array, open: "", store: "", shown: place,
-		key: []string{"--key-file=" + held.read.Key}, room: 0, asks: false,
+		key: []string{"--key-file=" + held.read.Key}, room: 0, asks: false, writes: false,
 	}
 	if machine.opened[held.name()] != "" {
 		closed.open = held.name()
