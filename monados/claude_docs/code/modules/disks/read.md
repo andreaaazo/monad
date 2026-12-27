@@ -7,8 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The read before a disk comes back
 
 Before a copy erases an old disk, `monad-disks read-disks` reads all that the disks in use hold: a block that no longer
-reads there may read only on the old one (ADR 0139). In `program/internal/sets`: `read.go`, `scrubbing.go`. Design:
-`claude_docs/reports/designs/2026-12-26-the-read-before-a-disk-comes-back.md`, its increment 1: the system alone.
+reads there may read only on the old one (ADR 0139). In `program/internal/sets`: `read.go`, `scrubbing.go`. The fast data,
+closed meanwhile: `opening.md`. Design: `claude_docs/reports/designs/2026-12-26-the-read-before-a-disk-comes-back.md`, its
+increments 1 and 2.
 
 ## How it works
 
@@ -22,7 +23,7 @@ reads there may read only on the old one (ADR 0139). In `program/internal/sets`:
   btrfs, by `BTRFS_IOC_SCRUB` on 16 GiB at a time, with the flag that writes nothing.
 - A part counts once its call ended with nothing lost, and the disks in use are the same before and after: with two,
   md reads from either.
-- The record, `/var/lib/monad-disks/md_system-read.json`, holds the disks, the day and the parts read. Other disks, a
+- The record, `/var/lib/monad-disks/<array>-read.json`, holds the disks, the day and the parts read. Other disks, a
   day in the future or 7 days void it. A restart reads only what is left, and again each part that lost a block.
 - **Lost** is a block with no good copy, or a super block (`uncorrectable_errors`, `super_errors`, `malloc_errors`).
   `unverified_errors` is never set in 6.18. A tree of btrfs with no good copy ends the call instead, with `EIO` or
@@ -50,11 +51,10 @@ reads there may read only on the old one (ADR 0139). In `program/internal/sets`:
 - `disks-read`: a bad block in a file. The old disk stays out, its checksum the same after a power cut, and the journal
   names the file.
   - The file deleted, a slow read: a cancel by hand is a failure and keeps the disk out, logins open, a scrub waits, a
-    stop. Then the disk comes back whole.
+    stop. Then the disk comes back whole. The fast data after it: `opening.md`.
 
 ## Open points
 
-- **The fast data on md come back with no read** (increment 2): no server goes into use before.
 - `status` does not say that a disk waits, nor how much is left (increment 4).
 - The message says that the journal names files, also when only the first 17 MiB did not read (increment 4).
 - The read runs at the priority of any service, while a scrub of the month is idle: its weight on a start is not measured.

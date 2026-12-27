@@ -845,7 +845,7 @@ string matching the pattern \[0-9a-f]{8}-(\[0-9a-f]{4}-){3}\[0-9a-f]{12}
 
 
 
-Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\.
+Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
 
 
 
@@ -1555,7 +1555,7 @@ string matching the pattern \[0-9a-f]{8}-(\[0-9a-f]{4}-){3}\[0-9a-f]{12}
 
 
 
-Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\.
+Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
 
 
 

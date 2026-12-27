@@ -64,6 +64,7 @@
           boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
+          inherit (pieces tests.disks-read) disks-closed;
           inherit (pieces tests.disks-server) disks-corrupted;
           disks-grown = slice ../modules/disks/vm-test/grown.nix;
           disks-halves = slice ../modules/disks/vm-test/halves.nix;

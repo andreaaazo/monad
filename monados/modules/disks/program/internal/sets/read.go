@@ -60,8 +60,8 @@ type record struct {
 // ReadDisks tries again each disk that had a place in its array. Before the first comes back, it
 // reads all that the disks in use hold, as the copy would erase, on the one that comes back, the
 // last good copy of a block that no longer reads. Then it judges each again, and adds it. Data that
-// stay closed meanwhile are read on their own. A read that was cut goes on from the parts that it
-// had read.
+// stay closed meanwhile are read on their own, and it starts what waited for them. A read that was
+// cut goes on from the parts that it had read.
 func (host *Host) ReadDisks(ctx context.Context, layout *Layout) error {
 	moves, ends := host.warns(adds)
 	defer ends()
@@ -100,7 +100,7 @@ func (host *Host) readThenAdd(ctx context.Context, layout *Layout, moves chan<- 
 		stayed = errStayed
 	}
 
-	return errors.Join(stayed, run.machine.failure)
+	return errors.Join(stayed, run.machine.failure, host.starts(ctx, layout, moves))
 }
 
 func (host *Host) stopReading(ctx context.Context, parts []*part) error {

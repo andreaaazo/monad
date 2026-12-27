@@ -61,11 +61,12 @@ type answer struct {
 type returning struct {
 	*Host
 
-	machine *server
-	aside   map[string]string
-	heard   map[string]*witness
-	read    map[string][]string
-	old     []*part
+	machine  *server
+	aside    map[string]string
+	heard    map[string]*witness
+	read     map[string][]string
+	old      []*part
+	unplaced []*part
 }
 
 type witness struct {
@@ -76,9 +77,9 @@ type witness struct {
 // ReturnDisks adds again each disk that the start left out of its array, when all of it
 // answers, when a disk in use shows that it holds nothing of its own, and, for a spare, no copy
 // on it was cut: md copies all of it when it takes a place. One that had a place waits for
-// ReadDisks, which this starts, unless two disks in use are whole. Any other disk that is out
-// stays as it is, and those that may hold writes of their own are listed for who asks how the
-// sets are.
+// ReadDisks, which this starts, unless two disks in use are whole; and ReadDisks waits for one
+// that md gives no place yet. Any other disk that is out stays as it is, and those that may hold
+// writes of their own are listed for who asks how the sets are.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	run := host.returning(nil)
 	markErr := run.mark(ctx, layout)
@@ -87,7 +88,10 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 		host.Say(held.Name, " comes back to ", held.array, " once ", held.read.Unit, " has read "+
 			"what the disks in use hold: sudo journalctl --unit=", held.read.Unit, " says how it "+
 			"goes")
-		_, startErr := host.Run(ctx, "", systemctl, start, "--no-block", held.read.Unit)
+	}
+	waits := slices.Concat(run.old, run.unplaced)
+	if len(waits) > 0 && waits[0].read.Unit != "" {
+		_, startErr := host.Run(ctx, "", systemctl, start, behind, waits[0].read.Unit)
 		stayed = errors.Join(stayed, startErr)
 	}
 
@@ -97,7 +101,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 func (host *Host) returning(read map[string][]string) *returning {
 	return &returning{
 		Host: host, machine: look(host.Files, host.Namer), aside: make(map[string]string),
-		heard: make(map[string]*witness), old: nil, read: read,
+		heard: make(map[string]*witness), old: nil, unplaced: nil, read: read,
 	}
 }
 
@@ -197,6 +201,7 @@ func (run *returning) enter(ctx context.Context, held *part) error {
 	})
 	if errors.Is(waitErr, context.DeadlineExceeded) {
 		run.Say(held.Name, " is in ", held.array, waiting)
+		run.unplaced = append(run.unplaced, held)
 
 		return nil
 	}

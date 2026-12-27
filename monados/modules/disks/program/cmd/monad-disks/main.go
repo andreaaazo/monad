@@ -154,7 +154,8 @@ disk stays out, as it may be the only one that still has it.
 
 The fast data stay closed until each place of their array has a disk. read-disks opens them for
 itself alone and writes nothing on them: what their opening changes goes to 1 GiB of the disk of
-the system, under a key that only the memory holds.
+the system, under a key that only the memory holds. At its end it opens them, and starts what
+waited for them.
 
 lets-update and missing-from are for the update of a server. lets-update is refused while a
 join or a replace runs. missing-from prints each disk that a set of a known version holds now,

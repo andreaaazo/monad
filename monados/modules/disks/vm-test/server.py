@@ -43,6 +43,7 @@ UNSCRUBBED = 3
 UNITS_FAILED = 4
 QUIET = "status=none"
 SLOW = dt.timedelta(seconds=45)
+SLOWLY = 8 << 20
 ASLEEP = 70
 TIMER = dt.timedelta(seconds=45)
 WAIT = dt.timedelta(minutes=5)
@@ -1357,7 +1358,8 @@ def brings_an_old_disk_back(machine: QemuMachine) -> None:
     boot(machine)
     pull_under_writes(machine, "a")
     machine.shutdown()
-    boot(machine)
+    boot(machine, fast=False)
+    machine.wait_until_succeeds(f"mountpoint -q {FAST}", timeout=WAIT)
     for array in CHECKS:
         copied_whole(machine, f"integrity-{array}-0")
     written(machine)
@@ -1376,10 +1378,8 @@ def opens_the_data_again(machine: QemuMachine, *, held: bool) -> None:
         "journalctl --boot --unit=systemd-cryptsetup@fast | tail --lines=8"
         f" | grep 'holds 1 of its 2 disks.* sudo systemctl start {FAST} opens'"
     )
-    machine.succeed(
-        f"systemctl restart {RETURN}",
-        f"systemctl start {FAST}",
-    )
+    machine.succeed(f"systemctl restart {RETURN}")
+    machine.wait_until_succeeds(f"mountpoint -q {FAST}", timeout=WAIT)
     written(machine)
     whole(machine, "fast")
 
@@ -1456,7 +1456,7 @@ def halved(
     (machine.state_dir / PULLED).unlink()
     boot(machine, fast=False)
     runs(machine, "a")
-    partitions(machine, "b", system=SMALL)
+    partitions(machine, "b")
     machine.succeed(
         *member("b", 2, "integrity-system-1"),
         *member("b", 3, "integrity-fast-1"),
@@ -1473,9 +1473,9 @@ def halved(
 def loses_a_block(machine: QemuMachine) -> None:
     whole(machine, "system")
     held = partition("b", 2)
-    before = hashes(machine, held, SMALL)
+    before = hashes(machine, held, SYSTEM)
     machine.succeed(filling("/persist/kept", ROOM // 16), "sync")
-    after = hashes(machine, held, SMALL)
+    after = hashes(machine, held, SYSTEM)
     corrupt(machine, held, written_at(before, after, FULL))
     machine.shutdown()
 
@@ -1527,6 +1527,98 @@ def reads_slowly(machine: QemuMachine) -> None:
     machine.succeed(f"systemctl stop {scrub}", f"echo 0 | tee {limits}")
 
 
+def loses_a_closed_block(machine: QemuMachine) -> int:
+    whole(machine, "fast")
+    held = partition("b", 3)
+    before = hashes(machine, held, SYSTEM)
+    machine.succeed(filling(f"{FAST}/kept", ROOM // 16), "sync")
+    at = written_at(before, hashes(machine, held, SYSTEM), FULL)
+    machine.succeed(
+        f"dd if={held} of=/persist/good bs=64K skip={at * 16 + 8} count=1"
+        f" iflag=direct conv=fsync {QUIET}"
+    )
+    corrupt(machine, held, at)
+    return at
+
+
+def stays_closed(machine: QemuMachine) -> str:
+    boot(machine, fast=False)
+    machine.wait_until_succeeds(f"systemctl is-failed {READ}", timeout=WAIT)
+    machine.succeed(
+        "dmesg | sed '1,/read-fast-copy/d' | grep 'start tree-log replay'",
+        f"journalctl --boot --unit={READ}"
+        " | grep 'md_fast holds blocks .*: integrity-fast-0 of .*virtio-a,'",
+    )
+    machine.fail(f"mountpoint -q {FAST}")
+    machine.fail(
+        "(dmsetup ls; losetup --list) | grep 'read-fast\\|monad-disks'"
+    )
+    expect(machine, "fast", {1: "in_sync"})
+    return machine.succeed(
+        "sha256sum /dev/mapper/integrity-fast-0",
+        "dd if=/dev/md_fast bs=64K iflag=direct conv=noerror,sync | sha256sum",
+    )
+
+
+def reads_the_fast_data(machine: QemuMachine) -> None:
+    limit(machine, bps_rd=SLOWLY)
+    machine.succeed(f"systemctl start --no-block {READ}")
+    machine.wait_until_succeeds("dmsetup info read-fast-copy")
+
+
+def reads_the_closed_data(machine: QemuMachine) -> None:
+    at = loses_a_closed_block(machine)
+    pull_under_writes(machine, "a")
+    machine.crash()
+
+    left = stays_closed(machine)
+    whole(machine, "system")
+    reads_the_fast_data(machine)
+    machine.crash()
+    if stays_closed(machine) != left:
+        message = "a read of the closed data wrote on a disk"
+        raise AssertionError(message)
+
+    machine.succeed(
+        f"dd if=/persist/good of={partition('b', 3)} bs=64K"
+        f" seek={at * 16 + 8} oflag=direct conv=notrunc {QUIET}",
+        "echo 3 > /proc/sys/vm/drop_caches",
+        f"systemctl start {READ}",
+    )
+    machine.wait_for_unit("uses-the-fast-data.service")
+    written(machine)
+    copied_whole(machine, "integrity-fast-0")
+
+
+def replaces_during_a_read(machine: QemuMachine, recovery: str) -> None:
+    out = "/dev/mapper/integrity-fast-0"
+    machine.succeed(
+        "systemctl stop persist-fast.mount systemd-cryptsetup@fast",
+        f"mdadm /dev/md/fast --fail {out} --remove {out}",
+    )
+    reads_the_fast_data(machine)
+    pull(machine, "a")
+    machine.wait_until_succeeds(
+        "touch /persist/pulled && sync"
+        " && grep -qx 1 /sys/block/md_system/md/degraded"
+    )
+    declare(machine, "a", "c")
+    command = ends_whole(replacing("a", "c", recovery))
+    machine.succeed(
+        until(
+            f"({command}) && touch /run/replaced",
+            f"journalctl --boot --unit={READ}"
+            ' | grep -q "stopped before its end"',
+        )
+    )
+    limit(machine)
+    machine.wait_until_succeeds("test -e /run/replaced", timeout=WAIT)
+    machine.succeed(f"mountpoint -q {FAST}")
+    healthy(machine)
+    written(machine)
+    machine.shutdown()
+
+
 def read_first(
     installer: QemuMachine,
     machine: QemuMachine,
@@ -1555,6 +1647,19 @@ def read_first(
     boot(machine, fast=False)
     expect(machine, "system", {0: "in_sync"})
     machine.succeed("sha256sum --check --status /persist/sums")
+
+
+def read_closed(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    recovery = install(installer, machine, scripts, stick)
+
+    boot(machine)
+    reads_the_closed_data(machine)
+    replaces_during_a_read(machine, recovery)
 
 
 def leg(array: str, n: int) -> str:
@@ -1867,6 +1972,28 @@ def leaves_the_other_half(machine: QemuMachine) -> None:
     stop(machine, *CHECKS)
 
 
+def waits_for_a_place(machine: QemuMachine) -> None:
+    state = "/sys/block/md_fast/md"
+    make(machine, "fast", 3)
+    stop(machine, "fast")
+    assemble(machine, "fast", 0, 1)
+    data = fill(machine, "fast")
+    machine.succeed(
+        f"echo 1 | tee {state}/sync_speed_min {state}/sync_speed_max",
+        f"echo check > {state}/sync_action",
+        f"systemctl restart {RETURN}",
+        f"journalctl --unit={RETURN} | grep 'fast-2 .* with no place yet'",
+        f"systemctl show --property=ActiveState {READ} | grep activating",
+        f"echo 200000 | tee {state}/sync_speed_min {state}/sync_speed_max",
+    )
+    machine.wait_until_succeeds(
+        f"journalctl --unit={READ} | grep 'start --no-block default.target'",
+        timeout=WAIT,
+    )
+    holds(machine, "fast", data, dict.fromkeys(range(3), "in_sync"))
+    stop(machine, "fast")
+
+
 def says_that_the_return_hangs(machine: QemuMachine) -> None:
     make(machine, "system", 2, 2, 3)
     make(machine, "fast", 2, 2)
@@ -1907,6 +2034,7 @@ def returned(machine: QemuMachine) -> None:
     grows_from_one_disk(machine)
     keeps_a_cut_copy(machine)
     leaves_the_other_half(machine)
+    waits_for_a_place(machine)
     says_that_the_return_hangs(machine)
 
 

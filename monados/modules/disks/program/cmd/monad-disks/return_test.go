@@ -245,7 +245,8 @@ func TestReturnWaitsForThePlaceOfADisk(t *testing.T) {
 				test.change(returned)
 				code, text, seen := attempt(t, returned)
 				took := time.Since(began).Truncate(time.Second)
-				if code != 0 || text != "" || !slices.Contains(seen, enterOld) ||
+				if code != 0 || text != "" || slices.Contains(seen, enterOld) ==
+					slices.Contains(seen, strings.TrimSuffix(startRead, readUnit)) ||
 					took != test.want || slices.Contains(seen, noPlace) != (took == 5*time.Second) {
 					t.Errorf("run() = %d, %q, %q in %v, want %v", code, text, seen, took, test.want)
 				}
@@ -634,7 +635,7 @@ func TestReturnKeepsHowTheDisksPartedUntilTheyJoin(t *testing.T) {
 func apart(test *trial, ran string) {
 	wasIn(test)
 	test.changed[ranFile] = wroteA + "integrity-system-1 " + ran
-	test.prints[raw+"system-1"+block] = written(ourArray, 1, idle, 1, idle, idle)
+	test.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
 }
 
 func absent(parted string) func(test *trial) {

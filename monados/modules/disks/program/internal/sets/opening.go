@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path"
 	"slices"
@@ -18,18 +19,21 @@ import (
 
 const (
 	retry      = ". To try again: sudo systemctl start --no-block %s"
+	behind     = "--no-block"
 	closing    = 20
 	cryptsetup = "cryptsetup"
 	looping    = "losetup"
 	origin     = "read-fast"
 	ownerOnly  = 0o600
-	replayed   = "read-fast-copy"
-	room       = 1 << 30
-	showing    = "/run/monad-disks-read"
-	undo       = "remove"
-	unlock     = "open"
-	unnamed    = 0x400000
-	unopened   = "%s does not open, so it was not read: %w. Not added again, and left as on the " +
+	noPlace    = " gave no place to a disk in %v, so its data stay closed: cat /proc/mdstat says " +
+		"what it does"
+	replayed = "read-fast-copy"
+	room     = 1 << 30
+	showing  = "/run/monad-disks-read"
+	undo     = "remove"
+	unlock   = "open"
+	unnamed  = 0x400000
+	unopened = "%s does not open, so it was not read: %w. Not added again, and left as on the " +
 		"day it went out: %s, which may be the only one that still has what it held" + connected +
 		retry
 	skipped = "%s was not read, so nothing comes back to it: %w" + retry
@@ -70,6 +74,46 @@ func Hide(folder string, size int) (file string, letGo func() error, failure err
 	}
 
 	return fmt.Sprintf("/proc/%d/fd/%d", os.Getpid(), held.Fd()), held.Close, nil
+}
+
+// starts waits until each place of the closed data has a disk, as md gives one only after its
+// other work, and starts what waited for those data.
+func (host *Host) starts(ctx context.Context, layout *Layout, moves chan<- string) error {
+	machine := look(host.Files, host.Namer)
+	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
+		set := layout.Sets[name]
+		if set.Read.Key == "" || !machine.runs(set.Array) ||
+			machine.mounted(layout.Mounts[name]) != nil {
+			continue
+		}
+		places := machine.count(machine.value(path.Join(arrays, set.Array, "md"), raidDisks))
+		if machine.many(&set, machine.sound) < places {
+			continue
+		}
+		moves <- set.Array + noPlace
+		waitErr := machine.awaits(ctx, set.Array, func() bool {
+			return machine.many(&set, machine.placed) >= places
+		})
+		if waitErr != nil {
+			return waitErr
+		}
+		if wakeErr := host.wakes(ctx); wakeErr != nil {
+			return wakeErr
+		}
+	}
+
+	return machine.failure
+}
+
+// wakes starts what waited for the closed data, once nothing that a killed read left open holds
+// them.
+func (host *Host) wakes(ctx context.Context) error {
+	if clearErr := host.clears(ctx); clearErr != nil {
+		return clearErr
+	}
+	_, startErr := host.Run(ctx, "", systemctl, start, behind, "default.target")
+
+	return startErr
 }
 
 func (host *Host) clears(ctx context.Context) error {
@@ -185,4 +229,19 @@ func (machine *server) lasting() []string {
 	return slices.DeleteFunc([]string{replayed, origin, written}, func(name string) bool {
 		return machine.opened[name] == ""
 	})
+}
+
+func (machine *server) many(set *declared, judged func(entry string) bool) int {
+	found := 0
+	for _, each := range set.Members {
+		if judged(machine.entry(set.Array, each.Name)) {
+			found++
+		}
+	}
+
+	return found
+}
+
+func (machine *server) sound(entry string) bool {
+	return broken(machine.value(entry, role)) == ""
 }

@@ -1685,12 +1685,24 @@ in
         less = lib.subtractLists read added;
         alone = alone.config.systemd.services ? monad-disks-read;
         onBtrfs = (layoutOf (server { })).sets.system.read.unit;
+        opensOnBtrfs =
+          lib.filter (line: lib.hasInfix "loop" line || lib.hasInfix "mount" line)
+            (
+              lib.splitString "\n"
+                (server { }).config.systemd.units."monad-disks-read.service".text
+            );
       };
       expected = {
         more = [
-          "After=monad-disks-return.service"
+          "After=monad-disks-return.service modprobe@loop.service"
           "Description=Read what the disks in use hold before an old disk comes back"
+          "Wants=modprobe@loop.service"
+          "DeviceAllow=/dev/loop-control rw"
+          "DeviceAllow=/dev/mapper/control rw"
+          "DeviceAllow=block-loop rw"
           "ExecStart=monad-disks read-disks"
+          "RuntimeDirectory=monad-disks-read"
+          "SystemCallFilter=@mount"
         ];
         less = [
           "Before=systemd-user-sessions.service systemd-cryptsetup@fast.service"
@@ -1705,6 +1717,7 @@ in
         ];
         alone = false;
         onBtrfs = "monad-disks-read.service";
+        opensOnBtrfs = [ ];
       };
     };
 
@@ -2352,6 +2365,11 @@ in
           scrub = {
             unit = "btrfs-scrub@persist-fast.service";
             result = "/var/lib/monad-disks/fast.json";
+          };
+          read = {
+            unit = "monad-disks-read.service";
+            result = "/var/lib/monad-disks/md_fast-read.json";
+            key = "/persist/keys/fast.key";
           };
           array = "md_fast";
           members = [

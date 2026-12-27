@@ -487,6 +487,18 @@ let
     RestrictAddressFamilies = "AF_UNIX";
   };
 
+  reads =
+    adding
+    // lib.optionalAttrs md {
+      DeviceAllow = adding.DeviceAllow ++ [
+        "/dev/loop-control rw"
+        "/dev/mapper/control rw"
+        "block-loop rw"
+      ];
+      RuntimeDirectory = reading;
+      SystemCallFilter = adding.SystemCallFilter ++ [ "@mount" ];
+    };
+
   steps =
     disk:
     [
@@ -582,11 +594,12 @@ let
         result = "/var/lib/${results}/${array}.json";
       };
     }
-    // lib.optionalAttrs (lib.elem array mirrors && array == "md_system") {
+    // lib.optionalAttrs (lib.elem array mirrors) {
       read = {
         unit = "${reading}.service";
         result = "/var/lib/${results}/${array}-read.json";
-      };
+      }
+      // lib.optionalAttrs (array == "md_fast") { key = keys.fast; };
     };
 in
 {
@@ -797,9 +810,10 @@ in
               };
               ${reading} = {
                 description = "Read what the disks in use hold before an old disk comes back";
-                after = [ "${returning}.service" ];
+                wants = lib.optional md "modprobe@loop.service";
+                after = [ "${returning}.service" ] ++ lib.optional md "modprobe@loop.service";
                 restartIfChanged = false;
-                serviceConfig = adding // {
+                serviceConfig = reads // {
                   ExecStart = "${lib.getExe' program "monad-disks"} read-disks";
                 };
               };

@@ -6,7 +6,7 @@
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  sizes = lib.genAttrs [ "a" "b" ] (_: 5120);
+  sizes = lib.genAttrs [ "a" "b" ] (_: 6144);
 in
 {
   name = "disks-halves";
@@ -24,7 +24,7 @@ in
         type = "nvme";
         set = "fast";
       }) (lib.attrNames sizes);
-      systemSize = 512;
+      systemSize = 1536;
       partner = null;
       partnerSize = null;
       fastStack = "md";

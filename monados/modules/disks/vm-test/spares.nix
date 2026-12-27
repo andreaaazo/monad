@@ -68,9 +68,11 @@ in
           ];
         };
       }
-      // lib.genAttrs [ "monad-disks-md-check@" "monad-disks-return" ] (name: {
-        inherit (systemd.services.${name}) serviceConfig;
-      });
+      //
+        lib.genAttrs [ "monad-disks-md-check@" "monad-disks-read" "monad-disks-return" ]
+          (name: {
+            inherit (systemd.services.${name}) serviceConfig;
+          });
     };
 
   testScript = ''

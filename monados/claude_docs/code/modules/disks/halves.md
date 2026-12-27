@@ -39,8 +39,8 @@ increment: with two disks, nothing is written over.
 
 ## A disk that was out
 
-Merely old, it comes back alone, copied whole, and with two disks the fast data open in the same start. A
-half stays out and is not written: `return.md`.
+Merely old, it comes back alone, copied whole, once what the disk in use holds was read (`read.md`); then the fast data
+open by themselves (`opening.md`). A half stays out and is not written: `return.md`.
 
 To see the other half, choose its disk in the menu.
 

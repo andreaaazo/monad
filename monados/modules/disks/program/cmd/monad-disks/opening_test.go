@@ -28,7 +28,9 @@ const (
 	hideNew   = "hide /var/lib/monad-disks 1073741824"
 	leaveFast = "umount /run/monad-disks-read"
 	loopNew   = "losetup --find --show /proc/1/fd/3"
-	lostFast  = "md_fast does not open, so it was not read: a step failed. Not added again, and " +
+	noneYet   = "integrity-fast-1 is in md_fast, with no place yet: md gives it one, and copies " +
+		"it, when it ends its other work"
+	lostFast = "md_fast does not open, so it was not read: a step failed. Not added again, and " +
 		"left as on the day it went out: integrity-fast-1 of /disk/b, which may be the only one " +
 		"that still has what it held. What else that disk holds may be in use: leave it connected" +
 		tryAgain
@@ -38,6 +40,7 @@ const (
 		"/dev/urandom /dev/loop7 read-fast-new"
 	openOld = "cryptsetup open --readonly --disable-locks --key-file=/keys/fast /dev/md_fast " +
 		"read-fast"
+	opensAll = "systemctl start --no-block default.target"
 	partFast = "scrub /run/monad-disks-read 0 17179869184"
 	tryAgain = ". To try again: sudo systemctl start --no-block monad-disks-read.service"
 	unread1  = "md_fast was not read, so nothing comes back to it: "
@@ -48,7 +51,7 @@ func TestReadOpensTheClosedDataOnTheirOwn(t *testing.T) {
 	t.Parallel()
 
 	begins, reads, enters := openings()
-	joins(t, toOpen(), 0, "", slices.Concat(begins, reads, enters))
+	joins(t, toOpen(), 0, "", slices.Concat(begins, reads, enters, []string{opensAll}))
 
 	luks := toOpen()
 	luks.changed["sys/class/block/dm-29/dm/name"] = "fast"
@@ -66,7 +69,7 @@ func TestReadOpensTheClosedDataOnTheirOwn(t *testing.T) {
 	delete(inUse.changed, "proc/self/mountinfo")
 	inUse.changed[keptFast] = strings.ReplaceAll(firstRead, "system", "fast")
 	_, _, seen := attempt(t, inUse)
-	if slices.Contains(seen, hideNew) ||
+	if slices.Contains(seen, hideNew) || slices.Contains(seen, opensAll) ||
 		!slices.Contains(seen, "reading what md_fast holds on integrity-fast-0 before it adds "+
 			"integrity-fast-1 of /disk/b again: 1 of 2 parts of 16 GiB are left") {
 		t.Errorf("run() does %q, want the data in use read at their place", seen)
@@ -96,7 +99,8 @@ func TestReadGoesOnWithTheFastDataAfterTheSystem(t *testing.T) {
 			first := slices.Index(seen, "scrub / 0 17179869184")
 			if said != text || first < 0 || slices.Index(seen, hideNew) < first ||
 				slices.Contains(seen, enterOld) == damaged ||
-				slices.Contains(seen, lostBlocks) != damaged || !slices.Contains(seen, addOld) {
+				slices.Contains(seen, lostBlocks) != damaged || !slices.Contains(seen, addOld) ||
+				seen[len(seen)-1] != opensAll {
 				t.Errorf("run() = %q, %q, want the system first, then the fast data", said, seen)
 			}
 		})
@@ -295,6 +299,122 @@ func TestReadSaysThatItIsSlow(t *testing.T) {
 		_, _, seen := attempt(t, steady)
 		if slices.Contains(seen, strings.Replace(slow, "%", "system", 1)) {
 			t.Errorf("run() does %q, want no word on a read that goes on", seen)
+		}
+	})
+}
+
+func TestTheClosedDataOpenOnceEachDiskHasAPlace(t *testing.T) {
+	t.Parallel()
+
+	const stuck = "md_fast gave no place to a disk in 30m0s, so its data stay closed: cat " +
+		"/proc/mdstat says what it does"
+	place := fast + "dev-dm-5/slot"
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		want   []string
+		took   time.Duration
+	}{
+		"which md gives after its other work": {func(test *trial) {
+			test.later, test.late = map[string]string{place: "1"}, 110*time.Minute
+		}, []string{stuck, stuck, stuck, opensAll}, 110 * time.Minute},
+		"with what a killed read left closed before": {func(test *trial) {
+			test.changed[place] = "1"
+			test.changed["sys/class/block/dm-21/dm/name"] = "read-fast"
+		}, []string{"dmsetup remove --retry read-fast", opensAll}, 0},
+		"with a spare besides": {func(test *trial) {
+			test.changed[place], test.changed[fast+"dev-dm-7/slot"] = "1", "none"
+			test.changed["sys/class/block/dm-7/dm/name"] = "integrity-fast-7"
+			test.changed[fast+"dev-dm-7/state"] = "spare"
+			test.layout = strings.Replace(test.layout, `{"name": "integrity-fast-1"`,
+				`{"name": "integrity-fast-7", "disk": "/disk/z"}, {"name": "integrity-fast-1"`, 1)
+		}, []string{opensAll}, 0},
+		"not with one that is out": {func(test *trial) {
+			test.gone = []string{fast + "dev-dm-5/"}
+			test.layout = strings.Replace(test.layout, `"return"`, `"back"`, 1)
+			test.prints[backs+"5"] = superblock
+			test.prints[raw+"5"+block] = written("hers", 1, 0, 1)
+		}, []string{
+			backs + "5", backs + "1", raw + "5" + block, raw + "4" + block,
+			"integrity-fast-1 stays out of md_fast, as it is: no disk in use is a whole copy of " +
+				"its array",
+		}, 0},
+		"not with a broken one": {func(test *trial) {
+			test.changed[fast+"dev-dm-5/state"] = "faulty"
+		}, nil, 0},
+		"not of an array that does not run": {func(test *trial) {
+			test.gone = []string{fast + "degraded"}
+		}, nil, 0},
+		"not of data in use": {func(test *trial) {
+			delete(test.changed, "proc/self/mountinfo")
+		}, nil, 0},
+		"not of data with no key": {func(test *trial) {
+			test.layout = strings.Replace(test.layout, `"key"`, `"lock"`, 1)
+		}, nil, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			synctest.Test(t, func(t *testing.T) {
+				closed, began := toOpen(), time.Now()
+				closed.gone, closed.changed[place] = nil, "none"
+				closed.changed[fast+"sync_action"] = "resync"
+				test.change(closed)
+				code, text, seen := attempt(t, closed)
+				took := time.Since(began).Truncate(time.Minute)
+				if code != 0 || text != "" || !slices.Equal(seen, test.want) || took != test.took {
+					t.Errorf("run() = %d, %q, %q in %v, want %q in %v", code, text, seen, took,
+						test.want, test.took)
+				}
+			})
+		})
+	}
+}
+
+func TestTheClosedDataSayWhyTheyStayClosed(t *testing.T) {
+	t.Parallel()
+
+	place := fast + "dev-dm-5/slot"
+	synctest.Test(t, func(t *testing.T) {
+		never := toOpen()
+		never.gone, never.changed[place] = nil, "none"
+		code, text, seen := attempt(t, never)
+		if code != 70 || slices.Contains(seen, opensAll) {
+			t.Errorf("run() = %d, %q, %q, want a place that never comes named", code, text, seen)
+		}
+		held := toOpen()
+		held.gone, held.fails = nil, "dmsetup remove --retry read-fast"
+		held.changed["sys/class/block/dm-21/dm/name"] = "read-fast"
+		joins(t, held, 70, "monad-disks: a step failed\n", []string{held.fails})
+		whole := toOpen()
+		whole.gone, whole.fails = nil, opensAll
+		joins(t, whole, 70, "monad-disks: a step failed\n", []string{opensAll})
+		for _, file := range []string{place, fast + "degraded"} {
+			unread := toOpen()
+			unread.gone, unread.changed[file] = nil, folder
+			joins(
+				t,
+				unread,
+				70,
+				"monad-disks: read the kernel: read "+file+": is a directory\n",
+				nil,
+			)
+		}
+	})
+}
+
+func TestReturnLeavesToAReadTheWaitForAPlace(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		closed := toOpen()
+		closed.asked = returnName
+		closed.prints[raw+"5"+block] = written(ourArray, 2, 0, 1, idle)
+		closed.effects[addOld] = map[string]string{fast + "dev-dm-5/slot": "none"}
+		closed.changed[fast+"sync_action"] = "resync"
+		code, text, seen := attempt(t, closed)
+		if want := []string{noneYet, startRead}; code != 0 || text != "" ||
+			!slices.Equal(seen[len(seen)-2:], want) {
+			t.Errorf("run() = %d, %q, %q, want it to end with %q", code, text, seen, want)
 		}
 	})
 }

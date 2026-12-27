@@ -208,7 +208,7 @@ in
             };
             systemSize = lib.mkOption {
               type = types.ints.positive;
-              description = "Size of the member of the system on each disk, in MiB. The rest of the disk, after its ESP, holds its data.";
+              description = "Size of the member of the system on each disk, in MiB. The rest of the disk, after its ESP, holds its data. With `fastStack = \"md\"`, an old disk of the fast data comes back by itself only while 1 GiB of the system is free.";
             };
             partner = lib.mkOption {
               type = declared (types.nullOr wholeDisk);
