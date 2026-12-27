@@ -44,9 +44,9 @@ const (
 	missingName = "missing-from"
 	prefix      = "monad-disks: "
 	noSpace     = "No space left on device"
-	onTrial     = "the version that runs is on trial: the server may restart without it, in " +
-		"the middle of the copy. Type nh os switch over a new connection from another machine, " +
-		"then this command again"
+	onTrial     = "an update is not over: the server may start another version, in the middle " +
+		"of the copy or after it. Type the command that monad-boot names above, and this one " +
+		"again once nothing is left"
 	tooOld = "the version that started the server cannot say whether the one that runs stays. " +
 		"Restart the server, then type this command again"
 	readName     = "read-disks"
@@ -121,9 +121,9 @@ it holds keeps the new disk and gives the data back, but ends in error. Both say
 room.
 
 Both start from a deploy that fails, on the start partition of a disk still blank: type nh
-os test, then, over a new connection from another machine, nh os switch. Without the second,
-the version is on trial, and the server goes back alone to the one before: join and replace
-refuse until a disk takes it.
+os test, then, over a new connection from another machine, nh os switch, then restart, and
+confirm the version as it says. Until then the server goes back alone to the one before: join
+and replace refuse, and name the command that is missing.
 
 An update, a join and a replace run one at a time: the second stops at once, and names the first.
 One that ended, however it ended, holds back nothing. Only a monadOS from before this check starts

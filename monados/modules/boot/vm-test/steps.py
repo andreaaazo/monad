@@ -49,7 +49,7 @@ PERSISTED = (
     "ssh-keygen -qt ed25519 -N '' -C '' -f /persist/keys/ssh_host_ed25519_key",
 )
 SSH = (
-    "ssh -n -F none -o BatchMode=yes -o ConnectTimeout=3 -o IdentitiesOnly=yes"
+    "ssh -F none -o BatchMode=yes -o ConnectTimeout=3 -o IdentitiesOnly=yes"
     " -o StrictHostKeyChecking=no -i /etc/key"
 )
 
@@ -58,6 +58,7 @@ PROFILE = "/nix/var/nix/profiles/system"
 LOCK = "/run/nixos/switch-to-configuration.lock"
 HUNG = "a switch did not end"
 UNWRITTEN = "{} runs, and no switch wrote it on a disk"
+UNSTARTED = "a version on trial did not start"
 FAULTS = {
     "cable": "Connection timed out",
     "key": "Permission denied (publickey)",
@@ -830,14 +831,19 @@ def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
     machine.shutdown()
 
 
-def enter(machine: QemuMachine, client: QemuMachine) -> str:
+def account(machine: QemuMachine) -> str:
     address = machine.wait_until_succeeds(
         "ip -4 -brief address show scope global | grep --only-matching"
         " '192[^/]*'",
         timeout=60,
     ).strip()
+    return f"{PERSON}@{address}"
+
+
+def enter(machine: QemuMachine, client: QemuMachine) -> str:
     entry = (
-        f"{SSH} {PERSON}@{address} 'echo {TYPED} | sudo --stdin --prompt= {{}}'"
+        f"{SSH} -n {account(machine)}"
+        f" 'echo {TYPED} | sudo --stdin --prompt= {{}}'"
     )
     client.wait_until_succeeds(
         entry.format("id --user") + " | grep -qx 0", timeout=60
@@ -955,14 +961,24 @@ def warned(machine: QemuMachine, why: str) -> None:
     machine.connected = False
 
 
-def goes_back(machine: QemuMachine, server: Server, why: str) -> None:
-    warned(machine, why)
+def back(
+    machine: QemuMachine, server: Server, version: str, moment: str
+) -> None:
+    machine.connected = False
     machine.wait_for_unit("multi-user.target")
-    expect(machine, server, ("second", True), why)
+    expect(machine, server, (version, True), moment)
+
+
+def goes_back(
+    machine: QemuMachine, server: Server, why: str, version: str = "second"
+) -> None:
+    warned(machine, why)
+    back(machine, server, version, why)
     journal = "journalctl --quiet --identifier=monad-guard"
+    stays = getattr(server, version)
     machine.succeed(
         f"{journal} --boot=-1 --grep '{why} in 1m0s'",
-        f"{journal} --boot --grep 'started {server.second} and stays on it'",
+        f"{journal} --boot --grep 'started {stays} and stays on it'",
     )
 
 
@@ -1085,13 +1101,17 @@ def update_whole(
 
 
 def tried(machine: QemuMachine, client: QemuMachine, version: str) -> None:
-    machine.succeed("touch /run/earlier")
+    machine.succeed("touch /persist/earlier")
     machine.fail("systemctl start earlier")
     entry = update_whole(machine, client, version)
     code, said = client.execute(
         entry.format("monad-disks join /dev/disk/by-id/virtio-b") + " 2>&1"
     )
-    if code != REFUSED or "is on trial" not in said or "sgdisk" in said:
+    if (
+        code != REFUSED
+        or "an update is not over" not in said
+        or "sgdisk" in said
+    ):
         message = f"a disk joins during a trial: {code}, {said}"
         raise AssertionError(message)
     client.succeed(f"{entry.format('sleep 60')} >/dev/null 2>&1 &")
@@ -1114,8 +1134,114 @@ def tried(machine: QemuMachine, client: QemuMachine, version: str) -> None:
     ):
         message = f"what failed before a version is not named: {said}"
         raise AssertionError(message)
-    machine.succeed("rm /run/monad-boot/kept /run/earlier")
+    machine.succeed("rm /run/monad-boot/kept /persist/earlier")
     client.succeed(entry.format(f"systemd-run --wait {switch} switch"))
+
+
+def confirmed(machine: QemuMachine, client: QemuMachine, version: str) -> str:
+    machine.wait_until_succeeds(
+        f"tail -n 1 /run/monad-boot/guard | grep --quiet {version}", timeout=30
+    )
+    entry = enter(machine, client)
+    said = client.succeed(
+        entry.format(f"monad-boot confirm {version}") + " 2>&1"
+    )
+    machine.succeed("sync")
+    return said
+
+
+def greets(machine: QemuMachine, client: QemuMachine, *wanted: str) -> None:
+    said = client.wait_until_succeeds(
+        f"echo exit | {SSH} -tt {account(machine)} 2>&1", timeout=60
+    )
+    commands = re.findall(
+        r"^  (sudo .*|nh .*)$", said.replace("\r", ""), re.MULTILINE
+    )
+    if commands != list(wanted):
+        message = f"who enters does not read {wanted}: {said}"
+        raise AssertionError(message)
+
+
+def on_trial(machine: QemuMachine, client: QemuMachine, version: str) -> None:
+    said = machine.succeed(f"{version}/bin/switch-to-configuration test 2>&1")
+    greets(machine, client, "nh os switch")
+    if "\n  nh os switch\n" not in said:
+        message = f"a test does not say what comes next: {said}"
+        raise AssertionError(message)
+    said = confirmed(machine, client, version)
+    greets(machine, client, "sudo systemctl reboot")
+    if not said.endswith("type:\n  sudo systemctl reboot\n"):
+        message = f"a trial does not say what comes next: {said}"
+        raise AssertionError(message)
+
+
+def trial_with_disks(
+    machine: QemuMachine, client: QemuMachine, server: Server
+) -> None:
+    on_trial(machine, client, server.second)
+    machine.reboot()
+    back(machine, server, "second", "a trial, before its disk dies")
+    began = machine.succeed("cat /proc/cmdline")
+    machine.crash()
+    copies = [
+        machine.state_dir / disk
+        for disk, partition in zip(DISKS, ("hd0", "hd1"), strict=True)
+        if f"BOOT_IMAGE=({partition}," in began
+    ]
+    for disk in copies:
+        disk.rename(machine.state_dir / "aside")
+        starts(machine, server, "first", "a trial whose disk died")
+        machine.crash()
+        (machine.state_dir / "aside").replace(disk)
+        starts(machine, server, "first", "the disk of the trial, back")
+    if len(copies) != 1:
+        message = f"the trial started from no known disk: {began}"
+        raise AssertionError(message)
+
+
+def ends(machine: QemuMachine, client: QemuMachine, server: Server) -> None:
+    on_trial(machine, client, server.second)
+    machine.reboot()
+    back(machine, server, "second", "a trial, before it is confirmed")
+    greets(machine, client, f"sudo monad-boot confirm {server.second}")
+    confirmed(machine, client, server.second)
+    machine.crash()
+    starts(machine, server, "second", "a trial confirmed, then a power cut")
+    greets(machine, client)
+
+
+def restarted(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+) -> None:
+    keys, _ = install_server(installer, server, *PERSISTED)
+    keep(installer.state_dir, machine.state_dir)
+    shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
+    client.start()
+    starts(machine, server, "first", "a server just installed")
+    if errors := GRUB_ERROR.findall(machine.get_console_log()):
+        message = f"with no trial GRUB printed {errors}"
+        raise AssertionError(message)
+    on_trial(machine, client, server.second)
+    stays(machine, server.second)
+    machine.succeed("touch /persist/newer", "sync")
+    machine.crash()
+    starts(machine, server, "second", "a power cut before the restart")
+    goes_back(machine, server, UNWRITTEN.format(server.second), "first")
+    machine.succeed("test -e /persist/newer")
+    on_trial(machine, client, special(machine, server, "panics"))
+    machine.reboot()
+    machine.wait_for_console_text("Rebooting in [0-9]+ seconds", timeout=90)
+    back(machine, server, "first", "a panic in the initrd of a trial")
+    greets(machine, client, "sudo journalctl --identifier=monad-guard")
+    on_trial(machine, client, special(machine, server, "stuck"))
+    machine.reboot()
+    warned(machine, UNSTARTED)
+    back(machine, server, "first", UNSTARTED)
+    trial_with_disks(machine, client, server)
+    ends(machine, client, server)
 
 
 def shut_out(
@@ -1134,6 +1260,14 @@ def shut_out(
     )
     tried(machine, client, server.second)
     stays(machine, server.second)
+    machine.succeed("touch /persist/earlier", "sync")
+    machine.reboot()
+    back(machine, server, "second", "a trial")
+    said = confirmed(machine, client, server.second)
+    if "did before this version too" not in said:
+        message = f"what failed before the restart counts: {said}"
+        raise AssertionError(message)
+    machine.succeed("rm /persist/earlier")
     for fault, why in FAULTS.items():
         broken = special(machine, server, fault)
         entry = update_whole(machine, client, broken)

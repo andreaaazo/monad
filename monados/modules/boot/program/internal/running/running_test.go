@@ -150,7 +150,7 @@ func TestTheUnitsThatFailAreKept(t *testing.T) {
 		}
 	}
 
-	found, err := os.Stat(filepath.Join(root, place))
+	found, err := os.Stat(filepath.Join(root, "var", "lib", "monad-boot"))
 	if err != nil || found.Mode().Perm() != private {
 		t.Errorf("the folder is open: %v, %v", found, err)
 	}

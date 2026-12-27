@@ -19,6 +19,7 @@ import (
 const (
 	dead   = "old-disk.service"
 	fresh  = "new-fault.service"
+	lasts  = "../../var/lib/monad-boot/"
 	notes  = "before"
 	one    = "echo 1"
 	unseen = "find which units fail: no disk "
@@ -53,7 +54,7 @@ func TestOnlyWhatBreaksWithTheVersionCounts(t *testing.T) {
 	} {
 		host, since := serves(t, started, "", tried)
 		host.sessions = sees(session{client, since + 1})
-		host.write = func(string) error { return nil }
+		host.write = func(string, string) error { return nil }
 		host.faults = fail(test.before...)
 
 		said, code := run([]string{notes}, host)
@@ -128,7 +129,7 @@ func TestNoFaultStopsTheWayBack(t *testing.T) {
 		host, _ := serves(t, tried, other, tried)
 		host.faults = fail(fresh)
 		wrote := ""
-		host.write = func(version string) error {
+		host.write = func(version, _ string) error {
 			wrote = version
 
 			return nil
@@ -164,13 +165,15 @@ func TestWhatFailsCannotAlwaysBeRead(t *testing.T) {
 			loses(bootedPath), started, "read which version started: ", []string{notes},
 		},
 		"a record to forget": {
-			folds("failed/one"), started, "forget which units failed: remove ", []string{notes},
+			folds(lasts + "failed/one"), started, "forget which units failed: remove ",
+			[]string{notes},
 		},
 		"a record to write": {
-			folds("failed.new"), started, "keep which units fail: ", []string{notes},
+			folds(lasts + "failed.new"), started, "keep which units fail: ", []string{notes},
 		},
 		"a record to read": {
-			folds("failed"), tried, "read which units failed before: read ", []string{word, tried},
+			folds(lasts + "failed"), tried, "read which units failed before: read ",
+			[]string{word, tried},
 		},
 	} {
 		host, since := serves(t, test.runs, "", tried)

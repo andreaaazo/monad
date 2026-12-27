@@ -96,6 +96,7 @@
           secrets = slice ../modules/secrets/vm-test/machines.nix;
           ssh = slice ../modules/ssh/vm-test/machines.nix;
           inherit (pieces tests.update-running) update-hung;
+          inherit (pieces tests.update-shut-out) update-restarted;
           update-running = slice ../modules/boot/vm-test/running.nix;
           update-shut-out = slice ../modules/boot/vm-test/shut-out.nix;
         };

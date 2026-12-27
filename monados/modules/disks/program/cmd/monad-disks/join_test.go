@@ -229,9 +229,9 @@ func TestNoDiskEntersDuringATrial(t *testing.T) {
 	t.Parallel()
 
 	for exit, want := range map[int]string{
-		65: "no disk can enter now: the version that runs is on trial: the server may restart " +
-			"without it, in the middle of the copy. Type nh os switch over a new connection " +
-			"from another machine, then this command again\n",
+		65: "no disk can enter now: an update is not over: the server may start another version, " +
+			"in the middle of the copy or after it. Type the command that monad-boot names " +
+			"above, and this one again once nothing is left\n",
 		64: "no disk can enter now: the version that started the server cannot say whether the " +
 			"one that runs stays. Restart the server, then type this command again\n",
 		70: "find whether the version that runs stays: exit status 70\n",

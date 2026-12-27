@@ -169,7 +169,7 @@ func TestTheWordIsReadAndForgotten(t *testing.T) {
 
 func writing(host *server) *string {
 	wrote := ""
-	host.write = func(version string) error {
+	host.write = func(version, _ string) error {
 		wrote = version
 
 		return nil

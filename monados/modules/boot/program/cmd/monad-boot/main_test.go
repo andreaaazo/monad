@@ -6,6 +6,7 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -53,22 +54,30 @@ const (
 	client = "192.0.2.1"
 	own    = "192.0.2.77"
 	disks  = "kept"
-	guards = "guard"
-	path   = "PATH"
-	asks   = "loginctl"
+	paused = "waits"
+	blind  = "read what the guard saw: read "
 
-	differs = "%s: %v, %v"
-	help    = "--help"
-	noJSON  = "echo no"
-	stay    = "stays"
-	unlike  = "%s: %v, %d: %s"
-	fails   = "exit 1"
-	person  = `{"data":[{"ProcessID":{"data":71},"UnixUserID":{"data":1000}}]}`
-	proc    = "proc"
-	refs    = `echo ":1.42"`
-	unset   = "4294967295"
-	unit    = "0::/system.slice/nixos-rebuild-switch-to-configuration.service\n"
-	who     = `{"type":"a{sv}","data":[{"ProcessID":{"type":"u","data":71},` +
+	forGood = " for good"
+	over    = " on trial over "
+	line    = "proc/cmdline"
+	guards  = "guard"
+	path    = "PATH"
+	asks    = "loginctl"
+
+	differs   = "%s: %v, %v"
+	help      = "--help"
+	noJSON    = "echo no"
+	stay      = "stays"
+	shows     = "status"
+	triedLink = "nix/var/nix/gcroots/monad-boot/1-trial"
+	unlike    = "%s: %v, %d: %s"
+	fails     = "exit 1"
+	person    = `{"data":[{"ProcessID":{"data":71},"UnixUserID":{"data":1000}}]}`
+	proc      = "proc"
+	refs      = `echo ":1.42"`
+	unset     = "4294967295"
+	unit      = "0::/system.slice/nixos-rebuild-switch-to-configuration.service\n"
+	who       = `{"type":"a{sv}","data":[{"ProcessID":{"type":"u","data":71},` +
 		`"UnixUserID":{"type":"u","data":0},"UnixGroupIDs":{"type":"au","data":[0,1]}}]}`
 )
 
@@ -77,18 +86,24 @@ var errFull = errors.New("no disk took it")
 func TestTheDisksTakeOnlyAVersionThatTheServerMayKeep(t *testing.T) {
 	t.Parallel()
 
+	const trial = over + started
+
 	for name, test := range map[string]struct {
 		runs, kept, asked, seen, wrote, said string
 		opened                               time.Duration
 		code                                 int
 	}{
-		"the one that started, over another":   {tried, "", started, "", started, "", -1, 0},
-		"one a disk took before, over another": {other, tried, tried, "", tried, "", -1, 0},
-		"one entered since it runs":            {tried, "", tried, tried, tried, "", 1, 0},
-		"one entered before it ran":            {tried, "", tried, tried, "", nobody, -1, 65},
-		"one whose switch goes on":             {tried, "", tried, started, "", nobody, 1, 65},
-		"one entered, once the guard died":     {tried, other, tried, "", "", unguarded, 1, 65},
-		"one that nobody tried":                {other, "", tried, tried, "", untested, 1, 65},
+		"the one that started, over another": {
+			tried, "", started, "", started + forGood, "", -1, 0,
+		},
+		"one a disk took before, over another": {
+			other, tried, tried, "", tried + forGood, "", -1, 0,
+		},
+		"one entered since it runs":        {tried, "", tried, tried, tried + trial, "", 1, 0},
+		"one entered before it ran":        {tried, "", tried, tried, "", nobody, -1, 65},
+		"one whose switch goes on":         {tried, "", tried, started, "", nobody, 1, 65},
+		"one entered, once the guard died": {tried, other, tried, "", "", unguarded, 1, 65},
+		"one that nobody tried":            {other, "", tried, tried, "", untested, 1, 65},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -96,18 +111,39 @@ func TestTheDisksTakeOnlyAVersionThatTheServerMayKeep(t *testing.T) {
 			host, since := serves(t, test.runs, test.kept, test.seen)
 			host.sessions = sees(session{}, session{client, since + test.opened})
 
-			wrote := ""
-			host.write = func(version string) error {
-				wrote = version
-
-				return nil
-			}
+			wrote := recording(&host)
 
 			said, code := run([]string{word, test.asked}, host)
-			if wrote != test.wrote || said != test.said || code != test.code {
-				t.Errorf("it wrote %q, and said %d: %q", wrote, code, said)
+			if *wrote != test.wrote || said != test.said || code != test.code {
+				t.Errorf("it wrote %q, and said %d: %q", *wrote, code, said)
 			}
 		})
+	}
+}
+
+func TestATrialIsWrittenForGoodOnceSomeoneEntersIt(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		runs, kept, asked, wrote, said string
+		opened                         time.Duration
+	}{
+		"it":                         {tried, "", tried, tried + forGood, "", 1},
+		"it, with nobody entered":    {tried, "", tried, "", nobody, -1},
+		"the one before it":          {tried, "", started, started + forGood, "", -1},
+		"a third one tested":         {other, "", other, other + over + started, "", 1},
+		"a third one, once it stays": {other, tried, other, other + over + tried, "", 1},
+	} {
+		host, since := serves(t, test.runs, test.kept, test.runs)
+		host.sessions = sees(session{client, since + test.opened})
+		wrote := recording(&host)
+
+		restarted(t, host)
+
+		said, code := run([]string{word, test.asked}, host)
+		if *wrote != test.wrote || said != test.said || (code == 0) != (said == "") {
+			t.Errorf("%s: it wrote %q, and said %d: %q", name, *wrote, code, said)
+		}
 	}
 }
 
@@ -155,10 +191,11 @@ func TestAVersionStaysOnceADiskTookIt(t *testing.T) {
 
 	for runs, want := range map[string]string{
 		started: "", tried: "", other: "",
-		unwritten: "monad-boot: on trial: no disk took " + unwritten + ", which runs, so the " +
-			"server may restart without it at any time.\n",
+		unwritten: prefix + unwritten + " runs, but the next restart, which comes by itself in " +
+			"minutes, starts another version. For it to stay, type, over a new connection from " +
+			"another machine:\n  nh os switch\n",
 	} {
-		host, _ := serves(t, runs, tried+"\n"+other, "")
+		host, _ := serves(t, runs, tried+"\n"+other, runs)
 
 		said, code := run([]string{stay}, host)
 		if said != want || (code == 65) != (want != "") {
@@ -177,12 +214,114 @@ func TestAVersionStaysOnceADiskTookIt(t *testing.T) {
 	}
 }
 
+func TestATrialSaysWhatToTypeNext(t *testing.T) {
+	t.Parallel()
+
+	const lone = tried + " runs, but the next restart starts another version, and until then " +
+		"nothing writes this one: its guard died. Update again after it. When the server can " +
+		"restart, type:\n  sudo systemctl reboot\n"
+
+	for _, test := range map[string]struct {
+		runs, kept, waits, next, seen string
+		trial                         bool
+		code                          int
+	}{
+		"before its restart": {
+			tried, started, tried, tried + " runs, and starts once at the next restart, on " +
+				"trial: after that the version before it starts. When the server can restart, " +
+				"type:\n  sudo systemctl reboot\n", "", false, 65,
+		},
+		"after its restart": {
+			tried, "", "", tried + " runs on trial, but the next restart, which comes by " +
+				"itself in minutes, starts the version before it. For it to stay, type, over a " +
+				"new connection from another machine:\n  sudo monad-boot confirm " + tried +
+				"\n", tried, true, 65,
+		},
+		"after its restart, with no guard": {tried, "", "", lone, "", true, 65},
+		"before its switch, with no guard": {tried, "", "", lone, "", false, 65},
+		"once it is confirmed":             {tried, tried, "", "", "", true, 0},
+		"back from it": {
+			started, "", "", tried + " did not stay after its restart, and " + started + " runs " +
+				"again. For what the guard saw, type:\n  sudo journalctl " +
+				"--identifier=monad-guard\n", "", false, 0,
+		},
+		"the version before it, before the restart": {
+			started, "", tried, started + " runs, but the next restart starts " + tried +
+				", once, on trial. For " + started + " to stay instead, type:\n  sudo " +
+				"monad-boot confirm " + started + "\n", "", false, 65,
+		},
+	} {
+		host, _ := serves(t, test.runs, test.kept, test.seen)
+		if test.trial {
+			restarted(t, host)
+		}
+
+		err := errors.Join(keeps(host, tried),
+			os.WriteFile(filepath.Join(host.root, state, paused), []byte(test.waits), 0o600))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if test.next != "" {
+			test.next = prefix + test.next
+		}
+
+		settles := cmp.Or(test.next, prefix+test.runs+" stays: nothing is left to type.\n")
+		replies(t, host, test.code, test.next, stay)
+		replies(t, host, 0, settles, shows)
+		replies(t, host, 0, settles, shows, test.runs)
+	}
+}
+
+func TestTheStatusIsThatOfTheVersionNamed(t *testing.T) {
+	t.Parallel()
+
+	host, _ := serves(t, started, "", started)
+	replies(t, host, 0, prefix+tried+" runs, but the next restart, which comes by itself in "+
+		"minutes, starts another version. For it to stay, type, over a new connection from "+
+		"another machine:\n  nh os switch\n", shows, tried)
+	replies(t, host, 0, prefix+started+" stays: nothing is left to type.\n", shows, started)
+}
+
+func TestATrialThatDoesNotReadSaysSo(t *testing.T) {
+	t.Parallel()
+
+	for file, want := range map[string]string{
+		paused: "read which version waits for a restart: read ",
+		guards: blind,
+	} {
+		host, _ := serves(t, tried, "", "")
+		err := folds(file)(&host)
+
+		for _, words := range [][]string{{stay}, {shows}} {
+			said, code := run(words, host)
+			if err != nil || code != exitSoftware || !strings.HasPrefix(said, prefix+want) {
+				t.Errorf(unlike, file, err, code, said)
+			}
+		}
+	}
+}
+
+func TestAVersionTriedThatDoesNotReadSaysSo(t *testing.T) {
+	t.Parallel()
+
+	host, _ := serves(t, started, "", "")
+	link := filepath.Join(host.root, triedLink)
+	err := os.MkdirAll(link, 0o700)
+
+	said, code := run([]string{stay}, host)
+	if err != nil || code != exitSoftware ||
+		!strings.HasPrefix(said, prefix+"read which version was tried: readlink ") {
+		t.Errorf(unlike, link, err, code, said)
+	}
+}
+
 func TestTheVersionThatStartedNeedsNoRecord(t *testing.T) {
 	t.Parallel()
 
 	for runs, want := range map[string]int{started: 0, tried: exitSoftware} {
 		host, _ := serves(t, runs, "", "")
-		host.write = func(string) error { return nil }
+		host.write = func(string, string) error { return nil }
 		err := folds(disks)(&host)
 
 		for _, words := range [][]string{{stay}, {word, runs}} {
@@ -199,7 +338,7 @@ func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 
 	facts := unread()
 	maps.Copy(facts, map[string]func(host *server) error{
-		"read what the guard saw: read ": folds(guards),
+		blind: folds(guards),
 		"read what the guard saw: EOF": func(host *server) error {
 			return os.Truncate(filepath.Join(host.root, state, guards), 0)
 		},
@@ -218,7 +357,7 @@ func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 	for said, breaks := range facts {
 		host, since := serves(t, tried, "", tried)
 		host.sessions = sees(session{client, since + 1})
-		host.write = func(version string) error {
+		host.write = func(version, _ string) error {
 			t.Errorf("%s: it wrote %s", said, version)
 
 			return nil
@@ -242,7 +381,7 @@ func TestTheWordsAnotherVersionTypes(t *testing.T) {
 	}
 
 	host, _ := serves(t, started, "", "")
-	host.write = func(string) error { return errFull }
+	host.write = func(string, string) error { return errFull }
 
 	for words, want := range map[string]struct {
 		text string
@@ -255,6 +394,7 @@ func TestTheWordsAnotherVersionTypes(t *testing.T) {
 		"confirm /nix/store/a-started more": {usage, 64},
 		"write /nix/store/a-started":        {usage, 64},
 		"stays /nix/store/a-started":        {usage, 64},
+		"status /nix/store/a-started more":  {usage, 64},
 		"before /nix/store/a-started":       {usage, 64},
 		"without":                           {usage, 64},
 	} {
@@ -379,13 +519,12 @@ func TestTheProgramExitsAsItSays(t *testing.T) {
 }
 
 func TestTheMirrorTakesTheVersion(t *testing.T) {
-	if os.Getenv(writes) != "" {
-		t.Fatal(write(tried))
+	if base := os.Getenv(writes); base != "" {
+		t.Fatal(write(tried, strings.TrimPrefix(base, over)))
 	}
 
 	folder := t.TempDir()
 	t.Setenv(path, folder)
-	t.Setenv(writes, "1")
 
 	err := os.WriteFile(filepath.Join(folder, "monad-boot-mirror"),
 		[]byte("#!/bin/sh\necho \"$# $*\"\nexit 7\n"), 0o700)
@@ -393,11 +532,44 @@ func TestTheMirrorTakesTheVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	program := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
+	for base, want := range map[string]string{
+		"": "1 " + tried + "\n", started: "3 --trial " + tried + " " + started + "\n",
+	} {
+		t.Setenv(writes, over+base)
 
-	said, err := program.Output()
-	if string(said) != "1 "+tried+"\n" || program.ProcessState.ExitCode() != 7 {
-		t.Errorf("the mirror said %q, %v", said, err)
+		program := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
+
+		said, runErr := program.Output()
+		if string(said) != want || program.ProcessState.ExitCode() != 7 {
+			t.Errorf("the mirror said %q, %v", said, runErr)
+		}
+	}
+}
+
+func recording(host *server) *string {
+	wrote := ""
+	host.write = func(version, base string) error {
+		wrote = version + forGood
+		if base != "" {
+			wrote = version + over + base
+		}
+
+		return nil
+	}
+
+	return &wrote
+}
+
+func restarted(t *testing.T, host server) {
+	t.Helper()
+
+	booted := filepath.Join(host.root, bootedPath)
+
+	err := errors.Join(os.Remove(booted), os.Symlink(tried, booted), os.WriteFile(
+		filepath.Join(host.root, line), []byte("quiet monad.base="+started+"\n"), 0o600,
+	))
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -422,6 +594,7 @@ func unread() map[string]func(host *server) error {
 		"read which version started: readlink ": loses(bootedPath),
 		"read which version runs: readlink ":    loses(currentPath),
 		"read which versions the disks took: ":  folds(disks),
+		"read whether this start is a trial: ":  loses(line),
 	}
 }
 
@@ -485,6 +658,8 @@ func serves(t *testing.T, runs, kept, seen string) (server, time.Duration) {
 	}
 
 	err := errors.Join(os.MkdirAll(filepath.Join(host.root, state), 0o700),
+		os.MkdirAll(filepath.Join(host.root, proc), 0o700),
+		os.WriteFile(filepath.Join(host.root, line), []byte("quiet monad.minutes=10\n"), 0o600),
 		os.Symlink(started, filepath.Join(host.root, bootedPath)),
 		os.Symlink(runs, filepath.Join(host.root, currentPath)),
 		os.WriteFile(filepath.Join(host.root, state, disks), []byte(kept+"\n"), 0o600))
@@ -511,4 +686,19 @@ func serves(t *testing.T, runs, kept, seen string) (server, time.Duration) {
 	}
 
 	return host, since
+}
+
+func keeps(host server, version string) error {
+	link := filepath.Join(host.root, triedLink)
+
+	return errors.Join(os.MkdirAll(filepath.Dir(link), 0o700), os.Symlink(version, link))
+}
+
+func replies(t *testing.T, host server, exits int, want string, words ...string) {
+	t.Helper()
+
+	said, code := run(words, host)
+	if said != want || code != exits {
+		t.Errorf(unlike, words, nil, code, said)
+	}
 }

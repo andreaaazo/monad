@@ -26,7 +26,7 @@ const (
 	held    = folder + "/guard"
 	kept    = folder + "/kept"
 	waits   = folder + "/waits"
-	failed  = folder + "/failed"
+	failed  = "var/lib/monad-boot/failed"
 	given   = folder + "/without"
 	private = 0o700
 	secret  = 0o600
@@ -86,7 +86,7 @@ func Base(line string) string {
 	return base
 }
 
-// Fail keeps the units of root that fail before another version runs.
+// Fail keeps the units of root that fail before another version runs, through a restart too.
 func Fail(root string, units []string) error {
 	return keep(root, failed, units)
 }

@@ -113,6 +113,28 @@ in
       systemPackages = [ confirm ];
     };
 
+    security.pam.services = lib.genAttrs [ "login" "sshd" ] (service: {
+      rules.session.monad-boot = {
+        order = config.security.pam.services.${service}.rules.session.motd.order + 10;
+        control = "optional";
+        modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
+        args = [
+          "quiet"
+          "quiet_log"
+          "stdout"
+          "type=open_session"
+          "/run/current-system/sw/bin/monad-boot"
+          "stays"
+        ];
+      };
+    });
+
+    system.activationScripts.monad-boot = ''
+      if [[ ''${NIXOS_ACTION-} == test && ! /run/current-system -ef $systemConfig ]]; then
+        "$systemConfig/sw/bin/monad-boot" status "$systemConfig" || true
+      fi
+    '';
+
     system.preSwitchChecks.monad-boot = ''
       if [[ -x /run/booted-system/sw/bin/monad-boot ]]; then
         /run/booted-system/sw/bin/monad-boot before ||

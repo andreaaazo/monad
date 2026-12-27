@@ -47,6 +47,50 @@ in
     };
   };
 
+  testTellsWhoEntersWhatIsLeftToType = {
+    expr =
+      let
+        inherit ((machine (server { })).config) security system;
+        rule =
+          service:
+          let
+            inherit (security.pam.services.${service}.rules.session) monad-boot motd;
+          in
+          {
+            inherit (monad-boot) args control enable;
+            last = monad-boot.order > motd.order;
+            module = baseNameOf monad-boot.modulePath;
+          };
+        told = {
+          args = [
+            "quiet"
+            "quiet_log"
+            "stdout"
+            "type=open_session"
+            "/run/current-system/sw/bin/monad-boot"
+            "stays"
+          ];
+          control = "optional";
+          enable = true;
+          last = true;
+          module = "pam_exec.so";
+        };
+      in
+      {
+        login = rule "login" == told;
+        sshd = rule "sshd" == told;
+        test = lib.trim system.activationScripts.monad-boot;
+      };
+    expected = {
+      login = true;
+      sshd = true;
+      test = ''
+        if [[ ''${NIXOS_ACTION-} == test && ! /run/current-system -ef $systemConfig ]]; then
+          "$systemConfig/sw/bin/monad-boot" status "$systemConfig" || true
+        fi'';
+    };
+  };
+
   testAsksTheVersionThatStartedWhichOneTheDisksTake = {
     expr =
       let
