@@ -23,7 +23,7 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
   `GC_INITIAL_HEAP_SIZE` frees no memory before 4 GB.
 - A time of the PC, even on 4 processors, does not hold for a runner. This list takes 62 s there,
   and 70 on runners, the median of 13 runs, from 125.
-- `task check` in Checks took 235 s at the median of 6 runs, before ADR 0158.
+- ADR 0158 costs a runner 23 to 27 s at equal speed, the median of 11 runs.
 - The quick keys (ADR 0143) took 19 s off the last job in one run: simulated, 92.
 - Rejected: keeping the evaluation of `main` for the next pull requests, late for 7 of the
   last 10 that tested something.
