@@ -71,7 +71,7 @@ ADR 0147.
 - `update-restarted`: a power cut before the restart, then nobody confirms; a panic after the
   unlock; a start that fails; the disk of the trial dead, then back; confirmed, then a power cut;
   the command read each time. `update-shut-out`: an old fault, and the second confirmation.
-- By hand, in GRUB with Secure Boot: a disk out, back, alone, read only; an older trial; two halves;
+- By hand, in GRUB with Secure Boot: a trial out of turn; a disk out, back, alone, read only; an older trial; two halves;
   no `tried`.
 
 ## Open points

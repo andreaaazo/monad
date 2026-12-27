@@ -13,7 +13,8 @@ Personal NixOS infrastructure by Andrea Zorzi.
 </h1>
 
 <p align="center">
-  <a href="#introduction">Introduction</a>
+  <a href="#introduction">Introduction</a> •
+  <a href="#update-a-server">Update a Server</a>
 </p>
 
 ---
@@ -239,3 +240,99 @@ Then in Linux we use `easyeffects` with the convolver (to do the operation
 x(t) * h(t)) with our recorded impulse reponse `H(s)` to mimic byte-per-byte
 Dolby Audio algorithm. Then we add the dynamic modules in `easyeffects` that we
 disabled in Dolby Audio.
+
+## Update a Server
+
+A new version runs at once, but the server keeps it only after two yes from you: one while it
+runs, one after a restart. Without them the server goes back alone to the version before. Only
+the programs go back: your data stay as the new version left them.
+
+You need a server that is on, a PC with an Intel or AMD processor, Linux and
+[Nix](https://nixos.org/download), and on the PC a key that enters the server. In each command,
+put your own words in place of these:
+
+| Word | What it is |
+| --- | --- |
+| `<owner/name>` | the repository on GitHub that holds your hosts |
+| `<host>` | the name of the server: its folder in `hosts/`, on the branch `stable` |
+| `<person>` | your name on the server |
+| `<address>` | the address of the server in your network, as your router lists it |
+
+Open a terminal on the PC, and type one command at a time.
+
+1. On a PC without monadOS, get `nh`, the program that updates. This holds until you close the
+   terminal:
+
+   ```bash
+   export NIX_CONFIG='extra-experimental-features = nix-command flakes'
+   ```
+
+   ```bash
+   nix shell 'github:<owner/name>/stable?dir=monados#nixosConfigurations.<host>.pkgs.nh'
+   ```
+
+2. Find the newest version. It is the line `Revision`, 40 letters and digits: write it down, the
+   next commands call it `<commit>`:
+
+   ```bash
+   nix flake metadata --refresh 'github:<owner/name>/stable?dir=monados'
+   ```
+
+3. Only for a PC that never entered this server: the next command shows an identity, `SHA256:` and
+   43 characters, and asks whether to go on. Answer `yes` only if the screen of the server shows
+   the same one.
+
+4. Try the version. You see what changes, then you type your password of the server. Near the
+   end the server says that the version runs, and that `nh os switch` comes next:
+
+   ```bash
+   nh os test 'github:<owner/name>/<commit>?dir=monados' --hostname <host> --build-host <person>@<address> --target-host <person>@<address>
+   ```
+
+5. Say yes, within ten minutes: the same command, with `switch` in place of `test`. It ends with
+   the command that restarts the server, which is not for the PC:
+
+   ```bash
+   nh os switch 'github:<owner/name>/<commit>?dir=monados' --hostname <host> --build-host <person>@<address> --target-host <person>@<address>
+   ```
+
+6. Enter the server. It greets you with the next command, now and each time that one is left:
+
+   ```bash
+   ssh <person>@<address>
+   ```
+
+7. Restart it, when it can stop for some minutes. First look at the start of the line: it names
+   the server, or the command restarts your PC:
+
+   ```bash
+   sudo systemctl reboot
+   ```
+
+8. Within ten minutes of its return, enter again, and type the command of the greeting, which
+   holds the `<version>`:
+
+   ```bash
+   ssh <person>@<address>
+   ```
+
+   ```bash
+   sudo monad-boot confirm <version>
+   ```
+
+   It answers that the version is written for good. The update is over.
+
+### When Something Goes Wrong
+
+| What you see | What it means, and what to do |
+| --- | --- |
+| The PC goes off, or the network falls | The server needs no PC to go back. Enter it, and read the greeting, as below. |
+| After a power cut the PC says `file is not a database` or `file is empty` | Nix lost what it had just written. On the PC type `rm -rf ~/.cache/nix`, then `sudo -i nix-collect-garbage --option keep-derivations false`, and start again from the first step. |
+| The greeting names `nh os switch` | The new version runs, and waits for your first yes: leave the server, and type step 5 on the PC, whole, with the same `<commit>`; in a new terminal, step 1 first. Never those three words alone: they take another version, or update the PC. |
+| The greeting says that a version did not stay | A part of it failed, or your yes came late: the server runs the one before. The command of the greeting shows why. To try again, start from the first step. |
+| The greeting names another command with `sudo` | It is the next step: type it on the server. |
+| There is no greeting | Nothing is left to do. If the update was not over, start again from the first step. |
+| A command ends with an error | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone. |
+| The server restarts by itself | Ten minutes passed without your yes, and it goes back. Start again from the first step. |
+| The server does not answer after step 4 | The new version shuts you out. Wait: after ten minutes the server restarts by itself into the one before. |
+| The server does not answer after the restart | Wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before. |

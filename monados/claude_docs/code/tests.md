@@ -63,15 +63,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `flake-modules/vm-tests.nix`, naming its `pieces` if cut (ADR 0140).
 - They run outside the Nix build, which may lack `/dev/kvm`; a `globalTimeout` under the job's
   keeps the log.
-- The driver reads the console by line: a prompt without newline shows late. Wait, with a
-  timeout, for the line before it, for systemd `Starting password query on /dev/ttyS0`:
-  later input stays.
+- The driver reads the console by line, so a prompt shows late: wait for the line before
+  it, as `Starting password query on /dev/ttyS0`.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
-  `! a | grep b` passes when `a` fails. A program left behind prints to `>&2`, or the
-  step hangs. systemd refuses a sixth start in 10 seconds.
+  `! a | grep b` passes when `a` fails; `a | grep -q b` can fail on a match. A program
+  left behind prints to `>&2`, or the step hangs. systemd refuses a sixth start in 10
+  seconds.
 - A shutdown soon after a first boot loses the `machine-id`: wait for
   `systemd-machine-id-commit.service`. A switch soon after a person's last session
-  fails: `linger` keeps theirs.
+  fails: `linger`.
 - After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
 - `test:host` starts the machine of `task run`, gets in, checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall, no port but

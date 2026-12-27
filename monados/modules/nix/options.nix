@@ -23,7 +23,7 @@
     tools = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Whether `nixos-rebuild`, `nixos-option` and `nixos-build-vms` stay beside nh, which updates the machine without them. They add Python and `man`, 150 MiB on a server.";
+      description = "Whether `nixos-rebuild`, `nixos-option` and `nixos-build-vms` stay beside nh, which updates the machine without them. They add Python and `man`, 150 MiB on a server. Without them the machine gets `dix`: nh on another machine runs it here to show what an update changes.";
     };
   };
 }

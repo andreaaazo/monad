@@ -43,6 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   then, which leaves the repo in its store.
 - Why it wins: on driver 1 over the first idea, which fell on the signing key; on driver 2
   over the status quo.
+- Details: `claude_docs/code/modules/boot/remote.md`.
 
 ## Rejected
 

@@ -47,7 +47,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the Nix
   daemon. Nobody is in `trusted-users`, which is the same as root.
 - `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
-  Python, `man`. nh calls none (its source).
+  Python, `man`. nh calls none (its source). `dix` instead, by `boot/remote.md`.
 - `nh os switch` shows what changes between two versions, and with
   `--ask` waits for a yes; it works as a user in `wheel`, through sudo-rs (trial).
 - Nix calls Git to write a `flake.lock` in a repo: Git is in the home slice
@@ -72,8 +72,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `system.configurationRevision` in `flake-modules/hosts.nix`.
 - Nix remembers for an hour where the branch was (`tarball-ttl`): `--refresh` asks
   again.
-- In a VM nh took the folder; from GitHub it was only seen to evaluate vader, from
-  `main` (trial).
+- In a VM nh took the folder; from the address of GitHub, `boot/remote.md` (trial).
 
 ## Rejected
 

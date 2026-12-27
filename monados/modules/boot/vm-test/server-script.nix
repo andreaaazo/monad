@@ -6,11 +6,9 @@
   hostPkgs,
   lib,
   monados,
+  second ? monados.specialisation.second.configuration,
   stick,
 }:
-let
-  second = monados.specialisation.second.configuration;
-in
 ''
   ${builtins.readFile ./steps.py}
   server = Server(
@@ -28,5 +26,6 @@ in
       first="${monados.system.build.toplevel}",
       second="${second.system.build.toplevel}",
       wait=${toString second.monad.boot.server.menu},
+      minutes=${toString monados.monad.boot.server.minutes},
   )
 ''

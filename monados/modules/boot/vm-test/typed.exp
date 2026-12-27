@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set timeout 300
+set password [lindex $argv 0]
+set lines [lrange $argv 1 end]
+set asked 0
+
+spawn -noecho env TERM=dumb {PS1=$? $ } bash --norc
+expect {
+  -re {yes/no[^\n]*\? $} {
+    send "yes\r"
+    exp_continue
+  }
+  -re {[Pp]assword[^\n]*:[^\n]*$} {
+    if {!$asked} { send "$password\r" }
+    set asked 1
+    exp_continue
+  }
+  -re {\n(?!255)[1-9][0-9]* [$] $} { exit 1 }
+  -re {[$] $} {
+    set asked 0
+    if {[llength $lines]} {
+      send -- "[lindex $lines 0]\r"
+      set lines [lrange $lines 1 end]
+    } else {
+      send "exit\r"
+    }
+    exp_continue
+  }
+  timeout { exit 1 }
+  eof {}
+}

@@ -60,6 +60,9 @@
 
   testLeavesOnlyNhToUpdateAServer = {
     expr = onEachRole (config: {
+      compares = lib.any (
+        program: lib.getName program == "dix"
+      ) config.environment.systemPackages;
       nh = config.programs.nh.enable;
       tools = lib.attrNames (
         lib.filterAttrs (_: tool: tool.enable) config.system.tools
@@ -73,6 +76,7 @@
           "nixos-version"
         ];
         server = {
+          compares = true;
           nh = true;
           tools = small;
         };
@@ -81,6 +85,7 @@
         inherit server;
         cloud = server;
         workstation = {
+          compares = false;
           nh = true;
           tools = lib.naturalSort (
             small
