@@ -381,6 +381,20 @@ def beside_common(share: float, common: float) -> str:
     return f"not judged{beyond if share < common < 1 else ''}"
 
 
+def past_common(results: history.Results) -> bool:
+    return any(
+        kept(measure) < limit
+        for name, key, limit, _ in LIMITS
+        if (measure := results.get(name, {}).get(ALL_MEASURES[key][0]))
+    )
+
+
+def speed_said(generation: str, results: history.Results) -> str:
+    if not_judged(generation):
+        return f"not-judged-{generation}"
+    return "judged-past-common" if past_common(results) else "judged"
+
+
 def losses(
     table: Table, found: Mapping[str, Measure], generation: str
 ) -> list[tuple[str, bool]]:
@@ -509,8 +523,7 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
         run,
     )
     (driver.out_dir / "disks-server.speed").write_text(
-        f"not-judged-{generation}\n" if not_judged(generation) else "judged\n",
-        encoding="utf-8",
+        f"{speed_said(generation, results)}\n", encoding="utf-8"
     )
     if past := [loss for loss, is_past in lost if is_past]:
         raise AssertionError("; ".join([*past, where]))

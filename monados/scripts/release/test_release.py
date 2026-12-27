@@ -42,7 +42,22 @@ MOVE = (
     "/git/refs/heads/stable",
     {"force": False, "sha": "696badce81d2ab2603783d25f7804ffb4f44dede"},
 )
-OLD, GREEN, FORK, RED, UNCHECKED, SIDE = (letter * 40 for letter in "abcdef")
+OLD, GREEN, FORK, RED, UNCHECKED, SIDE, NEWEST = (
+    letter * 40 for letter in "abcdef0"
+)
+MEASURED = "Benchmark (disks-server) / Measure"
+JUDGED = "Speed judged"
+PAST = "Speed past the common limits"
+SKIPPED = {MEASURED: "success", JUDGED: "skipped", PAST: "skipped"}
+ATTEMPTS = {
+    "judged": {**SKIPPED, JUDGED: "success"},
+    "judged by a runner that failed": {**SKIPPED, JUDGED: "failure"},
+    "not judged": SKIPPED,
+    "past": {**SKIPPED, PAST: "success"},
+    "red": {**SKIPPED, MEASURED: "failure"},
+    "older": {MEASURED: "success"},
+    "older red": {MEASURED: "failure"},
+}
 
 
 def run(*command: str | Path, **settings: object) -> str:
@@ -122,7 +137,8 @@ class GitHub(UnixStreamServer):
         self.immutable = True
         self.refused = ""
         self.runs: dict[str, list[dict[str, str]]] = {}
-        self.speeds: dict[str, str] = {}
+        self.attempts: dict[str, tuple[str, ...]] = {}
+        self.silent = ""
 
     @override
     def handle_error(self, request: object, client_address: object) -> None:
@@ -144,19 +160,30 @@ class GitHub(UnixStreamServer):
             number = list(self.runs).index(name) + 1
             return 200, {"id": number, "name": name, "state": "active"}
         if name == "jobs":
-            number = int(folder.rpartition("/")[2])
-            commit = self.runs["monados.yml"][number]["head_sha"]
-            speed = self.speeds.get(commit, "success")
-            jobs = [("monadOS Gate", "success"), ("Speed judged", speed)]
-            return 200, {
-                "jobs": [
-                    {"conclusion": end, "name": job} for job, end in jobs if end
-                ]
-            }
+            return self.jobs(int(folder.rpartition("/")[2]), query)
         if name == "runs":
             number = int(folder.rpartition("/")[2])
             return 200, {"workflow_runs": self.found(number, query)}
         return 404, {"message": "Not Found"}
+
+    def jobs(self, number: int, query: dict[str, str]) -> tuple[int, object]:
+        commit = self.runs["monados.yml"][number]["head_sha"]
+        if commit == self.silent:
+            return 500, {"message": "Server Error"}
+        attempts = enumerate(self.attempts.get(commit, ("judged",)), 1)
+        newest_first = sorted(attempts, reverse=True)
+        return 200, {
+            "jobs": [
+                {"conclusion": end, "name": job, "run_attempt": attempt}
+                for attempt, ended in newest_first[
+                    : None if query.get("filter") == "all" else 1
+                ]
+                for job, end in (
+                    ("Benchmark (disks) / Measure", "failure"),
+                    *ATTEMPTS[ended].items(),
+                )
+            ]
+        }
 
     def found(self, number: int, query: dict[str, str]) -> list[dict[str, str]]:
         fields = {
@@ -230,6 +257,7 @@ class ReleaseTest(unittest.TestCase):
             "--allow-empty",
             "--message=trial",
         )
+        self.said = ""
         self.github = GitHub(self.work / "socket")
         (self.work / "config.yml").write_text(
             f"http_unix_socket: {self.work}/socket\n"
@@ -244,7 +272,7 @@ class ReleaseTest(unittest.TestCase):
         git = pinned("gitMinimal") / "bin/git"
         run(git, "-C", self.work / "repo", *arguments, env=self.environment)
 
-    def ends(self, script: str, status: int, message: str = "") -> str:
+    def ends(self, script: str, status: int, *messages: str) -> str:
         ended = subprocess.run(
             [self.module / "scripts/release" / script],
             capture_output=True,
@@ -254,7 +282,9 @@ class ReleaseTest(unittest.TestCase):
             text=True,
         )
         self.assertEqual(ended.returncode, status, ended.stderr)
-        self.assertIn(message, ended.stderr)
+        self.said = ended.stderr
+        for message in messages:
+            self.assertIn(message, self.said)
         return ended.stdout
 
 
@@ -332,6 +362,18 @@ class ChooseTest(ReleaseTest):
             ],
         }
 
+    def newest(self, newest: str = "success", red: str = "failure") -> None:
+        self.github.runs["ci.yml"][1] = finished(NEWEST)
+        self.github.runs["monados.yml"][1] = finished(NEWEST, conclusion=newest)
+        self.github.runs["monados.yml"][2] = finished(RED, conclusion=red)
+
+    def speeds(self, **ended: str) -> None:
+        commits = {"newest": NEWEST, "red": RED, "green": GREEN}
+        self.github.attempts = {
+            commits[name]: tuple(attempts.split(", then "))
+            for name, attempts in ended.items()
+        }
+
     def test_the_last_push_to_main_green_in_both_is_chosen(self) -> None:
         self.assertEqual(self.ends("choose", 0), f"commit={GREEN}\n")
 
@@ -342,37 +384,141 @@ class ChooseTest(ReleaseTest):
 
     def test_a_run_that_did_not_judge_its_speed_is_not_chosen(self) -> None:
         self.github.refs["heads/stable"] = SIDE
-        for speed in ("skipped", "cancelled"):
+        for speed in ("not judged", "judged by a runner that failed"):
             with self.subTest(speed=speed):
-                self.github.speeds = {GREEN: speed}
+                self.speeds(green=speed)
                 said = f"{GREEN} is not chosen"
                 found = self.ends("choose", 0, said)
                 self.assertEqual(found, f"commit={OLD}\n")
 
     def test_stable_behind_runs_not_judged_is_said(self) -> None:
-        self.github.runs["ci.yml"][1] = finished(UNCHECKED)
-        self.github.speeds = {UNCHECKED: "skipped", GREEN: "skipped"}
-        for said in ("stable stays behind", "of the run 1 again"):
-            with self.subTest(said=said):
-                self.assertEqual(self.ends("choose", 69, said), "")
+        self.newest()
+        self.speeds(newest="not judged", red="not judged", green="not judged")
+        said = ("stable stays behind", "of the run 1 again")
+        self.assertEqual(self.ends("choose", 69, *said), "")
 
     def test_stable_never_goes_back(self) -> None:
         self.github.refs["heads/stable"] = GREEN
-        self.github.speeds = {GREEN: "skipped"}
+        self.speeds(green="not judged")
         said = "stable is already on the last green"
         self.assertEqual(self.ends("choose", 0, said), "")
 
     def test_a_run_older_than_the_job_that_says_it_was_judged(self) -> None:
-        self.github.speeds = {GREEN: ""}
+        for older in ("older", "older red, then older"):
+            with self.subTest(older=older):
+                self.speeds(green=older)
+                self.assertEqual(self.ends("choose", 0), f"commit={GREEN}\n")
+
+    def test_a_run_past_the_common_limits_takes_no_red_away(self) -> None:
+        self.github.refs["heads/stable"] = SIDE
+        self.newest()
+        for newest, red, green, last in (
+            ("past", "not judged", "judged", NEWEST),
+            ("past", "not judged", "past", NEWEST),
+            ("past", "judged", "red", NEWEST),
+            ("past", "red, then judged", "red", NEWEST),
+            ("past", "not judged", "red, then judged", NEWEST),
+            ("judged, then past", "red", "judged", NEWEST),
+            ("red, then judged", "red", "judged", NEWEST),
+            ("past", "red", "judged", GREEN),
+            ("past", "older red", "judged", GREEN),
+            ("past", "judged, then red", "judged", GREEN),
+            ("past", "red, then not judged", "judged", GREEN),
+            ("red, then past", "not judged", "judged", GREEN),
+            ("judged, then red, then past", "judged", "judged", GREEN),
+            ("past", "not judged", "red, then past", OLD),
+        ):
+            with self.subTest(newest=newest, red=red, green=green):
+                self.speeds(newest=newest, red=red, green=green)
+                self.assertEqual(self.ends("choose", 0), f"commit={last}\n")
+
+    def test_a_red_after_a_run_past_the_common_limits_holds_it(self) -> None:
+        self.github.refs["heads/stable"] = SIDE
+        self.newest(newest="failure")
+        for red, last in (("not judged", OLD), ("judged", GREEN)):
+            with self.subTest(red=red):
+                self.speeds(newest="red", red=red, green="past")
+                self.assertEqual(self.ends("choose", 0), f"commit={last}\n")
+
+    def test_a_run_past_the_common_limits_and_red_elsewhere_is_left(
+        self,
+    ) -> None:
+        self.speeds(newest="past", red="not judged")
+        for checked, tested in (("success", "failure"), ("failure", "success")):
+            with self.subTest(checked=checked, tested=tested):
+                self.newest(newest=tested)
+                self.github.runs["ci.yml"][1] = finished(
+                    NEWEST, conclusion=checked
+                )
+                self.assertEqual(self.ends("choose", 0), f"commit={GREEN}\n")
+
+    def test_a_red_that_holds_no_run_says_nothing(self) -> None:
+        self.newest(newest="failure")
+        self.speeds(newest="red", red="not judged")
         self.assertEqual(self.ends("choose", 0), f"commit={GREEN}\n")
+        self.assertEqual(self.said, "")
+
+    def test_a_red_that_runs_again_or_was_cancelled_still_counts(self) -> None:
+        self.speeds(newest="past", red="red")
+        said = (
+            "its run 1 does not take away the red of disks-server in the run 2"
+        )
+        for end in ("failure", "cancelled", ""):
+            with self.subTest(end=end):
+                self.newest(red=end)
+                found = self.ends(
+                    "choose", 0, f"{NEWEST} is not chosen: {said}"
+                )
+                self.assertEqual(found, f"commit={GREEN}\n")
+
+    def test_a_run_past_the_common_limits_stops_at_stable(self) -> None:
+        self.newest()
+        self.speeds(newest="past", red="not judged", green="past")
+        for stable in (GREEN, OLD):
+            with self.subTest(stable=stable):
+                self.github.refs["heads/stable"] = stable
+                self.assertEqual(self.ends("choose", 0), f"commit={NEWEST}\n")
+
+    def test_stable_behind_a_red_that_no_run_took_away_is_said(self) -> None:
+        self.newest()
+        for newest, red, green in (
+            ("past", "red", "not judged"),
+            ("past", "not judged", "red"),
+            ("red, then past", "not judged", "not judged"),
+            ("red, then past", "not judged", "red, then past"),
+        ):
+            with self.subTest(newest=newest, red=red, green=green):
+                self.speeds(newest=newest, red=red, green=green)
+                said = (
+                    f"{NEWEST} is not chosen: its run 1 does not take",
+                    "stable stays behind",
+                    "of the run 1 again",
+                )
+                self.assertEqual(self.ends("choose", 69, *said), "")
+
+    def test_stable_whose_run_is_red_now_never_goes_back(self) -> None:
+        self.github.refs["heads/stable"] = RED
+        self.speeds(red="red")
+        said = "stable is already on the last green"
+        self.assertEqual(self.ends("choose", 0, said), "")
+
+    def test_a_run_that_github_does_not_show_stops_it(self) -> None:
+        self.github.silent = GREEN
+        self.assertEqual(self.ends("choose", 70, "exited with status"), "")
 
     def test_no_green_commit_stops_it(self) -> None:
-        self.github.runs["monados.yml"] = [finished(RED, conclusion="failure")]
+        for runs in ([finished(RED, conclusion="failure")], []):
+            with self.subTest(runs=len(runs)):
+                self.github.runs["monados.yml"] = runs
+                self.assertEqual(
+                    self.ends("choose", 69, "no commit of main"), ""
+                )
+        del self.github.refs["heads/stable"]
         self.assertEqual(self.ends("choose", 69, "no commit of main"), "")
 
     def test_no_judged_commit_stops_it(self) -> None:
         self.github.refs["heads/stable"] = SIDE
-        self.github.speeds = {GREEN: "skipped", OLD: "skipped"}
+        self.github.attempts = dict.fromkeys((GREEN, OLD), ("not judged",))
         self.assertEqual(self.ends("choose", 69, "with its speed judged"), "")
 
 

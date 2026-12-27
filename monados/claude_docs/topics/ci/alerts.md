@@ -32,7 +32,7 @@ How a red workflow reaches the owner, and how its issue closes. A part of
 On a red gate of `main`, from the checks of the last 50 merges and their pull requests (ADR
 0131):
 
-- The merges the run covers: those since the last green gate whose speed was judged.
+- The merges the run covers: those since the last green gate with `Speed judged`.
 - For each other job, the merges since it last passed that changed it, the first one first:
   a pull request says it in the name of its job, `VM (slices) (true, boot)`.
 - "Not known", with every merge named, when one says nothing (always for the ISO and the
@@ -51,7 +51,7 @@ closes it, and a later failure opens it again.
 
 - A green run closes the issue of its workflow and place, and names itself there (ADR
   0115). Green is `success` for each job that `alert` needs: `Speed judged` too, skipped when
-  a benchmark did not judge it (ADR 0153).
+  a speed is not judged, or past the common limits (ADRs 0153, 0160).
 - Not when the issue names a run with a higher id: the CI of an older commit can end green
   after a newer one is red. So a red names merges, never another run.
 - Each run also closes the issues of the pull requests merged or closed.

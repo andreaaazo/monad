@@ -164,6 +164,9 @@ What the layouts share, and the one of a workstation. Its parts:
 - A generation is `<CPU family>-<model>` of `/proc/cpuinfo`. One not in `OWN_LIMITS` is judged
   only on that space: page and log say so, and the run is neutral (ADR 0153,
   `claude_docs/topics/release.md`). It keeps the artifact `disks-server-not-judged-<generation>`.
+- A run past a limit of `LIMITS`, within that of its generation, says `judged-past-common`: it
+  closes no issue, and `stable` takes it only with no red since the last run within them (ADR
+  0160). One measure says so: only a loss past its own limit is measured twice more.
 - At the third, the job Ask for limits opens an issue (`../scripts/ci/ask-for-limits`):
   `../CONTRIBUTING.md`, "A Processor with No Limits", says when and how to add them, and the unit
   test then prints the line of `OWN_LIMITS`, from the first three. A later run only adds its
@@ -215,9 +218,11 @@ What the layouts share, and the one of a workstation. Its parts:
 - A run in progress while the limits of its generation merge opens their issue again: close it.
 - Not yet seen on GitHub: a run not judged, whose `Speed judged` is skipped, its artifact and
   its issue.
-- Older than ADR 0153: a red on an EPYC closes at the next run on a Xeon whose own limit is
-  looser, as synced writes on two NVMe between 35% and 50%, and `stable` takes it. What settles
-  it: a red whose next run, on another generation, closed it with no fix between.
+- A red can still close with its loss there, at a run of a generation that loses less and stays
+  within the common limits: 9% of the next runs at 1.6 times worse (ADR 0160). And a loss seen
+  first past them, on a Xeon, reaches `stable` until a run of another generation is red. What
+  settles both: a red whose next run closed it with no fix between, or that names a merge
+  already released.
 - The test machines read time from `acpi_pm` (`test-instrumentation.nix`, nixpkgs), out to QEMU at
   each read: not measured, how much of the waits and synced writes of both benchmarks it is.
 - `server.py`: a second `declare()` in one start empties its files.

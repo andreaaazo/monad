@@ -34,7 +34,10 @@ readonly EX_SOFTWARE=70
 readonly PROGRAM_NAME=${0##*/}
 
 readonly CHANNEL=stable
-readonly RUNS=50
+readonly MEASURED='Benchmark (disks-server) / Measure'
+readonly JUDGED='Speed judged'
+readonly PAST='Speed past the common limits'
+readonly RUNS=200
 
 on_error() {
   local -r status=${1}
@@ -58,10 +61,13 @@ Print the last commit of main that can be released:
 
 It is the last one where both the CI and the monadOS workflow passed after a push,
 among their last ${RUNS} runs: a pull request of a fork whose branch is named main
-does not count, nor one that did not judge its speed. Print nothing when ${CHANNEL} is already on it.
+does not count, nor one that did not judge its speed. One whose speed is past the
+common limits, within those of its processor, counts unless disks-server was red
+since the last run within the common ones, before or after it. Print nothing when
+${CHANNEL} is already on it.
 
 Exit status is 69 when none can, or when each green commit after ${CHANNEL} waits for a
-run that judges its speed.
+run that judges its speed, or that takes away a red of disks-server.
 
 Options:
   -h, --help  Show this help and exit.
@@ -84,18 +90,45 @@ usage_error() {
   exit "${EX_USAGE}"
 }
 
-green() {
+list_runs() {
   local -r workflow=${1}
 
-  "${gh_bin}" run list --branch main --event push --jq '.[] | "\(.headSha) \(.databaseId)"' \
-    --json databaseId,headSha --limit "${RUNS}" --status success --workflow "${workflow}"
+  "${gh_bin}" run list --branch main --event push --jq '.[] | "\(.headSha) \(.databaseId) \(.conclusion)"' \
+    --json conclusion,databaseId,headSha --limit "${RUNS}" --workflow "${workflow}" "${@:2}"
 }
 
-judged() {
+speed_of() {
   local -r run=${1}
 
-  "${gh_bin}" api --jq '.jobs[] | select(.name == "Speed judged").conclusion' --paginate \
-    "repos/{owner}/{repo}/actions/runs/${run}/jobs?per_page=100"
+  local jobs
+  jobs=$("${gh_bin}" api --paginate "repos/{owner}/{repo}/actions/runs/${run}/jobs?filter=all&per_page=100" \
+    --jq '.jobs[] | "\(.run_attempt) \(.name): \(.conclusion)"')
+  jobs=$(sort --numeric-sort <<<"${jobs}")
+  readonly jobs
+
+  local job speed=''
+  while read -r _ job; do
+    case ${job} in
+      "${MEASURED}: failure")
+        speed=red
+        ;;
+
+      "${MEASURED}: success")
+        [[ ${jobs} == *" ${JUDGED}: "* ]] || speed=judged
+        ;;
+
+      "${JUDGED}: success")
+        speed=judged
+        ;;
+
+      "${PAST}: success")
+        speed=${speed:-past}
+        ;;
+
+      *) ;;
+    esac
+  done <<<"${jobs}"
+  printf '%s\n' "${speed}"
 }
 
 parse_arguments() {
@@ -123,28 +156,67 @@ main() {
   readonly gh_bin
 
   local checked tested released
-  checked=$(green ci.yml)
-  tested=$(green monados.yml)
+  checked=$(list_runs ci.yml --status success)
+  tested=$(list_runs monados.yml)
   released=$("${gh_bin}" api --jq ".[] | select(.ref == \"refs/heads/${CHANNEL}\").object.sha" \
     "repos/{owner}/{repo}/git/matching-refs/heads/${CHANNEL}")
   readonly checked tested released
 
-  local commit run speed waiting=''
-  while read -r commit run; do
-    if [[ -n ${commit} && $'\n'${checked} == *$'\n'"${commit} "* ]]; then
-      if [[ ${commit} == "${released}" ]]; then
-        [[ -z ${waiting} ]] \
-          || die "${EX_UNAVAILABLE}" "${CHANNEL} stays behind: no run after its commit judged its speed. Run \"Benchmark (disks-server) / Measure\" of the run ${waiting} again, on another processor if GitHub gives one, then start monadOS Release"
-        printf '%s is already on the last green commit: %s\n' "${CHANNEL}" "${commit}" >&2
+  local commit run end green speed past='' past_run='' red='' waiting=''
+  while read -r commit run end; do
+    [[ -n ${commit} ]] || continue
+
+    if [[ ${commit} == "${released}" ]]; then
+      if [[ -n ${past} ]]; then
+        printf 'commit=%s\n' "${past}"
         return
       fi
-      speed=$(judged "${run}")
-      if [[ -z ${speed} || ${speed} == success ]]; then
-        printf 'commit=%s\n' "${commit}"
-        return
-      fi
-      printf '%s is not chosen: its run %s did not judge its speed\n' "${commit}" "${run}" >&2
-      waiting=${waiting:-${run}}
+      [[ -z ${waiting} ]] \
+        || die "${EX_UNAVAILABLE}" "${CHANNEL} stays behind: each green run after its commit did not judge its speed, or is past the common limits with a red of disks-server that no run took away. Run \"${MEASURED}\" of the run ${waiting} again, on another processor if GitHub gives one, then start monadOS Release"
+      printf '%s is already on the last green commit: %s\n' "${CHANNEL}" "${commit}" >&2
+      return
+    fi
+
+    green=false
+    if [[ ${end} == success && $'\n'${checked} == *$'\n'"${commit} "* ]]; then
+      green=true
+    fi
+
+    speed=$(speed_of "${run}")
+    case ${speed} in
+      judged)
+        if [[ -n ${past} || ${green} == true ]]; then
+          printf 'commit=%s\n' "${past:-${commit}}"
+          return
+        fi
+        red=''
+        continue
+        ;;
+
+      past) ;;
+
+      red)
+        red=${run}
+        ;;
+
+      *)
+        if [[ ${green} == true ]]; then
+          printf '%s is not chosen: its run %s did not judge its speed\n' "${commit}" "${run}" >&2
+          waiting=${waiting:-${run}}
+        fi
+        continue
+        ;;
+    esac
+
+    if [[ ${green} == true && -z ${past} ]]; then
+      past=${commit}
+      past_run=${run}
+    fi
+    if [[ -n ${past} && -n ${red} ]]; then
+      printf '%s is not chosen: its run %s does not take away the red of disks-server in the run %s\n' \
+        "${past}" "${past_run}" "${red}" >&2
+      waiting=${waiting:-${past_run}}
+      past=''
     fi
   done <<<"${tested}"
 

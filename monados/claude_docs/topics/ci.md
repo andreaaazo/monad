@@ -39,7 +39,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 ## The gates
 
 - `Gate` in CI and `monadOS Gate` in monadOS need every other job of their workflow but
-  `alert`, `Speed judged` and `Ask for limits`, run `always()`, and fail unless each one succeeded.
+  `alert`, `Speed judged`, `Speed past the common limits` and `Ask for limits`, run `always()`,
+  and fail unless each one succeeded.
 - No other job may hide a red, or be green on other code: `tools/maps` refuses a
   `continue-on-error`, `defaults`, an `if` but the guard of `main`, a `shell`, a `ref` or
   `repository`, and a `run` of more than one command but a pipe: a `|| true`, a `set +e` or

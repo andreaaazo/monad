@@ -168,6 +168,20 @@ jobs:
         run: task test:slice -- --list >>"${GITHUB_OUTPUT}"
         working-directory: monados
     timeout-minutes: 10
+  past:
+    continue-on-error: true
+    if: >-
+      ${{ needs.benchmark.outputs.speed == 'disks-server-judged-past-common' }}
+    name: Speed past the common limits
+    needs:
+      - benchmark
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Say that only the limits of its generation accept its speed
+        run: >-
+          echo "disks-server is past the common limits, within those of its
+          generation"
+    timeout-minutes: 5
   slices:
     name: VM (slices)
     needs: list

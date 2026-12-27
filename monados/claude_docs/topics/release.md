@@ -105,13 +105,14 @@ Three speeds, so each new test has its place (the user decided):
 - It runs on Sunday at 20:17 and on Monday at 08:17, Europe/Zurich, and by hand: the
   schedule of GitHub drops runs. Monday chooses as Sunday does.
 - Choose, only on `main` of `andreaaazo/monad`, runs `scripts/release/choose`: the last
-  commit of `main` green in both CI and monadOS, whose `Speed judged` passed (ADR 0153),
-  among their last 50 runs of a push.
-- Only of a push: `--branch main` also takes the pull request of a fork whose branch is
-  `main` (trial), and nothing after `choose` would stop its release.
-- A commit that is red, still runs or was not tested does not keep back the one before.
-  When `stable` is already there, Publish is skipped; when no commit is green, or each one
-  after `stable` waits for its speed to be judged, Choose fails: known within a week.
+  commit of `main` green in both CI and monadOS, among their last 200 runs of a push, whose
+  `Speed judged` passed, or `Speed past the common limits` with no `disks-server` red
+  since (ADRs 0153, 0160).
+- Only of a push: `--branch main` also takes the pull request of a fork's `main` (trial),
+  and nothing after `choose` would stop its release.
+- A commit red, running or not tested does not keep back the one before. When `stable` is
+  there, Publish is skipped; when no commit is green, or each one after `stable` waits for
+  its speed, Choose fails: known within a week.
 - monadOS Release Token (`../.github/workflows/monados-release-token.yml`) takes the token
   of `monad-release` after each merge into `main` that changes `monados-release.yml` or
   itself, and publishes nothing: its one step is the one of Publish, but for its `id`.

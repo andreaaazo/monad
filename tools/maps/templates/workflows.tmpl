@@ -88,10 +88,13 @@ hosts of ci.yml:
   because: a host that the pull request does not change is not installed
   hides: if
 judged of monados.yml:
-  because: a run that left a speed not judged moves neither stable nor an issue, and a skipped job is what says so
+  because: a run that left a speed not judged, or past the common limits, closes no issue, and a skipped job is what says so
   hides: job if
 limits of monados.yml:
   because: a count that fails does not hold stable, and only a run that left a speed not judged counts
+  hides: continue-on-error, job if
+past of monados.yml:
+  because: it only tells stable that a speed is past the common limits, and one that fails tells nothing
   hides: continue-on-error, job if
 measure of monados-benchmarks.yml:
   because: a first run has no limits yet, and each run goes to the history of the latest main
@@ -165,6 +168,15 @@ needs:
 steps:
   - run: echo "disks-server judged its speed"
 ` }}
+{{- $past := data.YAML `
+continue-on-error: true
+if: ${{ needs.benchmark.outputs.speed == 'disks-server-judged-past-common' }}
+name: Speed past the common limits
+needs:
+  - benchmark
+steps:
+  - run: echo "disks-server is past the common limits, within those of its generation"
+` }}
 {{- $limits := data.YAML `
 continue-on-error: true
 if: ${{ contains(needs.benchmark.outputs.speed, '-not-judged-') }}
@@ -229,7 +241,7 @@ steps:
 {{-       test.Assert (printf "the job %s can hide a red, or be green on other code: it has [%s], and may have [%s] because %s. Take away the rest, or change the exceptions of tools/maps/templates/workflows.tmpl, with the reason" $key $hides $may.hides $may.because) (eq $hides $may.hides) }}
 {{-     end }}
 {{-     if not (has (coll.Slice "alert" "gate") $name) }}
-{{-       if not (has (coll.Slice "judged of monados.yml" "limits of monados.yml") $key) }}{{ $others = $others | coll.Append $name }}{{ end }}
+{{-       if not (has (coll.Slice "judged of monados.yml" "limits of monados.yml" "past of monados.yml") $key) }}{{ $others = $others | coll.Append $name }}{{ end }}
 {{-       if and (not $called) (has $job "uses") }}
 {{-         range $calleeName, $callee := (ds "workflows" (path.Base $job.uses)).jobs }}
 {{-           if not (has (coll.Slice "alert" "gate") $calleeName) }}
@@ -314,6 +326,11 @@ steps:
 {{- range $speed.steps }}{{ $says = $says | coll.Append (coll.Omit "name" .) }}{{ end }}
 {{- $told := conv.ToString (index (ds "workflows" "monados-benchmarks.yml") "on" "workflow_call" "outputs" "speed" "value") }}
 {{- test.Assert "stable can take a run that left a speed not judged, or its green close an issue: make the job judged of monados.yml the one of $judged in tools/maps/templates/workflows.tmpl, by whose name scripts/ci/alert and monados/scripts/release/choose know it, and the output speed of monados-benchmarks.yml the one of its job measure" (and (eq (coll.Merge (dict "steps" $says) (coll.Omit "runs-on" "timeout-minutes" $speed) | data.ToJSON) (data.ToJSON $judged)) (eq $told "${{ jobs.measure.outputs.speed }}")) }}
+{{- $wide := dict "steps" coll.Slice }}
+{{- if has $monados.jobs "past" }}{{ $wide = $monados.jobs.past }}{{ end }}
+{{- $tells := coll.Slice }}
+{{- range $wide.steps }}{{ $tells = $tells | coll.Append (coll.Omit "name" .) }}{{ end }}
+{{- test.Assert "stable can take a run past the common limits after a red, or wait for each one: make the job past of monados.yml the one of $past in tools/maps/templates/workflows.tmpl, by whose name monados/scripts/release/choose knows it" (eq (coll.Merge (dict "steps" $tells) (coll.Omit "runs-on" "timeout-minutes" $wide) | data.ToJSON) (data.ToJSON $past)) }}
 {{- $asks := dict "steps" coll.Slice }}
 {{- if has $monados.jobs "limits" }}{{ $asks = $monados.jobs.limits }}{{ end }}
 {{- $does := coll.Slice }}

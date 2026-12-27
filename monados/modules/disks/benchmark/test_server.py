@@ -493,6 +493,23 @@ def judged_losses(
     return listed
 
 
+def past_common(title: str, key: str, *shares: float) -> bool:
+    less = server.ALL_MEASURES[key][2] == "less"
+    measured = [100.0 / share if less else 100.0 * share for share in shares]
+    runs = {
+        f"{name}.fast": [{key: value} for value in values for _ in range(3)]
+        for name, values in (
+            ("one", [100.0] * len(shares)),
+            ("plain", [100.0] * len(shares)),
+            ("ours", measured),
+        )
+    }
+    found: bool = server.past_common(
+        {title: server.measures_of(table(), LAYOUTS, runs)}
+    )
+    return found
+
+
 def judged(
     key: str,
     plain: float,
@@ -505,6 +522,23 @@ def judged(
 
 
 class Judged(unittest.TestCase):
+    def test_a_loss_past_a_common_limit_is_told_on_any_processor(self) -> None:
+        for title, key, limit, _ in server.LIMITS:
+            for part, past in ((0.99, True), (1.01, False)):
+                with self.subTest(title=title, key=key, part=part):
+                    self.assertIs(past_common(title, key, limit * part), past)
+        self.assertFalse(past_common("Another table", "read cpu", 0.1))
+
+    def test_a_loss_measured_twice_more_is_told_by_its_median(self) -> None:
+        for shares, past in (
+            ((0.6, 0.8, 0.8), False),
+            ((0.6, 0.6, 0.8), True),
+        ):
+            with self.subTest(shares=shares):
+                self.assertIs(
+                    past_common("One NVMe", "read cpu", *shares), past
+                )
+
     def test_the_cpu_may_lose_up_to_its_limit(self) -> None:
         for key, title in (
             ("read cpu", "Two NVMe, the fast data"),
@@ -1063,11 +1097,11 @@ def page_of(
 
 
 def measured_on(
-    processor: str,
+    processor: str, latency: float = 200.0
 ) -> tuple[str, list[str], str, list[tuple[str, str]]]:
     runs = {
         "one.fast": [RUN] * 3,
-        "ours.fast": [{**OURS, "latency": 200.0}] * 3,
+        "ours.fast": [{**OURS, "latency": latency}] * 3,
     }
     started = {
         "versions": {},
@@ -1157,7 +1191,10 @@ class Page(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as folder,
             mock.patch.object(
-                server, "LIMITS", [("Second", "latency", 0.5, "it is worth it")]
+                server, "LIMITS", [("Second", "latency", 0.6, "it is worth it")]
+            ),
+            mock.patch.object(
+                server, "OWN_LIMITS", {XEON: {("Second", "latency"): 0.5}}
             ),
             mock.patch.object(history, "this_generation", return_value=XEON),
             mock.patch.object(server, "start", side_effect=started),
@@ -1175,6 +1212,10 @@ class Page(unittest.TestCase):
             steps.attach_mock(record, "record")
             said = stopped(
                 server.measure_server, steps, [mock.Mock(), mock.Mock()]
+            )
+            self.assertEqual(
+                (steps.out_dir / "disks-server.speed").read_text("utf-8"),
+                "judged-past-common\n",
             )
         self.assertEqual(
             steps.mock_calls,
@@ -1241,13 +1282,15 @@ class Page(unittest.TestCase):
             "Speed not judged: CPU family 19, model 1, has fewer than the 3"
             " runs that set its limits"
         )
-        for processor, first, speed in (
-            (EPYC, [], "judged\n"),
-            (XEON, [], "judged\n"),
-            (UNSEEN, [said], "not-judged-19-1\n"),
+        for processor, latency, first, speed in (
+            (EPYC, 160.0, [], "judged\n"),
+            (XEON, 160.0, [], "judged\n"),
+            (XEON, 170.0, [], "judged-past-common\n"),
+            (UNSEEN, 160.0, [said], "not-judged-19-1\n"),
+            (UNSEEN, 170.0, [said], "not-judged-19-1\n"),
         ):
-            with self.subTest(processor=processor):
-                _, logged, page, files = measured_on(processor)
+            with self.subTest(processor=processor, latency=latency):
+                _, logged, page, files = measured_on(processor, latency)
                 self.assertEqual(logged[:-1], first)
                 listed = "".join(f"- {line}\n" for line in logged)
                 self.assertIn(f"\n\n{listed}\n", page)

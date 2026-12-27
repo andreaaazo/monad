@@ -184,8 +184,10 @@ name: monadOS Benchmarks
     outputs:
       speed:
         description: >-
-          <benchmark>-judged, or the artifact of a run whose processor has too
-          few runs to be judged; empty for a benchmark that does not say
+          <benchmark>-judged, <benchmark>-judged-past-common when only the
+          limits of its processor accept a loss, or the artifact of a run whose
+          processor has too few runs to be judged; empty for a benchmark that
+          does not say
         value: ${{ jobs.measure.outputs.speed }}
     secrets:
       BENCHMARK_APP_PRIVATE_KEY:

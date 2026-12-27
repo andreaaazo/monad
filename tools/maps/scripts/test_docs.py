@@ -272,6 +272,15 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"jobs.judged": GONE}, "exceptions of tools/maps"),
         *(
+            (edits, "stable can take a run past the common limits after")
+            for edits in (
+                {"jobs.past.name": "ISO"},
+                {"jobs.past.if": "true"},
+                {"jobs.past.steps.0.run": "exit 0"},
+            )
+        ),
+        ({"jobs.past": GONE}, "exceptions of tools/maps"),
+        *(
             ({f"jobs.limits.{key}": value}, "nobody is asked for the limits")
             for key, value in (
                 ("env", {"A": "b"}),
