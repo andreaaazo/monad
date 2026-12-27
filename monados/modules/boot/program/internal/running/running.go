@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package running holds what tells which versions a server may keep: which one the guard of
-// its start sees, since when, and what its disks took since.
+// its start sees, since when, what its disks took since, and which one a trial goes back to.
 //
 //nolint:gosec,maintidx,wrapcheck // The files are its own, and the kernel's errors name them.
 package running
@@ -14,6 +14,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -24,11 +25,13 @@ const (
 	folder  = "run/monad-boot"
 	held    = folder + "/guard"
 	kept    = folder + "/kept"
+	waits   = folder + "/waits"
 	failed  = folder + "/failed"
 	given   = folder + "/without"
 	private = 0o700
 	secret  = 0o600
 
+	baseWord  = "monad.base="
 	monotonic = 1
 )
 
@@ -68,6 +71,21 @@ func (record *Record) See(version string) error {
 	return err
 }
 
+// Base names the version that the server starts after this one, when the line of the kernel says
+// that this start is a trial.
+func Base(line string) string {
+	base := ""
+
+	for word := range strings.FieldsSeq(line) {
+		version, found := strings.CutPrefix(word, baseWord)
+		if found {
+			base = version
+		}
+	}
+
+	return base
+}
+
 // Fail keeps the units of root that fail before another version runs.
 func Fail(root string, units []string) error {
 	return keep(root, failed, units)
@@ -101,6 +119,23 @@ func Failed(root string) ([]string, error) {
 // Kept names each version that a disk took since the start.
 func Kept(root string) ([]string, error) {
 	return words(root, kept)
+}
+
+// Lets says whether the guard of root lets version run: a disk took it, for good or on trial.
+func Lets(root, version string) (bool, error) {
+	taken, err := Kept(root)
+	if err != nil {
+		return false, err
+	}
+
+	waiting, err := Waits(root)
+
+	return slices.Contains(append(taken, waiting...), version), err
+}
+
+// Waits names the version whose trial begins at the next start.
+func Waits(root string) ([]string, error) {
+	return words(root, waits)
 }
 
 // Now is the time that logind stamps on a session: since the start, whatever the date says.

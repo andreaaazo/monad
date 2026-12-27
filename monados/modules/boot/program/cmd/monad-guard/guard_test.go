@@ -29,12 +29,16 @@ const (
 	keptPath    = "1/root/run/monad-boot/kept"
 	lockPath    = "1/root/run/nixos/switch-to-configuration.lock"
 	runningPath = "1/root/run/current-system"
+	waitsPath   = "1/root/run/monad-boot/waits"
 
 	day      = 24 * time.Hour
 	forced   = "systemd did not restart the server in 31m0s: it restarts now."
 	noSwitch = "1: POSIX  ADVISORY  WRITE 7 00:1a:1 0 EOF\n"
 	started  = "the server started " + before + " and stays on it, whatever fails. Another " +
 		"version that runs for 10m0s goes back alone, unless a switch writes it on a disk."
+	onTrial = "the server started " + second + " on trial: in 10m0s it goes back alone to " +
+		before + ", unless sudo monad-boot confirm " + second + ", over a new connection from " +
+		"another machine, writes it on a disk."
 	hung      = "a switch did not end"
 	restarts  = " in 10m0s: the server restarts into the newest version on its disks."
 	unwritten = " runs, and no switch wrote it on a disk"
@@ -62,6 +66,18 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 			events: []event{
 				{runs(second), time.Minute},
 				{writes(before + "\n" + second + "\nlast\n"), 10 * time.Minute},
+				{runs(third), day},
+			},
+			at:  day + 10*time.Minute,
+			why: third + unwritten,
+		},
+		"left to wait for its restart, then a third one tested": {
+			events: []event{
+				{runs(second), time.Minute},
+				{func(t *testing.T, proc string) {
+					t.Helper()
+					write(t, proc, waitsPath, second+"\n")
+				}, 10 * time.Minute},
 				{runs(third), day},
 			},
 			at:  day + 10*time.Minute,
@@ -140,7 +156,7 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				events := append([]event{{runs(before), 0}}, test.events...)
 
-				said, asked := watched(t, events, nil)
+				said, asked := watched(t, "", events, nil)
 				if (asked - test.at).Abs() > 2*interval {
 					t.Errorf("restarted after %s, not %s", asked, test.at)
 				}
@@ -153,10 +169,52 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 	}
 }
 
+func TestATrialGoesBackUnlessItIsConfirmed(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		events []event
+		said   []string
+		at     time.Duration
+	}{
+		"one that never starts": {
+			at: 10 * time.Minute, said: []string{"a version on trial did not start" + restarts},
+		},
+		"one that nobody confirms": {
+			[]event{{runs(second), 9 * time.Minute}},
+			[]string{onTrial, second + unwritten + restarts},
+			19 * time.Minute,
+		},
+		"one that is confirmed, then a third one tested": {
+			[]event{
+				{runs(second), 0}, {writes(second + "\n"), 9 * time.Minute}, {runs(third), day},
+			},
+			[]string{onTrial, third + unwritten + restarts},
+			day + 10*time.Minute,
+		},
+		"the one before it brought back, then a third one tested": {
+			[]event{{runs(second), 0}, {runs(before), 9 * time.Minute}, {runs(third), day}},
+			[]string{onTrial, third + unwritten + restarts},
+			day + 10*time.Minute,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				said, asked := watched(t, before, test.events, nil)
+				if (asked-test.at).Abs() > 2*interval ||
+					!slices.Equal(said, append(test.said, forced)) {
+					t.Errorf("restarted after %s, not %s: %q", asked, test.at, said)
+				}
+			})
+		})
+	}
+}
+
 func TestAVersionRunsSinceItsSwitchEnds(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
-		watched(t, []event{
+		watched(t, "", []event{
 			{runs(before), 0},
 			{sees(before), 2 * interval},
 			{switches, time.Minute},
@@ -179,7 +237,7 @@ func TestAVersionRunsSinceItsSwitchEnds(t *testing.T) {
 func TestAGuardThatCannotReadWhatTheDisksTookSaysSo(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
-		said, _ := watched(t, []event{
+		said, _ := watched(t, "", []event{
 			{runs(before), 0},
 			{func(t *testing.T, proc string) {
 				t.Helper()
@@ -196,7 +254,7 @@ func TestAGuardThatCannotReadWhatTheDisksTookSaysSo(t *testing.T) {
 func TestAGuardThatNobodyCanSeeSaysSo(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
-		said, _ := watched(t, []event{
+		said, _ := watched(t, "", []event{
 			{func(t *testing.T, proc string) {
 				t.Helper()
 				write(t, proc, "1/root/run/monad-boot", "")
@@ -218,7 +276,7 @@ func TestALongStartTakesNothingFromTheMinutes(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		events := []event{{runs(before), 12 * time.Minute}, {runs(second), 13 * time.Minute}}
 
-		said, asked := watched(t, events, syscall.EPERM)
+		said, asked := watched(t, "", events, syscall.EPERM)
 		if (asked - 23*time.Minute).Abs() > 2*interval {
 			t.Errorf("restarted after %s, not 10 minutes after the test", asked)
 		}
@@ -261,14 +319,16 @@ func TestTheMinutesAreThoseOfTheLastWord(t *testing.T) {
 		"xmonad.minutes=3 monad.minutes":      0,
 		"monad.minutes=3 monad.minutes=65536": 0,
 	} {
-		got, err := minutes(line)
-		if got != want || (err == nil) != (want > 0) {
-			t.Errorf("%q gives %s, %v", line, got, err)
+		server, err := told(line + " monad.base=" + before)
+		if server.limit != want || server.base != before || (err == nil) != (want > 0) {
+			t.Errorf("%q gives %s over %s, %v", line, server.limit, server.base, err)
 		}
 	}
 }
 
-func watched(t *testing.T, events []event, refused error) ([]string, time.Duration) {
+func watched(
+	t *testing.T, base string, events []event, refused error,
+) ([]string, time.Duration) {
 	t.Helper()
 
 	var (
@@ -286,6 +346,7 @@ func watched(t *testing.T, events []event, refused error) ([]string, time.Durati
 			return refused
 		},
 		force: func() { ended = time.Since(start) },
+		base:  base,
 		proc:  proc,
 		limit: 10 * time.Minute,
 	}.watch()

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The guard of a server
 
 What takes a server back alone from a version that runs and no switch wrote, by ADR 0096. It
-is on with `monad.boot.server`.
+is on with `monad.boot.server`. What changes when the start is a trial: `trial.md`.
 
 ## Files
 
@@ -17,7 +17,7 @@ is on with `monad.boot.server`.
 | `program/archive.nix` | the archive |
 | `program/cmd/monad-guard/main.go` | what touches the machine: the start, the journal, the restart |
 | `program/cmd/monad-guard/guard.go` | the rule, on a folder that stands for `/proc` |
-| `mirror.sh` | `/run/monad-boot/kept`, each version a disk took since the start; who may write one: `confirm.md` |
+| `mirror.sh` | `/run/monad-boot/kept`, each version a disk took for good since the start; `waits`, one on trial |
 | `vm-test/running.nix` | `test:slice`: `update-running`, `update-hung` |
 
 ## How it starts
@@ -36,7 +36,7 @@ is on with `monad.boot.server`.
 ## The rule
 
 - The version that started always stays, whatever fails in it, and so does each version in
-  `kept`: `switch` and `boot` write one there once a disk took it, `test` never does.
+  `kept` or `waits`: `switch` and `boot` write one there once a disk took it, `test` never does.
 - The server restarts after `minutes` of another version that runs, or of one switch that holds
   its lock. While a switch works the first count waits for its end.
 - The minutes count from the moment another version runs, however long the start took.
@@ -69,7 +69,7 @@ is on with `monad.boot.server`.
 ## Open points
 
 - Started from an older entry of the menu, the server still goes back to the newest: `switch` to
-  the older one first, which makes it the newest. Increment 4 gives a test a slot of its own.
+  the older one first, which makes it the newest.
 - Once root kills the guard, or its copy fails, no version goes back: then
   `journalctl --boot --identifier=monad-guard` is empty, or its process is gone.
 - A start from the NixOS menu, or a `kexec`, has no guard: the seal alone adds it.

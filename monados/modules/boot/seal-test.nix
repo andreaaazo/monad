@@ -621,9 +621,11 @@ pkgs.runCommand "test-seal"
     printf '{}' >"$TMPDIR/empty.json"
     exits 1 --esp "$codes" --keys "$keys" --store "$store" files
     exits 65 --esp "$codes" --keys "$keys" --bootspec "$TMPDIR/empty.json" slot
-    for flag in --esp --from --keys --store --bootspec --serial --label; do
+    for flag in --esp --from --keys --store --bootspec --base --serial --label; do
       exits 64 "$flag"
     done
+    exits 64 --bootspec "$store/v1.json" trial
+    exits 64 --base "$store/v1.json" trial
     exits 64 --serial 0
 
     grub-script-check ${./grub}/early.cfg
@@ -743,7 +745,7 @@ pkgs.runCommand "test-seal"
 
     for n in 1 2 3 4; do
       mkdir "$store/v$n"
-      sed "s|/nix/store/v$n\"|$store/v$n\"|; s|i4x|i2x|" "$store/v$n.json" >"$store/v$n/boot.json"
+      sed "s|/nix/store/v$n\"|$store/v$n\"|; s|i4x|i2x|; s|\"quiet\"|&,\"monad.minutes=$n\"|" "$store/v$n.json" >"$store/v$n/boot.json"
     done
     mkdir --parents server/0 server/1 mirrored
     member in_sync 1
@@ -758,7 +760,7 @@ pkgs.runCommand "test-seal"
     equal "the roots" "$(roots)" "0-a:v1 0-b:v2 1-a:v1 1-b:v2 newest-2:v2 "
     equal "the wait of the menu" "$(grub-editenv server/1/monados/b/parameters list | grep '^timeout=')" "timeout=2"
     equal "a machine that is no server" "$(grep --count rdinit "$first/monados/a/parameters")" "0"
-    equal "the start of the guard" "$(grub-editenv server/1/monados/b/parameters list | grep '^parameters=')" "parameters=init=/nix/store/v2/init quiet rdinit=/monad-guard"
+    equal "the start of the guard" "$(grub-editenv server/1/monados/b/parameters list | grep '^parameters=')" "parameters=init=/nix/store/v2/init quiet monad.minutes=2 rdinit=/monad-guard"
     cat "$store/i2x-initrd/initrd" "$store/guard-2" | cmp - server/1/monados/b/initrd
     equal "what the archive of the guard adds" "$(zstd --decompress --stdout ${
       pkgs.callPackage ./program/archive.nix { }
@@ -768,7 +770,7 @@ pkgs.runCommand "test-seal"
     equal "where the roots are" "$(${lib.getExe mirror} --help | grep --count 'default: /nix/var/nix/gcroots/monad-boot\.')" "1"
     cp --recursive server roots mirrored
 
-    for arguments in "" "--roots" "--align" "/v1 /v2" "/v1 --align server/0" "v1"; do
+    for arguments in "" "--roots" "--align" "--trial" "--trial /v2" "/v1 /v2" "/v1 --align server/0" "v1"; do
       status=0
       ${lib.getExe mirror} $arguments 2>"$TMPDIR/mirror.log" || status=$?
       equal "the exit status of the mirror for '$arguments'" "$status" 64
@@ -807,7 +809,8 @@ pkgs.runCommand "test-seal"
     ln --symbolic "$store/v1" roots/2-a
     ENTRIES+=$'\nBoot0001* monadOS 0\tuuid-0\nBoot0002* monadOS 1\tuuid-1\nBoot0003  monadOS 7\tuuid-7'
     mirror 3
-    equal "a disk out, its warning" "$(grep --invert-match monad-boot-seal "$TMPDIR/mirror.log")" "monad-boot-mirror: warning: disk 1 is left out: /dev/esp-1, for server/1, is missing or failed. Once it is mounted there again, it takes this version."
+    equal "a disk out, its warning" "$(grep --invert-match monad-boot-seal "$TMPDIR/mirror.log")" "monad-boot-mirror: warning: disk 1 is left out: /dev/esp-1, for server/1, is missing or failed. Once it is mounted there again, it takes this version.
+    monad-boot-mirror: $store/v3 is written for good: each restart starts it from now on."
     equal "a disk out" "$(slots 0)$(slots 1)" "3:3 2:2 2:2 1:1 "
     equal "the entries of a disk out" "$(<"$CALLS")" "--bootnum 0002 --delete-bootnum"$'\n'"--bootnum 0003 --delete-bootnum"
     equal "the roots of a disk out" "$(roots)" "0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3 "
@@ -1033,6 +1036,122 @@ pkgs.runCommand "test-seal"
     ends() {
       wait $! || equal "$1: the exit status" "$?" 0
     }
+
+    try() {
+      run_mirror "''${3:-0}" --trial "$store/v$1" "$store/v$2"
+    }
+    trials() {
+      local folder
+      for folder in server/?/monados/trial; do
+        if signed "$folder/grub.cfg"; then
+          echo -n "$(serial "''${folder%/monados/*}" trial):$(slot_version "$folder"):$([[ ! -f $folder/tried ]] && echo none || grub-editenv "$folder/tried" list) "
+        fi
+      done
+    }
+    starting() {
+      local n
+      for n in 0 1; do
+        grub-editenv "server/$n/monados/trial/tried" set tried=1
+      done
+    }
+
+    member in_sync 1
+    disks
+    rm state/kept
+    try 3 2
+    equal "a trial" "$(slots 0)$(slots 1)$(trials)" "2:2 1:1 2:2 1:1 3:3: 3:3: "
+    equal "the roots of a trial" "$(roots)" "0-a:v1 0-b:v2 0-trial:v3 1-a:v1 1-b:v2 1-trial:v3 newest-2:v2 "
+    equal "a trial, for the guard" "$(kept)$(sed "s|$store/||" state/waits)" "v2 v3"
+    equal "the next command" "$(tail --lines=2 "$TMPDIR/mirror.log" | sed "s|$store/||g")" \
+      "monad-boot-mirror: v3 starts once at the next restart, on trial: after that v2 starts again, unless you confirm it. When the server can restart, type:
+      sudo systemctl reboot"
+    equal "the start of a trial" "$(grub-editenv server/1/monados/trial/parameters list | grep '^parameters=' | sed "s|$store/||")" \
+      "parameters=init=/nix/store/v3/init quiet monad.minutes=3 rdinit=/monad-guard monad.minutes=2 monad.base=v2"
+    cat "$store/i3x-initrd/initrd" "$store/guard-2" | cmp - server/1/monados/trial/initrd
+    cmp server/1/monados/trial/grub.cfg server/1/monados/a/grub.cfg
+    starting
+    align 1
+    equal "a trial that started" "$(trials)$(roots)" "3:3:tried=1 3:3:tried=1 0-a:v1 0-b:v2 0-trial:v3 1-a:v1 1-b:v2 1-trial:v3 newest-2:v2 "
+    try 4 2
+    equal "a trial after another" "$(slots 0)$(slots 1)$(trials)" "4:2 1:1 4:2 1:1 5:4: 5:4: "
+    starting
+    mirror 4
+    equal "a trial confirmed" "$(slots 0)$(slots 1)$(trials)$(ls state)" "5:4 4:2 5:4 4:2 kept"
+    equal "the roots of a trial confirmed" "$(roots)" "0-a:v4 0-b:v2 1-a:v4 1-b:v2 newest-5:v4 "
+    equal "the last word of a version for good" "$(tail --lines=1 "$TMPDIR/mirror.log" | sed "s|$store/||g")" \
+      "monad-boot-mirror: v4 is written for good: each restart starts it from now on."
+    run_mirror 64 --trial "$store/v3" --align server/1
+
+    disks
+    try 3 2
+    touch server/1.unmounted
+    mirror 3
+    rm server/1.unmounted
+    equal "the roots of a trial confirmed, with a disk out" "$(roots)" "0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3 "
+
+    disks
+    try 3 1
+    equal "a trial over the version before the newest" "$(slots 0)$(slots 1)$(trials)" "3:1 2:2 3:1 2:2 4:3: 4:3: "
+
+    disks
+    try 3 2
+    touch server/1.unmounted
+    mirror 1
+    rm server/1.unmounted
+    equal "an old trial on a disk that was out" "$(starts 0) $(trials)" "4:1 3:3: "
+    align 1
+    equal "an old trial on a disk back" "$(starts 1) $(roots)" "4:1 0-a:v1 0-b:v2 1-a:v1 1-b:v2 newest-4:v1 "
+    try 4 1
+    equal "a trial over an old one" "$(starts 0) $(starts 1) $(trials)" "4:1 4:1 5:4: 5:4: "
+
+    disks
+    touch server/1.unmounted
+    try 3 2
+    rm server/1.unmounted
+    equal "a trial with a disk out" "$(trials)$(roots)" "3:3: 0-a:v1 0-b:v2 0-trial:v3 1-a:v1 1-b:v2 newest-2:v2 "
+
+    disks
+    BAD=server/0/monados/trial/initrd try 3 2
+    equal "a wrong byte in the trial of a disk" "$(trials)$(grep warning "$TMPDIR/mirror.log" | sed "s|$store/||g")" \
+      "3:3: monad-boot-mirror: warning: disk 0 holds no trial of v3: when it alone is left, v2 starts."
+    disks
+    touch server/1.unmounted
+    BAD=server/0/monados/trial/initrd try 3 2 70
+    equal "a trial no disk took" "$(slots 0)$(trials)$(ls state) $(said)" "2:2 1:1 kept no disk took v3: the server starts v2"
+
+    disks
+    jq --compact-output 'del(."org.monados.boot.v1".guard)' "$store/v3/boot.json" >"$TMPDIR/unguarded.json"
+    exits 65 --esp server/0 --keys keys --bootspec "$TMPDIR/unguarded.json" --base "$store/v2/boot.json" trial
+    exits 65 --esp server/0 --keys keys --bootspec "$store/v3/boot.json" --base "$TMPDIR/unguarded.json" trial
+    exits 65 --esp server/0 --keys keys --bootspec "$store/v3/boot.json" --base "$store/v2.json" trial
+    equal "a trial with no guard, or no minutes" "$(slots 0)$(trials)" "2:2 1:1 "
+
+    while read -r file slot trial wanted; do
+      disks
+      if { CUT_AT=$file setsid --wait ${lib.getExe mirror} --roots roots --trial "$store/v3" "$store/v2"; } </dev/null 2>"$TMPDIR/mirror.log"; then
+        echo "the mirror never wrote $file" >&2
+        exit 1
+      fi
+      equal "a trial cut before $file" "$(starts) $(trials)" "2:2 ''${wanted:+$wanted }"
+      try 3 2
+      equal "a trial cut before $file, then again" "$(starts 0) $(starts 1) $(trials)" "$slot:2 $slot:2 $trial:3: $trial:3: "
+    done <<'END'
+    server/0/monados/trial/initrd.sig 2 3
+    server/0/monados/trial/grub.cfg.sig 2 3
+    server/1/monados/trial/kernel.sig 4 5 3:3:
+    server/1/monados/trial/grub.cfg.sig 4 5 3:3:
+    END
+
+    disks
+    try 3 2
+    starting
+    if { CUT_AT=server/0/monados/a/grub.cfg.sig setsid --wait ${lib.getExe mirror} --roots roots "$store/v3"; } </dev/null 2>"$TMPDIR/mirror.log"; then
+      echo "the confirmation never wrote a slot" >&2
+      exit 1
+    fi
+    equal "a confirmation cut" "$(starts) $(trials)" "2:2 3:3:tried=1 "
+    mirror 3
+    equal "a confirmation cut, then again" "$(starts 0) $(starts 1) $(trials)" "3:3 3:3 "
 
     behind
     private=(keys/gnupg/private-keys-v1.d keys/keys/{PK/PK,KEK/KEK,db/db}.key)

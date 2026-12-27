@@ -28,9 +28,9 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--slots] [--esp DIR] [--from DIR]
-                       [--keys DIR] [--store DIR] [--bootspec FILE] [--serial N]
-                       [--label NAME] [STEP...]
+Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--slots] [--on-trial] [--esp DIR]
+                       [--from DIR] [--keys DIR] [--store DIR] [--bootspec FILE]
+                       [--base FILE] [--serial N] [--label NAME] [STEP...]
 
 Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
   files    the file system of the store reaches the disk first; sbctl signs each
@@ -42,7 +42,12 @@ Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
            version of --bootspec, the boot.json of the one that starts first, signed
            whole with the next serial; one that holds it whole only takes the
            next serial. On a server the archive of its guard follows the initrd,
-           and the kernel starts the guard
+           the kernel starts the guard, and a version on trial leaves the ESP
+  trial    the version of --bootspec, signed whole beside the slots with the
+           serial of --serial: GRUB starts it once, when no slot of any disk has
+           that serial or a higher one. The guard is that of --base, whose version
+           it brings back. GRUB writes in monados/trial/tried that it started it:
+           with no such file, or where that write fails, it never does
   image    GRUB's image, signed, at EFI/monados and at the removable path, and
            the dispatcher monados/boot.cfg, when their content or a key changed
            or one of them on the ESP is not as written
@@ -58,6 +63,7 @@ Options:
   --steps          Print the steps of this machine, in order, and exit.
   --slots          Print the name, the serial and the version of each signed slot
                    and exit.
+  --on-trial       The same for the version on trial, tried or not.
   --esp DIR        The ESP; default: ${MONAD_ESP}.
   --from DIR       Another ESP: slot and image copy its files, with their
                    signatures, and sign nothing. The newest slot goes first, each
@@ -65,14 +71,15 @@ Options:
                    back whole.
   --keys DIR       The keys; default: ${MONAD_KEYS}.
   --store DIR      The store kernels/ comes from; default: /nix/store.
-  --bootspec FILE  The boot.json that slot copies.
-  --serial N       The serial that slot gives; default: one more than the highest
-                   of the ESP.
+  --bootspec FILE  The boot.json that slot and trial copy.
+  --base FILE      The boot.json of the version that trial goes back to.
+  --serial N       The serial that slot and trial give; default: one more than the
+                   highest slot of the ESP.
   --label NAME     The name of the firmware's entry; default: monadOS.
 
 Exit status: 0 when every step passed, 1 when the ESP holds a file that is not
 from the store, the menu names an unsigned one or the ESP has no PARTUUID, 64
-for a wrong argument, 65 when --bootspec lacks a field, 70 when a program it
+for a wrong argument, 65 when a boot.json lacks a field, 70 when a program it
 runs fails, what it wrote does not read back, or lsblk finds no disk or no
 partition number for the ESP.
 EOF
@@ -90,9 +97,10 @@ from=
 keys=${MONAD_KEYS}
 store=/nix/store
 bootspec=
+before=
 serial=0
 label=monadOS
-slots=false
+slots=()
 steps=()
 
 while (($# > 0)); do
@@ -106,7 +114,11 @@ while (($# > 0)); do
       exit 0
       ;;
     --slots)
-      slots=true
+      slots+=(a b)
+      shift
+      ;;
+    --on-trial)
+      slots+=(trial)
       shift
       ;;
     --esp)
@@ -134,6 +146,11 @@ while (($# > 0)); do
       bootspec=${2}
       shift 2
       ;;
+    --base)
+      (($# >= 2)) || die "${EX_USAGE}" "--base needs a file"
+      before=${2}
+      shift 2
+      ;;
     --serial)
       [[ ${2:-} =~ ^[1-9][0-9]*$ ]] || die "${EX_USAGE}" "--serial needs a positive number"
       serial=${2}
@@ -144,7 +161,7 @@ while (($# > 0)); do
       label=${2}
       shift 2
       ;;
-    files | commit | slot | image | entry)
+    files | commit | slot | trial | image | entry)
       steps+=("${1}")
       shift
       ;;
@@ -155,7 +172,7 @@ while (($# > 0)); do
   esac
 done
 
-readonly esp from keys store bootspec serial label slots
+readonly esp from keys store bootspec before serial label slots
 readonly gnupg=${keys}/gnupg
 work=$(mktemp --directory)
 readonly work
@@ -296,8 +313,9 @@ step_commit() {
 }
 
 bootspec_field() {
-  jq --exit-status --raw-output ".\"${2:-org.nixos.bootspec.v1}\".${1}" "${bootspec}" \
-    || die "${EX_DATAERR}" "${bootspec} holds no ${1}"
+  local -r file=${3:-${bootspec}}
+  jq --exit-status --raw-output ".\"${2:-org.nixos.bootspec.v1}\".${1}" "${file}" \
+    || die "${EX_DATAERR}" "${file} holds no ${1}"
 }
 
 slot_whole() {
@@ -336,7 +354,7 @@ slot_serial() {
 
 print_slots() {
   local slot held toplevel
-  for slot in a b; do
+  for slot in "${slots[@]}"; do
     held=$(slot_serial "${slot}")
     toplevel=$(slot_field "${slot}" toplevel)
     if ((held > 0)); then
@@ -439,34 +457,22 @@ copy_slots() {
   fi
 }
 
-step_slot() {
-  local toplevel kernel initrd init options guard='' slot next folder file
-  if [[ -n ${from} ]]; then
-    copy_slots
-    return 0
-  fi
-  [[ -n ${bootspec} ]] || die "${EX_USAGE}" "slot needs --bootspec"
+remove_slot() {
+  rm --force -- "${esp}/monados/${1}/grub.cfg.sig"
+  sync --file-system -- "${esp}"
+  rm --recursive --force -- "${esp}/monados/${1}"
+}
+
+write_slot() {
+  local -r slot=${1} guard=${2} words=${3} folder=${esp}/monados/${1}
+  local toplevel kernel initrd init options next file
   toplevel=$(bootspec_field toplevel) || exit
   kernel=$(bootspec_field kernel) || exit
   initrd=$(bootspec_field initrd) || exit
   init=$(bootspec_field init) || exit
-  options=$(bootspec_field 'kernelParams | join(" ")') || exit
-  if [[ ${MONAD_GUARDED} == true ]]; then
-    guard=$(bootspec_field guard org.monados.boot.v1) || exit
-    options+=" rdinit=/monad-guard"
-  fi
-  for slot in a b; do
-    if slot_holds "${slot}" "${toplevel}"; then
-      put_first "${slot}"
-      return 0
-    fi
-  done
-  slot=$(renewed_slot)
+  options=$(bootspec_field 'kernelParams | join(" ")')${words} || exit
   next=$(next_serial)
-  folder=${esp}/monados/${slot}
-  rm --force -- "${folder}/grub.cfg.sig"
-  sync --file-system -- "${esp}"
-  rm --recursive --force -- "${folder}"
+  remove_slot "${slot}"
   mkdir --parents -- "${folder}"
   sbctl --config "${config}" sign --output "${folder}/kernel" "${kernel}" >/dev/null \
     || die "${EX_SOFTWARE}" "sbctl could not sign ${kernel} into ${folder}"
@@ -482,6 +488,41 @@ step_slot() {
   sign_gpg "${folder}/grub.cfg"
   sync --file-system -- "${esp}"
   keep_signed "${folder}/grub.cfg" slot_whole "${slot}"
+}
+
+step_slot() {
+  local toplevel guard='' words='' slot
+  if [[ -n ${from} ]]; then
+    copy_slots
+    return 0
+  fi
+  [[ -n ${bootspec} ]] || die "${EX_USAGE}" "slot needs --bootspec"
+  toplevel=$(bootspec_field toplevel) || exit
+  if [[ ${MONAD_GUARDED} == true ]]; then
+    guard=$(bootspec_field guard org.monados.boot.v1) || exit
+    words=" rdinit=/monad-guard"
+    remove_slot trial
+  fi
+  for slot in a b; do
+    if slot_holds "${slot}" "${toplevel}"; then
+      put_first "${slot}"
+      return 0
+    fi
+  done
+  slot=$(renewed_slot)
+  write_slot "${slot}" "${guard}" "${words}"
+}
+
+step_trial() {
+  local guard minutes toplevel
+  [[ -n ${bootspec} && -n ${before} ]] || die "${EX_USAGE}" "trial needs --bootspec and --base"
+  bootspec_field guard org.monados.boot.v1 >/dev/null || exit
+  guard=$(bootspec_field guard org.monados.boot.v1 "${before}") || exit
+  minutes=$(bootspec_field 'kernelParams[] | select(startswith("monad.minutes="))' '' "${before}") || exit
+  toplevel=$(bootspec_field toplevel '' "${before}") || exit
+  write_slot trial "${guard}" " rdinit=/monad-guard ${minutes} monad.base=${toplevel}"
+  grub-editenv "${esp}/monados/trial/tried" create
+  sync --file-system -- "${esp}"
 }
 
 image_whole() {
@@ -578,7 +619,7 @@ step_entry() {
     || die "${EX_SOFTWARE}" "efibootmgr could not make the entry ${label} on /dev/${disk}"
 }
 
-if [[ ${slots} == true ]]; then
+if ((${#slots[@]} > 0)); then
   print_slots
   exit 0
 fi

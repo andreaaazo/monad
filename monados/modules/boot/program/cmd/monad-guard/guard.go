@@ -6,12 +6,12 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -39,12 +39,13 @@ type machine struct {
 	say     func(message string)
 	restart func() error
 	force   func()
+	base    string
 	proc    string
 	limit   time.Duration
 }
 
 func (server machine) first() string {
-	for {
+	for begun := time.Now(); server.base == "" || time.Since(begun) < server.limit; {
 		first := server.running()
 		if first != "" {
 			return first
@@ -52,6 +53,8 @@ func (server machine) first() string {
 
 		time.Sleep(interval)
 	}
+
+	return ""
 }
 
 func (server machine) goBack(why string) {
@@ -66,6 +69,22 @@ func (server machine) goBack(why string) {
 	time.Sleep(patience)
 	server.say(fmt.Sprintf("systemd did not restart the server in %s: it restarts now.", patience))
 	server.force()
+}
+
+func (server machine) greet(first string) string {
+	stays := cmp.Or(server.base, first)
+	message := fmt.Sprintf("the server started %s and stays on it, whatever fails. Another "+
+		"version that runs for %s goes back alone, unless a switch writes it on a disk.",
+		first, server.limit)
+	if first != stays {
+		message = fmt.Sprintf("the server started %s on trial: in %s it goes back alone to %s, "+
+			"unless sudo monad-boot confirm %[1]s, over a new connection from another machine, "+
+			"writes it on a disk.", first, server.limit, stays)
+	}
+
+	server.say(message)
+
+	return stays
 }
 
 func (server machine) record(err error) {
@@ -101,10 +120,13 @@ func (server machine) switching() bool {
 
 func (server machine) watch() {
 	first := server.first()
+	if first == "" {
+		server.goBack("a version on trial did not start")
 
-	server.say(fmt.Sprintf("the server started %s and stays on it, whatever fails. Another "+
-		"version that runs for %s goes back alone, unless a switch writes it on a disk.",
-		first, server.limit))
+		return
+	}
+
+	stays := server.greet(first)
 
 	root := filepath.Join(server.proc, rootFolder)
 
@@ -123,8 +145,8 @@ func (server machine) watch() {
 			version, written = now, time.Now()
 		}
 
-		kept, unread := running.Kept(root)
-		if version == first || slices.Contains(kept, version) {
+		allowed, unread := running.Lets(root, version)
+		if version == stays || allowed {
 			written = time.Now()
 		}
 

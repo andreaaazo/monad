@@ -210,7 +210,7 @@ in
         parameters = lib.filter (
           word: lib.match ".*(panic|crash).*" word != null
         ) boot.kernelParams;
-        opens = lib.hasInfix ''SYMLINK=="mapper/opened", SYSCTL{kernel/panic}="0"'' boot.initrd.services.udev.rules;
+        opens = lib.hasInfix ''SYMLINK=="mapper/opened", IMPORT{cmdline}!="monad.base", SYSCTL{kernel/panic}="0"'' boot.initrd.services.udev.rules;
         restarts = services.panic-on-fail.unitConfig.ConditionPathExists;
         stops = services.monad-boot-stopped.unitConfig.ConditionPathExists;
         console = systemd.enableEmergencyMode;

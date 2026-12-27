@@ -26,7 +26,7 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--roots DIR] VERSION
+Usage: ${PROGRAM_NAME} [-h | --help] [--roots DIR] [--trial TRIED] VERSION
        ${PROGRAM_NAME} [--roots DIR] --align PARTITION
 
 Write VERSION, the store path of a system, as the newest one on the EFI system
@@ -36,11 +36,15 @@ of the store has stopped or goes on, is named and left out, and its entry "monad
 leaves the firmware, so that no start begins from an old disk. Each version a partition
 holds is a root of the store, and so is the last one written, "newest-<serial>".
 ${MONAD_STATE}/kept names each version that a disk took since the start: the guard
-of the start lets it run.
+of the start lets it run. A version on trial leaves every partition written.
 
 Options:
   -h, --help         Show this help and exit.
   --roots DIR        Where the roots are; default: ${roots}.
+  --trial TRIED      Then put TRIED, the store path of another system, beside VERSION
+                     on each partition that took it, for the next start alone: from
+                     then on VERSION starts again. ${MONAD_STATE}/waits names it:
+                     the guard lets it run too.
   --align PARTITION  Bring the partition of one disk in line with the last version
                      this system wrote, once md holds the store whole on that disk,
                      or at once when it is the only one and on no md: give it its
@@ -55,7 +59,7 @@ Options:
                      could not be right. ${MONAD_NOTES} says what the status of
                      the disks tells of this start.
 
-Exit status: 0 when at least one partition holds VERSION, or PARTITION is in line,
+Exit status: 0 when at least one partition holds VERSION, and TRIED, or PARTITION is in line,
 64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
 it runs fails.
 EOF
@@ -71,6 +75,7 @@ die() {
 roots=/nix/var/nix/gcroots/monad-boot
 version=
 partition=
+trial=
 
 while (($# > 0)); do
   case ${1} in
@@ -88,6 +93,11 @@ while (($# > 0)); do
       partition=${2}
       shift 2
       ;;
+    --trial)
+      (($# >= 2)) || die "${EX_USAGE}" "--trial needs a version"
+      trial=${2}
+      shift 2
+      ;;
     /*)
       [[ -z ${version} ]] || die "${EX_USAGE}" "one VERSION at a time"
       version=${1}
@@ -101,7 +111,8 @@ while (($# > 0)); do
 done
 [[ -n ${version}${partition} ]] || die "${EX_USAGE}" "VERSION is missing"
 [[ -z ${version} || -z ${partition} ]] || die "${EX_USAGE}" "VERSION or --align, not both"
-readonly roots version partition
+[[ -z ${trial} || -n ${version} ]] || die "${EX_USAGE}" "--trial needs a VERSION to go back to"
+readonly roots version partition trial
 
 work=$(mktemp --directory)
 readonly work
@@ -132,7 +143,7 @@ next_serial() {
   highest=$(last_written)
   read -r highest newest <<<"${highest:-0}"
   for n in "${!MONAD_ESPS[@]}"; do
-    "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots >"${work}/slots"
+    "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots --on-trial >"${work}/slots"
     while read -r _ serial toplevel; do
       if ((serial > highest)); then
         highest=${serial}
@@ -159,11 +170,22 @@ write() {
     --bootspec "${version}/boot.json"
 }
 
+try() {
+  local -r n=${1}
+  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --serial "$((serial + 1))" \
+    --bootspec "${trial}/boot.json" --base "${version}/boot.json" trial
+}
+
 root() {
   local -r n=${1}
-  local slot toplevel
-  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots >"${work}/slots"
-  while read -r slot _ toplevel; do
+  local slot serial toplevel newest=0
+  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots --on-trial >"${work}/slots"
+  while read -r slot serial toplevel; do
+    if [[ ${slot} != trial ]]; then
+      ((serial <= newest)) || newest=${serial}
+    elif ((serial <= newest)); then
+      continue
+    fi
     ln --symbolic --force --no-dereference -- "${toplevel}" "${roots}/${n}-${slot}"
   done <"${work}/slots"
 }
@@ -458,9 +480,31 @@ done
 ((${#written[@]} > 0)) || die "${EX_SOFTWARE}" "no disk took ${version}: the server starts what it started before"
 install --directory --mode=0700 -- "${MONAD_STATE}"
 printf '%s\n' "${version}" >>"${MONAD_STATE}/kept"
+rm --force -- "${MONAD_STATE}/waits"
 
+tried=()
+if [[ -n ${trial} ]]; then
+  for n in "${!written[@]}"; do
+    if try "${n}"; then
+      tried[n]=true
+      printf '%s\n' "${trial}" >"${MONAD_STATE}/waits"
+    else
+      printf '%s: warning: disk %d holds no trial of %s: when it alone is left, %s starts.\n' \
+        "${PROGRAM_NAME}" "${n}" "${trial}" "${version}" >&2
+    fi
+  done
+fi
+
+find "${roots}" -mindepth 1 -maxdepth 1 -name '*-trial' -delete
 for n in "${!written[@]}"; do
   root "${n}"
 done
 forget_roots
 forget_entries
+if [[ -z ${trial} ]]; then
+  printf '%s: %s is written for good: each restart starts it from now on.\n' "${PROGRAM_NAME}" "${version}" >&2
+  exit 0
+fi
+((${#tried[@]} > 0)) || die "${EX_SOFTWARE}" "no disk took ${trial}: the server starts ${version}"
+printf '%s: %s starts once at the next restart, on trial: after that %s starts again, unless you confirm it. When the server can restart, type:\n  sudo systemctl reboot\n' \
+  "${PROGRAM_NAME}" "${trial}" "${version}" >&2

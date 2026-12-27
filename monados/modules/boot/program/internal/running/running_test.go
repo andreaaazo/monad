@@ -103,6 +103,39 @@ func TestTheVersionsADiskTookAreKept(t *testing.T) {
 	}
 }
 
+func TestTheVersionThatWaitsForARestartIsNamed(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+
+	got, err := Waits(root)
+	if got != nil || err != nil {
+		t.Errorf("with none: %q, %v", got, err)
+	}
+
+	err = errors.Join(os.MkdirAll(filepath.Join(root, place), private),
+		os.WriteFile(filepath.Join(root, place, "waits"), []byte(second+"\n"), secret))
+
+	got, readErr := Waits(root)
+	if !slices.Equal(got, []string{second}) || errors.Join(err, readErr) != nil {
+		t.Errorf("with one: %q, %v, %v", got, err, readErr)
+	}
+}
+
+func TestATrialNamesTheVersionBeforeIt(t *testing.T) {
+	t.Parallel()
+
+	for line, want := range map[string]string{
+		"init=/x monad.base=" + second + " quiet\n": second,
+		"monad.base=/a monad.base=" + second:        second,
+		"quiet xmonad.base=/a monad.base":           "",
+	} {
+		if got := Base(line); got != want {
+			t.Errorf("%q names %q", line, got)
+		}
+	}
+}
+
 func TestTheUnitsThatFailAreKept(t *testing.T) {
 	t.Parallel()
 

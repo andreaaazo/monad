@@ -17,6 +17,8 @@ import (
 	"os"
 	"syscall"
 	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/boot/program/internal/running"
 )
 
 const (
@@ -40,18 +42,17 @@ func main() {
 		log.Fatal(become())
 	}
 
-	limit, err := prepare()
+	line, err := prepare()
 	if err != nil {
 		log.Fatalf(alone, err)
 	}
 
-	machine{
-		say:     say,
-		restart: func() error { return syscall.Kill(1, reboot) },
-		force:   force,
-		proc:    ".",
-		limit:   limit,
-	}.watch()
+	server, err := told(line)
+	if err != nil {
+		log.Fatalf(alone, err)
+	}
+
+	server.watch()
 }
 
 func become() error {
@@ -67,35 +68,45 @@ func become() error {
 	return syscall.Exec(initPath, append([]string{initPath}, os.Args[1:]...), os.Environ())
 }
 
-func prepare() (time.Duration, error) {
+func prepare() (string, error) {
 	err := os.MkdirAll(proc, private)
 	if err != nil {
-		return 0, err
+		return "", err
 	}
 
 	flags := uintptr(syscall.MS_NODEV | syscall.MS_NOEXEC | syscall.MS_NOSUID)
 
 	err = syscall.Mount(procfs, proc, procfs, flags, "")
 	if err != nil {
-		return 0, fmt.Errorf("mount %s: %w", proc, err)
+		return "", fmt.Errorf("mount %s: %w", proc, err)
 	}
 
 	err = os.Chdir(proc)
 	if err != nil {
-		return 0, err
+		return "", err
 	}
 
 	err = os.WriteFile("self/oom_score_adj", []byte(spared), 0)
 	if err != nil {
-		return 0, err
+		return "", err
 	}
 
 	line, err := os.ReadFile("cmdline")
-	if err != nil {
-		return 0, err
-	}
 
-	return minutes(string(line))
+	return string(line), err
+}
+
+func told(line string) (machine, error) {
+	limit, err := minutes(line)
+
+	return machine{
+		say:     say,
+		restart: func() error { return syscall.Kill(1, reboot) },
+		force:   force,
+		base:    running.Base(line),
+		proc:    ".",
+		limit:   limit,
+	}, err
 }
 
 func say(message string) {

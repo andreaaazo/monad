@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The start of a server
 
 What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095). Its way back:
-`guard.md`; who writes: `confirm.md`.
+`guard.md`; who writes: `confirm.md`; the first restart of a version: `trial.md`.
 
 ## Files
 
@@ -49,7 +49,7 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095
 
 - Before the disks open it restarts the server, with no limit, as a panic does, but for a wrong
   passphrase.
-- Then both stop (ADR 0112): a udev rule sets `kernel.panic` to 0, and
+- Then both stop (ADR 0112), but on trial: a udev rule sets `kernel.panic` to 0, and
   `monad-boot-stopped` says what is missing, and to choose another number: the next entry may be
   the same version on another disk.
 - After the initrd what fails is left out, and `monad-boot-restarts` sets `kernel.panic` to 10
@@ -76,7 +76,6 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095
 ## Open points
 
 - `monad-disks status` does not say which version a disk starts.
-- A version that panics at each start stops the server; increment 4 tries the one before.
 - Each panic writes up to 10 KiB in the firmware, until 5 are left (`efi-pstore.c`).
 - A damaged `boot.cfg` falls to its slot `a`, maybe the older (accepted, ADR 0048).
 - A `boot.json` lacking a field leaves every disk out. After some errors GRUB waits 10 s (trial).
