@@ -25,7 +25,7 @@ rust = "1.100.1"
 tombi = "1.12.1"
 golangci-lint = "2.16.0"
 "pypi:clang-format" = "23.1.8"
-"pypi:clang-tidy" = "23.1.7"
+"pypi:clang-tidy" = "23.1.8"
 actionlint = "1.7.12"
 "pypi:zizmor" = "1.33.1"
 

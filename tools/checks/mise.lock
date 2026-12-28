@@ -81,10 +81,10 @@ specifiers = ["23.1.8"]
 uv = { path = ".mise/locks/pypi-clang-format/23.1.8", digest = "sha256:0141952895604f31ccc3a20e0e1865c4eb91482a6a0f1c8190ae02d7cd9e0591" }
 
 [[tools."pypi:clang-tidy"]]
-version = "23.1.7"
+version = "23.1.8"
 backend = "pypi:clang-tidy"
-specifiers = ["23.1.7"]
-uv = { path = ".mise/locks/pypi-clang-tidy/23.1.7", digest = "sha256:f59000c264d26e0bab654cbaaf2316664e6be38c32faa9f174cdeba6016c23a9" }
+specifiers = ["23.1.8"]
+uv = { path = ".mise/locks/pypi-clang-tidy/23.1.8", digest = "sha256:5675aece06c86f3001b923c2a85cda310378f45258b0ed61564c704748428496" }
 
 [[tools."pypi:reuse"]]
 version = "6.3.0"
