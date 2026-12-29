@@ -64,7 +64,7 @@ func (made *start) judge(named *disk, together []*halves.Leg) string {
 	for _, leg := range together {
 		each := made.disks[leg]
 		if each.super.events+1 < first.super.events ||
-			each.super.seat.kind == whole && each.data != first.data {
+			each.super.seat.kind == whole && (each.data^first.data)&^(each.holes|first.holes) != 0 {
 			return fmt.Sprintf("%v starts with %v, and has not its writes", each, first)
 		}
 	}

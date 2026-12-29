@@ -57,6 +57,7 @@ increments 1 and 2.
 ## Open points
 
 - `status` does not say that a disk waits, nor how much is left (increment 4).
-- The message says that the journal names files, also when only the first 17 MiB did not read (increment 4).
+- The message says that the journal names files, also when only the first 17 MiB did not read, and calls them lost when
+  a stop cuts that read (VM; increment 4).
 - The read runs at the priority of any service, while a scrub of the month is idle: its weight on a start is not measured.
 - Not tried: `EIO` of a tree in a VM; `EINPROGRESS` against a scrub of `btrfs` by hand on a real disk; a system of more than one part in a VM.

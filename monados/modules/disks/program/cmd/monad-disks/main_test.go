@@ -237,7 +237,7 @@ system: whole
   md_fast does not run` + allBack + settles + `
 large: whole
 system: not whole
-  /disk/a: integrity-system-0 has blocks that it could not write
+  /disk/a: integrity-system-0 has unreadable blocks
 `,
 		},
 		"an array that did not start, whose disk is still silent": {
@@ -581,8 +581,81 @@ large: not whole
 system: not whole
   / is read-only
   md_system is at work: resync (none)
-  /disk/a: integrity-system-0 has blocks that it could not write
+  /disk/a: integrity-system-0 has unreadable blocks
   /disk/b: integrity-system-1 is a spare, not a copy
+` + unheld("btrfs-scrub@-.service"),
+		},
+		"blocks that no copy holds, by the start of each, and blocks of one copy": {
+			files: map[string]string{
+				fast + "dev-dm-4/bad_blocks":   "2056 16\n9000 8",
+				fast + "dev-dm-5/offset":       "4096",
+				fast + "dev-dm-5/bad_blocks":   "4096 8\n4119 8",
+				system + "dev-dm-1/bad_blocks": "8 16",
+			},
+			want: `fast: not whole
+  /disk/a: integrity-fast-0 has unreadable blocks
+  /disk/b: integrity-fast-1 has unreadable blocks
+` + unheld("btrfs-scrub@persist-fast.service") + `large: whole
+system: not whole
+  /disk/b: integrity-system-1 has unreadable blocks
+`,
+		},
+		"blocks of each copy that the other holds": {
+			files: map[string]string{
+				fast + "dev-dm-4/bad_blocks": "2056 16",
+				fast + "dev-dm-5/offset":     "4096",
+				fast + "dev-dm-5/bad_blocks": "2056 16\n4096 8\n4120 8",
+			},
+			want: `fast: not whole
+  /disk/a: integrity-fast-0 has unreadable blocks
+  /disk/b: integrity-fast-1 has unreadable blocks
+large: whole
+system: whole
+`,
+		},
+		"blocks that a spare in use holds": {
+			files: map[string]string{
+				system + "dev-dm-0/bad_blocks": "8 16",
+				system + "dev-dm-1/bad_blocks": "8 16",
+				system + "dev-dm-2/state":      "in_sync,write_mostly",
+				system + "dev-dm-2/slot":       "2",
+			},
+			want: `fast: whole
+large: whole
+system: not whole
+  /disk/a: integrity-system-0 has unreadable blocks
+  /disk/b: integrity-system-1 has unreadable blocks
+  /disk/c: the spare integrity-system-2 is in use
+`,
+		},
+		"blocks that no copy holds, of a btrfs that is closed": {
+			files: map[string]string{
+				"proc/self/mountinfo":        mounted("/persist/large", "/"),
+				fast + "dev-dm-4/bad_blocks": "8 16",
+				fast + "dev-dm-5/bad_blocks": "8 16",
+			},
+			want: `fast: not whole
+  not mounted at /persist/fast
+  /disk/a: integrity-fast-0 has unreadable blocks
+  /disk/b: integrity-fast-1 has unreadable blocks
+large: whole
+system: whole
+`,
+		},
+		"blocks that no copy holds, once a scrub met their files": {
+			files: map[string]string{
+				fast + "dev-dm-4/bad_blocks": "8 16",
+				fast + "dev-dm-5/bad_blocks": "8 16",
+				results + "fast.json":        `{"full": "2026-12-01T12:00:00Z", "lost": true}`,
+			},
+			want: `fast: not whole
+  /disk/a: integrity-fast-0 has unreadable blocks
+  /disk/b: integrity-fast-1 has unreadable blocks
+  a full scrub met blocks that no copy repairs: restore the files that sudo journalctl ` +
+				`--grep=BTRFS names, then scrub it again with sudo systemctl start --no-block ` +
+				`btrfs-scrub@persist-fast.service
+large: whole
+system: whole
 `,
 		},
 	} {
@@ -748,6 +821,13 @@ func answers(t *testing.T, arguments string, files fs.FS, code int, want string)
 	}
 }
 
+func unheld(scrub string) string {
+	return "  no copy holds some of those blocks, and a file may have lost a piece there: run " +
+		"sudo systemctl start --no-block " + scrub + ", then this status, which says how to " +
+		"find a lost file. Free space counts too: this line can stay after a scrub that finds " +
+		"none\n"
+}
+
 func mounted(points ...any) string {
 	const line = "30 21 0:28 /@data %s rw - btrfs /dev/mapper/data rw,ssd\n"
 
@@ -847,7 +927,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		files[array+"degraded"], files[array+"raid_disks"] = "0", "2"
 		files[array+"sync_action"], files[array+"sync_completed"] = "idle", "none"
 		files[member+"state"], files[member+"slot"] = held[0], held[1]
-		files[member+"bad_blocks"] = ""
+		files[member+"bad_blocks"], files[member+"offset"] = "", "2048"
 	}
 	for device, name := range map[string]string{"1/": "dm-6", "2/": "dm-7"} {
 		files[btrfs+"devices/"+name], files[btrfs+"devinfo/"+device+"missing"] = "", "0"

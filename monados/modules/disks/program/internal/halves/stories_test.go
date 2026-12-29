@@ -30,7 +30,7 @@ type (
 	disk   struct {
 		seat
 
-		data         uint64
+		data, holes  uint64
 		here, intact bool
 		cut, broken  bool
 		log          bitmap
@@ -46,7 +46,7 @@ type (
 	}
 	story struct {
 		ask                     rule
-		chained                 bool
+		chained, marred         bool
 		back, left              int
 		dice                    *rand.Rand
 		disks, graves, legs     []*disk
@@ -57,6 +57,7 @@ type (
 		tellf                   func(format string, words ...any)
 	}
 	super struct {
+		marks        bool
 		events, turn uint64
 		places       uint16
 		roles        [listed]uint16
@@ -125,9 +126,11 @@ func (s *story) finish() {
 		return
 	}
 	mask := []uint64{s.log.marks, ^uint64(0)}[min(1, len(s.having(copied, copied)))]
+	held, holes := s.union()
 	for _, each := range copying {
 		s.tellf("the copy ends on %v", each)
-		each.data, each.offset = each.data&^mask|s.source().data&mask, ^uint64(0)
+		each.data, each.offset = each.data&^mask|held&mask, ^uint64(0)
+		each.holes = each.holes&^mask | holes&^held&mask
 	}
 	short := s.short() - len(copying)
 	s.update()
@@ -163,7 +166,7 @@ func (s *story) judge() {
 		}
 	}
 	for _, each := range s.having(whole, whole) {
-		torn |= each.data ^ s.source().data
+		torn |= (each.data ^ s.source().data) &^ (each.holes | s.source().holes)
 	}
 	if lost|torn != 0 {
 		s.fault = fmt.Sprintf("lost: write %d, torn: write %d", bits.Len64(lost), bits.Len64(torn))
@@ -184,7 +187,7 @@ func (s *story) live() {
 func (s *story) offer(left *disk) {
 	known := left.place > 0 && left.super.events >= s.log.cleared && !s.taken(left.number)
 	owner := left.intact && left.data&^s.source().data != 0
-	options, reason := s.ask(left, s.legs)
+	options, reason := s.ask(left, s.read())
 	pick := slices.IndexFunc(options, func(each string) bool { return known || each != "--re-add" })
 	s.tellf("%v, known: %t, with its own writes: %t: %v %v", left, known, owner, options, reason)
 	s.back += min(1, pick+1)
@@ -197,6 +200,21 @@ func (s *story) offer(left *disk) {
 	default:
 		s.add(left)
 	}
+}
+
+func (s *story) read() []*disk {
+	held, holes := s.union()
+	if holes == 0 || holes&^held != 0 {
+		return s.legs
+	}
+	forgiven := make([]*disk, 0, len(s.legs))
+	for _, each := range s.legs {
+		unmarked := *each
+		unmarked.super.marks = false
+		forgiven = append(forgiven, &unmarked)
+	}
+
+	return forgiven
 }
 
 func (s *story) settle(joined ...*disk) {
@@ -235,6 +253,14 @@ func (s *story) taken(number uint16) bool {
 
 func (s *story) toss(sides int) bool { return s.dice.IntN(sides) == 0 }
 
+func (s *story) union() (held, holes uint64) {
+	for _, each := range s.having(whole, whole) {
+		held, holes = held|each.data, holes|each.holes
+	}
+
+	return held, holes
+}
+
 func (s *story) update() {
 	cut := s.toss(32)
 	s.events, s.turn = s.events+1, s.turn+1
@@ -246,6 +272,7 @@ func (s *story) update() {
 	for _, each := range s.having(idle, whole) {
 		each.log, written.seat = s.log, each.seat
 		if !cut || s.toss(2) {
+			written.marks = each.holes != 0
 			each.intact, each.super = each.kind == whole, written
 		}
 	}
@@ -260,7 +287,16 @@ func (s *story) write() {
 	block := s.confirmed + 1
 	s.log.cleared = []uint64{s.events, s.log.cleared}[min(1, s.short())]
 	s.log.marks |= block
+	if s.marred && s.short() < int(s.places)-1 && s.toss(4) {
+		held := s.having(whole, whole)
+		victim := held[s.dice.IntN(len(held))]
+		s.tellf("write %d fails on %v, which marks it", bits.Len64(block), victim)
+		victim.holes, victim.super.marks = victim.holes|block, true
+	}
 	for _, each := range s.having(guided, whole) {
+		if each.holes&block != 0 {
+			continue
+		}
 		s.tellf("write %d lands on %v", bits.Len64(block), each)
 		each.data, each.log, s.confirmed = each.data|block, s.log, s.confirmed|block
 	}
@@ -269,8 +305,9 @@ func (s *story) write() {
 
 func (b *super) bytes() []byte {
 	content, sum := make([]byte, 4096), uint64(0)
+	features := []uint64{1, 131, 3, 1}[b.seat.kind] | map[bool]uint64{true: 8}[b.marks]
 	for at, value := range map[int]uint64{
-		0: 1<<32 | 0xa92b4efc, 8: []uint64{1, 131, 3, 1}[b.seat.kind], 16: 18, 24: 108, 72: 1,
+		0: 1<<32 | 0xa92b4efc, 8: features, 16: 18, 24: 108, 72: 1,
 		88: uint64(b.places) << 32, 80: 1 << 20, 96: 8, 128: 2048, 136: 1 << 20, 144: 8,
 		152: b.seat.offset, 160: uint64(b.seat.number), 200: b.events, 216: listed << 32,
 	} {
@@ -290,19 +327,14 @@ func (b *super) bytes() []byte {
 func TestNoStoryLosesAWrite(t *testing.T) {
 	t.Parallel()
 	for _, shape := range [][2]uint16{{2, 1}, {3, 1}, {2, 2}, {3, 2}, {4, 2}, {3, 3}, {4, 3}} {
-		t.Run(fmt.Sprintf("%d disks, %d places", shape[0], shape[1]), func(t *testing.T) {
+		name := fmt.Sprintf("%d disks, %d places", shape[0], shape[1])
+		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			var back, left int
-			for seed := range uint64(stories) {
-				tale := play(shape, seed, consult, func(string, ...any) {})
-				tale.fault = cmp.Or(tale.fault, newStart(tale).choose())
-				if tale.fault != "" {
-					play(shape, seed, consult, t.Logf)
-					t.Fatalf("seed %d: %s", seed, tale.fault)
-				}
-				back, left = back+tale.back, left+tale.left
-			}
-			t.Logf("%d came back, %d had nothing of their own and were left out", back, left)
+			keepsEachWrite(t, shape, stories, play)
+		})
+		t.Run(name+", bad blocks", func(t *testing.T) {
+			t.Parallel()
+			keepsEachWrite(t, shape, stories/4, mar)
 		})
 	}
 }
@@ -320,6 +352,30 @@ func consult(left *disk, inside []*disk) ([]string, error) {
 	option, err := halves.Return(legs[0], legs[1:])
 
 	return strings.Fields(option), err
+}
+
+func keepsEachWrite(
+	t *testing.T, shape [2]uint16, seeds uint64,
+	tell func([2]uint16, uint64, rule, func(string, ...any)) *story,
+) {
+	t.Helper()
+	var back, left int
+	for seed := range seeds {
+		tale := tell(shape, seed, consult, func(string, ...any) {})
+		tale.fault = cmp.Or(tale.fault, newStart(tale).choose())
+		if tale.fault != "" {
+			tell(shape, seed, consult, t.Logf)
+			t.Fatalf("seed %d: %s", seed, tale.fault)
+		}
+		back, left = back+tale.back, left+tale.left
+	}
+	t.Logf("%d came back, %d had nothing of their own and were left out", back, left)
+}
+
+func mar(shape [2]uint16, seed uint64, ask rule, tellf func(string, ...any)) *story {
+	dice := rand.New(rand.NewPCG(seed, seed))
+
+	return playOn(&story{ask: ask, marred: true, dice: dice, tellf: tellf}, shape)
 }
 
 func play(shape [2]uint16, seed uint64, ask rule, tellf func(string, ...any)) *story {

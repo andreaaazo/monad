@@ -491,7 +491,7 @@ func TestReplaceSaysWhatIsNotWhole(t *testing.T) {
 	}{
 		"/disk/c: integrity-system-2" + reopens:                           {shut, addSystem},
 		"/disk/c: integrity-system-2" + strings.TrimSuffix(strayed, "\n"): {apart, addSystem},
-		"/disk/e: integrity-system-0 has blocks that it could not write":  {bad, addSystem},
+		"/disk/e: integrity-system-0 has unreadable blocks":               {bad, addSystem},
 		"/disk/a: integrity-system-0 is a spare, not a copy\n  /disk/d: the spare " +
 			"integrity-system-3 is in use": {beside, dropOld},
 	} {

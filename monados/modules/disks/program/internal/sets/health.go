@@ -68,8 +68,12 @@ const (
 	slot       = "slot"
 	syncAction = "sync_action"
 	system     = "system"
+	torn       = "no copy holds some of those blocks, and a file may have lost a piece there: " +
+		"run sudo systemctl start --no-block %s, then this status, which says how to find a " +
+		"lost file. Free space counts too: this line can stay after a scrub that finds none"
 	unmounted  = "not mounted at "
 	unplaced   = "none"
+	unreadable = " has unreadable blocks"
 	volumes    = "sys/fs/btrfs"
 )
 
@@ -264,6 +268,7 @@ func (machine *server) array(set *declared, mount string) []string {
 		machine.stuck(set, mount), machine.closed(mount), work,
 		machine.members(machine.awaited(set.Members), entries, set.Return, copies),
 		machine.members(machine.awaited(set.Spares), entries, set.Return, spares),
+		machine.torn(set, mount, entries),
 	)
 }
 
@@ -353,7 +358,7 @@ func (machine *server) copyFault(folder, name string) string {
 	case !strings.Contains(state, inSync):
 		return name + " is being rebuilt"
 	case machine.value(folder, badBlocks) != "":
-		return name + " has blocks that it could not write"
+		return name + unreadable
 	default:
 		return ""
 	}
@@ -624,6 +629,41 @@ func (machine *server) target(link string) (name string, found bool) {
 	return path.Base(target), machine.found(linkErr)
 }
 
+func (machine *server) torn(set *declared, mount, entries string) []string {
+	var copies [][][2]int
+	for _, each := range slices.Concat(set.Members, set.Spares) {
+		entry := entries + machine.opened[each.Name]
+		if strings.Contains(machine.value(entry, role), inSync) {
+			copies = append(copies, machine.unread(entry))
+		}
+	}
+	if len(copies) == 0 || machine.mounted(mount) == nil || machine.result(set.Scrub).Lost {
+		return nil
+	}
+	lost := copies[0]
+	for _, other := range copies[1:] {
+		lost = shared(lost, other)
+	}
+	if len(lost) == 0 {
+		return nil
+	}
+
+	return []string{fmt.Sprintf(torn, set.Scrub.Unit)}
+}
+
+func (machine *server) unread(entry string) [][2]int {
+	var ranges [][2]int
+	begins := machine.value(entry, "offset")
+	for line := range strings.Lines(machine.value(entry, badBlocks)) {
+		var start, at, length int
+		if _, scanErr := fmt.Sscan(begins+" "+line, &start, &at, &length); scanErr == nil {
+			ranges = append(ranges, [2]int{at - start, at - start + length})
+		}
+	}
+
+	return ranges
+}
+
 func (machine *server) unstarted(disks []disk) []string {
 	var faults []string
 	for place := range disks {
@@ -742,4 +782,18 @@ func look(files fs.FS, namer Namer) *server {
 	}
 
 	return machine
+}
+
+func shared(one, other [][2]int) [][2]int {
+	var both [][2]int
+	for _, here := range one {
+		for _, there := range other {
+			from, end := max(here[0], there[0]), min(here[1], there[1])
+			if from < end {
+				both = append(both, [2]int{from, end})
+			}
+		}
+	}
+
+	return both
 }

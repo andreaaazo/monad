@@ -11,7 +11,7 @@ and *leg*: `halves.md`. What the status says of it: `start.md`.
 
 - `program/cmd/monad-arrays` reads a copy of each superblock, opens no device, and names the
   legs that ran together to the end: each counts each other, counters one apart at most
-  (`halves.Choose`). It starts from the leg with the highest counter:
+  (`halves.Choose`). One with blocks it could not write counts too. It starts from the leg with the highest counter:
   1. `monad.disk=`: of the disk a person chose in the menu;
   2. `monad.disks=`: of the disks that hold the version GRUB loaded, so that it finds its files;
   3. of all.

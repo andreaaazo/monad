@@ -164,6 +164,11 @@ func TestReadGoesBeforeAnOldDisk(t *testing.T) {
 			test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
 			test.prints[enters[3]] = stamped(0, 0, 1, idle, idle)
 		}, slices.Concat(begins, reads, enters)},
+		"with blocks that neither disk could write": {func(test *trial) {
+			test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
+			test.prints[enters[2]] = stamped(1, 0, 1, idle, idle)
+			test.prints[enters[3]] = stamped(0, 0, 1, idle, idle)
+		}, slices.Concat(begins, reads, enters)},
 		"and leaves it out, once the disk in use is of another array": {func(test *trial) {
 			test.prints[enters[3]+later] = written("theirs", 0, 0, 1, idle, idle)
 		}, slices.Concat(begins, reads, enters[:4], []string{notWhole})},

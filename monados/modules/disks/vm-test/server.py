@@ -1663,7 +1663,7 @@ def replaces_during_a_read(machine: QemuMachine, recovery: str) -> None:
         " && grep -qx 1 /sys/block/md_system/md/degraded"
     )
     declare(machine, "a", "c")
-    command = ends_whole(replacing("a", "c", recovery))
+    command = f"{replacing('a', 'c', recovery)} || test $? -eq 1"
     machine.succeed(
         until(
             f"({command}) && touch /run/replaced",
@@ -1674,7 +1674,15 @@ def replaces_during_a_read(machine: QemuMachine, recovery: str) -> None:
     limit(machine)
     machine.wait_until_succeeds("test -e /run/replaced", timeout=WAIT)
     machine.succeed(f"mountpoint -q {FAST}")
+    unhealthy(
+        machine,
+        "integrity-fast-0 has unreadable blocks",
+        "integrity-fast-1 has unreadable blocks",
+        "a file may have lost a piece there",
+    )
+    crowd(machine, "cat")
     healthy(machine)
+    machine.succeed(f"sha256sum < {FAST}/kept | cmp - /persist/kept.sum")
     written(machine)
     machine.shutdown()
 

@@ -58,6 +58,7 @@ func TestALegComesBackOnlyWithNothingOfItsOwn(t *testing.T) {
 		"a copy cut":             {anew, []block{leg(0, "0 -")}, leg(1, "0 1").with(3)},
 		"a copy cut, bad blocks": {anew, []block{leg(0, "0 -")}, leg(1, "0 1").with(139)},
 		"a replacement cut":      {anew, []block{leg(0, "0 -")}, leg(2, "0 1 1").with(19)},
+		"merely old, bad blocks": {anew, []block{leg(0, "0 -")}, leg(1, "0 1").with(9)},
 
 		"it ran alone":                 {apart, []block{leg(0, "0 -")}, leg(1, "- 1")},
 		"it saw the other die":         {apart, []block{leg(0, "0 -")}, leg(1, "x 1")},
@@ -80,7 +81,7 @@ func TestALegComesBackOnlyWithNothingOfItsOwn(t *testing.T) {
 		},
 		"an array of another size":    {apart, []block{three(0, "0 -")}, leg(1, "0 1")},
 		"it is faulty":                {apart, []block{leg(0, "0 -")}, leg(1, "0 x")},
-		"it has blocks not written":   {apart, []block{leg(0, "0 -")}, leg(1, "0 1").with(9)},
+		"it ran alone, bad blocks":    {apart, []block{leg(0, "0 -")}, leg(1, "- 1").with(9)},
 		"a replacement never swapped": {apart, []block{leg(0, "0 -")}, leg(1, "0 1").with(17)},
 		"a bitmap with no copy":       {apart, []block{leg(0, "0 -")}, leg(1, "0 1").with(129)},
 		"a place past the last":       {apart, []block{leg(0, "0 -")}, leg(1, "0 2")},
@@ -141,6 +142,19 @@ func TestAStartTakesTheHalfThatWroteLastOfTheDisksNamed(t *testing.T) {
 		"an old one, as many":                  {"1", []block{old, other.at(5)}, 2},
 		"an old one, and a copy of the other": {
 			"0", []block{old, other.with(3).at(9)}, 1,
+		},
+
+		"two that ran together, bad blocks on one": {
+			"01", []block{old, leg(1, "0 1").with(9).at(5)}, 2,
+		},
+		"two that ran together, bad blocks": {
+			"01", []block{old.with(9), leg(1, "0 1").with(9).at(5)}, 2,
+		},
+		"an old one, and the one that went on, bad blocks": {
+			"1", []block{old, other.with(9).at(9)}, 2,
+		},
+		"an old one, named alone, the other with bad blocks": {
+			none, []block{old, other.with(9).at(9)}, 1,
 		},
 
 		"another array":        {"0", []block{old, leg(1, "0 1").in("hers").at(5)}, 2},

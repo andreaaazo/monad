@@ -164,6 +164,34 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 	})
 }
 
+func TestReturnJudgesADiskWithUnreadableBlocks(t *testing.T) {
+	t.Parallel()
+
+	reads := []string{
+		backs + "5", backs + "1", raw + "1" + block, raw + "0" + block,
+	}
+	stays := "integrity-system-1 stays out of md_system, as it is: "
+	returns(t, map[string]returned{
+		"and brings it back when merely old": {func(test *trial) {
+			wasIn(test)
+			test.prints[reads[2]] = stamped(1, 0, 1, idle, idle)
+		}, slices.Concat(reads, unchecked("md_system"), []string{
+			enterOld, "writemostly | tee /sys/block/md_system/md/dev-dm-1/state",
+		})},
+		"and leaves it out when it ran alone": {func(test *trial) {
+			wasIn(test)
+			test.prints[reads[2]] = stamped(1, idle, 1, idle, idle)
+		}, append(reads[:4:4], stays+"it had a place, and may hold writes that the disks in use "+
+			"lack"+leaveIt+"; then do what it says", "integrity-system-1"+noted)},
+		"and leaves it out when the disk in use has some too": {func(test *trial) {
+			wasIn(test)
+			test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
+			test.prints[reads[2]] = stamped(1, 0, 1, idle, idle)
+		}, append(reads[:4:4], stays+"integrity-system-0, in use: it has blocks that it could "+
+			"not write, which this one may hold")},
+	})
+}
+
 func TestReturnListsTheDisksThatItLeavesAside(t *testing.T) {
 	t.Parallel()
 

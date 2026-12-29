@@ -44,6 +44,16 @@ open by themselves (`opening.md`). A half stays out and is not written: `return.
 
 To see the other half, choose its disk in the menu.
 
+## Unreadable blocks
+
+- md lists them for each leg (`bad_blocks`). A copy marks on both legs what its source cannot read
+  (`fix_sync_read_error`, `raid1.c`).
+- The status (`torn`, `health.go`) compares the lists by place in the array. What another copy in use holds has no step.
+  What none holds: a file may have lost a piece, and the step is a scrub, which skips free space, the LUKS header and the
+  start of the btrfs (`read.md`).
+- They stay, a `replace` copies them, and the set is "not whole" until a write lands there (VM); after a write error,
+  only once the array starts again (`WriteErrorSeen`).
+
 ## Tests
 
 - `test-disks-arrays`: which legs the start names, for each word of GRUB, and for a program that

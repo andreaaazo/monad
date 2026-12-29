@@ -49,6 +49,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## For the user to sign, before the first server
 
 **Not signed yet.** A block read at 14:00 that breaks at 15:00, before its copy at 15:20, is lost.
+Since 2026-12-29 the copy also erases an old disk that has unreadable blocks, as any other old one.
 
 ## Rejected
 

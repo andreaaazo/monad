@@ -136,7 +136,7 @@ func Choose(named, found []*Leg) ([]*Leg, error) {
 // nothing may be written on it.
 func Return(left *Leg, inside []*Leg) (option string, reason error) {
 	whole := slices.DeleteFunc(slices.Clone(inside), func(held *Leg) bool {
-		return held.array != left.array || !held.whole()
+		return held.array != left.array || !held.whole() || held.features&unwritable != 0
 	})
 	switch {
 	case len(whole) == 0:
@@ -194,7 +194,7 @@ func (leg *Leg) precedes(held *Leg) bool {
 }
 
 func (leg *Leg) whole() bool {
-	return leg.place() < leg.size && leg.features&^mapped == 0
+	return leg.place() < leg.size && leg.features&^(mapped|unwritable) == 0
 }
 
 func latest(named []*Leg) *Leg {

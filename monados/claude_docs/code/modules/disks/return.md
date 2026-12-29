@@ -33,7 +33,7 @@ leg back, or why it stays out. It writes on no disk; `return-disks` does, for an
 - Out too: another `raid_disks`; a leg that is faulty, or a replacement; a superblock with a wrong
   checksum, or a feature that `Read` does not know.
 - A leg in use proves something only when whole: not while it is copied, nor with blocks it could not write
-  (`MD_FEATURE_BAD_BLOCKS`), which the other may hold.
+  (`MD_FEATURE_BAD_BLOCKS`), which the other may hold. The leg that is out only lacks its own: `halves.md`.
 
 ## Why only --add-spare
 
@@ -58,7 +58,8 @@ In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 
 - `halves_test.go`: each case; bytes that mdadm wrote; the stories catch `--re-add` and a rule for every disk.
 - `stories_test.go`: the judge, blind to the rule: a confirmed write stays on a whole disk, and whole disks in
-  use never differ. 20000 stories for each of 7 shapes, with no joined halves, replacements, or bad blocks.
+  use never differ. 20000 stories for each of 7 shapes, and 5000 where a write fails on one disk and a
+  read forgives it; no joined halves, no replacements.
 - `cut_test.go`: the same, with copies that md gives up and disks added after, by each sign.
 - `disks-halves`: an old disk back in both arrays, whole; the other half, unwritten.
 - A new judge or rule turns `TestTheRuleKeepsWhatAWrongOneLoses` red: it wants a new seed.
@@ -67,8 +68,7 @@ In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 ## Open points
 
 - A disk back after a spare took its place becomes a spare, until a `replace` (`--help`, VM).
-- A disk still out once all the others are back wants a new one in its place: merely old, or with the only copy
-  of a write, it reads the same. `/progetta the proof that tells a merely old disk from one with the only copy
-  of a write, once all the others are back`.
-- The rule holds only with a start that names no spare to mdadm (ADR 0124, `test-disks-arrays`): an old spare
-  whose number was given again would start as whole with no copy (VM).
+- A disk still out once all the others are back wants a new one in its place. `/progetta the proof that tells a
+  merely old disk from one with the only copy of a write, once all the others are back`.
+- The rule wants a start that names no spare to mdadm (ADR 0124): an old one whose number was given again would
+  start as whole, not copied (VM).

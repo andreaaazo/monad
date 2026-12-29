@@ -16,7 +16,7 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
 - *In use*: a disk that works. *Set aside*: one that stays out until a person chooses, never one that comes back alone.
 - **No line says to take out a disk that another set may need**: only one whose every leg is set aside, or, once it
   gave no answer, one that no set uses now and whose sets miss no other disk: else it may hold the only copy.
-- One disk has one step, the same under each of its sets: the owner reads the first. A leg not open: `names.md`. While a
+- One disk has one step, the same under each of its sets: the owner reads the first. A leg not open: `names.md`. Unreadable blocks: `halves.md`. While a
   copy of `look --write` waits, it is the answer (`write.md`), for a leg not open and a missing disk too, and no line
   sends to the files of the other disks: a start from them does not see the copy. With their array stopped,
   `look --write` refuses, so there a silent disk is asked first, then the restart comes: no disk out or missing holds
@@ -29,7 +29,7 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
   - `RuntimeDirectoryPreserve`: a failure for another disk does not take the list away. A leg that a new run cannot
     read keeps its line.
   - A leg that is back, or gone, or of an array that stopped, no longer counts.
-- "May": the rule cannot tell a half from some disks merely old (`return.md`), and the step is the same.
+- "May": the rule cannot tell a half from some disks merely old (`return.md`); one step.
 - The step of each disk set aside, the first that holds:
   1. an array that set it aside misses a disk: connect it and restart, as its superblock may let the other back; a
      dead one is replaced;

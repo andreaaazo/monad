@@ -56,8 +56,8 @@ btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologrepl
 
 - `opening_test.go`: each step that fails, what is left open, the copy that fills up, the wait for a place, the order of the
   two arrays, a file with no name.
-- `disks-closed`, of `vm-test/read.nix`: a log to replay and a bad block; the checksum of `md_fast` after two reads and a
-  power cut in one; the block mended, a service that starts by itself; `replace` during a read.
+- `disks-closed`, of `vm-test/read.nix`: a log to replay and a bad block; the checksum of `md_fast` after two reads, one
+  cut; the file put back, a service that starts by itself; `replace` during a read.
   - Its service has no default dependencies: `multi-user.target` waits for one that has them, 180 seconds with a disk
     away (VM). Logins do not wait.
 - `disks-spares`: three fast disks, one old, with md at work; a mount that `default.target` does
