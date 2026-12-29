@@ -165,21 +165,17 @@ func (machine *server) listed(layout *Layout, device string) string {
 
 func (machine *server) others(set *declared, left bool) []string {
 	begun, short := &machine.begun, machine.short(slices.Concat(set.Members, set.Spares))
-	step, picked := machine.restart(""), begun.why == byHand
+	picked := begun.why == byHand
 	switch {
-	case left == short, picked && !begun.noted:
+	case machine.asked != nil, left == short, picked && !begun.noted:
 		return nil
 	case short && !picked && begun.floor.IsZero():
 		return nil
-	case short:
-		step = plug + step
+	case picked:
+		return []string{"to go back to the other disks, " + machine.regroup(short)}
 	default:
+		return []string{submenu + machine.regroup(short)}
 	}
-	if picked {
-		return []string{"to go back to the other disks, " + step}
-	}
-
-	return []string{submenu + step}
 }
 
 func (machine *server) reason(set *declared, now time.Time) string {

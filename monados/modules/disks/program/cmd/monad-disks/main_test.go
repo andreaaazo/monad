@@ -25,16 +25,18 @@ const (
 	btrfs      = "sys/fs/btrfs/1b4e28ba/"
 	shut       = "\n  nothing changes on these files: they stay closed until each of their disks " +
 		"is back or replaced\n"
-	barred   = "  they stay closed while one of their disks is set aside\n"
-	clean    = "write_errs 0\nread_errs 0\nflush_errs 0\ncorruption_errs 0\ngeneration_errs 0"
-	fast     = "sys/block/md_fast/md/"
-	erased   = "nothing, as the file goes away"
-	folder   = "a folder, which cannot be read as a file"
-	first    = reached + dead
-	answered = ", but only once /disk/b gives an answer again: until then it does not end"
-	reached  = "connect each disk that is missing, then run sudo systemctl reboot"
-	dead     = "; if one is dead, put a new one in its place: monad-disks --help says how"
-	freed    = " as it is, or take it out and put a new disk in its place: monad-disks --help " +
+	barred    = "  they stay closed while one of their disks is set aside\n"
+	clean     = "write_errs 0\nread_errs 0\nflush_errs 0\ncorruption_errs 0\ngeneration_errs 0"
+	fast      = "sys/block/md_fast/md/"
+	erased    = "nothing, as the file goes away"
+	folder    = "a folder, which cannot be read as a file"
+	first     = reached + dead
+	answered  = ", but only once /disk/b gives an answer again: until then it does not end"
+	afterCopy = "connect each disk that is missing, " + meanwhile +
+		"then run sudo systemctl reboot" + dead
+	reached = "connect each disk that is missing, then run sudo systemctl reboot"
+	dead    = "; if one is dead, put a new one in its place: monad-disks --help says how"
+	freed   = " as it is, or take it out and put a new disk in its place: monad-disks --help " +
 		"says how. Keep it: it may hold the only copy of some files\n"
 	kept = "\n  each copy of these files is kept: one was used without the other, so each may " +
 		"hold files that the other lacks\n"
@@ -42,7 +44,8 @@ const (
 	layout    = "etc/monad-disks/layout.json"
 	never     = "  never mount them by hand with the option degraded: on one disk, then on the " +
 		"other, it loses files of both\n"
-	restarts = ", and each of its disks is back: run sudo systemctl reboot; if it still does " +
+	allBack  = ", and each of its disks is back: "
+	restarts = allBack + "run sudo systemctl reboot; if it still does " +
 		"not run, sudo journalctl --boot --unit=monad-arrays.service says why\n"
 	silentDisks = "run/monad-disks-silent"
 	starts      = "31 21 8:1 / /boot/esp-1 rw - vfat /dev/sdb1 rw,fmask=0077\n" +
@@ -108,8 +111,7 @@ large: not whole
   /disk/b: large-1 is open on a disk that went away
   /disk/c: large-2 is open on a disk that went away
 system: not whole
-  /disk/d: integrity-system-3 is not open
-`,
+  /disk/d: integrity-system-3 is not open: ` + settles + "\n",
 		},
 		"sets that never started, for a disk that is dead": {
 			files: map[string]string{
@@ -123,9 +125,9 @@ system: not whole
 			},
 			want: `fast: not whole` + shut + `  not mounted at /persist/fast
   md_fast does not run
-  /disk/a: integrity-fast-0 is not open
+  /disk/a: integrity-fast-0` + reopens + `
 large: not whole` + shut + never + `  not mounted at /persist/large
-  /disk/c: large-2 is not open
+  /disk/c: large-2` + reopens + `
 system: whole
 `,
 		},
@@ -167,8 +169,7 @@ system: not whole
 			},
 			want: `fast: not whole
   /disk/b: integrity-fast-1` + silent + changing + `large: not whole
-  /disk/b: large-1 is not open
-system: not whole
+  /disk/b: large-1` + silentStep + changing + `system: not whole
   /disk/b: integrity-system-1` + silent + changing,
 		},
 		"legs out of their arrays, of a silent disk whose btrfs misses the other copy": {
@@ -220,6 +221,25 @@ system: not whole
 system: whole
 `,
 		},
+		"an array that did not start, with a version on trial": {
+			files: map[string]string{trialRuns: "->/nix/store/new"},
+			gone:  []string{fast + "degraded"},
+			want: `fast: not whole
+  md_fast does not run` + allBack + keeps + `
+large: whole
+system: whole
+`,
+		},
+		"an array that did not start, with a copy not whole": {
+			files: map[string]string{system + "dev-dm-0/bad_blocks": "8 16"},
+			gone:  []string{fast + "degraded"},
+			want: `fast: not whole
+  md_fast does not run` + allBack + settles + `
+large: whole
+system: not whole
+  /disk/a: integrity-system-0 has blocks that it could not write
+`,
+		},
 		"an array that did not start, whose disk is still silent": {
 			files: map[string]string{
 				silentDisks: "/disk/b out", system + "dev-dm-1/state": "faulty",
@@ -254,6 +274,34 @@ system: not whole
   /disk/c: the disk is missing
 `,
 		},
+		"a btrfs closed, for a disk that is missing, with a version on trial": {
+			files: map[string]string{
+				"proc/self/mountinfo": mounted("/", "/persist/fast"),
+				trialRuns:             "->/nix/store/new",
+			},
+			gone: []string{"disk/c", btrfs + "devices/"},
+			want: `fast: whole
+large: not whole` + shut + "  " + keeps + "\n" + never + `  not mounted at /persist/large
+  /disk/c: the disk is missing
+system: not whole
+  /disk/c: the disk is missing
+`,
+		},
+		"a btrfs closed, for a disk that is missing, with a copy at work": {
+			files: map[string]string{
+				"proc/self/mountinfo":   mounted("/", "/persist/fast"),
+				fast + "dev-dm-4/state": "spare",
+			},
+			gone: []string{"disk/c", btrfs + "devices/"},
+			want: `fast: not whole
+  /disk/a: integrity-fast-0 is being rebuilt
+large: not whole` + shut + "  " + afterCopy + "\n" +
+				never + `  not mounted at /persist/large
+  /disk/c: the disk is missing
+system: not whole
+  /disk/c: the disk is missing
+`,
+		},
 		"an array closed, for a disk that is missing": {
 			files: map[string]string{"proc/self/mountinfo": mounted("/", "/persist/large")},
 			gone:  []string{"disk/a", fast + "degraded"},
@@ -262,6 +310,19 @@ system: not whole
   md_fast does not run
   /disk/a: the disk is missing
 large: whole
+system: not whole
+  /disk/a: the disk is missing
+`,
+		},
+		"an array closed, for a disk that is missing, with another out of its btrfs": {
+			files: map[string]string{"proc/self/mountinfo": mounted("/", "/persist/large")},
+			gone:  []string{"disk/a", fast + "degraded", btrfs + "devices/dm-6"},
+			want: `fast: not whole` + shut + "  " + afterCopy + `
+  not mounted at /persist/fast
+  md_fast does not run
+  /disk/a: the disk is missing
+large: not whole
+  /disk/b: large-1 is not in its btrfs
 system: not whole
   /disk/a: the disk is missing
 `,
@@ -303,6 +364,19 @@ large: not whole
 system: not whole` + kept + `  leave /disk/b in: it holds files of fast and large too
 ` + look + `  in use: /disk/a` + untold + `  set aside: /disk/b` + lastWrite,
 		},
+		"a spare set aside, with a leg not open on it and one on another disk": {
+			files: map[string]string{asideDisks: "integrity-system-2" + wroteOn},
+			gone: []string{
+				system + "dev-dm-2/", fast + "dev-dm-4/", btrfs + "devices/dm-7",
+				"sys/class/block/dm-4/", "sys/class/block/dm-7/",
+			},
+			want: `fast: not whole
+  /disk/a: integrity-fast-0` + reopens + `
+large: not whole
+  /disk/c: large-2 is not open
+system: not whole` + kept + `  leave /disk/c in: it holds files of large too
+` + look + `  in use: /disk/a, /disk/b` + untold + `  set aside: /disk/c` + lastWrite,
+		},
 		"a disk set aside, whose data stay closed": {
 			files: map[string]string{
 				asideDisks:            "integrity-fast-0" + wroteOn,
@@ -338,7 +412,8 @@ system: not whole` + kept + `  leave /disk/a` + freed + look + `  in use: /disk/
 			want: `fast: not whole
   /disk/a: integrity-fast-0` + strayed + `large: whole
 system: not whole` + kept + `  leave /disk/a in: it holds files of fast too
-` + look + `  in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite,
+` + lastLine + settles + `
+  in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite,
 		},
 		"a disk set aside, with another one missing": {
 			files: map[string]string{
@@ -349,6 +424,17 @@ system: not whole` + kept + `  leave /disk/a in: it holds files of fast too
 large: whole
 system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b` + untold +
 				`  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
+`,
+		},
+		"a disk set aside, with another one missing and a version on trial": {
+			files: map[string]string{
+				asideDisks: "integrity-system-0" + wroteOn, trialRuns: "->/nix/store/new",
+			},
+			gone: []string{"disk/d", system + "dev-dm-0/"},
+			want: `fast: whole
+large: whole
+system: not whole` + kept + `  leave /disk/a as it is, ` + keeps + `
+  in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
 `,
 		},
 		"a disk set aside whole, with a spare missing": {
@@ -372,7 +458,8 @@ system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b` +
 			want: `fast: whole
 large: whole
 system: not whole` + kept + `  leave /disk/a in: it holds files of fast too
-` + look + `  in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite +
+` + lastLine + settles + `
+  in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite +
 				`  /disk/c: the spare integrity-system-2 is in use
 `,
 		},

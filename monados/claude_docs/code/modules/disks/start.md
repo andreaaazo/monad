@@ -23,7 +23,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - After a start by hand each half may call the other newer: both hold files of their own.
 - The clock still behind has its command, with letters for the time, which `date` refuses: a false time would end the
   warning. `timedatectl set-time` refuses beside chrony; `hwclock` needs `--noadjfile`, as `/etc` is read-only.
-- **One command to copy at a time**: each restart, of any set, waits "once the clock is right".
+- **One command to copy at a time**: each restart, of any set, waits "once the clock is right". An update not over,
+  a copy at work or another fault comes before it (`names.md`).
 - A disk set aside has its name in the menu, the first 8 characters of its PARTUUID: the only one GRUB shows.
 
 ## Tests

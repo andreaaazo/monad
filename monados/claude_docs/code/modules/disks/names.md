@@ -28,19 +28,19 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
 
 ## A leg that is not open
 
-- A start opens it: its partition had no link in `/dev/disk/by-id`, or, on md, it took over 60 seconds.
-  `return-disks` names it on md, and on btrfs, which opens after it, once a disk silent at the start answers.
+- A start opens it: its partition had no link in `/dev/disk/by-id`, or, on md, it took over 60 seconds. `status` names
+  it on md and btrfs, `return-disks` on md, and on btrfs, which opens after it, once a disk silent at the start answers.
 - One step at a time (`restart.go`; the manager session decided, for the user), the first that holds:
   1. the kernel sees no such partition: none, it is a new disk for `join` or `replace`;
-  2. the disk was silent at the start: `return-disks` asks it, with no leg to add too, as a restart may not end while
-     it is mute, then says the next step; with no leg to ask, it goes on to 3;
+  2. the disk was silent at the start: `status` says to ask it again, as a restart may not end while it is mute.
+     `return-disks` asks it, with no leg to add too, then says the next step; with no leg to ask, it goes on to 3;
   3. an update is not over: a restart drops a version only tested, not that of the system profile, or on trial, named by
      a root, but not the one it goes back to, `monad.base` (`boot/trial.md`). `monad-boot status` gives its command;
   4. a fault elsewhere, on any set: mend it, or copy the data elsewhere, since some have no mend, as a bad block on
      the only copy. A btrfs that lost a disk in use closes at a restart;
   5. a restart, once what each one waits for holds, as a silent disk (`start.md`).
 - None for a leg on a disk set aside: the disk has its own step (`status.md`).
-- **One rule for every restart** that the journal names, or two lines contradict each other: 3, then 4,
+- **One rule for every restart** that the status or the journal names, or two lines contradict each other: 3, then 4,
   once each missing disk is connected. `excused`, no fault for 4: a leg not open, a disk set aside, whose restart
   `start.md` guards, a leg out for a silent disk, which the restart names, an array that does not run. Nor is a start
   partition not mounted.
@@ -55,7 +55,6 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
 
 ## Open points
 
-- `status` says that a leg is not open, with no step.
 - A disk whose every leg is closed is asked by nobody: its restart may not end.
 - A read error of a disk with no leg to add counts as an answer.
 - A btrfs mounted `degraded` counts its missing disk as another fault.

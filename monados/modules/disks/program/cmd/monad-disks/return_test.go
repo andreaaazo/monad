@@ -18,7 +18,7 @@ import (
 const (
 	active = "Active device 1"
 	backs  = "read | monad-disk-answers /dev/dm-"
-	byHand = leaveIt + ". Last, as it erases this one for good: " +
+	byHand = leaveIt + opens + ". Last, as it erases this one for good: " +
 		"sudo mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-"
 	bits     = "read | mdadm --examine-bitmap /dev/dm-"
 	block    = " bs=4096 skip=1 count=1 iflag=direct status=none"
@@ -31,6 +31,7 @@ const (
 	noted      = " last written Sun Dec 20 08:02:11 2026\n | tee /run/monad-disks-return/aside"
 	noProof    = "no disk in use shows that it holds nothing of its own" + byHand
 	ourArray   = "ours"
+	opens      = "; then do what it says of each one not open"
 	out2       = "integrity-system-2 stays out of md_system, as it is: "
 	raw        = "read | dd if=/dev/dm-"
 	renews     = "; or take this one out, and put a new one in its place"

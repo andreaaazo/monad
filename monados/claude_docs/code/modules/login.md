@@ -53,8 +53,8 @@ Why, and what was rejected: ADR 0150.
 - `monad-boot stays` ends 65 while a command is left to type. A restart asked by a disk then waits for
   it, or is that same one when the command is a restart. 0, 64 and 127 leave the restart as it is; any
   other code asks to look at `monad-boot status` first.
-- Today no line of the status asks for a restart: the halves will. The test reads the texts of the
-  status, and is red for one that asks in other words than the greeting completes.
+- The status asks for a restart for the halves and a leg not open (`disks/names.md`). The test reads its
+  texts, and is red for one that asks in other words than the greeting completes.
 - `ssh HOST COMMAND` and `scp` show none of it: sshd prints it for a login alone (`installer-server`).
 
 ## Open points

@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"testing/synctest"
+
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
 )
 
 const (
@@ -21,9 +23,12 @@ const (
 	mendFirst = " is not open: " + settles
 	meanwhile = "then mend, or wait for, each other fault that monad-disks status names, or " +
 		"copy the data elsewhere, "
-	cmdline     = "proc/cmdline"
-	onceHeard   = ", but only once /disk/%s gives an answer again: until then it does not end"
-	shutSpare   = "sys/class/block/dm-3/"
+	cmdline    = "proc/cmdline"
+	onceHeard  = ", but only once /disk/%s gives an answer again: until then it does not end"
+	shutSpare  = "sys/class/block/dm-3/"
+	silentStep = " is not open, for its disk gave no answer at the last start: run sudo " +
+		"systemctl restart monad-disks-return.service; if it stays out, sudo journalctl " +
+		"--unit=monad-disks-return.service says why"
 	startedFrom = "run/booted-system"
 	trialRoot   = "nix/var/nix/gcroots/monad-boot/1-trial"
 	trialRuns   = "run/current-system"
@@ -48,6 +53,65 @@ func TestReturnSaysWhatOpensALegAgain(t *testing.T) {
 			code, text, seen := attempt(t, returned)
 			if line := "integrity-system-3" + test.want; !slices.Contains(seen, line) {
 				t.Errorf("run() = %d, %q, %q, want %q", code, text, seen, line)
+			}
+		})
+	}
+}
+
+func TestStatusSaysWhatOpensALegAgain(t *testing.T) {
+	t.Parallel()
+
+	all := steps()
+	maps.Copy(all, map[string]step{
+		"a restart, with a disk set aside": {
+			files: map[string]string{asideDisks: "integrity-system-1" + wroteOn},
+			gone:  []string{system + "dev-dm-1/"}, want: reopens,
+		},
+		"a restart, once the clock is right": {
+			files: map[string]string{
+				layout: noting(""), notesFile: "clock 1861920000",
+				asideDisks: "integrity-system-1" + wroteOn,
+			},
+			gone: []string{system + "dev-dm-1/"}, want: reopens + onceRight,
+		},
+		"to ask a silent disk again first": {
+			files: map[string]string{silentDisks: "/disk/d used"},
+			want:  silentStep,
+		},
+		"to ask it again, before a version on trial": {
+			files: map[string]string{silentDisks: "/disk/d used", trialRuns: "->/nix/store/new"},
+			want:  silentStep,
+		},
+		"a restart, once a silent disk out of its array answers": {
+			files: map[string]string{silentDisks: "/disk/c out"},
+			gone:  []string{system + "dev-dm-2/"},
+			want:  reopens + fmt.Sprintf(onceHeard, "c"),
+		},
+		"to add a spare to its array first": {
+			gone: []string{system + "dev-dm-2/"}, want: mendFirst,
+		},
+		"nothing, on a disk with no such partition": {
+			files: map[string]string{"sys/class/block/sdd/size": "2048"},
+			gone:  []string{"sys/class/block/sdd/sdd2/"}, want: " is not open",
+		},
+		"nothing, on a disk that has just gone": {
+			gone: []string{"sys/class/block/sdd/"}, want: " is not open",
+		},
+	})
+	for name, test := range all {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			host := server(t, test.files, append(test.gone, shutSpare)...)
+			text, code := run(
+				t.Context(),
+				[]string{"status"},
+				&sets.Host{Files: host, Namer: named, Now: today},
+				1000,
+			)
+			line := "  /disk/d: integrity-system-3" + test.want + "\n"
+			if code != 1 || !strings.Contains(text, line) {
+				t.Errorf("run() = %d, %q, want %q", code, text, line)
 			}
 		})
 	}
@@ -218,6 +282,22 @@ func TestReturnSaysWhatItLearntBeforeARestart(t *testing.T) {
 	}
 }
 
+func TestStatusConnectsADiskOfOtherDataBeforeARestart(t *testing.T) {
+	t.Parallel()
+
+	host := server(t, map[string]string{
+		layout: strings.Replace(declared, "/disk/c\", \"partition\": \"/disk/c-part3",
+			"/disk/z\", \"partition\": \"/disk/z-part3", 1),
+		asideDisks: "integrity-system-1" + wroteOn, system + "degraded": "1",
+	}, system+"dev-dm-1/")
+	text, code := run(t.Context(), []string{"status"},
+		&sets.Host{Files: host, Namer: named, Now: today}, 1000)
+	if code != 1 || !strings.Contains(text, "/disk/z: the disk is missing") ||
+		!strings.Contains(text, lastLine+settles) {
+		t.Errorf("run() = %d, %q, want no restart before the disk is connected", code, text)
+	}
+}
+
 func TestReturnGivesOneAnswerOnARestart(t *testing.T) {
 	t.Parallel()
 
@@ -380,6 +460,110 @@ func TestReturnSaysOnceThatARecordDoesNotRead(t *testing.T) {
 	unread.layout, unread.changed[keptLook] = lookable(unread.layout), folder
 	if _, text, _ := attempt(t, unread); strings.Count(text, keptLook) != 1 {
 		t.Errorf("run() = %q, want the record named once", text)
+	}
+}
+
+func TestStatusAsksTheAnswerOfACopyBeforeARestart(t *testing.T) {
+	t.Parallel()
+
+	const answer = " is not open: first give look --write its answer, as fast says"
+	const back = " is not in its array: it comes back once look --write has its answer, as fast " +
+		"says"
+	asks := strings.Replace(silentStep, "not open", "not in its array", 1)
+	for silent, wants := range map[string][]string{
+		"":            {answer + "\n", reopens + "\n", back, back},
+		"/disk/d out": {answer + "\n", silentStep + "\n", back, back},
+		"/disk/c out": {answer + "\n", reopens, back, asks + "\n"},
+	} {
+		for place, stopped := range []string{fast + "none/", fast} {
+			host := server(t, map[string]string{
+				layout: lookable(declared), keptLook: written12, silentDisks: silent,
+			}, system+"dev-dm-2/", system+"dev-dm-3/", shutSpare, stopped)
+			text, code := run(
+				t.Context(),
+				[]string{"status"},
+				&sets.Host{Files: host, Namer: named, Now: today},
+				1000,
+			)
+			first := "each of its disks is back: run sudo systemctl reboot"
+			if code != 1 || !strings.Contains(text, "/disk/d: integrity-system-3"+wants[place]) ||
+				!strings.Contains(text, "/disk/c: integrity-system-2"+wants[place+2]) ||
+				strings.Contains(text, first) != (place == 1) {
+				t.Errorf("run() without %s = %d, %q, want %q", stopped, code, text, wants)
+			}
+		}
+	}
+}
+
+func TestADeadDiskHoldsNoRestartThatTheAnswerOfACopyNeeds(t *testing.T) {
+	t.Parallel()
+
+	open, closed := mounted("/", "/persist/large"), mounted("/")
+	for name, test := range map[string]struct{ record, dead, mounts, want string }{
+		"a dead spare":                    {keptLook, "disk/d", open, reopens},
+		"a dead disk of an open btrfs":    {keptLook, "disk/c", open, mendFirst},
+		"a dead disk of a closed btrfs":   {keptLook, "disk/c", closed, reopens},
+		"a dead spare, no copy":           {"run/none", "disk/d", open, mendFirst},
+		"a dead disk of a btrfs, no copy": {"run/none", "disk/c", closed, mendFirst},
+	} {
+		shutLeg := map[string]string{"disk/d": "integrity-system-2", "disk/c": "integrity-system-3"}
+		lost := []string{
+			test.dead, fast, system + "dev-dm-2/", system + "dev-dm-3/", "sys/class/block/dm-2/",
+			"sys/class/block/dm-3/",
+		}
+		if test.mounts == closed {
+			lost = append(lost, btrfs+"devices/")
+		}
+		changed := map[string]string{
+			layout: lookable(declared), test.record: written12, "proc/self/mountinfo": test.mounts,
+		}
+		text, _ := run(
+			t.Context(),
+			[]string{"status"},
+			&sets.Host{Files: server(t, changed, lost...), Namer: named, Now: today},
+			1000,
+		)
+		restarts := strings.Contains(text, "each of its disks is back: run sudo systemctl reboot")
+		if !strings.Contains(text, shutLeg[test.dead]+test.want) ||
+			restarts != (test.want == reopens) {
+			t.Errorf("run() with %s = %q, want %q", name, text, test.want)
+		}
+		returned := away()
+		maps.Copy(returned.changed, changed)
+		returned.layout, returned.gone = lookable(returned.layout), lost
+		delete(returned.changed, layout)
+		_, _, seen := attempt(t, returned)
+		if !slices.Contains(seen, shutLeg[test.dead]+test.want) {
+			t.Errorf("run() with %s does %q, want %q", name, seen, test.want)
+		}
+	}
+}
+
+func TestStatusSendsToNoOtherDiskWhileACopyWaits(t *testing.T) {
+	t.Parallel()
+
+	const alone = "leave /disk/b as it is, first give look --write its answer, as fast says\n"
+	for offered, lost := range map[string][]string{
+		lastLine: nil, "connect each disk that is missing, then": {"disk/c", btrfs + "devices/"},
+	} {
+		for _, record := range []string{keptLook, "run/none"} {
+			host := server(t, map[string]string{
+				layout: lookable(noting("")), record: written12, notesFile: "",
+				whyFile: "version", ranFile: wroteA + wroteB,
+				asideDisks: "integrity-system-1" + wroteOn, system + "degraded": "1",
+				"proc/self/mountinfo": mounted("/"),
+			}, append(lost, system+"dev-dm-1/")...)
+			text, _ := run(
+				t.Context(),
+				[]string{"status"},
+				&sets.Host{Files: host, Namer: named, Now: today},
+				1000,
+			)
+			if strings.Contains(text, offered) == (record == keptLook) ||
+				strings.Contains(text, alone) != (record == keptLook && lost != nil) {
+				t.Errorf("run() with %s = %q, want %q only with no copy", record, text, offered)
+			}
+		}
 	}
 }
 

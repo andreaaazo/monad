@@ -239,6 +239,20 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 			want: byMenu + forNow + copyIt + "  to go back to the other disks, " + plugIn +
 				reboots + "\n" + goneB,
 		},
+		"another half, beside a version on trial": {
+			files: map[string]string{trialRuns: "->/nix/store/new"},
+			want:  explained + lastLine + keeps + "\n" + usedA + version + leftB,
+		},
+		"another half, beside a spare out of its array": {
+			gone: []string{system + "dev-dm-2/"},
+			want: explained + lastLine + settles + "\n" + usedA + version + leftB +
+				"  /disk/c: integrity-system-2" + strayed,
+		},
+		"another half, beside a leg open on a disk that went away": {
+			gone: []string{"sys/class/block/dm-2/slaves/"},
+			want: explained + lastLine + settles + "\n" + usedA + version + leftB +
+				"  /disk/c: integrity-system-2 is open on a disk that went away\n",
+		},
 		"another half, beside a disk that gives no answer": {
 			files: map[string]string{silentDisks: "/disk/d out"},
 			gone:  []string{system + "dev-dm-3/"},

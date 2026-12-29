@@ -37,6 +37,7 @@ const (
 	seating   = 5 * time.Second
 	then      = "; then do what it says"
 	twice     = 2
+	unopen    = then + " of each one not open"
 	waiting   = ", with no place yet: md gives it one, and copies it, when it ends its other work"
 )
 
@@ -120,7 +121,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 func (host *Host) returning(layout *Layout, read map[string][]string) *returning {
 	machine := look(host.Files, host.Namer)
 	machine.asked = look(host.Files, host.Namer).waiting(layout)
-	machine.layout = layout
+	machine.judges, machine.layout = true, layout
 
 	return &returning{
 		Host: host, machine: machine, aside: make(map[string]string),
@@ -158,7 +159,7 @@ func (run *returning) back(
 	if readErr == nil {
 		doubt, readErr = run.weighs(ctx, held, heard.said)
 	}
-	stays, ways := held.Name+" stays out of "+held.array+", as it is: ", ""
+	stays, ways := held.Name+" stays out of "+held.array+", as it is: ", unopen
 	if len(legs) == 1 {
 		ways += renew
 	}

@@ -140,6 +140,7 @@ type server struct {
 	silent  map[string]string
 	asked   *draft
 	begun   beginning
+	judges  bool
 }
 
 // Declared reads the layout that the configuration wrote.
@@ -193,6 +194,7 @@ func NameDevice(mount, device string) (name string, size int) {
 // of its scrub and of its check.
 func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
 	machine, first := look(files, namer), layout.Sets[system]
+	machine.layout = layout
 	machine.sift(layout)
 	for device, start := range machine.silent {
 		if start == leftOut && machine.back(device, &first) {
@@ -234,8 +236,9 @@ func (machine *server) advise(layout *Layout, device string) string {
 		if machine.aside[legs[at].Name] == "" {
 			others = append(others, name)
 		} else if machine.short(legs) {
-			return " as it is, " + machine.connect() + ". With each of them, it may come back by " +
-				"itself"
+			return " as it is, " + machine.connect(
+				". With each of them, it may come back by itself",
+			)
 		}
 	}
 	if others != nil {
@@ -253,7 +256,7 @@ func (machine *server) array(set *declared, mount string) []string {
 	if machine.value(folder, degraded) == "" {
 		copies, spares = nil, nil
 		if set.Return != "" && !slices.ContainsFunc(set.Members, machine.away) {
-			work[0] += ", and each of its disks is back: " + machine.restart("") + stillShut
+			work[0] += ", and each of its disks is back: " + machine.restarts("")
 		}
 	}
 
@@ -331,8 +334,13 @@ func (machine *server) closed(mount string) []string {
 	}
 }
 
-func (machine *server) connect() string {
-	return plug + machine.restart("") + dead
+func (machine *server) connect(after string) string {
+	step := machine.regroup(true)
+	if step == onTrial || step == firstLook {
+		return step
+	}
+
+	return step + dead + after
 }
 
 func (machine *server) copyFault(folder, name string) string {
@@ -451,7 +459,7 @@ func (machine *server) members(
 ) []string {
 	var faults []string
 	for _, held := range members {
-		fault := machine.carrier(held)
+		fault := machine.closedLeg(held)
 		if fault == "" && judged != nil {
 			entry := entries + machine.opened[held.Name]
 			fault = judged(entry, held.Name)
@@ -473,11 +481,11 @@ func (machine *server) mend(unit, device string) string {
 		unit, unit,
 	)
 	switch start := machine.silent[device]; {
-	case machine.asked != nil:
+	case machine.asked != nil && start == "", machine.undecided():
 		return held
 	case start == "":
 		return step
-	case start == leftOut:
+	case start == leftOut && machine.asked == nil:
 		return silence + step + again
 	default:
 		return silence + step
@@ -601,7 +609,7 @@ func (machine *server) stuck(set *declared, mount string) []string {
 	}
 	told := []string{kept}
 	if machine.short(set.Members) {
-		told = append(told, machine.connect())
+		told = append(told, machine.connect(""))
 	}
 	if set.Array == "" {
 		told = append(told, never)

@@ -114,7 +114,7 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     asks "once monad-boot status says that this version stays, run sudo systemctl reboot"
 
     cd ${./program/internal/sets}
-    if grep --no-filename --only-matching '"[^"]*"' check.go health.go return.go scrub.go |
+    if grep --no-filename --only-matching '"[^"]*"' check.go health.go restart.go return.go scrub.go start.go |
       grep --ignore-case 'reboot\|restart the' | grep --invert-match 'run sudo systemctl reboot'; then
       echo "the status asks for a restart in other words than those the greeting completes" >&2
       exit 1

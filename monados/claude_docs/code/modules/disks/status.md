@@ -16,8 +16,11 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
 - *In use*: a disk that works. *Set aside*: one that stays out until a person chooses, never one that comes back alone.
 - **No line says to take out a disk that another set may need**: only one whose every leg is set aside, or, once it
   gave no answer, one that no set uses now and whose sets miss no other disk: else it may hold the only copy.
-- One disk has one step, the same under each of its sets: the owner reads the first. While a copy of `look --write` waits,
-  it is the answer: `write.md`.
+- One disk has one step, the same under each of its sets: the owner reads the first. A leg not open: `names.md`. While a
+  copy of `look --write` waits, it is the answer (`write.md`), for a leg not open and a missing disk too, and no line
+  sends to the files of the other disks: a start from them does not see the copy. With their array stopped,
+  `look --write` refuses, so there a silent disk is asked first, then the restart comes: no disk out or missing holds
+  it back, unless a btrfs would close.
 
 ## Two halves
 
@@ -40,7 +43,8 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
 
 - One that misses a disk (ADR 0035; the fast data on md: `halves.md`): nothing changes on its files, then what to
   connect. The fast data with a disk set aside stay closed too, and say so.
-- With a mute disk, the restart waits until it answers: before, it does not end (`mute.md`).
+- With a mute disk, the restart waits until it answers: before, it does not end (`mute.md`). With an update
+  not over, the step is to end it; with a copy at work or another fault, that comes between (`names.md`).
 - A btrfs says also never to mount it `degraded` by hand on one disk, then on the other: once they are together, files
   of both are lost, with no error (trial, two loop devices).
 - Only while it is closed: one that lost a disk in use goes on until the next start.
@@ -58,4 +62,4 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
   closed. No server is in use before.
 - A `replace` cut before the new leg enters: until the next start, the status calls the new disk set aside.
 - "Written later" trusts both clocks: one that was wrong yet ahead of every number in sight shows nowhere.
-- A btrfs whose disk is there but does not open has no step.
+- With a copy that waits, its array stopped and a disk chosen in the menu, no line says to choose it again.

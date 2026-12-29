@@ -14,6 +14,7 @@ import (
 )
 
 const (
+	firstLook = "first give look --write its answer, as fast says"
 	hangs     = ", which may not end while its disk gives no answer"
 	meanwhile = "mend, or wait for, each other fault that monad-disks status names, or copy " +
 		"the data elsewhere, "
@@ -43,6 +44,15 @@ func (run *returning) shut(legs []*part) {
 			run.Say(each.Name, shut, ": ", run.machine.restarts(each.Disk))
 		}
 	}
+}
+
+func (machine *server) closedLeg(held member) string {
+	fault := machine.carrier(held)
+	if machine.unopened(held) {
+		fault += machine.reopen(held)
+	}
+
+	return fault
 }
 
 func (machine *server) copied(set *declared, held member) bool {
@@ -75,7 +85,8 @@ func (machine *server) excused(name string, held member, missing bool) bool {
 	case !machine.out(&set, &held):
 		return false
 	default:
-		return machine.aside[held.Name] != "" || machine.silent[held.Disk] != ""
+		return machine.aside[held.Name] != "" || machine.silent[held.Disk] != "" ||
+			machine.asked != nil && !machine.judges
 	}
 }
 
@@ -111,9 +122,41 @@ func (machine *server) partitioned(held member) bool {
 	})
 }
 
+func (machine *server) regroup(short bool) string {
+	settled := machine.settled(short)
+	switch {
+	case machine.undecided():
+		return firstLook
+	case machine.onTrial():
+		return onTrial
+	case short && settled:
+		return plug + machine.restart("")
+	case short:
+		return plug + meanwhile + "then " + machine.restart("")
+	case settled:
+		return machine.restart("")
+	default:
+		return unsettle
+	}
+}
+
+func (machine *server) reopen(leg member) string {
+	switch {
+	case machine.setAside(leg.Disk), !machine.partitioned(leg):
+		return ""
+	case machine.undecided():
+		return ": " + firstLook
+	case machine.silent[leg.Disk] != "":
+		return machine.mend(machine.layout.Sets[system].Return, leg.Disk)
+	default:
+		return ": " + machine.restarts(leg.Disk)
+	}
+}
+
 func (machine *server) rest(name string, missing bool) bool {
 	set, mount := machine.layout.Sets[name], machine.layout.mount(name)
 	folder := machine.mountedAs(set.Members)
+	missing = missing || machine.asked != nil && folder == ""
 	if folder != "" && len(machine.devices(folder, mount, "", set.Members)) > 0 ||
 		machine.mounted(mount) != nil && len(machine.closed(mount)) > 0 {
 		return false
@@ -131,9 +174,24 @@ func (machine *server) restarts(own string) string {
 		return onTrial
 	case !machine.settled(false):
 		return unsettle
+	case own == "":
+		return machine.restart("") + stillShut
 	default:
 		return machine.restart(own)
 	}
+}
+
+func (machine *server) setAside(device string) bool {
+	for name := range machine.layout.Sets {
+		set := machine.layout.Sets[name]
+		if slices.ContainsFunc(slices.Concat(set.Members, set.Spares), func(held member) bool {
+			return held.Disk == device && machine.aside[held.Name] != ""
+		}) {
+			return true
+		}
+	}
+
+	return false
 }
 
 func (machine *server) settled(missing bool) bool {
