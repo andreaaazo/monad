@@ -38,6 +38,7 @@ const (
 	silent     = " is not in its array, for its disk gave no answer at the last start: " +
 		"run sudo systemctl restart monad-disks-return.service; if it stays out, sudo " +
 		"journalctl --unit=monad-disks-return.service says why"
+	shut1  = "integrity-system-1 is not open: " + settles
 	slower = "2 && echo writemostly | sudo tee /sys/block/md_system/md/" +
 		"dev-$(basename $(realpath /dev/mapper/integrity-system-2))/state"
 	strayed = " is not in its array: run sudo systemctl restart monad-disks-return.service; " +
@@ -97,7 +98,7 @@ func TestReturnAddsEachSpareThatTheStartLeftOut(t *testing.T) {
 		}, nil},
 		"none that is not open": {func(test *trial) {
 			test.gone = append(test.gone, "sys/class/block/dm-2/")
-		}, alone},
+		}, append(alone, "integrity-system-2"+reopens)},
 		"a disk of the array that says spare, and its check is for other blocks": {
 			func(test *trial) {
 				test.gone = []string{fast + "dev-dm-5/"}
@@ -146,8 +147,8 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 		"no spare that ran alone in a place, with no such command too": {func(test *trial) {
 			test.prints[first[1]] = written(ourArray, 2, idle, idle, 0, idle)
 			test.prints[last[1]] = written(ourArray, 3, idle, idle, idle, 0)
-		}, slices.Concat(first, whole, []string{out2 + wrote}, last[:2], []string{
-			strings.Replace(out2, "-2", "-3", 1) + wrote,
+		}, slices.Concat(first, whole, last[:2], []string{
+			out2 + wrote, strings.Replace(out2, "-2", "-3", 1) + wrote,
 			"integrity-system-2 last written Sun Dec 20 08:02:11 2026\nintegrity-system-3" + noted,
 		})},
 		"none that may hold what a disk in use could not write": {func(test *trial) {
@@ -189,9 +190,9 @@ func TestReturnListsTheDisksThatItLeavesAside(t *testing.T) {
 	other := apart("")
 	other.gone = append(other.gone, system+"dev-dm-3/")
 	other.fails = backs + "3"
-	joins(t, other, 70, failed, slices.Concat(seen, []string{
+	joins(t, other, 70, failed, slices.Concat(seen[:4], []string{
 		backs + "3", "integrity-system-3 stays out of md_system, as it is: a step failed",
-		line,
+		strings.Replace(stays, "missing, ", "missing, "+meanwhile, 1), line,
 	}))
 	synctest.Test(t, func(t *testing.T) {
 		mute := apart("integrity-fast-1 of a run before\n" + listed)
@@ -276,12 +277,17 @@ func TestReturnAddsASpareOnlyByTheWordOfAWholeDisk(t *testing.T) {
 
 	first, whole, last := asked()
 	enter := []string{bits + "2", enterRest, markRest}
+	busy := strings.Replace(noProof, "missing, ", "missing, "+meanwhile, 1)
 	unread := "integrity-system-0, in use: a step failed"
 	returns(t, map[string]returned{
 		"none that knows only a disk that is out": {func(test *trial) {
 			test.gone = append(test.gone, system+"dev-dm-1/", "sys/class/block/dm-1/")
 			test.prints[first[1]] = written(ourArray, 2, idle, 1, idle, idle)
-		}, slices.Concat(first, whole[:1], []string{out2 + noProof + slower}, last)},
+		}, slices.Concat(
+			first, whole[:1], last, []string{
+				out2 + noProof + slower, "integrity-system-1" + reopens,
+			},
+		)},
 		"none that a grow left out, one with no slow disk to mark": {func(test *trial) {
 			test.gone = test.gone[1:]
 			test.prints[last[1]] = written(ourArray, 3, 2, 3, idle, idle)
@@ -297,11 +303,11 @@ func TestReturnAddsASpareOnlyByTheWordOfAWholeDisk(t *testing.T) {
 		"none by the word of a faulty disk": {func(test *trial) {
 			test.changed[system+"dev-dm-0/state"] = "faulty"
 			test.prints[first[1]] = written(ourArray, 2, 0, idle, idle, idle)
-		}, slices.Concat(first, whole[1:], []string{out2 + noProof + slower}, last)},
+		}, slices.Concat(first, whole[1:], last, []string{out2 + busy + slower})},
 		"none by the word of a disk that fails as it is read": {func(test *trial) {
 			test.effects[whole[0]] = map[string]string{system + "dev-dm-0/state": "faulty"}
 			test.prints[first[1]] = written(ourArray, 2, 0, idle, idle, idle)
-		}, slices.Concat(first, whole, []string{out2 + noProof + slower}, last)},
+		}, slices.Concat(first, whole, last, []string{out2 + busy + slower})},
 		"by the word of a spare that took a place": {func(test *trial) {
 			test.gone = []string{
 				system + "dev-dm-1/", "sys/class/block/dm-1/", system + "dev-dm-3/",
@@ -310,7 +316,7 @@ func TestReturnAddsASpareOnlyByTheWordOfAWholeDisk(t *testing.T) {
 			test.changed[system+"dev-dm-2/state"] = "in_sync"
 			test.prints[last[1]] = written(ourArray, 3, idle, idle, 1, idle)
 			test.prints[first[1]] = written(ourArray, 2, idle, idle, 1, idle)
-		}, slices.Concat(last[:2], first[1:], last[2:])},
+		}, slices.Concat(last[:2], first[1:], last[2:], []string{shut1})},
 		"by the word of one, when the other does not read": {func(test *trial) {
 			test.fails = whole[0]
 		}, slices.Concat(first, whole, []string{unread}, enter,
@@ -328,11 +334,11 @@ func TestReturnJudgesByEachDiskInUse(t *testing.T) {
 		"none when each disk in use has blocks not written": {func(test *trial) {
 			test.gone = append(test.gone[:1:1], system+"dev-dm-1/", "sys/class/block/dm-1/")
 			test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
-		}, slices.Concat(first, whole[:1], []string{unwritten})},
+		}, slices.Concat(first, whole[:1], []string{unwritten, shut1})},
 		"none when the disk in use says so only once it was read": {func(test *trial) {
 			test.gone = append(test.gone[:1:1], system+"dev-dm-1/", "sys/class/block/dm-1/")
 			test.effects[whole[0]] = map[string]string{system + "dev-dm-0/bad_blocks": "8 16"}
-		}, slices.Concat(first, whole[:1], []string{unwritten})},
+		}, slices.Concat(first, whole[:1], []string{unwritten, shut1})},
 		"none, for the blocks of one, when the other proves nothing": {func(test *trial) {
 			test.gone = test.gone[:1]
 			test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
@@ -389,7 +395,7 @@ func TestReturnLeavesOutASpareWhoseCopyMayHaveBeenCut(t *testing.T) {
 				steps = append(steps, asks)
 			}
 			joins(t, returned, 0, "",
-				slices.Concat(steps, []string{test.want + byHand + slower}, last))
+				slices.Concat(steps, last, []string{test.want + byHand + slower}))
 		})
 	}
 }
@@ -472,7 +478,7 @@ func TestReturnNamesADiskInUseThatDoesNotRead(t *testing.T) {
 		said := out2 + "integrity-system-0, in use: " + reason
 
 		return slices.Concat(first, whole[:1], []string{said}, last[:2],
-			[]string{strings.Replace(said, "-2", "-3", 1)})
+			[]string{strings.Replace(said, "-2", "-3", 1), shut1})
 	}
 	lone := func() *trial {
 		test := away()
@@ -724,7 +730,10 @@ func away() *trial {
 		changed: make(map[string]string),
 		gone:    []string{system + "dev-dm-2/", system + "dev-dm-3/"},
 		prints:  prints,
-		effects: map[string]map[string]string{enterRest: {system + "dev-dm-2/state": "spare"}},
+		effects: map[string]map[string]string{
+			enterRest:  {system + "dev-dm-2/state": "spare", system + "dev-dm-2/slot": "none"},
+			returnLast: {system + "dev-dm-3/state": "spare", system + "dev-dm-3/slot": "none"},
+		},
 	}
 }
 

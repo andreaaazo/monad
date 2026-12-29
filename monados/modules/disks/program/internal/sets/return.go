@@ -32,12 +32,12 @@ const (
 	quietly   = "status=none"
 	remove    = "rm"
 	renew     = "; or take this one out, and put a new one in its place"
-	rescue    = ". It may be the only copy of the last writes, so leave it. First connect each " +
-		"disk that monad-disks status calls missing, and restart"
-	seating = 5 * time.Second
-	then    = "; then do what it says"
-	twice   = 2
-	waiting = ", with no place yet: md gives it one, and copies it, when it ends its other work"
+	rejoin    = ". First connect each disk that monad-disks status calls missing, "
+	rescue    = ". It may be the only copy of the last writes, so leave it"
+	seating   = 5 * time.Second
+	then      = "; then do what it says"
+	twice     = 2
+	waiting   = ", with no place yet: md gives it one, and copies it, when it ends its other work"
 )
 
 var (
@@ -59,6 +59,10 @@ type answer struct {
 	failure error
 }
 
+type leaving struct {
+	name, said, after string
+}
+
 type returning struct {
 	*Host
 
@@ -66,6 +70,11 @@ type returning struct {
 	aside    map[string]string
 	heard    map[string]*witness
 	read     map[string][]string
+	listed   map[string]string
+	late     []string
+	left     []leaving
+	mute     []string
+	held     []string
 	old      []*part
 	unplaced []*part
 	waits    bool
@@ -86,10 +95,10 @@ type witness struct {
 // does not read.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	leftErr := host.leaves(ctx, layout)
-	run := host.returning(nil)
+	run := host.returning(layout, nil)
 	run.waits = host.waits(layout) != nil
 	markErr := run.mark(ctx, layout)
-	stayed := run.every(ctx, layout)
+	stayed := run.every(ctx, layout, markErr == nil)
 	for _, held := range run.old {
 		host.Say(held.Name, " comes back to ", held.array, " once ", held.read.Unit, " has read "+
 			"what the disks in use hold: sudo journalctl --unit=", held.read.Unit, " says how it "+
@@ -100,15 +109,23 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 		_, startErr := host.Run(ctx, "", systemctl, start, behind, waits[0].read.Unit)
 		stayed = errors.Join(stayed, startErr)
 	}
+	listErr := run.list(ctx)
+	for place := range layout.Disks {
+		run.shut(layout.parts(&layout.Disks[place]))
+	}
 
-	return errors.Join(markErr, stayed, run.machine.failure, leftErr, run.list(ctx))
+	return errors.Join(markErr, stayed, run.machine.failure, leftErr, listErr)
 }
 
-func (host *Host) returning(read map[string][]string) *returning {
+func (host *Host) returning(layout *Layout, read map[string][]string) *returning {
+	machine := look(host.Files, host.Namer)
+	machine.asked = look(host.Files, host.Namer).waiting(layout)
+	machine.layout = layout
+
 	return &returning{
-		Host: host, machine: look(host.Files, host.Namer), aside: make(map[string]string),
-		heard: make(map[string]*witness), old: nil, unplaced: nil, read: read,
-		waits: false,
+		Host: host, machine: machine, aside: make(map[string]string),
+		heard: make(map[string]*witness), held: nil, listed: nil, late: nil, left: nil,
+		mute: nil, old: nil, unplaced: nil, read: read, waits: false,
 	}
 }
 
@@ -121,6 +138,8 @@ func (run *returning) ask(ctx context.Context, legs []*part) map[string]answer {
 		said, failure := run.examine(ctx, run.machine, each.Name, "monad-disk-answers")
 		heard[each.Name] = answer{said: said, failure: failure}
 		if errors.Is(failure, errSilent) {
+			run.mute = append(run.mute, each.Disk)
+			run.machine.silent[each.Disk] = leftOut
 			for _, other := range legs {
 				heard[other.Name] = heard[each.Name]
 			}
@@ -139,7 +158,7 @@ func (run *returning) back(
 	if readErr == nil {
 		doubt, readErr = run.weighs(ctx, held, heard.said)
 	}
-	stays, ways := held.Name+" stays out of "+held.array+", as it is: ", rescue
+	stays, ways := held.Name+" stays out of "+held.array+", as it is: ", ""
 	if len(legs) == 1 {
 		ways += renew
 	}
@@ -156,11 +175,11 @@ func (run *returning) back(
 		run.Say(stays, doubt)
 	case errors.Is(doubt, errWrote):
 		run.aside[held.Name] = "last written " + heard.said["Update Time"]
-		run.Say(stays, doubt, rescue, then)
+		run.leave(held, stays+doubt.Error(), then)
 	case !run.machine.exists(strings.TrimPrefix(mapped, "/") + held.Name):
-		run.Say(stays, doubt, ways, nameless)
+		run.leave(held, stays+doubt.Error(), ways+nameless)
 	default:
-		run.Say(stays, doubt, ways, last, held.byHand())
+		run.leave(held, stays+doubt.Error(), ways+last+held.byHand())
 	}
 
 	return nil
@@ -219,12 +238,25 @@ func (run *returning) enter(ctx context.Context, held *part) error {
 	return waitErr
 }
 
-func (run *returning) every(ctx context.Context, layout *Layout) error {
+func (run *returning) every(ctx context.Context, layout *Layout, marked bool) error {
 	var stayed error
 	for place := range layout.Disks {
 		if !run.tried(ctx, layout.parts(&layout.Disks[place])) {
 			stayed = errStayed
 		}
+	}
+	run.listed, run.machine.aside = run.machine.aside, run.aside
+	run.machine.recall(layout, run.Now())
+	run.machine.begun.lost = run.machine.begun.lost && !marked
+	run.machine.aside = make(map[string]string)
+	for _, each := range run.left {
+		run.machine.aside[each.name] = each.said
+	}
+	for _, name := range run.held {
+		run.machine.aside[name] = errAsked.Error()
+	}
+	for _, each := range run.left {
+		run.Say(each.said, run.rescue(each.after))
 	}
 
 	return stayed
@@ -262,6 +294,10 @@ func (run *returning) keeps(name string) {
 	}
 }
 
+func (run *returning) leave(held *part, said, after string) {
+	run.left = append(run.left, leaving{name: held.Name, said: said, after: after})
+}
+
 func (run *returning) leg(ctx context.Context, name string) (*halves.Leg, error) {
 	node, readErr := run.machine.node(name)
 	if readErr != nil {
@@ -277,7 +313,7 @@ func (run *returning) leg(ctx context.Context, name string) (*halves.Leg, error)
 }
 
 func (run *returning) list(ctx context.Context) error {
-	if maps.Equal(run.aside, run.machine.aside) {
+	if maps.Equal(run.aside, run.listed) {
 		return nil
 	}
 	var lines []string
@@ -324,6 +360,19 @@ func lined(apart map[string]parting) string {
 	return strings.Join(lines, "")
 }
 
+func (run *returning) rescue(after string) string {
+	if run.machine.onTrial() {
+		return rescue + ", and " + onTrial
+	}
+
+	after = "and restart" + run.machine.until("") + after
+	if !run.machine.settled(true) {
+		return rescue + rejoin + "then " + meanwhile + after
+	}
+
+	return rescue + rejoin + after
+}
+
 func (run *returning) signs(
 	ctx context.Context, held *part, said map[string]string,
 ) (doubt, failure error) {
@@ -350,17 +399,29 @@ func (run *returning) signs(
 	}
 }
 
+func (run *returning) strays(legs []*part) []*part {
+	return slices.DeleteFunc(slices.Clone(legs), func(each *part) bool {
+		return !run.machine.stray(each) || !run.machine.runs(each.array) ||
+			(run.read != nil && each.read.Unit == "")
+	})
+}
+
 func (run *returning) tried(ctx context.Context, legs []*part) bool {
-	var heard map[string]answer
+	out := run.strays(legs)
+	if len(out) == 0 && !run.unasked(legs) {
+		return true
+	}
+	heard, device := run.ask(ctx, legs), legs[0].Disk
+	if run.machine.silent[device] != "" && !slices.Contains(run.mute, device) {
+		run.late = append(run.late, device)
+		delete(run.machine.silent, device)
+	} else if len(out) == 0 {
+		run.Say(device, ": ", errSilent)
+
+		return false
+	}
 	back := true
-	for _, each := range legs {
-		if !run.machine.stray(each) || !run.machine.runs(each.array) ||
-			(run.read != nil && each.read.Unit == "") {
-			continue
-		}
-		if heard == nil {
-			heard = run.ask(ctx, legs)
-		}
+	for _, each := range out {
 		if failure := run.back(ctx, each, heard[each.Name], legs); failure != nil {
 			run.Say(failure)
 			back = false
@@ -368,6 +429,16 @@ func (run *returning) tried(ctx context.Context, legs []*part) bool {
 	}
 
 	return back
+}
+
+func (run *returning) unasked(legs []*part) bool {
+	open := slices.ContainsFunc(legs, func(each *part) bool {
+		return each.array != "" && run.machine.opened[each.Name] != ""
+	})
+
+	return open && run.read == nil && slices.ContainsFunc(legs, func(each *part) bool {
+		return run.machine.silent[each.Disk] != "" && run.machine.unopened(each.member)
+	})
 }
 
 func (run *returning) verdict(
@@ -399,6 +470,8 @@ func (run *returning) weighs(
 ) (doubt, failure error) {
 	doubt, failure = run.doubt(ctx, held, said)
 	if run.waits && failure == nil && (doubt == nil || errors.Is(doubt, errPending)) {
+		run.held = append(run.held, held.Name)
+
 		return errAsked, nil
 	}
 
@@ -418,6 +491,9 @@ func (run *returning) witnesses(
 		case !run.machine.serves(held.array, peer.Name):
 		case said.failure != nil:
 			failure = errors.Join(failure, used(peer.Name, said.failure))
+			if errors.Is(said.failure, errSilent) {
+				run.machine.silent[peer.Disk] = leftOut
+			}
 		case run.machine.value(entry, badBlocks) == "":
 			inside = append(inside, said.leg)
 		case read:

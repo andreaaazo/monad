@@ -165,7 +165,7 @@ func (machine *server) listed(layout *Layout, device string) string {
 
 func (machine *server) others(set *declared, left bool) []string {
 	begun, short := &machine.begun, machine.short(slices.Concat(set.Members, set.Spares))
-	step, picked := machine.restart(), begun.why == byHand
+	step, picked := machine.restart(""), begun.why == byHand
 	switch {
 	case left == short, picked && !begun.noted:
 		return nil
@@ -257,24 +257,35 @@ func (machine *server) out(set *declared, held *member) bool {
 	return machine.value(machine.entry(set.Array, held.Name), role) == ""
 }
 
-func (machine *server) restart() string {
-	var waits []string
+func (machine *server) restart(own string) string {
+	step := "run sudo systemctl reboot"
+	if own != "" {
+		step += hangs
+	}
+
+	return step + machine.until(own)
+}
+
+func (machine *server) until(own string) string {
+	waits := []string(nil)
+	silent := slices.DeleteFunc(slices.Sorted(maps.Keys(machine.silent)), func(device string) bool {
+		return device == own
+	})
 	if machine.begun.late {
 		waits = append(waits, "the clock is right")
 	}
 	if machine.begun.lost {
 		waits = append(waits, "the disks that ran apart are written down")
 	}
-	if len(machine.silent) > 0 {
-		waits = append(waits, strings.Join(slices.Sorted(maps.Keys(machine.silent)), joint)+
+	if len(silent) > 0 {
+		waits = append(waits, strings.Join(silent, joint)+
 			" gives an answer again: until then it does not end")
 	}
-	step := "run sudo systemctl reboot"
-	if waits != nil {
-		step += ", but only once " + strings.Join(waits, ", and ")
+	if waits == nil {
+		return ""
 	}
 
-	return step
+	return ", but only once " + strings.Join(waits, ", and ")
 }
 
 func (machine *server) parted(set *declared, held *member) parting {

@@ -36,6 +36,7 @@ const (
 	mdadm    = "mdadm"
 	mebibyte = 1 << 20
 	named    = "dm/name"
+	numbered = "partition"
 	patience = 30 * time.Second
 	pause    = 100 * time.Millisecond
 	readable = "monad-disk-readable"
@@ -718,7 +719,7 @@ func (machine *server) wipe(device string) string {
 	command := []string{"wipefs --all"}
 	for _, child := range machine.children(path.Join(blocks, name)) {
 		if strings.HasPrefix(child.Name(), name) {
-			number := machine.value(path.Join(blocks, name, child.Name()), "partition")
+			number := machine.value(path.Join(blocks, name, child.Name()), numbered)
 			command = append(command, device+"-part"+number)
 		}
 	}

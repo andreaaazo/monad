@@ -48,11 +48,11 @@ In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 - `return-disks` asks each disk (`mute.md`), adds back each leg the rule lets in, and waits 5 seconds for its place:
   then `systemd-cryptsetup@fast`, ordered after it, opens the data. For one with no place yet, as when md copies
   another, `monad-disks-read` waits, then opens them, as for one that comes back later: `opening.md`.
-- An old disk waits for `monad-disks-read`, unless two whole ones are in use: `read.md`. While a copy of `look --write` has
-  no answer, none comes back: `write.md`.
-- The journal names one that stays out, and why; `status` exits 1. The unit fails only when a read or mdadm does,
-  which stops no update (`boot/confirm.md`). A disk that had a place, maybe a half, gets no command that erases
-  it: `status` gives its step (`status.md`).
+- An old disk waits for `monad-disks-read`, unless two whole ones are in use: `read.md`. While a copy of
+  `look --write` has no answer, none comes back, and one not open waits too: `write.md`.
+- The journal names one that stays out, and why, and one not open (`names.md`); `status` exits 1. The unit fails only
+  when a read or mdadm does, which stops no update (`boot/confirm.md`). A disk that had a place, maybe a half, gets no
+  command that erases it: `status` gives its step (`status.md`).
 
 ## Tests
 
@@ -62,7 +62,7 @@ In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 - `cut_test.go`: the same, with copies that md gives up and disks added after, by each sign.
 - `disks-halves`: an old disk back in both arrays, whole; the other half, unwritten.
 - A new judge or rule turns `TestTheRuleKeepsWhatAWrongOneLoses` red: it wants a new seed.
-- The counts of ADR 0123 take the seeds from 0, with `stories` raised.
+- The counts of ADR 0123: seeds from 0, `stories` raised.
 
 ## Open points
 

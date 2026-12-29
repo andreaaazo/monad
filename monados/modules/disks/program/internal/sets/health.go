@@ -133,6 +133,7 @@ type judge func(entry, name string) string
 type server struct {
 	failure error
 	files   fs.FS
+	layout  *Layout
 	namer   Namer
 	aside   map[string]string
 	opened  map[string]string
@@ -252,7 +253,7 @@ func (machine *server) array(set *declared, mount string) []string {
 	if machine.value(folder, degraded) == "" {
 		copies, spares = nil, nil
 		if set.Return != "" && !slices.ContainsFunc(set.Members, machine.away) {
-			work[0] += ", and each of its disks is back: " + machine.restart() + stillShut
+			work[0] += ", and each of its disks is back: " + machine.restart("") + stillShut
 		}
 	}
 
@@ -302,7 +303,7 @@ func (machine *server) carrier(held member) string {
 	}
 	device, open := machine.opened[held.Name]
 	if !open {
-		return held.Name + " is not open"
+		return held.Name + shut
 	}
 	if !machine.rests(device, held.Partition) {
 		return held.Name + " is open on a disk that went away"
@@ -331,7 +332,7 @@ func (machine *server) closed(mount string) []string {
 }
 
 func (machine *server) connect() string {
-	return plug + machine.restart() + dead
+	return plug + machine.restart("") + dead
 }
 
 func (machine *server) copyFault(folder, name string) string {

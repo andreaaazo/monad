@@ -1,0 +1,165 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx // Each fact is read by one explicit function.
+package sets
+
+import (
+	"io/fs"
+	"maps"
+	"path"
+	"slices"
+	"strings"
+)
+
+const (
+	hangs     = ", which may not end while its disk gives no answer"
+	meanwhile = "mend, or wait for, each other fault that monad-disks status names, or copy " +
+		"the data elsewhere, "
+	onTrial = "first end the update, as a restart now drops the version that runs: sudo " +
+		"monad-boot status names the command to type"
+	profiles = "/nix/var/nix/profiles/"
+	shut     = " is not open"
+	trials   = "nix/var/nix/gcroots/monad-boot"
+	unsettle = "first mend, or wait for, each other fault that monad-disks status names, or " +
+		"copy the data elsewhere, as a restart now may close more of it"
+)
+
+func (run *returning) shut(legs []*part) {
+	if slices.ContainsFunc(legs, func(each *part) bool { return run.aside[each.Name] != "" }) {
+		return
+	}
+	for _, each := range legs {
+		early := each.array == "" && !slices.Contains(run.late, each.Disk)
+		if early || slices.Contains(run.mute, each.Disk) || !run.machine.unopened(each.member) {
+			continue
+		}
+		switch {
+		case !run.machine.partitioned(each.member):
+		case run.machine.undecided():
+			run.Say(each.Name, shut, ": ", errAsked)
+		default:
+			run.Say(each.Name, shut, ": ", run.machine.restarts(each.Disk))
+		}
+	}
+}
+
+func (machine *server) copied(set *declared, held member) bool {
+	if set.Array == "" {
+		folder := machine.mountedAs(set.Members)
+
+		return folder == "" ||
+			machine.legFault(folder+legs+machine.opened[held.Name], held.Name) == ""
+	}
+	entry := machine.entry(set.Array, held.Name)
+	if slices.Contains(set.Spares, held) && machine.value(entry, slot) == unplaced {
+		return machine.spareFault(entry, held.Name) == ""
+	}
+
+	return machine.copyFault(entry, held.Name) == ""
+}
+
+func (machine *server) excused(name string, held member, missing bool) bool {
+	set := machine.layout.Sets[name]
+	_, present := machine.target(held.Disk)
+	switch {
+	case !present:
+		return missing
+	case machine.unopened(held):
+		return true
+	case set.Array == "":
+		return false
+	case !machine.runs(set.Array):
+		return true
+	case !machine.out(&set, &held):
+		return false
+	default:
+		return machine.aside[held.Name] != "" || machine.silent[held.Disk] != ""
+	}
+}
+
+func (machine *server) onTrial() bool {
+	running, _ := machine.target("/run/current-system")
+	started, _ := machine.target("/run/booted-system")
+	if machine.tried(started) {
+		return !slices.ContainsFunc(strings.Fields(machine.value("proc", "cmdline")),
+			func(word string) bool {
+				version, base := strings.CutPrefix(word, "monad.base=")
+
+				return base && path.Base(version) == running
+			})
+	}
+	generation, written := machine.target(profiles + system)
+	if written {
+		generation, _ = machine.target(profiles + generation)
+	}
+
+	return running != started && running != generation
+}
+
+func (machine *server) partitioned(held member) bool {
+	disk, _ := machine.target(held.Disk)
+	folder, number := path.Join(blocks, disk), strings.TrimPrefix(held.Partition, held.Disk+"-part")
+	if !machine.exists(folder) {
+		return false
+	}
+
+	return slices.ContainsFunc(machine.children(folder), func(child fs.DirEntry) bool {
+		return strings.HasPrefix(child.Name(), disk) &&
+			machine.value(path.Join(folder, child.Name()), numbered) == number
+	})
+}
+
+func (machine *server) rest(name string, missing bool) bool {
+	set, mount := machine.layout.Sets[name], machine.layout.mount(name)
+	folder := machine.mountedAs(set.Members)
+	if folder != "" && len(machine.devices(folder, mount, "", set.Members)) > 0 ||
+		machine.mounted(mount) != nil && len(machine.closed(mount)) > 0 {
+		return false
+	}
+
+	return !slices.ContainsFunc(slices.Concat(set.Members, set.Spares), func(held member) bool {
+		return !machine.excused(name, held, missing) &&
+			(machine.carrier(held) != "" || !machine.copied(&set, held))
+	})
+}
+
+func (machine *server) restarts(own string) string {
+	switch {
+	case machine.onTrial():
+		return onTrial
+	case !machine.settled(false):
+		return unsettle
+	default:
+		return machine.restart(own)
+	}
+}
+
+func (machine *server) settled(missing bool) bool {
+	return !slices.ContainsFunc(slices.Collect(maps.Keys(machine.layout.Sets)),
+		func(name string) bool { return !machine.rest(name, missing) })
+}
+
+func (machine *server) tried(version string) bool {
+	return machine.exists(trials) &&
+		slices.ContainsFunc(machine.children(trials), func(root fs.DirEntry) bool {
+			held, _ := machine.target(path.Join(trials, root.Name()))
+
+			return strings.HasSuffix(root.Name(), "-trial") && held == version
+		})
+}
+
+func (machine *server) unopened(held member) bool {
+	return machine.carrier(held) == held.Name+shut
+}
+
+// undecided says that a copy of the data waits for an answer that its owner can give now: while
+// their array is stopped, look --write refuses, and a restart starts it.
+func (machine *server) undecided() bool {
+	sets := slices.Collect(maps.Values(machine.layout.Sets))
+
+	return machine.asked != nil && slices.ContainsFunc(sets, func(set declared) bool {
+		return set.Read.Key != "" && machine.runs(set.Array)
+	})
+}

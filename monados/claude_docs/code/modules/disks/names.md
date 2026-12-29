@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The name of a leg
 
-How `monad-disks` reaches a leg (ADR 0155). A *leg*: `halves.md`.
+How `monad-disks` reaches a leg, and what it says of one that no command reaches (ADR 0155). A *leg*: `halves.md`.
 
 ## Why not `/dev/mapper`
 
@@ -26,12 +26,43 @@ How `monad-disks` reaches a leg (ADR 0155). A *leg*: `halves.md`.
 - LUKS and btrfs keep `/dev/mapper/<name>`, and so does the command given to a person, who types it later. With no such
   name, `return-disks` says so in its place.
 
+## A leg that is not open
+
+- A start opens it: its partition had no link in `/dev/disk/by-id`, or, on md, it took over 60 seconds.
+  `return-disks` names it on md, and on btrfs, which opens after it, once a disk silent at the start answers.
+- One step at a time (`restart.go`; the manager session decided, for the user), the first that holds:
+  1. the kernel sees no such partition: none, it is a new disk for `join` or `replace`;
+  2. the disk was silent at the start: `return-disks` asks it, with no leg to add too, as a restart may not end while
+     it is mute, then says the next step; with no leg to ask, it goes on to 3;
+  3. an update is not over: a restart drops a version only tested, not that of the system profile, or on trial, named by
+     a root, but not the one it goes back to, `monad.base` (`boot/trial.md`). `monad-boot status` gives its command;
+  4. a fault elsewhere, on any set: mend it, or copy the data elsewhere, since some have no mend, as a bad block on
+     the only copy. A btrfs that lost a disk in use closes at a restart;
+  5. a restart, once what each one waits for holds, as a silent disk (`start.md`).
+- None for a leg on a disk set aside: the disk has its own step (`status.md`).
+- **One rule for every restart** that the journal names, or two lines contradict each other: 3, then 4,
+  once each missing disk is connected. `excused`, no fault for 4: a leg not open, a disk set aside, whose restart
+  `start.md` guards, a leg out for a silent disk, which the restart names, an array that does not run. Nor is a start
+  partition not mounted.
+  - Another leg out of its array is one. The journal excuses those that this run judged and leaves out, or each would
+    wait for the other, not one that it could not judge. It names their step once every disk was asked: one may be mute.
+
 ## Tests
 
-- `names_test.go`: each command once the number changed. `disks-mute`, third start: the return with no name, which the
-  test looks for first; then it marks the leg, and the rule that holds udev lets the fourth start go.
+- `names_test.go`: each command once the number changed; `restart_test.go`: each step. `disks-mute`, third start: the
+  return with no name, which the test looks for first; then it marks the leg, and the rule that holds udev lets the
+  fourth start go.
 
 ## Open points
 
-- A leg that never opened, as one whose partition was mute when udev read it, is said not open, with no step: a restart
-  opens it.
+- `status` says that a leg is not open, with no step.
+- A disk whose every leg is closed is asked by nobody: its restart may not end.
+- A read error of a disk with no leg to add counts as an answer.
+- A btrfs mounted `degraded` counts its missing disk as another fault.
+- A closed btrfs leg may open by `systemctl start unlock-<name>`: to try in `disks-server`.
+- Only root reads what waits for a restart (`/run/monad-boot`): step 3 misses a `nh os switch` refused at its last step,
+  and another version that the restart starts once. It holds a restart back after `confirm` of the version before a
+  trial.
+- A `join` cut before it formats: the restart opens nothing. Run it again.
+- A disk in use, silent at the start, stays marked until a restart, also once it answers.
+- A disk chosen in the menu and not noted may be chosen again.

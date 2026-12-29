@@ -49,6 +49,10 @@ const (
 		"32 21 8:2 / /boot/esp-2 rw - vfat /dev/sdc1 rw,fmask=0077\n" +
 		"33 21 8:3 / /boot/esp-3 rw - vfat /dev/sdd1 rw,fmask=0077\n" +
 		"34 21 8:4 / /boot/esp-4 rw - vfat /dev/sde1 rw,fmask=0077\n"
+	settles = "first mend, or wait for, each other fault that monad-disks status names, or " +
+		"copy the data elsewhere, as a restart now may close more of it"
+	reopens = " is not open: run sudo systemctl reboot, which may not end while its disk " +
+		"gives no answer"
 	stopped  = "fast: not whole\n  md_fast does not run\nlarge: whole\nsystem: whole\n"
 	system   = "sys/block/md_system/md/"
 	together = " as it is, " + first + ". With each of them, it may come back by itself\n"
@@ -718,6 +722,10 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		btrfs + "allocation/metadata/raid1":   folder,
 		btrfs + "allocation/system/raid1":     folder,
 		btrfs + "exclusive_operation":         "none",
+		"nix/var/nix/profiles/system":         "->system-7-link",
+		"nix/var/nix/profiles/system-7-link":  "->/nix/store/a-server",
+		startedFrom:                           "->/nix/store/a-server",
+		"run/current-system":                  "->/nix/store/a-server",
 	}
 	for _, name := range []string{"fast", "large", "md_fast", "md_system", "system"} {
 		files[results+name+".json"] = scrubbed
@@ -732,6 +740,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		files[block+"dm/name"], files[block+"slaves/"+partition] = name, ""
 		files["disk/"+partition[2:3]+"-part"+partition[3:]] = "->../dev/" + partition
 		files["sys/class/block/"+partition+"/size"] = "2048000"
+		files["sys/class/block/"+partition[:3]+"/"+partition+"/partition"] = partition[3:]
 		files["dev/mapper/"+name] = fmt.Sprintf("->../dm-%d", device)
 	}
 	for number, disk := range []string{"a", "b", "c", "d", "e"} {
@@ -759,6 +768,11 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		files[btrfs+"devinfo/"+device+"writeable"] = "1"
 	}
 	maps.Copy(files, changed)
+	if slices.ContainsFunc(slices.Collect(maps.Keys(changed)), func(name string) bool {
+		return strings.HasPrefix(name, startedFrom+"/")
+	}) {
+		delete(files, startedFrom)
+	}
 
 	root := t.TempDir()
 	for name, content := range files {

@@ -1,0 +1,543 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+	"testing"
+	"testing/synctest"
+)
+
+const (
+	keeps = "first end the update, as a restart now drops the version that runs: sudo " +
+		"monad-boot status names the command to type"
+	keepFirst = " is not open: " + keeps
+	mendFirst = " is not open: " + settles
+	meanwhile = "then mend, or wait for, each other fault that monad-disks status names, or " +
+		"copy the data elsewhere, "
+	cmdline     = "proc/cmdline"
+	onceHeard   = ", but only once /disk/%s gives an answer again: until then it does not end"
+	shutSpare   = "sys/class/block/dm-3/"
+	startedFrom = "run/booted-system"
+	trialRoot   = "nix/var/nix/gcroots/monad-boot/1-trial"
+	trialRuns   = "run/current-system"
+)
+
+type step struct {
+	files map[string]string
+	want  string
+	gone  []string
+}
+
+func TestReturnSaysWhatOpensALegAgain(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range steps() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			returned := away()
+			returned.gone = slices.Concat(test.gone, []string{system + "dev-dm-3/", shutSpare})
+			maps.Copy(returned.changed, test.files)
+			code, text, seen := attempt(t, returned)
+			if line := "integrity-system-3" + test.want; !slices.Contains(seen, line) {
+				t.Errorf("run() = %d, %q, %q, want %q", code, text, seen, line)
+			}
+		})
+	}
+}
+
+func TestReturnSaysWhatOnlyAStartOpens(t *testing.T) {
+	t.Parallel()
+
+	shutLeg := []string{system + "dev-dm-1/", "sys/class/block/dm-1/"}
+	first, whole, _ := asked()
+	disks := strings.Replace(declared, `{"systemSize"`, `{"disks": [{`+starting(1)+`}, {`+
+		starting(2)+`}, {`+starting(3)+`}], "systemSize"`, 1)
+	returns(t, map[string]returned{
+		"with each other disk whole": {func(test *trial) {
+			test.layout, test.gone = disks, shutLeg
+		}, []string{"integrity-system-1" + reopens}},
+		"of a disk that was silent at the start, and of another one": {func(test *trial) {
+			test.layout = disks
+			test.gone = slices.Concat(shutLeg, []string{system + "dev-dm-3/", shutSpare})
+			test.changed[silentDisks] = "/disk/b used"
+		}, []string{
+			backs + "5", "integrity-system-1" + reopens, "integrity-system-3" + reopens,
+		}},
+		"of a btrfs, once its silent disk answers": {func(test *trial) {
+			test.layout = disks
+			test.gone = []string{"sys/class/block/dm-7/", btrfs + "devices/"}
+			test.changed[silentDisks] = "/disk/c out"
+		}, []string{backs + "2", "large-2" + reopens}},
+		"of a silent disk with no leg to ask": {func(test *trial) {
+			test.layout = disks
+			test.gone = []string{
+				system + "dev-dm-2/", "sys/class/block/dm-2/", system + "dev-dm-3/", shutSpare,
+			}
+			test.changed[silentDisks] = "/disk/c used"
+		}, []string{
+			"integrity-system-2" + reopens,
+			"integrity-system-3" + reopens + fmt.Sprintf(onceHeard, "c"),
+		}},
+		"of a disk whose other leg stays out": {func(test *trial) {
+			test.gone = slices.Concat(shutLeg, []string{fast + "dev-dm-5/"})
+			test.prints[raw+"5"+block] = written("hers", 2, 0, 1, idle)
+		}, []string{
+			backs + "5", raw + "5" + block, raw + "4" + block,
+			"integrity-fast-1 stays out of md_fast, as it is: no disk in use is a whole copy " +
+				"of its array", shut1,
+		}},
+		"but not of a new disk": {func(test *trial) {
+			test.gone = slices.Concat(shutLeg, []string{"sys/class/block/sdb/sdb2/"})
+		}, nil},
+		"but not of a btrfs, which opens after": {func(test *trial) {
+			test.gone = []string{"sys/class/block/dm-7/", system + "dev-dm-2/"}
+			test.prints[first[1]] = written("hers", 2, 0, 1, idle, idle)
+		}, slices.Concat(first, whole, []string{
+			out2 + "no disk in use is a whole copy of its array",
+		})},
+		"and asks no silent disk whose legs are all open": {func(test *trial) {
+			test.gone, test.changed[silentDisks] = nil, "/disk/b used"
+		}, nil},
+	})
+	for name, test := range map[string]struct{ gone, silent, says string }{
+		"with a leg to add again": {
+			fast + "dev-dm-5/", "", "integrity-fast-1 stays out of md_fast, as it is: ",
+		},
+		"with its other array stopped": {fast + "degraded", "/disk/b out", "/disk/b: "},
+	} {
+		t.Run("but not of a mute disk, "+name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				mute := away()
+				mute.gone, mute.hangs = slices.Concat(shutLeg, []string{test.gone}), backs+"5"
+				mute.changed[silentDisks] = test.silent
+				joins(t, mute, 70, failed, []string{
+					mute.hangs, test.says + "it gave no answer in 15s",
+				})
+			})
+		})
+	}
+}
+
+func TestReturnSaysWhatARestartWaitsFor(t *testing.T) {
+	t.Parallel()
+
+	const later = "1797672601 30"
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		after  string
+		code   int
+	}{
+		"nothing, once it wrote down the disks that ran apart": {func(*trial) {}, "", 0},
+		"that note, when it cannot": {func(test *trial) {
+			test.fails = putDown("/disk/b 1797672600 40 " + later + "\n")[0]
+		}, onceKept, 70},
+		"the right clock": {func(test *trial) {
+			test.layout = noting(`"disks": [{` + starting(0) + `}, {` + starting(1) + `}], `)
+			test.changed[notesFile] = "clock 1861920000"
+		}, onceRight, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			returned := away()
+			apart(returned, later)
+			returned.gone = append(returned.gone, fast+"dev-dm-4/", "sys/class/block/dm-4/")
+			returned.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
+			test.change(returned)
+			code, text, seen := attempt(t, returned)
+			if want := "integrity-fast-0" + reopens + test.after; code != test.code ||
+				!slices.Contains(seen, want) {
+				t.Errorf("run() = %d, %q, %q, want %d, %q", code, text, seen, test.code, want)
+			}
+		})
+	}
+}
+
+func TestReturnSaysWhatItLearntBeforeARestart(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		after  string
+		code   int
+	}{
+		"that the clock was lost, once a spare is set aside": {func(test *trial) {
+			test.layout = strings.Replace(test.layout, "{", `{"notes": "/`+notesFile+`", `, 1)
+			test.gone, test.changed[notesFile] = []string{system + "dev-dm-2/"}, "clock 1861920000"
+			test.prints[raw+"2"+block] = written(ourArray, 2, idle, idle, 0, idle)
+		}, reopens + onceRight, 0},
+		"to wait for an old disk, which comes back once the one in use was read": {
+			func(test *trial) {
+				wasIn(test)
+				test.layout = withRead(test.layout)
+			}, mendFirst, 0,
+		},
+		"that a disk set aside before is mute now": {func(test *trial) {
+			wasIn(test)
+			test.changed[asideDisks], test.hangs = "integrity-system-1"+wroteOn, backs+"5"
+		}, reopens + fmt.Sprintf(onceHeard, "b"), 70},
+		"that a disk in use is mute, as another one lets a spare in": {func(test *trial) {
+			test.gone, test.hangs = []string{system + "dev-dm-2/"}, raw+"0"+block
+			test.effects[enterRest] = map[string]string{
+				system + "dev-dm-2/state": "write_mostly,spare", system + "dev-dm-2/slot": "none",
+			}
+		}, reopens + fmt.Sprintf(onceHeard, "a"), 0},
+		"nothing of a disk in use that does not read, as another one does": {func(test *trial) {
+			test.gone, test.fails = []string{system + "dev-dm-2/"}, raw+"0"+block
+			test.effects[enterRest] = map[string]string{
+				system + "dev-dm-2/state": "write_mostly,spare", system + "dev-dm-2/slot": "none",
+			}
+		}, reopens, 0},
+		"that the disk in use does not read, beside one set aside before": {func(test *trial) {
+			wasIn(test)
+			test.changed[asideDisks], test.fails = "integrity-system-1"+wroteOn, raw+"0"+block
+		}, mendFirst, 70},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				returned := away()
+				test.change(returned)
+				returned.gone = append(returned.gone, system+"dev-dm-3/", shutSpare)
+				code, text, seen := attempt(t, returned)
+				if want := "integrity-system-3" + test.after; code != test.code ||
+					!slices.Contains(seen, want) {
+					t.Errorf("run() = %d, %q, %q, want %d, %q", code, text, seen, test.code, want)
+				}
+			})
+		})
+	}
+}
+
+func TestReturnGivesOneAnswerOnARestart(t *testing.T) {
+	t.Parallel()
+
+	first, whole, last := asked()
+	doubted := func(test *trial) {
+		test.prints[first[1]] = written(ourArray, 2, idle, idle, idle, idle)
+	}
+	waits := func(line, once string) string {
+		return strings.Replace(line, "and restart", "and restart"+once, 1)
+	}
+	returns(t, map[string]returned{
+		"beside a disk that is not open": {func(test *trial) {
+			doubted(test)
+			test.gone = []string{system + "dev-dm-2/", system + "dev-dm-3/", shutSpare}
+		}, slices.Concat(first, whole, []string{
+			out2 + noProof + slower, "integrity-system-3" + reopens,
+		})},
+		"once the clock is right": {func(test *trial) {
+			doubted(test)
+			test.layout = strings.Replace(test.layout, "{", `{"notes": "/`+notesFile+`", `, 1)
+			test.changed[notesFile] = "clock 1861920000"
+			test.prints[first[1]] = written(ourArray, 2, idle, idle, 0, idle)
+		}, slices.Concat(first, whole, last, []string{
+			waits(out2+"it had a place, and may hold writes that the disks in use lack"+
+				leaveIt+"; then do what it says", onceRight), "integrity-system-2" + noted,
+		})},
+	})
+	synctest.Test(t, func(t *testing.T) {
+		mute := away()
+		doubted(mute)
+		mute.hangs = last[0]
+		joins(t, mute, 70, failed, slices.Concat(first, whole, last[:1], []string{
+			"integrity-system-3 stays out of md_system, as it is: it gave no answer in 15s",
+			waits(out2+noProof+slower, fmt.Sprintf(onceHeard, "d")),
+		}))
+	})
+}
+
+func TestReadLeavesToTheReturnADiskThatIsNotOpen(t *testing.T) {
+	t.Parallel()
+
+	begins, reads, enters := readings()
+	read := toRead()
+	read.changed[silentDisks] = "/disk/a used"
+	read.gone = append(read.gone, "sys/class/block/dm-4/")
+	joins(t, read, 0, "", slices.Concat(begins, reads, enters))
+	alone := toRead()
+	alone.changed[trialRuns] = "->/nix/store/new"
+	alone.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
+	code, text, seen := attempt(t, alone)
+	if code != 0 || !slices.ContainsFunc(seen, func(line string) bool {
+		return strings.HasSuffix(line, "so leave it, and "+keeps)
+	}) {
+		t.Errorf("run() = %d, %q, %q, want the update named first", code, text, seen)
+	}
+}
+
+func TestReturnKeepsAVersionOnTrialBeforeARestart(t *testing.T) {
+	t.Parallel()
+
+	const alone = ". It may be the only copy of the last writes, so leave it, and " + keeps
+	first, whole, _ := asked()
+	returns(t, map[string]returned{
+		"for a disk that may hold the last writes": {func(test *trial) {
+			wasIn(test)
+			test.changed[trialRuns] = "->/nix/store/new"
+			test.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
+		}, []string{
+			backs + "5", backs + "1", raw + "1" + block, raw + "0" + block,
+			"integrity-system-1 stays out of md_system, as it is: it had a place, and may hold " +
+				"writes that the disks in use lack" + alone, "integrity-system-1" + noted,
+		}},
+		"for a spare in doubt, with no command that erases it": {func(test *trial) {
+			test.gone = []string{system + "dev-dm-2/"}
+			test.changed[trialRuns] = "->/nix/store/new"
+			test.prints[first[1]] = written(ourArray, 2, idle, idle, idle, idle)
+		}, slices.Concat(first, whole, []string{
+			out2 + "no disk in use shows that it holds nothing of its own" + alone,
+		})},
+	})
+}
+
+func TestReturnWaitsForACopyBeforeARestart(t *testing.T) {
+	t.Parallel()
+
+	first, whole, _ := asked()
+	returns(t, map[string]returned{
+		"of another array": {func(test *trial) {
+			test.gone = []string{system + "dev-dm-2/"}
+			test.changed[fast+"dev-dm-4/state"] = "spare"
+			test.prints[first[1]] = written(ourArray, 2, idle, idle, idle, idle)
+		}, slices.Concat(first, whole, []string{
+			strings.Replace(out2+noProof+slower, "missing, ", "missing, "+meanwhile, 1),
+		})},
+		"but not of a disk that is missing, which it says to connect": {func(test *trial) {
+			test.gone = []string{system + "dev-dm-2/", system + "dev-dm-3/", shutSpare, "disk/d"}
+			test.prints[first[1]] = written(ourArray, 2, idle, idle, idle, idle)
+		}, slices.Concat(first, whole, []string{out2 + noProof + slower})},
+	})
+}
+
+func TestADiskSetAsideHasOneStep(t *testing.T) {
+	t.Parallel()
+
+	returns(t, map[string]returned{
+		"with another leg not open": {func(test *trial) {
+			wasIn(test)
+			test.gone = append(test.gone, fast+"dev-dm-5/", "sys/class/block/dm-5/")
+			test.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
+		}, []string{
+			backs + "1", raw + "1" + block, raw + "0" + block,
+			"integrity-system-1 stays out of md_system, as it is: it had a place, and may hold " +
+				"writes that the disks in use lack" + leaveIt + "; then do what it says",
+			"integrity-system-1" + noted,
+		}},
+	})
+}
+
+func TestReturnAsksTheAnswerOfACopyBeforeARestart(t *testing.T) {
+	t.Parallel()
+
+	for stopped, want := range map[string]string{
+		fast + "none/": " is not open: no disk comes back before look --write has its answer",
+		fast:           reopens,
+	} {
+		returned := away()
+		returned.layout, returned.changed[keptLook] = lookable(returned.layout), written12
+		returned.gone = append(returned.gone, shutSpare, stopped)
+		_, text, seen := attempt(t, returned)
+		if !slices.Contains(seen, "integrity-system-3"+want) {
+			t.Errorf("run() without %s = %q, %q, want %q", stopped, text, seen, want)
+		}
+		delete(returned.changed, keptLook)
+		_, _, seen = attempt(t, returned)
+		if !slices.Contains(seen, "integrity-system-3"+reopens) {
+			t.Errorf("run() without %s and with no copy does %q, want %q", stopped, seen, reopens)
+		}
+	}
+}
+
+func TestReturnHoldsARestartForADiskThatItCouldNotJudge(t *testing.T) {
+	t.Parallel()
+
+	for _, record := range []string{keptLook, "run/none"} {
+		unread := away()
+		wasIn(unread)
+		unread.layout, unread.changed[record] = lookable(unread.layout), written12
+		unread.gone, unread.fails = append(unread.gone, shutSpare, fast), raw+"0"+block
+		_, text, seen := attempt(t, unread)
+		if !slices.Contains(seen, "integrity-system-3"+mendFirst) {
+			t.Errorf("run() with %s = %q, %q, want %q", record, text, seen, mendFirst)
+		}
+	}
+}
+
+func TestReturnSaysOnceThatARecordDoesNotRead(t *testing.T) {
+	t.Parallel()
+
+	unread := away()
+	unread.layout, unread.changed[keptLook] = lookable(unread.layout), folder
+	if _, text, _ := attempt(t, unread); strings.Count(text, keptLook) != 1 {
+		t.Errorf("run() = %q, want the record named once", text)
+	}
+}
+
+func lookable(layout string) string {
+	return withLook(strings.Replace(
+		layout, `"array": "md_fast"`, `"read": {"key": "/keys/fast"}, "array": "md_fast"`, 1,
+	))
+}
+
+func steps() map[string]step {
+	without := func(start string) string {
+		return strings.Replace(whole(), start, "/elsewhere", 1)
+	}
+	disks := strings.Replace(declared, `{"systemSize"`,
+		`{"disks": [{`+starting(1)+`}, {`+starting(3)+`}], "systemSize"`, 1)
+
+	return map[string]step{
+		"a restart, with each other disk whole": {want: reopens},
+		"a restart, with a spare whole in its place": {
+			files: map[string]string{
+				system + "dev-dm-2/slot": "1", system + "dev-dm-2/state": "in_sync",
+			},
+			want: reopens,
+		},
+		"a restart, with an array that does not run": {
+			gone: []string{fast}, want: reopens,
+		},
+		"to mend a copy on a silent disk first": {
+			files: map[string]string{
+				silentDisks: "/disk/a used", system + "dev-dm-0/bad_blocks": "8 16",
+			},
+			want: mendFirst,
+		},
+		"a restart, with another leg closed too": {
+			gone: []string{"sys/class/block/dm-6/"}, want: reopens,
+		},
+		"a restart, with the start of another disk not mounted": {
+			files: map[string]string{layout: disks, "proc/self/mountinfo": without("/boot/esp-1")},
+			want:  reopens,
+		},
+		"a restart, once a disk holds the version that runs": {
+			files: map[string]string{
+				trialRoot:                            "->/nix/store/new",
+				trialRuns:                            "->/nix/store/new",
+				"nix/var/nix/profiles/system-7-link": "->/nix/store/new",
+			},
+			want: reopens,
+		},
+		"a restart, with another version for the next start": {
+			files: map[string]string{"nix/var/nix/profiles/system-7-link": "->/nix/store/new"},
+			want:  reopens,
+		},
+		"a restart, with another version that did not stay": {
+			files: map[string]string{trialRoot: "->/nix/store/new"}, want: reopens,
+		},
+		"a restart, with the version that started written for good": {
+			files: map[string]string{
+				"nix/var/nix/gcroots/monad-boot/0-a": "->/nix/store/a-server",
+			},
+			want: reopens,
+		},
+		"a restart, back on the version before the one on trial": {
+			files: map[string]string{
+				cmdline:   "quiet monad.base=/nix/store/a-server panic=1",
+				trialRoot: "->/nix/store/new", startedFrom: "->/nix/store/new",
+			},
+			want: reopens,
+		},
+		"to keep another one, tested over a trial": {
+			files: map[string]string{
+				cmdline:   "monad.base=/nix/store/old other=/nix/store/a-server",
+				trialRoot: "->/nix/store/new", startedFrom: "->/nix/store/new",
+			},
+			want: keepFirst,
+		},
+		"to keep the version before, once the one on trial was confirmed": {
+			files: map[string]string{
+				cmdline: "monad.base=/nix/store/a-server", startedFrom: "->/nix/store/new",
+				"nix/var/nix/profiles/system-7-link": "->/nix/store/new",
+			},
+			want: keepFirst,
+		},
+		"to confirm a version that started on trial": {
+			files: map[string]string{trialRoot: "->/nix/store/a-server"}, want: keepFirst,
+		},
+		"a restart, once a silent disk in use answers": {
+			files: map[string]string{silentDisks: "/disk/a used"},
+			want:  reopens + fmt.Sprintf(onceHeard, "a"),
+		},
+		"to keep a version on trial": {
+			files: map[string]string{trialRuns: "->/nix/store/new"}, want: keepFirst,
+		},
+		"to keep one, with no version on a disk": {
+			files: map[string]string{trialRuns: "->/nix/store/new"},
+			gone:  []string{"nix/var/nix/profiles/"}, want: keepFirst,
+		},
+		"to keep one, before the other faults": {
+			files: map[string]string{
+				trialRuns: "->/nix/store/new", system + "dev-dm-0/bad_blocks": "8 16",
+			},
+			want: keepFirst,
+		},
+		"to mend a copy first": {
+			files: map[string]string{system + "dev-dm-0/bad_blocks": "8 16"}, want: mendFirst,
+		},
+		"to wait for a copy first": {
+			files: map[string]string{fast + "dev-dm-4/state": "spare"}, want: mendFirst,
+		},
+		"to wait for a copy with no place yet first": {
+			files: map[string]string{
+				system + "dev-dm-0/slot": "none", system + "dev-dm-0/state": "spare",
+			},
+			want: mendFirst,
+		},
+		"to mend a spare first": {
+			files: map[string]string{system + "dev-dm-2/state": "faulty"}, want: mendFirst,
+		},
+		"to wait for a spare first": {
+			files: map[string]string{
+				system + "dev-dm-2/slot": "1", system + "dev-dm-2/state": "spare",
+			},
+			want: mendFirst,
+		},
+		"to connect a disk first": {gone: []string{"disk/a"}, want: mendFirst},
+		"to mend the errors of a btrfs first": {
+			files: map[string]string{btrfs + "devinfo/2/error_stats": "read_errs 1"},
+			want:  mendFirst,
+		},
+		"to add a disk to its btrfs first": {
+			gone: []string{btrfs + "devices/dm-6"}, want: mendFirst,
+		},
+		"a restart, once a silent disk not open answers": {
+			files: map[string]string{silentDisks: "/disk/c out"},
+			gone:  []string{"sys/class/block/dm-2/", system + "dev-dm-2/"},
+			want:  reopens + fmt.Sprintf(onceHeard, "c"),
+		},
+		"a restart, once a silent disk whose array does not run answers": {
+			files: map[string]string{silentDisks: "/disk/b used"},
+			gone:  []string{fast + "degraded"},
+			want:  reopens + fmt.Sprintf(onceHeard, "b"),
+		},
+		"to mend a leg open on a disk that went away first": {
+			gone: []string{"sys/class/block/dm-2/slaves/"}, want: mendFirst,
+		},
+		"to wait for the copy of another array first": {
+			files: map[string]string{fast + "degraded": "1", fast + "dev-dm-4/state": "spare"},
+			want:  mendFirst,
+		},
+		"to connect a disk with no leg open first": {
+			gone: []string{"disk/a", "sys/class/block/dm-0/", "sys/class/block/dm-4/"},
+			want: mendFirst,
+		},
+		"to save the data of a btrfs that takes no write first": {
+			files: map[string]string{
+				"proc/self/mountinfo": mounted("/", "/persist/fast") + starts +
+					strings.Replace(mounted("/persist/large"), "rw,ssd", "ro", 1),
+			},
+			want: mendFirst,
+		},
+	}
+}
