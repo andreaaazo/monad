@@ -269,6 +269,7 @@ func (tried *attempt) checkClosed(t *testing.T) {
 		switch {
 		case closes.MatchString(run):
 			left--
+		case strings.Contains(run, "--test-passphrase"):
 		case opens.MatchString(run) && (tried.fake.stop == nil || run != tried.fake.stop.at):
 			left++
 		default:

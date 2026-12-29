@@ -101,17 +101,29 @@ func (todo *job) writeStick(ctx context.Context) error {
 		return errOtherKey
 	}
 
-	key := draw(keySize)
-	copyKey := []string{"bs=4096", "count=1", "status=none"}
-	_, writeErr := todo.programs.Read(ctx, string(key), "dd", append(
-		copyKey, "of="+stick+"-part1", "iflag=fullblock", "conv=fsync",
-	)...)
+	return todo.writeStickKey(ctx, stick+"-part1", draw(keySize))
+}
+
+func (todo *job) readStick(ctx context.Context) ([]byte, error) {
+	return todo.copyKey(
+		ctx, "", "if="+partitions+todo.plan.Server.Layout.Stick, "iflag=direct",
+	)
+}
+
+func (todo *job) copyKey(ctx context.Context, input string, ends ...string) ([]byte, error) {
+	return todo.programs.Read(
+		ctx, input, "dd", append([]string{"bs=4096", "count=1", "status=none"}, ends...)...,
+	)
+}
+
+func (todo *job) writeStickKey(ctx context.Context, partition string, key []byte) error {
+	_, writeErr := todo.copyKey(
+		ctx, string(key), "of="+partition, "iflag=fullblock", "conv=fsync",
+	)
 	if writeErr != nil {
 		return writeErr
 	}
-	kept, readErr := todo.programs.Read(
-		ctx, "", "dd", append(copyKey, "if="+partitions+partition, "iflag=direct")...,
-	)
+	kept, readErr := todo.readStick(ctx)
 	if readErr != nil {
 		return readErr
 	}

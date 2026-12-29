@@ -438,6 +438,13 @@ func losses() map[string]loss {
 			func(server *owned) { server.lets(oldOne, "K", "L") },
 			shownOf("L") + "\n" + menu + "Type repair", 2,
 		},
+		"with one disk out": {
+			func(server *owned) {
+				server.lets(otherOne, "L")
+				server.unplug()
+			}, shownOf("L") + "\n" + menu + "OUT:\n  disk 2: nvme-Quick_2, not here\n" +
+				awaySaid + "Type repair", 1,
+		},
 		"when a version does not read": {
 			func(server *owned) {
 				server.fake.failing = "chroot " + server.paths.Target + " " + oldOne
@@ -522,6 +529,8 @@ func mending(t *testing.T, change func(server *owned)) *owned {
 			}
 		})
 		server.human.types = answering(recovery, "it", "repair")
+		server.fake.key = "the lost key"
+		server.fake.slots = slots{"0": server.fake.key, "1": recovery}
 		change(server)
 	})
 	server.failure = installer(

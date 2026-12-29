@@ -30,6 +30,7 @@ TYPED = "nixos"
 UNREACHED = 255
 WWN = "0x5254000000000002"
 
+ASKS_ALONE = dt.timedelta(minutes=3)
 BOOT = dt.timedelta(minutes=5)
 BUILD = dt.timedelta(minutes=15)
 LIST = dt.timedelta(seconds=5)
@@ -128,6 +129,11 @@ SERVED = {
     CHECKS["log"]: "root 600",
     CHECKS["repository"]: "alice 700",
 }
+
+ALIGNED = (
+    f'timeout {COPIED} sh -c \'while systemctl is-active "monad-boot-align-*";'
+    " do sleep 1; done' >/dev/null && echo in line"
+)
 
 STARTED = {
     "secure": f"od --address-radix=n --format=u1 --skip-bytes=4 {EFIVARS}"
@@ -1095,6 +1101,128 @@ def enroll_pair(machine: QemuMachine, passphrase: str) -> None:
         if lost:
             machine.succeed(ALONE)
         machine.shutdown()
+
+
+def change_key(machine: QemuMachine, paths: dict[str, str]) -> str:
+    newer = machine.state_dir / "newer"
+    keygen = str(Path(paths["ssh"]).with_name("ssh-keygen"))
+    subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+        (keygen, "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", str(newer)),
+        check=True,
+    )
+    public = newer.with_name("newer.pub").read_text().strip()
+    machine.succeed(
+        f"echo '{{ sshKeys.newer = \"{public}\"; }}'"
+        " >/root/monad/monados/people/alice/person.nix",
+        "rm --recursive /root/monad/monados/hosts/pair",
+    )
+    return str(newer)
+
+
+def repair_alone(machine: QemuMachine, passphrase: str) -> None:
+    machine.send_console(f"installer repair pair; {ECHO}\n")
+    answer(machine, "connect it, and start again", "y")
+    answer(machine, "The recovery passphrase of this server", passphrase)
+    follow(machine, "those on its disks are used", BUILD)
+    answer(machine, "it would be another password", "us", BUILD)
+    give_password(machine, "alice")
+    follow(machine, "opens the disks in use any more", BUILD)
+    time.sleep(1)
+    machine.send_console("repair\n")
+    follow(
+        machine,
+        r"pair starts with the new version(.|\n)*installer enroll",
+        BUILD,
+    )
+
+
+def refuse(ssh: str, key: Path) -> None:
+    done = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+        (
+            *(ssh, "-i", str(key), "-p", str(PORT), "-o", "BatchMode=yes"),
+            *("-o", "IdentitiesOnly=yes", *TRUSTING, "alice@127.0.0.1", "id"),
+        ),
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    differ("Permission denied (publickey)" in done.stderr, wanted=True)
+
+
+def ask_alone(
+    installer: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    paths: dict[str, str],
+    gone: str,
+    passphrase: str,
+) -> None:
+    here = {"disks": paths["disks"].replace(gone, "")}
+    installed = make_server(installer, create_machine, paths | here, keep=False)
+    installed.start()
+    with suppress(AssertionError):
+        hear(installed, "Welcome to NixOS", ASKS_ALONE)
+        message = "the stick still opens the disk that is out"
+        raise RuntimeError(message)
+    installed.send_chars(f"{passphrase}\n")
+    hear(installed, "Welcome to NixOS", ASKS_ALONE)
+    installed.crash()
+
+
+def start_repaired(
+    installer: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    paths: dict[str, str],
+    gone: str,
+    served: dict[str, str],
+) -> str:
+    older = installer.state_dir / "older"
+    if not older.exists():
+        older.write_bytes(Path(paths["key"]).read_bytes())
+        older.chmod(0o600)
+    here = paths["disks"].replace(gone, "")
+    changed = {"disks": here, "key": str(installer.state_dir / "newer")}
+    installed = make_server(installer, create_machine, paths | changed)
+    versions = []
+
+    def then(*_: object) -> None:
+        refuse(paths["ssh"], older)
+        key = installer.state_dir / "key"
+        versions.append(
+            enter_pair(paths["ssh"], key, "readlink /run/current-system")
+        )
+
+    enter_server(installer, installed, paths, served, then)
+    return versions[0]
+
+
+def repair_pair(
+    machine: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    sizes: dict[str, int],
+    paths: dict[str, str],
+) -> None:
+    make_disks(machine, sizes)
+    machine.start()
+    follow(machine, "Welcome to NixOS", BOOT)
+    time.sleep(1)
+    answers = serve("rossi/hosts", (QUICK, SLOW))
+    passphrase = reach_erase(machine, "pair", answers)
+    machine.send_console("erase\n")
+    follow(machine, "Done", BUILD)
+    remove_quick(machine)
+    change_key(machine, paths)
+    repair_alone(machine, passphrase)
+    machine.shutdown()
+
+    quick = " -device nvme,drive=quick,serial=quick"
+    slow = " -device ide-hd,drive=slow,bus=sata.0,serial=slow,rotation_rate=1"
+    host = {CHECKS["host"]: "pair"}
+    whole = SERVED | {ALIGNED: "in line"}
+    ask_alone(machine, create_machine, paths, slow, passphrase)
+    repaired = start_repaired(machine, create_machine, paths, quick, host)
+    for gone, served in (("", whole), (slow, host)):
+        found = start_repaired(machine, create_machine, paths, gone, served)
+        differ(found, repaired)
 
 
 def digest(machine: QemuMachine) -> str:

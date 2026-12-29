@@ -168,9 +168,9 @@ func (todo *job) unlock(ctx context.Context, volumes [][2]string) error {
 			return errUnlike
 		}
 
-		return todo.try(ctx, volumes, strings.Join(
-			regexp.MustCompile(`.{8}`).FindAllString(bare, groups), "-",
-		))
+		todo.recovery = strings.Join(regexp.MustCompile(`.{8}`).FindAllString(bare, groups), "-")
+
+		return todo.try(ctx, volumes, todo.recovery)
 	})
 
 	return errors.Join(askErr, todo.person.Say(clearScreen))

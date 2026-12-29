@@ -81,6 +81,7 @@ func (installation *Installation) Repair(ctx context.Context, host string) error
 			{name: evaluateStep, run: todo.evaluate},
 			{name: "check the disks of the host", run: todo.checkPlaces},
 			{name: "compare the keys", run: todo.compareKeys},
+			{name: "look for the stick of the key", run: todo.findStick},
 			{name: buildStep, run: todo.build},
 			{name: "open the files of the server", run: todo.mountServer},
 			{name: loadKeysStep, run: todo.loadKeys},
@@ -89,6 +90,7 @@ func (installation *Installation) Repair(ctx context.Context, host string) error
 			{name: writePasswordStep, run: todo.writePassword},
 			{name: installStep, run: todo.installSystem},
 			{name: readStartsStep, run: todo.readRepaired},
+			{name: "give the stick a new key", run: todo.rekey},
 			{name: "retire the versions from before", run: todo.retire},
 			{name: keepLogStep, run: todo.keepLog},
 			{name: sayNextStep, run: todo.sayRepaired},
@@ -281,7 +283,7 @@ func (todo *job) confirmRepair(ctx context.Context) error {
 		leaving += unreadText
 	}
 	if todo.retires() {
-		after = retireText
+		after = retireText + todo.tellAway()
 	} else {
 		leaving = noneText
 	}

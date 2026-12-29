@@ -122,6 +122,7 @@ type programs struct {
 	stop     *fault
 	watch    func(run string)
 	answers  map[string]string
+	slots    slots
 	key      string
 	table    string
 	failing  string
@@ -143,6 +144,9 @@ func (fake *programs) Read(
 	run := strings.Join(append([]string{name}, arguments...), " ")
 	if failure := cmp.Or(fake.record(run), unsigned(name, arguments)); failure != nil {
 		return nil, failure
+	}
+	if done, isSlot := fake.slots.act(name, arguments, input); isSlot {
+		return done()
 	}
 	if failure := unlock(run, input); failure != nil {
 		return nil, failure

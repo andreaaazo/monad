@@ -134,6 +134,7 @@ type job struct {
 	system     string
 	user       string
 	identity   string
+	recovery   string
 	microsoft  []byte
 	opened     [][]string
 	password   []byte
@@ -144,6 +145,7 @@ type job struct {
 	filled     []string
 	starting   []int
 	used       []*held
+	spared     []*machine.Details
 	known      []string
 	entering   []string
 	leaving    []string
@@ -155,6 +157,7 @@ type job struct {
 	isErasing  bool
 	isPartial  bool
 	isReadBack bool
+	isRekeying bool
 	isSettled  bool
 	isUnread   bool
 }

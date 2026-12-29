@@ -60,6 +60,7 @@ in
   passthru.pieces = {
     installer-cut = "cut_format(installer, create_machine, sizes, paths)";
     installer-cut-start = "cut_starts(installer, create_machine, sizes, paths)";
+    installer-repair = "repair_pair(installer, create_machine, sizes, paths)";
     installer-server = "install_servers(installer, create_machine, sizes, pair, paths)";
   };
 

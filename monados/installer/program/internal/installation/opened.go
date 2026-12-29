@@ -105,11 +105,7 @@ func (todo *job) lookAtDisks(ctx context.Context) error {
 			return memoryErr
 		}
 		if readErr := todo.readPart(ctx, one, memory); readErr != nil {
-			unread := fmt.Errorf("%s: %w", one.Device, readErr)
-			todo.log.WarnContext(ctx, "no copy", slog.Any(errorKey, unread))
-			todo.reasons[one.disk.Details] += map[bool]string{
-				true: noneReason, false: dataReason,
-			}[one.set() == systemSet]
+			todo.leaveOut(ctx, one, readErr)
 
 			continue
 		}
@@ -125,6 +121,20 @@ func (todo *job) lookAtDisks(ctx context.Context) error {
 	}
 
 	return ctx.Err()
+}
+
+func (todo *job) leaveOut(ctx context.Context, one *held, readErr error) {
+	unread := fmt.Errorf("%s: %w", one.Device, readErr)
+	todo.log.WarnContext(ctx, "no copy", slog.Any(errorKey, unread))
+	if one.set() != systemSet {
+		todo.reasons[one.disk.Details] += dataReason
+
+		return
+	}
+	todo.reasons[one.disk.Details] += noneReason
+	if errors.Is(readErr, mirror.ErrNotWhole) {
+		todo.spared = append(todo.spared, one.disk.Details)
+	}
 }
 
 func (todo *job) allDisks() []machine.Disk {
@@ -195,10 +205,13 @@ func (todo *job) readPart(ctx context.Context, one *held, memory string) error {
 		return openErr
 	}
 	printed, examineErr := todo.programs.Read(ctx, "", mdadm, "--examine", mapped+one.name())
+	if examineErr != nil {
+		return examineErr
+	}
 	found, readErr := mirror.Read(string(printed))
 	one.Copy = found
 
-	return errors.Join(examineErr, readErr)
+	return readErr
 }
 
 func (todo *job) openPart(ctx context.Context, one *held, device string) error {

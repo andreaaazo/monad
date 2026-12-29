@@ -31,17 +31,30 @@ new version of monadOS on the disks in use, as a switch does, and formats nothin
   signed, and a damaged older slot is no fault of the new version.
 - Only then, and only when a key leaves, `monad-boot retire` and `nix-env --delete-generations old`
   (`claude_docs/code/modules/boot/retire.md`). With no key out, the menu can still go back.
+- When a key leaves and a disk is out (`away.go`: each one not in use, but one that reads as a spare), the stick of the key
+  gets a new one (`rekey.go`, ADR 0156): that disk, started alone, then asks for the passphrase. Add, write, read back, then
+  drop every other key: a cut leaves what is on the stick and the passphrase, and the next run writes the stick again. With
+  no stick here, the screen says what that disk still does.
 - What stops there says that the server starts, with the version from before or the new one: each step before the retirement
   leaves the slot of the version that started last whole.
 - The identity of the server stays; the last screen shows it, for a new PC.
 
 ## Tests
 
-- `repair_test.go`: the order, a version that does not read, each refusal before the yes, a fault at each step.
+- `repair_test.go`: the order, one disk out, a version that does not read, each refusal before the yes, a fault at each step.
+  `away_test.go`: which disk is out. `rekey_test.go`: a cut at each write of the keys, then the next run, on keys that the
+  fake server keeps by slot.
+- `installer-repair`, a piece of `installer-server` (`claude_docs/code/installer/vm-test.md`): a server of two disks loses
+  one, and a key of its person changes. The repair runs as the owner types it. Then four starts: the disk that was away,
+  alone, which does not start in 3 minutes, and does once the passphrase is typed; the repaired one alone; both; and the one
+  that was away, alone again. In the last three the new version runs, the new key enters and the old one is refused.
+- A server asks for its passphrase on its screen only: its serial console shows nothing, nor does the journal
+  that its person reads (trials). A start with a disk away takes 85 to 115 s.
 
 ## Open points
 
 - A spare disk that is here loses the older versions at the next start, by `--align`: its start partition is not mounted.
+- An owner whose stick breaks has no command that makes another: each start asks for the passphrase.
 - A disk that dies during the repair is not named: the cause says the program that failed.
 - With a full store `nixos-install` stops for lack of room, and nothing frees it.
 - The sync of the password is not tested.

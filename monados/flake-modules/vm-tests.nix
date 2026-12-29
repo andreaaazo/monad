@@ -79,7 +79,11 @@
           disks-spares = slice ../modules/disks/vm-test/spares.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
           home = slice ../modules/home/vm-test/machines.nix;
-          inherit (pieces tests.installer-server) installer-cut installer-cut-start;
+          inherit (pieces tests.installer-server)
+            installer-cut
+            installer-cut-start
+            installer-repair
+            ;
           installer-server = driver (
             offline
             // {
