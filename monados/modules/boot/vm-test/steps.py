@@ -1566,7 +1566,9 @@ def left_in_place(
     machine.succeed(
         f"systemd-run --unit=update {hangs}/bin/switch-to-configuration test",
     )
-    machine.wait_until_succeeds("systemctl is-active hangs | grep activating")
+    machine.wait_until_succeeds(
+        "test $(systemctl is-active hangs) = activating"
+    )
     in_place(machine, server, HUNG)
     machine.succeed("test $(systemctl is-active hangs) = inactive")
     same_start(machine, began)
