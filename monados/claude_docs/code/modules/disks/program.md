@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The program of the disks of a server
 
-`monad-disks`, in Go, in `program/`; `read-disks`: `read.md`; `look`: `look.md`; `monad-arrays`:
+`monad-disks`, Go in `program/`; `read-disks`: `read.md`; `look`: `look.md`; `monad-arrays`:
 `choice.md`. Its tests: late changes after `synctest.Wait`.
 
 ## How it works
@@ -31,24 +31,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sudo monad-disks join <disk>`: a disk declared last and deployed enters its sets. The
   JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
   `extraOpenArgs`.
-  - Before it writes, it refuses a trial (`boot/confirm.md`), an update (`disks/turn.md`), a set not whole, at work or with
-    disks not declared; a disk in use, unread, signed or too small for md; a member open
+  - First, it refuses a trial (`boot/confirm.md`), an update (`disks/turn.md`), a set not whole, at work or with
+    undeclared disks; a disk in use, unread, signed or too small for md; a member open
     elsewhere; a wrong passphrase.
-  - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
+  - On btrfs: LUKS, the passphrase, `device add`, then two balances, data first: with
     no room it stops, the metadata untouched (trial).
   - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
   - For 90 s from the start, systemd waits to check and mount the new ESP, and unlock a btrfs disk. `join` and
     `replace` stop each just before the table, or `fsck` writes beside `mkfs` (CI), never on a refusal: a switch skips an
     unmounted ESP.
-  - Cut halfway, it leaves devices open, and the ESP mounted at the next start. The next join closes them, then asks
+  - Cut, it leaves devices open, and the ESP mounted at the next start. The next join closes them, then asks
     `umount` and `wipefs`, partitions first: under a new table an old superblock returns.
   - A member not grown is added again: a reboot changes the newest spare.
   - Last, both mount the new ESP, and say that an older version starts without it, its data
     unmounted (VM).
 - `monad-disks missing-from <version> <known>...`, for `boot/confirm.md`: the disks in use of the known
   versions, spares too, that `<version>` lacks.
-- `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
-  and deployed, takes its copies, the data in use. Cut, it goes on.
+- `sudo monad-disks replace <old> <new>`: a blank disk, declared in place of a dead one
+  and deployed, takes its copies, the data in use. Cut, it goes on; its end
+  outlives the terminal, Ctrl+C too.
   - The deploy waits 90 s for the new ESP (trial).
   - It refuses as `join` does; also `<old>` there or declared, a btrfs that misses a second
     disk, whose place it could take, and, unmounted, one not open.

@@ -197,6 +197,17 @@ when this machine declares no server disks.
 `
 )
 
+// deaf goes on when its terminal is gone: else a step that did its work would count as failed for
+// what it said.
+type deaf struct{ io.Writer }
+
+func (lost deaf) Write(text []byte) (int, error) {
+	//nolint:dogsled,errcheck // Only what the step says is lost.
+	_, _ = lost.Writer.Write(text)
+
+	return len(text), nil
+}
+
 func main() {
 	ctx, stop := signal.NotifyContext(
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
@@ -296,7 +307,7 @@ func command(output io.Writer) sets.Runner {
 	return func(ctx context.Context, given string, words ...string) (string, error) {
 		said := &strings.Builder{}
 		printed, runErr := execute(
-			ctx, strings.NewReader(given), io.MultiWriter(output, said), words,
+			ctx, strings.NewReader(given), io.MultiWriter(deaf{output}, said), words,
 		)
 		for text, reason := range map[string]error{
 			noSpace: syscall.ENOSPC, scrubbing: syscall.EINPROGRESS,
@@ -347,6 +358,8 @@ func hand(input io.Reader, shown, output io.Writer) sets.Hander {
 	}
 }
 
+// prepare takes a step that nothing may cut out of the group of the terminal, whose Ctrl+C reaches
+// the whole group.
 func prepare(
 	ctx context.Context, input io.Reader, output io.Writer, words []string,
 ) *exec.Cmd {
@@ -355,6 +368,7 @@ func prepare(
 	program := exec.CommandContext(ctx, words[0], words[1:]...)
 	program.Cancel = func() error { return program.Process.Signal(syscall.SIGTERM) }
 	program.Stdin, program.Stderr = input, output
+	program.SysProcAttr = &syscall.SysProcAttr{Setpgid: ctx.Done() == nil}
 
 	return program
 }

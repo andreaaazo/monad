@@ -17,6 +17,7 @@ import (
 	"path"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -529,6 +530,25 @@ func TestCommandsReachTheMachine(t *testing.T) {
 	typed, askErr := ask(strings.NewReader("typed"), output)(t.Context(), "cat")
 	if typed != "typed" || askErr != nil || output.String() != "monad-disks: cat\n" {
 		t.Errorf("ask() = %q, %v and says %q, want what is typed", typed, askErr, output)
+	}
+}
+
+func TestAStepThatNothingMayCutOutlivesItsTerminal(t *testing.T) {
+	t.Parallel()
+
+	gone, openErr := os.CreateTemp(t.TempDir(), "")
+	if closeErr := gone.Close(); openErr != nil || closeErr != nil {
+		t.Fatal(openErr, closeErr)
+	}
+	own := strconv.Itoa(syscall.Getpgrp())
+	for ctx, alone := range map[context.Context]bool{
+		t.Context(): false, context.WithoutCancel(t.Context()): true,
+	} {
+		group, runErr := command(gone)(ctx, "", "sh", "-c",
+			"echo said >&2; read -r _ _ _ _ group _ </proc/self/stat; echo $group")
+		if runErr != nil || (strings.TrimSpace(group) != own) != alone {
+			t.Errorf("command() = %q, %v beside %s, want alone: %t", group, runErr, own, alone)
+		}
 	}
 }
 
