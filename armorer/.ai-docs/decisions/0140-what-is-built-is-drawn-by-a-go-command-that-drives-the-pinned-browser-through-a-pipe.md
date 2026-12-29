@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0140. What is built is drawn by a Go command that drives the pinned browser through a pipe
 
-- Status: Accepted
+- Status: Superseded by 0155
 - Date: 2026-12-25
 - Area: `armorer`
 - Decided by: Claude, approved by user (the session `manager-sessioni-claude`, which the user delegated to answer)

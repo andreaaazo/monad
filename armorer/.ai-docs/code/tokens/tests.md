@@ -295,5 +295,4 @@ theme, context, medium and motion: there are 60.
 - **The validator is `github.com/google/jsonschema-go`, in tests only.** It adds no other module to
   the build, where `santhosh-tekuri/jsonschema` brings `golang.org/x/text`; both gave the same
   answers. It is before version 1: an update may change what it does, and the faults show it.
-- The rule `armorer` of `depguard`, in `../tools/checks/config/go/golangci.yml`, refuses every
-  import outside the standard library and this module in code that is not a test.
+- What the code that is not a test may import is in `.ai-docs/code/scripts.md`, "Go".

@@ -6,102 +6,120 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # internal/browser
 
-Opens a page in the pinned browser, reads what it holds and prints it (ADR 0140). It names no
-theme, look or path of Armorer (principle 12). Today two tests use it, of the style sheet and
-of the faces: `.ai-docs/code/tokens/tests.md` and `.ai-docs/code/fonts.md`. The pin of the browser,
-its libraries and what it costs are in `.ai-docs/code/scripts.md`.
+Opens a page in the pinned browser, reads what it holds and prints it. It is what the tests of the
+style sheet and of the faces open the browser with, and it holds what they use and no more:
+`.ai-docs/code/tokens/tests.md` and `.ai-docs/code/fonts.md`. It names no theme, look or path of Armorer
+(principle 12). The library `chromedp` speaks to the browser (ADR 0155); ours are the switches, the
+faults of a page and their words. The pin of the browser, its libraries and what it costs are in
+`.ai-docs/code/scripts.md`.
 
 ## How it works
 
 - `Start(ctx, folder, settings)` runs the browser, which lives until `Close` or until the context
-  ends. **The caller gives the limit of time**, and joins `ctx.Err()` to what `Close` says: the
-  browser knows only that it was killed, by a limit or for its memory. The tests give a minute.
-- `Open(address, window)` loads a page in a window of that size and waits for its `load`, then for
-  its fonts, one that a script asks for at the `load` included. What a timer brings later is not
-  waited for. A side of 0 leaves that side to the browser, whose window is 800 by 600 (tried).
+  ends. **The caller gives the limit of time,** and joins `ctx.Err()` to what `Close` says. The tests
+  give a minute.
+- `Open(address, width)` loads a page in a tab of its own, closes the one before, and waits for the
+  `load`, then for the fonts, one that a script asks for at the `load` included. What a timer brings
+  later is not waited for. A width of 0 leaves the window to the browser, 800 by 600.
 - `Evaluate(script, result)` runs a script in the page, waits for its promise, and decodes what it
   gives. The test of the style sheet reads its report so, after the print: the page can say what it
   saw while it printed.
-- **The browser is the first `chrome-headless-shell` of `PATH`,** and `Start` does not ask which:
-  the package names no file of the project (principle 12). The tasks put the pinned one first; a
-  `go test` by hand may find another. `TestBrowserIsThePinnedOne` asks the browser its version, and
-  looks for it among the pins of `mise.toml`: an update moves it by itself.
-- `Print()` gives the PDF, on A4 unless the page asks for another sheet by `@page`, without its
-  grounds: what a reader gets who changes nothing.
-- **It speaks through a pipe** (`--remote-debugging-pipe`): the browser reads JSON on its file 3 and
-  answers on its file 4, each message ended by a zero byte. So no port is open, and closing the
-  pipe ends the browser. The commands are those that the pinned binary serves at `/json/protocol`
-  (`.ai-docs/sources.md`). Closing it does not end a browser that waits inside a call of the
-  system, as on a named pipe that nobody writes (seen): the limit of the caller does.
+- `Print()` prints the page and keeps no sheet: the page says what it saw.
+- **The browser is the first `chrome-headless-shell` of `PATH`,** and `Start` does not ask which: the
+  package names no file of the project (principle 12). The tasks put the pinned one first; a `go test`
+  by hand may find another. `TestBrowserIsThePinnedOne` asks that program its version, and looks for it
+  among the pins of `mise.toml`: an update moves it by itself.
+- **It speaks through a pipe,** the default of the library: no port is open. The browser dies with the
+  program that started it, also when that one is killed (seen on Linux).
 - **What a page asks for and does not get, and what its scripts throw, is an error, and stays:** a
-  missing image, script, style sheet or font, and an exception with its file and line. The first
-  command after it says it, and so does each later one, also when the browser refuses the command,
-  or ends before it is asked or answers: a page with a fault never looks right. That browser opens
-  no other page, and what a later script throws is not said beside it (tried): a page after a
-  faulty one takes a new `Start`. A warning of the browser, as on a word of the viewport that it
-  does not know, is no fault.
-- **A page that cannot be opened, or that breaks the browser while it loads, is said with its
-  address,** and does not stay: the next page opens.
-- **A page may log or throw half of a pair of UTF-16,** as `"\ud83d"` alone, and the browser sends it
-  as it is. Each read of what it sends takes it (`AllowInvalidUTF8`), what `Evaluate` gives
-  included, with U+FFFD in its place: by its default the reader refused the whole message, and a
-  page that throws such a text was printed as if it were right.
+  missing image, script, style sheet or font, and an exception with its file and line. The library
+  only tells the events; the package makes them faults. The command during which it happens says it,
+  since events and answers come in one queue, and so does each later one: a page with a fault never
+  looks right. The exception of a script in a file of its own comes with no object: only its words,
+  its file and its line. The library gives a nil there, which stopped the whole test program until
+  we took it. That browser opens no other page: a page after a faulty one takes a new `Start`. A
+  warning of the browser, as on a word of the viewport that it does not know, is no fault.
+- **A page that goes to another address is a fault too,** by a script, a timer or a `refresh`: the
+  library follows it, and the other page would pass for the one asked. The package hears each
+  navigation of the tab, so no command reads the other page with no word. Sometimes `Open` says only
+  that the page navigated, and the next command says where. A page that goes to a part of itself, by
+  a `#`, or that loads itself again, is not refused.
+- **A page that breaks the browser is said at once,** and so by each command until the next `Open`,
+  which works. Before the first `Open` there is a blank page, and one that breaks it ends the
+  browser. By itself the library waits for ever, so the package listens for the crash.
+- **A tab lives as long as the first context that runs in it.** A command under a context of its own,
+  run first, closed the tab at its end, and the next one waited for ever (seen).
+- `Close` is called once: a second one panics, in the library. A start has a limit of the library too,
+  30 s.
 
 ## The switches
 
-- `--no-sandbox`, since Ubuntu blocks the browser's own sandbox for a program with no profile:
-  without the flag it does not start (tried). So only pages of ours are opened.
-- `--blink-settings`, given by the caller: `preferredColorScheme`, 0 for dark and 1 for light,
+The package gives them all: none of the usual ones of the library is taken.
+
+- `NoSandbox`, since Ubuntu blocks the browser's own sandbox for a program with no profile: without
+  it the browser does not start (tried). So only pages of ours are opened.
+- `blink-settings`, given by the caller: `preferredColorScheme`, 0 for dark and 1 for light,
   `forceDarkModeEnabled` and `inForcedColors`. They are names inside Chromium that may change, and
   one that does nothing gives no error: the page says what it sees, and a test of the style sheet
   fails when one of them does nothing (tried on each; an imposed dark on a dark system changes no
   computed value, so there it is not seen).
-- **Nothing of the network is reached** (`--host-resolver-rules`): a page of the network does not
-  open, and a name, a bare address, `localhost` and a WebSocket are all stopped, on a server that
-  listens on the same machine too (tried on 159.0.8154.112 on 2026-12-25). Each one is a fault of
-  the page. WebRTC got out all the same, with packets of UDP, until
-  `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`. A test listens for each of the two.
+- **Nothing of the network is reached** (`host-resolver-rules`): a page of the network does not open,
+  and a name, a bare address, `localhost` and a WebSocket are all stopped, on a server that listens
+  on the same machine too (tried on 159.0.8154.112 on 2026-12-25). Each one is a fault of the page.
+  WebRTC got out all the same, with packets of UDP, until
+  `force-webrtc-ip-handling-policy=disable_non_proxied_udp`. A test listens for each of the two.
 - **It stays out of the desktop session** of a developer. It gets an address of D-Bus where nothing
   listens, and its own folder as `XDG_RUNTIME_DIR`: without them it called the bus of the session,
   and opened the file of `dconf` there to write. One call to the bus of the system is left, and a
-  read of the user's `dconf` (traced on 2026-12-24). A new `HOME` would close that too, and double
-  the time of the test. The profile is in the same folder, which the caller deletes. A test holds
-  the three paths, on a program that stands in for the browser and says what it is given: it does
-  not see what the browser does with them.
-- `WaitDelay`, a second, ends the wait for the children that a stopped browser leaves behind,
-  which would otherwise hold the test after its limit (tried with a program that does it).
+  read of the user's `dconf` (traced on 2026-12-24). The profile is in the same folder, which the
+  caller deletes. A test holds the three paths, on a program that stands in for the browser and says
+  what it is given: it does not see what the browser does with them.
 
 ## What it does not see
 
-Each was tried on 159.0.8154.112 on 2026-12-25. The test of the style sheet meets none of them; the
-first three are refused by name with the command that draws ("Open points").
+Each was tried on 159.0.8154.112. The tests of the style sheet and of the faces meet none of them.
 
+- **An exception of a worker** may come after `Open`, and after a `Print` made at once. A later command
+  says it. What comes after the last command on a page is not said: the next `Open` leaves that page.
+- **An event that the library cannot decode** is a line of its log, and no fault. The shape of one
+  changes only with an update of the browser or of the library, and `TestBrowserNamesWhatFailsInAPage`
+  runs on both: it is red when a fault of a page is not heard.
 - **A page that is missing inside a frame** is no fault: the browser logs nothing for it.
 - **A font whose file is there but is no font** is only a warning, so the text is drawn in a font of
   the machine.
 - **A file that is missing in an `<object>` or an `<embed>`, and an image whose bytes are no image,**
-  are no fault either, at `Open`, at `Print` or later.
-- **An exception of a worker** may come after `Open`, and after a `Print` made at once. The next
-  command says it.
-- **A page that breaks the browser once it is open** is said by the next command. When that is
-  `Open`, the fault looks like one of the page it was to open; asked again, it opens.
-- **A page that asks with `alert()`, that goes to another address while it loads, or the same page
-  opened again at a `#fragment`,** never says the `load` that `Open` waits for. It ends at the
-  limit of the caller, as an error that names no cause but that limit.
+  are no fault either.
+- **A page that asks with `alert()`** never ends its load. It ends at the limit of the caller, as an
+  error that names the page and no cause but that limit.
 
 ## What no test holds
 
-- `WaitDelay`: it acts only when the browser leaves a child behind.
-- The words of an error that nothing here can cause: a pipe that the system refuses, a command
-  that is no JSON.
-- That each of the first commands of a run stops it: a fault there is said by the next one too.
+- That a start that fails, or a `Close`, lets go of all that the library keeps: the browser is gone
+  by then, and its context ends with the one of the caller.
+- The end of a message, after the words that the tests read.
+- Two guards against an order of events that no trial gave: one of the blank page of a new tab that
+  comes late, taken for the page asked, and one of the last page that comes as the next opens.
+- The height of the window, which is left to the browser: nothing here reads it.
+
+## Updates
+
+- `chromedp` moves in a pull request of Renovate of its own, and `cdproto`, the types of its protocol,
+  only with it: Renovate proposes none of them alone (`../monados/claude_docs/topics/ci/renovate.md`).
+  The third module, `go-json-experiment/json`, is indirect, and moves with `chromedp` too.
+- The types may be of a newer protocol than the browser: 161 against 159 today. With 0.25.0, whose
+  types are of 162, the 24 commands that the tests made it send were all in the protocol that the
+  pinned browser serves, with their parameters, and none deprecated (compared on 2026-12-29).
 
 ## Open points
 
-- What only the command that draws needs comes with it: a picture, the time of the page, its fonts,
-  a script before those of the page (`.ai-docs/reports/designs/2026-12-25-render-command.md`,
-  "Plan", 2).
-- **A wrong weight of a font is no fault,** as found while the command was designed: when each file
-  of Barlow is declared with the same range of weights, ordinary text comes out in Thin, and the
-  page passes. Not tried here. The proof that is missing, due with the command: such a page, drawn
-  on the pinned browser, and then the test that refuses it by name, or the decision to leave it.
+For the command that would draw pages, which waits for the first component (ADR 0155). Seen while it
+was written, on 2026-12-29:
+
+- **A wrong weight of a font is no fault.** With each file of Barlow declared for the weights
+  `100 900`, text of weight 400 came out in Barlow Thin, and the page passed. The browser can tell: its
+  event `CSS.fontsUpdated` gives the axes of each file that it loads, and one with no `wght` has one
+  weight, so that range is false. It does not say which weight. `fonts/fonts.css` alone declares our
+  faces, and its test holds each line.
+- **Two holes in a check of the fonts that asks for each element of the page:** inside a closed shadow
+  root, text in a font of the machine four levels down, and a canvas, both passed with no word. The
+  whole tree has them both, by `DOM.getDocument` with `depth` -1 and `pierce`.

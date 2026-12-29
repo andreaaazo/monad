@@ -164,7 +164,7 @@ func openPage(t *testing.T, opened *browser.Browser, changes ...string) {
 
 	page := url.URL{Scheme: "file", Path: filepath.Join(site, "page.html")}
 
-	err = opened.Open(page.String(), browser.Window{})
+	err = opened.Open(page.String(), 0)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -53,11 +53,18 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   pending for ever (tried with 44.257.9).
 - `prHourlyLimit` is 0: its default, 2 an hour, counts the lock file maintenance too, and
   held `flake.lock` back. `prConcurrentLimit`, 10 by default, stays as the brake; the
-  groups keep the branches to five or six.
-- Four groups: every tool in one pull request, majors included; that browser apart, so
-  that its red holds back no other tool; the actions apart, since they change CI
+  groups keep the branches to six or seven.
+- Five groups: every tool in one pull request, majors included; that browser apart, so
+  that its red holds back no other tool, and the library that drives it, `chromedp`, apart
+  too, since it is before version 1; the actions apart, since they change CI
   itself; `renovate.yml` apart, since CI lints that file on the pull request but Renovate
   runs from it only on `main`, at once, so one that breaks is reverted.
+- Of a `go.mod` it proposes the modules that our code imports. One marked `// indirect` is
+  never proposed: it moves when a module that asks for it does (seen on the Dependency
+  Dashboard on 2026-12-29). `cdproto`, the types of the protocol of `chromedp`, comes out
+  almost every day: it is off, and moves with `chromedp`, since an update runs
+  `go get -t ./...` (`lib/modules/manager/gomod/artifacts.ts` at 44.257.9; the same command
+  took it to the version that a newer `chromedp` asks for, tried in a copy).
 - It leaves the `go` line of a `go.mod` alone, its default: Go is
   pinned once, by mise, and the `go` line says the language, `go 1.27`; bumped, it can ask
   a newer Go than mise pins.

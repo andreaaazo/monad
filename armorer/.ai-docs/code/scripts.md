@@ -57,6 +57,12 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
   whose name is its description (ADR 0035); `revive` on the `embed` tag of
   `encoding/json/v2`, which it does not know.
 
+- **Which package may import what** is a list of the rule `depguard`, in
+  `../tools/checks/config/go/golangci.yml`, for all that is no test: `armorer`, the standard library and
+  this module; `armorer-browser`, for `internal/browser/` alone, the standard library and `chromedp`.
+  It is no ban on libraries: one that exists and fits enters by a line there, with its reason in the
+  doc of the package (principle 8). ADR 0140 took it for a ban, and we wrote a client that existed.
+
 ## The browser
 
 The style sheet is proved in Chrome headless shell, the build of Chrome for Testing that has

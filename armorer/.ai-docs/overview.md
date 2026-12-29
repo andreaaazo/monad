@@ -29,8 +29,9 @@ No consumer reads them yet. None of them holds the motion.
 ## The Go module
 
 `armorer/` is one Go module, `github.com/andreaaazo/monad/armorer` (ADR 0023). Its code uses the
-standard library alone, and the lint refuses any other import; its tests also use a JSON Schema
-validator and a browser. Its one program derives each generated file, and nothing is published.
+standard library alone, but for `internal/browser/`, which only tests call and which drives a browser
+by `chromedp` (ADR 0155); the lint holds both (`.ai-docs/code/scripts.md`, "Go"). Its tests also use a
+JSON Schema validator. Its one program derives each generated file, and nothing is published.
 `.ai-docs/` is a module of its own, so that it stays out of what a consumer downloads
 (`.ai-docs/README.md`, "The module file").
 

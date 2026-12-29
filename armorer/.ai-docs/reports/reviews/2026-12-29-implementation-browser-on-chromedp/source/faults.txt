@@ -1,0 +1,203 @@
+202 faults
+32: const program = "chrome-headless-shell" -> const program = "" | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+32: const program = "chrome-headless-shell" -> const program = "chrome-headless-shellx" | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+35: errBroken = errors.New("it breaks the browser, or takes too much memory") -> errBroken = errors.New("") | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+35: errBroken = errors.New("it breaks the browser, or takes too much memory") -> errBroken = errors.New("it breaks the browser, or takes too much memoryx") | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+35: errBroken = errors.New("it breaks the browser, or takes too much memory") -> nothing | does not build
+36: errPage   = errors.New("the page fails") -> errPage   = errors.New("") | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+36: errPage   = errors.New("the page fails") -> errPage   = errors.New("the page failsx") | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+36: errPage   = errors.New("the page fails") -> nothing | does not build
+41: first  context.Context //nolint:containedctx // A tab of the library is a context. -> nothing | does not build
+42: tab    context.Context //nolint:containedctx // A tab of the library is a context. -> nothing | does not build
+43: leave  context.CancelCauseFunc -> nothing | does not build
+44: end    context.CancelFunc -> nothing | does not build
+45: shown  string -> nothing | does not build
+46: faults []error -> nothing | does not build
+47: noting sync.Mutex -> nothing | does not build
+53: path, err := exec.LookPath(program) -> nothing | does not build
+54: if err != nil { -> if err == nil { | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+54: if err != nil { -> if false && (err != nil) { | TestBrowserNamesTheTaskThatInstallsIt
+54: if err != nil { -> if true || (err != nil) { | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+55: return nil, fmt.Errorf("run task bootstrap: %w", err) -> return nil, fmt.Errorf("", err) | TestBrowserNamesTheTaskThatInstallsIt
+55: return nil, fmt.Errorf("run task bootstrap: %w", err) -> return nil, fmt.Errorf("run task bootstrap: %wx", err) | survives
+55: return nil, fmt.Errorf("run task bootstrap: %w", err) -> nothing | TestBrowserNamesTheTaskThatInstallsIt
+59: ctx, -> nothing | does not build
+60: chromedp.ExecPath(path), -> nothing | does not build
+61: chromedp.NoSandbox, -> nothing | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+62: chromedp.Flag("host-resolver-rules", "MAP * ~NOTFOUND"), -> chromedp.Flag("", "MAP * ~NOTFOUND"), | TestBrowserAsksNothingOfTheNetwork
+62: chromedp.Flag("host-resolver-rules", "MAP * ~NOTFOUND"), -> chromedp.Flag("host-resolver-rulesx", "MAP * ~NOTFOUND"), | TestBrowserAsksNothingOfTheNetwork
+62: chromedp.Flag("host-resolver-rules", "MAP * ~NOTFOUND"), -> chromedp.Flag("host-resolver-rules", ""), | TestBrowserAsksNothingOfTheNetwork
+62: chromedp.Flag("host-resolver-rules", "MAP * ~NOTFOUND"), -> chromedp.Flag("host-resolver-rules", "MAP * ~NOTFOUNDx"), | survives
+62: chromedp.Flag("host-resolver-rules", "MAP * ~NOTFOUND"), -> nothing | TestBrowserAsksNothingOfTheNetwork
+63: chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udp"), -> chromedp.Flag("", "disable_non_proxied_udp"), | TestBrowserSendsNoPacket
+63: chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udp"), -> chromedp.Flag("force-webrtc-ip-handling-policyx", "disable_non_proxied_udp"), | TestBrowserSendsNoPacket
+63: chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udp"), -> chromedp.Flag("force-webrtc-ip-handling-policy", ""), | TestBrowserSendsNoPacket
+63: chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udp"), -> chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udpx"), | TestBrowserSendsNoPacket
+63: chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udp"), -> nothing | TestBrowserSendsNoPacket
+64: chromedp.Flag("blink-settings", settings), -> chromedp.Flag("", settings), | TestBrowserGivesTheSignedColorsInEveryCombination/dark,_where_the_browser_imposes_dark
+64: chromedp.Flag("blink-settings", settings), -> chromedp.Flag("blink-settingsx", settings), | TestBrowserGivesTheSignedColorsInEveryCombination/dark,_where_the_browser_imposes_dark
+64: chromedp.Flag("blink-settings", settings), -> nothing | TestBrowserGivesTheSignedColorsInEveryCombination/dark,_where_the_browser_imposes_dark
+65: chromedp.UserDataDir(filepath.Join(folder, "profile")), -> chromedp.UserDataDir(filepath.Join(folder, "")), | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+65: chromedp.UserDataDir(filepath.Join(folder, "profile")), -> chromedp.UserDataDir(filepath.Join(folder, "profilex")), | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+65: chromedp.UserDataDir(filepath.Join(folder, "profile")), -> nothing | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+67: "DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, "bus"), -> ""+filepath.Join(folder, "bus"), | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+67: "DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, "bus"), -> "DBUS_SESSION_BUS_ADDRESS=unix:path=x"+filepath.Join(folder, "bus"), | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+67: "DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, "bus"), -> "DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, ""), | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+67: "DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, "bus"), -> "DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, "busx"), | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+67: "DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, "bus"), -> nothing | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+68: "XDG_RUNTIME_DIR="+folder, -> ""+folder, | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+68: "XDG_RUNTIME_DIR="+folder, -> "XDG_RUNTIME_DIR=x"+folder, | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+68: "XDG_RUNTIME_DIR="+folder, -> nothing | TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops
+71: browser := &Browser{end: end} -> nothing | does not build
+72: browser.attach(started) -> nothing | does not build
+73: browser.first = browser.tab //nolint:fatcontext // The tab of each page is beside the first. -> nothing | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+75: err = chromedp.Do(browser.tab) //nolint:contextcheck // The tab is made from the context given. -> nothing | TestBrowserSaysThatItCannotStart
+76: if err != nil { -> if err == nil { | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+76: if err != nil { -> if false && (err != nil) { | TestBrowserSaysThatItCannotStart
+76: if err != nil { -> if true || (err != nil) { | TestBrowserAsksNothingOfTheNetwork
+77: end() -> nothing | survives
+79: return nil, fmt.Errorf("start the browser: %w", err) -> return nil, fmt.Errorf("", err) | TestBrowserSaysThatItCannotStart
+79: return nil, fmt.Errorf("start the browser: %w", err) -> return nil, fmt.Errorf("start the browser: %wx", err) | survives
+79: return nil, fmt.Errorf("start the browser: %w", err) -> nothing | TestBrowserSaysThatItCannotStart
+82: return browser, nil -> nothing | does not build
+87: defer browser.end() -> nothing | survives
+89: err := chromedp.Cancel(browser.first) -> nothing | does not build
+90: if err != nil { -> if err == nil { | TestBrowserNamesWhatFailsInAPage
+90: if err != nil { -> if false && (err != nil) { | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+90: if err != nil { -> if true || (err != nil) { | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+91: return fmt.Errorf("end the browser: %w", err) -> return fmt.Errorf("", err) | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+91: return fmt.Errorf("end the browser: %w", err) -> return fmt.Errorf("end the browser: %wx", err) | survives
+91: return fmt.Errorf("end the browser: %w", err) -> nothing | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+94: return nil -> nothing | does not build
+100: browser.tab, chromedp.Evaluate[[]byte](script, chromedp.EvalAwaitPromise), -> nothing | does not build
+103: err = browser.explain(err) -> nothing | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+104: if err != nil || result == nil { -> if err != nil || result != nil { | TestBrowserSendsNoPacket
+104: if err != nil || result == nil { -> if err == nil || result == nil { | TestBrowserOpensAWindowOfTheWidthAsked
+104: if err != nil || result == nil { -> if err != nil &| result == nil { | does not build
+104: if err != nil || result == nil { -> if err != nil |& result == nil { | does not build
+104: if err != nil || result == nil { -> if false && (err != nil || result == nil) { | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+104: if err != nil || result == nil { -> if true || (err != nil || result == nil) { | TestBrowserWaitsForWhatThePageLinks
+105: return err -> return nil | TestBrowserNeverReadsAnotherPageForTheOneAsked
+105: return err -> nothing | TestBrowserNamesWhatFailsInAPage
+108: err = json.Unmarshal(given, result) -> nothing | does not build
+109: if err != nil { -> if err == nil { | TestBrowserNamesWhatItCannotDo
+109: if err != nil { -> if false && (err != nil) { | TestBrowserNamesWhatItCannotDo
+109: if err != nil { -> if true || (err != nil) { | TestBrowserWaitsForWhatThePageLinks
+110: return fmt.Errorf("read what the page gives: %w", err) -> return fmt.Errorf("", err) | TestBrowserNamesWhatItCannotDo
+110: return fmt.Errorf("read what the page gives: %w", err) -> return fmt.Errorf("read what the page gives: %wx", err) | survives
+110: return fmt.Errorf("read what the page gives: %w", err) -> nothing | TestBrowserNamesWhatItCannotDo
+113: return nil -> nothing | does not build
+119: if browser.tab != browser.first { -> if browser.tab == browser.first { | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+119: if browser.tab != browser.first { -> if false && (browser.tab != browser.first) { | TestBrowserLeavesTheLastPage
+119: if browser.tab != browser.first { -> if true || (browser.tab != browser.first) { | TestBrowserNeverReadsAnotherPageForTheOneAsked
+120: browser.leave(nil) -> nothing | TestBrowserLeavesTheLastPage
+123: browser.attach(browser.first) -> nothing | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+126: browser.tab, -> nothing | does not build
+127: chromedp.EmulateViewport(int64(width), 0), -> chromedp.EmulateViewport(int64(width), -1), | TestBrowserNeverReadsAnotherPageForTheOneAsked
+127: chromedp.EmulateViewport(int64(width), 0), -> chromedp.EmulateViewport(int64(width), 1), | survives
+127: chromedp.EmulateViewport(int64(width), 0), -> nothing | TestBrowserOpensAWindowOfTheWidthAsked
+128: chromedp.Navigate(address), -> nothing | TestBrowserNeverReadsAnotherPageForTheOneAsked
+130: if err == nil { -> if err != nil { | TestBrowserNamesWhatItCannotDo
+130: if err == nil { -> if false && (err == nil) { | TestBrowserWaitsForAFontAskedForAtTheLoad
+130: if err == nil { -> if true || (err == nil) { | TestBrowserNamesWhatItCannotDo
+131: err = browser.Evaluate("document.fonts.ready.then(() => {})", nil) -> err = browser.Evaluate("", nil) | TestBrowserWaitsForAFontAskedForAtTheLoad
+131: err = browser.Evaluate("document.fonts.ready.then(() => {})", nil) -> err = browser.Evaluate("document.fonts.ready.then(() => {})x", nil) | TestBrowserSendsNoPacket
+131: err = browser.Evaluate("document.fonts.ready.then(() => {})", nil) -> nothing | TestBrowserWaitsForAFontAskedForAtTheLoad
+134: if err != nil { -> if err == nil { | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+134: if err != nil { -> if false && (err != nil) { | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+134: if err != nil { -> if true || (err != nil) { | TestBrowserSendsNoPacket
+135: return fmt.Errorf("open %s: %w", address, err) -> return fmt.Errorf("", address, err) | TestBrowserNamesWhatItCannotDo
+135: return fmt.Errorf("open %s: %w", address, err) -> return fmt.Errorf("open %s: %wx", address, err) | survives
+135: return fmt.Errorf("open %s: %w", address, err) -> nothing | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+138: return nil -> nothing | does not build
+143: _, err := chromedp.Run(browser.tab, chromedp.PrintToPDF()) -> nothing | does not build
+145: return browser.explain(err) -> nothing | does not build
+149: limited, leave := context.WithCancelCause(beside) -> nothing | does not build
+151: browser.note(limited, event) -> nothing | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+154: browser.noting.Lock() -> nothing | exit 2
+155: defer browser.noting.Unlock() -> nothing | test timed out
+157: browser.leave, browser.shown = leave, "" -> browser.leave, browser.shown = leave, "x" | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+157: browser.leave, browser.shown = leave, "" -> nothing | does not build
+158: browser.tab = tab //nolint:fatcontext // The tab of each page is beside the first. -> nothing | does not build
+162: thrown, isThrown := errors.AsType[*chromedp.ExceptionError](err) -> nothing | does not build
+163: if isThrown { -> if false && (isThrown) { | TestBrowserNamesWhatItCannotDo
+163: if isThrown { -> if true || (isThrown) { | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+164: err = fault(thrown.ExceptionDetails) -> nothing | does not build
+167: if errors.Is(context.Cause(browser.tab), errBroken) { -> if false && (errors.Is(context.Cause(browser.tab), errBroken)) { | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+167: if errors.Is(context.Cause(browser.tab), errBroken) { -> if true || (errors.Is(context.Cause(browser.tab), errBroken)) { | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+168: err = errBroken -> nothing | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+171: browser.noting.Lock() -> nothing | exit 2
+172: defer browser.noting.Unlock() -> nothing | test timed out
+174: return errors.Join(errors.Join(browser.faults...), err) -> nothing | does not build
+179: case frame.ParentID != "": -> case frame.ParentID != "x": | TestBrowserNeverReadsAnotherPageForTheOneAsked
+179: case frame.ParentID != "": -> case frame.ParentID == "": | TestBrowserWaitsForWhatThePageLinks
+179: case frame.ParentID != "": -> case false && (frame.ParentID != "") : | TestBrowserWaitsForWhatThePageLinks
+179: case frame.ParentID != "": -> case true || (frame.ParentID != "") : | TestBrowserNeverReadsAnotherPageForTheOneAsked
+179: case frame.ParentID != "": -> nothing | TestBrowserWaitsForWhatThePageLinks
+180: case browser.shown == "" && frame.URL != "about:blank": -> case browser.shown == "x" && frame.URL != "about:blank": | TestBrowserNeverReadsAnotherPageForTheOneAsked
+180: case browser.shown == "" && frame.URL != "about:blank": -> case browser.shown == "" && frame.URL != "": | survives
+180: case browser.shown == "" && frame.URL != "about:blank": -> case browser.shown == "" && frame.URL != "about:blankx": | survives
+180: case browser.shown == "" && frame.URL != "about:blank": -> case browser.shown != "" && frame.URL != "about:blank": | TestBrowserNeverReadsAnotherPageForTheOneAsked
+180: case browser.shown == "" && frame.URL != "about:blank": -> case browser.shown == "" && frame.URL == "about:blank": | TestBrowserNeverReadsAnotherPageForTheOneAsked
+180: case browser.shown == "" && frame.URL != "about:blank": -> case browser.shown == "" || frame.URL != "about:blank": | TestBrowserNeverReadsAnotherPageForTheOneAsked
+180: case browser.shown == "" && frame.URL != "about:blank": -> case false && (browser.shown == "" && frame.URL != "about:blank") : | TestBrowserNeverReadsAnotherPageForTheOneAsked
+180: case browser.shown == "" && frame.URL != "about:blank": -> case true || (browser.shown == "" && frame.URL != "about:blank") : | TestBrowserNeverReadsAnotherPageForTheOneAsked
+180: case browser.shown == "" && frame.URL != "about:blank": -> nothing | TestBrowserNeverReadsAnotherPageForTheOneAsked
+181: browser.shown = frame.URL -> nothing | TestBrowserNeverReadsAnotherPageForTheOneAsked
+182: case browser.shown != "" && browser.shown != frame.URL: -> case browser.shown != "x" && browser.shown != frame.URL: | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+182: case browser.shown != "" && browser.shown != frame.URL: -> case browser.shown == "" && browser.shown != frame.URL: | TestBrowserNeverReadsAnotherPageForTheOneAsked
+182: case browser.shown != "" && browser.shown != frame.URL: -> case browser.shown != "" && browser.shown == frame.URL: | TestBrowserNeverReadsAnotherPageForTheOneAsked
+182: case browser.shown != "" && browser.shown != frame.URL: -> case browser.shown != "" || browser.shown != frame.URL: | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+182: case browser.shown != "" && browser.shown != frame.URL: -> case false && (browser.shown != "" && browser.shown != frame.URL) : | TestBrowserNeverReadsAnotherPageForTheOneAsked
+182: case browser.shown != "" && browser.shown != frame.URL: -> case true || (browser.shown != "" && browser.shown != frame.URL) : | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+182: case browser.shown != "" && browser.shown != frame.URL: -> nothing | TestBrowserOpensAWindowOfTheWidthAsked
+183: browser.faults = append(browser.faults, fmt.Errorf("%w: it goes to %s", errPage, frame.URL)) -> browser.faults = append(browser.faults, fmt.Errorf("", errPage, frame.URL)) | TestBrowserNeverReadsAnotherPageForTheOneAsked
+183: browser.faults = append(browser.faults, fmt.Errorf("%w: it goes to %s", errPage, frame.URL)) -> browser.faults = append(browser.faults, fmt.Errorf("%w: it goes to %sx", errPage, frame.URL)) | test timed out
+183: browser.faults = append(browser.faults, fmt.Errorf("%w: it goes to %s", errPage, frame.URL)) -> nothing | TestBrowserNeverReadsAnotherPageForTheOneAsked
+184: default: -> nothing | survives
+189: browser.noting.Lock() -> nothing | exit 2
+190: defer browser.noting.Unlock() -> nothing | test timed out
+192: if shown.Err() != nil { -> if shown.Err() == nil { | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+192: if shown.Err() != nil { -> if false && (shown.Err() != nil) { | survives
+192: if shown.Err() != nil { -> if true || (shown.Err() != nil) { | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+193: return -> nothing | survives
+197: case *inspector.EventTargetCrashed: -> case false && (*inspector.EventTargetCrashed) : | does not build
+197: case *inspector.EventTargetCrashed: -> case true || (*inspector.EventTargetCrashed) : | does not build
+197: case *inspector.EventTargetCrashed: -> nothing | does not build
+198: browser.leave(errBroken) -> nothing | TestBrowserSaysThatAPageBreaksItAndOpensTheNext
+199: case *log.EventEntryAdded: -> case false && (*log.EventEntryAdded) : | does not build
+199: case *log.EventEntryAdded: -> case true || (*log.EventEntryAdded) : | does not build
+199: case *log.EventEntryAdded: -> nothing | does not build
+200: if told.Entry.Level == log.EntryLevelError { -> if told.Entry.Level != log.EntryLevelError { | TestBrowserSaysWhatAWorkerThrowsAtALaterCommand
+200: if told.Entry.Level == log.EntryLevelError { -> if false && (told.Entry.Level == log.EntryLevelError) { | TestBrowserSaysWhatAWorkerThrowsAtALaterCommand
+200: if told.Entry.Level == log.EntryLevelError { -> if true || (told.Entry.Level == log.EntryLevelError) { | TestBrowserNamesWhatItCannotDo
+202: browser.faults, fmt.Errorf("%w: %s: %s", errPage, told.Entry.Text, told.Entry.URL), -> browser.faults, fmt.Errorf("", errPage, told.Entry.Text, told.Entry.URL), | TestBrowserNamesWhatFailsInAPage
+202: browser.faults, fmt.Errorf("%w: %s: %s", errPage, told.Entry.Text, told.Entry.URL), -> browser.faults, fmt.Errorf("%w: %s: %sx", errPage, told.Entry.Text, told.Entry.URL), | TestBrowserNamesWhatFailsInAPage
+202: browser.faults, fmt.Errorf("%w: %s: %s", errPage, told.Entry.Text, told.Entry.URL), -> nothing | does not build
+205: case *runtime.EventExceptionThrown: -> case false && (*runtime.EventExceptionThrown) : | does not build
+205: case *runtime.EventExceptionThrown: -> case true || (*runtime.EventExceptionThrown) : | does not build
+205: case *runtime.EventExceptionThrown: -> nothing | does not build
+206: browser.faults = append(browser.faults, fault(told.ExceptionDetails)) -> nothing | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+207: case *page.EventFrameNavigated: -> case false && (*page.EventFrameNavigated) : | does not build
+207: case *page.EventFrameNavigated: -> case true || (*page.EventFrameNavigated) : | does not build
+207: case *page.EventFrameNavigated: -> nothing | does not build
+208: browser.follow(told.Frame) -> nothing | TestBrowserNeverReadsAnotherPageForTheOneAsked
+209: default: -> nothing | survives
+214: said := "" -> said := "x" | survives
+214: said := "" -> nothing | does not build
+215: if thrown := exception.Exception; thrown != nil { -> if thrown := exception.Exception; thrown == nil { | TestBrowserNamesWhatItCannotDo
+215: if thrown := exception.Exception; thrown != nil { -> if false && (thrown := exception.Exception; thrown != nil) { | does not build
+215: if thrown := exception.Exception; thrown != nil { -> if true || (thrown := exception.Exception; thrown != nil) { | does not build
+216: said = cmp.Or(thrown.Description, string(thrown.Value)) -> nothing | does not build
+219: if exception.URL != "" { -> if exception.URL != "x" { | TestBrowserNamesWhatItCannotDo
+219: if exception.URL != "" { -> if exception.URL == "" { | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+219: if exception.URL != "" { -> if false && (exception.URL != "") { | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+219: if exception.URL != "" { -> if true || (exception.URL != "") { | TestBrowserNamesWhatItCannotDo
+220: said += fmt.Sprintf(" (%s, line %d)", exception.URL, exception.LineNumber+1) -> said += fmt.Sprintf("", exception.URL, exception.LineNumber+1) | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+220: said += fmt.Sprintf(" (%s, line %d)", exception.URL, exception.LineNumber+1) -> said += fmt.Sprintf(" (%s, line %d)x", exception.URL, exception.LineNumber+1) | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+220: said += fmt.Sprintf(" (%s, line %d)", exception.URL, exception.LineNumber+1) -> said += fmt.Sprintf(" (%s, line %d)", exception.URL, exception.LineNumber+0) | TestBrowserNamesWhatFailsInAPage
+220: said += fmt.Sprintf(" (%s, line %d)", exception.URL, exception.LineNumber+1) -> said += fmt.Sprintf(" (%s, line %d)", exception.URL, exception.LineNumber+2) | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+220: said += fmt.Sprintf(" (%s, line %d)", exception.URL, exception.LineNumber+1) -> nothing | TestBrowserEndsWithItsContextAndStillSaysWhatItKnows
+223: return fmt.Errorf("%w: %s %s", errPage, exception.Text, said) -> return fmt.Errorf("", errPage, exception.Text, said) | TestBrowserNamesWhatFailsInAPage
+223: return fmt.Errorf("%w: %s %s", errPage, exception.Text, said) -> return fmt.Errorf("%w: %s %sx", errPage, exception.Text, said) | TestBrowserNamesWhatItCannotDo
+223: return fmt.Errorf("%w: %s %s", errPage, exception.Text, said) -> nothing | does not build

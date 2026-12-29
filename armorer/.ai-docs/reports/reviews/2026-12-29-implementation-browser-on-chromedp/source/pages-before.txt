@@ -1,0 +1,160 @@
+right
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+css gone
+      open: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      again: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      close: - limit <nil>
+script gone
+      open: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.js
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.js
+      again: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.js
+      close: - limit <nil>
+module gone
+      open: the page fails: Access to script at 'file://gone.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: ch
+      print: the page fails: Access to script at 'file://gone.js' from origin 'null' has been blocked by CORS policy: Cross
+      again: the page fails: Access to script at 'file://gone.js' from origin 'null' has been blocked by CORS policy: Cross
+      close: - limit <nil>
+font gone
+      open: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.woff2
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.woff2
+      again: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.woff2
+      close: - limit <nil>
+font broken
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+css image gone
+      open: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.png
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.png
+      again: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.png
+      close: - limit <nil>
+video gone
+      open: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.mp4
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.mp4
+      again: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.mp4
+      close: - limit <nil>
+frame gone
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+frame throws
+      open: the page fails: Uncaught 1 (about:srcdoc, line 1)
+      print: the page fails: Uncaught 1 (about:srcdoc, line 1)
+      again: the page fails: Uncaught 1 (about:srcdoc, line 1)
+      close: - limit <nil>
+object gone
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+img broken
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+rejection
+      open: the page fails: Uncaught (in promise) Error: late ⏎     at file://p.html:1:39 (file://p.html, line 1)
+      print: the page fails: Uncaught (in promise) Error: late ⏎     at file://p.html:1:39 (file://p.html, line 1)
+      again: the page fails: Uncaught (in promise) Error: late ⏎     at file://p.html:1:39 (file://p.html, line 1)
+      close: - limit <nil>
+syntax
+      open: the page fails: Uncaught SyntaxError: Unexpected token ';' (file://p.html, line 1)
+      print: the page fails: Uncaught SyntaxError: Unexpected token ';' (file://p.html, line 1)
+      again: the page fails: Uncaught SyntaxError: Unexpected token ';' (file://p.html, line 1)
+      close: - limit <nil>
+throws twice
+      open: the page fails: Uncaught 1 (file://p.html, line 1) ⏎ the page fails: Uncaught 2 (file://p.html, line 1)
+      print: the page fails: Uncaught 1 (file://p.html, line 1) ⏎ the page fails: Uncaught 2 (file://p.html, line 1)
+      again: the page fails: Uncaught 1 (file://p.html, line 1) ⏎ the page fails: Uncaught 2 (file://p.html, line 1)
+      close: - limit <nil>
+console.error
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+half
+      open: the page fails: Uncaught "half \ud83d" (file://p.html, line 1)
+      print: the page fails: Uncaught "half \ud83d" (file://p.html, line 1)
+      again: the page fails: Uncaught "half \ud83d" (file://p.html, line 1)
+      close: - limit <nil>
+worker throws
+      open: -
+      print: the page fails: Uncaught 1: blob:null/784e0c0f-f866-4f1e-9f17-b73ae5600786
+      again: the page fails: Uncaught 1: blob:null/784e0c0f-f866-4f1e-9f17-b73ae5600786
+      close: - limit <nil>
+network
+      open: the page fails: Failed to load resource: net::ERR_UNSAFE_PORT: http://127.0.0.1:9/a.png
+      print: the page fails: Failed to load resource: net::ERR_UNSAFE_PORT: http://127.0.0.1:9/a.png
+      again: the page fails: Failed to load resource: net::ERR_UNSAFE_PORT: http://127.0.0.1:9/a.png
+      close: - limit <nil>
+socket
+      open: -
+      print: -
+      again: the page fails: WebSocket connection to 'ws://127.0.0.1:9/' failed: Error in connection establishment: net::ER
+      close: - limit <nil>
+goes away
+      open: open file://p.html: read the browser: EOF
+      print: ask Page.printToPDF: write |1: broken pipe
+      again: ask Emulation.setDeviceMetricsOverride: write |1: broken pipe
+      close: end the browser: signal: killed … limit context deadline exceeded
+alert
+      open: open file://p.html: read the browser: EOF
+      print: ask Page.printToPDF: write |1: broken pipe
+      again: ask Emulation.setDeviceMetricsOverride: write |1: broken pipe
+      close: end the browser: signal: killed … limit context deadline exceeded
+confirm
+      open: open file://p.html: read the browser: EOF
+      print: ask Page.printToPDF: write |1: broken pipe
+      again: ask Emulation.setDeviceMetricsOverride: write |1: broken pipe
+      close: end the browser: signal: killed … limit context deadline exceeded
+opens a window
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+css import gone
+      open: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      again: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      close: - limit <nil>
+script apart throws
+      open: the page fails: Uncaught Error: apart  (file://apart.js, line 1)
+      print: the page fails: Uncaught Error: apart  (file://apart.js, line 1)
+      again: the page fails: Uncaught Error: apart  (file://apart.js, line 1)
+      close: - limit <nil>
+module apart throws
+      open: the page fails: Access to script at 'file://apart.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: c
+      print: the page fails: Access to script at 'file://apart.js' from origin 'null' has been blocked by CORS policy: Cros
+      again: the page fails: Access to script at 'file://apart.js' from origin 'null' has been blocked by CORS policy: Cros
+      close: - limit <nil>
+refresh
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+timer goes
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+reloads once
+      open: open file://p.html: read the browser: EOF
+      print: ask Page.printToPDF: write |1: broken pipe
+      again: ask Emulation.setDeviceMetricsOverride: write |1: broken pipe
+      close: end the browser: signal: killed … limit context deadline exceeded
+goes to a part
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+loads late
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>

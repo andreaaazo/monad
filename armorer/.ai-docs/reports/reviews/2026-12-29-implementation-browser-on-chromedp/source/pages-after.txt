@@ -1,0 +1,162 @@
+2026/12/29 19:38:39 ERROR: could not retrieve document root for FBEA8114BCE5D54510C4812E739C795A: context deadline exceeded
+2026/12/29 19:38:41 ERROR: could not retrieve document root for AAEFF97FEF92E28112B0ED160200145A: context deadline exceeded
+right
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+css gone
+      open: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      again: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css ⏎ the pa
+      close: - limit <nil>
+script gone
+      open: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.js
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.js
+      again: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.js ⏎ the pag
+      close: - limit <nil>
+module gone
+      open: open file://p.html: the page fails: Access to script at 'file://gone.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for
+      print: the page fails: Access to script at 'file://gone.js' from origin 'null' has been blocked by CORS policy: Cross
+      again: open file://p.html: the page fails: Access to script at 'file://gone.js' from origin 'null' has been blocked b
+      close: - limit <nil>
+font gone
+      open: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.woff2
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.woff2
+      again: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.woff2 ⏎ the
+      close: - limit <nil>
+font broken
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+css image gone
+      open: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.png
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.png
+      again: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.png ⏎ the pa
+      close: - limit <nil>
+video gone
+      open: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.mp4
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.mp4
+      again: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.mp4 ⏎ the pa
+      close: - limit <nil>
+frame gone
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+frame throws
+      open: open file://p.html: the page fails: Uncaught 1 (about:srcdoc, line 1)
+      print: the page fails: Uncaught 1 (about:srcdoc, line 1)
+      again: open file://p.html: the page fails: Uncaught 1 (about:srcdoc, line 1) ⏎ the page fails: Uncaught 1 (about:srcd
+      close: - limit <nil>
+object gone
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+img broken
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+rejection
+      open: open file://p.html: the page fails: Uncaught (in promise) Error: late ⏎     at file://p.html:1:39 (file://p.html, line 1)
+      print: the page fails: Uncaught (in promise) Error: late ⏎     at file://p.html:1:39 (file://p.html, line 1)
+      again: open file://p.html: the page fails: Uncaught (in promise) Error: late ⏎     at file://p.html:1:39 (file://p.ht
+      close: - limit <nil>
+syntax
+      open: open file://p.html: the page fails: Uncaught SyntaxError: Unexpected token ';' (file://p.html, line 1)
+      print: the page fails: Uncaught SyntaxError: Unexpected token ';' (file://p.html, line 1)
+      again: open file://p.html: the page fails: Uncaught SyntaxError: Unexpected token ';' (file://p.html, line 1) ⏎ the p
+      close: - limit <nil>
+throws twice
+      open: open file://p.html: the page fails: Uncaught 1 (file://p.html, line 1) ⏎ the page fails: Uncaught 2 (file://p.html, line 1)
+      print: the page fails: Uncaught 1 (file://p.html, line 1) ⏎ the page fails: Uncaught 2 (file://p.html, line 1)
+      again: open file://p.html: the page fails: Uncaught 1 (file://p.html, line 1) ⏎ the page fails: Uncaught 2 (file://p.
+      close: - limit <nil>
+console.error
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+half
+      open: open file://p.html: the page fails: Uncaught "half \ud83d" (file://p.html, line 1)
+      print: the page fails: Uncaught "half \ud83d" (file://p.html, line 1)
+      again: open file://p.html: the page fails: Uncaught "half \ud83d" (file://p.html, line 1) ⏎ the page fails: Uncaught
+      close: - limit <nil>
+worker throws
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+network
+      open: open file://p.html: the page fails: Failed to load resource: net::ERR_UNSAFE_PORT: http://127.0.0.1:9/a.png
+      print: the page fails: Failed to load resource: net::ERR_UNSAFE_PORT: http://127.0.0.1:9/a.png
+      again: open file://p.html: the page fails: Failed to load resource: net::ERR_UNSAFE_PORT: http://127.0.0.1:9/a.png ⏎
+      close: - limit <nil>
+socket
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+goes away
+      open: open file://p.html: the page fails: it goes to about:blank
+      print: the page fails: it goes to about:blank
+      again: open file://p.html: the page fails: it goes to about:blank ⏎ the page fails: it goes to about:blank
+      close: - limit <nil>
+alert
+      open: open file://p.html: context deadline exceeded
+      print: context deadline exceeded
+      again: open file://p.html: context deadline exceeded
+      close: end the browser: context deadline exceeded limit context deadline exceeded
+confirm
+      open: open file://p.html: context deadline exceeded
+      print: context deadline exceeded
+      again: open file://p.html: context deadline exceeded
+      close: end the browser: context deadline exceeded limit context deadline exceeded
+opens a window
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+css import gone
+      open: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      print: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css
+      again: open file://p.html: the page fails: Failed to load resource: net::ERR_FILE_NOT_FOUND: file://gone.css ⏎ the pa
+      close: - limit <nil>
+script apart throws
+      open: open file://p.html: the page fails: Uncaught Error: apart  (file://apart.js, line 1)
+      print: the page fails: Uncaught Error: apart  (file://apart.js, line 1)
+      again: open file://p.html: the page fails: Uncaught Error: apart  (file://apart.js, line 1) ⏎ the page fails: Uncaugh
+      close: - limit <nil>
+module apart throws
+      open: open file://p.html: the page fails: Access to script at 'file://apart.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for
+      print: the page fails: Access to script at 'file://apart.js' from origin 'null' has been blocked by CORS policy: Cros
+      again: open file://p.html: the page fails: Access to script at 'file://apart.js' from origin 'null' has been blocked
+      close: - limit <nil>
+refresh
+      open: open file://p.html: the page fails: it goes to file://other.html
+      print: the page fails: it goes to file://other.html
+      again: open file://p.html: the page fails: it goes to file://other.html
+      close: - limit <nil>
+timer goes
+      open: open file://p.html: Inspected target navigated or closed (-32000)
+      print: the page fails: it goes to file://other.html ⏎ Printing failed (-32000)
+      again: open file://p.html: the page fails: it goes to file://other.html
+      close: - limit <nil>
+reloads once
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+goes to a part
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>
+loads late
+      open: -
+      print: -
+      again: -
+      close: - limit <nil>

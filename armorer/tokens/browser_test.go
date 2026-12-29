@@ -540,7 +540,7 @@ func browse(t *testing.T, settings, window string) report {
 	width := map[string]int{"narrow": 1199, "wide": 1200}[window]
 	opened := openPage(t, pageAddress(t), settings, width)
 
-	_, err := opened.Print()
+	err := opened.Print()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -573,7 +573,7 @@ func openPage(t *testing.T, address, settings string, width int) *browser.Browse
 		}
 	})
 
-	err = opened.Open(address, browser.Window{Width: width, Height: 900, Scale: 1})
+	err = opened.Open(address, width)
 	if err != nil {
 		t.Fatal(err)
 	}

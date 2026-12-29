@@ -13,8 +13,8 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -68,42 +68,7 @@ exit 1
 	}
 }
 
-func TestBrowserSaysAllThatItKnowsWhenItCannotGoOn(t *testing.T) {
-	programs := t.TempDir()
-	t.Setenv("PATH", programs)
-
-	known := `{"method":"Runtime.exceptionThrown","params":{"exceptionDetails":{"text":"known"}}}`
-
-	for answers, want := range map[string]string{
-		"words":                            "wait for %s: read a message of the browser: ",
-		`{"id":1,"result":{"targetId":7}}`: "read the answer to %s: ",
-		`{"method":"Log.none","params":7}`: "wait for %s: read Log.none: ",
-		known: "the page fails: known \n" +
-			"wait for %s: read the browser: EOF",
-		known + `' '{"id":1,"error":{"message":"no"}}`: "" +
-			"the page fails: known \nthe browser refuses %s: no",
-		`{"id":1,"result":{}}' '{"id":2,"result":{}}' '{"id":3}' '{"id":4}' '{"id":5}' ` +
-			`'{"id":6}' '{"id":7}' '{"id":8,"result":{"loaderId":"asked"}}' '` + known: "" +
-			"the page fails: known \nopen about:blank: read the browser: EOF",
-	} {
-		standIn(t, programs, `#!/bin/sh
-printf '%s\000' '`+answers+`' >&4
-exec /usr/bin/cat <&3 4>&- >/dev/null
-`)
-
-		opened, err := browser.Start(t.Context(), t.TempDir(), "")
-		if err == nil {
-			err = errors.Join(opened.Open("about:blank", browser.Window{}), opened.Close())
-		}
-
-		want = strings.Replace(want, "%s", "Target.createTarget", 1)
-		if err == nil || !strings.HasPrefix(err.Error(), want) {
-			t.Errorf("says %v of %s, want %q", err, answers, want)
-		}
-	}
-}
-
-func TestBrowserEndsWithItsContext(t *testing.T) {
+func TestBrowserEndsWithItsContextAndStillSaysWhatItKnows(t *testing.T) {
 	t.Parallel()
 
 	limited, cancel := context.WithCancel(t.Context())
@@ -114,23 +79,21 @@ func TestBrowserEndsWithItsContext(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	faulty := open(t, opened, "<script>throw 'known';</script>")
+
 	time.AfterFunc(100*time.Millisecond, cancel)
 
-	for _, stopped := range []struct {
-		err  error
-		want string
-	}{
-		{open(t, opened, "<script>for (;;);</script>"), ""},
-		{opened.Evaluate("0", nil), "ask Runtime.evaluate: "},
-		{opened.Close(), "end the browser: signal: killed"},
+	endless := open(t, opened, "<script>for (;;);</script>")
+	for want, err := range map[string]error{
+		`the page fails: Uncaught "known"`:      faulty,
+		`Uncaught "known"`:                      endless,
+		"context canceled":                      endless,
+		"/page.html, line 1)\ncontext canceled": opened.Evaluate("0", nil),
+		"end the browser: context canceled":     opened.Close(),
 	} {
-		if stopped.err == nil || !strings.HasPrefix(stopped.err.Error(), stopped.want) {
-			t.Errorf("says %v once its context ends, want %q", stopped.err, stopped.want)
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("says %v once its context ends, want %q", err, want)
 		}
-	}
-
-	if limited.Err() == nil {
-		t.Error("ends before its context")
 	}
 }
 
@@ -205,25 +168,27 @@ func TestBrowserSendsNoPacket(t *testing.T) {
 	}
 }
 
-func TestBrowserOpensAWindowOfTheSizeAsked(t *testing.T) {
+func TestBrowserOpensAWindowOfTheWidthAsked(t *testing.T) {
 	t.Parallel()
 
 	opened := start(t)
 
-	err := opened.Open(write(t, ""), browser.Window{Width: 320, Height: 700, Scale: 2})
-	if err != nil {
-		t.Fatal(err)
-	}
+	for asked, want := range map[int]int{320: 320, 0: 800} {
+		err := opened.Open(write(t, ""), asked)
+		if err != nil {
+			t.Fatal(err)
+		}
 
-	var got [3]int
+		var got int
 
-	err = opened.Evaluate("[innerWidth, innerHeight, devicePixelRatio]", &got)
-	if err != nil {
-		t.Fatal(err)
-	}
+		err = opened.Evaluate("innerWidth", &got)
+		if err != nil {
+			t.Fatal(err)
+		}
 
-	if want := [3]int{320, 700, 2}; got != want {
-		t.Errorf("opens a window of %v, want %v", got, want)
+		if got != want {
+			t.Errorf("opens a window %d wide when asked for %d, want %d", got, asked, want)
+		}
 	}
 }
 
@@ -278,39 +243,128 @@ func TestBrowserWaitsForThePromiseOfAScript(t *testing.T) {
 
 	var got string
 
-	err := start(t).Evaluate("new Promise((ok) => setTimeout(ok, 100, '\\ud83d\U0001f600'))", &got)
+	opened := start(t)
+
+	err := opened.Evaluate("new Promise((ok) => setTimeout(ok, 100, 'kept'))", &got)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if want := "\ufffd\U0001f600"; got != want {
-		t.Errorf("gives %q before the promise is kept, want %q", got, want)
+	if got != "kept" {
+		t.Errorf("gives %q before the promise is kept", got)
+	}
+
+	if opened.Evaluate("reportError(0)", nil) == nil {
+		t.Error("says nothing of a fault before a page is opened")
 	}
 }
 
-func TestBrowserPrintsOnA4UnlessThePageAsksForAnotherSheet(t *testing.T) {
+func TestBrowserPrintsThePage(t *testing.T) {
 	t.Parallel()
 
 	opened := start(t)
 
-	for content, sheet := range map[string]string{
-		"": `595\.\d+ 841\.\d+`,
-		"<style>@page { size: 4in 5in; }</style>": "288 360",
+	err := open(t, opened, `<script>
+		matchMedia("print").onchange = ({ matches }) => { document.title ||= matches; };
+	</script>`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = opened.Print()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var title string
+
+	err = opened.Evaluate("document.title", &title)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if title != "true" {
+		t.Errorf("the page saw %q as it was printed", title)
+	}
+}
+
+func TestBrowserNeverReadsAnotherPageForTheOneAsked(t *testing.T) {
+	t.Parallel()
+
+	other := write(t, "<title>other</title>")
+
+	for _, going := range []string{
+		`<script>location = "` + other + `";</script>`,
+		`<script>setTimeout(() => { location = "` + other + `"; }, 0);</script>`,
+		`<meta http-equiv="refresh" content="0;url=` + other + `">`,
 	} {
-		err := open(t, opened, content)
-		if err != nil {
-			t.Fatal(err)
+		opened := start(t)
+		title := ""
+
+		err := open(t, opened, going)
+		for asked := 0; err == nil && title == "" && asked < 50; asked++ {
+			err = opened.Evaluate(
+				"new Promise((ok) => setTimeout(() => { ok(document.title); }, 100))", &title,
+			)
 		}
 
-		printed, err := opened.Print()
-		if err != nil {
-			t.Fatal(err)
+		after := opened.Evaluate("0", nil)
+		if err == nil || after == nil || !strings.HasSuffix(after.Error(), "it goes to "+other) {
+			t.Errorf("says %v, then %v of a page that goes elsewhere: %s", err, after, going)
 		}
+	}
+}
 
-		if !regexp.MustCompile(`/MediaBox \[0 0 ` + sheet + `\]`).Match(printed) {
-			got := regexp.MustCompile(`/MediaBox [^\n]*`).Find(printed)
-			t.Errorf("prints %q on %s, want %s", content, got, sheet)
+func TestBrowserOpensAPageThatGoesToItself(t *testing.T) {
+	t.Parallel()
+
+	for _, going := range []string{
+		`<script>location = "#here";</script>`,
+		`<script>if (!location.hash) { location.hash = "a"; location.reload(); }</script>`,
+	} {
+		opened := start(t)
+
+		err := errors.Join(
+			open(t, opened, going),
+			opened.Evaluate("new Promise((ok) => setTimeout(ok, 200))", nil),
+		)
+		if err != nil {
+			t.Errorf("says %v of %s", err, going)
 		}
+	}
+}
+
+func TestBrowserLeavesTheLastPage(t *testing.T) {
+	t.Parallel()
+
+	opened := start(t)
+
+	err := errors.Join(
+		open(t, opened, "<script>setTimeout(() => { throw 'the last page'; }, 300);</script>"),
+		open(t, opened, ""),
+		opened.Evaluate("new Promise((ok) => setTimeout(ok, 600))", nil),
+	)
+	if err != nil {
+		t.Error(err)
+	}
+}
+
+func TestBrowserIsThePinnedOne(t *testing.T) {
+	t.Parallel()
+
+	said, err := exec.CommandContext(t.Context(), "chrome-headless-shell", "--version").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	pins, err := os.ReadFile("../../mise.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	words := strings.Fields(string(said))
+	if !strings.Contains(string(pins), "\nversion = \""+words[len(words)-1]+"\"\n") {
+		t.Errorf("is %s, which mise.toml does not pin", said)
 	}
 }
 
@@ -324,6 +378,9 @@ func TestBrowserNamesWhatFailsInAPage(t *testing.T) {
 		`<img alt="" src="gone.png">`:                          ": net::ERR_FILE_NOT_FOUND: file:",
 		"<script>throw 'half \\ud83d';</script>":               `Uncaught "half \ud83d" (file://`,
 		"<script>throw 0;</script><iframe srcdoc=''></iframe>": "Uncaught 0 (file://",
+
+		`<script src="` + write(t, "throw 'apart';") + `"></script>`: "Uncaught apart  (file://",
+
 		"<script src='gone.js'></script><script>gone();</script>": "" +
 			"/gone.js\nthe page fails: Uncaught ReferenceError: gone is not defined\n",
 	} {
@@ -338,6 +395,21 @@ func TestBrowserNamesWhatFailsInAPage(t *testing.T) {
 				t.Errorf("%s says %v of %q, want %q", command, err, content, want)
 			}
 		}
+	}
+}
+
+func TestBrowserSaysWhatAWorkerThrowsAtALaterCommand(t *testing.T) {
+	t.Parallel()
+
+	opened := start(t)
+
+	err := open(t, opened, `<script>new Worker("data:text/javascript,throw 'a fault'");</script>`)
+	for asked := 0; err == nil && asked < 50; asked++ {
+		err = opened.Evaluate("new Promise((ok) => setTimeout(ok, 100))", nil)
+	}
+
+	if err == nil || !strings.Contains(err.Error(), "the page fails: Uncaught a fault: data:") {
+		t.Errorf("says %v, want what the worker throws", err)
 	}
 }
 
@@ -356,19 +428,20 @@ func TestBrowserNamesWhatItCannotDo(t *testing.T) {
 
 	var number int
 
-	small := browser.Window{Width: 1, Height: 1, Scale: 1}
+	invalid := opened.Open("about:blank", -1)
 
 	for want, got := range map[string]error{
-		"the page fails: net::ERR_FILE_NOT_FOUND: file:///gone": opened.Open("file:///gone", small),
-		"the page fails: net::ERR_ABORTED: data:a/b,":           opened.Open("data:a/b,", small),
+		"open file:///a: page load error net::ERR_FILE_NOT_FOUND":    opened.Open("file:///a", 0),
+		"open data:a/b,: page load error net::ERR_ABORTED":           opened.Open("data:a/b,", 0),
+		"open no address: Cannot navigate to invalid URL":            opened.Open("no address", 0),
+		"open about:blank: Width and height values must be positive": invalid,
 
-		`the page fails: Uncaught "half \ud83d"`: opened.Evaluate(`throw "half \ud83d"`, nil),
-		"the browser refuses Page.navigate: ":    opened.Open("no address", small),
-		"read what the page gives: ":             opened.Evaluate("'words'", &number),
-		"the page fails: Uncaught 0":             opened.Evaluate("reportError(0)", nil),
-		"the page fails: Uncaught 0\nthe browser refuses Emulation.setDeviceMetrics": opened.Open(
-			"about:blank", browser.Window{Width: -1, Height: 1, Scale: 1},
-		),
+		"the page fails: Uncaught 1":                opened.Evaluate("throw 1", nil),
+		"the page fails: Uncaught Error: a\n    at": opened.Evaluate("throw Error('a')", nil),
+		"read what the page gives: ":                opened.Evaluate("'words'", &number),
+		"the page fails: Uncaught 0":                opened.Evaluate("reportError(0)", nil),
+
+		"the page fails: Uncaught 0\nthe page fails: Uncaught 2": opened.Evaluate("throw 2", nil),
 	} {
 		if got == nil || !strings.HasPrefix(got.Error(), want) ||
 			strings.HasSuffix(got.Error(), ", line 1)") {
@@ -414,7 +487,7 @@ func fileAddress(path string) string {
 func open(t *testing.T, opened *browser.Browser, content string) error {
 	t.Helper()
 
-	return opened.Open(write(t, content), browser.Window{Width: 1440, Height: 900, Scale: 1})
+	return opened.Open(write(t, content), 0)
 }
 
 func standIn(t *testing.T, programs, program string) {

@@ -175,6 +175,21 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "Update the library that drives that browser apart, with the types of its protocol, so that one that breaks its interface holds back no other tool.",
+      "groupName": "test browser library",
+      "groupSlug": "test-browser-library",
+      "matchPackageNames": [
+        "github.com/chromedp/**"
+      ]
+    },
+    {
+      "description": "Let the types of that protocol move with the library alone, which asks for the version it was tested with: they are released almost every day.",
+      "enabled": false,
+      "matchPackageNames": [
+        "github.com/chromedp/cdproto"
+      ]
+    },
+    {
       "description": "Group the action updates apart from the tools, since they change the CI itself.",
       "groupName": "github actions",
       "groupSlug": "github-actions",
