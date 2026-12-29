@@ -38,3 +38,8 @@ Decisions: ADR 0059, 0072.
   replace obeys it: `end_scrub` waits for it, or the next scrub keeps the slow one. No test goes
   red without that wait: it is a race.
 - A full disk has `commit=600`: btrfs drops empty chunks within 30 seconds (trial).
+- `disks-halves` and `disks-grown` may last 20 minutes: they took 718 and 766 s on 2026-12-29, and each of their two or
+  three starts with a disk absent takes 30 more since ADR 0162.
+- A test waits 300 seconds for a device (`test-instrumentation.nix`), a server 90, as long as `monad-arrays`.
+  `disks-halves` takes back the 90 in the initrd; a trial, by
+  `QEMU_KERNEL_PARAMS=systemd.default_device_timeout_sec=90`.

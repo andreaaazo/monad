@@ -53,8 +53,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `md_fast`; `PROGRAM` is `logger` by its store path, as mdmonitor uses `execl`.
 - Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
   `systemd-integritysetup` and its generator.
-- A disk missing, `md_system` starts reduced after 60 s, or 90 when it is mute (`disks/mute.md`); the data stay unmounted (ADR
-  0035): `md_fast` does not start, and btrfs does not mount reduced.
+- A disk missing or mute, `md_system` starts reduced after 90 s (`disks/mute.md`); the data stay unmounted
+  (ADR 0035): `md_fast` does not start, and btrfs does not mount reduced.
 - That is not enough: md starts `md_fast` reduced after a disk that died running.
   `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
   against `raid_disks`, and fails until each slot is taken again (trial). An old disk
@@ -73,7 +73,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - For the rest of increment C:
   - `join` makes no large set of two `none`, and marks only the disk it adds: a faster
     partner that comes later, or leaves, does not change where the fast disk is read.
-  - Only the initrd opens integrity: later than 60 s, a spare is out until the next start.
+  - Only the initrd opens integrity: later than 90 s, a spare is out until the next start.
   - A fast disk replaces the partner before it is declared: once declared, the partner
     leaves `integritytab`, and a reboot halfway leaves the fast data unmounted.
   - On a larger disk a btrfs keeps its old size. After a reduced boot, `unlock-<set>-<n>`

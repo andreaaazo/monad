@@ -15,6 +15,8 @@
   words ? "/proc/cmdline",
 }:
 let
+  seconds = toString 90;
+
   several = lib.optionalString (lib.length disks > 1);
 
   out = several (
@@ -37,7 +39,7 @@ in
   }
 
   ask() {
-    udevadm wait --timeout=60 "$leg"
+    udevadm wait "$leg"
     monad-disk-answers "$leg"
     dd if="$leg" of="$RUNTIME_DIRECTORY/''${leg##*/}.md" bs=4096 skip=1 count=1 iflag=direct status=none || true
   }
@@ -51,11 +53,11 @@ in
         late+="''${disks[$leg]} "
       fi
     done
-    say "waiting up to 90 seconds for ''${late% }. Leave the server on${several ": it then starts without"}"
+    say "waiting up to ${seconds} seconds for ''${late% }. Leave the server on${several ": it then starts without"}"
   }
 
   for leg in "''${legs[@]}"; do
-    leg=$leg timeout --signal=KILL 90 "$BASH" -o errexit -c ask >"$RUNTIME_DIRECTORY/''${leg##*/}" &
+    leg=$leg timeout --signal=KILL ${seconds} "$BASH" -o errexit -c ask >"$RUNTIME_DIRECTORY/''${leg##*/}" &
     asked[$leg]=$!
   done
   remind 2>/dev/null &
@@ -66,7 +68,7 @@ in
     wait "''${asked[$leg]}" || status=$?
     if ((status == 0)); then
       said[$leg]=$(<"$RUNTIME_DIRECTORY/''${leg##*/}")
-    elif ((status == 137)); then
+    elif ((status == 137)) && [[ -e $leg ]]; then
       mute[''${disks[$leg]}]=yes
     fi
   done
@@ -160,10 +162,10 @@ in
   for disk in "''${names[@]}"; do
     if [[ -n ''${used[$disk]:-} ]]; then
       echo "$disk used" >>${silent}
-      say "$disk gave no answer in 90 seconds on a part of it: this start uses the rest, which no other disk holds, so leave it in"
+      say "$disk gave no answer in ${seconds} seconds on a part of it: this start uses the rest, which no other disk holds, so leave it in"
     elif [[ -n ''${mute[$disk]:-} ]]; then
       echo "$disk out" >>${silent}
-      say "$disk gave no answer in 90 seconds${out}"
+      say "$disk gave no answer in ${seconds} seconds${out}"
     fi
   done
 

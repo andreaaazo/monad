@@ -17,8 +17,8 @@ increment: with two disks, nothing is written over.
 
 - `AUTO -all` in `mdadm.conf`: udev's `mdadm --incremental` takes no leg, in either stage. It
   joined two halves (trial). Legs named on the command line skip it (`Assemble.c:311`).
-- `monad-arrays` (`arrays.nix`), in the initrd, waits 60 seconds at most for every declared
-  leg to open, and 90 in all for its answer (`mute.md`). Only a leg whose own superblock gives
+- `monad-arrays` (`arrays.nix`), in the initrd, waits 90 seconds at most for every declared
+  leg to open and answer (`mute.md`). Only a leg whose own superblock gives
   it a place counts (ADR 0124). Then it names one half to mdadm:
   `choice.md`.
   - `--run`: the system starts reduced.

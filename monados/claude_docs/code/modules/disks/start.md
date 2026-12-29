@@ -43,5 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   hold files that the other lacks.
 - A disk that joined, then left before the next start, still "looked newer". One replaced is named no more, but
   until the new one enters its line of `monad-disks-ran` speaks of that one, which is blank.
+- `monad-disks-return` asks one disk after the other, 15 seconds each, within its 50: four mute disks pass it, and
+  systemd stops it before the last is asked (read in the code, not tried).
 - A last `sync` that fails shows only in the failed unit: the file is there.
 - A disk chosen in the menu that did not start alone: the status gives the reason of the others, not that.

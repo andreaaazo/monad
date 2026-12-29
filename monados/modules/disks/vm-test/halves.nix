@@ -11,24 +11,30 @@ in
 {
   name = "disks-halves";
 
-  globalTimeout = 15 * 60;
+  globalTimeout = 20 * 60;
 
   qemu.forceAccel = true;
 
   nodes = {
     installer = servers.installer sizes;
 
-    monados = servers.server sizes {
-      disks = map (serial: {
-        device = "/dev/disk/by-id/virtio-${serial}";
-        type = "nvme";
-        set = "fast";
-      }) (lib.attrNames sizes);
-      systemSize = 1536;
-      partner = null;
-      partnerSize = null;
-      fastStack = "md";
-      alone = false;
+    monados = {
+      imports = [
+        (servers.server sizes {
+          disks = map (serial: {
+            device = "/dev/disk/by-id/virtio-${serial}";
+            type = "nvme";
+            set = "fast";
+          }) (lib.attrNames sizes);
+          systemSize = 1536;
+          partner = null;
+          partnerSize = null;
+          fastStack = "md";
+          alone = false;
+        })
+      ];
+
+      boot.initrd.systemd.settings.Manager.DefaultDeviceTimeoutSec = lib.mkForce 90;
     };
   };
 

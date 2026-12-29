@@ -29,7 +29,7 @@ in
 {
   name = "disks-grown";
 
-  globalTimeout = 15 * 60;
+  globalTimeout = 20 * 60;
 
   qemu.forceAccel = true;
 

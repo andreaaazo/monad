@@ -109,7 +109,7 @@ is what unblocks it.
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
 | `/implementa` | 0 | 25 | 0 | 2026-12-29: `disks-closed`: a healthy disk refused, and a test pinned it; a line proposed |
-| `/progetta` | 0 | 1 | 0 | 2026-12-27: a refusal foreseen, its cause in no log; a line proposed |
+| `/progetta` | 0 | 2 | 0 | 2026-12-29: #428, a limit of 60 s inside one of 90 (#460); a line proposed |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
 | `/devops-implementa` | 0 | 1 | 0 | 2026-12-26: #433's run passed 7800 MiB and lost a worker, unread; a line proposed |
 

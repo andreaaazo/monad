@@ -28,7 +28,7 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
 
 ## A leg that is not open
 
-- A start opens it: its partition had no link in `/dev/disk/by-id`, or, on md, it took over 60 seconds. `status` names
+- A start opens it: its partition had no link in `/dev/disk/by-id`, or, on md, it took over 90 seconds. `status` names
   it on md and btrfs, `return-disks` on md, and on btrfs, which opens after it, once a disk silent at the start answers.
 - One step at a time (`restart.go`; the manager session decided, for the user), the first that holds:
   1. the kernel sees no such partition: none, it is a new disk for `join` or `replace`;
