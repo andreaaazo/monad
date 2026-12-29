@@ -220,10 +220,14 @@ it carries the citation in its foot; some trials of the reports do not.
   in the same table. A cover has a colon after each name; the numbers of runs have their names; "The two
   medians are equal."; "before rounding" beside what the rule asks; "%" on both values of a share; and on
   a slide and a sheet what a run is made of, "Each run is the median of 3 moves.". And the closed list of
-  a title and of the phrases (ADR 0152): a word more after 1.0.0 is a major version, and so is the other
-  form of a title, which the data puts together: "Open points" of `.ai-docs/code/results.md`.
-- A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it
-  is true, a word that compares or "most" in it included. A person does.
+  a title and of the phrases (ADR 0152): a word more after 1.0.0 is a major version, and the title, put
+  together by the data (ADR 0156), takes none of it once built.
+- A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it is true,
+  a word that compares or "most" in it included. A person does, until the data puts the title together
+  and nobody types one (ADR 0156, decided on 2026-12-29 by the session `manager-sessioni-claude`,
+  delegated by the user, and not built yet). It takes away the 13 titles that the user signed: they wait
+  for the yes of the user before 1.0.0, rows 78 to 90 of
+  `.ai-docs/reports/designs/2026-12-29-result-title-from-the-data.md`.
 - On a slide 32 of 152 values, and on a sheet 88 of 304, stand beside the run they name and
   not over it, for want of room; on a cover none.
 - The composition of the canvases has no answer yet for a claim as wide as "86,776" on a

@@ -1,0 +1,190 @@
+What the tries of the design said, on 2026-12-29, on the results of results/testdata/monados.
+
+1. The title that the draft gives to each of the 154 published results, with its table: 126 composed, 28 the measure.
+
+Boot | Less wait for the passphrase at boot with monados than with NixOS, VM
+CPU without AES, NVMe | Not clear if there are fewer random reads of 4 KiB per second with monados than with disko, no AES, VM
+CPU without AES, NVMe | More random writes of 4 KiB per second with monados than with disko, no AES, VM
+CPU without AES, NVMe | Less wait for a read of 4 KiB with monados than with disko, no AES, VM
+CPU without AES, NVMe | Less processor time to read 1 GiB with monados than with disko, no AES, VM
+CPU without AES, NVMe | Less processor time to write 1 GiB with monados than with disko, no AES, VM
+CPU without AES, NVMe | Faster to read a game with monados than with disko, first read, no AES, VM
+CPU without AES, NVMe | Faster to write a game with monados than with disko, no AES, VM
+CPU without AES, NVMe | Faster to read a large file with monados than with disko, no AES, VM
+CPU without AES, NVMe | Faster to write a large file with monados than with disko, no AES, VM
+CPU without AES, NVMe | Faster to read the programs with monados than with disko, first read, no AES, VM
+CPU without AES, NVMe | Faster to write the programs with monados than with disko, no AES, VM
+CPU without AES, NVMe | Less space for the programs with monados than with disko, no AES, VM
+CPU without AES, NVMe | Fewer fragments in the image of a virtual machine with monados than with disko, random writes, no AES, VM
+CPU without AES, NVMe | Faster to read the image of a virtual machine with monados than with disko, random writes, no AES, VM
+CPU without AES, NVMe | Less written to the disk by reading a game with monados than with disko, game read again, no AES, VM
+Cable | More time to set the clock right with monados than with NixOS, 1 hour ahead, VM
+Cable | More time to find a name with monados than with NixOS, after 20 s idle, VM
+Cable | Not clear if there is more time to find a name with monados than with NixOS, after another name, VM
+Cable | Faster to upload a file with monados than with NixOS, far server, VM
+Desktop, NVMe | Not clear if there are more random reads of 4 KiB per second with monados than with disko, desktop, VM
+Desktop, NVMe | Not clear if there are fewer random writes of 4 KiB per second with monados than with disko, desktop, VM
+Desktop, NVMe | Not clear if there is less wait for a read of 4 KiB with monados than with disko, desktop, VM
+Desktop, NVMe | Not clear if there is less processor time to read 1 GiB with monados than with disko, desktop, VM
+Desktop, NVMe | Not clear if there is more processor time to write 1 GiB with monados than with disko, desktop, VM
+Desktop, NVMe | Faster to read a game with monados than with disko, first read, desktop, VM
+Desktop, NVMe | Not clear if it is slower to write a game with monados than with disko, desktop, VM
+Desktop, NVMe | Not clear if it is slower to read a large file with monados than with disko, desktop, VM
+Desktop, NVMe | Not clear if it is slower to write a large file with monados than with disko, desktop, VM
+Desktop, NVMe | Slower to read the programs with monados than with disko, first read, desktop, VM
+Desktop, NVMe | Slower to write the programs with monados than with disko, desktop, VM
+Desktop, NVMe | Less space for the programs with monados than with disko, desktop, VM
+Desktop, NVMe | Fewer fragments in the image of a virtual machine with monados than with disko, random writes, desktop, VM
+Desktop, NVMe | Faster to read the image of a virtual machine with monados than with disko, random writes, desktop, VM
+Desktop, NVMe | Less written to the disk by reading a game with monados than with disko, game read again, desktop, VM
+HDD as the second disk | Fewer random reads of 4 KiB per second with monados than with disko, hard disk, VM
+HDD as the second disk | Not clear if there are fewer random writes of 4 KiB per second with monados than with disko, hard disk, VM
+HDD as the second disk | Not clear if there is less wait for a read of 4 KiB with monados than with disko, hard disk, VM
+HDD as the second disk | Not clear if there is less processor time to read 1 GiB with monados than with disko, hard disk, VM
+HDD as the second disk | Not clear if there is more processor time to write 1 GiB with monados than with disko, hard disk, VM
+HDD as the second disk | Fewer fragments in the save of a game with monados than with disko, random writes, hard disk, VM
+HDD as the second disk | Faster to read the save of a game with monados than with disko, random writes, hard disk, VM
+HDD as the second disk | Not clear if it is faster to read a game with monados than with disko, first read, hard disk, VM
+HDD as the second disk | Not clear if it is slower to write a game with monados than with disko, hard disk, VM
+HDD as the second disk | Not clear if it is slower to read a large file with monados than with disko, hard disk, VM
+HDD as the second disk | Slower to write a large file with monados than with disko, hard disk, VM
+HDD as the second disk | Less written to the disk by reading a game with monados than with disko, game read again, hard disk, VM
+Laptop, NVMe | Not clear if there are more random reads of 4 KiB per second with monados than with disko, laptop, VM
+Laptop, NVMe | More random writes of 4 KiB per second with monados than with disko, laptop, VM
+Laptop, NVMe | Not clear if there is less wait for a read of 4 KiB with monados than with disko, laptop, VM
+Laptop, NVMe | Not clear if there is less processor time to read 1 GiB with monados than with disko, laptop, VM
+Laptop, NVMe | Not clear if there is more processor time to write 1 GiB with monados than with disko, laptop, VM
+Laptop, NVMe | Not clear if it is faster to read a game with monados than with disko, first read, laptop, VM
+Laptop, NVMe | Not clear if it is slower to write a game with monados than with disko, laptop, VM
+Laptop, NVMe | Not clear if it is slower to read a large file with monados than with disko, laptop, VM
+Laptop, NVMe | Slower to write a large file with monados than with disko, laptop, VM
+Laptop, NVMe | Slower to read the programs with monados than with disko, first read, laptop, VM
+Laptop, NVMe | Slower to write the programs with monados than with disko, laptop, VM
+Laptop, NVMe | Less space for the programs with monados than with disko, laptop, VM
+Laptop, NVMe | Fewer fragments in the image of a virtual machine with monados than with disko, random writes, laptop, VM
+Laptop, NVMe | Faster to read the image of a virtual machine with monados than with disko, random writes, laptop, VM
+Laptop, NVMe | Less written to the disk by reading a game with monados than with disko, game read again, laptop, VM
+One NVMe | Not clear if there are fewer random reads of 4 KiB per second with monados than with one NVMe, NVMe server, VM
+One NVMe | Not clear if there are more random writes of 4 KiB per second with monados than with one NVMe, NVMe server, VM
+One NVMe | Not clear if there is more wait for a read of 4 KiB with monados than with one NVMe, NVMe server, VM
+One NVMe | Fewer synced writes of 4 KiB per second with monados than with one NVMe, flush at no cost, NVMe server, VM
+One NVMe | More processor time to read 1 GiB with monados than with one NVMe, NVMe server, VM
+One NVMe | More processor time to write 1 GiB with monados than with one NVMe, NVMe server, VM
+One NVMe | Not clear if it is slower to read a large file with monados than with one NVMe, NVMe server, VM
+One NVMe | Slower to write a large file with monados than with one NVMe, NVMe server, VM
+One NVMe | Slower to read the programs with monados than with one NVMe, first read, NVMe server, VM
+One NVMe | Slower to write the programs with monados than with one NVMe, NVMe server, VM
+One NVMe | Less space for the programs with monados than with one NVMe, NVMe server, VM
+One NVMe and its partner, an HDD | Not clear if there are fewer random reads of 4 KiB per second with monados than with plain NixOS, NVMe and HDD, VM
+One NVMe and its partner, an HDD | More random writes of 4 KiB per second with monados than with plain NixOS, NVMe and HDD, VM
+One NVMe and its partner, an HDD | Not clear if there is more wait for a read of 4 KiB with monados than with plain NixOS, NVMe and HDD, VM
+One NVMe and its partner, an HDD | More synced writes of 4 KiB per second with monados than with plain NixOS, flush at no cost, NVMe and HDD, VM
+One NVMe and its partner, an HDD | More processor time to read 1 GiB with monados than with plain NixOS, NVMe and HDD, VM
+One NVMe and its partner, an HDD | More processor time to write 1 GiB with monados than with plain NixOS, NVMe and HDD, VM
+One NVMe and its partner, an HDD | Not clear if it is faster to read a large file with monados than with plain NixOS, NVMe and HDD, VM
+One NVMe and its partner, an HDD | Slower to write a large file with monados than with plain NixOS, NVMe and HDD, VM
+One NVMe and its partner, an HDD | Slower to read the programs with monados than with plain NixOS, first read, NVMe and HDD, VM
+One NVMe and its partner, an HDD | Slower to write the programs with monados than with plain NixOS, NVMe and HDD, VM
+One NVMe and its partner, an HDD | Less space for the programs with monados than with plain NixOS, NVMe and HDD, VM
+SATA SSD | Not clear if there are fewer random reads of 4 KiB per second with monados than with disko, SATA, VM
+SATA SSD | More random writes of 4 KiB per second with monados than with disko, SATA, VM
+SATA SSD | Not clear if there is less wait for a read of 4 KiB with monados than with disko, SATA, VM
+SATA SSD | Less processor time to read 1 GiB with monados than with disko, SATA, VM
+SATA SSD | Less processor time to write 1 GiB with monados than with disko, SATA, VM
+SATA SSD | Faster to read a game with monados than with disko, first read, SATA, VM
+SATA SSD | Not clear if it is slower to write a game with monados than with disko, SATA, VM
+SATA SSD | Not clear if it is slower to read a large file with monados than with disko, SATA, VM
+SATA SSD | Not clear if it is slower to write a large file with monados than with disko, SATA, VM
+SATA SSD | Not clear if it is slower to read the programs with monados than with disko, first read, SATA, VM
+SATA SSD | Faster to write the programs with monados than with disko, SATA, VM
+SATA SSD | Less space for the programs with monados than with disko, SATA, VM
+SATA SSD | Fewer fragments in the image of a virtual machine with monados than with disko, random writes, SATA, VM
+SATA SSD | Faster to read the image of a virtual machine with monados than with disko, random writes, SATA, VM
+SATA SSD | Less written to the disk by reading a game with monados than with disko, game read again, SATA, VM
+Three HDDs, the large data | More random reads of 4 KiB per second with monados than with plain NixOS, large data, VM
+Three HDDs, the large data | Not clear if there are fewer random writes of 4 KiB per second with monados than with plain NixOS, large data, VM
+Three HDDs, the large data | Not clear if there is less wait for a read of 4 KiB with monados than with plain NixOS, large data, VM
+Three HDDs, the large data | Not clear if there are more synced writes of 4 KiB per second with monados than with plain NixOS, flush at no cost, large data, VM
+Three HDDs, the large data | Not clear if there is less processor time to read 1 GiB with monados than with plain NixOS, large data, VM
+Three HDDs, the large data | Not clear if there is more processor time to write 1 GiB with monados than with plain NixOS, large data, VM
+Three HDDs, the large data | Faster to read a large file with monados than with plain NixOS, large data, VM
+Three HDDs, the large data | Not clear if it is slower to write a large file with monados than with plain NixOS, large data, VM
+Two NVMe, the fast data | Not clear if there are fewer random reads of 4 KiB per second with monados than with plain NixOS, fast data, VM
+Two NVMe, the fast data | Not clear if there are fewer random writes of 4 KiB per second with monados than with plain NixOS, fast data, VM
+Two NVMe, the fast data | Not clear if there is less wait for a read of 4 KiB with monados than with plain NixOS, fast data, VM
+Two NVMe, the fast data | Not clear if there are more synced writes of 4 KiB per second with monados than with plain NixOS, flush at no cost, fast data, VM
+Two NVMe, the fast data | Not clear if there is less processor time to read 1 GiB with monados than with plain NixOS, fast data, VM
+Two NVMe, the fast data | Less processor time to write 1 GiB with monados than with plain NixOS, fast data, VM
+Two NVMe, the fast data | Not clear if it is slower to read a large file with monados than with plain NixOS, fast data, VM
+Two NVMe, the fast data | Not clear if it is faster to write a large file with monados than with plain NixOS, fast data, VM
+Two NVMe, the system | Not clear if there are more random reads of 4 KiB per second with monados than with plain NixOS, two NVMe, VM
+Two NVMe, the system | More random writes of 4 KiB per second with monados than with plain NixOS, two NVMe, VM
+Two NVMe, the system | Not clear if there is more wait for a read of 4 KiB with monados than with plain NixOS, two NVMe, VM
+Two NVMe, the system | Fewer synced writes of 4 KiB per second with monados than with plain NixOS, flush at no cost, two NVMe, VM
+Two NVMe, the system | More processor time to read 1 GiB with monados than with plain NixOS, two NVMe, VM
+Two NVMe, the system | Not clear if there is more processor time to write 1 GiB with monados than with plain NixOS, two NVMe, VM
+Two NVMe, the system | Not clear if it is faster to read a large file with monados than with plain NixOS, two NVMe, VM
+Two NVMe, the system | Not clear if it is slower to write a large file with monados than with plain NixOS, two NVMe, VM
+Two NVMe, the system | Slower to read the programs with monados than with plain NixOS, first read, two NVMe, VM
+Two NVMe, the system | Slower to write the programs with monados than with plain NixOS, two NVMe, VM
+Two NVMe, the system | Less space for the programs with monados than with plain NixOS, two NVMe, VM
+Cable | False clock on the network refused
+Losing the network | Lost network found again, worst case
+Losing the network | Network away for a minute, found again after
+Losing the network | Silence while moving to another access point, median
+Privacy | Another DHCPv6 identifier on another network
+Privacy | Another IPv6 link-local address on another network
+Privacy | Another MAC on another network
+Privacy | Host name hidden from the network
+Privacy | Names looked up hidden from the network
+Privacy | Real MAC hidden from the network
+Sound | Sound server ready at the login
+Sound | Wait for a busy processor, mean
+Sound | Wait for the card after a silence, median
+Sound | Wakeups of the processor in silence
+Speed | From connecting to an address, median
+Speed | Upload on the lossy line
+Speed | Wait of a packet during an upload on the slow line, median
+Speed | Wait of a packet, 95 of 100 under
+Speed | Wait of a packet, median
+With a swap disk, as with hibernation | Data that does not shrink, 99 reads of 100 under
+With a swap disk, as with hibernation | Data that does not shrink, the program is not killed
+With a swap disk, as with hibernation | Data that does not shrink, written to the disk
+With a swap disk, as with hibernation | Data that shrinks to a third, 99 reads of 100 under
+With a swap disk, as with hibernation | Data that shrinks to a third, the program is not killed
+With a swap disk, as with hibernation | Data that shrinks to a third, written to the disk
+With a swap disk, as with hibernation | RAM of the kernel tables
+Without a swap disk | Data that shrinks to a third, the program is not killed
+Without a swap disk | RAM of the kernel tables
+
+2. False titles, tried on the contract of today ("holds", and "unclear" of runs that mix) and on the draft, whose one text by hand is "whole": text | what is printed. The runs: make 39 s, cargo 25.
+
+today holds | cargo is far from [slower|faster] | cargo is far from faster
+today holds | cargo is anything but [slower|faster] | cargo is anything but faster
+today holds | cargo is no-longer [slower|faster] | cargo is no-longer faster
+today holds | cargo is [slower|faster] by a factor of ten | cargo is faster by a factor of ten
+today holds | cargo is much [slower|faster] | cargo is much faster
+today holds | cargo is [slower|faster] in every run | cargo is faster in every run
+today holds | Before cargo, the image was built [slower|faster] | Before cargo, the image was built faster
+today holds | cargo saves [more|less] time | cargo saves less time
+today holds | Except with cargo, a clock is set [slower|faster] | Except with cargo, a clock is set faster
+today holds | Debian builds [slower|faster] | Debian builds faster
+today unclear | cargo is twice as fast as make | cargo is twice as fast as make
+today unclear | cargo is faster than make | cargo is faster than make
+today unclear | cargo wins | cargo wins
+today unclear | make never loses | make never loses
+today unclear | The two take the same time | The two take the same time
+today unclear | cargo takes 90% less time | refused (schema takes it: true)
+new whole | {word} time to build an image | Less time to build an image with cargo than with make, VM
+new whole | {word} time saved | Less time saved with cargo than with make, VM
+new whole | {word} time lost to a build | Less time lost to a build with cargo than with make, VM
+new whole | {word} time far from needed | Less time far from needed with cargo than with make, VM
+new whole | {word} time by a factor of ten | Less time by a factor of ten with cargo than with make, VM
+new whole | {word} time in every run | refused (schema takes it: false)
+new whole | {word} time with make | refused (schema takes it: true)
+new whole | {word} time not needed | refused (schema takes it: false)
+new whole | much {word} time | refused (schema takes it: false)
+new whole | {word} time, or so it seems | Less time, or so it seems with cargo than with make, VM
+new whole | {word} time than ever | refused (schema takes it: false)
+new whole | {word} speed | refused (schema takes it: false)
+new whole | [more|less] time | refused (schema takes it: false)

@@ -1,0 +1,1036 @@
+diff -ru a/internal/result/contract.go b/internal/result/contract.go
+--- a/internal/result/contract.go
++++ b/internal/result/contract.go
+@@ -51,7 +51,6 @@
+ 	memberSource     = "source"
+ 	memberStatistic  = "statistic"
+ 	memberThing      = "thing"
+-	memberTitle      = "title"
+ 	memberUnit       = "unit"
+ 	memberWords      = "words"
+ )
+@@ -73,7 +72,6 @@
+ 	Each       *Noun    `json:"each"`
+ 	Rule       *Rule    `json:"rule"`
+ 	Thing      *Thing   `json:"thing"`
+-	Title      *Title   `json:"title"`
+ 	Words      *Words   `json:"words"`
+ 	Basis      string   `json:"basis"`
+ 	Better     string   `json:"better"`
+@@ -133,7 +131,7 @@
+ 			asks: []string{
+ 				memberKind, memberMeasure, memberUnit, memberEach, memberConditions, memberThing,
+ 			},
+-			takes:  []string{memberBasis, memberBetter, memberDigits, memberPhrase, memberTitle},
++			takes:  []string{memberBasis, memberBetter, memberDigits, memberPhrase},
+ 			holds:  []string{memberRuns},
+ 			fewest: 1, most: 1,
+ 		},
+@@ -152,7 +150,7 @@
+ 				memberConditions, memberRule, string(Things),
+ 			},
+ 			takes: []string{
+-				memberBasis, memberBetter, memberDigits, memberPhrase, memberTitle, memberWords,
++				memberBasis, memberBetter, memberDigits, memberPhrase, memberWords,
+ 			},
+ 			holds:  []string{memberRuns, memberMissing},
+ 			fewest: 1, most: mostThings,
+@@ -164,7 +162,7 @@
+ 			},
+ 			takes: []string{
+ 				memberBasis, memberBetter, memberClaims, memberDigits, memberPhrase, memberRule,
+-				memberSource, memberStatistic, memberTitle,
++				memberSource, memberStatistic,
+ 			},
+ 			holds:  []string{memberRuns},
+ 			fewest: 1, most: mostSeries,
+diff -ru a/internal/result/ends.go b/internal/result/ends.go
+--- a/internal/result/ends.go
++++ b/internal/result/ends.go
+@@ -6,14 +6,9 @@
+ package result
+ 
+ import (
+-	"errors"
+-	"math/big"
+ 	"slices"
+ )
+ 
+-// ErrMost refuses a claim that the values do not keep.
+-var ErrMost = errors.New("result: a first series that does not change most")
+-
+ // Claimed gives the two ends of each series that a trend claims, one after the other. A trend that
+ // claims nothing has none.
+ func (result *Result) claimed() []Group {
+@@ -31,38 +26,6 @@
+ 	return groups
+ }
+ 
+-// CheckLargest wants the first series claimed to change more than every other, in the unit and as a
+-// share, where the result says that it changes most.
+-func (result *Result) checkLargest(verdicts []Verdict) error {
+-	if result.Claims == nil || !result.Claims.Most {
+-		return nil
+-	}
+-
+-	most := &verdicts[0]
+-
+-	for index := range result.Series {
+-		name := result.Series[index].Name
+-		if name == result.Claims.Series[0] {
+-			continue
+-		}
+-
+-		first, last := result.ended(name)
+-		other := result.compare(&first, &last)
+-
+-		if reaches(other.change, most.change) || reaches(other.part, most.part) {
+-			return refuse(
+-				ErrMost,
+-				mostClaimed,
+-				itsTrue,
+-				leaveItOut+", or claim first the series that changes most, if one does both in "+
+-					"the unit and in percent: "+name+" changes as much as "+result.Claims.Series[0],
+-			)
+-		}
+-	}
+-
+-	return nil
+-}
+-
+ // Ended gives the values of a series at its two ends: a mark with no value is passed over, and what
+ // stands between the ends is left out.
+ func (result *Result) ended(name string) (first, last Group) {
+@@ -74,9 +37,3 @@
+ 	return result.group(series[place].Thing, runs[:ends]),
+ 		result.group(series[place].Thing, runs[len(runs)-ends:])
+ }
+-
+-// Reaches says whether one share or change is as large as another, when both are there: from a
+-// level that is none there is no share.
+-func reaches(one, other *big.Rat) bool {
+-	return one != nil && other != nil && one.Cmp(other) >= 0
+-}
+diff -ru a/internal/result/judge.go b/internal/result/judge.go
+--- a/internal/result/judge.go
++++ b/internal/result/judge.go
+@@ -89,11 +89,6 @@
+ 		Result: result, Groups: groups, Verdicts: result.compared(groups), Lead: noVerdict,
+ 	}
+ 
+-	err = result.checkLargest(reading.Verdicts)
+-	if err != nil {
+-		return nil, result.named(err)
+-	}
+-
+ 	if !reading.setDigits() {
+ 		return nil, result.named(reading.hidden())
+ 	}
+diff -ru a/internal/result/title.go b/internal/result/title.go
+--- a/internal/result/title.go
++++ b/internal/result/title.go
+@@ -2,237 +2,26 @@
+ //
+ // SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+-//nolint:maintidx,wrapcheck // Checks stay linear; every error here already wraps a refusal.
+ package result
+ 
+-import (
+-	"errors"
+-	"maps"
+-	"slices"
+-	"strings"
+-)
+-
+-// The refusals of a title: the result has none for how it ends, or has one of another difference
+-// than the one that leads.
+-var (
+-	ErrOther = errors.New("result: a title of another difference")
+-	ErrTitle = errors.New("result: no title for how it ends")
+-)
+-
+-const titleHolds = memberTitle + "/holds"
+-
+-// Naming is a name of a thing, where a title says it.
+-type naming struct {
+-	name  string
+-	thing int
+-}
+-
+-// Title gives the title for how the result ends, or the measure where it has none. The data chooses
+-// between its two words.
+-func (reading *Reading) Title() (string, error) {
+-	result := reading.Result
++import "strings"
+ 
+-	err := reading.checkTitle()
++// Title gives the title of a result: what its canvas says, with what must be true for it, in short.
++// Where no canvas can say it, nothing is claimed, and the title is the measure.
++func (reading *Reading) Title() string {
++	said, err := reading.speak()
+ 	if err != nil {
+-		return "", result.named(err)
+-	}
+-
+-	switch {
+-	case result.Title == nil:
+-		return result.Measure, nil
+-	case !reading.holds():
+-		return result.Title.Unclear, nil
+-	case reading.Verdicts[reading.Lead].Sign == plus:
+-		return bothWays.ReplaceAllString(result.Title.Holds, "$1"), nil
+-	default:
+-		return bothWays.ReplaceAllString(result.Title.Holds, "$2"), nil
+-	}
+-}
+-
+-// CheckTitle wants a title for how the result ends, about the difference that leads.
+-func (reading *Reading) checkTitle() error {
+-	title := reading.Result.Title
+-
+-	switch {
+-	case reading.Result.Kind == Trend:
+-		return refuse(ErrTitle, memberKind, string(Trend),
+-			"a trend has none yet: leave its title out of the page")
+-	case title == nil:
+-		return nil
+-	case !reading.holds() && title.Unclear == "":
+-		return refuse(ErrTitle, memberTitle+"/unclear", "", addIt+": "+reading.unheld())
+-	case !reading.holds():
+-		return nil
+-	case title.Holds == "":
+-		return refuse(ErrTitle, titleHolds, "", addIt+": the difference holds")
+-	default:
+-	}
+-
+-	instead := "name " + reading.Groups[reading.Lead+1].Thing.Name + " before the two words, and " +
+-		"only " + reading.Groups[0].Thing.Name + " after them"
+-
+-	if other := reading.misplaced(); other != "" {
+-		return refuse(ErrOther, titleHolds, other, instead)
+-	}
+-
+-	if other := reading.comparedFirst(); other != "" {
+-		return refuse(ErrOther, titleHolds, other,
+-			instead+": what it is compared with stands there")
+-	}
+-
+-	return nil
+-}
+-
+-// Unheld says why the title that holds is not the one.
+-func (reading *Reading) unheld() string {
+-	if reading.judged() {
+-		return "the difference does not hold"
+-	}
+-
+-	return "nothing is compared"
+-}
+-
+-// CheckDenials wants no word that turns round, or multiplies, the two words of a title.
+-func (result *Result) checkDenials(around string) error {
+-	if word := denied.FindStringSubmatch(around); word != nil {
+-		return refuse(ErrTyped, titleHolds, word[2], result.renamed(word[2], leaveItOut+
+-			", and write what was measured and the two words alone: the data says which way and "+
+-			"how much"+reworded(word[2], "Without a network, ")))
+-	}
+-
+-	return result.checkWithout()
+-}
+-
+-// CheckWithout wants what a title does without to be no thing of the result, since it is then said
+-// of the other one, and to stand apart from the two words, which it would turn round.
+-func (result *Result) checkWithout() error {
+-	for _, part := range without.FindAllStringSubmatch(result.Title.Holds, -1) {
+-		found := strings.TrimSpace(part[2] + part[3])
+-		if result.nameIn(found) != "" {
+-			return refuse(ErrTyped, titleHolds, found, result.renamed(part[2], "say it by its "+
+-				"name of the thing that the difference is of: without one, it is said of the "+
+-				"other. What else was not there may stand after the two words, with no thing "+
+-				"beside it"))
+-		}
+-
+-		if part[4] != "" {
+-			return refuse(ErrTyped, titleHolds, found, result.renamed(part[2], "close it with a "+
+-				`comma before the two words, as "Without AES in the processor, ", or write it `+
+-				"after them"))
+-		}
+-	}
+-
+-	return nil
+-}
+-
+-// Renamed gives what to write in place of a word that a title refuses: another name of the thing,
+-// where the word stands in the one that the title says.
+-func (result *Result) renamed(word, instead string) string {
+-	for _, thing := range result.all() {
+-		for _, name := range thing.names() {
+-			words := folded(name.words)
+-			if standing(words, folded(word)) != nowhere &&
+-				standing(folded(result.Title.Holds), words) != nowhere {
+-				return "name the thing by its said or its short, with no such word in it"
+-			}
+-		}
+-	}
+-
+-	return instead
+-}
+-
+-// NameIn gives the first name of a thing that a text holds, or none.
+-func (result *Result) nameIn(words string) string {
+-	for _, thing := range result.all() {
+-		for _, name := range thing.names() {
+-			if name.words != "" && standing(folded(words), folded(name.words)) != nowhere {
+-				return name.words
+-			}
+-		}
+-	}
+-
+-	return ""
+-}
+-
+-// ComparedFirst gives a thing that a title compares with before the two words: it is then the one
+-// that the difference is from, and what follows them is said of another.
+-func (reading *Reading) comparedFirst() string {
+-	title := reading.Result.Title.Holds
+-	before := title[:bothWays.FindStringIndex(title)[0]]
+-
+-	for _, part := range comparedWith.FindAllStringSubmatch(before, -1) {
+-		if reading.Result.nameIn(part[3]) != "" {
+-			return strings.TrimSpace(part[2] + part[3])
+-		}
+-	}
+-
+-	return ""
+-}
+-
+-func (reading *Reading) holds() bool {
+-	return reading.Lead != noVerdict && reading.Verdicts[reading.Lead].Why == Holds
+-}
+-
+-// Misplaced gives what a title says out of its place: before the two words stands only the thing
+-// that the difference is of, and after them only the first one, beside it. A name that those words
+-// part is not found, as in "disko default is [slower|faster] with LUKS2".
+-func (reading *Reading) misplaced() string {
+-	title := reading.Result.Title.Holds
+-	place := bothWays.FindStringIndex(title)
+-
+-	if than := compared.FindStringSubmatch(title[:place[0]]); than != nil {
+-		return than[2]
+-	}
+-
+-	before, after := reading.namedIn(title[:place[0]]), reading.namedIn(title[place[1]:])
+-
+-	for _, one := range before {
+-		if one.thing != reading.Lead+1 {
+-			return one.name
+-		}
+-	}
+-
+-	for _, one := range after {
+-		if one.thing != 0 || len(before) == 0 {
+-			return one.name
+-		}
+-	}
+-
+-	return ""
+-}
+-
+-// NamedIn gives the things that a text names, in its order. The longest name is looked for first,
+-// since a shorter one can stand in it.
+-func (reading *Reading) namedIn(text string) []naming {
+-	names, places := make([]naming, 0), make(map[int]naming)
+-
+-	for index := range reading.Groups {
+-		thing := &reading.Groups[index].Thing
+-		for _, name := range []string{thing.Name, thing.Said, thing.Short} {
+-			if name != "" {
+-				names = append(names, naming{name: name, thing: index})
+-			}
+-		}
++		return reading.Result.Measure
+ 	}
+ 
+-	slices.SortStableFunc(names, func(one, other naming) int {
+-		return len(folded(other.name)) - len(folded(one.name))
+-	})
+-
+-	text = folded(text)
+-
+-	for _, one := range names {
+-		name := folded(one.name)
+-		for place := standing(text, name); place != nowhere; place = standing(text, name) {
+-			places[place] = one
+-			text = text[:place] + strings.Repeat(" ", len(name)) + text[place+len(name):]
+-		}
++	title := said.fill(said.words.Whole, said.word) + with + said.second + " than" + with + said.first
++	if said.verdict.Why != Holds {
++		title = strings.ToLower(notClear) + " if " + said.words.Verb + " " + title
+ 	}
+ 
+-	named := make([]naming, 0, len(places))
+-	for _, place := range slices.Sorted(maps.Keys(places)) {
+-		named = append(named, places[place])
++	for _, limit := range said.limits() {
++		title += comma + limit.Short
+ 	}
+ 
+-	return named
++	return reading.Result.opens(title)
+ }
+diff -ru a/internal/result/trend.go b/internal/result/trend.go
+--- a/internal/result/trend.go
++++ b/internal/result/trend.go
+@@ -16,8 +16,6 @@
+ 	bothEnds    = 2
+ 	fewestMarks = 2
+ 	leastAtEnds = 3
+-	mostClaimed = memberClaims + "/most"
+-	itsTrue     = "true"
+ 	mostClaims  = 3
+ 	mostSeries  = 4
+ )
+@@ -27,7 +25,6 @@
+ type Claims struct {
+ 	Ends   *Number  `json:"ends"`
+ 	Series []string `json:"series"`
+-	Most   bool     `json:"most"`
+ }
+ 
+ // Mark is the place of a value of a trend.
+@@ -104,11 +101,6 @@
+ 			"write true: a claim holds only where no value of one end reaches one of the other")
+ 	}
+ 
+-	if result.Claims.Most && len(result.Series) == 1 {
+-		return refuse(ErrMember, mostClaimed, itsTrue,
+-			leaveItOut+": one series is compared with no other")
+-	}
+-
+ 	return result.Claims.check()
+ }
+ 
+@@ -145,7 +137,7 @@
+ }
+ 
+ // CheckEnds wants a value for each place of both ends, in each series that the claims compare:
+-// those named and, where the first is said to change most, every other.
++// those named.
+ func (result *Result) checkEnds() error {
+ 	claims := result.Claims
+ 
+@@ -154,22 +146,14 @@
+ 		claim := slices.Index(claims.Series, name)
+ 
+ 		switch {
+-		case claim < 0 && !claims.Most, claims.Ends.Cmp(big.NewRat(int64(half), 1)) <= 0:
++		case claim < 0, claims.Ends.Cmp(big.NewRat(int64(half), 1)) <= 0:
+ 		case half >= leastAtEnds:
+-			instead := "or name another series"
+-			if claim < 0 {
+-				instead = "or leave most out"
+-			}
+-
+ 			return refuse(ErrCount, memberClaims+"/ends", claims.Ends.RatString(),
+-				"write "+strconv.Itoa(half)+" at most, half of the values of "+name+", "+instead)
+-		case claim < 0:
+-			return refuse(ErrCount, mostClaimed, itsTrue,
+-				leaveItOut+": "+name+" has too few values to compare")
++				"write "+strconv.Itoa(half)+" at most, half of the values of "+name+
++					", or name another series")
+ 		default:
+ 			return refuse(ErrCount, at(memberClaims+"/"+memberSeries, claim), name,
+-				leaveItOut+", or the claims: it has too few values for two ends, and the title "+
+-					"speaks of the first series claimed")
++				leaveItOut+", or the claims: it has too few values for two ends")
+ 		}
+ 	}
+ 
+diff -ru a/internal/result/words.go b/internal/result/words.go
+--- a/internal/result/words.go
++++ b/internal/result/words.go
+@@ -41,8 +41,6 @@
+ 		`fail(s|ed)?\p{Zs}+to|stop(s|ped)?\p{Zs}+being|instead\p{Zs}+of|rather\p{Zs}+than|[` +
+ 		inWord + `]*n['‘’´ʼ′＇\x60]t|[` + inWord + `]*(fold|[` + hyphens +
+ 		`](times|(third|quarter|fifth|tenth)s?))`
+-	beside  = `compared\p{Zs}+(?:with|to)|unlike|versus|vs`
+-	extreme = `best|highest|lowest|worst`
+ 	lasting = `time|wait|delay|latency|duration|seconds|minutes|hours`
+ 	outside = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +
+ 		`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`
+@@ -56,7 +54,6 @@
+ 	edge    = "(^|[^" + inWord + "])((?i)"
+ 	edgeEnd = ")([^" + inWord + "]|$)"
+ 	hyphens = "\u2010\u2011-"
+-	upTo    = `)([^,\[` + inWord + `](?:[^,\[]|,\p{Zs}*(?i:or|and)[^,\[` + inWord + `])*)?`
+ 	inWord  = "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2126-\u212b" + hyphens
+ 
+ 	spaces = " \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000"
+@@ -69,19 +66,15 @@
+ )
+ 
+ var (
+-	absent       = regexp.MustCompile(`^(` + absence + `|.*n.t)$`)
+-	bothWays     = regexp.MustCompile(`\[([^\[|\]]+)\|([^\[|\]]+)\]`)
+-	byHand       = regexp.MustCompile(edge + outside + `|` + extreme + edgeEnd)
+-	claimed      = regexp.MustCompile(edge + comparing + counting + edgeEnd)
+-	compared     = regexp.MustCompile(edge + comparing + edgeEnd)
+-	comparedWith = regexp.MustCompile(edge + beside + upTo)
+-	denied       = regexp.MustCompile(edge + denying + edgeEnd)
+-	ending       = regexp.MustCompile(`(^|/)(basis|long|missing)$`)
+-	extremes     = regexp.MustCompile(edge + extreme + edgeEnd)
+-	figures      = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`)
+-	gaps         = regexp.MustCompile(`^/series/\d+/runs/\d+$`)
+-	inShares     = regexp.MustCompile("%.|.%|％|" + perCent)
+-	multiplies   = regexp.MustCompile(edge + `times|x|×|[` + inWord + `]*(fold|[` + hyphens +
++	absent     = regexp.MustCompile(`^(` + absence + `|.*n.t)$`)
++	claimed    = regexp.MustCompile(edge + comparing + counting + edgeEnd)
++	compared   = regexp.MustCompile(edge + comparing + edgeEnd)
++	denied     = regexp.MustCompile(edge + denying + edgeEnd)
++	ending     = regexp.MustCompile(`(^|/)(basis|long|missing)$`)
++	figures    = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`)
++	gaps       = regexp.MustCompile(`^/series/\d+/runs/\d+$`)
++	inShares   = regexp.MustCompile("%.|.%|％|" + perCent)
++	multiplies = regexp.MustCompile(edge + `times|x|×|[` + inWord + `]*(fold|[` + hyphens +
+ 		`]times)` + edgeEnd)
+ 	ofSpeed       = regexp.MustCompile(edge + speeds + edgeEnd)
+ 	ofTime        = regexp.MustCompile(edge + lasting + edgeEnd)
+@@ -91,8 +84,6 @@
+ 	severalSpaces = regexp.MustCompile(`\p{Zs}{2}`)
+ 	signs         = regexp.MustCompile(`^(` + ticks + `)([^\p{L}\p{N}]|$)`)
+ 	times         = regexp.MustCompile("^" + clock)
+-	utmost        = regexp.MustCompile(edge + "most" + edgeEnd)
+-	without       = regexp.MustCompile(edge + "without" + upTo + `(\[|)`)
+ 	wordAlone     = regexp.MustCompile(`^\{word\} ` + rest + "$")
+ 	wordThenUnit  = regexp.MustCompile(
+ 		`^\{word\} (` + rest + `|(` + rest + ` )?\{unit\}( ` + rest + ")?)$",
+@@ -112,12 +103,6 @@
+ 	One  string `json:"one"`
+ }
+ 
+-// Title is the title of a result, one for each way it can end.
+-type Title struct {
+-	Holds   string `json:"holds"`
+-	Unclear string `json:"unclear"`
+-}
+-
+ // Words holds the parts of the sentences of a canvas.
+ type Words struct {
+ 	When       *Forms   `json:"when"`
+@@ -184,39 +169,12 @@
+ func (result *Result) checkFigures() error {
+ 	measured := []text{{words: result.Measure}, {words: result.Unit}}
+ 
+-	err := refuseFigures(result.phrases(), measured, "the measure")
+-	if err != nil {
+-		return err
+-	}
+-
+-	named, where := measured, "the measure, a name or a condition"
+-	for index := range result.Conditions {
+-		named = append(named, result.Conditions[index].texts(memberConditions)...)
+-	}
+-
+-	for _, thing := range result.all() {
+-		named = append(named, thing.names()...)
+-	}
+-
+-	for index := range result.Marks {
+-		named = append(named, result.Marks[index].texts(memberMarks)...)
+-	}
+-
+-	if result.Kind == Trend {
+-		where = "the measure, a name, a condition or a mark"
+-	}
+-
+-	return refuseFigures(result.Title.texts(), named, where)
++	return refuseFigures(result.phrases(), measured, "the measure")
+ }
+ 
+ // CheckPlaces wants no place in a text that nothing fills: it would be printed as it is.
+ func (result *Result) checkPlaces() error {
+-	texts := result.told()
+-	if result.Title != nil {
+-		texts = append(texts, text{field: memberTitle + "/unclear", words: result.Title.Unclear})
+-	}
+-
+-	for _, one := range texts {
++	for _, one := range result.told() {
+ 		if strings.ContainsAny(one.words, filling) {
+ 			return refuse(ErrPlace, one.field, one.words,
+ 				"the data fills nothing here: write it with no bracket and no brace")
+@@ -268,8 +226,6 @@
+ 		result.checkUnit(),
+ 		result.checkPlaces(),
+ 		result.checkStops(),
+-		result.checkTitle(),
+-		result.checkMost(),
+ 		result.checkFigures(),
+ 		refuseTyped(claimed, result.told(), result.Words.phrases()),
+ 		refuseTyped(compared, result.nouns()),
+@@ -285,12 +241,7 @@
+ // CheckNature wants a word of time only of a time, and one of speed only of a rate: where the one
+ // falls the other rises.
+ func (result *Result) checkNature() error {
+-	texts := result.phrases()
+-	if result.Title != nil {
+-		texts = append(texts, text{field: memberTitle + "/holds", words: result.Title.Holds})
+-	}
+-
+-	for _, one := range texts {
++	for _, one := range result.phrases() {
+ 		for _, nature := range []struct {
+ 			units, words *regexp.Regexp
+ 			kind         string
+@@ -312,20 +263,6 @@
+ 	return nil
+ }
+ 
+-// ComparesNothing gives what to write in place of a title that compares, where nothing is compared.
+-func (result *Result) comparesNothing() string {
+-	const plain = "write unclear in its place, with no bracket: "
+-
+-	switch {
+-	case result.Kind == Trend && result.Claims == nil:
+-		return "add claims, or " + plain + "a trend compares only what its claims name"
+-	case result.Kind != Trend && len(result.all()) == 1:
+-		return plain + "one thing is compared with nothing"
+-	default:
+-		return ""
+-	}
+-}
+-
+ // CheckPhrases wants no phrase to turn round, or to multiply, the difference that it stands beside,
+ // nor to give it to a thing by its name, and wants each to go on in its sentence. A thing may be
+ // called as the places that the reading fills are.
+@@ -394,117 +331,6 @@
+ 	return append(told, result.Words.When.texts(memberWords+"/when")...)
+ }
+ 
+-// CheckMost keeps a word of the title for the claim that says it.
+-func (result *Result) checkMost() error {
+-	if result.Title == nil || result.Kind != Trend || result.Claims != nil && result.Claims.Most {
+-		return nil
+-	}
+-
+-	word := utmost.FindStringSubmatch(result.Title.Holds)
+-	if word == nil {
+-		return nil
+-	}
+-
+-	return refuse(ErrTyped, memberTitle+"/holds", word[2],
+-		leaveItOut+": it goes with claims whose most is true, where the first series changes most")
+-}
+-
+-func (result *Result) checkTitle() error {
+-	title := result.Title
+-	if title == nil {
+-		return nil
+-	}
+-
+-	last := extremes.FindStringSubmatch(title.Unclear)
+-	if last != nil {
+-		return refuse(ErrTyped, memberTitle+"/unclear", last[2], leaveItOut)
+-	}
+-
+-	if title.Holds == "" {
+-		return nil
+-	}
+-
+-	if instead := result.comparesNothing(); instead != "" {
+-		return refuse(ErrMember, titleHolds, title.Holds, instead)
+-	}
+-
+-	pairs := bothWays.FindAllStringSubmatch(title.Holds, -1)
+-	if len(pairs) == 0 {
+-		return refuse(ErrPlace, titleHolds, title.Holds,
+-			"write the two words as [word|other], the one for the higher value first")
+-	}
+-
+-	if len(pairs) > 1 {
+-		return refuse(ErrPlace, titleHolds, pairs[1][0],
+-			"compare once: a second comparison is another title, or a sentence in the text")
+-	}
+-
+-	around := bothWays.ReplaceAllString(title.Holds, " ; ")
+-
+-	typed := byHand.FindStringSubmatch(around)
+-	if typed != nil {
+-		return refuse(ErrTyped, titleHolds, typed[2], leaveItOut+": the two words alone compare")
+-	}
+-
+-	if strings.ContainsAny(around, filling) {
+-		return refuse(ErrPlace, titleHolds, title.Holds,
+-			"bracket the two words alone, with no brace")
+-	}
+-
+-	err := result.checkDenials(around)
+-	if err != nil {
+-		return err
+-	}
+-
+-	return result.checkPair(pairs[0])
+-}
+-
+-func (result *Result) checkPair(pair []string) error {
+-	turned := result.turned()
+-	if slices.Contains(turned, strings.Map(small, pair[1]+"|"+pair[2])) {
+-		return nil
+-	}
+-
+-	return refuse(ErrChoice, titleHolds, pair[0], strconv.Quote(pair[1])+
+-		" would be said of a higher "+result.Measure+", and "+strconv.Quote(pair[2])+
+-		" of a lower: write, of "+result.Unit+", one of "+strings.Join(turned, comma))
+-}
+-
+-// Turned gives the pairs that a title may choose from, the word of the higher value first. The unit
+-// says what a higher value is: a longer time, a faster rate, or no more than a higher value.
+-func (result *Result) turned() []string {
+-	pairs := []string{"more|less", "more|fewer", "higher|lower", "larger|smaller", "grew|shrank"}
+-
+-	switch {
+-	case times.MatchString(result.Unit):
+-		pairs = append(pairs, "longer|shorter", "later|sooner", "later|at once", "slower|faster")
+-	case rates.MatchString(result.Unit):
+-		pairs = append(pairs, "faster|slower")
+-	default:
+-	}
+-
+-	switch result.Better {
+-	case more:
+-		pairs = append(pairs, "better|worse")
+-	case less:
+-		pairs = append(pairs, "worse|better")
+-	default:
+-	}
+-
+-	return pairs
+-}
+-
+-func (title *Title) texts() []text {
+-	if title == nil {
+-		return nil
+-	}
+-
+-	return []text{
+-		{field: memberTitle + "/holds", words: title.Holds},
+-		{field: memberTitle + "/unclear", words: title.Unclear},
+-	}
+-}
+-
+ func (words *Words) check(unit string) error {
+ 	if words.Verb == "" {
+ 		return refuse(ErrAbsent, memberWords+"/verb", "", addIt)
+@@ -714,3 +540,16 @@
+ 
+ 	return nil
+ }
++
++// NameIn gives the first name of a thing that a text holds, or none.
++func (result *Result) nameIn(words string) string {
++	for _, thing := range result.all() {
++		for _, name := range thing.names() {
++			if name.words != "" && standing(folded(words), folded(name.words)) != nowhere {
++				return name.words
++			}
++		}
++	}
++
++	return ""
++}
+diff -ru a/results/result.schema.json b/results/result.schema.json
+--- a/results/result.schema.json
++++ b/results/result.schema.json
+@@ -9,22 +9,6 @@
+               "$ref": "#/definitions/lasting"
+             }
+           },
+-          "title": {
+-            "properties": {
+-              "holds": {
+-                "not": {
+-                  "anyOf": [
+-                    {
+-                      "$ref": "#/definitions/lasting"
+-                    },
+-                    {
+-                      "pattern": "\\[([Ll][Oo][Nn][Gg][Ee][Rr]\\|[Ss][Hh][Oo][Rr][Tt][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Ss][Oo][Oo][Nn][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Aa][Tt] [Oo][Nn][Cc][Ee]|[Ss][Ll][Oo][Ww][Ee][Rr]\\|[Ff][Aa][Ss][Tt][Ee][Rr])\\]"
+-                    }
+-                  ]
+-                }
+-              }
+-            }
+-          },
+           "words": {
+             "patternProperties": {
+               "^(difference|percent|whole)$": {
+@@ -52,22 +36,6 @@
+               "$ref": "#/definitions/speeds"
+             }
+           },
+-          "title": {
+-            "properties": {
+-              "holds": {
+-                "not": {
+-                  "anyOf": [
+-                    {
+-                      "$ref": "#/definitions/speeds"
+-                    },
+-                    {
+-                      "pattern": "\\[([Ff][Aa][Ss][Tt][Ee][Rr]\\|[Ss][Ll][Oo][Ww][Ee][Rr])\\]"
+-                    }
+-                  ]
+-                }
+-              }
+-            }
+-          },
+           "words": {
+             "patternProperties": {
+               "^(difference|percent|whole)$": {
+@@ -112,100 +80,6 @@
+           }
+         }
+       }
+-    },
+-    {
+-      "else": {
+-        "properties": {
+-          "title": {
+-            "properties": {
+-              "holds": {
+-                "not": {
+-                  "pattern": "\\[[Bb][Ee][Tt][Tt][Ee][Rr]\\|[Ww][Oo][Rr][Ss][Ee]\\]"
+-                }
+-              }
+-            }
+-          }
+-        }
+-      },
+-      "if": {
+-        "properties": {
+-          "better": {
+-            "const": "more"
+-          }
+-        },
+-        "required": [
+-          "better"
+-        ]
+-      }
+-    },
+-    {
+-      "else": {
+-        "properties": {
+-          "title": {
+-            "properties": {
+-              "holds": {
+-                "not": {
+-                  "pattern": "\\[[Ww][Oo][Rr][Ss][Ee]\\|[Bb][Ee][Tt][Tt][Ee][Rr]\\]"
+-                }
+-              }
+-            }
+-          }
+-        }
+-      },
+-      "if": {
+-        "properties": {
+-          "better": {
+-            "const": "less"
+-          }
+-        },
+-        "required": [
+-          "better"
+-        ]
+-      }
+-    },
+-    {
+-      "if": {
+-        "anyOf": [
+-          {
+-            "required": [
+-              "thing"
+-            ]
+-          },
+-          {
+-            "properties": {
+-              "things": {
+-                "maxItems": 1
+-              }
+-            },
+-            "required": [
+-              "things"
+-            ]
+-          },
+-          {
+-            "not": {
+-              "required": [
+-                "claims"
+-              ]
+-            },
+-            "properties": {
+-              "kind": {
+-                "const": "trend"
+-              }
+-            }
+-          }
+-        ]
+-      },
+-      "then": {
+-        "properties": {
+-          "title": {
+-            "not": {
+-              "required": [
+-                "holds"
+-              ]
+-            }
+-          }
+-        }
+-      }
+     }
+   ],
+   "definitions": {
+@@ -303,10 +177,6 @@
+           "minimum": 3,
+           "type": "integer"
+         },
+-        "most": {
+-          "description": "The first of them is said to change most, in the unit and in percent, of all the series, which are two at least. Only then does the title that holds say most.",
+-          "type": "boolean"
+-        },
+         "series": {
+           "description": "Their names, each once and as it stands in the series.",
+           "items": {
+@@ -569,9 +439,6 @@
+         "thing": {
+           "$ref": "#/definitions/measured"
+         },
+-        "title": {
+-          "$ref": "#/definitions/title"
+-        },
+         "unit": {
+           "$ref": "#/definitions/unit"
+         }
+@@ -947,9 +814,6 @@
+           "minItems": 1,
+           "type": "array"
+         },
+-        "title": {
+-          "$ref": "#/definitions/title"
+-        },
+         "unit": {
+           "$ref": "#/definitions/unit"
+         },
+@@ -997,57 +861,6 @@
+       "description": "A unit of time. A higher value takes longer.",
+       "pattern": "^(ns|[\u00b5\u03bc]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
+     },
+-    "title": {
+-      "additionalProperties": false,
+-      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used where no difference holds, also for want of a result or of runs, and is the only one where nothing is compared: in an outcome, among things where one stands alone, and in a trend that claims nothing. A value one types stands between two backquotes. One that compares names each thing in its place, or is refused where it is asked for. The rest is prose: no check reads whether it is true.",
+-      "properties": {
+-        "holds": {
+-          "allOf": [
+-            {
+-              "pattern": "^[^\\[\\]{}]*(\\[([Mm][Oo][Rr][Ee]\\|[Ll][Ee][Ss][Ss]|[Mm][Oo][Rr][Ee]\\|[Ff][Ee][Ww][Ee][Rr]|[Hh][Ii][Gg][Hh][Ee][Rr]\\|[Ll][Oo][Ww][Ee][Rr]|[Ll][Aa][Rr][Gg][Ee][Rr]\\|[Ss][Mm][Aa][Ll][Ll][Ee][Rr]|[Gg][Rr][Ee][Ww]\\|[Ss][Hh][Rr][Aa][Nn][Kk]|[Ll][Oo][Nn][Gg][Ee][Rr]\\|[Ss][Hh][Oo][Rr][Tt][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Ss][Oo][Oo][Nn][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Aa][Tt] [Oo][Nn][Cc][Ee]|[Ss][Ll][Oo][Ww][Ee][Rr]\\|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Rr]\\|[Ss][Ll][Oo][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]\\|[Ww][Oo][Rr][Ss][Ee]|[Ww][Oo][Rr][Ss][Ee]\\|[Bb][Ee][Tt][Tt][Ee][Rr])\\][^\\[\\]{}]*)$"
+-            },
+-            {
+-              "$ref": "#/definitions/line"
+-            }
+-          ],
+-          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. Nor does a word that denies or multiplies them, as not, hardly or times, or an amount in words, as a third or percent. Without passes where a comma closes it before the two words, or after them, and never before the name of a thing, which only the reader refuses. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Where it compares things, before the two words it names only the one that the difference is of, and after them only the first, and only where the other stands before them: one that names a thing elsewhere is refused where it is asked for. In a trend the two say how the last values of the first series claimed stand to its first ones, so it names no mark between the two ends.",
+-          "not": {
+-            "anyOf": [
+-              {
+-                "$ref": "#/definitions/denies"
+-              },
+-              {
+-                "pattern": "(^|\\])([^\\[]*[^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-][^\\[]*)?(\\[|$)"
+-              },
+-              {
+-                "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])[Ww][Ii][Tt][Hh][Oo][Uu][Tt]([^,\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]([^,\\[]|,[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]*([Oo][Rr]|[Aa][Nn][Dd])[^,\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])*)?\\["
+-              }
+-            ]
+-          },
+-          "type": "string"
+-        },
+-        "unclear": {
+-          "allOf": [
+-            {
+-              "$ref": "#/definitions/line"
+-            }
+-          ],
+-          "description": "Where no difference holds, also for want of a result or of runs, and where nothing is compared: its words are true there too. In a trend that claims, it too speaks of the first series claimed alone. It names no best, highest, lowest or worst, and holds no bracket and no brace: nothing fills it.",
+-          "not": {
+-            "anyOf": [
+-              {
+-                "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+-              },
+-              {
+-                "$ref": "#/definitions/places"
+-              }
+-            ]
+-          },
+-          "type": "string"
+-        }
+-      },
+-      "type": "object"
+-    },
+     "trend": {
+       "additionalProperties": false,
+       "allOf": [
+@@ -1068,45 +881,6 @@
+               }
+             }
+           }
+-        },
+-        {
+-          "else": {
+-            "properties": {
+-              "title": {
+-                "properties": {
+-                  "holds": {
+-                    "not": {
+-                      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])[Mm][Oo][Ss][Tt]([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+-                    }
+-                  }
+-                }
+-              }
+-            }
+-          },
+-          "if": {
+-            "properties": {
+-              "claims": {
+-                "properties": {
+-                  "most": {
+-                    "const": true
+-                  }
+-                },
+-                "required": [
+-                  "most"
+-                ]
+-              }
+-            },
+-            "required": [
+-              "claims"
+-            ]
+-          },
+-          "then": {
+-            "properties": {
+-              "series": {
+-                "minItems": 2
+-              }
+-            }
+-          }
+         }
+       ],
+       "dependencies": {
+@@ -1178,9 +952,6 @@
+         "statistic": {
+           "$ref": "#/definitions/statistic"
+         },
+-        "title": {
+-          "$ref": "#/definitions/title"
+-        },
+         "unit": {
+           "$ref": "#/definitions/unit"
+         }

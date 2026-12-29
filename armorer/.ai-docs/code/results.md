@@ -228,14 +228,13 @@ what it proves is that edit alone.
 The contract comes in sixteen pull requests: the ten of
 `.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", with 4b, the trend, 5b, its
 verdict, 6b, the general test, the fix of the limits, 7b, the random results of the sentence, and
-the last, on "at once". A reader with an empty context found what their drafts leave out, each
+the last, on the title. A reader with an empty context found what their drafts leave out, each
 planted again. Who writes a piece takes its line, and then the line goes. The draft that is left is in
 the design.
 
 | With | It takes |
 | --- | --- |
-| next, before 1.0.0 | the title that says "at once" of a value that is not written as none, refused with the word to use: "Open points" |
-| before 1.0.0 | the choice between the closed list of a title and a title that the data puts together: "Open points" |
+| next, before 1.0.0 | the table of the 54 texts by hand of the register, generated, then the title that the data puts together, which nobody types: ADR 0156 and its design, `.ai-docs/reports/designs/2026-12-29-result-title-from-the-data.md`. The open points on a title below go with it |
 | each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. all have it whole; 0119 has its own in `monados_test.go`. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
 
 ## Open points
@@ -253,11 +252,9 @@ the design.
   thing the difference is of is known only after `Judge()`. So a title that starts with its pair can
   name no thing: "[More|Less] time goes by with Debian" is refused where it is asked for, since the
   first thing stands there alone.
-- **"At once" is said of any fall:** `[later|at once]` is a pair of a time, which a signed title says
-  of 0 ms, and from 10 to 5 seconds the data writes "answers at once", which is false. No published
-  result does. A piece of its own, before 1.0.0: `Title()` refuses it unless the
-  level is written as none, and says which word to use (decided by the session
-  `manager-sessioni-claude`, delegated by the user, 2026-12-26).
+- **"At once" is said of any fall:** `[later|at once]` is a pair of a time, which a signed title says of
+  0 ms, and from 10 to 5 seconds the data writes "answers at once", which is false. No published result
+  does. No piece mends it: nobody types a title once ADR 0156 is built.
 - **A title that names something the result does not hold passes,** as "beside Debian" where no thing
   is Debian: no list has every name. A person reads it.
 - **An image does not say what one run is made of:** the waits by Wi-Fi are medians of 100 packets, of 40
@@ -281,27 +278,12 @@ the design.
 - **A name that the two words split is not found,** and `README.md` says not to write one: of "disko
   default with LUKS2" and "disko default", the title "disko default is [slower|faster] with LUKS2"
   passes, and gives to the one the difference of the other. A person reads it.
-- **To decide before 1.0.0: whether a title is put together by the data.** The list of words that deny or
-  multiply is English and closed (ADR 0152), and each reading of it found another way round it: today
-  "far from", "by a factor of ten", "much" and "in every run" pass, and so do a thing after "before" or
-  "next to", and one inside a list or at its end, "Without a cache, cargo, or a network" and "Without a
-  network, a cache, or cargo", since the first comma closes it; `README.md` asks to read each title with
-  its numbers in front. The review of the canvases found more, and what turns them round is the name of a
-  thing and where it stands, never a word of the list. Of make, 39 s, and cargo, 25, these were printed,
-  each the contrary of the data: "Compared with cargo, the image is built faster", "Unlike cargo, the
-  image is built faster", "Before cargo, the image was built faster", "Without a network, or cargo, the
-  image is built faster"; and on a cover, from a phrase typed by hand, "36% less time with make", "36%
-  less time that make takes" and "36% less time to build without cargo"
-  (`.ai-docs/reports/reviews/2026-12-26-result-canvas.md`, findings 1 and 3, closed since, all but
-  "Before"). The other form has the thing that was measured in a field of its own, a verb of a short
-  list, and the title written by the data, so nobody can deny or multiply. It could not say 38 of the 82
-  honest titles tried, which begin with no thing, as "The battery of monados runs out [later|sooner]"; or
-  29, if a complement may stand first (`source/two_ways.txt` of the report that ADR 0152 names). After
-  1.0.0 it cannot be chosen without a major version, so the session `manager-sessioni-claude`, delegated
-  by the user, asks for the decision before it (2026-12-26). To start it: `/progetta the title of a
-  result put together by the data: the thing in a field of its own, a verb from a short list, the two
-  words and a complement, against the closed list of ADR 0152; say what becomes of the 38 honest titles
-  that begin with no thing, of trends, and of "Without AES in the processor"`.
+- **A title typed by hand can still be printed false until ADR 0156 is built.** The list of words that
+  deny or multiply is English and closed (ADR 0152), and each reading of it found another way round it:
+  "far from", "by a factor of ten", "much", "in every run", a thing after "before" or "next to", or
+  inside a list, as in "Without a cache, cargo, or a network". And `unclear` is not read at all: of runs
+  that mix, "cargo is faster than make" is printed. `README.md` asks to read each title with its numbers
+  in front.
 - **A time per time counts as a rate,** as `min per month` of silence, where a higher value is not
   faster. No published result has one, and `README.md` sends it to a share, in %.
 - **The noun of a run is read after "a",** "Each line is a run", "no run of one reaches a run of the
