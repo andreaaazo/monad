@@ -101,7 +101,10 @@ KEY = (
 )
 
 CHECKS = {
-    "state": "systemctl is-system-running --wait",
+    "state": "systemctl is-system-running --wait"
+    " || systemctl status --lines=30 --no-pager"
+    " $(systemctl --failed --no-legend --plain"
+    " | cut --delimiter=' ' --fields=1) || true",
     "failed": "systemctl --failed --quiet --plain | wc -l",
     "host": "hostname",
     "repository": "stat --format '%U %a' /persist/monad",
@@ -116,13 +119,14 @@ CHECKS = {
 }
 
 SERVED = {
+    f"timeout {COPIED} sh -c 'until [ $(grep --count UU /proc/mdstat) = 2 ]"
+    " && findmnt /persist/fast; do sleep 1; done' >/dev/null && echo whole"
+    " || monad-disks status || true": "whole",
     CHECKS["state"]: "running",
     CHECKS["failed"]: "0",
     CHECKS["host"]: "pair",
     CHECKS["log"]: "root 600",
     CHECKS["repository"]: "alice 700",
-    f"timeout {COPIED} sh -c 'until [ $(grep --count UU /proc/mdstat) = 2 ];"
-    " do sleep 1; done' && echo whole": "whole",
 }
 
 STARTED = {

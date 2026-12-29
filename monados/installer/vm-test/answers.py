@@ -53,6 +53,15 @@ WRITTEN = {
     "timeZone": "Europe/Zurich",
 }
 
+SYSTEMCTL = """systemctl() {
+  case $* in
+    "is-system-running --wait") echo "$STATE"; [ "$STATE" = running ] ;;
+    "--failed --no-legend --plain")
+      printf '%s loaded failed failed\n' fast.service b.mount ;;
+    "status --lines=30 --no-pager "*) shift 3; echo "why $* failed"; return 3 ;;
+  esac
+}"""
+
 FAST, NEAR, WIDE = ("QEMU NVMe Ctrl", "QEMU USB", "QEMU HARDDISK")
 
 SERVED = {
@@ -264,6 +273,21 @@ def greet() -> None:
         expect(steps.greeted(said), wanted)
 
 
+def fail(shell: str) -> None:
+    for state, told in {
+        "running": "running\n",
+        "degraded": "degraded\nwhy fast.service b.mount failed\n",
+    }.items():
+        asked = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
+            [shell, "-c", f"{SYSTEMCTL}\n{steps.CHECKS['state']}"],
+            check=True,
+            env=os.environ | {"STATE": state},
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        expect(asked.stdout, told)
+
+
 def end(shell: str) -> None:
     ended = "no Done: the installer ended, after\n"
     lines = "\n".join(str(line) for line in range(50))
@@ -302,6 +326,7 @@ if __name__ == "__main__":
         choose()
         hear()
         greet()
+        fail(shell)
         end(shell)
         with mock.patch.object(steps, "LIST", dt.timedelta()):
             refuse("low")
