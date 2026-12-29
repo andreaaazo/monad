@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `pieces.nix` | each piece of a test is in the list; its steps, each name once: `scripts/test/test_slice.py` |
 
-- A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
+- A part's tests live beside it: `tests.nix`, `*-test.nix`, `*_test.go` or
   `test_*.py`.
 
 ## The levels
@@ -36,17 +36,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
   TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, runs nix-unit
-  on pieces of `lib.tests` within a limit (ADR 0149), four parts at once (ADR 0114), Go tests
+  on pieces of `lib.tests` (ADR 0149), four parts at once (ADR 0114), Go tests
   shuffled.
 - A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
-  `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).
+  `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore`.
 - `scripts/secrets/`'s types into its own terminal (ADR 0050).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
 - Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
-- A refusal: by message. A test covers a rule of ours, not what NixOS does, nor a setting word for word, unless an
-  owner's decision that breaks in silence (the user decided).
+- A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an
+  owner's decision breaks in silence (the user decided).
 - Rejected: `lib.runTests`, no message; a saved layout; coverage.
 - The machine comes from `tests/{host,server,cloud,person}.nix` and the test's report, not
   `hosts/` or `people/`.
@@ -65,12 +65,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   keeps the log.
 - The driver reads the console by line, so a prompt shows late: wait for the line before
   it, as `Starting password query`. The kernel cuts a sentence in two: the installer's `hear`
-  drops its lines, `asks` of `boot` reads past them; only these.
+  drops its lines, `asks` of `boot` and `disks` reads past them; only these.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
-  `! a | grep b` passes when `a` fails; `a | grep -q b` can fail on a match. A program
-  left behind prints to `>&2`, or the step hangs. systemd refuses a sixth start in 10
-  seconds.
-- A shutdown soon after a first boot loses the `machine-id`: wait for
+  `! a | grep b` passes when `a` fails; `a | grep -q b` fails while `a` writes:
+  `grep b >/dev/null` (grep 2.28). A program left behind prints to `>&2`, or the step
+  hangs. systemd refuses a sixth start in 10 seconds.
+- A shutdown soon after a first boot loses `machine-id`: wait for
   `systemd-machine-id-commit.service`. A switch soon after a person's last session
   fails: `linger`.
 - After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
@@ -81,7 +81,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
-  - after a reboot: the same, `/` and the home empty, the persistent files and
+  - after a reboot: the same, `/` and home empty, persistent files and
     `machine-id` kept.
 - The disk's passphrase in US layout: QEMU sends key positions.
 - A VM has no Wi-Fi, Bluetooth or real card.
@@ -89,4 +89,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
+- Only the disks' tests left `| grep -q`.
 - Perhaps read too early: `expect`, `answers`, `sound-server`.

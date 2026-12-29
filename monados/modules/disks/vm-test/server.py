@@ -6,7 +6,9 @@ import datetime as dt
 import re
 import shutil
 import time
+from contextlib import suppress
 from itertools import starmap
+from queue import Empty
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -50,7 +52,9 @@ ASLEEP = 70
 TIMER = dt.timedelta(seconds=45)
 WAIT = dt.timedelta(minutes=5)
 PROMPT = dt.timedelta(minutes=2)
-QUERY = "Starting password query on /dev/ttyS0"
+CUT = r"(?:\[ *\d+\.\d{6}\] .*?)?"
+QUERY = CUT.join("Starting password query on /dev/ttyS0")
+RECENT = 4000
 STATUS = "runuser --user nobody -- monad-disks status"
 ENTER = "echo exit | script --quiet --command 'login -f root' /dev/null"
 WAITING = "monad-disks: waiting up to 90 seconds for"
@@ -144,12 +148,23 @@ def opens(machine: QemuMachine, recovery: str, *devices: str) -> None:
     )
 
 
+def asks(machine: QemuMachine) -> None:
+    said, end = "", time.monotonic() + PROMPT.total_seconds()
+    with machine.nested("waiting for the server to ask for its passphrase"):
+        while not re.search(QUERY, said):
+            if time.monotonic() > end:
+                message = "the server never asked for its passphrase"
+                raise AssertionError(message)
+            with suppress(Empty):
+                said = (said + machine.last_lines.get(timeout=1))[-RECENT:]
+
+
 def boot(
     machine: QemuMachine, *, typed: str | None = None, fast: bool = True
 ) -> None:
     machine.start()
     if typed is not None:
-        machine.wait_for_console_text(QUERY, timeout=PROMPT)
+        asks(machine)
         machine.send_console(f"{typed}\n")
     machine.wait_for_unit("multi-user.target")
     if fast:
@@ -490,7 +505,7 @@ def resume(machine: QemuMachine, recovery: str) -> None:
         until(
             command,
             "btrfs replace status -1 /run/monad-disks/fast"
-            ' | grep -q "^[1-9].*% done"',
+            ' | grep "^[1-9].*% done" >/dev/null',
         ),
     )
     machine.crash()
@@ -498,7 +513,7 @@ def resume(machine: QemuMachine, recovery: str) -> None:
     for leg in ("fast-0", "fast-1", "fast-2"):
         machine.wait_until_succeeds(f"test -e /dev/mapper/{leg}", timeout=WAIT)
     machine.succeed(
-        ends_whole(command), "dmesg | grep -q 'continuing dev_replace'"
+        ends_whole(command), "dmesg | grep 'continuing dev_replace' >/dev/null"
     )
     healthy(machine)
 
@@ -733,7 +748,7 @@ def unreadable(machine: QemuMachine, disk: str, again: str) -> None:
         refused(machine, f"{again} 2>&1", "does not read", UNREAD)
     machine.fail(f"cryptsetup isLuks {disk}")
     machine.succeed(
-        f"dd if={disk} bs=16K skip=1 count=1 {QUIET} | grep -qa SKUL",
+        f"dd if={disk} bs=16K skip=1 count=1 {QUIET} | grep -a SKUL >/dev/null",
         "dmsetup message bad 0 clearbadblocks",
     )
     opens(machine, "kept", disk)
@@ -820,7 +835,8 @@ def joined(
     boot(machine, fast=False)
     machine.sleep(duration=TIMER)
     machine.succeed(
-        "grep -A1 '^md_system : active' /proc/mdstat | grep -q '\\[2/1\\]'",
+        "grep -A1 '^md_system : active' /proc/mdstat"
+        " | grep '\\[2/1\\]' >/dev/null",
         "grep -qx kept /persist/joined",
     )
     machine.fail(f"mountpoint -q {FAST}")
@@ -882,7 +898,9 @@ def grow(machine: QemuMachine, recovery: str) -> None:
     machine.succeed(
         wipe,
         "sync",
-        until(joining("c", recovery), 'dmesg | grep -q "balance: start"'),
+        until(
+            joining("c", recovery), 'dmesg | grep "balance: start" >/dev/null'
+        ),
     )
     machine.crash()
     boot(machine)
@@ -935,7 +953,8 @@ def grown(
         raise AssertionError(message)
     expect(machine, "system", dict.fromkeys(range(3), "in_sync"))
     machine.succeed(
-        f"btrfs device usage {FAST} | grep -A3 'ID: 3$' | grep -q Data,RAID1:"
+        f"btrfs device usage {FAST} | grep -A3 'ID: 3$'"
+        " | grep Data,RAID1: >/dev/null"
     )
     opens(machine, recovery, partition("c", 3))
     if header(machine, "c") != header(machine, "a"):
@@ -1081,7 +1100,7 @@ def lose_fast(machine: QemuMachine) -> None:
     machine.wait_for_unit("persist-large.mount")
     machine.wait_until_succeeds(
         "journalctl --boot --unit systemd-cryptsetup@fast"
-        " | grep -q 'md_fast holds 1 of its 2 disks'"
+        " | grep 'md_fast holds 1 of its 2 disks' >/dev/null"
     )
     machine.fail(f"mountpoint -q {FAST}")
     whole(machine, "system")
@@ -1221,7 +1240,9 @@ def cut_short(machine: QemuMachine) -> None:
         "sync",
         f"systemctl start --no-block {unit}",
     )
-    machine.wait_until_succeeds(f"btrfs scrub status {LARGE} | grep -q running")
+    machine.wait_until_succeeds(
+        f"btrfs scrub status {LARGE} | grep running >/dev/null"
+    )
     machine.succeed("systemctl stop persist-large.mount")
     unhealthy(machine, f"not mounted at {LARGE}", " was cut\n")
     machine.succeed("systemctl start persist-large.mount")
@@ -1255,7 +1276,7 @@ def miss_a_disk(machine: QemuMachine) -> None:
     )
     machine.fail(start(unit))
     machine.succeed(
-        f"systemctl show --property=ExecMainStatus {unit} | grep -q =0"
+        f"systemctl show --property=ExecMainStatus {unit} | grep =0 >/dev/null"
     )
     unhealthy(machine, " was cut\n")
 
@@ -1274,10 +1295,12 @@ def replace_during_a_scrub(machine: QemuMachine, recovery: str) -> None:
     refused(machine, command, f"run btrfs scrub cancel {LARGE},", STOPPED)
     end_scrub(machine, LARGE)
     machine.succeed(f"systemctl start --no-block {unit}")
-    machine.wait_until_succeeds(f"btrfs scrub status {LARGE} | grep -q running")
+    machine.wait_until_succeeds(
+        f"btrfs scrub status {LARGE} | grep running >/dev/null"
+    )
     machine.succeed(
         ends_whole(command),
-        f"journalctl --unit {unit} | grep -q 'the scrub was cut'",
+        f"journalctl --unit {unit} | grep 'the scrub was cut' >/dev/null",
     )
     healthy(machine)
     answers(machine, UNSCRUBBED, never(unit))
@@ -1517,14 +1540,17 @@ def reads_slowly(machine: QemuMachine) -> None:
         "systemctl daemon-reload",
         f"systemctl start --no-block {scrub}",
     )
-    machine.wait_until_succeeds("btrfs scrub status / | grep -q running")
+    machine.wait_until_succeeds(
+        "btrfs scrub status / | grep running >/dev/null"
+    )
     machine.succeed(f"systemctl restart {RETURN}")
     machine.wait_until_succeeds(
         f"journalctl --boot --unit={scrub} | grep 'the scrub was cut'"
     )
     machine.wait_until_succeeds("btrfs scrub cancel /")
     machine.wait_until_succeeds(
-        f"systemctl show --property=Result {READ} | grep -qx Result=exit-code"
+        f"systemctl show --property=Result {READ}"
+        " | grep -x Result=exit-code >/dev/null"
     )
     expect(machine, "system", {1: "in_sync"})
     machine.succeed(
@@ -1534,7 +1560,8 @@ def reads_slowly(machine: QemuMachine) -> None:
         f"systemctl list-jobs | grep '{READ} *start *running'",
         "systemctl is-active systemd-user-sessions.service",
         f"systemctl stop {READ}",
-        f"systemctl show --property=Result {READ} | grep -qx Result=success",
+        f"systemctl show --property=Result {READ}"
+        " | grep -x Result=success >/dev/null",
         f"journalctl --boot --unit={READ} | grep 'stopped before its end'",
     )
     expect(machine, "system", {1: "in_sync"})
@@ -1669,7 +1696,7 @@ def replaces_during_a_read(machine: QemuMachine, recovery: str) -> None:
         until(
             f"({command}) && touch /run/replaced",
             f"journalctl --boot --unit={READ}"
-            ' | grep -q "stopped before its end"',
+            ' | grep "stopped before its end" >/dev/null',
         )
     )
     limit(machine)
@@ -1847,7 +1874,9 @@ def waits_for_a_slow_disk(machine: QemuMachine) -> None:
     holds(machine, "system", data["system"], {**pair, **TWO, 3: SPARE})
     holds(machine, "fast", data["fast"], {**pair, 2: "spare"})
     machine.fail("dmesg | grep 'recover of RAID array'")
-    machine.succeed(f"dmesg | grep -q '{WAITING} /dev/disk/by-id/virtio-b[.]'")
+    machine.succeed(
+        f"dmesg | grep '{WAITING} /dev/disk/by-id/virtio-b[.]' >/dev/null"
+    )
     stop(machine, *CHECKS)
 
 
@@ -2195,7 +2224,9 @@ def muted(
 
     goes_mute(machine)
     left_out(machine)
-    machine.wait_until_fails("systemctl list-jobs | grep -q persist-fast.mount")
+    machine.wait_until_fails(
+        "systemctl list-jobs | grep persist-fast.mount >/dev/null"
+    )
     machine.fail(f"mountpoint -q {FAST}")
     if unwritten(machine) != legs:
         message = "a start wrote on the disk that it left out"
