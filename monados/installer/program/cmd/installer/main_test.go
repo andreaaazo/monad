@@ -8,6 +8,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"strings"
@@ -41,6 +42,7 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 		"install":           exitUsage,
 		"erase trial":       exitUsage,
 		"install trial now": exitUsage,
+		"open trial":        exitUsage,
 	} {
 		var stdout, stderr strings.Builder
 		code := run(
@@ -63,9 +65,11 @@ func TestEachActionStartsWithItsOwnStep(t *testing.T) {
 	image := &installation.Image{
 		Installed: &installation.Installed{}, Repository: repository,
 	}
+	const look = "look at the disks: "
 	for action, first := range map[string]string{
-		enrollAction:  "look at the disks: ",
+		enrollAction:  look,
 		installAction: "forget the old key of the host: ",
+		openAction:    look,
 		prepareAction: "read the machine: ",
 	} {
 		t.Run(action, func(t *testing.T) {
@@ -74,9 +78,10 @@ func TestEachActionStartsWithItsOwnStep(t *testing.T) {
 			started := installation.New(image, installation.Paths{
 				System: fstest.MapFS{}, Target: t.TempDir(), Working: t.TempDir() + "/monad",
 			}, mute{}, mute{}, slog.New(slog.DiscardHandler))
-			failure := choose(started, action)(t.Context(), host)
-			if failure == nil || !strings.HasPrefix(failure.Error(), first) {
-				t.Errorf("%s fails with %v, want %q", action, failure, first)
+			told := fmt.Sprint(choose(started, action)(t.Context(), host))
+			isOpen := strings.Contains(told, "again: installer open")
+			if !strings.HasPrefix(told, first) || isOpen != (action == openAction) {
+				t.Errorf("%s fails with %q, want %q", action, told, first)
 			}
 		})
 	}
@@ -106,5 +111,8 @@ func TestRunStopsOutsideTheISO(t *testing.T) {
 	)
 	if code != exitFailure || !strings.Contains(stderr.String(), imageFile) {
 		t.Fatalf("run() = %d, %q", code, stderr.String())
+	}
+	if run(t.Context(), []string{"open"}, nil, &stdout, &stderr) != exitFailure {
+		t.Error("run() takes no open without a host")
 	}
 }

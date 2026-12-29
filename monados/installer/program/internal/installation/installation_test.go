@@ -104,9 +104,11 @@ func (human *person) Text(
 	}
 	for {
 		word := human.types(question)
-		if check(word) == nil {
+		refusal := check(word)
+		if refusal == nil {
 			return word, nil
 		}
+		human.said = append(human.said, refusal.Error())
 		if human.stop != nil && human.stop.at != "" {
 			return "", errProgram
 		}
@@ -139,7 +141,7 @@ func (fake *programs) Read(
 		return nil, ctx.Err()
 	}
 	run := strings.Join(append([]string{name}, arguments...), " ")
-	if failure := fake.record(run); failure != nil {
+	if failure := cmp.Or(fake.record(run), unlock(run, input)); failure != nil {
 		return nil, failure
 	}
 
@@ -1287,7 +1289,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		"nix eval":      string(decided),
 		"nix path-info": `{"info": {"system": {"closureSize": 1048576}}}`,
 		"nixos-facter":  report,
-		"gpgv":          "", "nix store": "", "sysctl": "",
+		"gpgv":          "", "mount": "", "nix store": "", "sysctl": "",
 		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Fast_1" +
 			" /dev/disk/by-id/nvme-Fast_1_1\nID_SERIAL_SHORT=1\n",

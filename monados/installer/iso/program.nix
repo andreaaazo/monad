@@ -70,6 +70,7 @@ in
     To prepare its files only: installer prepare <name of the host>
     To add its keys to the firmware, once installed: installer enroll <name of the host>
     To repair a machine that does not start: less /etc/installer.md
+    To read the files of a server that does not start: installer open
 
     If an installation was cut short, as by a power cut, take this USB stick out and start the
     machine. If the new monadOS starts, it is whole. If the system from before starts, its disks

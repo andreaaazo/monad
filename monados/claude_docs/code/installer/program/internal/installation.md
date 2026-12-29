@@ -69,10 +69,10 @@ past the cache, which no Ctrl+C stops, or, with the ISO's stick out, taken as re
 | no living disk has one | not installed, begin again |
 
 - After a power cut, the ISO's first screen explains each start.
-- `installer enroll`: `installation/opened.md`.
+- `installer enroll`, `installer open`: `installation/opened.md`.
 
 ## Open points
 
 - The passphrase stays in memory until power off.
-- Ctrl+C in the wait: a unit test alone.
+- Ctrl+C in the wait: unit tests alone.
 - A set whose other disk did not read goes unseen.

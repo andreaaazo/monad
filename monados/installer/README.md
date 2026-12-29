@@ -107,6 +107,11 @@ The installer could not add them, or an update of the firmware put its own back.
 of "Install" again, start from the stick, run `installer enroll <name of the host>`, which
 asks for the passphrase of the disk, on a server the recovery one, and erases nothing, and restart.
 
+## Read the Files of a Server That Does Not Start
+
+Start its PC, or another one with its disks, from the stick, and run `installer open`: it asks for
+the recovery passphrase, writes nothing on those disks, and says how to copy files to a USB disk.
+
 ## Take the Keys of monadOS Out of the Firmware
 
 Have the BitLocker recovery key at hand. monadOS then starts with Secure Boot off only.

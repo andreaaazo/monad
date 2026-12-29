@@ -45,8 +45,10 @@ var (
 const (
 	enrollAction  = "enroll"
 	installAction = "install"
+	openAction    = "open"
 	prepareAction = "prepare"
 
+	lookStep          = "look at the disks"
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
 	enrollKeysStep    = "enroll the keys of the boot"
@@ -130,6 +132,10 @@ type job struct {
 	copies     []*held
 	filled     []string
 	starting   []int
+	locked     []*held
+	unlocked   []string
+	shown      []string
+	shut       []error
 	killed     uint64
 	isErasing  bool
 	isPartial  bool
@@ -176,7 +182,7 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 	}()
 
 	return todo.follow(ctx, []step{
-		{name: "look at the disks", run: todo.lookAtDisks},
+		{name: lookStep, run: todo.lookAtDisks},
 		{name: "find the disk", run: todo.findSystem},
 		{name: "open the disk", run: todo.openDisk},
 		{name: "check whose disk it is", run: todo.checkDisk},

@@ -100,7 +100,7 @@ whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`
 | Path | What it holds |
 | --- | --- |
 | `cmd/installer/` | the command, and the paths of the ISO |
-| `cmd/questions/` | the interview, for `answers.py`; not in the ISO |
+| `cmd/questions/` | the interview, for `answers.py`; not on the ISO |
 | `internal/command/` | how it runs and logs another program; Ctrl+C spares what nothing cancels |
 | `internal/firmware/` | the keys the firmware holds |
 | `internal/installation/` | the steps; `nix/`, its two Nix expressions |
@@ -108,13 +108,13 @@ whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`
 | `internal/layout/` | what each disk of a server holds |
 | `internal/machine/` | the disks and the parts of the machine |
 | `internal/schema/` | the questions, read from the ISO |
-| `internal/terminal/` | how it talks to the person |
+| `internal/terminal/` | how it talks to people |
 | `default.nix` | the package of one `command`, `CGO_ENABLED=0`; its build runs its tests |
 | `schema.nix` | the questions, from the types of `monad.host` and `monad.people` |
 | `tests.nix` | the unit tests of `schema.nix` and the plan |
 
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
-  files are written and checked; `enroll` adds the keys of an installed one to the firmware.
+  files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server.
   A bad name exits 64, as wrong arguments; other failures 1.
 - `notYet` of `schema.nix` lists the roles it never offers: a server waits for the owner's
   yes on a real one.

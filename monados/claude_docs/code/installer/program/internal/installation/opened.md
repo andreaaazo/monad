@@ -6,14 +6,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How the installer opens a server
 
-`opened.go` and `internal/mirror`, for `installer enroll` on a server (ADR 0157). The system of a server
-is found by the label of its partition (`System` of `internal/machine`): its host is on the disks.
+`opened.go` and `internal/mirror`, for `installer enroll` on a server (ADR 0157), and `open.go`, for
+`installer open`. The parts of a server are found by the labels of its partitions (`Parts` of
+`internal/machine`): its host is on the disks.
 
 ## The look, which writes nothing
 
-- Each system part is opened over a layer: `dmsetup` makes a snapshot of the partition whose changes go to
-  a sparse file on the ISO, in memory. What replays a journal writes there: the disk stays the same, byte
-  by byte (trial, `cmp` of whole images). 256 MiB hold the largest journal, of 64.
+- Each part, for `enroll` the system's alone, is opened over a layer: `dmsetup` makes a snapshot of the
+  partition whose changes go to a sparse file on the ISO, in memory. What replays a journal writes there:
+  the disk stays the same, byte by byte (trial, `cmp` of whole images). 256 MiB hold the largest journal,
+  of 64.
 - `integritysetup open --allow-discards`, as the server opens it. Without it each trimmed block reads as
   damaged, and `mdadm --examine` finds nothing (trial): `dm-integrity.c` gives it a tag of its own.
 - No whole copy: no active place, no state of the others, a copy cut halfway, or a disk still listed that
@@ -30,7 +32,32 @@ is found by the label of its partition (`System` of `internal/machine`): its hos
 - It stops at two copies that each worked alone, at the disks of two servers, and at a workstation's
   beside a server's: the screen lists each disk with what it knows of it.
 
-## The opening
+## `installer open`
+
+- Everything stays over the layers: md, LUKS and btrfs replay what they must in memory. The mounts are
+  `ro`, `degraded`.
+- After a power cut md brings its two copies in line at once: 40 marks of 64 MiB filled a layer in a second,
+  and md threw that copy out while the person read (trial). So the arrays start `--readonly`, are frozen
+  (`--action=frozen`), then opened to write in memory, which btrfs needs to replay its log.
+- `max_read_errors` rises too: past 20 blocks that do not read, md throws a copy out, and with it the
+  blocks that only that copy still reads (`exceed_read_errors` in `raid1-10.c`; trial).
+- Before the look, `blockdev --setro` holds each whole disk of the server: the kernel refuses to open it,
+  or a part of it, to write or to discard (`bdev_read_only` in `block/`, 6.18.68 and 7.3.9; trial). The
+  shell is root's: a wrong command changes nothing. A disk that cannot be held is not opened. `--setrw`
+  ends it, so that `enroll` can follow.
+- The fast data are picked as the system is. The large ones are a btrfs over a LUKS for each disk, and all
+  of them open, an older one too: a server keeps a checksum of each block, so btrfs reads from the other
+  what the older one holds wrong (trial).
+- A workstation's disk beside them is no fault here: a PC that works can hold the disks of a dead server.
+- It asks the passphrase once for every part, and shows it: 64 letters typed blind are typed wrong. It asks
+  again while nothing opens and a part says that it is wrong; the screen is then cleared. The passphrase
+  goes to `cryptsetup` on its input, so no log holds it.
+- What does not open is named, and the rest is shown. A disk that is away cannot be named, as the large set
+  of one is not known: the screen says that what is missing may be there.
+- `monad-disks look` shares the layers and not the code: it reads the layout of a server that runs, and
+  belongs to another program.
+
+## The opening of `enroll`
 
 - The layers are closed first, then the chosen parts are opened for real and `mdadm --assemble --run`
   starts them, one alone too: the server takes the other back at its next start (trial).

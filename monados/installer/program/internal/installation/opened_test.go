@@ -258,9 +258,11 @@ func (tried *attempt) checkUnopened(t *testing.T) {
 func (tried *attempt) checkClosed(t *testing.T) {
 	t.Helper()
 
-	opens := regexp.MustCompile(`^(losetup --find|dmsetup create|\S+ open|mdadm --assemble|mount) `)
+	opens := regexp.MustCompile(
+		`^(\S+ --setro|losetup --find|dmsetup create|\S+ open|mdadm --assemble|mount) `,
+	)
 	closes := regexp.MustCompile(
-		`^(losetup --detach|dmsetup remove|\S+ close|mdadm --stop|umount) `,
+		`^(\S+ --setrw|losetup --detach|dmsetup remove|\S+ close|mdadm --stop|umount) `,
 	)
 	left := 0
 	for _, run := range tried.fake.ran {
@@ -282,10 +284,12 @@ func hold(server *attempt) {
 		"lsblk": `{"blockdevices": [
 			{"name": "sda", "type": "disk", "size": 1000204886016, "model": "Slow", "children": [
 				{"name": "sda1", "partlabel": "esp-0", "fstype": "vfat"},
-				{"name": "sda2", "partlabel": "system-0", "fstype": "DM_integrity"}]},
+				{"name": "sda2", "partlabel": "system-0", "fstype": "DM_integrity"},
+				{"name": "sda3", "partlabel": "data-0", "fstype": "crypto_LUKS"}]},
 			{"name": "nvme0n1", "type": "disk", "tran": "nvme", "size": 1000204886016,
 				"model": "Quick", "children": [
 				{"name": "nvme0n1p2", "partlabel": "system-1", "fstype": "DM_integrity"},
+				{"name": "nvme0n1p3", "partlabel": "data-1", "fstype": "DM_integrity"},
 				{"name": "nvme0n1p1", "partlabel": "esp-1", "fstype": "vfat"}]}]}`,
 		udevadm + "/dev/sda":     "DEVLINKS=/dev/disk/by-id/ata-Slow_1\nID_SERIAL_SHORT=1\n",
 		udevadm + "/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Quick_2\nID_SERIAL_SHORT=2\n",

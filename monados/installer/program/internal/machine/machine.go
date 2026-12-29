@@ -58,12 +58,11 @@ type Disk struct {
 	USB     bool
 }
 
-// Details says what the owner checks before a disk is erased, and which part of it holds the
-// system of a server.
+// Details says what the owner checks before a disk is erased, and the parts of a server on it.
 type Details struct {
 	Number string
-	System string
 	Holds  []string
+	Parts  []Part
 	Sets   []string
 }
 
@@ -72,6 +71,13 @@ type Partition struct {
 	Label string
 	Path  string
 	Disk  Disk
+}
+
+// Part is a part of the disk of a server: its device, its format and its role in the server.
+type Part struct {
+	Device string
+	Format string
+	Role   string
 }
 
 // Facts is what the installer knows of the machine: the disks it can install on, those it
@@ -217,7 +223,7 @@ func (facts *Facts) add(
 			Number: identities[candidate.Name].number,
 			Holds:  slices.Compact(heldBy(candidate)),
 			Sets:   sets,
-			System: systemOf(candidate),
+			Parts:  serverParts(candidate),
 		},
 		Claim:  claim,
 		Links:  links,
@@ -443,14 +449,19 @@ func readDisks(
 	return nil
 }
 
-func systemOf(candidate *device) string {
+func serverParts(candidate *device) []Part {
+	var parts []Part
 	for _, child := range candidate.Children {
-		if regexp.MustCompile(`^system-\d+$`).MatchString(textOf(child.Label)) {
-			return devices + child.Name
+		role := regexp.MustCompile(`^(system|data|partner)-\d+$`).
+			FindStringSubmatch(textOf(child.Label))
+		if role != nil {
+			parts = append(parts, Part{
+				Device: devices + child.Name, Format: textOf(child.Format), Role: role[1],
+			})
 		}
 	}
 
-	return ""
+	return parts
 }
 
 func serialPrefixes() []string { return []string{ataPrefix, "nvme-"} }

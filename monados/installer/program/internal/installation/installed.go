@@ -94,16 +94,24 @@ func (todo *job) openDisk(ctx context.Context) error {
 
 	for _, mount := range disk.Mounts {
 		target := filepath.Join(todo.paths.Target, mount.Path)
-		mountErr := todo.programs.Run(
-			ctx, "mount", "--mkdir", "--options", mount.Options+discards, mount.Device, target,
-		)
+		mountErr := todo.mount(ctx, mount.Options+discards, mount.Device, target)
 		if mountErr != nil {
 			return mountErr
 		}
-		todo.opened = append(todo.opened, []string{"umount", target})
 	}
 
 	return nil
+}
+
+func (todo *job) mount(ctx context.Context, options, device, target string) error {
+	_, mountErr := todo.programs.Read(
+		ctx, "", "mount", "--mkdir", "--options", options, device, target,
+	)
+	if mountErr == nil {
+		todo.opened = append(todo.opened, []string{"umount", target})
+	}
+
+	return mountErr
 }
 
 func (todo *job) closeDisk(ctx context.Context) error {

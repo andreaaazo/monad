@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/signal"
 	"slices"
+	"strings"
 	"syscall"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/command"
@@ -30,6 +31,7 @@ const (
 
 	enrollAction  = "enroll"
 	installAction = "install"
+	openAction    = "open"
 	prepareAction = "prepare"
 
 	imageFile = "/etc/installer.json"
@@ -44,6 +46,7 @@ const (
 	usage = `Usage: installer prepare HOST
        installer install HOST
        installer enroll HOST
+       installer open
 
 Installs a machine from this ISO, without a network.
 
@@ -51,6 +54,8 @@ Installs a machine from this ISO, without a network.
   install  do the same, then erase the disks of HOST and install it
   enroll   open the disk of HOST, installed already, and add the keys of its boot to the
            firmware, for Secure Boot; no disk is erased
+  open     read the files of a server with its recovery passphrase, to copy them out;
+           nothing is written on its disks
 
 HOST is the name of the machine. When it is new, the installer asks what it needs.
 When it exists already, the installer asks only what is missing or does not match.
@@ -68,7 +73,9 @@ type stoppedError struct {
 }
 
 func (stopped *stoppedError) Error() string {
-	told := fmt.Sprintf("%s %s: %v", stopped.action, stopped.host, stopped.cause)
+	told := fmt.Sprintf(
+		"%s: %v", strings.TrimSpace(stopped.action+" "+stopped.host), stopped.cause,
+	)
 	if errors.Is(stopped.cause, installation.ErrLogKept) {
 		return told
 	}
@@ -94,8 +101,8 @@ func run(
 	if slices.Equal(arguments, []string{"--help"}) {
 		return report(stdout, usage, exitSuccess)
 	}
-	if len(arguments) != 2 ||
-		!slices.Contains([]string{enrollAction, installAction, prepareAction}, arguments[0]) {
+	if !slices.Equal(arguments, []string{openAction}) && (len(arguments) != 2 ||
+		!slices.Contains([]string{enrollAction, installAction, prepareAction}, arguments[0])) {
 		return report(stderr, usage, exitUsage)
 	}
 
@@ -149,7 +156,7 @@ func execute(
 		Working: "/root/monad",
 	}, person, programs, log)
 
-	action, host := choose(installer, arguments[0]), arguments[1]
+	action, host := choose(installer, arguments[0]), strings.Join(arguments[1:], "")
 
 	log.InfoContext(
 		ctx,
@@ -173,6 +180,8 @@ func choose(
 	switch action {
 	case enrollAction:
 		return installer.Enroll
+	case openAction:
+		return func(ctx context.Context, _ string) error { return installer.Open(ctx) }
 	case prepareAction:
 		return installer.Prepare
 	default:

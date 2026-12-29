@@ -1040,6 +1040,7 @@ def cut_starts(
         installed.crash()
     enter_server(machine, installed, paths, SERVED)
 
+    open_pair(machine, passphrase)
     enroll_pair(machine, passphrase)
     enter_server(machine, installed, paths, SERVED)
 
@@ -1075,6 +1076,61 @@ def enroll_pair(machine: QemuMachine, passphrase: str) -> None:
         if lost:
             machine.succeed(ALONE)
         machine.shutdown()
+
+
+def digest(machine: QemuMachine) -> str:
+    pack = "tar --create --sparse --file=- quick slow | sha256sum"
+    run = ("bash", "-o", "pipefail", "-c", pack)
+    return subprocess.check_output(  # ruff: ignore[S603]  # The test writes it.
+        run, cwd=machine.state_dir, text=True
+    )
+
+
+def copy_files(machine: QemuMachine) -> None:
+    make_disks(machine, {"copy": 64})
+    plug(machine, "copy", "copy")
+    stick = f"{DISKS}/usb-{USB}_copy-0:0"
+    name = machine.succeed(
+        f"mkfs.vfat -I {stick} >&2; basename $(realpath {stick})"
+    )
+    said = machine.get_console_log().rpartition("one command at a time")[2]
+    for line in re.findall(r"\n  (\w[^\r\n]*)", said):
+        typed = line.replace("NAME", name.strip()).replace(
+            "FOLDER", "@persist/keys"
+        )
+        machine.send_console(f"{typed}\n")
+        time.sleep(1)
+    kept = "/mnt/system/@persist/keys"
+    machine.succeed(
+        f"mount --mkdir {stick} /copied && diff -r /copied/keys {kept}"
+    )
+    machine.succeed("umount /copied")
+    unplug(machine, "copy", "copy")
+
+
+def open_pair(machine: QemuMachine, passphrase: str) -> None:
+    before = digest(machine)
+    machine.start()
+    follow(machine, "Welcome to NixOS", BOOT)
+    count = "awk '{ print $5, $12 }' /sys/block/{sd,nvme}*/stat"
+    writes = machine.succeed(count)
+    time.sleep(1)
+    machine.send_console(f"installer open; {ECHO}\n")
+    answer(machine, "until it is right", passphrase[::-1])
+    answer(machine, "opens nothing here", passphrase.upper())
+    follow(machine, "When you have all you need", QUESTION)
+    held = "cat /sys/block/md*/md/{sync_action,max_read_errors}"
+    differ(machine.succeed(held).split(), ["frozen"] * 2 + ["1000000000"] * 2)
+    for disk in ("nvme-QEMU_NVMe_Ctrl_quick_1", "ata-QEMU_HARDDISK_slow"):
+        machine.succeed(f"test -b {DISKS}/{disk}")
+        machine.fail(f"dd if=/dev/zero of={DISKS}/{disk} count=1 conv=nocreat")
+    copy_files(machine)
+    machine.send_console("exit\n")
+    follow(machine, "installer ended: 0", QUESTION)
+    machine.fail("dmsetup ls | grep 'look-\\|part-'")
+    differ(machine.succeed(count), writes)
+    machine.shutdown()
+    differ(digest(machine), before)
 
 
 def main(

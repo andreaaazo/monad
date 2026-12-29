@@ -99,7 +99,7 @@ func nameOf(item map[string]any) string {
 	}
 
 	ids := make([]string, 0, len(item))
-	for _, field := range []string{"vendor", "device"} {
+	for _, field := range []string{"vendor", deviceWord} {
 		if id, isID := item[field].(map[string]any); isID && id["hex"] != nil {
 			ids = append(ids, fmt.Sprint(id["hex"]))
 		}

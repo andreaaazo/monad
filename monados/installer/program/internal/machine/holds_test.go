@@ -29,17 +29,18 @@ func TestReadTellsWhatADiskHolds(t *testing.T) {
 	}
 }
 
-func TestReadFindsTheSystemOfAServer(t *testing.T) {
+func TestReadFindsThePartsOfAServer(t *testing.T) {
 	t.Parallel()
 
 	for label, want := range map[string]string{
-		"system-1": "/dev/sda2", "system-12": "/dev/sda2", "my-system-1": "", "system-old": "",
-		"disk-main-system": "",
+		"system-1": "system", "system-12": "system", "data-0": "data",
+		"partner-2": "partner", "my-system-1": "", "system-old": "", "disk-main-system": "",
 	} {
-		found := holding(t, "", `"children": [{"name": "sda1", "partlabel": "esp-1"},
-			{"name": "sda2", "partlabel": "`+label+`"}]`)[0].System
-		if found != want {
-			t.Errorf("with %q, Read() found %q, want %q", label, found, want)
+		found := holding(t, "", `"children": [{"name": "sda1", "partlabel": "other"},
+			{"name": "sda2", "fstype": "vfat", "partlabel": "`+label+`"}]`)[0].Parts
+		parts := []Part{{Device: "/dev/sda2", Format: "vfat", Role: want}}
+		if want != "" && !slices.Equal(found, parts) || want == "" && len(found) > 0 {
+			t.Errorf("with %q, Read() found %+v, want %+v", label, found, parts)
 		}
 	}
 }
