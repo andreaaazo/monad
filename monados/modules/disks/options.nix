@@ -266,12 +266,12 @@ in
       type = types.path;
       readOnly = true;
       default = "/run/monad-disks-start";
-      description = "File where the start of a server says why it runs from these disks and not from the others: `menu`, a person chose them; `version`, they hold the version that started; `latest`, they wrote last; `mdadm`, mdadm chose.";
+      description = "File where the start of a server says why it runs from these disks and not from the others: `menu`, a person chose them; `version`, they hold the version that started; `latest`, they wrote last; `mdadm`, mdadm chose; `kept`, `sudo monad-disks keep` erased the others since.";
     };
     startNotes = lib.mkOption {
       type = types.nullOr types.path;
       default = null;
-      description = "File where what starts the machine says, a line each, what `monad-disks status` cannot see of a start, as `monad.boot.startNotes` does. Once it is there, that start is judged. `noted`: the choice made in the menu is for this start alone. `clock <seconds>`: this start had lost the time, for a disk or a version of that time, in seconds since 1970, was there before. `undated <mount point>`: the last start from the disk of that start partition had lost it too. Null, the status says nothing of the clock.";
+      description = "File where what starts the machine says, a line each, what `monad-disks status` cannot see of a start, as `monad.boot.startNotes` does. Once it is there, that start is judged. `noted`: the choice made in the menu is for this start alone. `kept`: the disks kept by `sudo monad-disks keep` take the next starts too. `clock <seconds>`: this start had lost the time, for a disk or a version of that time, in seconds since 1970, was there before. `undated <mount point>`: the last start from the disk of that start partition had lost it too. Null, the status says nothing of the clock.";
       example = "/run/monad-boot-start/notes";
     };
     hibernation = lib.mkOption {

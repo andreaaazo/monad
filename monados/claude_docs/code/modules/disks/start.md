@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Facts are written where they are known, sentences only here: nothing else tells the owner.
   - `/run/monad-disks-start`: why. `/run/monad-disks-ran`: when, and how many times, each leg had been
-    written, before this start wrote.
+    written, the fast data too, before this start wrote.
   - `monad.disks.startNotes`, by the start partitions (`../boot/turn.md`): `noted`, `clock <seconds>`, `undated <esp>`.
     A server without it says nothing of the clock.
 - The warnings, first: a disk chosen by hand, for this time alone, and what to copy out; else the clock that had lost

@@ -55,9 +55,10 @@ Options:
                      versions. monados/turn on it, a number, says whose turn a start is:
                      GRUB starts the highest. Disks chosen by hand in its menu get one
                      below zero, those that start with another one away the time, and
-                     never less than before; clock=lost beside it says that this time
-                     could not be right. ${MONAD_NOTES} says what the status of
-                     the disks tells of this start.
+                     never less than before, as do the disks that monad-disks keep
+                     kept; clock=lost beside it says that this time could not be
+                     right. ${MONAD_NOTES} says what the status of the disks tells of
+                     this start.
 
 Exit status: 0 when at least one partition holds VERSION, and TRIED, or PARTITION is in line,
 64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
@@ -283,15 +284,20 @@ clock_of() {
 }
 
 note_choice() {
-  local n state turn
+  local n state turn word
+  case ${choice} in
+    menu) word=noted ;;
+    kept) word=kept ;;
+    *) return 0 ;;
+  esac
   for n in "${!MONAD_ESPS[@]}"; do
     [[ -e ${MONAD_DEVICES[n]} ]] || continue
     mounted "${n}" || return 0
     state=$(holds_store "${n}")
     turn=$(turn_of "${n}")
-    [[ ${state} != whole || ${turn} == -* ]] || return 0
+    [[ ${state} != whole || ${turn} == "${1}" ]] || return 0
   done
-  printf 'noted\n' >>"${MONAD_NOTES}"
+  printf '%s\n' "${word}" >>"${MONAD_NOTES}"
 }
 
 note_undated() {
@@ -350,14 +356,17 @@ number_start() {
     if ((turn < started)); then turn=${started}; fi
   fi
   if [[ ${choice} == menu ]]; then turn=-$((${others#-} + 1)); fi
-  printf '%d %s\n' "${turn}" "${clock}" >"${MONAD_TURN}"
+  printf '%d %s %s\n' "${turn}" "${choice:-none}" "${clock}" >"${MONAD_TURN}"
 }
 
 take_turn() {
   local -r file=${MONAD_ESPS[${1}]}/monados/turn
-  local clock held lost turn
-  [[ -s ${MONAD_TURN} ]] || number_start "${2}"
-  read -r turn clock <"${MONAD_TURN}"
+  local clock held lost taken='' turn
+  [[ ! -s ${MONAD_TURN} ]] || read -r turn taken clock <"${MONAD_TURN}"
+  if [[ ${taken} != "${choice:-none}" ]]; then
+    number_start "${2}"
+    read -r turn taken clock <"${MONAD_TURN}"
+  fi
   held=$(turn_of "${1}")
   lost=$(clock_of "${1}")
   if [[ "${held} ${lost}" != "${turn} ${clock}" ]]; then
@@ -369,7 +378,7 @@ take_turn() {
     mv --force -- "${file}.new" "${file}"
     sync --file-system -- "${MONAD_ESPS[${1}]}"
   fi
-  note_choice
+  note_choice "${turn}"
 }
 
 refuse_foreign() {

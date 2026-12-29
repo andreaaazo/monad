@@ -50,7 +50,7 @@ const (
 	forNow   = "  it is for this time alone: the next start goes back to the other disks, and " +
 		"may call this one newer\n"
 	neither   = "  whether the clock was right at this start is not known: " + unitSays
-	unitSays  = "systemctl status 'monad-boot-align-*' says why\n"
+	unitSays  = "sudo journalctl --boot --unit='monad-boot-align-*' says why\n"
 	leaveB    = "  leave /disk/b in: it holds files of fast and large too\n"
 	missingB  = "  /disk/b: the disk is missing\n"
 	goneB     = missesOne + missingB
@@ -287,6 +287,10 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 		"a disk chosen in the menu, with a clock that was lost": {
 			files: map[string]string{whyFile: "menu", notesFile: "clock 1\nnoted\n"},
 			want:  byMenu + forNow + copyIt + lost + explained + goBack + usedA + picked + leftB,
+		},
+		"a disk of the menu, once it is kept": {
+			files: map[string]string{whyFile: "kept", notesFile: "kept"},
+			want:  explained + look + usedA + "kept by monad-disks keep\n" + leftB,
 		},
 		"a disk chosen in the menu, which the next start may keep": {
 			files: map[string]string{

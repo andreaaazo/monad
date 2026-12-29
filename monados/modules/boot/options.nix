@@ -44,7 +44,7 @@ in
           choice = lib.mkOption {
             type = types.nullOr types.path;
             default = null;
-            description = "File that holds `menu` when a person chose in the menu the disks this start runs from, as `monad.disks.startChoice` does: then the next start goes back to the others. Null, no start is taken as chosen.";
+            description = "File that holds `menu` when a person chose in the menu the disks this start runs from, as `monad.disks.startChoice` does: then the next start goes back to the others. With `kept`, those disks take the next starts too. Null, no start is taken as chosen.";
           };
           menu = lib.mkOption {
             type = types.ints.unsigned;

@@ -171,7 +171,9 @@ in
     say "no disk that answers holds the system: the server does not start, and tries again by itself"
     exit 1
   fi
-  for leg in "''${system[@]}"; do
+  for leg in "''${system[@]}"${
+    lib.optionalString (fast != [ ]) " \"\${fast[@]}\""
+  }; do
     [[ ''${said[$leg]} =~ Events\ :\ ([0-9]+) ]] || continue
     writes=''${BASH_REMATCH[1]}
     [[ ''${said[$leg]} =~ Update\ Time\ :\ ([^$'\n']+) ]] || continue

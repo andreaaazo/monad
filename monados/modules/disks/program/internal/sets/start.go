@@ -21,9 +21,10 @@ const (
 	anew  = "sudo systemctl restart monad-disks-return.service"
 	alone = "it is for this time alone: the next start goes back to the other disks, and may " +
 		"call this one newer"
-	byHand  = "menu"
-	chosen  = "this start runs from the disk chosen in the menu: its files may not be the newest"
-	copyOut = "what is written now stays on this disk: copy what you need to another machine " +
+	byHand   = "menu"
+	keptWord = "kept"
+	chosen   = "this start runs from the disk chosen in the menu: its files may not be the newest"
+	copyOut  = "what is written now stays on this disk: copy what you need to another machine " +
 		"before you restart"
 	newer      = ": its files may be newer"
 	plug       = "connect each disk that is missing, then "
@@ -44,7 +45,7 @@ const (
 		"--unit=monad-disks-return.service says why"
 	unnoted = "it is not noted on each of its start partitions, so the next start may run from " +
 		"it again: " + whyNot
-	whyNot = "systemctl status 'monad-boot-align-*' says why"
+	whyNot = "sudo journalctl --boot --unit='monad-boot-align-*' says why"
 )
 
 type beginning struct {
@@ -187,6 +188,7 @@ func (machine *server) reason(set *declared, now time.Time) string {
 	const says = "sudo journalctl --boot --unit=monad-arrays.service says why"
 	why, known := map[string]string{
 		byHand:    "taken by hand, in the menu",
+		keptWord:  "kept by monad-disks keep",
 		"latest":  "taken as the one written most",
 		"mdadm":   "taken by mdadm, for the start could not judge the disks: " + says,
 		"version": "taken for the version that the menu started",

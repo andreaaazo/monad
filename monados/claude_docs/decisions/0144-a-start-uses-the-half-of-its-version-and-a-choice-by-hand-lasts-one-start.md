@@ -39,7 +39,7 @@ the menu would not last: false, a reduced array adds one to its counter at each 
 - GRUB names the disks that hold its version and the one a person chose. The program chooses among those, then
   among all; when it fails, mdadm does.
 - The system that started writes `monados/turn` on its own start partitions: its time, when a disk is away; below
-  zero, when a person chose it. GRUB takes the highest.
+  zero, when a person chose it, until `keep`. GRUB takes the highest.
 - Details: `claude_docs/code/modules/disks/choice.md`, `claude_docs/code/modules/boot/turn.md`.
 
 ## Rejected
@@ -70,8 +70,8 @@ the menu would not last: false, a reduced array adds one to its counter at each 
 
 ## Consequences
 
-- No server goes into use before the status names the half that runs, and why.
+- No server in use before the status names the half that runs.
 
 ## Revisit when
 
-- A command keeps the half chosen.
+- GRUB can read which half ran last.

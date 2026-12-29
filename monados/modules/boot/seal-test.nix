@@ -1501,9 +1501,9 @@ pkgs.runCommand "test-seal"
     number 0 4001
     grub-editenv server/1/monados/turn set turn=4001 clock=lost
     touch server/1.unmounted
-    runs version in_sync faulty 4000
+    runs "" in_sync faulty 4000
     align 0
-    equal "a clock that went back" "$(turns)$(<notes)" "turn=4002 clock=lost turn=4001 clock=lost clock 4001"
+    equal "a clock that went back, on a start that says no reason" "$(turns)$(<notes)" "turn=4002 clock=lost turn=4001 clock=lost clock 4001"
     number 0 0
     runs version in_sync faulty 499
     align 0
@@ -1536,6 +1536,44 @@ pkgs.runCommand "test-seal"
     align 0
     align 1
     equal "a clock at zero, with each disk in" "$(turns)$(<notes)" "none none "
+
+    says() {
+      echo "$1" >choice
+      touch --date=@1000 choice
+      align "''${@:2}"
+    }
+    disks
+    number 0 5
+    runs menu faulty in_sync
+    align 1
+    equal "a disk of the menu, before it is kept" "$(turns)$(<notes)" "turn=5 turn=-6 noted"
+    says kept 1
+    equal "a disk of the menu, once it is kept" "$(turns)$(<notes)" "turn=5 turn=1000 kept"
+    says menu 1
+    equal "a disk of the menu, whose keep was undone" "$(turns)$(<notes)" "turn=5 turn=-6 noted"
+    says kept 1
+    echo in_sync >blocks/md_system/md/dev-dm-0/state
+    align 0
+    equal "the disk that was erased, once it is a copy" "$(turns)" "turn=1000 turn=1000 "
+    number 0 2
+    number 1 3
+    runs kept in_sync in_sync
+    align 1
+    equal "two disks kept, one with no turn yet" "$(turns)$(<notes)" "turn=2 turn=3 "
+    align 0
+    equal "two disks kept" "$(turns)$(<notes)" "turn=3 turn=3 kept"
+
+    disks split
+    runs version in_sync faulty 900
+    align 0
+    says kept 0
+    says kept 1 70
+    echo in_sync >blocks/md_system/md/dev-dm-1/state
+    says kept 1 70
+    equal "the disk that was erased, with a version that is gone" "$(turns)$(foreign)" "turn=1000 none disk 1 is left alone: server/1 holds v4"
+    mirror 1
+    align 1
+    equal "the disk that was erased, after a switch" "$(starts 0) $(starts 1) $(turns)" "4:1 4:1 turn=1000 turn=1000 "
 
     disks split
     runs menu faulty in_sync

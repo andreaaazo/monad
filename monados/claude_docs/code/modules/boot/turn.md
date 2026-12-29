@@ -30,19 +30,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   starts. Who can write the partition can also delete its files: no signature needed.
 - `monad-boot-align-<n>` writes it, once md holds the store on its disk, so never on the half left out, and before
   the versions, so it makes `monados/` on a blank disk. One
-  number a start, in `/run/monad-boot-start/turn`:
+  number per word of `/run/monad-disks-start`:
   - chosen by hand: below zero, one past the highest of the others;
-  - not chosen, with a disk away: the time of this start, that of `/run/monad-disks-start`, or one past the
-    highest in sight when the clock is behind. So the half that started last goes on, whichever disk dies and
-    comes back;
+  - kept: as if not chosen. With unknown versions, none;
+  - not chosen, with a disk away: the time of that file, or one past the highest in sight when the clock is
+    behind. So the half that started last goes on, whichever disk dies;
   - not chosen, with each disk in: the highest of them, so a disk back in the mirror takes the number of the others.
 
 ## What the status reads
 
 - `monad.boot.startNotes`, `/run/monad-boot-start/notes`: facts, put into words by `monad-disks status`
   (`../disks/start.md`):
-  - `noted`: chosen by hand, and each partition of the half that is not missing holds its number: the next start goes
-    back;
+  - `noted`, by hand, or `kept`: each partition not missing of that half holds its number;
   - `clock <seconds>`: a disk is away and the clock was behind this time, the higher of a number in sight and the last
     version written (`newest-<serial>`);
   - `undated <esp>`: a disk left out whose last start had such a clock. Its mark, `clock=lost` beside its

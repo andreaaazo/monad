@@ -307,8 +307,13 @@ pkgs.runCommand "test-disks-arrays" { } ''
   for n in 1 2 3 4; do echo "         Events : $((n + 7))" >>"$TMPDIR/system-$n"; done
   for n in 0 3 4; do echo "    Update Time : Sat Dec 19 09:3$n:00 2026" >>"$TMPDIR/system-$n"; done
   echo "    Update Time : no time" >>"$TMPDIR/system-1"
-  ${start 5 [ ]} 2>"$TMPDIR/said"
-  expect wrote "the start says when a disk was written that did not say it, or not of the one that did" <<<"system-3 1797672780 10"
+  says fast-2 "Active device 0"
+  printf '    Update Time : Sat Dec 19 09:32:00 2026\n         Events : 7\n' >>"$TMPDIR/fast-2"
+  ${five} 2>"$TMPDIR/said"
+  expect wrote "the start says when a disk was written that did not say it, or not of the one that did" <<END
+  system-3 1797672780 10
+  fast-2 1797672720 7
+  END
 
   begin
   while read -r n state events; do

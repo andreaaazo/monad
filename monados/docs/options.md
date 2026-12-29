@@ -200,7 +200,7 @@ submodule
 
 
 
-File that holds ` menu ` when a person chose in the menu the disks this start runs from, as ` monad.disks.startChoice ` does: then the next start goes back to the others\. Null, no start is taken as chosen\.
+File that holds ` menu ` when a person chose in the menu the disks this start runs from, as ` monad.disks.startChoice ` does: then the next start goes back to the others\. With ` kept `, those disks take the next starts too\. Null, no start is taken as chosen\.
 
 
 
@@ -885,7 +885,7 @@ positive integer, meaning >0
 
 
 
-File where the start of a server says why it runs from these disks and not from the others: ` menu `, a person chose them; ` version `, they hold the version that started; ` latest `, they wrote last; ` mdadm `, mdadm chose\.
+File where the start of a server says why it runs from these disks and not from the others: ` menu `, a person chose them; ` version `, they hold the version that started; ` latest `, they wrote last; ` mdadm `, mdadm chose; ` kept `, ` sudo monad-disks keep ` erased the others since\.
 
 
 
@@ -909,7 +909,7 @@ absolute path *(read only)*
 
 
 
-File where what starts the machine says, a line each, what ` monad-disks status ` cannot see of a start, as ` monad.boot.startNotes ` does\. Once it is there, that start is judged\. ` noted `: the choice made in the menu is for this start alone\. ` clock <seconds> `: this start had lost the time, for a disk or a version of that time, in seconds since 1970, was there before\. ` undated <mount point> `: the last start from the disk of that start partition had lost it too\. Null, the status says nothing of the clock\.
+File where what starts the machine says, a line each, what ` monad-disks status ` cannot see of a start, as ` monad.boot.startNotes ` does\. Once it is there, that start is judged\. ` noted `: the choice made in the menu is for this start alone\. ` kept `: the disks kept by ` sudo monad-disks keep ` take the next starts too\. ` clock <seconds> `: this start had lost the time, for a disk or a version of that time, in seconds since 1970, was there before\. ` undated <mount point> `: the last start from the disk of that start partition had lost it too\. Null, the status says nothing of the clock\.
 
 
 
