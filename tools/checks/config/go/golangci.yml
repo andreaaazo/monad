@@ -143,6 +143,11 @@ linters:
     - zerologlint
   exclusions:
     generated: strict
+    rules:
+      - linters:
+          - goconst
+        path: _test\.go$
+        text: such constant .* already exists
     warn-unused: true
   settings:
     bodyclose:

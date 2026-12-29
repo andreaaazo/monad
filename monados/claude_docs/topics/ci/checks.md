@@ -23,8 +23,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   `mise.toml`.
 - A script runs the tool that `mise -C <module> which` names, never one found on the
   machine (principle 6).
-- `../tools/checks/` has one script for each language in `scripts/<language>/` and its
-  configuration in `config/<language>/`; Bash is ShellCheck and shfmt.
+- `../tools/checks/` has `scripts/<language>/` and `config/<language>/`; Bash is ShellCheck
+  and shfmt.
 - Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
   golangci-lint and `go mod tidy -diff`.
 
@@ -37,15 +37,17 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - `scripts/go/lint` gives each a wrong value, and fails on one that gets in. Others
   check `GOTOOLCHAIN` alone.
 - nolintlint, with `allow-unused: false`, fails a `//nolint` that the pinned linter does
-  not need: a directive for a newer linter goes in the change of its update, and a fix
-  that passes both versions can go first.
+  not need: one for a newer linter goes in the change of its update, and a fix for
+  both versions can go first.
+- `goconst` lets a test write the value of a constant of its program: one that shares the
+  constant moves with a wrong value, and passes (trial).
 
 ## Nix
 
 - deadnix with `--fail --warn-used-underscore`, statix with every rule, nixfmt, and
   `nix-instantiate --parse` of the Nix that `../tools/checks/flake.lock` pins. Rejected:
   `nil diagnostics`, built from source, with an output that changes.
-- The parser reads only `config/nix/nix.conf`, never the one of the machine: no
+- The parser reads only `config/nix/nix.conf`, never the machine's: no
   experimental feature, so no `|>`, and the three lints of literals fatal. A warning on
   that file rejects it, since Nix only warns about an unknown setting.
 - The parser catches syntax errors, undefined variables and duplicate attributes (trial).
@@ -61,7 +63,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - It holds the test suite and the official schemas of the design tokens too, under the license
   and the holder of their authors: their files may not change by a byte.
 - `task annotate` touches only the files REUSE finds without a license. It asks first and
-  knows a script by its first line, since REUSE knows a file by its name.
+  knows a script by its first line: REUSE goes by the name.
 - Its `main` ends with `exit 0`: it may write the header into itself, and Bash would go on
   reading the old file.
 - `../LICENSE` is a copy of `../LICENSES/AGPL-3.0-or-later.txt`: REUSE wants the second,
@@ -72,9 +74,9 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - Ruff formats and lints the whole repo (`config/python/ruff.toml`); `fmt` sorts the
   imports, then formats.
 - Every rule is on, in preview too, but five: the formatter, REUSE or the opposite rule
-  does the work of four, and `RUF106` asks for the names of the rules.
-- The rules are written by code: Ruff only warns about a name it does not know, and
-  renames rules in a patch release.
+  does the work of four, and `RUF106` asks for their names.
+- The rules are written by code: Ruff only warns about an unknown name, and renames
+  rules in a patch release.
 - The preview is off for the format: its style can change at every patch, and stop
   Renovate.
 - monados asks for no docstring (`D1`, principle 7), benchmarks and tests are no package
@@ -86,7 +88,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 ## JSON, YAML and TOML
 
 - Biome formats JSON with sorted keys, but skips every `facter.json` and `.mise/locks`:
-  it would become a second owner of a generated file, as of the tokens in
+  a second owner of a generated file, as of the tokens in
   `../armorer/tokens/generated/`. It skips every `*.sops.json` too: sorted keys would break
   the MAC of sops. And the suite and schemas of the design tokens, in each
   `testdata/dtcg-2025.10/` of `../armorer/`: a test compares their digests.
@@ -117,7 +119,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - That parse takes the lower-case word before `(`, as commitlint does on every title it
   accepts (pinned source, `conventional-changelog-conventionalcommits`).
 - The title passes through `PR_TITLE`: Task runs the templates in
-  `CLI_ARGS`, so a title after `--` would be linted with its `{{…}}` already run (trial).
+  `CLI_ARGS`, so after `--` it would be linted with its `{{…}}` already run (trial).
 
 ## The maps
 

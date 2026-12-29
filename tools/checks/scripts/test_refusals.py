@@ -45,6 +45,29 @@ FLOW = ".github/workflows/a.yml"
 GO_MISE = (YAMLFMT / "mise.toml").read_text()
 GO_LAX = GO_MISE.replace("aggressive = true", "aggressive = false")
 GO_MOD = "module trial\n\ngo 1.27\n"
+GO_PATH = """package trial
+
+// Path is where it writes.
+const Path = "/a/path"
+"""
+GO_PATH_TEST = """package trial
+
+import "testing"
+
+// TestPath checks where it writes.
+func TestPath(t *testing.T) {
+	t.Parallel()
+
+	if Path != "/a/path" {
+		t.Errorf("%s, not %s", Path, "/a/path")
+	}
+}
+"""
+GO_PATHS = """package trial
+
+// Paths gives where it writes, twice.
+func Paths() []string { return []string{"/a/path", "/a/path"} }
+"""
 SOUND = WORKFLOW.format(run="echo a")
 STEPS = ".github/actions/b/action.yml"
 ENDS = {"": 0, "GOFLAGS": 78, "activate_aggressive": 78}
@@ -142,6 +165,8 @@ ROWS = (
         "go/check",
         {
             "a.go": GO,
+            "b.go": GO_PATH,
+            "b_test.go": GO_PATH_TEST,
             "go.mod": GO_MOD,
             "mise.lock": (YAMLFMT / "mise.lock").read_text(),
             "mise.toml": GO_MISE,
@@ -150,6 +175,7 @@ ROWS = (
             "+const A = 1": {"a.go": f"{GO}\n// A is a.\nconst  A = 1\n"},
             "(unused)": {"a.go": f"{GO}\nconst a = 1\n"},
             "-require (": {"go.mod": f"{GO_MOD}\nrequire ()\n"},
+            "such constant `Path` already exists": {"c.go": GO_PATHS},
             "GOFLAGS": {"mise.toml": GO_MISE.replace("GOFLAGS", "GOOS_")},
             "activate_aggressive": {"mise.toml": GO_LAX},
         },
