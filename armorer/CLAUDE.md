@@ -81,7 +81,7 @@ several commands, in order.
 | the fast checks | `cmp AGENTS.md CLAUDE.md && git diff --check -- . && task --dir .. check` | instruction parity, whitespace on unstaged tracked changes, and the check CI runs on the whole repository: formats, lints, licences and the generated files (36.6 s on 2026-12-21) |
 | the unit tests | `task test:unit` | the Go tests of Armorer, three packages of them in a pinned browser: 13 to 36 s on a busy machine, most of it in `tokens/` and `results/` (2026-12-26) |
 | the verify | `task --dir .. verify`, then `PR_TITLE='type(scope): subject' task --dir .. lint:title` | what CI runs on a pull request: the fast checks, the commit messages, the locks and the unit tests of the whole repository, then the title |
-| the docs | `task generate` | the files of `tokens/generated/`, the neutral and chromatic tokens, the style sheet and the resolved views, after a change to a token, to a rule of `tokens/rules/` or to what writes them; the documents are written by hand |
+| the docs | `task generate` | the files of `tokens/generated/`, the neutral and chromatic tokens, the style sheet, the resolved views and the list of the roles, and `results/generated/texts.md`, the words of the results to read, after a change to a token, to a rule of `tokens/rules/`, to `results/monados.json` or to what writes them; the documents are written by hand |
 | the long tests | none | no Armorer suite yet |
 | the renders | none | no component renderer yet |
 
@@ -102,13 +102,14 @@ of what is seen made from a render (19).
 | `README.md`, `CHANGELOG.md` | scope, design characteristics and proposed first trial; every change to the tokens and to the contract of a result |
 | `tokens/` | the decisions of the system, as data, with their tests: the colour tokens, the space and the shape, the measures of a canvas and of a drawn result, the motion of a change, the styles of the text, the rules of the neutrals and of the families of colour, what is generated from them, the pairs with their contrast, the gaps between roles, and the official schemas that hold the tokens |
 | `docs/` | how to use Armorer, for who has only the package: the colour, and a program that reads no CSS, with the test of what they take from the data |
-| `results/` | the contract of a result, as a schema, with the cases it takes and refuses, and the register that makes results of the contract out of those of monados |
+| `results/` | the contract of a result, as a schema, with the cases it takes and refuses, the register that makes results of the contract out of those of monados, and the list of its words, to read |
 | `cmd/generate/` | the command that derives each generated file |
 | `fonts/` | the four open families, the style sheet that gives a page their faces, the list of their origins and SHA-256, and the test that refuses any other font in the whole repository |
 | `internal/dtcg/` | the reader of the design tokens, and the official test suite it runs |
 | `internal/css/` | the writer of the style sheet |
 | `internal/views/` | the writer of the resolved views, in JSON |
 | `internal/roles/` | the writer of the list of the roles, to read |
+| `internal/register/` | the writer of the words of a register, to read |
 | `internal/result/` | the reader of a result, which refuses by name what leaves its contract, judges its differences and writes the words of a page, an image, a slide, a sheet and a cover |
 | `internal/browser/` | what opens a page in the pinned browser, reads it and prints it |
 | `internal/oklch/`, `internal/contrast/`, `internal/ramp/` | a color as sRGB shows it, the contrast of two colors, of each pair and each gap a file names, and the generator of a ramp from its rule |

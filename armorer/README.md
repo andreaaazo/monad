@@ -635,6 +635,10 @@ JSON Schema, draft-07, and the description of each member says what to write the
   their own alone; `unclear`, `phrase`, a condition, `when` and the basis have none.
 - `phrase` says what was measured, as it follows the claim: "in the load" after "−25%". No sentence
   is written without it.
+- No check knows whether `words`, a condition or a name says the truth. Of the results of monados,
+  `whole` with both its words, the `short` of each condition and the names stand together to be
+  read, in the [words of the results](results/generated/texts.md); the rest is read in
+  [`results/monados.json`](results/monados.json).
 - `basis` says what a run is made of, where it is not one alone: "the median of 5 builds in a row".
   A page, a slide and a sheet say it, "Each build is the median of 5 builds in a row."; a cover
   leaves it to the page that it leads to.

@@ -10,19 +10,21 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 
 ## cmd/generate
 
-- `generate DIRECTORY FILE` prints one generated file of that folder of tokens. `FILE` is its path
-  inside the folder: `generated/neutral.tokens.json` or `generated/chromatic.tokens.json`, the steps
-  that one rule derives; `generated/armorer.css`, the style sheet; `generated/armorer.views.json`,
-  the roles and the styles of the text resolved in every view; or `generated/roles.md`, the list of
-  the roles to read. It writes no file: `scripts/generate` writes it, or compares it, so a failed
-  run never leaves a half-written one.
+- `generate DIRECTORY FILE` prints one generated file of that folder. `FILE` is its path inside it. Of
+  the folder of the tokens: `generated/neutral.tokens.json` or `generated/chromatic.tokens.json`, the
+  steps that one rule derives; `generated/armorer.css`, the style sheet; `generated/armorer.views.json`,
+  the roles and the styles of the text resolved in every view; or `generated/roles.md`, the list of the
+  roles to read. Of the folder of the results: `generated/texts.md`, the words that a person typed of the
+  results of monados, to read. It writes no file: `scripts/generate` writes it, or compares it, so a
+  failed run never leaves a half-written one.
 - **It only wires,** and it is the one place of the code that knows the names of our files: the two
-  rules, the resolver document, the generated files, the four modifiers, for the style sheet its
-  layer, the media that are a narrow window and paper, its ground, its ink, and what `type.code` and
-  `type.strong` take from the text around them, for the views the address of their schema and the
-  names of the faces, for both the key of our `$extensions`, and for the list its opening and its
-  three columns. `internal/dtcg` reads and writes tokens, `internal/ramp` derives, `internal/css`
-  writes the style sheet, `internal/views` the views, `internal/roles` the list (principle 12).
+  rules, the resolver document, the generated files, the four modifiers, for the style sheet its layer,
+  the media that are a narrow window and paper, its ground, its ink, and what `type.code` and
+  `type.strong` take from the text around them, for the views the address of their schema and the names
+  of the faces, for both the key of our `$extensions`, for the list its opening and its three columns,
+  and for the words their opening and the name of the register. `internal/dtcg` reads and writes tokens,
+  `internal/ramp` derives, `internal/css` writes the style sheet, `internal/views` the views,
+  `internal/roles` the list, `internal/register` the words (principle 12).
 - **The list is made from what the views hold,** by one function, `resolveWithoutMotion`: its
   colours alone, since it leaves out the styles, which are no colour. Its columns are the light and
   the dark theme in the default context, and Brand, each in the default medium. A new group of
@@ -88,8 +90,7 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 - Of a step that fails the tests read the start of the message, up to the cause, never its end.
 - A test compares each generated file with what its sources give, as `task generate:check`
   does: no test runs that script, and a check that never fails says nothing.
-- Another holds the list of that script, and its order, against the files in
-  `tokens/generated/`: with the style sheet first, a role on a new step would stop
-  `task generate` for good.
+- Another holds the list of that script, and its order, against the files in every `generated/`: with the
+  style sheet first, a role on a new step would stop `task generate` for good.
 
 ## Open points

@@ -35,11 +35,12 @@ readonly EX_CANTCREAT=73
 readonly EX_CONFIG=78
 
 readonly -a GENERATED_FILES=(
-  generated/neutral.tokens.json
-  generated/chromatic.tokens.json
-  generated/armorer.css
-  generated/armorer.views.json
-  generated/roles.md
+  tokens/generated/neutral.tokens.json
+  tokens/generated/chromatic.tokens.json
+  tokens/generated/armorer.css
+  tokens/generated/armorer.views.json
+  tokens/generated/roles.md
+  results/generated/texts.md
 )
 
 readonly PROGRAM_NAME=${0##*/}
@@ -76,8 +77,10 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--check]
 
 Write the files of tokens/generated/, each from its sources in tokens/: the
 neutral steps that the roles name, the chromatic families, then the style
-sheet, the resolved views and the list of the roles, which read them. When one
-cannot be derived, that file and the next ones stay as they are.
+sheet, the resolved views and the list of the roles, which read them. Then the
+list of the words of the results, in results/generated/, from the register of
+results/. When one cannot be derived, that file and the next ones stay as they
+are.
 
 Options:
   --check     Change nothing: show how the first file out of line would differ.
@@ -171,21 +174,22 @@ main() {
   for file in "${GENERATED_FILES[@]}"; do
     derived=${work_dir}/${file##*/}
 
-    "${mise_bin}" -C "${module_dir}" exec -- go run ./cmd/generate tokens "${file}" >"${derived}" \
-      || die "${EX_DATAERR}" "cannot derive: ${module_dir}/tokens/${file}"
+    "${mise_bin}" -C "${module_dir}" exec -- \
+      go run ./cmd/generate "${file%%/*}" "${file#*/}" >"${derived}" \
+      || die "${EX_DATAERR}" "cannot derive: ${module_dir}/${file}"
 
     if [[ ${check_only} != true ]]; then
-      install -D -m 0644 -- "${derived}" "tokens/${file}"
+      install -D -m 0644 -- "${derived}" "${file}"
       continue
     fi
 
     diff_status=0
     "${diff_bin}" -u -N \
-      --label "tokens/${file}" --label "tokens/${file} from its sources" \
-      -- "tokens/${file}" "${derived}" || diff_status=$?
+      --label "${file}" --label "${file} from its sources" \
+      -- "${file}" "${derived}" || diff_status=$?
 
     if ((diff_status == 1)); then
-      printf '%s: tokens/%s is not in line with its sources: run task generate in armorer/\n' \
+      printf '%s: %s is not in line with its sources: run task generate in armorer/\n' \
         "${PROGRAM_NAME}" "${file}" >&2
     fi
 

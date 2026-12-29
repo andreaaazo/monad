@@ -41,6 +41,8 @@ one end to the other.
 | `testdata/titles.jsonl` | the titles that the user signed with the pages, each in a whole result of its unit |
 | `monados.json`, `monados.schema.json` | the register of monados and its schema, written by hand: the rule, the statistic and the systems of every study, the conditions of each table, the words and the phrase of each measure |
 | `monados_test.go` | lays the register over the results of monados, and holds what comes out to the contract |
+| `generated/texts.md` | the words that a person typed in the register, to read; by `task generate` (`.ai-docs/code/internal/register.md`) |
+| `texts_test.go` | holds that page to what the slides, the covers and the pages of the published results print, and names what none prints |
 | `testdata/monados/<study>.jsonl` | the newest entry of each of the six studies on 2026-12-29, as `monados/benchmarks/results/` holds it |
 | `testdata/monados/says.json` | 72 of their pieces, whole, each read against the documents of monados |
 
@@ -215,6 +217,11 @@ what it proves is that edit alone.
 - **Each table and each measure has a piece in `says.json`** on each of the media that write it, slide,
   cover and page, whole, read against the documents of monados: a word that changes in the register is
   red until its piece is read again (`TestEachTableAndEachMeasureHasAListedPiece`).
+- **Its words are read all together, in `generated/texts.md`:** 23 phrases with both their words, 24
+  conditions in short and 7 names, which no check knows to be true (ADR 0156). Of these, 7 are on no
+  canvas yet: 5 conditions and 2 names of what is measured once or of three systems. After a change of
+  the register, `task generate`; the row that changes is in the diff, and is read against the document of
+  its study.
 - **The entries are copies with a date, and not the files of monados:** a robot adds an entry there with
   a pull request of its own, and a new measure would turn that one red for want of words here. To take
   the newest ones: the last line of each file of `monados/benchmarks/results/` over its copy, then the
@@ -234,7 +241,7 @@ the design.
 
 | With | It takes |
 | --- | --- |
-| next, before 1.0.0 | the table of the 54 texts by hand of the register, generated, then the title that the data puts together, which nobody types: ADR 0156 and its design, `.ai-docs/reports/designs/2026-12-29-result-title-from-the-data.md`. The open points on a title below go with it |
+| next, before 1.0.0 | the title that the data puts together, which nobody types: ADR 0156 and its design, `.ai-docs/reports/designs/2026-12-29-result-title-from-the-data.md`. The open points on a title below go with it |
 | each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. all have it whole; 0119 has its own in `monados_test.go`. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
 
 ## Open points

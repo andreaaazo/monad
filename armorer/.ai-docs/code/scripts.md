@@ -16,7 +16,7 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
 | `bootstrap` | installs the Go and the browser of `mise.toml`, from their lock |
 | `check` | the shared Go checks, then `generate:check` |
 | `fmt`, `fmt:check`, `lint` | the shared Go checks, `../tools/checks/Taskfile.go.yml` |
-| `generate` | writes the files of `tokens/generated/`: the neutral tokens, the chromatic families, then the style sheet, the resolved views and the list of the roles |
+| `generate` | writes the files of `tokens/generated/`: the neutral tokens, the chromatic families, then the style sheet, the resolved views and the list of the roles; then the list of the words of the results, `results/generated/texts.md` |
 | `generate:check` | shows how the first file out of line differs, and changes nothing |
 | `lock`, `lock:check` | bring `mise.lock` in line, moving no pin, or check it |
 | `outdated` | says when Go or the browser has a newer release |
@@ -33,15 +33,16 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
   moved alone.
 - `test:unit` runs `../tools/checks/scripts/go/test`, shared with monad-yamlfmt: its own test
   makes a nested package red, since a script that skips a test says nothing (2026-12-25).
-- `scripts/generate` has the shape of `../monados/scripts/docs`. It derives each file into a
-  temporary folder first, so when that fails the file stays as it is. Its check prints the
-  difference and the task that settles it. The five files take 0.75 s with a warm cache,
-  on the machine of the user under other work, and no module is downloaded (2026-12-25).
-- **The order of its list matters:** the style sheet, the views and the list of the roles read both
-  files of steps, so these come first, in either order, and one run brings all in line. The check
-  stops at the first file out of line: the next ones would be compared with what a stale file gives.
-  A run that fails halfway leaves the first new and the next ones old; the check sees it, and the
-  next run repairs it.
+- `scripts/generate` has the shape of `../monados/scripts/docs`. It derives each file into a temporary
+  folder first, so when that fails the file stays as it is. Its check prints the difference and the task
+  that settles it. The six files take 0.92 s with a warm cache, on the machine of the user under other
+  work, and no module is downloaded (2026-12-29). Each file of its list has its folder, `tokens/` or
+  `results/`, which is the first argument of the command.
+- **The order of its list matters:** the style sheet, the views and the list of the roles read both files
+  of steps, so these come first, in either order, and one run brings all in line. The check stops at the
+  first file out of line: the next ones would be compared with what a stale file gives. A run that fails
+  halfway leaves the first new and the next ones old; the check sees it, and the next run repairs it. The
+  words of the results read no token: they stand last, and could stand anywhere.
 - When two branches change the tokens, the generated files conflict: `task generate` rewrites
   them whole.
 

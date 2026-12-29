@@ -1,0 +1,151 @@
+149 faults: 6 canvases red, 14 command red, 31 not built, 98 page red
+
+without register := new(held): not built
+without text := []byte(opening): not built
+without text = shown.write(text): not built
+text = append(text, "\n## "+shown.name+"\n\n"+shown.about+"\n\n"+row(shown.heads)+: '\\n## ' with a letter more: page red
+text = append(text, "\n## "+shown.name+"\n\n"+shown.about+"\n\n"+row(shown.heads)+: '\\n\\n' with a letter more: page red
+"|"+strings.Repeat(" --- |", len(shown.heads))+"\n"...): ' --- |' with a letter more: page red
+without text = append(text, row(cells)...): not built
+without shown := &table{: not built
+about: "Each beside its long form, with what it is said of: the tables, each after its " +: 'Each beside its long form, with what it is said of: the tables, each after its ' with a letter more: page red
+heads: []string{"In short", "Whole", "Said of"},: 'In short' with a letter more: page red
+heads: []string{"In short", "Whole", "Said of"},: 'Said of' with a letter more: page red
+without slices.Sort(said): page red
+without shown.rows = append(shown.rows, []string{: not built
+without shown := &table{: not built
+about: "Each phrase with the word of a lower value and with that of a higher one, and as " +: 'Each phrase with the word of a lower value and with that of a higher one, and as ' with a letter more: page red
+heads: []string{"Measure", "Lower", "Higher", "Where no difference holds"},: 'Measure' with a letter more: page red
+heads: []string{"Measure", "Lower", "Higher", "Where no difference holds"},: 'Higher' with a letter more: page red
+without words := register.Words[measure]: not built
+without higher := strings.ReplaceAll(words.Whole, wordPlace, words.Words[1]): not built
+without shown.rows = append(shown.rows, []string{: not built
+measure, lower, higher, "not clear if " + words.Verb + " " + lower,: 'not clear if ' with a letter more: page red
+without shown := &table{: not built
+about: "Each as a canvas says it, as a page does, and as its column has it.",: 'Each as a canvas says it, as a page does, and as its column has it.' with a letter more: page red
+heads: []string{"On a canvas", "On a page", "In a column"},: 'On a page' with a letter more: page red
+without thing := &register.Things[index]: not built
+without name, said := thing.Name, thing.Said: not built
+without cells := []string{cmp.Or(thing.Short, name), cmp.Or(said, name), name}: not built
+without shown.rows = append(shown.rows, cells): page red
+without add := func(place string, forms ...result.Forms) {: not built
+without add(study+": "+name, forms...): not built
+without add(measure, forms...): not built
+if strings.TrimSpace(one) == "" || strings.ContainsAny(one, "|<\r\n") {: ' || strings.ContainsAny(one, ' with a letter more: not built
+return "| " + strings.Join(cells, betweenCells) + " |\n": '| ' with a letter more: page red
+==  ->  !=: page red
+==  ->  !=: page red
+!=  ->  ==: page red
+!=  ->  ==: page red
+!=  ->  ==: page red
+!=  ->  ==: page red
+||  ->  &&: page red
+[0]  ->  [1]: page red
+[1]  ->  [0]: page red
+words.When != nil  ->  true: page red
+forms.Short, forms.Long,  ->  forms.Long, forms.Short,: page red
+one.Long, other.Long  ->  other.Long, one.Long: page red
+cmp.Or(thing.Short, name)  ->  cmp.Or(thing.Short, thing.Said, name): page red
+if err != nil {  ->  if false {: page red
+if err != nil {  ->  if false {: page red
+if err != nil {  ->  if false {: page red
+if wrong != nil {  ->  if false {: page red
+len(shown.rows) == 0  ->  false: page red
+!= bothWords  ->  > bothWords: page red
+range register.Conditions  ->  range map[string]map[string][]result.Forms{}: page red
+add(study+": "+name, forms...)  ->  add(name, forms...): not built
+[]byte(opening)  ->  []byte(opening[1:]): page red
+backquote+name+backquote, ""  ->  backquote+name+backquote, said: page red
+json.RejectUnknownMembers(true)  ->  json.RejectUnknownMembers(false): page red
+words.Whole, words.Verb  ->  words.Verb: page red
+words.Words[0], words.Words[1])  ->  words.Words[0]): page red
+[]string{forms.Short, forms.Long}  ->  []string{forms.Short}: page red
+}, said...)...)  ->  })...): page red
+"|<\r\n"  ->  "<\r\n": page red
+"|<\r\n"  ->  "|<\n": page red
+check(thing.Name, cells...)  ->  check(thing.Name, cells[0]): page red
+register.measured, register.conditions, register.names  ->  register.measured, register.names: page red
+a line of the opening: command red
+the register is read, and nothing says so: command red
+the file is not known: command red
+the script writes the page first: command red
+a condition that is not so: command red
+a new kind of text: command red
+the reader says the condition whole: canvases red
+the reader says another start: canvases red
+a page says the condition in short: canvases red
+a row less: command red
+without err := json.Unmarshal(content, register, json.RejectUnknownMembers(true)): not built
+without shown, wrong := give(): not built
+without text = append(text, "\n## "+shown.name+"\n\n"+shown.about+"\n\n"+row(shown.heads)+: not built
+text = append(text, "\n## "+shown.name+"\n\n"+shown.about+"\n\n"+row(shown.heads)+: '\\n\\n' with a letter more: page red
+"|"+strings.Repeat(" --- |", len(shown.heads))+"\n"...): '|' with a letter more: page red
+"|"+strings.Repeat(" --- |", len(shown.heads))+"\n"...): '\\n' with a letter more: page red
+without places, err := register.places(): not built
+name: "The conditions, in short",: 'The conditions, in short' with a letter more: page red
+"study, and the measures.",: 'study, and the measures.' with a letter more: page red
+heads: []string{"In short", "Whole", "Said of"},: 'Whole' with a letter more: page red
+without said := places[forms]: not built
+without err = check(said[0], append([]string{forms.Short, forms.Long}, said...)...): page red
+without forms.Short, forms.Long, strings.Join(said, betweenItems),: page red
+name: "What was measured",: 'What was measured' with a letter more: page red
+"it starts where no difference holds.",: 'it starts where no difference holds.' with a letter more: page red
+heads: []string{"Measure", "Lower", "Higher", "Where no difference holds"},: 'Lower' with a letter more: page red
+heads: []string{"Measure", "Lower", "Higher", "Where no difference holds"},: 'Where no difference holds' with a letter more: page red
+without lower := strings.ReplaceAll(words.Whole, wordPlace, words.Words[0]): not built
+without err := check(measure, measure, words.Whole, words.Verb, words.Words[0], words.Words[1]): not built
+without measure, lower, higher, "not clear if " + words.Verb + " " + lower,: not built
+measure, lower, higher, "not clear if " + words.Verb + " " + lower,: ' ' with a letter more: page red
+name:  "The names of the systems",: 'The names of the systems' with a letter more: page red
+heads: []string{"On a canvas", "On a page", "In a column"},: 'On a canvas' with a letter more: page red
+heads: []string{"On a canvas", "On a page", "In a column"},: 'In a column' with a letter more: page red
+without err := check(memberThings, thing.Name): not built
+without name, said = backquote+name+backquote, "": page red
+without err = check(thing.Name, cells...): page red
+without places := make(map[result.Forms][]string): not built
+without places[one] = append(places[one], place): not built
+add(study+": "+name, forms...): ': ' with a letter more: page red
+without add(measure, *words.When): not built
+return fmt.Errorf("%s, %q: %w", place, one, ErrWords): '%s, %q: %w' with a letter more: page red
+return "| " + strings.Join(cells, betweenCells) + " |\n": ' |\\n' with a letter more: page red
+==  ->  !=: page red
+!=  ->  ==: page red
+!=  ->  ==: page red
+!=  ->  ==: page red
+!=  ->  ==: page red
+!=  ->  ==: page red
+[0]  ->  [1]: page red
+[0]  ->  [1]: page red
+[1]  ->  [0]: page red
+lower, higher,  ->  higher, lower,: page red
+one.Short, other.Short  ->  other.Short, one.Short: page red
+cmp.Or(thing.Short, name)  ->  name: page red
+cmp.Or(said, name)  ->  cmp.Or(name, said): page red
+if err != nil {  ->  if false {: page red
+if err != nil {  ->  if false {: page red
+if err != nil {  ->  if false {: page red
+len(places) == 0  ->  false: page red
+!= bothWords  ->  < bothWords: page red
+range register.Limits  ->  range map[string][]result.Forms{}: page red
+range shown.rows  ->  range shown.rows[1:]: page red
+range register.Things  ->  range register.Things[1:]: page red
+thing.Name, thing.Said  ->  thing.Name, thing.Short: page red
+slices.Sorted(maps.Keys(register.Words))  ->  slices.Collect(maps.Keys(register.Words)): page red
+measure, measure, words.Whole  ->  measure, words.Whole: page red
+words.Verb, words.Words[0]  ->  words.Words[0]: page red
+words.Words[0], words.Words[1])  ->  words.Words[1]): page red
+[]string{forms.Short, forms.Long}  ->  []string{forms.Long}: page red
+strings.TrimSpace(one)  ->  one: page red
+"|<\r\n"  ->  "|\r\n": page red
+"|<\r\n"  ->  "|<\r": page red
+check(thing.Name, cells...)  ->  check(thing.Name, cells[1]): page red
+the register of another name: command red
+the usage leaves it out: command red
+the page is written, and nothing says so: command red
+the script leaves the page out: command red
+a phrase that says the contrary: command red
+a system of another name: command red
+the reader says another name: canvases red
+the reader says another phrase: canvases red
+a page says another name: canvases red
+a row by hand: command red

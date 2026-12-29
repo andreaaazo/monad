@@ -56,10 +56,11 @@ read, but no list sees what nobody thought of, as a percent over 100 before a re
   The foot and the image have those of the sentence, whatever they are.
 - **The words of a refusal,** but for the digits that it asks for: the way out that it gives is
   always tried.
-- **That the words of the register are true:** `says.json` holds a piece of each table and of each
-  measure, and each was read against the documents of monados. Of the words of a measure a cover has
-  `percent` or `difference`, by its claim, so the other of the two is held by no test, and neither are
-  the conditions of a table that no piece is written of, as "Privacy", whose answers have none.
+- **That the words of the register are true:** the 54 that a title can end in stand together to be read,
+  in `generated/texts.md`, and `says.json` holds a piece of each table and of each measure, and each was
+  read against the documents of monados. Of the words of a measure a cover has `percent` or `difference`,
+  by its claim, so the other of the two is held by no test, and neither are the conditions of a table
+  that no piece is written of, as "Privacy", whose answers have none.
 - **The space before a unit,** which may break a line or not, in a claim, in a short form and in a
   miss; and a number under none. Elsewhere in a sentence `page_test.go` wants the one that does not.
 - **A narrow wrong refusal of the `digits` typed,** where the claim is in the unit or in points:

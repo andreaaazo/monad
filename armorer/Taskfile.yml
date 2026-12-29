@@ -37,7 +37,7 @@ tasks:
   generate:
     cmds:
       - "{{.SCRIPTS}}/generate"
-    desc: Write the color steps, the style sheet, the views and the roles
+    desc: Write the generated files of the tokens and of the results
   generate:check:
     cmds:
       - "{{.SCRIPTS}}/generate --check"
