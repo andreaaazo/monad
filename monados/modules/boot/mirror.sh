@@ -28,6 +28,7 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--roots DIR] [--trial TRIED] VERSION
        ${PROGRAM_NAME} [--roots DIR] --align PARTITION
+       ${PROGRAM_NAME} [--roots DIR] --retire
 
 Write VERSION, the store path of a system, as the newest one on the EFI system
 partition of every disk that its boot.json names, one at a time, each by a seal
@@ -59,6 +60,10 @@ Options:
                      kept; clock=lost beside it says that this time could not be
                      right. ${MONAD_NOTES} says what the status of the disks tells of
                      this start.
+  --retire           Let only the last version written start from now on: each one
+                     before it leaves the partitions here, once all of them hold the
+                     last one whole, and those of a disk that is out as --align
+                     brings it back. Their turn becomes the highest.
 
 Exit status: 0 when at least one partition holds VERSION, and TRIED, or PARTITION is in line,
 64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
@@ -77,6 +82,7 @@ roots=/nix/var/nix/gcroots/monad-boot
 version=
 partition=
 trial=
+retiring=
 
 while (($# > 0)); do
   case ${1} in
@@ -99,6 +105,10 @@ while (($# > 0)); do
       trial=${2}
       shift 2
       ;;
+    --retire)
+      retiring=true
+      shift
+      ;;
     /*)
       [[ -z ${version} ]] || die "${EX_USAGE}" "one VERSION at a time"
       version=${1}
@@ -110,10 +120,11 @@ while (($# > 0)); do
       ;;
   esac
 done
-[[ -n ${version}${partition} ]] || die "${EX_USAGE}" "VERSION is missing"
+[[ -z ${retiring} || -z ${version}${partition}${trial} ]] || die "${EX_USAGE}" "--retire goes alone"
+[[ -n ${version}${partition}${retiring} ]] || die "${EX_USAGE}" "VERSION is missing"
 [[ -z ${version} || -z ${partition} ]] || die "${EX_USAGE}" "VERSION or --align, not both"
 [[ -z ${trial} || -n ${version} ]] || die "${EX_USAGE}" "--trial needs a VERSION to go back to"
-readonly roots version partition trial
+readonly roots version partition trial retiring
 
 work=$(mktemp --directory)
 readonly work
@@ -189,6 +200,17 @@ root() {
     fi
     ln --symbolic --force --no-dereference -- "${toplevel}" "${roots}/${n}-${slot}"
   done <"${work}/slots"
+}
+
+forget_retired() {
+  local -r n=${1}
+  local floor slot
+  [[ -f ${roots}-floor ]] || return 0
+  floor=$(<"${roots}-floor")
+  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --serial "${floor}" retire
+  for slot in a b trial; do
+    [[ -d ${MONAD_ESPS[n]}/monados/${slot} ]] || rm --force -- "${roots}/${n}-${slot}"
+  done
 }
 
 forget_entries() {
@@ -359,8 +381,18 @@ number_start() {
   printf '%d %s %s\n' "${turn}" "${choice:-none}" "${clock}" >"${MONAD_TURN}"
 }
 
+write_turn() {
+  local -r file=${MONAD_ESPS[${1}]}/monados/turn turn=${2} clock=${3:-}
+  mkdir --parents -- "${file%/*}"
+  rm --force -- "${file}.new"
+  grub-editenv "${file}.new" create
+  grub-editenv "${file}.new" set "turn=${turn}" ${clock:+"clock=${clock}"}
+  sync -- "${file}.new"
+  mv --force -- "${file}.new" "${file}"
+  sync --file-system -- "${MONAD_ESPS[${1}]}"
+}
+
 take_turn() {
-  local -r file=${MONAD_ESPS[${1}]}/monados/turn
   local clock held lost taken='' turn
   [[ ! -s ${MONAD_TURN} ]] || read -r turn taken clock <"${MONAD_TURN}"
   if [[ ${taken} != "${choice:-none}" ]]; then
@@ -370,13 +402,7 @@ take_turn() {
   held=$(turn_of "${1}")
   lost=$(clock_of "${1}")
   if [[ "${held} ${lost}" != "${turn} ${clock}" ]]; then
-    mkdir --parents -- "${file%/*}"
-    rm --force -- "${file}.new"
-    grub-editenv "${file}.new" create
-    grub-editenv "${file}.new" set "turn=${turn}" ${clock:+"clock=${clock}"}
-    sync -- "${file}.new"
-    mv --force -- "${file}.new" "${file}"
-    sync --file-system -- "${MONAD_ESPS[${1}]}"
+    write_turn "${1}" "${turn}" "${clock}"
   fi
   note_choice "${turn}"
 }
@@ -441,12 +467,42 @@ align() {
     state=$(compare "${n}" "${record}")
     if [[ ${state} == "in line" ]] \
       && "${MONAD_SEAL}" --esp "${partition}" --from "${MONAD_ESPS[n]}" --label "monadOS ${target}"; then
+      forget_retired "${target}"
       root "${target}"
       exit 0
     fi
   done
   root "${target}"
   die "${EX_SOFTWARE}" "disk ${target} lacks a whole copy of ${record#* }, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
+}
+
+retire() {
+  local n record state turn others here=()
+  record=$(last_written)
+  [[ -n ${record} ]] || die "${EX_SOFTWARE}" "${roots} does not say which version was written last: switch to one"
+  for n in "${!MONAD_ESPS[@]}"; do
+    mounted "${n}" || continue
+    state=$(holds_store "${n}")
+    [[ ${state} == whole ]] || continue
+    state=$(compare "${n}" "${record}")
+    [[ ${state} == "in line" ]] \
+      || die "${EX_SOFTWARE}" "nothing was retired: disk ${n} does not hold ${record#* }, the last version written, yet"
+    here+=("${n}")
+  done
+  ((${#here[@]} > 0)) || die "${EX_SOFTWARE}" "no disk here holds ${record#* }, the last version written: nothing was retired"
+  turn=$(highest_turn whole)
+  others=$(highest_turn '')
+  if ((turn < others)); then turn=${others}; fi
+  printf -v state '%(%s)T' -1
+  turn=$((turn + 1 > state ? turn + 1 : state))
+  printf '%s\n' "${record%% *}" >"${roots}-floor.new"
+  sync -- "${roots}-floor.new"
+  mv --force -- "${roots}-floor.new" "${roots}-floor"
+  sync --file-system -- "${roots}"
+  for n in "${here[@]}"; do
+    write_turn "${n}" "${turn}"
+    forget_retired "${n}"
+  done
 }
 
 mkdir --parents -- "${roots}"
@@ -458,6 +514,10 @@ started=0
 if [[ -f ${MONAD_CHOICE} ]]; then
   choice=$(<"${MONAD_CHOICE}")
   started=$(stat --format=%Y -- "${MONAD_CHOICE}")
+fi
+if [[ -n ${retiring} ]]; then
+  retire
+  exit 0
 fi
 while [[ -n ${partition} ]]; do
   align

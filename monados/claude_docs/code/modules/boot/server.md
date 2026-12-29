@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095). Its way back:
 `guard.md`; who writes: `confirm.md`; the first restart of a version: `trial.md`; an update from
-another machine: `remote.md`.
+another machine: `remote.md`; versions that must not start again: `retire.md`.
 
 ## Files
 

@@ -349,7 +349,7 @@ func TestTheVersionThatStartedNeedsNoRecord(t *testing.T) {
 
 	for runs, want := range map[string]int{started: 0, tried: exitSoftware} {
 		host, _ := serves(t, runs, "", "")
-		host.write = func(string, string) error { return nil }
+		host.write = func(...string) error { return nil }
 		err := folds(disks)(&host)
 
 		for _, words := range [][]string{{stay}, {word, runs}} {
@@ -385,8 +385,8 @@ func TestWhatCannotBeReadWritesNothing(t *testing.T) {
 	for said, breaks := range facts {
 		host, since := serves(t, tried, "", tried)
 		host.sessions = sees(session{client, since + 1})
-		host.write = func(version, _ string) error {
-			t.Errorf("%s: it wrote %s", said, version)
+		host.write = func(words ...string) error {
+			t.Errorf("%s: it wrote %s", said, words)
 
 			return nil
 		}
@@ -409,13 +409,13 @@ func TestTheWordsAnotherVersionTypes(t *testing.T) {
 	}
 
 	host, _ := serves(t, started, "", "")
-	host.write = func(string, string) error { return errFull }
+	host.write = func(words ...string) error { return fmt.Errorf("%v: %w", words, errFull) }
 
 	for words, want := range map[string]struct {
 		text string
 		code int
 	}{
-		"confirm /nix/store/a-started":      {"monad-boot: no disk took it.\n", 70},
+		"confirm /nix/store/a-started":      {prefix + "[" + started + "]: no disk took it.\n", 70},
 		help:                                {usage, 0},
 		"":                                  {usage, 64},
 		"confirm":                           {usage, 64},
@@ -425,6 +425,8 @@ func TestTheWordsAnotherVersionTypes(t *testing.T) {
 		"status /nix/store/a-started more":  {usage, 64},
 		"before /nix/store/a-started":       {usage, 64},
 		"without":                           {usage, 64},
+		"retire":                            {prefix + "[--retire]: no disk took it.\n", 70},
+		"retire /nix/store/a-started":       {usage, 64},
 	} {
 		text, code := run(strings.Fields(words), host)
 		if text != want.text || code != want.code {
@@ -547,8 +549,8 @@ func TestTheProgramExitsAsItSays(t *testing.T) {
 }
 
 func TestTheMirrorTakesTheVersion(t *testing.T) {
-	if base := os.Getenv(writes); base != "" {
-		t.Fatal(write(tried, strings.TrimPrefix(base, over)))
+	if words := os.Getenv(writes); words != "" {
+		t.Fatal(here().write(strings.Fields(words)...))
 	}
 
 	folder := t.TempDir()
@@ -560,10 +562,11 @@ func TestTheMirrorTakesTheVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for base, want := range map[string]string{
-		"": "1 " + tried + "\n", started: "3 --trial " + tried + " " + started + "\n",
+	for words, want := range map[string]string{
+		tried: "1 " + tried + "\n", "--trial " + tried + " " + started: "3 --trial " + tried +
+			" " + started + "\n",
 	} {
-		t.Setenv(writes, over+base)
+		t.Setenv(writes, words)
 
 		program := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
 
@@ -576,10 +579,10 @@ func TestTheMirrorTakesTheVersion(t *testing.T) {
 
 func recording(host *server) *string {
 	wrote := ""
-	host.write = func(version, base string) error {
-		wrote = version + forGood
-		if base != "" {
-			wrote = version + over + base
+	host.write = func(words ...string) error {
+		wrote = words[0] + forGood
+		if words[0] == "--trial" {
+			wrote = words[1] + over + words[2]
 		}
 
 		return nil

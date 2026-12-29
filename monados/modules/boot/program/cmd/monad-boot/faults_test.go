@@ -54,7 +54,7 @@ func TestOnlyWhatBreaksWithTheVersionCounts(t *testing.T) {
 	} {
 		host, since := serves(t, started, "", tried)
 		host.sessions = sees(session{client, since + 1})
-		host.write = func(string, string) error { return nil }
+		host.write = func(...string) error { return nil }
 		host.faults = fail(test.before...)
 
 		said, code := run([]string{notes}, host)
@@ -129,8 +129,8 @@ func TestNoFaultStopsTheWayBack(t *testing.T) {
 		host, _ := serves(t, tried, other, tried)
 		host.faults = fail(fresh)
 		wrote := ""
-		host.write = func(version, _ string) error {
-			wrote = version
+		host.write = func(words ...string) error {
+			wrote = words[0]
 
 			return nil
 		}

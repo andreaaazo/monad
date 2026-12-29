@@ -52,6 +52,8 @@ Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
            the dispatcher monados/boot.cfg, when their content or a key changed
            or one of them on the ESP is not as written
   entry    the firmware's entry on the ESP's partition, made when missing
+  retire   each slot of a serial below --serial leaves the ESP, the trial too;
+           with no whole slot at or past it, none does
 With no STEP, those of this machine: ${MONAD_STEPS[*]}.
 At its end, every process of GnuPG stops.
 commit, slot and image read what they check or wrote back from the disk: GRUB
@@ -74,7 +76,7 @@ Options:
   --bootspec FILE  The boot.json that slot and trial copy.
   --base FILE      The boot.json of the version that trial goes back to.
   --serial N       The serial that slot and trial give; default: one more than the
-                   highest slot of the ESP.
+                   highest slot of the ESP. That retire keeps, with no default.
   --label NAME     The name of the firmware's entry; default: monadOS.
 
 Exit status: 0 when every step passed, 1 when the ESP holds a file that is not
@@ -161,7 +163,7 @@ while (($# > 0)); do
       label=${2}
       shift 2
       ;;
-    files | commit | slot | trial | image | entry)
+    files | commit | slot | trial | image | entry | retire)
       steps+=("${1}")
       shift
       ;;
@@ -524,6 +526,22 @@ step_trial() {
   write_slot trial "${guard}" " rdinit=/monad-guard ${minutes} ${back:+${back} }monad.base=${toplevel}"
   grub-editenv "${esp}/monados/trial/tried" create
   sync --file-system -- "${esp}"
+}
+
+step_retire() {
+  local slot held kept=''
+  ((serial > 0)) || die "${EX_USAGE}" "retire needs --serial"
+  for slot in a b; do
+    held=$(slot_serial "${slot}")
+    if ((held >= serial)) && slot_whole "${slot}"; then
+      kept=${slot}
+    fi
+  done
+  [[ -n ${kept} ]] || die "${EX_SOFTWARE}" "${esp} holds no whole version from ${serial} on: nothing was retired"
+  for slot in a b trial; do
+    held=$(slot_serial "${slot}")
+    ((held >= serial)) || remove_slot "${slot}"
+  done
 }
 
 image_whole() {

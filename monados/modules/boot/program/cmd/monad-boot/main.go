@@ -56,6 +56,7 @@ const (
 
 	usage = `Usage: monad-boot confirm <version>
        monad-boot without <disk>...
+       monad-boot retire
        monad-boot status [<version>]
        monad-boot restarts
        monad-boot stays
@@ -82,6 +83,11 @@ even the version that started: once started, it would leave that disk out, and t
 there may stay unmounted. sudo monad-boot without <disk>... lets the next version written lack
 those disks, once: for a disk given up, or when the newer version is broken. When the disks in
 use cannot be read, a warning says so, and nothing is refused for them.
+
+retire lets only the last version written start from now on: once each disk here holds it, the
+ones before it leave the disks, and leave one that is out when it comes back. It is for a lost
+key, which every version from before still lets in: first write one that does not. No way back:
+nh os rollback fails too, once their generations are gone.
 
 before keeps which units fail, for confirm. Each switch runs it first. While a version is on
 trial it keeps nothing.
@@ -110,7 +116,7 @@ type server struct {
 	lacks     func(version string, known []string) ([]string, error)
 	sessions  func() ([]session, error)
 	talk      io.Writer
-	write     func(version, base string) error
+	write     func(words ...string) error
 	root      string
 }
 
@@ -134,6 +140,8 @@ func (server server) acts(words []string) (text string, code int) {
 	switch {
 	case slices.Equal(words, []string{"before"}):
 		return answer(server.before())
+	case slices.Equal(words, []string{"retire"}):
+		return answer(server.write("--retire"))
 	case slices.Equal(words, []string{"restarts"}):
 		return answer(server.restarts())
 	case len(words) == confirmWords && words[0] == "confirm":
@@ -194,7 +202,11 @@ func (server server) confirm(version string) error {
 		return fmt.Errorf("forget which disks it may lack: %w", err)
 	}
 
-	return server.write(version, base)
+	if base != "" {
+		return server.write("--trial", version, base)
+	}
+
+	return server.write(version)
 }
 
 func (server server) current() (string, error) {
@@ -345,19 +357,14 @@ func run(words []string, server server) (text string, code int) {
 	}
 }
 
-func write(version, base string) error {
+func write(words ...string) error {
 	program, err := exec.LookPath(mirror)
 	if err != nil {
 		return fmt.Errorf("find what writes: %w", err)
 	}
 
-	words := []string{mirror, version}
-	if base != "" {
-		words = []string{mirror, "--trial", version, base}
-	}
-
 	//nolint:gosec // The versions are ones that run, or that a disk holds.
-	err = syscall.Exec(program, words, os.Environ())
+	err = syscall.Exec(program, append([]string{mirror}, words...), os.Environ())
 
 	return fmt.Errorf("%s: %w", program, err)
 }
