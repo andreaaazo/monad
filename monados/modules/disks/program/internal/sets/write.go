@@ -125,7 +125,7 @@ func (host *Host) answers(
 	if emptyErr := host.Empty(); emptyErr != nil {
 		return emptyErr
 	}
-	said, askErr := host.Ask(ctx, asker, "--echo=yes", forever, asking)
+	said, askErr := host.Ask(ctx, asker, echoes, forever, asking)
 	if askErr != nil {
 		return askErr
 	}

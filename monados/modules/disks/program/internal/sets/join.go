@@ -27,6 +27,7 @@ const (
 	checked  = " is being checked: wait, or run sudo mdadm --action=idle /dev/"
 	creates  = "create"
 	detach   = "--remove"
+	echoes   = "--echo=yes"
 	forever  = "--timeout=0"
 	examines = "--examine"
 	kibibyte = 1 << 10
@@ -187,8 +188,7 @@ func (host *Host) ask(ctx context.Context, layout *Layout, held *disk) (string, 
 	if held.Recovery == "" {
 		return "", nil
 	}
-	typed, askErr := host.Ask(ctx, asker, "-n", forever,
-		"Recovery passphrase of this server:")
+	typed, askErr := host.types(ctx, "Recovery passphrase of this server:")
 	if askErr != nil {
 		return "", refuse("no passphrase was given: %v", askErr)
 	}
@@ -479,6 +479,12 @@ func (host *Host) touch(
 	_, runErr := host.Run(ctx, "", words...)
 
 	return runErr
+}
+
+func (host *Host) types(ctx context.Context, question string, how ...string) (string, error) {
+	return host.Ask(ctx, slices.Concat(
+		[]string{asker, "-n", forever}, how, []string{question},
+	)...)
 }
 
 func (layout *Layout) parts(owner *disk) []*part {

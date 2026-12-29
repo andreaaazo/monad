@@ -22,6 +22,7 @@ const (
 	apartFrom = "-leg"
 	before    = "old/"
 	bySector  = "%d sectors"
+	endLook   = "To end it: sudo systemctl stop '" + looks + "*' && sudo monad-disks close-disk"
 	half      = 2
 	inBlocks  = "%d KiB"
 	lazily    = "--lazy"
@@ -55,8 +56,7 @@ var (
 func (host *Host) Look(ctx context.Context, layout *Layout, device, work string) error {
 	machine := look(host.Files, host.Namer)
 	if len(machine.lookedAt()) > 0 {
-		return refuse("look is open already. To end it: sudo systemctl stop '%s*' && sudo "+
-			"monad-disks close-disk", looks)
+		return refuse("look is open already. " + endLook)
 	}
 	left, _, refusal := machine.left(layout, device)
 	if work == toWrite {

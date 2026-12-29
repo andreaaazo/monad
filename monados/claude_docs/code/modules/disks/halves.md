@@ -42,7 +42,7 @@ increment: with two disks, nothing is written over.
 Merely old, it comes back alone, copied whole, once what the disk in use holds was read (`read.md`); then the fast data
 open by themselves (`opening.md`). A half stays out and is not written: `return.md`.
 
-To see the other half, choose its disk in the menu.
+To see the other half, choose its disk in the menu. To end it: `keep.md`.
 
 ## Unreadable blocks
 

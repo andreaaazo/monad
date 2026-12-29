@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - One start later the disk in use is the one written last. So `return-disks`, before all else, writes in
   `/var/lib/monad-disks/apart` how the disk in use was when each other one left, and how that one was last seen: each
   start compares them again, also with a disk that was away meanwhile. Only a start that finds the array whole with
-  that disk ends it. A failed write is said, and holds each restart, which would lose it.
+  that disk ends it, or `keep` (`keep.md`). A failed write is said, and holds each restart, which would lose it.
   - The file lives on the half in use: each half keeps its own, and the disk that joins loses its own to the copy.
   - After a start by hand each half may call the other newer: both hold files of their own.
 - The clock still behind has its command, with letters for the time, which `date` refuses: a false time would end the

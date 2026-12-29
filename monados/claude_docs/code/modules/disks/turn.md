@@ -6,15 +6,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # One at a time: a disk that enters, or an update
 
-A restart during a copy cuts it, and an update may restart the server: so `join` and `replace`
-never run together, nor with a switch. The second stops at once (65) and names the first, by
+A restart during a copy cuts it, and an update may restart the server: so `join`, `replace` and
+`keep` never run together, nor with a switch. The second stops at once (65) and names the first, by
 `program/internal/turn`.
 
 ## The two locks
 
 | Who | Takes | Then looks at |
 | --- | --- | --- |
-| `join`, `replace` | `/run/monad-disks/turn`, until they end | `/run/nixos/switch-to-configuration.lock` |
+| `join`, `replace`, `keep` | `/run/monad-disks/turn`, until they end: `keep` before its copy does | `/run/nixos/switch-to-configuration.lock` |
 | a switch | NixOS's lock, before its checks (`main.rs`) | the turn, by `monad-disks lets-update` of the new version (`system.preSwitchChecks`) |
 
 - Each takes its own before it looks at the other's: both may stop, never both go on.

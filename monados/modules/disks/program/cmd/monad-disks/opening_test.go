@@ -558,13 +558,10 @@ func openings() (begins, reads, enters []string) {
 }
 
 func toOpen() *trial {
-	const array = `"return": "monad-disks-return.service", "array": "md_fast"`
 	test, names := away(), "sys/class/block/dm-2%/dm/name"
 	name := func(number string) string { return strings.Replace(names, "%", number, 1) }
 	test.asked, test.size = readName, 1<<30
-	test.layout = strings.Replace(withRead(test.layout), array, `"read": {
-		"unit": "monad-disks-read.service", "key": "/keys/fast",
-		"result": "/var/lib/monad-disks/md_fast-read.json"}, `+array, 1)
+	test.layout = withReads(test.layout)
 	test.gone = []string{fast + "dev-dm-5/"}
 	test.changed[fast+"degraded"] = "1"
 	test.changed["proc/self/mountinfo"] = mounted("/", "/persist/large")
@@ -605,4 +602,12 @@ func unhidden(t *testing.T, file string, letGo func() error) os.FileInfo {
 	}
 
 	return after
+}
+
+func withReads(layout string) string {
+	const array = `"return": "monad-disks-return.service", "array": "md_fast"`
+
+	return strings.Replace(withRead(layout), array, `"read": {
+		"unit": "monad-disks-read.service", "key": "/keys/fast",
+		"result": "/var/lib/monad-disks/md_fast-read.json"}, `+array, 1)
 }

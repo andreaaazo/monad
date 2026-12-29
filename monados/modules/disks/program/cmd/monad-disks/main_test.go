@@ -7,6 +7,7 @@ package main
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io/fs"
 	"maps"
@@ -852,7 +853,7 @@ func place(t *testing.T, name, content string) {
 	placeErr := os.MkdirAll(filepath.Dir(name), 0o700)
 	switch {
 	case placeErr != nil || content == folder:
-		placeErr = os.MkdirAll(name, 0o700)
+		placeErr = errors.Join(os.RemoveAll(name), os.MkdirAll(name, 0o700))
 	case link:
 		placeErr = os.Symlink(target, name)
 	case content == erased:

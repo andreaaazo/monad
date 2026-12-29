@@ -36,13 +36,17 @@ const (
 	exitUsage    = 64
 	exitWhole    = 0
 
-	boots       = "run/booted-system/sw/bin/monad-boot"
-	broke       = "%s: %w"
-	checkName   = "check-array"
-	closeName   = "close-disk"
-	joined      = " is in its sets. monad-disks status shows what is still being copied.\n"
-	joinName    = "join"
-	joinWords   = 2
+	boots     = "run/booted-system/sw/bin/monad-boot"
+	broke     = "%s: %w"
+	checkName = "check-array"
+	closeName = "close-disk"
+	joined    = " is in its sets. monad-disks status shows what is still being copied.\n"
+	joinName  = "join"
+	joinWords = 2
+	keepName  = "keep"
+	keeping   = " is kept: md copies it onto what was set aside, and monad-disks status says how " +
+		"far it is.\nIf that was the system, run nh os switch --continue-on-activation-failure " +
+		"once it says whole: until then an erased disk may not start this server.\n"
 	lookName    = "look"
 	missingName = "missing-from"
 	openName    = "open-disk"
@@ -77,6 +81,7 @@ const (
        monad-disks join <disk>
        monad-disks replace <old> <new>
        monad-disks look [--write] <disk>
+       monad-disks keep <disk>
        monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
        monad-disks return-disks
@@ -97,10 +102,10 @@ meets it. Whether a start partition holds the last version, it does not say: sys
 names the monad-boot-align-<n> that could not write it.
 
 Disks of a set that ran one without the other may each hold files that the others lack. The
-server goes on with those that status calls in use. It writes nothing on one set aside, and no
-command here erases it. To look at its files, restart and take the last line of the menu: the
-server runs from that disk for that start alone. Take it out only when status says so, as another
-set may use it: then keep it, and run replace for the disk that takes its place.
+server goes on with those that status calls in use, and writes nothing on one set aside. look
+shows its files. The last line of the menu starts from it instead, for that start alone. Copy out
+of the server what only one of them holds, then choose with keep. Take a disk out only when
+status says so, as another set may use it, and run replace for the new one.
 
 After a restart, a btrfs that misses a disk stays closed. Never mount it by hand with the option
 degraded, on one disk and then on the other: once they are together, files of both are lost.
@@ -108,6 +113,16 @@ degraded, on one disk and then on the other: once they are together, files of bo
 Under each set it says when the monthly scrub of its btrfs last read every block, and, on
 md, when the monthly check last read both copies of each. Where they differed, a bad copy was
 written again from the good one. Two good copies stay as they are, as in free space.
+
+keep takes a disk in use, and erases for good what is set aside of the sets where it works, the
+system or the fast data: md copies the disks in use over it. What else is on that disk stays. It
+needs root and a terminal.
+
+It erases nothing beside a set that fewer than two disks in use hold whole: what no longer reads
+there may be left only on the disk set aside. The disks in use can hold old files: compare the two
+with look before you choose. Then keep shows what status says, names what it erases, and does
+nothing until erase is typed. Before it erases, the disks kept take the next starts too. When it
+stops halfway, it says how to go on.
 
 join formats a blank disk, declared at the end of the list and deployed before, and adds
 it to its sets, which stay in use. It refuses a disk that does not read, which may hold
@@ -132,12 +147,12 @@ room.
 
 Both start from a deploy that fails, on the start partition of a disk still blank: type nh
 os test, then, over a new connection from another machine, nh os switch, then restart, and
-confirm the version as it says. Until then the server goes back alone to the one before: join
-and replace refuse, and name the command that is missing.
+confirm the version as it says. Until then the server goes back alone to the one before: join,
+replace and keep refuse, and name the command that is missing.
 
-An update, a join and a replace run one at a time: the second stops at once, and names the first.
-One that ended, however it ended, holds back nothing. Only a monadOS from before this check starts
-all the same: do not switch to one, nor roll back, until the copy ends.
+An update, a join, a replace and a keep run one at a time: the second stops at once, and names
+the first. One that ended, however it ended, holds back nothing. Only a monadOS from before this
+check starts all the same: do not switch to one, nor roll back, until the copy ends.
 
 look opens a shell in which a disk that is out of its arrays shows what it holds, as on the day
 it went out, in old/system and old/fast; and the fast data, in fast, while they stay closed. Each
@@ -186,8 +201,8 @@ the system, under a key that only the memory holds. At its end it opens them, an
 waited for them.
 
 lets-update and missing-from are for the update of a server. lets-update is refused while a
-join or a replace runs. missing-from prints each disk that a set of a known version holds now,
-and that <version>, the store path of a system, does not declare.
+join, a replace or a keep runs. missing-from prints each disk that a set of a known version holds
+now, and that <version>, the store path of a system, does not declare.
 
 Exit status: 0 when every set is whole and was read in the last 35 days, the disk is in its
 sets, or the shell of look ended; 1 when a set is not whole; 3 when every set is whole, and a
@@ -253,6 +268,9 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 		joinName: func() error {
 			return enters(ctx, host, func() error { return host.Join(ctx, layout, device) })
 		},
+		keepName: func() error {
+			return enters(ctx, host, func() error { return host.KeepDisk(ctx, layout, device) })
+		},
 		lookName:   func() error { return host.Look(ctx, layout, device, work) },
 		openName:   func() error { return host.OpenDisk(ctx, layout, device, words[1]) },
 		readName:   func() error { return host.ReadDisks(ctx, layout) },
@@ -275,11 +293,10 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
 		return prefix + changeErr.Error() + "\n" + warned, exitSoftware
 	}
-	if words[0] == joinName {
-		return device + joined + warned, exitWhole
-	}
 	if words[0] != replaceName {
-		return "", exitWhole
+		return map[string]string{
+			joinName: device + joined + warned, keepName: device + keeping,
+		}[words[0]], exitWhole
 	}
 	text, code = status(host)
 	text += unread + warned
@@ -335,7 +352,8 @@ func execute(
 
 func fits(words []string) bool {
 	takes := map[string]int{
-		checkName: joinWords, closeName: 1, joinName: joinWords, lookName: joinWords,
+		checkName: joinWords, closeName: 1, joinName: joinWords, keepName: joinWords,
+		lookName: joinWords,
 		openName: replaceWords, readName: 1, recordName: replaceWords, replaceName: replaceWords,
 		returnName: 1, updateName: 1, writeName: replaceWords,
 	}
