@@ -46,7 +46,7 @@ ADR 0147.
 - Its words end with those of the version before: `rdinit=`, its `monad.minutes=`, `monad.base=`,
   and its guard follows the initrd.
 - The guard keeps `monad.base`. It counts the minutes from the start of the kernel until a system
-  runs, a wait for the passphrase included, then again.
+  runs, a wait for the passphrase included, then again. In the cloud: `way-back.md`.
 - The udev rule of ADR 0112 does not match with `monad.base`: a panic restarts, disks open or not.
 - `confirm` writes it for good. Another version tested goes on trial over it once confirmed, over
   the one before if not.
@@ -81,7 +81,7 @@ ADR 0147.
 - A disk out while the trial ran, then left alone, tries it once more; so does one that went out
   before, also once the trial is given up.
 - One tested while another waits for its restart: when it goes back, that one starts on trial.
-- `confirm` typed by hand holds no lock of NixOS: past the minutes the guard cuts its write.
+- `confirm` typed by hand holds no lock of NixOS: past the minutes a restart
+  cuts its write, while a way back by a switch waits for it.
 - A version from before this, put on trial, stops at a panic from the unlock to its services.
 - A kernel that hangs with no panic stays until a power cut.
-- In the cloud it restarts alone too, and waits for a passphrase.

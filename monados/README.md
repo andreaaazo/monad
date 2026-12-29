@@ -329,6 +329,10 @@ Open a terminal on the PC, and type one command at a time.
 
    It answers that the version is written for good. The update is over.
 
+A server in the cloud goes back with no restart. After step 7, and after each start, it waits
+on the console of the provider for the passphrase of its disk: the ten minutes count from
+there. Its button is in the panel of the provider.
+
 ### When Something Goes Wrong
 
 | What you see                                                              | What it means, and what to do                                                                                                                                                                                                                  |
@@ -341,5 +345,5 @@ Open a terminal on the PC, and type one command at a time.
 | There is no greeting                                                      | Nothing is left to do. If the update was not over, start again from the first step.                                                                                                                                                            |
 | A command ends with an error                                              | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone.                                                                           |
 | The server restarts by itself                                             | Ten minutes passed without your yes, and it goes back. Start again from the first step.                                                                                                                                                        |
-| The server does not answer after step 4                                   | The new version shuts you out. Wait: after ten minutes the server restarts by itself into the one before.                                                                                                                                      |
-| The server does not answer after the restart                              | Wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before.                                                                                 |
+| The server does not answer after step 4                                   | The new version shuts you out. Wait: after ten minutes the server goes back by itself to the one before.                                                                                                                                       |
+| The server does not answer after the restart                              | In the cloud, look at its console: it may wait for the passphrase. Else wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before.         |

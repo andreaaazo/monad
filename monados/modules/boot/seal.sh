@@ -514,13 +514,14 @@ step_slot() {
 }
 
 step_trial() {
-  local guard minutes toplevel
+  local back guard minutes toplevel
   [[ -n ${bootspec} && -n ${before} ]] || die "${EX_USAGE}" "trial needs --bootspec and --base"
   bootspec_field guard org.monados.boot.v1 >/dev/null || exit
   guard=$(bootspec_field guard org.monados.boot.v1 "${before}") || exit
   minutes=$(bootspec_field 'kernelParams[] | select(startswith("monad.minutes="))' '' "${before}") || exit
+  back=$(bootspec_field 'kernelParams | map(select(startswith("monad.back="))) | join(" ")' '' "${before}") || exit
   toplevel=$(bootspec_field toplevel '' "${before}") || exit
-  write_slot trial "${guard}" " rdinit=/monad-guard ${minutes} monad.base=${toplevel}"
+  write_slot trial "${guard}" " rdinit=/monad-guard ${minutes} ${back:+${back} }monad.base=${toplevel}"
   grub-editenv "${esp}/monados/trial/tried" create
   sync --file-system -- "${esp}"
 }

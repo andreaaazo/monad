@@ -4,15 +4,17 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# The way back of a server with no restart
+# The way back of a server in the cloud
 
-With `monad.back=switch` on the kernel's line the guard (`guard.md`) leaves a version that nobody
-confirms with no restart, for a server whose restart would wait for a passphrase.
+With `monad.boot.server.wayBack = "switch"`, which the cloud role sets, the guard (`guard.md`) leaves
+a version that nobody confirms with no restart, by ADR 0151: a restart would wait for the passphrase.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
+| `guard.nix` | `monad.back=` on the kernel's line; the last one counts |
+| `seal.sh`, step `trial` | the word of the version before, after those of the one on trial |
 | `program/cmd/monad-guard/guard.go` | `goBack`, `endSwitch`, `opened` |
 | `program/cmd/monad-guard/main.go` | `run`, `inSystem`, `end`: what touches the machine |
 | `program/internal/running/` | `/run/monad-boot/returned`, the version brought back |
@@ -40,7 +42,7 @@ confirms with no restart, for a server whose restart would wait for a passphrase
 
 ## After it
 
-- `returned` counts as the version that started, for `monad-boot`: the one left has to be
+- `returned` counts as the version that started, for the hook and `monad-boot`: the one left has to be
   tested and tried at a restart again, and who enters reads that it did not stay.
 - The kernel, the modules and `/run/booted-system` stay those of the version left until a restart, which
   starts the one before: its trial is spent (`trial.md`).
@@ -61,6 +63,8 @@ confirms with no restart, for a server whose restart would wait for a passphrase
 - `go test`: each way back on a fake clock, the next update after it, a switch that hangs or that nobody
   can kill, one that fails or breaks off, a `confirm` that still writes, the wait for the disk, the last
   word of the line, the command it runs.
+- `test-seal`: the words of a trial over a version with each word, and with none; the hook after a way
+  back.
 
 ## Open points
 

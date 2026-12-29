@@ -6,6 +6,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -30,7 +31,9 @@ const (
 
 	initrdPath  = "1/root/etc/initrd-release"
 	keptPath    = "1/root/run/monad-boot/kept"
+	kmsgPath    = "1/root/dev/kmsg"
 	lockPath    = "1/root/run/nixos/switch-to-configuration.lock"
+	locksPath   = "locks"
 	rootsPath   = "1/root/nix/var/nix/gcroots/monad-boot"
 	runningPath = "1/root/run/current-system"
 	waitsPath   = "1/root/run/monad-boot/waits"
@@ -171,7 +174,7 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 		},
 		"a lock that does not read, then a version tested": {
 			events: []event{
-				{switches, time.Minute}, {loses(locksFile), 2 * time.Minute}, {runs(second), day},
+				{switches, time.Minute}, {loses(locksPath), 2 * time.Minute}, {runs(second), day},
 			},
 			at:  day + 10*time.Minute,
 			why: second + unwritten,
@@ -559,6 +562,28 @@ func TestTheWayBackRunsInTheSystemWithNoCheck(t *testing.T) {
 	if said != want || command.Dir != "/" || command.SysProcAttr.Chroot != "1/root" {
 		t.Errorf("%s in %s of %s", said, command.Dir, command.SysProcAttr.Chroot)
 	}
+
+	if command.Cancel == nil || command.WaitDelay != 10*time.Second {
+		t.Errorf("at its limit it waits %s more for what it started", command.WaitDelay)
+	}
+}
+
+func TestTheWayBackReadsTheNullOfTheSystemAndHasALimit(t *testing.T) {
+	t.Chdir(t.TempDir())
+
+	fails := func(limit time.Duration, want string) {
+		t.Helper()
+
+		err := run(before, limit)
+		if err == nil || !strings.HasPrefix(err.Error(), want) {
+			t.Errorf("it ended with %v, not with %s", err, want)
+		}
+	}
+
+	fails(time.Minute, "open 1/root/dev/null: ")
+	write(t, ".", "1/root/dev/null", "")
+	fails(time.Minute, "fork/exec "+before+"/sw/bin/nsenter: ")
+	fails(0, context.DeadlineExceeded.Error())
 }
 
 func TestEachLineOfTheWayBackIsSaidAsItComes(t *testing.T) {
@@ -582,10 +607,10 @@ func TestEachLineOfTheWayBackIsSaidAsItComes(t *testing.T) {
 
 func TestAMessageEndsItsLineSoThatTheKernelShowsIt(t *testing.T) {
 	t.Chdir(t.TempDir())
-	write(t, ".", kmsg, "")
+	write(t, ".", kmsgPath, "")
 	say(started)
 
-	said, err := os.ReadFile(kmsg)
+	said, err := os.ReadFile(kmsgPath)
 	if string(said) != "<3>monad-guard: "+started+"\n" || err != nil {
 		t.Errorf(itSaid+": %v", said, err)
 	}
@@ -847,11 +872,11 @@ func switches(t *testing.T, proc string) {
 		t.Fatal(err)
 	}
 
-	write(t, proc, locksFile, fmt.Sprintf("%s2: FLOCK  ADVISORY  WRITE 812 %02x:%02x:%d 0 EOF\n",
+	write(t, proc, locksPath, fmt.Sprintf("%s2: FLOCK  ADVISORY  WRITE 812 %02x:%02x:%d 0 EOF\n",
 		noSwitch, file.Dev>>8, file.Dev&0xff, file.Ino))
 }
 
 func ends(t *testing.T, proc string) {
 	t.Helper()
-	write(t, proc, locksFile, noSwitch)
+	write(t, proc, locksPath, noSwitch)
 }

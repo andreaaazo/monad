@@ -118,6 +118,7 @@ let
   hook = import ./hook.nix {
     inherit lib pkgs;
     booted = "booted";
+    state = "state";
     mirror = pkgs.writeShellScriptBin "mirror" ''echo "$@ is written"'';
   };
 
@@ -747,6 +748,8 @@ pkgs.runCommand "test-seal"
       mkdir "$store/v$n"
       sed "s|/nix/store/v$n\"|$store/v$n\"|; s|i4x|i2x|; s|\"quiet\"|&,\"monad.minutes=$n\"|" "$store/v$n.json" >"$store/v$n/boot.json"
     done
+    sed --in-place 's|"monad.minutes=2"|&,"monad.back=switch"|' "$store/v2/boot.json"
+    sed --in-place 's|"monad.minutes=4"|&,"monad.back=restart"|' "$store/v4/boot.json"
     mkdir --parents server/0 server/1 mirrored
     member in_sync 1
     ENTRIES=$windows
@@ -760,7 +763,7 @@ pkgs.runCommand "test-seal"
     equal "the roots" "$(roots)" "0-a:v1 0-b:v2 1-a:v1 1-b:v2 newest-2:v2 "
     equal "the wait of the menu" "$(grub-editenv server/1/monados/b/parameters list | grep '^timeout=')" "timeout=2"
     equal "a machine that is no server" "$(grep --count rdinit "$first/monados/a/parameters")" "0"
-    equal "the start of the guard" "$(grub-editenv server/1/monados/b/parameters list | grep '^parameters=')" "parameters=init=/nix/store/v2/init quiet monad.minutes=2 rdinit=/monad-guard"
+    equal "the start of the guard" "$(grub-editenv server/1/monados/b/parameters list | grep '^parameters=')" "parameters=init=/nix/store/v2/init quiet monad.minutes=2 monad.back=switch rdinit=/monad-guard"
     cat "$store/i2x-initrd/initrd" "$store/guard-2" | cmp - server/1/monados/b/initrd
     equal "what the archive of the guard adds" "$(zstd --decompress --stdout ${
       pkgs.callPackage ./program/archive.nix { }
@@ -790,6 +793,12 @@ pkgs.runCommand "test-seal"
     printf '#!%s\necho "$@"\nexit 7\n' "$SHELL" >booted/sw/bin/monad-boot
     chmod u+x booted/sw/bin/monad-boot
     equal "a version, asked to the one that started" "$(hooked "")" "7 confirm v3"
+    mkdir --parents back/sw/bin
+    sed 's|echo|& back|' booted/sw/bin/monad-boot >back/sw/bin/monad-boot
+    chmod u+x back/sw/bin/monad-boot
+    echo -n back >state/returned
+    equal "a version, asked to the one the guard brought back" "$(hooked "")" "7 back confirm v3"
+    rm state/returned
     equal "a version nobody may refuse" "$(hooked 1)" "0 v3 is written"
 
     disks
@@ -1066,7 +1075,7 @@ pkgs.runCommand "test-seal"
       "monad-boot-mirror: v3 starts once at the next restart, on trial: after that v2 starts again, unless you confirm it. When the server can restart, type:
       sudo systemctl reboot"
     equal "the start of a trial" "$(grub-editenv server/1/monados/trial/parameters list | grep '^parameters=' | sed "s|$store/||")" \
-      "parameters=init=/nix/store/v3/init quiet monad.minutes=3 rdinit=/monad-guard monad.minutes=2 monad.base=v2"
+      "parameters=init=/nix/store/v3/init quiet monad.minutes=3 rdinit=/monad-guard monad.minutes=2 monad.back=switch monad.base=v2"
     cat "$store/i3x-initrd/initrd" "$store/guard-2" | cmp - server/1/monados/trial/initrd
     cmp server/1/monados/trial/grub.cfg server/1/monados/a/grub.cfg
     starting
@@ -1092,6 +1101,14 @@ pkgs.runCommand "test-seal"
     disks
     try 3 1
     equal "a trial over the version before the newest" "$(slots 0)$(slots 1)$(trials)" "3:1 2:2 3:1 2:2 4:3: 4:3: "
+    equal "the start of a trial over one that says no way back" "$(grub-editenv server/0/monados/trial/parameters list | grep '^parameters=' | sed "s|$store/||")" \
+      "parameters=init=/nix/store/v3/init quiet monad.minutes=3 rdinit=/monad-guard monad.minutes=1 monad.base=v1"
+
+    disks
+    mirror 4
+    try 3 4
+    equal "the start of a trial over one that restarts" "$(grub-editenv server/0/monados/trial/parameters list | grep '^parameters=' | sed "s|$store/||")" \
+      "parameters=init=/nix/store/v3/init quiet monad.minutes=3 rdinit=/monad-guard monad.minutes=4 monad.back=restart monad.base=v4"
 
     disks
     try 3 2

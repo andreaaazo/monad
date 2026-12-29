@@ -17,7 +17,10 @@ in
   config = lib.mkIf (cfg.enable && options.monad.boot.server.isDefined) {
     boot = {
       bootspec.extensions."org.monados.boot.v1".guard = "${archive}/initrd";
-      kernelParams = [ "monad.minutes=${toString cfg.server.minutes}" ];
+      kernelParams = [
+        "monad.minutes=${toString cfg.server.minutes}"
+        "monad.back=${cfg.server.wayBack}"
+      ];
     };
 
     systemd.tmpfiles.settings.monad-guard."/run/nixos/switch-to-configuration.lock".f.mode =

@@ -105,14 +105,20 @@ in
         ) null set.config.environment.systemPackages;
       in
       {
-        asks = lib.last (lib.splitString "\n" (lib.trim hook.text));
+        asks = lib.last (lib.splitString "\nfi\n" (lib.trim hook.text));
+        starts = lib.elemAt (lib.splitString "\nfi\n" hook.text) 1;
         writes =
           lib.match
             ".*PATH=\"[^:]*-monad-boot-mirror/bin:[^:]*-systemd-[0-9][^:]*/bin\".*"
             (lib.replaceStrings [ "\n" ] [ " " ] confirm.text) != null;
       };
     expected = {
-      asks = ''exec /run/booted-system/sw/bin/monad-boot confirm "$1"'';
+      asks = ''exec "$started/sw/bin/monad-boot" confirm "$1"'';
+      starts = lib.trim ''
+        started=/run/booted-system
+        if [[ -e /run/monad-boot/returned ]]; then
+          started=$(</run/monad-boot/returned)
+      '';
       writes = true;
     };
   };
@@ -345,7 +351,7 @@ in
           lib.hasSuffix "-monad-guard/initrd"
             bootspec.extensions."org.monados.boot.v1".guard;
         inherit (bootspec.extensions."org.monados.boot.v1") disks;
-        minutes = lib.filter (lib.hasPrefix "monad.minutes=") kernelParams;
+        words = lib.filter (lib.hasPrefix "monad.") kernelParams;
       };
     expected = {
       archive = true;
@@ -355,7 +361,10 @@ in
           partition = "/boot";
         }
       ];
-      minutes = [ "monad.minutes=10" ];
+      words = [
+        "monad.minutes=10"
+        "monad.back=restart"
+      ];
     };
   };
 

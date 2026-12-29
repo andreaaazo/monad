@@ -25,8 +25,8 @@ at home, less what only the home has.
 - A service is a slice, turned on in `cloud.nix`, or in `base.nix` for both servers. It opens
   its own port; its data go in `monad.disks.data.fast`, `/persist/fast` as at home, here a
   subvolume of the one disk.
-- It differs from the server at home in five things: the disk, the menu of 30 seconds, in
-  time for a web console, the answers to the whole Internet, no `firmware`, since from its
+- It differs from the server at home in six things: the disk, the menu of 30 seconds, in
+  time for a web console, the way back by a switch, the answers to the whole Internet, no `firmware`, since from its
   report NixOS puts no `linux-firmware` on a virtual machine, and no `power.server`, since
   the host rules the processor.
 
@@ -60,8 +60,8 @@ at home, less what only the home has.
   until its owner types the passphrase on the console, with no limit of time or of attempts
   (`tries=0`; ADR 0084). The description of the role says it first.
 - A switch changes the running system; a new kernel waits for the restart the owner chooses, at
-  the console. Of ours only a fault restarts it, or the guard, 10 minutes into a version no
-  switch wrote, until increment 6 (`claude_docs/code/modules/boot/guard.md`).
+  the console. Of ours only a fault restarts it: a version that nobody confirms goes back with no
+  restart (`claude_docs/code/modules/boot/way-back.md`).
 
 ## In a virtual machine
 

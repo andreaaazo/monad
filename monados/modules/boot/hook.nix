@@ -7,6 +7,7 @@
   lib,
   mirror,
   pkgs,
+  state ? "/run/monad-boot",
 }:
 pkgs.writeShellApplication {
   name = "monad-boot-hook";
@@ -15,10 +16,14 @@ pkgs.writeShellApplication {
     if [[ ''${NIXOS_INSTALL_BOOTLOADER:-} == 1 ]]; then
       exec ${lib.getExe mirror} "$1"
     fi
-    if [[ ! -x ${booted}/sw/bin/monad-boot ]]; then
+    started=${booted}
+    if [[ -e ${state}/returned ]]; then
+      started=$(<${state}/returned)
+    fi
+    if [[ ! -x $started/sw/bin/monad-boot ]]; then
       echo "monad-boot-hook: error: nothing was written: the version that started has no monad-boot, which says what the disks may take. To write $1 with no check, type nh os boot --install-bootloader." >&2
       exit 65
     fi
-    exec ${booted}/sw/bin/monad-boot confirm "$1"
+    exec "$started/sw/bin/monad-boot" confirm "$1"
   '';
 }

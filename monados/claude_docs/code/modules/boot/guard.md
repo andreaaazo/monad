@@ -7,7 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The guard of a server
 
 What takes a server back alone from a version that runs and no switch wrote, by ADR 0096. It
-is on with `monad.boot.server`. What changes when the start is a trial: `trial.md`.
+is on with `monad.boot.server`. A start that is a trial: `trial.md`; a way back with no restart, in the
+cloud: `way-back.md`.
 
 ## Files
 
@@ -39,7 +40,7 @@ is on with `monad.boot.server`. What changes when the start is a trial: `trial.m
   `kept` or `waits`: `switch` and `boot` write one there once a disk took it, `test` never does.
 - The server restarts after `minutes` of another version that runs, or of one switch that holds
   its lock. While a switch works the first count waits for its end.
-- The minutes count from the moment another version runs, however long the start took.
+- The minutes count since another version runs, however long the start took.
 - The hook waits 5 minutes for `monad-boot-align`, then fails by itself, before the 10 of the
   guard.
 - The guard says why, never into which version: GRUB starts the newest on the disks. Systemd
@@ -63,8 +64,7 @@ is on with `monad.boot.server`. What changes when the start is a trial: `trial.m
   `monad.boot`, only tested, goes back to the last written, once a slow service stopped; that one,
   with a failed service, stays; a power cut in a test. `update-hung`: a test that hangs; a version
   before that does not start: one restart, then it stays stopped.
-- By hand: no console, with and without `/dev/null`; a PID 1 that ignores the request, with
-  `patience` cut to 20 seconds: forced.
+- By hand: no console, with and without `/dev/null`; a PID 1 that ignores the request: forced.
 
 ## Open points
 

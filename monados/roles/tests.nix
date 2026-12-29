@@ -161,7 +161,12 @@ in
 
   testMakesAWholeServerOfItsSettings = {
     expr = {
-      inherit (server.monad.boot.server) choice menu partitions;
+      inherit (server.monad.boot.server)
+        choice
+        menu
+        partitions
+        wayBack
+        ;
       inherit (server.monad.network) clients;
       inherit (server.monad.nix) origin;
       inherit (server.monad.ssh) keys;
@@ -202,6 +207,7 @@ in
         "/boot/esp-0"
         "/boot/esp-1"
       ];
+      wayBack = "restart";
     };
   };
 
@@ -215,6 +221,10 @@ in
       inherit (cloud.monad.users) name;
       inherit (cloud.system.build.toplevel) type;
       asks = lib.attrNames cloud.monad.host.role.cloud;
+      waysBack = lib.filter (lib.hasPrefix "monad.back=") cloud.boot.kernelParams;
+      entersTheSystem = lib.any (
+        program: lib.getName program == "util-linux"
+      ) cloud.environment.systemPackages;
       lacks = lib.subtractLists (slicesOf cloud) (slicesOf server);
       more = lib.subtractLists (slicesOf server) (slicesOf cloud);
       networkBeforeTheDiskIsOpen =
@@ -226,6 +236,7 @@ in
         "repository"
         "user"
       ];
+      entersTheSystem = true;
       clients = "anywhere";
       keys = keyed.sshKeys;
       lacks = [ "firmware" ];
@@ -237,6 +248,7 @@ in
       partitions = [ "/boot" ];
       type = "derivation";
       virtual = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
+      waysBack = [ "monad.back=switch" ];
     };
   };
 
