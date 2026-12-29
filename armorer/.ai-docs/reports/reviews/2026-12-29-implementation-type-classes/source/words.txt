@@ -1,0 +1,81 @@
+CHANGELOG.md	143: `type.name` -> `type.namex`, at 2	TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md	143: `type.strong` -> `type.strongx`, at 72	TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md	65: `.type-heading` -> `.type-headingx`, at 84	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	65: `.type-name` -> `.type-namex`, at 55	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	65: `.type-title` -> `.type-titlex`, at 69	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	66: `.type-body` -> `.type-bodyx`, at 83	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	66: `.type-claim-2` -> `.type-claim-2x`, at 2	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	66: `.type-claim-3` -> `.type-claim-3x`, at 19	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	66: `.type-claim-4` -> `.type-claim-4x`, at 36	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	66: `.type-proof` -> `.type-proofx`, at 68	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	66: `.type-voice` -> `.type-voicex`, at 53	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	67: `.type-code` -> `.type-codex`, at 50	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	67: `.type-data` -> `.type-datax`, at 33	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	67: `.type-label` -> `.type-labelx`, at 18	TestEachStyleOfAPageHasAClass
+CHANGELOG.md	67: `.type-strong` -> `.type-strongx`, at 2	TestEachStyleOfAPageHasAClass
+README.md	135: ](docs/program.md#the-styles-of-the-text) -> ](docs/program.md#the-styles-of-the-textx), at 30	TestReadmeLinksToWhatIsThere
+README.md	136: ](#text-in-a-web-page) -> ](#text-in-a-web-pagex), at 30	TestReadmeLinksToWhatIsThere
+README.md	16: `tokens/` -> `tokens/x`, at 12	TestReadmeLinksToThePathsThatItShows
+README.md	16: ](tokens/) -> ](tokens/x), at 21	TestReadmeLinksToThePathsThatItShows, TestReadmeLinksToWhatIsThere
+README.md	19: `results/` -> `results/x`, at 49	TestReadmeLinksToThePathsThatItShows
+README.md	19: ](results/) -> ](results/x), at 59	TestReadmeLinksToThePathsThatItShows, TestReadmeLinksToWhatIsThere
+README.md	331: `color` -> `colorx`, at 60	NONE
+README.md	331: `--color-text-primary` -> `--color-text-primaryx`, at 69	TestReadmeNamesPropertiesOfTheSheet
+README.md	332: `--color-text-display` -> `--color-text-displayx`, at 50	TestReadmeNamesPropertiesOfTheSheet
+README.md	332: 36 -> 37, at 33	TestReadmeCallsALargeTextOneOverTheSameSize
+README.md	333: `@media screen` -> `@media screenx`, at 64	NONE
+README.md	336: `.part` -> `.partx`, at 46	NONE
+README.md	398: `tokens/generated/armorer.css` -> `tokens/generated/armorer.cssx`, at 1	TestReadmeLinksToThePathsThatItShows
+README.md	398: ](tokens/generated/armorer.css) -> ](tokens/generated/armorer.cssx), at 31	TestReadmeLinksBothFilesOfAText, TestReadmeLinksToThePathsThatItShows, TestReadmeLinksToWhatIsThere
+README.md	399: `type.body` -> `type.bodyx`, at 0	TestReadmeNamesTokensThatAreThere
+README.md	399: `.type-body` -> `.type-bodyx`, at 15	TestEachStyleOfAPageHasAClass
+README.md	400: `fonts/fonts.css` -> `fonts/fonts.cssx`, at 1	TestReadmeLinksToThePathsThatItShows
+README.md	400: ](fonts/fonts.css) -> ](fonts/fonts.cssx), at 18	TestReadmeLinksBothFilesOfAText, TestReadmeLinksToThePathsThatItShows, TestReadmeLinksToWhatIsThere
+README.md	401: ](#fonts-in-a-web-page) -> ](#fonts-in-a-web-pagex), at 54	TestReadmeLinksToWhatIsThere
+README.md	403: `.type-claim-2` -> `.type-claim-2x`, at 64	TestEachStyleOfAPageHasAClass
+README.md	403: `.type-claim-3` -> `.type-claim-3x`, at 81	TestEachStyleOfAPageHasAClass
+README.md	403: `.type-heading` -> `.type-headingx`, at 47	TestEachStyleOfAPageHasAClass
+README.md	403: `.type-name` -> `.type-namex`, at 18	TestEachStyleOfAPageHasAClass
+README.md	403: `.type-title` -> `.type-titlex`, at 32	TestEachStyleOfAPageHasAClass
+README.md	404: `.type-body` -> `.type-bodyx`, at 49	TestEachStyleOfAPageHasAClass
+README.md	404: `.type-claim-4` -> `.type-claim-4x`, at 2	TestEachStyleOfAPageHasAClass
+README.md	404: `.type-label` -> `.type-labelx`, at 79	TestEachStyleOfAPageHasAClass
+README.md	404: `.type-proof` -> `.type-proofx`, at 34	TestEachStyleOfAPageHasAClass
+README.md	404: `.type-strong` -> `.type-strongx`, at 63	TestEachStyleOfAPageHasAClass
+README.md	404: `.type-voice` -> `.type-voicex`, at 19	TestEachStyleOfAPageHasAClass
+README.md	405: `.type-code` -> `.type-codex`, at 19	TestEachStyleOfAPageHasAClass
+README.md	405: `.type-data` -> `.type-datax`, at 2	TestEachStyleOfAPageHasAClass
+README.md	406: `tokens/type.tokens.json` -> `tokens/type.tokens.jsonx`, at 3	TestReadmeLinksToThePathsThatItShows
+README.md	406: ](tokens/type.tokens.json) -> ](tokens/type.tokens.jsonx), at 28	TestReadmeLinksToThePathsThatItShows, TestReadmeLinksToWhatIsThere
+README.md	407: `<h2>` -> `<h2>x`, at 56	NONE
+README.md	408: `.type-title` -> `.type-titlex`, at 2	TestEachStyleOfAPageHasAClass
+README.md	409: ](#space-and-shape-in-a-web-page) -> ](#space-and-shape-in-a-web-pagex), at 32	TestReadmeLinksToWhatIsThere
+README.md	410: `<body>` -> `<body>x`, at 22	NONE
+README.md	410: `<html>` -> `<html>x`, at 88	NONE
+README.md	410: `.type-body` -> `.type-bodyx`, at 6	TestEachStyleOfAPageHasAClass
+README.md	413: `.type-code` -> `.type-codex`, at 20	TestEachStyleOfAPageHasAClass
+README.md	413: `.type-strong` -> `.type-strongx`, at 42	TestEachStyleOfAPageHasAClass
+README.md	414: `.type-code` -> `.type-codex`, at 40	TestEachStyleOfAPageHasAClass
+README.md	414: `.type-strong` -> `.type-strongx`, at 57	TestEachStyleOfAPageHasAClass
+README.md	415: `.type-code` -> `.type-codex`, at 15	TestEachStyleOfAPageHasAClass
+README.md	415: `.type-strong` -> `.type-strongx`, at 54	TestEachStyleOfAPageHasAClass
+README.md	416: `<code>` -> `<code>x`, at 69	NONE
+README.md	416: `<pre><code>` -> `<pre><code>x`, at 33	NONE
+README.md	418: `--color-text-display` -> `--color-text-displayx`, at 50	TestReadmeNamesPropertiesOfTheSheet
+README.md	418: 36 -> 37, at 27	TestReadersOfTheStylesAreToldTheirNumbers, TestReadmeCallsALargeTextOneOverTheSameSize
+README.md	423: `data-context` -> `data-contextx`, at 2	TestTheTextsNameTheAttributesOfTheSheet
+README.md	423: `data-theme` -> `data-themex`, at 61	TestTheTextsNameTheAttributesOfTheSheet
+README.md	425: `@scope` -> `@scopex`, at 41	NONE
+README.md	425: 146 -> 147, at 69	NONE
+README.md	425: 17.4 -> 18.4, at 91	NONE
+README.md	430: `::before` -> `::beforex`, at 4	NONE
+README.md	431: `<span class="type-label" aria-hidden="true">` -> `<span class="type-label" aria-hidden="true">x`, at 39	NONE
+README.md	431: class="type-label" -> class="type-labelx", at 46	TestEachStyleOfAPageHasAClass
+README.md	434: `<pre>` -> `<pre>x`, at 2	NONE
+README.md	54: `tokens/medium/` -> `tokens/medium/x`, at 10	TestReadmeLinksToThePathsThatItShows
+README.md	54: ](tokens/medium/) -> ](tokens/medium/x), at 26	TestReadmeLinksToThePathsThatItShows, TestReadmeLinksToWhatIsThere
+README.md	60: ](#colours-in-a-web-page) -> ](#colours-in-a-web-pagex), at 54	TestReadmeLinksToWhatIsThere
+README.md	60: ](#fonts-in-a-web-page) -> ](#fonts-in-a-web-pagex), at 101	TestReadmeLinksToWhatIsThere
+README.md	60: ](#space-and-shape-in-a-web-page) -> ](#space-and-shape-in-a-web-pagex), at 199	TestReadmeLinksToWhatIsThere
+README.md	60: ](#text-in-a-web-page) -> ](#text-in-a-web-pagex), at 145	TestReadmeLinksToWhatIsThere
+README.md	60: ](#the-measures-of-a-result-in-a-web-page) -> ](#the-measures-of-a-result-in-a-web-pagex), at 277	TestReadmeLinksToWhatIsThere

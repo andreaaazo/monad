@@ -1,0 +1,325 @@
+cmd/generate/main.go	211: `inner := []string{"font-size", "letter-spacing", "line-height"}`: "font-size" -> "font-sizex", at 19	TestGeneratedFilesAreInLine
+cmd/generate/main.go	211: `inner := []string{"font-size", "letter-spacing", "line-height"}`: "letter-spacing" -> "letter-spacingx", at 32	TestGeneratedFilesAreInLine
+cmd/generate/main.go	211: `inner := []string{"font-size", "letter-spacing", "line-height"}`: "line-height" -> "line-heightx", at 50	TestGeneratedFilesAreInLine
+cmd/generate/main.go	211: without `inner := []string{"font-size", "letter-spacing", "line-height"}`	does not build
+cmd/generate/main.go	218: `"type.code":   append([]string{"font-weight"}, inner...),`: "font-weight" -> "font-weightx", at 34	TestGeneratedFilesAreInLine
+cmd/generate/main.go	218: `"type.code":   append([]string{"font-weight"}, inner...),`: "type.code" -> "type.codex", at 3	TestGeneratedFilesAreInLine
+cmd/generate/main.go	218: without `"type.code":   append([]string{"font-weight"}, inner...),`	TestGeneratedFilesAreInLine
+cmd/generate/main.go	219: `"type.strong": append([]string{"font-variant-numeric"}, inner...),`: "font-variant-numeric" -> "font-variant-numericx", at 34	TestGeneratedFilesAreInLine
+cmd/generate/main.go	219: `"type.strong": append([]string{"font-variant-numeric"}, inner...),`: "type.strong" -> "type.strongx", at 3	TestGeneratedFilesAreInLine
+cmd/generate/main.go	219: without `"type.strong": append([]string{"font-variant-numeric"}, inner...),`	TestGeneratedFilesAreInLine
+cmd/generate/main.go	242: without `Extension:   extensionName,`	TestGeneratedFilesAreInLine, TestRunNamesEachFaceAsItsFileDoes
+cmd/generate/main.go	264: `sheetName: {primitivePrefix, motionPrefix, "window.seam", "window.stack"},`: "window.seam" -> "window.seamx", at 45	TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+cmd/generate/main.go	264: `sheetName: {primitivePrefix, motionPrefix, "window.seam", "window.stack"},`: "window.stack" -> "window.stackx", at 60	TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+cmd/generate/main.go	264: without `sheetName: {primitivePrefix, motionPrefix, "window.seam", "window.stack"},`	TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunLeavesOutTheMotionAndItsChoice
+cmd/generate/main.go	41: `extensionName      = "io.github.andreaaazo.armorer"`: "io.github.andreaaazo.armorer" -> "io.github.andreaaazo.armorerx", at 22	TestGeneratedFilesAreInLine, TestRunNamesEachFaceAsItsFileDoes
+cmd/generate/main.go	41: without `extensionName      = "io.github.andreaaazo.armorer"`	does not build
+internal/css/css.go	106: without `held, err := sheet.hold(permutations, sheet.readValues)`	does not build
+internal/css/css.go	111: without `styles, err := sheet.hold(permutations, sheet.readStyles)`	does not build
+internal/css/css.go	112: `if err != nil {`:  !=  ->  == , at 7	TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunRefusesFaultsAndWritesNothing, TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteGivesTheWholeSheet, TestWriteRefusesAColorOfItsOwnInEachNarrowView, TestWriteRefusesAFaultInEachView, TestWriteRefusesANarrowWindowWithNoWidth, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesAValueWithNoForm, TestWriteRefusesWhatTheSheetCannotSay, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/css.go	112: `if err != nil {`: || true	TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunRefusesFaultsAndWritesNothing, TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteGivesTheWholeSheet, TestWriteRefusesAColorOfItsOwnInEachNarrowView, TestWriteRefusesAFaultInEachView, TestWriteRefusesANarrowWindowWithNoWidth, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAValueWithNoForm, TestWriteRefusesWhatTheSheetCannotSay, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/css.go	112: `if err != nil {`: && false	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/css.go	113: without `return nil, err`	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/css.go	116: without `styles.leaveTheInkAround()`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/css.go	123: without `blocks, err := sheet.blocks(held, styles)`	does not build
+internal/css/css.go	397: without `numbers = append(numbers, number(component))`	does not build
+internal/css/css.go	65: without `Inner     map[string][]string`	does not build
+internal/css/css.go	66: without `Extension string`	does not build
+internal/css/css.go	67: without `Layer     string`	does not build
+internal/css/css.go	68: without `Theme     string`	does not build
+internal/css/css.go	69: without `Context   string`	does not build
+internal/css/css.go	70: without `Default   string`	does not build
+internal/css/css.go	71: without `Medium    string`	does not build
+internal/css/css.go	72: without `Screen    string`	does not build
+internal/css/css.go	73: without `Narrow    string`	does not build
+internal/css/css.go	74: without `Width     string`	does not build
+internal/css/css.go	75: without `Paper     string`	does not build
+internal/css/css.go	76: without `Ground    string`	does not build
+internal/css/css.go	77: without `Ink       string`	does not build
+internal/css/sheet.css.tmpl	72: without `{{ $in }}{{ with .Within }}@scope ({{ . }}) { {{ end }}{{ .Selector }} {`	TestGeneratedFilesAreInLine, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium
+internal/css/sheet.css.tmpl	76: without `{{ $in }}}{{ if .Within }} }{{ end }}`	TestGeneratedFilesAreInLine, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium
+internal/css/styles.go	10: `"encoding/json/v2"`: "encoding/json/v2" -> "encoding/json/v2x", at 1	does not build
+internal/css/styles.go	102: without `text *dtcg.Typography, extensions jsontext.Value, tokens []dtcg.Token,`	does not build
+internal/css/styles.go	104: without `asked, err := sheet.readAspects(extensions, tokens)`	does not build
+internal/css/styles.go	105: `if err != nil {`:  !=  ->  == , at 7	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleItCannotReadOrName, panic
+internal/css/styles.go	105: `if err != nil {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	105: `if err != nil {`: && false	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleItCannotReadOrName, panic
+internal/css/styles.go	106: without `return nil, err`	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleItCannotReadOrName, panic
+internal/css/styles.go	109: without `family, size, spacing := families(text.FontFamily), text.FontSize, text.LetterSpacing`	does not build
+internal/css/styles.go	10: without `"encoding/json/v2"`	does not build
+internal/css/styles.go	11: `"fmt"`: "fmt" -> "fmtx", at 1	does not build
+internal/css/styles.go	111: `if family == "" {`:  ==  ->  != , at 10	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	111: `if family == "" {`: "" -> "x", at 14	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	111: `if family == "" {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	111: `if family == "" {`: && false	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	112: `return nil, fmt.Errorf("the family %q is %w", text.FontFamily, ErrForm)`: "the family %q is %w" -> "the family %q is %wx", at 25	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	112: without `return nil, fmt.Errorf("the family %q is %w", text.FontFamily, ErrForm)`	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`:  <= 0 ->  <= 0.5, at 14	TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`:  <= 0 ->  <= 0.5, at 38	TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`:  <= 0 ->  < 0, at 14	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`:  <= 0 ->  < 0, at 38	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`:  !=  ->  == , at 56	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`:  ||  ->  && , at 19	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`:  ||  ->  && , at 43	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`: 0 -> 1, at 18	TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`: 0 -> 1, at 42	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`: && false	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	115: `if size.Value <= 0 || text.LineHeight <= 0 || size.Unit != spacing.Unit {`: spacing.Unit -> size.Unit, at 60	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	116: `return nil, fmt.Errorf("the size %s, the spacing %s or the line %s is %w",`: "the size %s, the spacing %s or the line %s is %w" -> "the size %s, the spacing %s or the line %s is %wx", at 25	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	116: without `return nil, fmt.Errorf("the size %s, the spacing %s or the line %s is %w",`	does not build
+internal/css/styles.go	117: without `length(size), length(spacing), number(text.LineHeight), ErrForm)`	does not build
+internal/css/styles.go	11: without `"fmt"`	does not build
+internal/css/styles.go	12: `"maps"`: "maps" -> "mapsx", at 1	does not build
+internal/css/styles.go	121: `"color":          "var(" + property(asked.Ink) + ")",`: ")" -> ")x", at 51	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	121: `"color":          "var(" + property(asked.Ink) + ")",`: "color" -> "colorx", at 2	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	121: `"color":          "var(" + property(asked.Ink) + ")",`: "var(" -> "var(x", at 20	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	121: without `"color":          "var(" + property(asked.Ink) + ")",`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	122: `"font-family":    family,`: "font-family" -> "font-familyx", at 2	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	122: without `"font-family":    family,`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	123: `"font-size":      length(size),`: "font-size" -> "font-sizex", at 2	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	123: without `"font-size":      length(size),`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	124: `"font-weight":    number(float64(text.FontWeight)),`: "font-weight" -> "font-weightx", at 2	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	124: without `"font-weight":    number(float64(text.FontWeight)),`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	125: `"letter-spacing": number(math.Round(spacing.Value/size.Value*millionth)/millionth) + "em",`: "em" -> "emx", at 87	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	125: `"letter-spacing": number(math.Round(spacing.Value/size.Value*millionth)/millionth) + "em",`: "letter-spacing" -> "letter-spacingx", at 2	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	125: without `"letter-spacing": number(math.Round(spacing.Value/size.Value*millionth)/millionth) + "em",`	does not build
+internal/css/styles.go	126: `"line-height":    number(text.LineHeight),`: "line-height" -> "line-heightx", at 2	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	126: without `"line-height":    number(text.LineHeight),`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	127: `"overflow-wrap":  "break-word",`: "break-word" -> "break-wordx", at 20	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	127: `"overflow-wrap":  "break-word",`: "overflow-wrap" -> "overflow-wrapx", at 2	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	127: without `"overflow-wrap":  "break-word",`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	12: without `"maps"`	does not build
+internal/css/styles.go	13: `"math"`: "math" -> "mathx", at 1	does not build
+internal/css/styles.go	130: `if asked.Ink == sheet.Ink {`:  ==  ->  != , at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	130: `if asked.Ink == sheet.Ink {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	130: `if asked.Ink == sheet.Ink {`: && false	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	131: `shown["color"] = around`: "color" -> "colorx", at 8	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	131: without `shown["color"] = around`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	135: without `form, isKnown := own.forms[own.asked]`	does not build
+internal/css/styles.go	136: `if !isKnown {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	136: `if !isKnown {`: && false	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	136: `if !isKnown {`: !is -> is, at 5	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	137: `return nil, fmt.Errorf("the %s of %q is %w", own.property, own.asked, ErrForm)`: "the %s of %q is %w" -> "the %s of %q is %wx", at 26	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	137: without `return nil, fmt.Errorf("the %s of %q is %w", own.property, own.asked, ErrForm)`	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	13: without `"math"`	does not build
+internal/css/styles.go	14: `"regexp"`: "regexp" -> "regexpx", at 1	does not build
+internal/css/styles.go	140: without `shown[own.property] = form`	does not build
+internal/css/styles.go	143: without `return shown, nil`	does not build
+internal/css/styles.go	147: without `shown := make(values)`	does not build
+internal/css/styles.go	14: without `"regexp"`	does not build
+internal/css/styles.go	15: `"slices"`: "slices" -> "slicesx", at 1	does not build
+internal/css/styles.go	150: without `text, isStyle := token.Value.(dtcg.Typography)`	does not build
+internal/css/styles.go	151: `if !isStyle {`: || true	TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	151: `if !isStyle {`: && false	TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteGivesTheWholeSheet, TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow, TestWriteRefusesAColorOfItsOwnInEachNarrowView, TestWriteRefusesAFaultInEachView, TestWriteRefusesANarrowWindowWithNoWidth, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesAValueWithNoForm, TestWriteRefusesWhatTheSheetCannotSay, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/styles.go	151: `if !isStyle {`: !is -> is, at 5	TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteGivesTheWholeSheet, TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow, TestWriteRefusesAColorOfItsOwnInEachNarrowView, TestWriteRefusesAFaultInEachView, TestWriteRefusesANarrowWindowWithNoWidth, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesAValueWithNoForm, TestWriteRefusesWhatTheSheetCannotSay, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/styles.go	152: `continue`: continue -> break, at 3	TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	152: without `continue`	TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteGivesTheWholeSheet, TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow, TestWriteRefusesAColorOfItsOwnInEachNarrowView, TestWriteRefusesAFaultInEachView, TestWriteRefusesANarrowWindowWithNoWidth, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesAValueWithNoForm, TestWriteRefusesWhatTheSheetCannotSay, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/styles.go	155: without `path := strings.TrimSuffix(token.Path, root)`	does not build
+internal/css/styles.go	157: without `err := checkName(path)`	does not build
+internal/css/styles.go	158: `if err != nil {`:  !=  ->  == , at 8	TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	158: `if err != nil {`: || true	TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	158: `if err != nil {`: && false	TestWriteRefusesAStyleItCannotReadOrName
+internal/css/styles.go	159: without `return nil, err`	TestWriteRefusesAStyleItCannotReadOrName
+internal/css/styles.go	15: without `"slices"`	does not build
+internal/css/styles.go	16: `"strings"`: "strings" -> "stringsx", at 1	does not build
+internal/css/styles.go	162: without `parts, err := sheet.readStyle(&text, token.Extensions, tokens)`	does not build
+internal/css/styles.go	163: `if err != nil {`:  !=  ->  == , at 8	TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	163: `if err != nil {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	163: `if err != nil {`: && false	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	164: `return nil, fmt.Errorf("in %s: %w", path, err)`: "in %s: %w" -> "in %s: %wx", at 26	TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	164: without `return nil, fmt.Errorf("in %s: %w", path, err)`	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	168: `shown[class(path)+" "+name] = value`: " " -> " x", at 21	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	168: without `shown[class(path)+" "+name] = value`	does not build
+internal/css/styles.go	16: without `"strings"`	does not build
+internal/css/styles.go	172: without `return shown, nil`	does not build
+internal/css/styles.go	176: `written := make([]rule, 0)`: 0 -> 1, at 25	TestGeneratedFilesAreInLine, TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteGivesTheWholeSheet, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/styles.go	176: without `written := make([]rule, 0)`	does not build
+internal/css/styles.go	179: `if shared.Selector == page {`:  ==  ->  != , at 20	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	179: `if shared.Selector == page {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	179: `if shared.Selector == page {`: && false	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	179: `if shared.Selector == page {`: shared.Selector -> selector, at 5	does not build
+internal/css/styles.go	18: `"github.com/andreaaazo/monad/armorer/internal/dtcg"`: "github.com/andreaaazo/monad/armorer/internal/dtcg" -> "github.com/andreaaazo/monad/armorer/internal/dtcgx", at 1	does not build
+internal/css/styles.go	180: `shared.Selector = ""`: "" -> "x", at 21	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	180: `shared.Selector = ""`: shared.Selector -> selector, at 3	does not build
+internal/css/styles.go	180: without `shared.Selector = ""`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	184: `selector, name, _ := strings.Cut(value.Name, " ")`: " " -> " x", at 48	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	184: without `selector, name, _ := strings.Cut(value.Name, " ")`	does not build
+internal/css/styles.go	185: `last := len(written) - 1`: - 1 -> - 2, at 24	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, panic
+internal/css/styles.go	185: `last := len(written) - 1`: 1 -> 2, at 26	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, panic
+internal/css/styles.go	185: without `last := len(written) - 1`	does not build
+internal/css/styles.go	187: `if last < 0 || written[last].Selector != selector ||`:  !=  ->  == , at 40	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	187: `if last < 0 || written[last].Selector != selector ||`:  ||  ->  && , at 14	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, panic
+internal/css/styles.go	187: `if last < 0 || written[last].Selector != selector ||`: 0 -> 1, at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	187: without `if last < 0 || written[last].Selector != selector ||`	does not build
+internal/css/styles.go	188: `written[last].Within != shared.Selector {`:  !=  ->  == , at 24	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	188: `written[last].Within != shared.Selector {`: shared.Selector -> selector, at 28	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	189: `written = append(written, rule{Within: shared.Selector, Selector: selector})`: shared.Selector -> selector, at 43	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	189: without `written = append(written, rule{Within: shared.Selector, Selector: selector})`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, panic
+internal/css/styles.go	18: without `"github.com/andreaaazo/monad/armorer/internal/dtcg"`	does not build
+internal/css/styles.go	190: without `last++`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, panic
+internal/css/styles.go	193: without `own := declaration{Name: name, Value: value.Value}`	does not build
+internal/css/styles.go	194: without `written[last].Values = append(written[last].Values, own)`	does not build
+internal/css/styles.go	198: `if medium == sheet.Screen {`:  ==  ->  != , at 10	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	198: `if medium == sheet.Screen {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	198: `if medium == sheet.Screen {`: && false	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	199: without `written = append(written, sheet.innerRules(styles[medium][sheet.Default])...)`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	202: without `return written`	does not build
+internal/css/styles.go	208: `property: "font-variant-ligatures", asked: asked.Ligatures,`: "font-variant-ligatures" -> "font-variant-ligaturesx", at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	208: without `property: "font-variant-ligatures", asked: asked.Ligatures,`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	209: `forms: map[string]string{"": usual, none: none},`: "" -> "x", at 28	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	209: without `forms: map[string]string{"": usual, none: none},`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	212: `property: "font-variant-numeric", asked: asked.Figures,`: "font-variant-numeric" -> "font-variant-numericx", at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	212: without `property: "font-variant-numeric", asked: asked.Figures,`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	214: `"": usual, "proportional": "proportional-nums", "tabular": "tabular-nums",`: "" -> "x", at 4	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	214: `"": usual, "proportional": "proportional-nums", "tabular": "tabular-nums",`: "proportional" -> "proportionalx", at 15	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	214: `"": usual, "proportional": "proportional-nums", "tabular": "tabular-nums",`: "proportional-nums" -> "proportional-numsx", at 31	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	214: `"": usual, "proportional": "proportional-nums", "tabular": "tabular-nums",`: "tabular" -> "tabularx", at 52	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	214: `"": usual, "proportional": "proportional-nums", "tabular": "tabular-nums",`: "tabular-nums" -> "tabular-numsx", at 63	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	214: without `"": usual, "proportional": "proportional-nums", "tabular": "tabular-nums",`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	218: `property: "text-box", asked: asked.Trim,`: "text-box" -> "text-boxx", at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	218: without `property: "text-box", asked: asked.Trim,`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	219: `forms: map[string]string{"": usual, "cap alphabetic": "trim-both cap alphabetic"},`: "" -> "x", at 28	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	219: `forms: map[string]string{"": usual, "cap alphabetic": "trim-both cap alphabetic"},`: "cap alphabetic" -> "cap alphabeticx", at 39	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	219: `forms: map[string]string{"": usual, "cap alphabetic": "trim-both cap alphabetic"},`: "trim-both cap alphabetic" -> "trim-both cap alphabeticx", at 57	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	219: without `forms: map[string]string{"": usual, "cap alphabetic": "trim-both cap alphabetic"},`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	22: `around    = "inherit"`: "inherit" -> "inheritx", at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	222: `property: "text-wrap-style", asked: asked.Wrap,`: "text-wrap-style" -> "text-wrap-stylex", at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	222: without `property: "text-wrap-style", asked: asked.Wrap,`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	223: `forms: map[string]string{"": "auto", balance: balance},`: "" -> "x", at 28	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	223: `forms: map[string]string{"": "auto", balance: balance},`: "auto" -> "autox", at 32	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	223: without `forms: map[string]string{"": "auto", balance: balance},`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	229: `views := make([]values, 0)`: 0 -> 1, at 25	NONE
+internal/css/styles.go	229: without `views := make([]values, 0)`	does not build
+internal/css/styles.go	22: without `around    = "inherit"`	does not build
+internal/css/styles.go	23: `balance   = "balance"`: "balance" -> "balancex", at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	231: without `views = slices.AppendSeq(views, maps.Values(contexts))`	does not build
+internal/css/styles.go	234: without `own := make(map[string]bool)`	does not build
+internal/css/styles.go	238: `own[name] = own[name] || value != around`:  !=  ->  == , at 33	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	238: `own[name] = own[name] || value != around`:  ||  ->  && , at 24	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	238: without `own[name] = own[name] || value != around`	does not build
+internal/css/styles.go	23: without `balance   = "balance"`	does not build
+internal/css/styles.go	243: `maps.DeleteFunc(shown, func(name, _ string) bool { return !own[name] })`: !own -> own, at 60	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	243: without `maps.DeleteFunc(shown, func(name, _ string) bool { return !own[name] })`	does not build
+internal/css/styles.go	248: `return "." + strings.TrimPrefix(property(path), "--")`: "--" -> "--x", at 49	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	248: `return "." + strings.TrimPrefix(property(path), "--")`: "." -> ".x", at 8	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	248: without `return "." + strings.TrimPrefix(property(path), "--")`	does not build
+internal/css/styles.go	24: without `millionth = 1e6`	does not build
+internal/css/styles.go	25: `none      = "none"`: "none" -> "nonex", at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme
+internal/css/styles.go	252: `plain := regexp.MustCompile(`^[A-Za-z0-9]+([ -][A-Za-z0-9]+)*$`)`: `^[A-Za-z0-9]+([ -][A-Za-z0-9]+)*$` -> `^[A-Za-z0-9]+([ -][A-Za-z0-9]+)*$x`, at 29	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	252: without `plain := regexp.MustCompile(`^[A-Za-z0-9]+([ -][A-Za-z0-9]+)*$`)`	does not build
+internal/css/styles.go	253: `written := make([]string, 0, len(names))`: 0 -> 1, at 27	TestGeneratedFilesAreInLine, TestWriteRefusesAStyleWithNoForm, panic
+internal/css/styles.go	253: without `written := make([]string, 0, len(names))`	does not build
+internal/css/styles.go	256: `if !plain.MatchString(name) {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	256: `if !plain.MatchString(name) {`: && false	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	256: `if !plain.MatchString(name) {`: !plain -> plain, at 5	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	257: `return ""`: "" -> "x", at 10	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	257: without `return ""`	TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	25: without `none      = "none"`	does not build
+internal/css/styles.go	26: `usual     = "normal"`: "normal" -> "normalx", at 13	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	260: `if !slices.Contains([]string{"monospace", "sans-serif", "serif"}, name) {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	260: `if !slices.Contains([]string{"monospace", "sans-serif", "serif"}, name) {`: && false	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	260: `if !slices.Contains([]string{"monospace", "sans-serif", "serif"}, name) {`: "monospace" -> "monospacex", at 31	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	260: `if !slices.Contains([]string{"monospace", "sans-serif", "serif"}, name) {`: "sans-serif" -> "sans-serifx", at 44	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	260: `if !slices.Contains([]string{"monospace", "sans-serif", "serif"}, name) {`: "serif" -> "serifx", at 58	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	260: `if !slices.Contains([]string{"monospace", "sans-serif", "serif"}, name) {`: !slices -> slices, at 5	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	261: `name = `"` + name + `"``: `"` -> `"x`, at 10	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	261: `name = `"` + name + `"``: `"` -> `"x`, at 23	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	261: without `name = `"` + name + `"``	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	264: without `written = append(written, name)`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	267: `return strings.Join(written, ", ")`: ", " -> ", x", at 30	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	267: without `return strings.Join(written, ", ")`	does not build
+internal/css/styles.go	26: without `usual     = "normal"`	does not build
+internal/css/styles.go	31: without `forms    map[string]string`	does not build
+internal/css/styles.go	32: without `property string`	does not build
+internal/css/styles.go	33: without `asked    string`	does not build
+internal/css/styles.go	36: `Figures   string `json:"figures"``: `json:"figures"` -> `json:"figuresx"`, at 19	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	36: without `Figures   string `json:"figures"``	does not build
+internal/css/styles.go	37: `Ink       string `json:"ink"``: `json:"ink"` -> `json:"inkx"`, at 19	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	37: without `Ink       string `json:"ink"``	does not build
+internal/css/styles.go	38: `Ligatures string `json:"ligatures"``: `json:"ligatures"` -> `json:"ligaturesx"`, at 19	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	38: without `Ligatures string `json:"ligatures"``	does not build
+internal/css/styles.go	39: `Trim      string `json:"trim"``: `json:"trim"` -> `json:"trimx"`, at 19	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	39: without `Trim      string `json:"trim"``	does not build
+internal/css/styles.go	40: `Wrap      string `json:"wrap"``: `json:"wrap"` -> `json:"wrapx"`, at 19	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	40: without `Wrap      string `json:"wrap"``	does not build
+internal/css/styles.go	45: `classes := make([]string, 0, len(styles))`: 0 -> 1, at 27	TestRunReportsOutputItCannotWrite, TestWriteGivesTheWholeSheet, panic
+internal/css/styles.go	45: without `classes := make([]string, 0, len(styles))`	does not build
+internal/css/styles.go	48: `selector, _, _ := strings.Cut(name, " ")`: " " -> " x", at 38	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	48: without `selector, _, _ := strings.Cut(name, " ")`	does not build
+internal/css/styles.go	49: without `classes = append(classes, selector)`	does not build
+internal/css/styles.go	52: without `slices.Sort(classes)`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	53: without `classes = slices.Compact(classes)`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	55: `rules := make([]rule, 0, len(sheet.Inner))`: 0 -> 1, at 23	TestGeneratedFilesAreInLine, TestWriteGivesTheWholeSheet, panic
+internal/css/styles.go	55: without `rules := make([]rule, 0, len(sheet.Inner))`	does not build
+internal/css/styles.go	59: `return selector == class(path)`:  ==  ->  != , at 18	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	59: without `return selector == class(path)`	does not build
+internal/css/styles.go	61: `own := rule{Selector: ":is(" + strings.Join(others, ", ") + ") " + class(path)}`: ", " -> ", x", at 54	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	61: `own := rule{Selector: ":is(" + strings.Join(others, ", ") + ") " + class(path)}`: ") " -> ") x", at 62	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	61: `own := rule{Selector: ":is(" + strings.Join(others, ", ") + ") " + class(path)}`: ":is(" -> ":is(x", at 24	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	61: without `own := rule{Selector: ":is(" + strings.Join(others, ", ") + ") " + class(path)}`	does not build
+internal/css/styles.go	64: without `own.Values = append(own.Values, declaration{Name: name, Value: around})`	does not build
+internal/css/styles.go	67: without `rules = append(rules, own)`	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass
+internal/css/styles.go	6: without `package css`	does not build
+internal/css/styles.go	70: without `return rules`	does not build
+internal/css/styles.go	74: without `extensions jsontext.Value, tokens []dtcg.Token,`	does not build
+internal/css/styles.go	76: without `held := make(map[string]*aspects)`	does not build
+internal/css/styles.go	78: `if len(extensions) > 0 {`: || true	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	78: `if len(extensions) > 0 {`: 0 -> 1, at 22	NONE
+internal/css/styles.go	78: `if len(extensions) > 0 {`: && false	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	79: without `err := json.Unmarshal(extensions, &held, json.RejectUnknownMembers(true))`	does not build
+internal/css/styles.go	80: `if err != nil {`:  !=  ->  == , at 8	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleItCannotReadOrName, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	80: `if err != nil {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	80: `if err != nil {`: && false	TestWriteRefusesAStyleItCannotReadOrName
+internal/css/styles.go	81: `return nil, fmt.Errorf("%w: %w", ErrForm, err)`: "%w: %w" -> "%w: %wx", at 26	NONE
+internal/css/styles.go	81: without `return nil, fmt.Errorf("%w: %w", ErrForm, err)`	TestWriteRefusesAStyleItCannotReadOrName
+internal/css/styles.go	85: without `asked := held[sheet.Extension]`	does not build
+internal/css/styles.go	86: `if asked == nil {`:  ==  ->  != , at 9	TestRunRefusesFaultsAndWritesNothing, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesWhatTheSheetCannotSay, panic
+internal/css/styles.go	86: `if asked == nil {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm
+internal/css/styles.go	86: `if asked == nil {`: && false	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleWithNoForm, panic
+internal/css/styles.go	87: without `asked = new(aspects)`	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheSheetCannotSay, panic
+internal/css/styles.go	9: `"encoding/json/jsontext"`: "encoding/json/jsontext" -> "encoding/json/jsontextx", at 1	does not build
+internal/css/styles.go	90: `if !slices.ContainsFunc(tokens, func(token dtcg.Token) bool {`: || true	does not build
+internal/css/styles.go	90: `if !slices.ContainsFunc(tokens, func(token dtcg.Token) bool {`: && false	does not build
+internal/css/styles.go	90: `if !slices.ContainsFunc(tokens, func(token dtcg.Token) bool {`: !slices -> slices, at 4	TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesEachStyleAClass, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	91: without `_, isColor := token.Value.(dtcg.Color)`	does not build
+internal/css/styles.go	93: `return isColor && strings.TrimSuffix(token.Path, root) == asked.Ink`:  ==  ->  != , at 56	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	93: `return isColor && strings.TrimSuffix(token.Path, root) == asked.Ink`:  &&  ->  || , at 16	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	93: without `return isColor && strings.TrimSuffix(token.Path, root) == asked.Ink`	does not build
+internal/css/styles.go	95: `return nil, fmt.Errorf("the ink %q is %w", asked.Ink, ErrForm)`: "the ink %q is %w" -> "the ink %q is %wx", at 25	TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	95: without `return nil, fmt.Errorf("the ink %q is %w", asked.Ink, ErrForm)`	TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAStyleWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+internal/css/styles.go	98: without `return asked, nil`	does not build
+internal/css/styles.go	9: without `"encoding/json/jsontext"`	does not build
+internal/css/values.go	106: without `case dtcg.Color, dtcg.Typography:`	does not build
+internal/css/values.go	108: without `default:`	NONE
+internal/css/values.go	130: without `changed := held.changed(medium, sheet.Screen)`	does not build
+internal/css/values.go	131: `if len(changed) == 0 {`:  ==  ->  != , at 16	TestGeneratedFilesAreInLine, TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteGivesTheWholeSheet, TestWriteKeepsAValueThatOneViewAloneChanges, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/values.go	131: `if len(changed) == 0 {`: || true	TestGeneratedFilesAreInLine, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteKeepsAValueThatOneViewAloneChanges
+internal/css/values.go	131: `if len(changed) == 0 {`: 0 -> 1, at 20	TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheWholeSheet, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/values.go	131: `if len(changed) == 0 {`: && false	TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesEachStyleAClass, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheWholeSheet, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/values.go	132: without `return nil`	TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesEachStyleAClass, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheWholeSheet, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/values.go	136: without `rules := []rule{{Selector: page, Values: base.declarations(changed)}}`	does not build
+internal/css/values.go	18: `const page = ":root"`: ":root" -> ":rootx", at 13	TestGeneratedFilesAreInLine, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium
+internal/css/values.go	18: without `const page = ":root"`	does not build
+internal/css/values.go	255: without `return number(value.Value) + string(value.Unit)`	does not build
+internal/css/values.go	259: `return strconv.FormatFloat(value, 'f', -1, 64)`: 1 -> 2, at 41	NONE
+internal/css/values.go	259: `return strconv.FormatFloat(value, 'f', -1, 64)`: 64 -> 65, at 44	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestWriteGivesTheWholeSheet, panic
+internal/css/values.go	259: without `return strconv.FormatFloat(value, 'f', -1, 64)`	does not build
+internal/css/values.go	266: without `return length(value)`	does not build
+internal/css/values.go	27: without `Within   string`	does not build
+internal/css/values.go	36: without `err := shown.compare(sheet.Screen, sheet.Default)`	does not build
+internal/css/values.go	37: `if err != nil {`:  !=  ->  == , at 8	TestGeneratedFilesAreInLine, TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteKeepsAValueThatOneViewAloneChanges, TestWriteRefusesAFaultInEachView, TestWriteRefusesANarrowWindowWithNoWidth, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAValueWithNoForm
+internal/css/values.go	37: `if err != nil {`: || true	TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteKeepsAValueThatOneViewAloneChanges, TestWriteRefusesAFaultInEachView, TestWriteRefusesANarrowWindowWithNoWidth, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAValueWithNoForm
+internal/css/values.go	37: `if err != nil {`: && false	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAFaultInEachView, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAValueWithNoForm
+internal/css/values.go	38: without `return nil, err`	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor, TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAFaultInEachView, TestWriteRefusesAStyleThatAViewLacksOrThatFollowsTheTheme, TestWriteRefusesAValueWithNoForm
+internal/css/values.go	48: `sheet.Narrow: "@media screen and (width < " + width + ")", sheet.Paper: "@media print",`: ")" -> ")x", at 56	TestGeneratedFilesAreInLine, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesTheValuesOfEachMedium, TestWriteKeepsAValueThatOneViewAloneChanges
+internal/css/values.go	48: `sheet.Narrow: "@media screen and (width < " + width + ")", sheet.Paper: "@media print",`: "@media print" -> "@media printx", at 74	TestGeneratedFilesAreInLine, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteKeepsAValueThatOneViewAloneChanges
+internal/css/values.go	48: `sheet.Narrow: "@media screen and (width < " + width + ")", sheet.Paper: "@media print",`: "@media screen and (width < " -> "@media screen and (width < x", at 16	TestGeneratedFilesAreInLine, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesTheValuesOfEachMedium, TestWriteKeepsAValueThatOneViewAloneChanges
+internal/css/values.go	48: without `sheet.Narrow: "@media screen and (width < " + width + ")", sheet.Paper: "@media print",`	does not build
+internal/css/values.go	53: without `rules := append(sheet.rules(held, medium), sheet.styleRules(styles, medium)...)`	does not build
+internal/css/values.go	54: `if len(rules) > 0 {`: || true	TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheWholeSheet, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+internal/css/values.go	54: `if len(rules) > 0 {`: 0 -> 1, at 18	TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing
+internal/css/values.go	54: `if len(rules) > 0 {`: && false	TestGeneratedFilesAreInLine, TestWriteGivesAValueThatOneContextChangesInOneMedium, TestWriteGivesEachStyleAClass, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesPaperAfterANarrowWindowThatChangesNothing, TestWriteGivesTheValuesOfEachMedium, TestWriteKeepsAValueThatOneViewAloneChanges
+internal/css/values.go	55: without `blocks = append(blocks, block{Query: queries[medium], Rules: rules})`	does not build
+internal/css/values.go	71: without `permutations []dtcg.Permutation, read func(tokens []dtcg.Token) (values, error),`	does not build
+internal/css/values.go	76: without `shown, err := read(permutation.Tokens)`	does not build

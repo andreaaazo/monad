@@ -4,7 +4,7 @@
 
 // Package css writes design tokens as a style sheet. The light and the dark color of a token meet
 // in one value, and the color scheme of each element chooses between them. Every other value is the
-// same in both, and changes with the context and the medium.
+// same in both, and changes with the context and the medium. A style of text is a class.
 //
 //nolint:maintidx,wrapcheck // Checks stay linear; every error here already names its cause.
 package css
@@ -18,7 +18,6 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"text/template"
 
@@ -59,19 +58,23 @@ var (
 // that needs no attribute. Medium is the modifier whose default, Screen, is the page as it is seen,
 // and Paper the page as it prints. Narrow is a window under Width, the path of a length that no
 // property holds; without Narrow, Screen is every window. Ground and Ink are the paths of the
-// tokens that draw a section.
+// tokens that draw a section. Extension is the key of $extensions under which a style of text says
+// what the format has no member for. Inner gives, by the path of a style, the CSS properties that
+// it takes from the text around it inside another style.
 type Sheet struct {
-	Layer   string
-	Theme   string
-	Context string
-	Default string
-	Medium  string
-	Screen  string
-	Narrow  string
-	Width   string
-	Paper   string
-	Ground  string
-	Ink     string
+	Inner     map[string][]string
+	Extension string
+	Layer     string
+	Theme     string
+	Context   string
+	Default   string
+	Medium    string
+	Screen    string
+	Narrow    string
+	Width     string
+	Paper     string
+	Ground    string
+	Ink       string
 }
 
 type (
@@ -92,24 +95,32 @@ type (
 // Write gives the style sheet of every permutation of the three modifiers. A context with colors
 // of its own fixes the color scheme, and holds each color that is not the one of the default
 // context. A role that paper changes names there the role it takes its color from. A value that is
-// no color stands on the root, and again on each section when a context changes it.
+// no color stands on the root, and again on each section when a context changes it. A style of text
+// is one class that holds all of it, but for the ink of the page: there it takes the one around it.
 func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
 	media, err := sheet.read(permutations)
 	if err != nil {
 		return nil, err
 	}
 
-	held, err := sheet.hold(permutations)
+	held, err := sheet.hold(permutations, sheet.readValues)
 	if err != nil {
 		return nil, err
 	}
+
+	styles, err := sheet.hold(permutations, sheet.readStyles)
+	if err != nil {
+		return nil, err
+	}
+
+	styles.leaveTheInkAround()
 
 	err = sheet.checkMedia(media)
 	if err != nil {
 		return nil, err
 	}
 
-	blocks, err := sheet.blocks(held)
+	blocks, err := sheet.blocks(held, styles)
 	if err != nil {
 		return nil, err
 	}
@@ -383,7 +394,7 @@ func oklch(color dtcg.Color) string {
 	numbers := make([]string, 0, len(components))
 
 	for _, component := range components {
-		numbers = append(numbers, strconv.FormatFloat(component, 'f', -1, 64))
+		numbers = append(numbers, number(component))
 	}
 
 	return "oklch(" + strings.Join(numbers, " ") + ")"

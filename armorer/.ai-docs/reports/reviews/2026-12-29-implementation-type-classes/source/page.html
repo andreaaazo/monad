@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Text</title>
+<link rel="stylesheet" href="../../../../../fonts/fonts.css"><link rel="stylesheet" href="../../../../../tokens/generated/armorer.css">
+<style>
+body { margin: 0; padding: var(--page-margin); }
+main { max-width: calc(var(--page-names) + var(--page-measure) + 3rem); margin: auto; }
+h1, h2, h3, p, pre, table, blockquote { margin: 0; }
+main > * + * { margin-top: var(--space-next) !important; }
+caption { text-align: left; }
+.result { display: grid; grid-template-columns: var(--page-names) 1fr; gap: 0 var(--space-within); align-items: center; }
+.result > :first-child { justify-self: end; }
+table { border-collapse: collapse; } td, th { text-align: left; padding: 0 var(--space-next) 0 0; }
+td.n, th.n { text-align: right; }
+.button { border: 1px solid var(--color-border-control); padding: 0.5rem 1rem; }
+.filled { background: var(--color-action-primary); color: var(--color-text-inverse); }
+mark { background: var(--color-surface-highlight); color: var(--color-text-inverse); }
+section { padding: var(--space-next); }
+@media (width < 56rem) { .result { display: block; } .result > * + * { margin-top: var(--space-within); } .result > :first-child { justify-self: start; } main { max-width: var(--page-measure); } }
+@page { margin: 48px; }
+@media print { body { padding: 0; } }
+</style>
+<body class="type-body"><main>
+<h1 class="type-name">Armorer</h1>
+<h1 class="type-title">How long a read of 4 KiB takes on the two disks, and with <code class="type-code">io_uring</code></h1>
+<p>Running text explains what was tried. A <strong class="type-strong">strong word</strong> stands in it, and a command, <code class="type-code">fio --bs=4k -> log</code>, too. <mark>A highlight with a <strong class="type-strong">strong word</strong></mark>.</p>
+<div class="result"><p class="type-claim-2">−51%</p><p class="type-proof">Time of a read of 4 KiB, 30 runs for each disk,<br>on the same machine with nothing else running.</p></div>
+<div class="result"><p class="type-claim-3">12 ms</p><p class="type-proof">Time of a read of 4 KiB, 30 runs for each,<br>on the same machine with nothing else,<br>at a queue of one.</p></div>
+<div class="result"><p class="type-claim-4">7.6 s</p><p class="type-proof">Time to start, 30 runs for each version,<br>on the same machine with nothing else,<br>from the power to the login,<br>with the disk encrypted.</p></div>
+<h2 class="type-heading">What the runs say</h2>
+<table class="type-data"><caption class="type-heading">Runs of 2026-11-11</caption><tr><th class="type-label">Disk 11</th><th class="type-label n">Median</th></tr><tr><td>NVMe</td><td class="n">111.11 µs</td></tr><tr><td>SATA</td><td class="n"><strong class="type-strong">847.38 µs</strong></td></tr></table>
+<pre><code class="type-code">fio --name=read --bs=4k \
+    --iodepth=1 --runtime=60</code></pre>
+<blockquote class="type-voice">A number with no conditions is an opinion. I write down the machine first, then the result.</blockquote>
+<p><button class="button type-label" type="button">Run again</button> <button class="button filled type-label" type="button">Save the result</button></p>
+<section data-theme="dark"><h2 class="type-title">A section with a theme of its own</h2><p class="type-proof">Its text has the ink of the section.</p></section>
+<section data-context="product"><h2 class="type-title">A task of a product</h2><section data-context="evidence"><h2 class="type-title">Evidence inside it</h2></section></section>
+</main></body></html>

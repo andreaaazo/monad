@@ -299,6 +299,7 @@ func TestReadersOfTheStylesAreToldTheirNumbers(t *testing.T) {
 			brand("text.placeholder", "surface.raised"),
 			largeOver, light("text.display", "white"), 90,
 		},
+		itemOf(t, readme, "The class of a text"): {largeOver},
 		itemOf(t, readme, "Selected text"): {
 			largeOver, 90, light("text.inverse", "surface.highlight"),
 			dark("text.inverse", "surface.highlight"),
@@ -310,6 +311,15 @@ func TestReadersOfTheStylesAreToldTheirNumbers(t *testing.T) {
 		if got := numbersIn(t, words); !slices.Equal(got, want) {
 			t.Errorf("%q gives %v, want %v", words, got, want)
 		}
+	}
+}
+
+func TestReadmeCallsALargeTextOneOverTheSameSize(t *testing.T) {
+	t.Parallel()
+
+	want := []string{strconv.Itoa(largeOver)}
+	if got := attributesIn(readReadme(t), `text\s+over ([0-9.]+) px`); !slices.Equal(got, want) {
+		t.Errorf("README.md calls large a text over %q px, want %q", got, want)
 	}
 }
 
@@ -354,8 +364,9 @@ func TestReadersAreToldWhereATitleIsLarger(t *testing.T) {
 	for _, words := range []string{
 		fmt.Sprint(readFile(t, documentName)["modifiers"]),
 		itemOf(t, changelog(t), "The styles of the text"),
+		itemOf(t, readReadme(t), "A title"),
 	} {
-		said := regexp.MustCompile(`[^.]*have a larger title[^.]*`).FindString(words)
+		said := regexp.MustCompile(`[^.]*(have a larger title|is larger in)[^.]*`).FindString(words)
 		said = strings.ToLower(said)
 
 		for _, shown := range views() {

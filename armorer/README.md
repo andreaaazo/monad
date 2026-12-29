@@ -13,10 +13,11 @@ interaction.
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
 The colours of Armorer, the styles of its text, its distances and edges, the measures of its
 slides, covers and A4 pages, those of a drawn result, and the motion of a change are design
-tokens, in [`tokens/`](tokens/). A style sheet of the colours, the distances, the edges and the
-measures of a drawn result, a JSON file of the colours and of the styles of the text, and a list of
-the roles of colour, are generated from them. The shape of a measured result, which a chart will
-draw, is in [`results/`](results/). There is no published package and no component library yet.
+tokens, in [`tokens/`](tokens/). A style sheet of the colours, the styles of the text, the
+distances, the edges and the measures of a drawn result, a JSON file of the colours and of the
+styles of the text, and a list of the roles of colour, are generated from them. The shape of a
+measured result, which a chart will draw, is in [`results/`](results/). There is no published
+package and no component library yet.
 
 ## Design characteristics
 
@@ -49,14 +50,14 @@ A view is one choice of theme, context and medium. Every colour, size and distan
 Brand is dark in both themes.
 
 A slide or a cover drawn in a web page is still a slide or a cover. The style sheet cannot know it:
-it gives the distances and the measures of a window, and to a PDF those of A4. Take their own from
-[`tokens/medium/`](tokens/medium/).
+it gives the text, the distances and the measures of a window, and to a PDF those of A4. Take their
+own from [`tokens/medium/`](tokens/medium/).
 
 ### Open the page of what you make
 
 | You make | Read |
 | --- | --- |
-| a web page, or an interface | [Colours in a web page](#colours-in-a-web-page), [Space and shape in a web page](#space-and-shape-in-a-web-page), and [The measures of a result in a web page](#the-measures-of-a-result-in-a-web-page) when it holds one |
+| a web page, or an interface | [Colours in a web page](#colours-in-a-web-page), [Fonts in a web page](#fonts-in-a-web-page), [Text in a web page](#text-in-a-web-page), [Space and shape in a web page](#space-and-shape-in-a-web-page), and [The measures of a result in a web page](#the-measures-of-a-result-in-a-web-page) when it holds one |
 | a program that reads no CSS | [A program that reads no CSS](docs/program.md) |
 | a slide, a cover, a sheet of A4 | no page yet: [Foundations](#foundations) |
 | any of them, in colour | [Colour](docs/colour.md), and the [list of the roles](tokens/generated/roles.md) |
@@ -131,8 +132,8 @@ What one role is for is in that list. What one distance, style or measure is for
   ink, stands beside each style, and
   [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means. The JSON
   file holds the styles, each whole:
-  [A program that reads no CSS](docs/program.md#the-styles-of-the-text). The style sheet does not hold
-  them yet.
+  [A program that reads no CSS](docs/program.md#the-styles-of-the-text). The style sheet gives each
+  a class: [Text in a web page](#text-in-a-web-page).
 
 ## Colours in a web page
 
@@ -327,12 +328,12 @@ where an accent of yours may not be seen. Leave it to the browser:
 - Print a proof of a Brand page before a print run. A large black field does not come out the
   same on every paper.
 
-A part of the page with a ground and an ink of its own sets `color`, `--color-text-primary` and
-its four states: on a ground of the other scheme those of the theme cannot be read. Set the
-states inside `@media screen`, so that they print in the ink of the part, but in the document of
-the slides for every medium, so that its PDF keeps them. After the link, this rule keeps the
-ground of the part on paper, and gives the ink to each state that has no colour of yours there.
-Here `.part` is that part:
+A part of the page with a ground and an ink of its own sets `color`, `--color-text-primary`, its
+four states and, for a text over 36 px inside it, `--color-text-display`: on a ground of the other
+scheme those of the theme cannot be read. Set the states inside `@media screen`, so that they print
+in the ink of the part, but in the document of the slides for every medium, so that its PDF keeps
+them. After the link, this rule keeps the ground of the part on paper, and gives the ink to each
+state that has no colour of yours there. Here `.part` is that part:
 
 ```css
 @layer armorer.paper {
@@ -391,6 +392,47 @@ if (found.some((face) => face.length === 0)) throw new Error("no fonts/fonts.css
 What saves a page to a file, as a PDF or an image, runs this in the page first, and saves nothing
 when it fails. The command line of a browser does not wait for it: it saves the page all the same,
 in the substitutes.
+
+## Text in a web page
+
+[`tokens/generated/armorer.css`](tokens/generated/armorer.css) gives each style of the text a class:
+`type.body` is `.type-body`. A page that takes one links two files, this one and
+[`fonts/fonts.css`](fonts/fonts.css). With this one alone each text is drawn in another font, and
+nothing tells you but the code of [Fonts in a web page](#fonts-in-a-web-page).
+
+- The classes are `.type-name`, `.type-title`, `.type-heading`, `.type-claim-2`, `.type-claim-3`,
+  `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`, `.type-strong`, `.type-label`,
+  `.type-data` and `.type-code`. What each is for is in the description of its style, in
+  [`tokens/type.tokens.json`](tokens/type.tokens.json).
+- A class says what a text is, whatever its element: an `<h2>` that names the page takes
+  `.type-title`. It sets no margin: the distances are in
+  [Space and shape in a web page](#space-and-shape-in-a-web-page).
+- Put `.type-body` on `<body>`, and the rest of the page takes it. Never put a class on `<html>`,
+  where every distance would grow with its size.
+- Give an element one class alone: two of them make a third style, which nobody chose. A strong word
+  in a command is a `.type-code` inside a `.type-strong`.
+- Inside an element with another class, `.type-code` and `.type-strong` take its size, its line and
+  its spacing. `.type-code` takes its weight too, and `.type-strong` its figures, so that a strong
+  number stays in its column. In `<pre><code>` the class goes on the `<code>`, to which the browser
+  gives a face of its own.
+- The class of a text over 36 px sets its colour, `--color-text-display`. Every other takes the colour
+  of the text around it, so that a label on a filled button and a strong word in a highlight stay
+  legible. But for its colour, and for what the two classes above take, a class is whole wherever it
+  stands: a heading in a table of figures keeps the figures of its face.
+- A title is larger in Product and in Brand, in a wide window. The class follows the nearest
+  `data-context` above the title, so put that attribute, and `data-theme`, on the page or on a section,
+  and never on the title: it would keep the size of the context around it, and its ink could be lost on
+  the new ground. Where a browser has no `@scope`, as Firefox before 146 and Safari before 17.4, every
+  title is of the smaller size.
+- The number of a claim is the lines of its proof, and in a wide window its size is the one of that many
+  lines. The class measures neither the proof nor the column yet: beside a proof of fewer lines take the
+  class of those, and look that the value stands on one line in its column, its sign too.
+- A `::before` has the style of its element and takes no other. Where a narrow table repeats the name of
+  a column in each cell, write it in a `<span class="type-label" aria-hidden="true">` that a wide window
+  hides. HTML that a program writes, as from Markdown, gets its classes from that program.
+- The sizes follow the text size of the browser, and a word longer than its line breaks, but not in a
+  `<pre>`. Give no text a height, or it is cut when its reader enlarges it.
+- No property holds a size, a line or a face: a text takes a style whole.
 
 ## Space and shape in a web page
 

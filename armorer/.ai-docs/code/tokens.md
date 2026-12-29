@@ -40,7 +40,7 @@ changelog are here, in "The changelog".
 | `constraints.json`, `constraints.schema.json` | which roles grow fainter in order, which stay apart, and by how much, and its schema | by hand |
 | `generated/neutral.tokens.json` | the neutral steps that the roles name | by `task generate` |
 | `generated/chromatic.tokens.json` | the 133 steps of the ten families, with a role or without | by `task generate` |
-| `generated/armorer.css` | the roles, the distances, the edges, the place of the text and the measures of a result as custom properties, for a web page (`.ai-docs/code/internal/css.md`) | by `task generate` |
+| `generated/armorer.css` | the roles, the distances, the edges, the place of the text and the measures of a result as custom properties, and the styles of the text as classes, for a web page (`.ai-docs/code/internal/css.md`) | by `task generate` |
 | `generated/roles.md` | the list of the roles of colour, to read: the description of each and its HEX in light, in dark and in Brand (`.ai-docs/code/internal/roles.md`) | by `task generate` |
 | `generated/armorer.views.json`, `armorer.views.schema.json` | the roles and the styles of the text resolved, a list with one view for each choice, and their shape (`.ai-docs/code/internal/views.md`) | by `task generate`; the schema by hand |
 | `testdata/browser/` | the page of the browser test, and its script | by hand |
@@ -193,8 +193,8 @@ files say them.
   schema leaves open. `extensions.schema.json` closes it, and says what each member means. The ink is a
   path with no braces, since an alias has no form there: a test holds it to the two inks of a text.
 - **A line of `type.body` is `space.next`,** in each medium: a test holds the two files together.
-- The resolved views hold each style, whole (ADR 0135, `.ai-docs/code/internal/views.md`). The style
-  sheet does not yet: `.ai-docs/code/cmd.md`.
+- The resolved views hold each style, whole (ADR 0135, `.ai-docs/code/internal/views.md`), and the
+  style sheet gives each a class (ADR 0133, `.ai-docs/code/internal/css.md`).
 
 ## A group or a medium more
 
@@ -211,9 +211,9 @@ What asks for each step is a test, or the generator. Tried with the signed token
   tokens, and `TestEachFileTypesItsTokens` takes both. A group with the wrong type, whose values fit
   it, is seen by the signed table alone.
 - **`$extensions`:** a member enters `extensions.schema.json` with its words (ADR 0123), and its place
-  in the tests of that schema. One of a style enters the views too, in `aspects` of `internal/views`
-  and in their schema, or the generator stops. The official schemas leave the map open, so the test
-  that puts an unknown flag in every object skips it.
+  in the tests of that schema. One of a style enters `aspects` of `internal/views` and of
+  `internal/css`, and the schema of the views, or the generator stops. The official schemas leave the
+  map open, so the test that puts an unknown flag in every object skips it.
 - **A medium,** or another choice: the literal of the choices, the list of the views, where a medium
   stands under both choices of `motion`, `when` in `contrast.schema.json`, its name in the changelog,
   its place in `cmd/generate`, and what the resolved views ask (`.ai-docs/code/internal/views.md`, "The
@@ -226,16 +226,16 @@ What asks for each step is a test, or the generator. Tried with the signed token
   its tokens out. A group of lengths has its form from its type: with no name in the list it is
   published, and only the browser test and `TestSheetHoldsTheRolesAndTheLengthsAlone` see it (ADR 0120
   has its old name).
-- **The writer takes a length and a line** (`.ai-docs/code/internal/css.md`, "A value that is no
+- **The writer takes a length, a line and a style** (`.ai-docs/code/internal/css.md`, "A value that is no
   colour"), and each file has its own list, in `isLeftOut` of `cmd/generate/main.go`.
 - **A group more also enters what the works share:** `namesIn`, with one name of the group in
   `TestNamesOfEachGroupAreReadInDescriptions`, and **no test sees it forgotten** (tried); and the map
   of `TestEachFileHoldsItsOwnKind`, from a folder to what it may hold.
-- **To write what was left out is more than to take the word out.** The styles of the type, which the
-  views have, and the times of the motion each bring a form of their own to `internal/css`: `text`
-  gives one string for one token, and never sees `$extensions`. The motion gives the reduced views
-  back to the style sheet, which takes three choices today: its word and the call of `leaveOutChoice`
-  leave together, since either one alone stops the command (`.ai-docs/code/cmd.md`).
+- **To write what was left out is more than to take the word out.** The times of the motion bring a
+  form of their own to `internal/css`, as the styles did: `text` gives one string for one token. The
+  motion gives the reduced views back to the style sheet, which takes three choices today: its word
+  and the call of `leaveOutChoice` leave together, since either one alone stops the command
+  (`.ai-docs/code/cmd.md`).
 
 ### The tests that stop
 

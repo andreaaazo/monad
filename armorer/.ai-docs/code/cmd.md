@@ -18,11 +18,11 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   run never leaves a half-written one.
 - **It only wires,** and it is the one place of the code that knows the names of our files: the two
   rules, the resolver document, the generated files, the four modifiers, for the style sheet its
-  layer, the media that are a narrow window and paper, its ground and its ink, for the views the
-  address of their schema, the key of our `$extensions` and the names of the faces, and for the list
-  its opening and its three columns. `internal/dtcg` reads and writes tokens, `internal/ramp`
-  derives, `internal/css` writes the style sheet, `internal/views` the views, `internal/roles` the
-  list (principle 12).
+  layer, the media that are a narrow window and paper, its ground, its ink, and what `type.code` and
+  `type.strong` take from the text around them, for the views the address of their schema and the
+  names of the faces, for both the key of our `$extensions`, and for the list its opening and its
+  three columns. `internal/dtcg` reads and writes tokens, `internal/ramp` derives, `internal/css`
+  writes the style sheet, `internal/views` the views, `internal/roles` the list (principle 12).
 - **The list is made from what the views hold,** by one function, `resolveWithoutMotion`: its
   colours alone, since it leaves out the styles, which are no colour. Its columns are the light and
   the dark theme in the default context, and Brand, each in the default medium. A new group of
@@ -31,9 +31,9 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   made again, in any state of the other, and its output is never its own input: with each leaving out
   itself alone, a families file broken by a merge stopped the neutrals too (tried). The test gives it
   a file that names one more step: the output stays the same.
-- **What the generated files leave out is named here,** in one list for each file, by the start of
-  the path (ADR 0120). What a work adds to each is in `.ai-docs/code/tokens.md`, "The lines of each
-  work". The rest goes to `internal/css`, which writes a length and a line and refuses by name any
+- **What the generated files leave out is named here,** in one list for each file, by the start of the
+  path (ADR 0120). What a work adds to each is in `.ai-docs/code/tokens.md`, "The lines of each work".
+  The rest goes to `internal/css`, which writes a length, a line and a style and refuses by name any
   other type, and to `internal/views`, which refuses all that is neither a colour nor a style. A new
   medium is refused by `internal/css` alone; the views are written with it, and the tests of `tokens/`
   stop it. A new group of colours is written, and is seen; a group that only a slide or a cover has is
@@ -41,7 +41,6 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   later work crosses its own word out. Left out are:
   - the primitives, which no product reads;
   - the motion, `motion.*`, until each file has a form for a time (ADR 0120);
-  - from the style sheet, the styles of the text, `type.*`, until it has a form for a style;
   - from the style sheet, `window.seam` and `window.stack`: a query reads no custom property, so
     `README.md` gives their numbers. `window.wide` is not left out: `css.Sheet` takes it as the width
     of a narrow window, and writes no property for it. A width more is published until it enters
@@ -58,7 +57,7 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 - **It names each face for the views as its file does** (ADR 0135): `nameFaces` writes `Inter Variable`
   for `Inter`, and leaves out the names that end in ` fallback`. A page defines both `Inter` and the
   substitutes itself; a program that loads the file finds neither, and Qt then draws another font and
-  says nothing. The style sheet will take the names of the tokens as they are.
+  says nothing. The style sheet takes the names of the tokens as they are.
   - The ending has its space: a font named `Fogfallback` would stay.
   - A new version of Inter may call itself another name: `.ai-docs/code/fonts.md`, "Changing a font".
 - **A narrow window starts under `window.wide`** (ADR 0121), named here for the style sheet. A group

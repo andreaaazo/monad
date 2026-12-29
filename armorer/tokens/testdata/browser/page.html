@@ -11,6 +11,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <style id="product"></style>
     <link rel="stylesheet" href="../../generated/armorer.css" />
     <style>
+      .around {
+        font: 700 20px / 3 fantasy;
+        font-variant: no-common-ligatures ordinal;
+        letter-spacing: 1px;
+        overflow-wrap: anywhere;
+        text-wrap-style: pretty;
+      }
       .bar { background-color: var(--color-data-series); }
       .highlight {
         background-color: var(--color-surface-highlight);
@@ -64,6 +71,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <span class="warning">A warning</span>
       </div>
       <div class="part own">A part with a colour of the product for its error</div>
+      <div class="around">
+        <p class="type-body">What explains</p>
+        <p class="type-claim-2">12 ms</p>
+        <p class="type-claim-3">12 ms</p>
+        <p class="type-claim-4">12 ms</p>
+        <pre class="type-code">true</pre>
+        <p class="type-data">12</p>
+        <h2 class="type-heading">A part</h2>
+        <span class="type-label">A label</span>
+        <h1 class="type-name">A name</h1>
+        <p class="type-proof">What was measured</p>
+        <strong class="type-strong">Strong words</strong>
+        <h1 class="type-title">A <strong class="type-strong titled">title</strong> with <code class="type-code named">true</code></h1>
+        <p class="type-voice">A voice with <strong class="type-strong stressed">strong</strong> words</p>
+      </div>
+      <p class="type-data">12 and <strong class="type-strong counted">13</strong></p>
+      <p><strong class="type-strong">Strong words with <code class="type-code worded">true</code></strong></p>
+      <div class="type-body themed" data-theme="dark">A text with a theme of its own</div>
+      <span class="highlight">A <span class="type-label marked">label</span> on a highlight</span>
     </section>
     <script src="page.js"></script>
   </body>

@@ -22,9 +22,8 @@ Armorer is the design system in the Monad monorepo (the user decided on
 
 There is no import from Figma, dependency on monados, runtime, deployment or release. Five files are
 generated, inside the module: the neutral tokens, the ten families of colour, the style sheet of the
-roles, the roles resolved in JSON for every theme, context and medium, with the styles of the text,
-and the list of the roles to read. No consumer reads them yet. None of them holds the motion, and the
-style sheet does not hold the styles.
+roles and of the styles of the text, both resolved in JSON for every theme, context and medium, and
+the list of the roles to read. No consumer reads them yet. None of them holds the motion.
 
 ## The Go module
 
@@ -42,7 +41,7 @@ validator and a browser. Its one program derives each generated file, and nothin
 | `cmd/generate/` | prints one generated file: the neutral tokens, the chromatic families, the style sheet, the resolved views, or the list of the roles | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256, and `fonts.css`, written by hand, which gives a page their faces; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme, context, medium and motion, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
-| `internal/css/` | writes the style sheet: the roles, for every theme and context, and the values that are no colour, on a screen, in a narrow window and on paper | `.ai-docs/code/internal/css.md` |
+| `internal/css/` | writes the style sheet: the roles, for every theme and context, the values that are no colour and a class for each style of the text, on a screen, in a narrow window and on paper | `.ai-docs/code/internal/css.md` |
 | `internal/views/` | writes the roles resolved in JSON, one view for each theme, context and medium: the colours, in OKLCH and in HEX, and the styles of the text | `.ai-docs/code/internal/views.md` |
 | `internal/roles/` | writes the list of the roles: what each is for, and its HEX in each column | `.ai-docs/code/internal/roles.md` |
 | `internal/result/` | reads a result, refuses by name each part that leaves its contract, judges its differences by the rule of its study, and writes the words of a page, an image, a slide, a sheet and a cover | `.ai-docs/code/internal/result.md` |

@@ -381,7 +381,7 @@ func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
 		},
 		{
 			name: "a style among the colors", want: ErrForm,
-			says:   "a.ink.hover holds a value with no form in the sheet",
+			says:   `in a.ink.hover: the ink "" is a value with no form in the sheet`,
 			change: revalue(4, 2, dtcg.Typography{}),
 		},
 		{

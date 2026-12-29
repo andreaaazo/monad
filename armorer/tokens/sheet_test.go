@@ -2,11 +2,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:godoclint,maintidx // Test names are the executable specification.
+//nolint:goconst,godoclint,maintidx // Test names and literals are the specification.
 package tokens
 
 import (
 	"io/fs"
+	"maps"
 	"os"
 	"regexp"
 	"slices"
@@ -14,7 +15,10 @@ import (
 	"testing"
 )
 
-const property = `--color-[a-z0-9-]+`
+const (
+	property  = `--color-[a-z0-9-]+`
+	sheetFile = "generated/armorer.css"
+)
 
 func TestReadmeNamesPropertiesOfTheSheet(t *testing.T) {
 	t.Parallel()
@@ -56,20 +60,16 @@ func TestSheetSetsNothingElse(t *testing.T) {
 	sheet := readSheet(t)
 
 	for pattern, want := range map[string]string{
-		`(?m)^ *([a-z][a-z-]*): `: "background-color, color, color-scheme, print-color-adjust",
-		`(?m)^ *(.*) !important`:  "color-scheme: only dark, color-scheme: only light",
-		`(?m)^ *(@media.*) \{`:    "@media print, @media screen and (width < 75rem)",
+		`(?m)^ *([a-z][a-z-]*): `: "background-color, color, color-scheme, font-family, " +
+			"font-size, font-variant-ligatures, font-variant-numeric, font-weight, " +
+			"letter-spacing, line-height, overflow-wrap, print-color-adjust, text-box, " +
+			"text-wrap-style",
+		`(?m)^ *(.*) !important`: "color-scheme: only dark, color-scheme: only light",
+		`(?m)^ *(@media.*) \{`:   "@media print, @media screen and (width < 75rem)",
+		`(@scope [^{]*) \{`: "@scope ([data-context=\"brand\"]), " +
+			"@scope ([data-context=\"product\"]), @scope ([data-context])",
 	} {
-		matches := regexp.MustCompile(pattern).FindAllStringSubmatch(sheet, -1)
-
-		found := make([]string, 0, len(matches))
-		for _, match := range matches {
-			found = append(found, match[1])
-		}
-
-		slices.Sort(found)
-
-		if got := strings.Join(slices.Compact(found), ", "); got != want {
+		if got := strings.Join(attributesIn(sheet, pattern), ", "); got != want {
 			t.Errorf("%s finds %q, want %q", pattern, got, want)
 		}
 	}
@@ -90,6 +90,78 @@ func TestSheetHoldsTheRolesAndTheLengthsAlone(t *testing.T) {
 	want := slices.Sorted(slices.Values(append(propertyNames(), lengthNames()...)))
 	if !slices.Equal(slices.Compact(got), want) {
 		t.Errorf("got %q, want %q", slices.Compact(got), want)
+	}
+}
+
+func TestEachStyleOfAPageHasAClass(t *testing.T) {
+	t.Parallel()
+
+	const (
+		name  = `[."](type-[a-z0-9-]+)`
+		ruled = `(?m)(?:^|[ (])\.([a-z][a-z0-9-]*)`
+		told  = "`\\.(type-[a-z0-9-]+)`"
+	)
+
+	styles := view{context: "evidence", medium: "wide"}.signedStyles()
+	want := make([]string, 0, len(styles))
+
+	for path := range styles {
+		want = append(want, className(path))
+	}
+
+	slices.Sort(want)
+
+	readme, changes := readReadme(t), changelog(t)
+
+	for place, got := range map[string][]string{
+		"the sheet":                 attributesIn(readSheet(t), ruled),
+		"README.md":                 attributesIn(readme, name),
+		"README.md, in its list":    attributesIn(itemOf(t, readme, "The classes are"), told),
+		"CHANGELOG.md":              attributesIn(changes, name),
+		"CHANGELOG.md, in its list": attributesIn(itemOf(t, changes, "A class of the style"), told),
+	} {
+		if !slices.Equal(got, want) {
+			t.Errorf("%s names the classes %q, want %q", place, got, want)
+		}
+	}
+}
+
+func TestReadmeSaysWhatAClassTakesInsideAnother(t *testing.T) {
+	t.Parallel()
+
+	said := regexp.MustCompile("`.type-code` and `.type-strong` take ([^.]*)\\. " +
+		"`.type-code` takes (its [a-z]+) too, and `.type-strong` (its [a-z]+),").
+		FindStringSubmatch(itemOf(t, readReadme(t), "Inside an element with another class, "))
+	if said == nil {
+		t.Fatal("README.md does not say what a class takes inside another")
+	}
+
+	parts := strings.NewReplacer(
+		"figures", "font-variant-numeric", "line", "line-height", "size", "font-size",
+		"spacing", "letter-spacing", "weight", "font-weight",
+	)
+	inner := regexp.MustCompile(`(?s)\) \.type-(code|strong) \{\n(.*?)\}`)
+
+	got := make(map[string][]string)
+	for _, rule := range inner.FindAllStringSubmatch(readSheet(t), -1) {
+		got[rule[1]] = attributesIn(rule[2], `([a-z-]+): inherit;`)
+	}
+
+	want := map[string][]string{
+		"code":   attributesIn(parts.Replace(said[1]+" "+said[2]), `its ([a-z-]+)`),
+		"strong": attributesIn(parts.Replace(said[1]+" "+said[3]), `its ([a-z-]+)`),
+	}
+	if !maps.EqualFunc(got, want, slices.Equal) {
+		t.Errorf("inside another class the sheet takes %q, README.md says %q", got, want)
+	}
+}
+
+func TestReadmeLinksBothFilesOfAText(t *testing.T) {
+	t.Parallel()
+
+	got := attributesIn(readmeSection(t, "## Text in a web page"), `\]\(([^)]+\.css)\)`)
+	if want := []string{"fonts/fonts.css", "tokens/" + sheetFile}; !slices.Equal(got, want) {
+		t.Errorf("README.md links %q for a text, want %q", got, want)
 	}
 }
 
@@ -199,6 +271,10 @@ func TestSheetOrdersItsLayersAndPrefersLight(t *testing.T) {
 	}
 }
 
+func className(path string) string {
+	return strings.TrimPrefix(propertyName(path), "--")
+}
+
 func propertyName(path string) string {
 	return "--" + strings.ReplaceAll(roleName(path), ".", "-")
 }
@@ -219,7 +295,7 @@ func propertyNames() []string {
 func readSheet(t *testing.T) string {
 	t.Helper()
 
-	content, err := fs.ReadFile(os.DirFS("."), "generated/armorer.css")
+	content, err := fs.ReadFile(os.DirFS("."), sheetFile)
 	if err != nil {
 		t.Fatal(err)
 	}

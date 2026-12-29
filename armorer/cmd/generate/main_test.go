@@ -189,7 +189,7 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "a style in a group of another name", file: sheetFile, want: css.ErrForm,
-			step: "write the style sheet: quote.base holds ",
+			step: `write the style sheet: in quote.base: the ink "" is `,
 			change: replace("colors.json", `{"primitive"`, `{"quote": {"base": {
 				"$type": "typography", "$value": {"fontFamily": ["serif"], "fontWeight": 400,
 				"fontSize": {"value": 1, "unit": "rem"}, "lineHeight": 1,

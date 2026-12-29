@@ -11,7 +11,7 @@ A part of `.ai-docs/topics/design.md`: the language of the type, by its signed b
 its foundations, by their own brief (ADRs 0094 and 0095), a first round (ADRs 0096 to 0098)
 and the fixes of its crit (ADRs 0099 to 0102), all signed by the user. The reports are in the
 table "Engagement" of `design.md`. The tokens are in `tokens/` (`.ai-docs/code/tokens.md`, "The
-styles of the text"); the resolved views hold them, and the style sheet not yet.
+styles of the text"); the resolved views hold them, and the style sheet gives each a class.
 
 ## The language
 
@@ -136,6 +136,10 @@ Their form:
 - What the format lacks (ink, figures, trim, ligatures, balance) stands in `$extensions`, under
   `io.github.andreaaazo.armorer`. The last token replaces the whole one before, so each value
   for a medium holds the whole token.
+- **In the style sheet a page asks for a style with one class,** `.type-body`, which holds all of it; a
+  style with the ink of the page takes that of the text around it (ADR 0133). How to use them is in
+  `README.md`, "Text in a web page", which names both links: with `armorer.css` alone a style is drawn
+  in another font, with no error.
 - From 1.0.0 a changed value of a type token is a minor version, with its page before and after
   in the changelog (the user decided, ADR 0099).
 
@@ -157,8 +161,9 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **To build,** by the report of 2026-12-24, in five increments. The reader and the tokens are built
   (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`), and so are the resolved views
   (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`
-  (`.ai-docs/code/fonts.md`); the classes and the claim are designed, not built:
-  `.ai-docs/reports/designs/2026-12-25-type-styles.md`. Then the check of the pages.
+  (`.ai-docs/code/fonts.md`), and the classes (`.ai-docs/code/internal/css.md`); the claim that is
+  measured on its proof is designed, not built: `.ai-docs/reports/designs/2026-12-25-type-styles.md`,
+  increment 3. Then the check of the pages.
 - **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the
   manager session on the user's delegation: the names `type.*`, the five members of `$extensions`
   (`ink`, `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the
@@ -177,13 +182,11 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **The names of the faces were not tried on macOS and Windows.** With fontconfig, Pango and Qt, on
   Linux, `Inter Variable`, `Barlow`, `Literata` and `JetBrains Mono` find their files. Pango skips a
   WOFF2 file, so there the three in that format were unpacked first.
-- **In the style sheet, not built yet,** a page asks for a style with one class, `.type-body`, which
-  holds all of it; a style with the ink of the page takes that of the text around it (ADR 0133). A
-  claim takes the least of its step, of the letters of its proof and of its column: it shrinks before
-  it is cut (ADR 0134). It stands 14 px from its proof, `space.within` (ADR 0083). Until the check of
-  the pages is built, nobody refuses a claim that shrank to its column, nor a value wider or
-  longer than "+1,234 MiB/s". Its section of `README.md` names both links: with
-  `armorer.css` alone a style is drawn in another font, with no error.
+- **Not built yet: a claim measured on its proof.** It takes the least of its step, of the letters of its
+  proof and of its column: it shrinks before it is cut (ADR 0134). It stands 14 px from its proof,
+  `space.within` (ADR 0083). Until then a claim takes its step beside any proof, as `README.md` says: one
+  wider than its column breaks on two lines, or leaves it. And until the check of the pages is built,
+  nobody refuses a claim that shrank to its column, nor a value wider or longer than "+1,234 MiB/s".
 - **The text of an empty field, `color.text.placeholder`, has no style** (ADR 0124).
   `/sistema-progetta` decides which one it takes, and whether it prints: at 16 px on a sheet it
   misses its Lc, 69.8 for 70 in light and 59.7 for 70 in Brand. On a screen, at 18 px, it holds

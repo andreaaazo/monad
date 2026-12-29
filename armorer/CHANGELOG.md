@@ -61,7 +61,11 @@ released yet.
   `type.claim.4`, `type.voice`, `type.proof`, `type.body`, `type.strong`, `type.label`,
   `type.data` and `type.code`, each with a value for each `medium`, and `type.claim.unclear`, on
   a cover alone. The number of a claim is the lines of its proof. Product and Brand have a larger
-  title in a wide window. The style sheet does not hold the styles yet.
+  title in a wide window.
+- A class of the style sheet for each style of a page: `.type-name`, `.type-title`, `.type-heading`,
+  `.type-claim-2`, `.type-claim-3`, `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`,
+  `.type-strong`, `.type-label`, `.type-data` and `.type-code`. Each holds the whole style, and changes
+  by itself in a narrow window, on paper and in each context.
 - The measures of a drawn result, which the views do not hold yet:
   - in every medium, the line of a run and the space to the next: `data.run.thickness`,
     `data.run.gap`; the same where runs are many: `data.run-small.thickness`,
@@ -139,6 +143,8 @@ released yet.
 
 ### Changed
 
+- `type.name` says that a name in a list, in a table or in a text takes `type.strong`. Its values are
+  the same.
 - `color.action.destructive.pressed` says how its states are told. Inside a confirmation the fill
   is the same at rest, under the pointer and pressed; lines inside its edge, in the ink of its
   words, tell the state: one under the pointer, two while pressed, there and elsewhere. A

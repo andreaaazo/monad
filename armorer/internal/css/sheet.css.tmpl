@@ -69,11 +69,11 @@
 {{- end }}
 {{- range $index, $rule := .Rules }}{{ if $index }}
 {{ end }}
-  {{ $in }}{{ .Selector }} {
+  {{ $in }}{{ with .Within }}@scope ({{ . }}) { {{ end }}{{ .Selector }} {
 {{- range .Values }}
     {{ $in }}{{ .Name }}: {{ .Value }};
 {{- end }}
-  {{ $in }}}
+  {{ $in }}}{{ if .Within }} }{{ end }}
 {{- end }}
 {{- with .Query }}
   }

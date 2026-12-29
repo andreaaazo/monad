@@ -108,6 +108,14 @@ before, and stay, since each is the only one to see a sentence of its own turned
   - the advice in "Colours in a web page", and in the lists beside its rules, but for each name, value,
     link and selector in it: that nothing goes inside a Brand section, that a theme is never chosen with
     `color-scheme`;
+  - of "Text in a web page", beside the names of the classes, the two links and the 36 px: that a class
+    goes on no `<html>`, that one element has one class, that a text is drawn in another font without the
+    sheet of the faces, where the class goes in `<pre><code>`, that neither attribute goes on a title and
+    why, from which version a browser has `@scope`, that nothing measures a claim yet, what a `::before`
+    and the HTML of a program do, that a `<pre>` breaks no word, that no text has a height, and the names
+    of the HTML elements. **A test
+    holds** what `.type-code` and `.type-strong` take, to the sheet both ways, and in which contexts and
+    window a title is larger; the browser, that a label follows its highlight;
   - of paper, beside what the tests read: that a PDF is a print; that a state colour of a product prints
     as it was set, and wants `light-dark()`, both true in the browser test; what a part sets, its
     `color`, its ink and its four states, and for which medium; that the lines of a PDF go in the
@@ -117,7 +125,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
 - **The other texts:**
   - what `CHANGELOG.md` says of `medium`, but for where `narrow` starts, which a test holds to
     `window.wide`; and its sentences around the names, as the one that says the style sheet and the
-    views have no motion yet, and the sheet no style, or what `reduced` takes. Which choice stands
+    views have no motion yet, or what `reduced` takes. Which choice stands
     when none is made has its test;
   - the name of the resolver document and its own words, as the order they tell;
   - the presence of a description on a group and on the document itself;

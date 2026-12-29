@@ -38,6 +38,7 @@ const (
 	coverName          = "cover"
 	darkName           = "dark"
 	documentName       = "armorer.resolver.json"
+	extensionName      = "io.github.andreaaazo.armorer"
 	lightName          = "light"
 	mediumName         = "medium"
 	motionName         = "motion"
@@ -207,11 +208,16 @@ func deriveSheet(dir string) ([]byte, error) {
 
 	permutations = slices.DeleteFunc(permutations, isUndrawn)
 
+	inner := []string{"font-size", "letter-spacing", "line-height"}
 	sheet := css.Sheet{
 		Layer: "armorer", Theme: themeName, Context: contextName, Medium: mediumName,
 		Default: defaultOf(document, contextName), Screen: defaultOf(document, mediumName),
 		Narrow: narrowName, Width: "window.wide", Paper: paperName,
 		Ground: "color.surface.page", Ink: "color.text.primary",
+		Extension: extensionName, Inner: map[string][]string{
+			"type.code":   append([]string{"font-weight"}, inner...),
+			"type.strong": append([]string{"font-variant-numeric"}, inner...),
+		},
 	}
 
 	content, err := sheet.Write(permutations)
@@ -233,7 +239,7 @@ func deriveViews(dir string) ([]byte, error) {
 	file := views.File{
 		Schema:      viewsSchema,
 		Description: viewsDescription,
-		Extension:   "io.github.andreaaazo.armorer",
+		Extension:   extensionName,
 	}
 
 	content, err := file.Write(permutations)
@@ -255,7 +261,7 @@ func isLeftOut(file, path, medium string) bool {
 	}
 	groups := map[string][]string{
 		rolesName: append(slices.Clone(inViews), typePrefix),
-		sheetName: {primitivePrefix, motionPrefix, typePrefix, "window.seam", "window.stack"},
+		sheetName: {primitivePrefix, motionPrefix, "window.seam", "window.stack"},
 		viewsName: inViews,
 	}[file]
 

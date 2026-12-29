@@ -457,7 +457,7 @@
       }
     },
     "name": {
-      "$description": "The name that opens a page of Brand or a CV: of a person or of an idea.",
+      "$description": "The name that opens a page of Brand or a CV: of a person or of an idea. A name in a list, in a table or in a text takes type.strong.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "ink": "color.text.display"

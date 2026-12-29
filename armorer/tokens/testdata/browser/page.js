@@ -6,6 +6,7 @@ const page = document.documentElement;
 const section = document.querySelector("section");
 const field = document.querySelector("input");
 const swatch = document.querySelector("#swatch");
+const title = document.querySelector(".type-title");
 const product = document.querySelector("#product");
 const rules = document.querySelector("#rules");
 const asked = new URLSearchParams(location.search);
@@ -80,6 +81,7 @@ const look = (onPage, onSection) => {
     paper: getComputedStyle(nested ?? page).printColorAdjust,
     product: product.textContent,
     section: onSection,
+    title: `${getComputedStyle(title).fontSize} ${draw(title).ink}`,
   };
 };
 

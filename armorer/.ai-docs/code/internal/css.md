@@ -8,13 +8,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The writer of the style sheet: it takes the tokens of every theme and context, on a screen, in a
 narrow window and on paper, and gives one CSS file (ADR 0038). A *value* here is one that is no
-colour: a length or a line, as the ones of the space.
+colour: a length or a line, as the ones of the space. A *style* is one of the text.
 
 ## How it works
 
 - `(*Sheet).Write(permutations)` gives the bytes; it writes no file. `Sheet` holds the names that
   are ours: the layer, the three modifiers, the default context, the media it draws, the token that
-  gives the width of a narrow window, and the tokens that draw the ground and the ink. The package
+  gives the width of a narrow window, the tokens that draw the ground and the ink, the key of our
+  `$extensions`, and what two styles take from the text around them. The package
   names no role of Armorer (principle 12): what it knows is CSS, whose two schemes are called
   `light` and `dark`.
 - **`color-scheme` is the only switch.** A role whose colour changes with the theme is one
@@ -98,12 +99,48 @@ In `values.go` (ADR 0121).
   follows the theme with colours of its own; paper. Compared before the contexts, the values hid a
   default one that was missing.
 - Another type brings a form of its own, unless it is one string for one token: then it is a case
-  of `text`. The styles of the type and the times of the motion are not (ADR 0120).
+  of `text`. The styles of the text have theirs, below; the times of the motion are to come (ADR 0120).
+
+## A style of the text
+
+In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by the same `hold`,
+`compare` and `rules`: each part of it is one value, named by the class and the property.
+
+- **One class is the whole style,** `.type-body` for `type.body`, after the values, in the layer of the
+  context. A narrow window and paper write again only what changes there.
+- **A class writes each part, also what its style asks nothing for,** as `font-variant-numeric: normal`.
+  Those parts are inherited, and a class stands inside another. In the draft of the design it did not:
+  in a table with `.type-data` the caption, the headers and the text took its tabular figures, and a
+  label in a `.type-code` lost the ligatures of Inter (tried, 2026-12-29). The forms of each part are
+  the closed lists of `list`, with the empty one.
+- **`text-wrap-style`, not the short `text-wrap`,** which also says that a text wraps: with it a title on
+  a `<pre>` lost its line ends (tried).
+- **`Inner` names what a style takes from the text around it inside another class,** by its path:
+  `type.code` its size, weight, line and spacing, `type.strong` its size, line, spacing and figures, so
+  that a strong number stays in its column. The figures of a `type.code` are those of its face, all as
+  wide.
+- The spacing is in em, to the millionth, so that it follows a claim that shrinks (ADR 0134).
+- **The ink of the page is not written:** a style takes the one of the text around it, on a filled
+  button, in a highlight, in a section with its own theme. `leaveTheInkAround` takes the part away when it
+  is `inherit` in every view. The title alone has two inks, so it writes `inherit` where it has the one
+  of the page. **So a title with a `data-theme` of its own is dark on dark** (tried): `README.md` asks
+  for that attribute on the page or on a section, and no test holds the reader to it.
+- **What a context changes stands inside `@scope`,** where the nearest `data-context` wins: with
+  `[data-context="product"] .type-title`, Evidence inside Product takes the title of Product. A rule in
+  a scope wins over one in none, whatever their order, so a narrow window and paper write the scope of
+  every context again. It does not reach the root of its scope (CSS Cascade 6, "Scoped Style Rules"), so
+  a title with its own `data-context` has the size of the context above it (tried).
+- A browser with no `@scope` draws every title in the smaller size. By MDN browser-compat-data,
+  2026-12-29: Firefox has it from 146, Safari from 17.4, `text-wrap-style` from 124 and 17.5, `text-box`
+  from 154 and 18.2. Nothing was drawn in those two.
 
 ## What it refuses
 
-- `ErrForm`: a token of another type, as a style of text. It has no form here yet, and left out
-  it would be missing from the file with nobody told. And a value that changes with the theme:
+- `ErrForm`: a token of another type, as a time of the motion. It has no form here yet, and left out
+  it would be missing from the file with nobody told. A style whose ink is no colour of its view, with a
+  member of `$extensions` or a word of one that nobody knows, with no face or one whose name asks for
+  more than quotes, with a size or a line of 0 or less, or with its size and its spacing in two units.
+  And a value or a style that changes with the theme:
   `light-dark()` takes colours and images only. And a width that is no length over 0: the rule of
   the narrow window would never apply, in silence. The message names the token, or the property.
 - `ErrViews`: a modifier more, less or of another name; a theme that is not `light` or `dark`, or
@@ -135,10 +172,20 @@ In `values.go` (ADR 0121).
 - **What is true of each view is tried in each view.** A fault in some chosen views left the others
   free, twice: a check that skipped one passed. So one test plants a fault in each view in turn, and
   one changes a value in each in turn and reads it back in all, as a page and as a section.
+- `styles_test.go` does it for the styles: three of them, with each form of each part, one that a
+  context changes, and one with digits to round.
 - Whoever changes the template writes the literal again too, so it stops no fault made on
   purpose. `tokens/sheet_test.go` closes the form of the real file: `.ai-docs/code/tokens/tests.md`.
 - What the colours do on a page is proved beside the tokens, in a browser:
-  `.ai-docs/code/tokens/tests.md`.
+  `.ai-docs/code/tokens/tests.md`. So are the classes, against the signed styles, in the same runs: in
+  the 12 choices of a section, in a narrow window, in a wide one and on paper, each part of each class,
+  inside a text that sets every inherited part otherwise. There too a `.type-code` in a title and in a
+  `.type-strong`, a `.type-strong` in a voice, in a title and in figures, a class beside a `data-theme`
+  on one element, a label on a highlight, in forced colours too, and the size and the ink of a title in
+  every combination of a page with a section. **A class in a class needs a case for each pair that
+  `README.md` advises:** without the command in a strong word, or the strong word in a title, a rule
+  could go with every test green but the literal (tried). Each of the 201 values that the
+  classes give was changed in the generated file, and the test named each (2026-12-29).
 
 ## Open points
 

@@ -505,12 +505,12 @@ func TestWriteRefusesANarrowWindowWithNoWidth(t *testing.T) {
 func blocksOf(t *testing.T, permutations []dtcg.Permutation) []block {
 	t.Helper()
 
-	held, err := windowed().hold(permutations)
+	held, err := windowed().hold(permutations, windowed().readValues)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	blocks, err := windowed().blocks(held)
+	blocks, err := windowed().blocks(held, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

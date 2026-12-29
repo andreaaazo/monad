@@ -8,12 +8,14 @@ package tokens
 import (
 	"cmp"
 	"context"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"maps"
 	"net/url"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -40,6 +42,7 @@ type (
 		Paper   string            `json:"paper"`
 		Product string            `json:"product"`
 		Section choice            `json:"section"`
+		Title   string            `json:"title"`
 	}
 	dress struct {
 		Parts   map[string]string `json:"parts"`
@@ -177,6 +180,10 @@ func (shown *look) check(t *testing.T, medium string, want view) {
 		t.Errorf("%s: a native field is %+v", place, shown.Field)
 	}
 
+	if title := want.drawnTitle(t); shown.Title != title {
+		t.Errorf("%s: a title is %s, want %s", place, shown.Title, title)
+	}
+
 	if (shown.Paper == "exact") != (want.context == "brand") {
 		t.Errorf("%s: its grounds on paper are %q", place, shown.Paper)
 	}
@@ -269,6 +276,7 @@ func (seen *report) check(t *testing.T, chosen system) {
 	for _, shown := range seen.Dressed {
 		want := (&look{Section: shown.Section}).expected(chosen)
 		parts := readmeParts()
+		maps.Copy(parts, want.styleParts(t))
 
 		if want.context == "product" && want.medium == "wide" {
 			parts["a --page-names"] = "25rem"
@@ -347,6 +355,7 @@ func (seen *report) checkRulesOnPaper(t *testing.T, parts map[string]string) {
 
 	for _, shown := range seen.DressedOnPaper {
 		want := (&look{Section: shown.Section}).onPaper()
+		maps.Copy(parts, want.styleParts(t))
 		shown.check(t, "on paper", parts, want.colors())
 	}
 }
@@ -412,6 +421,52 @@ func (shown view) drawn() drawing {
 	}
 }
 
+func (shown view) drawnStyle(t *testing.T, path string) map[string]string {
+	t.Helper()
+
+	token := shown.signedStyles()[path]
+	style, isStyle := token.Value.(dtcg.Typography)
+
+	var held map[string]map[string]string
+
+	err := json.Unmarshal(token.Extensions, &held)
+	if err != nil || !isStyle {
+		t.Fatalf("%s is signed as %+v: %v", path, token.Value, err)
+	}
+
+	asked, size, tracking := held[extensionsName], pixels(style.FontSize), "normal"
+	trim := asked["trim"]
+
+	if style.LetterSpacing.Value != 0 {
+		tracking = fmt.Sprintf("%.6gpx", pixels(style.LetterSpacing))
+	}
+
+	return map[string]string{
+		"color":                  propertyName(asked["ink"]),
+		"font-family":            quoted(style.FontFamily),
+		"font-size":              fmt.Sprintf("%.6gpx", size),
+		"font-variant-ligatures": cmp.Or(asked["ligatures"], "normal"),
+		"font-variant-numeric": map[string]string{
+			"": "normal", "proportional": "proportional-nums", "tabular": "tabular-nums",
+		}[asked["figures"]],
+		"font-weight":     strconv.Itoa(int(style.FontWeight)),
+		"letter-spacing":  tracking,
+		"line-height":     fmt.Sprintf("%.6gpx", size*style.LineHeight),
+		"overflow-wrap":   "break-word",
+		"text-box-edge":   cmp.Or(trim, "auto"),
+		"text-box-trim":   map[string]string{"": "none", "cap alphabetic": "trim-both"}[trim],
+		"text-wrap-style": cmp.Or(asked["wrap"], "auto"),
+	}
+}
+
+func (shown view) drawnTitle(t *testing.T) string {
+	t.Helper()
+
+	title := shown.drawnStyle(t, "type.title")
+
+	return title["font-size"] + " " + shown.colors()[title["color"]]
+}
+
 func (shown view) isDark() bool {
 	return shown.theme == "dark" || shown.context == "brand"
 }
@@ -424,6 +479,46 @@ func (shown view) readLength(property string) string {
 	}
 
 	return ""
+}
+
+func (shown view) styleParts(t *testing.T) map[string]string {
+	t.Helper()
+
+	themed := shown
+	if shown.medium != "sheet" {
+		themed.theme = "dark"
+	}
+
+	parts := map[string]string{
+		".marked color": "--color-text-inverse",
+		".themed color": themed.colors()["--color-text-primary"],
+	}
+
+	for path := range shown.signedStyles() {
+		for property, value := range shown.drawnStyle(t, path) {
+			parts["."+className(path)+" "+property] = value
+		}
+	}
+
+	for _, inner := range []struct{ name, own, around, taken string }{
+		{".counted ", ".type-strong ", ".type-data ", "font-variant-numeric"},
+		{".named ", ".type-code ", ".type-title ", "font-weight"},
+		{".stressed ", ".type-strong ", ".type-voice ", "font-variant-numeric"},
+		{".titled ", ".type-strong ", ".type-title ", "font-variant-numeric"},
+		{".worded ", ".type-code ", ".type-strong ", "font-weight"},
+	} {
+		for _, property := range []string{"font-family", "font-variant-ligatures", "font-weight"} {
+			parts[inner.name+property] = parts[inner.own+property]
+		}
+
+		for _, property := range []string{
+			"color", "font-size", "letter-spacing", "line-height", inner.taken,
+		} {
+			parts[inner.name+property] = parts[inner.around+property]
+		}
+	}
+
+	return parts
 }
 
 func brightness(t *testing.T, color string) int {
@@ -500,6 +595,7 @@ func pageAddress(t *testing.T) string {
 
 	parts := paperParts()
 	maps.Copy(parts, forcedParts())
+	maps.Copy(parts, view{context: "evidence", medium: "wide"}.styleParts(t))
 
 	asked := url.Values{
 		"kept":   {readmeKeptStates(t)},
@@ -533,6 +629,7 @@ func forcedParts() map[string]string {
 		".highlight background-color":    "Highlight",
 		".highlight color":               "HighlightText",
 		".highlight>a color":             "HighlightText",
+		".marked color":                  "HighlightText",
 		"a.hovered text-decoration-line": "underline",
 		".node background-color":         "Highlight",
 		".node border-color":             "CanvasText",
@@ -547,6 +644,18 @@ func forcedParts() map[string]string {
 	}
 
 	return parts
+}
+
+func quoted(family dtcg.FontFamily) string {
+	named := slices.Clone(family)
+
+	for index, name := range named {
+		if strings.Contains(name, " ") {
+			named[index] = strconv.Quote(name)
+		}
+	}
+
+	return strings.Join(named, ", ")
 }
 
 func paperParts() map[string]string {

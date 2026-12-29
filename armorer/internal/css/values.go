@@ -15,6 +15,8 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 )
 
+const page = ":root"
+
 type (
 	block struct {
 		Query string
@@ -22,16 +24,19 @@ type (
 	}
 	media map[string]map[string]values
 	rule  struct {
+		Within   string
 		Selector string
 		Values   []declaration
 	}
 	values map[string]string
 )
 
-func (sheet *Sheet) blocks(held media) ([]block, error) {
-	err := held.compare(sheet.Screen, sheet.Default)
-	if err != nil {
-		return nil, err
+func (sheet *Sheet) blocks(held, styles media) ([]block, error) {
+	for _, shown := range []media{held, styles} {
+		err := shown.compare(sheet.Screen, sheet.Default)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	width, err := sheet.takeWidth(held)
@@ -39,25 +44,16 @@ func (sheet *Sheet) blocks(held media) ([]block, error) {
 		return nil, err
 	}
 
+	queries := map[string]string{
+		sheet.Narrow: "@media screen and (width < " + width + ")", sheet.Paper: "@media print",
+	}
 	blocks := make([]block, 0, len(held))
 
 	for _, medium := range sheet.drawn() {
-		changed := held.changed(medium, sheet.Screen)
-		if len(changed) == 0 {
-			continue
+		rules := append(sheet.rules(held, medium), sheet.styleRules(styles, medium)...)
+		if len(rules) > 0 {
+			blocks = append(blocks, block{Query: queries[medium], Rules: rules})
 		}
-
-		query := ""
-
-		switch medium {
-		case sheet.Narrow:
-			query = "@media screen and (width < " + width + ")"
-		case sheet.Paper:
-			query = "@media print"
-		default:
-		}
-
-		blocks = append(blocks, block{Query: query, Rules: sheet.rules(held, medium, changed)})
 	}
 
 	return blocks, nil
@@ -71,11 +67,13 @@ func (sheet *Sheet) drawn() []string {
 	return []string{sheet.Screen, sheet.Narrow, sheet.Paper}
 }
 
-func (sheet *Sheet) hold(permutations []dtcg.Permutation) (media, error) {
+func (sheet *Sheet) hold(
+	permutations []dtcg.Permutation, read func(tokens []dtcg.Token) (values, error),
+) (media, error) {
 	held := make(media)
 
 	for _, permutation := range permutations {
-		shown, err := sheet.readValues(permutation.Tokens)
+		shown, err := read(permutation.Tokens)
 		if err != nil {
 			return nil, err
 		}
@@ -103,8 +101,11 @@ func (sheet *Sheet) readValues(tokens []dtcg.Token) (values, error) {
 	shown := make(values)
 
 	for _, token := range tokens {
-		if _, isColor := token.Value.(dtcg.Color); isColor {
+		//nolint:exhaustive // The two that have a form of their own; the rest is read below.
+		switch token.Value.(type) {
+		case dtcg.Color, dtcg.Typography:
 			continue
+		default:
 		}
 
 		path := strings.TrimSuffix(token.Path, root)
@@ -125,9 +126,14 @@ func (sheet *Sheet) readValues(tokens []dtcg.Token) (values, error) {
 	return shown, nil
 }
 
-func (sheet *Sheet) rules(held media, medium string, changed []string) []rule {
+func (sheet *Sheet) rules(held media, medium string) []rule {
+	changed := held.changed(medium, sheet.Screen)
+	if len(changed) == 0 {
+		return nil
+	}
+
 	base := held[medium][sheet.Default]
-	rules := []rule{{Selector: ":root", Values: base.declarations(changed)}}
+	rules := []rule{{Selector: page, Values: base.declarations(changed)}}
 
 	placed := slices.DeleteFunc(changed, func(name string) bool {
 		return !held.isPlaced(name, sheet.Default)
@@ -245,11 +251,19 @@ func isWidth(value dtcg.Value) bool {
 	return isLength && length.Value > 0
 }
 
+func length(value dtcg.Dimension) string {
+	return number(value.Value) + string(value.Unit)
+}
+
+func number(value float64) string {
+	return strconv.FormatFloat(value, 'f', -1, 64)
+}
+
 func text(value dtcg.Value) string {
 	//nolint:exhaustive // The rest is refused by name, and nobody makes a pointer to one.
 	switch value := value.(type) {
 	case dtcg.Dimension:
-		return strconv.FormatFloat(value.Value, 'f', -1, 64) + string(value.Unit)
+		return length(value)
 	case dtcg.StrokeStyle:
 		return string(value)
 	default:

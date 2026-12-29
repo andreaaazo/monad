@@ -151,6 +151,215 @@
     --page-names: 20rem;
   }
 
+  .type-body {
+    font-family: "Inter", "Inter fallback", sans-serif;
+    font-size: 1.125rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: normal;
+    font-weight: 400;
+    letter-spacing: 0em;
+    line-height: 1.5556;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: auto;
+  }
+
+  .type-claim-2 {
+    color: var(--color-text-display);
+    font-family: "Barlow", "Barlow fallback", sans-serif;
+    font-size: 3.625rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: proportional-nums;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    overflow-wrap: break-word;
+    text-box: trim-both cap alphabetic;
+    text-wrap-style: auto;
+  }
+
+  .type-claim-3 {
+    color: var(--color-text-display);
+    font-family: "Barlow", "Barlow fallback", sans-serif;
+    font-size: 6.125rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: proportional-nums;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    overflow-wrap: break-word;
+    text-box: trim-both cap alphabetic;
+    text-wrap-style: auto;
+  }
+
+  .type-claim-4 {
+    color: var(--color-text-display);
+    font-family: "Barlow", "Barlow fallback", sans-serif;
+    font-size: 8.625rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: proportional-nums;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    overflow-wrap: break-word;
+    text-box: trim-both cap alphabetic;
+    text-wrap-style: auto;
+  }
+
+  .type-code {
+    font-family: "JetBrains Mono", "JetBrains Mono fallback", monospace;
+    font-size: 1.125rem;
+    font-variant-ligatures: none;
+    font-variant-numeric: normal;
+    font-weight: 400;
+    letter-spacing: 0em;
+    line-height: 1.5556;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: auto;
+  }
+
+  .type-data {
+    font-family: "Inter", "Inter fallback", sans-serif;
+    font-size: 1.125rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+    letter-spacing: 0em;
+    line-height: 1.5556;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: auto;
+  }
+
+  .type-heading {
+    font-family: "Barlow", "Barlow fallback", sans-serif;
+    font-size: 1.5rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: normal;
+    font-weight: 500;
+    letter-spacing: 0em;
+    line-height: 1.1667;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: auto;
+  }
+
+  .type-label {
+    font-family: "Inter", "Inter fallback", sans-serif;
+    font-size: 1.125rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: normal;
+    font-weight: 500;
+    letter-spacing: 0em;
+    line-height: 1.5556;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: auto;
+  }
+
+  .type-name {
+    color: var(--color-text-display);
+    font-family: "Barlow", "Barlow fallback", sans-serif;
+    font-size: 8.625rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: normal;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.0145;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: auto;
+  }
+
+  .type-proof {
+    font-family: "Inter", "Inter fallback", sans-serif;
+    font-size: 1.125rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: normal;
+    font-weight: 400;
+    letter-spacing: 0em;
+    line-height: 1.5556;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: auto;
+  }
+
+  .type-strong {
+    font-family: "Inter", "Inter fallback", sans-serif;
+    font-size: 1.125rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: normal;
+    font-weight: 600;
+    letter-spacing: 0em;
+    line-height: 1.5556;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: auto;
+  }
+
+  .type-title {
+    color: inherit;
+    font-family: "Barlow", "Barlow fallback", sans-serif;
+    font-size: 1.875rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: normal;
+    font-weight: 500;
+    letter-spacing: 0em;
+    line-height: 1.2;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: balance;
+  }
+
+  .type-voice {
+    font-family: "Literata", "Literata fallback", serif;
+    font-size: 1.5rem;
+    font-variant-ligatures: normal;
+    font-variant-numeric: normal;
+    font-weight: 400;
+    letter-spacing: 0em;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    text-box: normal;
+    text-wrap-style: auto;
+  }
+
+  @scope ([data-context]) { .type-title {
+    color: inherit;
+    font-size: 1.875rem;
+    letter-spacing: 0em;
+    line-height: 1.2;
+  } }
+
+  @scope ([data-context="brand"]) { .type-title {
+    color: var(--color-text-display);
+    font-size: 3.625rem;
+    letter-spacing: -0.01em;
+    line-height: 1.1034;
+  } }
+
+  @scope ([data-context="product"]) { .type-title {
+    color: var(--color-text-display);
+    font-size: 3.625rem;
+    letter-spacing: -0.01em;
+    line-height: 1.1034;
+  } }
+
+  :is(.type-body, .type-claim-2, .type-claim-3, .type-claim-4, .type-data, .type-heading, .type-label, .type-name, .type-proof, .type-strong, .type-title, .type-voice) .type-code {
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+  }
+
+  :is(.type-body, .type-claim-2, .type-claim-3, .type-claim-4, .type-code, .type-data, .type-heading, .type-label, .type-name, .type-proof, .type-title, .type-voice) .type-strong {
+    font-size: inherit;
+    font-variant-numeric: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+  }
+
   @media screen and (width < 75rem) {
     :root {
       --page-margin: 1.125rem;
@@ -161,6 +370,36 @@
     [data-context] {
       --page-names: 20rem;
     }
+
+    .type-claim-3 {
+      font-size: 3.625rem;
+      letter-spacing: -0.01em;
+    }
+
+    .type-claim-4 {
+      font-size: 3.625rem;
+      letter-spacing: -0.01em;
+    }
+
+    .type-name {
+      font-size: 3rem;
+      letter-spacing: -0.01em;
+      line-height: 1.0833;
+    }
+
+    .type-title {
+      color: inherit;
+      font-size: 1.875rem;
+      letter-spacing: 0em;
+      line-height: 1.2;
+    }
+
+    @scope ([data-context]) { .type-title {
+      color: inherit;
+      font-size: 1.875rem;
+      letter-spacing: 0em;
+      line-height: 1.2;
+    } }
   }
 
   @media print {
@@ -186,5 +425,78 @@
     [data-context] {
       --page-names: 290px;
     }
+
+    .type-body {
+      font-size: 16px;
+      line-height: 1.5625;
+    }
+
+    .type-claim-2 {
+      font-size: 52px;
+    }
+
+    .type-claim-3 {
+      font-size: 52px;
+      letter-spacing: -0.01em;
+    }
+
+    .type-claim-4 {
+      font-size: 52px;
+      letter-spacing: -0.01em;
+    }
+
+    .type-code {
+      font-size: 16px;
+      line-height: 1.5625;
+    }
+
+    .type-data {
+      font-size: 16px;
+      line-height: 1.5625;
+    }
+
+    .type-heading {
+      font-size: 21px;
+      line-height: 1.1905;
+    }
+
+    .type-label {
+      font-size: 16px;
+      line-height: 1.5625;
+    }
+
+    .type-name {
+      font-size: 85px;
+      line-height: 1.0353;
+    }
+
+    .type-proof {
+      font-size: 16px;
+      line-height: 1.5625;
+    }
+
+    .type-strong {
+      font-size: 16px;
+      line-height: 1.5625;
+    }
+
+    .type-title {
+      color: inherit;
+      font-size: 27px;
+      letter-spacing: 0em;
+      line-height: 1.1852;
+    }
+
+    .type-voice {
+      font-size: 21px;
+      line-height: 1.5238;
+    }
+
+    @scope ([data-context]) { .type-title {
+      color: inherit;
+      font-size: 27px;
+      letter-spacing: 0em;
+      line-height: 1.1852;
+    } }
   }
 }

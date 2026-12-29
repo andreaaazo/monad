@@ -166,9 +166,8 @@ theme, context, medium and motion: there are 60.
   state has the Lc of the ink of the text on the same ground, and a ground with no row of that ink
   is said by its name. The Lc are those the user signed; the least ones were worked out apart, from
   ARC's page. A row and its value changed together pass, as in the table of the colours.
-  - A sheet is measured at the size of a window, 18 px: right for a web page that is printed, until the
-    style sheet holds the styles. The 16 px of a sheet get no row: a test measures each style at its
-    own size, above (ADR 0124).
+  - A sheet is measured at the size of a window, 18 px, which no style has there: at its 16 px a test
+    measures each style, above (ADR 0124).
   - No row stands on white paper, where all but Brand stands once a browser leaves the grounds out:
     the text over 36 px is measured there, above. Tried by hand: a state has Lc 104.8 there, and the
     ink of a filled button or of highlighted words 0, so both keep their ground (`README.md`, "On
@@ -204,12 +203,13 @@ theme, context, medium and motion: there are 60.
   and no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser
   shows that last one, since a browser always has a preference. It holds each `--color-` name in
   `README.md` to a property of the sheet, and the one that `README.md` says Brand leaves out to the
-  block of Brand, and it closes the list of what the sheet does beside the roles: four plain
-  properties, `!important` on a `color-scheme` with `only` alone, and two conditions of `@media`,
-  print and a narrow window. A ground kept for the screen, or a role that a product cannot set,
-  passes in the browser. It holds the attributes of the two texts, and of the table that a product
-  copies, to those of the sheet, both ways. It holds the roles that print in the ink of the text to
-  the ones `README.md` names there, and that ink to the one it names.
+  block of Brand, and it closes the list of what the sheet does beside the roles: its plain
+  properties, `!important` on a `color-scheme` with `only` alone, two conditions of `@media`, print and
+  a narrow window, three of `@scope`, and one class for each style, which the two texts name too, with a
+  link to each of the two files that it needs. A ground kept for the screen, or a role that a product
+  cannot set, passes in the browser. It holds the attributes of the two texts, and of the table that a
+  product copies, to those of the sheet, both ways. It holds the roles that print in the ink of the text
+  to the ones `README.md` names there, and that ink to the one it names.
 - **`TestReadmeLinksToWhatIsThere` holds every inline link of `README.md`,** `[words](path)`, to a
   file, a folder or a heading of its own: the forms that it has today. It refuses a web address, a
   heading of another file, a link with a title and a heading with a hyphen or a colon, as a path or
