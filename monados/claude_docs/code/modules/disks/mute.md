@@ -44,10 +44,10 @@ A server starts from its good disks when another one opens and then never answer
 
 ## Tests
 
-- `module.async_probe=1` leaves the order of disks and cards to chance: a test names a disk by its serial, and a card
-  with `virtualisation.interfaces`, by its MAC address (`tests/nodes.nix`).
-- `test-disks-arrays`: what is asked, for how long, a leg that opens late, which disks stay out, each line of the
-  screen, the names for the status.
+- `module.async_probe=1` leaves the order of disks and cards to chance: a test names a disk by its serial, a card by
+  its MAC address (`tests/nodes.nix`).
+- `test-disks-arrays`: what is asked, for how long, a late leg, which disks stay out, the screen, the names for the
+  status. A mute disk ends its own `timeout` by SIGALRM, never a clock.
 - `return_test.go`: a disk with one silent leg stays out whole. `main_test.go`: what the status says of one. nix-unit:
   the units and the kernel's line.
 - `disks-mute`: a disk mute once open, from its first read, to writes alone, nothing written on it; the step brings it
@@ -59,7 +59,7 @@ A server starts from its good disks when another one opens and then never answer
 ## Open points
 
 - A leg mute only between two of the places asked, 1 GiB apart on `r2d2`, or once its array runs, stalls the array:
-  minutes on a real disk, until the kernel gives up; for ever on a virtual one.
+  minutes on a real disk, for ever on a virtual one.
 - Not tried: a real mute disk, a SAS card.
 - `update-shut-out`, with its card named `cable`: to show ten green runs in a row on `main`, since the fault came by
   chance. A red opens #435 again by itself (`alert`); the next `/qa-analizza` counts the greens and takes this line away.

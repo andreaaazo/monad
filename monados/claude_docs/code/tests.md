@@ -89,5 +89,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
-- Only the disks' tests left `| grep -q`.
+- Other slices keep `| grep -q`.
 - Perhaps read too early: `expect`, `answers`, `sound-server`.
