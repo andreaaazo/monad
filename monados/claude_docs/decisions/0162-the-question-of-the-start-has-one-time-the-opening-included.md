@@ -38,9 +38,9 @@ It wins on the 60 s of 0124, and on "a leg not open after 60 is missing alone" o
 ## Decision
 
 - Chosen: the second. `udevadm wait` has no limit; `arrays.nix` writes the number once.
-- A leg not there at the end is missing alone; one there with no answer makes its disk mute.
-- Why it wins: 1 and 2. It loses 30 seconds on 3, until the dead disk is replaced: a server seldom starts, and after 5
-  the screen names the disk and the time.
+- A leg not there at the end is missing alone; one there and silent makes its disk mute.
+- Why it wins: 1 and 2. It loses 30 seconds on 3: a server seldom starts, and after 5 the screen names the disk and
+  the time.
 - Details: `claude_docs/code/modules/disks/mute.md`.
 
 ## Rejected
@@ -57,9 +57,9 @@ It wins on the 60 s of 0124, and on "a leg not open after 60 is missing alone" o
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | The unit passes its 120 s | the choice takes 15 at most | VM, a disk absent |
-| systemd gives up on an absent partition as the question ends: 90 s, its default | `nofail` | VM, `disks-halves`, with that 90 |
+| systemd too gives up on an absent partition at 90 s: on a slow machine either is first | `nofail`: the same start; the screen adds "Timed out waiting for device" | VM: systemd at 60, 90, 300 |
 | A dead disk is called mute | only a leg that is there counts | `test-disks-arrays` |
-| A leg opens in the last second: its whole disk is out, not that leg alone | the return adds the disk back | `test-disks-arrays` |
+| A leg opens in the last second: its whole disk is out | the return adds the disk back | `test-disks-arrays` |
 
 ## Confirmation
 
@@ -72,7 +72,7 @@ It wins on the 60 s of 0124, and on "a leg not open after 60 is missing alone" o
 
 ## Consequences
 
-- Each start with a disk absent takes 30 seconds more, in the tests too.
+- The tests with a disk absent take 30 seconds more.
 
 ## Revisit when
 
