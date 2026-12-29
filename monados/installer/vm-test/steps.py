@@ -824,8 +824,8 @@ def follow_last_screen(
 ) -> None:
     said = read_console(installer)
     key = installer.state_dir / "key"
-    entered = enter_pair(paths["ssh"], key, "-tt", "exit\n").splitlines()
-    differ(entered[0].partition(",")[0], "disks: whole")
+    entered = enter_pair(paths["ssh"], key, "-tt", "exit\n")
+    differ(greeted(entered), ["disks: whole"])
     source = re.findall(r"scp -r alice@ADDRESS:(\S+) hosts/\s", said)[-1]
     bring_files(paths["ssh"], key, source)
 
@@ -833,6 +833,10 @@ def follow_last_screen(
     shown = read_console(installed)
     told = (*re.findall(facts, said)[-1], ": 10.0.2.15")
     differ([fact for fact in told if fact not in shown], [])
+
+
+def greeted(entered: str) -> list[str]:
+    return re.findall(r"^disks: [^,\r\n]*", entered, re.MULTILINE)
 
 
 def bring_files(ssh: str, key: Path, source: str) -> None:

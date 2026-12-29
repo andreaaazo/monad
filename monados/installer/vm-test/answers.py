@@ -252,6 +252,18 @@ def hear() -> None:
     expect(told, "the console never said never")
 
 
+def greet() -> None:
+    late = "disks: whole, but not all read in the last 35 days: run it"
+    for said, wanted in {
+        "disks: whole\r\n[alice@pair:~]$ exit\r\n": ["disks: whole"],
+        "exit\r\ndisks: whole\r\n[alice@pair:~]$ ": ["disks: whole"],
+        f"exit\r\n{late}\r\n": ["disks: whole"],
+        "exit\r\nfast: not whole\r\n": [],
+        "exit\r\nlogout\r\n": [],
+    }.items():
+        expect(steps.greeted(said), wanted)
+
+
 def end(shell: str) -> None:
     ended = "no Done: the installer ended, after\n"
     lines = "\n".join(str(line) for line in range(50))
@@ -289,6 +301,7 @@ if __name__ == "__main__":
         prepare_server([questions, server])
         choose()
         hear()
+        greet()
         end(shell)
         with mock.patch.object(steps, "LIST", dt.timedelta()):
             refuse("low")

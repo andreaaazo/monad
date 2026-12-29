@@ -35,7 +35,7 @@ whole ISO: `claude_docs/code/installer.md`.
   folder of its own host alone.
 - A second machine then starts from those disks and that stick, with the ISO gone, and the owner
   enters by SSH: every service runs, and both arrays are whole. Its screen shows
-  the identity and the MAC that the installer gave, and a login the state of the disks. The `scp`
+  the identity and the MAC that the installer gave, and a login the state of the disks, at times after the echo of what was typed. The `scp`
   that the installer printed then runs twice, the second time over the folder of the first, and what
   it brings holds no MAC, address or serial.
 - Its steps end as soon as the installer does (`follow`).
