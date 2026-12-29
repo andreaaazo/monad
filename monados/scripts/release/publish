@@ -37,6 +37,8 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly CHANNEL=stable
 readonly STEPS=monados/installer/README.md
+readonly WORKFLOWS=.github/workflows
+readonly REFUSED='HTTP 403: Resource not accessible by integration'
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
@@ -67,6 +69,10 @@ goes forward, so an older commit is refused.
 
 It does not check that the commit passed its tests: release/choose does.
 
+GitHub refuses the release when main no longer holds a workflow of the commit as
+it is, since the token may not write workflows: it names each one, and moves
+nothing.
+
 It needs GH_TOKEN, with the permission to write contents, and never uses the
 login that gh saved on the machine: the monadOS Release workflow has one, so a
 release is not published by accident from a PC.
@@ -75,8 +81,8 @@ Options:
   -h, --help  Show this help and exit.
 
 Exit status is 65 when the tag has no release, also when GitHub does not answer,
-69 when GitHub does not move ${CHANNEL}, and 78 when GH_TOKEN is missing or the
-repository has no immutable releases.
+69 when GitHub does not make the release or move ${CHANNEL}, and 78 when GH_TOKEN is
+missing or the repository has no immutable releases.
 EOF
 }
 
@@ -111,6 +117,40 @@ parse_arguments() {
         ;;
     esac
   done
+}
+
+workflows_on() {
+  local -r gh_bin=${1}
+  local -r repository=${2}
+  local -r ref=${3}
+
+  "${gh_bin}" api --method GET --raw-field "ref=${ref}" --jq '.[] | "\(.path) \(.sha)"' \
+    "repos/${repository}/contents/${WORKFLOWS}"
+}
+
+explain_refusal() {
+  local -r gh_bin=${1}
+  local -r repository=${2}
+  local -r commit=${3}
+  local -r tag=${4}
+  local -r answer=${5}
+
+  printf '%s\n' "${answer}" >&2
+  [[ ${answer} == *"${REFUSED}"* ]] \
+    || die "${EX_UNAVAILABLE}" "gh release create failed for ${tag}, and its answer is above: once its cause is gone, start monadOS Release again, which goes on if the release was made after all"
+
+  local main files file lost=''
+  main=$(workflows_on "${gh_bin}" "${repository}" main)
+  files=$(workflows_on "${gh_bin}" "${repository}" "${commit}")
+  readonly main files
+  while read -r file; do
+    [[ $'\n'${main}$'\n' == *$'\n'"${file}"$'\n'* ]] || lost+=${lost:+, }${file% *}
+  done <<<"${files}"
+  readonly lost
+
+  [[ -z ${lost} ]] \
+    || die "${EX_UNAVAILABLE}" "GitHub did not make the release ${tag}: its token may not write workflows, and main no longer holds these of ${commit} as they are: ${lost}. Start monadOS Release again once a newer commit is green"
+  die "${EX_UNAVAILABLE}" "GitHub did not make the release ${tag}, and its answer is above: main holds each workflow of ${commit}, so they are not why"
 }
 
 move_channel() {
@@ -192,9 +232,13 @@ main() {
   if [[ -n ${published} ]]; then
     printf '%s exists already: the release is not made again.\n' "${tag}"
   else
-    "${gh}/bin/gh" release create --target "${commit}" --title "${tag}" --generate-notes \
+    local made
+    made=$("${gh}/bin/gh" release create --target "${commit}" --title "${tag}" --generate-notes \
       --notes "To install a machine with this version: <https://github.com/${repository}/blob/${tag}/${STEPS}>." \
-      -- "${tag}"
+      -- "${tag}" 2>&1) \
+      || explain_refusal "${gh}/bin/gh" "${repository}" "${commit}" "${tag}" "${made}"
+    readonly made
+    printf '%s\n' "${made}"
   fi
 
   local immutable

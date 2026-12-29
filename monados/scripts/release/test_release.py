@@ -136,6 +136,8 @@ class GitHub(UnixStreamServer):
         self.released: set[str] = set()
         self.immutable = True
         self.refused = ""
+        self.refusal = 422, "Refused"
+        self.workflows: dict[str, dict[str, str]] = {}
         self.runs: dict[str, list[dict[str, str]]] = {}
         self.attempts: dict[str, tuple[str, ...]] = {}
         self.silent = ""
@@ -154,16 +156,19 @@ class GitHub(UnixStreamServer):
                 for ref, commit in self.refs.items()
                 if ref.startswith(asked)
             ]
+        held = self.workflows.get(query.get("ref", ""))
+        if path == "/contents/.github/workflows" and held is not None:
+            return 200, [
+                {"path": f".github/workflows/{name}", "sha": content}
+                for name, content in held.items()
+            ]
         if folder == "/releases/tags" and name in self.released:
             return 200, {"immutable": self.immutable, "tag_name": name}
         if folder == "/actions/workflows":
             number = list(self.runs).index(name) + 1
             return 200, {"id": number, "name": name, "state": "active"}
-        if name == "jobs":
-            return self.jobs(int(folder.rpartition("/")[2]), query)
-        if name == "runs":
-            number = int(folder.rpartition("/")[2])
-            return 200, {"workflow_runs": self.found(number, query)}
+        if answer := {"jobs": self.jobs, "runs": self.found}.get(name):
+            return answer(int(folder.rpartition("/")[2]), query)
         return 404, {"message": "Not Found"}
 
     def jobs(self, number: int, query: dict[str, str]) -> tuple[int, object]:
@@ -185,27 +190,30 @@ class GitHub(UnixStreamServer):
             ]
         }
 
-    def found(self, number: int, query: dict[str, str]) -> list[dict[str, str]]:
+    def found(self, number: int, query: dict[str, str]) -> tuple[int, object]:
         fields = {
             "branch": "head_branch",
             "event": "event",
             "status": "conclusion",
         }
-        return [
-            {**run, "id": id_}
-            for id_, run in enumerate(list(self.runs.values())[number - 1])
-            if all(
-                run[field] == query.get(asked, run[field])
-                for asked, field in fields.items()
-            )
-        ]
+        return 200, {
+            "workflow_runs": [
+                {**run, "id": id_}
+                for id_, run in enumerate(list(self.runs.values())[number - 1])
+                if all(
+                    run[field] == query.get(asked, run[field])
+                    for asked, field in fields.items()
+                )
+            ]
+        }
 
     def write(
         self, method: str, path: str, sent: dict[str, str]
     ) -> tuple[int, object]:
         self.written.append((method, path, sent))
         if path == self.refused:
-            return 422, {"message": "Refused"}
+            status, message = self.refusal
+            return status, {"message": message}
         if path == "/releases":
             self.released.add(sent["tag_name"])
             return 201, {"html_url": f"https://github.com/{NAME}/releases/new"}
@@ -294,7 +302,8 @@ class PublishTest(ReleaseTest):
         self.github.released.add(TAG)
 
     def test_a_commit_is_released_with_no_file_then_stable_moves(self) -> None:
-        self.ends("publish", 0)
+        said = self.ends("publish", 0)
+        self.assertIn(f"https://github.com/{NAME}/releases/new\n", said)
         self.assertEqual(self.github.written, [RELEASE, MOVE])
 
     def test_a_released_commit_only_moves_stable(self) -> None:
@@ -324,9 +333,76 @@ class PublishTest(ReleaseTest):
         self.ends("publish", 78, f"{TAG} is published, but not signed")
         self.assertEqual(self.github.written, [])
 
-    def test_a_refused_release_never_moves_stable(self) -> None:
+    def is_refused(self, **commit: str) -> None:
         self.github.refused = "/releases"
-        self.ends("publish", 70, "release create")
+        self.github.refusal = 403, "Resource not accessible by integration"
+        self.github.workflows = {
+            "main": {"ci.yml": "new", "labels.yml": "one", "new.yml": "new"},
+            "stable": {"ci.yml": "old", "labels.yml": "one"},
+            COMMIT: {f"{name}.yml": held for name, held in commit.items()},
+        }
+
+    def test_a_release_whose_workflows_main_changed_names_them(self) -> None:
+        ci, gone, labels = (
+            f".github/workflows/{name}.yml" for name in ("ci", "gone", "labels")
+        )
+        for commit, lost in (
+            ({"ci": "old", "labels": "one"}, ci),
+            ({"ci": "one", "labels": "one"}, ci),
+            (
+                {"ci": "new", "gone": "new", "labels": "two"},
+                f"{gone}, {labels}",
+            ),
+        ):
+            with self.subTest(lost=lost):
+                self.github.written.clear()
+                self.is_refused(**commit)
+                self.ends(
+                    "publish",
+                    69,
+                    "HTTP 403: Resource not accessible by integration",
+                    f"main no longer holds these of {COMMIT} as they are: "
+                    f"{lost}. "
+                    "Start monadOS Release again once a newer commit is green",
+                )
+                self.assertEqual(self.github.written, [RELEASE])
+
+    def test_a_release_whose_workflows_main_holds_blames_none(self) -> None:
+        self.is_refused(ci="new", labels="one")
+        self.ends(
+            "publish",
+            69,
+            "HTTP 403: Resource not accessible by integration",
+            f"main holds each workflow of {COMMIT}, so they are not why",
+        )
+        self.assertNotIn("no longer holds", self.said)
+        self.assertEqual(self.github.written, [RELEASE])
+
+    def test_another_answer_never_blames_the_workflows(self) -> None:
+        for refusal in (
+            (401, "Bad credentials"),
+            (403, "You have exceeded a secondary rate limit"),
+            (422, "Repository rule violations found"),
+            (502, "Server Error"),
+        ):
+            with self.subTest(refusal=refusal):
+                self.github.written.clear()
+                self.is_refused(ci="between")
+                self.github.refusal = refusal
+                self.ends(
+                    "publish",
+                    69,
+                    f"HTTP {refusal[0]}: {refusal[1]}",
+                    f"gh release create failed for {TAG}",
+                    "goes on if the release was made after all",
+                )
+                self.assertNotIn("workflows", self.said)
+                self.assertEqual(self.github.written, [RELEASE])
+
+    def test_a_refusal_that_github_does_not_explain_is_still_said(self) -> None:
+        self.is_refused(ci="new")
+        del self.github.workflows[COMMIT]
+        self.ends("publish", 70, "HTTP 403: Resource not accessible")
         self.assertEqual(self.github.written, [RELEASE])
 
     def test_a_refused_move_fails(self) -> None:

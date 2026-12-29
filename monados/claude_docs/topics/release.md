@@ -32,8 +32,6 @@ Three speeds, so each new test has its place (the user decided):
   which nobody works. Work goes on a short branch and into `main`.
 - Renovate updates `main` only (`claude_docs/topics/ci/renovate.md`); `stable` takes all
   of it at the next release.
-- A fix that cannot wait: merge it, wait until monadOS is green, then start monadOS
-  Release by hand.
 - `test:host` starts every host of `hosts/`, so `stable` moves only to a commit where they
   all work; no test does the update itself, from one release to the next.
 
@@ -133,6 +131,11 @@ Three speeds, so each new test has its place (the user decided):
   commit: `monados-20261214.7e15659d58b2`.
 - When that tag exists, the release is not made again, and only `stable` moves. A tag with
   no release fails, as when GitHub does not answer: start again before deleting anything.
+- Without Workflows write, GitHub answers 403 to a commit with a workflow `main` no longer
+  holds as it is (`rest/releases`; by `http.go` of `gh`, no branch). `release:publish` names
+  each, and a newer green commit goes.
+- Before a start by hand, on the commit of `choose`, nothing printed means it can go: `git
+  fetch origin && git diff --name-only --diff-filter=a <commit> origin/main -- :/.github/workflows`.
 - `scripts/release/test_release.py` holds what both scripts ask GitHub, word for word
   (`claude_docs/code/tests.md`).
 - The tag of a deleted immutable release can never be used again; a tag is deleted only
@@ -162,7 +165,7 @@ Three speeds, so each new test has its place (the user decided):
   `develop` branch or channels; the merge queue of GitHub, for organizations only.
 - Publish acts as `monad-release`, a GitHub App whose token asks to write contents, and
   nothing else (`claude_docs/topics/ci/github.md`, "The GitHub Apps and their keys").
-- The token of the workflow is not used: any workflow can ask for it, on any branch.
+- Not the token of the workflow: any workflow, on any branch, can ask it.
 - Two rulesets guard `stable`. `stable-branch-release` forbids everybody to create or
   update it, but `monad-release`, "Exempt" in its bypass list.
 - `stable-branch` has an empty bypass list, so it holds for `monad-release` too: the
@@ -170,17 +173,15 @@ Three speeds, so each new test has its place (the user decided):
   and `monadOS Gate` are green on them.
 - So GitHub refuses a commit that failed a test or a benchmark, even if `choose` had a
   mistake (the user decided).
-- `stable-branch` names the two gates, not each test, so a new or renamed job changes
-  nothing on GitHub. A new job of `monados.yml` goes in the `needs` of `monadOS Gate`; if
-  forgotten, `choose` still wants the whole run green.
+- `stable-branch` names the two gates, not each test (`claude_docs/topics/ci.md`, "The
+  gates"); `choose` wants the whole run green.
 - Those rules bind a check by its name and its app, GitHub Actions, not by its workflow
   (`available-rules-for-rulesets.md` of `github/docs`): a job named `Gate` in a workflow
   of any branch reports it.
 - So they hold only while no key that can move `stable` can add a workflow:
   `monad-release` gets no Workflows write until a design binds the gates to a source a
   side branch cannot produce (the user decided).
-- It does not need it to move `stable`: its token moved it past six changed workflow
-  files (trial).
+- It does not need it to move `stable` past changed workflows that `main` holds (trial).
 - They also trust every change that reaches `main`: `monad-deps` writes workflows and
   merges its own pull requests without a review (the user decided); `side-branches` keeps
   every other key off the branch of such a pull request
@@ -211,24 +212,22 @@ Three speeds, so each new test has its place (the user decided):
 
 - 25 minutes suffice while CI takes 8.5 at most (replayed); "still open" in Propose reopens
   this.
-- `release:publish` with no file ran only against a false GitHub, in its test: the first
-  release after this change is its first true run.
+- `release:publish` with no file made no release yet: GitHub refused two.
 - `monad-release` may still hold Attestations read, which nothing asks any more: the owner
   sets it to "No access".
 - A key of `monad-release` renewed, or a permission taken away from its installation,
   changes no file, so monadOS Release Token does not run: the next release shows it, or
   "Re-run all jobs" on its last run, within 30 days.
-- GitHub refuses a release on a commit whose workflows `main` has changed since, without
-  Workflows write (`rest/releases`); one passed on 2026-12-21, its file the same on `stable`
-  (inferred why). If GitHub refuses, a newer green commit goes.
-- Then `monad-release` still gets no Workflows write, and a design by `/progetta` at the
-  full level comes first (the user decided).
-- Its candidates, not weighed: a rule "Require deployments to succeed" on `stable`; a
-  GitHub App that only writes checks, as the source of `monadOS Gate`; a check on each
-  machine, before `nh os switch`, that `stable` is a signed release.
+- GitHub would refuse the last green commit 22% of the time from 2026-12-14 to 2026-12-26,
+  8% if any branch counts (replayed). No automatic way: each gives one more job a key that
+  writes (the manager session, for the user).
+- Before Workflows write for `monad-release`, a design by `/progetta` at the full level (the
+  user decided). Its candidates, not weighed: a rule "Require deployments to succeed" on
+  `stable`; a GitHub App that only writes checks, as the source of `monadOS Gate`; a check on
+  each machine, before `nh os switch`, that `stable` is a signed release.
 - The link of `installer/README.md` to `stable` is dead until a release holds that page.
 - `monad-release`, its environment and the rulesets of `stable` were made by hand on
   GitHub; `../.github/settings.json` records them. Settings checks them every day, but
   for the bypass lists, which only the owner's `task settings:check` sees.
-- GitHub promises 14 GB of disk to a runner and usually gives more; the build and the test
-  take about 20 (not verified).
+- GitHub promises a runner 14 GB of disk; the build and the test take about 20 (not
+  verified).

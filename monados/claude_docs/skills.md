@@ -56,8 +56,8 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 Every reply of a skill ends with one line, `Next step:`, then the skill to start, in the
 worktree of the work, with the path of the report it acts on and the numbers, exact and
 ready to copy, or "none", with its reason in a few words. A path, never a subject alone:
-subjects collide between kinds of report. The skill names it, never starts it (ADR
-0001). When the run stops on "not ready", the next step is what unblocks it.
+subjects collide between kinds of report. When the run stops on "not ready", the next step
+is what unblocks it.
 
 | After | Next step |
 | --- | --- |
@@ -86,9 +86,8 @@ subjects collide between kinds of report. The skill names it, never starts it (A
 
 ## What every skill holds
 
-- The same "Precedence" where it judges a choice, `disallowed-tools: WebFetch` (it holds
-  for the turn that starts the skill; later turns keep it by words), and no fact of the
-  code: it reads them from the docs, so a skill never drifts from the code.
+- The same "Precedence" where it judges a choice, `disallowed-tools: WebFetch`, and no
+  fact of the code: it reads them from the docs, so a skill never drifts from the code.
 - No tool of the project in its text: it names what to find, and finds the tool from
   "Commands" of `CLAUDE.md`, the files of the project, or what the machine has.
 
@@ -110,6 +109,7 @@ subjects collide between kinds of report. The skill names it, never starts it (A
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
 | `/implementa` | 0 | 24 | 0 | 2026-12-27: #457, #459: three changes, old long tests not run again; the installer wants a start the boot leaves for later; two lines proposed |
+| `/progetta` | 0 | 1 | 0 | 2026-12-27: a refusal foreseen, its cause in no log; a line proposed |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
 | `/devops-implementa` | 0 | 1 | 0 | 2026-12-26: #433's run passed 7800 MiB and lost a worker, unread; a line proposed |
 
