@@ -268,6 +268,7 @@ in
   testPlansWhatAServerNeedsWhateverItsDisks = {
     expr =
       let
+        laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "A"}";
         written = import ../../tests/server.nix;
         first = lib.head written.role.server.disks.disks;
         partner = {
@@ -279,12 +280,18 @@ in
           changes:
           let
             host = lib.recursiveUpdate written { role.server.disks = changes; };
-            built = (machine { inherit host; }).config;
+            built =
+              (machine {
+                inherit host;
+                settings.monad.ssh.keys = { inherit laptop; };
+              }).config;
             inherit (plan built) server;
           in
           server
           // {
             layout = server.layout == host.role.server.disks;
+            mounts = map (mount: "${mount.device} ${mount.path}") server.mounts;
+            inherit (lib.head server.mounts) options;
             readable = server.readable == lib.getExe built.monad.disks.readable;
           };
       in
@@ -308,24 +315,38 @@ in
       };
     expected =
       let
-        planned = arrays: {
+        starts = lib.imap0 (
+          n: disk: "/dev/disk/by-id/${disk}-part1 /boot/esp-${toString n}"
+        );
+        planned = arrays: disks: {
           inherit arrays;
+          enter.laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "A"}";
           identity = "/persist/keys/ssh_host_ed25519_key";
           layout = true;
+          mounts = [
+            "/dev/mapper/system /"
+            "/dev/mapper/system /.snapshots"
+          ]
+          ++ starts disks
+          ++ map (path: "/dev/mapper/system ${path}") [
+            "/nix"
+            "/persist"
+            "/persist/cache"
+            "/persist/home"
+            "/persist/monad"
+          ];
+          options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,subvol=@root";
           readable = true;
           recovery = "/tmp/recovery";
         };
       in
       {
-        alone = planned [
-          "/dev/md/fast"
-          "/dev/md/system"
-        ];
-        partnered = planned [
-          "/dev/md/fast"
-          "/dev/md/system"
-        ];
-        twins = planned [ "/dev/md/system" ];
+        alone = planned [ "/dev/md/fast" "/dev/md/system" ] [ "nvme-a" ];
+        partnered =
+          planned
+            [ "/dev/md/fast" "/dev/md/system" ]
+            [ "nvme-a" "ata-partner" ];
+        twins = planned [ "/dev/md/system" ] [ "nvme-a" "nvme-b" ];
         workstation = null;
       };
   };

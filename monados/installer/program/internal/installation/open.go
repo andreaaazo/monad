@@ -86,7 +86,7 @@ func (installation *Installation) Open(ctx context.Context) (err error) {
 
 	return todo.follow(ctx, []step{
 		{name: lookStep, run: todo.lookAtDisks},
-		{name: "open the disks", run: todo.openAll},
+		{name: openDisksStep, run: todo.openAll},
 		{name: "show what they hold", run: todo.show},
 	})
 }

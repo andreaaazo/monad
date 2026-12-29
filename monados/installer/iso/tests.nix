@@ -257,8 +257,14 @@ in
           options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,noexec,subvol=@persist";
           path = "/persist";
         }
+        {
+          device = "/dev/mapper/system";
+          options = "noatime,compress=zstd:1,nosuid,nodev,subvol=@monad";
+          path = "/persist/monad";
+        }
       ];
       name = "system";
+      repository = "/persist/monad";
     };
   };
 
@@ -266,7 +272,7 @@ in
     expr =
       let
         inherit (written.installed) keys label name;
-        root = lib.last written.installed.mounts;
+        root = lib.elemAt written.installed.mounts 1;
         subvolume = lib.last (lib.splitString "," root.options);
       in
       lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md)) [

@@ -231,11 +231,8 @@ func (todo *job) openSystem(ctx context.Context) error {
 			return openErr
 		}
 	}
-	if assembleErr := todo.assemble(ctx, used); assembleErr != nil {
-		return assembleErr
-	}
 
-	return todo.person.Say(paperText)
+	return todo.assemble(ctx, used)
 }
 
 func (todo *job) pick(set string) ([]*held, error) {

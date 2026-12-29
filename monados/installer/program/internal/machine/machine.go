@@ -17,6 +17,7 @@ import (
 	"path"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -73,11 +74,13 @@ type Partition struct {
 	Disk  Disk
 }
 
-// Part is a part of the disk of a server: its device, its format and its role in the server.
+// Part is a part of the disk of a server: its device, its format, its role in the server and the
+// number of its disk there, from zero.
 type Part struct {
 	Device string
 	Format string
 	Role   string
+	Index  int
 }
 
 // Facts is what the installer knows of the machine: the disks it can install on, those it
@@ -452,11 +455,15 @@ func readDisks(
 func serverParts(candidate *device) []Part {
 	var parts []Part
 	for _, child := range candidate.Children {
-		role := regexp.MustCompile(`^(system|data|partner)-\d+$`).
+		role := regexp.MustCompile(`^(system|data|partner)-(\d{1,4})$`).
 			FindStringSubmatch(textOf(child.Label))
-		if role != nil {
+		if role == nil {
+			continue
+		}
+		if index, numberErr := strconv.Atoi(role[2]); numberErr == nil {
 			parts = append(parts, Part{
 				Device: devices + child.Name, Format: textOf(child.Format), Role: role[1],
+				Index: index,
 			})
 		}
 	}

@@ -29,6 +29,7 @@ const (
 var (
 	errNotKept   = errors.New("the disk does not give back what was written on it")
 	errOtherHash = errors.New("GRUB is not the one that was signed, in")
+	errNoVersion = errors.New("no version there is the one just written")
 )
 
 func (todo *job) readStarts(ctx context.Context) error {
@@ -136,22 +137,36 @@ func (todo *job) isStopped(ctx context.Context, position int) bool {
 		})
 }
 
+func (todo *job) findSlot(folder string) (string, error) {
+	for _, slot := range []string{"monados/a/", "monados/b/"} {
+		//nolint:gosec // The path is the one the configuration of the host gives.
+		written, readErr := os.ReadFile(filepath.Join(folder, slot+"parameters"))
+		if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
+			return "", readErr
+		}
+		if slices.Contains(strings.Split(string(written), "\n"), "toplevel="+todo.system) {
+			return slot, nil
+		}
+	}
+
+	return "", fmt.Errorf(aboutFormat, errNoVersion, todo.system)
+}
+
 func (todo *job) checkSigned(ctx context.Context, folder string) error {
+	slot, slotErr := todo.findSlot(folder)
+	if slotErr != nil {
+		return slotErr
+	}
 	names := []string{
-		"monados/boot.cfg", "monados/a/grub.cfg", "monados/a/initrd", "monados/a/kernel",
-		"monados/a/parameters",
+		"monados/boot.cfg", slot + "grub.cfg", slot + "initrd", slot + "kernel",
+		slot + "parameters",
 	}
 	if todo.plan.Menu {
-		names = append(names, "grub/grub.cfg")
-	}
-	found, listErr := listSigned(os.DirFS(folder))
-	if listErr != nil {
-		return fmt.Errorf("list it: %w", listErr)
-	}
-	for _, name := range found {
-		if !slices.Contains(names, name) {
-			names = append(names, name)
+		found, listErr := listSigned(os.DirFS(folder))
+		if listErr != nil {
+			return fmt.Errorf("list it: %w", listErr)
 		}
+		names = withMenu(names, found)
 	}
 
 	keyring := filepath.Join(todo.paths.Target, *todo.plan.Keys, grubKey)
@@ -166,6 +181,17 @@ func (todo *job) checkSigned(ctx context.Context, folder string) error {
 	}
 
 	return nil
+}
+
+func withMenu(names, found []string) []string {
+	names = append(names, "grub/grub.cfg")
+	for _, name := range found {
+		if !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+
+	return names
 }
 
 func listSigned(start fs.FS) ([]string, error) {

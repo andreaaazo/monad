@@ -36,6 +36,7 @@ const (
 	grubKey         = "grub.pub"
 	keyLoader       = "loadkeys"
 	keyMaker        = "ssh-keygen"
+	rootFlag        = "--root"
 	wholeHash       = `^\$y\$[./A-Za-z0-9]+\$[./A-Za-z0-9]{0,86}\$[./A-Za-z0-9]{43}\n$`
 )
 
@@ -320,7 +321,7 @@ func (todo *job) giveRepository(target string) (err error) {
 
 func (todo *job) installSystem(ctx context.Context) error {
 	return todo.programs.Run(
-		ctx, "nixos-install", "--root", todo.paths.Target, "--system", todo.system,
+		ctx, "nixos-install", rootFlag, todo.paths.Target, "--system", todo.system,
 		"--no-root-password", "--no-channel-copy",
 	)
 }
@@ -432,7 +433,21 @@ func (todo *job) writePassword(context.Context) error {
 		return folderErr
 	}
 
-	return os.WriteFile(file, todo.password, privateFile)
+	beside := file + ".new"
+	if removeErr := os.RemoveAll(beside); removeErr != nil {
+		return removeErr
+	}
+	//nolint:gosec // The path is the one the configuration of the host gives.
+	written, createErr := os.OpenFile(beside, os.O_CREATE|os.O_EXCL|os.O_WRONLY, privateFile)
+	if createErr != nil {
+		return createErr
+	}
+	_, writeErr := written.Write(todo.password)
+	if keepErr := errors.Join(writeErr, written.Sync(), written.Close()); keepErr != nil {
+		return keepErr
+	}
+
+	return os.Rename(beside, file)
 }
 
 func (todo *job) writeKey(ctx context.Context) error {

@@ -35,8 +35,23 @@ in
     if role ? server then
       {
         arrays = map (name: "/dev/md/${name}") (builtins.attrNames mdadm);
+        enter = config.monad.ssh.keys;
         identity = config.monad.ssh.hostKey;
         layout = config.monad.disks.server;
+        mounts =
+          map
+            (mount: {
+              inherit (mount) device;
+              options = builtins.concatStringsSep "," mount.options;
+              path = mount.mountPoint;
+            })
+            (
+              builtins.filter (
+                mount:
+                mount.device == "/dev/mapper/${mdadm.system.content.name}"
+                || builtins.elem mount.mountPoint boot.server.partitions
+              ) config.system.build.fileSystems
+            );
         readable = "${config.monad.disks.readable}/bin/monad-disk-readable";
         recovery = builtins.head mdadm.system.content.additionalKeyFiles;
       }

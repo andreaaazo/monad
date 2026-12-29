@@ -20,6 +20,7 @@ import (
 
 const (
 	cryptsetup = "cryptsetup"
+	noDiscard  = ",nodiscard"
 	profiles   = "nix/var/nix/profiles"
 )
 
@@ -78,7 +79,10 @@ func (todo *job) openDisk(ctx context.Context) error {
 		if systemErr := todo.openSystem(ctx); systemErr != nil {
 			return systemErr
 		}
-		device, named, discards = systemArray, "", ",nodiscard"
+		if sayErr := todo.person.Say(paperText); sayErr != nil {
+			return sayErr
+		}
+		device, named, discards = systemArray, "", noDiscard
 	}
 	sayErr := todo.person.Say(fmt.Sprintf(openFormat, todo.host, named, todo.image.KeyMap))
 	if sayErr != nil {
@@ -92,7 +96,11 @@ func (todo *job) openDisk(ctx context.Context) error {
 	}
 	todo.opened = append(todo.opened, []string{cryptsetup, closeAction, disk.Name})
 
-	for _, mount := range disk.Mounts {
+	return todo.mountInstalled(ctx, discards)
+}
+
+func (todo *job) mountInstalled(ctx context.Context, discards string) error {
+	for _, mount := range todo.image.Installed.Mounts {
 		target := filepath.Join(todo.paths.Target, mount.Path)
 		mountErr := todo.mount(ctx, mount.Options+discards, mount.Device, target)
 		if mountErr != nil {
@@ -114,12 +122,14 @@ func (todo *job) mount(ctx context.Context, options, device, target string) erro
 	return mountErr
 }
 
-func (todo *job) closeDisk(ctx context.Context) error {
+func (todo *job) closeDisk(ctx context.Context) error { return todo.closeFrom(ctx, 0) }
+
+func (todo *job) closeFrom(ctx context.Context, first int) error {
 	var failure error
-	for _, closing := range slices.Backward(todo.opened) {
+	for _, closing := range slices.Backward(todo.opened[first:]) {
 		failure = errors.Join(failure, todo.programs.Run(ctx, closing[0], closing[1:]...))
 	}
-	todo.opened = nil
+	todo.opened = todo.opened[:first]
 
 	if failure != nil {
 		return fmt.Errorf(stillOpenFormat, failure)

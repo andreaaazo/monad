@@ -57,7 +57,7 @@ First the cause (`causes.go`): each chosen disk or stick whose `/dev` node is go
 link later), or that md calls faulty; the ISO's stick gone; memory that ran out (`oom_kill`, or no
 room before the erase); the last two order a new start only when nothing is installed. Then what is left.
 Once a start was read, a server's is judged anew (`countStarts`): the start of each living disk is read
-past the cache, which no Ctrl+C stops, or, with the ISO's stick out, taken as read before:
+past the cache (what Ctrl+C kills had not started: it runs again), or, with the stick out, as before:
 
 | When | What it says |
 | --- | --- |
@@ -69,10 +69,10 @@ past the cache, which no Ctrl+C stops, or, with the ISO's stick out, taken as re
 | no living disk has one | not installed, begin again |
 
 - After a power cut, the ISO's first screen explains each start.
-- `installer enroll`, `installer open`: `installation/opened.md`.
+- `installer enroll` and `open`: `installation/opened.md`.
 
 ## Open points
 
 - The passphrase stays in memory until power off.
-- Ctrl+C in the wait: unit tests alone.
+- Ctrl+C in the wait: unit tests.
 - A set whose other disk did not read goes unseen.

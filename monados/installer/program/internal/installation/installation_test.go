@@ -141,7 +141,10 @@ func (fake *programs) Read(
 		return nil, ctx.Err()
 	}
 	run := strings.Join(append([]string{name}, arguments...), " ")
-	if failure := cmp.Or(fake.record(run), unlock(run, input)); failure != nil {
+	if failure := cmp.Or(fake.record(run), unsigned(name, arguments)); failure != nil {
+		return nil, failure
+	}
+	if failure := unlock(run, input); failure != nil {
 		return nil, failure
 	}
 
@@ -159,13 +162,8 @@ func (fake *programs) Read(
 	case strings.Contains(run, "--raw"):
 		return []byte("{ written = true; }\n"), nil
 	}
-	for prefix, answer := range fake.answers {
-		if strings.HasPrefix(run, prefix) {
-			return []byte(answer), nil
-		}
-	}
 
-	return nil, errProgram
+	return fake.tell(run)
 }
 
 func (fake *programs) Run(ctx context.Context, name string, arguments ...string) error {
@@ -237,6 +235,16 @@ func (fake *programs) record(run string) error {
 	}
 
 	return fake.stop.next(run)
+}
+
+func (fake *programs) tell(run string) ([]byte, error) {
+	for prefix, answer := range fake.answers {
+		if strings.HasPrefix(run, prefix) {
+			return []byte(answer), nil
+		}
+	}
+
+	return nil, errProgram
 }
 
 func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
@@ -1169,6 +1177,7 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 	return New(&Image{
 		Installed: &Installed{
 			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
+			Repository: "/persist/monad",
 			Mounts: []Mount{
 				{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"},
 				{Device: "/dev/opened", Options: "subvol=@persist", Path: "/persist"},

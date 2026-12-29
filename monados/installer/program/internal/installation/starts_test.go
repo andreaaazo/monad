@@ -10,6 +10,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -30,11 +31,6 @@ func TestInstallReadsEachStartBackFromTheDisk(t *testing.T) {
 			tried.fake.answers["nix eval"], `["/boot"]`, `["/boot","/other"]`, 1,
 		)
 		writeStart(t, tried.paths.Target+"/other")
-		for _, lost := range []string{
-			"grub/grub.cfg", "grub/grub.cfg.sig", "kernels/linux.sig", "monados/a/initrd.sig",
-		} {
-			remove(t, tried.paths.Target+"/other/"+lost)
-		}
 	})
 	if tried.failure != nil {
 		t.Fatal(tried.failure)
@@ -91,6 +87,16 @@ func TestInstallIsNotDoneWhenAStartReadsWrong(t *testing.T) {
 		},
 		"verify monados/a/kernel: the program failed": func(tried *attempt, start string) {
 			tried.fake.refusing = start + "/monados/a/kernel.sig"
+		},
+		"verify kernels/linux: stat ": func(_ *attempt, start string) {
+			remove(t, start+"/kernels/linux.sig")
+		},
+		"verify monados/a/initrd: stat ": func(_ *attempt, start string) {
+			remove(t, start+"/monados/a/initrd.sig")
+		},
+		"verify grub/grub.cfg: stat ": func(_ *attempt, start string) {
+			remove(t, start+"/grub/grub.cfg")
+			remove(t, start+"/grub/grub.cfg.sig")
 		},
 		"list it: walk: open ": func(_ *attempt, start string) {
 			chmod(t, start+"/grub", 0)
@@ -302,6 +308,15 @@ func TestInstallStopsWhenItCannotReadWhichDisksTheCopyFills(t *testing.T) {
 	}
 }
 
+func unsigned(name string, arguments []string) error {
+	if name != "gpgv" {
+		return nil
+	}
+	_, statErr := os.Stat(arguments[len(arguments)-2])
+
+	return errors.Join(statErr)
+}
+
 func (tried *attempt) readsBack(starts ...string) []string {
 	names := startNames()
 	ran := make([]string, 0, 1+len(starts)*len(names))
@@ -456,7 +471,7 @@ func writeStart(t *testing.T, folder string) {
 	t.Helper()
 
 	for _, name := range startNames() {
-		write(t, filepath.Join(folder, name), name)
+		write(t, filepath.Join(folder, name), name+"\ntoplevel=/system\n")
 		write(t, filepath.Join(folder, name+".sig"), "signed")
 	}
 	for _, name := range []string{"EFI/BOOT/BOOTX64.EFI", "EFI/monados/grubx64.efi"} {

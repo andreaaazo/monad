@@ -21,11 +21,13 @@ import (
 )
 
 type server struct {
-	Layout   *layout.Layout `json:"layout"`
-	Identity string         `json:"identity"`
-	Readable string         `json:"readable"`
-	Recovery string         `json:"recovery"`
-	Arrays   []string       `json:"arrays"`
+	Enter    map[string]string `json:"enter"`
+	Layout   *layout.Layout    `json:"layout"`
+	Identity string            `json:"identity"`
+	Readable string            `json:"readable"`
+	Recovery string            `json:"recovery"`
+	Arrays   []string          `json:"arrays"`
+	Mounts   []Mount           `json:"mounts"`
 }
 
 const keyboardQuestion = `
@@ -94,8 +96,9 @@ Check the cables of its disks, then run again: installer install %[1]s
 It begins again, and erases the disks. If this happens again, one of them is broken: replace it.`
 
 const (
-	allStart  = ", and starts from its disks."
-	someStart = ` and starts, but not from each of its disks yet. Once it is on, with the copy
+	fingerprint = `SHA256:[A-Za-z0-9+/]{43}`
+	allStart    = ", and starts from its disks."
+	someStart   = ` and starts, but not from each of its disks yet. Once it is on, with the copy
 whole, it lets every disk start it.`
 )
 
@@ -253,11 +256,16 @@ func (todo *job) writeIdentity(ctx context.Context) error {
 		return makeErr
 	}
 
+	return todo.readIdentity(ctx)
+}
+
+func (todo *job) readIdentity(ctx context.Context) error {
+	key := filepath.Join(todo.paths.Target, todo.plan.Server.Identity)
 	shown, showErr := todo.programs.Read(ctx, "", keyMaker, "-l", "-f", key)
 	if showErr != nil {
 		return showErr
 	}
-	todo.identity = regexp.MustCompile(`SHA256:[A-Za-z0-9+/]{43}`).FindString(string(shown))
+	todo.identity = regexp.MustCompile(fingerprint).FindString(string(shown))
 	if todo.identity == "" {
 		return errNoIdentity
 	}

@@ -52,6 +52,16 @@ const (
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
 	enrollKeysStep    = "enroll the keys of the boot"
+	askPasswordStep   = "ask for the password"
+	buildStep         = "build the system"
+	evaluateStep      = "check the host"
+	installStep       = "install the system"
+	keepLogStep       = "keep the log"
+	loadKeysStep      = "load the keyboard layout"
+	openDisksStep     = "open the disks"
+	readStartsStep    = "read the start back"
+	sayNextStep       = "say what comes next"
+	writePasswordStep = "write the password"
 )
 
 const (
@@ -202,11 +212,11 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: checkFirmwareStep, run: todo.checkFirmware},
 			step{name: "choose the USB stick of the key", run: todo.onServer(todo.chooseStick)},
 			step{name: "check what the disks share", run: todo.onServer(todo.checkShared)},
-			step{name: "build the system", run: todo.build},
+			step{name: buildStep, run: todo.build},
 			step{name: "check the room on the disk", run: todo.checkRoom},
 			step{name: "check the USB stick", run: todo.checkStick},
-			step{name: "load the keyboard layout", run: todo.loadKeys},
-			step{name: "ask for the password", run: todo.askPassword},
+			step{name: loadKeysStep, run: todo.loadKeys},
+			step{name: askPasswordStep, run: todo.askPassword},
 			step{name: "give the recovery passphrase", run: todo.onServer(todo.givePassphrase)},
 			step{name: "find the disks again", run: todo.findDisks},
 			step{name: "read both ends of each disk", run: todo.onServer(todo.readEnds)},
@@ -214,19 +224,19 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "write the key on the USB stick", run: todo.onServer(todo.writeStick)},
 			step{name: "format the disks", run: todo.eraseDisks},
 			step{name: "check the persistence root is mounted", run: todo.checkMounted},
-			step{name: "write the password", run: todo.writePassword},
+			step{name: writePasswordStep, run: todo.writePassword},
 			step{name: "write the machine key", run: todo.writeKey},
 			step{name: "write the identity of the server", run: todo.onServer(todo.writeIdentity)},
 			step{name: "make the keys of the boot", run: todo.makeBootKeys},
 			step{name: "copy the repository", run: todo.copyRepository},
 			step{name: "see which disks the copy still fills", run: todo.onServer(todo.findFilled)},
-			step{name: "install the system", run: todo.installSystem},
-			step{name: "read the start back", run: todo.readStarts},
+			step{name: installStep, run: todo.installSystem},
+			step{name: readStartsStep, run: todo.readStarts},
 			step{name: enrollKeysStep, run: todo.enrollKeys, late: true},
-			step{name: "keep the log", run: todo.keepLog},
+			step{name: keepLogStep, run: todo.keepLog},
 			step{name: "wait for the copy of the disks", run: todo.onServer(todo.waitForCopies)},
 			step{name: "let each disk start the server", run: todo.writeLateStarts},
-			step{name: "say what comes next", run: todo.sayNext},
+			step{name: sayNextStep, run: todo.sayNext},
 		)
 	})
 }
@@ -263,14 +273,13 @@ func (installation *Installation) work(
 	if openErr != nil {
 		return errors.Join(fmt.Errorf("open the repository: %w", openErr), state)
 	}
-	defer func() {
-		err = errors.Join(err, repository.Close())
-	}()
-
 	todo := &job{
 		Installation: installation, action: action, host: host, repository: repository,
 		state: state,
 	}
+	defer func() {
+		err = errors.Join(err, todo.closeDisk(context.WithoutCancel(ctx)), repository.Close())
+	}()
 
 	return todo.follow(ctx, steps(todo))
 }
@@ -314,6 +323,6 @@ func (todo *job) preparation() []step {
 		{name: "write the hardware report", run: todo.writeReport},
 		{name: "complete the host file", run: todo.completeHost},
 		{name: "complete the file of the person", run: todo.completePerson},
-		{name: "check the host", run: todo.evaluate},
+		{name: evaluateStep, run: todo.evaluate},
 	}
 }
