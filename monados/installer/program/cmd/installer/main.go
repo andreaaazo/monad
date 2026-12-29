@@ -33,6 +33,7 @@ const (
 	installAction = "install"
 	openAction    = "open"
 	prepareAction = "prepare"
+	repairAction  = "repair"
 
 	imageFile = "/etc/installer.json"
 	logFile   = "/var/log/installer.log"
@@ -46,6 +47,7 @@ const (
 	usage = `Usage: installer prepare HOST
        installer install HOST
        installer enroll HOST
+       installer repair HOST
        installer open
 
 Installs a machine from this ISO, without a network.
@@ -54,6 +56,9 @@ Installs a machine from this ISO, without a network.
   install  do the same, then erase the disks of HOST and install it
   enroll   open the disk of HOST, installed already, and add the keys of its boot to the
            firmware, for Secure Boot; no disk is erased
+  repair   write a new version on the disks of the server HOST, with its recovery
+           passphrase: for a lost SSH key, a forgotten password or a start that fails;
+           no disk is erased
   open     read the files of a server with its recovery passphrase, to copy them out;
            nothing is written on its disks
 
@@ -102,7 +107,9 @@ func run(
 		return report(stdout, usage, exitSuccess)
 	}
 	if !slices.Equal(arguments, []string{openAction}) && (len(arguments) != 2 ||
-		!slices.Contains([]string{enrollAction, installAction, prepareAction}, arguments[0])) {
+		!slices.Contains([]string{
+			enrollAction, installAction, prepareAction, repairAction,
+		}, arguments[0])) {
 		return report(stderr, usage, exitUsage)
 	}
 
@@ -184,6 +191,8 @@ func choose(
 		return func(ctx context.Context, _ string) error { return installer.Open(ctx) }
 	case prepareAction:
 		return installer.Prepare
+	case repairAction:
+		return installer.Repair
 	default:
 		return installer.Install
 	}

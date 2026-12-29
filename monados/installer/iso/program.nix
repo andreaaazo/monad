@@ -72,6 +72,7 @@ in
     To prepare its files only: installer prepare <name of the host>
     To add its keys to the firmware, once installed: installer enroll <name of the host>
     To repair a machine that does not start: less /etc/installer.md
+    To let a new SSH key in, or mend a server that does not start: installer repair <its name>
     To read the files of a server that does not start: installer open
 
     If an installation was cut short, as by a power cut, take this USB stick out and start the

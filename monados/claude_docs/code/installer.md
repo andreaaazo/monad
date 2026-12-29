@@ -92,7 +92,7 @@ whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`
 
 ## The program
 
-- One program in Go, with only the standard library, built in the ISO (the user decided).
+- One program in Go, the standard library alone, built in the ISO (the user decided).
 - Rejected: `disko-install`, which fills the RAM first; `nixos-anywhere`, which needs a
   second PC; a library of menus; `nixos-install --flake`, which builds after the format;
   Bash; Python (the user decided).
@@ -114,20 +114,22 @@ whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`
 | `tests.nix` | the unit tests of `schema.nix` and the plan |
 
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
-  files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server.
-  A bad name exits 64, as wrong arguments; other failures 1.
+  files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
+  `repair` writes a new version on it.
+  A bad name, or wrong arguments, exit 64; other failures 1.
 - `notYet` of `schema.nix` lists the roles it never offers: a server waits for the owner's
   yes on a real one.
 - A new option needs its answer in `steps.py` and `answers.py`; an unknown type fails the ISO's
-  evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `program.nix` goes by the last name (a test).
+  evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `program.nix`
+  goes by last name.
 
 What it does, in order (`internal/installation/installation.go`); for a server, also
 `claude_docs/code/installer/program/internal/installation.md`.
 
-1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. It
-   refuses a `host.nix` unreadable, with `placeholder` or a person who has it (ADR 0079), or a role
+1. It copies the repo of the ISO to `/root/monad`, once; a second run finds it. It
+   refuses a `host.nix` unreadable, with `placeholder` or a person with it (ADR 0079), or a role
    of `notYet`.
-   `install` then drops the host's `key.pub`, never `owner.pub`.
+   `install` drops the host's `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`,
    names each field dropped, and shows the changes.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and

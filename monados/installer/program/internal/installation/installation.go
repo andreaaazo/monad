@@ -47,6 +47,7 @@ const (
 	installAction = "install"
 	openAction    = "open"
 	prepareAction = "prepare"
+	repairAction  = "repair"
 
 	lookStep          = "look at the disks"
 	checkFirmwareStep = "check the keys of the firmware"
@@ -142,6 +143,10 @@ type job struct {
 	copies     []*held
 	filled     []string
 	starting   []int
+	used       []*held
+	known      []string
+	entering   []string
+	leaving    []string
 	locked     []*held
 	unlocked   []string
 	shown      []string
@@ -151,6 +156,7 @@ type job struct {
 	isPartial  bool
 	isReadBack bool
 	isSettled  bool
+	isUnread   bool
 }
 
 type stateError string

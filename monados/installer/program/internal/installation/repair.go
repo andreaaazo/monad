@@ -1,0 +1,338 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // Each step stays explicit; follow names the step that failed.
+package installation
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"log/slog"
+	"maps"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+const (
+	oldRoots   = "nix/var/nix/gcroots/monad-boot"
+	systemLink = "/nix/var/nix/profiles/system"
+
+	keysScript = `for file in "$1"/etc/ssh/authorized_keys.d/*; do case $file in` +
+		` *.gid | *.mode | *.uid) ;; *) held=$(<"$file") || exit 1; echo "$held" ;; esac; done`
+)
+
+const repairFormat = `
+A new version of %[1]s is written on the disks marked USED. None of them is erased: the files
+of the server stay as they are. The password of %[2]s becomes the one you typed.
+Keys that enter from now on:
+%[3]sKeys that enter no more:
+%[4]s%[5]sType repair to go on; anything else stops here, and nothing has changed: `
+
+const (
+	noneText   = "  none\n"
+	unreadText = "  perhaps others: a version from before does not read\n"
+
+	retireText = `The versions from before still let them in, so they leave the disks in use now,
+and a spare one at the next start: the menu cannot go back to them.
+`
+)
+
+const unrepairedFormat = "No file of the server was changed." + retryFormat
+
+const repairingFormat = `The repair of %[1]s had begun. Its files are whole, and it starts with
+the version from before or with the new one. Once the cause is gone, run again:
+installer repair %[1]s`
+
+const repairedFormat = `
+Done. %[1]s starts with the new version. The log of this repair is kept at %[2]s.
+Take out the USB stick of this ISO, leave the one of the key in the server, and run: reboot
+If you turned Secure Boot off for this stick, turn it on again in the settings of the firmware.
+Then, from your own computer: ssh %[3]s@ADDRESS, with the address that the screen of %[1]s shows.
+Answer yes only if it shows this identity: %[4]s
+If the disks moved to another PC, its firmware lacks their keys. Before the reboot, run:
+installer enroll %[1]s`
+
+var (
+	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
+		" the ISO from a repository that has them")
+	errNoServer = errors.New("this host is not a server")
+	errOldKeys  = errors.New("ssh-keygen does not read each key")
+	errPlace    = errors.New("the host file and the disks do not agree")
+)
+
+// Repair writes a new version of a server on its disks, and erases none of them.
+func (installation *Installation) Repair(ctx context.Context, host string) error {
+	return installation.work(ctx, repairAction, host, func(todo *job) []step {
+		todo.state = stateError(fmt.Sprintf(unrepairedFormat, repairAction, host))
+
+		return []step{
+			{name: lookStep, run: todo.lookAtDisks},
+			{name: openDisksStep, run: todo.openSystem},
+			{name: "open the system", run: todo.unlockSystem},
+			{name: "read the server", run: todo.readServer},
+			{name: checkHostStep, run: todo.checkHost},
+			{name: evaluateStep, run: todo.evaluate},
+			{name: "check the disks of the host", run: todo.checkPlaces},
+			{name: "compare the keys", run: todo.compareKeys},
+			{name: buildStep, run: todo.build},
+			{name: "open the files of the server", run: todo.mountServer},
+			{name: loadKeysStep, run: todo.loadKeys},
+			{name: askPasswordStep, run: todo.askPassword},
+			{name: "ask before the repair", run: todo.confirmRepair},
+			{name: writePasswordStep, run: todo.writePassword},
+			{name: installStep, run: todo.installSystem},
+			{name: readStartsStep, run: todo.readRepaired},
+			{name: "retire the versions from before", run: todo.retire},
+			{name: keepLogStep, run: todo.keepLog},
+			{name: sayNextStep, run: todo.sayRepaired},
+		}
+	})
+}
+
+func (todo *job) unlockSystem(ctx context.Context) error {
+	name := todo.image.Installed.Name
+	if askErr := todo.unlock(ctx, [][2]string{{systemArray, name}}); askErr != nil {
+		return askErr
+	}
+
+	return errors.Join(todo.shut...)
+}
+
+func (todo *job) readServer(ctx context.Context) error {
+	before := len(todo.opened)
+	for _, run := range []func(ctx context.Context) error{
+		func(ctx context.Context) error { return todo.mountInstalled(ctx, noDiscard) },
+		todo.checkDisk, todo.takeHost, todo.readKeys,
+	} {
+		if runErr := run(ctx); runErr != nil {
+			return runErr
+		}
+	}
+
+	return todo.closeFrom(ctx, before)
+}
+
+func (todo *job) takeHost(context.Context) error {
+	host := path.Join(hostsFolder, todo.host)
+	_, statErr := todo.repository.Stat(path.Join(host, hostFile))
+	if statErr == nil {
+		return todo.person.Say("\nThe files of " + todo.host + " are those of this ISO.")
+	}
+	if !errors.Is(statErr, fs.ErrNotExist) {
+		return statErr
+	}
+
+	kept := filepath.Join(todo.paths.Target, todo.image.Installed.Repository, host)
+	copyErr := os.CopyFS(filepath.Join(todo.paths.Working, host), os.DirFS(kept))
+	if errors.Is(copyErr, fs.ErrNotExist) {
+		return errNoFiles
+	}
+	if copyErr != nil {
+		return copyErr
+	}
+
+	return todo.person.Say(
+		"\nThis ISO has no files of " + todo.host + ": those on its disks are used.",
+	)
+}
+
+func (todo *job) listVersions() ([]string, error) {
+	var versions []string
+	for _, links := range []string{profiles + "/system-*-link", oldRoots + "/*-*"} {
+		found, listErr := filepath.Glob(filepath.Join(todo.paths.Target, links))
+		if listErr != nil {
+			return nil, listErr
+		}
+		for _, link := range found {
+			version, readErr := os.Readlink(link)
+			if readErr != nil {
+				return nil, readErr
+			}
+			versions = append(versions, version)
+		}
+	}
+	slices.Sort(versions)
+
+	return slices.Compact(versions), nil
+}
+
+func (todo *job) readKeys(ctx context.Context) error {
+	versions, listErr := todo.listVersions()
+	if listErr != nil {
+		return listErr
+	}
+
+	for _, version := range versions {
+		printed, readErr := todo.programs.Read(
+			ctx, "", "chroot", todo.paths.Target, version+"/sw/bin/bash", "-c", keysScript,
+			bash, version,
+		)
+		if readErr != nil {
+			todo.log.WarnContext(ctx, "no keys", slog.Any(errorKey, readErr))
+			todo.isUnread = true
+		}
+		todo.known = append(todo.known, strings.Split(string(printed), "\n")...)
+	}
+	slices.Sort(todo.known)
+	todo.known = slices.DeleteFunc(slices.Compact(todo.known), func(line string) bool {
+		return line == ""
+	})
+
+	return ctx.Err()
+}
+
+func (todo *job) checkPlaces(context.Context) error {
+	if todo.plan.Server == nil {
+		return errNoServer
+	}
+	disks := todo.plan.Server.Layout.Disks
+	for _, one := range todo.used {
+		if one.Index >= len(disks) || !slices.Contains(one.disk.Links, disks[one.Index].Device) {
+			return fmt.Errorf(
+				"%w: %s, %s, is disk %d of the server. Write it there, in that place, in %s",
+				errPlace, one.disk, one.disk.Link(), one.Index+1,
+				filepath.Join(todo.paths.Working, hostsFolder, todo.host, hostFile),
+			)
+		}
+	}
+
+	return nil
+}
+
+func (todo *job) compareKeys(ctx context.Context) error {
+	names := slices.Sorted(maps.Keys(todo.plan.Server.Enter))
+	keys := make([]string, 0, len(names))
+	for _, name := range names {
+		keys = append(keys, todo.plan.Server.Enter[name])
+	}
+	entering, enterErr := todo.fingerprints(ctx, keys)
+	known, knownErr := todo.fingerprints(ctx, todo.known)
+	if readErr := errors.Join(enterErr, knownErr); readErr != nil {
+		return readErr
+	}
+
+	for position, name := range names {
+		todo.entering = append(todo.entering, "  "+entering[position]+", "+name+"\n")
+	}
+	for _, old := range known {
+		if !slices.Contains(entering, old) {
+			todo.leaving = append(todo.leaving, "  "+old+"\n")
+		}
+	}
+
+	return nil
+}
+
+func (todo *job) fingerprints(ctx context.Context, keys []string) ([]string, error) {
+	if len(keys) == 0 {
+		return nil, nil
+	}
+	printed, readErr := todo.programs.Read(
+		ctx, strings.Join(keys, "\n")+"\n", keyMaker, "-l", "-f", "-",
+	)
+	if readErr != nil {
+		return nil, readErr
+	}
+	found := regexp.MustCompile(fingerprint).FindAllString(string(printed), -1)
+	if len(found) != len(keys) {
+		return nil, errOldKeys
+	}
+
+	return found, nil
+}
+
+func (todo *job) mountServer(ctx context.Context) error {
+	var starts []string
+	for _, mount := range todo.plan.Server.Mounts {
+		options := mount.Options + noDiscard
+		if place := slices.Index(todo.plan.Starts, mount.Path); place >= 0 {
+			if !todo.uses(place) {
+				continue
+			}
+			options = mount.Options
+			starts = append(starts, mount.Path)
+		}
+		target := filepath.Join(todo.paths.Target, mount.Path)
+		if mountErr := todo.mount(ctx, options, mount.Device, target); mountErr != nil {
+			return mountErr
+		}
+	}
+	todo.plan.Starts = starts
+
+	return nil
+}
+
+func (todo *job) uses(index int) bool {
+	return slices.ContainsFunc(todo.used, func(one *held) bool { return one.Index == index })
+}
+
+func (todo *job) retires() bool { return todo.isUnread || len(todo.leaving) > 0 }
+
+func (todo *job) confirmRepair(ctx context.Context) error {
+	leaving, after := strings.Join(todo.leaving, ""), ""
+	if todo.isUnread {
+		leaving += unreadText
+	}
+	if todo.retires() {
+		after = retireText
+	} else {
+		leaving = noneText
+	}
+	answer, askErr := todo.person.Text(ctx, fmt.Sprintf(
+		repairFormat, todo.host, todo.plan.Name, strings.Join(todo.entering, ""), leaving, after,
+	), func(string) error { return nil })
+	if askErr != nil {
+		return askErr
+	}
+	if answer != repairAction {
+		return errStopped
+	}
+	todo.isErasing, todo.state = true, stateError(fmt.Sprintf(repairingFormat, todo.host))
+
+	return nil
+}
+
+func (todo *job) readRepaired(ctx context.Context) error {
+	if forgetErr := todo.forgetReads(ctx); forgetErr != nil {
+		return forgetErr
+	}
+
+	return todo.readEachStart(ctx)
+}
+
+func (todo *job) retire(ctx context.Context) error {
+	if !todo.retires() {
+		return nil
+	}
+	for _, words := range [][]string{
+		{"monad-boot", "retire"},
+		{"nix-env", "--profile", systemLink, "--delete-generations", "old"},
+	} {
+		program := path.Join(systemLink, "sw/bin", words[0])
+		runErr := todo.programs.Run(ctx, "nixos-enter", append(
+			[]string{rootFlag, todo.paths.Target, "--", program}, words[1:]...,
+		)...)
+		if runErr != nil {
+			return runErr
+		}
+	}
+
+	return nil
+}
+
+func (todo *job) sayRepaired(ctx context.Context) error {
+	if readErr := todo.readIdentity(ctx); readErr != nil {
+		return readErr
+	}
+
+	return todo.person.Say(fmt.Sprintf(
+		repairedFormat, todo.host, todo.plan.Log, todo.plan.Name, todo.identity,
+	))
+}

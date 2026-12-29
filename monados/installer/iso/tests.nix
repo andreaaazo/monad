@@ -337,6 +337,7 @@ in
           "'github:andreaaazo/monad/stable?dir=monados#iso'"
           "`installer install <name of the host>`."
           "`installer enroll <name of the host>`, which"
+          "`installer repair <name of the host>`, with"
           "`cmp --ignore-initial=4 /sys/firmware/efi/efivars/db{,Default}-*`. If it prints"
         ];
     expected = [ ];

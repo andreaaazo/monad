@@ -231,6 +231,7 @@ func (todo *job) openSystem(ctx context.Context) error {
 			return openErr
 		}
 	}
+	todo.used = used
 
 	return todo.assemble(ctx, used)
 }

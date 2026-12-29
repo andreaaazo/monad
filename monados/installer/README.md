@@ -28,7 +28,8 @@ this page holds its ISO, and its own steps in its notes.
 
 2. Write it on a USB stick larger than the ISO, which is erased:
    `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
-   Keep the stick: the repairs below start from it.
+   Keep the stick: the repairs below start from it. For them, turn Secure Boot off in the firmware,
+   with its keys untouched, and on again once you are done: with it on, the firmware refuses the stick.
 3. To have Secure Boot on, before you start from the stick:
    - if Windows is on the PC, keep its BitLocker recovery key at hand: Windows may
      ask for it once a key of the firmware changes;
@@ -106,6 +107,21 @@ repository: the next update takes the name from there.
 The installer could not add them, or an update of the firmware put its own back. Do step 3
 of "Install" again, start from the stick, run `installer enroll <name of the host>`, which
 asks for the passphrase of the disk, on a server the recovery one, and erases nothing, and restart.
+
+## Give a Server a New SSH Key, or Mend One That Does Not Start
+
+For a lost PC, a lost password or a start that fails. No disk is erased, and the files stay.
+
+1. On a PC, in a copy of your fork, on a new branch: in `monados/people/<you>/person.nix`, take the
+   lost key out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`. Push it.
+2. Build the ISO as in "Install", with the name of your branch in place of `stable`, and write it on a
+   stick. The stick of the key stays in the server.
+3. Connect every disk of the server that still works, turn Secure Boot off as "Install" says for a
+   repair, start from the stick of the ISO, and run
+   `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
+   lists which keys enter and which no more.
+4. Turn Secure Boot on again, and restart. Once you enter the server, bring the branch into
+   `stable`: until then, its next update lets the lost key in again.
 
 ## Read the Files of a Server That Does Not Start
 

@@ -153,6 +153,9 @@ func (fake *programs) Read(
 	switch {
 	case strings.HasPrefix(run, writeKeyRun+"if="):
 		return []byte(fake.key), nil
+	case run == "ssh-keygen -l -f -":
+		return []byte(regexp.MustCompile(`(?m)^ssh-ed25519 (\S+)$`).
+			ReplaceAllString(input, "256 SHA256:$1 no comment (ED25519)")), nil
 	case name == "nixfmt":
 		return []byte(input), nil
 	case strings.Contains(run, "--arg-from-stdin report"):

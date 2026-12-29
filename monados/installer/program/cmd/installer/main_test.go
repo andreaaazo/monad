@@ -71,6 +71,7 @@ func TestEachActionStartsWithItsOwnStep(t *testing.T) {
 		installAction: "forget the old key of the host: ",
 		openAction:    look,
 		prepareAction: "read the machine: ",
+		repairAction:  look,
 	} {
 		t.Run(action, func(t *testing.T) {
 			t.Parallel()

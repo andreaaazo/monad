@@ -1,0 +1,532 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
+package installation
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/layout"
+)
+
+const (
+	enterMenu = "nixos-enter --root "
+	inSystem  = " -- /nix/var/nix/profiles/system/sw/bin/"
+	oldOne    = "/nix/store/0a1b-nixos-system-trial-27.05.1"
+	otherOne  = "/nix/store/9z8y-nixos-system-trial-27.05.1"
+	thirdOne  = "/nix/store/5c6d-nixos-system-trial-27.05.1"
+	triedOne  = "/nix/store/7e8f-nixos-system-trial-27.05.1"
+
+	unrepaired = "No file of the server was changed. Once the cause is gone, run again:" +
+		" installer repair trial"
+	halfRepaired = `The repair of trial had begun. Its files are whole, and it starts with
+the version from before or with the new one. Once the cause is gone, run again:
+installer repair trial`
+)
+
+func TestRepairWritesANewVersionAndErasesNothing(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(*owned) {})
+	if server.failure != nil {
+		t.Fatal(server.failure)
+	}
+	const mountStart = "mount --mkdir --options umask=0077 /dev/disk/by-id/"
+	target := server.paths.Target
+	server.checkOrder(t, []string{
+		"mdadm --assemble --run /dev/md/system /dev/mapper/part-sda2 " + quickPart,
+		"cryptsetup open --key-file - /dev/md/system opened",
+		"mount --mkdir --options subvol=@persist,nodiscard /dev/opened " + target + "/persist",
+		"chroot " + target + " " + oldOne + "/sw/bin/bash -c " + keysScript + " bash " + oldOne,
+		"chroot " + target + " " + otherOne + "/sw/bin/bash -c " + keysScript + " bash " + otherOne,
+		"umount " + target + "/persist",
+		"umount " + target + "/nix",
+		"nix build --no-link --print-out-paths /system.drv^out",
+		"mount --mkdir --options subvol=@root,nodiscard /dev/mapper/system " + target,
+		mountStart + "ata-Slow_1-part1 " + target + "/boot/esp-0",
+		mountStart + "nvme-Quick_2-part1 " + target + "/boot/esp-1",
+		"loadkeys it",
+		"mkpasswd --method=yescrypt --stdin",
+		"nixos-install --root " + target + " --system /system --no-root-password --no-channel-copy",
+		"sysctl --write vm.drop_caches=3",
+		server.verifies("/boot/esp-0", "monados/a/parameters"),
+		server.verifies("/boot/esp-1", "monados/a/parameters"),
+		"ssh-keygen -l -f " + target + "/persist/keys/ssh_host_ed25519_key",
+		"umount " + target + "/boot/esp-1",
+		"umount " + target,
+		"cryptsetup close opened",
+		"mdadm --stop --quiet /dev/md/system",
+	})
+	server.attempt.checkClosed(t)
+	server.checkSaid(t, []string{
+		"\nThe files of trial are those of this ISO.", "\nThe recovery passphrase of this server",
+		"None of them is erased: the files\nof the server stay as they are. The password of alice",
+		"Keys that enter from now on:\n" + shownOf("K") + ", desk\n" + shownOf("N") + ", laptop\n" +
+			shownOf("P") + ", phone\n" + shownOf("T") + ", tablet\n" + shownOf("W") + ", work\n" +
+			"Keys that enter no more:\n  none\nType repair to go on;",
+		"\nDone. trial starts with the new version. The log of this repair is kept at" +
+			" /persist/installer.log.", "ssh alice@ADDRESS", identity,
+	})
+	if server.ranOne(enterMenu) {
+		t.Errorf("no key leaves, and Repair() retired in %q", server.fake.ran)
+	}
+	if server.ranOne("/format") || server.ranOne("sfdisk") {
+		t.Errorf("Repair() erased a disk in %q", server.fake.ran)
+	}
+}
+
+func TestRepairReadsEachVersionOnceAndKeepsWhatItWrites(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(server *owned) {
+		write(t, server.paths.Target+"/persist/passwords/alice.new", "cut short")
+	})
+	reads := strings.Count(strings.Join(server.fake.ran, "\n"), "\nchroot ")
+	if server.failure != nil || reads != 4 {
+		t.Errorf("Repair() = %v, and reads %d versions, not each once", server.failure, reads)
+	}
+	target := server.paths.Target
+	password := target + "/persist/passwords/alice"
+	if _, statErr := os.Stat(password + ".new"); !errors.Is(statErr, fs.ErrNotExist) ||
+		read(t, password) != aHash(43) {
+		t.Errorf("the password is %q, and beside it %v", read(t, password), statErr)
+	}
+	if read(t, target+"/persist/installer.log") != "the log" {
+		t.Error("the log is not on the disks")
+	}
+}
+
+func TestRepairLetsNoVersionStartThatLetsALostKeyIn(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range losses() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			server := mending(t, trial.change)
+			if server.failure != nil {
+				t.Fatal(server.failure)
+			}
+			server.checkSaid(t, []string{trial.said})
+			last := server.verifies(
+				fmt.Sprintf("/boot/esp-%d", trial.starts-1),
+				"monados/a/parameters",
+			)
+			enters := enterMenu + server.paths.Target + inSystem
+			server.checkOrder(t, []string{
+				last, enters + "monad-boot retire",
+				enters + "nix-env --profile /nix/var/nix/profiles/system --delete-generations old",
+			})
+			if server.ranOne(
+				server.verifies("/boot/esp-1", "monados/boot.cfg"),
+			) != (trial.starts == 2) {
+				t.Errorf("Repair() read the wrong starts back in %q", server.fake.ran)
+			}
+		})
+	}
+}
+
+func TestTheKeysOfAVersionAreReadByItsShell(t *testing.T) {
+	t.Parallel()
+
+	version := t.TempDir()
+	folder := version + "/etc/ssh/authorized_keys.d/"
+	for name, content := range map[string]string{
+		"alice": keyOf("A") + "\n" + keyOf("B") + "\n\n", "alice.gid": "+0\n",
+		"alice.mode": "0444\n", "alice.uid": "+0\n", "bob": keyOf("C") + "\n",
+	} {
+		write(t, folder+name, content)
+	}
+	reads := func() (string, error) {
+		//nolint:gosec // The test writes the folder that the shell reads.
+		printed, readErr := exec.CommandContext(
+			t.Context(), bash, "-c", keysScript, bash, version,
+		).Output()
+
+		return string(printed), readErr
+	}
+	want := keyOf("A") + "\n" + keyOf("B") + "\n" + keyOf("C") + "\n"
+	if found, readErr := reads(); readErr != nil || found != want {
+		t.Errorf("the shell reads %q, %v, want %q", found, readErr, want)
+	}
+	chmod(t, folder+"alice", 0)
+	if found, readErr := reads(); readErr == nil {
+		t.Errorf("the shell reads %q, and cannot read alice", found)
+	}
+	drop(t, folder)
+	if found, readErr := reads(); readErr == nil {
+		t.Errorf("the shell reads %q, and there is no folder", found)
+	}
+}
+
+func TestRepairStopsBeforeItWrites(t *testing.T) {
+	t.Parallel()
+
+	for told, change := range map[string]func(t *testing.T, server *owned){
+		"open the system: opened: the program failed": func(_ *testing.T, server *owned) {
+			server.fake.failing = "cryptsetup open"
+		},
+		"the data of this host are invented": func(_ *testing.T, server *owned) {
+			server.fake.answers["nix-instantiate"] = `{"placeholder": true}`
+		},
+		"the disk of this PC is of another host: it holds": func(t *testing.T, server *owned) {
+			t.Helper()
+			server.holds(t, "pair-27.05.1")
+		},
+		"neither this ISO nor the disks have the files of this host": func(
+			t *testing.T, server *owned,
+		) {
+			t.Helper()
+			drop(t, server.paths.Working+".iso/monados/hosts/trial")
+			drop(t, server.paths.Target+"/persist/monad/monados/hosts/trial")
+		},
+		"this host is not a server": func(t *testing.T, server *owned) {
+			t.Helper()
+			server.decide(t, func(decided *plan) { decided.Server = nil })
+		},
+		"agree: Slow, 1.0 TB, SSD or hard disk, /dev/disk/by-id/ata-Slow_1, is disk 1 of": func(
+			t *testing.T, server *owned,
+		) {
+			t.Helper()
+			server.decide(t, func(decided *plan) { slices.Reverse(decided.Server.Layout.Disks) })
+		},
+		"do not agree: Quick, 1.0 TB, NVMe SSD, /dev/disk/by-id/nvme-Quick_2, is disk 2 of": func(
+			t *testing.T, server *owned,
+		) {
+			t.Helper()
+			server.decide(t, func(decided *plan) {
+				decided.Server.Layout.Disks = decided.Server.Layout.Disks[:1]
+			})
+		},
+		"ssh-keygen does not read each key": func(_ *testing.T, server *owned) {
+			server.fake.answers["chroot"] = "not a key\n"
+		},
+		"ask before the repair: stopped": func(_ *testing.T, server *owned) {
+			server.human.types = answering(recovery, "it", "yes")
+		},
+	} {
+		server := mending(t, func(server *owned) { change(t, server) })
+		if failure := fmt.Sprint(server.failure); !strings.Contains(failure, told) ||
+			!strings.HasSuffix(failure, unrepaired) {
+			t.Errorf("Repair() = %q, want %q", failure, told)
+		}
+		if server.fake.failing == "" {
+			server.attempt.checkClosed(t)
+		}
+		if server.ranOne("nixos-install") || server.hasPassword() {
+			t.Errorf("%q, and Repair() went on: %q", told, server.fake.ran)
+		}
+	}
+}
+
+func TestRepairTakesTheFilesThatTheISOLacksFromTheDisks(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(server *owned) {
+		drop(t, server.paths.Working+".iso/monados/hosts/trial")
+	})
+	kept := read(t, server.paths.Working+"/monados/hosts/trial/host.nix")
+	if server.failure != nil || kept != "from the disks" {
+		t.Errorf("Repair() = %v, and works on %q", server.failure, kept)
+	}
+	server.checkSaid(
+		t, []string{"\nThis ISO has no files of trial: those on its disks are used."},
+	)
+}
+
+func TestRepairReadsBackTheSlotOfTheVersionItWrote(t *testing.T) {
+	t.Parallel()
+
+	second := mending(t, func(server *owned) {
+		for _, start := range []string{"/boot/esp-0", "/boot/esp-1"} {
+			slot := server.paths.Target + start + "/monados/"
+			for _, name := range []string{"grub.cfg", "initrd", "kernel", "parameters"} {
+				write(t, slot+"b/"+name, "toplevel=/system\n")
+				write(t, slot+"b/"+name+".sig", "signed")
+			}
+			write(t, slot+"a/parameters", "toplevel=/older\n")
+		}
+	})
+	if second.failure != nil {
+		t.Fatal(second.failure)
+	}
+	for _, name := range []string{"grub.cfg", "initrd", "kernel", "parameters"} {
+		if !second.ranOne(second.verifies("/boot/esp-1", "monados/b/"+name)) {
+			t.Errorf("Repair() does not read %s back in %q", name, second.fake.ran)
+		}
+	}
+}
+
+func TestRepairReadsBackTheVersionItWrote(t *testing.T) {
+	t.Parallel()
+
+	unread := mending(t, func(server *owned) {
+		chmod(t, server.paths.Target+"/boot/esp-0/monados/a/parameters", 0)
+	})
+	if !errors.Is(unread.failure, fs.ErrPermission) {
+		t.Errorf("Repair() = %v, want %v", unread.failure, fs.ErrPermission)
+	}
+
+	neither := mending(t, func(server *owned) {
+		server.lets(oldOne, "L")
+		write(t, server.paths.Target+"/boot/esp-1/monados/a/parameters", "toplevel=/systems\n")
+	})
+	told := "in /boot/esp-1: no version there is the one just written /system\n" + halfRepaired
+	if !strings.HasSuffix(fmt.Sprint(neither.failure), told) || neither.ranOne(enterMenu) {
+		t.Errorf("Repair() = %q after %q", neither.failure, neither.fake.ran)
+	}
+}
+
+func TestAPasswordWithNoRoomLeavesTheOlderOne(t *testing.T) {
+	t.Parallel()
+
+	target := os.Getenv("MONAD_TEST_TARGET")
+	todo := &job{
+		Installation: &Installation{paths: Paths{Target: target}},
+		plan:         &plan{Password: "/password"}, password: []byte(aHash(43)),
+	}
+	if target != "" {
+		full := &syscall.Rlimit{Cur: 1, Max: 1}
+		if limitErr := syscall.Setrlimit(syscall.RLIMIT_FSIZE, full); limitErr != nil {
+			t.Fatal(limitErr)
+		}
+		if !errors.Is(todo.writePassword(t.Context()), syscall.EFBIG) {
+			t.Error("writePassword() found room")
+		}
+
+		return
+	}
+
+	target = t.TempDir()
+	write(t, target+"/password", "the older one")
+	//nolint:gosec // It is this test again, in a process with no room.
+	alone := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
+	alone.Env = append(os.Environ(), "MONAD_TEST_TARGET="+target)
+	if printed, runErr := alone.Output(); runErr != nil ||
+		read(t, target+"/password") != "the older one" {
+		t.Errorf("%v, the password is %q: %s", runErr, read(t, target+"/password"), printed)
+	}
+}
+
+func TestRepairIsNotDoneWhenAProgramFailsAfterTheYes(t *testing.T) {
+	t.Parallel()
+
+	for _, failing := range []string{"nixos-install", "nixos-enter", "ssh-keygen -l -f /"} {
+		server := mending(t, func(server *owned) {
+			server.lets(oldOne, "L")
+			server.fake.failing, server.fake.failure = failing, syscall.ENOSPC
+		})
+		failure := fmt.Sprint(server.failure)
+		if !errors.Is(server.failure, syscall.ENOSPC) || server.says("\nDone.") ||
+			strings.Contains(failure, noMemory) || !strings.HasSuffix(failure, halfRepaired) {
+			t.Errorf("when %s fails, Repair() = %q", failing, failure)
+		}
+	}
+}
+
+func TestRepairClosesTheServerAtEachFault(t *testing.T) {
+	t.Parallel()
+
+	stopped := 0
+	for turn := 1; turn == 1 || stopped == turn-1; turn++ {
+		stop := &fault{turn: turn}
+		server := mending(t, func(server *owned) {
+			server.lets(oldOne, "L")
+			server.fake.stop, server.human.stop = stop, stop
+		})
+		server.attempt.checkClosed(t)
+		if stop.at != "" {
+			stopped++
+		}
+		failure := fmt.Sprint(server.failure)
+		if strings.Contains(failure, "run again: installer repair") &&
+			strings.Contains(failure, halfRepaired) != server.hasPassword() {
+			t.Errorf("%q failed, and Repair() = %q", stop.at, failure)
+		}
+	}
+	if stopped < 40 {
+		t.Errorf("Repair() has only %d steps", stopped)
+	}
+}
+
+func keyOf(letter string) string { return "ssh-ed25519 " + strings.Repeat(letter, 43) }
+
+func shownOf(letter string) string { return "  SHA256:" + strings.Repeat(letter, 43) }
+
+func (machine *owned) hasPassword() bool {
+	_, statErr := os.Stat(machine.paths.Target + "/persist/passwords/alice")
+
+	return statErr == nil
+}
+
+func (machine *owned) lets(version string, letters ...string) {
+	keys := make([]string, 0, len(letters))
+	for _, letter := range letters {
+		keys = append(keys, keyOf(letter)+"\n")
+	}
+	delete(machine.fake.answers, "chroot")
+	for _, each := range []string{oldOne, otherOne, thirdOne, triedOne} {
+		machine.fake.answers["chroot "+machine.paths.Target+" "+each] = keyOf("K") + "\n"
+	}
+	machine.fake.answers["chroot "+machine.paths.Target+" "+version] = strings.Join(keys, "")
+}
+
+func (machine *owned) decide(t *testing.T, change func(decided *plan)) {
+	t.Helper()
+
+	var decided plan
+	if err := json.Unmarshal([]byte(machine.fake.answers["nix eval"]), &decided); err != nil {
+		t.Fatal(err)
+	}
+	change(&decided)
+	//nolint:gosec // It is the name of a file, and not a password.
+	encoded, encodeErr := json.Marshal(decided)
+	if encodeErr != nil {
+		t.Fatal(encodeErr)
+	}
+	machine.fake.answers["nix eval"] = string(encoded)
+}
+
+func drop(t *testing.T, folder string) {
+	t.Helper()
+
+	if removeErr := os.RemoveAll(folder); removeErr != nil {
+		t.Fatal(removeErr)
+	}
+}
+
+func answering(passphrase, keyboard, word string) func(question string) string {
+	return func(question string) string {
+		switch {
+		case strings.Contains(question, "Type repair"):
+			return word
+		case strings.Contains(question, "recovery passphrase"):
+			return passphrase
+		case strings.Contains(question, "keyboard you type on"):
+			return keyboard
+		default:
+			return question
+		}
+	}
+}
+
+type serverPlan = server
+
+type loss struct {
+	change func(server *owned)
+	said   string
+	starts int
+}
+
+func losses() map[string]loss {
+	const menu = "The versions from before still let them in, so they leave the disks in use now," +
+		"\nand a spare one at the next start: the menu cannot go back to them.\n"
+
+	return map[string]loss{
+		"with each disk": {
+			func(server *owned) { server.lets(oldOne, "K", "L") },
+			shownOf("L") + "\n" + menu + "Type repair", 2,
+		},
+		"when a version does not read": {
+			func(server *owned) {
+				server.fake.failing = "chroot " + server.paths.Target + " " + oldOne
+			},
+			"no more:\n" + unreadText + menu + "Type repair", 2,
+		},
+		"when that version is in the first slot of a disk": {
+			func(server *owned) { server.lets(otherOne, "L") }, shownOf("L") + "\n" + menu, 2,
+		},
+		"when that version is in the second slot of a disk": {
+			func(server *owned) { server.lets(thirdOne, "L") }, shownOf("L") + "\n" + menu, 2,
+		},
+		"when that version is on trial on a disk": {
+			func(server *owned) { server.lets(triedOne, "L") }, shownOf("L") + "\n" + menu, 2,
+		},
+		"when another version does not read": {
+			func(server *owned) {
+				server.lets(thirdOne, "L")
+				server.fake.failing = "chroot " + server.paths.Target + " " + oldOne
+			}, "no more:\n" + shownOf("L") + "\n" + unreadText + menu, 2,
+		},
+	}
+}
+
+func linkVersions(t *testing.T, roots string) {
+	t.Helper()
+
+	linkErr := errors.Join(
+		os.MkdirAll(roots, privateFolder), os.Symlink(otherOne, roots+"/0-a"),
+		os.Symlink(thirdOne, roots+"/1-b"), os.Symlink(triedOne, roots+"/1-trial"),
+		os.Symlink(otherOne, roots+"/newest-2"),
+	)
+	if linkErr != nil {
+		t.Fatal(linkErr)
+	}
+}
+
+func mending(t *testing.T, change func(server *owned)) *owned {
+	t.Helper()
+
+	server := owner(t, func(server *owned) {
+		hold(server.attempt)
+		target := server.paths.Target
+		linkVersions(t, target+"/nix/var/nix/gcroots/monad-boot")
+		for _, start := range []string{"/boot/esp-0", "/boot/esp-1"} {
+			writeStart(t, target+start)
+			write(t, target+start+"/monados/turn", "turn=1798568420")
+			write(t, target+start+"/monados/b/kernel", "cut short")
+		}
+		write(t, server.paths.Working+".iso/monados/hosts/trial/host.nix", "from the ISO")
+		write(t, target+"/persist/monad/monados/hosts/trial/host.nix", "from the disks")
+		server.fake.answers["chroot"] = keyOf("K") + "\n"
+		server.fake.answers["loadkeys"], server.fake.answers[writeKeyRun] = "", ""
+		server.fake.answers["nix-instantiate"] = `{"role": {"server": {}}}`
+		server.fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
+		partner := "/dev/disk/by-id/nvme-Quick_2"
+		server.decide(t, func(decided *plan) {
+			decided.Starts, decided.Menu = []string{"/boot/esp-0", "/boot/esp-1"}, false
+			decided.Server = &serverPlan{
+				Enter: map[string]string{
+					"laptop": keyOf("N"), "desk": keyOf("K"), "work": keyOf("W"),
+					"phone": keyOf("P"), "tablet": keyOf("T"),
+				},
+				Identity: "/persist/keys/ssh_host_ed25519_key",
+				Layout: &layout.Layout{Partner: &partner, Disks: []layout.Disk{
+					{Device: "/dev/disk/by-id/ata-Slow_1", Set: "fast"},
+					{Device: partner, Set: "none"},
+				}},
+				Mounts: []Mount{
+					{Device: "/dev/mapper/system", Options: "subvol=@root", Path: "/"},
+					{
+						Device:  "/dev/disk/by-id/ata-Slow_1-part1",
+						Options: "umask=0077",
+						Path:    "/boot/esp-0",
+					},
+					{
+						Device:  "/dev/disk/by-id/nvme-Quick_2-part1",
+						Options: "umask=0077",
+						Path:    "/boot/esp-1",
+					},
+				},
+			}
+		})
+		server.human.types = answering(recovery, "it", "repair")
+		change(server)
+	})
+	server.failure = installer(
+		server.fake, server.human, server.paths,
+	).Repair(t.Context(), "trial")
+
+	return server
+}
