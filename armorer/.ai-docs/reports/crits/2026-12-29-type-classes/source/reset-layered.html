@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-context="product">
+  <head>
+    <meta charset="utf-8" />
+    <title>A page with a reset in a layer of its own</title>
+    <style>
+      @layer reset, armorer;
+    </style>
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="tokens/generated/armorer.css" />
+    <style>
+      @layer reset {
+        h1, h2, h3 { font-size: inherit; font-weight: inherit; margin: 0; }
+        button { font: inherit; }
+        th { font-weight: inherit; text-align: start; }
+      }
+      p { margin: 0; }
+      main { display: grid; gap: 1.75rem; padding: 3.5rem; justify-items: start; }
+      td, th { padding-right: 1.75rem; }
+    </style>
+  </head>
+  <body class="type-body">
+    <main>
+      <h1 class="type-title">Choose the run to compare</h1>
+      <h2 class="type-heading">Boot</h2>
+      <p>Passphrase of the disk on the screen.</p>
+      <table class="type-data">
+        <tr><th class="type-label">Network by cable</th><th class="type-label">monados</th></tr>
+        <tr><td>Upload to a far server</td><td>273 Mbit/s</td></tr>
+      </table>
+      <button class="type-label" type="button">Compare the run</button>
+    </main>
+  </body>
+</html>

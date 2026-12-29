@@ -158,6 +158,17 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 
 ## Open points
 
+- **One review at the full level, `/revisiona`, once before 1.0.0, on all the names together:** the
+  styles, the colours and the space (the manager session, on the user's delegation, 2026-12-29). So the
+  code of the classes had its crit, and no review of its own. What it looks at first:
+  - **the break of a paragraph.** The signed pages leave no word alone on a last line, by
+    `text-wrap: pretty`, and no token says so: today a page copies a rule, and a rule that each page
+    copies is forgotten. Its better home is a value `pretty` of the member `wrap`, in `type.body`,
+    `type.proof` and `type.voice`. It touches two published schemas, `tokens/extensions.schema.json` and
+    `tokens/armorer.views.schema.json`; `tokens/type.tokens.json` and the files of `tokens/medium/` that
+    write those styles again; the forms of `internal/css`; and `docs/program.md`. It can move a line of a
+    proof, and so the number of its claim. The crit:
+    `.ai-docs/reports/crits/2026-12-29-type-classes.md`, finding 4.
 - **To build,** by the report of 2026-12-24, in five increments. The reader and the tokens are built
   (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`), and so are the resolved views
   (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`
