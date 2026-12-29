@@ -6,10 +6,13 @@
 package command
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -42,6 +45,58 @@ func TestReadShowsTheMessagesOfAFailureOnly(t *testing.T) {
 	if kept := journal(); strings.Count(kept, "\n"+line) != 2 ||
 		strings.Contains(kept, typed) {
 		t.Errorf(keptFormat, kept)
+	}
+}
+
+func TestReadKeepsCtrlCFromAProgramThatNothingCancels(t *testing.T) {
+	t.Parallel()
+
+	const group = 4
+	for isAlone, ctx := range map[bool]context.Context{
+		false: t.Context(), true: context.WithoutCancel(t.Context()),
+	} {
+		runner, _, _ := trial(t)
+		printed, readErr := runner.Read(ctx, "", "cat", "/proc/self/stat")
+		if readErr != nil {
+			t.Fatal(readErr)
+		}
+		fields := strings.Fields(string(printed))
+		want := map[bool]string{false: strconv.Itoa(syscall.Getpgrp()), true: fields[0]}[isAlone]
+		if fields[group] != want {
+			t.Errorf(
+				"alone %t, Read() runs it in the group of %s, not %s",
+				isAlone,
+				fields[group],
+				want,
+			)
+		}
+	}
+}
+
+func TestReadStartsAgainWhatCtrlCKilledWhenNothingCancelsIt(t *testing.T) {
+	t.Parallel()
+
+	const (
+		interrupt = "INT"
+		killed    = "[ -e \"$0\" ] || { : >\"$0\"; kill -%s $$; }; cat"
+	)
+	for name, test := range map[string]struct {
+		ctx    context.Context //nolint:containedctx // Each case has its own.
+		signal string
+		want   string
+	}{
+		"nothing cancels it":       {context.WithoutCancel(t.Context()), interrupt, typed},
+		"the person cancels it":    {t.Context(), interrupt, ""},
+		"it did not die of Ctrl+C": {context.WithoutCancel(t.Context()), "KILL", ""},
+	} {
+		runner, _, _ := trial(t)
+		mark := filepath.Join(t.TempDir(), "mark")
+		printed, readErr := runner.Read(
+			test.ctx, typed, shell, "-c", fmt.Sprintf(killed, test.signal), mark,
+		)
+		if string(printed) != test.want || (readErr == nil) != (test.want != "") {
+			t.Errorf("%s: Read() = %q, %v, want %q", name, printed, readErr, test.want)
+		}
 	}
 }
 

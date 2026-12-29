@@ -217,7 +217,7 @@ func TestInstallOfAServerGoesNoFurtherThanAnError(t *testing.T) {
 			strings.Contains(told, "run: installer enroll trial") {
 			t.Errorf("Install() = %v, and does not say how to add the keys", tried.failure)
 		}
-		if !slices.Equal(stop.after, rest) {
+		if stop.at != "" && !slices.Equal(stop.after, rest) {
 			t.Errorf("after %q failed, Install() went on with %q", stop.at, stop.after)
 		}
 
@@ -741,11 +741,13 @@ func TestInstallJudgesTheCopiesOfAServerWithoutTheStickOfTheISO(t *testing.T) {
 		{"0 idle none", "1 idle none, write_mostly,spare"}: lost,
 		{"1 recover 1 / 2", "1 idle none"}:                 lost,
 		{"0 idle none", "1 idle none, faulty"}: wait + "fast: " + halfCopied + "\n" +
-			stoppedWide + noMedium + leftHalf,
+			stoppedWide + leftOut + leftHalf,
 		{"0 idle none", "0 idle none, write_mostly,spare"}: "<nil>",
 	} {
 		tried := serve(t, func(tried *attempt) {
 			tried.addArrays(t, states[0], states[1])
+			tried.replace("nix eval", `["/boot"]`, `["/boot","/other"]`)
+			writeStart(t, tried.paths.Target+"/other")
 			tried.fake.refusing = "/readable /dev/md"
 			files := tried.system(t)
 			maps.Copy(files, filesOf(map[string]string{
@@ -754,8 +756,7 @@ func TestInstallJudgesTheCopiesOfAServerWithoutTheStickOfTheISO(t *testing.T) {
 				"sys/block/md9/md/dev-dm-9/state": "spare\n",
 				"sys/block/dm-8/dm/name":          "integrity-any-1\n",
 			}))
-			mounted := "30 1 8:16 / /iso ro - iso9660 any ro\n" + string(files[mountTable].Data)
-			files[mountTable] = &fstest.MapFile{Data: []byte(mounted)}
+			unplugMedium(files)
 		})
 		if fmt.Sprint(tried.failure) != told {
 			t.Errorf("Install() = %q with %q, want %q", tried.failure, states, told)
@@ -773,6 +774,11 @@ func TestInstallStopsToWaitWhenTheOwnerDoes(t *testing.T) {
 	if told != "<nil>" || !slices.Equal(said, want) {
 		t.Errorf("waitForCopies() = %s, and says %q, want %q", told, said, want)
 	}
+}
+
+func unplugMedium(files fstest.MapFS) {
+	mounted := "30 1 8:16 / /iso ro - iso9660 any ro\n" + string(files[mountTable].Data)
+	files[mountTable] = &fstest.MapFile{Data: []byte(mounted)}
 }
 
 func waits(ctx context.Context, t *testing.T, states [][2]string) (said []string, told string) {
@@ -884,7 +890,7 @@ func (tried *attempt) leftOfServer(stopped string) (left string, rest []string) 
 	case stopped == enrolledText || enrolls(stopped) || strings.HasPrefix(stopped, "sync "):
 		return "\nthe log is kept on the disk", []string{nextOfServer}
 	case strings.HasSuffix(tried.left(stopped), leftWhole):
-		return leftServerWhole, nil
+		return leftServerWhole, tried.readsBack("/boot")
 	default:
 		return tried.erasedServer(), nil
 	}

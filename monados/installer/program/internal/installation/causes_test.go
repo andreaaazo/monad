@@ -21,6 +21,10 @@ const (
 it. Plug it in, turn the machine off and on, and start from it again.
 `
 
+	leftOut = `The USB stick of this ISO is not plugged in any more. Leave it out: if the
+command below does not answer, turn the machine off with its button.
+`
+
 	noMemory = `The memory of this machine ran out. Turn the machine off and on, and start from
 this USB stick again: if the memory runs out again, the machine needs more.
 `

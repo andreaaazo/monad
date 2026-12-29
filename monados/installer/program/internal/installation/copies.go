@@ -47,18 +47,28 @@ func (todo *job) judgeCopies(ctx context.Context, failure error) {
 		return
 	}
 
-	_, copyErr := todo.readCopies(ctx)
+	uncut := context.WithoutCancel(ctx)
+	_, copyErr := todo.readCopies(uncut)
 	copyErr = errors.Join(failure, copyErr)
+	starts := todo.countStarts(uncut)
+	isHalf := errors.Is(copyErr, errHalfCopied)
 	switch {
-	case errors.Is(copyErr, errLostCopy),
-		errors.Is(copyErr, errHalfCopied) && !todo.startsAlone(ctx):
+	case errors.Is(copyErr, errLostCopy), isHalf && starts == 0:
 		todo.kept, todo.state = nil, stateError(fmt.Sprintf(lostServerFormat, todo.host))
-	case errors.Is(copyErr, errHalfCopied):
-		todo.state = stateError(fmt.Sprintf(halfServerFormat, todo.host, todo.reach()))
+	case starts == 0:
+	case isHalf:
+		todo.settle(fmt.Sprintf(halfServerFormat, todo.host, todo.reach()))
 	case errors.Is(copyErr, errUnread):
 		todo.state = stateError(fmt.Sprintf(unreadServerFormat, todo.host))
+	case starts < len(todo.plan.Starts):
+		todo.settle(fmt.Sprintf(wholeServerFormat, todo.host, someStart, todo.reach()))
 	default:
+		todo.settle(fmt.Sprintf(wholeServerFormat, todo.host, allStart, todo.reach()))
 	}
+}
+
+func (todo *job) settle(state string) {
+	todo.state, todo.isSettled = stateError(state), true
 }
 
 func (todo *job) findFilled(ctx context.Context) error {
@@ -84,6 +94,10 @@ func (todo *job) waitForCopies(ctx context.Context) error {
 		next, waitErr := todo.nextCopies(ctx, progress)
 		switch {
 		case errors.Is(waitErr, context.Canceled):
+			if _, lastErr := todo.readCopies(ctx); lastErr != nil {
+				return lastErr
+			}
+
 			return todo.person.Say(stoppedText)
 		case waitErr != nil:
 			return waitErr

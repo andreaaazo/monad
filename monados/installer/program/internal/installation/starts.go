@@ -32,26 +32,26 @@ var (
 )
 
 func (todo *job) readStarts(ctx context.Context) error {
-	_, forgetErr := todo.programs.Read(ctx, "", "sysctl", "--write", "vm.drop_caches=3")
-	if forgetErr != nil {
-		return fmt.Errorf("forget what the memory holds of the disks: %w", forgetErr)
+	if forgetErr := todo.forgetReads(ctx); forgetErr != nil {
+		return forgetErr
 	}
-
 	if startErr := todo.readEachStart(ctx); startErr != nil {
 		return startErr
 	}
-	todo.state = stateError(
-		fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting),
-	)
 	if todo.plan.Server != nil {
 		todo.isReadBack = true
-		words := allStart
-		if todo.isPartial {
-			words = someStart
-		}
-		todo.state = stateError(
-			fmt.Sprintf(wholeServerFormat, todo.host, words, todo.reach()),
-		)
+
+		return nil
+	}
+	todo.settle(fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting))
+
+	return nil
+}
+
+func (todo *job) forgetReads(ctx context.Context) error {
+	_, forgetErr := todo.programs.Read(ctx, "", "sysctl", "--write", "vm.drop_caches=3")
+	if forgetErr != nil {
+		return fmt.Errorf("forget what the memory holds of the disks: %w", forgetErr)
 	}
 
 	return nil
@@ -78,10 +78,7 @@ func (todo *job) readEachStart(ctx context.Context) error {
 	var left []error
 	for position, start := range todo.plan.Starts {
 		folder := filepath.Join(todo.paths.Target, start)
-		startErr := checkLoaders(os.DirFS(folder))
-		if startErr == nil {
-			startErr = todo.checkSigned(ctx, folder)
-		}
+		startErr := todo.checkStart(ctx, folder)
 		if startErr == nil {
 			todo.starting = append(todo.starting, position)
 
@@ -100,6 +97,14 @@ func (todo *job) readEachStart(ctx context.Context) error {
 	return nil
 }
 
+func (todo *job) checkStart(ctx context.Context, folder string) error {
+	if loadersErr := checkLoaders(os.DirFS(folder)); loadersErr != nil {
+		return loadersErr
+	}
+
+	return todo.checkSigned(ctx, folder)
+}
+
 func (todo *job) isLate(position int, folder string) bool {
 	_, statErr := os.Stat(filepath.Join(folder, grubInputs))
 
@@ -109,10 +114,19 @@ func (todo *job) isLate(position int, folder string) bool {
 		})
 }
 
-func (todo *job) startsAlone(ctx context.Context) bool {
-	return slices.ContainsFunc(todo.starting, func(position int) bool {
-		return !todo.isStopped(ctx, position)
-	})
+func (todo *job) countStarts(ctx context.Context) int {
+	canRead := !todo.lacksMedium(ctx) && todo.forgetReads(ctx) == nil
+	count := 0
+	for position, start := range todo.plan.Starts {
+		folder := filepath.Join(todo.paths.Target, start)
+		isWhole := canRead && todo.checkStart(ctx, folder) == nil ||
+			!canRead && slices.Contains(todo.starting, position)
+		if isWhole && !todo.isStopped(ctx, position) {
+			count++
+		}
+	}
+
+	return count
 }
 
 func (todo *job) isStopped(ctx context.Context, position int) bool {

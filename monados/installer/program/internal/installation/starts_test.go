@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"testing/synctest"
 	"time"
 )
@@ -39,14 +40,7 @@ func TestInstallReadsEachStartBackFromTheDisk(t *testing.T) {
 		t.Fatal(tried.failure)
 	}
 
-	names := startNames()
-	want := make([]string, 0, 1+2*len(names))
-	want = append(want, "sysctl --write vm.drop_caches=3")
-	for _, start := range []string{"/boot", "/other"} {
-		for _, name := range names {
-			want = append(want, tried.verifies(start, name))
-		}
-	}
+	want := tried.readsBack("/boot", "/other")
 	system := slices.IndexFunc(tried.fake.ran, func(run string) bool {
 		return strings.HasPrefix(run, "nixos-install ")
 	})
@@ -169,6 +163,7 @@ func TestInstallLetsADiskStartTheServerOnceItHoldsTheSystem(t *testing.T) {
 	const (
 		copied = "1 recover 1 / 2"
 		each   = "let each disk start the server: "
+		late   = "wait for the copy of the disks: "
 		reads  = "read the start back: "
 		text   = "The copy is whole."
 		whole  = "0 idle none"
@@ -223,7 +218,41 @@ func TestInstallLetsADiskStartTheServerOnceItHoldsTheSystem(t *testing.T) {
 		},
 		"the owner stops the second reading": {
 			system: []string{copied, whole}, isCut: true, writes: 2, runs: 2, told: each,
+			left: leftServerWhole,
+		},
+		"the disk copied from dies, and the owner stops the reading of the other": {
+			system: []string{copied, whole}, dies: "nvme-Fast_1_1", isCut: true, writes: 2,
+			runs: 2, told: each, left: stoppedFast + leftHalf,
+		},
+		"the disk copied from dies, and the program fails once the other has its start": {
+			system: []string{copied, whole}, dies: "nvme-Fast_1_1", fails: 2, writes: 2, runs: 2,
+			told: each + "the program failed\n", left: stoppedFast + leftHalf,
+		},
+		"the disk copied from dies before the owner stops waiting": {
+			system: []string{copied, "1 idle none, broken"}, isStopped: true, runs: 1,
+			refusing: "/readable /dev/md0", told: late, left: leftLost,
+		},
+		"the second time, no disk has a start": {
+			system: []string{copied, whole}, runs: 2, told: each,
+			lost: "/boot/EFI/monados/inputs",
+		},
+		"the disk copied to dies, and the other has no start any more": {
+			system: []string{copied, whole}, dies: "ata-SDA_longer", runs: 2, told: each,
+			lost: "/boot/EFI/monados/inputs", left: stoppedWide + leftLost,
+		},
+		"the memory cannot forget the disks at the second reading": {
+			system: []string{copied, whole}, refusing: "sysctl ", writes: 2, runs: 2, told: each,
 			left: leftOneStart,
+		},
+		"the stick of the ISO is unplugged before the second reading": {
+			system: []string{copied, whole}, isUnplugged: true, refusing: "gpgv ", writes: 2,
+			runs: 2, told: each, left: leftOneStart,
+		},
+		"the stick of the ISO is unplugged, and the memory runs out": {
+			system: []string{copied, whole}, fails: 2, isUnplugged: true, refusing: "gpgv ",
+			runs: 2, told: each + "the program failed\n",
+			left: leftOut + "The memory of this machine ran out.\nthe log is kept on the disk" +
+				leftOneStart,
 		},
 		"it holds the system, and has no start": {system: []string{whole}, runs: 1, told: reads},
 	} {
@@ -273,6 +302,19 @@ func TestInstallStopsWhenItCannotReadWhichDisksTheCopyFills(t *testing.T) {
 	}
 }
 
+func (tried *attempt) readsBack(starts ...string) []string {
+	names := startNames()
+	ran := make([]string, 0, 1+len(starts)*len(names))
+	ran = append(ran, "sysctl --write vm.drop_caches=3")
+	for _, start := range starts {
+		for _, name := range names {
+			ran = append(ran, tried.verifies(start, name))
+		}
+	}
+
+	return ran
+}
+
 func (tried *attempt) verifies(start, name string) string {
 	file := tried.paths.Target + start + "/" + name
 
@@ -319,11 +361,13 @@ func serveStarts(t *testing.T, third, fast string, blank, gone []string) *attemp
 type filled struct {
 	dies, said, told string
 	left, lost       string
+	refusing         string
 	system           []string
 	fails, mute, ran int
 	runs, writes     int
 	isCut, isSlow    bool
 	isStopped        bool
+	isUnplugged      bool
 }
 
 func (test *filled) install(t *testing.T) *attempt {
@@ -332,7 +376,7 @@ func (test *filled) install(t *testing.T) *attempt {
 	ctx, stop := context.WithCancel(t.Context())
 	defer stop()
 	if test.isStopped {
-		time.AfterFunc(copyPause, stop)
+		time.AfterFunc(copyPause-time.Second, stop)
 	}
 	states := make([][2]string, 0, len(test.system))
 	for _, state := range test.system {
@@ -357,7 +401,8 @@ func (test *filled) install(t *testing.T) *attempt {
 		}
 	}})
 	tried.human.stop = &fault{turn: test.mute}
-	tried.paths.System = copies{since: time.Now(), others: tried.system(t), states: states}
+	since := time.Now().Add(-2 * time.Second)
+	tried.paths.System = copies{since: since, others: tried.system(t), states: states}
 	tried.failure = installer(tried.fake, tried.human, tried.paths).Install(ctx, "trial")
 	log := read(t, tried.paths.Log)
 	if test.ran > 1 && read(t, tried.paths.Target+"/persist/installer.log") != log {
@@ -381,6 +426,13 @@ func (test *filled) writeStarts(t *testing.T, tried *attempt, run string) {
 	}
 	if files, isCopied := tried.paths.System.(copies); isCopied && test.ran > 1 {
 		delete(files.others, "dev/disk/by-id/"+test.dies)
+		if test.isUnplugged {
+			unplugMedium(files.others)
+			files.others["proc/vmstat"] = &fstest.MapFile{Data: []byte("oom_kill 9\n")}
+		}
+	}
+	if test.ran == test.runs {
+		tried.fake.refusing = test.refusing
 	}
 	if test.ran == test.writes {
 		writeStart(t, tried.paths.Target+"/other")

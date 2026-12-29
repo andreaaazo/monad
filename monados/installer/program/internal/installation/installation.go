@@ -134,6 +134,7 @@ type job struct {
 	isErasing  bool
 	isPartial  bool
 	isReadBack bool
+	isSettled  bool
 }
 
 type stateError string

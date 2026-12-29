@@ -100,10 +100,10 @@ whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`
 | Path | What it holds |
 | --- | --- |
 | `cmd/installer/` | the command, and the paths of the ISO |
-| `cmd/questions/` | the interview alone, for `answers.py`; not in the ISO |
-| `internal/command/` | how it runs and logs another program |
+| `cmd/questions/` | the interview, for `answers.py`; not in the ISO |
+| `internal/command/` | how it runs and logs another program; Ctrl+C spares what nothing cancels |
 | `internal/firmware/` | the keys the firmware holds |
-| `internal/installation/` | the steps, in order; `nix/`, its two Nix expressions |
+| `internal/installation/` | the steps; `nix/`, its two Nix expressions |
 | `internal/interview/` | what it asks, and what it tells alone |
 | `internal/layout/` | what each disk of a server holds |
 | `internal/machine/` | the disks and the parts of the machine |

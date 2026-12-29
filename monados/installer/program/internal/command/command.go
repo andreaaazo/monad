@@ -11,6 +11,7 @@ package command
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -54,15 +55,17 @@ func (end *tail) Write(content []byte) (int, error) {
 }
 
 // New returns a Runner on the given terminal, which writes its log in journal.
-func New(input io.Reader, output, errors, journal io.Writer) *Runner {
+func New(input io.Reader, output, faults, journal io.Writer) *Runner {
 	return &Runner{
-		input: input, output: output, errors: errors,
+		input: input, output: output, errors: faults,
 		journal: journal, log: slog.New(slog.NewTextHandler(journal, nil)),
 	}
 }
 
 // Read runs a program with the given input and returns what it prints. The
-// person sees its messages only when it fails.
+// person sees its messages only when it fails. With a context that nothing
+// cancels, Ctrl+C does not stop it: it is out of its reach, and one that is
+// killed before it gets there runs again.
 func (runner *Runner) Read(
 	ctx context.Context,
 	input, name string,
@@ -70,6 +73,7 @@ func (runner *Runner) Read(
 ) ([]byte, error) {
 	messages := &tail{}
 	program := prepare(ctx, name, arguments)
+	program.SysProcAttr = &syscall.SysProcAttr{Setpgid: ctx.Done() == nil}
 	program.Stdin = strings.NewReader(input)
 	program.Stderr = io.MultiWriter(runner.journal, messages)
 
@@ -79,6 +83,9 @@ func (runner *Runner) Read(
 
 		return outputErr
 	})
+	if ctx.Done() == nil && isInterrupted(runErr) {
+		return runner.Read(ctx, input, name, arguments...)
+	}
 	if runErr != nil {
 		return nil, fmt.Errorf(
 			failure+"\n%s",
@@ -138,6 +145,16 @@ func (runner *Runner) record(ctx context.Context, program *exec.Cmd, run func() 
 	)
 
 	return runErr
+}
+
+func isInterrupted(failure error) bool {
+	var ended *exec.ExitError
+	if !errors.As(failure, &ended) {
+		return false
+	}
+	status, isKnown := ended.Sys().(syscall.WaitStatus)
+
+	return isKnown && status.Signal() == syscall.SIGINT
 }
 
 func prepare(ctx context.Context, name string, arguments []string) *exec.Cmd {

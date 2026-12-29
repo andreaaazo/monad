@@ -28,6 +28,11 @@ this USB stick again: if the memory runs out again, the machine needs more.`
 const mediumText = `The USB stick of this ISO is not plugged in any more, and nothing runs without
 it. Plug it in, turn the machine off and on, and start from it again.`
 
+const shortText = "The memory of this machine ran out."
+
+const leftOutText = `The USB stick of this ISO is not plugged in any more. Leave it out: if the
+command below does not answer, turn the machine off with its button.`
+
 const (
 	blockDevices = "sys/block"
 	mountTable   = "proc/self/mountinfo"
@@ -43,14 +48,22 @@ func (todo *job) causes(ctx context.Context, failure error) error {
 		found = append(found, stateError(goneText+number(nameStick(todo.stick), todo.stick)))
 	}
 	if todo.lacksMedium(ctx) {
-		found = append(found, stateError(mediumText))
+		found = append(found, todo.cause(mediumText, leftOutText))
 	}
 	if todo.countKilled(ctx) > todo.killed ||
 		!todo.isErasing && strings.Contains(strings.ToLower(failure.Error()), noRoom) {
-		found = append(found, stateError(memoryText))
+		found = append(found, todo.cause(memoryText, shortText))
 	}
 
 	return errors.Join(found...)
+}
+
+func (todo *job) cause(again, settled string) stateError {
+	if todo.isSettled {
+		return stateError(settled)
+	}
+
+	return stateError(again)
 }
 
 func (todo *job) countKilled(ctx context.Context) uint64 {
