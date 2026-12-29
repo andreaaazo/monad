@@ -1108,7 +1108,7 @@ def digest(machine: QemuMachine) -> str:
 def copy_files(machine: QemuMachine) -> None:
     make_disks(machine, {"copy": 64})
     plug(machine, "copy", "copy")
-    stick = f"{DISKS}/usb-{USB}_copy-0:0"
+    stick = f"{LINKS}/usb-{USB}_copy-0:0"
     name = machine.succeed(
         f"mkfs.vfat -I {stick} >&2; basename $(realpath {stick})"
     )
@@ -1141,8 +1141,8 @@ def open_pair(machine: QemuMachine, passphrase: str) -> None:
     held = "cat /sys/block/md*/md/{sync_action,max_read_errors}"
     differ(machine.succeed(held).split(), ["frozen"] * 2 + ["1000000000"] * 2)
     for disk in ("nvme-QEMU_NVMe_Ctrl_quick_1", "ata-QEMU_HARDDISK_slow"):
-        machine.succeed(f"test -b {DISKS}/{disk}")
-        machine.fail(f"dd if=/dev/zero of={DISKS}/{disk} count=1 conv=nocreat")
+        machine.succeed(f"test -b {LINKS}/{disk}")
+        machine.fail(f"dd if=/dev/zero of={LINKS}/{disk} count=1 conv=nocreat")
     copy_files(machine)
     machine.send_console("exit\n")
     follow(machine, "installer ended: 0", QUESTION)
