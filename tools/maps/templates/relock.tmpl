@@ -43,5 +43,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- end }}
 {{- test.Assert (printf "commands of postUpgradeTasks in .github/renovate.json do not relock the root and every module, and nothing else: make them %s" (data.ToJSON $commands)) (eq (data.ToJSON $relock.postUpgradeTasks.commands) (data.ToJSON $commands)) }}
 {{- range $commands }}
-{{-   test.Assert (printf "Renovate may not run %s: allow it in RENOVATE_ALLOWED_COMMANDS of the step of .github/workflows/renovate.yml that runs renovatebot/github-action" .) (ne (tmpl.Exec "allowed" (coll.Slice . $patterns)) "") }}
+{{-   test.Assert (printf "Renovate may not run %s: allow it in RENOVATE_ALLOWED_COMMANDS of the step that runs renovatebot/github-action, in .github/workflows/renovate.yml and in tools/maps/templates/workflows.tmpl" .) (ne (tmpl.Exec "allowed" (coll.Slice . $patterns)) "") }}
 {{- end -}}

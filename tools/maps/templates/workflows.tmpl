@@ -54,6 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     if has . "with" }}
 {{-       $with := index . "with" }}
 {{-       if strings.HasPrefix "peter-evans/create-pull-request@" (conv.ToString (index . "uses")) }}{{ $with = coll.Omit "body" $with }}{{ end }}
+{{-       if strings.HasPrefix "renovatebot/github-action@" (conv.ToString (index . "uses")) }}{{ $with = coll.Merge (dict "renovate-image" (regexp.Replace `^renovate/renovate:[0-9.]+@sha256:[0-9a-f]{64}$` "renovate/renovate:VERSION@DIGEST" (conv.ToString (index $with "renovate-image")))) $with }}{{ end }}
 {{-       $step = coll.Merge (dict "with" $with) $step }}
 {{-     end }}
 {{-     $steps = $steps | coll.Append $step }}
@@ -63,8 +64,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- define "held" }}
 {{-   $file := index . 0 }}
 {{-   $name := index . 1 }}
-{{-   $have := tmpl.Exec "whole" (coll.Omit "timeout-minutes" (index (ds "workflows" $file).jobs $name)) }}
-{{-   test.Assert (printf "the job %s of %s is not the one that keeps each entry of the histories of the benchmarks: undo what changed in it, or change it in tools/maps/templates/workflows.tmpl too. Only its name, image, timeout, versions and the body of its pull request are free" $name $file) (eq $have (data.YAML (index . 2) | data.ToJSON)) }}
+{{-   $job := dict "steps" coll.Slice }}
+{{-   if has (ds "workflows" $file).jobs $name }}{{ $job = index (ds "workflows" $file).jobs $name }}{{ end }}
+{{-   $have := tmpl.Exec "whole" (coll.Omit "timeout-minutes" $job) }}
+{{-   test.Assert (printf "the job %s of %s is not the one that %s: undo what changed in it, or change it in tools/maps/templates/workflows.tmpl too. Only its name, runner, timeout, versions and the body of a pull request it opens are free" $name $file (index . 2)) (eq $have (data.YAML (index . 3) | data.ToJSON)) }}
 {{- end }}
 {{- define "hides" }}
 {{-   $job := . }}
@@ -349,9 +352,49 @@ steps:
 {{- $take := $probe.jobs.take }}
 {{- $publish := $release.jobs.publish }}
 {{- test.Assert "the job take of monados-release-token.yml can be skipped or hide its red: give it environment, if, name, runs-on, steps and timeout-minutes, nothing else, and the if of the job choose of monados-release.yml" (and (eq (coll.Sort (coll.Keys $take) | data.ToJSON) `["environment","if","name","runs-on","steps","timeout-minutes"]`) (eq (conv.ToString $take.if) (conv.ToString (index $release.jobs.choose "if")))) }}
-{{- test.Assert "the job publish of monados-release.yml can be skipped when Choose found a commit, or publish another one: make its if needs.choose.outputs.commit != '', and the ref of its first step ${{ needs.choose.outputs.commit }}" (and (eq (conv.ToString $publish.if) "needs.choose.outputs.commit != ''") (eq (conv.ToString (index $publish.steps 0 "with" "ref")) "${{ needs.choose.outputs.commit }}")) }}
 {{- $wanted := tmpl.Exec "token" $publish.steps }}
 {{- test.Assert "the job take of monados-release-token.yml does not ask GitHub what the job publish of monados-release.yml asks: give it the environment of publish and one step, the one that creates its token, whole but for its id" (and (ne $wanted "") (eq (len $take.steps) 1) (eq (tmpl.Exec "token" $take.steps) $wanted) (eq (data.ToJSON $take.environment) (index $publish "environment" | data.ToJSON))) }}
+{{- template "held" (coll.Slice "monados-release.yml" "choose" "chooses what stable takes" `
+if: github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
+outputs:
+  commit: ${{ steps.choose.outputs.commit }}
+permissions:
+  actions: read
+  contents: read
+steps:
+  - uses: actions/checkout
+    with:
+      persist-credentials: false
+  - env:
+      GH_TOKEN: ${{ github.token }}
+    id: choose
+    run: monados/scripts/release/choose | tee -a "${GITHUB_OUTPUT}"
+`) }}
+{{- template "held" (coll.Slice "monados-release.yml" "publish" "publishes the commit that Choose found, and moves stable" `
+environment:
+  deployment: false
+  name: monad-release
+if: needs.choose.outputs.commit != ''
+needs: choose
+steps:
+  - uses: actions/checkout
+    with:
+      persist-credentials: false
+      ref: ${{ needs.choose.outputs.commit }}
+  - uses: ./.github/actions/setup
+    with:
+      modules: false
+  - id: app
+    uses: actions/create-github-app-token
+    with:
+      client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+      permission-contents: write
+      private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+  - env:
+      GH_TOKEN: ${{ steps.app.outputs.token }}
+    run: task release:publish
+    working-directory: monados
+`) }}
 {{- test.Assert "no workflow labels.yml labels each merged pull request with its type: add it back, or the release notes lose their categories" (has (ds "workflows") "labels.yml") }}
 {{- $labeller := ds "workflows" "labels.yml" }}
 {{- test.Assert "labels.yml sets more at its top than its cache-mode, concurrency, defaults, env, jobs, name, on and permissions: what is set there reaches the step that holds the token, so drop it" (eq (coll.Sort (coll.Keys $labeller) | data.ToJSON) `["cache-mode","concurrency","defaults","env","jobs","name","on","permissions"]`) }}
@@ -369,9 +412,75 @@ steps:
 {{- $starts := index $updater "on" }}
 {{- test.Assert "renovate.yml does not start after each push to main, on its schedule and by hand, and only then: give its on a push with main alone in branches, a schedule and workflow_dispatch, and nothing else, or its green pull requests wait for the schedule, one at each run" (and (eq (coll.Sort (coll.Keys $starts) | data.ToJSON) `["push","schedule","workflow_dispatch"]`) (eq (index $starts "push" | data.ToJSON) `{"branches":["main"]}`)) }}
 {{- test.Assert "renovate.yml can drop the run that its own merge starts, or run two at once: make its concurrency the group monad-deps, with cancel-in-progress: false and queue: max, and nothing else" (eq (index $updater "concurrency" | data.ToJSON) `{"cancel-in-progress":false,"group":"monad-deps","queue":"max"}`) }}
-{{- $own := "github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.sender.login == 'monad-deps[bot]')" }}
-{{- test.Assert (printf "the job renovate of renovate.yml does not run for a push only when monad-deps made it: make its if %s" $own) (eq (conv.ToString (index $updater.jobs.renovate "if")) $own) }}
-{{- test.Assert "the job renovate of renovate.yml can be skipped or hide its red: give it environment, if, name, runs-on, steps and timeout-minutes, nothing else" (eq (coll.Sort (coll.Keys $updater.jobs.renovate) | data.ToJSON) `["environment","if","name","runs-on","steps","timeout-minutes"]`) }}
+{{- template "held" (coll.Slice "renovate.yml" "renovate" "runs Renovate, for a push only when monad-deps made it" `
+environment:
+  deployment: false
+  name: monad-deps
+if: >-
+  github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main' &&
+  (github.event_name != 'push' || github.event.sender.login == 'monad-deps[bot]')
+steps:
+  - uses: actions/checkout
+    with:
+      persist-credentials: false
+  - id: mise
+    run: scripts/ci/renovate-constraints >>"${GITHUB_OUTPUT}"
+  - id: app
+    uses: actions/create-github-app-token
+    with:
+      client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+      permission-administration: read
+      permission-checks: write
+      permission-contents: write
+      permission-issues: write
+      permission-metadata: read
+      permission-pull-requests: write
+      permission-statuses: write
+      permission-vulnerability-alerts: read
+      permission-workflows: write
+      private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+  - env:
+      LOG_LEVEL: ${{ vars.RENOVATE_LIVE == 'true' && 'info' || 'debug' }}
+      RENOVATE_ALLOWED_COMMANDS: >-
+        ["^env MISE_SAFE=1 mise -C tools/checks install --locked uv$", "^env
+        MISE_SAFE=1 mise -C (\\.|armorer|monados|tools/[a-z][a-z0-9-]*)
+        lock( --bump)?$"]
+      RENOVATE_BINARY_SOURCE: install
+      RENOVATE_CONSTRAINTS: ${{ steps.mise.outputs.constraints }}
+      RENOVATE_DRY_RUN: ${{ vars.RENOVATE_LIVE == 'true' && 'null' || 'full' }}
+      RENOVATE_ONBOARDING: "false"
+      RENOVATE_PLATFORM: github
+      RENOVATE_PLATFORM_COMMIT: enabled
+      RENOVATE_REPOSITORIES: andreaaazo/monad
+      RENOVATE_REQUIRE_CONFIG: required
+    uses: renovatebot/github-action
+    with:
+      renovate-image: renovate/renovate:VERSION@DIGEST
+      token: ${{ steps.app.outputs.token }}
+`) }}
+{{- template "held" (coll.Slice "settings.yml" "check" "compares the settings with a token that only reads" `
+environment:
+  deployment: false
+  name: monad-settings
+if: github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
+steps:
+  - uses: actions/checkout
+    with:
+      persist-credentials: false
+  - uses: ./.github/actions/setup
+    with:
+      modules: false
+      nix: false
+  - id: app
+    uses: actions/create-github-app-token
+    with:
+      client-id: ${{ vars.SETTINGS_APP_CLIENT_ID }}
+      private-key: ${{ secrets.SETTINGS_APP_PRIVATE_KEY }}
+  - env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ steps.app.outputs.token }}
+    run: task settings:check:read-only
+`) }}
 {{- $propose := (ds "workflows" "monados-benchmarks.yml").jobs.propose }}
 {{- test.Assert "the job propose of monados-benchmarks.yml reads needs in its own if: test the entry in the if of each of its steps, so that the job runs and monadOS Gate never sees it skipped" (not (strings.Contains "needs" (strings.ToLower (conv.ToString (index $propose "if"))))) }}
 {{- range $propose.steps }}
@@ -386,7 +495,8 @@ steps:
 {{- end }}
 {{- test.Assert "no step of the job measure of monados-benchmarks.yml says that a benchmark with no entry failed, or it can miss it: give one step the if steps.run.outcome == 'failure', since the conclusion of that run is success, and make it run scripts/ci/missed-measure with ${BENCHMARK} and ${RUNNER_TEMP}/run.log" (eq (data.ToJSON $told) (coll.Slice "steps.run.outcome == 'failure'" `scripts/ci/missed-measure "${BENCHMARK}" "${RUNNER_TEMP}/run.log"` | data.ToJSON)) }}
 {{- test.Assert "the step run of the job measure of monados-benchmarks.yml does not keep its whole log for scripts/ci/missed-measure: end it with 2>&1 | tee and ${RUNNER_TEMP}/run.log" (strings.HasSuffix ` 2>&1 | tee "${RUNNER_TEMP}/run.log"` $kept) }}
-{{- template "held" (coll.Slice "ci.yml" "commits" `
+{{- $keeps := "keeps each entry of the histories of the benchmarks" }}
+{{- template "held" (coll.Slice "ci.yml" "commits" $keeps `
 steps:
   - uses: actions/checkout
     with:
@@ -404,7 +514,7 @@ steps:
   - run: task history:check -- --since HEAD^
     working-directory: monados
 `) }}
-{{- template "held" (coll.Slice "monados-benchmarks.yml" "measure" `
+{{- template "held" (coll.Slice "monados-benchmarks.yml" "measure" $keeps `
 env:
   BENCHMARK: ${{ inputs.benchmark }}
 outputs:
@@ -485,7 +595,7 @@ steps:
         ${{ runner.temp }}/run.json.red
       retention-days: 90
 `) }}
-{{- template "held" (coll.Slice "monados-benchmarks.yml" "propose" `
+{{- template "held" (coll.Slice "monados-benchmarks.yml" "propose" $keeps `
 concurrency:
   cancel-in-progress: false
   group: benchmarks-propose

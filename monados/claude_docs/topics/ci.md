@@ -174,13 +174,12 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - The `docs:check` of `../tools/maps/`, so the root `task check`, fails when a workflow
   breaks a rule of `templates/workflows.tmpl`: the rules of this doc and of its parts,
   which its usage text lists.
-- `scripts/test_docs.py` there, in `task test:unit`, breaks one thing at a time in a
-  scratch copy and wants the message of its rule. A rule that nothing breaks fails
-  (ADR 0106).
+- `scripts/test_docs.py` there, in `task test:unit`, breaks one thing at a time
+  and wants its rule's message. A rule nothing breaks fails (ADR 0106).
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
-- Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits, each `alert` and
-  those of slices and hosts are compared whole.
+- Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits, Choose, Publish,
+  Renovate, Compare, each `alert` and those of slices and hosts are compared whole.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
   `inputs.modules == 'true'`.
 - Guarded is a test of text, since gomplate parses no expression: the `if` is the test
@@ -194,8 +193,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Until Label runs, the author of a merged pull request, or who can triage, can change its
   title, and so its label: it only moves in the notes.
 - A `run` can still hide its failure by a flag, or in a script of ours.
-- `tools/maps` accepts another key or step in Publish, Choose, Compare, Checks, Lockfiles
-  and Test, and another step in Renovate.
+- `tools/maps` accepts another key or step in the keyless Checks, Lockfiles and Test, and
+  another `read` at the top of a workflow, but `labels.yml`.
 - The pull requests merged before Labels carry no label. The owner can label each:
   `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
   ../scripts/ci/label`.
@@ -210,7 +209,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   (`claude_docs/topics/release.md`): `permission-workflows` asked with the key of
   `monad-release` would pass, and no file has the permissions of the Apps.
 - No limit reaches the git of Renovate, in a container: a stall can last 55 minutes.
-- The rule of `modules: false` reads only the setup: a `task bootstrap` or `mise install`
-  in a step beside a key passes.
+- The rule of `modules: false` reads only the setup: a `mise install` beside a key passes in
+  a new job.
 - zizmor and ShellCheck could do without actionlint, which mise marked deprecated: weighed
   again at its third ignore (`claude_docs/topics/ci/checks.md`), or on 2027-06-30.

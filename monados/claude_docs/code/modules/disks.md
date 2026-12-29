@@ -215,7 +215,12 @@ What the layouts share, and the one of a workstation. Its parts:
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
 - The limits pass +65% CPU in four rows, to 233 (one NVMe: Xeon 96): 37 runs tighten none.
-- No task adds a run to `runs.csv`: 66 numbers each.
+- No task adds a run to `runs.csv`: 98 numbers each. Next: with the first issue that asks for
+  the limits of a generation.
+- Each round writes the large file once and reads it three times; in the rounds of one run a
+  format took 3.6 to 4.9 s. Three writes a round, 7 minutes more (estimated), are left out (the
+  manager session decided, for the user, on 2026-12-27): a loss past its limit is already
+  measured twice more. Next: a red there that those two measures do not settle.
 - A run in progress while the limits of its generation merge opens their issue again: close it.
 - Not yet seen on GitHub: a run not judged, whose `Speed judged` is skipped, its artifact and
   its issue.

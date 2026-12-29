@@ -121,7 +121,7 @@ Three speeds, so each new test has its place (the user decided):
   turns it red within minutes, and its `alert` opens an issue; once the cause is gone,
   "Re-run failed jobs" proves it, for 30 days.
 - `tools/maps` compares its trigger, jobs, keys, step and environment with what they must
-  be, and fails when `monados-release.yml` starts on anything but its schedule or by hand.
+  be, Choose and Publish whole, started only by the schedule or by hand.
 - One release at a time, by the concurrency group of the workflow; a merge meanwhile
   changes nothing, since the commit is already chosen.
 - Publish checks out the chosen commit, and runs `task release:publish` with the token of

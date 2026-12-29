@@ -17,8 +17,8 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 - On a push to `main` the `if` of its job skips one that `monad-deps[bot]` did not send, by
   `github.event.sender`: zizmor refuses `github.actor` (`bot-conditions`).
 - The group `monad-deps` keeps one run at a time, with `queue: max`, or a run to skip would
-  replace one that waits. `tools/maps` holds the triggers, the group, that `if`, and that
-  nothing else skips the job or hides its red.
+  replace one that waits. `tools/maps` holds the triggers, the group and the whole
+  job, but its name, runner, timeout and versions.
 - Rejected: the hosted app of Mend, which runs only "a limited set of approved
   `postUpgradeTasks` commands", so `mise lock --bump` would likely fail, and gives a third
   party write access to the repo.
@@ -77,8 +77,8 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   `uv` that mise needs for the PyPI tools. `../tools/maps/templates/relock.tmpl` fails on
   the root or a module left out; of the globs it reads only `*` inside a folder and a
   final `/**`. The workflow allows any module of `../tools/` by its pattern,
-  `tools/[a-z][a-z0-9-]*`, so a new one there leaves the workflow alone; a module of the
-  root, as monados and armorer, is allowed by its name.
+  `tools/[a-z][a-z0-9-]*`, so a new one there leaves the workflow alone; one of the root,
+  as armorer, is allowed by its name, also in `workflows.tmpl` beside `relock.tmpl`.
 - It locks with the mise that CI installs: `RENOVATE_CONSTRAINTS` comes from
   `../scripts/ci/renovate-constraints`, which asks `install-mise --print-version`.
 

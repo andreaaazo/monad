@@ -38,6 +38,11 @@ INSTALL = "../scripts/ci/raise-open-files 524288 -- task test:host"
 FEW_FILES = {"jobs.slices.steps.2.run": 'task test:slice -- "${SLICE}"'}
 WITH_A_KEY = {"KEY": "${{ secrets.KEY }}"}
 RELOCK = "packageRules.postUpgradeTasks.postUpgradeTasks"
+RELEASED = "jobs.publish.steps.0.with.ref"
+IMAGE = "jobs.renovate.steps.-1.with.renovate-image"
+ALLOWED = "jobs.renovate.steps.-1.env.RENOVATE_ALLOWED_COMMANDS"
+ANY_COMMAND = '["^env MISE_SAFE=1 mise ", "."]'
+ANOTHER_STEP = {"run": "true"}
 
 BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ".git/index": ((GONE, "git tracks no mise.toml at the root"),),
@@ -234,8 +239,28 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ),
     ".github/workflows/monados-release.yml": (
         ({"on.push": {"branches": ["main"]}}, "more than its schedule"),
-        ({"jobs.publish.if": "false"}, "can be skipped when Choose found"),
-        ({"jobs.publish.steps.0.with.ref": "main"}, "or publish another one"),
+        *(
+            (edits, "the job choose of monados-release.yml is not the one")
+            for edits in (
+                {"jobs.choose.env": {"A": "b"}},
+                {"jobs.choose.outputs.commit": "${{ github.sha }}"},
+                {"jobs.choose.permissions.contents": GONE},
+                {"jobs.choose.steps.+": ANOTHER_STEP},
+                {"jobs.choose.steps.-1.env.A": "b"},
+                {"jobs.choose.steps.-1.run": "true"},
+            )
+        ),
+        *(
+            (edits, "the job publish of monados-release.yml is not the one")
+            for edits in (
+                {"jobs.publish.container": "ubuntu:26.04"},
+                {"jobs.publish.if": "false"},
+                {RELEASED: "main"},
+                {"jobs.publish.steps.+": ANOTHER_STEP},
+                {"jobs.publish.steps.-1.env.A": "b"},
+                {"jobs.publish.steps.-1.run": "true"},
+            )
+        ),
     ),
     ".github/workflows/monados.yml": (
         (
@@ -318,8 +343,22 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"on.schedule.0.cron": "*/5 * * * *"}, "the map cannot say when"),
         ({"on.workflow_dispatch": GONE}, "does not start after each push"),
         ({"concurrency.queue": GONE}, "renovate.yml can drop the run"),
-        ({"jobs.renovate.if": "true"}, "only when monad-deps made it"),
-        ({"jobs.renovate.env": {"A": "b"}}, "renovate of renovate.yml can be"),
+        *(
+            (edits, "the job renovate of renovate.yml is not the one")
+            for edits in (
+                {"jobs.renovate.if": "true"},
+                {"jobs.renovate.env": {"A": "b"}},
+                {"jobs.renovate.steps.+": ANOTHER_STEP},
+                {"jobs.renovate.steps.-1.env.A": "b"},
+                {"jobs.renovate.steps.2.with.permission-actions": "write"},
+                {ALLOWED: ANY_COMMAND},
+                {IMAGE: "renovate/renovate"},
+                {IMAGE: "renovate/renovate:44.257.9"},
+                {IMAGE: "renovate/renovate:latest"},
+                {IMAGE: f"evil/renovate:44.257.9@sha256:{'0' * 64}"},
+                {IMAGE: GONE},
+            )
+        ),
         (
             {"jobs.renovate.steps.1.if": "false"},
             "renovate of renovate.yml can hide",
@@ -331,6 +370,18 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ),
     ".github/workflows/settings.yml": (
         ({"jobs.alert": GONE}, "settings.yml runs on main or on a schedule"),
+        *(
+            (edits, "the job check of settings.yml is not the one")
+            for edits in (
+                {"jobs.check": GONE, "jobs.alert.needs": []},
+                {"jobs.check.env": {"A": "b"}},
+                {"jobs.check.environment.name": "monad-release"},
+                {"jobs.check.steps.+": ANOTHER_STEP},
+                {"jobs.check.steps.-1.env.A": "b"},
+                {"jobs.check.steps.-1.run": "task settings:check"},
+                {"jobs.check.steps.2.with.permission-contents": "write"},
+            )
+        ),
         *(
             ({f"jobs.alert.{path}": value}, f"differs in [{key}]")
             for key, path, value in (
@@ -556,6 +607,38 @@ class Docs(unittest.TestCase):
             },
         )
         self.assertEqual(status, 0, said)
+
+    def test_what_an_update_of_renovate_moves_passes(self) -> None:
+        moved = "0" * 40
+        for name, edits in (
+            (
+                "monados-release.yml",
+                {
+                    "jobs.choose.steps.0.uses": f"actions/checkout@{moved}",
+                    "jobs.publish.steps.0.uses": f"actions/checkout@{moved}",
+                },
+            ),
+            (
+                "renovate.yml",
+                {
+                    "jobs.renovate.steps.-1.uses": (
+                        f"renovatebot/github-action@{moved}"
+                    ),
+                    IMAGE: f"renovate/renovate:45.0.1@sha256:{'0' * 64}",
+                },
+            ),
+            (
+                "settings.yml",
+                {
+                    "jobs.check.steps.2.uses": (
+                        f"actions/create-github-app-token@{moved}"
+                    ),
+                },
+            ),
+        ):
+            with self.subTest(file=name):
+                status, said = self.broken(f".github/workflows/{name}", edits)
+                self.assertEqual(status, 0, said)
 
     def test_a_job_that_runs_another_task_leaves_the_map(self) -> None:
         status, said = self.broken(
