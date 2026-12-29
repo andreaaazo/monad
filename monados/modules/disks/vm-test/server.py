@@ -752,6 +752,7 @@ def unreadable(machine: QemuMachine, disk: str, again: str) -> None:
 def join(machine: QemuMachine, again: str) -> None:
     disk = "/dev/disk/by-id/virtio-b"
     refused(machine, joining("stick", "wrong"), "is not a disk of this server")
+    machine.succeed("systemctl start --no-block /boot/esp-1")
     machine.fail(
         f"monad-disks join {disk} & timeout 60 sh -c 'until"
         " test -e /dev/mapper/integrity-fast-1; do sleep 0.01; done';"
@@ -763,10 +764,10 @@ def join(machine: QemuMachine, again: str) -> None:
         " | grep -E 'Starting|Mounting'"
     )
     machine.fail(touched)
-    wipe = f"wipefs --all {disk}-part1 {disk}-part2 {disk}-part3 {disk}"
+    wipe = f"sudo wipefs --all {disk}-part1 {disk}-part2 {disk}-part3 {disk}"
     refused(machine, joining("b", "wrong"), f"run {wipe}, then try again")
     machine.succeed("systemctl start /boot/esp-1", touched)
-    wipe = f"umount /boot/esp-1 && {wipe}"
+    wipe = f"sudo umount /boot/esp-1 && {wipe}"
     refused(machine, joining("b", "wrong"), f"run {wipe}, then try again")
     machine.succeed(
         "mountpoint -q /boot/esp-1",
@@ -875,7 +876,7 @@ def grow(machine: QemuMachine, recovery: str) -> None:
         until(joining("c", recovery), "test -e /dev/mapper/fast-2")
         + "; pkill monad-disks; wait $! || true",
     )
-    wipe = f"wipefs --all {disk}-part1 {disk}-part2 {disk}-part3 {disk}"
+    wipe = f"sudo wipefs --all {disk}-part1 {disk}-part2 {disk}-part3 {disk}"
     refused(machine, joining("c", "wrong"), f"run {wipe}, then try again")
 
     machine.succeed(

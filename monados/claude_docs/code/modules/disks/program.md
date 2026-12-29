@@ -13,8 +13,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, and each
   ESP's mount, for any account. btrfs counts a repaired block as lost, so each error is a
-  fault until a scrub and a reset, stored by the next write (trial). Exit 3: ADR 0074. What it
-  says: `disks/status.md`; how it reaches each leg: `disks/names.md`.
+  fault until a scrub and a reset, stored by the next write (trial). Exit 3: ADR 0074. Its
+  words: `disks/status.md`; its legs: `disks/names.md`.
 - Each month `btrfs-scrub@` reads `/` and each set; `record-scrub` keeps the
   result: btrfs's is root's.
   - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the
@@ -37,12 +37,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
     no room it stops, the metadata untouched (trial).
   - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
-  - For 90 s from the start, systemd waits to check and mount the new ESP. `join` and `replace` stop both just before
-    the table, or `fsck` writes beside `mkfs` (CI), never on a refusal: a switch skips an unmounted ESP.
+  - For 90 s from the start, systemd waits to check and mount the new ESP, and unlock a btrfs disk. `join` and
+    `replace` stop each just before the table, or `fsck` writes beside `mkfs` (CI), never on a refusal: a switch skips an
+    unmounted ESP.
   - Cut halfway, it leaves devices open, and the ESP mounted at the next start. The next join closes them, then asks
     `umount` and `wipefs`, partitions first: under a new table an old superblock returns.
   - A member not grown is added again: a reboot changes the newest spare.
-  - Last, both mount the new ESP, and say that a version from before starts without it, its data
+  - Last, both mount the new ESP, and say that an older version starts without it, its data
     unmounted (VM).
 - `monad-disks missing-from <version> <known>...`, for `boot/confirm.md`: the disks in use of the known
   versions, spares too, that `<version>` lacks.

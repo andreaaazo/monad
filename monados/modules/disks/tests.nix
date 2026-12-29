@@ -2945,6 +2945,27 @@ in
     };
   };
 
+  testNamesInTheLayoutTheUnitThatUnlocksEachDisk = {
+    expr = lib.mapAttrs (
+      _: set: map (member: member.unlock or null) set.members
+    ) (layoutOf tiered).sets;
+    expected = {
+      fast = [
+        "unlock-fast-0.service"
+        "unlock-fast-1.service"
+      ];
+      large = [
+        "unlock-large-2.service"
+        "unlock-large-3.service"
+        "unlock-large-4.service"
+      ];
+      system = [
+        null
+        null
+      ];
+    };
+  };
+
   testUnlocksEveryDiskOfABtrfsSet = {
     expr =
       map

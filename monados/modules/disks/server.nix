@@ -578,7 +578,8 @@ let
 
   integrityOf = set: disk: held (integrity set disk) (part set disk) disk;
 
-  legOf = disk: held (leg disk) "data" disk;
+  legOf =
+    disk: held (leg disk) "data" disk // { unlock = "unlock-${leg disk}.service"; };
 
   btrfsSet = set: {
     metadata = metadata set;

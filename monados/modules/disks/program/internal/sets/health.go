@@ -126,6 +126,7 @@ type member struct {
 	Disk      string `json:"disk"`
 	Name      string `json:"name"`
 	Partition string `json:"partition"`
+	Unlock    string `json:"unlock"`
 }
 
 // Namer gives the name of a device of the btrfs mounted at mount, from its number, and

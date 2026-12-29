@@ -227,7 +227,8 @@ func (host *Host) blank(ctx context.Context, machine *server, stick string, held
 	}
 	if machine.startsFrom(held) {
 		return refuse("%s is not blank, %s is mounted from it: if nothing on it counts, run "+
-			"umount %s && %s, then try again", device, held.Start, held.Start, machine.wipe(device))
+			"sudo umount %s && %s, then try again", device, held.Start, held.Start,
+			machine.wipe(device))
 	}
 	if claimErr := host.Claim(device); claimErr != nil {
 		return refuse("%s is in use, see lsblk, or cannot be read: %v", device, claimErr)
@@ -304,7 +305,7 @@ func (host *Host) format(
 	if vacateErr := vacate(); vacateErr != nil {
 		return vacateErr
 	}
-	if releaseErr := host.release(ctx, held); releaseErr != nil {
+	if releaseErr := host.release(ctx, held, layout.parts(held)); releaseErr != nil {
 		return releaseErr
 	}
 	table := sgdisk + " " + held.Table + " " + held.Device
@@ -401,13 +402,21 @@ func (host *Host) move(ctx context.Context, machine *server, held *part, steps [
 	return nil
 }
 
-func (host *Host) release(ctx context.Context, held *disk) error {
+// release stops what has waited since the start for the partitions that the table makes: beside the
+// format, each would work on one of them.
+func (host *Host) release(ctx context.Context, held *disk, parts []*part) error {
 	checks, nameErr := host.Read(ctx, "", "systemd-escape", "--path",
 		"--template=systemd-fsck@.service", held.Partitions["esp"])
 	if nameErr != nil {
 		return nameErr
 	}
-	_, stopErr := host.Run(ctx, "", systemctl, stop, held.Start, strings.TrimSpace(checks))
+	waiting := []string{systemctl, stop, held.Start, strings.TrimSpace(checks)}
+	for _, each := range parts {
+		if each.Unlock != "" {
+			waiting = append(waiting, each.Unlock)
+		}
+	}
+	_, stopErr := host.Run(ctx, "", waiting...)
 
 	return stopErr
 }
@@ -716,7 +725,7 @@ func unmap(name string) []string {
 
 func (machine *server) wipe(device string) string {
 	name, _ := machine.target(device)
-	command := []string{"wipefs --all"}
+	command := []string{"sudo wipefs --all"}
 	for _, child := range machine.children(path.Join(blocks, name)) {
 		if strings.HasPrefix(child.Name(), name) {
 			number := machine.value(path.Join(blocks, name, child.Name()), numbered)

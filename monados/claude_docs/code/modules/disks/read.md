@@ -56,6 +56,7 @@ increments 1 and 2.
 
 ## Open points
 
+- `replace` measures a disk of md once the array runs: too small, it is refused with the read stopped, and its record gone.
 - `status` does not say that a disk waits, nor how much is left (increment 4).
 - The message says that the journal names files, also when only the first 17 MiB did not read, and calls them lost when
   a stop cuts that read (VM; increment 4).

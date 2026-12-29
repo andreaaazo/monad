@@ -62,6 +62,7 @@ const (
 	relocated  = "Done, had to relocate 3 out of 5 chunks\n"
 	signatures = "wipefs --noheadings --output TYPE /disk/e"
 	stopE      = "systemctl stop /boot/esp-4 systemd-fsck@e.service"
+	stopLarge  = stopE + " unlock-large-4.service"
 	spreadData = "btrfs balance start -d /persist/large"
 	asksTrial  = "read | /run/booted-system/sw/bin/monad-boot stays"
 	takeFast   = "mdadm /dev/md_fast --remove /dev/dm-9"
@@ -184,20 +185,20 @@ func TestJoinRefusesADisk(t *testing.T) {
 			fails: readable,
 		},
 		"/disk/e cannot be searched: a step failed\n": {fails: signatures},
-		"/disk/e is not blank, it holds gpt, PMBR: if nothing on it counts, run wipefs --all " +
-			"/disk/e-part1 /disk/e-part2 /disk/e, then try again\n": {
+		"/disk/e is not blank, it holds gpt, PMBR: if nothing on it counts, run sudo wipefs " +
+			"--all /disk/e-part1 /disk/e-part2 /disk/e, then try again\n": {
 			prints: map[string]string{signatures: strings.Repeat("gpt\n", 2) + "PMBR\n"},
 			changed: map[string]string{
 				"sys/class/block/sde/sde1/partition": "1",
 				"sys/class/block/sde/sde2/partition": "2",
 			},
 		},
-		"/disk/e is not blank, /boot/esp-4 is mounted from it: if nothing on it counts, run " +
-			"umount /boot/esp-4 && wipefs --all /disk/e-part1 /disk/e, then try again\n": {
-			changed: startsFromE("8:65"),
+		"/disk/e is not blank, /boot/esp-4 is mounted from it: if nothing on it counts, run sudo " +
+			"umount /boot/esp-4 && sudo wipefs --all /disk/e-part1 /disk/e, then try again\n": {
+			changed: startsFromE("8:65"), busy: errStep,
 		},
-		"/disk/e is not blank, it holds vfat: if nothing on it counts, run wipefs --all " +
-			"/disk/e-part1 /disk/e, then try again\n": {
+		"/disk/e is not blank, it holds vfat: if nothing on it counts, run sudo wipefs " +
+			"--all /disk/e-part1 /disk/e, then try again\n": {
 			prints: map[string]string{signatures: "vfat\n"}, changed: startsFromE("8:9"),
 		},
 		"/disk/e has no room for its partitions: a step failed\n": {fails: tryFast},
@@ -454,15 +455,15 @@ func TestJoinSpreadsABtrfsOnTheDisk(t *testing.T) {
 	gives(t, map[string]*gift{
 		"a spare of the system, and a disk of a btrfs": {
 			[]string{
-				readable, signatures, trySystem, askKey, keyOpens, nameE, stopE, partitions,
-				"make e", addKey, addLarge, addSystem, spreadData, convert,
+				readable, signatures, trySystem, askKey, keyOpens, nameE, stopLarge,
+				partitions, "make e", addKey, addLarge, addSystem, spreadData, convert,
 			},
 			trial{layout: spread()},
 		},
 		"a disk of a btrfs that a join cut before the sets left open": {
 			[]string{
 				readSystem, closeSystem, closeLarge, readable, signatures, trySystem, askKey,
-				keyOpens, nameE, stopE, partitions, "make e", addKey, addLarge, addSystem,
+				keyOpens, nameE, stopLarge, partitions, "make e", addKey, addLarge, addSystem,
 				spreadData, convert,
 			},
 			trial{layout: spread(), changed: unlocked(nil)},
@@ -849,7 +850,8 @@ func spread() string {
 	return strings.NewReplacer(
 		`["make e"]`, `["make e"], "recovery": "cryptsetup luksAddKey /disk/e-part3 -"`,
 		`"raid1"`, `"raid1c3"`, `"/disk/c-part3"}`, `"/disk/c-part3"},
-			{"name": "large-4", "disk": "/disk/e", "partition": "/disk/e-part3"}`,
+			{"name": "large-4", "disk": "/disk/e", "partition": "/disk/e-part3",
+				"unlock": "unlock-large-4.service"}`,
 	).Replace(spare())
 }
 
