@@ -27,7 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Level | What it catches | Task | Where |
 | --- | --- | --- | --- |
-| static | a linter's or parser's refusal, a stale generated file | the root `task check` (`claude_docs/topics/ci/checks.md`) | the PC, CI |
+| static | a linter's or parser's refusal, a stale file | the root `task check` (`claude_docs/topics/ci/checks.md`) | the PC, CI |
 | evaluation | an error, a failed assertion, a warning | `flake:check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
 | virtual machine | what only a machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): all in monadOS, those changed in CI |
@@ -35,10 +35,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Unit tests
 
 - `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
-  TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, runs nix-unit
+  TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, nix-unit
   on pieces of `lib.tests` (ADR 0149), four parts at once (ADR 0114), Go tests
   shuffled.
-- A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
+- One that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore`.
 - `scripts/secrets/`'s types into its own terminal (ADR 0050).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
@@ -50,7 +50,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Rejected: `lib.runTests`, no message; a saved layout; coverage.
 - The machine comes from `tests/{host,server,cloud,person}.nix` and the test's report, not
   `hosts/` or `people/`.
-- With no `virtualisation` in the report the machine is neither real, `none`, nor virtual,
+- With no `virtualisation` in the report it is neither real, `none`, nor virtual,
   `kvm` (the user decided).
 - `evaluate` returns the toplevel's `type`: assertions only.
 
@@ -61,11 +61,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py`; a slice adds its line to
   `flake-modules/vm-tests.nix`, naming its `pieces` if cut (ADR 0140).
-- They run outside the Nix build, which may lack `/dev/kvm`; a `globalTimeout` under the job's
-  keeps the log.
-- The driver reads the console by line, so a prompt shows late: wait for the line before
-  it, as `Starting password query`. The kernel cuts a sentence in two: the installer's `hear`
-  drops its lines, `asks` of `boot` and `disks` reads past them; only these.
+- They run outside Nix builds, which may lack `/dev/kvm`; a `globalTimeout` under the
+  job's keeps the log.
+- The driver reads the console by line, so a prompt shows late: wait for the line before,
+  `Starting password query`.
+- The kernel cuts a sentence in two: `test:host` and `test:iso` drop its lines. A slice's
+  journald writes the same stamp (`test-instrumentation.nix`): only `hear` of `boot` and
+  `asks` of `disks` read past them.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
   `! a | grep b` passes when `a` fails; `a | grep -q b` fails while `a` writes:
   `grep b >/dev/null` (grep 2.28). A program left behind prints to `>&2`, or the step
@@ -75,16 +77,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   fails: `linger`.
 - After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
 - `test:host` starts the machine of `task run`, and checks:
-  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall, no port but
-    SSH's;
+  - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
+    SSH's port;
   - on a server: its services, size, what it leaves out, sets whole, start partitions mounted;
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
-  - after a reboot: the same, `/` and home empty, persistent files and
-    `machine-id` kept.
-- The disk's passphrase in US layout: QEMU sends key positions.
-- A VM has no Wi-Fi, Bluetooth or real card.
+  - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept.
+- The passphrase in US layout: QEMU sends key positions.
+- No Wi-Fi, Bluetooth or real card.
 
 ## Open points
 

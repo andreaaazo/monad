@@ -45,8 +45,8 @@ REFUSED = 65
 IN_A_ROW = 3
 RESTARTS = "journalctl --quiet --boot --unit=monad-boot-restarts"
 
-CUT = r"(?:\[ *\d+\.\d{6}\] .*?)?"
-QUERY = CUT.join("Starting password query on /dev/ttyS0")
+CUT = r"(?:\[ *\d+\.\d{6}\] .*\n)*"
+QUERY = "Starting password query on /dev/ttyS0"
 RECENT = 4000
 UNLOCKS = "disko"
 START_ID = "cat /proc/sys/kernel/random/boot_id"
@@ -717,12 +717,25 @@ def set_the_clock(machine: QemuMachine, server: Server) -> int:
     return turn
 
 
+def hear(machine: QemuMachine, sentence: str, seconds: float) -> None:
+    wanted = CUT.join(map(re.escape, sentence))
+    said, end = "", time.monotonic() + seconds
+    with machine.nested(f"waiting for {sentence} on the console"):
+        while not re.search(wanted, said):
+            if time.monotonic() > end:
+                message = f"the console never said {sentence}"
+                raise AssertionError(message)
+            with suppress(Empty):
+                line = machine.last_lines.get(timeout=1)
+                said = f"{said}{line}\n"[-RECENT:]
+
+
 def start_from_the_menu(machine: QemuMachine) -> None:
     machine.start()
-    machine.wait_for_console_text("GNU GRUB", timeout=60)
+    hear(machine, "GNU GRUB", 60)
     machine.send_key("end")
     machine.send_key("ret")
-    machine.wait_for_console_text("GNU GRUB", timeout=60)
+    hear(machine, "GNU GRUB", 60)
     machine.send_key("home")
     machine.send_key("ret")
     machine.wait_for_unit("multi-user.target")
@@ -811,23 +824,12 @@ def servers(
     blank_disk_back(machine, server, recovery)
 
 
-def asks(machine: QemuMachine) -> None:
-    said, end = "", time.monotonic() + 90
-    with machine.nested("waiting for the server to ask for its passphrase"):
-        while not re.search(QUERY, said):
-            if time.monotonic() > end:
-                message = "the server never asked for its passphrase"
-                raise AssertionError(message)
-            with suppress(Empty):
-                said = (said + machine.last_lines.get(timeout=1))[-RECENT:]
-
-
 def typed_by_hand(machine: QemuMachine, server: Server, recovery: str) -> None:
     stick = machine.state_dir / STICK_IMAGE
     stick.rename(aside := machine.state_dir / "aside")
     machine.start()
     for typed in (*("wrong",) * 4, recovery):
-        asks(machine)
+        hear(machine, QUERY, 90)
         machine.send_console(f"{typed}\n")
     machine.wait_for_unit("multi-user.target")
     expect(machine, server, ("first", True), "the right passphrase, the fifth")
@@ -837,7 +839,7 @@ def typed_by_hand(machine: QemuMachine, server: Server, recovery: str) -> None:
 
 def panic(machine: QemuMachine, then: str) -> None:
     machine.execute("echo c >/proc/sysrq-trigger", check_output=False)
-    machine.wait_for_console_text(then, timeout=60)
+    hear(machine, then, 60)
 
 
 def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
@@ -900,8 +902,8 @@ def reach(machine: QemuMachine, client: QemuMachine, server: Server) -> None:
 def stopped(machine: QemuMachine, failed: str) -> str:
     before = len(machine.get_console_log())
     machine.reboot()
-    machine.wait_for_console_text("a monadOS with another number", timeout=90)
-    machine.wait_for_console_text("Startup finished", timeout=60)
+    hear(machine, "a monadOS with another number", 90)
+    hear(machine, "Startup finished", 60)
     said = machine.get_console_log()[before:]
     if not re.search(rf"{failed} +loaded +failed", said) or "sysrq" in said:
         message = f"a start that stops without {failed}: {said}"
@@ -914,7 +916,7 @@ def stop_and_choose(machine: QemuMachine, server: Server) -> None:
     machine.succeed(f"mknod /nix/.rw-store/upper/{lost} c 0 0", "sync")
     missing = stopped(machine, "initrd-find-nixos-closure.service")
     machine.reboot()
-    machine.wait_for_console_text("GNU GRUB", timeout=60)
+    hear(machine, "GNU GRUB", 60)
     for key in ("down", "ret"):
         machine.send_key(key)
     machine.wait_for_unit("multi-user.target")
@@ -930,7 +932,7 @@ def stop_and_choose(machine: QemuMachine, server: Server) -> None:
         message = "the version is blamed when it is there, or the reverse"
         raise AssertionError(message)
     machine.send_key("alt-sysrq-c")
-    machine.wait_for_console_text("end Kernel panic", timeout=60)
+    hear(machine, "end Kernel panic", 60)
     machine.crash()
 
 
@@ -940,7 +942,7 @@ def restart_before_the_unlock(machine: QemuMachine) -> None:
     machine.succeed("dd if=/dev/zero of=/dev/md/system bs=1M count=16", "sync")
     machine.reboot()
     for said in ("sysrq: Trigger a crash", "GNU GRUB"):
-        machine.wait_for_console_text(said, timeout=90)
+        hear(machine, said, 90)
     machine.crash()
 
 
@@ -985,9 +987,7 @@ def stays(machine: QemuMachine, version: str) -> None:
 
 def warned(machine: QemuMachine, server: Server, why: str) -> None:
     after = f"in {server.minutes}m0s: the server restarts into the newest"
-    machine.wait_for_console_text(
-        re.escape(f"{why} {after}"), timeout=server.minutes * 60 + 90
-    )
+    hear(machine, f"{why} {after}", server.minutes * 60 + 90)
     machine.connected = False
 
 
@@ -1101,7 +1101,7 @@ def hung(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:
     machine.succeed(f"mknod /nix/.rw-store/upper/{lost} c 0 0", "sync")
     switch(machine, server.first, "test")
     warned(machine, server, UNWRITTEN.format(server.first))
-    machine.wait_for_console_text("a monadOS with another number", timeout=90)
+    hear(machine, "a monadOS with another number", 90)
     stays(machine, server.second)
     machine.crash()
 
@@ -1263,7 +1263,7 @@ def restarted(
     machine.succeed("test -e /persist/newer")
     on_trial(machine, client, special(machine, server, "panics"))
     machine.reboot()
-    machine.wait_for_console_text("Rebooting in [0-9]+ seconds", timeout=90)
+    hear(machine, "Rebooting in ", 90)
     back(machine, server, "first", "a panic in the initrd of a trial")
     greets(machine, client, "sudo journalctl --identifier=monad-guard")
     on_trial(machine, client, special(machine, server, "stuck"))
@@ -1499,7 +1499,7 @@ def pc_off(
 def unlocks(
     machine: QemuMachine, server: Server, version: str, moment: str
 ) -> None:
-    asks(machine)
+    hear(machine, QUERY, 90)
     machine.send_console(f"{UNLOCKS}\n")
     machine.connected = False
     machine.wait_for_unit("multi-user.target")
@@ -1579,7 +1579,7 @@ def tried_in_place(
 ) -> None:
     on_trial(machine, client, server.second)
     machine.reboot()
-    asks(machine)
+    hear(machine, QUERY, 90)
     time.sleep(server.minutes * 60 + 20)
     machine.send_console("wrong\n")
     unlocks(machine, server, "second", "a trial that waits for its passphrase")
@@ -1599,7 +1599,7 @@ def ends_by_hand(
     confirmed(machine, client, server.second)
     on_trial(machine, client, server.first)
     machine.reboot()
-    asks(machine)
+    hear(machine, QUERY, 90)
     machine.crash()
     machine.start(allow_reboot=True)
     unlocks(machine, server, "second", "a trial that nobody unlocked")

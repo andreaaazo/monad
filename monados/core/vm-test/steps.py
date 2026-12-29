@@ -11,6 +11,7 @@ import time
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
+from queue import Empty
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -32,6 +33,7 @@ ANSWER = dt.timedelta(minutes=3)
 ATTEMPT = dt.timedelta(seconds=5)
 ATTEMPTS = 60
 LOCKED = dt.timedelta(seconds=180)
+KERNEL = r"\[ *\d+\.\d{6}\] .*\n?"
 SILENT = "no answer"
 UNREACHABLE = 255
 
@@ -59,6 +61,9 @@ def within(seconds: int, condition: str) -> str:
 RUNNING = {
     "system-state": ("systemctl is-system-running --wait", "running"),
     "failed-units": ("systemctl --failed --quiet --plain | wc --lines", "0"),
+}
+REASONS = {
+    "system-state": "systemctl status --all --failed --lines=30 --no-pager",
 }
 PROTECTED = {
     "sudo-without-password": (
@@ -222,19 +227,37 @@ def compare(read: Read, checks: Checks) -> list[str]:
     for name, (command, expected) in checks.items():
         found = read(name, command)
         if found != expected:
-            wrong.append(f"{name} is {found}, not {expected}")
+            difference = f"{name} is {found}, not {expected}"
+            if name in REASONS:
+                difference += f":\n{read(f'{name}-why', REASONS[name])}"
+            wrong.append(difference)
     return wrong
+
+
+def read_console(machine: QemuMachine) -> str:
+    return re.sub(KERNEL, "", machine.get_console_log())
+
+
+def hears(machine: QemuMachine, text: str, timeout: dt.timedelta) -> bool:
+    said, end = "", time.monotonic() + timeout.total_seconds()
+    with machine.nested(f"waiting for {text} on the console"):
+        while time.monotonic() < end:
+            with suppress(Empty):
+                said += re.sub(KERNEL, "", machine.last_lines.get(timeout=1))
+            if re.search(text, said):
+                return True
+    return False
 
 
 def on_the_console(machine: QemuMachine) -> Read:
     def read(name: str, command: str) -> str:
-        answer = rf"{name}=<(.*)>"
-        machine.send_console(f"printf '%s=<%s>\\n' {name} \"$({command})\"\n")
-        try:
-            machine.wait_for_console_text(answer, ANSWER)
-        except AssertionError:
+        answer = rf"(?s)<{name}>(.*?)</{name}>"
+        machine.send_console(
+            f"printf '<%s>%s</%s>\\n' {name} \"$({command})\" {name}\n"
+        )
+        if not hears(machine, answer, ANSWER):
             return SILENT
-        return re.findall(answer, machine.get_console_log())[-1]
+        return re.findall(answer, read_console(machine))[-1]
 
     return read
 
@@ -317,8 +340,7 @@ def stay_locked(machine: QemuMachine, port: str) -> None:
 def log_in(machine: QemuMachine, person: str) -> None:
     for _ in range(ATTEMPTS):
         machine.send_chars(f"{TYPED}\n")
-        with suppress(AssertionError):
-            machine.wait_for_console_text("Welcome to NixOS", ATTEMPT)
+        if hears(machine, "Welcome to NixOS", ATTEMPT):
             break
     else:
         message = "the host does not start"
