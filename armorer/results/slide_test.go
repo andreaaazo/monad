@@ -313,11 +313,12 @@ func (text *scan) beside(place, rows int) shown {
 // Closes reads the end of a piece, whose difference is the one of its two values.
 func (text *scan) closes(said string, from, into shown) {
 	text.ends()
-	text.decimals()
 
 	if said != "" {
 		text.agrees(said, from, into)
 	}
+
+	text.decimals()
 }
 
 // Figure reads the difference that a canvas claims, with no sign, since its words say which way, or

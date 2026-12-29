@@ -132,8 +132,9 @@ func (text *scan) asksPercent() *big.Rat {
 }
 
 // Decimals wants those that the study asks for. Where it asks for none, they write nothing that was
-// measured as none, and where no difference is told, of any thing, they are as many as the least
-// number needs, and one more than those of the runs at most.
+// measured as none, and give the difference of two values, up to one past those of the runs. Where
+// no difference is judged, of any thing, they are no more than that takes, nor fewer than the least
+// number needs.
 func (text *scan) decimals() {
 	if text.digits == noDigits {
 		text.says(len(text.numbers()) == 0, "no number was read")
@@ -143,6 +144,8 @@ func (text *scan) decimals() {
 
 	text.says(text.Digits == nil || text.digits == *text.Digits, "not the decimals asked for")
 	text.hides(text.digits)
+	text.says(text.Digits != nil || text.digits > text.places() || text.tells(text.digits),
+		"two values side by side that give another difference")
 
 	told := slices.ContainsFunc(text.facts, func(one fact) bool {
 		return one.why == result.Holds || one.why == result.TooLittle
@@ -150,6 +153,8 @@ func (text *scan) decimals() {
 	if text.Kind == "things" && text.Digits == nil && !told {
 		text.says(text.digits >= text.fewest(), "%d decimals are too few", text.digits)
 		text.says(text.digits <= text.places()+1, "%d decimals are too many", text.digits)
+		text.says(text.digits <= text.fewest()+1 || !text.tells(text.digits-1),
+			"%d decimals, and one less would do", text.digits)
 	}
 }
 

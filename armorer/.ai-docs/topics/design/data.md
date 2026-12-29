@@ -185,15 +185,16 @@ it carries the citation in its foot; some trials of the reports do not.
   signed two texts for each; now one stands on every medium (the session
   `manager-sessioni-claude` decided on 2026-12-25, delegated by the user). Old and new, side by side:
   `.ai-docs/reports/reviews/2026-12-25-implementation-data-tokens.md`.
-- The user confirms the contract of a result before 1.0.0: its names, kinds, closed values and
-  limits, decided so far by a session on the user's delegation (ADR 0118), and that one thing, and a
-  trend with no claims, have no title that compares, nor any "most" in a title that holds with no
-  claim of it, decided the same way on 2026-12-25; and the decimal of a share, "+12.5%", where one
-  more decimal does not give the whole one, nor do fewer that still show two figures of each level;
-  and that a difference holds as it is written where its share reads as the percent of the rule in
-  the decimals of that percent, one at least, as 12.46% for 12.5; and that a result is refused,
-  "write 2", where only decimals that make another difference would say that it holds, as 1 and 2%
-  for 1.45 and 1.60%. No check asks for it.
+- The user confirms the contract of a result before 1.0.0: its names, kinds, closed values and limits,
+  decided so far by a session on the user's delegation (ADR 0118), and that one thing, and a trend with
+  no claims, have no title that compares, nor any "most" in a title that holds with no claim of it,
+  decided the same way on 2026-12-25; and the decimal of a share, "+12.5%", where one more decimal does
+  not give the whole one, nor do fewer that still show two figures of each level; and that a difference
+  holds as it is written where its share reads as the percent of the rule in the decimals of that
+  percent, one at least, as 12.46% for 12.5; and that a result is refused, "write 2", where only decimals
+  that make another difference would say that it holds, as 1 and 2% for 1.45 and 1.60%; and that two
+  values side by side give the difference that was measured to within a tenth of it, whatever the verdict
+  (ADR 0153), which changes the numbers of 15 drawings that the user signed. No check asks for it.
 - **For the user, before 1.0.0:** the words of the sentence of a page. Of the 73 signed results 25
   read otherwise now: the numbers of runs in the order of the names, "reaches" for "passes", a miss
   as the two written levels give it, "%" on each value, the unit once. Others had no signed example.

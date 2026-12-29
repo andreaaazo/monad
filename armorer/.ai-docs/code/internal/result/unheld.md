@@ -51,13 +51,13 @@ These pass every test:
   faults.
 - **What a trend keeps of a series but for its name:** the tests of the verdict read the name of a
   group, and not whether its series is `code` or what is `said` of it. Who draws a trend reads them.
-- **What changes nothing in the verdict:** which of two gaps as wide as each other an outcome is cut
-  at, and whether its first or its last gap is looked at, since a group that holds a gap as wide as
-  its cut is refused; where the cut starts when all the runs are one; fewer decimals than none,
-  which write a whole number as none do; the decimals of a share from a level that is none, which
-  nobody reads, and those of one that the levels give neither whole nor with a decimal, which is
-  refused or asks for more either way; the verdicts of a kind that has none; a kind that `Read` has
-  refused already.
+- **What changes nothing in the verdict:** which of two gaps as wide as each other an outcome is cut at,
+  and whether its first or its last gap is looked at, since a group that holds a gap as wide as its cut
+  is refused; how many levels stand side by side in a result of one thing or of none, which has no two;
+  where the cut starts when all the runs are one; fewer decimals than none, which write a whole number as
+  none do; the decimals of a share from a level that is none, which nobody reads, and those of one that
+  the levels give neither whole nor with a decimal, which is refused or asks for more either way; the
+  verdicts of a kind that has none; a kind that `Read` has refused already.
 - **What changes nothing:** a claimed name compared in any case, since the names of the series are
   told apart in any case already; a letter more among those that join a word or mark an exponent,
   the space that both names of a pair get, the room that a list is given before it is filled, what

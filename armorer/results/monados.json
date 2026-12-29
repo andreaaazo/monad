@@ -1,0 +1,656 @@
+{
+  "$schema": "monados.schema.json",
+  "aside": {
+    "disks-server": {
+      "One NVMe and its partner, an HDD": [
+        "One HDD"
+      ],
+      "Three HDDs, the large data": [
+        "One HDD"
+      ],
+      "Two NVMe, the fast data": [
+        "One NVMe"
+      ],
+      "Two NVMe, the system": [
+        "One NVMe"
+      ]
+    }
+  },
+  "conditions": {
+    "audio": {
+      "Sound": [
+        {
+          "long": "with a simulated sound card",
+          "short": "simulated card"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ]
+    },
+    "boot": {
+      "Boot": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ]
+    },
+    "disks": {
+      "CPU without AES, NVMe": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "Desktop, NVMe": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "HDD as the second disk": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "Laptop, NVMe": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "SATA SSD": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ]
+    },
+    "disks-server": {
+      "One NVMe": [
+        {
+          "long": "on a server with one simulated NVMe",
+          "short": "NVMe server"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "One NVMe and its partner, an HDD": [
+        {
+          "long": "on a server with a simulated NVMe and a hard disk",
+          "short": "NVMe and HDD"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "Three HDDs, the large data": [
+        {
+          "long": "for the large data of a server with three simulated hard disks",
+          "short": "large data"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "Two NVMe, the fast data": [
+        {
+          "long": "for the fast data of a server with two simulated NVMe",
+          "short": "fast data"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "Two NVMe, the system": [
+        {
+          "long": "for the system of a server with two simulated NVMe",
+          "short": "two NVMe"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ]
+    },
+    "memory": {
+      "With a swap disk, as with hibernation": [
+        {
+          "long": "with a swap disk",
+          "short": "swap"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "Without a swap disk": [
+        {
+          "long": "without a swap disk",
+          "short": "no swap"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ]
+    },
+    "network": {
+      "Cable": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "Losing the network": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "Privacy": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "Speed": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ]
+    }
+  },
+  "each": {
+    "many": "runs",
+    "one": "run"
+  },
+  "limits": {
+    "4 KiB writes, each synced": [
+      {
+        "long": "where emptying the cache of a disk takes no time",
+        "short": "flush at no cost"
+      }
+    ],
+    "RAM of the kernel tables": [
+      {
+        "long": "with the memory still free",
+        "short": "memory free"
+      }
+    ]
+  },
+  "phrases": {
+    "4 KiB read, median wait": {
+      "phrase": "in the median wait of a read of 4 KiB"
+    },
+    "Data that shrinks to a third, 99 reads of 100 under": {
+      "phrase": "for data that shrinks, 99 reads of 100 end within"
+    },
+    "Large file, read": {
+      "phrase": "in the speed to read a large file"
+    },
+    "Large file, written": {
+      "phrase": "in the speed to write a large file"
+    },
+    "Name looked up right after another, median": {
+      "phrase": "in the wait for a name looked up right after another"
+    },
+    "Programs, written": {
+      "phrase": "in the speed to write the programs"
+    },
+    "Silence while moving to another access point, median": {
+      "basis": "the median of 3 moves, whose runs were not kept",
+      "phrase": "while moving to another access point"
+    },
+    "Wait for the card after a silence, median": {
+      "phrase": "in the wait for the sound card after a silence"
+    }
+  },
+  "rule": {
+    "apart": true,
+    "percent": 10
+  },
+  "statistic": "median",
+  "things": [
+    {
+      "name": "Plain NixOS",
+      "said": "plain NixOS",
+      "short": "plain NixOS"
+    },
+    {
+      "name": "One NVMe",
+      "said": "one NVMe",
+      "short": "one NVMe"
+    },
+    {
+      "name": "NixOS default",
+      "said": "the NixOS default",
+      "short": "NixOS"
+    },
+    {
+      "name": "disko default",
+      "said": "the disko default",
+      "short": "disko"
+    },
+    {
+      "code": true,
+      "name": "saving"
+    },
+    {
+      "code": true,
+      "name": "fast"
+    },
+    {
+      "name": "monados"
+    }
+  ],
+  "words": {
+    "4 KiB random reads": {
+      "difference": "{word} random reads",
+      "percent": "{word} random reads",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} random reads of 4 KiB per second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    },
+    "4 KiB random writes": {
+      "difference": "{word} random writes",
+      "percent": "{word} random writes",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} random writes of 4 KiB per second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    },
+    "4 KiB read, median wait": {
+      "difference": "{word} {unit} for a read",
+      "percent": "{word} wait for a read",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} wait for a read of 4 KiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "4 KiB writes, each synced": {
+      "difference": "{word} synced writes",
+      "percent": "{word} synced writes",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} synced writes of 4 KiB per second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    },
+    "Clock one hour ahead, right after, median": {
+      "difference": "{word} {unit} to set a clock",
+      "percent": "{word} time to set a clock",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "with a clock one hour ahead",
+        "short": "1 hour ahead"
+      },
+      "whole": "{word} time to set the clock right",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "CPU to read 1 GiB": {
+      "difference": "{word} CPU {unit} for a read",
+      "percent": "{word} CPU for a read",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} processor time to read 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "CPU to write 1 GiB": {
+      "difference": "{word} CPU {unit} for a write",
+      "percent": "{word} CPU for a write",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} processor time to write 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Game save after random writes": {
+      "difference": "{word} fragments of a save",
+      "percent": "{word} fragments of a save",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} fragments in the save of a game",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    },
+    "Game save, read after that": {
+      "difference": "{word} {unit} to read a save",
+      "percent": "{word} to read a save",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} to read the save of a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Game, first read": {
+      "difference": "{word} {unit} from a game",
+      "percent": "{word} to read a game",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "on a first read",
+        "short": "first read"
+      },
+      "whole": "{word} to read a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Game, written": {
+      "difference": "{word} {unit} to write a game",
+      "percent": "{word} to write a game",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to write a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Large file, read": {
+      "difference": "{word} {unit} to read a file",
+      "percent": "{word} to read a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Large file, written": {
+      "difference": "{word} {unit} to write a file",
+      "percent": "{word} to write a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to write a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Name looked up after 20 s of silence, median": {
+      "difference": "{word} {unit} to find a name",
+      "percent": "{word} wait for a name",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "after 20 s idle",
+        "short": "after 20 s idle"
+      },
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Name looked up right after another, median": {
+      "difference": "{word} {unit} to find a name",
+      "percent": "{word} wait for a name",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "right after another name",
+        "short": "after another name"
+      },
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Passphrase asked after, median": {
+      "difference": "{word} {unit} to boot",
+      "percent": "{word} wait at boot",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} wait for the passphrase at boot",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Programs, first read": {
+      "difference": "{word} {unit} to read apps",
+      "percent": "{word} to read apps",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "on a first read",
+        "short": "first read"
+      },
+      "whole": "{word} to read the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Programs, written": {
+      "difference": "{word} {unit} to write apps",
+      "percent": "{word} to write apps",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to write the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Space of the programs": {
+      "difference": "{word} {unit} for apps",
+      "percent": "{word} space for apps",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} space for the programs",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Upload to a far server, median": {
+      "difference": "{word} {unit} to upload",
+      "percent": "{word} to upload",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "to a far server",
+        "short": "far server"
+      },
+      "whole": "{word} to upload a file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "VM image after random writes": {
+      "difference": "{word} fragments of a VM",
+      "percent": "{word} fragments of a VM",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} fragments in the image of a virtual machine",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    },
+    "VM image, read after that": {
+      "difference": "{word} {unit} from a VM",
+      "percent": "{word} to read a VM",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} to read the image of a virtual machine",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Written by reading the game again": {
+      "difference": "{word} {unit} written",
+      "percent": "{word} written",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "on a second read",
+        "short": "game read again"
+      },
+      "whole": "{word} written to the disk by reading a game",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  }
+}

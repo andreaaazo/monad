@@ -6,10 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # results
 
-The contract of a result: what a comparison, a trend, a row of a table and a canvas are given,
-as a schema, with the cases it takes and refuses (ADRs 0110, 0116, 0118 and 0152). It holds the five
-kinds, `things`, `outcomes`, `pairs`, `trend` and `answers`, with their words and titles. Its
-reader is `internal/result/` (`.ai-docs/code/internal/result.md`), which no program calls yet.
+The contract of a result: what a comparison, a trend, a row of a table and a canvas are given, as a
+schema, with the cases it takes and refuses (ADRs 0110, 0116, 0118 and 0152), and the register of what
+the results of monados do not say of themselves. It holds the five kinds, `things`, `outcomes`, `pairs`,
+`trend` and `answers`, with their words and titles. Its reader is `internal/result/`
+(`.ai-docs/code/internal/result.md`), which no program calls yet.
 
 Its parts: `.ai-docs/code/results/random.md` has the random results and the general test, and
 `.ai-docs/code/results/unheld.md` what no test holds.
@@ -38,6 +39,10 @@ one end to the other.
 | `testdata/taken.jsonl` | results that only look as if they did |
 | `testdata/found.jsonl` | the results that a fault, real or planted, was seen on, whole, each with its fault |
 | `testdata/titles.jsonl` | the titles that the user signed with the pages, each in a whole result of its unit |
+| `monados.json`, `monados.schema.json` | the register of monados and its schema, written by hand: the rule, the statistic and the systems of every study, the conditions of each table, the words and the phrase of each measure |
+| `monados_test.go` | lays the register over the results of monados, and holds what comes out to the contract |
+| `testdata/monados/<study>.jsonl` | the newest entry of each of the six studies on 2026-12-29, as `monados/benchmarks/results/` holds it |
+| `testdata/monados/says.json` | 72 of their pieces, whole, each read against the documents of monados |
 
 ## How it works
 
@@ -181,6 +186,43 @@ what it proves is that edit alone.
   that the schema and the reader both lose for that kind is seen by those alone. Then the number in
   `TestSchemaTakesAnExampleOfEachKindAndNothingMore`, `README.md` and the changelog.
 
+## The register of monados
+
+- **What an entry says, the register never repeats:** an entry has the measure, the unit, which way is
+  better and every run of every system. The register has the rest, once for all: a result of the contract
+  is an entry with the register over it (`publishedResults()`), and nothing else writes one yet.
+- **The rule is one for every study,** runs apart and 10%, and the `least` of an entry never enters it:
+  it says when a result moved between two dates (ADR 0119). `TestPublishedResultsFollowTheContract`
+  counts each verdict, and one more or one less is red: so the clock an hour ahead, 5.23 s against 0.33,
+  holds, where its limit of 5 s would hide it.
+- **The first system that an entry has is what the others are compared with,** in the order of `things`.
+- **What a study measured apart is left out, by `aside`:** the disks of a server have "One NVMe" or "One
+  HDD" beside the two systems of a table, a disk alone and not in that server, of which the study takes a
+  share and claims nothing. Left in, it had the first difference that holds, so that most images of those
+  four tables spoke of the disk and not of monados, and the conditions of the server were said of it. In
+  the table "One NVMe" it is what monados is compared with, and stays.
+- **A measure can have a condition of its own, by `limits`,** where its document names one that the table
+  does not have: "with the memory still free", and that the cache of a disk is emptied in no time there,
+  which makes the synced writes look better than on a real one.
+- **A phrase names what its measure names:** the page of the wait on data that shrinks said it of any
+  data, 102 µs against 289, where that of data that does not shrink is 264 against 297. "A third" it
+  cannot say (ADR 0152).
+- **Words stand for two systems with runs enough:** no canvas says three, and none says one run of each.
+  A measure with words that no result asks for, and a result that lacks them, are both red
+  (`TestRegisterHasTheWordsOfEachResultAndNoMore`).
+- **Each piece is told apart by its conditions,** in their long form and in their short one: the disks
+  have one measure in ten tables (`TestPublishedResultsAreToldApart`).
+- **Each table and each measure has a piece in `says.json`** on each of the media that write it, slide,
+  cover and page, whole, read against the documents of monados: a word that changes in the register is
+  red until its piece is read again (`TestEachTableAndEachMeasureHasAListedPiece`).
+- **The entries are copies with a date, and not the files of monados:** a robot adds an entry there with
+  a pull request of its own, and a new measure would turn that one red for want of words here. To take
+  the newest ones: the last line of each file of `monados/benchmarks/results/` over its copy, then the
+  counts, `says.json` read again piece by piece, and the words that the test asks for. A new table asks
+  for its conditions, a new system for its name, or for a place in `aside`.
+- A refusal says the measure only once the types are read, so who calls the reader adds which result of
+  the file it was, as the test does.
+
 ## The lines of each piece
 
 The contract comes in sixteen pull requests: the ten of
@@ -192,10 +234,9 @@ the design.
 
 | With | It takes |
 | --- | --- |
-| 10, the published results | **first, a published result that shows a difference that is not there:** the RAM of the kernel tables, 27.33 and 27.59 MiB, is written 27 and 28, and 43 of 608 do the like: `.ai-docs/code/internal/result.md`, "Open points". Then the register of monados in the rows of `results/` in `CLAUDE.md`, `AGENTS.md` and the overview. A refusal says the measure only once the types are read, so who calls the reader adds which result of the file it was. Its test reads the results where they are, so `internal/result/testdata/published.jsonl`, a photo of them, goes |
-| after 10, before 1.0.0 | the title that says "at once" of a value that is not written as none, refused with the word to use: "Open points" |
+| next, before 1.0.0 | the title that says "at once" of a value that is not written as none, refused with the word to use: "Open points" |
 | before 1.0.0 | the choice between the closed list of a title and a title that the data puts together: "Open points" |
-| each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. 0110, 0111, 0114, 0115, 0116 and 0118 have it whole; 0119 waits for the results of monados, piece 10. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
+| each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. all have it whole; 0119 has its own in `monados_test.go`. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
 
 ## Open points
 
@@ -214,11 +255,27 @@ the design.
   first thing stands there alone.
 - **"At once" is said of any fall:** `[later|at once]` is a pair of a time, which a signed title says
   of 0 ms, and from 10 to 5 seconds the data writes "answers at once", which is false. No published
-  result does. A piece of its own, after piece 10 and before 1.0.0: `Title()` refuses it unless the
+  result does. A piece of its own, before 1.0.0: `Title()` refuses it unless the
   level is written as none, and says which word to use (decided by the session
   `manager-sessioni-claude`, delegated by the user, 2026-12-26).
 - **A title that names something the result does not hold passes,** as "beside Debian" where no thing
   is Debian: no list has every name. A person reads it.
+- **An image does not say what one run is made of:** the waits by Wi-Fi are medians of 100 packets, of 40
+  during an upload, of 20 connections and of 3 moves, kept as one number each, and their image says "one
+  run each" under a measure whose name ends in "median". A page, a slide and a sheet say the `basis`; the
+  first image that is drawn of one of these asks whether it must too, and then the register takes the
+  `basis` of each.
+- **Nor does any piece say that a run of the disks of a server reads the large file three times:** their
+  document does, and the register has one phrase and one `basis` for a measure, whatever its study, while
+  that of the other disks says nothing of the kind. "Medians of 3 runs each" is true, and says less than
+  was done. The first study whose basis differs from another's of the same measure asks for a place by
+  study.
+- **A table that was measured again has nine runs, and monados judges it another way:** it takes the
+  middle of its three differences, one not clear counted as none, where the contract looks at the nine
+  runs together, as at any others. Of the 19 differences of the entry of 2026-12-26 with nine runs two
+  held there and mix here, so of that entry the contract claimed less, and nothing more. The entries
+  copied here have three runs each. The first one with nine that is drawn asks which of the two its page
+  says.
 - **A verb can turn the two words round:** "monados saves [more|less] time" says the contrary of the
   runs, and no list sees it. `README.md` asks to read a title with each of its words.
 - **A name that the two words split is not found,** and `README.md` says not to write one: of "disko

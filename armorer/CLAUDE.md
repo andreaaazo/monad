@@ -102,7 +102,7 @@ of what is seen made from a render (19).
 | `README.md`, `CHANGELOG.md` | scope, design characteristics and proposed first trial; every change to the tokens and to the contract of a result |
 | `tokens/` | the decisions of the system, as data, with their tests: the colour tokens, the space and the shape, the measures of a canvas and of a drawn result, the motion of a change, the styles of the text, the rules of the neutrals and of the families of colour, what is generated from them, the pairs with their contrast, the gaps between roles, and the official schemas that hold the tokens |
 | `docs/` | how to use Armorer, for who has only the package: the colour, and a program that reads no CSS, with the test of what they take from the data |
-| `results/` | the contract of a result, as a schema, with the cases it takes and refuses |
+| `results/` | the contract of a result, as a schema, with the cases it takes and refuses, and the register that makes results of the contract out of those of monados |
 | `cmd/generate/` | the command that derives each generated file |
 | `fonts/` | the four open families, the style sheet that gives a page their faces, the list of their origins and SHA-256, and the test that refuses any other font in the whole repository |
 | `internal/dtcg/` | the reader of the design tokens, and the official test suite it runs |

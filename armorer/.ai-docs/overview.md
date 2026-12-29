@@ -38,7 +38,7 @@ validator and a browser. Its one program derives each generated file, and nothin
 | --- | --- | --- |
 | `tokens/` | the decisions, as data, with their tests: the colour tokens, the space and the shape, the measures of a canvas and of a drawn result, the motion of a change, the styles of the text, the rules of the neutrals and of the families, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
 | `docs/` | how to use Armorer, a page for what one makes and one for a subject, with the test of what they take from the data | `.ai-docs/code/docs.md` |
-| `results/` | the contract of a result, which says what a chart, a table and a canvas are given: its schema, with the cases it takes and refuses | `.ai-docs/code/results.md` |
+| `results/` | the contract of a result, which says what a chart, a table and a canvas are given: its schema, with the cases it takes and refuses, and the register that makes such results out of the entries of monados | `.ai-docs/code/results.md` |
 | `cmd/generate/` | prints one generated file: the neutral tokens, the chromatic families, the style sheet, the resolved views, or the list of the roles | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256, and `fonts.css`, written by hand, which gives a page their faces; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme, context, medium and motion, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |

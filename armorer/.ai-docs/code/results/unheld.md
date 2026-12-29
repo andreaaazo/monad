@@ -47,11 +47,19 @@ read, but no list sees what nobody thought of, as a percent over 100 before a re
   `said`.
 - **What it writes seldom:** a title for one run of each thing, or beside a result that is missing.
   A refusal lost there was seen in 8 of 16 runs, so it needs a listed row.
-- **How many decimals a level has,** between those that the least level needs and one more than those
-  of its runs; in pairs and outcomes, any that are alike and write nothing as none. The foot and the
-  image have those of the sentence, whatever they are.
+- **Two checks of the levels, switched off,** that others tell more of the difference and that any that
+  tells is better: with a reader that is right nothing asks for them. A reader that takes any digits
+  typed is red by the first alone, and one that looks only at more digits by the second alone.
+- **How many decimals a level has, past those it needs.** The test wants enough for each two values side
+  by side to give the difference that was measured, up to one more than those of the runs. Where nothing
+  is judged, of things, it wants no more than that takes; elsewhere any more pass, up to the same most.
+  The foot and the image have those of the sentence, whatever they are.
 - **The words of a refusal,** but for the digits that it asks for: the way out that it gives is
   always tried.
+- **That the words of the register are true:** `says.json` holds a piece of each table and of each
+  measure, and each was read against the documents of monados. Of the words of a measure a cover has
+  `percent` or `difference`, by its claim, so the other of the two is held by no test, and neither are
+  the conditions of a table that no piece is written of, as "Privacy", whose answers have none.
 - **The space before a unit,** which may break a line or not, in a claim, in a short form and in a
   miss; and a number under none. Elsewhere in a sentence `page_test.go` wants the one that does not.
 - **A narrow wrong refusal of the `digits` typed,** where the claim is in the unit or in points:

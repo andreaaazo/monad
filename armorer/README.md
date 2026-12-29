@@ -607,14 +607,18 @@ JSON Schema, draft-07, and the description of each member says what to write the
 - A number of times is no unit: times, x, ×. Nor is a word that ends in fold, or past a hyphen in
   times: of what grew from 3 times to 6 a slide would say "3 times more", and it doubled. Write the
   size in its unit, as MiB, or as a share, in %. A product takes a hyphen, as GB-seconds.
-- Leave `digits` out: the decimals of the levels are computed, as many as their differences need. It
-  sets them, from 0 to 4, and is refused where they hide what was measured: a value written as 0, a
-  difference that who subtracts the two levels does not find, one on the other side of what the
-  `rule` asks, or two groups of an outcome that touch. A mean that never ends may need it, as of
-  three runs. The refusal says the fewest that do, first of those that give the difference that was
-  measured: 1.45% and 1.60% are not 1% and 2%, unless you write so. Two such means can be as far
-  apart as the rule asks in no decimals: 66.67 and 73.33 are a tenth apart, and give 9.99% as they
-  are written. They are taken, and the sentence says "10% or more before rounding".
+- Leave `digits` out: the decimals of the levels are computed, as many as their differences need.
+  It sets them, from 0 to 4, and is refused where they hide what was measured: a value written as
+  0, a difference that who subtracts the two levels does not find or finds a tenth or more away,
+  one on the other side of what the `rule` asks, or two groups of an outcome that touch. A mean
+  that never ends may need it, as of three runs: by themselves the levels take one decimal more
+  than the runs at most, and two means that differ by less, as 10.33 and 10.30 of whole runs, are
+  both 10.3. Four is the most that you can write: of runs with five decimals or more it is taken,
+  even where it writes two values alike and leaving it out would not. The refusal says the fewest
+  that do, first of those that give the difference that was measured: 1.45% and 1.60% are not 1%
+  and 2%. Two such means can be as far apart as the rule asks in no decimals: 66.67 and 73.33 are a
+  tenth apart, and give 9.99% as they are written. They are taken, and the sentence says "10% or
+  more before rounding".
 - The schema does not see that two things have the same name, that the two of a pair do not have as
   many runs, that a series has more or fewer values than there are marks, that a claim names a
   series that is not there or asks its ends more values than it has, that another series changes as

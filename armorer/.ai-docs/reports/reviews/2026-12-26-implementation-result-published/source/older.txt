@@ -1,0 +1,261 @@
+The faults of the pieces before, planted again on this code. Two passed here, "T6" and "15, an order of what is all alike",
+and are red with the case added since to internal/result/testdata/pieces.jsonl.
+
+no fault: listed green, general green, results timed out
+212 faults
+trial, a unit takes a capital, as before: listed red
+trial, a capital anywhere keeps the phrase: listed red
+trial, a capital past the second letter is not seen: listed red
+trial, a space that does not break joins two words, as before: listed red
+trial, the sign of another time takes a capital: listed red
+trial, a unit that is no time takes a capital: listed red
+trial, a word that starts as the unit does keeps its letters: listed red
+trial, than is looked for after the two words too: listed red
+trial, a title may name another thing before the two words: listed red
+trial, a title speaks of the second thing, whichever leads: listed red
+trial, the first may stand alone after the two words: listed red
+trial, any thing may stand after the two words: listed red
+trial, the shortest name is found first: listed red
+trial, the names are looked for in the order of the things: listed red
+trial, the two words are turned round: listed red
+trial, the way is that of the first difference: listed red
+trial, what is too little has the title of what holds: listed red
+trial, where a result is missing the foot has no runs, as before: listed red
+trial, runs that differ are left out where nothing is compared, as signed: listed red
+trial, runs that differ are said for want of a result alone: listed red
+trial, runs that differ stand under each sentence: listed red
+trial, a step is said of two things: listed red
+trial, a step is said of runs that all mix: listed red
+trial, a step is said of what holds alone: listed red
+trial, runs that are all alike have an order: listed red
+trial, a pair of shares differs by per cent, as signed: listed red
+trial, pairs that differ by as much have a span, as signed: listed red
+trial, the two signs of micro are two: listed red
+trial, T1, a typed thing is not known by what is said of it: listed red
+trial, T2, the way out names the second thing, whichever leads: listed red
+trial, T3, a thing with no result is not looked for: listed red
+trial, T4, than is looked for with a plain space after it: listed red
+trial, T5, the spaces of a title are not one: listed red
+trial, T6, pairs are alike by their runs, not as written: listed green, general green, results green
+trial, an image does not say whose the difference is, as signed: listed red
+trial, an image gives the difference to the second thing: listed red
+trial, an image does not say that a miss is not clear, as signed: listed red
+trial, a row says a name as a sentence does: listed red
+trial, an image leaves its conditions out: listed red
+trial, a page claims the first difference: listed red
+trial, a page has the short words of an image: listed red
+trial, 1, a phrase may name a thing: listed green, general green, results red
+trial, C1, a thing may not be called as the place of the unit: listed green, general green, results red
+trial, C1, a thing may not be called as the place of the word: listed green, general green, results red
+trial, 1, the first name of a thing alone is looked for: listed green, general red
+trial, 1, the first thing alone is looked for: listed red
+trial, 1, the phrase of a page is not looked at: listed green, general red
+trial, 2, a slide does not say what a run is made of, as before: listed red
+trial, 3, a title compares first with its own thing, as before: listed red
+trial, 3, a title compares after its two words with no thing: listed red
+trial, 3, the first comparison alone is read: listed red
+trial, 3, a comma closes what a title does without, whatever follows: listed red
+trial, 3, or alone goes on past a comma: listed green, general green, results red
+trial, 3, and alone goes on past a comma: listed red
+trial, 3, or in capitals closes: listed green, general green, results red
+trial, 3, a word that starts as or does goes on: listed green, general green, results red
+trial, 3, a comma that no word follows closes nothing: listed red
+trial, 3, compared to passes: listed red
+trial, 3, compared with passes: listed red
+trial, 3, unlike passes: listed red
+trial, 3, versus passes: listed red
+trial, 3, vs passes: listed red
+trial, 3, compared with needs a plain space: listed red
+trial, 4, a number of times is a unit, as before: listed green, general green, results red
+trial, 4, times is a unit: listed green, general green, results red
+trial, 4, x is a unit: listed green, general green, results red
+trial, 4, the sign of times is a unit: listed green, general green, results red
+trial, 4, tenfold is a unit: listed green, general green, results red
+trial, 4, a word that holds fold is no unit: listed green, general green, results red
+trial, C7, ten-times is a unit: listed green, general green, results red
+trial, C3, what fails has the way out of what is not there: listed red
+trial, C3, what stops has no way out: listed red
+trial, C3, every word has the way out of what is not there: listed red
+trial, 5, fail to passes, as before: listed green, general green, results red
+trial, 5, fails to passes: listed green, general red
+trial, 5, failed to passes, as before: listed green, general green, results red
+trial, 5, stop being passes, as before: listed green, general green, results red
+trial, 5, stops being passes: listed green, general green, results red
+trial, 5, stopped being passes, as before: listed green, general green, results red
+trial, 6, times has the way out of the others: listed red
+trial, 6, a word that ends in fold has the way out of the others: listed red
+trial, 6, a phrase has no way out, as before: listed green, general green, results red
+trial, 7, with both is of two equal levels alone: listed red
+trial, 8, a phrase may end with a full stop, as before: listed green, general green, results red
+trial, 8, a phrase may hold no full stop: listed green, general green, results red
+trial, 8, a phrase may hold two spaces, as before: listed green, general green, results red
+trial, 8, two spaces of two sorts pass: listed green, general green, results red
+trial, 8, three spaces alone are refused: listed green, general green, results red
+trial, 9, a cover says its unit twice, as before: listed red
+trial, 9, a cover leaves out a unit that starts with per: listed red
+trial, 9, a unit in other spaces is not found in its claim: listed red
+trial, C2, the name of a thing says the unit of a cover: listed red
+trial, C2, no value says the unit of a cover: listed red
+trial, C2, the name of the first thing says the unit: listed red
+trial, C2, the name of the second thing says the unit: listed red
+trial, 9, a cover has the unit that one of its proofs leaves out in each: listed red
+trial, 11, a thing whose name holds without is named again: listed green, general green, results red
+trial, 12, a piece does not say what it adds, as before: listed red
+trial, 12, a piece says what it adds where nothing is left out alone: listed red
+trial, 12, the closest form is the one of which least is left out, as before: listed red
+trial, 12, the closest form is the one to which least is added: listed red
+trial, 16, one space in fails to: listed green, general green, results red
+trial, 16, one space in stops being: listed green, general green, results red
+trial, 16, one space in instead of: listed green, general green, results red
+trial, 16, one space in a third: listed green, general green, results red
+trial, 16, a name that the title does not say is to be another: listed green, general green, results red
+trial, the numbers of runs of a slide change places: listed red
+trial, the numbers of runs of a slide have no name, as signed: listed red
+trial, the numbers of runs are named in the order of the data: listed red
+trial, a cover has no colon before a value, as signed: listed red
+trial, a cover with nothing that says how it was measured is written, as signed: listed red
+trial, a cover whose unit alone says how it was measured is written: listed red
+trial, the zero of a slide stands beside a level that is none: listed red
+trial, a difference of shares is a share of them: listed red
+trial, a difference in the unit takes the words of the study on a cover: listed red
+trial, what is counted is less, and not fewer: listed red
+trial, the way of a reason is that of the lower value: listed red
+trial, two levels that are equal are less than the rule asks: listed red
+trial, a rule that is met before rounding does not say so: listed red
+trial, a slide reads its rule of a difference in the unit: listed red
+trial, a cover has five rows: listed red
+trial, a cover has a full proof in three rows alone: listed red
+trial, a typed name has no backquotes on a canvas, as signed: listed red
+trial, a canvas says a name as a sentence does: listed red
+trial, a canvas is written of one run: listed red
+trial, a canvas is written of the first two of three: listed red
+trial, a slide says which way is better twice: listed red
+trial, the second value of a share has no sign, as signed: listed red
+trial, a sheet has the headings of each other: listed red
+trial, a page over a foot is taken with no foot: listed red
+trial, a page does not carry its foot: listed red
+trial, a page with no foot has the sentence of one with a foot: listed red
+trial, a piece in another order is taken: listed red
+trial, beside a missing result a page alone does not say what its numbers are: listed red
+trial, of one run a page alone does not say what its numbers are: listed red
+trial, two things of one run and more do not say it over a foot: listed red
+trial, three things of one run and more say it twice: listed red
+trial, the numbers of one run and more stand in the order of the data: listed red
+trial, where each has one run a page alone with a basis claims in silence: listed red
+trial, a unit that starts with per keeps its letters: listed red
+trial, the numbers of a foot of three have no name: listed red
+trial, a foot of two says its numbers in the order of the data: listed red
+trial, a title may deny its two words: listed green, general red
+trial, a title says what is done without a thing: listed green, general green, results red
+trial, what a title does without goes on to the two words: listed green, general green, results red
+trial, a phrase may start with another word: listed green, general green, results red
+trial, a unit is joined to the word: listed green, general green, results red
+trial, times passes behind a hyphen: listed green, general green, results red
+trial, another apostrophe hides a word that denies: listed green, general green, results red
+trial, the conditions of a result are written over: listed red
+trial, a cover has one form twice: listed red
+trial, the rows of a label may be cut elsewhere: listed red
+trial, a claim is compared with no commas: listed red
+trial, a claim is compared with one sign for two: listed red
+trial, a proof is compared in any case: listed red
+trial, rather than needs a plain space: listed green, general green, results red
+trial, a claim is compared by its length: listed red
+trial, a claim is compared in any case: listed red
+trial, the zero is compared by its length: listed red
+trial, points are never said to be before rounding: listed red
+trial, a word that denies in two needs a plain space: listed green, general green, results red
+trial, a part in words passes past a hyphen: listed green, general green, results red
+trial, an amount in words passes: listed green, general red
+trial, a phrase that denies passes: listed green, general red
+trial, a space that does not break parts per from cent: listed green, general green, results red
+trial, a name that holds the word has no other name offered: listed green, general green, results red
+trial, a foot of three that are all missing stops the reader: listed red
+trial, V1, a name loses its three full stops: listed red
+trial, V2, one pair of shares is one points apart: listed red
+trial, V2, pairs of shares are each one points apart: listed red
+trial, V3, a step is said of the difference that leads alone: listed red
+trial, 1, a run too few of three is not told: listed red
+trial, 1, the runs of two are told twice: listed red
+trial, 1, the runs are told of three, one of them missing: listed red
+trial, 2, A, a decimal more in a foot of pairs: listed red
+trial, 2, P, the decimals of the runs in the rows, where they mix: listed red
+trial, 2, Q, the same where nothing is judged: listed green, general red
+trial, 3, one run or missing, of the whole measure: listed red
+trial, 3, no result with each, where none has one: listed red
+trial, 3, the first that is missing alone: listed red
+trial, 3, one run of each, as a page says: listed red
+trial, 3, the first of one run alone: listed red
+trial, 3, what has one run is told before what is missing: listed red
+trial, 3, two runs are one: listed red
+trial, 3, what is missing has the name of a sentence: listed red
+trial, 3, what has one run has the name of a sentence: listed red
+trial, 4, a claim has the name of a sentence: listed red
+trial, 4, the step of an image has the name of a sentence: listed red
+trial, 4, the step of a page has the name of a row: listed red
+trial, 5, what is missing does not hold: listed red
+trial, 5, what does not hold is not compared: listed red
+trial, 5, a name out of its place is no title: listed red
+trial, 7, an outcome of flat groups has no order: listed red
+trial, 8, two full stops, everywhere: listed red
+trial, 8, no full stop: listed red
+trial, 8, two full stops of a difference: listed red
+trial, 8, two full stops of a miss: listed red
+trial, 8, two full stops beside no result: listed red
+trial, 8, two full stops of one alone: listed red
+trial, 8, two full stops of its runs: listed red
+trial, 8, two full stops of one run: listed red
+trial, 8, two full stops of two groups: listed red
+trial, 8, two full stops of an image: listed red
+trial, 8, two full stops before the step: listed red
+trial, 10, B5, an empty title where nothing is judged: listed red
+trial, 10, an empty title of one run: listed red
+trial, 10, an empty title of what is missing: listed red
+trial, 11, a span of shares is one point: listed red
+trial, 12, a step where nothing changed: listed red
+trial, 14, a share with no sign in its row: listed red
+trial, 14, each unit in its row: listed red
+trial, 15, an order of what is all alike: listed green, general green, results green
+
+no fault: general green, results green
+41 faults
+off, what a run is made of: general green, results red
+off, a unit said twice: general red
+off, a unit that a name holds: general red
+off, a title that compares first: general red
+off, a list without a thing: general green, results red
+off, a phrase that names a thing, of a result that the reader takes: general green, results red
+off, the order of the runs: general red
+off, the numbers of runs by name: general green, results red
+off, what the numbers alone are: general red
+off, the words of a canvas: general green, results red
+off, the reason of a slide: general green, results red
+off, the decimals of a canvas: general green, results red
+off, the figure of a canvas: general green, results red
+off, where a claim ends: general green, results red
+off, how a cover was measured: general green, results red
+off, the rows of a cover: general green, results red
+off, a piece that leaves its words out: general green, results green
+off, a title that denies its words: general green, results red
+off, which way is better, on a slide: general green, results red
+off, a miss that the rule would take: general green, results red
+off, one form twice: general green, results green
+off, nobody reads a cover: general green, results red
+off, nobody reads a slide: general green, results red
+off, nobody reads a sheet: general green, results red
+off, 2, the decimals are not those of the sentence: general green, results red
+off, 9, the level of a row: general green, results red
+off, 9, the claim agrees with the rows: general green, results red
+off, 9, not clear: general green, results red
+off, 9, the step: general red
+off, 9, the decimals of a foot of pairs: general green, results red
+off, 9, the word of a title: general green, results red
+off, 8, a full stop after another: general green, results red
+off, trial, the full stops of a name are a fault: general red
+off, trial, the full stops of a name are not looked at: general green, results red
+off, trial, nobody reads a foot: general green, results red
+off, trial, nobody reads an image: general green, results red
+off, trial, nobody reads whether a page is its claim and its sentence: general green, results red
+off, trial, nobody compares the decimals of two texts: general green, results red
+off, trial, a refused result is not counted: general red
+off, trial, no two things have other runs: general red
+off, 8, a full stop at the end: general green, results red

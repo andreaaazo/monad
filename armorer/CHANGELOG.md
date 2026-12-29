@@ -121,7 +121,10 @@ released yet.
   third. No phrase takes one either, nor the name of a thing, and each of those of `words` starts
   with the word that the data chooses. A number of times, as x or tenfold, is no unit.
   A text that ends a sentence, as a condition or a reason, has no full stop of its own, and neither
-  has a phrase. A slide and a sheet say the `basis` of a run, as a page does.
+  has a phrase. A slide and a sheet say the `basis` of a run, as a page does. The levels are written
+  with as many decimals as it takes for two of them, side by side, to give the difference that was
+  measured to within a tenth of it, whether it holds or not, up to one more than the runs have, and
+  `digits` that do worse are refused.
   Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the four faces
   and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper

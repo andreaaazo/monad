@@ -149,8 +149,9 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   856 results of monados, each different, that `monados/benchmarks/results/` held on 2026-12-25, and
   `drawn.jsonl` the 92 of the signed drawings that compare things: a change of how a number is
   written shows there. Their answers are those of the code before the review, and the fixes left
-  each one as it was. The first of the two goes when a test reads the results where they are, piece
-  10.
+  each one as it was, but for the decimals of 220 and of 15 that ADR 0153 changed. The first of the two
+  stays beside the register of `results/`: that has the newest entry of each study, and this the older
+  ones too, whose numbers are written as finely.
 - `TestCanvasesSayWhatWasSigned`: the 45 results that the signed reading was tried with, against its
   slides and covers. It refuses 30, and so does this one: 24 are not two things with runs enough, two
   have no words, and four are refused before a canvas is asked for. The test names the refusal of each.
@@ -175,17 +176,6 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 - **Whose value is "written as 0" is not said:** the levels alone are looked at, and runs of 0.4, 5
   and 5 pass with no decimal. The sentence writes the runs of an outcome and of pairs alone, which
   are looked at. No piece writes each run yet: who draws one says which decimals the runs have.
-- **Where nothing is claimed, two levels can look further apart than they are, or alike when they are
-  not, and published results do it today:** the RAM of the kernel tables with a swap disk, 27.33 and
-  27.59 MiB of one run each, is "27" and "28 MiB", 3.7% apart where 0.95% was measured; 28.5 and 28.46 s
-  away from the network are 29 and 28; 49.41 and 48.9 of a disk are both 49. Of the 608 published
-  comparisons that claim nothing, 43 are written one percent of the first level or more away from what
-  was measured. Nothing false is claimed, and the reader sees a difference that is not there. Only what
-  holds or is too little asks the levels for its difference. Left to piece 10, the published results,
-  since one decimal more there changes published levels and signed drawings (the session
-  `manager-sessioni-claude`, delegated by the user, 2026-12-25). To try first: where the reason is one
-  run or runs that mix, one decimal more, up to those of the runs, while the written difference is that
-  far from the measured one.
 - **Over a foot, a value beside a missing result is not said to be a median:** "1.5 ms with monados.
   No result with NixOS…", over "2 runs", as the signed page. Without a foot the sentence says it,
   "Median of 2 runs."

@@ -1,0 +1,163 @@
+Each value, condition and call of the changed lines of `internal/result/`, altered alone: 87, red 85
+
+128: together := max(len(reading.Groups), 1)  ->  together := min(len(reading.Groups), 1): listed red
+128: together := max(len(reading.Groups), 1)  ->  together := max(len(reading.Groups), 2): general green
+129: if reading.Result.Kind == Trend {  ->  if reading.Result.Kind != Trend {: listed red
+129: if reading.Result.Kind == Trend {  ->  if reading.Result.Kind == Outcomes {: listed red
+129: if reading.Result.Kind == Trend {  ->  if reading.Result.Kind == Things {: listed red
+130: together = bothEnds  ->  together = 3: listed red
+130: together = bothEnds  ->  together = 1: listed red
+130: without together = bothEnds: listed red
+138: without values = append(values, reading.sayable(&some[index])...): listed not built
+141: without all = append(all, values): listed red
+153: case len(runs) == 0:  ->  case len(runs) != 0:: listed red
+155: case reading.Result.Kind == Outcomes:  ->  case reading.Result.Kind == Trend:: listed red
+155: case reading.Result.Kind == Outcomes:  ->  case reading.Result.Kind != Outcomes:: listed red
+156: return []*big.Rat{runs[0], runs[len(runs)-1]}  ->  return []*big.Rat{runs[1], runs[len(runs)-1]}: listed red
+156: return []*big.Rat{runs[0], runs[len(runs)-1]}  ->  return []*big.Rat{runs[0], runs[len(runs)-2]}: listed red
+157: case reading.Result.Kind == Pairs:  ->  case reading.Result.Kind != Pairs:: listed red
+158: return []*big.Rat{group.Level, runs[0], runs[len(runs)-1]}  ->  return []*big.Rat{group.Level, runs[0], runs[len(runs)-2]}: listed red
+158: return []*big.Rat{group.Level, runs[0], runs[len(runs)-1]}  ->  return []*big.Rat{group.Level, runs[1], runs[len(runs)-1]}: listed red
+173: return true  ->  return false: listed red
+173: return true  ->  return false: listed red
+177: return false  ->  return true: listed red
+177: return false  ->  return true: listed red
+186: return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured))  ->  return measured.Sign() == 0 && !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured)): listed red
+186: return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured))  ->  return measured.Sign() != 0 && under(off.Mul(off, big.NewRat(tenth, 1)), size(measured)): listed red
+186: return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured))  ->  return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(11, 1)), size(measured)): listed red
+186: return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured))  ->  return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(tenth, 2)), size(measured)): listed red
+186: return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured))  ->  return measured.Sign() != 0 || !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured)): listed red
+186: return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured))  ->  return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(9, 1)), size(measured)): listed red
+186: return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured))  ->  return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(5, 1)), size(measured)): listed red
+193: if reading.hides() {  ->  if reading.blurs() {: listed red
+193: if reading.hides() {  ->  if reading.warps() {: listed red
+194: return false  ->  return true: listed red
+194: return false  ->  return true: listed red
+197: if !reading.warps() {  ->  if !reading.hides() {: listed red
+197: if !reading.warps() {  ->  if reading.warps() {: listed red
+197: if !reading.warps() {  ->  if !reading.blurs() {: listed red
+198: return true  ->  return false: listed red
+198: return true  ->  return false: listed red
+202: other, last := *reading, mostPlaces(runs)+oneMore  ->  other, last := *reading, mostPlaces(runs)+0: listed red
+202: other, last := *reading, mostPlaces(runs)+oneMore  ->  other, last := *reading, mostPlaces(runs)+2: listed red
+204: for other.digits = range mostDigits + 1 {  ->  for other.digits = range mostDigits - 1 {: listed red
+204: for other.digits = range mostDigits + 1 {  ->  for other.digits = range (mostDigits-1) + 1 {: listed red
+205: own := other.digits <= last  ->  own := other.digits < last: listed red
+205: own := other.digits <= last  ->  own := other.digits == last: listed red
+207: if !other.hides() && (own && other.digits > reading.digits ||  ->  if !other.hides() && (own && other.digits >= reading.digits ||: listed red
+207: if !other.hides() && (own && other.digits > reading.digits ||  ->  if !other.hides() || (own && other.digits > reading.digits ||: listed red
+207: if !other.hides() && (own && other.digits > reading.digits ||  ->  if !other.hides() && (own && other.digits > reading.digits &&: listed red
+207: if !other.hides() && (own && other.digits > reading.digits ||  ->  if !other.warps() && (own && other.digits > reading.digits ||: listed red
+207: if !other.hides() && (own && other.digits > reading.digits ||  ->  if !other.hides() && (own && other.digits < reading.digits ||: listed red
+207: if !other.hides() && (own && other.digits > reading.digits ||  ->  if !other.hides() && (own || other.digits > reading.digits ||: listed red
+207: if !other.hides() && (own && other.digits > reading.digits ||  ->  if other.hides() && (own && other.digits > reading.digits ||: listed red
+207: if !other.hides() && (own && other.digits > reading.digits ||  ->  if !other.blurs() && (own && other.digits > reading.digits ||: listed red
+208: (own || reading.digits < last) && !other.warps()) {  ->  (own || reading.digits <= last) && !other.warps()) {: listed red
+208: (own || reading.digits < last) && !other.warps()) {  ->  (own || reading.digits < last) || !other.warps()) {: listed red
+208: (own || reading.digits < last) && !other.warps()) {  ->  (own || reading.digits < last) && other.warps()) {: listed red
+208: (own || reading.digits < last) && !other.warps()) {  ->  (own || reading.digits < last) && !other.blurs()) {: listed red
+208: (own || reading.digits < last) && !other.warps()) {  ->  (own || reading.digits > last) && !other.warps()) {: listed red
+208: (own || reading.digits < last) && !other.warps()) {  ->  (own && reading.digits < last) && !other.warps()) {: listed red
+208: (own || reading.digits < last) && !other.warps()) {  ->  (own || reading.digits < last) && !other.hides()) {: listed red
+209: return false  ->  return true: listed red
+209: return false  ->  return true: listed red
+213: return true  ->  return false: listed red
+213: return true  ->  return false: listed red
+228: if reading.takes() && (blurred || !reading.blurs()) {  ->  if reading.takes() && (blurred && !reading.blurs()) {: listed red
+228: if reading.takes() && (blurred || !reading.blurs()) {  ->  if reading.hides() && (blurred || !reading.blurs()) {: listed red
+228: if reading.takes() && (blurred || !reading.blurs()) {  ->  if reading.takes() || (blurred || !reading.blurs()) {: listed red
+228: if reading.takes() && (blurred || !reading.blurs()) {  ->  if reading.takes() && (blurred || reading.blurs()) {: listed red
+287: return reading.takes()  ->  return reading.hides(): listed red
+298: for reading.digits < mostPlaces(runs)+oneMore &&  ->  for reading.digits <= mostPlaces(runs)+oneMore &&: listed red
+298: for reading.digits < mostPlaces(runs)+oneMore &&  ->  for reading.digits < mostPlaces(runs)+oneMore ||: listed red
+298: for reading.digits < mostPlaces(runs)+oneMore &&  ->  for reading.digits < mostPlaces(runs)+2 &&: listed red
+298: for reading.digits < mostPlaces(runs)+oneMore &&  ->  for reading.digits > mostPlaces(runs)+oneMore &&: listed red
+298: for reading.digits < mostPlaces(runs)+oneMore &&  ->  for reading.digits < mostPlaces(runs)+0 &&: listed red
+299: (reading.hides() || reading.warps() || reading.strays()) {  ->  (reading.hides() || reading.warps() && reading.strays()) {: listed red
+299: (reading.hides() || reading.warps() || reading.strays()) {  ->  (reading.blurs() || reading.warps() || reading.strays()) {: listed red
+299: (reading.hides() || reading.warps() || reading.strays()) {  ->  (reading.hides() || reading.blurs() || reading.strays()) {: listed red
+299: (reading.hides() || reading.warps() || reading.strays()) {  ->  (reading.hides() && reading.warps() || reading.strays()) {: listed red
+299: (reading.hides() || reading.warps() || reading.strays()) {  ->  (reading.warps() || reading.warps() || reading.strays()) {: listed red
+299: (reading.hides() || reading.warps() || reading.strays()) {  ->  (reading.hides() || reading.hides() || reading.strays()) {: listed red
+299: (reading.hides() || reading.warps() || reading.strays()) {  ->  (reading.hides() || reading.warps() || reading.blurs()) {: listed red
+317: if reading.takes() && !reading.blurs() {  ->  if reading.takes() || !reading.blurs() {: listed red
+317: if reading.takes() && !reading.blurs() {  ->  if reading.hides() && !reading.blurs() {: listed red
+317: if reading.takes() && !reading.blurs() {  ->  if reading.takes() && reading.blurs() {: listed red
+335: if reading.takes() && !reading.strays() {  ->  if reading.takes() && reading.strays() {: listed red
+335: if reading.takes() && !reading.strays() {  ->  if reading.hides() && !reading.strays() {: listed red
+335: if reading.takes() && !reading.strays() {  ->  if reading.takes() || !reading.strays() {: listed red
+335: if reading.takes() && !reading.strays() {  ->  if reading.takes() && !reading.blurs() {: listed red
+
+Planted by hand: 60, red 60
+
+nothing warps: listed red
+a ninth is let pass: listed red
+exactly a tenth is let pass: listed red
+only what looks smaller warps: listed red
+what vanishes does not warp: listed red
+what rises does not warp: listed red
+points never warp: listed red
+pairs never warp: listed red
+the first group of an outcome alone: listed red
+the level of pairs is left out: listed red
+the largest of pairs is left out: listed red
+a trend never warps: listed red
+the first value alone is set beside the others: listed red
+typed digits may warp: listed red
+the rule asks 9%: register red
+the rule asks no runs apart: register red
+a disk alone stays in the results of a server: register red
+the wrong system is left out: register red
+the desktop is a laptop: register red
+the start is of a real machine: register red
+a first read is a second one: register red
+the silence is shorter: register red
+a system has no name: register red
+two tables have the same conditions: register red
+the words of a measure are those of its contrary: register red
+a member that the schema does not know: register red
+a study is left out: register red
+the measure is left without its phrase: register red
+a run of the disks of a server is another: register red
+the register may hold anything: register red
+a quarter is let pass: listed red
+an eleventh is refused: listed red
+only what looks larger warps: listed red
+what vanishes alone warps: listed red
+what falls does not warp: listed red
+MiB alone warps: listed red
+an outcome never warps: listed red
+the runs of an outcome that face alone: listed red
+the last group of an outcome alone: listed red
+the least of pairs is left out: listed red
+the runs are taken in the order of the study: listed red
+the ends of two series stand side by side: listed red
+each value is set beside the one before alone: listed red
+typed digits that warp are refused whatever the others do: listed red
+the rule asks 11%: register red
+the mean stands for the runs: register red
+a system that nobody measured is left out: register red
+a measure loses its own condition: register red
+the large data are on two disks: register red
+to write is to read: register red
+there is no swap disk, and there is one: register red
+the page says it of any data: register red
+a table has no conditions: register red
+a measure has no words: register red
+a condition says a number: register red
+a system is no code: register red
+the limit of an entry judges two systems: register red
+the last run is left out: register red
+the clock is right after one second: register red
+a condition may say a number: register red
+
+The checks of the tests, taken away one at a time: 8, red 6
+
+a tenth: general red
+a tenth less: general red
+any that tells: general green
+two values side by side: general red
+a tenth more: general red
+a larger one of those that the levels take: general red
+a level of others that tell more: general green
+one less would do: general red

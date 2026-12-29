@@ -236,17 +236,22 @@ func (whole *given) leads() bool {
 // the runs at most, and where that gives no whole share, no fewer do that show each level.
 func (whole *given) levels(read *result.Result, reading *result.Reading, tally *counts) []*scan {
 	facts, own, astray, most := whole.facts(), noDigits, false, whole.places()+1
-	texts := []*scan{whole.reads(facts, "the decimals")}
+	texts, better := []*scan{whole.reads(facts, "the decimals")}, whole.better(read)
 
 	for digits := range max(digitsMost, most) + 1 {
 		again, err := judged(read, digits)
 		if err != nil {
-			texts[0].says(!whole.would(reading, digits), "%d of them would do", digits)
+			texts[0].says(
+				!whole.would(reading, better, digits),
+				"%d of them would do",
+				digits,
+			)
 
 			continue
 		}
 
 		text := whole.reads(facts, strconv.Itoa(digits)+" decimals")
+		text.says(!better(digits), "others tell more of the difference")
 		text.hides(digits)
 		texts = append(texts, text)
 		strays := text.subtracts(again, digits)
@@ -295,7 +300,10 @@ func (whole *given) obeys(read *result.Result, refusal error, tally *counts) *sc
 
 		reading := obeyed(read, refusal)
 		text.says(reading != nil, "no way out")
-		text.says(reading == nil || !whole.wouldAny(reading, refusal), "decimals that would do")
+		text.says(
+			reading == nil || !whole.wouldAny(read, reading, refusal),
+			"decimals that would do",
+		)
 
 		best := whole.best(read)
 		text.says(told(refusal) == best, "other decimals than the %d that do", best)
@@ -348,36 +356,123 @@ func (whole *given) sharp(reading *result.Reading, digits int) bool {
 	return whole.Digits != nil || digits > whole.places() || !whole.blurs(reading, digits)
 }
 
-// Would says whether the levels, with as many decimals, say what is read with others: then who
-// refuses them is wrong. It works them out from the numbers, and asks no judge again.
-func (whole *given) would(reading *result.Reading, digits int) bool {
+// Would says whether the levels, with as many decimals, say what is read with others, and none tell
+// more of a difference: then who refuses them is wrong. It works them out from the numbers.
+func (whole *given) would(
+	reading *result.Reading, better func(digits int) bool, digits int,
+) bool {
 	text := whole.reads(whole.facts(), "")
 	text.hides(digits)
 	text.subtracts(reading, digits)
 
-	return text.fault == ""
+	return text.fault == "" && !better(digits)
 }
 
 // WouldAny looks for decimals that were refused and would do: those that the study asks for. Where
 // it asks for none, all from those that the least number needs by itself to one more than the runs
 // have, and every other from there where the refusal gives no number.
-func (whole *given) wouldAny(reading *result.Reading, refusal error) bool {
+func (whole *given) wouldAny(
+	read *result.Result, reading *result.Reading, refusal error,
+) bool {
 	if whole.Digits != nil {
-		return whole.would(reading, *whole.Digits)
+		return whole.would(reading, whole.better(read), *whole.Digits)
 	}
 
-	most := whole.places() + 1
+	most, better := whole.places()+1, whole.better(read)
 	if !digitsToWrite.MatchString(refusal.Error()) {
 		most = max(digitsMost, most)
 	}
 
 	for digits := whole.fewest(); digits <= most; digits++ {
-		if whole.would(reading, digits) && !whole.blurs(reading, digits) {
+		if whole.would(reading, better, digits) && !whole.blurs(reading, digits) {
 			return true
 		}
 	}
 
 	return false
+}
+
+// Beside gives the values that a text sets side by side, two by two: the levels of all the things,
+// the two ends of a series, or of an outcome and of pairs each number that their sentence says.
+func (whole *given) beside() [][]*big.Rat {
+	all, together := make([][]*big.Rat, 0, awayMost), awayMost
+	if whole.Kind == "trend" {
+		together = 2
+	}
+
+	for ends := range slices.Chunk(whole.groups(), together) {
+		values := make([]*big.Rat, 0, awayMost)
+		for _, one := range ends {
+			values = append(values, whole.written(one.runs)...)
+		}
+
+		for first := range values {
+			for second := range first {
+				all = append(all, []*big.Rat{values[second], values[first]})
+			}
+		}
+	}
+
+	return all
+}
+
+func (whole *given) written(runs []*big.Rat) []*big.Rat {
+	values := make([]*big.Rat, 0, awayMost)
+	if len(runs) == 0 {
+		return values
+	}
+
+	if whole.Kind != "outcomes" {
+		values = append(values, levelOf(whole.Statistic, runs))
+	}
+
+	if whole.Kind == "outcomes" || whole.Kind == "pairs" {
+		values = append(values,
+			slices.MinFunc(runs, (*big.Rat).Cmp), slices.MaxFunc(runs, (*big.Rat).Cmp))
+	}
+
+	return values
+}
+
+// Tells says whether who subtracts two values that stand side by side, as they are written, finds
+// more than nine tenths of what was measured between them, and less than eleven.
+func (whole *given) tells(digits int) bool {
+	for _, two := range whole.beside() {
+		measured := new(big.Rat).Sub(two[1], two[0])
+		if measured.Sign() == 0 {
+			continue
+		}
+
+		found := new(big.Rat).Sub(rounded(two[1], digits), rounded(two[0], digits))
+		found.Quo(found, measured)
+
+		if found.Cmp(big.NewRat(9, 10)) <= 0 || found.Cmp(big.NewRat(11, 10)) >= 0 {
+			return false
+		}
+	}
+
+	return true
+}
+
+// Better says whether a number of decimals does not tell each difference, and has a better one
+// among those that the judge takes. The levels take one past those of the runs at most by
+// themselves: up to there any that tells is better, and so is a larger one. Of fewer, any that can
+// be asked and tells.
+func (whole *given) better(read *result.Result) func(digits int) bool {
+	last, taken := whole.places()+1, make([]int, 0, digitsMost+1)
+
+	for digits := range digitsMost + 1 {
+		if _, err := judged(read, digits); err == nil {
+			taken = append(taken, digits)
+		}
+	}
+
+	return func(digits int) bool {
+		return !whole.tells(digits) && slices.ContainsFunc(taken, func(other int) bool {
+			return other > digits && other <= last ||
+				whole.tells(other) && (other <= last || digits < last)
+		})
+	}
 }
 
 // Places gives the decimals of the runs.

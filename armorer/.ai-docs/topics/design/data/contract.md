@@ -48,6 +48,10 @@ the words that wait for the user. The code: `.ai-docs/code/results.md` and
   do, down to those that the least level needs: "+20%" from 10 to 12, of the means 10.25 and 12.25
   (the session that the user delegated left the choice to the work, 2026-12-25). Past that, the
   result is refused by name.
+- Two values side by side, as they are written, give the difference that was measured to within a tenth
+  of it, and never none where there is one, in any unit and for any verdict (ADR 0153): 27.33 and 27.59
+  MiB of one run each are never 27 and 28. Only where no decimals up to one past those of the runs
+  tell two means apart do they stay alike.
 - Where the levels give a share only with a decimal, whatever decimals they take, it has one: 10,
   11, 11 against 12, 12, 12, by the mean, is "+12.5%", from 10.67 to 12.00 with the `digits` 2 that
   the refusal asks for, since who subtracts finds 12 and it rounds to 13. The session that the user

@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "What the results of the benchmarks of monados do not say of themselves: the rule and the statistic that every one of them follows, the conditions of each table, and the words of each measure. With an entry of a history it makes a result of the contract.",
+  "properties": {
+    "$schema": {
+      "description": "The path of this schema.",
+      "type": "string"
+    },
+    "aside": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "minProperties": 1,
+        "type": "object"
+      },
+      "description": "For each study, and for each of its tables, the systems that it measured apart, on something else than what the conditions of the table say, by the name of their column. Its results leave them out.",
+      "type": "object"
+    },
+    "conditions": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "allOf": [
+            {
+              "$ref": "result.schema.json#/definitions/conditions"
+            }
+          ],
+          "minItems": 1
+        },
+        "minProperties": 1,
+        "type": "object"
+      },
+      "description": "For each study, and for each of its tables, the conditions its document names. A table always has one.",
+      "minProperties": 1,
+      "type": "object"
+    },
+    "each": {
+      "allOf": [
+        {
+          "$ref": "result.schema.json#/definitions/each"
+        }
+      ],
+      "description": "What one run is called in every study."
+    },
+    "limits": {
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "result.schema.json#/definitions/conditions"
+          }
+        ],
+        "minItems": 1
+      },
+      "description": "For each measure that has some of its own, the conditions that its document names for it. They stand before those of its table.",
+      "type": "object"
+    },
+    "phrases": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "description": "The words of one measure on a page.",
+        "properties": {
+          "basis": {
+            "$ref": "result.schema.json#/definitions/basis"
+          },
+          "phrase": {
+            "$ref": "result.schema.json#/definitions/phrase"
+          }
+        },
+        "required": [
+          "phrase"
+        ],
+        "type": "object"
+      },
+      "description": "For each measure that a page speaks of, what was measured, as its sentence says it, and what one run is when it is not a run alone. A measure that is not here has no sentence.",
+      "minProperties": 1,
+      "type": "object"
+    },
+    "rule": {
+      "allOf": [
+        {
+          "$ref": "result.schema.json#/definitions/rule"
+        }
+      ],
+      "description": "When a difference between two systems holds. The least difference that an entry holds is not here: it says when a result moved between two dates."
+    },
+    "statistic": {
+      "allOf": [
+        {
+          "$ref": "result.schema.json#/definitions/statistic"
+        }
+      ],
+      "description": "What stands for the runs of a system."
+    },
+    "things": {
+      "description": "The systems, each by the name of its column, with no backquotes. Their order is the one that they are compared in: the first that an entry has is what its others are compared with.",
+      "items": {
+        "additionalProperties": false,
+        "description": "A system.",
+        "properties": {
+          "code": {
+            "$ref": "result.schema.json#/definitions/code"
+          },
+          "name": {
+            "$ref": "result.schema.json#/definitions/name"
+          },
+          "said": {
+            "$ref": "result.schema.json#/definitions/said"
+          },
+          "short": {
+            "$ref": "result.schema.json#/definitions/short"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "words": {
+      "additionalProperties": {
+        "$ref": "result.schema.json#/definitions/words"
+      },
+      "description": "For each measure of two systems, the parts of the sentences of its canvas.",
+      "minProperties": 1,
+      "type": "object"
+    }
+  },
+  "required": [
+    "aside",
+    "conditions",
+    "each",
+    "limits",
+    "phrases",
+    "rule",
+    "statistic",
+    "things",
+    "words"
+  ],
+  "title": "The words of the results of monados",
+  "type": "object"
+}

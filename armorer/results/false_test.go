@@ -229,8 +229,13 @@ func piecesOf(t *testing.T, whole []byte, medium result.Medium) []result.Piece {
 
 // WholeOf gives a result with the members that a slip adds.
 func wholeOf(more string) []byte {
+	statistic := `"statistic":"median",`
+	if strings.Contains(more, `"kind":"outcomes"`) {
+		statistic = ""
+	}
+
 	return fmt.Appendf(nil, `{"measure":"Wait","unit":"ms","phrase":"in the load",`+
-		`"each":{"one":"run","many":"runs"},"statistic":"median",%s}`, more)
+		`"each":{"one":"run","many":"runs"},%s%s}`, statistic, more)
 }
 
 // CanvasOf gives the members of a canvas of two things, with the runs of the second.
@@ -279,6 +284,31 @@ func madeSlips() map[string]slip {
 		"a sentence alone that does not say what its number is": {
 			first: "sentence", more: rule + `"runs":[10,10]},{"name":"two","missing":"it broke"}]`,
 			right: " Median of 2\u00a0runs.", wrong: "", seen: `no "Median of "`,
+		},
+		"a sentence whose values are further apart than they were": {
+			first: "sentence", more: rule + `"runs":[27.33]},{"name":"two","runs":[27.59]}]`,
+			right: "27.59\u00a0ms with two, 27.33 with", wrong: "28\u00a0ms with two, 27 with",
+			seen: "two values side by side that give another difference",
+		},
+		"pairs whose least and largest are alike": {
+			first: "sentence", more: `"kind":"pairs","things":[{"name":"one","runs":[10,10,10]},` +
+				`{"name":"two","runs":[22.5,23.0,23.4]}]`,
+			right: "+13.0\u00a0ms, the median of 3\u00a0pairs, from +12.5 to +13.4",
+			wrong: "+13\u00a0ms, the median of 3\u00a0pairs, each +13",
+			seen:  "two values side by side that give another difference",
+		},
+		"an outcome whose least and largest are alike": {
+			first: "sentence",
+			more: `"kind":"outcomes","thing":{"name":"one",` +
+				`"runs":[139.6,140,140.4,254.6,255,255.4]}`,
+			right: "from 139.6 to 140.4\u00a0ms, and 3 of 6 runs, from 254.6 to 255.4\u00a0ms",
+			wrong: "each 140\u00a0ms, and 3 of 6 runs, each 255\u00a0ms",
+			seen:  "two values side by side that give another difference",
+		},
+		"a sentence with decimals that nothing asks for": {
+			first: "sentence", more: rule + `"runs":[27.33]},{"name":"two","runs":[37.33]}]`,
+			right: "37\u00a0ms with two, 27 with", wrong: "37.33\u00a0ms with two, 27.33 with",
+			seen: "2 decimals, and one less would do",
 		},
 		"a sentence whose numbers of runs change places": {
 			first: "sentence", more: rule + `"runs":[10,10]},{"name":"two","runs":[20]}]`,

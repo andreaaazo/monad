@@ -122,6 +122,97 @@ func (reading *Reading) blurs() bool {
 	})
 }
 
+// Beside gives the values that a text sets side by side: those of all the things, of the two groups
+// of an outcome, or of the two ends of a series.
+func (reading *Reading) beside() [][]*big.Rat {
+	together := max(len(reading.Groups), 1)
+	if reading.Result.Kind == Trend {
+		together = bothEnds
+	}
+
+	all := make([][]*big.Rat, 0, len(reading.Groups))
+
+	for some := range slices.Chunk(reading.Groups, together) {
+		values := make([]*big.Rat, 0, len(some))
+		for index := range some {
+			values = append(values, reading.sayable(&some[index])...)
+		}
+
+		all = append(all, values)
+	}
+
+	return all
+}
+
+// Sayable gives the values that a text writes of a group: its level, the least and the largest run
+// of an outcome, or the three of pairs.
+func (reading *Reading) sayable(group *Group) []*big.Rat {
+	runs := sorted(group.Runs)
+
+	switch {
+	case len(runs) == 0:
+		return nil
+	case reading.Result.Kind == Outcomes:
+		return []*big.Rat{runs[0], runs[len(runs)-1]}
+	case reading.Result.Kind == Pairs:
+		return []*big.Rat{group.Level, runs[0], runs[len(runs)-1]}
+	default:
+		return []*big.Rat{group.Level}
+	}
+}
+
+// Warps finds two values whose difference, as who subtracts them finds it, is not the one that was
+// measured: it is off by a tenth of that or more, or there is none. It asks this of each two that
+// stand side by side, whatever the rule says of them, since who reads them compares them.
+func (reading *Reading) warps() bool {
+	return slices.ContainsFunc(reading.beside(), func(values []*big.Rat) bool {
+		for index, first := range values {
+			if slices.ContainsFunc(values[:index], func(second *big.Rat) bool {
+				return reading.warped(first, second)
+			}) {
+				return true
+			}
+		}
+
+		return false
+	})
+}
+
+func (reading *Reading) warped(first, second *big.Rat) bool {
+	measured := between(first, second)
+	found := between(rounded(first, reading.digits), rounded(second, reading.digits))
+	off := size(between(measured, found))
+
+	return measured.Sign() != 0 && !under(off.Mul(off, big.NewRat(tenth, 1)), size(measured))
+}
+
+// Takes says whether the digits hide nothing and warp nothing. Where none that the levels take by
+// themselves tells each difference, the most of those is taken, and what is past it. Fewer are not,
+// unless none that can be asked tells them and each one after hides something.
+func (reading *Reading) takes() bool {
+	if reading.hides() {
+		return false
+	}
+
+	if !reading.warps() {
+		return true
+	}
+
+	_, runs := reading.numbers()
+	other, last := *reading, mostPlaces(runs)+oneMore
+
+	for other.digits = range mostDigits + 1 {
+		own := other.digits <= last
+
+		if !other.hides() && (own && other.digits > reading.digits ||
+			(own || reading.digits < last) && !other.warps()) {
+			return false
+		}
+	}
+
+	return true
+}
+
 // Hidden refuses the digits, and says the fewest that would do: of those that blur nothing, if any.
 // It shows only those that a person wrote.
 func (reading *Reading) hidden() error {
@@ -134,7 +225,7 @@ func (reading *Reading) hidden() error {
 		for digits := range mostDigits + 1 {
 			reading.digits = digits
 
-			if !reading.hides() && (blurred || !reading.blurs()) {
+			if reading.takes() && (blurred || !reading.blurs()) {
 				return refuse(ErrDigits, memberDigits, found, toWrite(digits))
 			}
 		}
@@ -193,7 +284,7 @@ func (reading *Reading) setDigits() bool {
 	if asked := reading.Result.Digits; asked != nil {
 		reading.digits = int(*asked)
 
-		return !reading.hides()
+		return reading.takes()
 	}
 
 	levels, runs := reading.numbers()
@@ -204,7 +295,8 @@ func (reading *Reading) setDigits() bool {
 		reading.digits++
 	}
 
-	for reading.digits < mostPlaces(runs)+oneMore && (reading.hides() || reading.strays()) {
+	for reading.digits < mostPlaces(runs)+oneMore &&
+		(reading.hides() || reading.warps() || reading.strays()) {
 		reading.digits++
 	}
 
@@ -217,12 +309,12 @@ func (reading *Reading) setDigits() bool {
 	return true
 }
 
-// Fewer looks for the most of the fewer digits that hide nothing and blur nothing, down to a least.
+// Fewer looks for the most of the fewer digits that are taken and blur nothing, down to a least.
 func (reading *Reading) fewer(least int) bool {
 	for reading.digits > least {
 		reading.digits--
 
-		if !reading.hides() && !reading.blurs() {
+		if reading.takes() && !reading.blurs() {
 			return true
 		}
 	}
@@ -240,7 +332,7 @@ func (reading *Reading) goBack() {
 	found := reading.digits
 	for fewer := found - 1; fewer >= 0 && reading.figures(fewer); fewer-- {
 		reading.digits = fewer
-		if !reading.hides() && !reading.strays() {
+		if reading.takes() && !reading.strays() {
 			return
 		}
 	}
