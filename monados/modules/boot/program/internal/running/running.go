@@ -28,6 +28,8 @@ const (
 	waits   = folder + "/waits"
 	failed  = "var/lib/monad-boot/failed"
 	given   = folder + "/without"
+	back    = folder + "/returned"
+	booted  = "run/booted-system"
 	private = 0o700
 	secret  = 0o600
 
@@ -84,6 +86,26 @@ func Base(line string) string {
 	}
 
 	return base
+}
+
+// Return keeps that the guard of root brought version back with no restart: from then on it counts
+// as the one that started.
+func Return(root, version string) error {
+	return keep(root, back, []string{version})
+}
+
+// Started names the version that started root, or the one that its guard brought back since.
+func Started(root string) (string, error) {
+	versions, err := words(root, back)
+	if err != nil {
+		return "", err
+	}
+
+	if len(versions) > 0 {
+		return versions[0], nil
+	}
+
+	return os.Readlink(filepath.Join(root, booted))
 }
 
 // Fail keeps the units of root that fail before another version runs, through a restart too.

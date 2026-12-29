@@ -18,10 +18,35 @@ import (
 )
 
 const (
+	first  = "/nix/store/a"
 	lock   = "guard"
 	place  = "run/monad-boot"
 	second = "/nix/store/b"
 )
+
+func TestAVersionBroughtBackCountsAsStarted(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	link := filepath.Join(root, booted)
+
+	failure := errors.Join(os.MkdirAll(filepath.Dir(link), private), os.Symlink(first, link))
+	if failure != nil {
+		t.Fatal(failure)
+	}
+
+	for _, want := range []string{first, second} {
+		version, err := Started(root)
+		if version != want || err != nil {
+			t.Errorf("%s started, not %s: %v", version, want, err)
+		}
+
+		err = Return(root, second)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
 
 func TestTheGuardIsSeenAsLongAsItLives(t *testing.T) {
 	t.Parallel()
@@ -31,7 +56,7 @@ func TestTheGuardIsSeenAsLongAsItLives(t *testing.T) {
 
 	guard, err := Hold(root)
 
-	err = errors.Join(err, guard.See("/nix/store/a"), guard.See(second), guard.See(second))
+	err = errors.Join(err, guard.See(first), guard.See(second), guard.See(second))
 	if err != nil {
 		t.Fatal(err)
 	}

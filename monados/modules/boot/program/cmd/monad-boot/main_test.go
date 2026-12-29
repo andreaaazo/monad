@@ -51,6 +51,11 @@ const (
 		"nh os boot --install-bootloader writes with no check. Otherwise the server goes back " +
 		"alone.\n"
 
+	left = tried + " did not stay after its restart, and " + started + " runs again. For what " +
+		"the guard saw, type:\n  sudo journalctl --identifier=monad-guard\n"
+	undone = " runs, but in minutes the server goes back by itself to the version before. For it " +
+		"to stay, type, over a new connection from another machine:\n  nh os switch\n"
+
 	client = "192.0.2.1"
 	own    = "192.0.2.77"
 	disks  = "kept"
@@ -191,9 +196,7 @@ func TestAVersionStaysOnceADiskTookIt(t *testing.T) {
 
 	for runs, want := range map[string]string{
 		started: "", tried: "", other: "",
-		unwritten: prefix + unwritten + " runs, but the next restart, which comes by itself in " +
-			"minutes, starts another version. For it to stay, type, over a new connection from " +
-			"another machine:\n  nh os switch\n",
+		unwritten: prefix + unwritten + undone,
 	} {
 		host, _ := serves(t, runs, tried+"\n"+other, runs)
 
@@ -232,18 +235,15 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 				"type:\n  sudo systemctl reboot\n", "", false, 65,
 		},
 		"after its restart": {
-			tried, "", "", tried + " runs on trial, but the next restart, which comes by " +
-				"itself in minutes, starts the version before it. For it to stay, type, over a " +
-				"new connection from another machine:\n  sudo monad-boot confirm " + tried +
-				"\n", tried, true, 65,
+			tried, "", "", tried + " runs on trial, but in minutes the server goes back by " +
+				"itself to the version before it. For it to stay, type, over a new connection " +
+				"from another machine:\n  sudo monad-boot confirm " + tried + "\n", tried, true, 65,
 		},
 		"after its restart, with no guard": {tried, "", "", lone, "", true, 65},
 		"before its switch, with no guard": {tried, "", "", lone, "", false, 65},
 		"once it is confirmed":             {tried, tried, "", "", "", true, 0},
 		"back from it": {
-			started, "", "", tried + " did not stay after its restart, and " + started + " runs " +
-				"again. For what the guard saw, type:\n  sudo journalctl " +
-				"--identifier=monad-guard\n", "", false, 0,
+			started, "", "", left, "", false, 0,
 		},
 		"the version before it, before the restart": {
 			started, "", tried, started + " runs, but the next restart starts " + tried +
@@ -273,13 +273,41 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 	}
 }
 
+func TestAVersionBroughtBackCountsAsTheOneThatStarted(t *testing.T) {
+	t.Parallel()
+
+	for runs, want := range map[string]struct {
+		said, wrote string
+		code        int
+	}{
+		started: {prefix + left, started + forGood, 0},
+		tried:   {prefix + tried + undone, tried + over + started, 65},
+	} {
+		host, since := serves(t, runs, "", tried)
+		host.sessions = sees(session{client, since + 1})
+		wrote := recording(&host)
+
+		restarted(t, host)
+
+		err := errors.Join(keeps(host, tried), running.Return(host.root, started))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		replies(t, host, want.code, want.said, stay)
+		replies(t, host, 0, "", word, runs)
+
+		if *wrote != want.wrote {
+			t.Errorf("%s: it wrote %q", runs, *wrote)
+		}
+	}
+}
+
 func TestTheStatusIsThatOfTheVersionNamed(t *testing.T) {
 	t.Parallel()
 
 	host, _ := serves(t, started, "", started)
-	replies(t, host, 0, prefix+tried+" runs, but the next restart, which comes by itself in "+
-		"minutes, starts another version. For it to stay, type, over a new connection from "+
-		"another machine:\n  nh os switch\n", shows, tried)
+	replies(t, host, 0, prefix+tried+undone, shows, tried)
 	replies(t, host, 0, prefix+started+" stays: nothing is left to type.\n", shows, started)
 }
 
@@ -595,6 +623,7 @@ func unread() map[string]func(host *server) error {
 		"read which version runs: readlink ":    loses(currentPath),
 		"read which versions the disks took: ":  folds(disks),
 		"read whether this start is a trial: ":  loses(line),
+		"read which version started: read ":     folds("returned"),
 	}
 }
 

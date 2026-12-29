@@ -11,10 +11,14 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
+	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -23,16 +27,21 @@ import (
 
 const (
 	alone    = "no version goes back alone: %v"
-	flush    = 10 * time.Second
 	initPath = "/init"
 	kmsg     = "1/root/dev/kmsg"
 	name     = "monad-guard"
+	nullFile = "1/root/dev/null"
 	private  = 0o700
 	proc     = "/proc"
 	procfs   = "proc"
 	reboot   = syscall.Signal(34 + 5)
 	spared   = "-1000"
 )
+
+type lines struct {
+	say  func(message string)
+	rest string
+}
 
 func main() {
 	log.SetFlags(0)
@@ -103,10 +112,63 @@ func told(line string) (machine, error) {
 		say:     say,
 		restart: func() error { return syscall.Kill(1, reboot) },
 		force:   force,
+		end:     end,
+		run:     run,
 		base:    running.Base(line),
 		proc:    ".",
 		limit:   limit,
+		inPlace: goesInPlace(line),
 	}, err
+}
+
+func end(process string) error {
+	number, err := strconv.ParseUint(process, 10, 31)
+	if err != nil {
+		return err
+	}
+
+	return syscall.Kill(int(number), syscall.SIGKILL)
+}
+
+func run(version string, limit time.Duration) error {
+	bounded, cancel := context.WithTimeout(context.Background(), limit)
+	defer cancel()
+
+	null, err := os.Open(nullFile)
+	if err != nil {
+		return err
+	}
+
+	command := inSystem(bounded, version)
+	command.Stdin = null
+	command.Stdout = &lines{say: say}
+	command.Stderr = command.Stdout
+
+	return errors.Join(command.Run(), null.Close())
+}
+
+func inSystem(bounded context.Context, version string) *exec.Cmd {
+	//nolint:gosec // The version is one that the disks hold.
+	command := exec.CommandContext(bounded, version+"/sw/bin/nsenter", "--mount=/proc/1/ns/mnt",
+		version+"/bin/switch-to-configuration", "test")
+	command.Dir = "/"
+	command.Env = []string{"NIXOS_NO_CHECK=1", "NIXOS_NO_SYNC=1"}
+	command.SysProcAttr = &syscall.SysProcAttr{Chroot: rootFolder}
+	command.WaitDelay = flush
+
+	return command
+}
+
+func (said *lines) Write(text []byte) (int, error) {
+	whole := strings.SplitAfter(said.rest+string(text), "\n")
+	last := len(whole) - 1
+	said.rest = whole[last]
+
+	for _, line := range whole[:last] {
+		said.say(strings.TrimSpace(line))
+	}
+
+	return len(text), nil
 }
 
 func say(message string) {
@@ -117,7 +179,7 @@ func say(message string) {
 		return
 	}
 
-	_, err = fmt.Fprintf(journal, "<3>%s: %s", name, message)
+	_, err = fmt.Fprintf(journal, "<3>%s: %s\n", name, message)
 
 	err = errors.Join(err, journal.Close())
 	if err != nil {

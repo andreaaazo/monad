@@ -1,0 +1,69 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# The way back of a server with no restart
+
+With `monad.back=switch` on the kernel's line the guard (`guard.md`) leaves a version that nobody
+confirms with no restart, for a server whose restart would wait for a passphrase.
+
+## Files
+
+| File | What it holds |
+| --- | --- |
+| `program/cmd/monad-guard/guard.go` | `goBack`, `endSwitch`, `opened` |
+| `program/cmd/monad-guard/main.go` | `run`, `inSystem`, `end`: what touches the machine |
+| `program/internal/running/` | `/run/monad-boot/returned`, the version brought back |
+
+## The way back
+
+- It goes to the last version in `kept`, else to the one that started, or `monad.base` in a trial. A
+  version that waits for its restart is not one of them: it goes with the one tested over it.
+- A `confirm` that writes the disks at that moment is waited for, by the lock of `monad-boot-mirror`, for
+  as many minutes: when the version that runs is written by then, nothing goes back.
+- First it kills the process that holds NixOS's lock (`/proc/locks`), and waits 10 seconds for it to
+  let go. What a switch typed in a shell started may go on, and a version that it then runs goes back too.
+- Then it runs `switch-to-configuration test` of that version. It lives in the mounts of the initrd, so
+  it enters those of the system by the `nsenter` of that version, from `1/root` of its own `/proc`: a path
+  from `/` may be gone, since the change of root empties the initrd.
+- `NIXOS_NO_CHECK=1`: the checks before a switch protect a new version, and one that refuses the way
+  back would leave the owner out. A restart runs none either. `NIXOS_NO_SYNC=1`: that version is on the
+  disks already, and to sync a busy one took 36 seconds (measured on the PC).
+- Its switch has as many minutes, then it is killed; memory that runs out spares it, as the guard. What
+  it says is in the journal, line by line, as it comes.
+- It is back once its switch ended, with 0, or 2 or 4 when a part failed (`main.rs`): `/run/current-system`
+  alone moves before the units start. Else it tries again after as many minutes, never by a restart
+  (ADR 0078).
+- It lives on after it.
+
+## After it
+
+- `returned` counts as the version that started, for `monad-boot`: the one left has to be
+  tested and tried at a restart again, and who enters reads that it did not stay.
+- The kernel, the modules and `/run/booted-system` stay those of the version left until a restart, which
+  starts the one before: its trial is spent (`trial.md`).
+
+## A trial at a restart
+
+- The minutes count once a disk of LUKS is open, by the `CRYPT-LUKS` of `/sys/block/dm-*/dm/uuid`: the
+  wait for the passphrase has no limit, and the kernel says it whatever the version is. dm-integrity
+  opens before the passphrase, with another prefix.
+- No system by their end, as when its start stops: the server restarts, since there is nothing to
+  switch, and the version before asks for the passphrase. A system runs once `/etc/initrd-release` is
+  gone: the initrd activates it first.
+- A trial that never asks for it, or a hung kernel, waits for a restart from the panel, and the version before
+  starts.
+
+## Tests
+
+- `go test`: each way back on a fake clock, the next update after it, a switch that hangs or that nobody
+  can kill, one that fails or breaks off, a `confirm` that still writes, the wait for the disk, the last
+  word of the line, the command it runs.
+
+## Open points
+
+- A way back needs systemd and D-Bus alive: when they are not, only the restart of the owner helps.
+- An update that builds, with no cache, on 2 GiB (C17): no test yet.
+- Not tried at a provider.

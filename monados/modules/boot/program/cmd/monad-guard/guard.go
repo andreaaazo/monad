@@ -10,8 +10,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -22,14 +24,25 @@ import (
 
 const (
 	brisk    = interval / 10
+	flush    = 10 * time.Second
 	interval = time.Second
 	patience = 31 * time.Minute
 
-	locksFile   = "locks"
-	rootFolder  = "1/root"
-	lockFile    = rootFolder + "/run/nixos/switch-to-configuration.lock"
-	runningLink = rootFolder + "/run/current-system"
+	disksPattern = rootFolder + "/sys/block/dm-*/dm/uuid"
+	encrypted    = "CRYPT-LUKS"
+	locksFile    = "locks"
+	rootFolder   = "1/root"
+	initrdFile   = rootFolder + "/etc/initrd-release"
+	lockFile     = rootFolder + "/run/nixos/switch-to-configuration.lock"
+	rootsFolder  = rootFolder + "/nix/var/nix/gcroots/monad-boot"
+	runningLink  = rootFolder + "/run/current-system"
 
+	activationFailed = 2
+	unitsFailed      = 4
+
+	broken      = "the way back did not end"
+	backWord    = "monad.back="
+	inPlace     = "switch"
 	minutesWord = "monad.minutes="
 )
 
@@ -39,16 +52,52 @@ type machine struct {
 	say     func(message string)
 	restart func() error
 	force   func()
+	end     func(process string) error
+	run     func(version string, limit time.Duration) error
 	base    string
+	cut     string
 	proc    string
 	limit   time.Duration
+	inPlace bool
 }
 
-func (server machine) first() string {
+func (server *machine) confirmed() bool {
+	if server.switching() != "" {
+		return false
+	}
+
+	server.waitForWrite()
+
+	return server.leaves(server.running(), "") == ""
+}
+
+func (server *machine) endSwitch() error {
+	process := server.switching()
+	if process == "" {
+		return nil
+	}
+
+	err := server.end(process)
+	if err != nil {
+		return fmt.Errorf("end the switch of the process %s: %w", process, err)
+	}
+
+	for begun := time.Now(); server.switching() != "" && time.Since(begun) < flush; {
+		time.Sleep(brisk)
+	}
+
+	return nil
+}
+
+func (server *machine) first() string {
 	for begun := time.Now(); server.base == "" || time.Since(begun) < server.limit; {
 		first := server.running()
 		if first != "" {
 			return first
+		}
+
+		if server.inPlace && !server.opened() {
+			begun = time.Now()
 		}
 
 		time.Sleep(interval)
@@ -57,21 +106,43 @@ func (server machine) first() string {
 	return ""
 }
 
-func (server machine) goBack(why string) {
-	server.say(fmt.Sprintf("%s in %s: the server restarts into the newest version on its disks.",
-		why, server.limit))
-
-	err := server.restart()
-	if err != nil {
-		server.say(fmt.Sprintf("systemd cannot be asked to restart: %v.", err))
+func (server *machine) goBack(why, stays string) {
+	if server.confirmed() {
+		return
 	}
 
-	time.Sleep(patience)
-	server.say(fmt.Sprintf("systemd did not restart the server in %s: it restarts now.", patience))
-	server.force()
+	root := filepath.Join(server.proc, rootFolder)
+
+	taken, err := running.Kept(root)
+	if len(taken) > 0 {
+		stays = taken[len(taken)-1]
+	}
+
+	server.say(fmt.Sprintf("%s in %s: the server goes back to %s, and does not restart.",
+		why, server.limit, stays))
+
+	err = errors.Join(err, server.endSwitch(), running.Return(root, stays))
+	ended := server.run(stays, server.limit)
+	err = errors.Join(err, ended)
+	now := server.running()
+	server.cut = ""
+
+	switch {
+	case now != stays:
+		server.say(fmt.Sprintf("%s still runs: %v. The server tries again in %s.",
+			now, err, server.limit))
+	case !whole(ended):
+		server.cut = stays
+		server.say(fmt.Sprintf("%s runs, but its switch did not end: %v. The server tries "+
+			"again in %s.", stays, err, server.limit))
+	case err != nil:
+		server.say(fmt.Sprintf("%s runs again, but not all of it: %v.", stays, err))
+	default:
+		server.say(stays + " runs again.")
+	}
 }
 
-func (server machine) greet(first string) string {
+func (server *machine) greet(first string) string {
 	stays := cmp.Or(server.base, first)
 	message := fmt.Sprintf("the server started %s and stays on it, whatever fails. Another "+
 		"version that runs for %s goes back alone, unless a switch writes it on a disk.",
@@ -87,41 +158,132 @@ func (server machine) greet(first string) string {
 	return stays
 }
 
-func (server machine) record(err error) {
+func (server *machine) leaves(version, stays string) string {
+	allowed, unread := running.Lets(filepath.Join(server.proc, rootFolder), version)
+
+	switch {
+	case version == server.cut:
+		return broken
+	case version == stays || allowed:
+		return ""
+	case unread != nil:
+		return fmt.Sprintf("%s runs, and what the disks took does not read, %v,", version, unread)
+	default:
+		return version + " runs, and no switch wrote it on a disk"
+	}
+}
+
+func (server *machine) opened() bool {
+	//nolint:errcheck // The pattern is a constant.
+	disks, _ := filepath.Glob(filepath.Join(server.proc, disksPattern))
+
+	return slices.ContainsFunc(disks, func(disk string) bool {
+		//nolint:gosec // The kernel names the disks.
+		kind, err := os.ReadFile(disk)
+
+		return err == nil && strings.HasPrefix(string(kind), encrypted)
+	})
+}
+
+func (server *machine) record(err error) {
 	if err != nil {
 		server.say(fmt.Sprintf("no other version can be written until the next start: %v.", err))
 	}
 }
 
-func (server machine) running() string {
+func (server *machine) running() string {
+	_, starting := os.Stat(filepath.Join(server.proc, initrdFile))
+
 	version, err := os.Readlink(filepath.Join(server.proc, runningLink))
-	if err != nil {
+	if err != nil || starting == nil {
 		return ""
 	}
 
 	return version
 }
 
-func (server machine) switching() bool {
+func (server *machine) startAgain(why string) {
+	server.say(fmt.Sprintf("%s in %s: the server restarts into the newest version on its disks.",
+		why, server.limit))
+
+	err := server.restart()
+	if err != nil {
+		server.say(fmt.Sprintf("systemd cannot be asked to restart: %v.", err))
+	}
+
+	time.Sleep(patience)
+	server.say(fmt.Sprintf("systemd did not restart the server in %s: it restarts now.", patience))
+	server.force()
+}
+
+func (server *machine) switching() string {
 	var lock syscall.Stat_t
 
 	err := syscall.Stat(filepath.Join(server.proc, lockFile), &lock)
 	if err != nil {
-		return false
+		return ""
 	}
 
 	locks, err := os.ReadFile(filepath.Join(server.proc, locksFile))
 	if err != nil {
-		return false
+		return ""
 	}
 
-	return holds(string(locks), lock.Dev, lock.Ino)
+	return holder(string(locks), lock.Dev, lock.Ino)
 }
 
-func (server machine) watch() {
+func (server *machine) wait(seen *running.Record, version, stays string) string {
+	why := ""
+	written, rested, pause := time.Now(), time.Now(), interval
+
+	for since := time.Now(); time.Since(since) < server.limit; {
+		time.Sleep(pause)
+
+		if now := server.running(); now != "" && now != version {
+			version, written = now, time.Now()
+		}
+
+		leaves := server.leaves(version, stays)
+		if leaves == "" {
+			written = time.Now()
+		}
+
+		since, why, pause = rested, "a switch did not end", brisk
+		if server.switching() != "" {
+			continue
+		}
+
+		rested, pause = time.Now(), interval
+		since, why = written, leaves
+
+		server.record(seen.See(version))
+	}
+
+	return why
+}
+
+func (server *machine) waitForWrite() {
+	roots, err := os.Open(filepath.Join(server.proc, rootsFolder))
+	if err != nil {
+		return
+	}
+
+	for begun := time.Now(); time.Since(begun) < server.limit; {
+		if syscall.Flock(int(roots.Fd()), syscall.LOCK_SH|syscall.LOCK_NB) == nil {
+			break
+		}
+
+		time.Sleep(interval)
+	}
+
+	//nolint:errcheck // It was only read.
+	_ = roots.Close()
+}
+
+func (server *machine) watch() {
 	first := server.first()
 	if first == "" {
-		server.goBack("a version on trial did not start")
+		server.startAgain("a version on trial did not start")
 
 		return
 	}
@@ -135,40 +297,42 @@ func (server machine) watch() {
 
 	defer runtime.KeepAlive(seen)
 
-	version, why := first, ""
-	written, rested, pause := time.Now(), time.Now(), interval
+	for {
+		why := server.wait(seen, first, stays)
+		if !server.inPlace {
+			server.startAgain(why)
 
-	for since := time.Now(); time.Since(since) < server.limit; {
-		time.Sleep(pause)
-
-		if now := server.running(); now != "" && now != version {
-			version, written = now, time.Now()
+			return
 		}
 
-		allowed, unread := running.Lets(root, version)
-		if version == stays || allowed {
-			written = time.Now()
-		}
-
-		since, why, pause = rested, "a switch did not end", brisk
-		if server.switching() {
-			continue
-		}
-
-		rested, pause = time.Now(), interval
-		since, why = written, reason(version, unread)
-
-		server.record(seen.See(version))
+		server.goBack(why, stays)
 	}
-
-	server.goBack(why)
 }
 
-func holds(locks string, device, inode uint64) bool {
+func goesInPlace(line string) bool {
+	back := ""
+
+	for word := range strings.FieldsSeq(line) {
+		value, found := strings.CutPrefix(word, backWord)
+		if found {
+			back = value
+		}
+	}
+
+	return back == inPlace
+}
+
+func holder(locks string, device, inode uint64) string {
 	//nolint:mnd // The two halves of a device, as the kernel packs them for stat.
 	major, minor := device>>8&0xfff, device&0xff|device>>12&0xfff00
+	words := strings.Fields(locks)
 
-	return strings.Contains(locks, fmt.Sprintf(" %02x:%02x:%d ", major, minor, inode))
+	file := slices.Index(words, fmt.Sprintf("%02x:%02x:%d", major, minor, inode))
+	if file < 1 {
+		return ""
+	}
+
+	return words[file-1]
 }
 
 func minutes(line string) (time.Duration, error) {
@@ -195,10 +359,9 @@ func minutes(line string) (time.Duration, error) {
 	return limit, nil
 }
 
-func reason(version string, unread error) string {
-	if unread != nil {
-		return fmt.Sprintf("%s runs, and what the disks took does not read, %v,", version, unread)
-	}
+func whole(ended error) bool {
+	var status *exec.ExitError
 
-	return version + " runs, and no switch wrote it on a disk"
+	return ended == nil || errors.As(ended, &status) &&
+		slices.Contains([]int{activationFailed, unitsFailed}, status.ExitCode())
 }

@@ -170,7 +170,7 @@ func (server server) base() (string, error) {
 }
 
 func (server server) booted() (string, error) {
-	version, err := os.Readlink(filepath.Join(server.root, bootedLink))
+	version, err := running.Started(server.root)
 	if err != nil {
 		return "", fmt.Errorf("read which version started: %w", err)
 	}

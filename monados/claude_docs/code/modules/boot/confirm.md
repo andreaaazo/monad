@@ -22,7 +22,8 @@ What a switch may write on a server, by ADRs 0078, 0096 and 0142; what follows i
 
 - The hook of the new version runs `/run/booted-system/sw/bin/monad-boot confirm <version>`:
   the version that started decides, and writes with its own seal and GRUB. That path, those
-  words, `before`, and `stays` with its exits never change.
+  words, `before`, and `stays` with its exits never change. After a way back with no restart
+  (`way-back.md`) the version brought back decides.
 
 | Asked for | Then |
 | --- | --- |

@@ -9,9 +9,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -26,8 +28,10 @@ const (
 	second = "/nix/store/b-second"
 	third  = "/nix/store/c-third"
 
+	initrdPath  = "1/root/etc/initrd-release"
 	keptPath    = "1/root/run/monad-boot/kept"
 	lockPath    = "1/root/run/nixos/switch-to-configuration.lock"
+	rootsPath   = "1/root/nix/var/nix/gcroots/monad-boot"
 	runningPath = "1/root/run/current-system"
 	waitsPath   = "1/root/run/monad-boot/waits"
 
@@ -40,9 +44,31 @@ const (
 		before + ", unless sudo monad-boot confirm " + second + ", over a new connection from " +
 		"another machine, writes it on a disk."
 	hung      = "a switch did not end"
+	itSaid    = "it said %q"
+	later     = 2 * time.Hour
+	luks      = "CRYPT-LUKS2-0"
+	partly    = " runs, but its switch did not end: "
+	tries     = ". The server tries again in 10m0s."
 	restarts  = " in 10m0s: the server restarts into the newest version on its disks."
 	unwritten = " runs, and no switch wrote it on a disk"
 )
+
+var (
+	errBus  = errors.New("no bus")
+	errBusy = errors.New("busy")
+)
+
+type restart struct {
+	begun         time.Time
+	after, forced time.Duration
+}
+
+type way struct {
+	wrong, spared error
+	to            string
+	at            time.Duration
+	alive         bool
+}
 
 type event struct {
 	change func(t *testing.T, proc string)
@@ -162,7 +188,7 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 				}
 
 				if !slices.Equal(said, []string{started, test.why + restarts, forced}) {
-					t.Errorf("it said %q", said)
+					t.Errorf(itSaid, said)
 				}
 			})
 		})
@@ -290,19 +316,278 @@ func TestALongStartTakesNothingFromTheMinutes(t *testing.T) {
 func TestALockIsThatOfItsFileAlone(t *testing.T) {
 	t.Parallel()
 
-	const locks = "1: FLOCK  ADVISORY  WRITE 812 103:1ff:70 0 EOF\n" +
-		"2: FLOCK  ADVISORY  WRITE 812 00:0a:9 0 EOF\n"
+	const locks = "1: FLOCK  ADVISORY  WRITE 813 103:1ff:70 0 EOF\n" +
+		"2: FLOCK  ADVISORY  WRITE 812 00:0a:9 0 EOF\n" +
+		"2: -> FLOCK  ADVISORY  WRITE 814 00:0a:9 0 EOF\n"
 
-	for file, want := range map[[2]uint64]bool{
-		{0x0a, 9}:      true,
-		{0x1103ff, 70}: true,
-		{0x1103ff, 7}:  false,
-		{0x0103ff, 70}: false,
-		{0x1003ff, 70}: false,
+	for file, want := range map[[2]uint64]string{
+		{0x0a, 9}:      "812",
+		{0x1103ff, 70}: "813",
+		{0x1103ff, 7}:  "",
+		{0x0103ff, 70}: "",
+		{0x1003ff, 70}: "",
 	} {
-		if holds(locks, file[0], file[1]) != want {
-			t.Errorf("%x is held: %t", file, !want)
+		got := holder(locks, file[0], file[1])
+		if got != want {
+			t.Errorf("%x is held by %q, not %q", file, got, want)
 		}
+	}
+}
+
+func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
+	t.Parallel()
+
+	const (
+		again = before + " runs again."
+		back  = " in 10m0s: the server goes back to "
+		stops = ", and does not restart."
+	)
+
+	left := func(why, version string) string { return why + unwritten + back + version + stops }
+
+	for name, test := range map[string]struct {
+		base   string
+		events []event
+		ways   []way
+		said   []string
+	}{
+		"a version tested and left, then another one": {
+			events: []event{{runs(before), 0}, {runs(second), time.Minute}, {runs(third), later}},
+			ways: []way{
+				{to: before, at: 11 * time.Minute}, {to: before, at: later + 10*time.Minute},
+			},
+			said: []string{started, left(second, before), again, left(third, before), again},
+		},
+		"one tested over the last one written": {
+			events: []event{
+				{runs(before), 0},
+				{writes(before + "\n" + second + "\n"), time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{{to: second, at: later + 10*time.Minute, wrong: exits(t, 2)}},
+			said: []string{
+				started, left(third, second),
+				second + " runs again, but not all of it: exit status 2.",
+			},
+		},
+		"a switch that hangs over the last one written": {
+			events: []event{
+				{writes(second + "\n"), 0}, {runs(second), time.Minute}, {switches, later},
+			},
+			ways: []way{{to: second, at: later + 10*time.Minute}},
+			said: []string{
+				strings.ReplaceAll(started, before, second), hung + back + second + stops,
+				second + " runs again.",
+			},
+		},
+		"a switch that hangs": {
+			events: []event{{runs(before), 0}, {switches, time.Minute}},
+			ways:   []way{{to: before, at: 11 * time.Minute}},
+			said:   []string{started, hung + back + before + stops, again},
+		},
+		"a switch that nobody can end": {
+			events: []event{{runs(before), 0}, {switches, time.Minute}, {ends, 15 * time.Minute}},
+			ways: []way{
+				{to: before, at: 11*time.Minute + 10*time.Second, alive: true, wrong: errBusy},
+				{to: before, at: 21*time.Minute + 10*time.Second},
+			},
+			said: []string{
+				started, hung + back + before + stops, before + partly + "busy" + tries,
+				broken + back + before + stops, again,
+			},
+		},
+		"a way back that breaks off, then a version tested by hand": {
+			events: []event{
+				{runs(before), 0}, {runs(second), time.Minute}, {runs(third), 15 * time.Minute},
+			},
+			ways: []way{
+				{to: before, at: 11 * time.Minute, wrong: exits(t, 1)},
+				{to: before, at: 25 * time.Minute},
+			},
+			said: []string{
+				started, left(second, before), before + partly + "exit status 1" + tries,
+				left(third, before), again,
+			},
+		},
+		"a way back with a unit that fails": {
+			events: []event{{runs(before), 0}, {runs(second), time.Minute}},
+			ways:   []way{{to: before, at: 11 * time.Minute, wrong: exits(t, 4)}},
+			said: []string{
+				started, left(second, before),
+				before + " runs again, but not all of it: exit status 4.",
+			},
+		},
+		"a version that the disks take at the last minute": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{confirms(second, time.Minute), 10*time.Minute + 50*time.Second},
+				{runs(third), later},
+			},
+			ways: []way{{to: second, at: later + 10*time.Minute}},
+			said: []string{started, left(third, second), second + " runs again."},
+		},
+		"a version whose write never ends": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{confirms(before, later), 2 * time.Minute},
+			},
+			ways: []way{{to: before, at: 21 * time.Minute}},
+			said: []string{started, left(second, before), again},
+		},
+		"a switch whose process is not to be killed": {
+			events: []event{{runs(before), 0}, {switches, time.Minute}, {ends, 15 * time.Minute}},
+			ways:   []way{{to: before, at: 11 * time.Minute, spared: errBusy}},
+			said: []string{
+				started, hung + back + before + stops,
+				before + " runs again, but not all of it: end the switch of the process 812: busy.",
+			},
+		},
+		"a way back that fails, then does not": {
+			events: []event{{runs(before), 0}, {runs(second), time.Minute}},
+			ways: []way{
+				{at: 11 * time.Minute, wrong: errBus},
+				{to: before, at: 21 * time.Minute},
+			},
+			said: []string{
+				started, left(second, before),
+				second + " still runs: no bus" + tries,
+				left(second, before), again,
+			},
+		},
+		"a trial that nobody confirms, unlocked after hours": {
+			base: before,
+			events: []event{
+				{opens(luks), later},
+				{starts(second), later + time.Minute},
+				{switchesRoot, later + 9*time.Minute},
+			},
+			ways: []way{{to: before, at: later + 19*time.Minute}},
+			said: []string{onTrial, left(second, before), again},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				said, proc := returned(t, test.base, test.ways, test.events)
+				if !slices.Equal(said, test.said) {
+					t.Errorf(itSaid, said)
+				}
+
+				version, err := running.Started(filepath.Join(proc, rootFolder))
+				if want := test.ways[len(test.ways)-1].to; version != want || err != nil {
+					t.Errorf("%s counts as started, not %s: %v", version, want, err)
+				}
+			})
+		})
+	}
+}
+
+func TestATrialInPlaceThatRunsNothingRestarts(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		server, said, asked := trial(t, before)
+		server.inPlace = true
+
+		happen(t, server, asked.begun, []event{
+			{opens("CRYPT-TEMP-0"), time.Minute},
+			{opens(luks), later},
+			{starts(second), later + time.Minute},
+		})
+		time.Sleep(time.Hour)
+		synctest.Wait()
+
+		if (asked.after - later - 10*time.Minute).Abs() > 2*interval {
+			t.Errorf("it restarted after %s, not 10 minutes after the disk opened", asked.after)
+		}
+
+		want := []string{"a version on trial did not start" + restarts, forced}
+		if !slices.Equal(*said, want) {
+			t.Errorf(itSaid, *said)
+		}
+	})
+}
+
+func TestOnlyTheLastWordSaysThatNothingRestarts(t *testing.T) {
+	t.Parallel()
+
+	for line, want := range map[string]bool{
+		"monad.back=switch\n":                   true,
+		"monad.back=restart monad.back=switch":  true,
+		"monad.back=switch monad.back=restart":  false,
+		"monad.minutes=1 xmonad.back=switch":    false,
+		"monad.back=switch monad.back=switches": false,
+	} {
+		server, err := told("monad.minutes=1 " + line)
+		if server.inPlace != want || err != nil {
+			t.Errorf("%q: %t, %v", line, server.inPlace, err)
+		}
+	}
+}
+
+func TestASwitchIsEndedByItsNumber(t *testing.T) {
+	t.Parallel()
+
+	program := exec.CommandContext(t.Context(), "sleep", "60")
+
+	err := errors.Join(program.Start(), end(strconv.Itoa(program.Process.Pid)))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = program.Wait()
+	if err == nil || err.Error() != "signal: killed" {
+		t.Errorf("it ended by %v", err)
+	}
+
+	for _, wrong := range []string{"-1", "", "x"} {
+		if end(wrong) == nil {
+			t.Errorf("%q is taken for a process", wrong)
+		}
+	}
+}
+
+func TestTheWayBackRunsInTheSystemWithNoCheck(t *testing.T) {
+	t.Parallel()
+
+	command := inSystem(t.Context(), before)
+	said := strings.Join(slices.Concat(command.Env, command.Args), " ")
+
+	want := "NIXOS_NO_CHECK=1 NIXOS_NO_SYNC=1 " + before + "/sw/bin/nsenter " +
+		"--mount=/proc/1/ns/mnt " + before + "/bin/switch-to-configuration test"
+	if said != want || command.Dir != "/" || command.SysProcAttr.Chroot != "1/root" {
+		t.Errorf("%s in %s of %s", said, command.Dir, command.SysProcAttr.Chroot)
+	}
+}
+
+func TestEachLineOfTheWayBackIsSaidAsItComes(t *testing.T) {
+	t.Parallel()
+
+	var said []string
+
+	output := &lines{say: func(message string) { said = append(said, message) }}
+
+	for _, part := range []string{"stopping", " sshd\nactivating\n", "starting"} {
+		_, err := output.Write([]byte(part))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if !slices.Equal(said, []string{"stopping sshd", "activating"}) {
+		t.Errorf(itSaid, said)
+	}
+}
+
+func TestAMessageEndsItsLineSoThatTheKernelShowsIt(t *testing.T) {
+	t.Chdir(t.TempDir())
+	write(t, ".", kmsg, "")
+	say(started)
+
+	said, err := os.ReadFile(kmsg)
+	if string(said) != "<3>monad-guard: "+started+"\n" || err != nil {
+		t.Errorf(itSaid+": %v", said, err)
 	}
 }
 
@@ -326,44 +611,174 @@ func TestTheMinutesAreThoseOfTheLastWord(t *testing.T) {
 	}
 }
 
+func returned(
+	t *testing.T, base string, ways []way, events []event,
+) (words []string, proc string) {
+	t.Helper()
+
+	server, said, asked := trial(t, base)
+	server.inPlace = true
+	server.end = func(process string) error {
+		if process == "812" && !ways[0].alive && ways[0].spared == nil {
+			ends(t, server.proc)
+		}
+
+		return ways[0].spared
+	}
+
+	done := 0
+	server.run = func(version string, limit time.Duration) error {
+		done++
+		if done > len(ways) {
+			runtime.Goexit()
+		}
+
+		one, after := ways[done-1], time.Since(asked.begun)
+		if (after-one.at).Abs() > 2*interval || limit != server.limit {
+			t.Errorf("it goes back after %s, not %s, within %s", after, one.at, limit)
+		}
+
+		return one.goes(t, server.proc, version)
+	}
+
+	happen(t, server, asked.begun, events)
+	time.Sleep(25 * time.Minute)
+	synctest.Wait()
+
+	if done != len(ways) || asked.after != 0 {
+		t.Errorf("it went back %d times, and restarted after %s", done, asked.after)
+	}
+
+	words = slices.Clone(*said)
+
+	runs("/nix/store/z-last")(t, server.proc)
+	time.Sleep(11 * time.Minute)
+	synctest.Wait()
+
+	return words, server.proc
+}
+
+func (one way) goes(t *testing.T, proc, version string) error {
+	t.Helper()
+
+	counts, err := running.Started(filepath.Join(proc, rootFolder))
+	if counts != version || err != nil {
+		t.Errorf("%s counts as started before %s runs: %v", counts, version, err)
+	}
+
+	if one.to != "" {
+		runs(version)(t, proc)
+	}
+
+	return one.wrong
+}
+
 func watched(
 	t *testing.T, base string, events []event, refused error,
 ) ([]string, time.Duration) {
 	t.Helper()
 
-	var (
-		asked, ended time.Duration
-		said         []string
-	)
+	server, said, asked := trial(t, base)
+	ask := server.restart
+	server.restart = func() error { return errors.Join(ask(), refused) }
 
-	proc, start := t.TempDir(), time.Now()
-
-	go machine{
-		say: func(message string) { said = append(said, message) },
-		restart: func() error {
-			asked = time.Since(start)
-
-			return refused
-		},
-		force: func() { ended = time.Since(start) },
-		base:  base,
-		proc:  proc,
-		limit: 10 * time.Minute,
-	}.watch()
-
-	for _, one := range events {
-		time.Sleep(one.at + (interval+brisk)/2 - time.Since(start))
-		one.change(t, proc)
-	}
-
+	happen(t, server, asked.begun, events)
 	time.Sleep(time.Hour)
 	synctest.Wait()
 
-	if ended-asked != 31*time.Minute {
-		t.Errorf("forced %s after it asked", ended-asked)
+	if asked.forced-asked.after != 31*time.Minute {
+		t.Errorf("forced %s after it asked", asked.forced-asked.after)
 	}
 
-	return said, asked
+	return *said, asked.after
+}
+
+func happen(t *testing.T, server *machine, begun time.Time, events []event) {
+	t.Helper()
+
+	go server.watch()
+
+	for _, one := range events {
+		time.Sleep(one.at + (interval+brisk)/2 - time.Since(begun))
+		one.change(t, server.proc)
+	}
+}
+
+func trial(t *testing.T, base string) (server *machine, said *[]string, asked *restart) {
+	t.Helper()
+
+	said, asked = new([]string), &restart{begun: time.Now()}
+
+	return &machine{
+		say: func(message string) { *said = append(*said, message) },
+		restart: func() error {
+			asked.after = time.Since(asked.begun)
+
+			return nil
+		},
+		force: func() { asked.forced = time.Since(asked.begun) },
+		base:  base,
+		proc:  t.TempDir(),
+		limit: 10 * time.Minute,
+	}, said, asked
+}
+
+func starts(version string) func(*testing.T, string) {
+	return func(t *testing.T, proc string) {
+		t.Helper()
+		write(t, proc, initrdPath, "")
+		runs(version)(t, proc)
+	}
+}
+
+func switchesRoot(t *testing.T, proc string) {
+	t.Helper()
+
+	err := os.Remove(filepath.Join(proc, initrdPath))
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func confirms(version string, lasts time.Duration) func(*testing.T, string) {
+	return func(t *testing.T, proc string) {
+		t.Helper()
+
+		folder := filepath.Join(proc, rootsPath)
+
+		err := os.MkdirAll(folder, private)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		roots, err := os.OpenInRoot(proc, rootsPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		err = syscall.Flock(int(roots.Fd()), syscall.LOCK_EX)
+		time.Sleep(lasts)
+		write(t, proc, keptPath, version+"\n")
+
+		err = errors.Join(err, roots.Close())
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func exits(t *testing.T, code int) error {
+	t.Helper()
+
+	//nolint:gosec,wrapcheck // The code is one of the cases, and run gives the same error.
+	return exec.CommandContext(t.Context(), "sh", "-c", "exit "+strconv.Itoa(code)).Run()
+}
+
+func opens(kind string) func(*testing.T, string) {
+	return func(t *testing.T, proc string) {
+		t.Helper()
+		write(t, proc, "1/root/sys/block/dm-0/dm/uuid", kind)
+	}
 }
 
 func write(t *testing.T, proc, file, text string) {
