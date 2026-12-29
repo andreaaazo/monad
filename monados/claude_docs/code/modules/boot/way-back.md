@@ -18,6 +18,8 @@ a version that nobody confirms with no restart, by ADR 0151: a restart would wai
 | `program/cmd/monad-guard/guard.go` | `goBack`, `endSwitch`, `opened` |
 | `program/cmd/monad-guard/main.go` | `run`, `inSystem`, `end`: what touches the machine |
 | `program/internal/running/` | `/run/monad-boot/returned`, the version brought back |
+| `vm-test/cloud.nix` | `test:slice`: `update-cloud` |
+| `vm-test/reached.nix` | the PC, and who may enter, of this test and of `parts.nix` |
 
 ## The way back
 
@@ -65,6 +67,10 @@ a version that nobody confirms with no restart, by ADR 0151: a restart would wai
   word of the line, the command it runs.
 - `test-seal`: the words of a trial over a version with each word, and with none; the hook after a way
   back.
+- `update-cloud`, the disk of the cloud (`cloud` of `server-nodes.nix`), 2 GiB, 1 minute: a version that takes its cable down, then a
+  switch that hangs, go back with no restart; a trial waits more than a minute for its passphrase, then
+  goes back the same way; tried again, it is confirmed; a trial that nobody unlocks, then a power cut:
+  the one before.
 
 ## Open points
 

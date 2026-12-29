@@ -43,7 +43,8 @@ cloud: `way-back.md`.
 - The minutes count since another version runs, however long the start took.
 - The hook waits 5 minutes for `monad-boot-align`, then fails by itself, before the 10 of the
   guard.
-- The guard says why, never into which version: GRUB starts the newest on the disks. Systemd
+- The guard says why, never into which version: GRUB starts the newest on the disks. A line left open
+  shows only with the next one (trial). Systemd
   stops the services (`SIGRTMIN+5`); after 31 minutes, one more than `reboot.target` takes to
   force itself, the guard forces it, with 10 seconds to flush.
 - At most one restart for each start: whatever starts next stays, broken too.
@@ -51,7 +52,7 @@ cloud: `way-back.md`.
   does not read, no version was written.
 - The guard reads `/proc/locks` and never tries the lock, which would fail a switch: each second,
   and each 100 ms during one, so that `nh os test && nh os switch` finds the version seen.
-- It never reads the turn of a disk that enters (`disks/turn.md`): a trial still ends.
+- It never reads the turn of a disk that enters (`disks/turn.md`).
 - Only root opens NixOS's lock, 0600 by a tmpfiles line: a switch makes it 0644, and any account that
   held it stopped each switch and had the guard restart the server (by hand).
 
@@ -64,15 +65,15 @@ cloud: `way-back.md`.
   `monad.boot`, only tested, goes back to the last written, once a slow service stopped; that one,
   with a failed service, stays; a power cut in a test. `update-hung`: a test that hangs; a version
   before that does not start: one restart, then it stays stopped.
-- By hand: no console, with and without `/dev/null`; a PID 1 that ignores the request: forced.
+- By hand: no console; a PID 1 that ignores the request: forced.
 
 ## Open points
 
 - Started from an older entry of the menu, the server still goes back to the newest: `switch` to
   the older one first, which makes it the newest.
-- Once root kills the guard, or its copy fails, no version goes back: then
+- Once root kills the guard, or its copy fails, nothing goes back: then
   `journalctl --boot --identifier=monad-guard` is empty, or its process is gone.
-- A start from the NixOS menu, or a `kexec`, has no guard: the seal alone adds it.
+- A start from the NixOS menu, or a `kexec`, has no guard.
 - A `switch` to a version with no `monad.boot.server`, or from before the guard, writes no `kept`:
   the server restarts once, `minutes` later.
 - A new guard takes effect one restart after its version, and so does the lock for an account that

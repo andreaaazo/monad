@@ -16,7 +16,11 @@
       template="${monados.virtualisation.efi.variables}",
       script="${monados.system.build.diskoScript}",
       stick="${stick}",
-      partitions=("${lib.concatStringsSep "\", \"" monados.monad.boot.server.partitions}"),
+      partitions=(${
+        lib.concatMapStrings (
+          partition: "\"${partition}\", "
+        ) monados.monad.boot.server.partitions
+      }),
       editenv="${hostPkgs.grub2_efi}/bin/grub-editenv",
       efibootmgr="${hostPkgs.efibootmgr}/bin/efibootmgr",
       nh="${lib.getExe monados.programs.nh.package}",

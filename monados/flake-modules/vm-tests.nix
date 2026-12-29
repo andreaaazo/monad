@@ -96,6 +96,7 @@
           power = slice ../modules/power/vm-test/machines.nix;
           secrets = slice ../modules/secrets/vm-test/machines.nix;
           ssh = slice ../modules/ssh/vm-test/machines.nix;
+          update-cloud = slice ../modules/boot/vm-test/cloud.nix;
           inherit (pieces tests.update-remote) update-cut;
           inherit (pieces tests.update-running) update-hung;
           inherit (pieces tests.update-shut-out) update-restarted;

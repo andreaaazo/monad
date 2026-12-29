@@ -11,7 +11,7 @@
 let
   servers = import ../../disks/vm-test/server-nodes.nix { inherit lib slices; };
 
-  keys = pkgs: import (pkgs.path + "/nixos/tests/ssh-keys.nix") pkgs;
+  reached = import ./reached.nix { inherit lib; };
 
   renamed = lib.concatMapStrings (disk: ''
     ENV{ID_SERIAL}=="*QEMU*_${disk}|*QEMU*_${disk}_1", ENV{DEVTYPE}=="disk", SYMLINK+="disk/by-id/virtio-${disk}"
@@ -27,34 +27,11 @@ in
     installer = { pkgs, ... }: { environment.systemPackages = [ pkgs.mkpasswd ]; };
 
     monados = { pkgs, ... }: {
+      imports = [ reached.server ];
+
       boot.initrd.services.udev.rules = renamed;
 
-      monad = {
-        network = {
-          enable = true;
-          clients = "wired";
-          wifi = "saving";
-        };
-        ssh = {
-          enable = true;
-          keys.trial = lib.removeSuffix " snakeoil" (keys pkgs).snakeOilEd25519PublicKey;
-        };
-        users = {
-          enable = true;
-          name = "alice";
-        };
-      };
-
-      networking = {
-        interfaces = lib.mkForce { };
-        useNetworkd = true;
-        wireless.iwd.enable = lib.mkForce false;
-      };
-
-      services = {
-        chrony.enable = lib.mkForce false;
-        udev.extraRules = renamed;
-      };
+      services.udev.extraRules = renamed;
 
       specialisation.second.configuration = {
         monad.boot.server.menu = lib.mkOverride 40 10;
@@ -110,26 +87,7 @@ in
       vlans = [ ];
     };
 
-    client = { pkgs, ... }: {
-      environment.etc.key = {
-        mode = "0400";
-        source = (keys pkgs).snakeOilEd25519PrivateKey;
-      };
-      networking = {
-        firewall.enable = false;
-        useNetworkd = true;
-      };
-      systemd.network.networks."10-cable" = {
-        address = [ "192.0.2.1/24" ];
-        matchConfig.Name = "eth1";
-        networkConfig.DHCPServer = true;
-      };
-      virtualisation = {
-        graphics = false;
-        restrictNetwork = true;
-        vlans = [ 1 ];
-      };
-    };
+    client.imports = [ reached.client ];
   };
 
   testScript = lib.mkForce (

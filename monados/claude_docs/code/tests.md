@@ -64,8 +64,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - They run outside the Nix build, which may lack `/dev/kvm`; a `globalTimeout` under the job's
   keeps the log.
 - The driver reads the console by line, so a prompt shows late: wait for the line before
-  it, as `Starting password query`. The kernel cuts a sentence in two: the installer's steps
-  drop its lines (`hear`); other slices do not.
+  it, as `Starting password query`. The kernel cuts a sentence in two: the installer's `hear`
+  drops its lines, `asks` of `boot` reads past them; only these.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
   `! a | grep b` passes when `a` fails; `a | grep -q b` can fail on a match. A program
   left behind prints to `>&2`, or the step hangs. systemd refuses a sixth start in 10

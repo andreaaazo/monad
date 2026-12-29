@@ -6,12 +6,15 @@
 let
   stick = "5d4b1808-be76-774d-88af-03c4c3a41761";
 
+  place = "0x10";
+
   disk = serial: size: {
     inherit size;
     driveConfig.deviceExtraOpts = {
       inherit serial;
       id = serial;
-    };
+    }
+    // lib.optionalAttrs (serial == "virtual") { addr = place; };
   };
 
   images = sizes: {
@@ -23,17 +26,17 @@ let
     };
   };
 
-  withTrueKeys =
-    sizes: settings:
+  withLayout =
+    sizes: layout:
     { config, pkgs, ... }:
     let
       inherit (config.disko) devices;
 
       contents =
         map (array: array.content) (lib.attrValues devices.mdadm)
-        ++ map (held: held.content.partitions.data.content) (
-          lib.attrValues devices.disk
-        );
+        ++ lib.concatMap (
+          held: map (part: part.content) (lib.attrValues held.content.partitions)
+        ) (lib.attrValues devices.disk);
 
       mount =
         name: extra:
@@ -70,11 +73,8 @@ let
       };
 
       monad = {
-        disks = {
+        disks = layout // {
           enable = true;
-          server = settings // {
-            inherit stick;
-          };
         };
         persistence.enable = true;
       };
@@ -97,7 +97,9 @@ let
           // lib.mapAttrs' (
             _: disk:
             let
-              inherit (disk.content.partitions) esp;
+              esp = lib.findFirst (part: part.content.format or null == "vfat") null (
+                lib.attrValues disk.content.partitions
+              );
             in
             lib.nameValuePair esp.content.mountpoint {
               inherit (esp) device;
@@ -106,6 +108,14 @@ let
             }
           ) devices.disk;
         useDefaultFilesystems = false;
+      };
+    };
+
+  withTrueKeys =
+    sizes: settings:
+    withLayout sizes {
+      server = settings // {
+        inherit stick;
       };
     };
 
@@ -139,6 +149,15 @@ let
 in
 {
   inherit stick withTrueKeys;
+
+  cloud = size: {
+    imports = [
+      (withLayout { virtual = size; } {
+        virtual = "/dev/disk/by-path/pci-0000:00:${lib.removePrefix "0x" place}.0";
+      })
+    ];
+    disko.devices.disk.main.content.partitions.system.content = quickKeys;
+  };
 
   installer = sizes: { pkgs, ... }: {
     imports = [ (images sizes) ];

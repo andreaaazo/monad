@@ -6,9 +6,11 @@ import re
 import shlex
 import shutil
 import time
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from queue import Empty
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -43,7 +45,11 @@ REFUSED = 65
 IN_A_ROW = 3
 RESTARTS = "journalctl --quiet --boot --unit=monad-boot-restarts"
 
-QUERY = "Starting password query on /dev/ttyS0"
+CUT = r"(?:\[ *\d+\.\d{6}\] .*?)?"
+QUERY = CUT.join("Starting password query on /dev/ttyS0")
+RECENT = 4000
+UNLOCKS = "disko"
+START_ID = "cat /proc/sys/kernel/random/boot_id"
 STICK_IMAGE = "empty2.qcow2"
 PERSON, TYPED = "alice", "trial"
 PERSISTED = (
@@ -402,7 +408,7 @@ def install_server(
     keys = make_keys(installer, server)
     installer.succeed(*prepared, WRITES.format(server.first), "sync")
     installer.shutdown()
-    return keys, RECOVERY.findall(said)[0]
+    return keys, said
 
 
 def keep(source: Path, target: Path) -> None:
@@ -615,7 +621,7 @@ def blank_disk_back(
 def installed(
     installer: QemuMachine, machine: QemuMachine, server: Server
 ) -> tuple[Path, str]:
-    keys, recovery = install_server(installer, server)
+    keys, said = install_server(installer, server)
     keep(installer.state_dir, machine.state_dir)
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
     start(machine)
@@ -628,7 +634,7 @@ def installed(
     machine.shutdown()
     kept = machine.state_dir / "kept"
     keep(machine.state_dir, kept)
-    return kept, recovery
+    return kept, RECOVERY.findall(said)[0]
 
 
 def run_apart(
@@ -805,12 +811,23 @@ def servers(
     blank_disk_back(machine, server, recovery)
 
 
+def asks(machine: QemuMachine) -> None:
+    said, end = "", time.monotonic() + 90
+    with machine.nested("waiting for the server to ask for its passphrase"):
+        while not re.search(QUERY, said):
+            if time.monotonic() > end:
+                message = "the server never asked for its passphrase"
+                raise AssertionError(message)
+            with suppress(Empty):
+                said = (said + machine.last_lines.get(timeout=1))[-RECENT:]
+
+
 def typed_by_hand(machine: QemuMachine, server: Server, recovery: str) -> None:
     stick = machine.state_dir / STICK_IMAGE
     stick.rename(aside := machine.state_dir / "aside")
     machine.start()
     for typed in (*("wrong",) * 4, recovery):
-        machine.wait_for_console_text(QUERY, timeout=60)
+        asks(machine)
         machine.send_console(f"{typed}\n")
     machine.wait_for_unit("multi-user.target")
     expect(machine, server, ("first", True), "the right passphrase, the fifth")
@@ -934,11 +951,11 @@ def parts(
     client: QemuMachine,
     server: Server,
 ) -> None:
-    keys, recovery = install_server(installer, server, *PERSISTED)
+    keys, said = install_server(installer, server, *PERSISTED)
     for one in (machine, changed):
         shutil.copyfile(keys / Path(ENROLLED).name, one.efi_vars_path)
     keep(installer.state_dir, machine.state_dir)
-    typed_by_hand(machine, server, recovery)
+    typed_by_hand(machine, server, RECOVERY.findall(said)[0])
     panic_and_stay_off(machine, server)
     keep(machine.state_dir, changed.state_dir)
     reach(changed, client, server)
@@ -1477,3 +1494,111 @@ def pc_off(
     off_while_it_starts(machine, client, client.crash, flakes, nh, switch)
     turned_on(machine, client)
     says_next(typed(client, enter), "sudo systemctl reboot")
+
+
+def unlocks(
+    machine: QemuMachine, server: Server, version: str, moment: str
+) -> None:
+    asks(machine)
+    machine.send_console(f"{UNLOCKS}\n")
+    machine.connected = False
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, (version, True), moment)
+
+
+def in_place(
+    machine: QemuMachine, server: Server, why: str, version: str = "first"
+) -> None:
+    stays = getattr(server, version)
+    said = f"{why} in {server.minutes}m0s: the server goes back to {stays}, and"
+    journal = "journalctl --boot --quiet --identifier=monad-guard --grep"
+    machine.wait_until_succeeds(
+        f"{journal} '{said} does not restart'",
+        timeout=server.minutes * 60 + 90,
+    )
+    machine.wait_until_succeeds(
+        "journalctl --boot --quiet --identifier=monad-guard --output=cat"
+        " --lines=1 | grep --line-regexp --fixed-strings"
+        f" '{stays} runs again.'",
+        timeout=90,
+    )
+    machine.succeed(f"test $(readlink /run/current-system) = {stays}")
+
+
+def same_start(machine: QemuMachine, began: str) -> None:
+    if (now := machine.succeed(START_ID)) != began:
+        message = f"the server restarted: {began}, then {now}"
+        raise AssertionError(message)
+
+
+def cloud(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+) -> None:
+    keys, _ = install_server(installer, server, *PERSISTED)
+    keep(installer.state_dir, machine.state_dir)
+    shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
+    client.start()
+    machine.start(allow_reboot=True)
+    unlocks(machine, server, "first", "a server just installed")
+    left_in_place(machine, client, server)
+    tried_in_place(machine, client, server)
+    ends_by_hand(machine, client, server)
+
+
+def left_in_place(
+    machine: QemuMachine, client: QemuMachine, server: Server
+) -> None:
+    began = machine.succeed(START_ID)
+    cable = special(machine, server, "cable")
+    enter(machine, client)
+    person = account(machine)
+    machine.succeed(f"{cable}/bin/switch-to-configuration test")
+    said = client.fail(f"{SSH} -n {person} true 2>&1")
+    if FAULTS["cable"] not in said:
+        message = f"the server without its cable refuses otherwise: {said}"
+        raise AssertionError(message)
+    in_place(machine, server, UNWRITTEN.format(cable))
+    enter(machine, client)
+    hangs = special(machine, server, "hangs")
+    machine.succeed(
+        f"systemd-run --unit=update {hangs}/bin/switch-to-configuration test",
+    )
+    machine.wait_until_succeeds("systemctl is-active hangs | grep activating")
+    in_place(machine, server, HUNG)
+    machine.succeed("test $(systemctl is-active hangs) = inactive")
+    same_start(machine, began)
+
+
+def tried_in_place(
+    machine: QemuMachine, client: QemuMachine, server: Server
+) -> None:
+    on_trial(machine, client, server.second)
+    machine.reboot()
+    asks(machine)
+    time.sleep(server.minutes * 60 + 20)
+    machine.send_console("wrong\n")
+    unlocks(machine, server, "second", "a trial that waits for its passphrase")
+    began = machine.succeed(START_ID)
+    in_place(machine, server, UNWRITTEN.format(server.second))
+    same_start(machine, began)
+    greets(machine, client, "sudo journalctl --identifier=monad-guard")
+
+
+def ends_by_hand(
+    machine: QemuMachine, client: QemuMachine, server: Server
+) -> None:
+    on_trial(machine, client, server.second)
+    machine.reboot()
+    unlocks(machine, server, "second", "the same version, on trial again")
+    greets(machine, client, f"sudo monad-boot confirm {server.second}")
+    confirmed(machine, client, server.second)
+    on_trial(machine, client, server.first)
+    machine.reboot()
+    asks(machine)
+    machine.crash()
+    machine.start(allow_reboot=True)
+    unlocks(machine, server, "second", "a trial that nobody unlocked")
+    greets(machine, client, "sudo journalctl --identifier=monad-guard")
