@@ -9,12 +9,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The decisions of the system, as data, with the tests that hold them: the colours in DTCG
 2025.10 (ADR 0023), the rules that derive their steps (ADRs 0024 and 0130), the pairs of colours with
 the contrast each must have (ADRs 0024 and 0034), the gaps the roles keep between them
-(ADR 0024), the measures of a canvas (ADR 0065), the space and the shape (ADRs 0083 to 0092), the
-measures of a drawn result (ADRs 0105, 0106 and 0113), the motion of a change (ADRs 0059 and 0060),
-and the styles of the text (ADRs 0093 and 0123). Its parts: `.ai-docs/code/tokens/rules.md` has the
-two rules of the steps, `.ai-docs/code/tokens/tests.md` how the tests hold it all, and
-`.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the
-changelog are here, in "The changelog".
+(ADR 0024), the measures of a canvas (ADR 0065), the space and the shape (ADRs 0083 to
+0092, 0142, 0144 and 0150), the measures of a drawn result (ADRs 0105, 0106 and 0113), the motion of
+a change (ADRs 0059 and 0060), and the styles of the text (ADRs 0093 and 0123). Its parts:
+`.ai-docs/code/tokens/rules.md` has the two rules of the steps, `.ai-docs/code/tokens/tests.md` how the
+tests hold it all, with those of the lengths in `.ai-docs/code/tokens/lengths.md`, and
+`.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the changelog are here, in "The changelog".
 
 ## The files
 
@@ -27,9 +27,9 @@ changelog are here, in "The changelog".
 | `context/brand.tokens.json` | the two roles that Brand changes, over dark, and its larger title in a wide window | by hand |
 | `context/product.tokens.json` | the column of names, narrower in Product, and the same title | by hand |
 | `space.tokens.json` | the distances, the place of the text, the edges, the least target and the widths of a window | by hand |
-| `data.tokens.json`, `mark.tokens.json` | the lines and the heights of a drawn result in a window, and the node with its ring there | by hand |
+| `data.tokens.json`, `mark.tokens.json` | the lines and the heights of a drawn result in a window, the node with its ring there, and the box of a choice | by hand |
 | `medium/narrow.tokens.json` | the place of the text in a window under 75 rem, and the four styles that it changes: two claims, the name and the title | by hand |
-| `medium/slide.tokens.json`, `medium/cover.tokens.json` | the seven measures and the four distances of that canvas, its runs, and each style there | by hand |
+| `medium/slide.tokens.json`, `medium/cover.tokens.json` | the seven measures and the six `space.*` of that canvas, its runs, and each style there | by hand |
 | `medium/sheet.tokens.json` | the seven measures of a page of A4, its distances, the place of its text, the measures of a result, each style there, and the four states on a sheet, each an alias of the ink of the text | by hand |
 | `extensions.schema.json` | what a token holds in `$extensions`, each member with its words (ADR 0123) | by hand |
 | `motion/constant.tokens.json` | what no dose changes: the short fade, and of the lines the width, the rest and the space they keep | by hand |
@@ -118,6 +118,7 @@ changelog are here, in "The changelog".
 - **They exist on the three canvases alone,** but for `mark.node` and `mark.ring`, which a window has
   too (ADR 0078), and nothing says so but the files that hold them. A list of media beside each token,
   as the space has, is for a value that some media must not take; here there is no value to hide.
+  **`mark.choice` is none of them:** it is the box of a control (ADR 0142), and has that list.
 - A token that points to one its view lacks is refused, with its name and the view
   (`.ai-docs/code/internal/dtcg.md`). Whoever looks for a path in a view that lacks it finds
   nothing, with no error: no code does yet, and the first that does brings the refusal, the
@@ -125,15 +126,16 @@ changelog are here, in "The changelog".
 - **What follows from them has no token,** since a value that follows from another cannot disagree
   with it: the gutter, the axis, the label, the thick part of the line. A test holds the sums as
   literals; when code computes them, that test reads the code.
-- The style sheet holds the node and its ring alone, and the resolved views none of them
+- Of them the style sheet holds the node and its ring alone, and the resolved views none of them
   (`.ai-docs/code/cmd.md`).
 
 ## The result
 
 `.ai-docs/topics/design/data.md` has the language and what each measure is for.
 
-- **One set, `data`, has two files,** the data and the node, as in a window. It stands before the
-  choices, and the file of a sheet, a slide or a cover changes what it names; that of `narrow` none.
+- **One set, `data`, has two files,** the data and the marks, as in a window: the node with its ring,
+  and the box of a choice, which is of no result. It stands before the choices, and
+  the file of a sheet, a slide or a cover changes what it names; that of `narrow` none.
 - **`data.group.*`, `.plot.*`, `.row.*` and `.step.*` name their media** in `$extensions`, as `page.*`
   does (ADR 0113): on a slide, on a cover and on a composed page of A4 the composition gives them. There
   they have a value all the same, and no code reads the list yet: the increment of the canvases does
@@ -169,10 +171,11 @@ code. Here is how the files say them.
 `.ai-docs/topics/design/space.md` has the language and what each token is for.
 
 - **One set, `space`, holds the five groups,** as in a wide window, before the choices. Of them Product
-  changes `page.names`, a narrow window three of `page.*`, a canvas the four `space.*`, a sheet both.
-- **`page.*` has a value on a slide and on a cover too,** the one of a window, since the format cannot
-  say that a token is absent. The list `media` in its `$extensions` names the media it is for (ADR
-  0088). No code reads it: whoever draws a slide does. What each file takes: `.ai-docs/code/cmd.md`.
+  changes `page.names`, a narrow window three of `page.*`, a canvas the six `space.*`, a sheet both.
+- **`page.*` and `mark.choice` have a value on a slide and on a cover too,** the one of a window, since
+  the format cannot say that a token is absent. The list `media` in their `$extensions` names the media
+  they are for (ADR 0088). A sheet gives `page.*` its own, and leaves `mark.choice` as in a window. No
+  code reads the list: whoever draws a slide does. What each file takes: `.ai-docs/code/cmd.md`.
 
 ## The styles of the text
 

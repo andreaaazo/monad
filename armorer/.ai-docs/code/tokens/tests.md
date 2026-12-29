@@ -54,39 +54,7 @@ theme, context, medium and motion: there are 60.
   that one of the two lacks, or that the list has twice, is refused by its whole input, so a choice
   more is seen with no edit of the test. Made from the document, the list would lose a medium with
   it, and every test would stay green.
-- **The measures** have tests that the table cannot stand for:
-  - the sums of each canvas are literals: the axis, the label, the core that the ring leaves to the
-    node, the thick part of the line. They catch a measure changed together with its row. So do the
-    shape of a slide, 16 by 9, and of A4 at 96 px to the inch. **The height of a cover follows from
-    nothing:** changed with its row, it passes, and a review reads it;
-  - the file of each canvas holds the seven itself: a window has a node, and a canvas that forgot its
-    own would take that one; where the values are equal, as the ring of a sheet, nothing else tells;
-  - a medium names one file at most, by its own name; a measure has the same words on each canvas;
-  - a narrow window, a slide and a cover have the colours of a wide window (ADRs 0054 and 0122). The
-    generator leaves the last two out whole, so a colour that only they change would be dropped
-    unseen; one that only a narrow window changes stops the style sheet too.
-- **The space** (`space_test.go`). The table holds each value in each view, with its list of media.
-  Beside it:
-  - on each medium `space.within`, `.group` and `.part` are ½, 2 and 4 times `space.next`: a line
-    changed with its row leaves the others behind;
-  - at 75 rem, on A4 and at `window.seam`, the margins, the names, the half line of the seam and the
-    whole measure stand in the width there is (ADR 0087). At the seam the measure is the 32 rem of a
-    wide window: that of a narrow one, 36 rem, is for one column. `page.widest` holds the same sum, and
-    `window.stack` is under `window.seam`, and that under `window.wide`;
-  - a length has the same words in each view, `mark.node` and those of the data too, but for
-    `space.next` and `data.run-small.thickness` on a cover;
-  - `TestTheWordsSayWhereAWideWindowStarts` holds the 75 rem of each text to `window.wide`, and the
-    1200 px too;
-  - `README.md` names each property of the sheet, in its table, and no other; each group of the
-    space, and no token that is not there. It names the four distances from half a line to four, the
-    media of `page.*` and the member that lists them, the three widths of a window with the side each
-    is for, the margin of a sheet, and the length that a context changes. `CHANGELOG.md` names the
-    same media and member, and in what is not released yet each property and file it names is there.
-- **The measures of a result** (`data_test.go`), each with its unit: a run is a third of
-  `type.body` on each medium, 18 px on a cover of 56; its cut and the step a third of it; a small run
-  two thirds, under half on a cover, its cut a sixth of a run, a whole pixel on a sheet; heights and
-  the gap of two groups are lines (ADR 0106). The two texts name those of a page alone, and the marks
-  of a window.
+- **The lengths:** `.ai-docs/code/tokens/lengths.md`.
 - **`extensions_test.go`** holds each token to `extensions.schema.json`, as `schema_test.go` holds the
   other files, with the faults on both ends of each member; the media of the schema to the ones of the
   document; and the members that `CHANGELOG.md` names to those of the schema. The official schemas
@@ -199,7 +167,7 @@ theme, context, medium and motion: there are 60.
   the file passes, each edge passes, each fault is refused, and the schema describes each member. One
   test asks for the file and then for its edges, which start from it: it stops on the error of the
   file. Every fault changes one member of the real file, and stops the test when it changes nothing.
-- `sheet_test.go` reads the style sheet as text: its properties are the 32 roles and the 24 lengths
+- `sheet_test.go` reads the style sheet as text: its properties are the 32 roles and the 29 lengths
   and no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser
   shows that last one, since a browser always has a preference. It holds each `--color-` name in
   `README.md` to a property of the sheet, and the one that `README.md` says Brand leaves out to the
@@ -267,7 +235,9 @@ theme, context, medium and motion: there are 60.
     new state enters it, and one with neither in its selector is not seen. The browser draws the
     rule of a context on a section alone, so `section[data-context]`, which leaves `<html>` out, is
     seen by the list only. It holds the four lines of the part to the ones of the sheet, and the
-    words "After the link".
+    words "After the link". It holds each border and outline of the rules as a literal, with the
+    names it takes: `edge.gap` and `edge.attention` are both 2 px, and the browser passed with one in
+    the place of the other, and with `thin` or `0.0625rem` by hand (tried).
   - Chromium draws a disabled `<select>` at an opacity of 0.7: its words had the right computed
     colour and were paler on the screen. A render showed it, and the test now reads `opacity`.
   - No page can press or hover a button: `:active` and `:hover` are read as classes. Chromium matches

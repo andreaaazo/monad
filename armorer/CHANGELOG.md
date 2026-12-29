@@ -48,11 +48,13 @@ released yet.
   - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`;
   - what is drawn on it: `mark.node`, `mark.ring`, `mark.tie`.
 - The space and the shape:
-  - the distances between two things, in every medium: `space.within`, `space.next`, `space.group`,
-    `space.part`;
-  - where the text stands, for `wide`, `narrow` and `sheet` alone: `page.margin`, `page.names`,
-    `page.measure`, `page.widest`;
-  - the edges: `edge.rest`, `edge.active`, `edge.gap`, `edge.off`;
+  - the distances between two things, in every medium: `space.within-small`, `space.within`,
+    `space.next`, `space.group`, `space.part`;
+  - the space above and under a row that is only read, in every medium: `space.read-row`;
+  - where the text stands and the size of the box of a choice, for `wide`, `narrow` and `sheet`
+    alone: `page.margin`, `page.names`, `page.measure`, `page.widest`, `mark.choice`;
+  - the edges: `edge.rest`, `edge.attention`, `edge.pressed`, `edge.current`, `edge.gap`,
+    `edge.disabled`;
   - the least size of what answers a click or a touch: `target.least`;
   - the widths at which a page changes its form: `window.wide`, `window.seam`, `window.stack`.
     The style sheet has no property for them, and the views hold none of the space and the shape.
@@ -90,11 +92,12 @@ released yet.
     `motion.line.rest.1`, `motion.line.rest.2`, `motion.line.rest.3`; their width,
     `motion.line.width`; and the space they keep, `motion.line.clearance`.
 - The style sheet, `tokens/generated/armorer.css`: a custom property for each colour role, each
-  distance, each edge, the least target, the place of the text, the measures of a drawn result and
-  the node with its ring, the attributes `data-theme` and `data-context`, and the cascade layers
-  `armorer.theme` and `armorer.context`. A page that links it draws its ground and its ink, and
-  native controls follow the theme. The theme, chosen or of the system, holds where the browser
-  imposes a dark one. On paper a chosen dark takes the values of light, and Brand keeps its ground.
+  distance, each edge, the least target, the place of the text, the measures of a drawn result, the
+  box of a choice and the node with its ring, the attributes `data-theme` and `data-context`, and
+  the cascade layers `armorer.theme` and `armorer.context`. A page that links it draws its ground and
+  its ink, and native controls follow the theme. The theme, chosen or of the system, holds where the
+  browser imposes a dark one. On paper a chosen dark takes the values of light, and Brand keeps its
+  ground.
 - The views of the roles, `tokens/generated/armorer.views.json`, for a program that reads no
   CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
   has the choice in `input` and each colour role in `tokens`, with its `colorSpace`, its
@@ -143,12 +146,32 @@ released yet.
 
 ### Changed
 
-- `type.name` says that a name in a list, in a table or in a text takes `type.strong`. Its values are
-  the same.
+- `type.name` says what any other name takes: in a text `type.strong`; in a table or a list
+  `type.label`, `type.strong` once it is chosen, and `type.heading` where it opens a text of its own.
+  Its values are the same.
 - `color.action.destructive.pressed` says how its states are told. Inside a confirmation the fill
-  is the same at rest, under the pointer and pressed; lines inside its edge, in the ink of its
-  words, tell the state: one under the pointer, two while pressed, there and elsewhere. A
-  destructive action at rest no longer takes the icon of the error. Its values are the same.
+  is the same at rest, under the pointer and pressed; a line inside its edge, in the ink of its
+  words, tells the state: of `edge.rest` under the pointer, of `edge.pressed` while pressed, there
+  and elsewhere. A destructive action at rest no longer takes the icon of the error. Its values are
+  the same.
+- `edge.active` is now `edge.attention`. It is for what is in front, in focus, open or in error, and
+  for the line of a round mark, at rest too. It is no longer for what is under the pointer, which
+  changes the colour of its line and not the thickness. `edge.off` is now `edge.disabled`. It is for
+  what does not answer, and no longer for what is behind an open dialog. Their values are the same.
+- `space.within` no longer parts a label from its field, nor a mark from its word: they are the parts
+  of one control, and take `space.within-small`, half as much. It also parts a name from its value.
+  Its values are the same.
+- `edge.gap` is the ground between an edge and the ring of the focus alone. What is held down has one
+  line, of `edge.pressed`, and no longer two with this gap between them. Its value is the same.
+- `type.strong` is also for the name of what is chosen. Its values are the same.
+- `color.mark.node` marks no choice any more: it closes a claim with its proof, once in a view. What
+  is current has the line of `edge.current`, and what is only chosen its tick. `color.surface.raised`
+  is for all that is chosen, no longer for a row under the pointer, and never under a menu or a
+  dialog. `color.surface.pressed` is no longer for a row: pressed, it keeps the ground that says
+  whether it is chosen. Their values are the same.
+- The rules of `README.md` for `.field`, `.button` and `.filled` take the thickness and the style of
+  their lines from `--edge-rest`, `--edge-attention`, `--edge-gap` and `--edge-disabled`, where they
+  had numbers. They draw the same.
 - `color.border.structure` is no longer for Evidence alone: it also draws the lines that stay
   beside an open answer or round a dialog. Its values are the same.
 - `color.state.error`, `color.state.warning`, `color.state.success` and `color.state.info` now say how
@@ -166,3 +189,7 @@ released yet.
 - `color.text.primary` and `color.text.display` say that the 36 px between them are the size as it
   is seen: a slide on a window of 1280 px, a cover on a phone. `color.text.disabled` says how
   light a disabled label may be: weight 500 or heavier. Their values are the same.
+
+### Removed
+
+- `edge.active` and `edge.off`: "Changed" gives their new names.

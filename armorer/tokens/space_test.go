@@ -9,6 +9,7 @@ import (
 	"encoding/json/jsontext"
 	"fmt"
 	"maps"
+	"math"
 	"os"
 	"regexp"
 	"slices"
@@ -24,14 +25,68 @@ func TestDistancesAreCountedInLines(t *testing.T) {
 
 	for _, shown := range views() {
 		lengths := lengthsOf(t, shown)
-		line := lengths["space.next"].Value
+		line := lengths["space.next"]
 
 		for path, lines := range map[string]float64{
-			"space.group": 2, "space.part": 4, "space.within": 0.5,
+			"space.group": 2, "space.part": 4, "space.within": 0.5, "space.within-small": 0.25,
 		} {
-			if length := lengths[path].Value; length != lines*line {
-				t.Errorf("%s in %+v is %v, want %v lines of %v", path, shown, length, lines, line)
+			want := dtcg.Dimension{Value: lines * line.Value, Unit: line.Unit}
+			if lengths[path] != want {
+				t.Errorf("%s in %+v is %v, want %v lines of %v",
+					path, shown, lengths[path], lines, line)
 			}
+		}
+	}
+}
+
+func TestARowThatIsReadKeepsASeventhOfALineOnEachSide(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		lengths := lengthsOf(t, shown)
+		line, side := lengths["space.next"], lengths["space.read-row"]
+
+		want := dtcg.Dimension{Value: line.Value / 7, Unit: line.Unit}
+		if !isNear(side, want, 0.0005) {
+			t.Errorf("space.read-row in %+v is %v, want a seventh of %v", shown, side, line)
+		}
+	}
+}
+
+func TestARowIsAsHighAsWhatItDoes(t *testing.T) {
+	t.Parallel()
+
+	for _, medium := range []string{"wide", "narrow"} {
+		shown := view{"light", "evidence", medium, "full"}
+		lengths, data := lengthsOf(t, shown), stylesOf(t, shown)["type.data"]
+
+		if read := data.line + 2*pixels(lengths["space.read-row"]); math.Abs(read-36) > 0.01 {
+			t.Errorf("a row that is only read is %v px high in %+v, want 36", read, shown)
+		}
+
+		if pressed := pixels(lengths["target.least"]); pressed != 44 {
+			t.Errorf("a row that is pressed is %v px high in %+v, want 44", pressed, shown)
+		}
+	}
+}
+
+func TestALineGrowsByWholePixelsWithWhatHappens(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		lengths := lengthsOf(t, shown)
+		thinner := dtcg.Dimension{Unit: dtcg.Pixel}
+
+		for _, path := range []string{
+			"edge.rest", "edge.attention", "edge.pressed", "edge.current",
+		} {
+			edge := lengths[path]
+			if edge.Unit != dtcg.Pixel || edge.Value != math.Trunc(edge.Value) ||
+				edge.Value <= thinner.Value {
+				t.Errorf("%s in %+v is %v, after one of %v", path, shown, edge, thinner)
+			}
+
+			thinner = edge
 		}
 	}
 }
@@ -215,12 +270,12 @@ func TestChangelogNamesWhatIsThere(t *testing.T) {
 	}
 }
 
-func TestReadmeGivesTheDistancesFromHalfALineToFour(t *testing.T) {
+func TestReadmeGivesTheDistancesFromAQuarterOfALineToFour(t *testing.T) {
 	t.Parallel()
 
 	row := regexp.MustCompile("(?m)^\\| `--space-.*").FindString(readReadme(t))
 	lengths := lengthsOf(t, view{"light", "evidence", "wide", "full"})
-	names := regexp.MustCompile("`--(space)-([a-z]+)`").FindAllStringSubmatch(row, -1)
+	names := regexp.MustCompile("`--(space)-([a-z-]+)`").FindAllStringSubmatch(row, -1)
 	lines := make([]float64, 0, len(names))
 
 	for _, name := range names {
@@ -228,8 +283,15 @@ func TestReadmeGivesTheDistancesFromHalfALineToFour(t *testing.T) {
 		lines = append(lines, distance/lengths["space.next"].Value)
 	}
 
-	if want := []float64{0.5, 1, 2, 4}; !slices.Equal(lines, want) {
+	if want := []float64{0.25, 0.5, 1, 2, 4}; !slices.Equal(lines, want) {
 		t.Errorf("README.md names distances of %v lines, want %v", lines, want)
+	}
+
+	said := regexp.MustCompile("[a-z ]+").FindAllString(row[strings.LastIndex(row, ":"):], -1)
+	for index, words := range []string{" a quarter of ", " half ", " a line ", " two ", " four "} {
+		if index >= len(said) || !strings.HasPrefix(said[index], words) {
+			t.Errorf("README.md gives the distances as %q, want %q at %d", said, words, index)
+		}
 	}
 }
 
@@ -362,11 +424,13 @@ func TestReadmeNamesTheLengthThatAContextChanges(t *testing.T) {
 
 func (shown view) lengths() map[string]string {
 	lengths := map[string]string{
-		"edge.active": "2px", "edge.gap": "2px", "edge.off": "dashed", "edge.rest": "1px",
+		"edge.attention": "2px", "edge.current": "4px", "edge.disabled": "dashed",
+		"edge.gap": "2px", "edge.pressed": "3px", "edge.rest": "1px",
+		"mark.choice": "1.5rem",
 		"page.margin": "3.5rem", "page.measure": "32rem", "page.names": "33rem",
 		"page.widest": "90rem",
 		"space.group": "3.5rem", "space.next": "1.75rem", "space.part": "7rem",
-		"space.within": "0.875rem",
+		"space.read-row": "0.25rem", "space.within": "0.875rem", "space.within-small": "0.4375rem",
 		"target.least": "2.75rem",
 		"window.seam":  "56rem", "window.stack": "23rem", "window.wide": "75rem",
 	}
@@ -378,17 +442,17 @@ func (shown view) lengths() map[string]string {
 	maps.Copy(lengths, map[string]map[string]string{
 		"cover": {
 			"space.group": "140px", "space.next": "70px", "space.part": "280px",
-			"space.within": "35px",
+			"space.read-row": "10px", "space.within": "35px", "space.within-small": "17.5px",
 		},
 		"narrow": {"page.margin": "1.125rem", "page.measure": "36rem", "page.names": "20rem"},
 		"sheet": {
 			"page.margin": "48px", "page.measure": "395px", "page.names": "290px",
 			"space.group": "50px", "space.next": "25px", "space.part": "100px",
-			"space.within": "12.5px",
+			"space.read-row": "3.571px", "space.within": "12.5px", "space.within-small": "6.25px",
 		},
 		"slide": {
 			"space.group": "112px", "space.next": "56px", "space.part": "224px",
-			"space.within": "28px",
+			"space.read-row": "8px", "space.within": "28px", "space.within-small": "14px",
 		},
 	}[shown.medium])
 

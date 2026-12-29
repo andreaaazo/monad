@@ -1,0 +1,56 @@
+browser: a border of 2: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors
+browser: a gap of 1: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors
+browser: an old name: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors
+browser: a ring of 3: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors
+browser: disabled solid: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors
+changelog: an old name: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+changelog: media of a canvas: TestTheTokensOfAPageAloneAreNamed
+changelog: media of a line: TestTheTokensOfAPageAloneAreNamed
+changelog: no media of a choice: TestChangelogNamesTheRoles, TestTheTokensOfAPageAloneAreNamed
+changelog: nothing removed: TestChangelogSpeaksOfNamesThatStand
+edge.active kept: TestALineGrowsByWholePixelsWithWhatHappens, TestChangelogNamesTheRoles, TestRoleNamesFollowTheGrammar, TestTokensAreTheSignedOnes
+edge.disabled dotted: TestTokensAreTheSignedOnes
+grammar: edge.off: TestRoleNamesFollowTheGrammar
+mark.choice 1.25: TestTokensAreTheSignedOnes
+mark.choice for all: TestTheTokensOfAPageAloneAreNamed, TestTokensAreTheSignedOnes
+mark.choice not for A4: TestTokensAreTheSignedOnes
+none: survives
+readme: 0.0625rem: TestReadmeRulesDrawTheseLinesAlone
+readme: a choice on a canvas: TestTheMarksOfAWindowAreNamed
+readme: a third for a quarter: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour
+readme: a width more: TestReadmeRulesDrawTheseLinesAlone
+readme: media of a group: TestTheTokensOfAPageAloneAreNamed
+readme: media of a margin: TestTheTokensOfAPageAloneAreNamed
+readme: media of the node: TestTheTokensOfAPageAloneAreNamed
+readme: no current: TestReadmeNamesEachLengthOfTheSheet
+readme: no media of a choice: TestTheTokensOfAPageAloneAreNamed
+readme: no media of the step: TestReadmeNamesEachGroupOfTheLengths, TestTheTokensOfAPageAloneAreNamed
+readme: no quarter: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour, TestReadmeNamesEachLengthOfTheSheet
+readme: the dashes by hand: TestReadmeRulesDrawTheseLinesAlone
+readme: the gap by hand: TestReadmeRulesDrawTheseLinesAlone
+readme: the gap for the ring: TestReadmeRulesDrawTheseLinesAlone
+readme: the ring for the gap: TestReadmeRulesDrawTheseLinesAlone
+readme: the words in another order: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour
+readme: thin: TestReadmeRulesDrawTheseLinesAlone
+row: edge.attention 1: TestALineGrowsByWholePixelsWithWhatHappens
+row: edge.current 3: TestALineGrowsByWholePixelsWithWhatHappens
+row: edge.current 5: survives
+row: edge.gap 1: survives
+row: edge.pressed 4: TestALineGrowsByWholePixelsWithWhatHappens
+row: edge.pressed in rem: TestALineGrowsByWholePixelsWithWhatHappens
+row: edge.rest 1.5: TestALineGrowsByWholePixelsWithWhatHappens
+row: mark.choice 1.25: survives
+row: read-row 0.3: TestARowIsAsHighAsWhatItDoes, TestARowThatIsReadKeepsASeventhOfALineOnEachSide
+row: read-row 3.572 on A4: TestARowThatIsReadKeepsASeventhOfALineOnEachSide
+row: read-row in px: TestARowIsAsHighAsWhatItDoes, TestARowThatIsReadKeepsASeventhOfALineOnEachSide
+row: target.least 2.5: TestARowIsAsHighAsWhatItDoes
+row: within-small 0.5: TestDistancesAreCountedInLines, TestReadmeGivesTheDistancesFromAQuarterOfALineToFour
+row: within-small in px: TestDistancesAreCountedInLines
+within-small not on A4: TestDistancesAreCountedInLines, TestTokensAreTheSignedOnes
+words: a name that is not there: TestDescriptionsNameRolesThatExist, TestLengthsMeanTheSameInEachView
+words: a pressed row in dark: TestRolesMeanTheSameInBothThemes
+words: destructive in dark: TestDescriptionsNameRolesThatExist, TestRolesMeanTheSameInBothThemes
+words: name in a narrow window: TestStylesMeanTheSameInEveryView
+words: read-row on a slide: TestLengthsMeanTheSameInEachView
+words: strong on a cover: TestStylesMeanTheSameInEveryView
+words: the node in dark: TestRolesMeanTheSameInBothThemes

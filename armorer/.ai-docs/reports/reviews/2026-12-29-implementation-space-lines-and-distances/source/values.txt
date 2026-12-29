@@ -1,0 +1,174 @@
+CHANGELOG.md 149: `type.name` -> `edge.pressed`: survives
+CHANGELOG.md 149: `type.strong` -> `edge.pressed`: survives
+CHANGELOG.md 150: `type.heading` -> `edge.pressed`: survives
+CHANGELOG.md 150: `type.label` -> `edge.pressed`: survives
+CHANGELOG.md 150: `type.strong` -> `edge.pressed`: survives
+CHANGELOG.md 153: rest -> third: survives
+CHANGELOG.md 154: `edge.pressed` -> `edge.current`: survives
+CHANGELOG.md 154: `edge.rest` -> `edge.pressed`: survives
+CHANGELOG.md 155: rest -> third: survives
+CHANGELOG.md 157: `edge.active` -> `edge.pressed`: survives
+CHANGELOG.md 157: `edge.attention` -> `edge.pressed`: survives
+CHANGELOG.md 158: rest -> third: survives
+CHANGELOG.md 159: `edge.disabled` -> `edge.pressed`: survives
+CHANGELOG.md 159: `edge.off` -> `edge.pressed`: survives
+CHANGELOG.md 161: `space.within` -> `edge.pressed`: survives
+CHANGELOG.md 162: `space.within-small` -> `edge.pressed`: survives
+CHANGELOG.md 162: half -> third: survives
+CHANGELOG.md 164: `edge.gap` -> `edge.pressed`: survives
+CHANGELOG.md 165: `edge.pressed` -> `edge.current`: survives
+CHANGELOG.md 166: `type.strong` -> `edge.pressed`: survives
+CHANGELOG.md 167: `color.mark.node` -> `edge.pressed`: survives
+CHANGELOG.md 168: `color.surface.raised` -> `edge.pressed`: survives
+CHANGELOG.md 168: `edge.current` -> `edge.pressed`: survives
+CHANGELOG.md 170: `color.surface.pressed` -> `edge.pressed`: survives
+CHANGELOG.md 173: --edge-attention -> --edge-pressed: survives
+CHANGELOG.md 173: --edge-disabled -> --edge-pressed: survives
+CHANGELOG.md 173: --edge-gap -> --edge-pressed: survives
+CHANGELOG.md 173: --edge-rest -> --edge-pressed: survives
+CHANGELOG.md 195: `edge.active` -> `edge.pressed`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md 195: `edge.off` -> `edge.pressed`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md 51: `space.within` -> `edge.pressed`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md 51: `space.within-small` -> `edge.pressed`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md 52: `space.group` -> `edge.pressed`: TestChangelogNamesTheRoles
+CHANGELOG.md 52: `space.next` -> `edge.pressed`: TestChangelogNamesTheRoles
+CHANGELOG.md 52: `space.part` -> `edge.pressed`: TestChangelogNamesTheRoles
+CHANGELOG.md 53: `space.read-row` -> `edge.pressed`: TestChangelogNamesTheRoles
+CHANGELOG.md 55: `mark.choice` -> `edge.pressed`: TestChangelogNamesTheRoles, TestTheTokensOfAPageAloneAreNamed
+CHANGELOG.md 55: `page.margin` -> `edge.pressed`: TestChangelogNamesTheRoles, TestTheTokensOfAPageAloneAreNamed
+CHANGELOG.md 55: `page.measure` -> `edge.pressed`: TestChangelogNamesTheRoles, TestTheTokensOfAPageAloneAreNamed
+CHANGELOG.md 55: `page.names` -> `edge.pressed`: TestChangelogNamesTheRoles, TestTheTokensOfAPageAloneAreNamed
+CHANGELOG.md 55: `page.widest` -> `edge.pressed`: TestChangelogNamesTheRoles, TestTheTokensOfAPageAloneAreNamed
+CHANGELOG.md 56: `edge.attention` -> `edge.pressed`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md 56: `edge.current` -> `edge.pressed`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md 56: `edge.gap` -> `edge.pressed`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md 56: `edge.pressed` -> `edge.current`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md 56: `edge.rest` -> `edge.pressed`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+CHANGELOG.md 57: `edge.disabled` -> `edge.pressed`: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+README.md 198: --edge-rest -> --edge-pressed: TestReadmeRulesDrawTheseLinesAlone
+README.md 223: --edge-attention -> --edge-pressed: TestReadmeRulesDrawTheseLinesAlone
+README.md 224: --edge-gap -> --edge-pressed: TestReadmeRulesDrawTheseLinesAlone
+README.md 229: --edge-disabled -> --edge-pressed: TestReadmeRulesDrawTheseLinesAlone
+README.md 229: --edge-rest -> --edge-pressed: TestReadmeRulesDrawTheseLinesAlone
+README.md 245: --edge-pressed -> --edge-current: survives
+README.md 246: --edge-current -> --edge-pressed: survives
+README.md 449: half -> third: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour
+README.md 449: quarter -> third: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour
+README.md 449: --space-group -> --edge-pressed: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour, TestReadmeNamesEachLengthOfTheSheet
+README.md 449: --space-next -> --edge-pressed: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour, TestReadmeNamesEachLengthOfTheSheet
+README.md 449: --space-part -> --edge-pressed: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour, TestReadmeNamesEachLengthOfTheSheet
+README.md 449: --space-within -> --edge-pressed: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour, TestReadmeNamesEachLengthOfTheSheet
+README.md 449: --space-within-small -> --edge-pressed: TestReadmeGivesTheDistancesFromAQuarterOfALineToFour, TestReadmeNamesEachLengthOfTheSheet
+README.md 450: --space-read-row -> --edge-pressed: TestReadmeNamesEachLengthOfTheSheet
+README.md 450: --target-least -> --edge-pressed: survives
+README.md 452: --edge-attention -> --edge-pressed: TestReadmeNamesEachLengthOfTheSheet
+README.md 452: --edge-current -> --edge-pressed: TestReadmeNamesEachLengthOfTheSheet
+README.md 452: --edge-pressed -> --edge-current: TestReadmeNamesEachLengthOfTheSheet
+README.md 452: --edge-rest -> --edge-pressed: TestReadmeNamesEachLengthOfTheSheet
+README.md 452: rest -> third: survives
+README.md 453: --edge-disabled -> --edge-pressed: TestReadmeNamesEachLengthOfTheSheet
+README.md 453: --edge-gap -> --edge-pressed: TestReadmeNamesEachLengthOfTheSheet
+README.md 454: --mark-choice -> --edge-pressed: TestReadmeNamesEachLengthOfTheSheet
+README.md 454: --target-least -> --edge-pressed: survives
+README.md 460: --mark-choice -> --edge-pressed: survives
+README.md 91: `space.*` -> `edge.pressed`: TestReadmeNamesEachGroupOfTheLengths
+README.md 93: `edge.*` -> `edge.pressed`: TestReadmeNamesEachGroupOfTheLengths
+README.md 93: `page.*` -> `edge.pressed`: survives
+README.md 94: `target.least` -> `edge.pressed`: TestReadmeNamesEachGroupOfTheLengths
+README.md 95: `mark.choice` -> `edge.pressed`: survives
+README.md 97: `mark.*` -> `edge.pressed`: survives
+README.md 97: `mark.choice` -> `edge.pressed`: TestTheTokensOfAPageAloneAreNamed
+README.md 97: `page.*` -> `edge.pressed`: TestTheTokensOfAPageAloneAreNamed
+tokens/mark.tokens.json mark/choice/$description -> other words: survives
+tokens/mark.tokens.json mark/choice/$extensions/io.github.andreaaazo.armorer/media/0 -> None: TestTokensAreTheSignedOnes
+tokens/mark.tokens.json mark/choice/$extensions/io.github.andreaaazo.armorer/media/1 -> None: TestTokensAreTheSignedOnes
+tokens/mark.tokens.json mark/choice/$extensions/io.github.andreaaazo.armorer/media/2 -> None: TestTokensAreTheSignedOnes
+tokens/mark.tokens.json mark/choice/$value/unit -> px: TestTokensAreTheSignedOnes
+tokens/mark.tokens.json mark/choice/$value/value -> 1.44: TestTokensAreTheSignedOnes
+tokens/mark.tokens.json mark/choice/$value/value -> 1.56: TestTokensAreTheSignedOnes
+tokens/mark.tokens.json mark/choice/$value/value -> 2.5: TestTokensAreTheSignedOnes
+tokens/medium/cover.tokens.json space/read-row/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/medium/cover.tokens.json space/read-row/$value/unit -> rem: TestTokensAreTheSignedOnes
+tokens/medium/cover.tokens.json space/read-row/$value/value -> 10.4: TestTokensAreTheSignedOnes
+tokens/medium/cover.tokens.json space/read-row/$value/value -> 11: TestTokensAreTheSignedOnes
+tokens/medium/cover.tokens.json space/read-row/$value/value -> 9.6: TestTokensAreTheSignedOnes
+tokens/medium/cover.tokens.json space/within/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/medium/cover.tokens.json space/within-small/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/medium/cover.tokens.json space/within-small/$value/unit -> rem: TestTokensAreTheSignedOnes
+tokens/medium/cover.tokens.json space/within-small/$value/value -> 16.8: TestTokensAreTheSignedOnes
+tokens/medium/cover.tokens.json space/within-small/$value/value -> 18.2: TestTokensAreTheSignedOnes
+tokens/medium/cover.tokens.json space/within-small/$value/value -> 18.5: TestTokensAreTheSignedOnes
+tokens/medium/cover.tokens.json type/name/$description -> other words: TestStylesMeanTheSameInEveryView
+tokens/medium/cover.tokens.json type/strong/$description -> other words: TestStylesMeanTheSameInEveryView
+tokens/medium/narrow.tokens.json type/name/$description -> other words: TestStylesMeanTheSameInEveryView
+tokens/medium/sheet.tokens.json space/read-row/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/medium/sheet.tokens.json space/read-row/$value/unit -> rem: TestTokensAreTheSignedOnes
+tokens/medium/sheet.tokens.json space/read-row/$value/value -> 3.4282: TestTokensAreTheSignedOnes
+tokens/medium/sheet.tokens.json space/read-row/$value/value -> 3.7138: TestTokensAreTheSignedOnes
+tokens/medium/sheet.tokens.json space/read-row/$value/value -> 4.571: TestTokensAreTheSignedOnes
+tokens/medium/sheet.tokens.json space/within/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/medium/sheet.tokens.json space/within-small/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/medium/sheet.tokens.json space/within-small/$value/unit -> rem: TestTokensAreTheSignedOnes
+tokens/medium/sheet.tokens.json space/within-small/$value/value -> 6.0: TestTokensAreTheSignedOnes
+tokens/medium/sheet.tokens.json space/within-small/$value/value -> 6.5: TestTokensAreTheSignedOnes
+tokens/medium/sheet.tokens.json space/within-small/$value/value -> 7.25: TestTokensAreTheSignedOnes
+tokens/medium/sheet.tokens.json type/name/$description -> other words: TestStylesMeanTheSameInEveryView
+tokens/medium/sheet.tokens.json type/strong/$description -> other words: TestStylesMeanTheSameInEveryView
+tokens/medium/slide.tokens.json space/read-row/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/medium/slide.tokens.json space/read-row/$value/unit -> rem: TestTokensAreTheSignedOnes
+tokens/medium/slide.tokens.json space/read-row/$value/value -> 7.68: TestTokensAreTheSignedOnes
+tokens/medium/slide.tokens.json space/read-row/$value/value -> 8.32: TestTokensAreTheSignedOnes
+tokens/medium/slide.tokens.json space/read-row/$value/value -> 9: TestTokensAreTheSignedOnes
+tokens/medium/slide.tokens.json space/within/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/medium/slide.tokens.json space/within-small/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/medium/slide.tokens.json space/within-small/$value/unit -> rem: TestTokensAreTheSignedOnes
+tokens/medium/slide.tokens.json space/within-small/$value/value -> 13.44: TestTokensAreTheSignedOnes
+tokens/medium/slide.tokens.json space/within-small/$value/value -> 14.56: TestTokensAreTheSignedOnes
+tokens/medium/slide.tokens.json space/within-small/$value/value -> 15: TestTokensAreTheSignedOnes
+tokens/medium/slide.tokens.json type/name/$description -> other words: TestStylesMeanTheSameInEveryView
+tokens/medium/slide.tokens.json type/strong/$description -> other words: TestStylesMeanTheSameInEveryView
+tokens/space.tokens.json edge/$description -> other words: survives
+tokens/space.tokens.json edge/attention/$description -> other words: survives
+tokens/space.tokens.json edge/attention/$type -> None: TestGapsAreTheSignedOnes, TestModifiersAreTheSignedOnes, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/attention/$value/unit -> rem: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/attention/$value/value -> 1.92: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/attention/$value/value -> 2.08: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/attention/$value/value -> 3: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/current/$description -> other words: survives
+tokens/space.tokens.json edge/current/$type -> None: TestGapsAreTheSignedOnes, TestModifiersAreTheSignedOnes, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/current/$value/unit -> rem: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/current/$value/value -> 3.84: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/current/$value/value -> 4.16: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/current/$value/value -> 5: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/disabled/$description -> other words: survives
+tokens/space.tokens.json edge/disabled/$type -> None: TestGapsAreTheSignedOnes, TestModifiersAreTheSignedOnes, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/disabled/$value -> dotted: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/disabled/$value -> solid: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/gap/$description -> other words: survives
+tokens/space.tokens.json edge/pressed/$description -> other words: survives
+tokens/space.tokens.json edge/pressed/$type -> None: TestGapsAreTheSignedOnes, TestModifiersAreTheSignedOnes, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/pressed/$value/unit -> rem: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/pressed/$value/value -> 2.88: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/pressed/$value/value -> 3.12: TestTokensAreTheSignedOnes
+tokens/space.tokens.json edge/pressed/$value/value -> 4: TestTokensAreTheSignedOnes
+tokens/space.tokens.json space/read-row/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/space.tokens.json space/read-row/$value/unit -> px: TestTokensAreTheSignedOnes
+tokens/space.tokens.json space/read-row/$value/value -> 0.24: TestTokensAreTheSignedOnes
+tokens/space.tokens.json space/read-row/$value/value -> 0.26: TestTokensAreTheSignedOnes
+tokens/space.tokens.json space/read-row/$value/value -> 1.25: TestTokensAreTheSignedOnes
+tokens/space.tokens.json space/within/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/space.tokens.json space/within-small/$description -> other words: TestLengthsMeanTheSameInEachView
+tokens/space.tokens.json space/within-small/$value/unit -> px: TestTokensAreTheSignedOnes
+tokens/space.tokens.json space/within-small/$value/value -> 0.42: TestTokensAreTheSignedOnes
+tokens/space.tokens.json space/within-small/$value/value -> 0.455: TestTokensAreTheSignedOnes
+tokens/space.tokens.json space/within-small/$value/value -> 1.4375: TestTokensAreTheSignedOnes
+tokens/theme/dark.tokens.json color/action/destructive/pressed/$description -> other words: TestRolesMeanTheSameInBothThemes
+tokens/theme/dark.tokens.json color/mark/node/$description -> other words: TestRolesMeanTheSameInBothThemes
+tokens/theme/dark.tokens.json color/surface/pressed/$description -> other words: TestRolesMeanTheSameInBothThemes
+tokens/theme/dark.tokens.json color/surface/raised/$description -> other words: TestRolesMeanTheSameInBothThemes
+tokens/theme/light.tokens.json color/action/destructive/pressed/$description -> other words: TestRolesMeanTheSameInBothThemes
+tokens/theme/light.tokens.json color/mark/node/$description -> other words: TestRolesMeanTheSameInBothThemes
+tokens/theme/light.tokens.json color/surface/pressed/$description -> other words: TestRolesMeanTheSameInBothThemes
+tokens/theme/light.tokens.json color/surface/raised/$description -> other words: TestRolesMeanTheSameInBothThemes
+tokens/type.tokens.json type/name/$description -> other words: TestStylesMeanTheSameInEveryView
+tokens/type.tokens.json type/strong/$description -> other words: TestStylesMeanTheSameInEveryView

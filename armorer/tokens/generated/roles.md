@@ -12,7 +12,7 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
 
 | Role | What it is for | Light | Dark | Brand |
 | --- | --- | --- | --- | --- |
-| `color.action.destructive.pressed` | The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. Lines inside its edge, in the ink of its words, tell the state: one under the pointer, two while pressed. Elsewhere a destructive action at rest is ink with an error edge. | `#773731` | `#EABFB9` | `#EABFB9` |
+| `color.action.destructive.pressed` | The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. A line inside its edge, in the ink of its words, tells the state: of edge.rest under the pointer, of edge.pressed while pressed. Elsewhere a destructive action at rest is ink with an error edge. | `#773731` | `#EABFB9` | `#EABFB9` |
 | `color.action.primary` | The fill of the primary action: ink. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
 | `color.action.primary.hover` | The fill of the primary action while hovered: one step toward the page. | `#2C2D36` | `#DFDDE1` | `#DFDDE1` |
 | `color.action.primary.pressed` | The fill of the primary action while pressed: one step further toward the page than hover. | `#41414C` | `#D2D0D5` | `#D2D0D5` |
@@ -48,7 +48,7 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
 | Role | What it is for | Light | Dark | Brand |
 | --- | --- | --- | --- | --- |
 | `color.mark.change` | The line that shows where something has just changed: it passes, and is gone. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
-| `color.mark.node` | The one node: the result, the selection or the origin; one meaning per view. Drawn with its ring as an edge, so that it keeps a form under forced colours. | `#B184FF` | `#B184FF` | `#B184FF` |
+| `color.mark.node` | The one node of a view: it closes a claim with its proof, and marks no choice. Drawn with its ring as an edge, so that it keeps a form under forced colours. | `#B184FF` | `#B184FF` | `#B184FF` |
 | `color.mark.ring` | The ring that holds the node: ink on paper, the ground itself on dark. In the Brand context the ground itself holds the node. | `#15161C` | `#121319` | `#030306` |
 
 ## `color.state`
@@ -66,8 +66,8 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
 | --- | --- | --- | --- | --- |
 | `color.surface.highlight` | Highlighted text, as when the reader selects it to copy: set in reverse, its text in color.text.inverse; the selection is its only cue, so it meets Lc 45 against the surface around it. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
 | `color.surface.page` | The reading surface: under all body text, data and charts. In the Brand context the page is Void Black, the ground of the artwork. | `#F3F1F4` | `#121319` | `#030306` |
-| `color.surface.pressed` | A control or a row while it is pressed. | `#E9E7EB` | `#0C0D12` | `#0C0D12` |
-| `color.surface.raised` | The faces of controls, hovered rows, and selected rows with their mark (the node for the one current choice, a check in ink for each of several), and the plate of a figure: lighter than the page in light, higher in dark; never under body text. | `#FDFBFE` | `#1E1F26` | `#1E1F26` |
+| `color.surface.pressed` | A control while it is pressed. A row keeps its ground, which says whether it is chosen. | `#E9E7EB` | `#0C0D12` | `#0C0D12` |
+| `color.surface.raised` | The faces of controls, what is chosen, and the plate of a figure: lighter than the page in light, higher in dark; never under a menu, a dialog or body text. | `#FDFBFE` | `#1E1F26` | `#1E1F26` |
 
 ## `color.text`
 

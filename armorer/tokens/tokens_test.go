@@ -323,7 +323,8 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"data.group.gap", "data.run-small.thickness", "data.run.gap",
 		"layout.canvas.width", "layout.margin", "mark.node",
 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
-		"edge.off", "page.margin", "space.within", "target.least", "window.wide",
+		"edge.disabled", "mark.choice", "page.margin", "space.read-row", "space.within",
+		"space.within-small", "target.least", "window.wide",
 		"type.body", "type.claim.4", "type.claim.unclear",
 	} {
 		if !isRoleName(name) {
@@ -347,8 +348,9 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"motion", "motion.arrive.240", "motion.arrive.evidence", "motion.arrive2", "motion.brand",
 		"motion.full", "motion.line.rest", "motion.line.rest.0", "motion.line.rest.4",
 		"motion.line.rest.10", "motion.line.width.1", "motion.reduced", "motions.arrive",
-		"edge", "edge.hover", "edge.rest.2", "page.margin.2", "page.margin2", "page.product",
-		"page.wide", "pages.margin", "space.14", "space.next.wide", "space.small", "spaces.next",
+		"edge", "edge.active", "edge.hover", "edge.off", "edge.rest.2", "page.margin.2",
+		"page.margin2", "page.product", "page.wide", "pages.margin", "space.14", "space.next-small",
+		"space.next.wide", "space.read", "space.small", "space.within-large", "spaces.next",
 		"target.44", "target.brand", "window.narrow", "window.wide.2", "windows.wide",
 		"type", "type.body.2", "type.body.hover", "type.claim.1", "type.claim.5", "type.claim.58",
 		"type.claim.barlow", "type.claim.large", "type.claim.3.wide", "type.cover", "type.product",
@@ -578,7 +580,7 @@ func TestNamesOfEachGroupAreReadInDescriptions(t *testing.T) {
 
 	want := []string{
 		"color.text.link", "data.run-small.gap", "edge.gap", "layout.margin", "mark.node",
-		"motion.line.rest.1", "page.margin", "space.next", "target.least", "type.claim.3",
+		"motion.line.rest.1", "page.margin", "space.read-row", "target.least", "type.claim.3",
 		"window.wide",
 	}
 
@@ -908,8 +910,9 @@ func isRoleName(name string) bool {
 			`data\.[a-z]+(-small)?\.(gap|height|thickness)|`+
 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
 			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
-			`edge\.(active|gap|off|rest)|page\.[a-z]+|space\.(group|next|part|within)|`+
-			`target\.[a-z]+|type\.([a-z]+|claim\.([2-4]|[a-z]+))|window\.(seam|stack|wide))$`,
+			`edge\.(attention|current|disabled|gap|pressed|rest)|page\.[a-z]+|`+
+			`space\.(group|next|part|read-row|within(-small)?)|target\.[a-z]+|`+
+			`type\.([a-z]+|claim\.([2-4]|[a-z]+))|window\.(seam|stack|wide))$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
 		part = strings.TrimSuffix(part, "-small")
 

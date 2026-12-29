@@ -5,7 +5,7 @@
     "action": {
       "destructive": {
         "pressed": {
-          "$description": "The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. Lines inside its edge, in the ink of its words, tell the state: one under the pointer, two while pressed. Elsewhere a destructive action at rest is ink with an error edge.",
+          "$description": "The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. A line inside its edge, in the ink of its words, tells the state: of edge.rest under the pointer, of edge.pressed while pressed. Elsewhere a destructive action at rest is ink with an error edge.",
           "$value": "{primitive.chromatic.27.84}"
         }
       },
@@ -84,7 +84,7 @@
         "$value": "{primitive.neutral.95}"
       },
       "node": {
-        "$description": "The one node: the result, the selection or the origin; one meaning per view. Drawn with its ring as an edge, so that it keeps a form under forced colours.",
+        "$description": "The one node of a view: it closes a claim with its proof, and marks no choice. Drawn with its ring as an edge, so that it keeps a form under forced colours.",
         "$value": "{primitive.brand.primary}"
       },
       "ring": {
@@ -120,11 +120,11 @@
         "$value": "{primitive.neutral.19}"
       },
       "pressed": {
-        "$description": "A control or a row while it is pressed.",
+        "$description": "A control while it is pressed. A row keeps its ground, which says whether it is chosen.",
         "$value": "{primitive.neutral.16}"
       },
       "raised": {
-        "$description": "The faces of controls, hovered rows, and selected rows with their mark (the node for the one current choice, a check in ink for each of several), and the plate of a figure: lighter than the page in light, higher in dark; never under body text.",
+        "$description": "The faces of controls, what is chosen, and the plate of a figure: lighter than the page in light, higher in dark; never under a menu, a dialog or body text.",
         "$value": "{primitive.neutral.24}"
       }
     },

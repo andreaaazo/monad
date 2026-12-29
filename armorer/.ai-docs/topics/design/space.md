@@ -17,8 +17,11 @@ all signed by the user. They start from the foundations of the type,
 explicit delegation). The design in force is the third,
 `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`: it makes the 22 fixes of the second
 crit, `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules-2.md`, "ready with
-fixes". **Nothing is built:** the tokens are still the ones of "The tokens"
-(`.ai-docs/code/tokens.md`, "The space"), and there is no component.
+fixes". **Of its plan, piece 1 is built:** the lines and the small distances, in the tokens
+(`.ai-docs/code/tokens.md`, "The space"), with the words of four colours that piece 2 had:
+`color.action.destructive.pressed`, `color.mark.node`, `color.surface.raised` and `.pressed`. The page,
+the colour of a line, the veil and the margin are still those of "The tokens", and there is no
+component.
 
 ## The language
 
@@ -144,17 +147,20 @@ columns do not fit.
 
 ## The tokens
 
-As built today. The plan of the third design adds ten, gives two a new name
-(`edge.attention` for `edge.active`, `edge.disabled` for `edge.off`), removes `window.seam` and
+As built today. The plan of the third design still adds five, removes `window.seam` and
 `window.stack`, and changes the words of others: its table "The words" holds each one.
 
-16 tokens (the user decided, ADRs 0083 to 0092), in `tokens/space.tokens.json`, and in the files of
-Product and of each medium that changes one.
+21 tokens (the user decided 16 of them, ADRs 0083 to 0092; the others are of ADRs 0142, 0144 and
+0150): 20 in `tokens/space.tokens.json`, and in the files of Product and of each medium that changes
+one, and `mark.choice` in `tokens/mark.tokens.json`.
 
 - **Distances:** `space.within`, `.next`, `.group` and `.part` are ½, 1, 2 and 4 lines of the
   text of the medium: 14, 28, 56 and 112 px in a window, from a line of 28; 25 on A4, 56 on
   a slide, 70 on a cover. A distance runs from line to line, and no text that is read is
-  trimmed to its letters; claims and names are (ADR 0090).
+  trimmed to its letters; claims and names are (ADR 0090). `space.within-small`, a quarter of a line,
+  7 px in a window, parts what is of one control (ADR 0150).
+- **A row that is only read** has `space.read-row` above and under its words, 4 px in a window and a
+  seventh of a line elsewhere (ADR 0144).
 - **Which one:** a claim stands `space.within` from its proof, the node at the end of the
   proof; two results, and two items of a list, `space.next`; a title over its results, and
   two paragraphs in Literata, `space.group`, which asks `space.part` between a title and two
@@ -168,9 +174,10 @@ Product and of each medium that changes one.
   follow the reader's text (ADRs 0083, 0087): one column under `window.seam`, 56, and the
   seam from there; a value over the next one under `window.stack`, 23; the wide margins and
   larger claims from `window.wide`, 75; the page centred over 90.
-- **Edges** are square: `edge.rest` 1 px, `edge.active` 2 px for what acts or covers,
-  `edge.off` dashed; round is only the ring of a choice of one and the node. A state is never
-  told by a ground alone. Their words still say the states of ADR 0092, which ADR 0142 replaces.
+- **Edges** are square: `edge.rest` 1 px, `edge.attention` 2, `edge.pressed` 3 and `edge.current` 4,
+  by "One line of ink"; `edge.gap` 2 px, between an edge and the ring of the focus; `edge.disabled`
+  dashed. Round is only the mark of a choice of one, a switch and the node. A state is never told by a
+  ground alone. The box of a choice is `mark.choice`, 24 px.
 - No token for a radius or a shadow, and none yet for a density.
 - In a window the line shows almost nothing against a step of 4 px: it is kept for one rule
   in five media.
@@ -215,8 +222,9 @@ level (the user decided); no form is copied.
 
 ## Open points
 
-- **To build,** one increment at a time (the user decided the order). Three are built: the reader, the
-  writer of a length and of a line, and the tokens. The next draw the components. The trial of the
+- **To build,** one increment at a time (the user decided the order). Four are built: the reader, the
+  writer of a length and of a line, the tokens, and the lines with the small distances. The next are
+  pieces 2 to 6 of the third design, then the components. The trial of the
   third round no longer holds where it differs from what is built (ADR 0121):
   - no layer `armorer.medium`: the values stand in `armorer.context`;
   - a narrow window is `@media screen and (width < 75rem)`: with no `screen` it reaches A4 too;
@@ -232,9 +240,9 @@ level (the user decided); no form is copied.
 - **For the user, before 1.0.0:** the words of `README.md` on paper, which nobody signed: the margin
   goes on the sheet, `@page { margin: 48px; }`, and the page has none. The signed drawing does so, and
   the text is 395 px wide; with the margin of the browser and `--page-margin` together, 343 (tried).
-- The rules that `README.md` gives a button and a field still write their edges by hand, 1 and 2 px and
-  `dashed`: the values of `edge.*`, but not their names. The first component takes the names, and the
-  states of ADR 0142 too.
+- The rules that `README.md` gives a button and a field take the names of `edge.*`, but draw neither
+  what is held down nor what is current, and say so: the approved drawing uses `::after`, which a
+  submit input has not. The first component brings the states of ADR 0142.
 - **With people, nothing was tried.** Six tests are written in
   `.ai-docs/reports/research/2026-12-25-plan-signs-and-densities.md`; the drawings of all six are
   ready, and the first, the fourth and the fifth take an afternoon. Each ADR says which one would

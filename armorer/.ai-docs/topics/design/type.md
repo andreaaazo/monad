@@ -91,7 +91,7 @@ decided, ADR 0093). Eleven roles; size and line in px, from the tokens:
 | `claim` | a result, by the lines of its proof: `.2`, `.3`, `.4` | Barlow 500 | 58, 98, 138 | 58 | 52 | 117, 197, 277 | 158 |
 | `voice` | the author in person, in one paragraph | Literata 400 | 24/36 | 24/36 | 21/32 | 48/72 | 56/70 |
 | `proof`, `body` | what a claim rests on; running text | Inter 400 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
-| `strong` | words to be found inside text | Inter 600 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
+| `strong` | words to be found inside text; the name of what is chosen | Inter 600 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
 | `label` | a small thing: a control, a column, a state | Inter 500 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
 | `data` | figures to compare, dates in a list; tabular | Inter 400 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
 | `code` | commands, paths, identifiers; no ligatures | JetBrains Mono 400 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
@@ -99,6 +99,9 @@ decided, ADR 0093). Eleven roles; size and line in px, from the tokens:
 - All that is read has one size (the user signed, ADR 0096). 16 px in controls and 12 px for
   secondary text have no role, since no page needs them (the user decided); the floors of ADR
   0031 stay. A claim takes proportional figures, in a pair too.
+- **A name in a table or a list** is a `label`, and a `strong` once it is chosen (ADR 0142): on the
+  approved pages of the rules of space 500 and 600, in a table that is only read too. Where it opens a
+  text of its own it is a `heading`, as each run of "Choose the run to compare", signed by the user.
 - **Ink** (the user decided, ADR 0102): each style names its own. Up to 36 px as seen, a slide
   at 1280 px and a cover at 390, it is `color.text.primary`; above it, `color.text.display`.
   `label` also takes the secondary ink, the disabled one, a state or the inverse, `strong` a state.

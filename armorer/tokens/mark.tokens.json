@@ -2,6 +2,22 @@
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "mark": {
     "$type": "dimension",
+    "choice": {
+      "$description": "The width and height of the box, or of the circle, of a choice.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "media": [
+            "wide",
+            "narrow",
+            "sheet"
+          ]
+        }
+      },
+      "$value": {
+        "unit": "rem",
+        "value": 1.5
+      }
+    },
     "node": {
       "$description": "The node where a result holds, its ring included.",
       "$value": {

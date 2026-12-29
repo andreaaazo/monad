@@ -268,11 +268,25 @@
         "value": 100
       }
     },
+    "read-row": {
+      "$description": "Above and under the words of a row that is only read. A row that is pressed takes target.least.",
+      "$value": {
+        "unit": "px",
+        "value": 3.571
+      }
+    },
     "within": {
-      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a ring and its words, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
+      "$description": "Half a line: the parts of one thing. A claim and its proof, a name and its value, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
       "$value": {
         "unit": "px",
         "value": 12.5
+      }
+    },
+    "within-small": {
+      "$description": "A quarter of a line: the parts of one control. A label and its field, a mark and its word, a menu and the row it is about.",
+      "$value": {
+        "unit": "px",
+        "value": 6.25
       }
     }
   },
@@ -457,7 +471,7 @@
       }
     },
     "name": {
-      "$description": "The name that opens a page of Brand or a CV: of a person or of an idea. A name in a list, in a table or in a text takes type.strong.",
+      "$description": "The name that opens a page of Brand or a CV: of a person or of an idea. A name in a text takes type.strong. In a table or a list it takes type.label, and type.strong once it is chosen; type.heading where it opens a text of its own.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "ink": "color.text.display"
@@ -499,7 +513,7 @@
       }
     },
     "strong": {
-      "$description": "The words a reader looks for inside running text, and the name of a part inside a part. A word that names a state may take its ink.",
+      "$description": "The words a reader looks for inside running text, the name of a part inside a part, and the name of what is chosen. A word that names a state may take its ink.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "ink": "color.text.primary"

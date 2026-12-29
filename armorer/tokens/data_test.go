@@ -103,32 +103,48 @@ func TestTheMarksOfAWindowAreNamed(t *testing.T) {
 	}
 }
 
-func TestTheMeasuresOfAResultOnAPageAloneAreNamed(t *testing.T) {
+func TestTheTokensOfAPageAloneAreNamed(t *testing.T) {
 	t.Parallel()
 
-	want := make([]string, 0)
-
-	for path := range (view{medium: "wide"}).marks() {
-		if isOfAPage(path) {
-			want = append(want, "`"+path+"`")
-		}
-	}
-
-	slices.Sort(want)
-
-	name := regexp.MustCompile("`data\\.[a-z.-]+`")
-	list := regexp.MustCompile("alone: (`data\\.[a-z.-]+`(, | and )?)+")
+	paths := slices.Sorted(maps.Keys((view{medium: "wide"}).lengths()))
+	want := slices.DeleteFunc(slices.Clone(paths), func(path string) bool {
+		return !isOfAPage(path)
+	})
 
 	for file, text := range map[string]string{
 		"CHANGELOG.md": changelog(t), "README.md, whole": readReadme(t),
 	} {
-		got := name.FindAllString(list.FindString(strings.Join(strings.Fields(text), " ")), -1)
-		slices.Sort(got)
-
-		if !slices.Equal(got, want) {
-			t.Errorf("%s keeps to a page %q, the tokens %q", file, got, want)
+		if got := keptToAPage(text, paths); !slices.Equal(got, want) {
+			t.Errorf("%s keeps %q to a page, the tokens %q", file, got, want)
 		}
 	}
+}
+
+func keptToAPage(text string, paths []string) []string {
+	clauses := regexp.MustCompile("[.;] ").Split(strings.Join(strings.Fields(text), " "), -1)
+	clauses = slices.DeleteFunc(clauses, func(clause string) bool {
+		return !strings.Contains(clause, "`sheet` alone: ")
+	})
+	names := regexp.MustCompile("`([a-z]+\\.[a-z0-9.*-]+)`").
+		FindAllStringSubmatch(strings.Join(clauses, " "), -1)
+	kept := make([]string, 0, len(names))
+
+	for _, name := range names {
+		group, isGroup := strings.CutSuffix(name[1], "*")
+		members := slices.DeleteFunc(slices.Clone(paths), func(path string) bool {
+			return !isGroup || !strings.HasPrefix(path, group)
+		})
+
+		if len(members) == 0 {
+			members = []string{name[1]}
+		}
+
+		kept = append(kept, members...)
+	}
+
+	slices.Sort(kept)
+
+	return kept
 }
 
 func (shown view) marks() map[string]string {
@@ -192,5 +208,6 @@ func isNear(got, want dtcg.Dimension, by float64) bool {
 }
 
 func isOfAPage(path string) bool {
-	return regexp.MustCompile(`^(page|data\.(group|plot|row|step))\.`).MatchString(path)
+	return regexp.MustCompile(`^((page|data\.(group|plot|row|step))\..+|mark\.choice)$`).
+		MatchString(path)
 }

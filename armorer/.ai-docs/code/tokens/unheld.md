@@ -37,6 +37,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
 - **The measures:** what their words say, as those of the node and of the ring swapped on every canvas;
   and what `README.md` says of them: where the node and the line stand, and the two sums.
 - **The space:** what each token and its groups say it is for, which of two edges a description names,
+  `mark.choice`, `edge.gap` and an `edge.current` over 4 px, changed with their row, since no rule ties
+  them to anything,
   the words of its set and of `media` in the schema, and in `README.md` what each property is for, that
   a slide in a web page is still a slide and takes its own distances, that a page never changes the text
   size of `html`, that a query on a width asks for `screen`, that the margin of paper is on `@page`
@@ -123,6 +125,12 @@ before, and stay, since each is the only one to see a sentence of its own turned
   - in its first lines, which groups `tokens/` holds and which of them each generated file has.
 - **The pages of `docs/`:** `.ai-docs/code/docs.md`.
 - **The other texts:**
+  - **two descriptions that cancel each other,** each true alone: `type.name` once gave `type.strong` to
+    every name in a list, where `type.strong` marks the one that is chosen, and a pressed row had two
+    grounds. Whoever writes what a token is for lists every `$description`, and every `why` of the
+    pairs, that has the same noun, as "name" or "row", and reads them one under the other;
+  - in `CHANGELOG.md`, which old name became which new one; there and in `README.md`, which existing
+    token or property a sentence speaks of;
   - what `CHANGELOG.md` says of `medium`, but for where `narrow` starts, which a test holds to
     `window.wide`; and its sentences around the names, as the one that says the style sheet and the
     views have no motion yet, or what `reduced` takes. Which choice stands

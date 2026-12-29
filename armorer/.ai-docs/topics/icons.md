@@ -29,7 +29,7 @@ middle of their capitals.
 - As quiet as its word over an icon that calls: never in violet.
 
 Icons live in Product and Evidence, never in Brand; no logos of others; GitHub, LinkedIn
-and email are words (the user decided). The ring and the node of the choice are not icons.
+and email are words (the user decided). The ring and the dot of a choice are not icons.
 
 ## When an icon enters
 

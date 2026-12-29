@@ -221,6 +221,26 @@ func TestReadmeGivesAPartTheInkOfTheSheet(t *testing.T) {
 	}
 }
 
+func TestReadmeRulesDrawTheseLinesAlone(t *testing.T) {
+	t.Parallel()
+
+	want := []string{
+		"border: var(--edge-rest) solid var(--color-border-control)",
+		"border-color: var(--color-border-control-pressed)",
+		"outline: var(--edge-attention) solid var(--color-focus-ring)",
+		"outline-offset: var(--edge-gap)",
+		"border: var(--edge-rest) var(--edge-disabled) var(--color-border-control)",
+		"border-color: GrayText",
+		"border: var(--mark-ring) solid CanvasText",
+	}
+
+	got := regexp.MustCompile(`(border|outline|box-shadow)[a-z-]*: [^;]+`).
+		FindAllString(readmeRules(t), -1)
+	if !slices.Equal(got, want) {
+		t.Errorf("the rules of README.md draw the lines %q, want %q", got, want)
+	}
+}
+
 func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
 	t.Parallel()
 

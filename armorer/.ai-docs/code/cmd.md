@@ -53,7 +53,7 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   - the measures of a canvas, `layout.*` and `mark.tie`, on a sheet, a slide and a cover: they are of
     a page composed whole, and every web page that prints would get them. On those three alone, so
     that one with a value in a window stops the file and does not vanish. `mark.node` and `mark.ring`
-    have one there (ADR 0113), and the style sheet writes them;
+    have one there (ADR 0113), and the style sheet writes them, with `mark.choice`, which is of no canvas;
   - from the style sheet alone, the views of a slide and of a cover, since it does not draw them
     yet. A colour that only they change would go unseen there, so a test of `tokens/` refuses it.
 - **It names each face for the views as its file does** (ADR 0135): `nameFaces` writes `Inter Variable`

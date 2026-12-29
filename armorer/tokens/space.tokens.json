@@ -1,27 +1,43 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "edge": {
-    "$description": "The edge of what is pressed, typed in or covers, and the line between rows. Its colour is a role of the colours.",
-    "active": {
-      "$description": "What acts now: hovered, focused, in error, or over the page. What is pressed draws it twice, with edge.gap between the two lines.",
+    "$description": "The thickness of a line, which says what happens. Its colour is a role of the colours.",
+    "attention": {
+      "$description": "Where to look now: in front, in focus, open or in error. Also the line of a round mark, which a thinner one would lose between the pixels.",
       "$type": "dimension",
       "$value": {
         "unit": "px",
         "value": 2
       }
     },
-    "gap": {
-      "$description": "The ground left between two lines: the two of what is pressed, or an edge and the ring of the focus.",
+    "current": {
+      "$description": "The one that is current, on one side alone. What is only chosen has its tick.",
       "$type": "dimension",
       "$value": {
         "unit": "px",
-        "value": 2
+        "value": 4
       }
     },
-    "off": {
-      "$description": "What does not answer: disabled, or behind an open dialog.",
+    "disabled": {
+      "$description": "What does not answer. Nothing else is dashed.",
       "$type": "strokeStyle",
       "$value": "dashed"
+    },
+    "gap": {
+      "$description": "The ground left between an edge and the ring of the focus.",
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 2
+      }
+    },
+    "pressed": {
+      "$description": "What is held down, all round.",
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 3
+      }
     },
     "rest": {
       "$description": "A control or a row at rest.",
@@ -124,11 +140,25 @@
         "value": 7
       }
     },
+    "read-row": {
+      "$description": "Above and under the words of a row that is only read. A row that is pressed takes target.least.",
+      "$value": {
+        "unit": "rem",
+        "value": 0.25
+      }
+    },
     "within": {
-      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a ring and its words, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
+      "$description": "Half a line: the parts of one thing. A claim and its proof, a name and its value, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
       "$value": {
         "unit": "rem",
         "value": 0.875
+      }
+    },
+    "within-small": {
+      "$description": "A quarter of a line: the parts of one control. A label and its field, a mark and its word, a menu and the row it is about.",
+      "$value": {
+        "unit": "rem",
+        "value": 0.4375
       }
     }
   },

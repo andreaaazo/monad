@@ -88,13 +88,16 @@ What one role is for is in that list. What one distance, style or measure is for
   cover and a page of A4 composed whole take these from their composition: there the step is the
   line four times as wide.
 - The space and the shape are data there too, in
-  [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the four distances
-  between two things, counted in blank lines of the text of each medium; `page.*` where the text
-  stands in a page; `edge.*` the lines of what is pressed, typed in or covers; `target.least` the
-  least size of what answers a click or a touch; and `window.*` the widths at which a page changes
-  its form. `page.*` is for `wide`, `narrow` and `sheet` alone: on a slide or a cover the
-  composition places each part. Its tokens say so in `media`, a member of ours that the format does
-  not have: [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means.
+  [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the distances
+  between two things, counted in blank lines of the text of each medium, and the space above and
+  under a row that is only read; `page.*` where the text stands in a page; `edge.*` the thickness of
+  a line, which says what happens; `target.least` the least size of what answers a click or a touch;
+  and `window.*` the widths at which a page changes its form. `mark.choice`, in
+  [`tokens/mark.tokens.json`](tokens/mark.tokens.json), is the size of the box of a choice, and the
+  one `mark.*` that is no measure of a canvas. `page.*` and `mark.choice` are for `wide`, `narrow` and
+  `sheet` alone: on a slide or a cover the composition places each part, and nothing is chosen. These
+  tokens say so in `media`, a member of ours that the format does not have:
+  [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means.
 - The motion of a change is data there too. `motion.arrive` says how the three lines that mark
   a change close on something new, `motion.leave` how they close the gap of something gone,
   and `motion.fade` how a veil, an edge, a mark or a fill that holds no words fades: each is a
@@ -192,7 +195,7 @@ progress {
 
 .button,
 .field {
-  border: 1px solid var(--color-border-control);
+  border: var(--edge-rest) solid var(--color-border-control);
   background-color: var(--color-surface-raised);
   color: var(--color-text-primary);
 }
@@ -217,13 +220,13 @@ progress {
 }
 
 .filled:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
+  outline: var(--edge-attention) solid var(--color-focus-ring);
+  outline-offset: var(--edge-gap);
 }
 
 .button:disabled,
 .field:disabled {
-  border: 1px dashed var(--color-border-control);
+  border: var(--edge-rest) var(--edge-disabled) var(--color-border-control);
   background-color: transparent;
   color: var(--color-text-disabled);
   opacity: 1;
@@ -239,6 +242,8 @@ progress {
   nothing else says that it is one.
 - The ring of focus stays the one of the browser, but on `.filled`: there it has the colour of
   the fill and cannot be seen, so the rule draws one with a gap.
+- A button that is held down changes its colours alone here. The lines of `--edge-pressed` and
+  `--edge-current` are in no rule yet, since Armorer has no component that draws them.
 - Keep `:root` before `::selection`. Alone, `::selection` paints a section with the colours
   of the page, and in a section of the other theme the selection cannot be seen.
 - A selection cannot be seen over words already in `--color-surface-highlight`, nor on a
@@ -441,15 +446,19 @@ The same file gives the distances, the edges and the place of the text. `space.n
 
 | Properties | What they are for |
 | --- | --- |
-| `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: half a line between the parts of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
+| `--space-within-small`, `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: a quarter of a line between the parts of one control, half a line between those of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
+| `--space-read-row` | The space above and under the words of a row that is only read. A row that is pressed takes `--target-least`. |
 | `--page-margin`, `--page-names`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names and claims, the longest line of what is read, and the widest that the page grows with its margins. |
-| `--edge-rest`, `--edge-active`, `--edge-gap`, `--edge-off` | The width of an edge at rest, that of one that acts or covers, the ground between two lines, and the style of the edge of what does not answer. |
+| `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | The thickness of a line, which says what happens: at rest, where to look now, held down, and the one that is current, on one side alone. |
+| `--edge-gap`, `--edge-disabled` | The ground between an edge and the ring of the focus, and the style of the edge of what does not answer: nothing else is dashed. |
+| `--mark-choice` | The width and height of the box, or of the circle, of a choice. With its word it is one target, never under `--target-least`. |
 | `--target-least` | The least height and width of what answers a click or a touch, but for a link in a sentence. |
 
 - A narrow window and paper have values of their own, and the properties take them by themselves. A
   context changes `--page-names` alone, in product.
 - What each is for, and what it is not for, is in its description, in
-  [`tokens/space.tokens.json`](tokens/space.tokens.json).
+  [`tokens/space.tokens.json`](tokens/space.tokens.json), and that of `--mark-choice` in
+  [`tokens/mark.tokens.json`](tokens/mark.tokens.json).
 - A page changes its form at three widths. A media query reads no custom property, so the file
   holds none for them: write the number, and `screen` before it, as in the rule below. With no
   `screen` a printed page folds, since a sheet of A4 is narrower than the first width. Under

@@ -128,7 +128,7 @@
       ]
     },
     "data": {
-      "description": "What draws a result in a window: its runs, its scale, its step, and the node with its ring.",
+      "description": "What draws a result in a window: its runs, its scale, its step, and the node with its ring. Beside them, the box of a choice.",
       "sources": [
         {
           "$ref": "data.tokens.json"
