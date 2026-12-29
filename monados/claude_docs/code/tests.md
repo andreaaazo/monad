@@ -56,15 +56,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Tests in virtual machines
 
-- Three jobs (the user decided): `test:slice`, a job per test, in `vm-test/` of a slice or
-  of `installer/`; `test:host`, every host, in `core/vm-test/`; `test:iso`, in
+- Three jobs (the user decided): `test:slice`, in `vm-test/` of a slice or
+  of `installer/`; `test:host`, in `core/vm-test/`; `test:iso`, in
   `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py`; a slice adds its line to
   `flake-modules/vm-tests.nix`, naming its `pieces` if cut (ADR 0140).
 - They run outside the Nix build, which may lack `/dev/kvm`; a `globalTimeout` under the job's
   keeps the log.
 - The driver reads the console by line, so a prompt shows late: wait for the line before
-  it, as `Starting password query on /dev/ttyS0`.
+  it, as `Starting password query`. The kernel cuts a sentence in two: the installer's steps
+  drop its lines (`hear`); other slices do not.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
   `! a | grep b` passes when `a` fails; `a | grep -q b` can fail on a match. A program
   left behind prints to `>&2`, or the step hangs. systemd refuses a sixth start in 10
@@ -73,18 +74,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `systemd-machine-id-commit.service`. A switch soon after a person's last session
   fails: `linger`.
 - After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
-- `test:host` starts the machine of `task run`, gets in, checks:
+- `test:host` starts the machine of `task run`, and checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall, no port but
     SSH's;
   - on a server: its services, size, what it leaves out, sets whole, start partitions mounted;
-  - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire
-    with a sound card;
+  - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
   - after a reboot: the same, `/` and the home empty, the persistent files and
     `machine-id` kept.
-- By console or SSH; the disk's passphrase in US layout: QEMU sends key positions.
-- A VM has no Wi-Fi, Bluetooth or real card, nor unplugs its disks.
+- The disk's passphrase in US layout: QEMU sends key positions.
+- A VM has no Wi-Fi, Bluetooth or real card.
 
 ## Open points
 

@@ -6,17 +6,18 @@ import datetime as dt
 import json
 import os
 import pty
-import re
+import queue
 import select
 import subprocess  # ruff: ignore[S404]  # The program of the questions.
 import sys
 import time
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 from types import SimpleNamespace
 from unittest import mock
 
 import steps
 
+KERNEL = "[   11.605633] iTCO_wdt: Found a ICH9 TCO device (Version=2)\n"
 PATIENCE = dt.timedelta(seconds=20)
 QUESTION = r"role\.disk"
 
@@ -108,7 +109,9 @@ Another fast disk.
 class Console:
     def __init__(self, command: list[str]) -> None:
         self.asked = False
+        self.last_lines = self
         self.log: list[str] = []
+        self.nested = nullcontext
         self.read = 0
         self.rest = b""
         self.terminal, child = pty.openpty()
@@ -130,18 +133,15 @@ class Console:
         self.fill(0)
         return "\n".join(self.log)
 
-    def wait_for_console_text(self, regex: str, timeout: dt.timedelta) -> None:
-        end = time.monotonic() + min(timeout, PATIENCE).total_seconds()
-        seen = ""
+    def get(self, timeout: float) -> str:
+        end = time.monotonic() + PATIENCE.total_seconds()
         while time.monotonic() < end:
-            self.fill(0.01)
-            while self.read < len(self.log):
-                seen += self.log[self.read]
+            self.fill(timeout / 100)
+            if self.read < len(self.log):
+                self.asked = True
                 self.read += 1
-                if re.search(regex, seen):
-                    self.asked = True
-                    return
-        message = f"nobody asked {regex}; the last lines: {self.log[-9:]}"
+                return self.log[self.read - 1]
+        message = f"no more comes; the last lines: {self.log[-9:]}"
         raise AssertionError(message)
 
     def send_console(self, chars: str) -> None:
@@ -160,7 +160,7 @@ def answer(command: list[str], answers: steps.Answers) -> tuple[dict, str]:
     console = Console(command)
     try:
         steps.interview(console, answers)
-        console.wait_for_console_text("answers: ", PATIENCE)
+        steps.hear(console, "answers: ", PATIENCE)
     finally:
         console.program.kill()
     written = json.loads(
@@ -204,6 +204,10 @@ def choose() -> None:
     expect(steps.choose(shown, QUESTION, ("fast", "Slow")), "3 1")
     expect(steps.choose(shown, QUESTION, ("v1.5",)), "7")
 
+    cut = LISTS.replace("nvme-one", f"nvme{KERNEL}-one")
+    shown = SimpleNamespace(get_console_log=lambda: cut)
+    expect(steps.choose(shown, QUESTION, ("fast, 64 GiB, nvme-one",)), "3")
+
 
 def refuse(name: str) -> None:
     console = SimpleNamespace(get_console_log=lambda: LISTS)
@@ -217,24 +221,43 @@ def refuse(name: str) -> None:
     expect(told, f"{QUESTION}: not each of ('{name}',) once in:{offered}")
 
 
-def follow(log: str) -> str:
-    console = SimpleNamespace(
-        get_console_log=lambda: log,
-        wait_for_console_text=lambda text, _: expect(
-            bool(re.search(text, log)), wanted=True
-        ),
+def prints(log: str) -> SimpleNamespace:
+    lines = queue.Queue()
+    for line in log.split("\n"):
+        lines.put(line)
+    return SimpleNamespace(
+        get_console_log=lambda: log, last_lines=lines, nested=nullcontext
     )
+
+
+def follow(log: str) -> str:
     try:
-        steps.follow(console, "Done", PATIENCE)
+        steps.follow(prints(log), "Done", PATIENCE)
     except AssertionError as refusal:
         return str(refusal)
     return "went on"
+
+
+def hear() -> None:
+    console = prints(f"was {KERNEL} cut short\nIt {KERNEL}ended\nIt ended")
+    steps.hear(console, "was  cut short", PATIENCE)
+    steps.hear(console, "It ended", PATIENCE)
+    expect(console.last_lines.get(timeout=1), "It ended")
+    try:
+        steps.hear(console, "never", dt.timedelta())
+    except AssertionError as refusal:
+        told = str(refusal)
+    else:
+        told = "nothing"
+    expect(told, "the console never said never")
 
 
 def end(shell: str) -> None:
     ended = "no Done: the installer ended, after\n"
     lines = "\n".join(str(line) for line in range(50))
     expect(follow(f"{lines}\nDone"), "went on")
+    expect(follow(f"{lines}\nDo{KERNEL}ne"), "went on")
+    expect(follow(f"Do{KERNEL}ne\ninstaller ended: 0"), "went on")
     expect(follow("Done\ninstaller ended: 0"), "went on")
     expect(follow(f"installer ended: 1\n{steps.INSTALL}\nDone"), "went on")
     expect(follow("installer ended: 0\nlogin"), f"{ended}installer ended: 0")
@@ -265,6 +288,7 @@ if __name__ == "__main__":
         prepare_workstation([questions, workstation])
         prepare_server([questions, server])
         choose()
+        hear()
         end(shell)
         with mock.patch.object(steps, "LIST", dt.timedelta()):
             refuse("low")

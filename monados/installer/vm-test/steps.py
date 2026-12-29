@@ -9,6 +9,7 @@ import subprocess  # ruff: ignore[S404]  # virt-fw-vars is a program.
 import time
 from contextlib import suppress
 from pathlib import Path
+from queue import Empty
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 
@@ -65,6 +66,7 @@ ECHO = 'echo "installer ended: $?"'
 ENDED = r"installer ended: (\d+)"
 INSTALL = f"installer install {HOST}; {ECHO}"
 GROUP = r"From your paper, group (\d) of the recovery passphrase"
+KERNEL = r"\[ *\d+\.\d{6}\] .*\n?"
 KEYS = "/persist/keys/sbctl"
 LAST_LINES = 40
 LINKS = "/dev/disk/by-id"
@@ -241,9 +243,24 @@ def command(folder: Path, paths: dict[str, str], *, stick: bool) -> str:
     )
 
 
+def read_console(machine: QemuMachine) -> str:
+    return re.sub(KERNEL, "", machine.get_console_log())
+
+
+def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
+    said, end = "", time.monotonic() + timeout.total_seconds()
+    with machine.nested(f"waiting for {text} to appear on console"):
+        while not re.search(text, said):
+            if time.monotonic() > end:
+                message = f"the console never said {text}"
+                raise AssertionError(message)
+            with suppress(Empty):
+                said += re.sub(KERNEL, "", machine.last_lines.get(timeout=1))
+
+
 def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
-    machine.wait_for_console_text(f"{text}|{ENDED}", timeout)
-    log = machine.get_console_log().rpartition(ECHO)[2]
+    hear(machine, f"{text}|{ENDED}", timeout)
+    log = read_console(machine).rpartition(ECHO)[2]
     ended = re.search(ENDED, log)
     if ended and (ended[1] != "0" or not re.search(text, log)):
         lines = log[: ended.end()].splitlines()[-LAST_LINES:]
@@ -252,8 +269,8 @@ def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
 
 
 def stops(machine: QemuMachine, *told: str) -> None:
-    machine.wait_for_console_text(ENDED, BUILD)
-    log = machine.get_console_log().rpartition(ECHO)[2]
+    hear(machine, ENDED, BUILD)
+    log = read_console(machine).rpartition(ECHO)[2]
     differ(re.findall(ENDED, log), ["1"])
     for text in told:
         _, found, log = log.partition(text)
@@ -274,7 +291,7 @@ def answer(
 def choose(machine: QemuMachine, question: str, names: tuple[str, ...]) -> str:
     end = time.monotonic() + LIST.total_seconds()
     while True:
-        offered = re.split(question, machine.get_console_log())[-1]
+        offered = re.split(question, read_console(machine))[-1]
         numbers = [
             re.findall(
                 rf"^ *(\d+)\) {re.escape(name)}(?:[,:] .*)?$",
@@ -307,7 +324,7 @@ def serve(
 
 def interview(machine: QemuMachine, answers: Answers = ANSWERS) -> None:
     for question, wanted in answers:
-        machine.wait_for_console_text(question, QUESTION)
+        hear(machine, question, QUESTION)
         text = (
             choose(machine, question, wanted)
             if isinstance(wanted, tuple)
@@ -325,7 +342,7 @@ def prepare(machine: QemuMachine) -> None:
     interview(machine)
     give_password(machine)
     answer(machine, "will be lost", "no")
-    machine.wait_for_console_text("no disk was touched", QUESTION)
+    hear(machine, "no disk was touched", QUESTION)
 
 
 def build_others(machine: QemuMachine) -> None:
@@ -339,7 +356,7 @@ def build_others(machine: QemuMachine) -> None:
         "{toplevel,diskoScript};"
         ' rm --recursive hosts/$host; done; echo others: "built")\n'
     )
-    machine.wait_for_console_text("others: built", BUILD)
+    hear(machine, "others: built", BUILD)
 
 
 def give_password(machine: QemuMachine, person: str = PERSON) -> None:
@@ -359,26 +376,24 @@ def erase(machine: QemuMachine, disks: int) -> None:
 
 def format_disks(machine: QemuMachine) -> None:
     machine.send_console(f"installer install {HOST}\n")
-    machine.wait_for_console_text("the same hardware as before", QUESTION)
-    machine.wait_for_console_text(r"host\.nix is complete", QUESTION)
-    machine.wait_for_console_text(r"person\.nix is complete", QUESTION)
-    machine.wait_for_console_text("The firmware is in Setup Mode", QUESTION)
+    hear(machine, "the same hardware as before", QUESTION)
+    hear(machine, r"host\.nix is complete", QUESTION)
+    hear(machine, r"person\.nix is complete", QUESTION)
+    hear(machine, "The firmware is in Setup Mode", QUESTION)
     erase(machine, len(DISKS))
 
 
 def interrupt(machine: QemuMachine) -> None:
     format_disks(machine)
-    machine.wait_for_console_text("copying path", BUILD)
+    hear(machine, "copying path", BUILD)
     machine.send_console("\x03")
-    machine.wait_for_console_text(
-        f"installer: install {HOST}: install the system", QUESTION
-    )
+    hear(machine, f"installer: install {HOST}: install the system", QUESTION)
 
 
 def install(machine: QemuMachine) -> None:
     format_disks(machine)
     answer(machine, "Done", f'echo "key=[$({KEY})]"', BUILD)
-    machine.wait_for_console_text(r"key=\[root 400 root 700\]", BUILD)
+    hear(machine, r"key=\[root 400 root 700\]", BUILD)
 
 
 def build_second(machine: QemuMachine) -> None:
@@ -396,9 +411,7 @@ def unlock(machine: QemuMachine) -> None:
     for _ in range(60):
         machine.send_chars(f"{TYPED}\n")
         with suppress(AssertionError):
-            machine.wait_for_console_text(
-                "Welcome to NixOS", dt.timedelta(seconds=5)
-            )
+            hear(machine, "Welcome to NixOS", dt.timedelta(seconds=5))
             return
     message = "the installed system does not start"
     raise AssertionError(message)
@@ -406,7 +419,7 @@ def unlock(machine: QemuMachine) -> None:
 
 def expect(machine: QemuMachine, name: str, run: str, value: str) -> None:
     machine.send_console(f'echo "{name}=[$({run})]"\n')
-    machine.wait_for_console_text(rf"{name}=\[{value}\]", BOOT)
+    hear(machine, rf"{name}=\[{value}\]", BOOT)
 
 
 def log_in(machine: QemuMachine) -> None:
@@ -426,7 +439,7 @@ def enter(machine: QemuMachine) -> None:
 def ask_status(machine: QemuMachine) -> None:
     machine.send_console(f'echo "status=[$({STATUS})]"\n')
     enter(machine)
-    machine.wait_for_console_text(r"status=\[1\]", BOOT)
+    hear(machine, r"status=\[1\]", BOOT)
 
 
 def become_root(machine: QemuMachine) -> None:
@@ -524,11 +537,9 @@ def repair(machine: QemuMachine) -> None:
 
 def enroll(machine: QemuMachine) -> None:
     answer(machine, "Welcome to NixOS", f"installer enroll {HOST}", BOOT)
-    machine.wait_for_console_text("now asks for its passphrase", QUESTION)
+    hear(machine, "now asks for its passphrase", QUESTION)
     enter(machine)
-    machine.wait_for_console_text(
-        "The firmware now holds the keys of this machine", QUESTION
-    )
+    hear(machine, "The firmware now holds the keys of this machine", QUESTION)
     expect(machine, "disk", "ls /dev/mapper", "control")
 
 
@@ -577,7 +588,7 @@ def leave_and_return(
     variables: Path,
 ) -> None:
     machine.send_console("reboot\n")
-    machine.wait_for_console_text(REFUSED, BOOT)
+    hear(machine, REFUSED, BOOT)
     machine.crash()
 
     firmware(paths, "--inplace", str(variables), "--delete", "PK")
@@ -603,7 +614,7 @@ def check_cuts(installer: QemuMachine, installed: QemuMachine) -> None:
     follow(installer, "updating GRUB 2 menu", BUILD)
     switch(installer, "stop", "paused")
     installed.start()
-    installed.wait_for_console_text(NOTHING, BOOT)
+    hear(installed, NOTHING, BOOT)
     installed.crash()
     switch(installer, "cont", "running")
 
@@ -675,12 +686,12 @@ def differ(found: object, wanted: object) -> None:
 
 def keep_passphrase(machine: QemuMachine) -> str:
     follow(machine, "Press Enter once it is written", BUILD)
-    passphrase = re.findall(WORDS, machine.get_console_log())[-1]
+    passphrase = re.findall(WORDS, read_console(machine))[-1]
     time.sleep(1)
     machine.send_console("\n")
     for _ in range(2):
         follow(machine, GROUP, QUESTION)
-        asked = re.findall(GROUP, machine.get_console_log())[-1]
+        asked = re.findall(GROUP, read_console(machine))[-1]
         time.sleep(1)
         machine.send_console(f"{passphrase.split('-')[int(asked) - 1]}\n")
     return passphrase
@@ -798,7 +809,7 @@ def enter_server(
 ) -> None:
     installed.start()
     try:
-        installed.wait_for_console_text("Welcome to NixOS", BOOT)
+        hear(installed, "Welcome to NixOS", BOOT)
         for run, wanted in served.items():
             found = enter_pair(paths["ssh"], installer.state_dir / "key", run)
             differ(found, wanted)
@@ -811,7 +822,7 @@ def enter_server(
 def follow_last_screen(
     installer: QemuMachine, installed: QemuMachine, paths: dict[str, str]
 ) -> None:
-    said = installer.get_console_log()
+    said = read_console(installer)
     key = installer.state_dir / "key"
     entered = enter_pair(paths["ssh"], key, "-tt", "exit\n").splitlines()
     differ(entered[0].partition(",")[0], "disks: whole")
@@ -819,7 +830,7 @@ def follow_last_screen(
     bring_files(paths["ssh"], key, source)
 
     facts = r"identity of pair: (SHA256:\S{43})\s+network card \S+: (MAC \S+)"
-    shown = installed.get_console_log()
+    shown = read_console(installed)
     told = (*re.findall(facts, said)[-1], ": 10.0.2.15")
     differ([fact for fact in told if fact not in shown], [])
 
@@ -885,8 +896,8 @@ def install_servers(
     interview(machine, serve("rossi/hosts", (SLOW,)))
     answer(machine, "least is ready in", "installer prepare pair", BUILD)
     interview(machine, serve(("rossi/hosts",), (QUICK, SLOW)))
-    machine.wait_for_console_text("pair is ready in", BUILD)
-    differ("luke" in machine.get_console_log(), wanted=False)
+    hear(machine, "pair is ready in", BUILD)
+    differ("luke" in read_console(machine), wanted=False)
 
     alone = {
         "alone": True,
@@ -924,7 +935,7 @@ def check_dead(
     follow(machine, reached, BUILD)
     switch(machine, "stop", "paused")
     installed.start()
-    installed.wait_for_console_text(NOTHING, BOOT)
+    hear(installed, NOTHING, BOOT)
     installed.crash()
 
 
@@ -1035,7 +1046,7 @@ def cut_starts(
     installed = make_server(machine, create_machine, paths)
     for reached, seconds in CUTS:
         installed.start()
-        installed.wait_for_console_text(reached, BOOT)
+        hear(installed, reached, BOOT)
         time.sleep(seconds)
         installed.crash()
     enter_server(machine, installed, paths, SERVED)
@@ -1093,7 +1104,7 @@ def copy_files(machine: QemuMachine) -> None:
     name = machine.succeed(
         f"mkfs.vfat -I {stick} >&2; basename $(realpath {stick})"
     )
-    said = machine.get_console_log().rpartition("one command at a time")[2]
+    said = read_console(machine).rpartition("one command at a time")[2]
     for line in re.findall(r"\n  (\w[^\r\n]*)", said):
         typed = line.replace("NAME", name.strip()).replace(
             "FOLDER", "@persist/keys"
