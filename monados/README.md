@@ -175,6 +175,7 @@ It features:
 - VPN to connect (e.g. automatic Cisco or profile to connect to ETH servers.),
   also custom free VPN to mask identity
 - Current WPM of typing real time with some animations when the number goes higher. Maybe with also spellchecker (like Monkeytype). Maybe with delay so i can see the number when i stop typing
+- Pomodoro timer with statistics (see Focus Timer), and automatic break screen saver and so on.
 
 ##### Bootloader
 
@@ -201,6 +202,8 @@ and not on the BIOS Bootloader.
   (Friedrich Caspar: Incubo and Monaco solo)
 - Automatic Keybind to stop input for cleaning
 - Develop and maintain custom version of impermanence module from nix-community (2 years unmaintained). So we can fix the erorr in the PRs.
+- Custom airdrop like LocalSend but native implementation for Apple devices.
+- Custom Codec to get maximum possibile audio quality (integrated also with custom Dolby Atmos) for AirPods (expandable to all apple products).
 
 ##### Obsidian
 
@@ -227,6 +230,10 @@ AI/paid AI to autocomplete phrases, or help during the writing.
 **Spellcheck**: Custom plugin to manage spellchecking error with automatic
 language detection, and propose substitutions (like Grammarly).
 
+**Formatter and linter**: Custom plugin for formatting and linting the markdown.
+
+**AI Integration**: Custom plugin to manage the vault with AI, suggestion of changes first needed to approve to change the text, if not approved text won't be modified. Workflows for eg. skills. Explanations recalling notes. Suggestion of connections between notes.
+
 ##### Audio Settings
 
 The audio is took from the Dolby Audio of my proart (disabling dynamical modules
@@ -251,12 +258,12 @@ You need a server that is on, a PC with an Intel or AMD processor, Linux and
 [Nix](https://nixos.org/download), and on the PC a key that enters the server. In each command,
 put your own words in place of these:
 
-| Word | What it is |
-| --- | --- |
-| `<owner/name>` | the repository on GitHub that holds your hosts |
-| `<host>` | the name of the server: its folder in `hosts/`, on the branch `stable` |
-| `<person>` | your name on the server |
-| `<address>` | the address of the server in your network, as your router lists it |
+| Word           | What it is                                                             |
+| -------------- | ---------------------------------------------------------------------- |
+| `<owner/name>` | the repository on GitHub that holds your hosts                         |
+| `<host>`       | the name of the server: its folder in `hosts/`, on the branch `stable` |
+| `<person>`     | your name on the server                                                |
+| `<address>`    | the address of the server in your network, as your router lists it     |
 
 Open a terminal on the PC, and type one command at a time.
 
@@ -324,15 +331,15 @@ Open a terminal on the PC, and type one command at a time.
 
 ### When Something Goes Wrong
 
-| What you see | What it means, and what to do |
-| --- | --- |
-| The PC goes off, or the network falls | The server needs no PC to go back. Enter it, and read the greeting, as below. |
-| After a power cut the PC says `file is not a database` or `file is empty` | Nix lost what it had just written. On the PC type `rm -rf ~/.cache/nix`, then `sudo -i nix-collect-garbage --option keep-derivations false`, and start again from the first step. |
-| The greeting names `nh os switch` | The new version runs, and waits for your first yes: leave the server, and type step 5 on the PC, whole, with the same `<commit>`; in a new terminal, step 1 first. Never those three words alone: they take another version, or update the PC. |
-| The greeting says that a version did not stay | A part of it failed, or your yes came late: the server runs the one before. The command of the greeting shows why. To try again, start from the first step. |
-| The greeting names another command with `sudo` | It is the next step: type it on the server. |
-| There is no greeting | Nothing is left to do. If the update was not over, start again from the first step. |
-| A command ends with an error | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone. |
-| The server restarts by itself | Ten minutes passed without your yes, and it goes back. Start again from the first step. |
-| The server does not answer after step 4 | The new version shuts you out. Wait: after ten minutes the server restarts by itself into the one before. |
-| The server does not answer after the restart | Wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before. |
+| What you see                                                              | What it means, and what to do                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The PC goes off, or the network falls                                     | The server needs no PC to go back. Enter it, and read the greeting, as below.                                                                                                                                                                  |
+| After a power cut the PC says `file is not a database` or `file is empty` | Nix lost what it had just written. On the PC type `rm -rf ~/.cache/nix`, then `sudo -i nix-collect-garbage --option keep-derivations false`, and start again from the first step.                                                              |
+| The greeting names `nh os switch`                                         | The new version runs, and waits for your first yes: leave the server, and type step 5 on the PC, whole, with the same `<commit>`; in a new terminal, step 1 first. Never those three words alone: they take another version, or update the PC. |
+| The greeting says that a version did not stay                             | A part of it failed, or your yes came late: the server runs the one before. The command of the greeting shows why. To try again, start from the first step.                                                                                    |
+| The greeting names another command with `sudo`                            | It is the next step: type it on the server.                                                                                                                                                                                                    |
+| There is no greeting                                                      | Nothing is left to do. If the update was not over, start again from the first step.                                                                                                                                                            |
+| A command ends with an error                                              | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone.                                                                           |
+| The server restarts by itself                                             | Ten minutes passed without your yes, and it goes back. Start again from the first step.                                                                                                                                                        |
+| The server does not answer after step 4                                   | The new version shuts you out. Wait: after ten minutes the server restarts by itself into the one before.                                                                                                                                      |
+| The server does not answer after the restart                              | Wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before.                                                                                 |
