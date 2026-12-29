@@ -35,6 +35,7 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
      dead one is replaced;
   2. another set has a leg there: leave the disk in;
   3. none has: leave it, or put a new one in its place and keep it.
+- Then `keep` (`keep.md`), once both were looked at, and only when no array that set a disk aside misses one.
 - It wins over "gave no answer" (`mute.md`): its superblock was read since.
 - The journal names the leg and the reason, and sends to the status for the step. A spare in doubt gets its
   own there: a new disk only when it has no other part, and last the command (ADR 0129).
@@ -58,8 +59,6 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
 
 ## Open points
 
-- Step 2 ends there: until a command erases one leg alone, its set stays with one copy, and the fast data stay
-  closed. No server is in use before.
 - A `replace` cut before the new leg enters: until the next start, the status calls the new disk set aside.
 - "Written later" trusts both clocks: one that was wrong yet ahead of every number in sight shows nowhere.
 - With a copy that waits, its array stopped and a disk chosen in the menu, no line says to choose it again.

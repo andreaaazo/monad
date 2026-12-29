@@ -18,19 +18,33 @@ import (
 
 const (
 	activating = "activating"
-	apartLook  = "; sudo monad-disks look %s shows its files"
+	apartLook  = "; sudo monad-disks look %s shows its files" + fromMenu
+	bootID     = "sys/kernel/random/boot_id"
 	erase      = "erase"
 	fastLook   = ": the menu chooses the system alone, and mdadm took the fast data of the disks " +
 		"written most; sudo monad-disks look %s shows them"
+	fromMenu = ". To keep it instead, restart, take the last line of the menu, Files missing or " +
+		"old? Start from one disk, and run this again from there"
 	halfway = "%w\nit stopped halfway: while monad-disks status shows what is set aside, run " +
 		"this again%s"
-	latest = "%s: fewer than two disks in use hold it whole, so what no longer reads there " +
-		"may be left only on %s: nothing was erased. First add a whole disk to it, with sudo " +
-		"monad-disks join"
-	numbering   = 5 * time.Minute
-	numbers     = "monad-boot-align-%d.service"
+	keepAgain = "sudo monad-disks keep "
+	keeps     = "once you have looked at both, to keep the disks in use, and erase for good what " +
+		"is set aside of %s, run " + keepAgain + "%s"
+	numbering = 5 * time.Minute
+	numbers   = "monad-boot-align-%d.service"
+	readFirst = "first it reads all that the disks in use hold, since what no longer reads there " +
+		"may be left only on what it erases. That takes hours: 20, for a hard disk with 8 TB in " +
+		"use. Nothing is erased meanwhile. Ctrl+C stops it, and until the next restart " +
+		keepAgain + "%s goes on from there"
 	startsAgain = " to go on. The next starts go on from the disks in use"
-	written     = "Update Time"
+	unmended    = ". If it names none, what does not read is in no file: copy what you need of " +
+		"both to another machine, and install this server again"
+	unsound = "nothing was erased: files in use do not read, and the journal names them as said " +
+		"above. %s may still have them, and sudo monad-disks look %s%s shows them: copy each " +
+		"over the one in use, then run this again"
+	incomplete = "a disk is missing: connect it first if you can, as it may let what is set " +
+		"aside come back"
+	written = "Update Time"
 )
 
 var errNoTurn = errors.New("nothing was erased: the start partitions of the disks in use did " +
@@ -100,11 +114,11 @@ func (host *Host) pauses(ctx context.Context, unit string) (ran bool, failure er
 		unit)
 	_, stopErr := host.Run(ctx, "", systemctl, stop, unit)
 
-	return strings.TrimSpace(state) == activating, errors.Join(readErr, stopErr)
+	return strings.TrimSpace(state) == activating, errors.Join(readErr, stopErr, host.clears(ctx))
 }
 
 func (run *returning) again(
-	ctx context.Context, layout *Layout, device string, left []rival,
+	ctx context.Context, layout *Layout, device string, left []rival, read map[string]int,
 ) (judged *returning, changed error) {
 	if layout.turns(left) {
 		changed = run.turn(ctx, layout)
@@ -114,6 +128,9 @@ func (run *returning) again(
 		judged, now, changed = run.judges(ctx, layout, device)
 		if changed == nil && !slices.EqualFunc(left, now, rival.equal) {
 			changed = refuse("what is set aside changed since it was shown: run this again")
+		}
+		if changed == nil {
+			changed = judged.fresh(device, now, read)
 		}
 	}
 	if changed != nil && layout.turns(left) {
@@ -135,9 +152,6 @@ func (run *returning) beside(
 		last, unfit := run.dated(ctx, other)
 		if unfit != nil {
 			return nil, unfit
-		}
-		if run.machine.failure == nil && run.machine.unmarked(held.array) < twice {
-			return nil, refuse(latest, held.array, other.Disk)
 		}
 		left = append(left, rival{part: other, last: last})
 	}
@@ -161,6 +175,9 @@ func (run *returning) confirm(ctx context.Context, layout *Layout, left []rival)
 			"use were last written %s, before this start", path.Base(each.reached), each.Disk,
 			each.last, used.In(run.Now().Location()).Format(time.ANSIC)))
 	}
+	if run.machine.lacking(layout) {
+		run.Say(incomplete)
+	}
 	if emptyErr := run.Empty(); emptyErr != nil {
 		return emptyErr
 	}
@@ -182,7 +199,7 @@ func (run *returning) dated(ctx context.Context, held *part) (last string, refus
 	switch {
 	case failure != nil:
 		return "", refuse("what %s holds is not known: %v", held.Disk, failure)
-	case doubt == nil:
+	case doubt == nil, errors.Is(doubt, errPending):
 		return "", refuse("%s holds nothing of its own, and comes back by itself: run %s",
 			held.Disk, anew)
 	case !errors.Is(doubt, errWrote):
@@ -197,15 +214,34 @@ func (run *returning) dated(ctx context.Context, held *part) (last string, refus
 func (run *returning) erases(
 	ctx context.Context, layout *Layout, device string, left []rival,
 ) (erased bool, failure error) {
+	read, unread := run.reads(ctx, device, left)
+	if unread != nil {
+		return false, unread
+	}
 	if unsure := run.confirm(ctx, layout, left); unsure != nil {
 		return false, unsure
 	}
-	judged, changed := run.again(ctx, layout, device, left)
+	judged, changed := run.again(ctx, layout, device, left, read)
 	if changed != nil {
 		return false, changed
 	}
 
 	return true, judged.takes(context.WithoutCancel(ctx), layout, left)
+}
+
+// fresh says whether what was read before the question still holds: for the disks in use now, since
+// this start, and within a week.
+func (run *returning) fresh(device string, left []rival, read map[string]int) error {
+	for _, each := range run.unread(device, left, nil) {
+		array := each.held.array
+		size, was := read[array]
+		if !was || each.kept(run.machine.inUse(array)).next(nil)*stretch < size {
+			return refuse("what the disks in use hold was read too long ago, or they changed " +
+				"since: run this again")
+		}
+	}
+
+	return nil
 }
 
 func (run *returning) number(ctx context.Context, layout *Layout, word string) error {
@@ -221,6 +257,30 @@ func (run *returning) number(ctx context.Context, layout *Layout, word string) e
 	_, restartErr := run.Run(ctx, "", restart...)
 
 	return restartErr
+}
+
+// reads goes through what the disks in use hold before the question, by the rule of ReadDisks.
+func (run *returning) reads(
+	ctx context.Context, device string, left []rival,
+) (read map[string]int, refusal error) {
+	moves, ends := run.warns(adds)
+	defer ends()
+	read = make(map[string]int)
+	for _, each := range run.unread(device, left, moves) {
+		if len(read) == 0 {
+			run.Say(fmt.Sprintf(readFirst, device))
+		}
+		sound := each.whole(ctx)
+		if ctx.Err() != nil {
+			return nil, refuse("nothing was erased: it was stopped before it had read all")
+		}
+		if !sound {
+			return nil, each.refuses()
+		}
+		read[each.held.array] = each.size
+	}
+
+	return read, nil
 }
 
 func (run *returning) rivals(
@@ -306,6 +366,44 @@ func (run *returning) turn(ctx context.Context, layout *Layout) error {
 	}
 
 	return nil
+}
+
+// unread gives the arrays of which one disk alone, or none, is in use and whole: with two, md takes
+// a block that does not read from the other.
+func (run *returning) unread(device string, left []rival, moves chan<- string) []*reading {
+	run.old = nil
+	for _, each := range left {
+		run.old = append(run.old, each.part)
+	}
+	var found []*reading
+	for _, held := range run.old {
+		done := slices.ContainsFunc(found, func(other *reading) bool {
+			return other.held.array == held.array
+		})
+		if done || run.machine.unmarked(held.array) >= twice {
+			continue
+		}
+		next := run.reading(held, moves)
+		next.again, next.begun = keepAgain+device, run.machine.value(processes, bootID)
+		found = append(found, next)
+	}
+
+	return found
+}
+
+func (run *reading) refuses() error {
+	if len(run.lost) == 0 {
+		return refuse("nothing was erased: a line above says why the disks in use were not read")
+	}
+	writes, instead := "", unmended
+	if run.closed != nil {
+		writes = "--write "
+	}
+	if run.held.mount == "" {
+		instead = fromMenu
+	}
+
+	return refuse(unsound+"%s", run.held.Disk, writes, run.held.Disk, instead)
 }
 
 func (each rival) equal(other rival) bool {

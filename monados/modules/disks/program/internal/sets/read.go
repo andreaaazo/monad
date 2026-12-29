@@ -27,10 +27,11 @@ const (
 	latent = "%s %w, and sudo journalctl --boot --grep='scrub.*path' names files that hold " +
 		"them. Not added again, and left as on the day it went out: %s, which may be the only " +
 		"one that still has them" + connected
-	slow    = " ended in %v: a disk in use is very slow, or gives no answer"
-	slowly  = 30 * time.Minute
-	stretch = 16 << 30
-	week    = 7 * day
+	slow     = " ended in %v: a disk in use is very slow, or gives no answer"
+	restarts = "sudo systemctl start --no-block "
+	slowly   = 30 * time.Minute
+	stretch  = 16 << 30
+	week     = 7 * day
 )
 
 var (
@@ -47,6 +48,8 @@ type reading struct {
 	moves  chan<- string
 	mount  string
 	waits  string
+	again  string
+	begun  string
 	used   []string
 	lost   []int
 	size   int
@@ -54,6 +57,7 @@ type reading struct {
 
 type record struct {
 	Began time.Time `json:"began"`
+	Start string    `json:"start,omitempty"`
 	Disks []string  `json:"disks"`
 	Parts []int     `json:"parts"`
 }
@@ -162,7 +166,7 @@ func (run *reading) all(ctx context.Context) error {
 	for {
 		run.moves <- "no part of " + run.held.array + slow
 		now := run.machine.inUse(run.held.array)
-		swapped := run.machine.swapped(run.held.read.Unit)
+		swapped := run.machine.swapped(run.again)
 		if failure := cmp.Or(run.machine.failure, swapped, run.left()); failure != nil {
 			return failure
 		}
@@ -200,8 +204,9 @@ func (run *reading) kept(used []string) *record {
 	found, now := &record{}, run.Now().UTC()
 	content := run.machine.value("", run.held.read.Result[1:])
 	if json.Unmarshal([]byte(content), found) != nil || !slices.Equal(found.Disks, used) ||
+		(run.begun != "" && found.Start != run.begun) ||
 		now.Before(found.Began) || now.Sub(found.Began) > week {
-		return &record{Began: now, Disks: used, Parts: nil}
+		return &record{Began: now, Start: run.begun, Disks: used, Parts: nil}
 	}
 
 	return found
@@ -224,7 +229,7 @@ func (run *reading) loss() error {
 }
 
 func (run *reading) not(reason error) error {
-	return fmt.Errorf(skipped, run.held.array, reason, run.held.read.Unit)
+	return fmt.Errorf(skipped, run.held.array, reason, run.again)
 }
 
 func (run *reading) reads(ctx context.Context, part int) error {
@@ -262,8 +267,8 @@ func (run *reading) scrubs(ctx context.Context, part int) (damaged bool, failure
 	}
 	damaged, failure = run.Scrub(ctx, run.mount, from, from+stretch)
 	if errors.Is(failure, syscall.EINPROGRESS) {
-		failure = fmt.Errorf("%w: run sudo btrfs scrub cancel %s, then sudo systemctl start "+
-			"--no-block %s", failure, run.mount, run.held.read.Unit)
+		failure = fmt.Errorf("%w: run sudo btrfs scrub cancel %s, then %s", failure, run.mount,
+			run.again)
 	}
 
 	return damaged, failure
@@ -319,7 +324,8 @@ func (run *returning) reading(held *part, moves chan<- string) *reading {
 
 	return &reading{
 		returning: run, held: held, closed: closed, moves: moves, mount: mount,
-		waits: strings.Join(disks, joint), used: nil, lost: nil, size: 0,
+		waits: strings.Join(disks, joint), again: restarts + held.read.Unit, begun: "", used: nil,
+		lost: nil, size: 0,
 	}
 }
 
@@ -335,11 +341,10 @@ func (machine *server) inUse(array string) []string {
 	return used
 }
 
-func (machine *server) swapped(unit string) error {
+func (machine *server) swapped(again string) error {
 	for line := range strings.Lines(machine.value(processes, "swaps")) {
 		if held := strings.Fields(line); len(held) > 1 && held[1] == "file" {
-			return fmt.Errorf("%w: run sudo swapoff %s, then sudo systemctl start --no-block %s",
-				errSwapped, held[0], unit)
+			return fmt.Errorf("%w: run sudo swapoff %s, then %s", errSwapped, held[0], again)
 		}
 	}
 

@@ -19,7 +19,7 @@ import (
 
 const (
 	booted     = "default.target"
-	retry      = ". To try again: sudo systemctl start --no-block %s"
+	retry      = ". To try again: %s"
 	behind     = "--no-block"
 	closing    = 20
 	cryptsetup = "cryptsetup"
@@ -245,7 +245,7 @@ func (run *reading) reaches(ctx context.Context) error {
 		return run.not(fullErr)
 	}
 
-	return fmt.Errorf(unopened, run.held.array, failure, run.waits, run.held.read.Unit)
+	return fmt.Errorf(unopened, run.held.array, failure, run.waits, run.again)
 }
 
 func (held *part) name() string {

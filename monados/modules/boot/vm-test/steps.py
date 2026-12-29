@@ -797,6 +797,32 @@ def go_on_after_the_other_died(machine: QemuMachine, server: Server) -> None:
     machine.shutdown()
 
 
+def keep_the_disk_chosen(machine: QemuMachine, server: Server) -> None:
+    start_from_the_menu(machine)
+    runs_from(machine, server, 0, "menu")
+    machine.succeed(
+        "sysctl dev.raid.speed_limit_min=1000 dev.raid.speed_limit_max=1000",
+        '(timeout 120 sh -c \'until grep -q "Type erase" /run/asks;'
+        " do sleep 0.1; done'; echo erase) | script --quiet --return --flush"
+        f" --command 'monad-disks keep {NAMES[0]}' /run/asks",
+        "grep --line-regexp recover /sys/block/md_system/md/sync_action",
+    )
+    machine.crash()
+    start(machine)
+    runs_from(machine, server, 0, "version")
+    whole(machine)
+    machine.shutdown()
+    start(machine)
+    runs_from(machine, server, 0, "version")
+    expect(machine, server, ("first", True), "the disk that was kept")
+    aligned(machine, 1, end="disk 1 is left alone")
+    machine.succeed(WRITES.format(server.second), "sync")
+    machine.shutdown()
+    start(machine)
+    in_line(machine, server, 1)
+    machine.shutdown()
+
+
 def halves(
     installer: QemuMachine, machine: QemuMachine, server: Server
 ) -> None:
@@ -807,6 +833,8 @@ def halves(
     keep(apart, machine.state_dir)
     choose_the_other_disk(machine, server)
     go_on_after_the_other_died(machine, server)
+    keep(apart, machine.state_dir)
+    keep_the_disk_chosen(machine, server)
 
 
 def alone(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:

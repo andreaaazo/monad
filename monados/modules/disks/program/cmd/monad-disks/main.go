@@ -67,6 +67,7 @@ const (
 	scrubbing    = "scrub is in progress"
 	writeName    = "write-disk"
 	writing      = "--write"
+	unshare      = "unshare"
 	unread       = "A btrfs skips what it cannot read: keep the old disk until monad-disks " +
 		"status exits 0.\n"
 	older = "A monadOS from before %s was declared starts without it: an older one of the " +
@@ -115,14 +116,17 @@ md, when the monthly check last read both copies of each. Where they differed, a
 written again from the good one. Two good copies stay as they are, as in free space.
 
 keep takes a disk in use, and erases for good what is set aside of the sets where it works, the
-system or the fast data: md copies the disks in use over it. What else is on that disk stays. It
-needs root and a terminal.
+system or the fast data: md copies the disks in use over it. What else is on that disk stays. To
+keep the disk set aside instead, start from it in the menu, and run keep there. It needs root and
+a terminal.
 
-It erases nothing beside a set that fewer than two disks in use hold whole: what no longer reads
-there may be left only on the disk set aside. The disks in use can hold old files: compare the two
-with look before you choose. Then keep shows what status says, names what it erases, and does
-nothing until erase is typed. Before it erases, the disks kept take the next starts too. When it
-stops halfway, it says how to go on.
+First it reads all that the disks in use hold, unless two of them hold it whole, which can take
+hours: until it ends, nothing is erased. Stopped, it goes on from there when run again before a
+restart. When a file does not read, it erases nothing: the journal names the file, and look may
+show it whole on the disk set aside. What reads can still hold old files: compare the two with
+look before you choose. Then keep shows what status says, names what it erases, and does nothing
+until erase is typed. Before it erases, the disks kept take the next starts too. Fast data that
+stayed closed open by themselves after it. When it stops halfway, it says how to go on.
 
 join formats a blank disk, declared at the end of the list and deployed before, and adds
 it to its sets, which stay in use. It refuses a disk that does not read, which may hold
@@ -224,6 +228,10 @@ func (lost deaf) Write(text []byte) (int, error) {
 }
 
 func main() {
+	if failure := secludes(os.Args[1:]); failure != nil {
+		log.New(os.Stderr, prefix, 0).Print(failure)
+		os.Exit(exitSoftware)
+	}
 	ctx, stop := signal.NotifyContext(
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
@@ -457,6 +465,27 @@ func stays(ctx context.Context, host *sets.Host) error {
 	}
 
 	return nil
+}
+
+// secludes starts keep again in a mount namespace of its own: no service sees the closed data that
+// it reads, and the kernel lets go of them however it ends.
+func secludes(words []string) error {
+	if len(words) != joinWords || words[0] != keepName || os.Geteuid() != 0 {
+		return nil
+	}
+	own, ownErr := os.Readlink("/proc/self/ns/mnt")
+	shared, sharedErr := os.Readlink("/proc/1/ns/mnt")
+	self, selfErr := os.Executable()
+	program, pathErr := exec.LookPath(unshare)
+	failure := errors.Join(ownErr, sharedErr, selfErr, pathErr)
+	if failure != nil || own != shared {
+		return failure
+	}
+
+	again := append([]string{unshare, "--mount", "--propagation", "slave", self}, words...)
+
+	//nolint:gosec,wrapcheck // It is this program again, with the same words.
+	return syscall.Exec(program, again, os.Environ())
 }
 
 func status(host *sets.Host) (text string, code int) {

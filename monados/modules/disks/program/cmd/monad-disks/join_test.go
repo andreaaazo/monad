@@ -743,8 +743,10 @@ func (test *trial) goesOn(t *testing.T) {
 	}
 }
 
+// stops takes the commands that fail one a line.
 func (test *trial) stops(seen []string, line string) bool {
-	return line == test.fails && (test.times == 0 || test.times >= times(seen, line))
+	return strings.Contains("\n"+test.fails+"\n", "\n"+line+"\n") &&
+		(test.times == 0 || test.times >= times(seen, line))
 }
 
 func becomes(t *testing.T, root string, files map[string]string, late time.Duration) {

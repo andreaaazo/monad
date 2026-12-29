@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   the versions, so it makes `monados/` on a blank disk. One
   number per word of `/run/monad-disks-start`:
   - chosen by hand: below zero, one past the highest of the others;
-  - kept: as if not chosen. With unknown versions, none;
+  - kept (`../disks/keep.md`): as if not chosen. With unknown versions, none;
   - not chosen, with a disk away: the time of that file, or one past the highest in sight when the clock is
     behind. So the half that started last goes on, whichever disk dies;
   - not chosen, with each disk in: the highest of them, so a disk back in the mirror takes the number of the others.

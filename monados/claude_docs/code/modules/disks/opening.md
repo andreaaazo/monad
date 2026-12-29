@@ -23,7 +23,7 @@ btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologrepl
 | `cryptsetup open --type plain`, 64 bytes of `/dev/urandom` | a key that only the memory holds: `read-fast-new` |
 | `cryptsetup open --readonly /dev/md_fast` | the data: `read-fast` |
 | `dmsetup create`, `snapshot … N 8` | the data, with each write in the file: `read-fast-copy` |
-| `mount -o ro` at `/run/monad-disks-read` | in the mount namespace of the unit: no service sees it |
+| `mount -o ro` at `/run/monad-disks-read` | in a mount namespace apart: no service sees it |
 
 - Each device is let go as the next one holds it (`--detach`, `remove --deferred`), so the last `umount`, or a kill, closes
   all. Between two steps a kill can leave one, which would hold the data closed: the next opening, the start of the data,

@@ -14,8 +14,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-- Disks that each ran alone, and wrote, are joined by md at the next start in silence: in 3 starts of 6
-  one was written over (trial).
+- Disks that each ran alone are joined by md at the next start in silence: in 3 starts of 6 one was
+  written over (trial).
 - GRUB starts the newest version that any disk holds (ADR 0095): the half may lack it.
 - Analysis: `claude_docs/reports/designs/2026-12-25-the-halves-of-the-disks-of-a-server.md`.
 
@@ -33,16 +33,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- | --- | --- |
 | Status quo: udev assembles | 3 joins of 6 (tried) | the first leg wins | nothing |
 | mdadm picks among every leg, by its counter | intact with two disks only; the start stops if that half lacks the version | yes | one unit |
-| Stop until the owner chooses | intact, but down | yes | one message |
-| **A program names the half that holds the version; mdadm picks when it fails** | intact, and it starts (tried) | yes | a program in the initrd |
+| Stop until a choice | intact, but down | yes | one message |
+| **A program names the half that holds the version; mdadm picks when it fails** | intact, it starts (tried) | yes | a program in the initrd |
 
 ## Decision
 
 - Chosen: udev assembles nothing. Of the disks that hold the version GRUB loaded, the half used last
-  starts. Once the system is open, a disk merely old comes back alone; one that wrote alone, or in
-  doubt, is set aside until a person chooses.
+  starts. A disk merely old comes back alone; one that wrote alone, or in doubt, waits for a choice.
 - The person sees the other half from GRUB's menu, and erases it with `monad-disks keep`, shipped last.
-- Why it wins: the first two drivers. It costs a program.
+- **For the user to confirm**: `keep` reads the disks in use first, and stops at a block that does not read. It does
+  not see one that reads but holds old data.
+- Why it wins: drivers 1 and 2.
 - Details: `claude_docs/code/modules/disks/halves.md`.
 
 ## Rejected
@@ -58,8 +59,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | A btrfs set mounted reduced, by hand, on both halves loses files (tried) | accepted; `status` warns | none: a hope |
-| Until the program ships, with three disks, near counters join two halves, and files break: 340 of 990000 starts (model) | no server before | a VM of three disks |
 | `keep` erases the wrong half | only what does not run, after a word typed | a VM test |
+| `keep` erases a last good copy | the read before | unit tests |
 | The program fails, and the versions differ: the start stops | the message names the menu | a unit test |
 
 ## Confirmation

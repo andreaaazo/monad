@@ -1421,20 +1421,45 @@ def opens_the_data_again(machine: QemuMachine, *, held: bool) -> None:
     whole(machine, "fast")
 
 
-def joins_again(machine: QemuMachine) -> None:
+def keeping(serial: str, typed: str) -> str:
+    asks = (
+        f'timeout {WAIT.seconds} sh -c \'until grep -q "Type erase" /run/asks'
+    )
+    apart = (
+        "own=/proc/$(pgrep -x .monad-disks-wr)/ns/mnt; test -e $own"
+        " -a ! $own -ef /proc/1/ns/mnt"
+    )
+    return (
+        f"rm --force /run/asks; ({asks}; do sleep 0.1; done'"
+        f" && {{ {apart}; }} && echo {typed})"
+        " | script --quiet --return --flush --command"
+        f" 'monad-disks keep /dev/disk/by-id/virtio-{serial}' /run/asks"
+    )
+
+
+def keeps_one_half(machine: QemuMachine) -> None:
     apart = "/var/lib/monad-disks/apart"
     half = machine.state_dir / "half"
     shutil.copyfile(machine.state_dir / FIRST, half)
     boot(machine)
+    disk = "/dev/disk/by-id/virtio-"
+    aside = "sha256sum /dev/mapper/integrity-system-0"
+    left = machine.succeed(aside, f"grep '^{disk}a ' {apart}")
+    machine.fail(keeping("b", "yes"), asked(f"keep {disk}a", "erase"))
+    if not left.startswith(machine.succeed(aside)):
+        message = "keep wrote on the half set aside before it was told to"
+        raise AssertionError(message)
     machine.succeed(
-        f"grep '^/dev/disk/by-id/virtio-a ' {apart}",
-        "mdadm /dev/md/system --add-spare /dev/mapper/integrity-system-0",
+        "sysctl dev.raid.speed_limit_min=1000 dev.raid.speed_limit_max=1000",
+        keeping("b", "erase"),
+        f"test -e {apart} -a ! -s {apart}",
+        "grep --line-regexp recover /sys/block/md_system/md/sync_action",
     )
-    whole(machine, "system")
-    machine.shutdown()
+    machine.crash()
     boot(machine)
+    whole(machine, "system")
     expect(machine, "system", dict.fromkeys(range(2), "in_sync"))
-    machine.succeed(f"test -e {apart} -a ! -s {apart}")
+    machine.succeed("test -e /persist/b", "sha256sum --check /persist/sums")
     machine.shutdown()
     half.replace(machine.state_dir / FIRST)
 
@@ -1470,6 +1495,9 @@ def halved(
             " in: it holds files of fast too\n  the last line of the menu at"
             " the start, Files missing or old? Start from one disk, starts from"
             " the others: to look at their files, run sudo systemctl reboot\n"
+            "  once you have looked at both, to keep the disks in use, and"
+            " erase for good what is set aside of system, run sudo"
+            " monad-disks keep /dev/disk/by-id/virtio-b\n"
             "  in use: /dev/disk/by-id/virtio-b; last written ",
             ", before this start; taken as the one written most\n"
             "  set aside: /dev/disk/by-id/virtio-a, last written ",
@@ -1488,7 +1516,7 @@ def halved(
     if len(left) != 1:
         message = "a start wrote on the half that it left out"
         raise AssertionError(message)
-    joins_again(machine)
+    keeps_one_half(machine)
 
     (machine.state_dir / PULLED).unlink()
     boot(machine, fast=False)

@@ -41,6 +41,10 @@ const (
 		"says how. Keep it: it may hold the only copy of some files\n"
 	kept = "\n  each copy of these files is kept: one was used without the other, so each may " +
 		"hold files that the other lacks\n"
+	keepIt = "  once you have looked at both, to keep the disks in use, and erase for good what " +
+		"is set aside of "
+	keepOne   = keepIt + "system" + keepRun
+	keepRun   = ", run sudo monad-disks keep /disk/"
 	lastWrite = "," + wroteOn
 	layout    = "etc/monad-disks/layout.json"
 	never     = "  never mount them by hand with the option degraded: on one disk, then on the " +
@@ -346,7 +350,8 @@ system: whole
 			want: `fast: whole
 large: whole
 system: not whole` + kept + `  leave /disk/b in: it holds files of fast and large too
-` + look + `  in use: /disk/a` + untold + `  set aside: /disk/b` + lastWrite +
+` + look + keepOne + `a
+  in use: /disk/a` + untold + `  set aside: /disk/b` + lastWrite +
 				`  md_system misses 1 of its 2 disks
 `,
 		},
@@ -363,7 +368,8 @@ system: not whole` + kept + `  leave /disk/b in: it holds files of fast and larg
 large: not whole
   /disk/b: large-1 is not open
 system: not whole` + kept + `  leave /disk/b in: it holds files of fast and large too
-` + look + `  in use: /disk/a` + untold + `  set aside: /disk/b` + lastWrite,
+` + look + keepOne + `a
+  in use: /disk/a` + untold + `  set aside: /disk/b` + lastWrite,
 		},
 		"a spare set aside, with a leg not open on it and one on another disk": {
 			files: map[string]string{asideDisks: "integrity-system-2" + wroteOn},
@@ -376,7 +382,8 @@ system: not whole` + kept + `  leave /disk/b in: it holds files of fast and larg
 large: not whole
   /disk/c: large-2 is not open
 system: not whole` + kept + `  leave /disk/c in: it holds files of large too
-` + look + `  in use: /disk/a, /disk/b` + untold + `  set aside: /disk/c` + lastWrite,
+` + look + keepOne + `a
+  in use: /disk/a, /disk/b` + untold + `  set aside: /disk/c` + lastWrite,
 		},
 		"a disk set aside, whose data stay closed": {
 			files: map[string]string{
@@ -386,6 +393,7 @@ system: not whole` + kept + `  leave /disk/c in: it holds files of large too
 			gone: []string{fast + "dev-dm-4/"},
 			want: `fast: not whole` + kept + barred +
 				`  leave /disk/a in: it holds files of system too
+` + keepIt + "fast" + keepRun + `b
   in use: /disk/b
   set aside: /disk/a` + lastWrite + `  not mounted at /persist/fast
 large: whole
@@ -399,9 +407,12 @@ system: whole
 				silentDisks: "/disk/a out",
 			},
 			gone: []string{fast + "dev-dm-4/", system + "dev-dm-0/"},
-			want: `fast: not whole` + kept + `  leave /disk/a` + freed + `  in use: /disk/b
+			want: `fast: not whole` + kept + `  leave /disk/a` + freed + keepIt +
+				"fast and system" + keepRun + `b
+  in use: /disk/b
   set aside: /disk/a` + lastWrite + `large: whole
-system: not whole` + kept + `  leave /disk/a` + freed + look + `  in use: /disk/b` + untold +
+system: not whole` + kept + `  leave /disk/a` + freed + look +
+				keepIt + "fast and system" + keepRun + "b\n" + `  in use: /disk/b` + untold +
 				`  set aside: /disk/a` + lastWrite,
 		},
 		"a disk set aside in one array, and out of the other": {
@@ -413,7 +424,7 @@ system: not whole` + kept + `  leave /disk/a` + freed + look + `  in use: /disk/
 			want: `fast: not whole
   /disk/a: integrity-fast-0` + strayed + `large: whole
 system: not whole` + kept + `  leave /disk/a in: it holds files of fast too
-` + lastLine + settles + `
+` + lastLine + settles + "\n" + keepOne + `b
   in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite,
 		},
 		"a disk set aside, with another one missing": {
@@ -459,9 +470,33 @@ system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b` +
 			want: `fast: whole
 large: whole
 system: not whole` + kept + `  leave /disk/a in: it holds files of fast too
-` + lastLine + settles + `
+` + lastLine + settles + "\n" + keepOne + `b
   in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite +
 				`  /disk/c: the spare integrity-system-2 is in use
+`,
+		},
+		"a disk set aside in the system, the other in the fast data": {
+			files: map[string]string{
+				asideDisks: "integrity-fast-0" + wroteOn + "integrity-system-1" + wroteOn,
+			},
+			gone: []string{fast + "dev-dm-4/", system + "dev-dm-1/"},
+			want: `fast: not whole` + kept + `  leave /disk/a in: it holds files of system too
+` + keepIt + "fast" + keepRun + `b
+  in use: /disk/b
+  set aside: /disk/a` + lastWrite + `large: whole
+system: not whole` + kept + `  leave /disk/b in: it holds files of fast and large too
+` + look + keepOne + `a
+  in use: /disk/a` + untold + `  set aside: /disk/b` + lastWrite,
+		},
+		"a disk set aside in the fast data, with a spare of the system missing": {
+			files: map[string]string{asideDisks: "integrity-fast-0" + wroteOn},
+			gone:  []string{fast + "dev-dm-4/", "disk/d", system + "dev-dm-3/"},
+			want: `fast: not whole` + kept + `  leave /disk/a in: it holds files of system too
+` + keepIt + "fast" + keepRun + `b
+  in use: /disk/b
+  set aside: /disk/a` + lastWrite + `large: whole
+system: not whole
+  /disk/d: the disk is missing
 `,
 		},
 		"disks set aside before, one copied again since and one plugged in again": {
@@ -489,7 +524,8 @@ system: not whole
 large: whole
 system: not whole` + kept + `  leave /disk/b in: it holds files of fast and large too
   leave /disk/c in: it holds files of large too
-` + look + `  in use: /disk/a, /disk/d` + untold + `  set aside: /disk/b` + lastWrite +
+` + look + keepOne + `a
+  in use: /disk/a, /disk/d` + untold + `  set aside: /disk/b` + lastWrite +
 				`  set aside: /disk/c` + lastWrite +
 				`  /disk/d: the spare integrity-system-3 is in use
 `,
@@ -504,6 +540,17 @@ system: not whole` + kept + `  leave /disk/b in: it holds files of fast and larg
 large: whole
 system: not whole
   /disk/d: the disk is missing
+`,
+		},
+		"a disk set aside in an array that no disk serves": {
+			files: map[string]string{
+				asideDisks: "integrity-fast-0" + wroteOn,
+			},
+			gone: []string{fast + "dev-dm-4/", fast + "dev-dm-5/"},
+			want: `fast: not whole` + kept + `  leave /disk/a in: it holds files of system too
+` + "  in use: \n" + `  set aside: /disk/a` + lastWrite +
+				`  /disk/b: integrity-fast-1` + strayed + `large: whole
+system: whole
 `,
 		},
 		"a disk set aside in an array that stopped since": {

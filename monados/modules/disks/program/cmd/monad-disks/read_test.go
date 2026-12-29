@@ -206,6 +206,9 @@ func TestReadGoesOnFromWhatItKept(t *testing.T) {
 		},
 		"of the second part": {strings.Replace(firstRead, "[0]", "[1]", 1), []string{part1}},
 		"of both":            {strings.Replace(firstRead, "[0]", "[0,1]", 1), nil},
+		"of keep, before a restart": {
+			strings.Replace(firstRead, `"disks"`, `"start":"another","disks"`, 1), []string{part2},
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

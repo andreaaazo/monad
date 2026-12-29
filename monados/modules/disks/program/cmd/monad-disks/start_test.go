@@ -58,7 +58,8 @@ const (
 	missesOne = "  md_system misses 1 of its 2 disks\n"
 	leftB     = "  set aside: /disk/b" + lastWrite + missesOne
 	before    = "; last written Sat Dec 19 09:30:00 2026, before this start"
-	usedA     = "  in use: /disk/a" + before + "; "
+	keepA     = keepOne + "a\n"
+	usedA     = keepA + "  in use: /disk/a" + before + "; "
 	untold    = "; when it was last written is not known; why this start took it is not known: " +
 		"sudo journalctl --boot --unit=monad-arrays.service says why\n"
 	version = "taken for the version that the menu started\n"
@@ -120,7 +121,8 @@ func TestStatusSaysThatTheClockWasLostBesideASpare(t *testing.T) {
 		}, system+"dev-dm-2/", system+"dev-dm-3/"), 1, "fast: whole\nlarge: whole\n"+
 			"system: not whole\n"+lost+want[0]+strings.TrimPrefix(kept, "\n")+"  leave /disk/c in"+
 			": it holds files of large too\n  leave /disk/d"+freed+lastLine+reboots+want[1]+
-			"\n  in use: /disk/a, /disk/b"+before+"; "+version+"  set aside: /disk/c"+lastWrite+
+			"\n"+keepA+"  in use: /disk/a, /disk/b"+before+"; "+version+"  set aside: /disk/c"+
+			lastWrite+
 			"  set aside: /disk/d"+lastWrite)
 	}
 }
@@ -153,7 +155,7 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 				ranFile: "integrity-system-0 now\n" + wroteB, notesFile: "clock now",
 			},
 			gone: []string{whyFile},
-			want: explained + look + "  in use: /disk/a" + untold + leftB,
+			want: explained + look + keepA + "  in use: /disk/a" + untold + leftB,
 		},
 		"a start whose clock nobody judged yet": {
 			gone: []string{notesFile},
@@ -268,7 +270,7 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 				system + "degraded": "0", system + "dev-dm-3/state": "in_sync",
 				system + "dev-dm-3/slot": "1",
 			},
-			want: explained + look + "  in use: /disk/a, /disk/d" +
+			want: explained + look + keepA + "  in use: /disk/a, /disk/d" +
 				strings.Replace(before, "30:00", "30:01", 1) + "; " + version + "  set aside: " +
 				"/disk/b" + lastWrite + "  /disk/d: the spare integrity-system-3 is in use\n",
 		},

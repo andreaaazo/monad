@@ -396,6 +396,12 @@ func (machine *server) devices(folder, mount, unit string, members []member) []s
 	return faults
 }
 
+func (machine *server) divides(legs []member) bool {
+	return slices.ContainsFunc(legs, func(held member) bool {
+		return machine.aside[held.Name] != ""
+	})
+}
+
 func (machine *server) exists(name string) bool {
 	_, statErr := fs.Lstat(machine.files, name)
 
@@ -433,6 +439,7 @@ func (machine *server) halves(layout *Layout, name string, now time.Time) []stri
 	if left == nil {
 		return slices.Concat(warned, look)
 	}
+	look = append(look, machine.offers(layout, used)...)
 	told := []string{copies}
 	if machine.mounted(layout.mount(name)) == nil {
 		told = append(told, barred)
@@ -450,6 +457,19 @@ func (machine *server) kinds(folder string) []string {
 	}
 
 	return faults
+}
+
+// lacking says whether a set of which a disk is set aside misses one too: connected, it may let the
+// other back.
+func (machine *server) lacking(layout *Layout) bool {
+	return slices.ContainsFunc(
+		slices.Collect(maps.Values(layout.Sets)),
+		func(set declared) bool {
+			legs := slices.Concat(set.Members, set.Spares)
+
+			return machine.short(legs) && machine.divides(legs)
+		},
+	)
 }
 
 func (machine *server) legFault(entry, name string) string {
@@ -548,6 +568,25 @@ func (machine *server) needs(layout *Layout, device string) bool {
 	}
 
 	return false
+}
+
+// offers names what keep would erase beside the disk: all that is set aside where it works.
+func (machine *server) offers(layout *Layout, used []string) []string {
+	if used == nil || machine.lacking(layout) {
+		return nil
+	}
+	var names []string
+	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
+		set := layout.Sets[name]
+		legs := slices.Concat(set.Members, set.Spares)
+		if machine.divides(legs) && slices.ContainsFunc(legs, func(held member) bool {
+			return held.Disk == used[0] && machine.serves(set.Array, held.Name)
+		}) {
+			names = append(names, name)
+		}
+	}
+
+	return []string{fmt.Sprintf(keeps, strings.Join(names, joint), used[0])}
 }
 
 func (machine *server) remember(readErr error) {

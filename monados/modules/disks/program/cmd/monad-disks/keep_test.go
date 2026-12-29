@@ -14,6 +14,7 @@ import (
 )
 
 const (
+	allFast    = "all that md_fast holds is read"
 	allSystem  = "all that md_system holds is read"
 	askErase   = "systemd-ask-password -n --timeout=0 --echo=yes Type erase to go on:"
 	bootFile   = "proc/sys/kernel/random/boot_id"
@@ -24,6 +25,11 @@ const (
 		"may be left only on what it erases. That takes hours: 20, for a hard disk with 8 TB in " +
 		"use. Nothing is erased meanwhile. Ctrl+C stops it, and until the next restart sudo " +
 		"monad-disks keep /disk/a goes on from there"
+	fastInUse = "all that md_fast holds is read at its place"
+	fromMenu  = ". To keep it instead, restart, take the last line of the menu, Files missing or " +
+		"old? Start from one disk, and run this again from there"
+	incomplete = "a disk is missing: connect it first if you can, as it may let what is set " +
+		"aside come back"
 	noTurn = "monad-disks: nothing was erased: the start partitions of the disks in use did " +
 		"not take the next start, which may go back to the other disks: " + unitSays
 	onTerminal = "tty --silent"
@@ -32,6 +38,7 @@ const (
 	retakes    = "systemctl restart monad-boot-align-0.service monad-boot-align-1.service " +
 		"monad-boot-align-2.service"
 	shown     = "what status says"
+	system0   = system + "dev-dm-0/"
 	system2   = system + "dev-dm-2/"
 	startA    = "35 21 8:0 / /boot/esp-0 rw - vfat /dev/sda1 rw,fmask=0077\n"
 	takes     = "kept | tee /run/monad-disks-start"
@@ -57,9 +64,18 @@ func TestKeepErasesWhatIsSetAside(t *testing.T) {
 	after := slices.Concat([]string{dropRead}, putDown(""), []string{startRead})
 	usual := slices.Concat(starts, asks, turned, erase, after)
 	noted := len(usual) - 4
+	quick := slices.Concat(returnFast()[:1], returnFast()[2:4])
+	dropFast := "rm --force /" + keptFast
+	both := []string{
+		"fast: " + shown, shown, strings.Replace(erases, "system", "fast", 1), erases,
+	}
 	for name, test := range map[string]returned{
 		"of the disk chosen in the menu":        {func(*trial) {}, usual},
 		"to the end, once its terminal is gone": {func(test *trial) { test.cut = enterOld }, usual},
+		"beside one whole disk in use, which it reads first": {
+			unpaired, slices.Concat(starts[:1], reads[:3], pauses, []string{keepsOn, allSystem},
+				asks, turned[:2], reads[:3], erase, after),
+		},
 		"and keeps what is written of another disk": {func(test *trial) {
 			test.changed[apartFile] = parted + strings.Replace(parted, "/b", "/d", 1)
 		}, slices.Concat(usual[:noted], putDown(strings.Replace(parted, "/b", "/d", 1)),
@@ -74,11 +90,28 @@ func TestKeepErasesWhatIsSetAside(t *testing.T) {
 			test.gone = append(test.gone, "disk/d", system+"dev-dm-3/")
 			test.changed["proc/self/mountinfo"] = strings.Replace(whole()+startA, "esp-3", "3", 1)
 			test.effects[retakes] = test.effects[retake]
-		}, slices.Replace(slices.Clone(usual), 12, 13, retakes)},
+		}, slices.Insert(slices.Replace(slices.Clone(usual), 12, 13, retakes), 9, incomplete)},
 		"while a spare is free, one is out, and md reads after a power cut": {func(test *trial) {
 			test.gone = append(test.gone, system+"dev-dm-3/")
 			test.changed[system+"sync_action"] = "resync"
 		}, usual},
+		"of both arrays, with the fast data closed": {func(test *trial) {
+			unpaired(test)
+			asideInBoth(test)
+			closes(test)
+		}, slices.Concat(starts[:1], quick, reads[:3], pauses,
+			[]string{keepsOn, allFast, allSystem},
+			both, asks[2:], turned[:2], quick, reads[:3], returnFast()[5:], []string{dropFast},
+			erase, after)},
+		"of the array where the disk works alone": {func(test *trial) {
+			asideInBoth(test)
+			test.gone = []string{system + "dev-dm-1/", fast + "dev-dm-4/"}
+			test.changed[asideDisks] = "integrity-fast-0" + wroteOn + "integrity-system-1" + wroteOn
+		}, slices.Concat(usual[:len(starts)], []string{"fast: " + shown}, usual[len(starts):])},
+		"and keeps what is written of a disk whose system stays set aside": {
+			asideInFast, slices.Concat(starts[:1], quick, pauses, []string{keepsOn, fastInUse},
+				both[:3], asks[2:], quick, returnFast()[5:], []string{dropFast, startRead}),
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -107,7 +140,7 @@ func TestKeepRefusesADiskThatIsNotInUseBesideAnother(t *testing.T) {
 		"the disk set aside": {func(test *trial) {
 			test.asked = "keep /disk/b"
 		}, "/disk/b is set aside, and this server runs from the others; sudo monad-disks look " +
-			"/disk/b shows its files"},
+			"/disk/b shows its files" + fromMenu},
 		"the disk whose fast data alone are set aside": {func(test *trial) {
 			test.asked, test.gone = "keep /disk/b", []string{fast + "dev-dm-5/"}
 			test.changed[asideDisks] = "integrity-fast-1" + wroteOn
@@ -153,11 +186,6 @@ func TestKeepRefusesWhatItCannotJudge(t *testing.T) {
 		"when the disk set aside is of another array": {func(test *trial) {
 			test.prints[raw+"1"+block] = written("another array---", 1, idle, 1, idle, idle)
 		}, "/disk/b stays as it is: no disk in use is a whole copy of its array"},
-		"beside one whole disk in use": {func(test *trial) {
-			test.changed[system+"dev-dm-2/bad_blocks"] = "8 8"
-		}, "md_system: fewer than two disks in use hold " +
-			"it whole, so what no longer reads there may be left only on /disk/b: nothing was " +
-			"erased. First add a whole disk to it, with sudo monad-disks join"},
 		"when a disk in use fails": {func(test *trial) {
 			test.changed[system+"dev-dm-2/state"] = "faulty"
 		}, "/disk/c is faulty, and it is in use: put a new disk in its place first"},
@@ -188,6 +216,11 @@ func TestKeepRefusesWhatItCannotJudge(t *testing.T) {
 			test.prints[raw+"1"+block] = written(ourArray, 1, 0, 1, idle, idle)
 		}, "/disk/b holds nothing of its own, and comes back by itself: run sudo systemctl " +
 			"restart monad-disks-return.service"},
+		"when the disk set aside comes back by itself after a read": {func(test *trial) {
+			unpaired(test)
+			test.prints[raw+"1"+block] = written(ourArray, 1, 0, 1, idle, idle)
+		}, "/disk/b holds nothing of its own, and comes back by itself: run sudo systemctl " +
+			"restart monad-disks-return.service"},
 		"while an update runs": {func(test *trial) {
 			test.holder = holder
 		}, "no disk can enter now: " + holder + " runs. Wait for its end, then type this command " +
@@ -212,8 +245,12 @@ func TestKeepStartsAgainTheReadThatItStopped(t *testing.T) {
 		code   int
 		again  bool
 	}{
-		"once it erased":         {func(*trial) {}, 0, true},
-		"when it refuses":        {func(test *trial) { test.prints[askErase] = "" }, 65, true},
+		"once it erased":  {func(*trial) {}, 0, true},
+		"when it refuses": {func(test *trial) { test.prints[askErase] = "" }, 65, true},
+		"when it is stopped": {func(test *trial) {
+			unpaired(test)
+			test.cut = part1
+		}, 65, true},
 		"when the read stays":    {func(test *trial) { test.fails = stopRead }, 70, true},
 		"when it does not start": {func(test *trial) { test.fails = startRead }, 70, true},
 		"when a word stays":      {func(test *trial) { test.fails = untyped }, 70, true},
@@ -380,8 +417,21 @@ func TestKeepTakesOutWhatItErasedBeforeAFailure(t *testing.T) {
 	code, text, seen := runKeep(t, kept)
 	want := slices.Concat([]string{kept.fails}, putDown(strings.Replace(parted, "/b", "/c", 1)),
 		[]string{startRead})
-	if code != 70 || !slices.Equal(seen[len(seen)-len(want):], want) {
+	if code != 70 || !slices.Equal(seen[len(seen)-len(want):], want) ||
+		slices.Contains(seen, dropRead) {
 		t.Errorf("run() = %d, %q after %q, want %q last", code, text, seen, want)
+	}
+}
+
+func TestKeepClosesWhatAKilledReadLeftOpen(t *testing.T) {
+	t.Parallel()
+
+	kept := asideOne()
+	kept.changed["sys/class/block/dm-21/dm/name"] = "read-fast"
+	code, text, seen := runKeep(t, kept)
+	at := slices.Index(seen, stopRead)
+	if code != 0 || seen[at+1] != "dmsetup remove --retry read-fast" || seen[at+2] != shown {
+		t.Errorf("run() = %d, %q after %q, want it closed first", code, text, seen)
 	}
 }
 
@@ -433,8 +483,22 @@ func ending(disks string) string {
 	return disks
 }
 
-// folds puts one line in the place of what status says.
+// folds puts one line in the place of each whole read, and of what status says.
 func folds(seen []string) []string {
+	begins, reads, _ := openings()
+	place := slices.Concat(reads[:2], []string{"scrub /persist/fast 0 17179869184"}, reads[4:8])
+	system := make([]string, len(place))
+	for at, line := range place {
+		system[at] = strings.NewReplacer("/persist/fast", "/", "fast", "system").Replace(line)
+	}
+	all := strings.Join(seen, "\x00")
+	for name, lines := range map[string][]string{
+		allFast: slices.Concat(begins[4:], reads), allSystem: system, fastInUse: place,
+	} {
+		all = strings.ReplaceAll(all, strings.ReplaceAll(strings.Join(lines, "\x00"), `"disks"`,
+			`"start":"this start","disks"`), name)
+	}
+	seen = strings.FieldsFunc(all, func(sign rune) bool { return sign == 0 })
 	for at, line := range seen {
 		switch {
 		case strings.HasPrefix(line, "system: not whole\n  this start runs from the disk chosen"):
