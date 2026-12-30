@@ -77,6 +77,11 @@ are in the report's `source/B/`; its foundations correct them:
   own level than to any other, and stands over the runs it names for at least half of its
   width. Where it has no such place, the drawing gives up the height of one word, and then
   the piece is refused.
+- On a slide the source stands at the foot of the label, over the name, and gives its
+  date, its study and its address, on a line of its own. Where they have no room the study
+  leaves, before the drawing (the manager session, on the user's delegation, 2026-12-30).
+  The label keeps its order. The signed drawings have the source under the conditions; a
+  cover and a sheet still do.
 - An A4 page has a title over its findings. Two findings have claims of one size (the user
   decided, ADR 0066), with the node on the first that holds.
 - On a cover the claim is a number and its sign, and the shape shows the two values

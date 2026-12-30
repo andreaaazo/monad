@@ -1,0 +1,74 @@
+The 71 differences that hold, of the 126 results of results/testdata/monados/ with a slide, each put in
+docs/slide.html by the rules of docs/slide.md. "over" is how far the label passes the bottom margin.
+
+Boot, Passphrase asked after, median | 51% less | 3 lines | NixOS default, 15.04 to 15.59 / monados, 7.28 to 7.84 | whole source | fits | nothing covered | step lost before
+CPU without AES, NVMe, 4 KiB random writes | 11% more | 3 lines | disko default / 4,720 monados | whole source | fits | nothing covered | step seen before
+CPU without AES, NVMe, 4 KiB read, median wait | 38% less | 3 lines | disko default, 89 to 91 / monados, 55 to 62 | whole source | fits | nothing covered | step lost before
+CPU without AES, NVMe, CPU to read 1 GiB | 67% less | 3 lines | disko default, 10.04 to 10.25 / monados, 3.35 to 3.56 | whole source | fits | nothing covered | step lost before
+CPU without AES, NVMe, CPU to write 1 GiB | 53% less | 3 lines | disko default, 10.47 to 10.70 / monados, 4.52 to 7.14 | whole source | fits | nothing covered | step lost before
+CPU without AES, NVMe, Game, first read | 81% faster | 3 lines | disko default, 148 to 167 / monados, 285 to 297 | whole source | fits | nothing covered | step seen before
+CPU without AES, NVMe, Game, written | 53% faster | 3 lines | disko default, 264 to 275 / monados, 404 to 420 | whole source | fits | nothing covered | step seen before
+CPU without AES, NVMe, Large file, read | 452 MiB/s | 3 lines | disko default, 372 to 379 / monados, 731 to 827 | whole source | fits | nothing covered | step seen before
+CPU without AES, NVMe, Large file, written | 67% faster | 3 lines | disko default, 339 to 366 / monados, 478 to 716 | whole source | fits | nothing covered | step seen before
+CPU without AES, NVMe, Programs, first read | 83% faster | 3 lines | disko default, 335 to 362 / monados, 622 to 804 | whole source | fits | nothing covered | step seen before
+CPU without AES, NVMe, Programs, written | 25% faster | 3 lines | disko default, 290 to 334 / monados, 384 to 439 | whole source | fits | nothing covered | step seen before
+CPU without AES, NVMe, Space of the programs | 48% less | 3 lines | disko default, all 400 / monados, all 209 | whole source | fits | nothing covered | step lost before
+CPU without AES, NVMe, VM image after random writes | 86,776 fewer | 3 lines | disko default / 2 monados | date and address | fits | nothing covered | step lost before
+CPU without AES, NVMe, VM image, read after that | 875 | 4 lines | disko default, 289 to 307 / monados, 1,111 to 1,260 | date and address | over 10 px | nothing covered | step seen before
+CPU without AES, NVMe, Written by reading the game again | 6.82 MiB | 4 lines | disko default / 0.00 monados | date and address | over 10 px | nothing covered | step lost before
+Cable, Clock one hour ahead, right after, median | 4.90 s more | 3 lines | 0.33 NixOS default / monados | whole source | fits | a level crosses the words at zero | step seen before
+Cable, Name looked up after 20 s of silence, median | 47 ms more | 3 lines | NixOS default, 33 to 40 / monados, 78 to 84 | whole source | fits | nothing covered | step seen before
+Cable, Upload to a far server, median | 97% faster | 3 lines | NixOS default, 90 to 154 / monados, 297 to 301 | whole source | fits | nothing covered | step seen before
+Desktop, NVMe, Game, first read | 21% faster | 3 lines | disko default, 366 to 419 / monados, 436 to 481 | whole source | fits | nothing covered | step seen before
+Desktop, NVMe, Programs, first read | 17% slower | 3 lines | disko default, 876.0 to 954.2 / monados, 672.7 to 800.2 | whole source | fits | nothing covered | step lost before
+Desktop, NVMe, Programs, written | 41% slower | 3 lines | disko default, 670.2 to 767.3 / monados, 398.3 to 425.9 | whole source | fits | nothing covered | step lost before
+Desktop, NVMe, Space of the programs | 48% less | 3 lines | disko default, all 400 / monados, all 209 | whole source | fits | nothing covered | step lost before
+Desktop, NVMe, VM image after random writes | 86,776 fewer | 3 lines | disko default / 2 monados | date and address | fits | nothing covered | step lost before
+Desktop, NVMe, VM image, read after that | 68% | 4 lines | disko default, 527 to 628 / monados, 890 to 1,073 | date and address | over 10 px | nothing covered | step seen before
+Desktop, NVMe, Written by reading the game again | 6.88 MiB | 4 lines | disko default / 0.00 monados | date and address | over 10 px | nothing covered | step lost before
+HDD as the second disk, 4 KiB random reads | 12% fewer | 3 lines | disko default, all 107 / monados, all 94 | whole source | fits | nothing covered | step lost before
+HDD as the second disk, Game save after random writes | 38% fewer | 3 lines | disko default, all 3,907 / monados, 2,415 to 2,423 | whole source | fits | nothing covered | step lost before
+HDD as the second disk, Game save, read after that | 82% faster | 3 lines | disko default, 7.94 to 7.96 / monados, 14.41 to 14.48 | whole source | fits | nothing covered | step seen before
+HDD as the second disk, Large file, written | 12% slower | 3 lines | disko default, 154 to 181 / monados, 113 to 140 | whole source | fits | nothing covered | step lost before
+HDD as the second disk, Written by reading the game again | 6.85 MiB | 4 lines | disko default / 0.00 monados | date and address | fits | nothing covered | step lost before
+Laptop, NVMe, 4 KiB random writes | 51% more | 3 lines | disko default, 4,359 to 4,799 / monados, 6,767 to 7,108 | whole source | fits | nothing covered | step seen before
+Laptop, NVMe, Large file, written | 37% slower | 3 lines | disko default, 799 to 920 / monados, 545 to 580 | whole source | fits | nothing covered | step lost before
+Laptop, NVMe, Programs, first read | 31% slower | 3 lines | disko default, 876 to 954 / monados, 624 to 857 | whole source | fits | nothing covered | step lost before
+Laptop, NVMe, Programs, written | 38% slower | 3 lines | disko default, 670 to 767 / monados, 394 to 452 | whole source | fits | nothing covered | step lost before
+Laptop, NVMe, Space of the programs | 48% less | 3 lines | disko default, all 400 / monados, all 209 | whole source | fits | nothing covered | step lost before
+Laptop, NVMe, VM image after random writes | 86,776 fewer | 3 lines | disko default / 2 monados | whole source | fits | nothing covered | step lost before
+Laptop, NVMe, VM image, read after that | 588 | 4 lines | disko default, 527 to 628 / monados, 1,123 to 1,183 | date and address | fits | nothing covered | step seen before
+Laptop, NVMe, Written by reading the game again | 6.88 MiB | 4 lines | disko default / 0.00 monados | date and address | fits | nothing covered | step lost before
+One NVMe, 4 KiB writes, each synced | 20% fewer | 3 lines | One NVMe, 1,158 to 1,179 / monados, 931 to 949 | date and address | fits | nothing covered | step lost before
+One NVMe, CPU to read 1 GiB | 31% | 4 lines | One NVMe, 1.36 to 1.44 / monados, 1.80 to 1.87 | date and address | fits | nothing covered | step seen before
+One NVMe, CPU to write 1 GiB | 2.00 s more | 3 lines | One NVMe, 1.83 to 2.49 / monados, 3.20 to 5.42 | whole source | fits | nothing covered | step seen before
+One NVMe, Large file, written | 63% slower | 3 lines | One NVMe, 656 to 1,128 / monados, 267 to 652 | whole source | fits | nothing covered | step lost before
+One NVMe, Programs, first read | 31% slower | 3 lines | One NVMe, 1,650 to 1,726 / monados, 1,135 to 1,244 | whole source | fits | nothing covered | step lost before
+One NVMe, Programs, written | 47% slower | 3 lines | One NVMe, 946 to 991 / monados, 517 to 526 | whole source | fits | nothing covered | step lost before
+One NVMe, Space of the programs | 48% less | 3 lines | One NVMe, all 400 / monados, all 209 | whole source | fits | nothing covered | step lost before
+One NVMe and its partner, an HDD, 4 KiB random writes | 5,901 | 4 lines | 122 Plain NixOS / monados | date and address | fits | a level crosses the words at zero | step seen before
+One NVMe and its partner, an HDD, 4 KiB writes, each synced | 48% | 4 lines | Plain NixOS, 29.4 to 30.2 / monados, 43.2 to 44.1 | date and address | over 66 px | nothing covered | step seen before
+One NVMe and its partner, an HDD, CPU to read 1 GiB | 34% | 4 lines | Plain NixOS, 1.36 to 1.37 / monados, 1.79 to 1.87 | date and address | fits | nothing covered | step seen before
+One NVMe and its partner, an HDD, CPU to write 1 GiB | 68% | 4 lines | Plain NixOS, 2.71 to 2.85 / monados, 4.22 to 4.70 | date and address | fits | nothing covered | step seen before
+One NVMe and its partner, an HDD, Large file, written | 67% slower | 3 lines | Plain NixOS, 131 to 137 / monados, 44 to 71 | whole source | fits | nothing covered | step lost before
+One NVMe and its partner, an HDD, Programs, first read | 30% slower | 3 lines | Plain NixOS, 1,679 to 1,684 / monados, 1,144 to 1,211 | date and address | fits | nothing covered | step lost before
+One NVMe and its partner, an HDD, Programs, written | 57% slower | 3 lines | Plain NixOS, 128 to 134 / monados, 53 to 63 | whole source | fits | nothing covered | step lost before
+One NVMe and its partner, an HDD, Space of the programs | 48% less | 3 lines | Plain NixOS, all 400 / monados, all 209 | whole source | fits | nothing covered | step lost before
+SATA SSD, 4 KiB random writes | 20% more | 3 lines | disko default / 3,256 monados | whole source | fits | nothing covered | step seen before
+SATA SSD, CPU to read 1 GiB | 20% less | 3 lines | disko default, 3.25 to 3.72 / monados, 2.57 to 3.13 | whole source | fits | nothing covered | step lost before
+SATA SSD, CPU to write 1 GiB | 10% less | 3 lines | disko default, 3.04 to 3.31 / monados, 2.85 to 2.92 | whole source | fits | nothing covered | step lost before
+SATA SSD, Game, first read | 31% faster | 3 lines | disko default, 207 to 249 / monados, 285 to 287 | whole source | fits | nothing covered | step seen before
+SATA SSD, Programs, written | 26% faster | 3 lines | disko default, 130 to 148 / monados, 183 to 219 | whole source | fits | nothing covered | step seen before
+SATA SSD, Space of the programs | 48% less | 3 lines | disko default, all 400 / monados, all 209 | whole source | fits | nothing covered | step lost before
+SATA SSD, VM image after random writes | 86,776 fewer | 3 lines | disko default / 2 monados | whole source | fits | nothing covered | step lost before
+SATA SSD, VM image, read after that | 343 | 4 lines | disko default, 217 to 253 / monados, 564 to 568 | date and address | fits | nothing covered | step seen before
+SATA SSD, Written by reading the game again | 6.76 MiB | 4 lines | disko default / 0.00 monados | date and address | fits | nothing covered | step lost before
+Three HDDs, the large data, 4 KiB random reads | 14% | 4 lines | Plain NixOS, all 108 / monados, all 123 | date and address | over 10 px | nothing covered | step seen before
+Three HDDs, the large data, Large file, read | 11% faster | 3 lines | Plain NixOS / 198 monados | date and address | fits | nothing covered | step seen before
+Two NVMe, the fast data, CPU to write 1 GiB | 17% less | 4 lines | Plain NixOS, 3.26 to 3.28 / monados, 2.70 to 2.75 | date and address | fits | nothing covered | step lost before
+Two NVMe, the system, 4 KiB random writes | 16% | 4 lines | Plain NixOS, 5,256 to 5,483 / monados, 6,295 to 6,522 | date and address | fits | nothing covered | step seen before
+Two NVMe, the system, 4 KiB writes, each synced | 33% | 4 lines | Plain NixOS, 1,086 to 1,087 / monados, 731 to 733 | date and address | over 66 px | nothing covered | step lost before
+Two NVMe, the system, CPU to read 1 GiB | 33% | 4 lines | Plain NixOS, 1.38 to 1.44 / monados, 1.88 to 1.93 | date and address | fits | nothing covered | step seen before
+Two NVMe, the system, Programs, first read | 24% slower | 3 lines | Plain NixOS, 1,342 to 1,623 / monados, 1,142 to 1,261 | date and address | fits | nothing covered | step lost before
+Two NVMe, the system, Programs, written | 24% slower | 3 lines | Plain NixOS, 503.6 to 663.7 / monados, 433.8 to 474.0 | whole source | fits | nothing covered | step lost before
+Two NVMe, the system, Space of the programs | 48% less | 3 lines | Plain NixOS, all 400 / monados, all 209 | whole source | fits | nothing covered | step lost before

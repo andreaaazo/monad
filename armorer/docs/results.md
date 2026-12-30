@@ -43,8 +43,9 @@ those of monados about twice as high. A thick upright line joins the medians of 
 - **A run is a level line at the height of its value,** and no bar that stands on zero. The runs of one
   thing go from the lowest to the highest, and those of a trend by date.
 - **The step joins the two levels that the claim compares,** the medians or the means, and no other.
-- **The value stands over its level, and the name of the thing under its lowest run.** A value covers no
-  run, and is nearer to its own level than to any other.
+- **The value stands over its level, and the name of the thing under it:** on a page under the lowest run,
+  on a slide as near to the level as the runs allow, by [its places](slide.md#where-each-part-stands).
+  Neither covers a run, and each is nearer to its own level than to any other.
 - **The unit and which way is better stand at zero:** "0 Mbit/s, more is better". There, or beside the
   drawing, say in what order the runs are.
 - **Use a legend only for a name that has no room** at its runs.

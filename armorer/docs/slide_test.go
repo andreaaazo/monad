@@ -13,6 +13,7 @@ import (
 	"image"
 	"image/png"
 	"maps"
+	"math"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -80,11 +81,18 @@ func TestThePageOfASlideNamesWhatACopySets(t *testing.T) {
 
 	named := regexp.MustCompile("`(--[a-z0-9-]+|@page|aria-label|fonts/[^`]+|tokens/[^`]+)`").
 		FindAllStringSubmatch(pages(t)[slidePage], -1)
-	if len(named) != 10 {
-		t.Errorf("%s names %q, want 10 parts of %s", slidePage, named, slide)
+	if len(named) != 13 {
+		t.Errorf("%s names %q, want 13 parts of %s", slidePage, named, slide)
 	}
 
-	for _, name := range named {
+	page := inOneLine(t, slidePage)
+
+	names := regexp.MustCompile(`"([^"]+ to \d+)"`).FindAllStringSubmatch(page, -1)
+	if len(names) != 1 {
+		t.Errorf("%s gives the names %q as examples, want 1", slidePage, names)
+	}
+
+	for _, name := range append(named, names...) {
 		if !strings.Contains(content, name[1]) {
 			t.Errorf("%s names %s, which is not in %s", slidePage, name[1], slide)
 		}
@@ -214,6 +222,236 @@ func TestThePageShowsWhatItsStudyMeasured(t *testing.T) {
 	}
 }
 
+func TestTheSlideGivesTheAddressOfItsStudy(t *testing.T) {
+	t.Parallel()
+
+	const web = "https://"
+
+	given := evaluate[struct {
+		Address string    `json:"address"`
+		Words   string    `json:"words"`
+		Lines   []float64 `json:"lines"`
+		Column  float64   `json:"column"`
+		Start   float64   `json:"start"`
+	}](t, `
+		const source = document.querySelector(".label > p:nth-child(4) > a");
+		const part = source.parentElement;
+		part.firstChild.data = "Runs ";
+		const words = document.createRange();
+		words.selectNodeContents(source);
+		return {
+			address: source.href, words: source.innerText,
+			lines: [...words.getClientRects()].map((line) => line.width), column: box(part).width,
+			start: box(source).left - box(part).left,
+		};`)
+
+	study, isPage := strings.CutPrefix(given.Address, web+"github.com/andreaaazo/monad/blob/main/")
+	if !isPage || !strings.HasSuffix(study, "/network.md") {
+		t.Errorf("%s sends to %q, want the page of the network benchmark", slide, given.Address)
+	} else if _, err := os.Stat(filepath.Join("..", "..", study)); err != nil {
+		t.Errorf("%s sends to a page that is not there: %v", slide, err)
+	}
+
+	if !strings.HasPrefix(given.Address, web+given.Words+"/") {
+		t.Errorf("%s writes %q, which does not open %q", slide, given.Words, given.Address)
+	}
+
+	if len(given.Lines) != 1 || given.Lines[0] > given.Column || given.Start != 0 {
+		t.Errorf("%s writes its address in lines of %v px, %v px after the words before it, "+
+			"want one of its own in a column of %v", slide, given.Lines, given.Start, given.Column)
+	}
+}
+
+func TestTheClaimIsOneLineOfItsColumn(t *testing.T) {
+	t.Parallel()
+
+	given := evaluate[struct {
+		Lines []float64 `json:"lines"`
+	}](t, `
+		const words = document.createRange();
+		words.selectNodeContents(all("h1")[0]);
+		return { lines: [...words.getClientRects()].map((line) => line.width) };`)
+	if column := lengthsOf(t)["layout.thing"]; len(given.Lines) != 1 || given.Lines[0] > column {
+		t.Errorf("%s has a claim in lines of %v px, want one, in %v", slide, given.Lines, column)
+	}
+
+	page := inOneLine(t, slidePage)
+
+	said := regexp.MustCompile(`"([^"]+)", and then "([^"]+)"`).FindAllStringSubmatch(page, -1)
+	if len(said) != 2 || said[0][1] == said[1][1] {
+		t.Errorf("%s parts a claim that has no room as %q, want two ways", slidePage, said)
+	}
+
+	pieces, err := judge(t, withRuns(t, "90", "298")).Pieces(result.Slide)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, parts := range said {
+		if !slices.ContainsFunc(pieces, func(piece result.Piece) bool {
+			return strings.ReplaceAll(piece.Claim, "\u00a0", " ") == parts[1] &&
+				strings.HasPrefix(strings.ReplaceAll(piece.Proof[0], "\u00a0", " "), parts[2]+" ")
+		}) {
+			t.Errorf("%s says %s, which is no form of the reader", slidePage, parts[0])
+		}
+	}
+}
+
+func TestANameStandsWhereItsPageSays(t *testing.T) {
+	t.Parallel()
+
+	const farthest = 2.9
+
+	for index, name := range *evaluate[[]struct {
+		Value string  `json:"value"`
+		Place string  `json:"place"`
+		Away  float64 `json:"away"`
+		Other float64 `json:"other"`
+		Start float64 `json:"start"`
+		Past  float64 `json:"past"`
+	}](t, `
+		const levels = all(".level"), count = all(".run").length / levels.length;
+		const worth = (part) => part.style.getPropertyValue("--value");
+		return all(".name").map((name, index) => {
+			const runs = all(".run").slice(index * count, (index + 1) * count);
+			const value = worth(name), level = levels[index];
+			const own = runs.find((run) => worth(run) === worth(level));
+			const white = box(own).top - box(all(".value")[index]).bottom - 0.1;
+			const free = (place) => {
+				name.style.setProperty("--value", place);
+				return runs.every((run) => box(run).left >= box(name).right ||
+					box(name).top - box(run).bottom >= white ||
+					box(run).top - box(name).bottom >= white);
+			};
+			const under = runs.map(worth).filter((run) => +run < +worth(level)).reverse();
+			const place = [worth(level), ...under].find(free);
+			name.style.setProperty("--value", value);
+			const off = (line) => box(name).top - box(line).bottom;
+			return {
+				value, place, away: off(level) / box(name).height,
+				other: box(levels[1 - index]).left >= box(name).right ? 1000 :
+					Math.abs(off(levels[1 - index])) / box(name).height,
+				start: box(name).left - box(runs[0]).left,
+				past: box(name).right - box(all(".zero")[0]).right,
+			};
+		});`) {
+		if name.Value != name.Place {
+			t.Errorf("name %d stands at %s, want %s", index, name.Value, name.Place)
+		}
+
+		if name.Away <= 0 || name.Away > farthest || name.Away >= name.Other {
+			t.Errorf("name %d is %.1f capitals from its level, want %v, and %.1f from the other",
+				index, name.Away, farthest, name.Other)
+		}
+
+		if name.Start != 0 || name.Past > 0 {
+			t.Errorf("name %d starts %v px off its runs and ends %v px past the drawing",
+				index, name.Start, name.Past)
+		}
+	}
+}
+
+func TestThePageOfASlideKeepsANameNearItsLevel(t *testing.T) {
+	t.Parallel()
+
+	const farthest = 2.9
+
+	height := *evaluate[float64](t, `return box(all(".name")[0]).height;`)
+	want := fmt.Sprintf("more than %.0f px from its level", farthest*height)
+
+	if page := inOneLine(t, slidePage); !strings.Contains(page, want) {
+		t.Errorf("%s does not move a name that would be %s", slidePage, want)
+	}
+}
+
+func TestANameCanFollowItsValue(t *testing.T) {
+	t.Parallel()
+
+	row := evaluate[struct {
+		Weights []string `json:"weights"`
+		Bases   float64  `json:"bases"`
+		After   float64  `json:"after"`
+		Start   float64  `json:"start"`
+		Apart   float64  `json:"apart"`
+		Lifts   float64  `json:"lifts"`
+	}](t, `
+		const value = all(".value")[1], name = all(".name")[1], unit = all(".unit")[0];
+		name.textContent = "monados";
+		value.append(" ", name);
+		for (const part of [value, ...all(".run").slice(3)]) part.style.setProperty("--value", 2);
+		unit.style.setProperty("--at", 0);
+		const last = all(".run").at(-1);
+		for (const part of [value, last]) part.style.setProperty("--value", 20);
+		const [number, zero, thing] = [value, unit, name].map((part) => {
+			const range = document.createRange();
+			range.selectNodeContents(part.firstChild);
+			return range.getBoundingClientRect();
+		});
+		return {
+			weights: [value, name].map((part) => getComputedStyle(part).fontWeight),
+			bases: thing.bottom - number.bottom, after: thing.left - number.right,
+			start: zero.left - box(all(".zero")[0]).left, apart: number.left - zero.right,
+			lifts: box(name).right > box(last).left ? box(last).top - box(value).bottom : 0,
+		};`)
+	if !slices.Equal(row.Weights, []string{"600", "400"}) || row.Bases != 0 || row.After < 0 {
+		t.Errorf("a value and its name have the weights %q, the name %v px lower and %v px after",
+			row.Weights, row.Bases, row.After)
+	}
+
+	if row.Lifts <= 0 {
+		t.Errorf("a name after its value ends %v px over the higher run it meets", row.Lifts)
+	}
+
+	if row.Start != 0 || row.Apart <= 0 {
+		t.Errorf("the words at zero start %v px after their line, and end %v px before the value",
+			row.Start, row.Apart)
+	}
+}
+
+func TestTheStepJoinsTheTwoLevelsInEitherOrder(t *testing.T) {
+	t.Parallel()
+
+	drawn := evaluate[struct {
+		Ends  []float64 `json:"ends"`
+		Steps []float64 `json:"steps"`
+		Turns []float64 `json:"turns"`
+		Fall  float64   `json:"fall"`
+	}](t, `
+		const step = all(".step")[0], ends = (part) => [box(part).top, box(part).bottom];
+		const steps = ends(step);
+		const [from, to] = ["--value", "--to"].map((name) => step.style.getPropertyValue(name));
+		step.style.setProperty("--value", to);
+		step.style.setProperty("--to", from);
+		const levels = all(".level").map(ends).flat();
+		return {
+			ends: [Math.min(...levels), Math.max(...levels)], steps, turns: ends(step),
+			fall: box(all(".fall")[0]).bottom,
+		};`)
+	for _, step := range [][]float64{drawn.Steps, drawn.Turns} {
+		if !slices.EqualFunc(step, drawn.Ends, near) {
+			t.Errorf("the step goes from %v, the levels from %v", step, drawn.Ends)
+		}
+	}
+
+	if fall := drawn.Fall - drawn.Ends[0]; fall < 0 || fall > lengthsOf(t)["mark.tie"]+0.1 {
+		t.Errorf("the line from the node ends %v px under the top of the higher level", fall)
+	}
+}
+
+func TestTheSourceStandsAtTheFootOfTheLabel(t *testing.T) {
+	t.Parallel()
+
+	spaces := *evaluate[[]float64](t, `
+		const parts = all(".label > p").map(box);
+		return [...parts.slice(1).map((part, index) => part.top - parts[index].bottom),
+			box(all(".zero")[0]).bottom - parts.at(-1).bottom];`)
+	if len(spaces) != 5 || !near(spaces[0], spaces[1]) || !near(spaces[1], spaces[3]) ||
+		spaces[2] <= spaces[0]+1 || !near(spaces[4], 0) {
+		t.Errorf("the label leaves %v px between its parts and over the margin, want one space, "+
+			"a larger one before its source, and nothing over the margin", spaces)
+	}
+}
+
 func TestTheSlideTakesTheLargestScaleThatItsPageAllows(t *testing.T) {
 	t.Parallel()
 
@@ -295,10 +533,9 @@ func TestTheSlideTakesTheColorsThatThePageOfResultsGives(t *testing.T) {
 func TestThePageOfResultsSaysEachDifferenceAsTheReaderDoes(t *testing.T) {
 	t.Parallel()
 
-	page := strings.Join(strings.Fields(pages(t)[resultsPage]), " ")
-	example := exampleOf(t)
+	page := inOneLine(t, resultsPage)
 
-	want := `On a page its claim is "` + judge(t, example).Verdicts[0].Claim + `":`
+	want := `On a page its claim is "` + judge(t, exampleOf(t)).Verdicts[0].Claim + `":`
 	if !strings.Contains(page, want) {
 		t.Errorf("%s does not say %s", resultsPage, want)
 	}
@@ -310,15 +547,7 @@ func TestThePageOfResultsSaysEachDifferenceAsTheReaderDoes(t *testing.T) {
 	}
 
 	for _, one := range said {
-		runs := regexp.MustCompile(`"runs": \[[^]]*\]`)
-		next := 0
-		content := runs.ReplaceAllStringFunc(example, func(string) string {
-			next++
-
-			return fmt.Sprintf(`"runs": [%s, %s]`, one[next], one[next])
-		})
-
-		if got := judge(t, content).Verdicts[0].Claim; got != "+"+one[3] {
+		if got := judge(t, withRuns(t, one[1:3]...)).Verdicts[0].Claim; got != "+"+one[3] {
 			t.Errorf("%s says %q, the reader %q", resultsPage, one[0], got)
 		}
 	}
@@ -380,7 +609,7 @@ func differences(got, kept image.Image) string {
 }
 
 // Drawn gives the parts of the drawing of two things, in their order, and the words for a reader
-// who does not see it.
+// who does not see it. The first name stands at its level, and the second at its lowest run.
 func drawn(reading *result.Reading) (parts []string, alternative string) {
 	unit := reading.Result.Unit
 	levels := make([]string, 0, len(reading.Groups))
@@ -404,7 +633,8 @@ func drawn(reading *result.Reading) (parts []string, alternative string) {
 		}
 
 		parts = append(parts,
-			fmt.Sprintf("name %d %s  %s", first, listed[0], group.Thing.Name),
+			fmt.Sprintf("name %d %s  %s, %s to %s", first, []string{level, listed[0]}[index],
+				group.Thing.Name, runs[0].FloatString(0), runs[len(runs)-1].FloatString(0)),
 			fmt.Sprintf("value %d %s  %s", first+slices.Index(listed, level), level, value))
 		levels = append(levels, level)
 		told = append(told, fmt.Sprintf("%s, from the lowest: %s; %s %s.",
@@ -426,6 +656,12 @@ func exampleOf(t *testing.T) string {
 	}
 
 	return found[0][1]
+}
+
+func inOneLine(t *testing.T, name string) string {
+	t.Helper()
+
+	return strings.Join(strings.Fields(pages(t)[name]), " ")
 }
 
 func judge(t *testing.T, content string) *result.Reading {
@@ -463,14 +699,30 @@ func lengthsOf(t *testing.T) map[string]float64 {
 	return lengths
 }
 
+// Evaluate gives what a script says of the slide. It has all the parts of a selector, and the place
+// of a part.
+func evaluate[T any](t *testing.T, script string) *T {
+	t.Helper()
+
+	said := new(T)
+
+	err := openSlide(t).Evaluate(`(() => {
+		const all = (selector) => [...document.querySelectorAll(selector)];
+		const box = (part) => part.getBoundingClientRect();
+		`+script+`
+	})()`, said)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return said
+}
+
 func look(t *testing.T) seen {
 	t.Helper()
 
-	shown := new(seen)
-
-	err := openSlide(t).Evaluate(`(() => {
+	return *evaluate[seen](t, `
 		const words = (part) => part.innerText;
-		const all = (selector) => [...document.querySelectorAll(selector)];
 		const style = (part) => {
 			const held = getComputedStyle(part);
 			const sizes = [held.fontSize, held.lineHeight, held.letterSpacing];
@@ -481,22 +733,18 @@ func look(t *testing.T) seen {
 			alternative: document.querySelector("[role=img]").ariaLabel,
 			claim: words(document.querySelector("h1")),
 			label: all(".label > p").map(words),
-			room: all(".value").at(-1).getBoundingClientRect().top -
-				document.querySelector("h1").getBoundingClientRect().bottom,
+			room: box(all(".value").at(-1)).top - box(all("h1")[0]).bottom,
 			parts: all("[style]").map((part) => [part.className, ...["--at", "--value", "--to"].map(
 				(name) => part.style.getPropertyValue(name)), words(part)].join(" ").trimEnd()),
 			styles: Object.fromEntries(["h1", ".label p", "strong", ".name", ".unit", ".value"].map(
 				(selector) => [selector, [...new Set(all(selector).map(style))].join()])),
 			title: document.title,
 			zero: words(document.querySelector(".unit")),
-		};
-	})()`, shown)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return *shown
+		};`)
 }
+
+// Near says that two places are one, to a tenth of a pixel.
+func near(one, other float64) bool { return math.Abs(one-other) < 0.1 }
 
 func number(value *big.Rat) string {
 	near, _ := value.Float64()
@@ -597,4 +845,18 @@ func worked(t *testing.T, sum string, values map[string]float64) float64 {
 	}
 
 	return total
+}
+
+// WithRuns gives the result of the page with other runs, all alike in each group.
+func withRuns(t *testing.T, values ...string) string {
+	t.Helper()
+
+	next := 0
+
+	return regexp.MustCompile(`"runs": \[[^]]*\]`).ReplaceAllStringFunc(exampleOf(t),
+		func(string) string {
+			next++
+
+			return fmt.Sprintf(`"runs": [%s, %s]`, values[next-1], values[next-1])
+		})
 }

@@ -1,0 +1,28 @@
+package docs
+
+import (
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+func TestFill(t *testing.T) {
+	code, _ := os.ReadFile(os.Getenv("JS"))
+	data := []byte("null")
+	if name := os.Getenv("DATA"); name != "" {
+		data, _ = os.ReadFile(name)
+	}
+	var out json.RawMessage
+	b := openSlide(t)
+	if err := b.Evaluate("(("+string(code)+")("+string(data)+"))", &out); err != nil {
+		t.Fatal(err)
+	}
+	if name := os.Getenv("SHOT"); name != "" {
+		img, err := b.Capture()
+		if err != nil {
+			t.Fatal(err)
+		}
+		os.WriteFile(name, img, 0o600)
+	}
+	os.WriteFile(os.Getenv("OUT"), out, 0o600)
+}

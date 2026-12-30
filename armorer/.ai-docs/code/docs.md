@@ -97,7 +97,25 @@ schema of the views:
   asks. They are the signed rule: a blank line as the eye sees it, 86 px from the foot of one line to
   the top of the next, and the 13 px that a word keeps above it as below (`fit` and `gap.seen` in the
   sources of `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md`).
-- What `docs/slide.md` tells who copies the slide to set is in the slide, by name.
+- What `docs/slide.md` tells who copies the slide to set is in the slide, by name, and so is the name
+  with its lowest and its highest that it gives as an example.
+- **The place of what is drawn, measured in the browser:**
+  - a name stands at the first place that the rule of `docs/slide.md` leaves free: its level, then each
+    run under it, from the nearest. It starts with its runs, ends before the drawing does, and is 2.9
+    capitals from its level at most, nearer than to a line of the other that passes there: the signed
+    rule ("Where a word may stand", `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md`).
+    The 76 px of `docs/slide.md` are those 2.9 capitals. The two names of the slide are two cases, one
+    at its level and one under a run;
+  - a name put in the row of its value, as `docs/slide.md` says for the third case, keeps its weight and
+    its line, clears a higher run, and the words at zero then stand at the start. The test moves them
+    there: the slide itself has no such name;
+  - the step goes from one level to the other with its two values in either order, and the line from
+    the node ends at the higher;
+  - the claim is one line of its column, and each of the two ways in which `docs/slide.md` parts a claim
+    with no room is a form of the reader, of 90 against 298 Mbit/s;
+  - the source stands apart from what is above it, one blank line over "Monad", whose last line is on
+    the bottom margin. Its address is one line of its own, opens a page of `../monados/` that is there,
+    and is the start of the link.
 - Its words are set in the family, weight, size, line and spacing of the styles of a slide, as the
   browser computes them; a value is `type.data` at 600.
 - **The result that `docs/results.md` shows is the one measured:** the entry of the network in
@@ -107,7 +125,7 @@ schema of the views:
   and the words at zero are given to `Check` of `internal/result`, with the result that
   `docs/results.md` shows. So a change of the contract that would leave the slide behind is red. The
   lanes, the values and the names of the drawing, and its words for who does not see it, are worked
-  out from the same result.
+  out from the same result, the lowest and the highest beside each name too.
 - The roles that `docs/results.md` gives to the parts are those of the rules of `docs/slide.html`,
   and the differences it says are those that the reader says.
 - **`TestTheSlideIsDrawnAsItsPicture` draws the slide again and compares each pixel** with
@@ -148,9 +166,11 @@ schema of the views:
 ring of focus"), the column "Never" of the brand, the notice that nothing checks the rules, and a
 rule said twice in new words: seeded on 2026-12-25, for the design or here, each passed. So each
 increment is read rule by rule against `homes.psv`, and its report says what it found. Of the slide:
-the name of its source and who signs are typed; where each part stands, in the words of
-`docs/slide.md`, is seen in the render alone; and that its PDF has no margin and keeps its ground,
-tried by hand on 2026-12-30, is held by nothing.
+the name of its source and who signs are typed, and seen in the picture alone, as the ink of the
+address is; the words of `docs/slide.md` on where each part stands, on what leaves first, on the PDF and
+on a small window, and the word of `docs/results.md` that parts a page from a slide; the three places of
+a name, on any result but that of the slide; that the address answers on the web; and that its PDF has
+no margin, keeps its ground and opens the address, tried by hand on 2026-12-30.
 
 ## Open points
 
@@ -188,13 +208,16 @@ tried by hand on 2026-12-30, is held by nothing.
   inventory: X17, a page works from 320 px and with text at 200%; T30, a claim grows with the text of its
   reader; T31, a table and a command are read whole in a narrow window; T35, what a face or a size says
   is in the markup too.
-- **What the crit of the slide found** (`.ai-docs/reports/crits/2026-12-30-docs-slide.md`), until each
-  is fixed:
-  - to do now: on `docs/slide.html` the name of a group leaves its level (2); the step vanishes where
-    less is better (3); the source has no address (6) and stands with the result, not at the foot
-    (7); a group does not say its range (8). `docs/slide.md` does not say what a claim too wide for
-    one line does (4), nor to show the PDF (9);
-  - for the user: the words of the upload, which say a file that the study does not send (1), and
-    "Each line is a run", beside lines that are no runs (5).
+- **What the crit of the slide leaves to the user** (`.ai-docs/reports/crits/2026-12-30-docs-slide.md`):
+  the words of the upload, which say a file that the study does not send (1), and "Each line is a run",
+  beside lines that are no runs (5).
+- **The slide was filled by its own rules with the 71 differences of `results/testdata/monados/` that
+  hold,** by a script on 2026-12-30: `.ai-docs/reports/reviews/2026-12-30-implementation-docs-slide-fixes.md`.
+  No test does it. What does not fit whole:
+  - two have no free place for the words at zero, as in the signed composition: 122 against 6,023
+    random writes, and the clock one hour ahead. By the page they have no drawing;
+  - seven have a label too long for the canvas, by 10 px or by 66, with the study already gone from
+    the source, and were so before. By the page the drawing leaves and then the key, three lines: much
+    for 10 px. Their conditions take three or four lines.
 - Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:
   "To decide" of the design.

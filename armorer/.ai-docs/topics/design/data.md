@@ -69,7 +69,9 @@ user decided on 2026-12-24, ADR 0104).
   name of a group with it, by "The route" of `composition.md`, not under the lowest run;
   the composition draws the step on its axis from the levels it is given. A value stands
   over the run of its median where there is room, and the two values never stand side by
-  side between their two lines.
+  side between their two lines. On a slide each name has its lowest and its highest beside
+  it, "NixOS default, 90 to 154", on both groups or on none: none where a name has to stand
+  in the row of its value (the manager session, on the user's delegation, 2026-12-30).
 
 ## System
 

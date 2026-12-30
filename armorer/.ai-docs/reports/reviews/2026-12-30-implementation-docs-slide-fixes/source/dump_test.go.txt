@@ -1,0 +1,43 @@
+package results
+
+import (
+	"encoding/json"
+	"math/big"
+	"os"
+	"slices"
+	"testing"
+
+	"github.com/andreaaazo/monad/armorer/internal/result"
+)
+
+func TestDump(t *testing.T) {
+	type group struct {
+		Name, Short, Level string
+		Runs               []string
+	}
+	type one struct {
+		Part, Measure, Unit, Better, Title string
+		Groups                             []group
+		Slides                             []result.Piece
+		Holds                              bool
+	}
+	all := []one{}
+	for _, p := range publishedResults(t) {
+		r := readingOf(t, encoded(t, p.whole))
+		s, err := r.Pieces(result.Slide)
+		if err != nil {
+			continue
+		}
+		o := one{Part: p.part, Measure: p.measure, Unit: r.Result.Unit, Better: string(r.Result.Better), Title: r.Title(), Slides: s, Holds: r.Verdicts[0].Why == result.Holds}
+		for _, g := range r.Groups {
+			runs := []string{}
+			for _, x := range slices.SortedFunc(slices.Values(g.Runs), (*big.Rat).Cmp) {
+				runs = append(runs, x.FloatString(4))
+			}
+			o.Groups = append(o.Groups, group{g.Thing.Name, g.Thing.Short, g.Level.FloatString(4), runs})
+		}
+		all = append(all, o)
+	}
+	b, _ := json.MarshalIndent(all, "", " ")
+	os.WriteFile(os.Getenv("DUMP"), b, 0o600)
+}

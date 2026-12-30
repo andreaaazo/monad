@@ -1,0 +1,91 @@
+(all) => {
+  const CAP = 0.727 * 36, FAR = 2.9 * CAP, R = [], STUDY = {"Boot": ["14 December 2026", "boot", "boot"], "Cable": ["25 December 2026", "network", "network"]}, SERVER = ["27 December 2026", "disk benchmark of the servers", "disks-server"], pen = document.createElement("canvas").getContext("2d");
+  const root = document.documentElement, draw = document.querySelector(".drawing"), label = document.querySelector(".label"), h1 = document.querySelector("h1");
+  const [p1, p2, p3, src, own] = label.children;
+  const box = (e) => e.getBoundingClientRect();
+  const write = (v, d) => Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  for (const o of all) {
+    if (!o.Holds) continue;
+    const proof = o.Slides[0].Proof.join(" ").replaceAll("\u00a0", " ");
+    const said = /: ([\d,.]+\d)/.exec(proof);
+    const d = said ? (said[1].split(".")[1] || "").length : 0;
+    const [day, study, page] = STUDY[o.Part] || (/^(One NVMe|Two NVMe|Three HDDs)/.test(o.Part) ? SERVER : ["27 December 2026", "disk", "disks"]);
+    const named = page === "disks-server" ? `the ${study} of monados` : `the ${study} benchmark of monados`;
+    const full = `Runs of ${day}, in ${named} <a href="https://github.com/andreaaazo/monad/blob/main/monados/docs/benchmarks/${page}.md">github.com/andreaaazo/monad</a>`;
+    const res = { part: o.Part, measure: o.Measure, d };
+    const forms = o.Slides.filter((s, i, l) => l.findIndex((x) => x.Claim === s.Claim) === i);
+    for (const [i, f] of forms.entries()) {
+      p1.textContent = f.Proof.join(" "); p2.textContent = f.Label[0]; p3.textContent = f.Label[1] || ""; p3.hidden = !f.Label[1];
+      h1.textContent = f.Claim; h1.style.whiteSpace = "nowrap";
+      const lines = Math.round((box(p1).height + 15) / 56);
+      const size = { 2: 117, 3: 197, 4: 277 }[lines]; h1.style.fontSize = size + "px"; h1.style.letterSpacing = -0.02 * size + "px";
+      const range = document.createRange(); range.selectNodeContents(h1);
+      const wide = range.getBoundingClientRect().width;
+      Object.assign(res, { form: i, claim: f.Claim, lines, size, wide: Math.round(wide) });
+      if (wide <= 1064) break;
+    }
+    src.innerHTML = full; res.full = Math.round(996 - box(own).bottom);
+    if (res.full < 0) src.innerHTML = full.replace(/, in the .*? <a/, " <a");
+    pen.font = `500 ${res.size}px Barlow`; h1.style.marginLeft = `${pen.measureText(res.claim[0]).actualBoundingBoxLeft}px`;
+    res.label = Math.round(996 - box(own).bottom);
+    res.lines3 = p3.hidden ? 0 : Math.round(box(p3).height / 56);
+    res.air = Math.round(box(src).top - box(p3.hidden ? p2 : p3).bottom);
+    const top = box(h1).bottom + 99 + CAP + 15, levels = o.Groups.map((g) => +g.Level), high = Math.max(...levels);
+    const one = (996 - top) / high;
+    const count = o.Groups.map((g) => g.Runs.length), lanes = count[0] + count[1] + 1;
+    root.style.setProperty("--lane", `calc((var(--layout-thing) + var(--data-run-gap)) / ${lanes})`);
+    const paint = (one, rowed) => {
+      root.style.setProperty("--height-of-one", one + "px");
+      draw.innerHTML = '<i class="zero" style="--at:0;--value:0"></i>';
+      const add = (c, at, v, text) => { const e = document.createElement(["value", "name", "unit"].includes(c) ? "span" : "i"); e.className = c; e.style.cssText = `--at:${at};--value:${v}`; if (text) e.textContent = text; draw.append(e); return e; };
+      const unit = o.Slides[0].Zero[0], words = add("unit", "", 0, unit); words.style.removeProperty("--at");
+      document.querySelector(".fall").style.setProperty("--value", high);
+      const step = add("step", "", levels[0]); step.style.setProperty("--to", levels[1]);
+      const lines = o.Groups.map((g, i) => add("level", i * (count[0] + 1), g.Level)), zero = box(draw.querySelector(".zero"));
+      const names = o.Groups.map((g, i) => {
+        const first = i * (count[0] + 1), level = +g.Level, runs = g.Runs.map(Number);
+        const marks = runs.map((r, k) => add("run", first + k, r)), mid = runs.findIndex((r) => r >= level);
+        const v = add("value", first + mid, level, write(level, d)), lo = write(runs[0], d), hi = write(runs.at(-1), d);
+        if (rowed.has(i)) {
+          v.append(" "); const n = document.createElement("span"); n.className = "name"; n.textContent = g.Name; v.append(n);
+          v.style.setProperty("--value", Math.max(...runs.filter((r, k) => k >= mid && box(marks[k]).left < box(v).right)));
+          if (i && box(v).bottom > box(words).top) words.style.setProperty("--at", 0);
+          return { n, v, marks };
+        }
+        let at = level; for (const r of runs.filter((r) => r < level).reverse()) if ((at - r) * one < 6 + 13 + 2 + CAP + 8) at = r;
+        return { n: add("name", first, at, g.Name + (rowed.size ? "" : lo !== hi ? `, ${lo} to ${hi}` : `, all ${lo}`)), v, marks };
+      });
+      const ink = document.createRange(); ink.selectNodeContents(words); const near = ink.getBoundingClientRect(), lv = lines.map(box);
+      const bad = [], again = new Set(rowed), off = (b, l) => Math.max(b.top - l.bottom, l.top - b.bottom, 0);
+      const steps = box(step); if (Math.abs(steps.height - Math.abs(levels[0] - levels[1]) * one - 2) > 0.6) bad.push("step " + steps.height);
+      if (lv.some((l) => hit(l, near))) bad.push("a level crosses the words at zero");
+      names.forEach(({ n, v, marks }, i) => {
+        const b = box(n), other = names[1 - i];
+        const lost = [];
+        if (b.bottom > zero.top) lost.push("reaches zero");
+        for (const w of [b, box(v)]) if (lv[1 - i].left < w.right && off(w, lv[1 - i]) <= off(w, lv[i])) lost.push("nearer to the other level");
+        if (lost.length && !rowed.has(i)) again.add(i); else bad.push(...lost.map((x) => `${i}: ${x}`));
+        for (const w of [b, box(v)]) {
+          if ([...marks, ...other.marks].some((r) => hit(w, box(r)))) bad.push(i + ": covers a run");
+          if (hit(w, near)) bad.push(i + ": on the words at zero");
+          if (hit(w, box(other.n)) || hit(w, box(other.v))) bad.push(i + ": on another word");
+          if (w.right > 1148) bad.push(i + ": past the column by " + Math.round(w.right - 1148));
+          if (off(w, lv[i]) > FAR) bad.push(i + ": far " + Math.round(off(w, lv[i])));
+        }
+        if (!rowed.has(i) && hit(b, box(v))) bad.push(i + ": on its value");
+      });
+      const room = Math.min(...names.flatMap(({ n, v }) => [box(n).top, box(v).top])) - box(h1).bottom;
+      const under = names.flatMap(({ n, marks }, i) => [...marks, ...names[1 - i].marks].map(box).filter((r) => r.top >= box(n).bottom && r.left < box(n).right && r.right > box(n).left).map((r) => Math.round((r.top - box(n).bottom) * 10) / 10));
+      return { bad, again, room, under: Math.min(999, ...under), texts: names.map(({ n, v }) => [v.innerText, n.innerText]) };
+    };
+    let rowed = new Set(), scale = one, seen = paint(scale, rowed);
+    for (let turn = 0; turn < 400 && (seen.again.size > rowed.size || seen.room < 98.9); turn++) {
+      if (seen.again.size > rowed.size) rowed = seen.again; else scale *= 0.999;
+      seen = paint(scale, rowed);
+    }
+    Object.assign(res, { bad: seen.bad, under: seen.under, texts: seen.texts, rowed: [...rowed], room: Math.round(seen.room * 10) / 10, smaller: scale < one });
+    R.push(res);
+  }
+  return R;
+}
