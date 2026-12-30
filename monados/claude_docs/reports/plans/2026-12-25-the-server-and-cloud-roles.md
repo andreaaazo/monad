@@ -47,8 +47,8 @@ run at the same time.
 | 6, 7 | 9: `/implementa <design of 6> 2` | 8, 10, 11 |
 | 7, 10 | 11: `/implementa <design of 1> 4` | 8, 9 |
 | 1 to 9 | home gate: `/security-analizza the server role and what both roles share`, its fixes, `/sre-analizza prr the first server at home` | 11 to 13 |
-| 11 | 12: `/progetta P 12`, then `/implementa <design of 12> 1` | 9 |
-| 12 | 13: `/implementa <design of 12> 2` | 9 |
+| 11 | 12: `/progetta P 12`, then `/implementa <design of 12> 1` to `5` | 9 |
+| 12 | 13: `/progetta P 13`, then `/implementa <design of 13> 1` | 9 |
 | 10 to 13 | cloud gate: `/security-analizza the cloud role`, its fixes, `/sre-analizza prr the first cloud server` | – |
 | 6, 13 | 14: `/progetta P 14`, then `/implementa <design of 14> 1` | – |
 
@@ -134,7 +134,7 @@ gains, in minutes of runners. Level: full, but 8, normal.
 | 9 | What follows an installation: identity on the screen, files in a pull request, repair, a lost PC, the steps: H6, H7, H9 to H11, H13, H20 | two-way | 800 | in the job of 6, 5 |
 | 10 | The cloud role and its placeholder, by UEFI and DHCP: C1, C7, C8, C12, C18, K6, K8 | the name `cloud` (ADR 0083) | 900 | `test:host`, 6 |
 | 11 | The update in the cloud, with no restart, at 2 GB: C9, C13, C17 | two-way | 450 | slice `update-cloud`, 12 |
-| 12 | A cloud server installed from the PC, with no ISO: C2 by UEFI, C3 to C6, C10, C14, half of C11 | two-way; a real machine is the owner's | 950 | slice `cloud-uefi`, 12 |
+| 12 | A cloud server installed from the PC, with no ISO: C2 by UEFI, C3 to C6, C10, C14, half of C11 | two-way; a real machine is the owner's | 3650, in 5 | slice `cloud-uefi`, 12 |
 | 13 | The same by BIOS, with static addresses: C2, C11, C16; C15 and C19 are of its gate | two-way | 800 | slice `cloud-bios`, 12 |
 | 14 | A PC with BIOS alone at home: H18, a should | two-way | 500 | an installation, 20 or more |
 

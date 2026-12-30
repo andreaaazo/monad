@@ -75,8 +75,8 @@ at home, less what only the home has.
 
 ## Open points
 
-- The installer refuses it (`notYet`): no real one before increments 11 to 13 of the plan.
-- The passphrase made of letters that every console types: increment 12.
+- The installer refuses it (`notYet`): no real one before the cloud gate of the plan.
+- Its installation from the PC: decided (ADRs 0163, 0164), not written.
 - BIOS, static addresses, a disk of Hyper-V or Xen, which has no place on PCI: 13.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.

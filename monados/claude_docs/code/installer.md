@@ -93,8 +93,8 @@ whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`
 ## The program
 
 - One program in Go, the standard library alone, built in the ISO (the user decided).
-- Rejected: `disko-install`, which fills the RAM first; `nixos-anywhere`, which needs a
-  second PC; a library of menus; `nixos-install --flake`, which builds after the format;
+- Rejected: `disko-install`, filling the RAM first; `nixos-anywhere`, needing a second PC
+  (ADR 0163); a library of menus; `nixos-install --flake`, which builds after the format;
   Bash; Python (the user decided).
 
 | Path | What it holds |
