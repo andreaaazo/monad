@@ -4,36 +4,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# shellcheck disable=SC2292 # Must parse under POSIX sh.
-if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'lint: error: this script must be run with Bash\n' >&2
-  exit 69
-fi
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 
-if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'lint: error: this script must be executed as a file\n' >&2
-  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
-  return 69 2>/dev/null || exit 69
-fi
-
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  printf '%s: error: Bash >= 4.4 required, found %s\n' \
-    "${0##*/}" "${BASH_VERSION}" >&2
-  exit 69
-fi
-
-set -o errexit -o errtrace -o nounset -o pipefail -o noglob
-shopt -s inherit_errexit
-
-unset CDPATH
-
-readonly EX_USAGE=64
-readonly EX_NOINPUT=66
-readonly EX_UNAVAILABLE=69
-readonly EX_SOFTWARE=70
-readonly EX_CONFIG=78
-
-readonly PROGRAM_NAME=${0##*/}
 readonly -a GO_SETTINGS=(
   'GOAMD64='
   'GOARCH='
@@ -47,20 +19,6 @@ readonly -a GO_SETTINGS=(
   'GOTOOLCHAIN=local'
   'GOWORK=off'
 )
-
-target_dir=''
-
-on_error() {
-  local -r status=${1}
-  local -r line=${2}
-  local -r command=${3}
-
-  printf '%s: error: line %d: command exited with status %d: %s\n' \
-    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
-  exit "${EX_SOFTWARE}"
-}
-
-trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
@@ -82,66 +40,8 @@ mise.toml lets the machine in.
 EOF
 }
 
-die() {
-  local -r status=${1}
-  local -r message=${2}
-
-  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
-  exit "${status}"
-}
-
-usage_error() {
-  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
-  usage >&2
-  exit "${EX_USAGE}"
-}
-
-parse_arguments() {
-  local -a operands=()
-
-  while (($# > 0)); do
-    case ${1} in
-      -h | --help)
-        usage
-        exit 0
-        ;;
-
-      --)
-        shift
-        operands+=("$@")
-        break
-        ;;
-
-      -*)
-        usage_error "unknown option: ${1}"
-        ;;
-
-      *)
-        operands+=("${1}")
-        shift
-        ;;
-    esac
-  done
-
-  if ((${#operands[@]} == 0)); then
-    usage_error 'missing required argument: DIRECTORY'
-  fi
-
-  if ((${#operands[@]} > 1)); then
-    usage_error "unexpected argument: ${operands[1]}"
-  fi
-
-  target_dir=${operands[0]}
-}
-
-validate_arguments() {
-  [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
-    || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
-}
-
 check_go_settings() {
-  local -r mise_bin=${1}
-  local -r module_dir=${2}
+  local -r module_dir=${1}
 
   local env_bin
   env_bin=$(type -P env) \
@@ -178,8 +78,7 @@ check_go_settings() {
 }
 
 check_path_order() {
-  local -r mise_bin=${1}
-  local -r module_dir=${2}
+  local -r module_dir=${1}
 
   local aggressive
   aggressive=$("${mise_bin}" -C "${module_dir}" settings get activate_aggressive) \
@@ -192,18 +91,7 @@ check_path_order() {
 
 main() {
   parse_arguments "$@"
-  validate_arguments
-  readonly target_dir
-
-  local source_path script_dir checks_dir
-  source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  checks_dir=$(cd -- "${script_dir}/../.." && pwd -P)
-  readonly script_dir checks_dir
-
-  local -r config_file=${checks_dir}/config/go/golangci.yml
-  [[ -f ${config_file} && -r ${config_file} ]] \
-    || die "${EX_CONFIG}" "readable golangci-lint configuration not found: ${config_file}"
+  use_config go/golangci.yml
 
   local module_dir
   module_dir=$(cd -- "${target_dir}" && pwd -P)
@@ -212,47 +100,32 @@ main() {
   [[ -f ${module_dir}/go.mod && -r ${module_dir}/go.mod ]] \
     || die "${EX_USAGE}" "DIRECTORY must be the root of a Go module, with its go.mod: ${target_dir}"
 
-  local mise_bin
-  mise_bin=$(type -P mise) \
-    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
-  readonly mise_bin
-
   export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-${HOME}/.config}/mise:/etc/mise"
   unset MISE_ACTIVATE_AGGRESSIVE
 
-  local golangci_bin
-  golangci_bin=$("${mise_bin}" -C "${script_dir}" which golangci-lint) \
-    || die "${EX_UNAVAILABLE}" "golangci-lint is not pinned or not installed for: ${script_dir}"
-  readonly golangci_bin
-
+  use_tool golangci-lint
   "${mise_bin}" -C "${module_dir}" which go >/dev/null \
     || die "${EX_UNAVAILABLE}" "Go is not pinned or not installed for: ${module_dir}"
 
-  check_go_settings "${mise_bin}" "${module_dir}"
-  check_path_order "${mise_bin}" "${module_dir}"
+  check_go_settings "${module_dir}"
+  check_path_order "${module_dir}"
 
-  "${mise_bin}" -C "${module_dir}" exec -- "${golangci_bin}" config verify \
-    --config "${config_file}" \
-    || die "${EX_CONFIG}" "golangci-lint rejected its configuration: ${config_file}"
+  "${mise_bin}" -C "${module_dir}" exec -- "${tool}" config verify \
+    --config "${config}" \
+    || die "${EX_CONFIG}" "golangci-lint rejected its configuration: ${config}"
 
   cd -- "${module_dir}"
 
   local lint_status=0
-  "${mise_bin}" -C "${module_dir}" exec -- "${golangci_bin}" run \
-    --config "${config_file}" \
+  "${mise_bin}" -C "${module_dir}" exec -- "${tool}" run \
+    --config "${config}" \
     ./... \
     || lint_status=$?
 
   local tidy_status=0
   "${mise_bin}" -C "${module_dir}" exec -- go mod tidy -diff || tidy_status=$?
 
-  if ((lint_status > tidy_status)); then
-    exit "${lint_status}"
-  fi
-
-  if ((tidy_status != 0)); then
-    exit "${tidy_status}"
-  fi
+  exit "$((lint_status > tidy_status ? lint_status : tidy_status))"
 }
 
 main "$@"
