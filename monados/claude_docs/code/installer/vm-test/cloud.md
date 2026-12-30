@@ -16,7 +16,7 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 | `installer/vm-test/cloud{,-copied}.nix` | the provider, its panel, and the PC with its repo |
 | `installer/vm-test/cloud-host.nix` | a host of the same role: what the PC needs to build one offline |
 | `installer/vm-test/cloud.py` | the steps |
-| `installer/vm-test/test_cloud.py` | the end of the installation, then the entry, on a false console |
+| `installer/vm-test/test_cloud.py` | the end of the installation, the entry, a package that lacks |
 | `tests/typed.py`, `tests/typed.exp` | what types the commands of a README: `claude_docs/code/modules/boot/remote.md` |
 
 ## The installation
@@ -31,8 +31,8 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 - Then the power goes: the provider's Linux is back, with its files and identity.
 - Now the commands of `installer/README.md`, word for word, on a terminal of the PC, with the role opened. The cable of
   the PC comes out while the system is copied: the command says that the disk is lost, and the same one, typed again,
-  waits for a first run that holds the lock, then ends in "Done". The step reads on to `installer ended`: left
-  there, that line ends the next wait on that console.
+  waits for a first run that holds the lock, then ends in "Done". The step reads on to `installer ended`, or that line
+  ends the next wait.
 - The server restarts by itself. On a machine with its disk, the panel's still attached, the last passphrase, typed by
   key codes, opens it. `ssh` shows the identity that the PC had said. One key opens the disk; the panel's key and script
   do nothing; no secret is on the two disks, in the log, or in the store of the PC.
@@ -41,15 +41,16 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 
 ## The first update
 
-- The commands of `README.md`, "Update a Server", word for word, typed by a user of the PC, on the server that
-  `cloud install` left (ADR 0087). Only the repository differs: a clone on the PC in place of GitHub, whose addresses
-  `update-remote` types.
-- The new version changes the time zone alone, in `host.nix`: the server builds 14 recipes. The
-  tools that build them, which it would take from the public cache, come from the PC before, some 160 MiB: the root of
-  the server takes them by `nix-store --import`, which asks no signature, in this test alone. A new tool of nixpkgs for
-  them goes into `tools` of `cloud.nix`.
+- The commands of `README.md`, "Update a Server" (ADR 0087), typed by a user of the PC. Only the repository differs: a
+  clone on the PC in place of GitHub, whose addresses `update-remote` types.
+- The new version changes the time zone and its commit, which `nixos-version` holds: 20 recipes, with the list of the
+  programs, the units and D-Bus. What builds them, 220 MiB, a server takes from the public cache; here root takes it
+  from the PC, unsigned, in this test alone. `tools` of `cloud.nix` reads it from
+  these recipes; a new tool of the others is added by hand, and the failure names it.
 - The server names each next command, also to who enters, starts again from its disk with the passphrase, and runs the
-  new version once it is confirmed. No repository is in its store. How it goes back when nobody says yes: `update-cloud`.
+  new version once it is confirmed. No repository is in its store. How it goes back: `update-cloud`.
+- `su` leaves its command in the PC's journal, where the last search looks for secrets: `typed.py` writes the password
+  in hexadecimal.
 
 ## The lost key
 
@@ -65,4 +66,4 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 ## Open points
 
 - `cloud mend` cut within the copy, or in its last step: tried by hand alone.
-- Never run whole outside CI, and waiting for a green `cloud-uefi`: the first update, and the loss of the key after it.
+- Never run in a row outside CI: the update, then the loss of the key.

@@ -78,3 +78,28 @@ class Entering(unittest.TestCase):
             cloud.install(mock.Mock(), pc, "192.0.2.1", "install")
             cloud.enter(pc, "enter")
         self.assertEqual(pc.screens, [])
+
+
+def refusal(said: str) -> str:
+    pc = mock.Mock()
+    pc.execute.return_value = (1, said)
+    steps = ["test", "switch", "enter", "sudo systemctl reboot"]
+    with mock.patch.multiple(
+        cloud, commit=mock.Mock(), written=mock.Mock(return_value=steps)
+    ):
+        try:
+            cloud.update(mock.Mock(), pc, "192.0.2.2", "README.md", "")
+        except AssertionError as failure:
+            return str(failure)
+    return ""
+
+
+class Updating(unittest.TestCase):
+    def test_a_package_that_the_server_lacks_is_named(self) -> None:
+        recipe = f"Cannot build '/nix/store/{'a' * 32}-%s.drv'. "
+        names = ("acl-2.4.0.tar.gz", "acl-2.4.0", "system-path")
+        said = refusal("".join(recipe % it for it in (*names, names[1])))
+        self.assertIn(f"{', needed by '.join(names)}. Add it to tools", said)
+
+    def test_another_failure_stays_as_it_is(self) -> None:
+        self.assertEqual(refusal("denied"), "denied")

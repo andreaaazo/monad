@@ -363,6 +363,17 @@ def commit(pc: QemuMachine) -> str:
     return pc.succeed(f"{GIT} rev-parse stable").strip()
 
 
+def name_what_lacks(said: str) -> None:
+    recipes = re.findall(r"Cannot build '/nix/store/\w{32}-(.+?)\.drv'", said)
+    if recipes:
+        message = (
+            "the server builds with no network, and one of these is not there:"
+            f" {', needed by '.join(dict.fromkeys(recipes))}."
+            " Add it to tools, in installer/vm-test/cloud.nix"
+        )
+        raise AssertionError(message)
+
+
 def check_version(pc: QemuMachine, address: str, version: str) -> None:
     runs = f"test $(readlink /run/current-system) = {version}"
     zone = "readlink /etc/localtime | grep --quiet Europe/Paris"
@@ -388,7 +399,11 @@ def update(
     }
     commands = written(readme, "Update a Server", words)
     left = commands.index("sudo systemctl reboot") + 1
-    said = typed(pc, HIDDEN, *commands[: left - 2])
+    try:
+        said = typed(pc, HIDDEN, *commands[: left - 2])
+    except AssertionError as failure:
+        name_what_lacks(str(failure))
+        raise
     says_next(said, "nh os switch", "sudo systemctl reboot")
     greeted = typed(pc, HIDDEN, *commands[left - 2 : left])
     says_next(greeted, "sudo systemctl reboot")

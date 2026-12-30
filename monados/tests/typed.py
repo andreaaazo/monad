@@ -32,13 +32,18 @@ def written(readme: str, section: str, words: dict[str, str]) -> list[str]:
 
 
 def at_the_pc(password: str, *lines: str) -> str:
-    words = shlex.join(["expect", "/etc/typed", password, *lines])
+    words = shlex.join(
+        ["expect", "/etc/typed", password.encode().hex(), *lines]
+    )
     return f"su --login owner --command {shlex.quote(words)} 2>&1"
 
 
 def typed(client: QemuMachine, password: str, *lines: str) -> str:
-    said = client.succeed(at_the_pc(password, *lines))
-    return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\r", "", said)
+    failed, told = client.execute(at_the_pc(password, *lines), timeout=None)
+    said = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\r", "", told)
+    if failed:
+        raise AssertionError(said)
+    return said
 
 
 def says_next(said: str, *wanted: str) -> None:

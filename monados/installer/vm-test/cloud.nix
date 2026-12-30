@@ -24,10 +24,23 @@ let
     inherit (reference) pkgs;
   };
 
+  inputs = reference.pkgs.writeText "inputs" (
+    builtins.toJSON (
+      map (built: built.drvAttrs) [
+        reference.config.environment.etc."dbus-1".source
+        reference.config.environment.etc."systemd/system".source
+        reference.config.environment.etc."systemd/user".source
+        reference.config.system.path
+      ]
+    )
+  );
+
   tools = reference.pkgs.closureInfo {
     rootPaths = with reference.pkgs; [
       composefs.dev
       erofs-utils
+      inputs
+      installShellFiles
       (lib.getBin jq)
       libcap-text-verifier
       makeShellWrapper

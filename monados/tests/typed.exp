@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 set timeout 300
-set password [lindex $argv 0]
+set password [binary format H* [lindex $argv 0]]
 set lines [lrange $argv 1 end]
 set asked 0
 

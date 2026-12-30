@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
+from unittest import mock
 
 import typed
 
@@ -90,6 +91,17 @@ class Typed(unittest.TestCase):
             with self.subTest(wanted=wanted):
                 told = refusal(typed.says_next, said, *wanted)
                 self.assertIn("['nh os switch', 'sudo a', 'sudo a'], not", told)
+
+    def test_what_a_command_said_is_told_also_when_it_fails(self) -> None:
+        client = mock.Mock()
+        client.execute.return_value = (0, "\x1b[1msaid\x1b[0m\r\n")
+        self.assertEqual(typed.typed(client, "word", "nh"), "said\n")
+        client.execute.return_value = (1, "\x1b[1mwhy\x1b[0m\r\n")
+        self.assertEqual(refusal(typed.typed, client, "word", "nh"), "why\n")
+        client.execute.assert_called_with(mock.ANY, timeout=None)
+
+    def test_the_password_stays_out_of_a_command_that_a_log_keeps(self) -> None:
+        self.assertNotIn("a word", typed.at_the_pc("a word", "nh"))
 
 
 if __name__ == "__main__":
