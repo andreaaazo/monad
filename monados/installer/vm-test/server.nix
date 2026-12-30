@@ -109,7 +109,6 @@ in
     in
     ''
       ${builtins.readFile ./server.py}
-      from steps import install_servers
       sizes = ${builtins.toJSON sizes}
       pair = json.loads("""${builtins.readFile ./pair.json}""")
       paths = ${builtins.toJSON paths}

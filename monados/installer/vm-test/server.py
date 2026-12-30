@@ -16,35 +16,25 @@ from steps import (
     BOOT,
     BUILD,
     CHECKS,
-    COPIED,
+    DONE,
     ECHO,
     ENDED,
-    LINKS,
+    HOST,
+    INSTALL,
+    LAST,
     NOTHING,
-    OTHER,
-    PORT,
     QUESTION,
-    QUICK,
-    SERVED,
-    SLOW,
-    TRUSTING,
+    SERIAL_LOGIN,
     answer,
-    check_mark,
-    differ,
-    enter_pair,
-    enter_server,
+    choose,
     follow,
     give_password,
+    greeted,
     hear,
-    install_pair,
-    make_disks,
-    make_server,
-    mark,
-    reach_erase,
+    interview,
     read_console,
     reply,
     serve,
-    slow_copies,
     switch,
 )
 
@@ -54,11 +44,39 @@ if TYPE_CHECKING:
     from steps import Answers
     from test_driver.machine import QemuMachine
 
+UNREACHED = 255
+
 ASKS_ALONE = dt.timedelta(minutes=3)
 
+COPIED = 900
 CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
+GROUP = r"From your paper, group (\d) of the recovery passphrase"
+LINKS = "/dev/disk/by-id"
+OTHER = "nvme-QEMU_NVMe_Ctrl_other_1"
+PORT = 2222
+PRIVATE_FACTS = r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|10\.0\.2\.\d+|\"serial\""
+QUICK = "QEMU NVMe Ctrl, 42 GB, NVMe SSD, nvme-QEMU_NVMe_Ctrl_quick_1"
+SLOWED = 20000
+SLOW = "QEMU HARDDISK"
+STICK = "Not in this list: the stick of this ISO"
+TRUSTING = (
+    *("-o", "StrictHostKeyChecking=no"),
+    *("-o", "UserKnownHostsFile=/dev/null"),
+)
 UNPLUGGED = "This one stopped answering"
 USB = "QEMU_QEMU_HARDDISK"
+WORDS = r"(?:[cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}"
+
+SERVED = {
+    f"timeout {COPIED} sh -c 'until [ $(grep --count UU /proc/mdstat) = 2 ]"
+    " && findmnt /persist/fast; do sleep 1; done' >/dev/null && echo whole"
+    " || monad-disks status || true": "whole",
+    CHECKS["state"]: "running",
+    CHECKS["failed"]: "0",
+    CHECKS["host"]: "pair",
+    CHECKS["log"]: "root 600",
+    CHECKS["repository"]: "alice 700",
+}
 
 ALIGNED = (
     f'timeout {COPIED} sh -c \'while systemctl is-active "monad-boot-align-*";'
@@ -73,6 +91,258 @@ def stops(machine: QemuMachine, *told: str) -> None:
     for text in told:
         _, found, log = log.partition(text)
         differ(found, text)
+
+
+def disks_of(machine: QemuMachine, host: str) -> dict:
+    written = machine.succeed(
+        "nix-instantiate --eval --strict --json"
+        f" /root/monad/monados/hosts/{host}/host.nix"
+    )
+    disks = json.loads(written)["role"]["server"]["disks"]
+    del disks["stick"]
+    return disks
+
+
+def roles(machine: QemuMachine, array: str) -> dict[str, str]:
+    lines = machine.succeed(
+        f"for i in /sys/block/$(basename $(readlink -f /dev/md/{array}))"
+        "/md/dev-*; do"
+        " echo $(cat /sys/class/block/${i##*/dev-}/dm/name) $(cat $i/state);"
+        " done"
+    ).splitlines()
+    return dict(line.split() for line in lines)
+
+
+def differ(found: object, wanted: object) -> None:
+    if found != wanted:
+        message = f"found {found}, not {wanted}"
+        raise AssertionError(message)
+
+
+def keep_passphrase(machine: QemuMachine) -> str:
+    follow(machine, "Press Enter once it is written", BUILD)
+    passphrase = re.findall(WORDS, read_console(machine))[-1]
+    reply(machine, "")
+    for _ in range(2):
+        follow(machine, GROUP, QUESTION)
+        asked = re.findall(GROUP, read_console(machine))[-1]
+        reply(machine, passphrase.split("-")[int(asked) - 1])
+    return passphrase
+
+
+def mark(machine: QemuMachine, disk: str) -> None:
+    machine.succeed(f"echo kept > {LINKS}/{disk}")
+
+
+def check_mark(machine: QemuMachine, disk: str) -> None:
+    line = machine.succeed(f"head --bytes=5 {LINKS}/{disk}")
+    differ(line, "kept\n")
+
+
+def reach_erase(machine: QemuMachine, host: str, answers: Answers = ()) -> str:
+    machine.send_console(f"{INSTALL.replace(HOST, host)}\n")
+    interview(machine, answers)
+    answer(machine, "Start from this USB stick again", "y", BUILD)
+    follow(machine, STICK, QUESTION)
+    reply(machine, choose(machine, STICK, ("QEMU HARDDISK",)))
+    answer(machine, "it would be another password", "us", BUILD)
+    give_password(machine, "alice")
+    passphrase = keep_passphrase(machine)
+    follow(machine, LAST, QUESTION)
+    time.sleep(1)
+    return passphrase
+
+
+def slow_copies(machine: QemuMachine) -> None:
+    machine.succeed(
+        "modprobe md_mod",
+        "sysctl --values dev.raid.speed_limit_max >/run/speed",
+        f"sysctl --write dev.raid.speed_limit_max={SLOWED}",
+    )
+
+
+def install_pair(machine: QemuMachine, answers: Answers = ()) -> str:
+    mark(machine, OTHER)
+    slow_copies(machine)
+    passphrase = reach_erase(machine, "pair", answers)
+    reply(machine, "erase")
+    follow(machine, "disk 1 is left out", BUILD)
+    follow(machine, "still copying one disk to the other", BUILD)
+    machine.succeed("sysctl --write dev.raid.speed_limit_max=$(cat /run/speed)")
+    follow(machine, "The copy is whole", BUILD)
+    follow(machine, DONE, BUILD)
+    return passphrase
+
+
+def check_pair(machine: QemuMachine, passphrase: str) -> None:
+    for array in ("system", "fast"):
+        slow = {
+            leg: "write_mostly" in role
+            for leg, role in roles(machine, array).items()
+        }
+        differ(
+            slow, {f"integrity-{array}-0": True, f"integrity-{array}-1": False}
+        )
+    check_mark(machine, OTHER)
+    machine.succeed(
+        "for i in system fast; do"
+        f" printf %s {passphrase} | cryptsetup open --test-passphrase"
+        " --key-file - /dev/md/$i; done",
+    )
+    machine.fail(
+        f"grep --quiet --recursive --fixed-strings {passphrase}"
+        " /mnt/persist /mnt/boot /var/log"
+    )
+    kept = machine.succeed("cd /mnt/persist/monad && find -type f | sort")
+    folder = "./monados/hosts/pair"
+    differ(
+        kept.split(),
+        [f"{folder}/{name}" for name in ("facter.json", "host.nix", "key.pub")],
+    )
+    first, second = (
+        machine.succeed(f"cd /mnt/boot/esp-{disk} && find -type f | sort")
+        for disk in range(2)
+    )
+    differ("./EFI/monados/inputs" in first, wanted=True)
+    differ(second, first)
+
+
+def make_server(
+    installer: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    paths: dict[str, str],
+    *,
+    keep: bool = True,
+) -> QemuMachine:
+    folder = installer.state_dir
+    for name in ("key", "variables"):
+        (folder / name).write_bytes(Path(paths[name]).read_bytes())
+        (folder / name).chmod(0o600)
+    flash = "-drive if=pflash,format=raw,unit"
+    image = "file" if keep else "snapshot=on,file.locking=off,file"
+    return create_machine(
+        f"{paths['emulator']} -machine q35,accel=kvm -smp 2 -m 4096"
+        f" {flash}=0,readonly=on,file={paths['firmware']}"
+        f" {flash}=1,{image}={folder}/variables"
+        f" {paths['disks'].replace('file=', f'{image}={folder}/')}"
+        f" -netdev user,id=lan,hostfwd=tcp:127.0.0.1:{PORT}-:22"
+        " -device e1000e,netdev=lan,romfile="
+        f" -smbios type=11,value={SERIAL_LOGIN}",
+        name="installed",
+    )
+
+
+def enter_server(
+    installer: QemuMachine,
+    installed: QemuMachine,
+    paths: dict[str, str],
+    served: dict[str, str],
+    then: Callable[..., None] | None = None,
+) -> None:
+    installed.start()
+    try:
+        hear(installed, "Welcome to NixOS", BOOT)
+        for run, wanted in served.items():
+            found = enter_pair(paths["ssh"], installer.state_dir / "key", run)
+            differ(found, wanted)
+        if then:
+            then(installer, installed, paths)
+    finally:
+        installed.crash()
+
+
+def follow_last_screen(
+    installer: QemuMachine, installed: QemuMachine, paths: dict[str, str]
+) -> None:
+    said = read_console(installer)
+    key = installer.state_dir / "key"
+    entered = enter_pair(paths["ssh"], key, "-tt", "exit\n")
+    differ(greeted(entered), ["disks: whole"])
+    source = re.findall(r"scp -r alice@ADDRESS:(\S+) hosts/\s", said)[-1]
+    bring_files(paths["ssh"], key, source)
+
+    facts = r"identity of pair: (SHA256:\S{43})\s+network card \S+: (MAC \S+)"
+    shown = read_console(installed)
+    told = (*re.findall(facts, said)[-1], ": 10.0.2.15")
+    differ([fact for fact in told if fact not in shown], [])
+
+
+def bring_files(ssh: str, key: Path, source: str) -> None:
+    hosts = key.with_name("hosts")
+    hosts.mkdir()
+    for _ in range(2):
+        subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+            (
+                *(str(Path(ssh).with_name("scp")), *TRUSTING),
+                *("-i", str(key), "-P", str(PORT)),
+                *("-r", f"alice@127.0.0.1:{source}", f"{hosts}/"),
+            ),
+            check=True,
+        )
+    files = {
+        str(file.relative_to(hosts)): file.read_text()
+        for file in hosts.rglob("*")
+        if file.is_file()
+    }
+    names = ("facter.json", "host.nix", "key.pub")
+    differ(sorted(files), [f"pair/{name}" for name in names])
+    told = re.findall(PRIVATE_FACTS, "\n".join(files.values()), re.IGNORECASE)
+    differ(told, [])
+
+
+def enter_pair(ssh: str, key: Path, run: str, typed: str = "") -> str:
+    end = time.monotonic() + QUESTION.total_seconds()
+    while True:
+        done = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+            (
+                *(ssh, "-i", str(key), "-p", str(PORT)),
+                *(*TRUSTING, "alice@127.0.0.1", run),
+            ),
+            check=False,
+            input=typed,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        if done.returncode != UNREACHED or time.monotonic() > end:
+            done.check_returncode()
+            return done.stdout.strip()
+        time.sleep(1)
+
+
+def make_disks(machine: QemuMachine, sizes: dict[str, int]) -> None:
+    for name, size in sizes.items():
+        with (machine.state_dir / name).open("wb") as image:
+            image.truncate(size << 20)
+
+
+def install_servers(
+    machine: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    sizes: dict[str, int],
+    pair: dict,
+    paths: dict[str, str],
+) -> None:
+    make_disks(machine, sizes)
+    machine.start()
+    answer(machine, "Welcome to NixOS", "installer prepare least", BOOT)
+    interview(machine, serve("rossi/hosts", (SLOW,)))
+    answer(machine, "least is ready in", "installer prepare pair", BUILD)
+    interview(machine, serve(("rossi/hosts",), (QUICK, SLOW)))
+    hear(machine, "pair is ready in", BUILD)
+    differ("luke" in read_console(machine), wanted=False)
+
+    alone = {
+        "alone": True,
+        "disks": pair["disks"][:1],
+        "partner": None,
+        "partnerSize": None,
+    }
+    differ(disks_of(machine, "least"), pair | alone)
+    differ(disks_of(machine, "pair"), pair)
+    check_pair(machine, install_pair(machine))
+    machine.shutdown()
+    installed = make_server(machine, create_machine, paths)
+    enter_server(machine, installed, paths, SERVED, follow_last_screen)
 
 
 def written(machine: QemuMachine, disk: str) -> int:
