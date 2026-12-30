@@ -18,6 +18,7 @@ import (
 	"testing/fstest"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/terminal"
 )
 
@@ -568,4 +569,15 @@ func eachStop(t *testing.T, try func(stop *fault) error) {
 		}
 	}
 	t.Errorf("the run has more than %d steps", mostSteps)
+}
+
+func withADisk() *schema.Field {
+	field := &schema.Field{Kind: schema.Text}
+	for _, name := range []string{"device", "main", "disks"} {
+		field = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{name: field}}
+	}
+
+	return &schema.Field{
+		Kind: schema.Variant, Fields: map[string]*schema.Field{"workstation": field},
+	}
 }

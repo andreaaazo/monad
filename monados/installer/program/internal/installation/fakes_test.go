@@ -1,0 +1,428 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,maintidx,wrapcheck // Names and fixtures are the specification.
+package installation
+
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
+)
+
+const (
+	hostKey  = "monados/hosts/trial/key.pub"
+	hostNix  = "monados/hosts/trial/host.nix"
+	aliceNix = "monados/people/alice/person.nix"
+	readNix  = "nix-instantiate --eval --strict --expr "
+	report   = `{"hardware": {"camera": [{"vendor": {"hex": "0bda"},
+		"device": {"hex": "5689"}}], "usb": [{"vendor": {}}],
+		"cpu": [{"model": 1, "model_name": "New"}],
+		"disk": [{"model": "Fast", "serial": "` + serial + `"}], "system": {"model": "PC"}}}`
+	serial = "S7KHNJ0X000000X"
+)
+
+var (
+	errProgram = errors.New("the program failed")
+	errTyped   = errors.New("nothing should be asked")
+)
+
+type person struct {
+	chooses func(question string, options []string) int
+	types   func(question string) string
+	agrees  *bool
+	picks   *int
+	stop    *fault
+	word    string
+	offered []string
+	said    []string
+}
+
+func (human *person) Choose(_ context.Context, question string, options []string) (int, error) {
+	human.offered = options
+	if human.chooses != nil {
+		return human.chooses(question, options), human.stop.next(question)
+	}
+	if human.picks == nil {
+		return 0, errTyped
+	}
+
+	return *human.picks, human.stop.next(question)
+}
+
+func (*person) ChooseSome(context.Context, string, []string, int) ([]int, error) {
+	return nil, errTyped
+}
+
+func (human *person) Confirm(_ context.Context, question string) (bool, error) {
+	human.said = append(human.said, question)
+	if human.agrees == nil {
+		return false, errTyped
+	}
+
+	return *human.agrees, human.stop.next(question)
+}
+
+func (human *person) Say(message string) error {
+	human.said = append(human.said, message)
+
+	return human.stop.next(message)
+}
+
+func (human *person) Secret(_ context.Context, question string) (string, error) {
+	human.said = append(human.said, question)
+
+	return "secret", human.stop.next(question)
+}
+
+func (human *person) Text(
+	_ context.Context, question string, check func(answer string) error,
+) (string, error) {
+	human.said = append(human.said, question)
+	if stopErr := human.stop.next(question); stopErr != nil {
+		return "", stopErr
+	}
+	if human.types == nil {
+		return human.word, check(human.word)
+	}
+	for {
+		word := human.types(question)
+		refusal := check(word)
+		if refusal == nil {
+			return word, nil
+		}
+		human.said = append(human.said, refusal.Error())
+		if human.stop != nil && human.stop.at != "" {
+			return "", errProgram
+		}
+	}
+}
+
+type programs struct {
+	failure  error
+	once     error
+	format   func() error
+	stop     *fault
+	watch    func(run string)
+	answers  map[string]string
+	slots    slots
+	key      string
+	table    string
+	failing  string
+	hashed   string
+	refusing string
+	unknown  string
+	ran      []string
+	configs  []string
+	keyless  bool
+	loses    bool
+}
+
+func (fake *programs) Read(
+	ctx context.Context, input, name string, arguments ...string,
+) ([]byte, error) {
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	run := strings.Join(append([]string{name}, arguments...), " ")
+	if failure := cmp.Or(fake.record(run), unsigned(name, arguments)); failure != nil {
+		return nil, failure
+	}
+	if done, isSlot := fake.slots.act(name, arguments, input); isSlot {
+		return done()
+	}
+	if failure := unlock(run, input); failure != nil {
+		return nil, failure
+	}
+
+	fake.keep(name, run, input)
+
+	switch {
+	case strings.HasPrefix(run, writeKeyRun+"if="):
+		return []byte(fake.key), nil
+	case run == "ssh-keygen -l -f -":
+		return []byte(regexp.MustCompile(`(?m)^ssh-ed25519 (\S+)$`).
+			ReplaceAllString(input, "256 SHA256:$1 no comment (ED25519)")), nil
+	case name == "nixfmt":
+		return []byte(input), nil
+	case strings.Contains(run, "--arg-from-stdin report"):
+		public := strings.ReplaceAll(input, serial, "")
+
+		return []byte(`{"public": ` + public + `, "unknown": [` + fake.unknown + `]}`), nil
+	case strings.Contains(run, "--raw"):
+		return []byte("{ written = true; }\n"), nil
+	}
+
+	return fake.tell(run)
+}
+
+func (fake *programs) Run(ctx context.Context, name string, arguments ...string) error {
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	if configErr := fake.keepConfig(name, arguments); configErr != nil {
+		return configErr
+	}
+
+	run := strings.Join(append([]string{name}, arguments...), " ")
+	if failure := fake.record(run); failure != nil {
+		return failure
+	}
+	if name != ageKeygen || fake.keyless {
+		return nil
+	}
+
+	return writeTrialKey(arguments)
+}
+
+func (fake *programs) Talk(ctx context.Context, name string, arguments ...string) error {
+	if runErr := fake.Run(ctx, name, arguments...); runErr != nil || fake.format == nil {
+		return runErr
+	}
+
+	return fake.format()
+}
+
+func (fake *programs) keep(name, run, input string) {
+	switch {
+	case name == "mkpasswd":
+		fake.hashed = input
+	case name == "sfdisk":
+		fake.table = input
+	case strings.HasPrefix(run, writeKeyRun+"of=") && !fake.loses:
+		fake.key = input
+	default:
+	}
+}
+
+func (fake *programs) keepConfig(name string, arguments []string) error {
+	if name != "sbctl" || len(arguments) < 2 || arguments[0] != "--config" {
+		return nil
+	}
+	settings, readErr := os.ReadFile(arguments[1])
+	if readErr != nil {
+		return readErr
+	}
+	fake.configs = append(fake.configs, string(settings))
+
+	return nil
+}
+
+func (fake *programs) record(run string) error {
+	fake.ran = append(fake.ran, run)
+	if fake.watch != nil {
+		fake.watch(run)
+	}
+	if fake.failing != "" && strings.HasPrefix(run, fake.failing) ||
+		fake.refusing != "" && strings.Contains(run, fake.refusing) {
+		return cmp.Or(fake.failure, errProgram)
+	}
+	if strings.HasPrefix(run, "/readable /dev/md") {
+		refusal := fake.once
+		fake.once = nil
+
+		return refusal
+	}
+
+	return fake.stop.next(run)
+}
+
+func (fake *programs) tell(run string) ([]byte, error) {
+	for prefix, answer := range fake.answers {
+		if strings.HasPrefix(run, prefix) {
+			return []byte(answer), nil
+		}
+	}
+
+	return nil, errProgram
+}
+
+func installer(fake *programs, human *person, paths Paths) *Installation {
+	return New(&Image{
+		Installed: &Installed{
+			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
+			Repository: "/persist/monad",
+			Mounts: []Mount{
+				{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"},
+				{Device: "/dev/opened", Options: "subvol=@persist", Path: "/persist"},
+			},
+		},
+		KeyMap:       "layout of the stick",
+		MicrosoftKEK: paths.Working + ".der",
+		Release:      "27.05",
+		Repository:   paths.Working + ".iso",
+		Revision:     "1234",
+		Schema: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+			"stateVersion": {Kind: schema.Text},
+		}},
+	}, paths, human, fake, slog.New(slog.DiscardHandler))
+}
+
+func workstations(fake *programs, human *person, paths Paths) *Installation {
+	started := installer(fake, human, paths)
+	started.image.Schema = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+		"role": {Kind: schema.Variant, Fields: map[string]*schema.Field{
+			"workstation": {Kind: schema.Group, Fields: map[string]*schema.Field{
+				"user": {Kind: schema.Text},
+			}},
+		}},
+	}}
+	started.image.Person = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+		"git": {Kind: schema.Group, Fields: map[string]*schema.Field{
+			"author": {Kind: schema.Text},
+		}},
+		"keyboards": {Kind: schema.Table},
+	}}
+
+	return started
+}
+
+func modeOf(t *testing.T, name string) fs.FileMode {
+	t.Helper()
+
+	found, statErr := os.Stat(name)
+	if statErr != nil {
+		t.Fatal(statErr)
+	}
+
+	return found.Mode().Perm()
+}
+
+func read(t *testing.T, name string) string {
+	t.Helper()
+
+	content, readErr := fs.ReadFile(os.DirFS(filepath.Dir(name)), filepath.Base(name))
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+
+	return string(content)
+}
+
+func aHash(length int) string {
+	return "$y$j9T$" + strings.Repeat("s", 22) + "$" + strings.Repeat("h", length) + "\n"
+}
+
+func trial(t *testing.T) (*programs, *person, Paths) {
+	t.Helper()
+
+	folder := t.TempDir()
+	target := filepath.Join(folder, "mnt")
+	paths := Paths{
+		System:  mounted(target),
+		Log:     filepath.Join(folder, "installer.log"),
+		Target:  target,
+		Working: filepath.Join(folder, "monad"),
+	}
+	write(t, filepath.Join(paths.Working+".iso", redactFile), "report: report")
+	write(t, paths.Log, "the log")
+	writeStart(t, target+"/boot")
+
+	keys := "/persist/keys/sbctl"
+	//nolint:gosec // It is the name of a file, and not a password.
+	decided, encodeErr := json.Marshal(plan{
+		Disks:       []string{"/dev/disk/by-id/nvme-Fast_1"},
+		Format:      "/format.drv",
+		Group:       os.Getgid(),
+		Key:         "/persist/keys/age.txt",
+		KeyMap:      "/keymap",
+		Keys:        &keys,
+		Log:         "/persist/installer.log",
+		MainDisk:    "/dev/disk/by-id/nvme-Fast_1",
+		Name:        "alice",
+		Origin:      "https://github.com/alice/monad.git",
+		Password:    "/persist/passwords/alice",
+		Persistence: "/persist",
+		Repository:  "/persist/monad",
+		Reserved:    1048575, Menu: true, Starts: []string{"/boot"},
+		System: "/system.drv",
+		User:   os.Getuid(),
+	})
+	if encodeErr != nil {
+		t.Fatal(encodeErr)
+	}
+
+	return &programs{answers: map[string]string{
+		"lsblk": `{"blockdevices": [{"name": "nvme0n1", "type": "disk", "tran": "nvme",
+			"size": 1099511627776, "model": "Fast", "mountpoints": [null], "children": [
+				{"name": "nvme0n1p1", "type": "part", "partn": 1, "partlabel": "disk-main-ESP"}
+			]}]}`,
+		"age-keygen -y": "age1pq1trial\n",
+		"mkpasswd":      aHash(43),
+		"nix build --no-link --print-out-paths /format.drv^out": "/format\n",
+		"nix build --no-link --print-out-paths /system.drv^out": "/system\n",
+		"nix eval":      string(decided),
+		"nix path-info": `{"info": {"system": {"closureSize": 1048576}}}`,
+		"nixos-facter":  report,
+		"gpgv":          "", "mount": "", "nix store": "", "sysctl": "",
+		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
+			" --name=/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Fast_1" +
+			" /dev/disk/by-id/nvme-Fast_1_1\nID_SERIAL_SHORT=1\n",
+	}}, &person{word: eraseWord}, paths
+}
+
+func mounted(target string) fstest.MapFS {
+	system := make(fstest.MapFS)
+	for name, content := range map[string]string{
+		"proc/cpuinfo": "processor : 0\n",
+		"proc/meminfo": "MemTotal: 1 kB\n",
+		"proc/self/mountinfo": "22 1 0:21 / " + target + " rw - btrfs /dev/mapper/main rw\n" +
+			"23 22 0:21 /@persist " + filepath.Join(target, "persist") +
+			" rw - btrfs /dev/mapper/main rw\n",
+		"proc/vmstat": "oom_kill 3\n",
+	} {
+		system[name] = &fstest.MapFile{Data: []byte(content)}
+	}
+	plugIn(system, "nvme-Fast_1", "nvme-Fast_1_1")
+
+	return system
+}
+
+func plugIn(system fstest.MapFS, names ...string) {
+	for _, name := range names {
+		system["dev/disk/by-id/"+name] = &fstest.MapFile{
+			Data: []byte("../../" + name), Mode: fs.ModeSymlink,
+		}
+		system["dev/"+name] = new(fstest.MapFile)
+	}
+}
+
+func write(t *testing.T, name, content string) {
+	t.Helper()
+
+	if folderErr := os.MkdirAll(filepath.Dir(name), privateFolder); folderErr != nil {
+		t.Fatal(folderErr)
+	}
+	if writeErr := os.WriteFile(name, []byte(content), 0o600); writeErr != nil {
+		t.Fatal(writeErr)
+	}
+}
+
+func writeTrialKey(arguments []string) error {
+	output := slices.Index(arguments, outputFlag)
+	if output < 0 || output+1 >= len(arguments) {
+		return errProgram
+	}
+	key, openErr := os.OpenFile(arguments[output+1], os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if openErr != nil {
+		return openErr
+	}
+	if _, writeErr := key.WriteString("AGE-SECRET-KEY-PQ-1TRIAL\n"); writeErr != nil {
+		return errors.Join(writeErr, key.Close())
+	}
+
+	return key.Close()
+}
