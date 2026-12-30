@@ -27,6 +27,12 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
   plain NixOS; the only benchmark that runs the whole role.
 - A benchmark and not `test:host`, which has no plain NixOS beside it, and measures nothing at rest.
 - The plain one has no encryption and no copy, where the spec gives it those of disko: stricter for us, and simple.
+- Limits: 1% of one core; plain NixOS's and 10%, once the two are apart and by 0.2% of a core at least; 256 MiB beyond
+  it with the table of zram at its largest, 136 here.
+- Why 0.2, beside the spec (the manager, by delegation): plain NixOS rests at 0.22%, so 10% is 0.02, and the windows of
+  one machine alone differ by 0.07. It still sees 0.2% more, almost what plain NixOS takes whole.
+- Both read the time from the processor (`tsc`), as a real machine: nixpkgs gives its tests `acpi_pm`, slow to read, and
+  the gap was over twice as wide with it (trial). The five processors seen in CI have `tsc`; without it the run stops.
 - It starts once the server is whole, so both rest from the same moment.
 - The processor from `/proc/schedstat`: the time each processor ran a task, in nanoseconds. `/proc/stat` counts by the
   tick, and misses what is shorter.
@@ -42,7 +48,7 @@ The list is in the description of `monad.host.role.server` (`docs/options.md`), 
 | names over TLS, 82 ms after a silence and not 35 | the user (`claude_docs/code/modules/network.md`) |
 | slower disks, a small read that waits twice as long among them | waits for the user, before the first server (ADRs 0113, 0119) |
 | the clock right after 5.2 s and not 0.3, by NTS | waits for the user |
-| about 100 MiB more in use at rest: 95 on three disks (trial, two runs) | waits for the user |
+| about 110 MiB more in use at rest | waits for the user |
 
 ## What it does not stop
 
@@ -64,10 +70,7 @@ Left out, as it answers no threat:
 
 ## Open points
 
-- `bench:server` has never run: no number at rest is known, and its limits (1% of one core, plain NixOS's and 10% once
-  clear, 136 MiB beyond it here, 256 with the table of zram at its largest) are the spec's, not yet seen to hold.
-- In a trial on a busy PC the last window, 80 s after the start, gave 0.60% of a core and 0.45 on plain NixOS, too early
-  and too noisy to count: under 1%, but the 10% may turn red. A red first run writes no page and only warns (ADR 0092),
-  so someone reads it; a floor for the 10% is the user's.
-- Its time in CI is a guess, 15 minutes or a little more: `server-wide` took 16.5, 6 of them to build, with three more
-  starts and no rest. The first run says.
+- The spec gives the plain NixOS the encryption and the copies of disko: the gap would then be that of the slices alone,
+  not also of LUKS, md and seven more disks, and both limits would say more. A work of its own; the noise stays.
+- `monad-guard` looks each second at what runs, most of the gap of the processor in the trial; alone on a real machine,
+  under 0.03% of a core (trial): not worth a change of what brings a server back.

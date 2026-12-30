@@ -26,8 +26,11 @@ SETTLES = 180
 WINDOWS = 4
 WINDOW = 30
 READ = "cat /proc/uptime /proc/schedstat /proc/meminfo"
+CLOCK = "/sys/devices/system/clocksource/clocksource0/current_clocksource"
+TRUE_CLOCK = f"echo tsc >{CLOCK}; grep --quiet --line-regexp tsc {CLOCK}"
 
 PROCESSOR_LIMIT = 1
+PROCESSOR_LEAST = 0.2
 MEMORY_LIMIT = 256
 ZRAM_TABLE = 16 / 4096
 MOST_ZRAM, THIS_ZRAM = 32768, 2048
@@ -43,7 +46,8 @@ machines of 4 processors and 2 GiB; the server alone starts by UEFI, which
 keeps some of them, and has the cards of a real one. They rest for {SETTLES}
 seconds after the server has started whole, then for {WINDOWS} windows of
 {WINDOW} seconds, one sample each. The memory in use is what a program could
-not have.
+not have. Both read the time from the processor, as a real machine does: the
+clock of the other tests is slow to read, and counts as work.
 
 """
 
@@ -79,6 +83,8 @@ def processor(readings: Sequence[Reading]) -> list[float]:
 
 
 def rest(machines: Mapping[str, QemuMachine]) -> dict[str, list[Reading]]:
+    for machine in machines.values():
+        machine.succeed(TRUE_CLOCK)
     sleep(SETTLES)
     readings: dict[str, list[Reading]] = {name: [] for name in machines}
     for window in range(WINDOWS + 1):
@@ -96,6 +102,7 @@ def measures_of(
         PROCESSOR: Measure(
             unit="%",
             better="less",
+            least=PROCESSOR_LEAST,
             samples={
                 name: processor(found) for name, found in readings.items()
             },
@@ -143,7 +150,7 @@ def past_limits(measures: Mapping[str, Measure]) -> list[str]:
             f" core, past {PROCESSOR_LIMIT}%"
         )
     if worked.median(OURS) > worked.median(PLAIN) and history.clear(
-        worked.samples[PLAIN], worked.samples[OURS]
+        worked.samples[PLAIN], worked.samples[OURS], worked.least
     ):
         past.append(
             f"at rest the processor works {worked.median(OURS):.2f}% of one"

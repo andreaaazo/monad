@@ -77,8 +77,8 @@ in `claude_docs/topics/release.md`.
 - `scripts/measure`, which `scripts/bench/<name>` calls, builds the driver and runs it
   without a window, outside the Nix build, where a second run would only return the stored
   result; it stops when `/dev/kvm` is missing.
-- `XDG_RUNTIME_DIR` is a folder of that run: the driver keeps its state there, and two
-  runs would share it (pinned source, `test_driver/driver.py`).
+- `XDG_RUNTIME_DIR` is a folder of that run: the driver keeps its state there, which
+  two would share (pinned source, `test_driver/driver.py`).
 - It copies the history into the folder of the run, where the test adds the new entry and
   writes the page, then installs both back whole; out of a limit it exits 1 and writes
   only the run, in `FILE.red` of `--run FILE`, which `history:add` refuses.
@@ -87,9 +87,9 @@ in `claude_docs/topics/release.md`.
 
 ## The history
 
-- JSON Lines, one line for each entry, only added at the end (the user decided):
-  biome formats `*.json`. Rejected: `github-action-benchmark`, whose numbers live on a
-  branch without their settings.
+- JSON Lines, one an entry, only added at the end (the user decided):
+  biome formats `*.json`. Rejected: `github-action-benchmark`, its numbers on a branch
+  without their settings.
 - An entry is added only when something happened (the user decided): a setting changed,
   read by Nix from the evaluated machines; the list of the measures changed; or a `fixed`
   result moved.
@@ -109,9 +109,10 @@ in `claude_docs/topics/release.md`.
 
 - The seven run in each run of monadOS, at once, never by hand, and are part of the green
   `stable` needs (the user decided): a result depends on the kernel and the packages
-  as much as on the slice.
+  too.
 - One with no entry yet stays green when it fails (ADR 0092), except at its job's limit:
-  `../scripts/ci/missed-measure` warns, with its log's end in the summary.
+  `../scripts/ci/missed-measure` warns, with its log's end in the summary. A first run is thus
+  read by hand, green too.
 - Rejected: only those of the slices that changed, which misses an update of a dependency
   (the user decided).
 - Measure adds its run to the history of the latest `main`, not of the commit it measured.

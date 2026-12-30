@@ -25,7 +25,7 @@ HugePages_Total:       0
 """
 
 MORE_WORK = (
-    "at rest the processor works 0.50% of one core, and 0.40% on plain NixOS"
+    "at rest the processor works 0.60% of one core, and 0.40% on plain NixOS"
 )
 MORE_MEMORY = (
     "at rest 137 MiB more than plain NixOS are in use, and 120 more on a"
@@ -33,22 +33,24 @@ MORE_MEMORY = (
 )
 
 
+def rested(shares: list[float], memory: float) -> list[measures.Reading]:
+    return [
+        measures.Reading(
+            uptime=100 * window, worked=sum(shares[:window]), memory=memory
+        )
+        for window in range(len(shares) + 1)
+    ]
+
+
 def found(
     plain: list[float], ours: list[float], more: float = 0
 ) -> dict[str, measures.Measure]:
-    names = (measures.PLAIN, measures.OURS)
-    return {
-        measures.PROCESSOR: measures.Measure(
-            unit="%",
-            better="less",
-            samples=dict(zip(names, (plain, ours), strict=True)),
-        ),
-        measures.MEMORY: measures.Measure(
-            unit="MiB",
-            better="less",
-            samples=dict(zip(names, ([200], [200 + more]), strict=True)),
-        ),
-    }
+    return measures.measures_of(
+        {
+            measures.PLAIN: rested(plain, 200),
+            measures.OURS: rested(ours, 200 + more),
+        }
+    )
 
 
 class ReadingTest(unittest.TestCase):
@@ -81,6 +83,10 @@ class RestTest(unittest.TestCase):
         self.assertEqual(
             readings, {measures.OURS: [measures.reading(SAID)] * 5}
         )
+        self.assertEqual(
+            machine.succeed.mock_calls,
+            [mock.call(measures.TRUE_CLOCK)] + [mock.call(measures.READ)] * 5,
+        )
 
 
 class PastLimitsTest(unittest.TestCase):
@@ -104,8 +110,13 @@ class PastLimitsTest(unittest.TestCase):
 
     def test_more_work_than_plain_nixos_fails_once_clear(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.4, 0.4], [0.5, 0.5])),
+            measures.past_limits(found([0.4, 0.4], [0.6, 0.6])),
             [MORE_WORK],
+        )
+
+    def test_less_than_a_fifth_of_a_percent_more_is_not_clear(self) -> None:
+        self.assertEqual(
+            measures.past_limits(found([0.2, 0.2], [0.39, 0.39])), []
         )
 
     def test_the_table_of_zram_of_a_larger_machine_counts(self) -> None:
