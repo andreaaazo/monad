@@ -44,8 +44,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
 - A Go test that runs a program it wrote is never parallel (`t.Setenv` or
-  `//nolint:paralleltest`): another's fork holds it open (golang/go#22315). No check stops a
-  new one.
+  `//nolint:paralleltest`): another's fork holds it open (golang/go#22315). Unchecked.
 - Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
 - A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an
@@ -64,8 +63,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py` (`claude_docs/code/modules.md`); one cut has `pieces`
   (ADR 0140).
-- They run outside Nix builds, which may lack `/dev/kvm`; a `globalTimeout` under the
-  job's keeps the log.
+- Outside Nix builds, which may lack `/dev/kvm`; a `globalTimeout` under the job's keeps
+  the log; past nine tenths `slice --room` fails: cut a wait.
 - The driver reads the console by line, so a prompt shows late: wait for
   `Starting password query`.
 - The kernel cuts a sentence in two: `test:host` and `test:iso` drop its lines. A slice's
@@ -93,4 +92,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Other slices keep `| grep -q`.
-- Perhaps read too early: `expect`, `answers`, `sound-server`.
+- Read too early? `expect`, `answers`, `sound-server`.

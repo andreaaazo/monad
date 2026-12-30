@@ -62,7 +62,7 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
 - A change of `scripts/test/slice` or `scripts/test/host` alone runs no such test before the
   merge; a fault of `test:host -- <host>` shows only at the next changed host.
 - ADR 0127 counted the pull requests that change a host before `r2d2`, which adds more.
-- No test breaks the last loop of `scripts/test/slice` and `scripts/test/host`, which makes
-  a red machine a red job: it needs KVM, which the job Test does not open.
+- No unit test breaks the last loop of `scripts/test/slice` and `scripts/test/host`, which
+  makes a red machine, or `slice --room`, a red job: Test opens no KVM.
 - Should an edit cancel long tests often, by the runs of CI cancelled on the same commit, the
   title gets a workflow of its own.

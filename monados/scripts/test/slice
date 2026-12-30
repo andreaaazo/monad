@@ -28,6 +28,7 @@ shopt -s inherit_errexit
 unset CDPATH
 
 readonly EX_USAGE=64
+readonly EX_DATAERR=65
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
 readonly EX_CONFIG=78
@@ -37,6 +38,7 @@ readonly PROGRAM_NAME=${0##*/}
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
 list_only=false
+log=''
 slice=''
 work_dir=''
 
@@ -54,19 +56,22 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--list | TEST]
+Usage: ${PROGRAM_NAME} [-h | --help] [--list | --room LOG | TEST]
 
 Run the tests of single slices that need a whole machine, in virtual machines
 without a window: what survives a reboot, and what reaches the hardware. They
-need KVM. With TEST, build and run that one alone.
+need KVM. With TEST, build and run that one alone. One that passes in over nine
+tenths of its limit fails: a slower run of it would be stopped halfway.
 
 Options:
   --list      Run nothing: print the name of every test, as the line
               slices=["a","b"] that a step of GitHub Actions takes as output.
+  --room LOG  Run nothing: read in LOG, written by the driver of a test that
+              passed, the whole seconds it took and its limit, and judge it.
   -h, --help  Show this help and exit.
 
 Exit status is 1 when a test fails: the log of its machines is then printed. It
-is 64 when no test is called TEST.
+is 64 when no test is called TEST, and 65 when LOG does not say both times.
 EOF
 }
 
@@ -108,6 +113,12 @@ parse_arguments() {
         shift
         ;;
 
+      --room)
+        [[ -n ${2:-} ]] || usage_error '--room takes the log of a test'
+        log=${2}
+        shift 2
+        ;;
+
       -*)
         usage_error "unknown option: ${1}"
         ;;
@@ -123,11 +134,32 @@ parse_arguments() {
 
   [[ ${list_only} != true || -z ${slice} ]] \
     || usage_error "--list takes no test: ${slice}"
+  [[ -z ${log} || (${list_only} != true && -z ${slice}) ]] \
+    || usage_error '--room takes a log alone'
+}
+
+judge_room() {
+  local -ra find=(grep --text --only-matching --perl-regexp)
+
+  local limit took
+  limit=$("${find[@]}" 'Test will time out and terminate in \K[0-9]+(?=\.[0-9]+ seconds)' -- "${log}") \
+    || die "${EX_DATAERR}" "the limit of the test is not in: ${log}"
+  took=$("${find[@]}" 'run the VM test script, in \K[0-9]+(?=\.[0-9]+ seconds)' -- "${log}") \
+    || die "${EX_DATAERR}" "the seconds of a test that passed are not in: ${log}"
+  readonly limit took
+
+  ((took * 10 <= limit * 9)) \
+    || die 1 "the test passed, but in ${took} s, over nine tenths of its limit of ${limit} s: cut a wait, or raise its globalTimeout by this measure"
 }
 
 main() {
   parse_arguments "$@"
-  readonly list_only slice
+  readonly list_only log slice
+
+  if [[ -n ${log} ]]; then
+    judge_room
+    return
+  fi
 
   local source_path script_dir module_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -190,10 +222,13 @@ main() {
     [[ -n ${slice} ]] || driver=${built}/${name}
     mkdir -- "${work_dir}/${name}"
     started=${SECONDS}
+    # shellcheck disable=SC2094 # The log is read to its end before the verdict is added.
     if XDG_RUNTIME_DIR=${work_dir}/${name} "${driver}/bin/nixos-test-driver" \
       --no-interactive \
       --output_directory "${work_dir}/${name}" \
-      </dev/null >"${work_dir}/${name}.log" 2>&1; then
+      </dev/null >"${work_dir}/${name}.log" 2>&1 \
+      && "${script_dir}/${PROGRAM_NAME}" --room "${work_dir}/${name}.log" \
+        2>>"${work_dir}/${name}.log"; then
       printf '%s: passed in %d s\n' "${name}" "$((SECONDS - started))"
     else
       cat -- "${work_dir}/${name}.log" >&2
