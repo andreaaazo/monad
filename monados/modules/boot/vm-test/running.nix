@@ -70,7 +70,7 @@ in
 
   testScript = lib.mkForce (
     { nodes, ... }: ''
-      from steps import hung, running
+      ${builtins.readFile ./running.py}
       ${import ./server-script.nix {
         inherit hostPkgs lib;
         inherit (nodes) monados;
