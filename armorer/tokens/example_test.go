@@ -191,6 +191,41 @@ func TestThePageToCopyGivesEachPartItsClass(t *testing.T) {
 	}
 }
 
+func TestThePageToCopyRulesTheClassesItWears(t *testing.T) {
+	t.Parallel()
+
+	page, given := examplePage(t), attributesIn(readSheet(t), `\.([a-z][a-z0-9-]*)`)
+	isGiven := func(class string) bool { return slices.Contains(given, class) }
+
+	rules := strings.Join(attributesIn(page, `(?s)<style>(.*?)</style>`), "")
+	ruled := slices.DeleteFunc(attributesIn(rules, `\.([a-z][a-z0-9-]*)`), isGiven)
+
+	worn := strings.Fields(strings.Join(attributesIn(page, `class="([^"]+)"`), " "))
+	slices.Sort(worn)
+	worn = slices.DeleteFunc(slices.Compact(worn), isGiven)
+
+	if len(worn) == 0 || !slices.Equal(ruled, worn) {
+		t.Errorf("the page of docs/web.md rules the classes %q and wears %q", ruled, worn)
+	}
+}
+
+func TestTheWebPageSaysWhichBoxIsAsTallAsItsRow(t *testing.T) {
+	t.Parallel()
+
+	claims := webPageSection(t, "### A claim beside its proof")
+	said := regexp.MustCompile("`(\\.[a-z]+)` is as tall as its row, by `([a-z-]+: [a-z]+)`").
+		FindStringSubmatch(claims)
+
+	if len(said) == 0 {
+		t.Fatal("docs/web.md does not say which box is as tall as its row")
+	}
+
+	rule := regexp.MustCompile(`\n +` + regexp.QuoteMeta(said[1]) + ` \{[^}]* ` + said[2] + `;`)
+	if !rule.MatchString(examplePage(t)) {
+		t.Errorf("docs/web.md gives %s the rule %s, and its page does not", said[1], said[2])
+	}
+}
+
 func TestTheWebPageNamesTheRulesOfThePageToCopy(t *testing.T) {
 	t.Parallel()
 

@@ -244,9 +244,7 @@ theme, context, medium and motion: there are 60.
     seen by the list only. It holds the four lines of the part to the ones of the sheet, and the
     words "After the link". It holds each border and outline of the rules as a literal, with the
     names it takes: `edge.gap` and `edge.attention` are both 2 px, and the browser passed with one in
-    the place of the other, and with `thin` or `0.0625rem` by hand (tried). And it holds the classes that
-    "In forced colours" calls the reader's own to those of its rule: all but the ones that "Links and
-    native controls" gives, and none of the sheet.
+    the place of the other, and with `thin` or `0.0625rem` by hand (tried).
   - Chromium draws a disabled `<select>` at an opacity of 0.7: its words had the right computed
     colour and were paler on the screen. A render showed it, and the test now reads `opacity`.
   - No page can press or hover a button: `:active` and `:hover` are read as classes. Chromium matches

@@ -106,11 +106,26 @@ func TestThePageOfASlideNamesWhatACopySets(t *testing.T) {
 		part := name[1]
 		if regexp.MustCompile(`^[a-z]+$`).MatchString(part) {
 			part = `class="` + part + `"`
+		} else if strings.HasPrefix(part, "--") {
+			part += ": "
 		}
 
 		if !strings.Contains(content, part) {
 			t.Errorf("%s names %s, which is not in %s", slidePage, part, slide)
 		}
+	}
+}
+
+func TestThePageOfASlideSaysWhichWhiteMovesItsClaim(t *testing.T) {
+	t.Parallel()
+
+	said := regexp.MustCompile("Set `(--[a-z-]+)`,.. the white that the first letter of the claim").
+		FindStringSubmatch(inOneLine(t, slidePage))
+	rule := regexp.MustCompile(`\sh1 \{\s+margin-left: calc\(-1 \* var\((--[a-z-]+)\)\);`).
+		FindStringSubmatch(read(t, slide))
+
+	if len(said) == 0 || len(rule) == 0 || said[1] != rule[1] {
+		t.Errorf("%s sets the white with %q, %s takes it from %q", slidePage, said, slide, rule)
 	}
 }
 

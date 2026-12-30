@@ -42,6 +42,12 @@ copied in `results/testdata/monados/`, as the reader writes them, and never to `
 a robot writes new ones; and "half the time", within five in a hundred. Its mistakes are made on a small
 page of the test, so other words in the page to copy turn nothing red.
 
+Two more in `tokens/` hold its classes with no browser. Those that "In forced colours" calls the reader's own
+are those of its rule: all but the ones that "Links and native controls" gives, and none of the sheet. And the
+page to copy wears each class that it rules, and rules each that it wears, the sheet's apart: one `.value` left
+in a rule or on a box changed nothing that a test without a browser saw (tried). The box said to be as tall
+as its row is the one whose rule has that containment.
+
 ## Open points
 
 - **What `docs/web.md` still says twice:** "On paper" says again that a state is told by its sign and its

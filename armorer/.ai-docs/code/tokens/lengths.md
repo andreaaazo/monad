@@ -22,7 +22,7 @@ is, and the table: `.ai-docs/code/tokens/tests.md`. What is left to a review:
 - A medium names one file at most, by its own name; a measure has the same words on each canvas.
 - The group `mark` says what it holds in one list, and each `mark.*` of any medium stands there once.
   `README.md` names one by one the marks that a canvas has, since `mark.*` would take the box of a choice
-  too: the test reads them against the signed measures of the three.
+  too: the test reads them, up to "Compute the rest", against the signed measures of the three.
 - A narrow window, a slide and a cover have the colours of a wide window (ADRs 0054 and 0122). The
   generator leaves the last two out whole, so a colour that only they change would be dropped
   unseen; one that only a narrow window changes stops the style sheet too.

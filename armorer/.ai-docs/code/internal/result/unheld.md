@@ -36,6 +36,7 @@ These pass every test:
   a line gives the four parts, and the review reads them. The limits of a number come from the
   constants, and five cases hold them and those of the digits. The numbers of things, the names of
   the kinds and what a thing holds come from `shapes()`.
+- **Which of the two lists comes first** in what a refusal of `words/direction` quotes.
 - **How long a refusal takes:** a place asked for at each value again would pass.
 - **Names that look the same:** two forms of the Greek sigma at the end of a word, or a Korean
   syllable and its letters apart, are two names. A person reads the names (ADR 0118).

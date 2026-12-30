@@ -430,7 +430,13 @@ func TestReadmeNamesTheMarksOfACanvas(t *testing.T) {
 	t.Parallel()
 
 	item := itemOf(t, readReadme(t), "The measures of a canvas are data there too,")
-	got := attributesIn(item, "`(mark\\.[^`]+)`")
+
+	canvas, _, isThere := strings.Cut(item, ". Compute the rest ")
+	if !isThere {
+		t.Fatal("README.md does not part the marks of a canvas from how to compute the rest")
+	}
+
+	got := attributesIn(canvas, "`(mark\\.[^`]+)`")
 
 	for medium, measures := range signedMeasures() {
 		want := make([]string, 0, len(got))

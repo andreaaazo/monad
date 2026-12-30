@@ -115,6 +115,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
     there too", which generated file holds what; any link there taken out whole, but for the names of a
     row; in `CHANGELOG.md`, what a family is, that a `rem` is enlarged, that "a wide claim gets smaller", what
     a title and a table lose, the two ends between which the margin grows, a path outside `tokens/`, a class,
+    a member of a result, which name of two that exist takes the place of which,
     the name of what is removed, and the one of the property in "One more shows a product";
   - that `Inter Variable` is the name inside the files of Inter: the standard library of Go reads no
     WOFF2 (`.ai-docs/code/fonts.md`).

@@ -132,6 +132,9 @@ what it proves is that edit alone.
 
 - **To add a rule:** a case just past its edge in `refused.jsonl`, and one just inside in
   `taken.jsonl`.
+- **A name that changed is refused beside its new one:** `words/words`, `marks/0/full` and `marks/0/mark`, with
+  no alias (ADR 0161). A rule that asks for a place in a list has a case past its tenth item.
+- **A refusal of `words/direction` quotes each word that the case wrote,** and not only words of the result.
 - **To add a word** that a text refuses: the lists of the schema, of `words.go`, of `docs/results.md`
   and of `text_test.go`. The test has its own, each with the unit it is tried with and the places that
   refuse it, and tries each word in each text: at both ends, in capitals and in brackets, and with a
