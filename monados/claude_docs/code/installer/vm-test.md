@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # installer/vm-test
 
-The installer in virtual machines, and the fast test of its answers. The ISO:
+The installer in virtual machines, and the fast test of its answers. ISO:
 `claude_docs/code/installer.md`.
 
 ## Files
@@ -37,8 +37,8 @@ another step hands on, the group asked twice (`N` there), nor the format, copy, 
   system is written, so the second disk has no start yet; then at full speed: both partitions end the same.
   The slower disk is `write_mostly`, the one not chosen keeps its first bytes, the passphrase opens both arrays and is
   in no file kept, and the server holds the folder of its own host alone.
-- A second machine then starts from those disks and that stick, and the owner enters: both arrays are whole and the
-  fast data open within 15 minutes, then every service runs, or the test prints the log of each failed one. Its screen
+- A second machine then starts from those disks and that stick, and the owner enters: both arrays whole and the
+  fast data open within 15 minutes, then every service runs, or the log of each failed one shows. Its screen
   shows the given identity and MAC, and a login the state of the disks. The `scp` of the installer runs twice, and
   what it brings holds no MAC, address or serial.
 - Without md's rules in the ISO the format stops at the first array.
@@ -46,8 +46,7 @@ another step hands on, the group asked twice (`N` there), nor the format, copy, 
 
 ## The pieces
 
-The same machine and steps (`passthru.pieces`, `PIECE`), each a job of CI: `globalTimeout`, 40 minutes, is under
-the 60 of the job.
+The same machine and steps (`passthru.pieces`, `PIECE`), each a job of CI: `globalTimeout` 40 minutes, under its 60.
 
 - `installer-cut` installs to two equal NVMe disks, the third kept: the power goes with the first one formatted, and the
   same command then ends in a server that starts. From those disks in the format, or while the system is copied, nothing
@@ -68,3 +67,7 @@ the 60 of the job.
 - `installer-repair` installs by the steps of `installer-server`, starts the ISO again, since the session that installed
   holds the disks open, and pulls one: `claude_docs/code/installer/program/internal/installation/repair.md`. The
   longest: 21 minutes, 27 its job.
+
+## Open points
+
+- `installer-workstation` types blind: `claude_docs/code/tests/vm.md`.

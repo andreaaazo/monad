@@ -10,17 +10,16 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 
 ## The jobs
 
-- Three jobs (the user decided): `test:slice`, in `vm-test/` of a slice or
-  `installer/`; `test:host`, in `core/vm-test/`; `test:iso`, in
-  `installer/vm-test/`.
+- Three jobs (the user decided): `test:slice`, in `vm-test/` of a slice or `installer/`; `test:host`, in
+  `core/vm-test/`; `test:iso`, in `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py` (`claude_docs/code/modules.md`); one cut has `pieces`
   (ADR 0140).
 - Many in one folder: the steps of one test are in `<test>.py`, which its script pastes; those that
-  two use are in `steps.py`, a module that each `<test>.py` imports. `tests/python.nix` checks its types, since the
-  driver checks only what is pasted. No step is named as another; one that no test runs, or a shared one that one test
+  two use are in `steps.py`, a module that each imports, its types checked by `tests/python.nix`: the driver checks only
+  what is pasted. No step is named as another; one that no test runs, or a shared one that one test
   alone uses, is refused (`scripts/test/test_slice.py`).
-- A command that fails in `steps.py` shows in the red the line that called its step, not its own (pinned source,
-  `test_driver/driver.py`): the command is the last one above.
+- A command that fails in `steps.py` shows the line that called its step (pinned source, `test_driver/driver.py`): the
+  command is the last one above.
 - Outside Nix builds, which may lack `/dev/kvm`; a `globalTimeout` under the job's keeps
   the log; past nine tenths `slice --room` fails: cut waits.
 
@@ -28,6 +27,8 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 
 - The driver reads the console by line, so a prompt shows late: wait for
   `Starting password query`.
+- Linux drops, for that start, a PS/2 keyboard that gives over 16 bytes as its driver loads (`i8042_flush`, 6.18.71;
+  trial): type once it asks.
 - A command has the terminal of the driver as its input: one that closes its output before it ends, as `ssh` does,
   may take the driver's next line, and both wait for ever (trial).
 - So an ssh starts with `ssh -n`: `scripts/test/test_slice.py` refuses the other forms it lists. One from a printed line,
@@ -57,17 +58,16 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 
 ## The size
 
-- `test:host` ends with the weight of what each host ships, its whole closure: red past 5% more than its role in
-  `tests/sizes.json`. The red says what grew and gives the entry to write there. It comes last, since a machine that
-  does not work matters more.
+- `test:host` ends with the weight of each host, its whole closure: red past 5% more than its role in
+  `tests/sizes.json`; it says what grew and gives the entry to write.
 - By role, not by host (the manager session decided, for the user, 2026-12-30): a new host has its limit at once.
-  The heaviest host of a role gives its size; a role with none does not evaluate.
-- 5% (the manager session decided, for the user, 2026-12-30): 10% let the 212 MiB that `vader` lost in December 2026
-  come back unseen. It comes from one update seen, `lando` 2% lighter: when two in a row pass it by no fault of ours,
+  The heaviest of a role gives its size; a role with none does not evaluate.
+- 5% (the manager session decided, for the user, 2026-12-30): 10% let the 212 MiB that `vader` lost come back
+  unseen. It comes from one update seen, `lando` 2% lighter: when two in a row pass it by no fault of ours,
   raise it. A nixpkgs update past it, security fixes included, waits for the new entry: paste the one of the red.
 - Not seen: less than 5%, 165 MiB on a workstation, and what only the ISO holds, as the NVIDIA drivers and gcc.
-- A lighter system is not red: the change that makes it so writes its size, or the room it freed goes again unseen.
-- The ISO has no limit: of any size, it never holds a release back (the user decided, ADR 0066).
+- A lighter system is not red: its change writes the size, or the room freed goes again unseen.
+- The ISO has no limit (the user decided, ADR 0066).
 - `test-sizes`, in `test:unit`, holds what `sizes.nix` weighs.
 - Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history of the sizes, which stops nothing.
 
@@ -79,6 +79,7 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 - Listing the changed hosts holds 0.8 GB more, 4.7 (one run): `claude_docs/topics/ci/slices.md`.
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Other slices keep `| grep -q`.
-- A red would show the line of a module too, if the driver kept its frames beside those of `<string>`: a patch of two
-  lines, or a change asked of NixOS.
+- A red could name the line of a module: a patch of the driver, or a change asked of NixOS.
+- `disks`, its cure waiting for the user, `installer-workstation`, `cloud-uefi`, `test:host` type before the question.
+  A start that does not open: look for `i8042: No controller found`.
 - Read too early? `expect`, `answers`, `sound-server`.

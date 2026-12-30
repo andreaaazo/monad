@@ -56,3 +56,5 @@ own (ADR 0134). The code: `layout.nix`, `missing.nix`.
 - Not tried: a real firmware, a real USB case, the download of `nixos-install --flake`.
 - The notice stays until the restart, also when the disk is mounted by hand.
 - Two disks with one name in `by-id`: ADR 0109.
+- Not tried on a real PC: many keys pressed before the question of the passphrase. Linux may drop a PS/2 keyboard until
+  the next start (`claude_docs/code/tests/vm.md`).

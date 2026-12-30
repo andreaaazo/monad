@@ -1,0 +1,495 @@
+diff --git a/trial/bench/bench.py b/trial/bench/bench.py
+new file mode 100644
+index 0000000..cc8c584
+--- /dev/null
++++ b/trial/bench/bench.py
+@@ -0,0 +1,74 @@
++import os, re, select, socket, subprocess, sys, time
++from pathlib import Path
++
++HERE = Path(__file__).parent
++QEMU = "/nix/store/50zw9bj81wwqdj7dr7kmfmghz3f53dr8-qemu-for-vm-tests-11.1.2/bin/qemu-system-x86_64"
++KERNEL = "/nix/store/gjjrmb2y1wrk5q5nrkq6crg1w5xhimss-linux-6.18.71/bzImage"
++
++
++class VM:
++    def __init__(self, name, *extra, trace=False):
++        self.monitor = HERE / "run" / f"{name}.sock"
++        self.monitor.unlink(missing_ok=True)
++        self.trace = HERE / "run" / f"{name}.trace"
++        self.trace.unlink(missing_ok=True)
++        args = [QEMU, "-machine", "q35,accel=" + os.environ.get("ACCEL", "kvm"), "-cpu", "max", "-m", "512", "-smp", "1",
++                "-nographic", "-monitor", f"unix:{self.monitor},server,nowait", "-serial", "stdio",
++                "-device", "virtio-keyboard", "-usb", "-device", "usb-tablet,bus=usb-bus.0",
++                "-net", "none", "-no-reboot", "-kernel", KERNEL, "-initrd", str(HERE / "initrd.gz"),
++                "-append", "console=ttyS0 console=tty0 loglevel=7 panic=1 clocksource=acpi_pm", *extra]
++        if trace:
++            for event in ("ps2_put_keycode", "ps2_read_data", "pckbd_kbd_read_data", "pckbd_kbd_read_status",
++                          "ps2_keyboard_set_translation", "ps2_reset_keyboard", "ps2_keyboard_event", "ps2_write_keyboard", "pckbd_kbd_write_command", "pckbd_kbd_write_data"):
++                args += ["-trace", event]
++            args += ["-D", str(self.trace), "-msg", "timestamp=on"]
++        self.process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
++        self.log = ""
++        self.read_to = 0
++        self.started = time.monotonic()
++        while not self.monitor.exists():
++            time.sleep(0.005)
++        self.control = socket.socket(socket.AF_UNIX)
++        self.control.connect(str(self.monitor))
++        self.ask(None)
++
++    def ask(self, command):
++        if command is not None:
++            self.control.sendall(command.encode() + b"\n")
++        data = b""
++        while not data.endswith(b"(qemu) "):
++            data += self.control.recv(65536)
++        return data
++
++    def type(self, text, hold=None, gap=0.01):
++        for char in text:
++            key = "ret" if char == "\n" else char
++            self.ask(f"sendkey {key}" + (f" {hold}" if hold else ""))
++            if gap:
++                time.sleep(gap)
++
++    def wait(self, pattern, timeout=20):
++        end = time.monotonic() + timeout
++        while True:
++            found = re.compile(pattern).search(self.log, self.read_to)
++            if found:
++                self.read_to = found.end()
++                return found
++            left = end - time.monotonic()
++            if left <= 0:
++                return None
++            if select.select([self.process.stdout], [], [], left)[0]:
++                data = os.read(self.process.stdout.fileno(), 65536)
++                if not data:
++                    return None
++                self.log += data.decode(errors="replace").replace("\r", "")
++
++    def tell(self, line):
++        self.process.stdin.write(line.encode() + b"\n")
++        self.process.stdin.flush()
++
++    def close(self):
++        self.control.close()
++        self.process.kill()
++        self.process.wait()
++        self.monitor.unlink(missing_ok=True)
+diff --git a/trial/bench/fine.py b/trial/bench/fine.py
+new file mode 100644
+index 0000000..5edddc7
+--- /dev/null
++++ b/trial/bench/fine.py
+@@ -0,0 +1,27 @@
++# After a first attempt that SeaBIOS gave up on, load the driver at each millisecond of the second.
++import re, sys, threading, time
++from bench import VM
++from left import NET
++early = sys.argv[1] == "early"
++extra = sys.argv[3:]
++vm = VM(f"fine{early}{len(extra)}", *NET, *extra)
++if early: vm.type("trial\n", hold=1, gap=0)
++assert vm.wait("READY", 25)
++end = time.monotonic() + float(sys.argv[2])
++tried, failed, n = {}, {}, 0
++def typing(): vm.type("trial\n")
++while time.monotonic() < end:
++    offset = 90 + n % 34; n += 1
++    t = threading.Thread(target=typing); begin = time.monotonic(); t.start()
++    time.sleep(max(0, begin + offset / 1000 - time.monotonic())); vm.tell("load")
++    r = vm.wait(r"RESULT (.*) \d+\n").group(1); t.join()
++    tried[offset] = tried.get(offset, 0) + 1
++    time.sleep(0.13)
++    if r != "<nil>":
++        failed[offset] = failed.get(offset, 0) + 1
++        vm.tell("load"); assert vm.wait(r"RESULT (.*) \d+\n").group(1) == "<nil>"
++        time.sleep(0.05)
++    vm.tell("unload"); vm.wait("UNLOADED .*\n"); time.sleep(0.02)
++print(f"first attempt before SeaBIOS: {early} {' '.join(extra)}: {sum(failed.values())} refused of {sum(tried.values())}; by ms:", {k: f"{v}/{tried[k]}" for k, v in sorted(failed.items())})
++print(set(re.findall(r"i8042: No controller.*|serio: i8042 KBD.*", vm.log)))
++vm.close()
+diff --git a/trial/bench/init/go.mod b/trial/bench/init/go.mod
+new file mode 100644
+index 0000000..ba7fe17
+--- /dev/null
++++ b/trial/bench/init/go.mod
+@@ -0,0 +1,3 @@
++module init
++
++go 1.27
+diff --git a/trial/bench/init/main.go b/trial/bench/init/main.go
+new file mode 100644
+index 0000000..8390947
+--- /dev/null
++++ b/trial/bench/init/main.go
+@@ -0,0 +1,101 @@
++// The init of the bench: it loads i8042 when told, and says what tty1 hears.
++package main
++
++import (
++	"bufio"
++	"fmt"
++	"os"
++	"os/exec"
++	"strings"
++	"syscall"
++	"time"
++	"unsafe"
++)
++
++var _ = exec.Command
++
++func mount(source, target, kind string) {
++	_ = os.MkdirAll(target, 0o755)
++	_ = syscall.Mount(source, target, kind, 0, "")
++}
++
++func load(name string) error {
++	file, err := os.Open("/" + name + ".ko")
++	if err != nil {
++		return err
++	}
++	defer file.Close()
++	empty := []byte{0}
++	_, _, errno := syscall.Syscall(313, file.Fd(), uintptr(unsafe.Pointer(&empty[0])), 0)
++	if errno != 0 {
++		return errno
++	}
++	return nil
++}
++
++func unload(name string) error {
++	bytes := append([]byte(name), 0)
++	_, _, errno := syscall.Syscall(176, uintptr(unsafe.Pointer(&bytes[0])), 0, 0)
++	if errno != 0 {
++		return errno
++	}
++	return nil
++}
++
++func lines(serial *os.File) {
++	tty, err := os.Open("/dev/tty1")
++	if err != nil {
++		fmt.Fprintf(serial, "TTY %v\n", err)
++		return
++	}
++	reader := bufio.NewReader(tty)
++	for {
++		line, err := reader.ReadString('\n')
++		if err != nil {
++			return
++		}
++		fmt.Fprintf(serial, "HEARD %q\n", line)
++	}
++}
++
++func main() {
++	mount("devtmpfs", "/dev", "devtmpfs")
++	mount("proc", "/proc", "proc")
++	mount("sysfs", "/sys", "sysfs")
++	serial, err := os.OpenFile("/dev/ttyS0", os.O_RDWR|syscall.O_NOCTTY, 0)
++	if err != nil {
++		panic(err)
++	}
++	go lines(serial)
++	for _, name := range []string{"serio", "vivaldi-fmap", "libps2", "atkbd"} {
++		if err := load(name); err != nil {
++			fmt.Fprintf(serial, "LOAD %s %v\n", name, err)
++		}
++	}
++	fmt.Fprintf(serial, "READY\n")
++	reader := bufio.NewReader(serial)
++	for {
++		command, err := reader.ReadString('\n')
++		if err != nil {
++			time.Sleep(time.Second)
++			continue
++		}
++		switch strings.TrimSpace(command) {
++		case "load":
++			start := time.Now()
++			err := load("i8042")
++			fmt.Fprintf(serial, "RESULT %v %v\n", err, time.Since(start).Microseconds())
++		case "unload":
++			fmt.Fprintf(serial, "UNLOADED %v\n", unload("i8042"))
++		default:
++			if name, found := strings.CutPrefix(strings.TrimSpace(command), "insmod "); found {
++				for _, one := range strings.Fields(name) {
++					fmt.Fprintf(serial, "INSMOD %s %v\n", one, load(one))
++				}
++				fmt.Fprintf(serial, "INSMODDED\n")
++			}
++		case "off":
++			_ = syscall.Reboot(syscall.LINUX_REBOOT_CMD_POWER_OFF)
++		}
++	}
++}
+diff --git a/trial/bench/left.py b/trial/bench/left.py
+new file mode 100644
+index 0000000..9c3bc67
+--- /dev/null
++++ b/trial/bench/left.py
+@@ -0,0 +1,33 @@
++import re, time
++from bench import VM
++NET = ["-device", "virtio-net-pci,netdev=u0", "-netdev", "user,id=u0,restrict=on"]
++def left(vm):
++    bytes_ = 0
++    out = []
++    for l in vm.trace.read_text().splitlines():
++        if "read_status" in l: out.append(("s", int(l.split()[-1], 16), l[17:26]))
++        elif "ps2_read_data" in l: out.append(("r", 0, l[17:26]))
++        elif "put_keycode" in l and not l.endswith("0xf0"): out.append(("k", 0, l[17:26]))
++    return out
++def main(delays, extra=()):
++  for delay in delays:
++      vm = VM("left", *NET, *extra, trace=True)
++      begin = time.monotonic() - vm.started
++      time.sleep(delay)
++      vm.type("trial\n")
++      vm.wait("READY"); ready = time.monotonic() - vm.started
++      time.sleep(0.15)
++      mark = len(left(vm))
++      vm.tell("load"); r = vm.wait(r"RESULT .*\n").group(0).strip()
++      time.sleep(0.05)
++      after = left(vm)[mark:]
++      n = 0
++      for kind, value, _ in after:
++          if kind == "s" and not value & 1: break
++          n += kind == "s"
++      keys = sum(k == "k" for k, _, _ in left(vm)[:mark])
++      print(f"typed {delay:.2f}s after the start: {keys} bytes sent, {n} left for the driver; {r}; kernel ready {ready:.2f}s", flush=True)
++      vm.close()
++
++if __name__ == '__main__':
++    main((0, 0.05, 0.1, 0.2, 0.3, 0.5))
+diff --git a/trial/bench/other.py b/trial/bench/other.py
+new file mode 100644
+index 0000000..fb4c8a1
+--- /dev/null
++++ b/trial/bench/other.py
+@@ -0,0 +1,24 @@
++# The i8042 driver refused (keys while it loads), with another keyboard in the machine: is the passphrase heard?
++import os, re, sys, time
++from bench import VM
++from left import NET
++seconds, modules, extra = float(sys.argv[1]), sys.argv[2], sys.argv[3:]
++end = time.monotonic() + seconds
++total = refused = heard = heard_refused = 0
++while time.monotonic() < end:
++    vm = VM(f"other{len(extra)}", *NET, *extra)
++    vm.type("trial\n")                                  # at the power on, as the test does
++    if not vm.wait("READY", 25): print("no READY"); vm.close(); continue
++    vm.type("x" * 60, hold=1, gap=0); time.sleep(0.03)
++    vm.tell("load"); r = vm.wait(r"RESULT (.*) \d+\n").group(1)
++    vm.tell("insmod " + modules); vm.wait("INSMODDED", 5); time.sleep(0.8)
++    total += 1; vm.read_to = len(vm.log); got = False
++    for _ in range(3):                                  # the loop of the test: again until it opens
++        vm.type("\ntrial\n")
++        if vm.wait(r'HEARD "trial', 0.7): got = True; break
++    heard += got
++    if r != "<nil>" or "No controller found" in vm.log: refused += 1; heard_refused += got
++    vm.close()
++print(f"{modules} {' '.join(extra)}: {total} starts, i8042 refused {refused}; heard {heard}, after a refusal {heard_refused}")
++print("  ", re.findall(r"INSMOD .*", vm.log))
++print("  ", sorted(set(l[15:110] for l in vm.log.splitlines() if "input:" in l or "i8042:" in l)))
+diff --git a/trial/bench/sweep.py b/trial/bench/sweep.py
+new file mode 100644
+index 0000000..3588940
+--- /dev/null
++++ b/trial/bench/sweep.py
+@@ -0,0 +1,35 @@
++import re, sys, time
++from bench import VM
++before, extra, hold = int(sys.argv[1]), sys.argv[2:], None
++vm = VM(f"sweep{before}{len(extra)}", *extra)
++assert vm.wait("READY")
++end = time.monotonic() + 40
++tried = {}; failed = {}
++step = 0
++while time.monotonic() < end:
++    offset = (step * 7) % 150          # ms between the first key of the second attempt and the load
++    step += 1
++    for _ in range(before):            # bytes left by an earlier attempt: 2 a key
++        vm.ask("sendkey x 1"); time.sleep(0.003)
++    time.sleep(0.02)
++    begin = time.monotonic()
++    told = False
++    for char in "trial\n":
++        if not told and time.monotonic() - begin >= offset / 1000: vm.tell("load"); told = True
++        vm.ask(f"sendkey {'ret' if char == chr(10) else char}"); time.sleep(0.01)
++    if not told:
++        time.sleep(max(0, offset / 1000 - (time.monotonic() - begin))); vm.tell("load")
++    result = vm.wait(r"RESULT (.*) (\d+)\n")
++    slot = offset // 15 * 15
++    tried[slot] = tried.get(slot, 0) + 1
++    if result.group(1) != "<nil>": failed[slot] = failed.get(slot, 0) + 1
++    else:
++        time.sleep(0.15); vm.tell("unload"); vm.wait("UNLOADED .*\n")
++    time.sleep(0.05)
++    if result.group(1) != "<nil>":     # drain what the refused driver left
++        time.sleep(0.12); vm.tell("load"); r = vm.wait(r"RESULT (.*) (\d+)\n"); 
++        if r.group(1) == "<nil>": time.sleep(0.1); vm.tell("unload"); vm.wait("UNLOADED .*\n")
++print(f"{before*2} bytes before, {' '.join(extra) or 'QEMU as in the test'}: {sum(failed.values())} refused of {sum(tried.values())};",
++      " ".join(f"{k}ms:{failed.get(k,0)}/{v}" for k, v in sorted(tried.items())))
++print(sorted(set(re.findall(r"i8042: No controller.*", vm.log))))
++vm.close()
+diff --git a/trial/bench/worst.py b/trial/bench/worst.py
+new file mode 100644
+index 0000000..28cc53f
+--- /dev/null
++++ b/trial/bench/worst.py
+@@ -0,0 +1,33 @@
++# The worst case each time: the queue full, and keys every ms while the driver loads.
++import re, sys, threading, time
++from bench import VM
++from left import NET
++seconds, stream, extra = float(sys.argv[1]), sys.argv[2] == "stream", sys.argv[3:]
++trace = seconds < 5
++vm = VM(f"worst{stream}{len(extra)}", *NET, *extra, trace=trace)
++assert vm.wait("READY", 25)
++end = time.monotonic() + seconds
++total = refused = deaf = heard_after_refusal = 0
++while time.monotonic() < end:
++    if stream:
++        vm.type("x" * 60, hold=1, gap=0); time.sleep(0.03)    # 120 events, one a ms: the load falls in them
++    else:
++        vm.type("trial\n"); time.sleep(0.03)
++    vm.tell("load"); r = vm.wait(r"RESULT (.*) \d+\n").group(1); total += 1
++    if trace: time.sleep(0.2); break
++    time.sleep(0.2)
++    vm.read_to = len(vm.log)
++    vm.type("\ntrial\n"); heard = bool(vm.wait(r'HEARD "trial', 0.6))
++    if r != "<nil>":
++        refused += 1; heard_after_refusal += heard
++        vm.tell("load"); vm.wait(r"RESULT (.*) \d+\n"); time.sleep(0.1)
++    elif not heard: deaf += 1
++    vm.tell("unload"); vm.wait("UNLOADED .*\n"); time.sleep(0.02)
++print(f"{'keys while it loads' if stream else 'trial typed once'} {' '.join(extra)}: {refused} refused of {total}; heard after a refusal {heard_after_refusal}; loaded but deaf {deaf}")
++errors = {}
++for l in re.findall(r"(?:i8042|atkbd|psmouse)[^\n]*(?:No controller|rror|nable|ailed|imeout|purious|nknown)[^\n]*", vm.log): errors[l[:90]] = errors.get(l[:90], 0) + 1
++print("  ", errors)
++if trace:
++    out = [l for l in vm.trace.read_text().splitlines() if re.search("read_status|ps2_read_data|put_keycode", l)]
++    print(r, *(l[17:26] + " " + l.split(" ", 1)[1][:60] for l in out[-90:]), sep="\n")
++vm.close()
+diff --git a/trial/real/count.awk b/trial/real/count.awk
+new file mode 100644
+index 0000000..853fcef
+--- /dev/null
++++ b/trial/real/count.awk
+@@ -0,0 +1,10 @@
++{ gsub(/\033\[[0-9;]*m/, "") }
++/: starting vm/ { p = ""; k = ""; q = "" }
++/i8042: PNP: PS/ { }
++/i8042: No controller found/ { p = "refused" }
++/serio: i8042 KBD/ { p = "found" }
++/input: AT Raw/ { k = "raw" }
++/input: AT Translated/ { k = "translated" }
++/input: QEMU QEMU USB Keyboard/ { q = "usb keyboard" }
++/^START/ { print name ": i8042 " p ", " k " " q ", " $NF; n++; r += p == "refused"; o += $NF != "never" }
++END { print name ": " n " starts, refused " r+0 ", opened " o+0 }
+diff --git a/trial/real/run.sh b/trial/real/run.sh
+new file mode 100755
+index 0000000..29183b4
+--- /dev/null
++++ b/trial/real/run.sh
+@@ -0,0 +1,8 @@
++#!/usr/bin/env bash
++# run.sh NAME SCRIPT SECONDS: one piece of the real test, under the lock of the machines
++set -u
++here=$(cd "$(dirname "$0")" && pwd)
++mkdir -p "$here/tmp/$1" "$here/out/$1"
++exec flock -w 900 <lock> systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 \
++  --setenv=TMPDIR="$here/tmp/$1" --setenv=XDG_RUNTIME_DIR="$here/tmp/$1" --setenv=QEMU_OPTS="${QEMU_OPTS:-}" --setenv=NAME="$1" \
++  timeout "$3" /nix/store/z07n8a36vi1bym7da2k6w1qrl6knh8jk-nixos-test-driver-disks/bin/nixos-test-driver --no-interactive --test-script "$2" -o "$here/out/$1" >"$here/$1.log" 2>&1
+diff --git a/trial/real/starts.py b/trial/real/starts.py
+new file mode 100644
+index 0000000..ad47a7b
+--- /dev/null
++++ b/trial/real/starts.py
+@@ -0,0 +1,51 @@
++# after the text of the test, without its last call to main()
++import os
++import re
++import time
++
++SAVED = "<scratch>/real/saved"
++MODE, STARTS, LIMIT = os.environ["NAME"], 9, 100
++begin = time.monotonic()
++QUESTION = "Started Forward Password Requests to Plymouth\\."
++
++
++def keys_while_it_loads(machine):
++    # shift alone writes no text: one byte at each press and at each release
++    end = time.monotonic() + 15
++    while time.monotonic() < end:
++        for _ in range(20):
++            machine.send_monitor_command("sendkey shift 1")
++        if "i8042: " in machine.get_console_log()[mark:]:
++            time.sleep(0.1)
++            return
++
++
++def loop(machine, attempts):  # the loop of the test, word for word but for its number
++    for number in range(attempts):
++        machine.send_chars(f"{TYPED}\n")
++        with suppress(AssertionError):
++            machine.wait_for_console_text(UNLOCKED, timeout=ATTEMPT)
++            return number + 1
++    return 0
++
++
++rows = []
++for number in range(STARTS):
++    if time.monotonic() - begin > LIMIT - 25:
++        break
++    for disk in (MAIN, BULK, OLD):
++        shutil.copyfile(f"{SAVED}/{disk}", monados.state_dir / disk)
++    mark = len(monados.get_console_log())
++    monados.start()
++    if "forced" in MODE:
++        keys_while_it_loads(monados)
++    if "asked" in MODE:
++        monados.wait_for_console_text(QUESTION, timeout=dt.timedelta(seconds=20))
++    opened = loop(monados, 4)
++    said = monados.get_console_log()[mark:]
++    refused = "i8042: No controller found" in said
++    at = re.search(r"\[ *([\d.]+)\] i8042: PNP", said)
++    rows.append((refused, opened))
++    print(f"START {MODE} {number}: i8042 refused {refused}, at {at and at[1]}, opened at attempt {opened or 'never'}", flush=True)
++    monados.crash()
++print(f"TOTAL {MODE}: {len(rows)} starts, refused {sum(r for r, _ in rows)}, opened {sum(bool(o) for _, o in rows)}")
+diff --git a/trial/results.txt b/trial/results.txt
+new file mode 100644
+index 0000000..ab00c40
+--- /dev/null
++++ b/trial/results.txt
+@@ -0,0 +1,24 @@
++2026-12-30. bench/: Linux 6.18.71 and its modules, QEMU 11.1.2, SeaBIOS 1.17.0. real/: the machine of `disks` at 00bdbedb
++(Linux 6.18.68, the same disks slice), from disks installed once.
++
++bench, "trial\n" typed while the driver loads, one load every 7 ms of the typing (sweep.py):
++  nothing left before: 0 refused of 90;  12 bytes left before: 14 of 108
++bench, "trial\n" at the power on, then again while the driver loads, each ms from 90 to 123 (fine.py):
++  the first one before SeaBIOS: 4 refused of 153, at 98 to 101 ms;  after it: 0 of 157
++bench, the queue full and a key each ms while the driver loads (worst.py):
++  as it is: 26 refused of 30, the passphrase heard after a refusal 0 of 26
++  i8042.kbd-throttle=on: 0 of 31, but "Unable to get stable CTR read" and no keyboard 31 of 31
++bench, "trial\n" typed once before the load (worst.py):
++  as it is: 0 refused of 53, all heard;  i8042.kbd-throttle=on: no keyboard 25 of 25
++bench, the same worst case with another keyboard (other.py):
++  virtio_input loaded: i8042 refused 16 of 16, the passphrase heard 16 of 16
++  usb-kbd: refused 0 of 10, heard 10 of 10
++
++real, four attempts at most a start (starts.py):
++  asis        4 starts, refused 0, opened 3, the fourth cut while it opened; the keyboard "Translated" in 3, "Raw" in 1
++  forced      3 starts, refused 2, neither opened; the third opened
++  forced-usb  3 starts, refused 0, opened 2; in the other "Passphrase incorrect?" three times, then "giving up"
++  asked       5 starts, refused 0, opened 5, "Translated" in 5
++real, the cure as it is in cure.patch: start, data disk out, data disk back: 3 starts, refused 0, opened 3
++real and the red run: cryptsetup has the passphrase 8.0 to 8.4 s after "Started Show Plymouth Boot Screen" when one
++  attempt came first, so the first attempt after the question is heard

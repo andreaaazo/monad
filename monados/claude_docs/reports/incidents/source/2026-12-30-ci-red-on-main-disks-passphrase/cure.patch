@@ -1,0 +1,157 @@
+diff --git a/monados/modules/disks/vm-test/machines.nix b/monados/modules/disks/vm-test/machines.nix
+index 308a5df..957518d 100644
+--- a/monados/modules/disks/vm-test/machines.nix
++++ b/monados/modules/disks/vm-test/machines.nix
+@@ -37,6 +37,8 @@ in
+ 
+   qemu.forceAccel = true;
+ 
++  extraPythonPackages = (import ./server-nodes.nix { inherit lib slices; }).steps;
++
+   nodes = {
+     installer = {
+       imports = [ machine ];
+diff --git a/monados/modules/disks/vm-test/machines.py b/monados/modules/disks/vm-test/machines.py
+index 8dc7b7f..13c1370 100644
+--- a/monados/modules/disks/vm-test/machines.py
++++ b/monados/modules/disks/vm-test/machines.py
+@@ -7,6 +7,8 @@ import shutil
+ from contextlib import suppress
+ from typing import TYPE_CHECKING
+ 
++from steps import CUT, asks
++
+ if TYPE_CHECKING:
+     from test_driver.machine import QemuMachine
+ 
+@@ -26,6 +28,7 @@ PREVIOUS = f"{TOP}/@previous"
+ NAMED = dt.timedelta(minutes=2)
+ ATTEMPT = dt.timedelta(seconds=5)
+ ATTEMPTS = 24
++QUESTION = CUT.join([*"Started Forward Password Requests to Plymouth", r"\."])
+ UNLOCKED = "Finished Cryptography Setup for system"
+ 
+ BY_ID = "/dev/disk/by-id/virtio"
+@@ -57,6 +60,7 @@ def install(
+ 
+ def start(machine: QemuMachine) -> None:
+     machine.start()
++    asks(machine, QUESTION)
+     for _ in range(ATTEMPTS):
+         machine.send_chars(f"{TYPED}\n")
+         with suppress(AssertionError):
+diff --git a/monados/modules/disks/vm-test/steps.py b/monados/modules/disks/vm-test/steps.py
+index e6af64b..02b6e55 100644
+--- a/monados/modules/disks/vm-test/steps.py
++++ b/monados/modules/disks/vm-test/steps.py
+@@ -122,12 +122,12 @@ def opens(machine: QemuMachine, recovery: str, *devices: str) -> None:
+     )
+ 
+ 
+-def asks(machine: QemuMachine) -> None:
++def asks(machine: QemuMachine, query: str = QUERY) -> None:
+     said, end = "", time.monotonic() + PROMPT.total_seconds()
+-    with machine.nested("waiting for the server to ask for its passphrase"):
+-        while not re.search(QUERY, said):
++    with machine.nested("waiting for the machine to ask for its passphrase"):
++        while not re.search(query, said):
+             if time.monotonic() > end:
+-                message = "the server never asked for its passphrase"
++                message = "the machine never asked for its passphrase"
+                 raise AssertionError(message)
+             with suppress(Empty):
+                 said = (said + machine.last_lines.get(timeout=1))[-RECENT:]
+diff --git a/monados/modules/disks/vm-test/test_machines.py b/monados/modules/disks/vm-test/test_machines.py
+new file mode 100644
+index 0000000..38a4404
+--- /dev/null
++++ b/monados/modules/disks/vm-test/test_machines.py
+@@ -0,0 +1,88 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import datetime as dt
++import re
++import unittest
++from contextlib import nullcontext
++from queue import Empty
++from unittest import mock
++
++import machines
++import steps
++
++WATCH = "Started Forward Password Requests to Plymouth Directory Watch."
++QUESTION = "Started Forward Password Requests to Plymouth."
++CUT = (
++    "Started Forward Pass[    5.210000] usb 1-1: Manufacturer: QEMU",
++    "word Requests to Plymouth.",
++)
++OPENED = "Finished Cryptography Setup for system."
++
++
++class Machine:
++    def __init__(self, *said: str) -> None:
++        self.said = list(said)
++        self.done = []
++        self.last_lines = self
++        self.nested = nullcontext
++
++    def get(self, *, timeout: float) -> str:
++        if not timeout or not self.said:
++            raise Empty
++        self.done.append(self.said.pop(0))
++        return self.done[-1]
++
++    def start(self) -> None:
++        self.done.append("start")
++
++    def send_chars(self, chars: str) -> None:
++        self.done.append(chars)
++
++    def wait_for_console_text(self, regex: str, timeout: dt.timedelta) -> None:
++        while self.said:
++            if re.search(regex, self.get(timeout=timeout.seconds)):
++                return
++        message = f"{regex} not said in {timeout}"
++        raise AssertionError(message)
++
++    def wait_for_unit(self, unit: str) -> None:
++        self.done.append(unit)
++
++    def succeed(self, command: str) -> None:
++        self.done.append(command)
++
++
++class Starting(unittest.TestCase):
++    def setUp(self) -> None:
++        moment = dt.timedelta(seconds=0.01)
++        patch = mock.patch.object(steps, "PROMPT", moment)
++        patch.start()
++        self.addCleanup(patch.stop)
++
++    def test_nothing_is_typed_before_the_machine_asks(self) -> None:
++        for question in ((QUESTION,), CUT):
++            with self.subTest(question=question):
++                machine = Machine(WATCH, *question, OPENED)
++                machines.start(machine)
++                before = ["start", WATCH, *question]
++                self.assertEqual(
++                    machine.done[: len(before) + 2],
++                    [*before, "trial\n", OPENED],
++                )
++
++    def test_a_machine_that_never_asks_is_red_with_nothing_typed(self) -> None:
++        machine = Machine(WATCH)
++        try:
++            machines.start(machine)
++        except AssertionError as refusal:
++            told = str(refusal)
++        else:
++            told = "nothing"
++        self.assertEqual(told, "the machine never asked for its passphrase")
++        self.assertEqual(machine.done, ["start", WATCH])
++
++
++if __name__ == "__main__":
++    unittest.main()
