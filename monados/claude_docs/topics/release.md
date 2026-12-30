@@ -49,7 +49,7 @@ Three speeds, so each new test has its place (the user decided):
 - VM (slices) is one job for each test, as `VM (slices) (boot)`, from the list the flake
   gives (the user decided, ADR 0056): a new test changes no workflow, and "Re-run failed
   jobs" repeats the red one alone.
-- Each has 60 minutes, over the longest `globalTimeout`, the 40 of `boot`; nothing checks
+- Each has 60 minutes, ISO 120, over its longest `globalTimeout` (40, 60); nothing checks
   it.
 - No job of monadOS reads the cache or installs the tools of a module, since its green
   moves `stable` (the user decided, ADR 0057).
