@@ -7,6 +7,7 @@
   devices,
   lib,
   machine,
+  script,
   serverHost,
   ...
 }:
@@ -137,6 +138,21 @@
       passwordFile = "/tmp/recovery";
       settings.crypttabExtraOpts = [ "tries=0" ];
     };
+  };
+
+  testReadsThePassphraseAndTheDiskBeforeItWritesTheTable = {
+    expr =
+      let
+        inherit (devices { host = cloudHost { }; }) main;
+        beforeTheTable = lib.head (lib.splitString "sgdisk" main._create);
+      in
+      lib.filter (
+        line: lib.hasPrefix "grep" line || lib.hasPrefix "monad-disk-readable" line
+      ) (script beforeTheTable);
+    expected = [
+      "monad-disk-readable /dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0"
+      "grep -Eqxz '[cbdefghijklnrtuv]{64}' /tmp/recovery"
+    ];
   };
 
   testRefusesAVirtualDiskBesideTheDisksOfAServer = {

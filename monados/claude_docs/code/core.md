@@ -51,15 +51,15 @@ What every machine needs, with no option.
 
 - `vm.nix` is the whole machine on virtual disks, with its partitions, encryption,
   GRUB, Plymouth and login: `task run` tries the host (the user decided).
-- Rejected: `vmWithDisko` of disko, which starts the kernel without GRUB, on the
-  programs of the PC; a host made only for the VM.
+- Rejected: `vmWithDisko` of disko, which starts the kernel without GRUB, on the PC's programs; a host for the VM alone.
 - `diskoImagesScript` of disko installs the host, and QEMU starts it. Unlike the machine: disks of 1 TB in qcow2, the QEMU drivers (`profiles/qemu-guest.nix`, but in
-  the cloud), and the password `disko` for the disks and each account with one.
+  the cloud), and the password `disko` for the disks and each account with one: the cloud's disk takes 64 letters,
+  none a key of GRUB's menu.
 - The hash has a fixed salt (principle 5).
 - The disks live in `${XDG_CACHE_HOME:-$HOME/.cache}/monados/vm/<host>`, with the install
-  log, installed again only when disko's script changes. A lock (`flock`) makes a
+  log, installed again only when disko's script changes. A lock makes a
   second start wait for the first.
-- QEMU runs with `-snapshot`: what the VM writes survives a reboot, not a stop, so each start
+- QEMU runs with `-snapshot`: what the VM writes survives a reboot, not a stop: each start
   is a first boot.
 - The install runs as the user, not as a Nix build (`diskoImages`), which may lack
   `/dev/kvm` and would leave its disks in the store.
@@ -82,7 +82,7 @@ What every machine needs, with no option.
 
 - One disk more has the partition that `stick` names, all zeros: the server starts alone.
 - The system is 4 GiB, twice what it needs: dm-integrity writes it whole at format, faster with
-  four processors than with disko's one (measured).
+  four processors than disko's one (measured).
 - `btrfs` is loaded first, or a set of two disks does not mount (trial).
 
 ## Open points

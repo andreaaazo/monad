@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from steps import Server
     from test_driver.machine import QemuMachine
 
-UNLOCKS = "disko"
+UNLOCKS = "bdfghijk" * 8
 START_ID = "cat /proc/sys/kernel/random/boot_id"
 STARTS = 4
 

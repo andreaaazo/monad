@@ -40,7 +40,8 @@ in
         pkgs.sbctl
       ];
 
-      systemd.tmpfiles.settings.passphrase."/tmp/recovery".f.argument = "disko";
+      systemd.tmpfiles.settings.passphrase."/tmp/recovery".f.argument =
+        lib.strings.replicate 8 "bdfghijk";
 
       virtualisation = {
         cores = 4;

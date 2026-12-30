@@ -61,8 +61,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Confirmation
 
-- nix-unit: the layout of the cloud reads the passphrase from the file, and makes no other key. Go: its letters,
-  none until increment 4 of the design.
+- nix-unit: the layout of the cloud reads the passphrase from the file, and makes no other key. The format
+  refuses any other form. Go: its letters.
 
 ## Critique
 

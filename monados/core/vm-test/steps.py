@@ -27,6 +27,7 @@ OPTIONS = (
     " -smbios type=11,value=io.systemd.credential:getty.ttys.serial=ttyS0"
 )
 TYPED = "disko"
+PASSPHRASE = "bdfghijk" * 8
 ROOT = f"echo {TYPED} | sudo --stdin"
 
 ANSWER = dt.timedelta(minutes=3)
@@ -379,7 +380,7 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
 
     def unlock() -> None:
         if host.asks:
-            machine.send_chars(f"{TYPED}\n")
+            machine.send_chars(f"{PASSPHRASE}\n")
 
     def get_in() -> None:
         nonlocal started

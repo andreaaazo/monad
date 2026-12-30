@@ -115,6 +115,10 @@ pkgs.runCommandCC "test-disk-readable" { } ''
     says "$disk does not read"
     cmp --bytes="$size" "$disk" /dev/zero || fail 'a format writes on a disk that does not read'
   done
+  printf wrong >/tmp/recovery
+  formats ""
+  cmp --bytes="$size" "$disk" /dev/zero || fail 'a format writes with a passphrase that no console takes'
+  printf 'cbdefghi%.0s' 1 2 3 4 5 6 7 8 >/tmp/recovery
   formats ""
   ! cmp --quiet --bytes="$size" "$disk" /dev/zero || fail 'a format leaves a disk that reads as it was'
   touch "$out"

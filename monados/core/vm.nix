@@ -36,6 +36,8 @@ let
 
   password = "disko";
 
+  passphrase = lib.strings.replicate 8 "bdfghijk";
+
   hashedPassword =
     pkgs.runCommandLocal "vm-password" { nativeBuildInputs = [ pkgs.mkpasswd ]; }
       ''
@@ -65,7 +67,7 @@ let
     fi
   '';
 
-  passphraseCopy = lib.optionalString isVirtual "--pre-format-files ${pkgs.writeText "vm-passphrase" password} ${lib.escapeShellArg disks.main.content.partitions.system.content.passwordFile}";
+  passphraseCopy = lib.optionalString isVirtual "--pre-format-files ${pkgs.writeText "vm-passphrase" passphrase} ${lib.escapeShellArg disks.main.content.partitions.system.content.passwordFile}";
 
   bootKeysCopy = lib.optionalString boot.enable "--post-format-files \"$state/keys\" ${lib.escapeShellArg boot.keys}";
 
@@ -78,11 +80,13 @@ let
 
   sshKeyCopy = lib.optionalString ssh.enable "--post-format-files \"$state/ssh_host_key\" ${lib.escapeShellArg ssh.hostKey}";
 
-  notice = "Password of ${
-    lib.concatStringsSep ", " (
-      lib.optional (!isServer) "the disks" ++ lib.attrNames accounts
-    )
-  }: ${password}";
+  notice =
+    "Password of ${
+      lib.concatStringsSep ", " (
+        lib.optional (!isServer && !isVirtual) "the disks" ++ lib.attrNames accounts
+      )
+    }: ${password}"
+    + lib.optionalString isVirtual ". Passphrase of the disk: ${passphrase}";
 
   diskNames = import ./vm-names.nix {
     disk = disks;

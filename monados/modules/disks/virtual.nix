@@ -63,7 +63,9 @@ in
       main = {
         type = "disk";
         device = cfg.virtual;
-        preCreateHook = readable cfg.virtual;
+        preCreateHook = readable cfg.virtual + ''
+          grep -Eqxz '[cbdefghijklnrtuv]{64}' ${recovery}
+        '';
         content = {
           type = "gpt";
           partitions = {

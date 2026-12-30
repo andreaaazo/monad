@@ -312,11 +312,12 @@ in
         (
           _: host:
           let
-            given = found "--pre-format-files ([^ ]+ [^ ]+) " (vm host).text;
-            inherit (vm host) guest;
+            inherit (vm host) guest text;
+            given = found "--pre-format-files ([^ ]+ [^ ]+) " text;
           in
           {
             inherit given;
+            told = found "'(Password of [^']*)'" text;
             read = map (disk: disk.content.partitions.system.content.passwordFile or null) (
               lib.attrValues guest.config.disko.devices.disk
             );
@@ -330,14 +331,19 @@ in
       cloud = {
         given = [
           "${
-            (machine { host = cloudHost { }; }).pkgs.writeText "vm-passphrase" "disko"
+            (machine { host = cloudHost { }; }).pkgs.writeText "vm-passphrase"
+              "bdfghijkbdfghijkbdfghijkbdfghijkbdfghijkbdfghijkbdfghijkbdfghijk"
           } /tmp/recovery"
         ];
         read = [ "/tmp/recovery" ];
+        told = [
+          "Password of alice: disko. Passphrase of the disk: bdfghijkbdfghijkbdfghijkbdfghijkbdfghijkbdfghijkbdfghijkbdfghijk"
+        ];
       };
       workstation = {
         given = [ ];
         read = [ null ];
+        told = [ "Password of the disks, alice: disko" ];
       };
     };
   };
