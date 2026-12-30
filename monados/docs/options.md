@@ -196,6 +196,30 @@ submodule
 
 
 
+## monad\.boot\.server\.bios
+
+
+
+Whether the disk starts by BIOS too, the older of the two ways a machine starts, and not by UEFI alone\. For a server whose firmware its provider chooses, and may change\. The first partition serves both; the part of GRUB that BIOS loads goes in a partition of its own on that disk, of type EF02 and 1007 KiB, and a switch fails without it\. Started by BIOS, the machine has no firmware entry, and no Secure Boot: nothing checks what is on the disk before it runs\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
 ## monad\.boot\.server\.choice
 
 
@@ -1330,7 +1354,7 @@ attribute-tagged union with choices: cloud, server, workstation
 
 
 
-Server on a virtual machine of a provider, whole with these settings alone: of any provider with a screen console, a start by UEFI, an address by DHCP, a disk on the PCI bus and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+Server on a virtual machine of a provider, whole with these settings alone: of any provider with a screen console, a start by UEFI or BIOS, an address by DHCP, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
 
 
 
@@ -2010,8 +2034,6 @@ string matching the pattern UTC|\[A-Z]\[A-Za-z_]+(/\[A-Z]\[A-Za-z_-]+)+
 
 ## monad\.journal\.enable
 
-
-
 Whether to enable a journal that survives a restart, of 1 GiB and 90 days at most\.
 
 
@@ -2041,6 +2063,8 @@ true
 
 
 ## monad\.keyboard\.enable
+
+
 
 Whether to enable the layout of the keyboard, the same at the passphrase of the disk and at the login\.
 

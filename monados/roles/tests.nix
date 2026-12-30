@@ -213,7 +213,7 @@ in
 
   testMakesAWholeCloudServerOfItsSettings = {
     expr = {
-      inherit (cloud.monad.boot.server) menu partitions;
+      inherit (cloud.monad.boot.server) bios menu partitions;
       inherit (cloud.monad.disks) virtual;
       inherit (cloud.monad.network) clients;
       inherit (cloud.monad.nix) origin;
@@ -236,6 +236,7 @@ in
         "repository"
         "user"
       ];
+      bios = true;
       entersTheSystem = true;
       clients = "anywhere";
       keys = keyed.sshKeys;

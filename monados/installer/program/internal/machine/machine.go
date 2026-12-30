@@ -58,6 +58,7 @@ type Disk struct {
 	Place   string
 	Type    string
 	Links   []string
+	Sector  uint64
 	Size    uint64
 	Monados bool
 	Open    bool
@@ -123,6 +124,7 @@ type device struct {
 	Type        string    `json:"type"`
 	Children    []*device `json:"children"`
 	Mountpoints []*string `json:"mountpoints"`
+	Sector      uint64    `json:"log-sec"` //nolint:tagliatelle // lsblk calls it so.
 	Size        uint64    `json:"size"`
 }
 
@@ -262,6 +264,7 @@ func (facts *Facts) add(
 		Parted: len(candidate.Children) > 0,
 		Place:  identities[candidate.Name].place,
 		Serial: tellsSerial(links[0], identities[candidate.Name].serial),
+		Sector: candidate.Sector,
 		Size:   candidate.Size,
 		Type:   kindOf(candidate, claim),
 		USB:    textOf(candidate.Transport) == "usb",
@@ -448,8 +451,8 @@ func readDisks(
 	ctx context.Context, programs Reader, facts *Facts, found search,
 ) error {
 	printed, runErr := programs.Read(
-		ctx, "", "lsblk", "--json", "--bytes", "--tree",
-		"--output", "NAME,TYPE,TRAN,SIZE,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
+		ctx, "", "lsblk", "--json", "--bytes", "--tree", "--output",
+		"NAME,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
 	)
 	if runErr != nil {
 		return fmt.Errorf("list the disks: %w", runErr)

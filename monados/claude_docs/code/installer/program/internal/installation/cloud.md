@@ -34,10 +34,11 @@ run again. The files of a stopped run stay, and the next asks only what is missi
 The secrets are made where they stay (ADR 0164), so the steps of the ISO run there: `packages.cloud-server`, sent with the
 script of the format into the store in memory, reads its order in `/run/monados-cloud/order.json`.
 
-1. `cloud-server begin`, on the terminal of the PC (`ssh -t`): it finds the disk by its place again, stops when one that
-   stays shares its data (`spare`), reads both ends, asks a password of 15 characters, as a web console stops no guess,
-   shows the 64 letters and asks two groups. The last screen names what is erased, and takes the host's name.
-2. It formats, then writes the password, the key of the machine, the identity and the keys of the boot. The PC reads back
+1. `cloud-server begin`, on the terminal of the PC (`ssh -t`): it finds the disk by its place, stops on sectors not of
+   512 bytes, or one that stays and shares its data (`spare`), reads both ends, asks a password of 15 characters, as a
+   web console stops no guess, shows the 64 letters and asks two groups. The last screen names what is erased, and takes
+   the host's name.
+2. It formats, writes the password, the key of the machine, the identity and the keys of the boot. The PC reads back
    two public things: `key.pub`, which replaces that of the host only now, and the identity.
 3. The PC copies the system into the store of the new disk: what the public cache holds, the server takes from there.
 4. `cloud-server finish`: `nixos-install`, which writes the start last (ADR 0130), the start read back, the log kept.
@@ -62,7 +63,7 @@ script of the format into the store in memory, reads its order in `/run/monados-
 A long step says each minute that it goes on (`still.go`). Every row but the last gives the command that begins again.
 The last passphrase shown before the name was typed opens the disk, also if a later run stopped sooner.
 
-What runs on the server, and what becomes of its words: `remote/inside.md`. The questions come from
+What runs there, and its words: `remote/inside.md`. The questions come from
 `installer/program/questions.nix`, as the ISO's.
 
 ## Its test

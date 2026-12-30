@@ -67,10 +67,11 @@
           ;
         found = boot.initrd.luks.devices.system.device;
         holds = lib.mapAttrs (_: partition: {
-          inherit (partition) label size;
+          inherit (partition) label;
           code = partition.type;
           number = partition._index;
-          inherit (partition.content) type;
+          place = "${partition.start} ${partition.end} ${toString partition.alignment}";
+          type = partition.content.type or null;
         }) content.partitions;
         unencrypted = lib.mapAttrs (_: fileSystem: fileSystem.device) (
           lib.filterAttrs (
@@ -82,6 +83,12 @@
         spinning = lib.any (fileSystem: lib.elem "autodefrag" fileSystem.options) (
           lib.attrValues fileSystems
         );
+        rotates = lib.attrNames (
+          lib.filterAttrs (
+            _: fileSystem:
+            fileSystem.fsType == "btrfs" && !(lib.elem "ssd" fileSystem.options)
+          ) fileSystems
+        );
       };
     expected = {
       allowDiscards = false;
@@ -91,28 +98,37 @@
       fast = [
         "noatime"
         "compress=zstd:1"
+        "ssd"
         "nosuid"
         "nodev"
         "subvol=@fast"
       ];
       found = "/dev/disk/by-partlabel/monad-part2";
       holds = {
+        bios = {
+          code = "EF02";
+          label = "monad-part3";
+          number = 3;
+          place = "34 2047 1";
+          type = null;
+        };
         start = {
           code = "EF00";
           label = "monad-part1";
           number = 1;
-          size = "1G";
+          place = "0 +1G 0";
           type = "filesystem";
         };
         system = {
           code = "8309";
           label = "monad-part2";
           number = 2;
-          size = "100%";
+          place = "0 -0 0";
           type = "luks";
         };
       };
       keyFile = null;
+      rotates = [ ];
       spinning = false;
       unencrypted."/boot" = "/dev/disk/by-partlabel/monad-part1";
     };

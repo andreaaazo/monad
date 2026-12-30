@@ -76,6 +76,14 @@ in
               type = "EF00";
               content = esp (lib.head cfg.startPartitions) [ ];
             };
+            bios = {
+              alignment = 1;
+              end = "2047";
+              label = "monad-part3";
+              priority = 3;
+              start = "34";
+              type = "EF02";
+            };
             system = {
               label = "monad-part2";
               priority = 2;

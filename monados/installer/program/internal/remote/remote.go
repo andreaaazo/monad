@@ -28,6 +28,7 @@ const (
 	keygen        = "ssh-keygen"
 	memoryFile    = "memory"
 	nameFact      = "name"
+	firmwareFact  = "firmware"
 	scanner       = "ssh-keyscan"
 	secureShell   = "ssh"
 )

@@ -5,9 +5,12 @@
 { lib, pkgs }:
 let
   inherit (import ./seal-test/stand-ins.nix { inherit lib pkgs; })
+    biosPartition
     faultyDisk
     firmware
     flip
+    largeCore
+    otherGrub
     partitionWithoutUdev
     twoPartitions
     ;
@@ -75,6 +78,46 @@ let
   oneDisk = mirrorOf [ "server/0" ];
 
   threeDisks = mirrorOf (partitions ++ [ "server/2" ]);
+
+  onBios = pkgs // {
+    coreutils = faultyDisk;
+    efibootmgr = firmware;
+    util-linux = biosPartition;
+  };
+
+  bios =
+    changes:
+    lib.getExe (
+      import ./bios.nix {
+        inherit lib;
+        keys = "keys";
+        pkgs = onBios // changes;
+      }
+    );
+
+  moved = file: at: { grub2 = otherGrub "moved" "flip ${file} ${toString at}"; };
+
+  later.grub2 = otherGrub "second" "flip boot.img 300";
+
+  biosMirror =
+    where:
+    import ./mirror.nix (
+      {
+        inherit lib;
+        bios = true;
+        blocks = "blocks";
+        choice = "choice";
+        devices = [ "server/0/monados" ];
+        notes = "notes";
+        keys = "keys";
+        partitions = [ "server/0" ];
+        pkgs = onBios;
+        state = "state";
+        timeout = 2;
+        turn = "turn";
+      }
+      // where
+    );
 
   hook = import ./hook.nix {
     inherit lib pkgs;
@@ -160,6 +203,24 @@ let
           oneDisk
           threeDisks
           ;
+      };
+    bios =
+      server
+      + import ./seal-test/bios.nix {
+        inherit lib;
+        biosMirror = biosMirror { uefi = "firmware"; };
+        bootSector = "${pkgs.grub2}/lib/grub/i386-pc/boot.img";
+        coreIsLarge = bios { grub2_efi = largeCore; };
+        coreMoved = bios (moved "boot.img" 92);
+        driveMoved = bios (moved "boot.img" 102);
+        farMirror = biosMirror { };
+        first = bios { };
+        nextMoved = bios (moved "diskboot.img" 500);
+        laterMirror = biosMirror {
+          pkgs = onBios // later;
+          uefi = "firmware";
+        };
+        second = bios later;
       };
     halves = server + import ./seal-test/halves.nix;
     mirror =

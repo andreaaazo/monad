@@ -413,7 +413,7 @@ in
           let
             onSystem =
               path: subvolume: first: last:
-              "/dev/mapper/system ${path} ${first}noatime,compress=zstd:1${last},subvol=@${subvolume}";
+              "/dev/mapper/system ${path} ${first}noatime,compress=zstd:1,ssd${last},subvol=@${subvolume}";
             early = "x-initrd.mount,";
             safe = ",nosuid,nodev";
           in

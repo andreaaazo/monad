@@ -43,6 +43,15 @@
         module = config.flake.nixosModules.default;
       };
 
+      cloud =
+        bios:
+        driver {
+          inherit bios inMemory;
+          inherit (offline) sources;
+          inherit (self'.packages) cloud;
+          reference = offline.cloud;
+        } ../installer/vm-test/cloud.nix;
+
       tests = self'.legacyPackages.test-slice.entries;
 
       pieces =
@@ -70,12 +79,8 @@
           inherit (pieces tests.boot-server) boot-each-disk boot-halves;
           boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
-          cloud-uefi = driver {
-            inherit inMemory;
-            inherit (offline) sources;
-            inherit (self'.packages) cloud;
-            reference = offline.cloud;
-          } ../installer/vm-test/cloud.nix;
+          cloud-bios = cloud true;
+          cloud-uefi = cloud false;
           disks = slice ../modules/disks/vm-test/machines.nix;
           inherit (pieces tests.disks-read) disks-closed;
           inherit (pieces tests.disks-server) disks-corrupted;

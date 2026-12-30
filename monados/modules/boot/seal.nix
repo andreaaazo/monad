@@ -3,7 +3,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  bios ? null,
   dispatcher,
+  efibootmgr ? pkgs.efibootmgr,
   esp,
   guarded ? false,
   keys,
@@ -25,7 +27,7 @@ pkgs.writeShellApplication {
     grub
     pkgs.coreutils
     pkgs.diffutils
-    pkgs.efibootmgr
+    efibootmgr
     pkgs.findutils
     pkgs.gnugrep
     pkgs.gnupg
@@ -45,5 +47,11 @@ pkgs.writeShellApplication {
     MONAD_STEPS = steps;
     MONAD_TIMEOUT = if timeout == null then "-1" else toString timeout;
   };
-  text = builtins.readFile ./seal.sh;
+  text =
+    lib.optionalString (bios != null) ''
+      step_bios() {
+        [[ -n ''${from} ]] || ${lib.getExe bios} --esp "''${esp}" --keys "''${keys}" || exit
+      }
+    ''
+    + builtins.readFile ./seal.sh;
 }

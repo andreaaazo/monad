@@ -498,8 +498,8 @@ func opens(paths Paths) []string {
 	mount := "mount --mkdir --options subvol=@"
 
 	return []string{
-		"lsblk --json --bytes --tree --output NAME,TYPE,TRAN,SIZE,VENDOR,MODEL,MOUNTPOINTS," +
-			"PARTLABEL,FSTYPE,LABEL,UUID",
+		"lsblk --json --bytes --tree --output NAME,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL," +
+			"MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
 		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1",
 		"cryptsetup open /dev/nvme0n1p1 opened",

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  bios,
   cloud,
   hostPkgs,
   inMemory,
@@ -55,10 +56,20 @@ let
 
   disks = [
     "-drive if=none,id=seed,format=raw,readonly=on,file=${seed}"
-    "-device virtio-scsi-pci,addr=5"
-    "-device scsi-hd,drive=main,bootindex=1"
-    "-device scsi-cd,drive=seed"
-  ];
+  ]
+  ++ (
+    if bios then
+      [
+        "-device virtio-blk-pci,drive=main,addr=5,bootindex=1"
+        "-device ide-cd,drive=seed"
+      ]
+    else
+      [
+        "-device virtio-scsi-pci,addr=5"
+        "-device scsi-hd,drive=main,bootindex=1"
+        "-device scsi-cd,drive=seed"
+      ]
+  );
 
   seed =
     hostPkgs.runCommand "seed.iso" { nativeBuildInputs = [ hostPkgs.cdrkit ]; }
@@ -126,7 +137,7 @@ let
   '';
 in
 {
-  name = "cloud-uefi";
+  name = if bios then "cloud-bios" else "cloud-uefi";
 
   extraPythonPackages = python: [
     (python.callPackage ../../tests/python.nix { } [
@@ -135,7 +146,7 @@ in
     ])
   ];
 
-  globalTimeout = 40 * 60;
+  globalTimeout = (if bios then 25 else 40) * 60;
 
   qemu.forceAccel = true;
 
@@ -174,7 +185,7 @@ in
           ]
           ++ disks;
         };
-        useEFIBoot = true;
+        useEFIBoot = !bios;
       };
     };
 
@@ -263,7 +274,7 @@ in
     let
       inherit (nodes.provider.virtualisation) efi;
       paths = {
-        inherit (efi) firmware;
+        inherit (efi) firmware variables;
         inherit repository tools;
         cloud = lib.getExe opened;
         disks = toString disks;
@@ -275,9 +286,10 @@ in
           name = "README.md";
         }}";
       };
+      given = ''create_machine, provider, pc, "${address}", ${builtins.toJSON paths}'';
     in
     ''
       ${builtins.readFile ./cloud.py}
-      from_the_pc(create_machine, provider, pc, "${address}", ${builtins.toJSON paths})
+      ${if bios then "by_bios(${given})" else "from_the_pc(${given})"}
     '';
 }

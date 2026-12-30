@@ -41,6 +41,11 @@ in
               "/boot/esp-1"
             ];
           };
+          bios = lib.mkOption {
+            type = types.bool;
+            default = false;
+            description = "Whether the disk starts by BIOS too, the older of the two ways a machine starts, and not by UEFI alone. For a server whose firmware its provider chooses, and may change. The first partition serves both; the part of GRUB that BIOS loads goes in a partition of its own on that disk, of type EF02 and 1007 KiB, and a switch fails without it. Started by BIOS, the machine has no firmware entry, and no Secure Boot: nothing checks what is on the disk before it runs.";
+          };
           choice = lib.mkOption {
             type = types.nullOr types.path;
             default = null;

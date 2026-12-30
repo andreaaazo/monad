@@ -28,6 +28,8 @@ const (
 	MendAction   = "mend"
 	ExitBegun    = 3
 	Target       = "/mnt"
+
+	sector = 512
 )
 
 const lastCloudFormat = `
@@ -44,6 +46,7 @@ var (
 	ErrBegun = errors.New("the server had begun to write on its disk")
 
 	errOutOfMemory = errors.New("the memory of the server ran out")
+	errSector      = errors.New("monadOS starts only from a disk with sectors of 512 bytes")
 	errSmallDisk   = errors.New("the disk is too small for monadOS")
 )
 
@@ -166,6 +169,9 @@ func (todo *job) findPlace(ctx context.Context) error {
 			return fmt.Errorf(
 				"%w: %s, and it takes %s", errSmallDisk, disk, machine.Amount(layout.Least),
 			)
+		}
+		if disk.Sector != sector {
+			return fmt.Errorf("%w: %s", errSector, disk)
 		}
 		todo.erased = append(todo.erased, disk)
 	}

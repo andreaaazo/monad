@@ -1,0 +1,24 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# The slice `cloud-bios`
+
+The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.nix` with `bios = true`, and `by_bios` in
+`cloud.py`. Under test: `claude_docs/code/modules/boot/bios.md`.
+
+- SeaBIOS starts the provider, whose one disk is on virtio, straight on the PCI bus and with no model: the other
+  way providers attach one. Its panel's disk is an IDE CD.
+- The commands of `installer/README.md`, word for word: `cloud reach` says "starts by BIOS", then one installation with
+  nothing cut. The server starts from its disk by BIOS; the checks of `cloud-uefi` on it follow, and that its system is
+  mounted with `ssd`.
+- The server runs with `graphics=off`: only then SeaBIOS copies the text screen, GRUB's menu included, to the serial
+  port, where the test listens.
+- Before "Update a Server" a page of the half in use is zeroed: after the restart the server runs only if the switch wrote
+  a whole core in the other half.
+- Last, the same disk on a machine with a UEFI and blank variables: it starts, runs whole, and shows the same version.
+- Left to `cloud-uefi`: the impostor, the doors of the memory, the cut, the lost key.
+- Its red: "the console never said GNU GRUB" is a disk that BIOS does not start; "does not open its disk", a core that
+  finds no menu.

@@ -28,7 +28,7 @@ writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`
 ## What it finds (`facts.go`)
 
 - One script, by `sh` as root or by `sudo` with no password, prints a fact a line; Go judges.
-- It shows the name, for how long it runs and the mounted disks, but snap's loops, which hid them on
+- It shows the name, for how long it runs, BIOS or UEFI, and the mounted disks, but snap's loops, which hid them on
   an Ubuntu (trial). The machine writes on the owner's terminal as text alone: the facts are quoted,
   and `Plain` drops the rest from a failure, which holds the words of the machine.
 - What a program prints is read up to 1 MiB, then it is killed: a hostile machine cannot fill the memory
@@ -37,10 +37,10 @@ writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`
 
 ## What it must have (`needs.go`)
 
-- The least: x86_64, 1800 MiB seen by Linux, a disk of 40 GB that is not removable, UEFI, Secure Boot
-  off, a Linux that lets `kexec` start another (`kexec_load_disabled`, lockdown). It names all that
+- The least: x86_64, 1800 MiB seen by Linux, a disk of 40 GB that is not removable, BIOS, or UEFI with Secure
+  Boot off, a Linux that lets `kexec` start another (`kexec_load_disabled`, lockdown). It names all that
   is missing at once.
-- A fact the machine does not say is refused, never guessed. Not mounted is not "off": Secure Boot and
+- A fact the machine does not say is refused, never guessed. Not mounted is not "off": BIOS, Secure Boot and
   lockdown count as absent only where their folder is there and holds none.
 
 ## How it takes the place of a Linux (`reach.go`, `start.go`)

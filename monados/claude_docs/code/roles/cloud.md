@@ -25,7 +25,8 @@ at home, less what only the home has.
 - A service is a slice, turned on in `cloud.nix`, or in `base.nix` for both servers. It opens
   its own port; its data go in `monad.disks.data.fast`, `/persist/fast` as at home, here a
   subvolume.
-- It differs from the server at home in six things: the disk, the menu of 30 seconds, for a web
+- It differs from the server at home in seven things: the disk, the start by BIOS too
+  (`claude_docs/code/modules/boot/bios.md`), the menu of 30 seconds, for a web
   console, the way back by a switch, the answers to the whole Internet, no `firmware`, since NixOS puts no
   `linux-firmware` on a virtual machine, and no `power.server`, since the host rules the processor.
 
@@ -46,14 +47,14 @@ at home, less what only the home has.
 - Only the format reads the place. The start finds the partitions by the labels `monad-part1`
   and `monad-part2` (ADR 0085): the end `-part1` is what the boot slice asks.
 - A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with
-  the subvolumes of every machine. Nothing follows it, so a larger disk can be filled.
+  the subvolumes of every machine. Nothing follows it. Partition 3, for BIOS, is before both.
 - One key opens it, the passphrase, read in `/tmp/recovery` (ADR 0164): the format stops before it
   writes the table when that is not 64 of its letters.
 - LUKS lets no discard through, so btrfs sends none, and the weekly `fstrim` skips it: only
   the start partition is trimmed.
 - A copy of the disk shows the header of LUKS, the start files with the name of
   the host, and how much was ever written (C7).
-- Its kind, `virtual`, is neither an SSD nor an HDD: Linux says some virtual disks rotate.
+- Its kind, `virtual`, is neither SSD nor HDD: Linux says some rotate, so btrfs is told `ssd`.
 
 ## The start
 
@@ -78,9 +79,9 @@ at home, less what only the home has.
 
 - The installer refuses it (`notYet`) until "Next" and "To decide" of
   `claude_docs/reports/security/2026-12-30-the-cloud-role.md` are met.
-- BIOS, static addresses, growth: designed (ADR 0183). No disk of Hyper-V or Xen.
+- Static addresses, growth: designed (ADR 0183). No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
 - No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
-  block of the data.
+  block.
 - Not tried: a provider, less than 2 GiB.

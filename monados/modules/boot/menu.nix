@@ -13,7 +13,7 @@
 let
   cfg = config.monad.boot;
 
-  inherit (cfg.server) choice partitions;
+  inherit (cfg.server) bios choice partitions;
 
   told = baseNameOf (dirOf cfg.startNotes);
 
@@ -24,6 +24,7 @@ let
 
   mirror = import ./mirror.nix {
     inherit
+      bios
       choice
       lib
       partitions

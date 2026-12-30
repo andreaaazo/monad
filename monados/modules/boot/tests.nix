@@ -91,6 +91,23 @@ in
     };
   };
 
+  testWritesTheStartByBIOSWhereItIsAskedAlone = {
+    expr =
+      let
+        hook =
+          changes: (machine (server changes)).config.boot.loader.external.installHook;
+        before = hook { };
+      in
+      map (bios: hook { monad.boot.server = { inherit bios; }; } == before) [
+        false
+        true
+      ];
+    expected = [
+      true
+      false
+    ];
+  };
+
   testAsksTheVersionThatStartedWhichOneTheDisksTake = {
     expr =
       let

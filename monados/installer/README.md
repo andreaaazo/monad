@@ -300,9 +300,9 @@ of this repository has said yes to what follows. Say yes to it yourself before y
 
 You need no ISO and no stick, but a PC with an Intel or AMD processor, Linux and
 [Nix](https://nixos.org/download), your SSH key on it, and a copy of your repository. The server is a
-virtual one of any provider, on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI, its
-address by DHCP and a console on the page of the provider. In each command, put your own words in
-place of these:
+virtual one of any provider, on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI or BIOS,
+its address by DHCP and a console on the page of the provider. In each command, put your own words
+in place of these:
 
 | Word        | What it is                                                                     |
 | ----------- | ------------------------------------------------------------------------------ |
@@ -561,6 +561,8 @@ For a lost PC, a forgotten password or a start that fails. No disk is erased, an
 need the passphrase of the disk: without it nobody opens it. When another key still enters, a lost PC
 wants only [an update](#update-a-server-without-your-pc). When only a start fails, first restart the
 server on the page of the provider, and choose the older version in the menu that its console shows. If
+it shows not even a menu, the GRUB of an update does not start there: in step 1 also put back
+`monados/flake.lock` as it was before the last two updates, or step 4 finds that GRUB and leaves it. If
 someone may have been `root` on the server, do not mend it, which keeps what they left there: delete it,
 and install another.
 

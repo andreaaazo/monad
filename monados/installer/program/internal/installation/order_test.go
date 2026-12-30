@@ -127,6 +127,15 @@ func TestBeginTouchesNothingUntilAllIsRight(t *testing.T) {
 		) {
 			tried.replace("lsblk", "1099511627776", "39999999999")
 		},
+		"monadOS starts only from a disk with sectors of 512 bytes: Fast, 1.0 TB, NVMe SSD": func(
+			tried *attempt,
+		) {
+			tried.replace("lsblk", `"log-sec": 512`, `"log-sec": 4096`)
+		},
+		"monadOS starts only from a disk with sectors of 512 bytes: Fast, 1.0 TB, NVMe" +
+			" SSD\x00": func(tried *attempt) {
+			tried.replace("lsblk", `"log-sec": 512, `, "")
+		},
 		lookStep + ": these two hold parts of the same data, and only the first is erased:\n" +
 			"  Fast, 1.0 TB, NVMe SSD\n  disk without a model, 50 GB, SSD or hard disk\nThey were" +
 			" joined by RAID, LVM, btrfs or ZFS, and to erase the first would break what the\n" +

@@ -18,7 +18,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   number 5: this one wins on it for the cloud alone, with number 3.
 - 0086 keeps UEFI only if BIOS needs code outside the start and the disks. That stops a second way to install: a
   refusal lifted and a check, about 20 lines, are not one. The user asked for Droplets in person, and `README.md`
-  says "by UEFI or BIOS". Past 20 lines, increment 1 stops and asks.
+  says "by UEFI or BIOS". Past 20 lines, increment 1 stops and asks. It did, at 24 added, 4 of them for the linter,
+  and 10 removed, tests left out: kept by the same session, since the design names each.
 - The analysis: `claude_docs/reports/designs/2026-12-30-a-cloud-server-by-bios-with-static-addresses.md`.
 
 ## Drivers
@@ -34,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Status quo: UEFI only | – | no custom image of DigitalOcean (its docs), no CX of Hetzner (its users) | nothing |
 | An option of the host | a wrong answer does not start | yes | asks what the PC can read |
 | The hardware report | a moved server does not start | yes | parts only where used |
-| Both on every disk | starts on either (tried: one disk, SeaBIOS then OVMF) | yes | 1007 KiB of a free gap, 2.4 MB of modules |
+| Both on every disk | starts on either (tried: one disk, SeaBIOS then OVMF) | yes | 1007 KiB of a free gap, 3 MB of modules |
 
 ## Decision
 

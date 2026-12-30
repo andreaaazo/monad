@@ -4,6 +4,7 @@
 
 import datetime as dt
 import re
+import shutil
 import subprocess  # ruff: ignore[S404]  # grep is a program.
 import time
 from typing import TYPE_CHECKING
@@ -30,6 +31,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from steps import Answers
     from test_driver.machine import QemuMachine
 
 ASKS = dt.timedelta(seconds=10)
@@ -38,6 +40,10 @@ ANSWERS = (
     (r"role\.cloud\.repository", "alice/monad"),
     (r"role\.cloud\.disk", ("QEMU HARDDISK",)),
     ("timeZone", "Europe/Rome"),
+)
+ON_VIRTIO = tuple(
+    (asked, ("disk without a model",) if asked.endswith("disk") else said)
+    for asked, said in ANSWERS
 )
 COMES_UP = dt.timedelta(minutes=3)
 COPIED = 100
@@ -188,9 +194,9 @@ def start_memory(provider: QemuMachine, pc: QemuMachine, command: str) -> None:
     pc.succeed(f"{enter[-1]} true </dev/null")
 
 
-def begin(pc: QemuMachine, command: str) -> str:
+def begin(pc: QemuMachine, command: str, answers: Answers = ANSWERS) -> str:
     pc.send_console(f"{command}; {ECHO}\n")
-    interview(pc, ANSWERS)
+    interview(pc, answers)
     return answer_all(pc)
 
 
@@ -244,13 +250,17 @@ def install(
 ) -> str:
     wait_for_the_first(pc, address, command)
     passphrase = answer_all(pc)
+    finish(provider, pc, address)
+    return passphrase
+
+
+def finish(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
     reply(pc, "web")
     follow(pc, r"Done\. web is installed, and restarts now", BUILD)
     follow(pc, "installer ended: 0", QUESTION)
     provider.wait_for_shutdown(COMES_UP)
     pc.succeed(f"grep '^age1pq1' {WORK}/hosts/web/key.pub")
     pc.fail(f"test -e /run/monados-cloud/{address}")
-    return passphrase
 
 
 def unlock(
@@ -424,13 +434,20 @@ def boot(
     provider: QemuMachine,
     paths: dict[str, str],
     name: str = "installed",
+    *,
+    bios: bool = False,
 ) -> QemuMachine:
     disk = provider.state_dir / "provider.qcow2"
-    return create_machine(
-        f"{paths['emulator']} -machine q35,accel=kvm -cpu host -smp 2 -m 2048"
-        " -drive if=pflash,format=raw,unit=0,readonly=on"
+    firmware = (
+        ",graphics=off"
+        if bios
+        else " -drive if=pflash,format=raw,unit=0,readonly=on"
         f",file={paths['firmware']}"
         f" -drive if=pflash,format=raw,unit=1,file={provider.efi_vars_path}"
+    )
+    return create_machine(
+        f"{paths['emulator']} -machine q35,accel=kvm{firmware}"
+        " -cpu host -smp 2 -m 2048"
         f" -drive if=none,id=main,format=qcow2,file={disk} {paths['disks']}"
         ' -netdev vde,id=net,sock="$QEMU_VDE_SOCKET_1"'
         " -device virtio-net-pci,netdev=net,mac=52:54:00:12:01:02",
@@ -587,3 +604,76 @@ def from_the_pc(
         [provider.state_dir / "provider.qcow2", pc.state_dir / "pc.qcow2"],
         secrets,
     )
+
+
+def damage_the_start(pc: QemuMachine, address: str) -> None:
+    disk = "/dev/disk/by-partlabel/monad-part3"
+    pc.succeed(
+        ssh(
+            address,
+            "installed",
+            f"echo {HIDDEN} | sudo --stdin --prompt= dd if=/dev/zero of={disk}"
+            " bs=4096 seek=8 count=1 conv=fsync",
+            person="alice",
+        )
+    )
+
+
+def check_start(pc: QemuMachine, address: str, *, bios: bool) -> str:
+    def run(command: str) -> str:
+        return pc.succeed(ssh(address, "installed", command, person="alice"))
+
+    run(f"test {'!' if bios else ''} -d /sys/firmware/efi")
+    differ(run("systemctl is-system-running --wait").strip(), "running")
+    run("findmnt --noheadings --output OPTIONS / | grep -qw ssd")
+    return run("readlink /run/current-system")
+
+
+def install_by_bios(
+    provider: QemuMachine, pc: QemuMachine, address: str, paths: dict[str, str]
+) -> str:
+    pc.start()
+    provider.start()
+    provider.wait_for_unit("cloud-final.service")
+    pc.wait_until_succeeds(f"nc -z -w 3 {address} 22", COMES_UP)
+    pc.succeed("install -D --mode=0400 /etc/owner /root/.ssh/id_ed25519")
+    shell, reaches, installs, *_ = read_steps(
+        paths["steps"], "Install a Server in the Cloud", address
+    )
+    open_copy(pc, paths["repository"])
+    pc.send_console(f"{shell}\n")
+    start_memory(provider, pc, reaches)
+    tells(read_console(pc), "starts   by BIOS")
+    passphrase = begin(pc, installs, ON_VIRTIO)
+    finish(provider, pc, address)
+    return passphrase
+
+
+def by_bios(
+    create_machine: Callable[..., QemuMachine],
+    provider: QemuMachine,
+    pc: QemuMachine,
+    address: str,
+    paths: dict[str, str],
+) -> None:
+    paper = install_by_bios(provider, pc, address, paths)
+    passphrase = paper.replace(" ", "")
+    *_, enters, adds = read_steps(
+        paths["steps"], "Install a Server in the Cloud", address
+    )
+    installed = boot(create_machine, provider, paths, bios=True)
+    with running(installed, allow_reboot=True):
+        unlock(installed, pc, address, passphrase)
+        enter(pc, enters)
+        check_server(pc, address, (HIDDEN, paper, passphrase))
+        pc.succeed(f"cd {WORK} && {adds}")
+        damage_the_start(pc, address)
+        give_tools(pc, address, paths["tools"])
+        update(installed, pc, address, paths["updates"], paper)
+        version = check_start(pc, address, bios=True)
+    shutil.copyfile(paths["variables"], provider.efi_vars_path)
+    provider.efi_vars_path.chmod(0o600)
+    moved = boot(create_machine, provider, paths, "moved")
+    with running(moved):
+        unlock(moved, pc, address, passphrase)
+        differ(check_start(pc, address, bios=False), version)

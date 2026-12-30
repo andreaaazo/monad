@@ -106,6 +106,42 @@ let
     ];
   };
 
+  biosPartition = pkgs.symlinkJoin {
+    name = "bios-partition";
+    paths = [
+      (pkgs.writeShellScriptBin "lsblk" ''
+        case "$*" in
+          "--noheadings --nodeps --paths --output PKNAME -- /dev/part-0") echo disk ;;
+          "--properties-by blkid --noheadings --list --paths --bytes --output PATH,START,SIZE,PARTTYPE -- disk") cat partitions ;;
+          *) exec ${lib.getExe' twoPartitions "lsblk"} "$@" ;;
+        esac
+      '')
+      twoPartitions
+    ];
+  };
+
+  otherGrub =
+    name: change:
+    pkgs.runCommand "grub-${name}" { nativeBuildInputs = [ flip ]; } ''
+      mkdir --parents "$out/lib/grub"
+      cp --recursive --no-preserve=mode ${pkgs.grub2}/lib/grub/i386-pc "$out/lib/grub"
+      cd "$out/lib/grub/i386-pc"
+      ${change}
+    '';
+
+  largeCore = pkgs.symlinkJoin {
+    name = "large-core";
+    paths = [
+      (pkgs.writeShellScriptBin "grub-mkimage" ''
+        ${lib.getExe' pkgs.grub2_efi "grub-mkimage"} "$@"
+        for argument; do
+          if [[ $argument == --output=* ]]; then truncate --size=515585 "''${argument#*=}"; fi
+        done
+      '')
+      pkgs.grub2_efi
+    ];
+  };
+
   firmware = pkgs.writeShellScriptBin "efibootmgr" ''
     if (($# == 0)); then
       echo "$ENTRIES"
@@ -118,9 +154,12 @@ let
 in
 {
   inherit
+    biosPartition
     faultyDisk
     firmware
     flip
+    largeCore
+    otherGrub
     partitionWithoutUdev
     twoPartitions
     ;

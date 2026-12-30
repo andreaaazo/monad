@@ -17,6 +17,7 @@ func TestTheMachineIsReadAsItIs(t *testing.T) {
 	t.Parallel()
 
 	const efi, security, kinds = "sys/firmware/efi/", "sys/kernel/security/", "proc/filesystems"
+	const noSecurity = "nodev\ttmpfs\n"
 	large := []byte("99999999\n")
 	for want, own := range map[string]map[string]string{
 		"firmware=uefi\nsealed=1\nclosed=0\nlockdown=[none] integrity\n": {
@@ -26,8 +27,11 @@ func TestTheMachineIsReadAsItIs(t *testing.T) {
 		"firmware=uefi\nsealed=0\nclosed=0\nlockdown=[none]\n": {
 			efi + "efivars/Boot0000": "", security + "lsm": "",
 		},
-		"firmware=uefi\nclosed=0\n":   {efi + "runtime": ""},
-		"closed=0\nlockdown=[none]\n": {kinds: "nodev\ttmpfs\n"},
+		"firmware=uefi\nclosed=0\n": {efi + "runtime": ""},
+		"firmware=bios\nclosed=0\nlockdown=[none]\n": {
+			"sys/firmware/acpi/tables/DSDT": "", kinds: noSecurity,
+		},
+		"closed=0\nlockdown=[none]\n": {kinds: noSecurity},
 	} {
 		files := fstest.MapFS{
 			kinds: {Data: []byte("nodev\tsecurityfs\n")},
@@ -59,14 +63,22 @@ func TestTheMachineIsReadAsItIs(t *testing.T) {
 		shell.Stdin = strings.NewReader(
 			strings.NewReplacer("/proc/", root+"/proc/", "/sys/", root+"/sys/").Replace(readFacts),
 		)
+		var complaints strings.Builder
+		shell.Stderr = &complaints
 		printed, runErr := shell.Output()
 		_, found, _ := strings.Cut(string(printed), "\nup=")
-		common := good[strings.Index(good, "up=")+3 : strings.Index(good, "firmware=")]
-		if found != common+want || runErr != nil {
-			t.Errorf("it reads %q, %v, want %q", found, runErr, common+want)
+		common := good[strings.Index(good, "up=")+3 : strings.Index(good, unknown)]
+		if found != common+want || runErr != nil || complaints.Len() != 0 {
+			t.Errorf("it reads %q, %v, %q, want %q", found, runErr, &complaints, common+want)
 		}
 	}
-	if told := parseFacts("").told(address); !strings.HasSuffix(told, "\n  name     ") {
+}
+
+func TestAMachineThatSaysNothingIsTold(t *testing.T) {
+	t.Parallel()
+
+	told := parseFacts("").told(address)
+	if !strings.HasSuffix(told, "\n  name     \n  starts   by ") {
 		t.Errorf("a machine that says nothing is told as %q", told)
 	}
 }

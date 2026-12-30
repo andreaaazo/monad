@@ -432,7 +432,8 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 
 	return &programs{answers: map[string]string{
 		"lsblk": `{"blockdevices": [{"name": "nvme0n1", "type": "disk", "tran": "nvme",
-			"size": 1099511627776, "model": "Fast", "mountpoints": [null], "children": [
+			"size": 1099511627776, "log-sec": 512, "model": "Fast", "mountpoints": [null],
+			"children": [
 				{"name": "nvme0n1p1", "type": "part", "partn": 1, "partlabel": "disk-main-ESP"}
 			]}]}`,
 		"age-keygen -y": "age1pq1trial\n",

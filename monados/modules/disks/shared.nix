@@ -23,7 +23,8 @@ let
     disk: compress:
     [ "noatime" ]
     ++ lib.optional compress "compress=zstd:1"
-    ++ lib.optional (disk.type == "hdd") "autodefrag";
+    ++ lib.optional (disk.type == "hdd") "autodefrag"
+    ++ lib.optional (disk.type == "virtual") "ssd";
 in
 {
   inherit

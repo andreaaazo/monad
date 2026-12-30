@@ -70,6 +70,7 @@ func TestLookSaysWhatRunsThereAndThatItIsEnough(t *testing.T) {
 	said := []string{askIdentity, address + `, with the identity you gave:
   name     web-1
   running  for 26h3m4s
+  starts   by UEFI
   mounted  /dev/vda1 on /
   mounted  /dev/vdb on /\x1b[2Jsrv`, enough}
 	if !slices.Equal(trial.said, said) {

@@ -21,11 +21,15 @@ for disk in /sys/block/*; do
   [ -e "$disk/device" ] && [ "$(cat "$disk/removable")" = 0 ] && echo "disk=$(cat "$disk/size")"
 done
 sed -n '\|^/dev/loop|d; s|^\(/dev/[^ ]*\) \([^ ]*\) .*|mounted=\1 on \2|p' /proc/mounts
-[ ! -d /sys/firmware/efi ] || echo firmware=uefi
+if [ -d /sys/firmware/efi ]; then
+  echo firmware=uefi
+elif [ -d /sys/firmware ]; then
+  echo firmware=bios
+fi
 sealed=/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c
 if [ -e "$sealed" ]; then
   echo "sealed=$(tail -c 1 "$sealed" | od -An -t u1 | tr -d ' ')"
-elif [ -n "$(ls /sys/firmware/efi/efivars)" ]; then
+elif [ -n "$(ls /sys/firmware/efi/efivars 2>/dev/null)" ]; then
   echo sealed=0
 fi
 echo "closed=$(cat /proc/sys/kernel/kexec_load_disabled)"
@@ -69,6 +73,7 @@ func (read facts) told(address string) string {
 	if readErr == nil {
 		add("running  for ", (time.Duration(up) * time.Second).String())
 	}
+	add("starts   by ", strings.ToUpper(read.one(firmwareFact)))
 	for _, mounted := range read["mounted"] {
 		add("mounted  ", mounted)
 	}

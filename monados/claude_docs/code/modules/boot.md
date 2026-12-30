@@ -22,13 +22,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
 | `splash.nix` | Plymouth |
 | `tests.nix` | the unit tests |
-| `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in seven runs |
+| `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in eight runs |
 | `vm-test/` | `test:slice`: cuts of an update |
 
 ## How it works
 
-- GRUB, UEFI only, and Plymouth after the choice (the user decided): it covers the rest,
-  the passphrase's prompt included (trial).
+- GRUB by UEFI, the cloud's by BIOS too (`boot/bios.md`); Plymouth after the choice
+  (the user decided), the prompt included (trial).
 - `configurationLimit = 3` (the user decided), `monad.boot.versions` for the Nix slice
   (`claude_docs/code/modules/nix.md`).
 - The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB

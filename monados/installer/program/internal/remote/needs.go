@@ -22,7 +22,6 @@ const (
 )
 
 var (
-	errBIOS   = errors.New("it starts by BIOS, and only UEFI is supported yet")
 	errClosed = errors.New("its Linux lets no other start in its place: start the rescue system " +
 		"of the provider, and run this again")
 	errLittle    = errors.New("it is too small")
@@ -46,12 +45,12 @@ func (read facts) check() error {
 	if found := read.one("architecture"); found != "x86_64" {
 		refusals = append(refusals, fmt.Errorf("%w, and it has %q", errProcessor, found))
 	}
-	if sealed := read.one("sealed"); read.one("firmware") != "uefi" {
-		refusals = append(refusals, errBIOS)
-	} else if sealed == "1" {
+	switch read.one(firmwareFact) + read.one("sealed") {
+	case "bios", "uefi0":
+	case "uefi1":
 		refusals = append(refusals, errSealed)
-	} else if sealed != "0" {
-		refusals = append(refusals, fmt.Errorf("its Secure Boot: %w", errUnread))
+	default:
+		refusals = append(refusals, fmt.Errorf("its firmware and its Secure Boot: %w", errUnread))
 	}
 	if read.one("closed") != "0" || !strings.Contains(read.one("lockdown"), "[none]") {
 		refusals = append(refusals, errClosed)
