@@ -1,0 +1,6 @@
+--- a/src/context/context.go
++++ b/src/context/context.go
+@@ -569,0 +570,3 @@
++	if len(c.children) > 0 {
++		time.Sleep(5 * time.Millisecond)
++	}

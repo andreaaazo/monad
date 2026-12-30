@@ -55,6 +55,8 @@ words. The pin of the browser, its libraries and what it costs are in `.ai-docs/
   browser. By itself the library waits for ever, so the package listens for the crash.
 - **A tab lives as long as the first context that runs in it.** A command under a context of its own,
   run first, closed the tab at its end, and the next one waited for ever (seen).
+- **`Close` may say nothing of the end of the context:** when it comes while `Close` waits for the
+  browser to go, there is no error (tried on 2026-12-30). So the caller joins the one of its context.
 - `Close` is called once: a second one panics, in the library. A start has a limit of the library too,
   30 s.
 
@@ -128,6 +130,11 @@ Each was tried on 159.0.8154.112. The tests of the style sheet and of the faces 
   pinned browser serves, with their parameters, and none deprecated (compared on 2026-12-29).
 
 ## Open points
+
+- **The end of the context has two answers,** until the fix of 2026-12-30 is in. Go ends the context of
+  the browser first and the one of the page just after. A command that waits for an answer in between
+  says "lost the connection to the browser: …: context canceled", also when a limit of time has passed.
+  Seen once, in CI (`.ai-docs/reports/incidents/2026-12-30-end-of-a-browser.md`).
 
 For the command that would draw pages, which waits for the first component (ADR 0155). Seen while it
 was written, on 2026-12-29:
