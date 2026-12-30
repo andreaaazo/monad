@@ -1,0 +1,57 @@
+package docs
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// TestFill fills PAGE by the script JS with each result of DATA, and writes to OUT what fits and
+// what does not. RULE takes a rule that the design rejects. With DIR it draws the results whose numbers are in WHICH.
+func TestFill(t *testing.T) {
+	page := openPage(t, os.Getenv("PAGE"))
+	script, data := read(t, os.Getenv("JS")), read(t, os.Getenv("DATA"))
+
+	if name := os.Getenv("OUT"); name != "" {
+		var out json.RawMessage
+		if err := page.Evaluate("(("+script+`)({"rule":"`+os.Getenv("RULE")+`","list":`+data+"}))", &out); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := os.WriteFile(name, out, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	var which []int
+	if name := os.Getenv("DIR"); name != "" {
+		parse(t, os.Getenv("WHICH"), &which)
+	}
+
+	address, err := filepath.Abs(os.Getenv("PAGE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, only := range which {
+		if err := page.Open("file://"+address, 0); err != nil {
+			t.Fatal(err)
+		}
+
+		var out json.RawMessage
+		if err := page.Evaluate(fmt.Sprintf(`((%s)({"list": %s, "only": %d}))`, script, data, only), &out); err != nil {
+			t.Fatal(err)
+		}
+
+		drawn, err := page.Capture()
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := os.WriteFile(fmt.Sprintf("%s/%03d.png", os.Getenv("DIR"), only), drawn, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

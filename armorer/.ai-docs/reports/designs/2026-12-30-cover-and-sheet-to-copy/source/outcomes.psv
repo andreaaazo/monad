@@ -1,0 +1,127 @@
+number | study | measure | runs | claim | slide | places of the two names | cover | rows wider than 614 px | sheet
+0 | Boot | Passphrase asked after, median | 3+3 | 51% less | whole | range under start, range under start | whole |  | whole
+1 | CPU without AES, NVMe | 4 KiB random reads | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+2 | CPU without AES, NVMe | 4 KiB random writes | 3+3 | 11% more | whole | name under start, row over start | whole |  | whole
+3 | CPU without AES, NVMe | 4 KiB read, median wait | 3+3 | 38% less | whole | range under start, range under start | whole |  | whole
+4 | CPU without AES, NVMe | CPU to read 1 GiB | 3+3 | 67% less | whole | range under start, range under start | whole |  | whole
+5 | CPU without AES, NVMe | CPU to write 1 GiB | 3+3 | 53% less | whole | range under start, range under start | whole |  | whole
+6 | CPU without AES, NVMe | Game, first read | 3+3 | 81% faster | whole | range under start, range under start | whole |  | whole
+7 | CPU without AES, NVMe | Game, written | 3+3 | 53% faster | whole | range under start, range under start | whole |  | whole
+8 | CPU without AES, NVMe | Large file, read | 3+3 | 452 MiB/s | whole | range under start, range under start | whole |  | whole
+9 | CPU without AES, NVMe | Large file, written | 3+3 | 67% faster | whole | range under start, range under start | whole |  | whole
+10 | CPU without AES, NVMe | Programs, first read | 3+3 | 83% faster | whole | range under start, range under start | whole |  | whole
+11 | CPU without AES, NVMe | Programs, written | 3+3 | 25% faster | whole | range under start, range under start | whole |  | whole
+12 | CPU without AES, NVMe | Space of the programs | 3+3 | 48% less | whole | range under start, range under start | whole |  | whole
+13 | CPU without AES, NVMe | VM image after random writes | 3+3 | 86,776 fewer | whole | name under start, row over start | words too wide | monados: 2, disko: 86,778 (630) | whole
+14 | CPU without AES, NVMe | VM image, read after that | 3+3 | 875 | label too long by 10 px | range under start, range under start | words too wide | monados: 1,180, disko: 305 (646) | whole
+15 | CPU without AES, NVMe | Written by reading the game again | 3+3 | 6.82 MiB | label too long by 10 px | name under start, row over start | words too wide | monados: 0.00, disko: 6.82 (651) | whole
+16 | Cable | Clock one hour ahead, right after, median | 3+3 | 4.90 s more | no place | none | no place at zero |  | no place at zero
+17 | Cable | Name looked up after 20 s of silence, median | 5+5 | 47 ms more | whole | range under start, range under start | whole |  | whole
+18 | Cable | Name looked up right after another, median | 10+10 | Not clear | whole | name under start, row over end | whole |  | whole
+19 | Cable | Upload to a far server, median | 3+3 | 97% faster | whole | range under start, range under start | whole |  | whole
+20 | Desktop, NVMe | 4 KiB random reads | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+21 | Desktop, NVMe | 4 KiB random writes | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+22 | Desktop, NVMe | 4 KiB read, median wait | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+23 | Desktop, NVMe | CPU to read 1 GiB | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+24 | Desktop, NVMe | CPU to write 1 GiB | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+25 | Desktop, NVMe | Game, first read | 3+3 | 21% faster | whole | range under start, range under start | whole |  | whole
+26 | Desktop, NVMe | Game, written | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+27 | Desktop, NVMe | Large file, read | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+28 | Desktop, NVMe | Large file, written | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+29 | Desktop, NVMe | Programs, first read | 3+3 | 17% slower | whole | range under start, range under start | whole |  | whole
+30 | Desktop, NVMe | Programs, written | 3+3 | 41% slower | whole | range under start, range under start | whole |  | whole
+31 | Desktop, NVMe | Space of the programs | 3+3 | 48% less | whole | range under start, range under start | whole |  | whole
+32 | Desktop, NVMe | VM image after random writes | 3+3 | 86,776 fewer | whole | name under start, row over start | words too wide | monados: 2, disko: 86,778 (630) | whole
+33 | Desktop, NVMe | VM image, read after that | 3+3 | 68% | label too long by 10 px | range under start, range under start | words too wide | monados: 990, disko: 588 (629) | whole
+34 | Desktop, NVMe | Written by reading the game again | 3+3 | 6.88 MiB | label too long by 10 px | name under start, row over start | words too wide | monados: 0.00, disko: 6.88 (652) | whole
+35 | HDD as the second disk | 4 KiB random reads | 3+3 | 12% fewer | whole | range under start, range under start | whole |  | whole
+36 | HDD as the second disk | 4 KiB random writes | 3+3 | Not clear | whole | range under start, range under start | words too wide | Per second, hard disk, VM (632) | whole
+37 | HDD as the second disk | 4 KiB read, median wait | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+38 | HDD as the second disk | CPU to read 1 GiB | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+39 | HDD as the second disk | CPU to write 1 GiB | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+40 | HDD as the second disk | Game save after random writes | 3+3 | 38% fewer | whole | range under start, range under start | words too wide | fewer fragments of a save: (638); monados: 2,423, disko: 3,907 (714) | whole
+41 | HDD as the second disk | Game save, read after that | 3+3 | 82% faster | whole | range under start, range under start | words too wide | Random writes, hard disk, VM (722) | whole
+42 | HDD as the second disk | Game, first read | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+43 | HDD as the second disk | Game, written | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+44 | HDD as the second disk | Large file, read | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+45 | HDD as the second disk | Large file, written | 3+3 | 12% slower | whole | range under start, range under start | whole |  | whole
+46 | HDD as the second disk | Written by reading the game again | 3+3 | 6.85 MiB | whole | name under start, row over start | words too wide | monados: 0.00, disko: 6.85 (652) | whole
+47 | Laptop, NVMe | 4 KiB random reads | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+48 | Laptop, NVMe | 4 KiB random writes | 3+3 | 51% more | whole | range under start, range under start | whole |  | whole
+49 | Laptop, NVMe | 4 KiB read, median wait | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+50 | Laptop, NVMe | CPU to read 1 GiB | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+51 | Laptop, NVMe | CPU to write 1 GiB | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+52 | Laptop, NVMe | Game, first read | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+53 | Laptop, NVMe | Game, written | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+54 | Laptop, NVMe | Large file, read | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+55 | Laptop, NVMe | Large file, written | 3+3 | 37% slower | whole | range under start, range under start | whole |  | whole
+56 | Laptop, NVMe | Programs, first read | 3+3 | 31% slower | whole | range under start, range under start | whole |  | whole
+57 | Laptop, NVMe | Programs, written | 3+3 | 38% slower | whole | range under start, range under start | whole |  | whole
+58 | Laptop, NVMe | Space of the programs | 3+3 | 48% less | whole | range under start, range under start | whole |  | whole
+59 | Laptop, NVMe | VM image after random writes | 3+3 | 86,776 fewer | whole | name under start, row over start | words too wide | monados: 2, disko: 86,778 (630) | whole
+60 | Laptop, NVMe | VM image, read after that | 3+3 | 588 | whole | range under start, range under start | words too wide | monados: 1,176, disko: 588 (637) | whole
+61 | Laptop, NVMe | Written by reading the game again | 3+3 | 6.88 MiB | whole | name under start, row over start | words too wide | monados: 0.00, disko: 6.88 (652) | whole
+62 | One NVMe | 4 KiB random reads | 3+3 | Not clear | whole | name under start, row under start | words too wide | Per second, NVMe server, VM (726) | whole
+63 | One NVMe | 4 KiB random writes | 3+3 | Not clear | whole | name under start, row over start | words too wide | Per second, NVMe server, VM (726) | whole
+64 | One NVMe | 4 KiB read, median wait | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+65 | One NVMe | 4 KiB writes, each synced | 3+3 | 20% fewer | whole | range under start, range under start | words too wide | Per second, flush at no cost, NVMe server, VM (1124) | whole
+66 | One NVMe | CPU to read 1 GiB | 3+3 | 31% | whole | range under start, range under start | whole |  | whole
+67 | One NVMe | CPU to write 1 GiB | 3+3 | 2.00 s more | whole | range under start, range under start | whole |  | whole
+68 | One NVMe | Large file, read | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+69 | One NVMe | Large file, written | 3+3 | 63% slower | whole | range under start, range under start | whole |  | whole
+70 | One NVMe | Programs, first read | 3+3 | 31% slower | whole | range under start, range under start | words too wide | First read, NVMe server, VM (680) | whole
+71 | One NVMe | Programs, written | 3+3 | 47% slower | whole | range under start, range under start | whole |  | whole
+72 | One NVMe | Space of the programs | 3+3 | 48% less | whole | range under start, range under start | whole |  | whole
+73 | One NVMe and its partner, an HDD | 4 KiB random reads | 3+3 | Not clear | whole | name under start, row under start | words too wide | Per second, NVMe and HDD, VM (799) | whole
+74 | One NVMe and its partner, an HDD | 4 KiB random writes | 3+3 | 5,901 | no place | none | words too wide | Per second, NVMe and HDD, VM (799) | no place at zero
+75 | One NVMe and its partner, an HDD | 4 KiB read, median wait | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+76 | One NVMe and its partner, an HDD | 4 KiB writes, each synced | 3+3 | 48% | label too long by 66 px | range under start, range under start | words too wide | Per second, flush at no cost, NVMe and HDD, VM (1196) | whole
+77 | One NVMe and its partner, an HDD | CPU to read 1 GiB | 3+3 | 34% | whole | range under start, range under start | whole |  | whole
+78 | One NVMe and its partner, an HDD | CPU to write 1 GiB | 3+3 | 68% | whole | range under start, range under start | whole |  | whole
+79 | One NVMe and its partner, an HDD | Large file, read | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+80 | One NVMe and its partner, an HDD | Large file, written | 3+3 | 67% slower | whole | range under start, range under start | whole |  | whole
+81 | One NVMe and its partner, an HDD | Programs, first read | 3+3 | 30% slower | whole | range under start, range under start | words too wide | First read, NVMe and HDD, VM (753) | whole
+82 | One NVMe and its partner, an HDD | Programs, written | 3+3 | 57% slower | whole | range under start, range under start | whole |  | whole
+83 | One NVMe and its partner, an HDD | Space of the programs | 3+3 | 48% less | whole | range under start, range under start | whole |  | whole
+84 | SATA SSD | 4 KiB random reads | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+85 | SATA SSD | 4 KiB random writes | 3+3 | 20% more | whole | name under start, row over start | whole |  | whole
+86 | SATA SSD | 4 KiB read, median wait | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+87 | SATA SSD | CPU to read 1 GiB | 3+3 | 20% less | whole | range under start, range under start | whole |  | whole
+88 | SATA SSD | CPU to write 1 GiB | 3+3 | 10% less | whole | range under start, range under start | whole |  | whole
+89 | SATA SSD | Game, first read | 3+3 | 31% faster | whole | range under start, range under start | whole |  | whole
+90 | SATA SSD | Game, written | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+91 | SATA SSD | Large file, read | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+92 | SATA SSD | Large file, written | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+93 | SATA SSD | Programs, first read | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+94 | SATA SSD | Programs, written | 3+3 | 26% faster | whole | range under start, range under start | whole |  | whole
+95 | SATA SSD | Space of the programs | 3+3 | 48% less | whole | range under start, range under start | whole |  | whole
+96 | SATA SSD | VM image after random writes | 3+3 | 86,776 fewer | whole | name under start, row over start | words too wide | monados: 2, disko: 86,778 (630) | whole
+97 | SATA SSD | VM image, read after that | 3+3 | 343 | whole | range under start, range under start | words too wide | monados: 568, disko: 225 (624) | whole
+98 | SATA SSD | Written by reading the game again | 3+3 | 6.76 MiB | whole | name under start, row over start | words too wide | monados: 0.00, disko: 6.76 (648) | whole
+99 | Three HDDs, the large data | 4 KiB random reads | 3+3 | 14% | label too long by 10 px | range under start, range under start | words too wide | Per second, large data, VM (652) | whole
+100 | Three HDDs, the large data | 4 KiB random writes | 3+3 | Not clear | label too long by 10 px | range under start, range under start | words too wide | Per second, large data, VM (652) | whole
+101 | Three HDDs, the large data | 4 KiB read, median wait | 3+3 | Not clear | label too long by 10 px | range under start, range under start | whole |  | whole
+102 | Three HDDs, the large data | 4 KiB writes, each synced | 3+3 | Not clear | label too long by 66 px | name under start, row over start | words too wide | Per second, flush at no cost, large data, VM (1050) | whole
+103 | Three HDDs, the large data | CPU to read 1 GiB | 3+3 | Not clear | label too long by 10 px | name under start, row under start | whole |  | whole
+104 | Three HDDs, the large data | CPU to write 1 GiB | 3+3 | Not clear | label too long by 10 px | range under start, range under start | whole |  | whole
+105 | Three HDDs, the large data | Large file, read | 3+3 | 11% faster | whole | name under start, row over start | whole |  | whole
+106 | Three HDDs, the large data | Large file, written | 3+3 | Not clear | label too long by 10 px | range under start, range under start | whole |  | whole
+107 | Two NVMe, the fast data | 4 KiB random reads | 3+3 | Not clear | whole | name under start, row under start | words too wide | Per second, fast data, VM (622) | whole
+108 | Two NVMe, the fast data | 4 KiB random writes | 3+3 | Not clear | whole | name under start, row under start | words too wide | Per second, fast data, VM (622) | whole
+109 | Two NVMe, the fast data | 4 KiB read, median wait | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+110 | Two NVMe, the fast data | 4 KiB writes, each synced | 3+3 | Not clear | label too long by 66 px | name under start, row over start | words too wide | Per second, flush at no cost, fast data, VM (1020) | whole
+111 | Two NVMe, the fast data | CPU to read 1 GiB | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+112 | Two NVMe, the fast data | CPU to write 1 GiB | 3+3 | 17% less | whole | range under start, range under start | whole |  | whole
+113 | Two NVMe, the fast data | Large file, read | 3+3 | Not clear | whole | name under start, row under start | whole |  | whole
+114 | Two NVMe, the fast data | Large file, written | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+115 | Two NVMe, the system | 4 KiB random reads | 3+3 | Not clear | whole | name under start, row over start | words too wide | Per second, two NVMe, VM (670) | whole
+116 | Two NVMe, the system | 4 KiB random writes | 3+3 | 16% | whole | range under start, range under start | words too wide | Per second, two NVMe, VM (670) | whole
+117 | Two NVMe, the system | 4 KiB read, median wait | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+118 | Two NVMe, the system | 4 KiB writes, each synced | 3+3 | 33% | label too long by 66 px | range under start, range under start | words too wide | Per second, flush at no cost, two NVMe, VM (1067) | whole
+119 | Two NVMe, the system | CPU to read 1 GiB | 3+3 | 33% | whole | range under start, range under start | whole |  | whole
+120 | Two NVMe, the system | CPU to write 1 GiB | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+121 | Two NVMe, the system | Large file, read | 3+3 | Not clear | whole | name under start, row over start | whole |  | whole
+122 | Two NVMe, the system | Large file, written | 3+3 | Not clear | whole | range under start, range under start | whole |  | whole
+123 | Two NVMe, the system | Programs, first read | 3+3 | 24% slower | whole | range under start, range under start | words too wide | First read, two NVMe, VM (624) | whole
+124 | Two NVMe, the system | Programs, written | 3+3 | 24% slower | whole | range under start, range under start | whole |  | whole
+125 | Two NVMe, the system | Space of the programs | 3+3 | 48% less | whole | range under start, range under start | whole |  | whole

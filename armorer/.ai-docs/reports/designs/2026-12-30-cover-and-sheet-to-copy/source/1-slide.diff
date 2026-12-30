@@ -1,0 +1,185 @@
+diff --git a/armorer/docs/slide.html b/armorer/docs/slide.html
+index 973da16..dde0258 100644
+--- a/armorer/docs/slide.html
++++ b/armorer/docs/slide.html
+@@ -165,6 +165,7 @@
+       .name,
+       .unit {
+         margin-block: calc(var(--mark-tie) + var(--above-a-line));
++        white-space: nowrap;
+         text-box: trim-both cap alphabetic;
+       }
+ 
+diff --git a/armorer/docs/slide.md b/armorer/docs/slide.md
+index dc51bbd..8761e70 100644
+--- a/armorer/docs/slide.md
++++ b/armorer/docs/slide.md
+@@ -20,7 +20,8 @@ words.](slide.png)
+ - **One subject.** A slide holds the whole claim or none of it: the finding, what it is compared with,
+   the unit, how many runs, and the conditions that limit it.
+ - **What does not fit leaves in this order:** the artwork, the name of the study, the drawing, how it was
+-  measured, which leaves its date and its address.
++  measured, which leaves its date and its address. Where the conditions alone are too long, shorten
++  them, or the result has no slide.
+ 
+ ## Where each part stands
+ 
+@@ -28,8 +29,9 @@ words.](slide.png)
+    line, no wider than its column. What has no room there opens the label, first the word and then the
+    unit before it: "208 Mbit/s", and then "faster to"; "208", and then "Mbit/s faster to".
+ 2. **The drawing** is under the claim, as wide as its column, and its line of zero stands on the bottom
+-   margin. Its scale is the largest that leaves a blank line between the claim and the highest word,
+-   over the white that a word keeps around it: 99 px, from the foot of the claim to the top of the word.
++   margin. Its scale is the largest that leaves a blank line between the claim and the highest word, over
++   the white that a word keeps around it: 99 px, from the foot of the claim to the top of the word. A run
++   higher than every word leaves 86 px.
+ 3. **The two groups of runs** are parted by one empty lane: three runs and three runs make seven lanes.
+    The name of a group stands with its level, at the first of these places that it can take:
+    1. under the level, at the start of the runs, with the lowest and the highest: "NixOS default, 90 to
+@@ -38,12 +40,18 @@ words.](slide.png)
+       the value has over its own run;
+    3. after its value, in the same row, "2 monados": where under a run it would be more than 76 px from its
+       level, reach the line of zero, or be nearer to the line of the other level that passes there. The row
+-      stands over the highest run that it meets. Then no name has its lowest and its highest, and the
+-      words at zero stand at the end of their line that is free. With none free, the drawing leaves.
++      stands over the highest run that it meets;
++   4. in the same row, under the level and under the lowest run that it meets: where over the level it would
++      fail in one of those ways, as with two levels close together.
++
++   A row with no room at its right ends with the drawing. With a row, no name has its lowest and its
++   highest, and the words at zero stand at the end of their line that is free. With none free, the drawing
++   leaves.
+ 4. **The tie** is a thin line. It goes from the claim to the node, at the foot of the claim, and down to
+    the two levels compared. A line as thin joins each level to it, and all of them take
+    `color.border.structure`. Between the two levels the tie is the step, four times as wide, so the thin
+-   line from the node ends at the higher one, whichever thing it is of.
++   line from the node ends at the higher one, whichever thing it is of. "Not clear" has no node, no line
++   to it and no step: its tie starts where the node would be, and ends at the lower level.
+ 5. **The label** is one column at the right of the tie, from the top margin to the bottom one. It keeps
+    this order:
+    1. what is compared with what, and the two values;
+@@ -91,8 +99,10 @@ of a page whose text flows, as `page.margin` or `data.plot.height`.
+   takes the higher one. The 7 in `--lane` is how many lanes there are.
+ - **Set the scale:** `--height-of-one` is how many pixels one unit takes.
+ - **For a name that follows its value,** put the span of the name in the span of the value, after the
+-  number, and give the value the `--value` of the highest run under the row. In the second group near
+-  zero, give the words at zero an `--at` of 0 too.
++  number, and give the value the `--value` of the highest run under the row. For the same row under the
++  level, put the span of the value in the span of the name, before the name, and give the name the
++  `--value` of the lowest run over the row. A row that ends with the drawing has `right: 0` and
++  `left: auto`. In the second group near zero, give the words at zero an `--at` of 0 too.
+ - **Give the address twice:** in the words, short enough for one line, and whole in the link, which a PDF
+   opens.
+ - **Set `--white-before-9`,** the white that the first letter of the claim has at its left, or the letter
+diff --git a/armorer/docs/slide_test.go b/armorer/docs/slide_test.go
+index 5db2294..b8c5ab8 100644
+--- a/armorer/docs/slide_test.go
++++ b/armorer/docs/slide_test.go
+@@ -81,8 +81,8 @@ func TestThePageOfASlideNamesWhatACopySets(t *testing.T) {
+ 
+ 	named := regexp.MustCompile("`(--[a-z0-9-]+|@page|aria-label|fonts/[^`]+|tokens/[^`]+)`").
+ 		FindAllStringSubmatch(pages(t)[slidePage], -1)
+-	if len(named) != 13 {
+-		t.Errorf("%s names %q, want 13 parts of %s", slidePage, named, slide)
++	if len(named) != 14 {
++		t.Errorf("%s names %q, want 14 parts of %s", slidePage, named, slide)
+ 	}
+ 
+ 	page := inOneLine(t, slidePage)
+@@ -408,6 +408,60 @@ func TestANameCanFollowItsValue(t *testing.T) {
+ 	}
+ }
+ 
++func TestAValueCanStandUnderItsLevelWithItsName(t *testing.T) {
++	t.Parallel()
++
++	row := evaluate[struct {
++		Weights []string `json:"weights"`
++		Bases   float64  `json:"bases"`
++		After   float64  `json:"after"`
++		Lines   float64  `json:"lines"`
++		Under   float64  `json:"under"`
++		Other   float64  `json:"other"`
++		Clears  float64  `json:"clears"`
++	}](t, `
++		const name = all(".name")[1], value = all(".value")[1], levels = all(".level"), runs = all(".run").slice(3);
++		name.textContent = " monados";
++		name.prepend(value);
++		[280, 286, 289].forEach((run, index) => runs[index].style.setProperty("--value", run));
++		levels[0].style.setProperty("--value", 298.2);
++		levels[1].style.setProperty("--value", 286);
++		name.style.setProperty("--value", 280);
++		const [number, thing] = [value.firstChild, name.lastChild].map((part) => {
++			const range = document.createRange();
++			range.selectNodeContents(part);
++			return range.getBoundingClientRect();
++		});
++		return {
++			weights: [value, name].map((part) => getComputedStyle(part).fontWeight),
++			bases: thing.bottom - number.bottom, after: thing.left - number.right,
++			lines: box(name).height / number.height, under: box(name).top - box(levels[1]).bottom,
++			other: box(name).top - box(levels[0]).bottom, clears: box(name).top - box(runs[0]).bottom,
++		};`)
++	if !slices.Equal(row.Weights, []string{"600", "400"}) || row.Bases != 0 || row.After < 0 || row.Lines > 1 {
++		t.Errorf("a value and the name after it, under their level, are %+v", *row)
++	}
++
++	if row.Under <= 0 || row.Clears <= 0 || row.Under >= row.Other {
++		t.Errorf("a row under its level is %+v from it, from the other and from its lowest run", *row)
++	}
++}
++
++func TestARowIsOneLine(t *testing.T) {
++	t.Parallel()
++
++	lines := *evaluate[int](t, `
++		const name = all(".name")[1];
++		all(".value")[1].append(" ", name);
++		name.textContent = "a name with more words than its column can hold on one line";
++		const range = document.createRange();
++		range.selectNodeContents(name.firstChild);
++		return range.getClientRects().length;`)
++	if lines != 1 {
++		t.Errorf("a long name after its value stands on %d lines", lines)
++	}
++}
++
+ func TestTheStepJoinsTheTwoLevelsInEitherOrder(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -466,6 +520,12 @@ func TestTheSlideTakesTheLargestScaleThatItsPageAllows(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 
++	lift := numberIn(t, read(t, slide), `--above-a-line: (\d+)px`)
++	if want := fmt.Sprintf("higher than every word leaves %v px", least-lift); !strings.Contains(
++		inOneLine(t, slidePage), want) {
++		t.Errorf("%s does not say that a run %s", slidePage, want)
++	}
++
+ 	highest, _ := judge(t, exampleOf(t)).Groups[1].Level.Float64()
+ 	if room := look(t).Room; room < least || room-highest/100 >= least {
+ 		t.Errorf("%s leaves %.1f px under the claim, want %v px, or less than %.1f more",
+@@ -752,6 +812,22 @@ func number(value *big.Rat) string {
+ 	return strconv.FormatFloat(near, 'f', -1, 64)
+ }
+ 
++func numberIn(t *testing.T, page, pattern string) float64 {
++	t.Helper()
++
++	said := regexp.MustCompile(pattern).FindStringSubmatch(page)
++	if said == nil {
++		t.Fatalf("a page does not say %s", pattern)
++	}
++
++	value, err := strconv.ParseFloat(said[1], 64)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return value
++}
++
+ // OpenSlide opens the slide with no help of the machine for its letters: neither their hinting nor
+ // the colors of its screen, so that each machine draws the same.
+ func openSlide(t *testing.T) *browser.Browser {

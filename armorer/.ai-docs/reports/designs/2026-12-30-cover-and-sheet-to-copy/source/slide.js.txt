@@ -1,0 +1,102 @@
+(all) => {
+  // Fills the page as docs/slide.md says, for each real result, and says what breaks.
+  const CAP = 0.727 * 36, FAR = 2.9 * CAP, R = [], STUDY = {"Boot": ["14 December 2026", "boot", "boot"], "Cable": ["25 December 2026", "network", "network"]}, SERVER = ["27 December 2026", "disk benchmark of the servers", "disks-server"], pen = document.createElement("canvas").getContext("2d");
+  const root = document.documentElement, draw = document.querySelector(".drawing"), label = document.querySelector(".label"), h1 = document.querySelector("h1");
+  const [p1, p2, p3, src, own] = label.children;
+  const box = (e) => e.getBoundingClientRect();
+  const write = (v, d) => Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); const c = r.getBoundingClientRect(), b = box(e); return { left: c.left, right: c.right, top: b.top, bottom: b.bottom }; };
+  const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  for (const [k, o] of all.list.entries()) {
+    if (all.only !== undefined && all.only !== k) continue; document.querySelectorAll(".lead, .node").forEach((e) => e.style.display = o.Holds ? "" : "none");
+    const proof = o.Slides[0].Proof.join(" ").replaceAll("\u00a0", " ");
+    const said = /: ([\d,.]+\d)/.exec(proof);
+    const d = said ? (said[1].split(".")[1] || "").length : 0;
+    const [day, study, page] = STUDY[o.Part] || (/^(One NVMe|Two NVMe|Three HDDs)/.test(o.Part) ? SERVER : ["27 December 2026", "disk", "disks"]);
+    const named = page === "disks-server" ? `the ${study} of monados` : `the ${study} benchmark of monados`;
+    const full = `Runs of ${day}, in ${named} <a href="https://github.com/andreaaazo/monad/blob/main/monados/docs/benchmarks/${page}.md">github.com/andreaaazo/monad</a>`;
+    const res = { k, holds: o.Holds, part: o.Part, measure: o.Measure, d };
+    // The claim: the first form that stays on one line of its column.
+    const forms = o.Slides.filter((s, i, l) => l.findIndex((x) => x.Claim === s.Claim) === i);
+    for (const [i, f] of forms.entries()) {
+      p1.textContent = f.Proof.join(" "); p2.textContent = f.Label[0]; p3.textContent = f.Label[1] || ""; p3.hidden = !f.Label[1];
+      h1.textContent = f.Claim; h1.style.whiteSpace = "nowrap";
+      const lines = Math.round((box(p1).height + 15) / 56);
+      const size = { 2: 117, 3: 197, 4: 277 }[lines]; h1.style.fontSize = size + "px"; h1.style.letterSpacing = -0.02 * size + "px";
+      const range = document.createRange(); range.selectNodeContents(h1);
+      const wide = range.getBoundingClientRect().width;
+      Object.assign(res, { form: i, claim: f.Claim, lines, size, wide: Math.round(wide) });
+      if (wide <= 1064) break;
+    }
+    src.innerHTML = full; res.full = Math.round(996 - box(own).bottom);
+    if (res.full < 0) src.innerHTML = full.replace(/, in the .*? <a/, " <a");
+    pen.font = `500 ${res.size}px Barlow`; h1.style.marginLeft = `${pen.measureText(res.claim[0]).actualBoundingBoxLeft}px`;
+    res.label = Math.round(996 - box(own).bottom);
+    res.lines3 = p3.hidden ? 0 : Math.round(box(p3).height / 56);
+    res.air = Math.round(box(src).top - box(p3.hidden ? p2 : p3).bottom);
+    const s = root, col = 84, WIDE = 1064, ROOM = 99, K = { touch: 6, air: 8, side: 20, lift: 13, median: true, ranges: true }, fall = document.querySelector(".fall");
+    const levels = o.Groups.map((g) => +g.Level), runs = o.Groups.map((g) => g.Runs.map(Number)), high = Math.max(...runs.flat()), count = runs.map((r) => r.length), lanes = count[0] + count[1] + 1, foot = box(h1).bottom;
+    root.style.setProperty("--lane", `calc((var(--layout-thing) + var(--data-run-gap)) / ${lanes})`);
+      const range = (g, d) => write(g[0], d) === write(g.at(-1), d) ? `, all ${write(g[0], d)}` : `, ${write(g[0], d)} to ${write(g.at(-1), d)}`;
+      const TRIES = [["range under", "start"], ["name under", "start"], ["row over", "start"], ["row under", "start"], ["row over", "end"], ["row under", "end"]].slice(0, all.rule === "main" ? 3 : 6);
+      const paint = (one) => {
+        s.style.setProperty("--height-of-one", one + "px"); draw.innerHTML = '<i class="zero" style="--at:0;--value:0"></i>';
+        const add = (c, a, v, t) => { const e = document.createElement(t ? "span" : "i"); e.className = c; e.style.cssText = `--at:${a};--value:${v}`; if (t) e.textContent = t; draw.append(e); return e; };
+        fall.style.setProperty("--value", o.Holds ? Math.max(...levels) : Math.min(...levels));
+        if (o.Holds) add("step", 0, levels[0]).style.setProperty("--to", levels[1]);
+        const lv = levels.map((v, i) => box(add("level", i * (count[0] + 1), v))), zero = box(draw.querySelector(".zero"));
+        const marks = runs.map((g, i) => g.map((r, j) => ({ r, i, b: box(add("run", i * (count[0] + 1) + j, r)) }))), M = marks.flat(), off = (b, l) => Math.max(b.top - l.bottom, l.top - b.bottom, 0), apart = Math.abs(lv[0].top - lv[1].top) > 1;
+        const judge = (w, i) => {
+          const lost = [], mine = marks[i];
+          if (w.bottom > zero.top - K.touch) lost.push("reaches zero");
+          if (apart && lv[1 - i].left < w.right && off(w, lv[1 - i]) <= off(w, lv[i])) lost.push("nearer to the other level");
+          if (off(w, lv[i]) > FAR) lost.push("far");
+          if (M.some((m) => hit(w, m.b))) lost.push("covers a run");
+          if (w.right > col + WIDE + 0.5 || w.left < col - 0.5) lost.push("past the column");
+          if (Math.min(w.right, mine.at(-1).b.right) - Math.max(w.left, mine[0].b.left) < Math.min(w.right - w.left, mine.at(-1).b.right - mine[0].b.left) / 2 - 0.5) lost.push("not over its runs");
+          return lost;
+        };
+        // One word over its level or under it, clear of each run that it meets.
+        const set = (e, i, side, edge) => {
+          const first = i * (count[0] + 1); e.style.left = edge === "start" ? "" : "auto"; e.style.right = edge === "start" ? "" : `calc(var(--layout-thing) - ${first + count[i]} * var(--lane) + var(--data-run-gap))`;
+          for (let turn = 0; turn < 40; turn++) {
+            const w = ink(e), met = M.filter(({ b }) => b.left < w.right && b.right > w.left && b.top < w.bottom + K.air && b.bottom > w.top - K.air).map((m) => m.r);
+            if (!met.length) return w; const next = side === "over" ? Math.max(...met) : Math.min(...met); if (next === +e.style.getPropertyValue("--value")) return w; e.style.setProperty("--value", next);
+          }
+        };
+        const tried = levels.map((level, i) => {
+          const first = i * (count[0] + 1), at = K.median ? first + runs[i].findIndex((r) => r >= level) : first, value = write(level, d) + (o.Unit === "%" ? "%" : ""), all = [];
+          for (const [place, edge] of TRIES) {
+            const parts = [];
+            if (place.endsWith("e under")) for (const [c, t, side] of [["value", value, "over"], ["name", o.Groups[i].Name + (place[0] === "r" ? range(runs[i], d) : ""), "under"]]) { const e = add(c, c === "name" ? first : at, level, t); parts.push([e, set(e, i, side, edge)]); }
+            else { const under = place === "row under", e = add(under ? "name" : "value", at, level, "\u200b"), v = document.createElement("span"), n = o.Groups[i].Name; v.className = under ? "value" : "name"; v.textContent = under ? value : n; e.replaceChildren(...(under ? [v, " " + n] : [value + " ", v])); parts.push([e, set(e, i, place.slice(4), edge)]); }
+            all.push({ place, edge, parts, why: [...new Set(parts.flatMap(([, w]) => judge(w, i)))] });
+          }
+          return all;
+        });
+        const keep = (c) => tried.flat().forEach((x) => x === c[0] || x === c[1] || x.parts.forEach(([e]) => e.remove()));
+        for (const a of tried[0]) for (const b of tried[1]) {
+          if (a.why.length || b.why.length || (a.place[1] === "a" && a.place[0] === "r") !== (b.place[1] === "a" && b.place[0] === "r")) continue;
+          if (a.parts.some(([, x]) => b.parts.some(([, y]) => x.left - K.side < y.right && x.right + K.side > y.left && x.top < y.bottom && x.bottom > y.top))) continue;
+          const said = [...a.parts, ...b.parts].map(([, w]) => w);
+          for (const words of zeros) for (const at of ["end", "start"]) {
+            const e = add("unit", 0, 0, words); e.style[at === "end" ? "left" : "right"] = "auto"; const w = ink(e);
+            if (lv.some((l, i) => zero.top - l.top > 1 && l.left < w.right && off(w, l) <= zero.top - w.bottom) || M.some((m) => zero.top - m.b.bottom > -1 && hit(w, m.b)) || said.some((x) => x.left - K.side < w.right && x.right + K.side > w.left && x.top < w.bottom && x.bottom > w.top)) { e.remove(); continue; }
+            keep([a, b]); return { bad: [], places: [a, b].map((x) => x.place + " " + x.edge), zero: words + " | " + at, room: Math.min(...said.map((x) => x.top), ...M.map((m) => m.b.top + K.lift)) - foot };
+          }
+        }
+        const why = tried.map((x) => x.map((y) => `${y.place} ${y.edge}: ${y.why.join("+") || "ok"}`).join(", ")); keep([tried[0][0], tried[1][0]]);
+        return { bad: ["no place"], why, room: ROOM };
+      };
+      const zeros = [...new Set(o.Slides.map((x) => x.Zero[0]))].sort((a, b) => b.length - a.length);
+
+      let one = (996 - foot - ROOM + 10) / high, first = one, seen = paint(one);
+      for (let turn = 0; turn < 80 && seen.room < ROOM - 0.1; turn++) { one *= 0.995; seen = paint(one); }
+      const kept = one; for (let turn = 0; turn < 12 && seen.bad.length; turn++) { one *= 0.995; seen = paint(one); }
+      if (seen.bad.length) seen = paint(one = kept); else if (one !== kept) res.gave = Math.round(100 - 100 * one / kept);
+      Object.assign(res, { at: 0, bad: seen.bad, places: seen.places, zero: seen.zero, why: seen.why, shrink: Math.round(100 * one / first) });
+      if (res.label < 0) res.bad.push("label too long " + res.label);
+    R.push(res);
+  }
+  return R;
+}

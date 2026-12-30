@@ -1,0 +1,984 @@
+diff --git a/armorer/CHANGELOG.md b/armorer/CHANGELOG.md
+index cc97932..1376653 100644
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+ Every change to a name, a value or a meaning of the tokens of Armorer, to the shape of the
+ files that a product reads or writes, to the name of a font file in `fonts/`, and to the code
+-that `docs/web.md` and `docs/slide.html` give a product to copy.
++that `docs/web.md`, `docs/slide.html` and `docs/cover.html` give a product to copy.
+ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is
+ released yet.
+ 
+@@ -124,6 +124,7 @@ released yet.
+   claim and which one, and how a text is set. What `README.md` said of it is there now.
+ - Two pages more in `docs/`: how to say and to draw a measured result, and a slide that holds one, with
+   the slide to copy, `docs/slide.html`, and its picture.
++- A page on a cover, in `docs/`, with the cover to copy, `docs/cover.html`, and its picture.
+ - The rules of `docs/web.md` for what the sheet does not draw: a link, the selection, the native
+   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
+   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
+diff --git a/armorer/README.md b/armorer/README.md
+index f100a86..d6b3271 100644
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -60,7 +60,8 @@ own from [`tokens/medium/`](tokens/medium/).
+ | a web page, or an interface | [A web page](docs/web.md) |
+ | a program that reads no CSS | [A program that reads no CSS](docs/program.md) |
+ | a slide with a result | [A slide with a result](docs/slide.md) |
+-| a slide with no result, a cover, a sheet of A4 | no page yet: [Foundations](#foundations) |
++| a cover | [A cover](docs/cover.md) |
++| a slide with no result, a sheet of A4 | no page yet: [Foundations](#foundations) |
+ | any of them, with a measured result | [A measured result](docs/results.md) |
+ | any of them, with text | [Type](docs/type.md) |
+ | any of them, in colour | [Colour](docs/colour.md), and the [list of the roles](tokens/generated/roles.md) |
+diff --git a/armorer/docs/canvas_test.go b/armorer/docs/canvas_test.go
+new file mode 100644
+index 0000000..79cdc6c
+--- /dev/null
++++ b/armorer/docs/canvas_test.go
+@@ -0,0 +1,539 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,godoclint,maintidx // Test names and literals are the specification.
++package docs
++
++import (
++	"encoding/json"
++	"fmt"
++	"maps"
++	"math"
++	"math/big"
++	"os"
++	"path/filepath"
++	"reflect"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++	"github.com/andreaaazo/monad/armorer/internal/result"
++)
++
++// Canvas is a page to copy with its medium, the results it shows and what it takes from no token.
++type canvas struct {
++	styles   map[string]string
++	medium   result.Medium
++	root     string
++	clear    string
++	measures []string
++	own      []string
++	values   int
++}
++
++const (
++	farthest = 2.9
++	lookup   = "Name looked up right after another, median"
++	upload   = "Upload to a far server, median"
++)
++
++func canvases() map[string]canvas {
++	return map[string]canvas{
++		"cover": {
++			medium: result.Cover, measures: []string{upload}, values: 19,
++			root:  `data-theme="dark" data-context="brand"`,
++			clear: `(\d+) px clear of each run`,
++			own:   []string{"height-of-one", "white-before-9", "above-a-line"},
++			styles: map[string]string{
++				"h1": "type.claim.2", ".label > p:not(:last-child)": "type.proof",
++				".label > :last-child": "type.heading", ".unit": "type.data", ".over, .under": "type.data 600",
++			},
++		},
++	}
++}
++
++func TestACanvasTakesItsMeasuresFromTheTokens(t *testing.T) {
++	t.Parallel()
++
++	for name, held := range canvases() {
++		page, content, values := pages(t)[name+".md"], read(t, name+".html"), lengthsOn(t, held.medium)
++
++		given := 0
++		for _, row := range regexp.MustCompile(`(?m)^\| [^|]+ \| ([^|]*`+"`"+`[^|]*) \| ([^|]+) \|$`).
++			FindAllStringSubmatch(page, -1) {
++			want := make([]string, 0, 1)
++			for sum := range strings.SplitSeq(row[1], ", ") {
++				want = append(want, strconv.FormatFloat(worked(t, sum, values), 'f', -1, 64)+" px")
++			}
++
++			if got := strings.Split(row[2], ", "); !slices.Equal(got, want) {
++				t.Errorf("%s.md gives %s %q, the tokens %q", name, row[1], got, want)
++			}
++
++			given += len(want)
++		}
++
++		if given != held.values {
++			t.Errorf("%s.md gives %d values, want %d", name, given, held.values)
++		}
++
++		lengths := make(map[string]string)
++		for path, value := range values {
++			lengths[strings.ReplaceAll(path, ".", "-")] = strconv.FormatFloat(value, 'f', -1, 64)
++		}
++
++		if paper := fmt.Sprintf("size: %spx %spx;", lengths["layout-canvas-width"],
++			lengths["layout-canvas-height"]); !strings.Contains(content, paper) {
++			t.Errorf("%s.html does not print on the canvas of the tokens, %s", name, paper)
++		}
++
++		own := make([]string, 0)
++		for _, set := range regexp.MustCompile(`--([a-z0-9-]+): ([0-9.]+)px[;"]`).
++			FindAllStringSubmatch(content, -1) {
++			if value, isToken := lengths[set[1]]; !isToken {
++				own = append(own, set[1])
++			} else if set[2] != value {
++				t.Errorf("%s.html gives %s %s px, the token %s", name, set[1], set[2], value)
++			}
++		}
++
++		slices.Sort(own)
++		if !slices.Equal(own, slices.Sorted(slices.Values(held.own))) {
++			t.Errorf("%s.html has the measures %q, which are of no token", name, own)
++		}
++	}
++}
++
++func TestACanvasSetsItsWordsInTheStylesOfItsMedium(t *testing.T) {
++	t.Parallel()
++
++	for name, held := range canvases() {
++		styles := make(map[string]string)
++		for path, token := range tokensOn(t, held.medium) {
++			if style, isStyle := token.Value.(dtcg.Typography); isStyle {
++				size := style.FontSize.Value
++				styles[path] = fmt.Sprintf("%s %v %.4g %.4g %.4g", style.FontFamily[0],
++					style.FontWeight, size, style.LineHeight*size, style.LetterSpacing.Value)
++			}
++		}
++
++		want := make(map[string]string)
++		for selector, style := range held.styles {
++			path, weight, isHeavier := strings.Cut(style, " ")
++			want[selector] = styles[path]
++			if isHeavier {
++				want[selector] = strings.Replace(styles[path], " 400 ", " "+weight+" ", 1)
++			}
++		}
++
++		got := *evaluateOn[map[string]string](t, name+".html", `
++			const style = (part) => {
++				const held = getComputedStyle(part);
++				const sizes = [held.fontSize, held.lineHeight, held.letterSpacing];
++				return [held.fontFamily.split(",")[0].replaceAll('"', ""), held.fontWeight,
++					...sizes.map((size) => +(parseFloat(size) || 0).toPrecision(4))].join(" ");
++			};
++			return Object.fromEntries(`+quoted(t, slices.Collect(maps.Keys(want)))+`.map(
++				(selector) => [selector, [...new Set(all(selector).map(style))].join()]));`)
++		if !maps.Equal(got, want) {
++			t.Errorf("%s.html sets its words in\n%q\nthe tokens in\n%q", name, got, want)
++		}
++	}
++}
++
++func TestACanvasShowsWhatItsStudyMeasured(t *testing.T) {
++	t.Parallel()
++
++	for name, held := range canvases() {
++		shown := *evaluateOn[[]struct {
++			Claim       string   `json:"claim"`
++			Zero        string   `json:"zero"`
++			Alternative string   `json:"alternative"`
++			Label       []string `json:"label"`
++			Marks       []string `json:"marks"`
++			Said        []string `json:"said"`
++			Ends        []string `json:"ends"`
++			Lanes       float64  `json:"lanes"`
++		}](t, name+".html", `
++			const words = (part) => part.innerText.trim();
++			const at = (part) => [part.className, ...["--at", "--value"].map(
++				(name) => part.style.getPropertyValue(name))].join(" ");
++			return (all("section").length ? all("section") : [document.body]).map((part) => {
++				const inside = (selector) => [...part.querySelectorAll(selector)];
++				return {
++					claim: words(inside(".claim :is(h1, h2)")[0]), zero: words(inside(".unit")[0]),
++					alternative: inside("[role=img]")[0].ariaLabel,
++					label: inside(".label > p, .label h3, .label div > p").map(words),
++					marks: inside(".level, .run").map(at), said: inside(".value, .over, .under").map(words),
++					ends: inside(".fall, .step").map((end) => ["--value", "--to"].map(
++						(name) => end.style.getPropertyValue(name)).join(" ").trim()),
++					lanes: box(inside(".zero")[0]).width / (box(inside(".run")[1]).left - box(inside(".run")[0]).left),
++				};
++			});`)
++
++		for index, piece := range shown {
++			reading := measured(t, held.measures[index])
++			said := &result.Piece{Claim: piece.Claim, Zero: []string{piece.Zero}}
++			if held.medium == result.Cover {
++				said.Proof = strings.Split(piece.Label[0], "\n")
++				said.Label = strings.Split(piece.Label[1], "\n")
++				said.Zero = append(said.Zero, "0")
++			} else {
++				said.Proof, said.Label = piece.Label[:1], piece.Label[1:5]
++			}
++
++			if err := reading.Check(held.medium, said); err != nil {
++				t.Errorf("%s.html, %s: %v", name, piece.Claim, err)
++			}
++
++			marks, told, values := marksOf(reading)
++			if !slices.Equal(piece.Marks, marks) || piece.Alternative != told {
++				t.Errorf("%s.html draws\n%q\n%s\nthe result asks\n%q\n%s", name, piece.Marks,
++					piece.Alternative, marks, told)
++			}
++
++			if !slices.EqualFunc(piece.Said, values, strings.HasPrefix) {
++				t.Errorf("%s.html says %q over its levels, want %q", name, piece.Said, values)
++			}
++
++			levels := []string{number(reading.Groups[0].Level), number(reading.Groups[1].Level)}
++			ends := []string{levels[1], levels[0] + " " + levels[1]}
++			if reading.Verdicts[reading.Lead].Why != result.Holds {
++				ends = levels[:1]
++			}
++
++			if !slices.Equal(piece.Ends, ends) {
++				t.Errorf("%s.html ends its tie at %q, want %q", name, piece.Ends, ends)
++			}
++
++			lanes := float64(len(reading.Groups[0].Runs) + len(reading.Groups[1].Runs) + 1)
++			if piece.Lanes < lanes-0.2 || piece.Lanes > lanes {
++				t.Errorf("%s.html has %.2f lanes, want %v", name, piece.Lanes, lanes)
++			}
++		}
++	}
++}
++
++func TestACanvasPlacesItsPartsAsItsPageSays(t *testing.T) {
++	t.Parallel()
++
++	for name, held := range canvases() {
++		page, content := inOneLine(t, name+".md"), read(t, name+".html")
++		lengths := lengthsOn(t, held.medium)
++		far := numberIn(t, page, `(\d+) px from (?:its|the) level`)
++		white := numberIn(t, page, `(\d+) px (?:between its claim and its|from the claim to the) highest word`)
++		clear := numberIn(t, page, `(\d+) px (?:between its claim and its|from the claim to the) highest run`)
++
++		if lift := numberIn(t, content, `--above-a-line: (\d+)px`); !near(white-clear, lift) {
++			t.Errorf("%s.md leaves %v px to a word and %v to a run, want %v between them",
++				name, white, clear, lift)
++		}
++
++		if !strings.Contains(content, `<html lang="en" `+held.root+">") {
++			t.Errorf("%s.html is not drawn with %s", name, held.root)
++		}
++
++		if nodes := strings.Count(content, `<i class="node">`); nodes != 1 {
++			t.Errorf("%s.html has %d nodes, want 1", name, nodes)
++		}
++
++		for _, part := range *evaluateOn[[]struct {
++			Claim string    `json:"claim"`
++			Rows  float64   `json:"rows"`
++			Room  float64   `json:"room"`
++			Grows float64   `json:"grows"`
++			Foot  float64   `json:"foot"`
++			Wide  float64   `json:"wide"`
++			Label float64   `json:"label"`
++			Away  []float64 `json:"away"`
++			Other []float64 `json:"other"`
++			Hits  int       `json:"hits"`
++			Wraps int       `json:"wraps"`
++			Tall  float64   `json:"tall"`
++			Past  float64   `json:"past"`
++			Clear float64   `json:"clear"`
++		}](t, name+".html", strings.NewReplacer("${white}", fmt.Sprint(white), "${clear}", fmt.Sprint(clear)).Replace(`
++			const sheet = all("section").length > 0;
++			const off = (word, line) => Math.max(word.top - line.bottom, line.top - word.bottom, 0);
++			const hit = (one, other) => one.left < other.right && one.right > other.left &&
++				one.top < other.bottom && one.bottom > other.top;
++			const inked = (part) => {
++				const range = document.createRange(), place = box(part);
++				range.selectNodeContents(part);
++				const { left, right } = range.getBoundingClientRect();
++				return { left, right, top: place.top, bottom: place.bottom };
++			};
++			return (sheet ? all("section") : [document.body]).map((part) => {
++				const inside = (selector) => [...part.querySelectorAll(selector)];
++				const claim = inside(".claim :is(h1, h2)")[0], levels = inside(".level").map(box);
++				const words = inside(".drawing > :is(.value, .name, .over, .under)").map(inked);
++				const zero = inked(inside(".unit")[0]), runs = inside(".run").map(box);
++				const own = words.map((word) => +(word.left > runs[runs.length / 2 - 1].right));
++				const highest = Math.min(...words.map((word) => word.top));
++				const value = Math.max(...inside(".level").map((level) => +level.style.getPropertyValue("--value")));
++				const apart = words.flatMap((word) => runs.filter((run) => run.left < word.right &&
++					run.right > word.left).map((run) => off(word, run)));
++				return {
++					tall: zero.bottom - zero.top, clear: Math.min(...apart),
++					wraps: inside(".drawing > span").filter(
++						(word) => getComputedStyle(word).whiteSpace !== "nowrap").length,
++					past: Math.max(...inside(".label > p").map((row) => inked(row).right)),
++					claim: claim.innerText, wide: inked(claim).right - box(inside(".zero")[0]).left,
++					rows: Math.max(...inside(".label > p").slice(0, sheet ? 0 : 3).map((row) => {
++						const range = document.createRange(); range.selectNodeContents(row);
++						return range.getBoundingClientRect().height / parseFloat(getComputedStyle(row).lineHeight) -
++							row.innerText.split("\n").length;
++					}), 0),
++					room: Math.min(highest - ${white}, Math.min(...runs.map((run) => run.top)) - ${clear}) - box(claim).bottom, grows: value / 100,
++					foot: box(inside(".zero")[0]).bottom, label: box(inside(".label")[0].lastElementChild).bottom,
++					away: words.map((word, index) => off(word, levels[own[index]])),
++					other: words.map((word, index) => levels[1 - own[index]].left < word.right
++						? off(word, levels[1 - own[index]]) : 1000),
++					hits: [...words, zero].filter((word, index, every) => runs.some((run) => hit(word, run)) ||
++						every.some((other) => other !== word && hit(word, other))).length,
++				};
++			});`)) {
++			if part.Room < 0 || part.Room >= part.Grows {
++				t.Errorf("%s.html leaves %.1f px too many under %q, want less than %.2f",
++					name, part.Room, part.Claim, part.Grows)
++			}
++
++			if edge := lengths["layout.canvas.width"] - lengths["layout.margin"]; part.Past > edge {
++				t.Errorf("%s.html has a row of its label up to %.0f px, past %v", name, part.Past, edge)
++			}
++
++			if part.Wide > lengths["layout.thing"] || part.Rows > 0.5 || part.Label > part.Foot+0.1 {
++				t.Errorf("%s.html has a claim of %.0f px, rows that break, or a label past the margin: %+v",
++					name, part.Wide, part)
++			}
++
++			for index, away := range part.Away {
++				if away > far || away >= part.Other[index] {
++					t.Errorf("%s.html has a word %.1f px from its level and %.1f from the other, want %v",
++						name, away, part.Other[index], far)
++				}
++			}
++
++			if part.Hits != 0 || part.Wraps != 0 {
++				t.Errorf("%s.html has %d words over a run or another word, and %d that break in two lines",
++					name, part.Hits, part.Wraps)
++			}
++
++			if want := math.Round(farthest * part.Tall); far != want {
++				t.Errorf("%s.md keeps a word %v px from its level at most, want %v", name, far, want)
++			}
++
++			if held.clear != "" && part.Clear < numberIn(t, page, held.clear)-0.1 {
++				t.Errorf("%s.html has a word %.1f px from a run, and its page asks more", name, part.Clear)
++			}
++		}
++	}
++}
++
++func TestACanvasIsDrawnAsItsPicture(t *testing.T) {
++	t.Parallel()
++
++	for name := range canvases() {
++		content, err := openPage(t, name+".html").Capture()
++		if err != nil {
++			t.Fatal(err)
++		}
++
++		got, kept := decoded(t, content), decoded(t, []byte(read(t, name+".png")))
++		if reflect.DeepEqual(got, kept) {
++			continue
++		}
++
++		if err := os.WriteFile(filepath.Join(t.ArtifactDir(), name+".png"), content, 0o600); err != nil {
++			t.Fatal(err)
++		}
++
++		t.Errorf("%s.html is not drawn as %s.png: %s", name, name, differences(got, kept))
++	}
++}
++
++func marksOf(reading *result.Reading) (marks []string, told string, values []string) {
++	parts, alternative := []string{}, []string{"On one zero, in " + reading.Result.Unit + "."}
++	digits := 0
++	if whole := number(reading.Groups[0].Level); strings.Contains(whole, ".") {
++		digits = 2
++	}
++
++	for index := range reading.Groups {
++		group := &reading.Groups[index]
++		first, listed := index*(len(group.Runs)+1), make([]string, 0, len(group.Runs))
++		parts = append(parts, fmt.Sprintf("level %d %s", first, number(group.Level)))
++
++		for lane, run := range slices.SortedFunc(slices.Values(group.Runs), compare) {
++			listed = append(listed, number(run))
++			parts = append(parts, fmt.Sprintf("run %d %s", first+lane, number(run)))
++		}
++
++		values = append(values, group.Level.FloatString(digits))
++		alternative = append(alternative, fmt.Sprintf("%s, from the lowest: %s; %s %s.",
++			group.Thing.Name, strings.Join(listed, ", "), reading.Result.Statistic, values[index]))
++	}
++
++	return parts, strings.Join(alternative, " "), values
++}
++
++func measured(t *testing.T, measure string) *result.Reading {
++	t.Helper()
++
++	var entry struct {
++		Results map[string]map[string]map[string]any `json:"results"`
++	}
++	var register map[string]any
++	parse(t, read(t, "../results/testdata/monados/network.jsonl"), &entry)
++	parse(t, read(t, "../results/monados.json"), &register)
++
++	study, things := entry.Results["Cable"][measure], make([]any, 0)
++	for _, held := range register["things"].([]any) {
++		thing := held.(map[string]any)
++		if runs := study["samples"].(map[string]any)[fmt.Sprint(thing["name"])]; runs != nil {
++			thing["runs"] = runs
++			things = append(things, thing)
++		}
++	}
++
++	written, err := json.Marshal(map[string]any{
++		"kind": "things", "measure": measure, "unit": study["unit"], "better": study["better"],
++		"statistic": register["statistic"], "rule": register["rule"], "each": register["each"],
++		"conditions": register["conditions"].(map[string]any)["network"].(map[string]any)["Cable"],
++		"words":      register["words"].(map[string]any)[measure], "things": things,
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return judge(t, string(written))
++}
++
++func quoted(t *testing.T, value any) string {
++	t.Helper()
++
++	written, err := json.Marshal(value)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return string(written)
++}
++
++func TestWhatAPageTellsToSetIsInItsCopy(t *testing.T) {
++	t.Parallel()
++
++	for name, want := range map[string]int{"cover": 10} {
++		page, content := read(t, name+".md"), read(t, name+".html")
++
++		_, told, _ := strings.Cut(page, "## Copy it")
++		named := regexp.MustCompile("`((?:--)?[a-z-]+)`").FindAllStringSubmatch(told, -1)
++
++		if len(named) != want {
++			t.Errorf("%s.md tells to set %d parts of its copy, want %d", name, len(named), want)
++		}
++
++		for _, part := range named {
++			if !regexp.MustCompile(`(class="([a-z]+ )*|<|[;"{\s])` + part[1] + `\b`).MatchString(content) {
++				t.Errorf("%s.html has no %s, which %s.md tells to set", name, part[1], name)
++			}
++		}
++	}
++}
++
++func TestAValueOfACoverStandsOnEitherSideAtEitherEnd(t *testing.T) {
++	t.Parallel()
++
++	for index, place := range *evaluateOn[[]struct {
++		Edge float64 `json:"edge"`
++		Side float64 `json:"side"`
++	}](t, "cover.html", `
++		const word = all(".over")[0], runs = all(".run"), levels = all(".level");
++		const inked = () => {
++			const range = document.createRange();
++			range.selectNodeContents(word);
++			return range.getBoundingClientRect();
++		};
++		return [0, 1].flatMap((group) => [0, 1].flatMap((end) => ["over", "under"].map((side) => {
++			const own = runs.slice(group * 3, group * 3 + 3), level = levels[group];
++			word.className = side + (end ? " end" : "");
++			word.style.setProperty("--at", group * 4 + (end ? 3 : 0));
++			word.style.setProperty("--value", level.style.getPropertyValue("--value"));
++			const place = inked(), start = box(own[0]).left, stop = box(own[2]).right;
++			return {
++				edge: end ? place.right - stop : place.left - start,
++				side: side === "over" ? box(level).top - box(word).bottom : box(word).top - box(level).bottom,
++			};
++		})));`) {
++		if math.Abs(place.Edge) > 6 || place.Side <= 0 || place.Side > 24 {
++			t.Errorf("the value of a cover at place %d stands %+v from its runs and its level", index, place)
++		}
++	}
++}
++
++func TestACoverSaysNotClearInOneRow(t *testing.T) {
++	t.Parallel()
++
++	page, style := inOneLine(t, "cover.md"), tokensOn(t, result.Cover)["type.claim.unclear"].Value.(dtcg.Typography)
++
++	start := regexp.MustCompile("start the `fall` at `(calc[^`]+)`").FindStringSubmatch(page)
++	if start == nil {
++		t.Fatal("cover.md does not say where the tie of \"Not clear\" starts")
++	}
++
++	said := fmt.Sprintf("the claim %v px and %v px between its letters", style.FontSize.Value, style.LetterSpacing.Value)
++	if !strings.Contains(page, said) {
++		t.Errorf("cover.md does not give %s", said)
++	}
++
++	drawn := *evaluateOn[struct {
++		Rows float64 `json:"rows"`
++		Gap  float64 `json:"gap"`
++	}](t, "cover.html", fmt.Sprintf(`
++		const claim = all("h1")[0], fall = all(".fall")[0];
++		for (const part of all(".lead, .node, .step")) part.remove();
++		claim.textContent = "Not clear";
++		claim.style.fontSize = "%vpx";
++		claim.style.letterSpacing = "%vpx";
++		fall.style.top = "%s";
++		return {
++			rows: box(claim).height / parseFloat(getComputedStyle(claim).lineHeight),
++			gap: box(fall).top - box(claim).bottom,
++		};`, style.FontSize.Value, style.LetterSpacing.Value, start[1]))
++
++	if want := numberIn(t, page, `then starts (\d+) px under it`); drawn.Rows > 1 || !near(drawn.Gap, want) {
++		t.Errorf("cover.html says %q in %v rows, with its tie %v px under it, want one and %v",
++			"Not clear", drawn.Rows, drawn.Gap, want)
++	}
++}
++
++func TestThePageOfACanvasSaysWhatTheOtherCasesTake(t *testing.T) {
++	t.Parallel()
++
++	pieces, err := measured(t, upload).Pieces(result.Cover)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	rows := 0
++	for _, piece := range pieces {
++		rows = max(rows, len(piece.Proof)+len(piece.Label))
++	}
++
++	cover := inOneLine(t, "cover.md")
++
++	for page, said := range map[string]string{
++		cover: fmt.Sprintf("**The label has %s rows at most,**", []string{"", "", "", "three", "four", "five"}[rows]),
++	} {
++		if !strings.Contains(page, said) {
++			t.Errorf("a page does not say %q", said)
++		}
++	}
++
++}
++
++func compare(one, other *big.Rat) int { return one.Cmp(other) }
+diff --git a/armorer/docs/cover.html b/armorer/docs/cover.html
+new file mode 100644
+index 0000000..6c12d81
+--- /dev/null
++++ b/armorer/docs/cover.html
+@@ -0,0 +1,209 @@
++<!DOCTYPE html>
++<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
++<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
++<html lang="en" data-theme="dark" data-context="brand">
++  <head>
++    <meta charset="utf-8">
++    <title>Faster to upload a file with monados than with NixOS, far server, VM</title>
++    <link rel="stylesheet" href="../fonts/fonts.css">
++    <link rel="stylesheet" href="../tokens/generated/armorer.css">
++    <style>
++      @page {
++        size: 1200px 630px;
++        margin: 0;
++      }
++
++      :root {
++        --layout-canvas-width: 1200px;
++        --layout-canvas-height: 630px;
++        --layout-margin: 56px;
++        --layout-thing: 366px;
++        --mark-node: 36px;
++        --mark-ring: 4px;
++        --mark-tie: 3px;
++        --data-run-thickness: 18px;
++        --data-run-gap: 6px;
++        --space-within: 35px;
++        --height-of-one: 1.1px;
++        --white-before-9: 7px;
++        --above-a-line: 20px;
++        --axis: calc(var(--layout-thing) + 1.5 * var(--mark-node));
++        --lane: calc((var(--layout-thing) + var(--data-run-gap)) / 7);
++        --thin: var(--mark-tie) solid var(--color-border-structure);
++        print-color-adjust: exact;
++      }
++
++      * {
++        box-sizing: border-box;
++        margin: 0;
++      }
++
++      body {
++        position: relative;
++        width: var(--layout-canvas-width);
++        height: var(--layout-canvas-height);
++        font: 400 56px/1.25 "Inter", "Inter fallback", sans-serif;
++      }
++
++      .claim {
++        position: absolute;
++        top: var(--layout-margin);
++        left: var(--layout-margin);
++        display: flex;
++        align-items: end;
++        gap: calc(var(--mark-node) / 2);
++        width: var(--axis);
++      }
++
++      h1 {
++        margin-left: calc(-1 * var(--white-before-9));
++        color: var(--color-text-display);
++        font: 500 158px/1 "Barlow", "Barlow fallback", sans-serif;
++        letter-spacing: -1.58px;
++        white-space: nowrap;
++        text-box: trim-both cap alphabetic;
++      }
++
++      .lead {
++        flex: 1;
++        margin-bottom: calc((var(--mark-node) - var(--mark-tie)) / 2);
++        border-top: var(--thin);
++      }
++
++      .fall {
++        position: absolute;
++        top: calc(100% - var(--mark-node) / 2);
++        right: calc(var(--mark-tie) / -2);
++        bottom: calc(100% + 2 * var(--layout-margin) - var(--layout-canvas-height) + var(--level));
++        border-left: var(--thin);
++      }
++
++      .node {
++        position: absolute;
++        right: calc(var(--mark-node) / -2);
++        width: var(--mark-node);
++        height: var(--mark-node);
++        border: var(--mark-ring) solid var(--color-mark-ring);
++        border-radius: 50%;
++        background: var(--color-mark-node);
++      }
++
++      .label {
++        position: absolute;
++        inset: var(--layout-margin);
++        left: calc(var(--layout-margin) + var(--layout-thing) + 3 * var(--mark-node));
++        display: flex;
++        flex-direction: column;
++        gap: var(--space-within);
++      }
++
++      .label > :first-child {
++        text-box: trim-start cap alphabetic;
++      }
++
++      .label > :last-child {
++        margin-top: auto;
++        font: 500 56px/1.1429 "Barlow", "Barlow fallback", sans-serif;
++        text-box: trim-end cap alphabetic;
++      }
++
++      .drawing {
++        position: absolute;
++        bottom: var(--layout-margin);
++        left: var(--layout-margin);
++        width: var(--layout-thing);
++        font-variant-numeric: tabular-nums;
++      }
++
++      [style] {
++        --level: calc(var(--value) * var(--height-of-one));
++      }
++
++      .drawing > * {
++        position: absolute;
++        bottom: var(--level);
++        left: calc(var(--at) * var(--lane));
++      }
++
++      .zero {
++        width: var(--layout-thing);
++        border-top: var(--thin);
++      }
++
++      .level {
++        right: calc(var(--layout-thing) - var(--axis));
++        border-top: var(--thin);
++      }
++
++      .step {
++        --level: calc(min(var(--value), var(--to)) * var(--height-of-one));
++
++        left: calc(var(--axis) - 2 * var(--mark-tie));
++        height: calc(max(var(--value), var(--to)) * var(--height-of-one) - var(--level) + var(--mark-tie));
++        border-left: calc(4 * var(--mark-tie)) solid var(--color-data-step);
++      }
++
++      .run {
++        width: calc(var(--lane) - var(--data-run-gap));
++        margin-bottom: calc((var(--mark-tie) - var(--data-run-thickness)) / 2);
++        border-top: var(--data-run-thickness) solid var(--color-data-series);
++      }
++
++      .over,
++      .under,
++      .unit {
++        margin-block: calc(var(--mark-tie) + var(--above-a-line));
++        white-space: nowrap;
++        text-box: trim-both cap alphabetic;
++      }
++
++      .over,
++      .under {
++        font-weight: 600;
++      }
++
++      .under {
++        top: calc(-1 * var(--level) - var(--mark-tie));
++        bottom: auto;
++      }
++
++      .end {
++        right: calc(var(--layout-thing) - var(--at) * var(--lane) + var(--data-run-gap));
++        left: auto;
++      }
++
++      .unit {
++        right: 0;
++      }
++    </style>
++  </head>
++  <body>
++    <div class="claim">
++      <h1>97%</h1>
++      <i class="lead"></i>
++      <i class="fall" style="--value: 298.2"></i>
++      <i class="node"></i>
++    </div>
++    <div class="label">
++      <p>faster to upload:<br>monados: 298&nbsp;Mbit/s,<br>NixOS: 151&nbsp;Mbit/s</p>
++      <p>3 runs, far server, VM</p>
++      <p>github.com/andreaaazo</p>
++      <p>Monad</p>
++    </div>
++    <div class="drawing" role="img" aria-label="On one zero, in Mbit/s. NixOS default, from the lowest: 90.43, 151, 154.4; median 151. monados, from the lowest: 297.3, 298.2, 301.1; median 298.">
++      <i class="zero" style="--at: 0; --value: 0"></i>
++      <span class="unit" style="--value: 0">0, lowest first</span>
++      <i class="level" style="--at: 0; --value: 151"></i>
++      <i class="run" style="--at: 0; --value: 90.43"></i>
++      <i class="run" style="--at: 1; --value: 151"></i>
++      <i class="run" style="--at: 2; --value: 154.4"></i>
++      <span class="over" style="--at: 0; --value: 154.4">151</span>
++      <i class="level" style="--at: 4; --value: 298.2"></i>
++      <i class="run" style="--at: 4; --value: 297.3"></i>
++      <i class="run" style="--at: 5; --value: 298.2"></i>
++      <i class="run" style="--at: 6; --value: 301.1"></i>
++      <span class="under end" style="--at: 7; --value: 297.3">298</span>
++      <i class="step" style="--value: 151; --to: 298.2"></i>
++    </div>
++  </body>
++</html>
+diff --git a/armorer/docs/cover.md b/armorer/docs/cover.md
+new file mode 100644
+index 0000000..9fa695a
+--- /dev/null
++++ b/armorer/docs/cover.md
+@@ -0,0 +1,86 @@
++<!--
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
++-->
++
++# A cover
++
++The image that stands for a page where its link is shared. Two kinds: one says what the page measured,
++the other is artwork alone. How to say a result is in [A measured result](results.md), and what a cover
++shares with a slide is in [A slide with a result](slide.md): read them first.
++
++Nothing checks these rules on your work.
++
++![A cover, dark. At the top left, "97%" in large letters, tied by a thin line to a violet node. Under it
++two groups of three runs, with their values, 151 and 298. At the right, a column of words.](cover.png)
++
++## Which one a page takes
++
++- **Proof or artwork, never both.** A cover with a result has no artwork.
++- **The cover of a page with a result shows it:** the value, what it is compared with, the conditions and,
++  where they have room, how many runs.
++- **A cover of artwork is the artwork whole,** with "Monad" in its quiet part. A wallpaper for a phone has
++  no name.
++- **The initials stay inside the lines of the artwork.** On a desktop its upper left stays clear on the main
++  display, and the second display has no mark.
++
++## A cover with a result
++
++It has the parts of a slide, but for these:
++
++1. **The claim is the number and its sign,** "97%" or "208". Its word opens the label. A claim wider than
++   its column, as "86,776", has no cover.
++2. **"Not clear" is one row,** smaller than a win, in `type.claim.unclear`. It may pass over the tie, which
++   then starts 32 px under it.
++3. **The values stand in the drawing with no name.** The label names both things, in the order of its
++   sentence, and each by its own name: "NixOS", never "NixOS default". A value of the first group starts
++   with its runs, and one of the second ends with them. It stands over its level or under it, where it
++   comes nearer: 10 px clear of each run that it meets, at most 118 px from its level, and never closer to
++   the other line.
++4. **The words at zero say the order of the runs,** "0, lowest first": the label has no room for it. Where
++   that has no free place they are "0", and with none for it either the result has no cover.
++5. **The label has four rows at most,** then the address, then "Monad" on the bottom margin. First what is
++   compared, with the two values. Then what those rows left out, "Per second" or "First read", how many
++   runs, and the conditions. What has no room leaves in this order: "Median of", the number of runs.
++   **A condition never leaves.** Shorten it, or the result has no cover: use its slide.
++6. **The address is short enough for one row.** An image opens nothing, so give the whole one in the link
++   that shows the cover.
++
++A cover is always dark, in the context Brand. It is drawn as large as leaves 84 px between its claim and
++its highest word, and 64 px between its claim and its highest run.
++
++## Its measures
++
++| Measure | Token | Value |
++| --- | --- | --- |
++| width and height | `layout.canvas.width`, `layout.canvas.height` | 1200 px, 630 px |
++| the margin | `layout.margin` | 56 px |
++| the column of the claim | `layout.thing` | 366 px |
++| where the label starts | `layout.margin` + `layout.thing` + 3 × `mark.node` | 530 px |
++| the middle of the tie | `layout.margin` + `layout.thing` + 1.5 × `mark.node` | 476 px |
++| the node, its ring | `mark.node`, `mark.ring` | 36 px, 4 px |
++| the tie, the step | `mark.tie`, 4 × `mark.tie` | 3 px, 12 px |
++| a run, its gap | `data.run.thickness`, `data.run.gap` | 18 px, 6 px |
++| the same, from nine lanes on | `data.run-small.thickness`, `data.run-small.gap` | 8 px, 3 px |
++
++| Text | Style | Size |
++| --- | --- | --- |
++| the claim, whatever the lines of its label | `type.claim.2` | 158 px |
++| "Not clear" | `type.claim.unclear` | 112 px |
++| the label | `type.proof` | 56 px |
++| "Monad" | `type.heading` | 56 px |
++| a value, at weight 600, and the words at zero | `type.data` | 56 px |
++
++## Copy it
++
++[`docs/cover.html`](cover.html) is this cover. Change what [the slide](slide.md#put-your-result-in) names,
++and:
++
++- **Choose the place of a value by its class:** `over` its level, with the `--value` of the highest run that
++  it meets, or `under` it, with that of the lowest. It starts at its `--at`. With `end` too it ends before
++  its `--at`, so give it the lane after its last run.
++- **For "Not clear",** take away the `lead`, the `node` and the `step`, give the claim 112 px and -1.12 px
++  between its letters, and start the `fall` at `calc(100% + 32px)`.
++- **Save it as an image** of 1200 × 630, and look at it as
++  [a phone shows it](type.md#a-size-as-it-is-seen).
+diff --git a/armorer/docs/cover.png.license b/armorer/docs/cover.png.license
+new file mode 100644
+index 0000000..f10ff7f
+--- /dev/null
++++ b/armorer/docs/cover.png.license
+@@ -0,0 +1,2 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/docs/slide_test.go b/armorer/docs/slide_test.go
+index b8c5ab8..f546211 100644
+--- a/armorer/docs/slide_test.go
++++ b/armorer/docs/slide_test.go
+@@ -743,9 +743,15 @@ func judge(t *testing.T, content string) *result.Reading {
+ func lengthsOf(t *testing.T) map[string]float64 {
+ 	t.Helper()
+ 
++	return lengthsOn(t, result.Slide)
++}
++
++func lengthsOn(t *testing.T, medium result.Medium) map[string]float64 {
++	t.Helper()
++
+ 	lengths := make(map[string]float64)
+ 
+-	for path, token := range tokensOf(t) {
++	for path, token := range tokensOn(t, medium) {
+ 		length, isLength := token.Value.(dtcg.Dimension)
+ 		if style, isStyle := token.Value.(dtcg.Typography); isStyle {
+ 			length, isLength = style.FontSize, true
+@@ -759,14 +765,20 @@ func lengthsOf(t *testing.T) map[string]float64 {
+ 	return lengths
+ }
+ 
+-// Evaluate gives what a script says of the slide. It has all the parts of a selector, and the place
+-// of a part.
+ func evaluate[T any](t *testing.T, script string) *T {
+ 	t.Helper()
+ 
++	return evaluateOn[T](t, slide, script)
++}
++
++// EvaluateOn gives what a script says of a page. It has all the parts of a selector, and the place
++// of a part.
++func evaluateOn[T any](t *testing.T, name, script string) *T {
++	t.Helper()
++
+ 	said := new(T)
+ 
+-	err := openSlide(t).Evaluate(`(() => {
++	err := openPage(t, name).Evaluate(`(() => {
+ 		const all = (selector) => [...document.querySelectorAll(selector)];
+ 		const box = (part) => part.getBoundingClientRect();
+ 		`+script+`
+@@ -828,11 +840,17 @@ func numberIn(t *testing.T, page, pattern string) float64 {
+ 	return value
+ }
+ 
+-// OpenSlide opens the slide with no help of the machine for its letters: neither their hinting nor
+-// the colors of its screen, so that each machine draws the same.
+ func openSlide(t *testing.T) *browser.Browser {
+ 	t.Helper()
+ 
++	return openPage(t, slide)
++}
++
++// OpenPage opens a page of the folder with no help of the machine for its letters: neither their hinting nor
++// the colors of its screen, so that each machine draws the same.
++func openPage(t *testing.T, name string) *browser.Browser {
++	t.Helper()
++
+ 	limited, cancel := context.WithTimeout(context.Background(), time.Minute)
+ 	t.Cleanup(cancel)
+ 
+@@ -850,7 +868,7 @@ func openSlide(t *testing.T) *browser.Browser {
+ 		}
+ 	})
+ 
+-	address, err := filepath.Abs(slide)
++	address, err := filepath.Abs(name)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -886,7 +904,13 @@ func rolesOfRule(t *testing.T, content, selector string) []string {
+ func tokensOf(t *testing.T) map[string]dtcg.Token {
+ 	t.Helper()
+ 
+-	tokens, err := document(t).Resolve(dtcg.Input{"medium": "slide"})
++	return tokensOn(t, result.Slide)
++}
++
++func tokensOn(t *testing.T, medium result.Medium) map[string]dtcg.Token {
++	t.Helper()
++
++	tokens, err := document(t).Resolve(dtcg.Input{"medium": string(medium)})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}

@@ -1,0 +1,53 @@
+package results
+
+import (
+	"cmp"
+	"encoding/json"
+	"math/big"
+	"os"
+	"slices"
+	"testing"
+
+	"github.com/andreaaazo/monad/armorer/internal/result"
+)
+
+func TestDump(t *testing.T) {
+	type group struct {
+		Name, Short, Level string
+		Runs               []string
+	}
+	type found struct {
+		Part, Measure, Unit, Better, Title string
+		Groups                             []group
+		Slides, Covers, Sheets             []result.Piece
+		Statistic, One, Many               string
+		Holds                              bool
+	}
+	all := []found{}
+	for _, p := range publishedResults(t) {
+		r := readingOf(t, encoded(t, p.whole))
+		s, err := r.Pieces(result.Slide)
+		if err != nil {
+			continue
+		}
+		covers, err := r.Pieces(result.Cover)
+		if err != nil {
+			t.Log(p.part, p.measure, err)
+		}
+		sheets, _ := r.Pieces(result.Sheet)
+		o := found{Covers: covers, Sheets: sheets, Statistic: string(r.Result.Statistic), One: r.Result.Each.One, Many: r.Result.Each.Many, Part: p.part, Measure: p.measure, Unit: r.Result.Unit, Better: string(r.Result.Better), Title: r.Title(), Slides: s, Holds: r.Verdicts[0].Why == result.Holds}
+		for _, g := range r.Groups {
+			runs := []string{}
+			for _, x := range slices.SortedFunc(slices.Values(g.Runs), (*big.Rat).Cmp) {
+				runs = append(runs, x.FloatString(4))
+			}
+			o.Groups = append(o.Groups, group{g.Thing.Name, g.Thing.Short, g.Level.FloatString(4), runs})
+		}
+		all = append(all, o)
+	}
+	slices.SortFunc(all, func(one, other found) int {
+		return cmp.Or(cmp.Compare(one.Part, other.Part), cmp.Compare(one.Measure, other.Measure), cmp.Compare(one.Title, other.Title))
+	})
+	b, _ := json.MarshalIndent(all, "", " ")
+	os.WriteFile(os.Getenv("DUMP"), b, 0o600)
+}

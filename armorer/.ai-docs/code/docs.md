@@ -243,5 +243,10 @@ no margin, keeps its ground and opens the address, tried by hand on 2026-12-30.
   - seven have a label too long for the canvas, by 10 px or by 66, with the study already gone from
     the source, and were so before. By the page the drawing leaves and then the key, three lines: much
     for 10 px. Their conditions take three or four lines.
+- **The 55 that are "Not clear" were filled on 2026-12-30:** 23 have no place for the name of the second
+  group by the rules of `docs/slide.md`, since their two levels stand close together, and seven more
+  have a label too long. The design of the cover and of the sheet mends the first, in its increment 1:
+  `.ai-docs/reports/designs/2026-12-30-cover-and-sheet-to-copy.md`. When results are added, its scripts
+  fill the three pages again.
 - Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:
   "To decide" of the design.

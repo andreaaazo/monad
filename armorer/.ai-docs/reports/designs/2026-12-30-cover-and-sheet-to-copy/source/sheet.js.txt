@@ -1,0 +1,100 @@
+(all) => {
+  // Fills docs/sheet.html as docs/sheet.md says: each real result first and second on a page.
+  const K = { touch: 3, air: 3, side: 9, lift: 6, median: true }, CAP = 0.727 * 16, FAR = 2.9 * CAP, ROOM = 45, WIDE = 296, R = [];
+  const STUDY = { Boot: ["14 December 2026", "boot benchmark", "boot"], Cable: ["25 December 2026", "network benchmark", "network"] }, SERVER = ["27 December 2026", "disk benchmark of the servers", "disks-server"];
+  const pen = document.createElement("canvas").getContext("2d"), sections = [...document.querySelectorAll("section")];
+  const box = (e) => e.getBoundingClientRect(), write = (v, d) => Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); const c = r.getBoundingClientRect(), b = box(e); return { left: c.left, right: c.right, top: b.top, bottom: b.bottom }; };
+  const hit = (a, b) => a.left < b.right - 0.1 && a.right > b.left + 0.1 && a.top < b.bottom - 0.1 && a.bottom > b.top + 0.1;
+  const L = all.list, pairs = all.pairs ?? L.map((_, k) => [k, (k + 1) % L.length]);
+  for (const [n, pair] of pairs.entries()) {
+    if (all.only !== undefined && n !== all.only) continue;
+    let noded = false; sections.forEach((s) => s.style.removeProperty("--finding")); const work = [];
+    pair.forEach((k, at) => {
+      const o = L[k], s = sections[at], q = (c) => s.querySelector(c), res = { k, at, part: o.Part, measure: o.Measure, holds: o.Holds, bad: [] }, col = box(s).left;
+      const claim = q(".claim"), h2 = q("h2"), draw = q(".drawing"), label = q(".label"), ps = label.querySelectorAll("p");
+      const forms = o.Sheets.filter((f, i, l) => l.findIndex((x) => x.Claim === f.Claim) === i);
+      const f = forms.find((x) => { pen.font = "500 52px Barlow"; return pen.measureText(x.Claim).width - 0.52 * x.Claim.length <= WIDE; });
+      if (!f) { res.bad.push("claim too wide"); R.push(res); return; }
+      res.claim = f.Claim; res.form = forms.indexOf(f);
+      h2.textContent = f.Claim; pen.font = "500 52px Barlow"; s.style.setProperty("--white-before", pen.measureText(f.Claim[0]).actualBoundingBoxLeft * -1 + "px");
+      const node = o.Holds && !noded; if (o.Holds) noded = true;
+      claim.querySelectorAll(".lead, .node").forEach((e) => e.remove());
+      if (node) { const a = document.createElement("i"); a.className = "lead"; h2.after(a); const b = document.createElement("i"); b.className = "node"; claim.append(b); }
+      ps[0].textContent = f.Proof.join(" "); ps[1].textContent = f.Label[1]; ps[2].textContent = f.Label[3] ?? ""; ps[2].parentElement.hidden = !f.Label[3]; ps[2].parentElement.style.display = f.Label[3] ? "" : "none";
+      if (at) {
+        const [day, study, page] = STUDY[o.Part] || (/^(One NVMe|Two NVMe|Three HDDs)/.test(o.Part) ? SERVER : ["27 December 2026", "disk benchmark", "disks"]);
+        const full = `Runs of ${day}, in the ${study} of monados <a href="https://github.com/andreaaazo/monad/blob/main/monados/docs/benchmarks/${page}.md">github.com/andreaaazo/monad</a>`;
+        const over = () => box(q(".whose")).bottom - box(s).bottom;
+        ps[3].innerHTML = full; res.full = Math.round(over()); if (res.full > 0.5) ps[3].innerHTML = full.replace(/, in the .*? <a/, " <a"); res.label = Math.round(over() * 10) / 10;
+      } else res.label = Math.round((Math.max(...[...ps].map((p) => box(p).bottom)) - box(s).bottom) * 10) / 10;
+      if (at && res.label > 0) { sections[1].style.setProperty("--finding", 402 + Math.ceil(res.label) + "px"); sections[0].style.setProperty("--finding", 402 - Math.ceil(res.label) + "px"); }
+      work.push(() => {
+      const over = Math.max(...[...label.querySelectorAll("p")].map((p) => p.parentElement.style.display === "none" ? 0 : box(p).bottom)) - box(s).bottom; if (over > 0.5) res.bad.push("label too long " + over);
+      const said = /: ([\d,.]+\d|\d)/.exec(f.Proof.join(" ").replaceAll("\u00a0", " ")), d = said ? (said[1].split(".")[1] || "").length : 0;
+      const levels = o.Groups.map((g) => +g.Level), runs = o.Groups.map((g) => g.Runs.map(Number)), high = Math.max(...runs.flat()), count = runs.map((r) => r.length), lanes = count[0] + count[1] + 1;
+      s.style.setProperty("--lanes", lanes); if ((WIDE + 1.778) / lanes - 1.778 < 2.25 * 5.333) res.bad.push("runs too short");
+      const foot = box(h2).bottom, base = box(s).bottom, fall = q(".fall");
+      const range = (g, d) => write(g[0], d) === write(g.at(-1), d) ? `, all ${write(g[0], d)}` : `, ${write(g[0], d)} to ${write(g.at(-1), d)}`;
+      const TRIES = [["name under", "start"], ["row over", "start"], ["row under", "start"], ["row over", "end"], ["row under", "end"]];
+      const paint = (one) => {
+        s.style.setProperty("--height-of-one", one + "px"); draw.innerHTML = '<i class="zero" style="--at:0;--value:0"></i>';
+        const add = (c, a, v, t) => { const e = document.createElement(t ? "span" : "i"); e.className = c; e.style.cssText = `--at:${a};--value:${v}`; if (t) e.textContent = t; draw.append(e); return e; };
+        fall.style.setProperty("--value", o.Holds ? Math.max(...levels) : Math.min(...levels));
+        if (o.Holds) add("step", 0, levels[0]).style.setProperty("--to", levels[1]);
+        const lv = levels.map((v, i) => box(add("level", i * (count[0] + 1), v))), zero = box(draw.querySelector(".zero"));
+        const marks = runs.map((g, i) => g.map((r, j) => ({ r, i, b: box(add("run", i * (count[0] + 1) + j, r)) }))), M = marks.flat(), off = (b, l) => Math.max(b.top - l.bottom, l.top - b.bottom, 0), apart = Math.abs(lv[0].top - lv[1].top) > 1;
+        const judge = (w, i) => {
+          const lost = [], mine = marks[i];
+          if (w.bottom > zero.top - K.touch) lost.push("reaches zero");
+          if (apart && lv[1 - i].left < w.right && off(w, lv[1 - i]) <= off(w, lv[i])) lost.push("nearer to the other level");
+          if (off(w, lv[i]) > FAR) lost.push("far");
+          if (M.some((m) => hit(w, m.b))) lost.push("covers a run");
+          if (w.right > col + WIDE + 0.5 || w.left < col - 0.5) lost.push("past the column");
+          if (Math.min(w.right, mine.at(-1).b.right) - Math.max(w.left, mine[0].b.left) < Math.min(w.right - w.left, mine.at(-1).b.right - mine[0].b.left) / 2 - 0.5) lost.push("not over its runs");
+          return lost;
+        };
+        // One word over its level or under it, clear of each run that it meets.
+        const set = (e, i, side, edge) => {
+          const first = i * (count[0] + 1); e.style.left = edge === "start" ? "" : "auto"; e.style.right = edge === "start" ? "" : `calc(var(--layout-thing) - ${first + count[i]} * var(--lane) + var(--data-run-gap))`;
+          for (let turn = 0; turn < 40; turn++) {
+            const w = ink(e), met = M.filter(({ b }) => b.left < w.right && b.right > w.left && b.top < w.bottom + K.air && b.bottom > w.top - K.air).map((m) => m.r);
+            if (!met.length) return w; const next = side === "over" ? Math.max(...met) : Math.min(...met); if (next === +e.style.getPropertyValue("--value")) return w; e.style.setProperty("--value", next);
+          }
+        };
+        const tried = levels.map((level, i) => {
+          const first = i * (count[0] + 1), at = K.median ? first + runs[i].findIndex((r) => r >= level) : first, value = write(level, d) + (o.Unit === "%" ? "%" : ""), all = [];
+          for (const [place, edge] of TRIES) {
+            const parts = [];
+            if (place.endsWith("e under")) for (const [c, t, side] of [["value", value, "over"], ["name", o.Groups[i].Name + (place[0] === "r" ? range(runs[i], d) : ""), "under"]]) { const e = add(c, c === "name" ? first : at, level, t); parts.push([e, set(e, i, side, edge)]); }
+            else { const under = place === "row under", e = add(under ? "name" : "value", at, level, "\u200b"), v = document.createElement("span"), n = o.Groups[i].Name; v.className = under ? "value" : "name"; v.textContent = under ? value : n; e.replaceChildren(...(under ? [v, " " + n] : [value + " ", v])); parts.push([e, set(e, i, place.slice(4), edge)]); }
+            all.push({ place, edge, parts, why: [...new Set(parts.flatMap(([, w]) => judge(w, i)))] });
+          }
+          return all;
+        });
+        const keep = (c) => tried.flat().forEach((x) => x === c[0] || x === c[1] || x.parts.forEach(([e]) => e.remove()));
+        for (const a of tried[0]) for (const b of tried[1]) {
+          if (a.why.length || b.why.length || (a.place[1] === "a" && a.place[0] === "r") !== (b.place[1] === "a" && b.place[0] === "r")) continue;
+          if (a.parts.some(([, x]) => b.parts.some(([, y]) => x.left - K.side < y.right && x.right + K.side > y.left && x.top < y.bottom && x.bottom > y.top))) continue;
+          const said = [...a.parts, ...b.parts].map(([, w]) => w);
+          for (const words of zeros) for (const at of ["end", "start"]) {
+            const e = add("unit", 0, 0, words); e.style[at === "end" ? "left" : "right"] = "auto"; const w = ink(e);
+            if (lv.some((l, i) => zero.top - l.top > 1 && l.left < w.right && off(w, l) <= zero.top - w.bottom) || M.some((m) => zero.top - m.b.bottom > -1 && hit(w, m.b)) || said.some((x) => x.left - K.side < w.right && x.right + K.side > w.left && x.top < w.bottom && x.bottom > w.top)) { e.remove(); continue; }
+            keep([a, b]); return { bad: [], places: [a, b].map((x) => x.place + " " + x.edge), zero: words + " | " + at, room: Math.min(...said.map((x) => x.top), ...M.map((m) => m.b.top + K.lift)) - foot };
+          }
+        }
+        const why = tried.map((x) => x.map((y) => `${y.place} ${y.edge}: ${y.why.join("+") || "ok"}`).join(", ")); keep([tried[0][0], tried[1][0]]);
+        return { bad: ["no place"], why, room: ROOM };
+      };
+      const zeros = [...new Set(o.Sheets.map((x) => x.Zero[0]))].sort((a, b) => b.length - a.length);
+      let one = (base - foot - 38.8 - 3) / high, first = one, seen = paint(one);
+      for (let turn = 0; turn < 60 && seen.room < ROOM - 0.1; turn++) { one *= 0.995; seen = paint(one); }
+      const kept = one; for (let turn = 0; turn < 12 && seen.bad.length; turn++) { one *= 0.995; seen = paint(one); }
+      if (seen.bad.length) seen = paint(one = kept); else if (one !== kept) res.gave = Math.round(100 - 100 * one / kept);
+      Object.assign(res, { places: seen.places, zero: seen.zero, why: seen.why });
+      res.one = one; res.shrink = Math.round(100 * one / first); res.bad.push(...seen.bad); R.push(res); });
+    });
+    work.forEach((f) => f());
+  }
+  return R;
+}

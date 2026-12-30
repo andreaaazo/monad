@@ -1,0 +1,119 @@
+page | was | is | seen by
+cover.html | --layout-margin: 56px | --layout-margin: 57px | TestACanvasPlacesItsPartsAsItsPageSays, TestACanvasTakesItsMeasuresFromTheTokens
+cover.html | --layout-thing: 366px | --layout-thing: 360px | TestACanvasTakesItsMeasuresFromTheTokens
+cover.html | --mark-node: 36px | --mark-node: 34px | TestACanvasTakesItsMeasuresFromTheTokens
+cover.html | --mark-ring: 4px | --mark-ring: 3px | TestACanvasTakesItsMeasuresFromTheTokens
+cover.html | --mark-tie: 3px | --mark-tie: 2px | TestACanvasTakesItsMeasuresFromTheTokens
+cover.html | --data-run-thickness: 18px | --data-run-thickness: 16px | TestACanvasTakesItsMeasuresFromTheTokens
+cover.html | --data-run-gap: 6px | --data-run-gap: 4px | TestACanvasTakesItsMeasuresFromTheTokens
+cover.html | --space-within: 35px | --space-within: 40px | TestACanvasTakesItsMeasuresFromTheTokens
+cover.html | --height-of-one: 1.1px | --height-of-one: 1.05px | TestACanvasPlacesItsPartsAsItsPageSays
+cover.html | --height-of-one: 1.1px | --height-of-one: 1.2px | TestACanvasPlacesItsPartsAsItsPageSays
+cover.html | --white-before-9: 7px | --white-before-9: 0px | the picture alone
+cover.html | --above-a-line: 20px | --above-a-line: 12px | TestACanvasPlacesItsPartsAsItsPageSays
+cover.html | data-theme="dark" data-context="brand" | data-theme="dark" | TestACanvasPlacesItsPartsAsItsPageSays
+cover.html | size: 1200px 630px | size: 1200px 640px | TestACanvasTakesItsMeasuresFromTheTokens
+cover.html | 500 158px/1 | 500 150px/1 | TestACanvasPlacesItsPartsAsItsPageSays, TestACanvasSetsItsWordsInTheStylesOfItsMedium
+cover.html | letter-spacing: -1.58px | letter-spacing: 0 | TestACanvasSetsItsWordsInTheStylesOfItsMedium
+cover.html | 400 56px/1.25 | 400 54px/1.25 | TestACanvasPlacesItsPartsAsItsPageSays, TestACanvasSetsItsWordsInTheStylesOfItsMedium
+cover.html | 500 56px/1.1429 | 700 56px/1.1429 | TestACanvasSetsItsWordsInTheStylesOfItsMedium
+cover.html | font-weight: 600 | font-weight: 500 | TestACanvasSetsItsWordsInTheStylesOfItsMedium
+cover.html | <h1>97% | <h1>98% | TestACanvasShowsWhatItsStudyMeasured
+cover.html | monados: 298&nbsp;Mbit/s | monados: 299&nbsp;Mbit/s | TestACanvasShowsWhatItsStudyMeasured
+cover.html | 3 runs, far server, VM | 3 runs, far server | TestACanvasShowsWhatItsStudyMeasured
+cover.html | 0, lowest first | 0 | TestACanvasShowsWhatItsStudyMeasured
+cover.html | <p>Monad</p> |  | TestACanvasSaysWhereItComesFrom
+cover.html | <i class="node"></i> |  | TestACanvasPlacesItsPartsAsItsPageSays, TestWhatAPageTellsToSetIsInItsCopy
+cover.html | --to: 298.2 | --to: 290 | TestACanvasShowsWhatItsStudyMeasured
+cover.html | class="fall" style="--value: 298.2" | class="fall" style="--value: 151" | TestACanvasShowsWhatItsStudyMeasured
+cover.html | class="under end" style="--at: 7; --value: 297.3" | class="under end" style="--at: 7; --value: 151" | TestACanvasPlacesItsPartsAsItsPageSays
+cover.html | median 298." | median 299." | TestACanvasShowsWhatItsStudyMeasured
+cover.html | --at: 5; --value: 298.2 | --at: 5; --value: 200 | TestACanvasShowsWhatItsStudyMeasured
+sheet.html | --layout-margin: 50px | --layout-margin: 52px | TestACanvasTakesItsMeasuresFromTheTokens
+sheet.html | --layout-thing: 296px | --layout-thing: 300px | TestACanvasTakesItsMeasuresFromTheTokens
+sheet.html | --mark-node: 12px | --mark-node: 14px | TestACanvasTakesItsMeasuresFromTheTokens
+sheet.html | --mark-tie: 1px | --mark-tie: 2px | TestACanvasPlacesItsPartsAsItsPageSays, TestACanvasTakesItsMeasuresFromTheTokens
+sheet.html | --data-run-thickness: 5.333px | --data-run-thickness: 5px | TestACanvasTakesItsMeasuresFromTheTokens
+sheet.html | --space-next: 25px | --space-next: 20px | TestACanvasTakesItsMeasuresFromTheTokens
+sheet.html | --space-part: 100px | --space-part: 90px | TestACanvasTakesItsMeasuresFromTheTokens
+sheet.html | --finding: 402px | --finding: 380px | TestACanvasPlacesItsPartsAsItsPageSays, TestThePageOfACanvasSaysWhatTheOtherCasesTake
+sheet.html | --above-a-line: 6px | --above-a-line: 2px | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.html | --height-of-one: 1.01px | --height-of-one: 0.99px | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.html | --height-of-one: 9.09px | --height-of-one: 9.2px | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.html | --lanes: 21 | --lanes: 20 | TestACanvasShowsWhatItsStudyMeasured
+sheet.html | --white-before: 4px | --white-before: 0px | the picture alone
+sheet.html | size: 794px 1123px | size: A4 | TestACanvasTakesItsMeasuresFromTheTokens
+sheet.html | 500 27px/1.1852 | 500 24px/1.1852 | TestACanvasSetsItsWordsInTheStylesOfItsMedium
+sheet.html | 500 52px/1 | 500 48px/1 | TestACanvasPlacesItsPartsAsItsPageSays, TestACanvasSetsItsWordsInTheStylesOfItsMedium
+sheet.html | 500 21px/1.1905 | 400 21px/1.1905 | TestACanvasSetsItsWordsInTheStylesOfItsMedium
+sheet.html | font-weight: 600 | font-weight: 700 | TestACanvasSetsItsWordsInTheStylesOfItsMedium
+sheet.html | white-space: nowrap; |  | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.html | <h2>Not clear | <h2>Unclear | TestACanvasShowsWhatItsStudyMeasured
+sheet.html | The runs of the two mix. |  | TestACanvasShowsWhatItsStudyMeasured
+sheet.html | the median of the 10 | the median of the 3 | TestACanvasShowsWhatItsStudyMeasured
+sheet.html | Right after another name, in | In | TestACanvasShowsWhatItsStudyMeasured
+sheet.html | 0&nbsp;ms, less is better | 0&nbsp;ms, more is better | TestACanvasShowsWhatItsStudyMeasured
+sheet.html | class="fall" style="--value: 22.27" | class="fall" style="--value: 22.545" | TestACanvasShowsWhatItsStudyMeasured
+sheet.html | <h2>Not clear</h2> | <h2>Not clear</h2><i class="node"></i> | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.html | Runs of 25 December 2026 | Runs of 24 December 2026 | TestACanvasSaysWhereItComesFrom
+sheet.html | benchmarks/network.md | benchmarks/net.md | TestACanvasSaysWhereItComesFrom
+sheet.html | <strong>Monad</strong>Andrea Zorzi | <strong>Monad</strong> | TestACanvasSaysWhereItComesFrom
+sheet.html | --at: 5; --value: 22.48 | --at: 5; --value: 20 | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.html | data-theme="light" | data-theme="dark" | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.html | 35.71 | 35.1 | TestACanvasShowsWhatItsStudyMeasured
+cover.md | at most 118 px | at most 18 px | TestACanvasPlacesItsPartsAsItsPageSays
+cover.md | leaves 84 px | leaves 94 px | TestACanvasPlacesItsPartsAsItsPageSays
+cover.md | 64 px between | 84 px between | TestACanvasPlacesItsPartsAsItsPageSays
+cover.md | | 530 px | | | 531 px | | TestACanvasTakesItsMeasuresFromTheTokens
+cover.md | | 112 px | | | 110 px | | TestACanvasTakesItsMeasuresFromTheTokens
+cover.md | four rows at most | five rows at most | TestThePageOfACanvasSaysWhatTheOtherCasesTake
+cover.md | -1.12 px | -1 px | TestACoverSaysNotClearInOneRow
+cover.md | 10 px clear | 4 px clear | NONE
+sheet.md | at most 34 px | at most 14 px | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.md | leaves 44 px | leaves 54 px | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.md | and 38 px | and 28 px | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.md | 1.778 px | 1.7 px | TestACanvasTakesItsMeasuresFromTheTokens
+sheet.md | 402 px each | 400 px each | TestThePageOfACanvasSaysWhatTheOtherCasesTake
+sheet.md | 804 px | 800 px | TestThePageOfACanvasSaysWhatTheOtherCasesTake
+slide.md | `right: 0` | `right: 1` | TestThePageOfACanvasSaysWhatTheOtherCasesTake
+slide.html | white-space: nowrap; |  | TestARowIsOneLine
+results.md | times, x, × | times, x | TestDocsListTheWordsThatATextRefuses
+results.md | ns, us, µs | ns, µs | TestDocsListTheWordsThatATextRefuses
+results.md | (cover.md) | (covers.md) | TestPagesLinkToWhatIsThere
+results.md | 12 points apart | 30 points apart | NONE
+../README.md | (docs/cover.md) | (docs/slide.md) | TestTheReadmeLeadsToEachPage
+web.md | results.md#write-it-as-data | results.md#as-data | TestPagesLinkToWhatIsThere
+cover.html | --value: 154.4" | --value: 151" | TestACanvasShowsWhatItsStudyMeasured
+cover.html | white-space: nowrap; |  | TestACoverSaysNotClearInOneRow
+sheet.html | network.md | net.md | TestACanvasSaysWhereItComesFrom
+cover.md | | 158 px | | | 150 px | | TestACanvasTakesItsMeasuresFromTheTokens
+cover.md | 112 px and -1.12 px | 112 px and -1.1 px | TestACoverSaysNotClearInOneRow
+slide.md | leaves 86 px | leaves 80 px | TestTheSlideTakesTheLargestScaleThatItsPageAllows
+sheet.md | always 804 px | always 800 px | TestThePageOfACanvasSaysWhatTheOtherCasesTake
+sheet.md | | 27 px | | | 26 px | | TestACanvasTakesItsMeasuresFromTheTokens
+cover.md | then starts 32 px | then starts 12 px | TestACoverSaysNotClearInOneRow
+cover.md | 100% + 32px | 100% + 12px | TestACoverSaysNotClearInOneRow
+results.md | ](slide.md | ](slides.md | TestPagesLinkToWhatIsThere
+slide.md | put the span of the value in the span of the name | put the span of the value after the name | NONE
+cover.html | class="step" | class="stop" | TestACanvasShowsWhatItsStudyMeasured, TestWhatAPageTellsToSetIsInItsCopy
+sheet.html | class="step" | class="stop" | TestACanvasShowsWhatItsStudyMeasured, TestWhatAPageTellsToSetIsInItsCopy
+sheet.html | class="lead" | class="leaf" | TestWhatAPageTellsToSetIsInItsCopy
+cover.html | class="lead" | class="leaf" | TestWhatAPageTellsToSetIsInItsCopy
+cover.html | github.com/andreaaazo< | github.com/andreaaazo/monad< | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.html | right: 0; left: auto; | --at: 16; | TestThePageOfACanvasSaysWhatTheOtherCasesTake
+slide.md | leaves 86 px | leaves 6 px | TestTheSlideTakesTheLargestScaleThatItsPageAllows
+cover.md | 10 px clear | 14 px clear | TestACanvasPlacesItsPartsAsItsPageSays
+cover.html | class="over" style="--at: 0; --value: 154.4" | class="over" style="--at: 0; --value: 90.43" | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.html | --finding: 402px | --finding: 400px | TestACanvasPlacesItsPartsAsItsPageSays, TestThePageOfACanvasSaysWhatTheOtherCasesTake
+cover.html | <i class="step" | <i class="stop" | TestACanvasShowsWhatItsStudyMeasured, TestWhatAPageTellsToSetIsInItsCopy
+sheet.html | <i class="step" | <i class="stop" | TestACanvasShowsWhatItsStudyMeasured, TestWhatAPageTellsToSetIsInItsCopy
+sheet.md | ](type.md#a-claim-and-its-proof) | ](type.md#a-claim) | TestPagesLinkToWhatIsThere
+slide.md | `left: auto` | `left: 0` | TestThePageOfACanvasSaysWhatTheOtherCasesTake
+cover.md | ](type.md#a-size-as-it-is-seen) | ](type.md#a-size) | TestPagesLinkToWhatIsThere
+cover.html | class="under end" | class="under" | the picture alone
+cover.html | .end { | .last { | TestAValueOfACoverStandsOnEitherSideAtEitherEnd
+cover.html | left: auto; |  | TestAValueOfACoverStandsOnEitherSideAtEitherEnd
+cover.html | var(--layout-thing) - var(--at) * var(--lane) + var(--data-run-gap) | var(--layout-thing) - var(--at) * var(--lane) | TestAValueOfACoverStandsOnEitherSideAtEitherEnd
+cover.md | With `end` too | With `last` too | TestWhatAPageTellsToSetIsInItsCopy
+cover.md | 10 px clear of each run | clear of each run | TestACanvasPlacesItsPartsAsItsPageSays
+sheet.md | set `--finding` on both | set `--height` on both | NONE

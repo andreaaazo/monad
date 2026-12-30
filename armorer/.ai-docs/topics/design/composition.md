@@ -172,6 +172,9 @@ compared" (the user decided on 2026-12-23).
 - No critic has read the third round of the composition: the crit of what is built does.
   222 of 231 whole pages of the real results are built. The clock one hour ahead has no
   piece on any medium, and goes to a table.
+- **With the words of the contract, 34 of 126 comparisons have no cover:** a row is wider than the 614 px
+  of the label in each form that the reader writes. They come from six phrases, for `/copy-scrive`:
+  `.ai-docs/reports/designs/2026-12-30-cover-and-sheet-to-copy.md`, "The words that are too long".
 - The slide of words, met alone with its words covered, does not say Monad: the first real
   deck shows how many a deck has. A critic with an empty context found the four pieces
   with data among those of other brands; no opening was tried so by anyone but its author.

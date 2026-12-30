@@ -1,0 +1,492 @@
+diff --git a/armorer/CHANGELOG.md b/armorer/CHANGELOG.md
+index 1376653..fcb12b7 100644
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+ Every change to a name, a value or a meaning of the tokens of Armorer, to the shape of the
+ files that a product reads or writes, to the name of a font file in `fonts/`, and to the code
+-that `docs/web.md`, `docs/slide.html` and `docs/cover.html` give a product to copy.
++that `docs/web.md`, `docs/slide.html`, `docs/cover.html` and `docs/sheet.html` give a product to copy.
+ The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is
+ released yet.
+ 
+@@ -125,6 +125,8 @@ released yet.
+ - Two pages more in `docs/`: how to say and to draw a measured result, and a slide that holds one, with
+   the slide to copy, `docs/slide.html`, and its picture.
+ - A page on a cover, in `docs/`, with the cover to copy, `docs/cover.html`, and its picture.
++- A page on a sheet of A4 with two results, in `docs/`, with the sheet to copy, `docs/sheet.html`, and its
++  picture.
+ - The rules of `docs/web.md` for what the sheet does not draw: a link, the selection, the native
+   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
+   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
+diff --git a/armorer/README.md b/armorer/README.md
+index d6b3271..d55e6a6 100644
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -61,7 +61,8 @@ own from [`tokens/medium/`](tokens/medium/).
+ | a program that reads no CSS | [A program that reads no CSS](docs/program.md) |
+ | a slide with a result | [A slide with a result](docs/slide.md) |
+ | a cover | [A cover](docs/cover.md) |
+-| a slide with no result, a sheet of A4 | no page yet: [Foundations](#foundations) |
++| a sheet of A4 with two results | [A sheet with two results](docs/sheet.md) |
++| a slide with no result | no page yet: [Foundations](#foundations) |
+ | any of them, with a measured result | [A measured result](docs/results.md) |
+ | any of them, with text | [Type](docs/type.md) |
+ | any of them, in colour | [Colour](docs/colour.md), and the [list of the roles](tokens/generated/roles.md) |
+diff --git a/armorer/docs/canvas_test.go b/armorer/docs/canvas_test.go
+index 79cdc6c..b561a3c 100644
+--- a/armorer/docs/canvas_test.go
++++ b/armorer/docs/canvas_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"strconv"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+ 	"github.com/andreaaazo/monad/armorer/internal/result"
+@@ -53,6 +54,17 @@ func canvases() map[string]canvas {
+ 				".label > :last-child": "type.heading", ".unit": "type.data", ".over, .under": "type.data 600",
+ 			},
+ 		},
++		"sheet": {
++			medium: result.Sheet, measures: []string{upload, lookup}, values: 18,
++			root: `data-theme="light"`,
++			own: []string{
++				"above-a-line", "finding", "height-of-one", "white-before", "height-of-one", "white-before",
++			},
++			styles: map[string]string{
++				"h1": "type.title", "h2": "type.claim.2", ".label p": "type.proof", "h3, strong": "type.heading",
++				".name, .unit": "type.data", ".value": "type.data 600",
++			},
++		},
+ 	}
+ }
+ 
+@@ -424,10 +436,44 @@ func quoted(t *testing.T, value any) string {
+ 	return string(written)
+ }
+ 
++func TestACanvasSaysWhereItComesFrom(t *testing.T) {
++	t.Parallel()
++
++	const study = "https://github.com/andreaaazo/monad/blob/main/monados/docs/benchmarks/network.md"
++
++	var entry struct {
++		Date string `json:"date"`
++	}
++
++	parse(t, read(t, "../results/testdata/monados/network.jsonl"), &entry)
++
++	day, err := time.Parse(time.DateOnly, entry.Date)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	sheet := read(t, "sheet.html")
++	if from := "<p>Runs of " + day.Format("2 January 2006") + ` <a href="` + study + `">`; !strings.Contains(sheet, from) {
++		t.Errorf("sheet.html does not say %s", from)
++	}
++
++	for name, signed := range map[string]string{
++		"cover": "<p>Monad</p>", "sheet": "<strong>Monad</strong>Andrea Zorzi</p>",
++	} {
++		content := read(t, name+".html")
++		address := regexp.MustCompile(`github\.com/andreaaazo[a-z/]*(</p>|</a>)`).FindString(content)
++
++		words, _, _ := strings.Cut(address, "<")
++		if words == "" || !strings.HasPrefix(study, "https://"+words+"/") || !strings.Contains(content, signed) {
++			t.Errorf("%s.html gives the address %q, or is not signed %q", name, words, signed)
++		}
++	}
++}
++
+ func TestWhatAPageTellsToSetIsInItsCopy(t *testing.T) {
+ 	t.Parallel()
+ 
+-	for name, want := range map[string]int{"cover": 10} {
++	for name, want := range map[string]int{"cover": 10, "sheet": 9} {
+ 		page, content := read(t, name+".md"), read(t, name+".html")
+ 
+ 		_, told, _ := strings.Cut(page, "## Copy it")
+@@ -524,9 +570,11 @@ func TestThePageOfACanvasSaysWhatTheOtherCasesTake(t *testing.T) {
+ 		rows = max(rows, len(piece.Proof)+len(piece.Label))
+ 	}
+ 
+-	cover := inOneLine(t, "cover.md")
++	cover, sheet := inOneLine(t, "cover.md"), inOneLine(t, "sheet.md")
++	height := numberIn(t, read(t, "sheet.html"), `--finding: (\d+)px`)
+ 
+ 	for page, said := range map[string]string{
++		sheet: fmt.Sprintf("%v px each, and always %v px together", height, 2*height),
+ 		cover: fmt.Sprintf("**The label has %s rows at most,**", []string{"", "", "", "three", "four", "five"}[rows]),
+ 	} {
+ 		if !strings.Contains(page, said) {
+@@ -534,6 +582,11 @@ func TestThePageOfACanvasSaysWhatTheOtherCasesTake(t *testing.T) {
+ 		}
+ 	}
+ 
++	ends := regexp.MustCompile("ends with the drawing has `([^`]+)` and `([^`]+)`").
++		FindStringSubmatch(inOneLine(t, "slide.md"))
++	if ends == nil || !strings.Contains(read(t, "sheet.html"), ends[1]+"; "+ends[2]+";") {
++		t.Errorf("slide.md ends a row with the drawing by %q, and sheet.html does not", ends)
++	}
+ }
+ 
+ func compare(one, other *big.Rat) int { return one.Cmp(other) }
+diff --git a/armorer/docs/sheet.html b/armorer/docs/sheet.html
+new file mode 100644
+index 0000000..2c36f2c
+--- /dev/null
++++ b/armorer/docs/sheet.html
+@@ -0,0 +1,269 @@
++<!DOCTYPE html>
++<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
++<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
++<html lang="en" data-theme="light">
++  <head>
++    <meta charset="utf-8">
++    <title>The network of monados, measured against NixOS</title>
++    <link rel="stylesheet" href="../fonts/fonts.css">
++    <link rel="stylesheet" href="../tokens/generated/armorer.css">
++    <style>
++      @page {
++        size: 794px 1123px;
++        margin: 0;
++      }
++
++      :root {
++        --layout-canvas-width: 794px;
++        --layout-canvas-height: 1123px;
++        --layout-margin: 50px;
++        --layout-thing: 296px;
++        --mark-node: 12px;
++        --mark-ring: 2px;
++        --mark-tie: 1px;
++        --data-run-thickness: 5.333px;
++        --data-run-gap: 1.778px;
++        --space-next: 25px;
++        --space-part: 100px;
++        --above-a-line: 6px;
++        --finding: 402px;
++        --axis: calc(var(--layout-thing) + 1.5 * var(--mark-node));
++        --thin: var(--mark-tie) solid var(--color-border-structure);
++        print-color-adjust: exact;
++      }
++
++      * {
++        box-sizing: border-box;
++        margin: 0;
++      }
++
++      body {
++        width: var(--layout-canvas-width);
++        height: var(--layout-canvas-height);
++        padding: var(--layout-margin);
++        font: 400 16px/1.5625 "Inter", "Inter fallback", sans-serif;
++      }
++
++      h1 {
++        font: 500 27px/1.1852 "Barlow", "Barlow fallback", sans-serif;
++        text-box: trim-both cap alphabetic;
++      }
++
++      section {
++        --lane: calc((var(--layout-thing) + var(--data-run-gap)) / var(--lanes));
++
++        position: relative;
++        height: var(--finding);
++        margin-top: var(--space-part);
++      }
++
++      .claim {
++        position: absolute;
++        display: flex;
++        align-items: end;
++        gap: calc(var(--mark-node) / 2);
++        width: var(--axis);
++      }
++
++      h2 {
++        margin-left: calc(-1 * var(--white-before));
++        color: var(--color-text-display);
++        font: 500 52px/1 "Barlow", "Barlow fallback", sans-serif;
++        letter-spacing: -0.52px;
++        text-box: trim-both cap alphabetic;
++      }
++
++      .lead {
++        flex: 1;
++        margin-bottom: calc((var(--mark-node) - var(--mark-tie)) / 2);
++        border-top: var(--thin);
++      }
++
++      .fall {
++        position: absolute;
++        top: calc(100% - var(--mark-node) / 2);
++        right: calc(var(--mark-tie) / -2);
++        bottom: calc(100% - var(--finding) + var(--level));
++        border-left: var(--thin);
++      }
++
++      .node {
++        position: absolute;
++        right: calc(var(--mark-node) / -2);
++        width: var(--mark-node);
++        height: var(--mark-node);
++        border: var(--mark-ring) solid var(--color-mark-ring);
++        border-radius: 50%;
++        background: var(--color-mark-node);
++      }
++
++      .label {
++        position: absolute;
++        inset: 0;
++        left: calc(var(--layout-thing) + 3 * var(--mark-node));
++        display: flex;
++        flex-direction: column;
++        gap: var(--space-next);
++      }
++
++      .label > :first-child {
++        text-box: trim-start cap alphabetic;
++      }
++
++      .label > .whose {
++        margin-top: auto;
++        text-box: trim-end cap alphabetic;
++      }
++
++      .label a {
++        display: block;
++        color: inherit;
++        text-decoration: none;
++      }
++
++      h3,
++      strong {
++        display: block;
++        font: 500 21px/1.1905 "Barlow", "Barlow fallback", sans-serif;
++      }
++
++      .drawing {
++        position: absolute;
++        bottom: 0;
++        width: var(--layout-thing);
++        font-variant-numeric: tabular-nums;
++      }
++
++      [style] {
++        --level: calc(var(--value) * var(--height-of-one));
++      }
++
++      .drawing > * {
++        position: absolute;
++        bottom: var(--level);
++        left: calc(var(--at) * var(--lane));
++      }
++
++      .zero {
++        width: var(--layout-thing);
++        border-top: var(--thin);
++      }
++
++      .level {
++        right: calc(var(--layout-thing) - var(--axis));
++        border-top: var(--thin);
++      }
++
++      .step {
++        --level: calc(min(var(--value), var(--to)) * var(--height-of-one));
++
++        left: calc(var(--axis) - 2 * var(--mark-tie));
++        height: calc(max(var(--value), var(--to)) * var(--height-of-one) - var(--level) + var(--mark-tie));
++        border-left: calc(4 * var(--mark-tie)) solid var(--color-data-step);
++      }
++
++      .run {
++        width: calc(var(--lane) - var(--data-run-gap));
++        margin-bottom: calc((var(--mark-tie) - var(--data-run-thickness)) / 2);
++        border-top: var(--data-run-thickness) solid var(--color-data-series);
++      }
++
++      .value,
++      .name,
++      .unit {
++        margin-block: calc(var(--mark-tie) + var(--above-a-line));
++        white-space: nowrap;
++        text-box: trim-both cap alphabetic;
++      }
++
++      .value {
++        font-weight: 600;
++      }
++
++      .name {
++        top: calc(-1 * var(--level) - var(--mark-tie));
++        bottom: auto;
++        font-weight: 400;
++      }
++
++      .unit {
++        right: 0;
++      }
++    </style>
++  </head>
++  <body>
++    <h1>The network of monados, measured against NixOS</h1>
++    <section style="--lanes: 7; --height-of-one: 1.01px; --white-before: 2.4px">
++      <div class="claim">
++        <h2>97% faster</h2>
++        <i class="lead"></i>
++        <i class="fall" style="--value: 298.2"></i>
++        <i class="node"></i>
++      </div>
++      <div class="label">
++        <p>to upload a file with monados than with NixOS: 298&nbsp;Mbit/s, not 151. No run of NixOS is as fast.</p>
++        <div><h3>How it was measured</h3><p>Each line is a run, from the lowest; each value is the median of the 3.</p></div>
++        <div><h3>The conditions</h3><p>To a far server, in a virtual machine.</p></div>
++      </div>
++      <div class="drawing" role="img" aria-label="On one zero, in Mbit/s. NixOS default, from the lowest: 90.43, 151, 154.4; median 151. monados, from the lowest: 297.3, 298.2, 301.1; median 298.">
++        <i class="zero" style="--at: 0; --value: 0"></i>
++        <span class="unit" style="--value: 0">0&nbsp;Mbit/s, more is better</span>
++        <i class="level" style="--at: 0; --value: 151"></i>
++        <i class="run" style="--at: 0; --value: 90.43"></i>
++        <i class="run" style="--at: 1; --value: 151"></i>
++        <i class="run" style="--at: 2; --value: 154.4"></i>
++        <span class="name" style="--at: 0; --value: 151">NixOS default</span>
++        <span class="value" style="--at: 1; --value: 151">151</span>
++        <i class="level" style="--at: 4; --value: 298.2"></i>
++        <i class="run" style="--at: 4; --value: 297.3"></i>
++        <i class="run" style="--at: 5; --value: 298.2"></i>
++        <i class="run" style="--at: 6; --value: 301.1"></i>
++        <span class="name" style="--at: 4; --value: 297.3">monados</span>
++        <span class="value" style="--at: 5; --value: 298.2">298</span>
++        <i class="step" style="--value: 151; --to: 298.2"></i>
++      </div>
++    </section>
++    <section style="--lanes: 21; --height-of-one: 9.09px; --white-before: 4px">
++      <div class="claim">
++        <h2>Not clear</h2>
++        <i class="fall" style="--value: 22.27"></i>
++      </div>
++      <div class="label">
++        <p>if there is more time to find a name with monados than with NixOS: 22.55&nbsp;ms, not 22.27. The runs of the two mix.</p>
++        <div><h3>How it was measured</h3><p>Each line is a run, from the lowest; each value is the median of the 10.</p></div>
++        <div><h3>The conditions</h3><p>Right after another name, in a virtual machine.</p></div>
++        <p>Runs of 25 December 2026 <a href="https://github.com/andreaaazo/monad/blob/main/monados/docs/benchmarks/network.md">github.com/andreaaazo/monad</a></p>
++        <p class="whose"><strong>Monad</strong>Andrea Zorzi</p>
++      </div>
++      <div class="drawing" role="img" aria-label="On one zero, in ms. NixOS default, from the lowest: 22.11, 22.21, 22.25, 22.25, 22.26, 22.28, 22.31, 22.43, 22.48, 35.13; median 22.27. monados, from the lowest: 22.34, 22.34, 22.4, 22.47, 22.48, 22.61, 22.67, 22.72, 22.74, 35.71; median 22.55.">
++        <i class="zero" style="--at: 0; --value: 0"></i>
++        <span class="unit" style="--value: 0">0&nbsp;ms, less is better</span>
++        <i class="level" style="--at: 0; --value: 22.27"></i>
++        <i class="run" style="--at: 0; --value: 22.11"></i>
++        <i class="run" style="--at: 1; --value: 22.21"></i>
++        <i class="run" style="--at: 2; --value: 22.25"></i>
++        <i class="run" style="--at: 3; --value: 22.25"></i>
++        <i class="run" style="--at: 4; --value: 22.26"></i>
++        <i class="run" style="--at: 5; --value: 22.28"></i>
++        <i class="run" style="--at: 6; --value: 22.31"></i>
++        <i class="run" style="--at: 7; --value: 22.43"></i>
++        <i class="run" style="--at: 8; --value: 22.48"></i>
++        <i class="run" style="--at: 9; --value: 35.13"></i>
++        <span class="name" style="--at: 0; --value: 22.11">NixOS default</span>
++        <span class="value" style="--at: 5; --value: 22.48">22.27</span>
++        <i class="level" style="--at: 11; --value: 22.545"></i>
++        <i class="run" style="--at: 11; --value: 22.34"></i>
++        <i class="run" style="--at: 12; --value: 22.34"></i>
++        <i class="run" style="--at: 13; --value: 22.4"></i>
++        <i class="run" style="--at: 14; --value: 22.47"></i>
++        <i class="run" style="--at: 15; --value: 22.48"></i>
++        <i class="run" style="--at: 16; --value: 22.61"></i>
++        <i class="run" style="--at: 17; --value: 22.67"></i>
++        <i class="run" style="--at: 18; --value: 22.72"></i>
++        <i class="run" style="--at: 19; --value: 22.74"></i>
++        <i class="run" style="--at: 20; --value: 35.71"></i>
++        <span class="value" style="right: 0; left: auto; --value: 22.74">22.55 <span class="name">monados</span></span>
++      </div>
++    </section>
++  </body>
++</html>
+diff --git a/armorer/docs/sheet.md b/armorer/docs/sheet.md
+new file mode 100644
+index 0000000..470ab07
+--- /dev/null
++++ b/armorer/docs/sheet.md
+@@ -0,0 +1,66 @@
++<!--
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
++-->
++
++# A sheet with two results
++
++One page of A4, to hand out or to print, with a title and two results of one subject. How to say each is in
++[A measured result](results.md), and what a result shares with a slide is in
++[A slide with a result](slide.md): read them first. A page of text that is printed is another thing:
++[On paper](web.md#on-paper).
++
++Nothing checks these rules on your work.
++
++![A sheet of A4 with a title. Under it "97% faster", with a violet node, its drawing and its words; under
++that "Not clear", with no node, its drawing and its words, and at the foot "Monad".](sheet.png)
++
++## Where it differs from a slide
++
++1. **A title names the subject,** on the top margin. Each result stands four lines under what is above it.
++2. **"Not clear" has the size of a win,** since [the two claims have one](type.md#a-claim-and-its-proof).
++3. **The node is on the first result that holds,** and on no other. The second one that holds has its step
++   and its tie, with no line from the claim.
++4. **The label has two headings,** "How it was measured" and "The conditions". Each result has its own.
++5. **The source is said once,** under the conditions of the last result, and "Monad" with who signs is on the
++   bottom margin. Where they have no room, first the name of the study leaves, then the last result takes
++   the height that it needs from the one before.
++6. **A name stands alone,** with no lowest and no highest: the column has no room for them. Its other
++   [places](slide.md#where-each-part-stands) are those of a slide, at most 34 px from the level.
++7. **The words at zero can be shorter,** "0 fragments", where a row stands beside them.
++
++A sheet is always light. Each drawing has a scale of its own, as large as leaves 44 px from the claim to
++the highest word, and 38 px from the claim to the highest run.
++
++## Its measures
++
++| Measure | Token | Value |
++| --- | --- | --- |
++| width and height | `layout.canvas.width`, `layout.canvas.height` | 794 px, 1123 px |
++| the margin | `layout.margin` | 50 px |
++| the column of the claims | `layout.thing` | 296 px |
++| where the label starts | `layout.margin` + `layout.thing` + 3 × `mark.node` | 382 px |
++| the middle of the tie | `layout.margin` + `layout.thing` + 1.5 × `mark.node` | 364 px |
++| the node, its ring | `mark.node`, `mark.ring` | 12 px, 2 px |
++| the tie, the step | `mark.tie`, 4 × `mark.tie` | 1 px, 4 px |
++| a run, its gap | `data.run.thickness`, `data.run.gap` | 5.333 px, 1.778 px |
++| over each result | `space.part` | 100 px |
++
++| Text | Style | Size |
++| --- | --- | --- |
++| the title | `type.title` | 27 px |
++| the claims | `type.claim.2` | 52 px |
++| the label | `type.proof` | 16 px |
++| a heading, and "Monad" | `type.heading` | 21 px |
++| a name, a value at weight 600, the words at zero | `type.data` | 16 px |
++
++## Copy it
++
++[`docs/sheet.html`](sheet.html) is this sheet. Change what [the slide](slide.md#put-your-result-in) names, and:
++
++- **Each result is a `section`** with its own `--lanes`, `--height-of-one` and `--white-before`.
++- **To move height from one result to the other,** set `--finding` on both: 402 px each, and always 804 px
++  together.
++- **For "Not clear",** take away the `lead`, the `node` and the `step`, and give the `fall` the lower level.
++- **Print it with no margin and with its backgrounds.** Its PDF is one page.
+diff --git a/armorer/docs/sheet.png.license b/armorer/docs/sheet.png.license
+new file mode 100644
+index 0000000..f10ff7f
+--- /dev/null
++++ b/armorer/docs/sheet.png.license
+@@ -0,0 +1,2 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++SPDX-License-Identifier: AGPL-3.0-or-later

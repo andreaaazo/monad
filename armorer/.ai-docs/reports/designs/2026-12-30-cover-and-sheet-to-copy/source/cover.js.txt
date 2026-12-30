@@ -1,0 +1,88 @@
+(all) => {
+  // Fills docs/cover.html as docs/cover.md says, for each real result, and says what breaks.
+  const only = all.only, CAP = 0.727 * 56, FAR = 2.9 * CAP, ROOM = 84, R = [];
+  const pen = document.createElement("canvas").getContext("2d"), root = document.documentElement;
+  const draw = document.querySelector(".drawing"), label = document.querySelector(".label"), h1 = document.querySelector("h1"), claim = document.querySelector(".claim");
+  const [p1, p2, p3, own] = label.children, extra = [claim.querySelector(".lead"), claim.querySelector(".node")], fall = claim.querySelector(".fall");
+  const box = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 0.1 && a.right > b.left + 0.1 && a.top < b.bottom - 0.1 && a.bottom > b.top + 0.1;
+  const ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); const c = r.getBoundingClientRect(), b = box(e); return { left: c.left, right: c.right, top: b.top, bottom: b.bottom }; };
+  const wide = (s, f = "400 56px Inter") => { pen.font = f; return pen.measureText(s).width; };
+  for (const [k, o] of all.list.entries()) {
+    if (only !== undefined && k !== only) continue;
+    const res = { k, part: o.Part, measure: o.Measure, holds: o.Holds, bad: [] };
+    const best0 = o.Covers.map((f) => [Math.max(...[...f.Proof, ...f.Label].map((s) => wide(s))), [...f.Proof, ...f.Label]]).sort((a, b) => a[0] - b[0])[0]; res.least = [Math.round(best0[0]), best0[1]];
+    const form = o.Covers.findIndex((f) => [...f.Proof, ...f.Label].every((s) => wide(s) <= 614));
+    res.form = form; if (form < 0) { res.bad.push("no words fit"); R.push(res); continue; }
+    const f = o.Covers[form]; Object.assign(res, { claim: f.Claim, rows: [f.Proof, f.Label] });
+    const size = o.Holds ? 158 : 112;
+    h1.textContent = f.Claim; h1.style.fontSize = size + "px"; h1.style.letterSpacing = -size / 100 + "px";
+    pen.font = `500 ${size}px Barlow`; h1.style.marginLeft = `${pen.measureText(f.Claim[0]).actualBoundingBoxLeft}px`;
+    const fill = (p, rows) => p.replaceChildren(...rows.flatMap((r, i) => i ? [document.createElement("br"), r] : [r]));
+    fill(p1, f.Proof); fill(p2, f.Label);
+    for (const e of extra) e.hidden = !o.Holds, e.style.display = o.Holds ? "" : "none";
+    fall.style.top = o.Holds ? "" : "calc(100% + 32px)";
+    res.wide = Math.round(ink(h1).right - 56);
+    if (res.wide > (o.Holds ? 366 : 474)) res.bad.push("claim too wide " + res.wide);
+    res.label = Math.round(574 - box(own).bottom); res.air = Math.round((box(own).top - box(p3).bottom) * 10) / 10;
+    if (res.label < 0) res.bad.push("label too long " + res.label);
+    const levels = o.Groups.map((g) => +g.Level), runs = o.Groups.map((g) => g.Runs.map(Number)), high = Math.max(...runs.flat()), count = runs.map((r) => r.length), lanes = count[0] + count[1] + 1;
+    const small = 372 / lanes - 6 < 2.25 * 18; res.small = small;
+    root.style.setProperty("--data-run-thickness", small ? "8px" : "18px"); root.style.setProperty("--data-run-gap", small ? "3px" : "6px");
+    root.style.setProperty("--lane", `calc((var(--layout-thing) + var(--data-run-gap)) / ${lanes})`);
+    const foot = box(h1).bottom, said = /[\d,.]+\d|\d/, names = o.Groups.map((g) => g.Short || g.Name);
+    const text = names.map((n) => { const row = f.Proof.join(" ").replaceAll("\u00a0", " "), at = row.indexOf(n + ": "); return said.exec(row.slice(at + n.length + 2))[0] + (o.Unit === "%" ? "%" : ""); });
+    const paint = (one) => {
+      root.style.setProperty("--height-of-one", one + "px"); draw.innerHTML = '<i class="zero" style="--at:0;--value:0"></i>';
+      const add = (c, at, v, t) => { const e = document.createElement(t ? "span" : "i"); e.className = c; e.style.cssText = `--at:${at};--value:${v}`; if (t) e.textContent = t; draw.append(e); return e; };
+      fall.style.setProperty("--value", o.Holds ? Math.max(...levels) : Math.min(...levels));
+      const lines = levels.map((v, i) => add("level", i * (count[0] + 1), v)), marks = runs.map((g, i) => g.map((v, j) => add("run", i * (count[0] + 1) + j, v))), M = marks.flat(), V = runs.flat();
+      if (o.Holds) add("step", 0, levels[0]).style.setProperty("--to", levels[1]);
+      const lv = lines.map(box), off = (b, l) => Math.max(b.top - l.bottom, l.top - b.bottom, 0), bad = [], where = [];
+      // The two places of a value: over, from the start of its runs; under, to their end.
+      const put = levels.map((level, i) => {
+        const start = i * (count[0] + 1), end = start + count[i], tries = [];
+        for (const [side, edge] of [["over", i ? "end" : "start"], ["under", i ? "end" : "start"]].slice(0, all.rule === "over" ? 1 : 2)) {
+          const e = add(edge === "end" ? `${side} end` : side, edge === "end" ? end : start, level, text[i]);
+          for (let turn = 0; turn < 40; turn++) {
+            const b = box(e), met = V.filter((v, j) => { const m = box(M[j]); return m.left < b.right && m.right > b.left && m.top < b.bottom + 10 && m.bottom > b.top - 10; });
+            if (!met.length) break;
+            const next = side === "over" ? Math.max(...met) : Math.min(...met); if (next === +e.style.getPropertyValue("--value")) break;
+            e.style.setProperty("--value", next);
+          }
+          const b = box(e), why = [], o1 = lv[1 - i], mine = lv[i], a = box(marks[i][0]).left, z = box(marks[i].at(-1)).right;
+          if (M.some((m) => hit(b, box(m)))) why.push("covers a run");
+          if (b.left < 55 || b.right > 423) why.push("leaves the drawing");
+          if (b.bottom > 571) why.push("on zero");
+          if (o1.left < b.right && Math.abs(o1.top - mine.top) > 1 && off(b, o1) <= off(b, mine)) why.push("nearer to the other level");
+          if (off(b, mine) > FAR) why.push("far");
+          if (Math.min(b.right, z) - Math.max(b.left, a) < Math.min(b.right - b.left, z - a) / 2 - 1) why.push("not over its runs");
+          tries.push({ e, b, why, off: off(b, mine), side, edge });
+        }
+        return tries;
+      });
+      // The pair of places that is nearest to the two levels, and not one on the other.
+      let best = null;
+      const near = (a, b) => a.left - 34 < b.right && a.right + 34 > b.left && a.top - 6 < b.bottom && a.bottom + 6 > b.top;
+      for (const a of put[0]) for (const b of put[1]) if (!a.why.length && !b.why.length && !near(a.b, b.b)) { const c = all.rule === "over first" ? (a.side === "under") + (b.side === "under") : Math.round(a.off) + Math.round(b.off); if (!best || c < best.c) best = { c, a, b }; }
+      if (!best) { bad.push("no place: " + put.map((t) => t.map((x) => x.side + " " + (x.why.join("+") || "ok")).join(" / ")).join(" ; ")); best = { a: put[0][0], b: put[1].at(-1) }; }
+      for (const t of put.flat()) if (t !== best.a && t !== best.b) t.e.remove();
+      const chosen = [best.a, best.b]; let zero = null;
+      for (const z of f.Zero) for (const at of ["end", "start"]) {
+        if (zero) continue;
+        const e = add("unit", 0, 0, z); if (at === "start") e.style.right = "auto"; else e.style.left = "auto";
+        const b = box(e);
+        if (M.some((m) => hit(b, box(m))) || lv.some((l) => l.left < b.right && l.top < 570 && Math.max(b.top - l.bottom, l.top - b.bottom, 0) <= 571 - b.bottom) || chosen.some((c) => near(c.b, b))) e.remove(); else zero = { z, at };
+      }
+      if (!zero) bad.push("no place for zero");
+      return { bad, zero, sides: chosen.map((c) => c.side + " " + c.edge), off: chosen.map((c) => Math.round(c.off)), room: Math.min(...chosen.map((c) => c.b.top), ...M.map((m) => box(m).top + 20)) - foot };
+    };
+    let one = (571 - foot - 60) / high, seen = paint(one); const first = one;
+    for (let turn = 0; turn < 500 && seen.room < ROOM - 0.1; turn++) { one *= 0.998; seen = paint(one); }
+    let kept = seen, scale = one;
+    for (let turn = 0; turn < 120 && seen.bad.length; turn++) { one *= 0.998; seen = paint(one); }
+    if (seen.bad.length) seen = paint(scale); else if (kept.bad.length) res.gave = Math.round((1 - one / scale) * 100);
+    Object.assign(res, { zero: seen.zero, sides: seen.sides, off: seen.off, room: Math.round(seen.room), shrink: Math.round(one / first * 100) }); res.bad.push(...seen.bad);
+    R.push(res);
+  }
+  return R;
+}
