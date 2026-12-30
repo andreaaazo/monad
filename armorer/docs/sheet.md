@@ -23,9 +23,10 @@ that "Not clear", with no node, its drawing and its words, and at the foot "Mona
 3. **The node is on the first result that holds,** and on no other. The second one that holds has its step
    and its tie, with no line from the claim.
 4. **The label has two headings,** "How it was measured" and "The conditions". Each result has its own.
-5. **The source is said once,** under the conditions of the last result, and "Monad" with who signs is on the
-   bottom margin. Where they have no room, first the name of the study leaves, then the last result takes
-   the height that it needs from the one before.
+5. **Each result ends its label with its study and its day,** "Boot benchmark, 14 December 2026". Two
+   results of one study and one day say them once, under the last. The address is said once, there too, and
+   "Monad" with who signs is on the bottom margin. Where they have no room, the last result takes the height
+   that it needs from the one before.
 6. **A name stands alone,** with no lowest and no highest: the column has no room for them. Its other
    [places](slide.md#where-each-part-stands) are those of a slide, at most 34 px from the level.
 7. **The words at zero can be shorter,** "0 fragments", where a row stands beside them.
@@ -64,4 +65,7 @@ the highest word, and 38 px from the claim to the highest run.
   together.
 - **A second result that holds** takes the `step`, copied from the first and given its two levels. Where the
   first does not hold, move the `lead` and the `node` to the second too.
-- **Print it with no margin and with its backgrounds.** Its PDF is one page.
+- **With two studies, or two days,** end the label of the first with a `p` of its own: its study and its
+  day, in an `a` that opens its page. Each study has [a commit of its own](slide.md#put-your-result-in).
+- **Print it with no margin.** Its PDF is one page. With backgrounds it keeps its grey ground, and without
+  them the paper stays white and the drawing is whole.

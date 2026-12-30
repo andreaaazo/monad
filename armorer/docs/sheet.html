@@ -29,7 +29,6 @@
         --finding: 402px;
         --axis: calc(var(--layout-thing) + 1.5 * var(--mark-node));
         --thin: var(--mark-tie) solid var(--color-border-structure);
-        print-color-adjust: exact;
       }
 
       * {
@@ -95,6 +94,7 @@
         border: var(--mark-ring) solid var(--color-mark-ring);
         border-radius: 50%;
         background: var(--color-mark-node);
+        print-color-adjust: exact;
       }
 
       .label {
@@ -104,6 +104,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-next);
+        text-wrap-style: pretty;
       }
 
       .label > :first-child {
@@ -232,7 +233,7 @@
         <p>if there is more time to find a name with monados than with NixOS: 22.55&nbsp;ms, not 22.27. The runs of the two mix.</p>
         <div><h3>How it was measured</h3><p>Each line is a run, from the lowest; each value is the median of the 10.</p></div>
         <div><h3>The conditions</h3><p>Right after another name, in a virtual machine.</p></div>
-        <p>Runs of 25 December 2026 <a href="https://github.com/andreaaazo/monad/blob/main/monados/docs/benchmarks/network.md">github.com/andreaaazo/monad</a></p>
+        <p>Network benchmark, 25&nbsp;December&nbsp;2026 <a href="https://github.com/andreaaazo/monad/blob/0603ee219f29795d05afddc10c097feb8c58a598/monados/docs/benchmarks/network.md">github.com/andreaaazo/monad</a></p>
         <p class="whose"><strong>Monad</strong>Andrea Zorzi</p>
       </div>
       <div class="drawing" role="img" aria-label="On one zero, in ms. NixOS default, from the lowest: 22.11, 22.21, 22.25, 22.25, 22.26, 22.28, 22.31, 22.43, 22.48, 35.13; median 22.27. monados, from the lowest: 22.34, 22.34, 22.4, 22.47, 22.48, 22.61, 22.67, 22.72, 22.74, 35.71; median 22.55.">

@@ -24,11 +24,13 @@ import (
 )
 
 // Canvas is a page to copy: its medium, the look it is always drawn with, the results it shows,
-// the styles of its texts, and what it takes from no token. Its page gives some values of the
+// the styles of its texts, what paper does with each of its grounds, and what it takes from no
+// token. Its page gives some values of the
 // tokens and
 // names some parts to set.
 type canvas struct {
 	styles   map[string]string
+	grounds  map[string]string
 	medium   result.Medium
 	root     string
 	measures []string
@@ -80,11 +82,27 @@ func TestACanvasPrintsOnTheSizeOfItsMedium(t *testing.T) {
 			inPixels(lengths["layout.canvas.width"]), inPixels(lengths["layout.canvas.height"]))
 
 		content := strings.Join(strings.Fields(read(t, name+".html")), " ")
-		if !strings.Contains(content, paper) ||
-			!strings.Contains(content, "print-color-adjust: exact;") {
-			t.Errorf("%s.html does not print with its grounds on %s", name, paper)
+		if !strings.Contains(content, paper) {
+			t.Errorf("%s.html does not print on %s", name, paper)
 		}
 	}
+}
+
+func TestACanvasPrintsTheGroundsThatItsPageKeeps(t *testing.T) {
+	t.Parallel()
+
+	onEach(t, func(t *testing.T, name string, held canvas) {
+		t.Helper()
+
+		got := *evaluateOn[map[string]string](t, name+".html", `
+			return Object.fromEntries(all("*").map((part) => [part, getComputedStyle(part)]).filter(
+				([, { backgroundColor }]) => backgroundColor !== "rgba(0, 0, 0, 0)").map(
+				([part, style]) => [part.className || part.localName, style.printColorAdjust]));`)
+		if !maps.Equal(got, held.grounds) {
+			t.Errorf("%s.html has grounds that a print keeps, exact, or leaves out, economy: %q, "+
+				"want %q", name, got, held.grounds)
+		}
+	})
 }
 
 func TestACanvasTakesItsMeasuresFromTheTokens(t *testing.T) {
@@ -418,9 +436,10 @@ func TestACanvasIsDrawnAsItsPicture(t *testing.T) {
 func canvases() map[string]canvas {
 	return map[string]canvas{
 		"cover": {
-			medium: result.Cover, measures: []string{upload}, values: 19, parts: 8,
-			root: `data-theme="dark" data-context="brand"`,
-			own:  []string{"above-a-line", "height-of-one", "white-before-9"},
+			medium: result.Cover, measures: []string{upload}, values: 19, parts: 11,
+			root:    `data-theme="dark" data-context="brand"`,
+			own:     []string{"above-a-line", "height-of-one", "white-before-9"},
+			grounds: map[string]string{"html": "exact", "node": "exact"},
 			styles: map[string]string{
 				"h1":                          "type.claim.2",
 				".label > p:not(:last-child)": "type.proof",
@@ -430,12 +449,13 @@ func canvases() map[string]canvas {
 			},
 		},
 		"sheet": {
-			medium: result.Sheet, measures: []string{upload, lookup}, values: 18, parts: 8,
+			medium: result.Sheet, measures: []string{upload, lookup}, values: 18, parts: 10,
 			root: `data-theme="light"`,
 			own: []string{
 				"above-a-line", "finding", "height-of-one", "height-of-one",
 				"white-before", "white-before",
 			},
+			grounds: map[string]string{"html": "economy", "node": "exact"},
 			styles: map[string]string{
 				"h1":           "type.title",
 				"h2":           "type.claim.2",

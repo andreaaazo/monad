@@ -37,15 +37,19 @@ It has the parts of a slide, but for these:
    sentence, and each by its own name: "NixOS", never "NixOS default". A value of the first group starts
    with its runs, and one of the second ends with them. It stands over its level or under it, where it
    comes nearer: 10 px clear of each run that it meets, at most 118 px from its level, and never closer to
-   the other line.
+   the other line. Where it stands over the words at zero with less than 41 px between them, take the
+   other side, if it is allowed.
 4. **The words at zero say the order of the runs,** "0, lowest first": the label has no room for it. Where
    that has no free place they are "0", and with none for it either the result has no cover.
 5. **The label has four rows at most,** then the address, then "Monad" on the bottom margin. First what is
    compared, with the two values. Then what those rows left out, "Per second" or "First read", how many
    runs, and the conditions. What has no room leaves in this order: "Median of", the number of runs.
+   **That number then stands one row over the words at zero,** "10 runs", 10 px clear of what is drawn, on
+   the side where both have room, first the right and then the left. With room on neither, it leaves the
+   cover.
    **A condition never leaves.** Shorten it, or the result has no cover: use its slide.
-6. **The address is short enough for one row.** An image opens nothing, so give the whole one in the link
-   that shows the cover.
+6. **The address is short enough for one row.** An image opens nothing, so give the whole one,
+   [of a commit](slide.md#put-your-result-in), in the link that shows the cover.
 
 A cover is always dark, in the context Brand. It is drawn as large as leaves 84 px between its claim and
 its highest word, and 64 px between its claim and its highest run.
@@ -82,6 +86,8 @@ and:
   its `--at`, so give it the lane after its last run.
 - **For "Not clear",** give the claim 112 px and -1.12 px between its letters, and start the `fall` at
   `calc(100% + 32px)`.
+- **For the number of runs over the words at zero,** put it in a copy of the `unit`, with a
+  `margin-bottom` of 93 px. At the left both take an `--at` of 0.
 - **Save it as an image** of 1200 × 630, and look at it as
   [a phone shows it](type.md#a-size-as-it-is-seen). An image has no words: where you put it, give it those
   of the `aria-label` and of the label, for who does not see it.

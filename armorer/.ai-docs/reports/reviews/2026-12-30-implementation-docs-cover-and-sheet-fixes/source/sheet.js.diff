@@ -1,0 +1,19 @@
+--- a/sheet.js.txt
++++ b/sheet.js.txt
+@@ -4 +4 @@
+-  const STUDY = { Boot: ["14 December 2026", "boot benchmark", "boot"], Cable: ["25 December 2026", "network benchmark", "network"] }, SERVER = ["27 December 2026", "disk benchmark of the servers", "disks-server"];
++  const STUDY = { Boot: ["14 December 2026", "boot benchmark", "boot"], Cable: ["25 December 2026", "network benchmark", "network"] }, SERVER = ["27 December 2026", "disks of a server benchmark", "disks-server"];
+@@ -25,6 +25,7 @@
+-      if (at) {
+-        const [day, study, page] = STUDY[o.Part] || (/^(One NVMe|Two NVMe|Three HDDs)/.test(o.Part) ? SERVER : ["27 December 2026", "disk benchmark", "disks"]);
+-        const full = `Runs of ${day}, in the ${study} of monados <a href="https://github.com/andreaaazo/monad/blob/main/monados/docs/benchmarks/${page}.md">github.com/andreaaazo/monad</a>`;
+-        const over = () => box(q(".whose")).bottom - box(s).bottom;
+-        ps[3].innerHTML = full; res.full = Math.round(over()); if (res.full > 0.5) ps[3].innerHTML = full.replace(/, in the .*? <a/, " <a"); res.label = Math.round(over() * 10) / 10;
+-      } else res.label = Math.round((Math.max(...[...ps].map((p) => box(p).bottom)) - box(s).bottom) * 10) / 10;
++      const from = (o) => { const [day, study, page] = STUDY[o.Part] || (/^(One NVMe|Two NVMe|Three HDDs)/.test(o.Part) ? SERVER : ["27 December 2026", "disks benchmark", "disks"]); return [`${study[0].toUpperCase()}${study.slice(1)}, ${day.replaceAll(" ", "\u00a0")}`, `<a href="https://github.com/andreaaazo/monad/blob/0/monados/docs/benchmarks/${page}.md">`]; };
++      label.querySelectorAll(".own").forEach((e) => e.remove()); const mine = from(o), last = from(L[pair[1]]); res.two = mine[0] !== last[0]; if (at === 0 && res.two) document.querySelector("h1").textContent = "Two studies of monados, measured";
++      if (at) { ps[3].innerHTML = `${mine[0]} ${mine[1]}github.com/andreaaazo/monad</a>`; res.label = Math.round((box(q(".whose")).bottom - box(s).bottom) * 10) / 10; }
++      else { if (res.two) { const p = document.createElement("p"); p.className = "own"; p.innerHTML = `${mine[1]}${mine[0]}</a>`; label.append(p); } res.label = Math.round((Math.max(...[...label.querySelectorAll("p")].map((p) => p.parentElement.style.display === "none" ? 0 : box(p).bottom)) - box(s).bottom) * 10) / 10; }
++      const inkOf = (p) => { const r = document.createRange(); r.selectNodeContents(p); return [...r.getClientRects()]; };
++      res.lines = [...label.querySelectorAll("p")].filter((p) => p.parentElement.style.display !== "none").map((p) => [new Set(inkOf(p).map((b) => Math.round(b.top))).size, Math.round(Math.max(...inkOf(p).map((b) => b.right)))]);
++      res.alone = [...label.querySelectorAll("p:not(.whose)")].filter((p) => p.parentElement.style.display !== "none" && !p.querySelector("a")).filter((p) => { const t = p.firstChild, r = document.createRange(), at = t.data.lastIndexOf(" ") ; r.setStart(t, at + 1); r.setEnd(t, t.data.length); const top = r.getBoundingClientRect().top; r.setStart(t, t.data.lastIndexOf(" ", at - 1) + 1); r.setEnd(t, at); return r.getBoundingClientRect().top < top - 5; }).map((p) => p.textContent.split(" ").at(-1));

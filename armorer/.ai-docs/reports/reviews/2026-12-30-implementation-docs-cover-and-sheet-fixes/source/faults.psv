@@ -1,0 +1,51 @@
+page | was | is | seen by
+cover.md | less than 41 px | less than 40 px | TestAValueOfACoverStandsACapitalOverTheWordsAtZero
+cover.md | less than 41 px | less than 42 px | TestAValueOfACoverStandsACapitalOverTheWordsAtZero
+cover.md | other side, if it is allowed | same side, if it is allowed | NONE
+cover.md | "10 runs" | "3 runs" | TestTheRunsOverTheZeroOfACoverAreInTheWordsOfTheReader
+cover.md | "10 runs" | "10 trials" | TestTheRunsOverTheZeroOfACoverAreInTheWordsOfTheReader
+cover.md | 10 px clear of what | 4 px clear of what | TestTheRunsOverTheZeroOfACoverAreInTheWordsOfTheReader
+cover.md | 10 px clear of what | 12 px clear of what | TestTheRunsOverTheZeroOfACoverAreInTheWordsOfTheReader
+cover.md | Where it stands over the words at zero with | With | TestAValueOfACoverStandsACapitalOverTheWordsAtZero
+cover.md | first the right and then the left | first the left and then the right | NONE
+cover.md | one row over the words | one row under the words | TestTheRunsOverTheZeroOfACoverAreInTheWordsOfTheReader
+cover.md | slide.md#put-your-result-in), in the link | slide.md#put-your-result), in the link | TestPagesLinkToWhatIsThere
+cover.md | copy of the `unit` | copy of the `over` | TestACoverCanSayItsRunsOverTheWordsAtZero
+cover.md | `margin-bottom` of 93 px | `margin-bottom` of 23 px | TestACoverCanSayItsRunsOverTheWordsAtZero
+cover.md | `margin-bottom` of 93 px | `margin-bottom` of 92 px | TestACoverCanSayItsRunsOverTheWordsAtZero
+cover.md | `margin-bottom` of 93 px | `margin-top` of 93 px | TestACoverCanSayItsRunsOverTheWordsAtZero
+cover.md | an `--at` of 0 | an `--at` of 1 | TestACoverCanSayItsRunsOverTheWordsAtZero
+cover.md | an `--at` of 0 | a `--value` of 0 | TestACoverCanSayItsRunsOverTheWordsAtZero
+cover.html | .unit { right: 0; } |  | TestACoverCanSayItsRunsOverTheWordsAtZero
+cover.html | <span class="under end" style="--at: 7; --value: 297.3"> | <span class="under end" style="--at: 7; --value: 90"> | TestAValueOfACoverStandsACapitalOverTheWordsAtZero, TestAWordOfACanvasStandsByItsLevel, TestTheWordsOfACanvasStandClear
+cover.html | print-color-adjust: exact; |  | NONE
+sheet.html | background: var(--color-mark-node); print-color-adjust: exact; | background: var(--color-mark-node); | TestACanvasPrintsTheGroundsThatItsPageKeeps
+sheet.html | border-structure); } | border-structure); print-color-adjust: exact; } | TestACanvasPrintsTheGroundsThatItsPageKeeps
+sheet.html | border-top: var(--data-run-thickness) solid var(--color-data-series); | height: var(--data-run-thickness); background: var(--color-data-series); | TestACanvasPrintsTheGroundsThatItsPageKeeps, TestACanvasTakesTheLargestScaleThatItsPageAllows
+sheet.html | text-wrap-style: pretty; |  | TestNoParagraphOfASheetEndsWithAWordAlone
+sheet.html | text-wrap-style: pretty | text-wrap-style: balance | the picture alone
+sheet.html | Network benchmark, 25&nbsp;December&nbsp;2026 | Runs of 25&nbsp;December&nbsp;2026 | TestASheetSaysWhereItsRunsComeFrom
+sheet.html | 25&nbsp;December&nbsp;2026 | 24&nbsp;December&nbsp;2026 | TestASheetSaysWhereItsRunsComeFrom
+sheet.html | 25&nbsp;December&nbsp;2026 | 25 December 2026 | TestASheetSaysWhereItsRunsComeFrom
+sheet.html | <p>To a far server, in a virtual machine.</p></div> | <p>To a far server, in a virtual machine.</p></div> <p>Network benchmark, 25&nbsp;December&nbsp;2026</p> | TestASheetSaysWhereItsRunsComeFrom, TestTheFirstResultOfASheetCanSayItsOwnStudy
+sheet.html | 0603ee219f29795d05afddc10c097feb8c58a598 | main | TestASheetSaysWhereItsRunsComeFrom
+sheet.html | 0603ee219f29795d05afddc10c097feb8c58a598 | 254c7d6e15a05efc77d259220ec48fa148a16dfc | TestASheetSaysWhereItsRunsComeFrom
+sheet.html | display: block; color: inherit; | display: block; | TestTheFirstResultOfASheetCanSayItsOwnStudy
+sheet.html | text-decoration: none; |  | TestTheFirstResultOfASheetCanSayItsOwnStudy
+sheet.md | Boot benchmark, 14 December | Boot benchmark, 15 December | TestTheFirstResultOfASheetCanSayItsOwnStudy
+sheet.md | "Boot benchmark | "The boot benchmark | TestTheFirstResultOfASheetCanSayItsOwnStudy
+sheet.md | under the last. The address | under the first. The address | NONE
+sheet.md | a `p` of its own | a `span` of its own | NONE
+sheet.md | a `p` of its own | a `strong` of its own | TestTheFirstResultOfASheetCanSayItsOwnStudy
+sheet.md | in an `a` that | in a `strong` that | TestTheFirstResultOfASheetCanSayItsOwnStudy
+sheet.md | a commit of its own](slide.md#put-your-result-in) | a commit of its own](slide.md#your-result) | TestPagesLinkToWhatIsThere
+sheet.md | [a commit of its own] | [a branch of its own] | NONE
+sheet.md | With backgrounds it keeps its grey ground | Without backgrounds it keeps its grey ground | NONE
+slide.html | 0603ee219f29795d05afddc10c097feb8c58a598 | main | TestASheetSaysWhereItsRunsComeFrom, TestTheSlideGivesTheAddressOfItsStudy
+slide.html | 0603ee219f29795d05afddc10c097feb8c58a598 | 0603ee21 | TestASheetSaysWhereItsRunsComeFrom, TestTheSlideGivesTheAddressOfItsStudy
+slide.html | 0603ee219f29795d05afddc10c097feb8c58a598 | 254c7d6e15a05efc77d259220ec48fa148a16dfc | TestASheetSaysWhereItsRunsComeFrom
+slide.html | network.md | net.md | TestASheetSaysWhereItsRunsComeFrom, TestTheSlideGivesTheAddressOfItsStudy
+slide.html | network.md | boot.md | TestASheetSaysWhereItsRunsComeFrom, TestTheSlideGivesTheAddressOfItsStudy
+slide.md | `/blob/<commit>/` | `/tree/<commit>/` | TestTheSlideGivesTheAddressOfItsStudy
+slide.md | `/blob/<commit>/` | `/blob/main/` | TestTheSlideGivesTheAddressOfItsStudy
+slide.md | of a commit where | of a branch where | NONE

@@ -219,10 +219,19 @@ func TestTheSlideGivesTheAddressOfItsStudy(t *testing.T) {
 			start: box(source).left - box(part).left,
 		};`)
 
-	study, isPage := strings.CutPrefix(given.Address, web+"github.com/andreaaazo/monad/blob/main/")
-	if !isPage || !strings.HasSuffix(study, "/network.md") {
-		t.Errorf("%s sends to %q, want the page of the network benchmark", slide, given.Address)
-	} else if _, err := os.Stat(filepath.Join("..", "..", study)); err != nil {
+	form := regexp.MustCompile("`([^`]*<commit>[^`]*)`").FindStringSubmatch(pages(t)[slidePage])
+	if len(form) == 0 {
+		t.Fatalf("%s does not say that the link is of a commit", slidePage)
+	}
+
+	commit := strings.Replace(form[1], "<commit>", "[0-9a-f]{40}", 1)
+
+	study := regexp.MustCompile("^" + web + `github\.com/andreaaazo/monad` + commit +
+		"(monados/.+/network\\.md)$").FindStringSubmatch(given.Address)
+	if len(study) == 0 {
+		t.Errorf("%s sends to %q, want the page of the network benchmark, of a commit",
+			slide, given.Address)
+	} else if _, err := os.Stat(filepath.Join("..", "..", study[1])); err != nil {
 		t.Errorf("%s sends to a page that is not there: %v", slide, err)
 	}
 
@@ -626,6 +635,24 @@ func TestTheSlideIsDrawnAsItsPicture(t *testing.T) {
 	isDrawnAs(t, slide, picture)
 }
 
+// DayOf gives the day of the runs of a study, as a page writes it.
+func dayOf(t *testing.T, study string) string {
+	t.Helper()
+
+	var entry struct {
+		Date string `json:"date"`
+	}
+
+	parse(t, read(t, "../results/testdata/monados/"+study+".jsonl"), &entry)
+
+	day, err := time.Parse(time.DateOnly, entry.Date)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return day.Format("2 January 2006")
+}
+
 func decoded(t *testing.T, content []byte) image.Image {
 	t.Helper()
 
@@ -889,7 +916,6 @@ func studied(t *testing.T, measure string) (whole map[string]any, date string) {
 				Better  any              `json:"better"`
 				Unit    any              `json:"unit"`
 			} `json:"results"`
-			Date string `json:"date"`
 		}
 		register struct {
 			Conditions map[string]map[string]any `json:"conditions"`
@@ -918,17 +944,12 @@ func studied(t *testing.T, measure string) (whole map[string]any, date string) {
 		}
 	}
 
-	day, err := time.Parse(time.DateOnly, entry.Date)
-	if err != nil {
-		t.Fatal(err)
-	}
-
 	return map[string]any{
 		"kind": "things", "measure": measure, "unit": study.Unit, "better": study.Better,
 		"statistic": register.Statistic, "rule": register.Rule, "each": register.Each,
 		"conditions": register.Conditions[name][table], "words": register.Words[measure],
 		"things": things,
-	}, day.Format("2 January 2006")
+	}, dayOf(t, name)
 }
 
 func stylesOn(t *testing.T, medium result.Medium) map[string]string {

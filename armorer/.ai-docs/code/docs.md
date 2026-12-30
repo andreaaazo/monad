@@ -185,8 +185,9 @@ the user: if one comes, its rule takes the place of this one.
   - the claim is one line of its column, and each of the two ways in which `docs/slide.md` parts a claim
     with no room is a form of the reader, of 90 against 298 Mbit/s;
   - the source stands apart from what is above it, one blank line over "Monad", whose last line is on
-    the bottom margin. Its address is one line of its own, opens a page of `../monados/` that is there,
-    and is the start of the link.
+    the bottom margin. Its address is one line of its own and the start of the link. The link opens a
+    page of `../monados/` that is there, at a commit and on no branch, since each run writes the page
+    again: `0603ee21` is the last that wrote the one of the network.
 - Its words are set in the family, weight, size, line and spacing of the styles of a slide, as the
   browser computes them; a value is `type.data` at 600.
 - **The result that `docs/results.md` shows is the one measured:** the entry of the network in
@@ -235,15 +236,23 @@ of its own page, so a canvas more is a row there:
 - that each word is at most 2.9 capitals from its level, nearer to it than to the other, over nothing, and
   cannot break;
 - each part that "Copy it" names is in the copy, as a class, an element or a property;
+- what paper does with each ground: a cover keeps all, and a sheet its node alone, so with backgrounds off
+  the paper stays white (ADR 0040 keeps the grounds of Brand alone). Every other part that a sheet draws is
+  a border: one more ground is red. Compared once with a real PDF, on 2026-12-30. The style sheet gives
+  Brand the same `print-color-adjust` that the cover sets, so no test sees the line of the cover go;
 - the picture, pixel by pixel, as for the slide.
 
 `docs/cover_test.go` holds what a cover alone has: its rows, as many as the reader writes at most; its
 address, the start of the one of the study; its title, by the reader; the two claims that the page gives,
 of 151 and of 90 against 298 Mbit/s, and one too wide for its column; the four places of a value, set by
-the words of the page; "Not clear", made as the page says, in one row and with its tie under it.
+the words of the page, and the capital that it leaves over the words at zero; the number of runs one row
+over those words, from either end of their line, in a form that `Check` takes; "Not clear", made as the
+page says, in one row and with its tie under it.
 
-`docs/sheet_test.go` holds what a sheet alone has: its source, said once, with the day and the address
-of the study, over who signs; the height that one result takes from the other, with the last still on
+`docs/sheet_test.go` holds what a sheet alone has: its study, by the title of its page, with its day and
+its address, said once over who signs, since both results are of one study; the same words, of another
+study, at the end of the first label; no paragraph that ends with a word alone, tried with a longer one of
+the reader; the height that one result takes from the other, with the last still on
 the bottom margin; a second result that holds, given the parts that the page names; the four lines over
 each result; one title, in the tab and on the page; a row that ends with its drawing.
 
@@ -263,24 +272,27 @@ each result; one title, in the tab and on the page; a row that ends with its dra
   is how a row of `docs/colour.md` on the line that parts was found, and joined to the one on the edge.
 - A description names one other token at most, but for the two that the test lists.
 
-**What no test holds, and a review reads:** all the other words. A rule turned round ("take away the
-ring of focus"), the column "Never" of the brand, the notice that nothing checks the rules, and a rule
-said twice in new words: seeded on 2026-12-25, for the design or here, each passed, and so did three of
+**What no test holds, and a review reads:** all the other words. A rule turned round ("take away the ring
+of focus"), the column "Never" of the brand, the notice that nothing checks the rules, and a rule said
+twice in new words: seeded on 2026-12-25, for the design or here, each passed, and so did three of
 `docs/type.md` on 2026-12-30: "always justify", "and by how large", "one line of proof is a claim". So
-each increment is read rule by rule against `homes.psv`, and its report says what it found. Of the
-slide: the name of its source and who signs are typed, and seen in the picture alone, as the ink of the
-address is; the words of `docs/slide.md` on where each part stands, on the row over its level, on what
-leaves first, on the PDF and on a small window, and the word of `docs/results.md` that parts a page from
-a slide; the four places of a value and its name, on any result but that of the slide; that the address
-answers on the web; and that its PDF has no margin, keeps its ground and opens the address, tried by
-hand on 2026-12-30. Of the cover: which of its two kinds a page takes, what leaves the label first, that
-a condition never does, the initials on a wallpaper, which side of its level a value takes, a white over
-a run larger than the page asks, that its runs are small from nine lanes on, the words that an image
-needs beside it, and the space between the groups of the label (K21, below). Of the results: which form
-a result takes, from how many runs on a value is written alone, and all that "Write it as data" says
-beside its lists of words. Of the sheet: on which result the node is, what leaves the foot first, when
-the words at zero are shorter, and that its PDF is one page of A4 with its grounds, tried by hand on
-2026-12-30.
+each increment is read rule by rule against `homes.psv`, and its report says what it found. Of the slide:
+that at the commit of its link the page has its numbers, which `git show` says, 298 and 151 whole and
+those of the sheet rounded, 22 and 23 for 22.27 and 22.55, and the job of the tests cannot, with no
+history there; the name of its source and who signs are typed, and seen in the picture alone, as the ink
+of the address is; the words of `docs/slide.md` on where each part stands, on the row over its level, on
+what leaves first, on why the link is of a commit, on the PDF and on a small window, and the word of
+`docs/results.md` that parts a page from a slide; the four places of a value and its name, on any result
+but that of the slide; that the address answers on the web; and that its PDF has no margin, keeps its
+ground and opens the address, tried by hand on 2026-12-30. Of the cover: which of its two kinds a page
+takes, what leaves the label first, that a condition never does, the initials on a wallpaper, which side
+of its level a value takes, first the right and then the left for the number of runs, a white over a run
+larger than the page asks, that its runs are small from nine lanes on, the words that an image needs
+beside it, and the space between the groups of the label (K21, below). Of the results: which form a result
+takes, from how many runs on a value is written alone, and all that "Write it as data" says beside its
+lists of words. Of the sheet: on which result the node is, when the words at zero are shorter, that the
+study is under the last result, that the one of the first is a `p` with a commit of its own, and what
+paper keeps with backgrounds and without, with its PDF of one page of A4, tried by hand on 2026-12-30.
 
 ## Open points
 
@@ -342,15 +354,15 @@ the words at zero are shorter, and that its PDF is one page of A4 with its groun
   again: no test does.
 - **The cover was filled too:** 91 of the 126 are whole. 34 have a row wider than its 614 px in each
   form that the reader writes, from six phrases, for `/copy-scrive`; the clock one hour ahead has no
-  place for its zero. 23 of the 91 have no room for the number of runs, which may give way (ADR 0110).
+  place for its zero. 23 of the 91 have no room for the number of runs in their label: it stands over
+  the words at zero, on 18 at the right and on 5 at the left. On 6 a value came less than a capital over
+  those words: 4 take the other side of the level, and 2 cannot, "38%" with 36 px and "37%" with 29.
 - **The sheet was filled with each of the 126,** once as its first result and once as its last: 124 are
   whole. The same two of the slide have no place. In 99 the last result takes height from the first. In
-  seven the two results are of two studies, and the source, said once, is false of the first.
-- **What the crit of the cover and of the sheet leaves to build**
-  (`.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`): the source of each result where the two
-  studies differ (1), the runs named on 21 covers (2), a sheet that prints its node alone (3), a link
-  to a commit, on the slide too (4), the last lines of the sheet (6), a value clear of the words at zero
-  (7). To the user: the simulated line in the words of the network (5), and the words at zero of two
-  covers (2).
+  seven the two results are of two studies, and each says its own. "Disks of a server benchmark" takes two
+  lines with its day, which never breaks.
+- **What the crit of the cover and of the sheet leaves to the user**
+  (`.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`): the simulated line in the words of the
+  network (5). Its proposal D is no longer needed: `.ai-docs/topics/design/composition.md`, "Open points".
 - Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:
   "To decide" of the design.

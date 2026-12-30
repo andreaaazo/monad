@@ -1,0 +1,40 @@
+--- a/dump_test.go.txt
++++ b/dump_test.go.txt
+@@ -26 +26 @@
+-	all := []found{}
++	all, readings := []found{}, map[string]*result.Reading{}
+@@ -46,0 +47 @@
++		readings[o.Part+o.Measure+o.Title] = r
+@@ -50,0 +52,32 @@
++	if name := os.Getenv("FILLED"); name != "" {
++		var filled []struct {
++			Bad   []string
++			Words result.Piece
++			K     int
++		}
++		b, _ := os.ReadFile(name)
++		if err := json.Unmarshal(b, &filled); err != nil {
++			t.Fatal(err)
++		}
++		whole, over := 0, 0
++		for _, f := range filled {
++			if len(f.Bad) != 0 {
++				continue
++			}
++			o := all[f.K]
++			if f.Words.Zero[0] != "0" {
++				f.Words.Zero = append(f.Words.Zero, "0")
++			} else {
++				f.Words.Zero = o.Covers[0].Zero
++			}
++			if err := readings[o.Part+o.Measure+o.Title].Check(result.Cover, &f.Words); err != nil {
++				t.Error(f.K, err)
++			}
++			whole++
++			if f.Words.Runs != "" {
++				over++
++				t.Log(f.K, f.Words.Claim, f.Words.Label, f.Words.Runs, f.Words.Zero)
++			}
++		}
++		t.Log("whole", whole, "with runs over the zero", over)
++	}

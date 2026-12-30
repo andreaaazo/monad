@@ -1,0 +1,16 @@
+was | is | seen by, in internal/result
+[]string{piece.Runs}, piece.Zero, | piece.Zero, []string{piece.Runs}, | TestPieceWithOtherRunsOverItsZeroSaysWhatItAdds
+{Claim: claim, Proof: []string{alone}}, | {Claim: claim, Proof: []string{alone}, Runs: "3 ru | TestReadingSaysWhatIsListed
+Zero: []string{foot}}, | Zero: []string{foot}, Runs: "3 runs"}, | TestReadingSaysWhatIsListed
+piece.Runs == other.Runs && | true && | TestPieceWithoutAWordIsRefused
+[]string{piece.Runs}, |  | TestPieceWithOtherRunsOverItsZeroSaysWhatItAdds
+Runs: one.runs, |  | TestCanvasesSayWhatWasSigned, TestReadingSaysWhatIsListed
+{label: last, runs: count}, |  | TestReadingSaysWhatIsListed
+{label: last, runs: count}, | {label: last, runs: count + "s"}, | TestReadingSaysWhatIsListed
+{label: last, runs: count}, {label: last}, | {label: last}, {label: last, runs: count}, | TestReadingSaysWhatIsListed
+{label: last, runs: count}, {label: last}, | {label: last, runs: count}, | TestCanvasesSayWhatWasSigned, TestPieceWithOtherRunsOverItsZeroSaysWhatItAdds, TestReadingSaysWhatIsListed
+measured := []counted{{label: last}} | measured := []counted{{label: last, runs: strconv. | TestCanvasesSayWhatWasSigned, TestReadingSaysWhatIsListed
+{label: append([]string{count}, last...)}, | {label: append([]string{count}, last...), runs: co | TestCanvasesSayWhatWasSigned, TestPieceWithOtherRunsOverItsZeroSaysWhatItAdds, TestReadingSaysWhatIsListed
+return len(one.label) == 0 | return false | TestReadingSaysWhatIsListed
+said.cuts(append([]string{said.Result.Unit}, one.label...)) | said.cuts(one.label) | TestReadingSaysWhatIsListed
+bare := said.cuts(one.label) | bare := said.cuts(append(one.label, "x")) | TestCanvasesSayWhatWasSigned, TestReadingSaysWhatIsListed

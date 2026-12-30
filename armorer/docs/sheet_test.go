@@ -14,21 +14,104 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/result"
 )
 
-const lookup = "Name looked up right after another, median"
+const (
+	lookup = "Name looked up right after another, median"
+	quiet  = "Name looked up after 20 s of silence, median"
+)
 
 func TestASheetSaysWhereItsRunsComeFrom(t *testing.T) {
 	t.Parallel()
 
-	_, date := studied(t, lookup)
+	content, day := strings.Join(strings.Fields(read(t, "sheet.html")), " "), dayOf(t, "network")
 
-	content := strings.Join(strings.Fields(read(t, "sheet.html")), " ")
+	whole := strings.ReplaceAll(day, " ", "&nbsp;")
+	source := strings.Replace(sourceOf(t, "network"), day, whole, 1)
 
-	want := "<p>Runs of " + date + ` <a href="` + addressOf(
-		t,
-	) + `">github.com/andreaaazo/monad</a></p> ` +
-		`<p class="whose"><strong>Monad</strong>Andrea Zorzi</p>`
-	if strings.Count(content, want) != 1 {
-		t.Errorf("sheet.html does not end its last label with %s", want)
+	want := fmt.Sprintf(`<p>%s <a href="%s">github.com/andreaaazo/monad</a></p> `+
+		`<p class="whose"><strong>Monad</strong>Andrea Zorzi</p>`, source, addressOf(t))
+	if !strings.Contains(content, want) || strings.Count(content, whole) != 1 {
+		t.Errorf("sheet.html does not end its last label, and that alone, with %s", want)
+	}
+}
+
+func TestTheFirstResultOfASheetCanSayItsOwnStudy(t *testing.T) {
+	t.Parallel()
+
+	page, source := inOneLine(t, "sheet.md"), sourceOf(t, "boot")
+
+	said := `ends its label with its study and its day,** "` + source + `"`
+	if !strings.Contains(page, said) {
+		t.Errorf("sheet.md does not say that each result %s", said)
+	}
+
+	told := regexp.MustCompile("end the label of the first with a `([a-z]+)` of its own: its " +
+		"study and its day, in an `([a-z]+)` that opens its page").FindStringSubmatch(page)
+	if len(told) == 0 {
+		t.Fatal("sheet.md does not say how a first result says its own study")
+	}
+
+	lengths := lengthsOn(t, result.Sheet)
+
+	drawn := *evaluateOn[struct {
+		Ink   []string `json:"ink"`
+		Lines int      `json:"lines"`
+		Over  float64  `json:"over"`
+		Past  float64  `json:"past"`
+		Under float64  `json:"under"`
+	}](t, "sheet.html", fmt.Sprintf(`
+		const label = all(".label")[0], before = label.lastElementChild;
+		const own = document.createElement(%q), link = document.createElement(%q);
+		link.href = "#";
+		link.textContent = %q;
+		own.append(link);
+		label.append(own);
+		const words = document.createRange(), ink = (part) => {
+			const { color, font, textDecorationLine } = getComputedStyle(part);
+			return [color, font, textDecorationLine].join(" ");
+		};
+		words.selectNodeContents(link);
+		return {
+			ink: [ink(before.querySelector("p")), ink(link)], lines: words.getClientRects().length,
+			over: box(own).top - box(before).bottom,
+			past: words.getBoundingClientRect().right,
+			under: box(all(".zero")[0]).bottom - box(own).bottom,
+		};`, told[1], told[2], source))
+	if drawn.Lines != 1 || !near(drawn.Over, lengths["space.next"]) || drawn.Under < 0 ||
+		drawn.Past > lengths["layout.canvas.width"]-lengths["layout.margin"] ||
+		drawn.Ink[0] != drawn.Ink[1] {
+		t.Errorf("a first result says %q as %+v, want one line in the style of its label, a "+
+			"blank line under it, over the end of its drawing", source, drawn)
+	}
+}
+
+func TestNoParagraphOfASheetEndsWithAWordAlone(t *testing.T) {
+	t.Parallel()
+
+	pieces, err := measured(t, quiet).Pieces(result.Sheet)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ends := *evaluateOn[[][]int](t, "sheet.html", fmt.Sprintf(`
+		const words = document.createRange(), last = (part) => {
+			const text = part.firstChild, tops = [...text.data.matchAll(/\S+/g)].map((word) => {
+				words.setStart(text, word.index);
+				words.setEnd(text, word.index + word[0].length);
+				return words.getBoundingClientRect().top;
+			});
+			return [new Set(tops).size, tops.filter((top) => top === tops.at(-1)).length];
+		};
+		const label = all(".label p:not(.whose)"), shown = label.map(last);
+		label[0].textContent = %q;
+		return [last(label[0]), ...shown];`, pieces[0].Proof[0]))
+	if ends[0][0] < 3 {
+		t.Errorf("the longest words stand in %d lines, want 3 or more", ends[0][0])
+	}
+
+	for index, end := range ends {
+		if end[0] > 1 && end[1] < 2 {
+			t.Errorf("paragraph %d of a sheet ends its %d lines with a word alone", index, end[0])
+		}
 	}
 }
 
@@ -128,4 +211,17 @@ func TestASheetEndsARowWithItsDrawing(t *testing.T) {
 	if !near(past, 0) {
 		t.Errorf("the last row of sheet.html ends %v px past its drawing, want 0", past)
 	}
+}
+
+// SourceOf gives a study by the title of its page, with the day of its runs.
+func sourceOf(t *testing.T, study string) string {
+	t.Helper()
+
+	title := regexp.MustCompile(`(?m)^# (.+)$`).
+		FindStringSubmatch(read(t, "../../monados/docs/benchmarks/"+study+".md"))
+	if len(title) == 0 {
+		t.Fatalf("the page of the study %s has no title", study)
+	}
+
+	return title[1] + ", " + dayOf(t, study)
 }

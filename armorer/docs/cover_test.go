@@ -164,6 +164,103 @@ func TestAValueOfACoverStandsOnEitherSideAtEitherEnd(t *testing.T) {
 	}
 }
 
+func TestAValueOfACoverStandsACapitalOverTheWordsAtZero(t *testing.T) {
+	t.Parallel()
+
+	capital := (*laidOn(t, "cover"))[0].Capital
+
+	least := numberIn(t, inOneLine(t, "cover.md"),
+		`over the words at zero with less than (\d+) px between them`)
+	if least != math.Round(capital) {
+		t.Errorf("cover.md leaves %v px under a value, want a capital, %.1f", least, capital)
+	}
+
+	gaps := *evaluateOn[[]float64](t, "cover.html", `
+		const zero = box(all(".unit")[0]);
+		return all(".over, .under").map((value) => zero.top - box(value).bottom);`)
+	if len(gaps) != 2 || slices.Min(gaps) < least {
+		t.Errorf("the values of cover.html stand %.1f px over its words at zero, want %v or more",
+			gaps, least)
+	}
+}
+
+func TestTheRunsOverTheZeroOfACoverAreInTheWordsOfTheReader(t *testing.T) {
+	t.Parallel()
+
+	page := inOneLine(t, "cover.md")
+
+	said := regexp.MustCompile(`one row over the words at zero,\*\* "([^"]+)"`).
+		FindStringSubmatch(page)
+	if len(said) == 0 {
+		t.Fatal("cover.md does not say what stands over the words at zero")
+	}
+
+	reading := measured(t, lookup)
+
+	pieces, err := reading.Pieces(result.Cover)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	bare := pieces[len(pieces)-1]
+	if bare.Runs != "" {
+		t.Fatalf("the last form of a cover says its runs: %+v", bare)
+	}
+
+	bare.Runs = said[1]
+
+	err = reading.Check(result.Cover, &bare)
+	if err != nil {
+		t.Errorf("cover.md puts %q over the words at zero: %v", said[1], err)
+	}
+
+	least := numberIn(t, page, `(\d+) px clear of each run`)
+	if white := numberIn(t, page, `(\d+) px clear of what is drawn`); white != least {
+		t.Errorf("cover.md leaves %v px round the number of runs, want the %v round a value",
+			white, least)
+	}
+}
+
+func TestACoverCanSayItsRunsOverTheWordsAtZero(t *testing.T) {
+	t.Parallel()
+
+	told := regexp.MustCompile("over the words at zero,\\*\\* put it in a copy of the " +
+		"`([a-z]+)`, with a `([a-z-]+)` of (\\d+) px. At the left both take an " +
+		"`(--[a-z]+)` of (\\d+)").FindStringSubmatch(inOneLine(t, "cover.md"))
+	if len(told) == 0 {
+		t.Fatal("cover.md does not say how a cover gives its runs a row over the words at zero")
+	}
+
+	for side, row := range *evaluateOn[[]struct {
+		Away float64 `json:"away"`
+		Edge float64 `json:"edge"`
+		Off  float64 `json:"off"`
+	}](t, "cover.html", fmt.Sprintf(`
+		const zero = all(".%[1]s")[0], runs = zero.cloneNode(), line = box(all(".zero")[0]);
+		runs.textContent = "10 runs";
+		runs.style.setProperty(%[2]q, "%[3]spx");
+		zero.after(runs);
+		const ink = (part) => {
+			const range = document.createRange();
+			range.selectNodeContents(part);
+			return range.getBoundingClientRect();
+		};
+		const row = parseFloat(getComputedStyle(all(".label > p")[0]).lineHeight);
+		return ["right", "left"].map((side) => {
+			if (side === "left")
+				for (const part of [zero, runs]) part.style.setProperty(%[4]q, %[5]s);
+			return {
+				away: ink(runs)[side] - line[side], edge: ink(runs)[side] - ink(zero)[side],
+				off: box(zero).bottom - box(runs).bottom - row,
+			};
+		});`, told[1], told[2], told[3], told[4], told[5])) {
+		if !near(row.Off, 0) || !near(row.Edge, 0) || !near(row.Away, 0) {
+			t.Errorf("a cover says its runs, on side %d, as %+v, want one row over the words at "+
+				"zero, from the same end of their line", side, row)
+		}
+	}
+}
+
 func TestACoverSaysNotClearInOneRow(t *testing.T) {
 	t.Parallel()
 

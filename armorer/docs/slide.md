@@ -112,7 +112,8 @@ of a page whose text flows, as `page.margin` or `data.plot.height`.
   `--value` of the lowest run over the row. A row that ends with the drawing has `right: 0` and
   `left: auto`. In the second group near zero, give the words at zero an `--at` of 0 too.
 - **Give the address twice:** in the words, short enough for one line, and whole in the link, which a PDF
-  opens.
+  opens. The link is of a commit where the page has your numbers, whole or rounded, `/blob/<commit>/`, and of
+  no branch: there the next runs change them.
 - **Set `--white-before-9`,** the white that the first letter of the claim has at its left, or the letter
   stands off the margin. It changes with the letter and with the size.
 - **Write what the drawing says** in its `aria-label` too, for who does not see it.

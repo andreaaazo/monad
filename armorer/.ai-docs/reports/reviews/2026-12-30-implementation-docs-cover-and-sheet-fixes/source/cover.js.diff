@@ -1,0 +1,26 @@
+--- a/cover.js.txt
++++ b/cover.js.txt
+@@ -77 +77,17 @@
+-      return { bad, zero, sides: chosen.map((c) => c.side + " " + c.edge), off: chosen.map((c) => Math.round(c.off)), room: Math.min(...chosen.map((c) => c.b.top), ...M.map((m) => box(m).top + 20)) - foot };
++      let unit = [...draw.querySelectorAll(".unit")].at(-1), moved = 0, count2 = "", close = [];
++      const over = (b, z) => b.left < z.right && b.right > z.left ? z.top - b.bottom : 1000;
++      const clash = (c) => Math.min(...[unit].filter(Boolean).map((u) => over(c.b, box(u))));
++      if (all.seven && zero) for (const i of [0, 1]) if (clash(chosen[i]) < CAP) {
++        moved = -1; res.why7 = put[i].map((x) => [x.side, x.why.join('+'), Math.round(x.off), near(x.b, chosen[1 - i].b), clash(x)]); const other = put[i].find((x) => x !== chosen[i]);
++        if (other && !other.why.length && !near(other.b, chosen[1 - i].b) && clash(other) >= CAP) { chosen[i].e.remove(); draw.append(other.e); chosen[i] = other; moved = 1; }
++      }
++      if (all.two && zero && f.Runs) {
++        const e = add("unit", 0, 0, f.Runs); e.style.marginBottom = "93px";
++        const fits = (u) => { const b = box(u); return !(M.some((m) => hit(b, box(m))) || lv.some((l) => l.left < b.right && l.top < 570 && Math.max(b.top - l.bottom, l.top - b.bottom, 0) <= 571 - b.bottom) || chosen.some((c) => near(c.b, b))); };
++        const clear = () => { const b0 = box(e), b = { left: b0.left - 10, right: b0.right + 10, top: b0.top - 10, bottom: b0.bottom + 10 }; return !(chosen.some((c) => hit(c.b, b)) || M.some((m) => hit(b, box(m))) || lv.some((l) => hit(b, l))); };
++        const put2 = (at) => { for (const u of [unit, e]) { u.style.left = at === "start" ? "" : "auto"; u.style.right = at === "start" ? "auto" : ""; } };
++        const sides = all.sides ?? [zero.at, zero.at === "end" ? "start" : "end"]; const good = sides.find((at) => { put2(at); return (at === zero.at || fits(unit)) && clear(); });
++        if (good) { put2(good); count2 = e.textContent + " | " + good; zero = { ...zero, at: good }; } else { put2(zero.at); e.remove(); count2 = "no room"; }
++      }
++      const extra7 = { moved, count2, close, gap: Math.min(...chosen.map((c) => clash(c))) };
++      return { ...extra7, bad, zero, sides: chosen.map((c) => c.side + " " + c.edge), off: chosen.map((c) => Math.round(c.off)), room: Math.min(...chosen.map((c) => c.b.top), ...M.map((m) => box(m).top + 20)) - foot };
+@@ -84 +100,3 @@
+-    Object.assign(res, { zero: seen.zero, sides: seen.sides, off: seen.off, room: Math.round(seen.room), shrink: Math.round(one / first * 100) }); res.bad.push(...seen.bad);
++    Object.assign(res, { moved: seen.moved, count2: seen.count2, close: seen.close, gap: seen.gap, zero: seen.zero, sides: seen.sides, off: seen.off, room: Math.round(seen.room), shrink: Math.round(one / first * 100) }); res.bad.push(...seen.bad);
++    const rows = (p) => p.innerText.split("\n"), units = [...draw.querySelectorAll(".unit")].map((e) => e.innerText);
++    res.words = { Claim: h1.innerText, Proof: rows(p1), Label: rows(p2), Runs: units[1] ?? "", Zero: units.slice(0, 1) };

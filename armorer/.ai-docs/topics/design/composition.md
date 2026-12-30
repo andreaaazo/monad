@@ -82,7 +82,8 @@ are in the report's `source/B/`; its foundations correct them:
   date, its study and its address, on a line of its own. Where they have no room the study
   leaves, before the drawing (the manager session, on the user's delegation, 2026-12-30).
   The label keeps its order. The signed drawings have the source under the conditions; a
-  cover and a sheet still do.
+  cover and a sheet still do. On a sheet each result names its own study and its day, and two of one
+  study and one day say them once.
 - An A4 page has a title over its findings. Two findings have claims of one size (the user
   decided, ADR 0066), with the node on the first that holds.
 - On a cover the claim is a number and its sign, and the shape shows the two values
@@ -182,14 +183,13 @@ compared" (the user decided on 2026-12-23).
   with data among those of other brands; no opening was tried so by anyone but its author.
 - **The owner prints the A4 page,** with its grounds and without. Never seen: whether the tinted ground
   leaves a white border at the edge of the paper, and the claim on white paper, at Lc 93.4
-  (`type.md`, "Open points"). Today `docs/sheet.html` prints its ground even when the printer is told
-  not to; the crit of the two pages asks that only its node does.
-- **What a cover says when its number of runs has no room, decided and not built:** "10 runs" on the row
-  over "0, lowest first", on 21 covers of 91: it only adds to the words of ADR 0114 (the manager session,
-  on the user's delegation, 2026-12-30). On two more a value stands on that row, and they stay as today.
-  **For the user:** may those two say "0, 3 runs", with no order? Advised, since the eye sees the marks
-  rise and nothing else says that they are runs: proposal D of
-  `.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`.
+  (`type.md`, "Open points"). `docs/sheet.html` leaves that choice to who prints: its node alone prints
+  with backgrounds off.
+- **Proposal D is no longer needed,** and the user closes it: "0, 3 runs" for the two covers with no room
+  for their number of runs (`.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`). At the left they
+  have it. So all 23 covers whose label has no room say how many runs one row over the words at zero, first
+  at the right and then at the left, and the words of ADR 0114 stay whole (the manager session, on the
+  user's delegation, 2026-12-30).
 - **A cover could be drawn larger.** The value stands on the side where it comes nearer to its level, and
   so 62 covers of 91 are at 75 to 78% of their largest scale. With the larger drawing first, 69 of 91
   would be at 97 or 98% and none would be lost, but a value would stand up to 80 px from its level, and
