@@ -2,23 +2,27 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, ... }: {
+{ config, lib, ... }: {
   perSystem =
     { pkgs, ... }:
     let
+      limited = import ../tests/limited.nix { inherit lib pkgs; };
+
       benchmark =
         test:
-        (pkgs.testers.runNixOSTest {
-          imports = [ test ];
-          _module.args = {
-            inherit (config.flake.nixosModules) slices;
-            module = config.flake.nixosModules.default;
-          };
-          defaults.documentation.enable = false;
-          extraPythonPackages = python: [
-            (python.callPackage ../tests/python.nix { } [ ../benchmarks/history.py ])
-          ];
-        }).driver;
+        limited (
+          pkgs.testers.runNixOSTest {
+            imports = [ test ];
+            _module.args = {
+              inherit (config.flake.nixosModules) slices;
+              module = config.flake.nixosModules.default;
+            };
+            defaults.documentation.enable = false;
+            extraPythonPackages = python: [
+              (python.callPackage ../tests/python.nix { } [ ../benchmarks/history.py ])
+            ];
+          }
+        );
     in
     {
       legacyPackages = {

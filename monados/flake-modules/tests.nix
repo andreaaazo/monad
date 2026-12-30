@@ -49,6 +49,7 @@
         inherit (config.flake.nixosModules) slices;
       };
       test-installer-steps = import ../installer/steps-test.nix { inherit lib pkgs; };
+      test-limited = import ../tests/limited-test.nix { inherit lib pkgs; };
       test-monad-disks = self'.packages.monad-disks.overrideAttrs {
         checkFlags = [ "-shuffle=on" ];
         doCheck = true;

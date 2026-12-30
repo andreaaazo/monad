@@ -24,6 +24,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
 | `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/vm.md`) |
 | `typed.py`, `typed.exp` | who types a README's commands in a machine (`claude_docs/code/modules/boot/remote.md`) |
+| `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |
 | `python.nix`, `python-test.nix` | Python files as a driver's package, types checked; that a wrong one is refused |
 
 - A part's tests live beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,

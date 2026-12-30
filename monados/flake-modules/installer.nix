@@ -135,14 +135,15 @@ in
           pkgs.callPackage ../installer/iso/repository-test.nix
             { };
 
-        test-iso =
-          (pkgs.testers.runNixOSTest {
+        test-iso = import ../tests/limited.nix { inherit lib pkgs; } (
+          pkgs.testers.runNixOSTest {
             imports = [ ../installer/vm-test/machines.nix ];
             _module.args = {
               inherit revision;
               inherit (config.packages) iso;
             };
-          }).driver;
+          }
+        );
       };
     };
 }

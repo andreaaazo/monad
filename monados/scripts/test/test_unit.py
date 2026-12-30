@@ -52,6 +52,7 @@ BUILDS = (
     "test-disks-arrays",
     "test-disks-cards",
     "test-scrub-cancel",
+    "test-limited",
     "test-python",
     "test-sizes",
     "test-users-password",

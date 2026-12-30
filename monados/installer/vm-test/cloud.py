@@ -21,6 +21,7 @@ from steps import (
     keep_passphrase,
     read_console,
     reply,
+    running,
     stops,
 )
 from typed import REPOSITORY, says_next, typed, written
@@ -243,6 +244,7 @@ def install(
     passphrase = answer_all(pc)
     reply(pc, "web")
     follow(pc, r"Done\. web is installed, and restarts now", BUILD)
+    follow(pc, "installer ended: 0", QUESTION)
     provider.wait_for_shutdown(COMES_UP)
     pc.succeed(f"grep '^age1pq1' {WORK}/hosts/web/key.pub")
     pc.fail(f"test -e /run/monados-cloud/{address}")
@@ -451,20 +453,19 @@ def from_the_pc(
         cut(pc, address, installs),
         install(provider, pc, address, installs),
     )
-    installed = boot(create_machine, provider, paths)
-    installed.start(allow_reboot=True)
-    unlock(installed, pc, address, papers[-1].replace(" ", ""))
-    enter(pc, enters)
     secrets = (HIDDEN, *papers, *(it.replace(" ", "") for it in papers))
-    check_server(pc, address, secrets)
-    pc.succeed(
-        f"cd {WORK} && {adds}",
-        f"git -C {WORK} diff --cached --name-only | grep --quiet key.pub",
-        holds_none("grep", secrets, "/nix/.rw-store", "/run"),
-    )
-    give_tools(pc, address, paths["tools"])
-    update(installed, pc, address, paths["updates"], papers[-1])
-    installed.crash()
+    installed = boot(create_machine, provider, paths)
+    with running(installed, allow_reboot=True):
+        unlock(installed, pc, address, papers[-1].replace(" ", ""))
+        enter(pc, enters)
+        check_server(pc, address, secrets)
+        pc.succeed(
+            f"cd {WORK} && {adds}",
+            f"git -C {WORK} diff --cached --name-only | grep --quiet key.pub",
+            holds_none("grep", secrets, "/nix/.rw-store", "/run"),
+        )
+        give_tools(pc, address, paths["tools"])
+        update(installed, pc, address, paths["updates"], papers[-1])
     pc.crash()
     search(
         [provider.state_dir / "provider.qcow2", pc.state_dir / "pc.qcow2"],

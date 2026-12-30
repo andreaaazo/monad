@@ -13,13 +13,17 @@
   perSystem =
     { pkgs, self', ... }:
     let
+      limited = import ../tests/limited.nix { inherit lib pkgs; };
+
       driver =
         arguments: test:
-        (pkgs.testers.runNixOSTest {
-          imports = [ test ];
-          _module.args = arguments;
-          defaults.documentation.enable = false;
-        }).driver;
+        limited (
+          pkgs.testers.runNixOSTest {
+            imports = [ test ];
+            _module.args = arguments;
+            defaults.documentation.enable = false;
+          }
+        );
 
       choose = test: ''
         import os

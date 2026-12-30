@@ -36,6 +36,7 @@ from steps import (
     keep_passphrase,
     read_console,
     reply,
+    running,
     serve,
     stops,
     switch,
@@ -214,16 +215,13 @@ def enter_server(
     served: dict[str, str],
     then: Callable[..., None] | None = None,
 ) -> None:
-    installed.start()
-    try:
+    with running(installed):
         hear(installed, "Welcome to NixOS", BOOT)
         for run, wanted in served.items():
             found = enter_pair(paths["ssh"], installer.state_dir / "key", run)
             differ(found, wanted)
         if then:
             then(installer, installed, paths)
-    finally:
-        installed.crash()
 
 
 def follow_last_screen(
@@ -341,9 +339,8 @@ def check_dead(
 ) -> None:
     follow(machine, reached, BUILD)
     switch(machine, "stop", "paused")
-    installed.start()
-    hear(installed, NOTHING, BOOT)
-    installed.crash()
+    with running(installed):
+        hear(installed, NOTHING, BOOT)
 
 
 def cut_format(
@@ -471,10 +468,9 @@ def cut_starts(
 
     installed = make_server(machine, create_machine, paths)
     for reached, seconds in CUTS:
-        installed.start()
-        hear(installed, reached, BOOT)
-        time.sleep(seconds)
-        installed.crash()
+        with running(installed):
+            hear(installed, reached, BOOT)
+            time.sleep(seconds)
     enter_server(machine, installed, paths, SERVED)
 
     open_pair(machine, passphrase)
@@ -570,14 +566,13 @@ def ask_alone(
 ) -> None:
     here = {"disks": paths["disks"].replace(gone, "")}
     installed = make_server(installer, create_machine, paths | here, keep=False)
-    installed.start()
-    with suppress(AssertionError):
+    with running(installed):
+        with suppress(AssertionError):
+            hear(installed, "Welcome to NixOS", ASKS_ALONE)
+            message = "the stick still opens the disk that is out"
+            raise RuntimeError(message)
+        installed.send_chars(f"{passphrase}\n")
         hear(installed, "Welcome to NixOS", ASKS_ALONE)
-        message = "the stick still opens the disk that is out"
-        raise RuntimeError(message)
-    installed.send_chars(f"{passphrase}\n")
-    hear(installed, "Welcome to NixOS", ASKS_ALONE)
-    installed.crash()
 
 
 def start_repaired(

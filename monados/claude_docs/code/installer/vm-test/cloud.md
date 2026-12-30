@@ -16,6 +16,7 @@ A cloud server from its provider's Linux to its first update, by the commands th
 | `installer/vm-test/cloud.nix` | the provider, its panel, and the PC |
 | `installer/vm-test/cloud-host.nix` | a host of the same role: what the PC needs to build one offline |
 | `installer/vm-test/cloud.py` | the steps |
+| `installer/vm-test/test_cloud.py` | the end of the installation, then the entry, on a false console |
 | `tests/typed.py`, `tests/typed.exp` | what types the commands of a README: `claude_docs/code/modules/boot/remote.md` |
 
 ## The installation
@@ -30,7 +31,8 @@ A cloud server from its provider's Linux to its first update, by the commands th
 - Then the power goes, as from the panel: the provider's Linux is back, with its files and its identity.
 - Now the commands of `installer/README.md`, word for word, on a terminal of the PC, with the role opened. The cable of
   the PC comes out while the system is copied: the command says that the disk is lost, and the same one, typed again,
-  waits for a first run that holds the lock, then ends in "Done".
+  waits for a first run that holds the lock, then ends in "Done". The step reads on to `installer ended`: left
+  there, that line ends the wait of the entry, which types on the same console.
 - The server restarts by itself. On a machine with its disk, the panel's still attached, the last passphrase, typed by
   key codes, opens it. `ssh` shows the identity that the PC had said. One key opens the disk; the panel's key and script
   do nothing; no secret is on the two disks, in the log, or in the store of the PC.

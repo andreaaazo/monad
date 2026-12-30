@@ -18,6 +18,7 @@ from steps import (
     follow,
     hear,
     log_in,
+    running,
     switch,
 )
 
@@ -39,19 +40,17 @@ WHOLE = (
 def check_cuts(installer: QemuMachine, installed: QemuMachine) -> None:
     follow(installer, "updating GRUB 2 menu", BUILD)
     switch(installer, "stop", "paused")
-    installed.start()
-    hear(installed, NOTHING, BOOT)
-    installed.crash()
+    with running(installed):
+        hear(installed, NOTHING, BOOT)
     switch(installer, "cont", "running")
 
     follow(installer, "monad-boot-seal: entry", BUILD)
     switch(installer, "stop", "paused")
-    installed.start()
-    log_in(installed)
-    expect(installed, "state", CHECKS["state"], "running")
-    expect(installed, "repository", FIRST, "first")
-    expect(installed, "store", WHOLE, "whole")
-    installed.crash()
+    with running(installed):
+        log_in(installed)
+        expect(installed, "state", CHECKS["state"], "running")
+        expect(installed, "repository", FIRST, "first")
+        expect(installed, "store", WHOLE, "whole")
     switch(installer, "cont", "running")
 
 
@@ -77,8 +76,5 @@ def cut_and_install(
     answer(installer, "Welcome to NixOS", INSTALL, BOOT)
     answer(installer, "Start from this USB stick again", "y", BUILD)
     erase(installer, 1)
-    try:
-        check_cuts(installer, installed)
-    finally:
-        installed.crash()
+    check_cuts(installer, installed)
     follow(installer, DONE, BUILD)

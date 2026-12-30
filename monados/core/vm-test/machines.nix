@@ -50,7 +50,7 @@ in
 {
   name = "host";
 
-  globalTimeout = 20 * 60;
+  globalTimeout = 16 * 60;
 
   extraPythonPackages = python: [
     (python.callPackage ../../tests/python.nix { } [ ../../tests/sizes.py ])

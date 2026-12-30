@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import ast
+import json
 import re
 import subprocess
 import unittest
@@ -18,6 +19,14 @@ READS_THE_DRIVER = re.compile(
     r"""(?:(?<!SSH = \(\n {4})["']|&&|;) ?(?:\w+=\S+ )*"""
     r"(?:ssh|\{SSH\}) (?!-n |').*"
 )
+JOBS = {
+    ("ci.yml", "VM (hosts)"): "host",
+    ("ci.yml", "VM (slices)"): "slice",
+    ("monados.yml", "ISO"): "iso",
+    ("monados.yml", "VM (hosts)"): "host",
+    ("monados.yml", "VM (slices)"): "slice",
+    ("monados-benchmarks.yml", "Measure"): "benchmark",
+}
 FILES = sorted(MODULE.glob("**/vm-test/*.py"))
 LISTS = "".join(
     it.read_text(encoding="utf-8") for it in MODULE.glob("flake-modules/*.nix")
@@ -130,6 +139,34 @@ def bound_again(file: Path) -> set[str]:
     return {name for name, times in given.items() if times > 1}
 
 
+def left_on(code: ast.AST) -> set[str]:
+    created = set()
+    for step in ast.walk(code):
+        if not isinstance(step, ast.FunctionDef):
+            continue
+        inside = list(ast.walk(step))
+        created |= {
+            name
+            for it in inside
+            if isinstance(it, ast.Assign) and "create_machine" in named(it)
+            for name in bound(it)
+        } - {
+            name
+            for it in inside
+            if isinstance(it, ast.Try)
+            for last in it.finalbody
+            for name in named(last)
+        }
+    started = {
+        it.value.id
+        for it in ast.walk(code)
+        if isinstance(it, ast.Attribute)
+        and it.attr == "start"
+        and isinstance(it.value, ast.Name)
+    }
+    return created & started
+
+
 def log(took: str, limit: str) -> str:
     return (
         f"\x1b[2m[0.00s]\x1b[0m Test will time out and terminate in {limit}.0"
@@ -161,6 +198,24 @@ class EachStepRuns(unittest.TestCase):
             with self.subTest(file=str(file.relative_to(MODULE))):
                 self.assertEqual(bound_again(file), set())
 
+    def test_a_machine_that_a_test_creates_never_outlives_it(self) -> None:
+        for file in FILES:
+            with self.subTest(file=str(file.relative_to(MODULE))):
+                code = ast.parse(file.read_text(encoding="utf-8"))
+                self.assertEqual(left_on(code), set())
+
+    def test_a_machine_left_on_is_told_from_the_others(self) -> None:
+        made = "def test(create_machine):\n    it = boot(create_machine)\n"
+        for steps_of_it, wanted in (
+            ("    it.start()\n    it.crash()", {"it"}),
+            ("    use(it)\ndef use(it):\n    it.start()", {"it"}),
+            ("    with running(it):\n        pass", set()),
+            ("    try: it.start()\n    finally: it.crash()", set()),
+        ):
+            with self.subTest(steps=steps_of_it):
+                code = ast.parse(made + steps_of_it)
+                self.assertEqual(left_on(code), wanted)
+
     def test_no_ssh_reads_the_next_command_of_the_driver(self) -> None:
         for file in FILES:
             with self.subTest(file=str(file.relative_to(MODULE))):
@@ -190,6 +245,24 @@ class EachStepRuns(unittest.TestCase):
         self.assertEqual(
             READS_THE_DRIVER.findall(text), ['"ssh {host}")', *reads]
         )
+
+    def test_the_minutes_of_a_job_are_those_that_ci_gives_it(self) -> None:
+        minutes = json.loads(
+            (MODULE / "tests/jobs.json").read_text(encoding="utf-8")
+        )
+        for (workflow, job), kind in JOBS.items():
+            with self.subTest(workflow=workflow, job=job):
+                text = (
+                    MODULE.parent / ".github/workflows" / workflow
+                ).read_text(encoding="utf-8")
+                given = re.search(
+                    rf"^    name: {re.escape(job)}$.*?"
+                    r"^    timeout-minutes: (\d+)$",
+                    text,
+                    re.DOTALL | re.MULTILINE,
+                )
+                self.assertEqual(given and int(given[1]), minutes[kind])
+        self.assertEqual(set(JOBS.values()), set(minutes))
 
     def test_the_list_holds_each_test(self) -> None:
         self.assertTrue(TESTS)

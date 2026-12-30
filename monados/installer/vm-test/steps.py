@@ -5,11 +5,13 @@
 import datetime as dt
 import re
 import time
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from queue import Empty
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
     from test_driver.machine import QemuMachine
 
     Answer = tuple[str, str | tuple[str, ...]]
@@ -77,6 +79,17 @@ CHECKS = {
     "bound": "test /var/log -ef /persist/var/log && echo bound",
     "bulk": "findmnt --noheadings --output FSTYPE /persist/bulk/data",
 }
+
+
+@contextmanager
+def running(
+    machine: QemuMachine, *, allow_reboot: bool = False
+) -> Generator[None]:
+    machine.start(allow_reboot=allow_reboot)
+    try:
+        yield
+    finally:
+        machine.crash()
 
 
 def read_console(machine: QemuMachine) -> str:

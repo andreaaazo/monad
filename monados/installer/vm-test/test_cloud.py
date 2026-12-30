@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import sys
+import unittest
+from contextlib import nullcontext
+from itertools import count
+from pathlib import Path
+from queue import Empty
+from types import SimpleNamespace
+from unittest import mock
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "tests"))
+
+import cloud
+
+IDENTITY = f"SHA256:{'a' * 43}"
+SCREENS = (
+    (
+        "Done. web is installed, and restarts now.",
+        f"  identity of web: {IDENTITY}",
+        "installer ended: 0",
+    ),
+    (
+        f"ED25519 key fingerprint is: {IDENTITY}",
+        "This key is not known by any other names.",
+    ),
+    ("Last login: today",),
+    ("entered: alice",),
+)
+
+
+class Console:
+    nested = nullcontext
+
+    def __init__(self, screens: tuple[tuple[str, ...], ...]) -> None:
+        self.last_lines = self
+        self.lines: list[str] = []
+        self.log: list[str] = []
+        self.screens = list(screens)
+        self.typed = 0
+        self.succeed = self.fail = mock.Mock()
+
+    def send_console(self, _: str) -> None:
+        self.typed += 1
+
+    def get(self, timeout: float) -> str:
+        if timeout and not self.lines and self.typed:
+            self.typed -= 1
+            self.lines += self.screens[0]
+            self.log += self.screens.pop(0)
+        return self.get_nowait()
+
+    def get_nowait(self) -> str:
+        if not self.lines:
+            raise Empty
+        return self.lines.pop(0)
+
+    def get_console_log(self) -> str:
+        return "\n".join(self.log)
+
+
+class Entering(unittest.TestCase):
+    def test_the_end_of_the_installation_is_not_the_one_of_the_entry(
+        self,
+    ) -> None:
+        clock = SimpleNamespace(
+            monotonic=count(1000).__next__, sleep=lambda _: None
+        )
+        pc = Console(SCREENS)
+        with (
+            mock.patch("steps.time", clock),
+            mock.patch.multiple(
+                cloud, wait_for_the_first=mock.Mock(), answer_all=mock.Mock()
+            ),
+        ):
+            cloud.install(mock.Mock(), pc, "192.0.2.1", "install")
+            cloud.enter(pc, "enter")
+        self.assertEqual(pc.screens, [])

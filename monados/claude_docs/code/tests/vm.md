@@ -20,7 +20,7 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
   alone uses, is refused (`scripts/test/test_slice.py`).
 - A command that fails in `steps.py` shows the line that called its step (pinned source, `test_driver/driver.py`): the
   command is the last one above.
-- Outside Nix builds, which may lack `/dev/kvm`; a `globalTimeout` under the job's keeps
+- Outside Nix builds, which may lack `/dev/kvm`; `claude_docs/code/tests/limits.md` keeps
   the log; past nine tenths `slice --room` fails: cut waits.
 
 ## The driver and the machines
