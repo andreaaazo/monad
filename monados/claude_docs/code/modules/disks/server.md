@@ -36,7 +36,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - A power cut can lose the last seconds of data not synced, as on plain NixOS; a
   real disk's cache is not tried.
 - The system unlocks with the first 4096 bytes of the stick's partition, waiting 10 s,
-  then asks for the recovery passphrase (ADR 0037). The data open in stage 2 from
+  then asks for the recovery passphrase (ADR 0037), also when they do not read (trial). The data open in stage 2 from
   `/persist/keys/<set>.key`: on `md` by crypttab, on btrfs by `unlock-<set>-<n>`.
 - `unlock-<set>-<n>` is crypttab's own unit with `Requires` for `BindsTo`: bound, a dead
   disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
@@ -47,15 +47,14 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - `integritysetup format` writes every byte, silent with `--batch-mode`: its `--progress-json`,
   through `jq`, says every 30 s how far it is. Without `--batch-mode` it would invite a Ctrl+C,
   which it takes for a success (cryptsetup 2.8.8, `integritysetup.c`).
-- `readable`, the program that reads both ends of a device, is an option: the installer runs the
-  one of the format.
+- `readable`, which reads both ends of a device, is an option: the installer runs the format's.
 - `mdadm.conf`: `AUTO -all` (`disks/halves.md`); `CREATE names=yes`, for `md_system` and
   `md_fast`; `PROGRAM` is `logger` by its store path, as mdmonitor uses `execl`.
 - Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
   `systemd-integritysetup` and its generator.
 - A disk missing or mute, `md_system` starts reduced after 90 s (`disks/mute.md`); the data stay unmounted
   (ADR 0035): `md_fast` does not start, and btrfs does not mount reduced.
-- That is not enough: md starts `md_fast` reduced after a disk that died running.
+- Not enough: md starts `md_fast` reduced after a disk that died running.
   `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
   against `raid_disks`, and fails until each slot is taken again (trial). An old disk
   comes back first: `disks/return.md`, `disks/opening.md`.
