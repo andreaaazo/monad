@@ -6,7 +6,7 @@ import ast
 import re
 import subprocess
 import unittest
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -26,44 +26,86 @@ TESTS = [
 
 
 def named(code: ast.AST) -> set[str]:
+    names = [it for it in ast.walk(code) if isinstance(it, ast.Name)]
+    own = {it.arg for it in ast.walk(code) if isinstance(it, ast.arg)}
+    own |= {it.id for it in names if isinstance(it.ctx, ast.Store)}
+    return {it.id for it in names} - own
+
+
+def asked(test: Path, module: str) -> set[str]:
+    text = test.read_text(encoding="utf-8")
+    if test.suffix == ".nix":
+        imports = f"from {module} import" in text
+        return set(CALL.findall(text)) if imports else set()
+    names = set()
+    for node in ast.walk(ast.parse(text)):
+        match node:
+            case ast.ImportFrom(module=it) if it == module:
+                names |= {name.name for name in node.names}
+            case ast.Attribute(value=ast.Name(id=it), attr=name) if (
+                it == module
+            ):
+                names.add(name)
+    return names
+
+
+def lent(file: Path) -> list[set[str]]:
+    tests: defaultdict[str, set[str]] = defaultdict(set)
+    for test in file.parent.iterdir():
+        if test.suffix in {".nix", ".py"} and not test.name.startswith("test_"):
+            tests[test.stem] |= asked(test, file.stem)
+    return list(tests.values())
+
+
+def lent_to_all(file: Path) -> set[str]:
     return {
-        name.id
-        for name in ast.walk(code)
-        if isinstance(name, ast.Name) and isinstance(name.ctx, ast.Load)
+        name
+        for script in file.parent.glob("*.nix")
+        if not RUN.search(script.read_text(encoding="utf-8"))
+        for name in asked(script, file.stem)
     }
 
 
-def lent(file: Path) -> set[str]:
+def steps(file: Path) -> dict[str, set[str]]:
     return {
-        name.name
-        for test in file.parent.glob("*.py")
-        if not test.name.startswith("test_")
-        for line in ast.parse(test.read_text(encoding="utf-8")).body
-        if isinstance(line, ast.ImportFrom) and line.module == file.stem
-        for name in line.names
+        step.name: named(step)
+        for step in ast.parse(file.read_text(encoding="utf-8")).body
+        if isinstance(step, ast.FunctionDef)
     }
+
+
+def reached(given: dict[str, set[str]], names: set[str]) -> set[str]:
+    left = set(given)
+    while found := names & left:
+        left -= found
+        names = set().union(*(given[name] for name in found))
+    return set(given) - left
 
 
 def unrun(file: Path) -> set[str]:
-    code = ast.parse(file.read_text(encoding="utf-8")).body
-    steps = {
-        step.name: named(step)
-        for step in code
-        if isinstance(step, ast.FunctionDef)
-    }
-    asked = {
+    called = {
         name
         for test in file.parent.glob("*.nix")
         for name in CALL.findall(test.read_text(encoding="utf-8"))
     }.union(
-        lent(file),
-        *(named(it) for it in code if not isinstance(it, ast.FunctionDef)),
+        *lent(file),
+        *(
+            named(it)
+            for it in ast.parse(file.read_text(encoding="utf-8")).body
+            if not isinstance(it, ast.FunctionDef)
+        ),
     )
-    left = set(steps)
-    while found := asked & left:
-        left -= found
-        asked = set().union(*(steps[name] for name in found))
-    return left
+    given = steps(file)
+    return set(given) - reached(given, called)
+
+
+def used_once(file: Path) -> set[str]:
+    given = steps(file)
+    used = Counter(
+        name for names in lent(file) for name in reached(given, names)
+    )
+    once = {name for name, times in used.items() if times == 1}
+    return once - reached(given, lent_to_all(file))
 
 
 def bound(statement: ast.stmt) -> set[str]:
@@ -104,6 +146,11 @@ class EachStepRuns(unittest.TestCase):
         for file in FILES:
             with self.subTest(file=str(file.relative_to(MODULE))):
                 self.assertEqual(unrun(file), set())
+
+    def test_a_step_of_one_test_is_in_the_file_of_that_test(self) -> None:
+        for file in FILES:
+            with self.subTest(file=str(file.relative_to(MODULE))):
+                self.assertEqual(used_once(file), set())
 
     def test_a_script_gives_each_name_one_meaning(self) -> None:
         for file in FILES:

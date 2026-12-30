@@ -17,8 +17,8 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
   (ADR 0140).
 - Many in one folder: the steps of one test are in `<test>.py`, which its script pastes; those that
   two use are in `steps.py`, a module that each `<test>.py` imports. `tests/python.nix` checks its types, since the
-  driver checks only what is pasted. No step is named as another, and one that no test runs is refused
-  (`scripts/test/test_slice.py`).
+  driver checks only what is pasted. No step is named as another; one that no test runs, or a shared one that one test
+  alone uses, is refused (`scripts/test/test_slice.py`).
 - A command that fails in `steps.py` shows in the red the line that called its step, not its own (pinned source,
   `test_driver/driver.py`): the command is the last one above.
 - Outside Nix builds, which may lack `/dev/kvm`; a `globalTimeout` under the job's keeps
