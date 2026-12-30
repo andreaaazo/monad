@@ -51,7 +51,6 @@ in
       "./installer/vm-test/node.nix"
       "./modules/boot/vm-test/wide.nix"
       "./modules/disks/layout-file.nix"
-      "./modules/disks/program/cmd/monad-disks/join_test.go"
       "./modules/disks/program/cmd/monad-disks/replace_test.go"
       "./modules/disks/program/cmd/monad-disks/stick_test.go"
       "./modules/disks/program/cmd/monad-disks/trial_test.go"
