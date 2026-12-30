@@ -56,7 +56,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import made_again
+    ${builtins.readFile ./stick.py}
     made_again(
         installer,
         monados,
