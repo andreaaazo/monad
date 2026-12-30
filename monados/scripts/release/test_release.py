@@ -221,7 +221,12 @@ class ReleaseTest(unittest.TestCase):
         shutil.copytree(
             MODULE / "scripts/release", self.module / "scripts/release"
         )
-        for file in ("flake.lock", "flake.nix", "scripts/pinned.bash"):
+        for file in (
+            "flake.lock",
+            "flake.nix",
+            "scripts/frame.bash",
+            "scripts/pinned.bash",
+        ):
             shutil.copy(MODULE / file, self.module / file)
         programs = (pinned("gh^out"), pinned("gitMinimal"))
         self.environment = {
@@ -268,6 +273,14 @@ class ReleaseTest(unittest.TestCase):
         self.addCleanup(self.github.server_close)
         self.addCleanup(self.github.shutdown)
 
+    def refuse(self, program: str) -> None:
+        other = self.work / "bin" / program
+        other.parent.mkdir()
+        other.write_text(f"#!/bin/sh\necho not this {program} >&2\nexit 9\n")
+        other.chmod(0o755)
+        path = self.environment["PATH"]
+        self.environment["PATH"] = f"{other.parent}:{path}"
+
     def git(self, *arguments: str) -> None:
         git = pinned("gitMinimal") / "bin/git"
         run(git, "-C", self.work / "repo", *arguments, env=self.environment)
@@ -277,7 +290,7 @@ class ReleaseTest(unittest.TestCase):
             [self.module / "scripts/release" / script],
             capture_output=True,
             check=False,
-            cwd=self.module,
+            cwd=self.module if script == "choose" else self.work,
             env=self.environment,
             text=True,
         )
@@ -291,12 +304,7 @@ class ReleaseTest(unittest.TestCase):
 class PublishTest(ReleaseTest):
     def setUp(self) -> None:
         super().setUp()
-        other = self.work / "bin/gh"
-        other.parent.mkdir()
-        other.write_text("#!/bin/sh\necho not the pinned gh >&2\nexit 9\n")
-        other.chmod(0o755)
-        path = self.environment["PATH"]
-        self.environment["PATH"] = f"{other.parent}:{path}"
+        self.refuse("gh")
 
     def was_published(self) -> None:
         self.github.refs[f"tags/{TAG}"] = COMMIT
@@ -412,6 +420,8 @@ class PublishTest(ReleaseTest):
         self.assertEqual(self.github.written, [RELEASE, MOVE])
 
     def test_no_token_asks_nothing(self) -> None:
+        self.environment["GH_TOKEN"] = ""
+        self.ends("publish", 78, "GH_TOKEN is missing")
         del self.environment["GH_TOKEN"]
         self.ends("publish", 78, "GH_TOKEN is missing")
         self.assertEqual(self.github.asked, [])
@@ -420,6 +430,7 @@ class PublishTest(ReleaseTest):
 class ChooseTest(ReleaseTest):
     def setUp(self) -> None:
         super().setUp()
+        self.refuse("nix")
         self.github.runs = {
             "ci.yml": [
                 finished(SIDE, branch="side"),

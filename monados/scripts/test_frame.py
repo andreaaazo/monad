@@ -12,15 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-WITHOUT = {
-    "bootstrap",
-    "lock",
-    "outdated",
-    "release/choose",
-    "release/publish",
-    "secrets/owner",
-    "secrets/sync",
-}
+WITHOUT = {"bootstrap", "lock", "outdated"}
 SCRIPT = """#!/usr/bin/env bash
 source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 usage() { printf 'Usage: %s\\n' "${PROGRAM_NAME}"; }
@@ -123,17 +115,18 @@ class TakingTheFrame(unittest.TestCase):
         self.ends(-15, "scripts/a/tool", how="early")
 
     def test_a_script_with_no_argument_takes_none_but_help(self) -> None:
-        for word in ("-h", "--help"):
-            with self.subTest(word):
-                got = self.ends(0, "scripts/a/tool", word)
+        for words in (("-h",), ("--help",), ("--help", "x")):
+            with self.subTest(words):
+                got = self.ends(0, "scripts/a/tool", *words)
                 self.assertEqual(got, ("Usage: tool\n", ""))
-        for word, what in (
-            ("x", "unexpected argument"),
-            ("-x", "unknown option"),
+        for words, what in (
+            (("x",), "unexpected argument"),
+            (("x", "y"), "unexpected argument"),
+            (("-x",), "unknown option"),
         ):
-            with self.subTest(word):
-                why = f"tool: error: {what}: {word}\n\nUsage: tool\n"
-                got = self.ends(64, "scripts/a/tool", word)
+            with self.subTest(words):
+                why = f"tool: error: {what}: {words[0]}\n\nUsage: tool\n"
+                got = self.ends(64, "scripts/a/tool", *words)
                 self.assertEqual(got, ("", why))
 
     def test_a_script_that_is_sourced_runs_nothing(self) -> None:

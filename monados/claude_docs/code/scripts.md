@@ -67,8 +67,8 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 ## The template of a script
 
 - A script sources `scripts/frame.bash` (ADR 0174): the start, the exit codes, `die`,
-  `usage_error`, and steps to call. Copy `scripts/docs`. Not yet: `release/`,
-  `secrets/`; never: `bootstrap`, `lock`, `outdated`, `bench/`.
+  `usage_error`, and steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
+  `bootstrap`, `lock`, `outdated`, `bench/`.
 - Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, against the global configuration.
 - A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.

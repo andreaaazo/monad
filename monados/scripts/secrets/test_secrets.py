@@ -136,6 +136,7 @@ class Repo:
             "flake-modules/lib.nix",
             "flake-modules/secrets.nix",
             "modules/secrets",
+            "scripts/frame.bash",
             "scripts/pinned.bash",
             "scripts/secrets",
         ):
@@ -147,7 +148,7 @@ class Repo:
         (self.module / "flake-modules/default.nix").write_text(
             FLAKE_MODULES, encoding="utf-8"
         )
-        (self.module / ".sops.yaml").write_text("no configuration\n")
+        (folder.parent / ".sops.yaml").write_text("no configuration\n")
         self.keys.mkdir()
         run(pinned("gitMinimal") / "bin/git", "init", "--quiet", folder)
         for host in ("alpha", "beta"):
@@ -206,7 +207,7 @@ class Repo:
         script = self.module / "scripts/secrets/sync"
         answers = (passphrase,) if passphrase else ()
         return in_terminal(
-            script, *arguments, answers=answers, cwd=self.module, **environment
+            script, *arguments, answers=answers, cwd=self.keys, **environment
         )
 
     def opens(self, name: str, file: Path) -> bool:
@@ -311,6 +312,23 @@ class OwnerTest(SecretsTest):
         )
         self.assertEqual(status, 0, said)
         self.assertIn(public, said)
+
+    def test_two_copies_named_from_a_folder_land_in_it(self) -> None:
+        here, elsewhere = self.work / "here", self.work / "elsewhere"
+        for folder in (here, elsewhere):
+            (folder / "stick").mkdir(parents=True)
+        copies = ("pc.age", "stick/pc.age")
+        status, said = in_terminal(
+            self.repo.module / "scripts/secrets/owner",
+            "alice",
+            *copies,
+            answers=(TYPED,) * 3,
+            cwd=here,
+            CDPATH=str(elsewhere),
+        )
+        self.assertEqual(status, 0, said)
+        for copy in copies:
+            self.assertTrue((here / copy).is_file(), copy)
 
     def test_the_copies_reach_their_disks_before_the_owner_is_written(
         self,

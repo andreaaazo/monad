@@ -4,55 +4,15 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# shellcheck disable=SC2292 # Must parse under POSIX sh.
-if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'publish: error: this script must be run with Bash\n' >&2
-  exit 69
-fi
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
 
-if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'publish: error: this script must be executed as a file\n' >&2
-  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
-  return 69 2>/dev/null || exit 69
-fi
-
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  printf '%s: error: Bash >= 4.4 required, found %s\n' \
-    "${0##*/}" "${BASH_VERSION}" >&2
-  exit 69
-fi
-
-set -o errexit -o errtrace -o nounset -o pipefail -o noglob
-shopt -s inherit_errexit
-
-unset CDPATH
-
-readonly EX_USAGE=64
-readonly EX_DATAERR=65
-readonly EX_UNAVAILABLE=69
-readonly EX_SOFTWARE=70
-readonly EX_CONFIG=78
-
-readonly PROGRAM_NAME=${0##*/}
+readonly ROOT_DIR=${MODULE_DIR%/*}
 
 readonly CHANNEL=stable
 readonly STEPS=monados/installer/README.md
 readonly WORKFLOWS=.github/workflows
 readonly REFUSED='HTTP 403: Resource not accessible by integration'
-
-source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
-
-on_error() {
-  local -r status=${1}
-  local -r line=${2}
-  local -r command=${3}
-
-  printf '%s: error: line %d: command exited with status %d: %s\n' \
-    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
-  exit "${EX_SOFTWARE}"
-}
-
-trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
@@ -84,39 +44,6 @@ Exit status is 65 when the tag has no release, also when GitHub does not answer,
 69 when GitHub does not make the release or move ${CHANNEL}, and 78 when GH_TOKEN is
 missing or the repository has no immutable releases.
 EOF
-}
-
-die() {
-  local -r status=${1}
-  local -r message=${2}
-
-  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
-  exit "${status}"
-}
-
-usage_error() {
-  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
-  usage >&2
-  exit "${EX_USAGE}"
-}
-
-parse_arguments() {
-  while (($# > 0)); do
-    case ${1} in
-      -h | --help)
-        usage
-        exit 0
-        ;;
-
-      -*)
-        usage_error "unknown option: ${1}"
-        ;;
-
-      *)
-        usage_error "unexpected argument: ${1}"
-        ;;
-    esac
-  done
 }
 
 workflows_on() {
@@ -180,34 +107,27 @@ move_channel() {
 }
 
 main() {
-  parse_arguments "$@"
+  take_no_argument "$@"
 
   [[ -n ${GH_TOKEN:-} ]] \
     || die "${EX_CONFIG}" 'GH_TOKEN is missing: only CI publishes a release, start the monadOS Release workflow on main'
-
-  local source_path script_dir module_dir root_dir
-  source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
-  root_dir=$(cd -- "${module_dir}/.." && pwd -P)
-  readonly script_dir module_dir root_dir
 
   local git_bin
   git_bin=$(type -P git) || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
   readonly git_bin
 
   local commit version
-  commit=$("${git_bin}" -C "${root_dir}" rev-parse HEAD)
-  version=$(TZ=UTC "${git_bin}" -C "${root_dir}" show --no-patch \
+  commit=$("${git_bin}" -C "${ROOT_DIR}" rev-parse HEAD)
+  version=$(TZ=UTC "${git_bin}" -C "${ROOT_DIR}" show --no-patch \
     --date=format-local:%Y%m%d --format=%cd.%h --abbrev=12 "${commit}")
   readonly commit version
 
   local -r tag=monados-${version}
 
-  use_pinned 'gh^out' "path:${module_dir}"
+  use_pinned 'gh^out' "path:${MODULE_DIR}"
   local -r gh=${pinned}
 
-  cd -- "${root_dir}"
+  cd -- "${ROOT_DIR}"
 
   local repository
   repository=$("${gh}/bin/gh" repo view --json nameWithOwner --jq .nameWithOwner)
