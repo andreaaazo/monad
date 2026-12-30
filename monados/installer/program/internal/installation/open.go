@@ -132,7 +132,7 @@ func (todo *job) openAll(ctx context.Context) error {
 		}
 	}
 
-	return todo.unlock(ctx, volumes)
+	return todo.unlock(ctx, recoveryPaper(), volumes)
 }
 
 func (todo *job) pickSets(ctx context.Context) (sets [][]*held, failure error) {
@@ -161,14 +161,17 @@ func (todo *job) assembleStill(ctx context.Context, copies []*held) error {
 	return stillErr
 }
 
-func (todo *job) unlock(ctx context.Context, volumes [][2]string) error {
-	_, askErr := todo.person.Text(ctx, recoveryQuestion, func(typed string) error {
+func recoveryPaper() passphrase { return passphrase{format: recoveryQuestion, kept: "-"} }
+
+func (todo *job) unlock(ctx context.Context, paper passphrase, volumes [][2]string) error {
+	_, askErr := todo.person.Text(ctx, paper.format, func(typed string) error {
 		bare := regexp.MustCompile(`[^a-z]+`).ReplaceAllString(strings.ToLower(typed), "")
 		if len(bare) != groups*groupSize || strings.Trim(bare, letters) != "" {
 			return errUnlike
 		}
 
-		todo.recovery = strings.Join(regexp.MustCompile(`.{8}`).FindAllString(bare, groups), "-")
+		written := regexp.MustCompile(`.{8}`).FindAllString(bare, groups)
+		todo.recovery = strings.Join(written, paper.kept)
 
 		return todo.try(ctx, volumes, todo.recovery)
 	})

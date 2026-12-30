@@ -42,6 +42,9 @@ const (
 	retireText = `The versions from before still let them in, so they leave the disks in use now,
 and a spare one at the next start: the menu cannot go back to them.
 `
+	retireAloneText = `The versions from before still let them in, so they leave the disk now: the
+menu cannot go back to them.
+`
 )
 
 const unrepairedFormat = "No file of the server was changed." + retryFormat
@@ -100,7 +103,8 @@ func (installation *Installation) Repair(ctx context.Context, host string) error
 
 func (todo *job) unlockSystem(ctx context.Context) error {
 	name := todo.image.Installed.Name
-	if askErr := todo.unlock(ctx, [][2]string{{systemArray, name}}); askErr != nil {
+	askErr := todo.unlock(ctx, recoveryPaper(), [][2]string{{systemArray, name}})
+	if askErr != nil {
 		return askErr
 	}
 
@@ -255,7 +259,7 @@ func (todo *job) mountServer(ctx context.Context) error {
 	for _, mount := range todo.plan.Mounts {
 		options := mount.Options + noDiscard
 		if place := slices.Index(todo.plan.Starts, mount.Path); place >= 0 {
-			if !todo.uses(place) {
+			if todo.plan.Server != nil && !todo.uses(place) {
 				continue
 			}
 			options = mount.Options
@@ -283,7 +287,10 @@ func (todo *job) confirmRepair(ctx context.Context) error {
 		leaving += unreadText
 	}
 	if todo.retires() {
-		after = retireText + todo.tellAway()
+		after = retireAloneText
+		if todo.plan.Server != nil {
+			after = retireText + todo.tellAway()
+		}
 	} else {
 		leaving = noneText
 	}

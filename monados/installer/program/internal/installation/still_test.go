@@ -43,6 +43,17 @@ func TestALongStepSaysEachMinuteThatItGoesOn(t *testing.T) {
 	}
 }
 
+func TestTheInstallationOfAMendedServerSaysThatItGoesOn(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		server := onOwn(t, (*Installation).Mend, func(server *owned) {
+			server.fake.watch = sleepsAt("nixos-install")
+		})
+		checkMinutes(t, server.human, installStep, server.failure)
+	})
+}
+
 func TestAStepEndsWhenNobodyIsLeftToTell(t *testing.T) {
 	t.Parallel()
 

@@ -4,6 +4,7 @@
 
 {
   age,
+  cryptsetup,
   folder ? "/run/monados-cloud",
   gnupg,
   installer,
@@ -21,6 +22,7 @@ writeShellApplication {
   name = "cloud-server";
   runtimeInputs = [
     age
+    cryptsetup
     gnupg
     mkpasswd
     sbctl

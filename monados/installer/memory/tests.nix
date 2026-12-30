@@ -138,6 +138,7 @@ in
       lib.all (program: lib.hasInfix "-${program}-" packages.cloud-server.text)
         [
           "age"
+          "cryptsetup"
           "gnupg"
           "mkpasswd"
           "sbctl"

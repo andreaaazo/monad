@@ -31,7 +31,10 @@ The disk of %s now asks for its passphrase%s.
 This USB stick types as a %q keyboard: if a right passphrase is refused, load the layout
 of yours, as "loadkeys it" does, and start again.`
 
-const stillOpenFormat = "the disk is still open: restart this machine before anything else: %w"
+const (
+	stillOpenFormat = "the disk is still open: restart this machine before anything else: %w"
+	leftOpenFormat  = "the disk of the server is still open, and its restart closes it: %w"
+)
 
 const heldText = `
 The firmware already holds the keys of this machine. If its settings show Secure Boot off,
@@ -133,11 +136,14 @@ func (todo *job) closeFrom(ctx context.Context, first int) error {
 	}
 	todo.opened = todo.opened[:first]
 
-	if failure != nil {
-		return fmt.Errorf(stillOpenFormat, failure)
+	if failure == nil {
+		return nil
+	}
+	if todo.plan != nil && todo.plan.Locked != nil {
+		return fmt.Errorf(leftOpenFormat, failure)
 	}
 
-	return nil
+	return fmt.Errorf(stillOpenFormat, failure)
 }
 
 func (todo *job) checkDisk(context.Context) error {

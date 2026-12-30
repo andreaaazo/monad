@@ -357,7 +357,11 @@ func attempted(t *testing.T) *attempt {
 }
 
 func unlock(run, input string) error {
-	if strings.Contains(run, " --key-file - ") && input != recovery {
+	paper := recovery
+	if run == opensDisk {
+		paper = strings.ReplaceAll(recovery, "-", "")
+	}
+	if strings.Contains(run, " --key-file - ") && input != paper {
 		return errors.Join(exitError(wrongKey))
 	}
 

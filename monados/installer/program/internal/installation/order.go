@@ -24,6 +24,8 @@ const (
 	OrderFile    = "order.json"
 	BeginAction  = "begin"
 	FinishAction = "finish"
+	UnlockAction = "unlock"
+	MendAction   = "mend"
 	ExitBegun    = 3
 	Target       = "/mnt"
 )
@@ -110,7 +112,11 @@ func (installation *Installation) obey(
 	if walkErr != nil && todo.countKilled(ctx) > todo.killed {
 		walkErr = errors.Join(walkErr, errOutOfMemory)
 	}
-	if walkErr != nil && todo.isErasing {
+	if walkErr == nil {
+		return nil
+	}
+	walkErr = errors.Join(walkErr, todo.closeDisk(context.WithoutCancel(ctx)))
+	if todo.isErasing {
 		return errors.Join(ErrBegun, walkErr)
 	}
 

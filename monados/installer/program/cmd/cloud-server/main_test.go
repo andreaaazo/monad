@@ -34,8 +34,11 @@ func TestRunDoesWhatThePCWrote(t *testing.T) {
 
 	for told, action := range map[string]string{
 		"look at the disks: ": "begin", "install the system: ": "finish",
+		"check who enters this system in memory: ": "unlock",
+		"check the persistence root is mounted: ":  "mend",
 	} {
-		order := `{"host": "trial", "system": "/system", "plan": {"disks": ["/disk"]}}`
+		order := `{"host": "trial", "system": "/system",
+			"plan": {"disks": ["/disk"], "locked": {"name": "none"}}}`
 		said, folder := ordered(t, action, order)
 		if !strings.HasPrefix(said, "\ncloud: "+told) {
 			t.Errorf("%s says %q", action, said)

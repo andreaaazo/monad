@@ -36,7 +36,7 @@ const (
 
 	readFormat = "read what the PC asks: %w"
 
-	usage = "This runs on a cloud server, from its PC: cloud install HOST ADDRESS\n"
+	usage = "This runs on a cloud server, from its PC: cloud install or cloud mend, HOST ADDRESS\n"
 )
 
 // screen is the terminal of the owner, on their PC.
@@ -61,16 +61,40 @@ func runMain() int {
 }
 
 func run(ctx context.Context, arguments []string, folder string, owner *screen) int {
-	if len(arguments) != 1 ||
-		arguments[0] != installation.BeginAction && arguments[0] != installation.FinishAction {
+	if len(arguments) != 1 {
+		return report(owner.stderr, usage, exitUsage)
+	}
+	act := actOf(arguments[0])
+	if act == nil {
 		return report(owner.stderr, usage, exitUsage)
 	}
 
-	return end(owner.stderr, execute(ctx, arguments[0], folder, owner))
+	return end(owner.stderr, execute(ctx, act, folder, owner))
+}
+
+func actOf(
+	action string,
+) func(*installation.Installation, context.Context, *installation.Order) error {
+	switch action {
+	case installation.BeginAction:
+		return (*installation.Installation).Begin
+	case installation.FinishAction:
+		return (*installation.Installation).Finish
+	case installation.UnlockAction:
+		return (*installation.Installation).Unlock
+	case installation.MendAction:
+		return (*installation.Installation).Mend
+	default:
+		return nil
+	}
 }
 
 //nolint:wrapcheck // Each error of the package says all.
-func execute(ctx context.Context, action, folder string, owner *screen) (err error) {
+func execute(
+	ctx context.Context,
+	act func(*installation.Installation, context.Context, *installation.Order) error,
+	folder string, owner *screen,
+) (err error) {
 	//nolint:gosec // The folder is a constant.
 	content, readErr := os.ReadFile(filepath.Join(folder, installation.OrderFile))
 	if readErr != nil {
@@ -99,11 +123,8 @@ func execute(ctx context.Context, action, folder string, owner *screen) (err err
 		remote.PlainDisks{Programs: programs},
 		slog.New(slog.NewTextHandler(journal, nil)),
 	)
-	if action == installation.FinishAction {
-		return installer.Finish(ctx, &order)
-	}
 
-	return installer.Begin(ctx, &order)
+	return act(installer, ctx, &order)
 }
 
 // end tells the owner why the run stopped, and the PC, by its code, whether it had begun to write.
