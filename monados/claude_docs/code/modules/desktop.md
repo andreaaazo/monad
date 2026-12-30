@@ -76,7 +76,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Not tested: real hardware, NVIDIA, more monitors, sharing the screen.
 - There is no lock screen yet: a machine left alone stays open. `start-hyprland` starts a killed
-  Hyprland again, closed if it was; killed too, it leaves the shell of its login open (trial).
+  Hyprland again, closed if it was, but without the settings of the person; killed too, it leaves the
+  shell of its login open (trial). ADR 0173 decides what replaces it; the code is still to write.
 - A role with this slice and without the audio one still gets PipeWire, with ALSA:
   `graphical-desktop.nix` turns it on with any desktop. It stays: the portal of Hyprland
   shares the screen through it.
