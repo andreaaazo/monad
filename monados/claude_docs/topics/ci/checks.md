@@ -19,12 +19,11 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - `refusals:check` gives each check a good file, and each of its tools a wrong one it must
   refuse; a language with no row in `scripts/test_refusals.py` fails. Not in Test, the
   slower job.
-- Each module has the tasks `bootstrap`, `lock`, `lock:check` and `outdated`, for its own
-  `mise.toml`.
+- Only Go's checks and REUSE read a folder whose `.gitattributes` says `-check`, which no
+  archive may hold (ADR 0168).
 - A script runs the tool that `mise -C <module> which` names, never one found on the
   machine (principle 6).
-- `../tools/checks/` has `scripts/<language>/` and `config/<language>/`; Bash is ShellCheck
-  and shfmt.
+- Bash is ShellCheck and shfmt.
 - Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
   golangci-lint and `go mod tidy -diff`.
 
@@ -71,8 +70,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 ## Python
 
-- Ruff formats and lints the whole repo (`config/python/ruff.toml`); `fmt` sorts the
-  imports, then formats.
+- Ruff formats and lints (`config/python/ruff.toml`); `fmt` sorts the imports first.
 - Every rule is on, in preview too, but five: the formatter, REUSE or the opposite rule
   does the work of four, and `RUF106` asks for their names.
 - The rules are written by code: Ruff only warns about an unknown name, and renames

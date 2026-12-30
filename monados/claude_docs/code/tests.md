@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Unit tests
 
-- `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
+- `scripts/test/unit` runs each tracked `test_*.py` but those marked `-check`, `test_refusals.py`,
   TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, nix-unit
   on pieces of `lib.tests` (ADR 0149), four parts at once (ADR 0114), Go tests
   shuffled.

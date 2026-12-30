@@ -151,8 +151,9 @@ validate_arguments() {
 list_files() {
   local -r git_bin=${1}
 
-  "${git_bin}" --literal-pathspecs ls-files -z --cached --others --exclude-standard \
-    -- "${target_dir}" \
+  GIT_ATTR_NOSYSTEM=1 GIT_LITERAL_PATHSPECS=0 "${git_bin}" -c core.attributesFile=/dev/null \
+    ls-files -z --cached --others --exclude-standard \
+    -- ":(literal)${target_dir}" ':(top,exclude,attr:-check)' \
     | LC_ALL=C sort -z -u
 }
 

@@ -72,6 +72,20 @@ SOUND = WORKFLOW.format(run="echo a")
 STEPS = ".github/actions/b/action.yml"
 ENDS = {"": 0, "GOFLAGS": 78, "activate_aggressive": 78}
 SERVES_NO_MODULE = {"cpp"}
+PAPERS = {
+    ":papers/.github/workflows/a.yml": "a:  1\n",
+    ":papers/a.cpp": "int  a;\n",
+    ":papers/a.js": "export  var a\n",
+    ":papers/a.json": '{"a":1}\n',
+    ":papers/a.nix": "{a=1;}\n",
+    ":papers/a.py": "import os;\n",
+    ":papers/a.sh": "echo  $a\n",
+    ":papers/a.toml": "a=1\n",
+    ":papers/a.yml": "a:  1\n",
+    ":papers/compile_commands.json": "[]\n",
+}
+NOTHING = r": no .+ found in (\.\./)?:papers\n$"
+YAML_OPTIONS = ("--formatter", str(YAMLFMT / "bin/monad-yamlfmt"))
 INJECTED = "echo ${{ github.head_ref }}"
 LOOSE = 'echo "$HOME"'
 
@@ -145,7 +159,7 @@ ROWS = (
             "not formatted": every("a.yml b.yaml", "---\n? a\n: 1\n...\n"),
             "truthy": every("a.yml b.yaml", "---\na: yes\n...\n"),
         },
-        ("--formatter", str(YAMLFMT / "bin/monad-yamlfmt")),
+        YAML_OPTIONS,
     ),
     Row(
         "github/check",
@@ -201,9 +215,14 @@ class RefusalsTest(unittest.TestCase):
         }
 
     def run_on(
-        self, name: str, row: Row, files: dict[str, str]
+        self,
+        name: str,
+        row: Row,
+        files: dict[str, str],
+        place: tuple[str, str] = (".", "."),
     ) -> tuple[int, str]:
         repo = self.work / name
+        inside, folder = place
         for path, text in (row.good | files).items():
             file = repo / path
             file.parent.mkdir(parents=True, exist_ok=True)
@@ -214,10 +233,10 @@ class RefusalsTest(unittest.TestCase):
             env=self.environment,
         )
         ended = subprocess.run(
-            [SCRIPTS / row.script, *row.options, "."],
+            [SCRIPTS / row.script, *row.options, folder],
             capture_output=True,
             check=False,
-            cwd=repo,
+            cwd=repo / inside,
             env=self.environment,
             text=True,
             timeout=300,
@@ -241,6 +260,62 @@ class RefusalsTest(unittest.TestCase):
                 self.assertEqual(status, ENDS.get(word, 1), said)
                 for expected in (word, *(files if status == 1 else ())):
                     self.assertIn(expected, said)
+
+    def test_a_folder_that_says_so_is_left_out_of_each_check(self) -> None:
+        attributes = self.work / "git/attributes"
+        attributes.parent.mkdir()
+        attributes.write_text("* -check\n")
+        self.environment |= {
+            "GIT_LITERAL_PATHSPECS": "1",
+            "XDG_CONFIG_HOME": str(self.work),
+        }
+        marked = PAPERS | {":papers/.gitattributes": "* -check\n", "b/a": ""}
+        cases = (
+            (PAPERS, (".", ":papers")),
+            (marked, (".", ":papers")),
+            (marked, ("b", "../:papers")),
+        )
+        rows = [
+            Row(f"{script.parent.name}/{script.name}", {}, {}, options)
+            for name, options in (("fmt", ("--check",)), ("lint", ()))
+            for script in SCRIPTS.glob(f"*/{name}")
+            if script.parent.name not in {"go", "licensing", "yaml"}
+        ]
+        rows += [
+            Row("yaml/fmt", {}, {}, ("--check", *YAML_OPTIONS)),
+            Row("yaml/lint", {}, {}),
+        ]
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            runs = [
+                [
+                    pool.submit(self.run_on, f"{at}-{case}", row, *given)
+                    for case, given in enumerate(cases)
+                ]
+                for at, row in enumerate(rows)
+            ]
+        for row, (read, *left_out) in zip(rows, runs, strict=True):
+            with self.subTest(row.script):
+                self.assertNotRegex(read.result()[1], NOTHING)
+                for run in left_out:
+                    status, said = run.result()
+                    self.assertRegex(said, NOTHING)
+                    self.assertEqual(status, 0, said)
+
+    def test_what_no_check_reads_is_in_no_archive(self) -> None:
+        listed = subprocess.run(
+            [
+                str(shutil.which("git")),
+                "ls-files",
+                ":(top,attr:-check)",
+                ":(top,exclude,attr:export-ignore)",
+            ],
+            check=True,
+            cwd=SCRIPTS,
+            env=self.environment,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        self.assertEqual(listed.stdout, "")
 
     def test_each_language_has_a_row_or_a_test_of_its_own(self) -> None:
         languages = {

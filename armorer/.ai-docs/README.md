@@ -39,6 +39,13 @@ same text under two names.
   `internal/`, and are run from the root of the module, as before. Of the 13 folders that hold one,
   three still build there today.
 
+## The attributes
+
+- `.gitattributes` says two things of this whole folder: `export-ignore`, no archive of GitHub and
+  no ISO of monados takes it; `-check`, no format, lint or test of Python reads it. So a script that a
+  report keeps stays as it ran, and is never formatted. REUSE still asks its license, and the test of
+  the fonts refuses one kept here. The first goes with the second: what ships is checked.
+
 ## Writing
 
 - English, plain words, short sentences. Every file starts with the license header of the

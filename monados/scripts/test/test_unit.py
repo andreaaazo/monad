@@ -26,13 +26,13 @@ SUITES = (
     "tools/checks/scripts/go",
 )
 LEFT_OUT = (
-    "armorer/.ai-docs/reports/a/source",
+    "papers/source",
     "tools/checks/scripts",
     "tools/checks/scripts/toml",
     "tools/maps/scripts",
 )
 MODULES = ("monados/installer/program", "monados/modules/disks/program")
-OTHERS = ("armorer", "monados/claude_docs/reports/a/source")
+OTHERS = ("armorer", "monados/papers/source")
 BUILDS = (
     "monad-disks",
     "test-seal",
@@ -147,6 +147,11 @@ class Trial(unittest.TestCase):
         self.write("scripts/ci/test_second.py", "")
         for name in (*MODULES, *OTHERS):
             self.write(f"{name}/go.mod", "")
+        for name in ("monados/papers", "papers"):
+            self.write(f"{name}/.gitattributes", "* -check\n")
+        attributes = self.work / "git/attributes"
+        attributes.parent.mkdir()
+        attributes.write_text("* -check\n")
         program = PROGRAM.format(work=self.work)
         self.write("tools/checks/scripts/go/test", program)
         programs = self.work / "pinned/bin"
@@ -169,7 +174,7 @@ class Trial(unittest.TestCase):
             "PATH": f"{programs}:{os.environ['PATH']}",
             "RED": "",
             "TMPDIR": str(self.work / "tmp"),
-            "XDG_CONFIG_HOME": "/dev/null",
+            "XDG_CONFIG_HOME": str(self.work),
         }
         self.git("init", "--quiet")
         self.git("add", ".")
