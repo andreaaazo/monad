@@ -56,9 +56,10 @@ Usage: ${PROGRAM_NAME} [-h | --help]
 Label the pull request that the commit GITHUB_SHA merged into main with its
 type, so that .github/release.yml groups the release notes by type. The
 header of the commit ends with " (#N)", as GitHub writes it when it squashes
-pull request N; the type is read from the title of N, which the notes show,
-by tools/commits/scripts/type; and the label of that name, which must exist,
-is added to N.
+pull request N, or GitHub names N when asked for the commit; the type is read
+from the title of N, which the notes show, by tools/commits/scripts/type; and
+the label of that name, which must exist, is added to N. A commit pushed with
+no pull request has nothing to label: it says so and ends.
 
 It reads GITHUB_REPOSITORY and GITHUB_SHA, which GitHub Actions sets, and
 needs GH_TOKEN, with the permission to write pull requests. It uses the gh
@@ -68,9 +69,9 @@ the machine.
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 65 when the header names no pull request or the title has no
-type, 69 when GitHub does not answer, has no label of that type, or refuses
-it, and 78 when a variable is missing.
+Exit status is 65 when the title has no type or GitHub names more than one
+pull request, 69 when GitHub does not answer, has no label of that type, or
+refuses it, and 78 when a variable is missing.
 USAGE
 }
 
@@ -141,9 +142,23 @@ main() {
     || die "${EX_UNAVAILABLE}" "the commit is not in the clone: ${sha}"
   readonly header
 
-  [[ ${header} =~ ${NUMBER_PATTERN} ]] \
-    || die "${EX_DATAERR}" "the header of ${sha} names no pull request, as GitHub writes it when it squashes one: ${header}"
-  local -r number=${BASH_REMATCH[1]}
+  local number
+  if [[ ${header} =~ ${NUMBER_PATTERN} ]]; then
+    number=${BASH_REMATCH[1]}
+  else
+    number=$("${gh_bin}" api "repos/${repository}/commits/${sha}/pulls" --jq '.[].number') \
+      || die "${EX_UNAVAILABLE}" "GitHub does not say which pull request merged ${sha} into: ${repository}"
+  fi
+  readonly number
+
+  if [[ -z ${number} ]]; then
+    printf '%s: no pull request merged %s, so nothing to label: %s\n' \
+      "${PROGRAM_NAME}" "${sha}" "${header}"
+    return 0
+  fi
+
+  [[ ${number} != *$'\n'* ]] \
+    || die "${EX_DATAERR}" "GitHub names more than one pull request for ${sha}, so give each its label by hand: ${number//$'\n'/, }"
 
   local title
   title=$("${gh_bin}" api "repos/${repository}/pulls/${number}" --jq .title) \

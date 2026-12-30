@@ -170,7 +170,8 @@ does not grant to `monad-release` fails at the merge, not at the release.
 
 **Labels** gives each merged pull request the label of the type of its title, so the
 release notes group it by type (`.github/release.yml`); one with no label lands in
-"Other changes".
+"Other changes". A commit pushed to `main` with no pull request has nothing to label, and
+the workflow stays green.
 
 When a gate is red on `main` or on the pull request of a bot, or a scheduled workflow
 fails, its **Alert** job opens an issue labelled `red` that names the failed jobs, or

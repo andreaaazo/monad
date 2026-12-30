@@ -137,20 +137,19 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 - Labels (`../.github/workflows/labels.yml`) runs after each push to `main`, for the notes
   of the next release (`claude_docs/topics/release.md`): `../scripts/ci/label` takes the
-  pull request from the ` (#N)` of the squash header, and adds the label of its type.
+  pull request from the ` (#N)` of the squash header, or asks GitHub which one merged the
+  commit, and adds the label of its type. With none, it stays green.
 - The type is read from its title by `../tools/commits/scripts/type`, the parse of
-  `task lint:title`, called by its path: the root composes the modules, and `type` needs
-  none of the tools of its own, which this job does not install.
+  `task lint:title`, called by its path, since this job installs no tool of its module.
 - It reads the title, not the header: `squash_merge_commit_title` is `COMMIT_OR_PR_TITLE`
   in `../.github/settings.json`, so the header of a single commit may be its own.
 - It writes with the `GITHUB_TOKEN` and `pull-requests: write` alone (ADR 0021, the user
-  decided), through `gh api`: `gh pr edit` also asks for the reviewers, the projects, the
-  milestone and the assignees, which a token can refuse.
-- It reads the label before it adds it, so a type with no label fails and the job never
-  creates one. A pull request left without its label lands in "Other changes".
+  decided), through `gh api`: `gh pr edit` also asks for the projects, which a
+  token can refuse.
+- It reads the label before it adds it, so a type with none fails: the job creates none.
 - One run at a time, by the group of the whole workflow with `queue: max`. Rejected: a
   group for each commit, which needs a second one for its `alert`
-  (`claude_docs/topics/ci/alerts.md`, "Order").
+  (`claude_docs/topics/ci/alerts.md`).
 - `tools/maps` compares whole its top, its trigger, its concurrency, its jobs and the
   steps of Label, its `if` with the one of monadOS Release Token, and fails on any secret.
 
@@ -192,18 +191,18 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   or the other root tasks at once.
 - Until Label runs, the author of a merged pull request, or who can triage, can change its
   title, and so its label: it only moves in the notes.
+- Labels stays green, and a pull request gets none, when its commit is not the last of a
+  push, or GitHub names it late with no ` (#N)` (not tried).
 - A `run` can still hide its failure by a flag, or in a script of ours.
 - `tools/maps` accepts another key or step in the keyless Checks, Lockfiles and Test, and
   another `read` at the top of a workflow, but `labels.yml`.
-- The pull requests merged before Labels carry no label. The owner can label each:
-  `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
-  ../scripts/ci/label`.
+- The pull requests merged before Labels carry none (the command: `../CONTRIBUTING.md`).
 - Two pinned `gh`: the root `mise.toml`, for `../scripts/ci/alert`, `last-tested` and
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
 - With no test: `task lint:commits`, whose fault shows nowhere; the strict options of yamllint
-  and Biome, since no rule only warns; `label`, `cache-key`, `raise-open-files` and
+  and Biome, since no rule only warns; `cache-key`, `raise-open-files` and
   `renovate-constraints`, harmless or red elsewhere.
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): `permission-workflows` asked with the key of
