@@ -55,6 +55,15 @@ words. The pin of the browser, its libraries and what it costs are in `.ai-docs/
   browser. By itself the library waits for ever, so the package listens for the crash.
 - **A tab lives as long as the first context that runs in it.** A command under a context of its own,
   run first, closed the tab at its end, and the next one waited for ever (seen).
+- **Once the context has ended, a command on a page names its end,** by hand or by a limit of time,
+  after the faults that the page had, unless the page broke the browser. The package asks the context
+  that it was given, since the words of the library may be false. Go ends the context of the browser
+  first and the one of its page just after. A command that waits for an answer in between hears from
+  the library that the connection to the browser is lost and the context "canceled" (seen once, in CI,
+  on 2026-12-30), also when it was a limit of time that passed (tried).
+- **A browser that dies by itself is said until the context ends,** as "signal: killed", and no longer
+  after. When the system takes more than a second to tell of the death, the library says only that the
+  context is "canceled", or that the connection is lost too, while the context of the caller lives.
 - **`Close` may say nothing of the end of the context:** when it comes while `Close` waits for the
   browser to go, there is no error (tried on 2026-12-30). So the caller joins the one of its context.
 - `Close` is called once: a second one panics, in the library. A start has a limit of the library too,
@@ -113,6 +122,8 @@ Each was tried on 159.0.8154.112. The tests of the style sheet and of the faces 
 
 ## What no test holds
 
+- That the end of the context falls by itself between the browser and its page: a test holds that
+  moment by hand, and a clock of 100 ms in another meets it by chance.
 - That a start that fails, or a `Close`, lets go of all that the library keeps: the browser is gone
   by then, and its context ends with the one of the caller.
 - The end of a message, after the words that the tests read.
@@ -130,11 +141,6 @@ Each was tried on 159.0.8154.112. The tests of the style sheet and of the faces 
   pinned browser serves, with their parameters, and none deprecated (compared on 2026-12-29).
 
 ## Open points
-
-- **The end of the context has two answers,** until the fix of 2026-12-30 is in. Go ends the context of
-  the browser first and the one of the page just after. A command that waits for an answer in between
-  says "lost the connection to the browser: …: context canceled", also when a limit of time has passed.
-  Seen once, in CI (`.ai-docs/reports/incidents/2026-12-30-end-of-a-browser.md`).
 
 For the command that would draw pages, which waits for the first component (ADR 0155). Seen while it
 was written, on 2026-12-29:

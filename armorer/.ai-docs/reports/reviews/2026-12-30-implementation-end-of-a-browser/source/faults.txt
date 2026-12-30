@@ -1,0 +1,21 @@
+20 faults in lines [44, 81, 171, 172, 173, 174]
+81: browser := &Browser{given: started, end: end} | survives
+81: browser := &Browser{given: context.Background(), end: end} | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt
+171: if ended := browser.first.Err(); ended != nil && errors.Is(err, context.Canceled) { | TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.tab.Err(); ended != nil && errors.Is(err, context.Canceled) { | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt, TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended != nil && errors.Is(err, context.DeadlineExceeded) { | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt, TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended != nil && errors.Is(err, errPage) { | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt, TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended == nil && errors.Is(err, context.Canceled) { | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt, TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended != nil || errors.Is(err, context.Canceled) { | TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended != nil && !errors.Is(err, context.Canceled) { | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt, TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended != nil && err == context.Canceled { | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt, TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended != nil && err != nil { | TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended != nil && func() bool { _, died := errors.AsType[*exec.ExitError](err); return errors.Is(err, context.Canceled) && !died }() { | TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended != nil && (errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)) { | survives
+171: if ended := browser.given.Err(); false && (ended != nil && errors.Is(err, context.Canceled)) { | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt, TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); true || (ended != nil && errors.Is(err, context.Canceled)) { | TestBrowserNamesWhatItCannotDo, TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); errors.Is(err, context.Canceled) { | TestBrowserSaysTheEndOfItsContextForACancelAlone
+171: if ended := browser.given.Err(); ended != nil { | TestBrowserSaysTheEndOfItsContextForACancelAlone
+172: err = context.Canceled | TestBrowserSaysTheEndOfItsContextForACancelAlone
+172: err = errors.Join(err, ended) | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt, TestBrowserSaysTheEndOfItsContextForACancelAlone
+172: _ = ended | TestBrowserSaysTheEndOfItsContextBeforeItsPageKnowsIt, TestBrowserSaysTheEndOfItsContextForACancelAlone

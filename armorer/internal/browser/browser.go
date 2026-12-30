@@ -41,6 +41,7 @@ var (
 
 // Browser is one run of the pinned browser.
 type Browser struct {
+	given  context.Context //nolint:containedctx // Its end is the reason that a command says.
 	first  context.Context //nolint:containedctx // A tab of the library is a context.
 	tab    context.Context //nolint:containedctx // A tab of the library is a context.
 	leave  context.CancelCauseFunc
@@ -77,7 +78,7 @@ func Start(
 			"XDG_RUNTIME_DIR="+folder,
 		),
 	)...)
-	browser := &Browser{end: end}
+	browser := &Browser{given: ctx, end: end}
 	browser.attach(started)
 	browser.first = browser.tab //nolint:fatcontext // The tab of each page is beside the first.
 
@@ -165,6 +166,10 @@ func (browser *Browser) explain(err error) error {
 	thrown, isThrown := errors.AsType[*chromedp.ExceptionError](err)
 	if isThrown {
 		err = fault(thrown.ExceptionDetails)
+	}
+
+	if ended := browser.given.Err(); ended != nil && errors.Is(err, context.Canceled) {
+		err = ended
 	}
 
 	if errors.Is(context.Cause(browser.tab), errBroken) {
