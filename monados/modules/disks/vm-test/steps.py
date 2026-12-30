@@ -122,12 +122,12 @@ def opens(machine: QemuMachine, recovery: str, *devices: str) -> None:
     )
 
 
-def asks(machine: QemuMachine) -> None:
+def asks(machine: QemuMachine, query: str = QUERY) -> None:
     said, end = "", time.monotonic() + PROMPT.total_seconds()
-    with machine.nested("waiting for the server to ask for its passphrase"):
-        while not re.search(QUERY, said):
+    with machine.nested("waiting for the machine to ask for its passphrase"):
+        while not re.search(query, said):
             if time.monotonic() > end:
-                message = "the server never asked for its passphrase"
+                message = "the machine never asked for its passphrase"
                 raise AssertionError(message)
             with suppress(Empty):
                 said = (said + machine.last_lines.get(timeout=1))[-RECENT:]

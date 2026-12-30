@@ -7,6 +7,8 @@ import shutil
 from contextlib import suppress
 from typing import TYPE_CHECKING
 
+from steps import CUT, asks
+
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
@@ -26,6 +28,7 @@ PREVIOUS = f"{TOP}/@previous"
 NAMED = dt.timedelta(minutes=2)
 ATTEMPT = dt.timedelta(seconds=5)
 ATTEMPTS = 24
+QUESTION = CUT.join([*"Started Forward Password Requests to Plymouth", r"\."])
 UNLOCKED = "Finished Cryptography Setup for system"
 
 BY_ID = "/dev/disk/by-id/virtio"
@@ -57,6 +60,7 @@ def install(
 
 def start(machine: QemuMachine) -> None:
     machine.start()
+    asks(machine, QUESTION)
     for _ in range(ATTEMPTS):
         machine.send_chars(f"{TYPED}\n")
         with suppress(AssertionError):
