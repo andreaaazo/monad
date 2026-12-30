@@ -170,7 +170,8 @@ compared" (the user decided on 2026-12-23).
   waits for the user.
 - The ordinary and the good level of the composition of a brand work are missing: they are
   found before the first crit of a brand work.
-- No critic has read the third round of the composition: the crit of what is built does.
+- No critic has read the third round of the composition whole. Of what is built, the slide, the cover
+  and the sheet have had their crit, each "ready with fixes".
   222 of 231 whole pages of the real results are built. The clock one hour ahead has no
   piece on any medium, and goes to a table.
 - **With the words of the contract, 34 of 126 comparisons have no cover:** a row is wider than the 614 px
@@ -179,8 +180,22 @@ compared" (the user decided on 2026-12-23).
 - The slide of words, met alone with its words covered, does not say Monad: the first real
   deck shows how many a deck has. A critic with an empty context found the four pieces
   with data among those of other brands; no opening was tried so by anyone but its author.
-- The owner prints the A4 page: whether its tinted ground leaves a white border at the
-  edge of the paper was never seen.
+- **The owner prints the A4 page,** with its grounds and without. Never seen: whether the tinted ground
+  leaves a white border at the edge of the paper, and the claim on white paper, at Lc 93.4
+  (`type.md`, "Open points"). Today `docs/sheet.html` prints its ground even when the printer is told
+  not to; the crit of the two pages asks that only its node does.
+- **What a cover says when its number of runs has no room, decided and not built:** "10 runs" on the row
+  over "0, lowest first", on 21 covers of 91: it only adds to the words of ADR 0114 (the manager session,
+  on the user's delegation, 2026-12-30). On two more a value stands on that row, and they stay as today.
+  **For the user:** may those two say "0, 3 runs", with no order? Advised, since the eye sees the marks
+  rise and nothing else says that they are runs: proposal D of
+  `.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`.
+- **A cover could be drawn larger.** The value stands on the side where it comes nearer to its level, and
+  so 62 covers of 91 are at 75 to 78% of their largest scale. With the larger drawing first, 69 of 91
+  would be at 97 or 98% and none would be lost, but a value would stand up to 80 px from its level, and
+  who copies by hand would try four pairs of places. The rule stays; the program that will draw a cover
+  chooses again, with these numbers (the manager session, on the user's delegation, 2026-12-30). How they
+  were counted: `.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`, finding 8.
 - The routes and the pieces of the composition show invented work, a controller that
   waters a garden (the user decided). It is marked "Sample: invented data" and is never
   published as work.

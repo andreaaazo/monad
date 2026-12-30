@@ -319,7 +319,8 @@ the words at zero are shorter, and that its PDF is one page of A4 with its groun
   hold then: the place of each part, and that the picture is of the page as it is.
 - **What the crit of the slide leaves to the user** (`.ai-docs/reports/crits/2026-12-30-docs-slide.md`):
   the words of the upload, which say a file that the study does not send (1), and "Each line is a run",
-  beside lines that are no runs (5).
+  beside lines that are no runs (5). The short condition proposed there does not fit a cover: the crit
+  below has the new one.
 - **The slide was filled by its own rules with the 71 differences of `results/testdata/monados/` that
   hold,** by a script on 2026-12-30: `.ai-docs/reports/reviews/2026-12-30-implementation-docs-slide-fixes.md`.
   No test does it. What does not fit whole:
@@ -339,6 +340,13 @@ the words at zero are shorter, and that its PDF is one page of A4 with its groun
   form that the reader writes, from six phrases, for `/copy-scrive`; the clock one hour ahead has no
   place for its zero. 23 of the 91 have no room for the number of runs, which may give way (ADR 0110).
 - **The sheet was filled with each of the 126,** once as its first result and once as its last: 124 are
-  whole. The same two of the slide have no place. In 99 the last result takes height from the first.
+  whole. The same two of the slide have no place. In 99 the last result takes height from the first. In
+  seven the two results are of two studies, and the source, said once, is false of the first.
+- **What the crit of the cover and of the sheet leaves to build**
+  (`.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`): the source of each result where the two
+  studies differ (1), the runs named on 21 covers (2), a sheet that prints its node alone (3), a link
+  to a commit, on the slide too (4), the last lines of the sheet (6), a value clear of the words at zero
+  (7). To the user: the simulated line in the words of the network (5), and the words at zero of two
+  covers (2).
 - Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:
   "To decide" of the design.
