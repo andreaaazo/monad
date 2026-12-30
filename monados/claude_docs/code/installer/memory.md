@@ -17,7 +17,6 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 | `image.nix` | nixpkgs' netboot image, and `system.build.memory`, the four files to send, and `keys`, which `cloud reach` shows |
 | `hardware.nix` | nixos-facter; `lsblk`, `udevadm` and `pvs` are NixOS's |
 | `login.nix` | who enters, and with which identity it answers |
-| `ramdisk.nix` | the workaround for the image that nixpkgs does not build |
 | `tests.nix`, `size-test.nix` | who enters, in nix-unit; its four files, their size and a static `kexec`, in `test:unit` |
 
 ## What is sent
@@ -57,11 +56,6 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 - Then the power goes, as from the panel: the provider's Linux is back, with its files and its identity.
 - Its firmware starts the provider's kernel directly, not from the disk. It mounts the Nix store of the PC, so a `kexec`
   that is not static would start here, and on no real provider: `size-test.nix` sees that.
-
-## Workaround
-
-- The pinned nixpkgs cannot build `netbootRamdisk`: `callPackage` fills `symlinks` with the package of that name.
-  `ramdisk.nix` gives it empty; `../README.md` says until when.
 
 ## Open points
 

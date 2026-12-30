@@ -10,6 +10,5 @@
     ./hardware.nix
     ./image.nix
     ./login.nix
-    ./ramdisk.nix
   ];
 }

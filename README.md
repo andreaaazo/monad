@@ -113,23 +113,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 4. Delete this note.
 
 > [!IMPORTANT]
-> **Priority: move monados back to the netboot image of nixpkgs, then delete
-> this note.**
->
-> The nixpkgs of monados does not build the image of `netboot.nix`: a missing
-> argument, `symlinks`, takes the package of that name. So
-> `monados/installer/memory/ramdisk.nix` gives it empty. The fix is
-> [NixOS/nixpkgs#603137](https://github.com/NixOS/nixpkgs/pull/603137), merged
-> on 2026-12-21, then:
->
-> 1. Wait for the lock file maintenance pull request to bring it to
->    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
-> 2. Delete `monados/installer/memory/ramdisk.nix`, and its import in
->    `default.nix` next to it.
-> 3. Check that `task test:unit` is green.
-> 4. Delete this note.
-
-> [!IMPORTANT]
 > **Priority: move the memory benchmark of monados to a timeout of the NixOS
 > test driver, then delete this note.**
 >
