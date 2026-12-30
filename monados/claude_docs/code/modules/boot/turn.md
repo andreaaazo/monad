@@ -53,8 +53,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   die in turn, a blank disk.
 - `boot-halves`, real GRUB: the half that ran last, twice, the second with a clock at zero; the other disk by hand,
   its copy damaged, which the unit names; a power cut after a switch there; the first one dead, then back; each copy
-  of the disks in turn damaged. `no-kvmclock`: else the initrd takes the time of the host, and no clock is ever at
-  zero.
+  of the disks in turn damaged. `no-kvmclock`, or the initrd takes the host's time. Without a disk, two QEMU wait
+  side by side; disk 1 starts once 0 waits, so last.
 
 ## Open points
 
@@ -64,8 +64,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   status warns.
 - Signatures ignore dates, as in GRUB: else GnuPG refuses a key of the future, and a switch deletes a slot, then
   fails to sign. Not tried: whether NTS, which dates certificates, mends the clock alone. By hand: as the status says.
-- A clock once far ahead, as a year 70 read as 2070, leaves a number no later time passes: the order holds, one
-  past the highest, but each start with a disk away warns of a right clock.
+- A clock once far ahead, as year 70 read as 2070, leaves a number no time passes: the order holds, but each start
+  with a disk away warns of a right clock.
 - An ESP with an older GRUB has the old menu, until a switch or `--align`.
 - No test holds the order of two versions with one number, nor `start_disk` with no copy left: tried in QEMU.
 - `regexp` takes `-1` as an option: hence its `--`.

@@ -67,7 +67,7 @@ another machine: `remote.md`; versions that must not start again: `retire.md`.
 
 - `test-seal`, on folders: each state above, a wrong byte, full firmware, cuts.
 - `boot-each-disk`: each disk alone, one of 4096-byte sectors; an update while md lacks one.
-  `boot-server`: an update with one pulled; it back, then alone; a blank one, by
+  `boot-halves`: `turn.md`. `boot-server`: an update with one pulled; it back, then alone; a blank one, by
   `monad-disks replace`, alone with no restart between; damaged copies.
 - `boot-parts`: four wrong passphrases; a disk and a service that fail; the person logs in
   on another board, with no screen; a start that fails before the unlock, and after, the

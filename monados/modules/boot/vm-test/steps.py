@@ -645,19 +645,26 @@ def installed(
 
 
 def run_apart(
-    machine: QemuMachine, server: Server, disk: int, kept: Path, apart: Path
+    machines: tuple[QemuMachine, QemuMachine],
+    server: Server,
+    kept: Path,
+    apart: Path,
 ) -> None:
-    keep(kept, machine.state_dir)
-    (machine.state_dir / DISKS[1 - disk]).unlink()
-    start(machine)
-    mounted(machine, server.partitions[disk])
-    aligned(machine, disk)
-    machine.succeed(f"echo {disk} >/persist/disk", "sync")
-    if disk:
-        machine.succeed(WRITES.format(server.second), "sync")
-    machine.shutdown()
-    apart.mkdir(exist_ok=True)
-    shutil.copyfile(machine.state_dir / DISKS[disk], apart / DISKS[disk])
+    for disk, machine in enumerate(machines):
+        keep(kept, machine.state_dir)
+        (machine.state_dir / DISKS[1 - disk]).unlink()
+        machine.start()
+        hear(machine, "waiting up to 90 seconds", 60)
+    apart.mkdir()
+    for disk, machine in enumerate(machines):
+        machine.wait_for_unit("multi-user.target")
+        mounted(machine, server.partitions[disk])
+        aligned(machine, disk)
+        machine.succeed(f"echo {disk} >/persist/disk", "sync")
+        if disk:
+            machine.succeed(WRITES.format(server.second), "sync")
+        machine.shutdown()
+        shutil.copyfile(machine.state_dir / DISKS[disk], apart / DISKS[disk])
 
 
 def runs_from(
@@ -785,14 +792,18 @@ def choose_the_other_disk(machine: QemuMachine, server: Server) -> None:
     machine.shutdown()
 
 
+def start_without_the_other(machine: QemuMachine) -> None:
+    (machine.state_dir / DISKS[1]).rename(machine.state_dir / "away")
+    machine.start()
+    hear(machine, "waiting up to 90 seconds", 60)
+
+
 def go_on_after_the_other_died(machine: QemuMachine, server: Server) -> None:
-    dead = machine.state_dir / DISKS[1]
-    away = dead.rename(machine.state_dir / "away")
-    start(machine)
+    machine.wait_for_unit("multi-user.target")
     mounted(machine, server.partitions[0])
     aligned(machine, 0)
     machine.shutdown()
-    away.rename(dead)
+    (machine.state_dir / "away").rename(machine.state_dir / DISKS[1])
     start(machine)
     runs_from(machine, server, 0, "version")
     told(machine, f"{NAMES[1]} last ran with a clock that had lost")
@@ -831,17 +842,24 @@ def keep_the_disk_chosen(machine: QemuMachine, server: Server) -> None:
 
 
 def halves(
-    installer: QemuMachine, machine: QemuMachine, server: Server
+    installer: QemuMachine,
+    machine: QemuMachine,
+    beside: QemuMachine,
+    server: Server,
 ) -> None:
     kept, _ = installed(installer, machine, server)
+    shutil.copyfile(machine.efi_vars_path, beside.efi_vars_path)
     apart = machine.state_dir / "apart"
-    for disk in range(len(DISKS)):
-        run_apart(machine, server, disk, kept, apart)
-    keep(apart, machine.state_dir)
-    choose_the_other_disk(machine, server)
-    go_on_after_the_other_died(machine, server)
-    keep(apart, machine.state_dir)
-    keep_the_disk_chosen(machine, server)
+    try:
+        run_apart((beside, machine), server, kept, apart)
+        keep(apart, machine.state_dir)
+        choose_the_other_disk(machine, server)
+        start_without_the_other(machine)
+        keep(apart, beside.state_dir)
+        keep_the_disk_chosen(beside, server)
+        go_on_after_the_other_died(machine, server)
+    finally:
+        beside.crash()
 
 
 def alone(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:

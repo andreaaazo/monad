@@ -15,6 +15,8 @@ let
 
   sizes = lib.genAttrs [ "a" "b" ] (_: 6144);
 
+  beside = ''create_machine("${lib.getExe config.nodes.monados.system.build.vm}", name="beside")'';
+
   machine.virtualisation = {
     cores = 4;
     qemu.options = map (size: "-set device.b.${size}_block_size=4096") [
@@ -28,7 +30,7 @@ in
   name = "boot-server";
   passthru.pieces = {
     boot-each-disk = "alone(installer, monados, server)";
-    boot-halves = "halves(installer, monados, server)";
+    boot-halves = "halves(installer, monados, ${beside}, server)";
     boot-server = "servers(installer, monados, server)";
   };
 
