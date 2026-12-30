@@ -365,14 +365,19 @@ in
 
   extraPythonPackages =
     python:
-    map (
-      name:
-      python.toPythonModule (
-        hostPkgs.writeTextDir "${python.python.sitePackages}/${name}.py" (
-          builtins.readFile (./. + "/${name}.py")
+    map
+      (
+        name:
+        python.toPythonModule (
+          hostPkgs.writeTextDir "${python.python.sitePackages}/${name}.py" (
+            builtins.readFile (./. + "/${name}.py")
+          )
         )
       )
-    ) [ "cable" ];
+      [
+        "cable"
+        "radios"
+      ];
 
   testScript = ''
     ${builtins.readFile ./measures.py}

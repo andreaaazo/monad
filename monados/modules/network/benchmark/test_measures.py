@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+import radios
 from cable import Wired
+from radios import Connected, Identity, Result
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
 history = importlib.import_module("history")
@@ -37,7 +39,7 @@ LOADED_WAIT = 410.0
 
 def failure(*uploads: str) -> str:
     try:
-        measures.loaded_latencies(Uploading(*uploads))
+        radios.loaded_latencies(Uploading(*uploads))
     except AssertionError as error:
         return str(error)
     return ""
@@ -74,7 +76,7 @@ class Uploading:
             return self.said
         elif command.startswith("ping"):
             wait = LOADED_WAIT if self.said == RUNNING else IDLE_WAIT
-            return f"time={wait} ms\n" * measures.PINGS_UNDER_LOAD
+            return f"time={wait} ms\n" * radios.PINGS_UNDER_LOAD
         return ""
 
 
@@ -126,9 +128,9 @@ def by_wifi(
     back_at_worst: float | None = None,
     **connected: Any,  # ruff: ignore[ANN401]  # A field of any type.
 ) -> dict[str, Any]:
-    home = measures.Identity(mac="a", dhcp={"a"}, link_local={"a"})
-    cafe = measures.Identity(mac="b", dhcp={"b"}, link_local={"a"})
-    ours = measures.Connected(
+    home = Identity(mac="a", dhcp={"a"}, link_local={"a"})
+    cafe = Identity(mac="b", dhcp={"b"}, link_local={"a"})
+    ours = Connected(
         asleep=True,
         hides_name=True,
         hides_mac=True,
@@ -152,7 +154,7 @@ def by_wifi(
     )
     fast = replace(ours, asleep=False, latencies=[0.2] * 100)
     found = {
-        name: measures.Result(
+        name: Result(
             connected=result,
             back_after_a_minute=28.0,
             back_at_worst=67.0 if name == "fast" else 307.0,
@@ -191,7 +193,7 @@ def lost(wired: dict[str, Any], radios: dict[str, Any]) -> list[str]:
 
 def silence(moving: str) -> int:
     machine = Moving(start=100.0, moving=moving, end=104.5)
-    return round(measures.longest_silence(machine))
+    return round(radios.longest_silence(machine))
 
 
 class LongestSilenceTest(unittest.TestCase):
@@ -226,26 +228,26 @@ class LongestSilenceTest(unittest.TestCase):
 
     def test_the_log_keeps_each_silence(self) -> None:
         machine = Moving(start=100.0, moving=reply(100.25), end=104.5)
-        self.assertEqual(measures.silences(machine), [4250.0] * 3)
+        self.assertEqual(radios.silences(machine), [4250.0] * 3)
         self.assertEqual(machine.logged, ["silences: [4250, 4250, 4250]"])
 
 
 class LoadedLatenciesTest(unittest.TestCase):
     def setUp(self) -> None:
-        patched = mock.patch.object(measures, "time")
+        patched = mock.patch.object(radios, "time")
         self.clock = patched.start()
         self.addCleanup(patched.stop)
 
     def test_the_waits_are_those_during_an_upload(self) -> None:
         self.assertEqual(
-            measures.loaded_latencies(Uploading(RUNNING)),
+            radios.loaded_latencies(Uploading(RUNNING)),
             [LOADED_WAIT] * 40,
         )
         self.clock.sleep.assert_called_once_with(4)
 
     def test_an_upload_that_is_refused_starts_again(self) -> None:
         self.assertEqual(
-            measures.loaded_latencies(Uploading(REFUSED, REFUSED, RUNNING)),
+            radios.loaded_latencies(Uploading(REFUSED, REFUSED, RUNNING)),
             [LOADED_WAIT] * 40,
         )
 
