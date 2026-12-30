@@ -108,7 +108,7 @@ in
       second = monados.specialisation.second.configuration;
     in
     ''
-      from steps import Boot, main
+      ${builtins.readFile ./machines.py}
       main(
           installer,
           monados,
