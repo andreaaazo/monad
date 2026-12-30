@@ -115,6 +115,10 @@ in
           serverImage = withServer.config.environment.etc."installer.json".source;
         };
 
+        test-installer-letters =
+          pkgs.callPackage ../installer/program/letters-test.nix
+            { };
+
         test-installer-memory = import ../installer/memory/size-test.nix {
           inherit inMemory pkgs;
         };

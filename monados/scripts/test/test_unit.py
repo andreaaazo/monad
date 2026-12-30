@@ -41,6 +41,7 @@ BUILDS = (
     "test-installer-shapes",
     "test-disks-greeting",
     "test-installer-answers",
+    "test-installer-letters",
     "test-installer-memory",
     "test-installer-repository",
     "test-installer-steps",

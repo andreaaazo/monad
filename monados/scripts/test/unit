@@ -52,6 +52,7 @@ readonly -a BUILDS=(
   'test-installer-shapes: a layout that the installer works out is refused, or its disks are cut otherwise'
   'test-disks-greeting: who enters a server reads that its disks are well when they are not, or waits for a state that hangs'
   'test-installer-answers: the test of the ISO does not answer what its installer asks, or the ISO is past its limit'
+  'test-installer-letters: the passphrase of a cloud server has a letter that moves with the layout of the keyboard'
   'test-installer-memory: the system that installs a cloud server does not build, is too large for one of 2 GB, or needs the libraries of Nix'
   'test-installer-repository: the ISO carries a repository of any size, or refuses one within its limit'
   'test-installer-steps: the steps of a server do not read how its processor rests and works'
