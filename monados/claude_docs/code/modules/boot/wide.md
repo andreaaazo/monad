@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # A server on any hardware
 
-`server-wide`, of `vm-test/wide.nix` and `wide` in `steps.py`: the machine "Wide" of the spec, and the only
+`server-wide`, of `vm-test/wide.nix` and `wide.py`: the machine "Wide" of the spec, and the only
 slice test with the whole role (`nixosModules.default`), as a host has it.
 
 ## The machine
