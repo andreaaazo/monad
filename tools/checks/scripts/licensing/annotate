@@ -34,6 +34,8 @@ readonly EX_SOFTWARE=70
 
 readonly PROGRAM_NAME=${0##*/}
 
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
+
 readonly -a REUSE_HEADER=(
   --copyright 'Andrea Zorzi'
   --license AGPL-3.0-or-later
@@ -196,20 +198,13 @@ main() {
   validate_arguments
   readonly target_dir
 
-  local source_path script_dir
+  local source_path module_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  readonly script_dir
+  module_dir=$(cd -- "${source_path}/../.." && pwd -P)
+  readonly module_dir
 
-  local mise_bin
-  mise_bin=$(type -P mise) \
-    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
-  readonly mise_bin
-
-  local reuse_bin
-  reuse_bin=$("${mise_bin}" -C "${script_dir}" which reuse) \
-    || die "${EX_UNAVAILABLE}" "REUSE is not pinned or not installed for: ${script_dir}"
-  readonly reuse_bin
+  use_pinned 'reuse^out' "path:${module_dir}"
+  local -r reuse_bin=${pinned}/bin/reuse
 
   local git_bin
   git_bin=$(type -P git) \

@@ -39,11 +39,11 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 ## What it proposes
 
 - `config:best-practices`, with the managers `github-actions`, `gomod`, `mise`, `nix`
-  and five of its own (`customManagers`): the version and sha256 of mise in
+  and four of its own (`customManagers`): the version and sha256 of mise in
   `../scripts/ci/install-mise`, the version of Biome in the `$schema` of its
-  configuration, and three that the manager `mise` leaves alone: in
-  `../tools/checks/mise.toml` the schemas of mise and Ruff and the commit of the fork of
-  statix, in `../armorer/mise.toml` the browser that tests its style sheet. Its versions
+  configuration, and two that the manager `mise` leaves alone: in
+  `../tools/checks/mise.toml` the schemas of mise and Ruff, in `../armorer/mise.toml` the
+  browser that tests its style sheet. Its versions
   come from a list of Google (`customDatasources`), Stable of Chrome for Testing.
 - It waits 7 days before a new version of a tool or an action. The lock file
   maintenance of the flakes runs at every run: `nixos-unstable` is already

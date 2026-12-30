@@ -46,7 +46,10 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 ## Nix
 
 - deadnix with `--fail --warn-used-underscore`, statix with every rule, nixfmt, and
-  `nix-instantiate --parse` of the Nix that `../tools/checks/flake.lock` pins. Rejected:
+  `nix-instantiate --parse`. All but nixfmt, and REUSE too, come built from
+  `../tools/checks/flake.lock` (ADR 0182): mise would build two with cargo and a C compiler, and
+  its REUSE needs the `libmagic` of the machine. A new rule of theirs is red in the pull request of
+  `flake.lock`, and holds back nixpkgs until it is met. Rejected:
   `nil diagnostics`, built from source, with an output that changes.
 - The parser reads only `config/nix/nix.conf`, never the machine's: no
   experimental feature, so no `|>`, and the three lints of literals fatal. A warning on

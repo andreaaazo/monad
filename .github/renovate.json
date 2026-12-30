@@ -47,20 +47,6 @@
       "versioningTemplate": "semver"
     },
     {
-      "currentValueTemplate": "master",
-      "customType": "regex",
-      "datasourceTemplate": "github-digest",
-      "depNameTemplate": "statix",
-      "managerFilePatterns": [
-        "/^tools/checks/mise\\.toml$/"
-      ],
-      "matchStrings": [
-        "\"cargo:https://github\\.com/molybdenumsoftware/statix\"[ \\t]*=[ \\t]*\"rev:(?<currentDigest>[a-f0-9]{40})\""
-      ],
-      "packageNameTemplate": "molybdenumsoftware/statix",
-      "versioningTemplate": "exact"
-    },
-    {
       "customType": "regex",
       "datasourceTemplate": "custom.chrome-for-testing",
       "depNameTemplate": "chrome-headless-shell",
@@ -136,25 +122,6 @@
       "commitMessageTopic": "nixfmt",
       "matchDepNames": [
         "github:NixOS/nixfmt"
-      ]
-    },
-    {
-      "description": "Track the statix fork by branch digest in the custom manager.",
-      "enabled": false,
-      "matchDepNames": [
-        "cargo:https://github.com/molybdenumsoftware/statix"
-      ],
-      "matchManagers": [
-        "mise"
-      ]
-    },
-    {
-      "commitMessageTopic": "statix",
-      "matchDepNames": [
-        "statix"
-      ],
-      "matchManagers": [
-        "custom.regex"
       ]
     },
     {

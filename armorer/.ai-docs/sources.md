@@ -105,7 +105,7 @@ pins, and only the lines it needs (principle 15; ADR 0001).
   `.ai-docs/reports/studies/2026-12-19-design-system-references.md` are candidates.
   Read the exact dated editions linked there.
 - Shared checks use `../tools/checks/mise.toml` and `../tools/checks/mise.lock`.
-  For REUSE 6.3.0, read `../tools/checks/.mise/locks/pypi-reuse/6.3.0/uv.lock`
-  and the installed command's help. The root check uses
+  REUSE 6.3.0 comes from the nixpkgs that `../tools/checks/flake.lock` pins:
+  read the help of its command. The root check uses
   `../tools/checks/scripts/licensing/lint`. The tool also supports
   `--no-multiprocessing` and `lint-file` for a single-process or targeted check.

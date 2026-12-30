@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Summary
 
 The scripts hold on Ubuntu 26.04 and Debian 12. What does not: the Python tests take curl, git and nine more from the machine, and
-one fell on a PC for a new curl; three pinned tools ask it for a C linker or `libmagic`, which no guide names.
+one fell on a PC for a new curl; three pinned tools ask it for a C linker or `libmagic`, which no guide named.
 First: 2, 1, 3.
 
 ## Current map
@@ -29,7 +29,7 @@ No earlier report has them.
 | Tools that the tests of `test:unit` take from the machine | 11 |
 | Tests red for the version of a tool | 1 with curl 8.24.0; 8 below 8.16.0 |
 | Red jobs of CI for it | 6 of 236, by the runner's Nix; cured |
-| Needs that no guide names | 4: `cc`, `libmagic`, `libatomic`, curl 8.16.0 |
+| Needs that no guide named | 4: `cc`, `libmagic`, `libatomic`, curl 8.16.0 |
 | `task bootstrap` in CI with no cache | 75 s, 47 of them deadnix and statix |
 
 ## Threat model
@@ -85,7 +85,7 @@ Each: effort S, undone by a revert.
 
 ## Next
 
-- CONTRIBUTING, by `monados-repo-per-tanti`. After 1 and 2, `cc`, `libmagic` and curl leave it.
+- CONTRIBUTING names them since `47c063d6`: 1 removes curl, 2 `gcc` and `libmagic`.
 
 ## Already the best
 

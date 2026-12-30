@@ -21,8 +21,8 @@ commits. A part of `claude_docs/topics/ci.md`.
 - Each run of CI on a pull request from a fork waits for the owner's approval
   (`claude_docs/topics/ci/github.md`), and its token only reads.
 - "Setup" lists what the repository does not pin: `libatomic.so.1` for Node.js, the
-  libraries of Chrome, a C compiler for deadnix and statix, which cargo builds,
-  `libmagic.so.1` for REUSE, and curl 8.16.0 for `../scripts/ci/test_install_mise.py`.
+  libraries of Chrome, and curl 8.16.0 for `../scripts/ci/test_install_mise.py`. No binary of mise
+  was tried on NixOS.
 
 ## The issues
 

@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
 
 usage() {
   cat <<EOF
@@ -23,7 +24,7 @@ EOF
 
 main() {
   parse_arguments "$@"
-  use_tool reuse
+  use_pinned 'reuse^out' "path:${CHECKS_DIR}"
 
   git_bin=$(type -P git) \
     || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
@@ -42,7 +43,7 @@ main() {
 
   cd -- "${root_dir}"
 
-  exec "${tool}" --root . lint --lines
+  exec "${pinned}/bin/reuse" --root . lint --lines
 }
 
 main "$@"

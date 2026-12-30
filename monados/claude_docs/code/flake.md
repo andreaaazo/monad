@@ -66,7 +66,7 @@ composition root; with them, how every Nix that does work is the pinned one.
   and stop without one: a module's first is `nix flake lock`. nix-unit has no such flag:
   with a stale lock it warns and goes on, and `lock:check` fails (trial).
 - `../tools/checks` has a `flake.nix` and a `flake.lock` of its own, to pin the Nix
-  whose parser lints every Nix file of the repo (`claude_docs/topics/ci/checks.md`).
+  parser, deadnix, statix and REUSE of the repo (`claude_docs/topics/ci/checks.md`).
 
 ## What CI sees
 

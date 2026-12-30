@@ -38,10 +38,10 @@ main() {
   local -r nix_config=${config}
   use_config nix/statix.toml
 
-  use_tool deadnix
-  local -r deadnix_bin=${tool}
-  use_tool statix
-  local -r statix_bin=${tool}
+  use_pinned deadnix "path:${CHECKS_DIR}"
+  local -r deadnix_bin=${pinned}/bin/deadnix
+  use_pinned statix "path:${CHECKS_DIR}"
+  local -r statix_bin=${pinned}/bin/statix
 
   use_pinned 'nix^out' "path:${CHECKS_DIR}"
 

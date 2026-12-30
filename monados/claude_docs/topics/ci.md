@@ -88,8 +88,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   data of mise.
 - Only Checks, Commits, Lockfiles and both Test restore it; only `main` saves it, on a miss: the
   entries of pull requests passed the 10 GB of GitHub.
-- A pull request that changes a file of mise installs its tools cold, about 70 seconds
-  instead of 20. Rejected: a larger cache, which costs money.
+- A pull request that changes a file of mise installs its tools cold: 75 seconds, 62 for Rust,
+  now gone (job 163210722271), against 20 to restore. Rejected: a larger, paid cache.
 - A job that writes or holds a key, tests slices or hosts, or is in monadOS reads none:
   `cache-mode: none` takes it from its token, or a tool planted there by a job on `main`
   would run beside the key, or turn green what `stable` takes (ADR 0057). Its setup takes 8
@@ -197,9 +197,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, and
   another `read` at the top of a workflow, but `labels.yml`.
 - The pull requests merged before Labels carry none (the command: `../CONTRIBUTING.md`).
-- Two pinned `gh`: the root `mise.toml`, for `../scripts/ci/alert`, `last-tested` and
-  `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
-  `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
+- From 4 January 2027: Choose and `../scripts/ci/auto-merge` take the `gh` of the root, not the
+  runner's, which moves with the image; the setup drops `CARGO_HOME` and `RUSTUP_HOME`.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
 - With no test: the strict options of yamllint and Biome, since no rule only warns;
   `cache-key`, `raise-open-files` and `renovate-constraints`, harmless or red elsewhere.
