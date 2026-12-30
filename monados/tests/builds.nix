@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib, packages, ... }:
+let
+  tests = lib.filter (lib.hasPrefix "test-") (lib.attrNames packages);
+
+  script = name: builtins.readFile (../scripts/test + "/${name}");
+
+  isBuilt = test: lib.hasInfix "\n  '${test}: " (script "unit");
+
+  isStarted =
+    test: lib.hasInfix "#${test}\"\n" (lib.concatMapStrings script machines);
+
+  machines = [
+    "host"
+    "iso"
+    "slice"
+  ];
+in
+{
+  testEachTestIsRunByAScript = {
+    expr = {
+      found = tests != [ ];
+      idle = lib.filter (test: !isBuilt test && !isStarted test) tests;
+    };
+    expected = {
+      found = true;
+      idle = [ ];
+    };
+  };
+}

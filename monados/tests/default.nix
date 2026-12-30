@@ -144,6 +144,7 @@ in
   benchmarks = import ../benchmarks/tests.nix arguments;
   bluetooth = import ../modules/bluetooth/tests.nix arguments;
   boot = import ../modules/boot/tests.nix arguments;
+  builds = import ./builds.nix arguments;
   changed = import ./changed-test.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;
   copied = import ../installer/vm-test/copied-test.nix arguments;

@@ -10,8 +10,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `default.nix` | what builds a machine, or one per role; the list of `tests.nix`, by hand |
-| `{host,server,cloud,person}.nix`, `laptop.nix` | each role, and `alice`; the report of a laptop |
+| `builds.nix` | a script runs each `test-*` package |
+| `default.nix` | builds a machine, or one per role; lists each `tests.nix` |
+| `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
@@ -20,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `pieces.nix` | each piece of a test is in the list; its steps, each name once: `scripts/test/test_slice.py` |
 
-- A part's tests live beside it: `tests.nix`, `*-test.nix` with its `*-test/`, `*_test.go` or
+- A part's tests live beside it: `tests.nix`, `*-test.nix` with its `*-test/`, `*_test.go`,
   `test_*.py`.
 
 ## The levels
@@ -50,7 +51,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an
   owner's decision breaks in silence (the user decided).
 - Rejected: `lib.runTests`, no message; a saved layout; coverage.
-- The machine comes from `tests/{host,server,cloud,person}.nix` and the test's report, not
+- The machine: `tests/{host,server,cloud,person}.nix` and the test's report, not
   `hosts/` or `people/`.
 - No `virtualisation` in the report is neither real, `none`, nor virtual, `kvm` (the user
   decided).
