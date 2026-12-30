@@ -33,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   device, then an Ed25519 key with no option and no comment (ADR 0099). Its type refuses a
   private key, which would enter a public repository.
 - That type has no empty value (`emptyValue = { }`), or a person who leaves `sshKeys` out
-  would have none in silence, where every field of a person is stated.
+  would have none, unsaid.
 - systemd opens sockets of its own for SSH, one on vsock in a virtual machine:
   `systemd-ssh-generator` is masked, so one door has one set of rules.
 - The port opens in the firewall by the default of `services.openssh`. Who gets an answer there is
@@ -59,10 +59,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `PerSourceMaxStartups = 4`: a source holds four connections that have not logged in, under
   the ten where sshd starts to drop anyone's (`MaxStartups`, `10:30:100`). IPv4 and IPv6 are
   two sources, so eight.
-- With `clients = "anywhere"` a source is a whole `/64` of IPv6, which one client on the internet
-  holds. On a wire it stays one address: the house shares one `/64`, the owner too.
-- Wrong keys are slowed by `PerSourcePenalties`, on by default: in the VM test
-  who insists is refused, and the owner, from another address, enters.
+- With `clients = "anywhere"` a source is a whole `/48` of IPv6, the most one client gets (RIPE-690).
+  Its cost: who shares the `/48` of the owner shares their four logins and their penalties
+  (`srclimit.c`). On a wire it stays one address: a house shares one `/64`.
+- Wrong keys are slowed by `PerSourcePenalties`, on by default: who insists is refused, and the
+  owner enters from another address (VM test).
 
 ## Rejected
 
@@ -78,7 +79,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Nothing copies the key of the machine off it.
-- Many sources hold every login that waits: a limit at home (`claude_docs/code/roles/server.md`);
-  `/security-analizza the cloud role` weighs it there, before `notYet` goes.
+- Many sources hold every login that waits: a limit at home (`claude_docs/code/roles/server.md`) and
+  in the cloud: the console stays.
 - `NIXOS_NO_CHECK=1` skips the check, as every one of `system.preSwitchChecks`.
 - Not tested: real hardware, the mask on vsock, a client other than OpenSSH.

@@ -142,7 +142,7 @@ in
           settings.monad.network.clients = lib.mkForce "anywhere";
         }
       )).config.services.openssh.settings.PerSourceNetBlockSize;
-    expected = "32:64";
+    expected = "32:48";
   };
 
   testRefusesToMoveTheKeyOfTheMachine = {

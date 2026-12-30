@@ -19,7 +19,7 @@ in
 
     services.openssh.settings = {
       PerSourceMaxStartups = 4;
-      PerSourceNetBlockSize = lib.mkIf (network.clients == "anywhere") "32:64";
+      PerSourceNetBlockSize = lib.mkIf (network.clients == "anywhere") "32:48";
     };
   };
 }
