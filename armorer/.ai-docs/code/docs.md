@@ -153,8 +153,9 @@ the user: if one comes, its rule takes the place of this one.
   asks. They are the signed rule: a blank line as the eye sees it, 86 px from the foot of one line to
   the top of the next, and the 13 px that a word keeps above it as below (`fit` and `gap.seen` in the
   sources of `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md`).
-- What `docs/slide.md` tells who copies the slide to set is in the slide, by name, and so is the name
-  with its lowest and its highest that it gives as an example.
+- What `docs/slide.md` tells who copies the slide to set, or to take away, is in the slide, by name, and
+  so is the name with its lowest and its highest that it gives as an example.
+- The highest run leaves the same 99 px less the white over a word, 86, and both hold at once.
 - **The place of what is drawn, measured in the browser:**
   - a name stands at the first place that the rule of `docs/slide.md` leaves free: its level, then each
     run under it, from the nearest. It starts with its runs, ends before the drawing does, and is 2.9
@@ -165,6 +166,12 @@ the user: if one comes, its rule takes the place of this one.
   - a name put in the row of its value, as `docs/slide.md` says for the third case, keeps its weight and
     its line, clears a higher run, and the words at zero then stand at the start. The test moves them
     there: the slide itself has no such name;
+  - the same row under its level, the fourth place, clears the level and the run over it, and is nearer
+    to its own than to one under it. The test puts the two spans as the page says, by its words
+    "before" and "lowest", so turning them round is red. The words of a row never break: one with no room passes the
+    drawing, where a person sees it, and then ends with it, by the two properties that the page gives;
+  - "Not clear" keeps its tie alone, from the middle of the node that is gone to the lower level, once
+    the test has taken away what the page names;
   - the step goes from one level to the other with its two values in either order, and the line from
     the node ends at the higher;
   - the claim is one line of its column, and each of the two ways in which `docs/slide.md` parts a claim
@@ -224,10 +231,11 @@ said twice in new words: seeded on 2026-12-25, for the design or here, each pass
 `docs/type.md` on 2026-12-30: "always justify", "and by how large", "one line of proof is a claim". So
 each increment is read rule by rule against `homes.psv`, and its report says what it found. Of the
 slide: the name of its source and who signs are typed, and seen in the picture alone, as the ink of the
-address is; the words of `docs/slide.md` on where each part stands, on what leaves first, on the PDF and
-on a small window, and the word of `docs/results.md` that parts a page from a slide; the three places of
-a name, on any result but that of the slide; that the address answers on the web; and that its PDF has
-no margin, keeps its ground and opens the address, tried by hand on 2026-12-30.
+address is; the words of `docs/slide.md` on where each part stands, on the row over its level, on what
+leaves first, on the PDF and on a small window, and the word of `docs/results.md` that parts a page from
+a slide; the four places of a value and its name, on any result but that of the slide; that the address
+answers on the web; and that its PDF has no margin, keeps its ground and opens the address, tried by hand
+on 2026-12-30.
 
 ## Open points
 
@@ -279,10 +287,12 @@ no margin, keeps its ground and opens the address, tried by hand on 2026-12-30.
   - seven have a label too long for the canvas, by 10 px or by 66, with the study already gone from
     the source, and were so before. By the page the drawing leaves and then the key, three lines: much
     for 10 px. Their conditions take three or four lines.
-- **The 55 that are "Not clear" were filled on 2026-12-30:** 23 have no place for the name of the second
-  group by the rules of `docs/slide.md`, since their two levels stand close together, and seven more
-  have a label too long. The design of the cover and of the sheet mends the first, in its increment 1:
-  `.ai-docs/reports/designs/2026-12-30-cover-and-sheet-to-copy.md`. When results are added, its scripts
-  fill the three pages again.
+- **The slide was filled again on 2026-12-30 with all the 126 comparisons,** the 55 that are "Not clear"
+  too. By the three places that it gave until then, 23 of these had none for the second
+  value: over the lower of two close levels it is nearer to the line of the higher. The fourth place is
+  theirs, for the value and its name together. 22 take it, and one ends its row with the drawing. Two still have none, those
+  above; and seven more labels are too long, 14 in all, from four conditions. When results are added, the
+  scripts of `.ai-docs/reports/designs/2026-12-30-cover-and-sheet-to-copy.md` fill the page again: no
+  test does.
 - Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:
   "To decide" of the design.

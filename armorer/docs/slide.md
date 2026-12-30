@@ -20,7 +20,8 @@ words.](slide.png)
 - **One subject.** A slide holds the whole claim or none of it: the finding, what it is compared with,
   the unit, how many runs, and the conditions that limit it.
 - **What does not fit leaves in this order:** the artwork, the name of the study, the drawing, how it was
-  measured, which leaves its date and its address.
+  measured, which leaves its date and its address. Where the conditions alone are too long, shorten
+  them, or the result has no slide.
 
 ## Where each part stands
 
@@ -28,22 +29,30 @@ words.](slide.png)
    line, no wider than its column. What has no room there opens the label, first the word and then the
    unit before it: "208 Mbit/s", and then "faster to"; "208", and then "Mbit/s faster to".
 2. **The drawing** is under the claim, as wide as its column, and its line of zero stands on the bottom
-   margin. Its scale is the largest that leaves a blank line between the claim and the highest word,
-   over the white that a word keeps around it: 99 px, from the foot of the claim to the top of the word.
+   margin. Its scale is the largest that leaves a blank line between the claim and the highest word, over
+   the white that a word keeps around it: 99 px, from the foot of the claim to the top of the word, and at
+   least 86 px to the top of the highest run.
 3. **The two groups of runs** are parted by one empty lane: three runs and three runs make seven lanes.
-   The name of a group stands with its level, at the first of these places that it can take:
-   1. under the level, at the start of the runs, with the lowest and the highest: "NixOS default, 90 to
-      154", or "all 151" where they read alike;
-   2. the same, under a run that is in its way there: one that would touch the name, or take the white that
-      the value has over its own run;
-   3. after its value, in the same row, "2 monados": where under a run it would be more than 76 px from its
-      level, reach the line of zero, or be nearer to the line of the other level that passes there. The row
-      stands over the highest run that it meets. Then no name has its lowest and its highest, and the
-      words at zero stand at the end of their line that is free. With none free, the drawing leaves.
+   The value of a group and its name stand with their level, at the first of these places where both can.
+   There neither is more than 76 px from the level, reaches the line of zero, or is nearer to the line of
+   the other level that passes there:
+   1. the value over the level, and the name under it, at the start of the runs, with the lowest and the
+      highest: "NixOS default, 90 to 154", or "all 151" where they read alike;
+   2. the same, with the name under a run that is in its way there: one that would touch the name, or take
+      the white that the value has over its own run;
+   3. both in one row, the name after its value, "2 monados", over the level and over the highest run that
+      the row meets;
+   4. the same row under the level and under the lowest run that it meets. With two levels close together
+      the value of the lower one has no other place.
+
+   A row with no room at its right ends with the drawing. With a row, no name has its lowest and its
+   highest, and the words at zero stand at the end of their line that is free. Where any of these words has
+   no place, the drawing leaves.
 4. **The tie** is a thin line. It goes from the claim to the node, at the foot of the claim, and down to
    the two levels compared. A line as thin joins each level to it, and all of them take
    `color.border.structure`. Between the two levels the tie is the step, four times as wide, so the thin
-   line from the node ends at the higher one, whichever thing it is of.
+   line from the node ends at the higher one, whichever thing it is of. "Not clear" has no node, no line
+   to it and no step: its tie starts where the node would be, and ends at the lower level.
 5. **The label** is one column at the right of the tie, from the top margin to the bottom one. It keeps
    this order:
    1. what is compared with what, and the two values;
@@ -89,10 +98,13 @@ of a page whose text flows, as `page.margin` or `data.plot.height`.
 - **Give each part its place:** `--value` is what it measures, `--at` its lane, from 0. The step takes the
   two levels, one as `--value` and one as `--to`, in either order. The line from the node, in the claim,
   takes the higher one. The 7 in `--lane` is how many lanes there are.
+- **For "Not clear",** take away the `lead`, the `node` and the `step`, and give the `fall` the lower level.
 - **Set the scale:** `--height-of-one` is how many pixels one unit takes.
 - **For a name that follows its value,** put the span of the name in the span of the value, after the
-  number, and give the value the `--value` of the highest run under the row. In the second group near
-  zero, give the words at zero an `--at` of 0 too.
+  number, and give the value the `--value` of the highest run under the row. For the same row under the
+  level, put the span of the value in the span of the name, before the name, and give the name the
+  `--value` of the lowest run over the row. A row that ends with the drawing has `right: 0` and
+  `left: auto`. In the second group near zero, give the words at zero an `--at` of 0 too.
 - **Give the address twice:** in the words, short enough for one line, and whole in the link, which a PDF
   opens.
 - **Set `--white-before-9`,** the white that the first letter of the claim has at its left, or the letter

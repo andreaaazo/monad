@@ -79,10 +79,10 @@ func TestThePageOfASlideNamesWhatACopySets(t *testing.T) {
 
 	content := read(t, slide)
 
-	named := regexp.MustCompile("`(--[a-z0-9-]+|@page|aria-label|fonts/[^`]+|tokens/[^`]+)`").
-		FindAllStringSubmatch(pages(t)[slidePage], -1)
-	if len(named) != 13 {
-		t.Errorf("%s names %q, want 13 parts of %s", slidePage, named, slide)
+	named := regexp.MustCompile("`(--[a-z0-9-]+|@page|aria-label|lead|node|step|fall|"+
+		"fonts/[^`]+|tokens/[^`]+)`").FindAllStringSubmatch(pages(t)[slidePage], -1)
+	if len(named) != 18 {
+		t.Errorf("%s names %q, want 18 parts of %s", slidePage, named, slide)
 	}
 
 	page := inOneLine(t, slidePage)
@@ -93,8 +93,13 @@ func TestThePageOfASlideNamesWhatACopySets(t *testing.T) {
 	}
 
 	for _, name := range append(named, names...) {
-		if !strings.Contains(content, name[1]) {
-			t.Errorf("%s names %s, which is not in %s", slidePage, name[1], slide)
+		part := name[1]
+		if regexp.MustCompile(`^[a-z]+$`).MatchString(part) {
+			part = `class="` + part + `"`
+		}
+
+		if !strings.Contains(content, part) {
+			t.Errorf("%s names %s, which is not in %s", slidePage, part, slide)
 		}
 	}
 }
@@ -357,7 +362,7 @@ func TestThePageOfASlideKeepsANameNearItsLevel(t *testing.T) {
 	const farthest = 2.9
 
 	height := *evaluate[float64](t, `return box(all(".name")[0]).height;`)
-	want := fmt.Sprintf("more than %.0f px from its level", farthest*height)
+	want := fmt.Sprintf("more than %.0f px from the level", farthest*height)
 
 	if page := inOneLine(t, slidePage); !strings.Contains(page, want) {
 		t.Errorf("%s does not move a name that would be %s", slidePage, want)
@@ -405,6 +410,113 @@ func TestANameCanFollowItsValue(t *testing.T) {
 	if row.Start != 0 || row.Apart <= 0 {
 		t.Errorf("the words at zero start %v px after their line, and end %v px before the value",
 			row.Start, row.Apart)
+	}
+}
+
+func TestAValueCanStandUnderItsLevelWithItsName(t *testing.T) {
+	t.Parallel()
+
+	told := regexp.MustCompile("put the span of the value in the span of the name, " +
+		"(before|after) the name, and give the name the `--value` of the " +
+		"(lowest|highest) run over the row").FindStringSubmatch(inOneLine(t, slidePage))
+	if len(told) == 0 {
+		t.Fatalf("%s does not say how to put a value and its name under their level", slidePage)
+	}
+
+	row := evaluate[struct {
+		Weights []string `json:"weights"`
+		Bases   float64  `json:"bases"`
+		After   float64  `json:"after"`
+		Under   float64  `json:"under"`
+		Other   float64  `json:"other"`
+		Clears  float64  `json:"clears"`
+	}](t, fmt.Sprintf(`
+		const name = all(".name")[1], value = all(".value")[1];
+		const [other, own] = all(".level"), runs = all(".run").slice(3), values = [280, 286, 289];
+		name.textContent = "monados";
+		name.%s(value);
+		value[value.nextSibling ? "after" : "before"](" ");
+		values.forEach((run, index) => runs[index].style.setProperty("--value", run));
+		other.style.setProperty("--value", 240);
+		own.style.setProperty("--value", 286);
+		name.style.setProperty("--value", values.at(%d));
+		const [number, thing] = [value, name].map((part) => {
+			const range = document.createRange();
+			range.selectNodeContents([...part.childNodes].find((held) => held.data?.trim()));
+			return range.getBoundingClientRect();
+		});
+		return {
+			weights: [value, name].map((part) => getComputedStyle(part).fontWeight),
+			bases: thing.bottom - number.bottom, after: thing.left - number.right,
+			under: box(name).top - box(own).bottom, other: box(other).top - box(name).bottom,
+			clears: box(name).top - box(runs[0]).bottom,
+		};`, map[string]string{"before": "prepend", "after": "append"}[told[1]],
+		map[string]int{"lowest": 0, "highest": -1}[told[2]]))
+	if !slices.Equal(row.Weights, []string{"600", "400"}) || row.Bases != 0 || row.After < 0 {
+		t.Errorf("a value and the name after it, under their level, are %+v", *row)
+	}
+
+	if row.Under <= 0 || row.Clears <= 0 || row.Under >= row.Other {
+		t.Errorf("a row under its level is not clear of it, of its run and of the other: %+v", *row)
+	}
+}
+
+func TestARowIsOneLineAndCanEndWithTheDrawing(t *testing.T) {
+	t.Parallel()
+
+	ends := regexp.MustCompile("ends with the drawing has `([^`]+)` and `([^`]+)`").
+		FindStringSubmatch(inOneLine(t, slidePage))
+	if len(ends) == 0 {
+		t.Fatalf("%s does not say how a row ends with the drawing", slidePage)
+	}
+
+	row := evaluate[struct {
+		Lines int     `json:"lines"`
+		Past  float64 `json:"past"`
+	}](t, fmt.Sprintf(`
+		const name = all(".name")[1], value = all(".value")[1];
+		value.append(" ", name);
+		name.textContent = "a name with more words than are left beside its value";
+		const range = document.createRange();
+		range.selectNodeContents(name.firstChild);
+		const lines = range.getClientRects().length;
+		value.style.cssText += ";%s;%s";
+		return {
+			lines, past: range.getBoundingClientRect().right - box(all(".zero")[0]).right,
+		};`, ends[1], ends[2]))
+	if row.Lines != 1 || !near(row.Past, 0) {
+		t.Errorf("a row stands on %d lines and ends %v px past the drawing, want one and 0",
+			row.Lines, row.Past)
+	}
+}
+
+func TestASlideThatIsNotClearKeepsItsTieAlone(t *testing.T) {
+	t.Parallel()
+
+	told := regexp.MustCompile("take away the `([a-z]+)`, the `([a-z]+)` and the `([a-z]+)`, " +
+		"and give the `([a-z]+)` the (lower|higher) level").
+		FindStringSubmatch(inOneLine(t, slidePage))
+	if len(told) == 0 {
+		t.Fatalf("%s does not say what a slide that is not clear takes away", slidePage)
+	}
+
+	tie := evaluate[struct {
+		Left   int     `json:"left"`
+		Starts float64 `json:"starts"`
+		Ends   float64 `json:"ends"`
+		Joins  float64 `json:"joins"`
+	}](t, fmt.Sprintf(`
+		const fall = all(".%s")[0], node = box(all(".node")[0]), [lower, higher] = all(".level");
+		for (const part of all(".%s, .%s, .%s")) part.remove();
+		fall.style.setProperty("--value", %s.style.getPropertyValue("--value"));
+		return {
+			left: all(".lead, .node, .step").length,
+			starts: box(fall).top - (node.top + node.bottom) / 2,
+			ends: box(fall).bottom - box(lower).bottom, joins: box(fall).right - box(lower).right,
+		};`, told[4], told[1], told[2], told[3], told[5]))
+	if thin := lengthsOf(t)["mark.tie"]; tie.Left != 0 || !near(tie.Starts, 0) ||
+		math.Abs(tie.Ends) > thin || math.Abs(tie.Joins) > thin {
+		t.Errorf("the tie of a slide that is not clear is %+v off the node and the level", *tie)
 	}
 }
 
@@ -464,6 +576,13 @@ func TestTheSlideTakesTheLargestScaleThatItsPageAllows(t *testing.T) {
 	least, err := strconv.ParseFloat(said[1], 64)
 	if err != nil {
 		t.Fatal(err)
+	}
+
+	lift := numberIn(t, read(t, slide), `--above-a-line: (\d+)px`)
+	want := fmt.Sprintf("at least %v px to the top of the highest run", least-lift)
+
+	if !strings.Contains(inOneLine(t, slidePage), want) {
+		t.Errorf("%s does not leave %s", slidePage, want)
 	}
 
 	highest, _ := judge(t, exampleOf(t)).Groups[1].Level.Float64()
@@ -750,6 +869,22 @@ func number(value *big.Rat) string {
 	near, _ := value.Float64()
 
 	return strconv.FormatFloat(near, 'f', -1, 64)
+}
+
+func numberIn(t *testing.T, page, pattern string) float64 {
+	t.Helper()
+
+	said := regexp.MustCompile(pattern).FindStringSubmatch(page)
+	if said == nil {
+		t.Fatalf("a page does not say %s", pattern)
+	}
+
+	value, err := strconv.ParseFloat(said[1], 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return value
 }
 
 // OpenSlide opens the slide with no help of the machine for its letters: neither their hinting nor
