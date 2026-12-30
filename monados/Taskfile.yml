@@ -177,8 +177,8 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/test/changed {{.CLI_ARGS}}"
     desc: >-
-      List the hosts and the slice tests, and which changed since a commit, e.g.
-      task test:changed -- origin/main
+      List the hosts and the slice tests, and which changed since a commit, or
+      are not known to pass there, e.g. task test:changed -- origin/main
   test:host:
     cmds:
       - "{{.SCRIPTS}}/test/host {{.CLI_ARGS}}"

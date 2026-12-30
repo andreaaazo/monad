@@ -57,6 +57,7 @@ readonly GROUP_EXPR='
 
 readonly -a KINDS=(host slice)
 
+green=null
 since=''
 work_dir=''
 failed=0
@@ -76,7 +77,7 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [COMMIT]
+Usage: ${PROGRAM_NAME} [-h | --help] [COMMIT [GREEN]]
 
 Say of every host of \`test:host\`, and of every test of \`test:slice\`, whether it
 changed since COMMIT, as the lines
@@ -88,6 +89,14 @@ that a step of GitHub Actions takes as outputs. It changed when COMMIT gives its
 name another derivation, or none; with no COMMIT, or one whose tests do not
 evaluate, every one has changed. Both sides are read as folders, with no commit: a
 host holds the commit it is built from, and would always change.
+
+GREEN names the tests known to pass at COMMIT, as \`scripts/ci/last-tested\` of the
+root prints them:
+
+  {"host":["a"],"slice":["b"]}
+
+A test it does not name counts as changed too, and standard error says so. Without
+GREEN, or with null, only the derivations are compared.
 
 Both sides are evaluated at once, in groups of at most ${GROUP_SIZE} names, ${AT_ONCE} groups at a
 time. Nix writes nothing to its store, and frees no memory before it holds ${FIRST_HEAP}, which
@@ -127,6 +136,7 @@ usage_error() {
 }
 
 parse_arguments() {
+  local -a given=()
   while (($# > 0)); do
     case ${1} in
       -h | --help)
@@ -139,12 +149,16 @@ parse_arguments() {
         ;;
 
       *)
-        [[ -z ${since} ]] || usage_error "unexpected argument: ${1}"
-        since=${1}
+        given+=("${1}")
         shift
         ;;
     esac
   done
+
+  ((${#given[@]} <= 2)) || usage_error "unexpected argument: ${given[2]}"
+  since=${given[0]-}
+  green=${given[1]-null}
+  [[ -n ${green} ]] || usage_error 'GREEN is empty: with nothing known to pass it is {"host":[],"slice":[]}'
 }
 
 evaluate() {
@@ -247,7 +261,7 @@ known() {
 
 main() {
   parse_arguments "$@"
-  readonly since
+  readonly green since
 
   local source_path script_dir module_dir root_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -315,13 +329,23 @@ main() {
   evaluate_side "${nix_bin}" now "${module_dir}"
   finish
 
-  local before now list lines=''
+  local before now list doubted name lines=''
+  local -a rule
   for kind in "${KINDS[@]}"; do
     before=$(known "before-${kind}")
     now=$(known "now-${kind}")
-    list=$("${pinned_nix}/bin/nix-instantiate" --eval --strict --json --argstr kind "${kind}" \
-      --argstr before "${before}" --argstr now "${now}" "${module_dir}/tests/changed.nix")
+    rule=(
+      "${pinned_nix}/bin/nix-instantiate" --eval --strict --argstr kind "${kind}"
+      --argstr before "${before}" --argstr green "${green}" --argstr now "${now}"
+      "${module_dir}/tests/changed.nix"
+    )
+    list=$("${rule[@]}" --json --attr list)
     lines+="${kind}s=${list}"$'\n'
+    doubted=$("${rule[@]}" --raw --attr doubted)
+    while IFS='' read -r name; do
+      [[ -z ${name} ]] || printf '%s: %s %s is as at commit %s, but not known to pass there: it counts as changed\n' \
+        "${PROGRAM_NAME}" "${kind}" "${name}" "${commit}" >&2
+    done <<<"${doubted}"
   done
   printf '%s' "${lines}"
 }

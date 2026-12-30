@@ -4,21 +4,31 @@
 
 _:
 let
-  changed =
-    before: now:
+  judge =
+    green: before: now:
     import ./changed.nix {
       before = builtins.toJSON before;
+      green = builtins.toJSON green;
       kind = "slice";
       now = builtins.toJSON now;
     };
+
+  changed = before: now: (judge null before now).list;
+
+  both = {
+    boot = "boot.drv";
+    power = "power.drv";
+  };
 in
 {
   testReadsEachLine = {
-    expr = import ./changed.nix {
-      before = "{\"boot\":\"boot.drv\"}\n{\"power\":\"power.drv\"}";
-      kind = "slice";
-      now = "{\"power\":\"power.drv\"}\n{}\n{\"boot\":\"other.drv\"}";
-    };
+    expr =
+      (import ./changed.nix {
+        before = "{\"boot\":\"boot.drv\"}\n{\"power\":\"power.drv\"}";
+        green = "null";
+        kind = "slice";
+        now = "{\"power\":\"power.drv\"}\n{}\n{\"boot\":\"other.drv\"}";
+      }).list;
     expected = [
       {
         changed = true;
@@ -82,5 +92,39 @@ in
         slice = "boot";
       }
     ];
+  };
+
+  testChangedWhenNotGreen = {
+    expr = judge {
+      host = [ "boot" ];
+      slice = [ "power" ];
+    } both both;
+    expected = {
+      doubted = "boot";
+      list = [
+        {
+          changed = true;
+          slice = "boot";
+        }
+        {
+          changed = false;
+          slice = "power";
+        }
+      ];
+    };
+  };
+
+  testDoubtsOnlyWhatIsTheSame = {
+    expr =
+      (judge {
+        host = [ ];
+        slice = [ ];
+      } both (both // { power = "other.drv"; })).doubted;
+    expected = "boot";
+  };
+
+  testDoubtsNothingWithNoList = {
+    expr = (judge null both both).doubted;
+    expected = "";
   };
 }

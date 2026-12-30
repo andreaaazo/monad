@@ -144,7 +144,7 @@ jobs:
       hosts: ${{ steps.list.outputs.hosts }}
       slices: ${{ steps.list.outputs.slices }}
     permissions:
-      actions: read  # zizmor: ignore[undocumented-permissions] # Reads which commits of main have a green CI.
+      actions: read  # zizmor: ignore[undocumented-permissions] # Reads which tests are green on main.
       contents: read
     runs-on: ubuntu-26.04
     steps:
@@ -162,13 +162,16 @@ jobs:
         id: tested
         name: >-
           Find the commit the pull request enters, or the last of main whose CI
-          passed
+          ended, and its green tests
         run: scripts/ci/last-tested >>"${GITHUB_OUTPUT}"
       - env:
+          GREEN: ${{ steps.tested.outputs.green }}
           SINCE: ${{ steps.tested.outputs.commit }}
         id: list
-        name: List the hosts and the slices, and which changed since that commit
-        run: task test:changed -- "${SINCE}" >>"${GITHUB_OUTPUT}"
+        name: >-
+          List the hosts and the slices, and which changed since that commit or
+          are not green there
+        run: task test:changed -- "${SINCE}" "${GREEN}" >>"${GITHUB_OUTPUT}"
         working-directory: monados
     timeout-minutes: 10
   lock:

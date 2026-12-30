@@ -4,6 +4,7 @@
 
 {
   before,
+  green,
   kind,
   now,
 }:
@@ -17,10 +18,20 @@ let
     );
 
   known = read before;
+  tests = read now;
+  passed = builtins.fromJSON green;
+
+  same = name: (known.${name} or null) == tests.${name};
+  isGreen = name: passed == null || builtins.elem name passed.${kind};
+
+  names = builtins.attrNames tests;
 in
-builtins.attrValues (
-  builtins.mapAttrs (name: derivation: {
-    changed = (known.${name} or null) != derivation;
+{
+  doubted = builtins.concatStringsSep "\n" (
+    builtins.filter (name: same name && !isGreen name) names
+  );
+  list = map (name: {
+    changed = !(same name && isGreen name);
     ${kind} = name;
-  }) (read now)
-)
+  }) names;
+}

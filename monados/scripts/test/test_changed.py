@@ -116,9 +116,9 @@ class ChangedTest(unittest.TestCase):
         self.write(HOSTS[-1], json.dumps(slices))
         self.git("commit", "--all", "--quiet", "--message", "slices")
 
-    def run_on(self, commit: str) -> subprocess.CompletedProcess[str]:
+    def run_on(self, *arguments: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [self.module / "scripts/test/changed", commit],
+            [self.module / "scripts/test/changed", *arguments],
             capture_output=True,
             check=False,
             env=self.environment,
@@ -126,13 +126,14 @@ class ChangedTest(unittest.TestCase):
             timeout=60,
         )
 
-    def ends(self, status: int, commit: str) -> str:
-        ended = self.run_on(commit)
+    def ends(self, status: int, *arguments: str) -> str:
+        ended = self.run_on(*arguments)
         self.assertEqual(ended.returncode, status, ended.stderr)
         return ended.stdout
 
-    def changed(self, commit: str) -> dict[str, dict[str, bool]]:
-        lines = (line.partition("=") for line in self.ends(0, commit).split())
+    def changed(self, *arguments: str) -> dict[str, dict[str, bool]]:
+        printed = self.ends(0, *arguments).split()
+        lines = (line.partition("=") for line in printed)
         return {
             name: {one[name[:-1]]: one["changed"] for one in json.loads(found)}
             for name, _, found in lines
@@ -155,6 +156,39 @@ class ChangedTest(unittest.TestCase):
                 "slices": slices | {"disks": True, "home": True},
             },
         )
+
+    def test_what_is_not_known_to_pass_is_changed(self) -> None:
+        hosts = {"r2d2": False, "vader": False}
+        slices = {"boot": False, "disks": False, "home": False}
+        same = {"hosts": hosts, "slices": slices}
+        self.assertEqual(self.changed("HEAD", "null"), same)
+        self.assertNotIn("not known to pass", self.run_on("HEAD").stderr)
+        green = {"host": ["r2d2", "vader"], "slice": ["boot", "disks", "home"]}
+        self.assertEqual(self.changed("HEAD", json.dumps(green)), same)
+        green = {"host": ["disks", "vader"], "slice": ["boot", "home", "r2d2"]}
+        self.assertEqual(
+            self.changed("HEAD", json.dumps(green)),
+            {
+                "hosts": hosts | {"r2d2": True},
+                "slices": slices | {"disks": True},
+            },
+        )
+        green["host"] = []
+        said = self.run_on("HEAD^", json.dumps(green)).stderr
+        for test in ("host r2d2", "slice disks"):
+            self.assertRegex(
+                said,
+                f"(?m)^changed: {test} is as at commit [0-9a-f]{{40}}, but not"
+                " known to pass there: it counts as changed$",
+            )
+        self.assertNotIn("vader", said)
+
+    def test_a_green_that_says_nothing_is_no_answer(self) -> None:
+        self.assertEqual(self.ends(64, "HEAD", ""), "")
+        self.assertIn("GREEN is empty", self.run_on("HEAD", "").stderr)
+        self.assertEqual(self.ends(64, "HEAD", "null", "more"), "")
+        for green in ("{", "{}", '{"host":["vader"]}'):
+            self.assertEqual(self.ends(70, "HEAD", green), "")
 
     def test_it_reads_what_is_not_committed(self) -> None:
         self.write('{"r2d2": "3"}', '{"boot": "2"}')

@@ -35,6 +35,40 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly WORKFLOW=ci.yml
 
+readonly RUNS_RULE='.workflow_runs[]
+  | "\(.head_sha) \(.id) \(.conclusion) \(.created_at) \(.updated_at)"'
+
+readonly TESTS_RULE='.jobs[]
+  | (.name | capture("^(?<job>VM \\((?<kind>host|slice)s\\) \\((?<ran>true|false), (?<test>[^ ]+)\\))$"))
+    + {ended: (.conclusion // "not over"), run: .run_id}'
+
+# shellcheck disable=SC2016 # A program of jq, whose $ names are its own.
+readonly JUDGED_RULE='def reds: map(select(.ran == "true" and .ended != "success"));
+  ($newer | reds) as $newer
+  | ($older | reds) as $older
+  | $compared
+  | map(
+      . as $test
+      | [$newer[], (select(.ran == "false") | $older[])]
+      | map(select(.kind == $test.kind and .test == $test.test))
+      | $test
+        + if $test.ended == "success" and . != []
+          then {ended: "\(.[0].ended) in the run \(.[0].run), which that run did not see"}
+          else {}
+          end
+    )'
+
+readonly GREEN_RULE='map(select(.ended == "success"))
+  | {
+      host: map(select(.kind == "host") | .test),
+      slice: map(select(.kind == "slice") | .test)
+    }'
+
+readonly REST_RULE='.[] | select(.ended != "success") | "- \(.job): \(.ended)"'
+
+readonly EVERY_TEST=null
+readonly NO_TEST='{"host":[],"slice":[]}'
+
 on_error() {
   local -r status=${1}
   local -r line=${2}
@@ -51,23 +85,42 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Print the commit that a run of CI compares its hosts and slices with, as the
-output of a step of GitHub Actions:
+Print the commit that a run of CI compares its hosts and slices with, and which of
+their tests are green there, as the outputs of a step of GitHub Actions, in the
+form that \`task test:changed\` takes:
 
   commit=<commit>
+  green={"host":["a"],"slice":["b"]}
 
-On a pull request (GITHUB_EVENT_NAME) it is the commit it is merged into.
-Otherwise it is the last commit of main before this one whose CI passed after a
-push, among its last 100 green runs. A run that is red, cancelled or not over
-does not count: what its merge changed is tested again. Nor does a commit
-without this script, whose run compared nothing. When there is none, or GitHub
-does not say within a minute, the commit is empty: everything is to be tested.
+On a pull request (GITHUB_EVENT_NAME) it is the commit it is merged into, and green
+is null: a test counts as changed only by what the pull request changes.
 
-After a push, the merges since that commit, which a red covers, go to the
-summary of the run (GITHUB_STEP_SUMMARY), or to standard error without one.
+Otherwise it is the last commit of main before this one whose CI ended after a
+push, green or red, among its last 100 runs that are over. Each test has a job in
+that run, whose name and end say one of three things:
+
+  VM (slices) (true, b), success   it ran, and passed
+  VM (slices) (false, b), success  it was left out, with the derivation it had
+                                   where it last passed
+  any other end, or no job         it is not known to pass
+
+The first two are green, but for a red that the run could not see, of a run that
+ended after it began: on a commit before it, for a test it left out; on one after
+it, whose run was cancelled, for each test.
+
+A run that was cancelled, or is not over, is not compared with, nor is one with no
+job of a test, whose list failed: the one before it is. Nor is a commit without
+this script, whose run compared nothing. When there is none, or GitHub does not
+answer within a minute, the commit is empty and nothing is green: everything is to
+be tested.
+
+After a push, the merges since that commit, which a red covers, and the jobs of
+tests not green there go to the summary of the run (GITHUB_STEP_SUMMARY), or to
+standard error without one. A test with no job there is named by
+\`task test:changed\`.
 
 It needs the whole history of main and GH_TOKEN, with the permission to read
-actions. It uses the gh pinned in the root mise configuration.
+actions. It uses the gh and the jq pinned in the root mise configuration.
 
 Options:
   -h, --help  Show this help and exit.
@@ -122,7 +175,7 @@ main() {
   if [[ ${GITHUB_EVENT_NAME:-} == pull_request ]]; then
     local base
     base=$("${git_bin}" -C "${root_dir}" rev-parse --verify 'HEAD^')
-    printf 'commit=%s\n' "${base}"
+    printf 'commit=%s\ngreen=%s\n' "${base}" "${EVERY_TEST}"
     return
   fi
 
@@ -136,39 +189,76 @@ main() {
     || die "${EX_UNAVAILABLE}" "gh is not pinned or not installed for: ${root_dir}"
   readonly gh_bin
 
-  local green earlier missing='No commit whose CI passed was found'
-  if ! green=$(cd -- "${root_dir}" && timeout 60 "${gh_bin}" api --method GET --jq '.workflow_runs[].head_sha' \
-    "repos/{owner}/{repo}/actions/workflows/${WORKFLOW}/runs?branch=main&event=push&per_page=100&status=success"); then
-    missing="GitHub did not list the green runs of ${WORKFLOW}"
-    green=''
+  local jq_bin
+  jq_bin=$("${mise_bin}" -C "${root_dir}" which jq) \
+    || die "${EX_UNAVAILABLE}" "jq is not pinned or not installed for: ${root_dir}"
+  readonly jq_bin
+
+  local ended earlier missing='No commit whose CI ended was found'
+  if ! ended=$(cd -- "${root_dir}" && timeout 60 "${gh_bin}" api --method GET --jq "${RUNS_RULE}" \
+    "repos/{owner}/{repo}/actions/workflows/${WORKFLOW}/runs?branch=main&event=push&per_page=100&status=completed"); then
+    missing="GitHub did not list the runs of ${WORKFLOW}"
+    ended=''
   fi
   if ! earlier=$("${git_bin}" -C "${root_dir}" rev-list 'HEAD^'); then
     printf '%s: git finds no commit before this one\n' "${PROGRAM_NAME}" >&2
     earlier=''
   fi
-  readonly green earlier missing
+  readonly ended earlier
 
-  local commit='' candidate
+  local -A runs=()
+  local candidate run
+  while read -r candidate run; do
+    [[ -z ${candidate} || -n ${runs[${candidate}]-} ]] || runs[${candidate}]=${run}
+  done <<<"${ended}"
+  readonly runs
+
+  local commit='' compared='' newer='' older='' since='' began conclusion found over
   while read -r candidate; do
-    if [[ -n ${candidate} && $'\n'${green}$'\n' == *$'\n'"${candidate}"$'\n'* ]] \
-      && "${git_bin}" -C "${root_dir}" cat-file -e "${candidate}:scripts/ci/${PROGRAM_NAME}" 2>/dev/null; then
-      commit=${candidate}
+    [[ -n ${candidate} && -n ${runs[${candidate}]-} ]] || continue
+    read -r run conclusion began over <<<"${runs[${candidate}]}"
+    [[ -z ${commit} || ! ${over} < ${since} ]] || continue
+    "${git_bin}" -C "${root_dir}" cat-file -e "${candidate}:scripts/ci/${PROGRAM_NAME}" 2>/dev/null \
+      || continue
+    if ! found=$(cd -- "${root_dir}" && timeout 60 "${gh_bin}" api --method GET --paginate --jq "${TESTS_RULE}" \
+      "repos/{owner}/{repo}/actions/runs/${run}/jobs?filter=latest&per_page=100"); then
+      missing="GitHub did not list the jobs of the run ${run}"
+      commit=''
       break
     fi
+    if [[ -n ${commit} ]]; then
+      older+=${found}$'\n'
+    elif [[ -n ${found} && ${conclusion} =~ ^(success|failure)$ ]]; then
+      commit=${candidate}
+      compared=${found}
+      since=${began}
+    else
+      newer+=${found}$'\n'
+      printf '%s: the run %s of %s was cancelled, or has no job of a test: the one before it is read\n' \
+        "${PROGRAM_NAME}" "${run}" "${candidate}" >&2
+    fi
   done <<<"${earlier}"
-  readonly commit
+  readonly commit compared missing newer older
 
-  local covered
+  local said green=${NO_TEST}
   if [[ -n ${commit} ]]; then
-    covered=$("${git_bin}" -C "${root_dir}" log --format='- %s' "${commit}..HEAD")
-    covered="A red here covers each merge since ${commit}, the last commit whose CI passed:"$'\n\n'${covered}
+    local judged merges rest
+    judged=$("${jq_bin}" --null-input --slurpfile compared <(printf '%s' "${compared}") \
+      --slurpfile newer <(printf '%s' "${newer}") --slurpfile older <(printf '%s' "${older}") "${JUDGED_RULE}")
+    green=$("${jq_bin}" --compact-output "${GREEN_RULE}" <<<"${judged}")
+    merges=$("${git_bin}" -C "${root_dir}" log --format='- %s' "${commit}..HEAD")
+    said="A red here covers each merge since ${commit}, the last commit whose CI ended:"$'\n\n'${merges}
+    rest=$("${jq_bin}" --raw-output "${REST_RULE}" <<<"${judged}")
+    if [[ -n ${rest} ]]; then
+      said+=$'\n\n''Not green there, so tested again, and a merge before it can have broken them:'$'\n\n'${rest}
+    fi
   else
-    covered="${missing}, so every host and slice is tested."
+    said="${missing}, so every host and slice is tested."
   fi
-  readonly covered
-  printf '%s\n' "${covered}" >>"${GITHUB_STEP_SUMMARY:-/dev/stderr}"
+  readonly said green
+  printf '%s\n' "${said}" >>"${GITHUB_STEP_SUMMARY:-/dev/stderr}"
 
-  printf 'commit=%s\n' "${commit}"
+  printf 'commit=%s\ngreen=%s\n' "${commit}" "${green}"
 }
 
 main "$@"

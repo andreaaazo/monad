@@ -8,14 +8,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 How CI runs the tests in virtual machines of the slices (the user decided, ADR 0054) and of
 the hosts (ADR 0127) that a pull request changes, and after a merge those changed since the
-last green commit (ADR 0128); its `Gate` needs them. A part of `claude_docs/topics/ci.md`; all
-of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
+last commit whose CI ended (ADR 0128), or not green there (ADR 0166); its `Gate` needs them. A
+part of `claude_docs/topics/ci.md`; all of them, after a merge: `claude_docs/topics/release.md`.
 
-- List the hosts and the slices runs `task test:changed -- <commit>`: every host and every
-  test of a slice of the flake with `changed`, true when that commit gives its name another
-  derivation, or none: by its slice, steps, nixpkgs or the flake it evaluates, no doc.
-  The rule is `tests/changed.nix`; `scripts/test/test_changed.py` holds what the script
-  compares.
+- List the hosts and the slices runs `task test:changed -- <commit> <green>`: every host and
+  every test of a slice of the flake with `changed`, true when that commit gives its name
+  another derivation, or none, or when green does not name it. The rule is
+  `tests/changed.nix`, held by `changed-test.nix` and `scripts/test/test_changed.py`.
 - Both sides are folders read through `path:`, that of the commit by `git archive`: read as a
   commit, a host holds its hash, and would change at each pull request.
 - Both sides are evaluated at once, 3 groups of at most 5 names at a time: whole, they
@@ -24,26 +23,27 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
 - A time of the PC, even on 4 processors, does not hold for a runner. This list takes 62 s there,
   and 70 on runners, the median of 13 runs, from 125.
 - ADR 0158 costs a runner 23 to 27 s at equal speed, the median of 11 runs.
-- The quick keys (ADR 0143) took 19 s off the last job in one run: simulated, 92.
 - Rejected: keeping the evaluation of `main` for the next pull requests, late for 7 of the
   last 10 that tested something.
-- `../scripts/ci/last-tested` gives the commit. On a pull request it is `HEAD^`, the first
-  parent of the merge commit that GitHub checks out. Rejected: `pull_request.base.sha`, which
-  can be older, so the merges of others would count.
-- On a push it is the nearest commit before it whose CI passed after a push to `main`. A run
-  red, cancelled or not over does not count: a broken slice stays red until its cure, and
-  what a cancelled run left is tested (`../scripts/ci/test_last_tested.py`). Nor does a
-  commit without it: its CI tested no host.
-- The summary of that run names the merges since then, which a red covers.
+- `../scripts/ci/last-tested` gives both. On a pull request they are `HEAD^`, the first
+  parent of the merge commit that GitHub checks out, and `null`: a red it does not change is
+  not its own. Rejected: `pull_request.base.sha`, which can be older.
+- On a push the commit is the nearest before it whose CI ended, green or red, after a push to
+  `main`: not a run cancelled, not over, or whose list failed, nor a commit without the
+  script, whose CI tested no host.
+- The job of a test there says one of three things. `VM (slices) (true, boot)` green: it
+  passed (runner's source, `MatrixBuilder.cs`). `(false, boot)` green: left out, with the
+  derivation of its last pass. Any other end, or no job: not known to pass, so tested until
+  it passes (`ChainTest` of `../scripts/ci/test_last_tested.py`).
+- A red of a run that ended after that one began counts too, for a test left out there.
+- The summary names the merges since then, which a red covers, and each job of a test not green
+  there; the log of the list, each test run again on the same derivation.
 - With no such commit, no answer of GitHub in a minute, or a commit whose tests do not
   evaluate, all count as changed: a red list on `main` would never end.
-- After 34 of 121 merges something is tested: 5 jobs, 42 machine minutes, a median `Gate` of
-  13.7, from 7.2 (replayed).
+- 31 runs of `main` take 5,949 machine minutes, from 9,035 (replayed).
 - VM (slices) and VM (hosts) are a matrix on every test and every host, never empty, whose
   steps have `if: matrix.changed`: a job skipped, or a matrix with no entry, would turn
   `Gate` red. So one not changed is green, and ran nothing.
-- The name of the job tells them apart: `VM (slices) (true, boot)` ran, `(false, boot)` did
-  not (runner's source, `MatrixBuilder.cs`).
 - VM (hosts) has a job for each host, by `task test:host -- <host>`, so a pull request waits
   for the slowest; after the merge one job installs them all: 12.8 minutes on
   a runner, 3.4 of build and 4.5 a host, so one alone at most 8.3.
@@ -51,8 +51,7 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
 - These jobs read no cache and install no tool of a module, as those of monadOS (ADR 0057).
 - A pull request that changes a slice waits 14.9 minutes at the median (15 runs), 5 s for one
   of the 40 jobs at once.
-- An edit of the title or body runs these tests again, mostly the text alone.
-- `tools/maps` compares the three jobs whole, but for the minutes of their timeout, the steps
+- `tools/maps` compares the three jobs whole, names included, but for their timeout, the steps
   of VM (slices) with those of monadOS, and VM (hosts) of monadOS, which must name no host.
 
 ## Open points
@@ -61,7 +60,6 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
   asks for a smaller `GROUP_SIZE`.
 - A change of `scripts/test/slice` or `scripts/test/host` alone runs no such test before the
   merge; a fault of `test:host -- <host>` shows only at the next changed host.
-- ADR 0127 counted the pull requests that change a host before `r2d2`, which adds more.
 - No unit test breaks the last loop of `scripts/test/slice` and `scripts/test/host`, which
   makes a red machine, or `slice --room`, a red job: Test opens no KVM.
 - Should an edit cancel long tests often, by the runs of CI cancelled on the same commit, the
