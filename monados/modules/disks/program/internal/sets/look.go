@@ -60,8 +60,7 @@ func (host *Host) Look(ctx context.Context, layout *Layout, device, work string)
 	}
 	left, _, refusal := machine.left(layout, device)
 	if work == toWrite {
-		_, unwritable := machine.alone(layout)
-		refusal = cmp.Or(unwritable, host.excuses(layout, refusal))
+		refusal = cmp.Or(host.unwritable(ctx, layout), host.excuses(layout, refusal))
 	}
 	if refusal != nil {
 		return refusal

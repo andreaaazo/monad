@@ -250,8 +250,12 @@ func (machine *server) advise(layout *Layout, device string) string {
 		return " in: it holds files of " + strings.Join(others, joint) + " too"
 	}
 
-	return " as it is, or take it out and put a new disk in its place: monad-disks --help says " +
-		"how. Keep it: it may hold the only copy of some files"
+	step := ", or take it out and put a new disk in its place: monad-disks --help says how"
+	if machine.asked != nil {
+		step = " until look --write has its answer, as fast says"
+	}
+
+	return " as it is" + step + ". Keep it: it may hold the only copy of some files"
 }
 
 func (machine *server) array(set *declared, mount string) []string {
@@ -342,11 +346,14 @@ func (machine *server) closed(mount string) []string {
 
 func (machine *server) connect(after string) string {
 	step := machine.regroup(true)
-	if step == onTrial || step == firstLook {
+	switch {
+	case step == onTrial, step == firstLook:
 		return step
+	case machine.asked != nil:
+		return step + after
+	default:
+		return step + dead + after
 	}
-
-	return step + dead + after
 }
 
 func (machine *server) copyFault(folder, name string) string {
@@ -570,9 +577,10 @@ func (machine *server) needs(layout *Layout, device string) bool {
 	return false
 }
 
-// offers names what keep would erase beside the disk: all that is set aside where it works.
+// offers names what keep would erase beside the disk: all that is set aside where it works. While a
+// copy waits for an answer keep refuses, so nothing offers it.
 func (machine *server) offers(layout *Layout, used []string) []string {
-	if used == nil || machine.lacking(layout) {
+	if used == nil || machine.asked != nil || machine.lacking(layout) {
 		return nil
 	}
 	var names []string

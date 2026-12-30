@@ -159,10 +159,7 @@ func (run *returning) back(
 	if readErr == nil {
 		doubt, readErr = run.weighs(ctx, held, heard.said)
 	}
-	stays, ways := held.Name+" stays out of "+held.array+", as it is: ", unopen
-	if len(legs) == 1 {
-		ways += renew
-	}
+	stays, ways := held.Name+" stays out of "+held.array+", as it is: ", run.ways(legs)
 	switch {
 	case readErr != nil:
 		run.keeps(held.Name)
@@ -175,7 +172,7 @@ func (run *returning) back(
 	case errors.Is(doubt, errNoWhole), errors.Is(doubt, errUnwritten), errors.Is(doubt, errAsked):
 		run.Say(stays, doubt)
 	case errors.Is(doubt, errWrote):
-		run.aside[held.Name] = "last written " + heard.said["Update Time"]
+		run.aside[held.Name] = "last written " + heard.said[written]
 		run.leave(held, stays+doubt.Error(), then)
 	case !run.machine.exists(strings.TrimPrefix(mapped, "/") + held.Name):
 		run.leave(held, stays+doubt.Error(), ways+nameless)
@@ -463,6 +460,16 @@ func (run *returning) verdict(
 	default:
 		return errNoWhole, nil
 	}
+}
+
+// ways offers a new disk only for one that no other array uses, and never while a copy waits, as
+// replace then refuses.
+func (run *returning) ways(legs []*part) string {
+	if len(legs) == 1 && !run.waits {
+		return unopen + renew
+	}
+
+	return unopen
 }
 
 // weighs holds back a disk that could come back, while a copy of the data waits for an answer.

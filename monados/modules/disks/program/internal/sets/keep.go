@@ -380,7 +380,7 @@ func (run *returning) unread(device string, left []rival, moves chan<- string) [
 		done := slices.ContainsFunc(found, func(other *reading) bool {
 			return other.held.array == held.array
 		})
-		if done || run.machine.unmarked(held.array) >= twice {
+		if done || len(run.machine.unmarked(held.array)) >= twice {
 			continue
 		}
 		next := run.reading(held, moves)
@@ -467,13 +467,8 @@ func (machine *server) unsound(layout *Layout, held *part) error {
 	return nil
 }
 
-func (machine *server) unmarked(array string) int {
-	found := 0
-	for _, name := range machine.inUse(array) {
-		if machine.value(machine.entry(array, name), badBlocks) == "" {
-			found++
-		}
-	}
-
-	return found
+func (machine *server) unmarked(array string) []string {
+	return slices.DeleteFunc(machine.inUse(array), func(name string) bool {
+		return machine.value(machine.entry(array, name), badBlocks) != ""
+	})
 }

@@ -174,6 +174,14 @@ closes or the power goes, the copy waits: status says so, no disk comes back, an
 on with it. What the copy takes is room of the fast data: on a full disk a keep can be refused, and
 the data are then as before. It refuses data with a btrfs subvolume inside, which a copy leaves out.
 
+While a copy waits, join, replace and the command keep stop too. When a dead disk keeps the array of
+the fast data stopped, no answer can be given: look --write then says how to go on without one, and
+what that loses. Changes that stay in the data are in the subvolume look-fast. To reach it, once the
+data are in use: sudo mount --mkdir --options subvolid=5,nosuid,nodev /dev/mapper/fast /mnt shows it
+in /mnt/look-fast. When a cut came right after a keep, the copy is the data already, and look-fast
+holds them as they were before. Copy out what you need, then free its room: sudo btrfs subvolume
+delete /mnt/look-fast, and sudo umount /mnt.
+
 join and replace end by mounting the start partition of the new disk. When it does not mount,
 they fail, and say how to finish. The server starts from that disk alone once its start is
 written there, which waits for md to copy the system.

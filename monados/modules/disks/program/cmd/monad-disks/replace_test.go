@@ -59,6 +59,7 @@ const (
 	bootAgain  = "systemctl start --no-block default.target"
 	startFast  = "systemctl start /persist/fast"
 	askFast    = "read | mdadm --examine /dev/dm-5"
+	askThird   = "read | mdadm --examine /dev/dm-10"
 	runFast    = "mdadm --assemble --run --name=fast /dev/md/fast /dev/dm-5"
 	startLarge = "systemctl start /persist/large"
 	stopScrub  = "systemctl stop " + largeScrub
@@ -67,6 +68,9 @@ const (
 	takeRest   = "mdadm /dev/md_system --remove /dev/dm-2"
 	markRest   = "writemostly | tee /sys/block/md_system/md/dev-dm-2/state"
 	waits      = "replace waits for the %s of /persist/large, which can take hours"
+	goesBack   = "md_fast starts from the disks left: integrity-fast-1 was last written " +
+		"Sun Dec 20 08:02:11 2026%s. What was written after, if anything, is only on a disk that " +
+		"is not here or not open, and lost if it is dead"
 )
 
 func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
@@ -102,8 +106,8 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 		},
 		"the fast data that a reboot left closed": {
 			slices.Concat([]string{
-				readable, signatures, tryFast, trySystem, askFast, runFast, tryFast, nameE,
-				stopE, partitions, "make e",
+				readable, signatures, tryFast, trySystem, askFast, fmt.Sprintf(goesBack, ""),
+				runFast, tryFast, nameE, stopE, partitions, "make e",
 			}, newCopies, []string{startFast, bootAgain}), *closed("1024000"),
 		},
 		"a disk of a btrfs, and a spare": {append(running, dropOld), *volume(nil)},
@@ -598,32 +602,26 @@ func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 		"smallest of md_fast holds 1000 MiB\n"
 	pulled := closed("1024001")
 	delete(pulled.changed, "sys/class/block/dm-4/dm/name")
+	alone := []string{fmt.Sprintf(goesBack, ""), runFast, tryFast}
 	for _, test := range []*trial{closed("1024001"), pulled} {
-		joins(t, test, 65, short,
-			[]string{readable, signatures, tryFast, trySystem, askFast, runFast, tryFast})
+		joins(t, test, 65, short, slices.Concat(
+			[]string{readable, signatures, tryFast, trySystem, askFast}, alone,
+		))
 	}
 
-	three, runBoth := closed("1024001"), runFast+" /dev/dm-10"
-	three.layout = strings.Replace(three.layout, `"/disk/b-part4"}`, `"/disk/b-part4"},
-		{"name": "integrity-fast-2", "disk": "/disk/c", "partition": "/disk/c-part4"}`, 1)
-	maps.Copy(three.changed, map[string]string{
-		"sys/class/block/dm-10/dm/name": "integrity-fast-2", "disk/c-part4": "->../dev/sdc4",
-		"sys/class/block/dm-10/slaves/sdc4": "", "sys/class/block/sdc4/size": "4096000",
-	})
+	three, runBoth := withThird(closed("1024001")), runFast+" /dev/dm-10"
 	three.effects[runBoth] = three.effects[runFast]
-	askThird := strings.Replace(askFast, "dm-5", "dm-10", 1)
-	three.prints[askThird] = "   Device Role : Replacement device 1\n"
-	joins(t, three, 65, short,
-		[]string{readable, signatures, tryFast, trySystem, askFast, askThird, runBoth, tryFast})
+	three.prints[askThird] = "   Device Role : Replacement device 1\n" +
+		"   Update Time : Sat Dec 19 07:00:00 2026\n"
+	asks := []string{readable, signatures, tryFast, trySystem, askFast, askThird}
+	joins(t, three, 65, short, slices.Concat(asks, []string{fmt.Sprintf(goesBack,
+		" and integrity-fast-2 was last written Sat Dec 19 07:00:00 2026"), runBoth, tryFast}))
 	three.fails = askThird
-	joins(t, three, 65, short,
-		[]string{readable, signatures, tryFast, trySystem, askFast, askThird, runFast, tryFast})
+	joins(t, three, 65, short, slices.Concat(asks, alone))
 	three.prints[askThird], three.fails = superblock, ""
-	joins(t, three, 65, short,
-		[]string{readable, signatures, tryFast, trySystem, askFast, askThird, runFast, tryFast})
+	joins(t, three, 65, short, slices.Concat(asks, alone))
 	three.prints[askFast] = superblock
-	joins(t, three, 70, "monad-disks: no open disk has a place in the array: md_fast\n",
-		[]string{readable, signatures, tryFast, trySystem, askFast, askThird})
+	joins(t, three, 70, "monad-disks: no open disk has a place in the array: md_fast\n", asks)
 }
 
 func TestReplaceRefusesASet(t *testing.T) {
@@ -892,4 +890,16 @@ func volume(more map[string]string) *trial {
 
 func whole(more ...any) string {
 	return mounted(append([]any{"/", "/persist/fast", "/persist/large"}, more...)...) + starts
+}
+
+// withThird gives the fast data one more disk, open.
+func withThird(test *trial) *trial {
+	test.layout = strings.Replace(test.layout, `"/disk/b-part4"}`, `"/disk/b-part4"},
+		{"name": "integrity-fast-2", "disk": "/disk/c", "partition": "/disk/c-part4"}`, 1)
+	maps.Copy(test.changed, map[string]string{
+		"sys/class/block/dm-10/dm/name": "integrity-fast-2", "disk/c-part4": "->../dev/sdc4",
+		"sys/class/block/dm-10/slaves/sdc4": "", "sys/class/block/sdc4/size": "4096000",
+	})
+
+	return test
 }

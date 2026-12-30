@@ -26,8 +26,8 @@ increment: with two disks, nothing is written over.
     leg alone, until one runs.
   - `Before=initrd.target`, or the switch to stage 2 could cut the second array.
 - `md_fast` has no `--run`: with a declared disk missing it does not run. One that ran reduced
-  before does, and `systemd-cryptsetup@fast` keeps it closed. `replace` starts it with the open
-  legs that have a place.
+  before does, and `systemd-cryptsetup@fast` keeps it closed. `replace` says when each open
+  leg with a place was last written, then starts it with them.
 - `monad-disks-return`, in stage 2, adds back by `--add-spare` each disk that is out and that
   the rule of `return.md` lets back: not a half, nor a spare that was out during a `--grow`. That
   one, or one that gives no answer in 15 seconds, stays out, named in the journal. What `status`

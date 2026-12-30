@@ -24,8 +24,11 @@ const (
 	facts   = "ID %d gen %d cgen %d top level %d parent_uuid %s uuid %s"
 	flushes = 0x540b
 	free    = "--output=avail"
-	giveUp  = "%w. To let the disks come back with no answer: sudo rm %s. The data " +
-		"stay as they are, and the copy keeps its room until a look --write that opens them"
+	giveUp  = "%w. The disks can come back without an answer, and without a restart: what " +
+		"look-fast holds stays in the data, and monad-disks --help says what that is. But each " +
+		"old disk that comes back is written over, and while the data do not open it may be the " +
+		"only one with what they held: copy out what you need first, with sudo monad-disks look " +
+		"%s. Then: sudo rm %s, and " + anew
 	most     = 100
 	owned    = "nosuid,nodev,noexec,noatime,subvol"
 	subs     = "subvolume"
@@ -89,10 +92,11 @@ func (host *Host) WriteDisk(ctx context.Context, layout *Layout, device, mebibyt
 		host.Say(fmt.Sprintf(within, strings.Join(open, joint)))
 	}
 	kept, copyErr := host.copies(ctx, layout, held, device)
-	if copyErr != nil && errors.Is(host.waits(layout), errWaits) {
-		return fmt.Errorf(giveUp, copyErr, layout.Look)
-	}
 	if copyErr != nil {
+		if left := look(host.Files, host.Namer).waiting(layout); left != nil {
+			return fmt.Errorf(giveUp, copyErr, left.Device, layout.Look)
+		}
+
 		return copyErr
 	}
 	if shellErr := host.shell(ctx); shellErr != nil && ctx.Err() == nil {
@@ -152,7 +156,8 @@ func (host *Host) answers(
 	return nil
 }
 
-// noteCopy ends all writes in the copy and notes what it takes, also when the terminal is gone.
+// noteCopy ends all writes in the copy and notes what it takes, and the disks that then hold it,
+// also when the terminal is gone.
 func (host *Host) noteCopy(
 	ctx context.Context, layout *Layout, held *volume, kept *draft,
 ) error {
@@ -170,6 +175,7 @@ func (host *Host) noteCopy(
 	if kept.Used != unmeasured {
 		kept.Takes = max(1, used-kept.Used)
 	}
+	kept.Disks = look(host.Files, host.Namer).holders(path.Base(held.from))
 
 	return host.notes(ctx, layout, kept)
 }
@@ -208,19 +214,21 @@ func (host *Host) copies(
 	kept := look(host.Files, host.Namer).waiting(layout)
 	data, copied, openErr := host.finds(ctx, layout, held)
 	if openErr == nil && copied != nil && data.parent == copied.uuid {
-		host.Say("the keep that was cut ends now")
-		copied, openErr = nil, host.drops(ctx, layout, held)
+		copied, openErr = nil, host.ends(ctx, layout, held)
 	}
 	if openErr != nil {
 		return nil, openErr
 	}
+	var noteErr error
 	if copied == nil || kept == nil || kept.Began.IsZero() {
-		var makeErr error
-		if kept, makeErr = host.makes(ctx, layout, held, copied, device); makeErr != nil {
-			return nil, makeErr
-		}
+		kept, noteErr = host.makes(ctx, layout, held, copied, device)
 	} else {
 		host.Say("this goes on with the changes of ", kept.Began.Format(time.DateOnly))
+		kept.Disks = nil
+		noteErr = host.notes(ctx, layout, kept)
+	}
+	if noteErr != nil {
+		return nil, noteErr
 	}
 	room, roomErr := host.measures(ctx, free)
 	if roomErr != nil {
@@ -239,6 +247,28 @@ func (host *Host) drops(ctx context.Context, layout *Layout, held *volume) error
 		{btrfs, subs, flush, top},
 		{remove, force, layout.Look},
 	})
+}
+
+// unwritable says why no copy can be made or answered now. With the array of the data stopped, a
+// copy that waits comes first, with the way to go on without its answer.
+func (host *Host) unwritable(ctx context.Context, layout *Layout) error {
+	machine := look(host.Files, host.Namer)
+	_, refusal := machine.alone(layout)
+	if machine.stopped(layout) == nil {
+		return refusal
+	}
+
+	return cmp.Or(host.yields(ctx, layout), refusal)
+}
+
+// ends does what a keep that was cut after its one step had left to do.
+func (host *Host) ends(ctx context.Context, layout *Layout, held *volume) error {
+	host.Say("the keep that was cut ends now")
+	if dropErr := host.drops(ctx, layout, held); dropErr != nil {
+		return errors.Join(errUnended, dropErr)
+	}
+
+	return nil
 }
 
 // excuses lets a copy that waits have its answer also when the old disk has nothing to show.
@@ -306,7 +336,7 @@ func (host *Host) makes(
 		used = unmeasured
 		host.Say("this goes on with a copy whose record is gone or does not read")
 	}
-	kept := &draft{Began: host.Now().UTC(), Device: device, Used: used, Takes: 0}
+	kept := &draft{Began: host.Now().UTC(), Device: device, Disks: nil, Used: used, Takes: 0}
 	if failure == nil {
 		failure = host.notes(ctx, layout, kept)
 	}

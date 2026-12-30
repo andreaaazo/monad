@@ -789,7 +789,8 @@ func gives(t *testing.T, gifts map[string]*gift) {
 			joins(t, &test.trial, 0, "/disk/e"+done, test.want)
 			test.want = append(test.want, reload, mountE)
 			for place, line := range test.want {
-				if slices.Index(test.want, line) == place {
+				said := strings.Contains(line, "was last written")
+				if slices.Index(test.want, line) == place && !said {
 					stops(t, test, place)
 				}
 			}

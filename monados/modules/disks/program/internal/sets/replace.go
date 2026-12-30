@@ -23,6 +23,8 @@ const (
 	balancing = "balance"
 	chunkKind = 2
 	force     = "--force"
+	goesBack  = "%s starts from the disks left: %s. What was written after, if anything, is only " +
+		"on a disk that is not here or not open, and lost if it is dead"
 	private   = "/run/monad-disks/"
 	replacing = "device replace"
 	stop      = "stop"
@@ -96,6 +98,32 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 	}
 
 	return errors.Join(copyErr, leaveErr, run.single)
+}
+
+// placed gives the open legs that an array starts from, as each has a place in it, and when each
+// was last written.
+func (host *Host) placed(
+	ctx context.Context, machine *server, array string, members []member,
+) (names, dates []string, failure error) {
+	for _, each := range members {
+		if machine.carrier(each) != "" {
+			continue
+		}
+		said, readErr := host.examine(ctx, machine, each.Name, mdadm, examines)
+		switch {
+		case readErr != nil:
+			failure = errors.Join(failure, fmt.Errorf("%s does not read: %w", each.Name, readErr))
+		case strings.Contains(said[placing], " device "):
+			names = append(names, each.Name)
+			dates = append(dates, fmt.Sprintf(lastly, each.Name, said[written]))
+		default:
+		}
+	}
+	if len(names) == 0 {
+		failure = errors.Join(fmt.Errorf("%w: %s", errNoCopy, array), failure)
+	}
+
+	return names, dates, failure
 }
 
 func (run *renewal) begin(ctx context.Context, held *part) error {
@@ -423,20 +451,11 @@ func (run *renewal) wake(ctx context.Context, each *part) error {
 	if run.machine.value(path.Join(arrays, each.array, "md"), degraded) != "" {
 		return run.machine.failure
 	}
-	placed, failure := make([]string, 0, len(each.peers)), error(nil)
-	for _, peer := range each.peers {
-		if run.machine.carrier(peer) != "" {
-			continue
-		}
-		said, readErr := run.examine(ctx, run.machine, peer.Name, mdadm, "--examine")
-		failure = errors.Join(failure, readErr)
-		if readErr == nil && strings.Contains(said[placing], " device ") {
-			placed = append(placed, peer.Name)
-		}
-	}
+	placed, dates, failure := run.placed(ctx, run.machine, each.array, each.peers)
 	if len(placed) == 0 {
-		return errors.Join(fmt.Errorf("%w: %s", errNoCopy, each.array), failure)
+		return failure
 	}
+	run.Say(fmt.Sprintf(goesBack, each.array, strings.Join(dates, joint)))
 	name := each.name()
 	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
 	if runErr := run.touch(ctx, run.machine, placed, command...); runErr != nil {

@@ -19,6 +19,7 @@ import (
 
 const (
 	all       = "/run/monad-disks-look/.data"
+	askUsed   = "read | mdadm --examine /dev/dm-4"
 	atAll     = "mount --mkdir=0700 --types btrfs --options " + atOnce + "id=5 " + byLook + all
 	atOnce    = "nosuid,nodev,noexec,noatime,subvol"
 	byLook    = "/dev/mapper/look-fast "
@@ -43,6 +44,8 @@ const (
 		"data, or drop to remove it:"
 	stale = "the data in use changed after this copy was made, and a keep would lose that: copy " +
 		"what you need out of it, then drop it"
+	writing12 = `{"began":"2026-12-24T12:00:00Z","device":"/disk/b","disks":null,"used":5000,` +
+		`"takes":12}`
 	unreadAll = "rm --force /" + keptFast
 	usedAll   = "read | df --output=used --block-size=1M " + all
 	writeB    = "write-disk 256 /disk/b"
@@ -84,9 +87,6 @@ func TestLookToWriteRefusesDataThatAServiceMayUse(t *testing.T) {
 			"sudo umount /persist/fast, then try again": func(test *trial) {
 			test.changed["proc/self/mountinfo"] = mounted("/", "/persist/large", "/persist/fast")
 		},
-		"md_fast does not run: monad-disks status says what it misses": func(test *trial) {
-			test.gone = append(test.gone, "sys/block/md_fast/")
-		},
 		"the fast data are unlocked, so a service may open them: sudo systemctl stop " +
 			"systemd-cryptsetup@fast.service, or sudo cryptsetup close fast when a person opened " +
 			"them. Then try again": func(test *trial) {
@@ -102,6 +102,12 @@ func TestLookToWriteRefusesDataThatAServiceMayUse(t *testing.T) {
 			change(test)
 			joins(t, test, 65, "monad-disks: "+want+"\n", nil)
 		}
+	}
+	for _, asked := range []string{"look --write /disk/b", writeB, "look --write /disk/a"} {
+		stopped := toWrite(asked)
+		stopped.gone = append(stopped.gone, "sys/block/md_fast/")
+		joins(t, stopped, 65, "monad-disks: md_fast does not run: monad-disks status says what it "+
+			"misses\n", nil)
 	}
 	for _, asked := range []string{"look --write /disk/a", "write-disk 256 /disk/a"} {
 		joins(t, toWrite(asked), 65, "monad-disks: /disk/a has nothing old to show:\n  "+
@@ -342,7 +348,6 @@ func TestWriteDiskSaysWhatItShowsOfTheOldDisk(t *testing.T) {
 func TestWriteDiskGoesOnWithACopyThatWaits(t *testing.T) {
 	t.Parallel()
 
-	const goes = "this goes on with the changes of 2026-12-24"
 	opens, steps := []string{unreadAll, openWrite, atAll, listAll}, intoCopy()
 	shows := steps[slices.Index(steps, freeAll):]
 	asks := []string{
@@ -350,7 +355,10 @@ func TestWriteDiskGoesOnWithACopyThatWaits(t *testing.T) {
 		letAll,
 	}
 	for said, begins := range map[string][]string{
-		dataOnly + copyOf: append(opens, goes),
+		dataOnly + copyOf: slices.Concat(
+			opens, []string{"this goes on with the changes of 2026-12-24"},
+			writes(writing12, "/"+keptLook),
+		),
 		cutKeep: slices.Concat(
 			opens, []string{"the keep that was cut ends now", dropAll, freesAll, forgetLook},
 			steps[len(opens):slices.Index(steps, freeAll)],
@@ -366,9 +374,11 @@ func TestWriteDiskGoesOnWithACopyThatWaits(t *testing.T) {
 		stopsAt(t, waiting, "", begins, shows, asks)
 	}
 
-	unsized := writes(
-		strings.Replace(written12, "5000,\"takes\":12", "-1,\"takes\":0", 1), "/"+keptLook,
-	)
+	unsized := func(record string) []string {
+		return writes(
+			strings.Replace(record, "5000,\"takes\":12", "-1,\"takes\":0", 1), "/"+keptLook,
+		)
+	}
 	for _, record := range []string{erased, "", `{"began":"2026-12-24T12:00:00Z","takes":"`, "{}"} {
 		unknown := toWrite(writeB)
 		unknown.changed[keptLook] = record
@@ -376,23 +386,71 @@ func TestWriteDiskGoesOnWithACopyThatWaits(t *testing.T) {
 		place := slices.Index(steps, usedAll)
 		stopsAt(t, unknown, "", steps[:place+1], []string{
 			"this goes on with a copy whose record is gone or does not read",
-		}, unsized, steps[slices.Index(steps, freeAll):len(steps)-5], unsized,
+		}, unsized(writing12), steps[slices.Index(steps, freeAll):len(steps)-5], unsized(written12),
 			steps[len(steps)-2:], asks)
 	}
+}
 
-	for _, line := range []string{dropAll, freesAll, forgetLook} {
-		stuck := waitsFor(writeB)
-		stuck.prints[listAll], stuck.fails = cutKeep, line
-		if _, _, seen := attempt(t, stuck); seen[len(seen)-1] != line {
-			t.Errorf("run() does %q, want no copy before the last one is gone", seen)
+// TestWriteDiskThatDoesNotOpenACopySaysTheWayOut wants no copy before the one of a cut keep is
+// gone, none whose record was not written, and in each case what an old disk that comes back loses.
+func TestWriteDiskThatDoesNotOpenACopySaysTheWayOut(t *testing.T) {
+	t.Parallel()
+
+	const (
+		giveUp = "a step failed. The disks can come back without an answer, and without a " +
+			"restart: what look-fast holds stays in the data, and monad-disks --help says what " +
+			"that is. But each old disk that comes back is written over, and while the data do " +
+			"not open it may be the only one with what they held: copy out what you need first, " +
+			"with sudo monad-disks look /disk/b. Then: sudo rm /" + keptLook + ", and sudo " +
+			"systemctl restart monad-disks-return.service\n"
+		unended = "the copy took the place of the data, and the next look --write ends the keep\n"
+	)
+	noteFails := writes(writing12, "/"+keptLook)[0]
+	for line, said := range map[string]string{
+		atAll: "", dropAll: unended, freesAll: unended, forgetLook: unended, noteFails: "",
+	} {
+		stuck := waitsFor("write-disk 256 /disk/c")
+		if stuck.fails = line; said != "" {
+			stuck.prints[listAll] = cutKeep
+		}
+		_, text, seen := attempt(t, stuck)
+		if seen[len(seen)-1] != line || text != "monad-disks: "+said+giveUp {
+			t.Errorf("run() = %q, %q, want no copy after %q", text, seen, line)
 		}
 	}
+}
 
-	shut := waitsFor(writeB)
-	shut.fails = atAll
-	stopsAt(t, shut, "monad-disks: a step failed. To let the disks come back with no answer: sudo "+
-		"rm /"+keptLook+". The data stay as they are, and the copy keeps its room until a look "+
-		"--write that opens them\n", []string{unreadAll, openWrite, atAll})
+// TestWriteDiskNotesTheDisksThatHoldAllOfTheCopy wants no disk in the record while the copy may
+// change, and at its end only the ones that hold all of it after the sync: neither one that dropped
+// out meanwhile nor one that md could not write whole, unless it is the only one.
+func TestWriteDiskNotesTheDisksThatHoldAllOfTheCopy(t *testing.T) {
+	t.Parallel()
+
+	const both = `["integrity-fast-0","integrity-fast-1"]`
+	first, second, synced := fast+"dev-dm-4/", fast+"dev-dm-5/", "sync --file-system "+all
+	for state, held := range map[string]string{
+		"": both, second + "state": oneDisk, second + "bad_blocks": oneDisk,
+		second + "state " + first + "bad_blocks": oneDisk,
+	} {
+		test := waitsFor(writeB)
+		test.gone = slices.DeleteFunc(test.gone, func(name string) bool { return name == second })
+		test.changed[keptLook] = strings.Replace(written12, oneDisk, both, 1)
+		test.effects[synced] = make(map[string]string)
+		for file := range strings.FieldsSeq(state) {
+			test.effects[synced][file] = "faulty"
+		}
+		test.prints[usedAll] = "Used\n5012\n"
+		_, _, seen := attempt(t, test)
+		var notes []string
+		for _, line := range seen {
+			if record, noted := strings.CutSuffix(line, " | tee /"+keptLook+".new"); noted {
+				notes = append(notes, record)
+			}
+		}
+		if !slices.Equal(notes, []string{writing12, strings.Replace(written12, oneDisk, held, 1)}) {
+			t.Errorf("run() with a fault in %q notes %q, want %s at its end", state, notes, held)
+		}
+	}
 }
 
 func TestWriteDiskRefusesWhatACopyWouldLose(t *testing.T) {
@@ -430,7 +488,7 @@ func TestWriteDiskRefusesWhatACopyWouldLose(t *testing.T) {
 func intoCopy() []string {
 	return slices.Concat(
 		[]string{unreadAll, openWrite, atAll, listAll, usedAll},
-		writes(strings.Replace(written12, "12}", "0}", 1), "/"+keptLook),
+		writes(strings.Replace(writing12, "12}", "0}", 1), "/"+keptLook),
 		[]string{
 			copyAll, freeAll, "copy holds the fast data, for you to write in: 700 MiB are free, " +
 				"and what you remove there frees nothing before your answer. The data themselves " +

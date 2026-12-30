@@ -116,6 +116,9 @@ func (host *Host) stopReading(ctx context.Context, layout *Layout, parts []*part
 		if held.read.Unit == "" {
 			continue
 		}
+		if waitErr := host.yields(ctx, layout); waitErr != nil {
+			return waitErr
+		}
 		stops := [][]string{
 			{systemctl, stop, held.read.Unit}, {remove, force, held.read.Result},
 		}
