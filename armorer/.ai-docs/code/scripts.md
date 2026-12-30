@@ -50,7 +50,7 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
 
 - `mise.toml` shuts out eleven settings of the machine that change what Go does (ADRs
   0026 and 0027). The lint of `../tools/checks/` fails when one is missing.
-- **The lint of this module alone is `../tools/checks/scripts/go/check .`,** 5 s: it gives golangci-lint
+- **The lint of this module alone is `../tools/checks/scripts/check go .`,** 5 s: it gives golangci-lint
   the rules of the repository. `golangci-lint run ./...` finds no configuration here and reads its few
   base rules: it said 0 issues on a change with 39 (2026-12-30).
 - The code follows the strict lint of the repository, as it is. Where it does not fit, a

@@ -5,7 +5,7 @@
 tasks:
   check:
     cmds:
-      - "{{.SCRIPTS}}/go/check {{.MODULE}}"
+      - "{{.SCRIPTS}}/check go {{.MODULE}}"
     desc: Check Go formatting and lint in MODULE
     dir: "{{.ROOT_DIR}}"
     requires:

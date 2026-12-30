@@ -71,7 +71,7 @@ tasks:
     desc: Check formatting without changing files
   github:check:
     cmds:
-      - "{{.SCRIPTS}}/github/check ."
+      - "{{.SCRIPTS}}/check github ."
     desc: Check GitHub Actions with actionlint and zizmor
     dir: "{{.ROOT_DIR}}"
   github:lint:
@@ -230,7 +230,7 @@ tasks:
   yaml:check:
     cmds:
       - task: yaml:formatter
-      - "{{.SCRIPTS}}/yaml/check --formatter {{.YAMLFMT_BIN}} ."
+      - "{{.SCRIPTS}}/check --formatter {{.YAMLFMT_BIN}} yaml ."
     desc: Check YAML formatting and lint
     dir: "{{.ROOT_DIR}}"
   yaml:fmt:

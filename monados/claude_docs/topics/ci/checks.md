@@ -24,7 +24,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - A script runs the tool that `mise -C <module> which` names, never one found on the
   machine (principle 6).
 - `scripts/check` runs `fmt --check`, then `lint`, of one language, unless the first cannot
-  judge a file. Bash's are shfmt and ShellCheck.
+  judge a file; GitHub's is `lint` alone. Bash's are shfmt and ShellCheck.
 - Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
   golangci-lint and `go mod tidy -diff`.
 
@@ -145,8 +145,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 - The types and scopes in "Names" of `../CONTRIBUTING.md` are a copy of commitlint's that
   no check compares.
-- The C++ checks of `../tools/checks/` serve no module yet and stay (the user decided, 2026-12-30);
-  no test sees them refuse.
+- The C++ checks of `../tools/checks/` serve no module yet and stay (the user decided,
+  2026-12-30).
 - zizmor's audit `self-repository` is off, unexplained.
 - Each run still downloads Go modules, Nix and the attestations of npm: no red by
   2026-12-25.

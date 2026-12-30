@@ -5,7 +5,7 @@
 tasks:
   check:
     cmds:
-      - "{{.SCRIPTS}}/cpp/check {{.MODULE}}"
+      - "{{.SCRIPTS}}/check cpp {{.MODULE}}"
     desc: Check C++ formatting and lint in MODULE
     dir: "{{.ROOT_DIR}}"
     requires:

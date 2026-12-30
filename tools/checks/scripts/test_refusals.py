@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import json
 import os
 import shutil
 import subprocess
@@ -71,7 +72,18 @@ func Paths() []string { return []string{"/a/path", "/a/path"} }
 SOUND = WORKFLOW.format(run="echo a")
 STEPS = ".github/actions/b/action.yml"
 ENDS = {"": 0, "GOFLAGS": 78, "activate_aggressive": 78}
-SERVES_NO_MODULE = {"cpp"}
+CPP = "a.cc b.cpp c.cxx d.ccm e.cppm f.cxxm g.ixx"
+HEADERS = "h.h i.hh j.hpp k.hxx l.inl m.ipp n.tpp"
+DATABASE = json.dumps(
+    [
+        {
+            "arguments": ["c++", "-xc++", name],
+            "directory": "<repo>",
+            "file": name,
+        }
+        for name in CPP.split()
+    ]
+)
 PAPERS = {
     ":papers/.github/workflows/a.yml": "a:  1\n",
     ":papers/a.cpp": "int  a;\n",
@@ -153,7 +165,7 @@ ROWS = (
         },
     ),
     Row(
-        "yaml/check",
+        "check yaml",
         every("a.yml b.yaml", "---\na: 1\n...\n"),
         {
             "not formatted": every("a.yml b.yaml", "---\n? a\n: 1\n...\n"),
@@ -162,7 +174,7 @@ ROWS = (
         YAML_OPTIONS,
     ),
     Row(
-        "github/check",
+        "check github",
         {STEPS: ACTION.format(run="echo a"), FLOW: SOUND},
         {
             "SC2250": {FLOW: WORKFLOW.format(run=LOOSE)},
@@ -176,7 +188,18 @@ ROWS = (
         {"no license identifier": {"a.py": "A = 1\n"}},
     ),
     Row(
-        "go/check",
+        "check cpp",
+        every(f"{CPP} {HEADERS}", "auto main() -> int {\n  return 0;\n}\n")
+        | {"compile_commands.json": DATABASE},
+        {
+            "clang-format": every(
+                f"{CPP} {HEADERS}", "auto main() -> int { return 0; }\n"
+            ),
+            "use-trailing": every(CPP, "int main() {\n  return 0;\n}\n"),
+        },
+    ),
+    Row(
+        "check go",
         {
             "a.go": GO,
             "b.go": GO_PATH,
@@ -226,7 +249,7 @@ class RefusalsTest(unittest.TestCase):
         for path, text in (row.good | files).items():
             file = repo / path
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text(text)
+            file.write_text(text.replace("<repo>", str(repo)))
         subprocess.run(
             [str(shutil.which("git")), "init", "--quiet", repo],
             check=True,
@@ -327,4 +350,4 @@ class RefusalsTest(unittest.TestCase):
         rows = {
             row.script.removeprefix("check ").partition("/")[0] for row in ROWS
         }
-        self.assertEqual(languages, rows | SERVES_NO_MODULE)
+        self.assertEqual(languages, rows)

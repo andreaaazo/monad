@@ -24,6 +24,7 @@ ENDS = {
     (1, 69): (69, [FMT, LINT]),
     (2, 0): (2, [FMT]),
 }
+FORMATTERS = (("--formatter", "/a b"), ("--formatter=/a b",), ("--formatter=",))
 MISUSES = {
     "missing required argument: LANGUAGE": (),
     "missing required argument: DIRECTORY": ("a",),
@@ -31,7 +32,8 @@ MISUSES = {
     "unknown option: --a": ("--a", "a", "b"),
     "for the language: none": ("none", "b"),
     "for the language: format": ("format", "b"),
-    "for the language: lint": ("lint", "b"),
+    "option requires an argument: --formatter": ("--formatter",),
+    "no fmt to give --formatter to: lint": ("--formatter=", "lint", "b"),
     "for the language: ../scripts/a": ("../scripts/a", "b"),
 }
 
@@ -69,6 +71,34 @@ class CheckTest(unittest.TestCase):
                 log = self.scripts / "ran"
                 self.assertEqual(log.read_text().splitlines(), ran)
                 log.unlink()
+
+    def ran(self, *arguments: str) -> list[str]:
+        for name in ("a/fmt", "a/lint", "lint/lint"):
+            (self.scripts / f"{name}.ends").write_text("0")
+        self.ends(0, *arguments)
+        log = self.scripts / "ran"
+        lines = log.read_text().splitlines()
+        log.unlink()
+        return lines
+
+    def test_a_formatter_reaches_the_fmt_alone(self) -> None:
+        for options in FORMATTERS:
+            with self.subTest(options):
+                self.assertEqual(
+                    self.ran(*options, "a", "."),
+                    [f"fmt --check {' '.join(options)} -- .", "lint -- ."],
+                )
+
+    def test_a_language_with_no_fmt_has_its_lint_alone(self) -> None:
+        self.assertEqual(self.ran("lint", "."), ["lint -- ."])
+
+    def test_a_fmt_that_cannot_run_is_not_skipped(self) -> None:
+        (self.scripts / "a/fmt").chmod(0o644)
+        self.assertIn("denied", self.ends(126, "a", "."))
+
+    def test_the_help_ends_well_and_runs_nothing(self) -> None:
+        self.assertEqual(self.ends(0, "--help"), "")
+        self.assertFalse((self.scripts / "ran").exists())
 
     def test_a_wrong_call_runs_nothing(self) -> None:
         for said, arguments in MISUSES.items():
