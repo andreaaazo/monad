@@ -370,7 +370,13 @@ place of these:
 
    Run `task secrets:check`, which says what to run next when the server reads a secret, then commit,
    and bring it into `stable`, as the end of "Install" says: until then no update of the server works.
-   From then on, "Update a Server" of [`README.md`](../README.md) holds.
+   From then on, do [Update a Server](../README.md#update-a-server) the day a release comes: here a hole
+   is open to the whole Internet, not only to the devices of your home.
+10. If you like, and the provider has a firewall on its page, let port 22 in only from the networks you
+    use, and let out all that the server starts, which its updates need. A scan of the Internet then
+    finds nothing. From another network, or once your own gets a new address, `ssh` does not enter until
+    you add that address on the page of the provider. Do it before an update: without your yes, the
+    server goes back to the version before.
 
 If the installation stops, it says what the disk holds, and what to type. If the PC goes off, it cannot
 say so: restart the server from the page of the provider. When its console asks for a passphrase, the
