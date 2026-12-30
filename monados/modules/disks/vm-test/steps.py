@@ -33,7 +33,6 @@ ROOM = 1024
 MUTE = {"bps_rd": 1, "bps_rd_max": 24 << 20}
 LOG = ("/persist/r2", f"{FAST}/r2")
 LOGS = (*LOG, f"{LARGE}/r2")
-MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
 SPARE = "write_mostly,spare"
 REFUSED = 65
 STOPPED = 70
@@ -840,170 +839,12 @@ def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:
         raise AssertionError(message)
 
 
-def sectors_read(machine: QemuMachine, name: str) -> int:
-    dm = machine.succeed(f"basename $(readlink -f /dev/mapper/{name})")
-    return int(machine.succeed(f"cat /sys/block/{dm.strip()}/stat").split()[2])
-
-
-def read_from_fast(machine: QemuMachine) -> None:
-    names = ("integrity-fast-0", "integrity-fast-1")
-    machine.succeed("udevadm settle")
-    fast, partner = (sectors_read(machine, name) for name in names)
-    machine.succeed(
-        f"dd if=/dev/md/fast of=/dev/null bs=1M iflag=direct {QUIET}"
-    )
-    if sectors_read(machine, names[0]) <= fast:
-        message = "a read of the fast data did not reach the fast disk"
-        raise AssertionError(message)
-    if sectors_read(machine, names[1]) != partner:
-        message = "a read of the fast data reached the partner"
-        raise AssertionError(message)
-
-
-def delay_spare(machine: QemuMachine) -> None:
-    name = "integrity-system-3"
-    machine.succeed(
-        f"mdadm /dev/md/system --remove /dev/mapper/{name}",
-        f"integritysetup close {name}",
-    )
-    unhealthy(machine, f"virtio-d: {name} is not open")
-    machine.succeed(f"integritysetup open {partition('d', 2)} {name}")
-    unhealthy(machine, f"virtio-d: {name} is not in its array")
-    refused(machine, joining("d", "none"), f"{name} was left out of md_system")
-
-
-def promote(machine: QemuMachine) -> None:
-    partitions(machine, "e", n=4, system=SMALL)
-    machine.succeed(f"mkfs.vfat -F 32 {partition('e', 1)}")
-    for array, number in (("system", 2), ("fast", 3)):
-        old, new = (f"integrity-{array}-{n}" for n in (1, 4))
-        machine.succeed(
-            *member("e", number, new),
-            f"mdadm /dev/md/{array} --add /dev/mapper/{new}",
-            f"mdadm /dev/md/{array} --replace /dev/mapper/{old}"
-            f" --with /dev/mapper/{new}",
-        )
-        machine.wait_until_succeeds(
-            f"grep -q faulty {entry(machine, old)}/state", timeout=WAIT
-        )
-        machine.succeed(f"mdadm /dev/md/{array} --remove /dev/mapper/{old}")
-    spare = "integrity-system-1"
-    machine.succeed(f"mdadm /dev/md/system --add-spare /dev/mapper/{spare}")
-    machine.succeed(f"echo writemostly > {entry(machine, spare)}/state")
-
-
 def boot_whole(machine: QemuMachine) -> None:
     boot(machine)
     machine.wait_for_unit("persist-large.mount")
     for array in ("system", "fast"):
         whole(machine, array)
     healthy(machine)
-
-
-def refill(machine: QemuMachine) -> None:
-    pull(machine, "a")
-    declare(machine, "a", "e")
-    machine.succeed(ends_whole(replacing("a", "e", "none")))
-    written(machine, (LOGS[1],))
-    expect(machine, "fast", MIRRORED)
-    expect(machine, "system", {**MIRRORED, 2: SPARE, 3: SPARE})
-    healthy(machine)
-
-
-def lose_fast(machine: QemuMachine) -> None:
-    pull_under_writes(machine, "a", LOGS)
-    whole(machine, "system")
-    held = members(machine, "system")
-    if (
-        "in_sync" not in held["integrity-system-1"]
-        or "in_sync" in held.get("integrity-system-0", set())
-        or not any("in_sync" in held[f"integrity-system-{n}"] for n in (2, 3))
-    ):
-        message = f"no spare took the place of the dead disk: {held}"
-        raise AssertionError(message)
-    unhealthy(machine, "virtio-a: the disk is missing", " is in use")
-    machine.shutdown()
-
-    aside(machine, FIRST)
-    boot(machine, fast=False)
-    machine.wait_for_unit("persist-large.mount")
-    machine.wait_until_succeeds(
-        "journalctl --boot --unit systemd-cryptsetup@fast"
-        " | grep 'md_fast holds 1 of its 2 disks' >/dev/null"
-    )
-    machine.fail(f"mountpoint -q {FAST}")
-    whole(machine, "system")
-    written(machine, (LOGS[0], LOGS[2]))
-    refill(machine)
-    machine.shutdown()
-
-
-def lose_partner(machine: QemuMachine) -> None:
-    aside(machine, PULLED)
-    boot(machine, fast=False)
-    whole(machine, "system")
-    machine.sleep(duration=TIMER)
-    for path in (FAST, LARGE):
-        machine.fail(f"mountpoint -q {path}")
-    machine.fail("grep -q '^md_fast : active' /proc/mdstat")
-    machine.shutdown()
-
-
-def partnered(
-    installer: QemuMachine,
-    machine: QemuMachine,
-    scripts: tuple[str, str],
-    stick: str,
-) -> None:
-    recovery = install(installer, machine, scripts, stick)
-
-    boot_whole(machine)
-    opens(machine, recovery, partition("b", 3), partition("c", 3))
-    expect(machine, "system", {**MIRRORED, 2: SPARE, 3: SPARE})
-    expect(machine, "fast", MIRRORED)
-    machine.succeed(f'test -z "$(wipefs {partition("d", 3)})"')
-    read_from_fast(machine)
-    delay_spare(machine)
-    legs = (
-        ("integrity-fast-0", partition("a", 3)),
-        ("integrity-fast-1", partition("b", 4)),
-    )
-    places = changes(
-        machine,
-        tuple((device, SMALL, 64) for _, device in legs),
-        ((f"{FAST}/r3", 128),),
-    )
-    for leg, (other, _), at in zip(legs, reversed(legs), places, strict=True):
-        md_leg(machine, leg, other, f"{FAST}/r3", at)
-    lose_fast(machine)
-
-
-def promoted(
-    installer: QemuMachine,
-    machine: QemuMachine,
-    renewed: QemuMachine,
-    scripts: tuple[str, str],
-    stick: str,
-) -> None:
-    install(installer, machine, scripts, stick)
-    lose_partner(machine)
-
-    copy(installer, machine)
-    boot_whole(machine)
-    machine.succeed(f"echo kept > {FAST}/promoted", "sync")
-    promote(machine)
-    machine.shutdown()
-    copy(machine, renewed)
-
-    boot_whole(renewed)
-    expect(
-        renewed,
-        "system",
-        {0: "in_sync", 4: "in_sync", **dict.fromkeys((1, 2, 3), SPARE)},
-    )
-    expect(renewed, "fast", {0: "in_sync", 4: "in_sync"})
-    renewed.succeed(f"grep -qx kept {FAST}/promoted")
-    healthy(renewed)
 
 
 def start(unit: str) -> str:

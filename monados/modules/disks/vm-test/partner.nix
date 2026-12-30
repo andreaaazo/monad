@@ -74,7 +74,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import partnered, promoted
+    ${builtins.readFile ./partner.py}
     scripts = (
         "${nodes.monados.system.build.diskoScript}",
         "${nodes.monados.system.build.formatScript}",
