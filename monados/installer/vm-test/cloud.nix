@@ -28,6 +28,13 @@ let
 
   address = "192.0.2.2";
 
+  disks = [
+    "-drive if=none,id=seed,format=raw,readonly=on,file=${seed}"
+    "-device virtio-scsi-pci,addr=5"
+    "-device scsi-hd,drive=main,bootindex=1"
+    "-device scsi-cd,drive=seed"
+  ];
+
   seed =
     hostPkgs.runCommand "seed.iso" { nativeBuildInputs = [ hostPkgs.cdrkit ]; }
       ''
@@ -45,6 +52,7 @@ let
                 }
               ];
             };
+            runcmd = [ "touch /root/ran-by-the-panel" ];
             ssh_deletekeys = false;
             ssh_pwauth = true;
             users = [
@@ -81,11 +89,14 @@ let
           ../../flake.nix
           ../../installer/iso
           ../../installer/memory
+          ../../installer/program
           ../../modules
           ../../roles
         ];
       }
     } "$out"
+    substituteInPlace "$out/installer/program/schema.nix" \
+      --replace-fail ${lib.escapeShellArg "    \"cloud\"\n"} ""
     install -D ${
       hostPkgs.writeText "person.nix" (lib.generators.toPretty { } alice)
     } "$out/people/alice/person.nix"
@@ -94,7 +105,11 @@ in
 {
   name = "cloud-uefi";
 
-  globalTimeout = 15 * 60;
+  extraPythonPackages = python: [
+    (python.callPackage ../../tests/python.nix { } [ ./steps.py ])
+  ];
+
+  globalTimeout = 30 * 60;
 
   qemu.forceAccel = true;
 
@@ -122,12 +137,12 @@ in
         efi.keepVariables = false;
         memorySize = 2048;
         qemu = {
+          drives = lib.mkForce [ ];
           networkingOptions = lib.mkForce [ ];
           options = [
-            "-drive if=none,id=seed,format=raw,readonly=on,file=${seed}"
-            "-device virtio-scsi-pci"
-            "-device scsi-cd,drive=seed"
-          ];
+            ''-drive if=none,id=main,format=qcow2,discard=unmap,file="$NIX_DISK_IMAGE"''
+          ]
+          ++ disks;
         };
         useEFIBoot = true;
       };
@@ -146,7 +161,6 @@ in
           };
         };
         systemPackages = [
-          opened
           pkgs.gitMinimal
           pkgs.netcat
         ];
@@ -173,18 +187,25 @@ in
         substituters = lib.mkForce [ ];
       };
 
-      services.dnsmasq = {
-        enable = true;
-        settings = {
-          dhcp-ignore-clid = true;
-          dhcp-range = "${address},${address}";
-          interface = "eth1";
-          port = 0;
+      services = {
+        dnsmasq = {
+          enable = true;
+          settings = {
+            dhcp-ignore-clid = true;
+            dhcp-option = "option:dns-server,192.0.2.1";
+            dhcp-range = "${address},${address}";
+            interface = "eth1";
+            port = 0;
+          };
         };
+        getty.autologinUser = "root";
       };
+
+      systemd.services."serial-getty@ttyS0".enable = lib.mkForce true;
 
       virtualisation = {
         additionalPaths = [
+          opened
           repository
           tree
         ]
@@ -195,8 +216,21 @@ in
     };
   };
 
-  testScript = ''
-    ${builtins.readFile ./cloud.py}
-    start_in_memory(provider, pc, "${address}", "${repository}")
-  '';
+  testScript =
+    { nodes, ... }:
+    let
+      inherit (nodes.provider.virtualisation) efi;
+      paths = {
+        inherit (efi) firmware;
+        inherit repository;
+        cloud = lib.getExe opened;
+        disks = toString disks;
+        emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
+        steps = "${../README.md}";
+      };
+    in
+    ''
+      ${builtins.readFile ./cloud.py}
+      from_the_pc(create_machine, provider, pc, "${address}", ${builtins.toJSON paths})
+    '';
 }

@@ -281,6 +281,97 @@ you start. **No way back** marks what nobody can undo.
 - If it hangs, and neither the network nor its keyboard wakes it, turn it off and on by its button, and
   write down the day: one hang is the reason to give it a timer that restarts it.
 
+## Install a Server in the Cloud
+
+Not yet: `cloud` refuses to install one until a security review has passed its role, and the owner
+of this repository has said yes to what follows. Say yes to it yourself before you pay for a server:
+
+- After each restart, also one that the provider makes, the server answers nobody until you type the
+  64 letters of its passphrase on its console, on the page of the provider.
+- The provider, and whoever enters your account there, can read the memory of a server that is on, and
+  change what it starts.
+- Whoever learns the passphrase opens every copy ever made of the disk. A new passphrase does not
+  help the old copies.
+- Your repository is public, and holds the public half of your SSH key: whoever scans the Internet for
+  it finds your server.
+- The provider takes its price until you delete the server.
+
+You need no ISO and no stick, but a PC with an Intel or AMD processor, Linux and
+[Nix](https://nixos.org/download), your SSH key on it, and a copy of your repository. The server is a
+virtual one of any provider, on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI, its
+address by DHCP and a console on the page of the provider. In each command, put your own words in
+place of these:
+
+| Word        | What it is                                                                     |
+| ----------- | ------------------------------------------------------------------------------ |
+| `<person>`  | your name on the server: a folder of `monados/people/`                         |
+| `<host>`    | the name of the server. A new one gets its folder in `monados/hosts/` by itself |
+| `<address>` | the IP address of the server, on the page of the provider                      |
+
+1. Ask a second factor for your account at the provider, as an app that shows codes.
+2. In `monados/people/<person>/person.nix`, write the public half of your SSH key, as
+   `sshKeys.laptop = "ssh-ed25519 AAAA...";`. When the file is new, copy the one of another person,
+   and take its line `placeholder = true;` out.
+   Bring nothing into `stable` yet. **No way back** once you do: in a public repository the key stays
+   public. It lets nobody in: its other half, on your PC, does.
+3. Create the server only now, with your SSH key alone and no password, and open its console. Until
+   step 5 ends, whoever has another key or a password of its Linux can change what starts there. If you
+   doubt a server, delete it and create another: never mend it.
+4. On the PC, open a terminal in the folder `monados/` of your copy, and get the command. It holds
+   until you close the terminal:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' shell .#cloud
+   ```
+
+   When your key has a passphrase, or a name of its own as `~/.ssh/server`, run `ssh-add <its file>`
+   too: the command finds no other.
+
+5. Start a small monadOS in the memory of the server. It first says whether the server is enough, and
+   asks for the identity that its console shows. No disk is touched. If the Linux of the provider does
+   not let it start, start the rescue system on the page of the provider, and type it again:
+
+   ```bash
+   cloud reach <person> <address>
+   ```
+
+6. Install. It asks what is missing, and builds the system on the PC. Then it shows the passphrase:
+   write it on paper, and use it for nothing else. **No way back**: it is never shown again, and
+   nothing else opens the disk. Read the last screen, then type the name of the server, you and nobody
+   else. **No way back**: what the disk under `ERASED` held is gone. A long step says each minute that
+   it goes on; Ctrl+C stops it, and says what the disk holds:
+
+   ```bash
+   cloud install <host> <address>
+   ```
+
+7. The server restarts, and shows a menu: leave it. When its console asks for the passphrase and
+   writes nothing more, type the 64 letters, with no space. Nobody sees them, and a wrong one asks
+   again. Letters typed at the menu open a line `grub>`: press Escape, then Enter. If the console
+   shows the rescue system, turn that off on the page first, and restart.
+8. Enter the server. Answer `yes` only if you see the identity that step 6 gave, which the console of
+   the server shows too. If `ssh` warns that the identification has changed, run
+   `ssh-keygen -R <address>` first:
+
+   ```bash
+   ssh <person>@<address>
+   ```
+
+9. Leave the server. On the PC, on a new branch of your copy, take the files of the server:
+
+   ```bash
+   git -C .. add monados/hosts/<host> monados/people/<person>
+   ```
+
+   Run `task secrets:check`, which says what to run next when the server reads a secret, then commit,
+   and bring it into `stable`, as the end of "Install" says: until then no update of the server works.
+   From then on, "Update a Server" of [`README.md`](../README.md) holds.
+
+If the installation stops, it says what the disk holds, and what to type. If the PC goes off, it cannot
+say so: restart the server from the page of the provider. When its console asks for a passphrase, the
+server is installed: the last one shown before you typed its name opens it, and you go on from step 7.
+Otherwise start the rescue system there, and begin again from step 4.
+
 ## A Machine with Secure Boot On Does Not Start
 
 Turn Secure Boot off in the settings of the firmware, with no change to its keys. If

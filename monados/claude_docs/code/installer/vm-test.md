@@ -15,7 +15,7 @@ The installer in virtual machines, and the fast test of its answers. The ISO:
 | --- | --- |
 | `node.nix` | the machine of both slices: the modules of the ISO, no image, a test repository |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
-| `server.nix`, `server.py`, `pair.json` | `installer-server`, and the layout the installer must write for its two disks |
+| `server.nix`, `server.py`, `pair.json` | `installer-server`, and the layout it must write |
 | `with-server.nix` | offers the role `server`, which `notYet` of `schema.nix` still hides |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso` |
 | `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`: `claude_docs/code/installer/memory.md` |
@@ -25,7 +25,7 @@ The installer in virtual machines, and the fast test of its answers. The ISO:
 Each answer goes by `reply` of `steps.py`, which drops the lines printed before it and fails once the installer has
 ended; waits with none between read on. With a step left out, a wait can meet an earlier screen:
 `answers.py` lets no words given to `answer`, `follow` or `hear` stand on two of `server.txt`. It does not see words that
-another step hands on, the group asked twice (`N` there), nor the format, copy, repair and workstation screens.
+another step hands on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation screens.
 
 ## installer-server
 

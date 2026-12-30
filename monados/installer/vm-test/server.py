@@ -27,14 +27,17 @@ from steps import (
     SERIAL_LOGIN,
     answer,
     choose,
+    differ,
     follow,
     give_password,
     greeted,
     hear,
     interview,
+    keep_passphrase,
     read_console,
     reply,
     serve,
+    stops,
     switch,
 )
 
@@ -50,7 +53,6 @@ ASKS_ALONE = dt.timedelta(minutes=3)
 
 COPIED = 900
 CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
-GROUP = r"From your paper, group (\d) of the passphrase"
 LINKS = "/dev/disk/by-id"
 OTHER = "nvme-QEMU_NVMe_Ctrl_other_1"
 PORT = 2222
@@ -65,7 +67,6 @@ TRUSTING = (
 )
 UNPLUGGED = "This one stopped answering"
 USB = "QEMU_QEMU_HARDDISK"
-WORDS = r"(?:[cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}"
 
 SERVED = {
     f"timeout {COPIED} sh -c 'until [ $(grep --count UU /proc/mdstat) = 2 ]"
@@ -82,15 +83,6 @@ ALIGNED = (
     f'timeout {COPIED} sh -c \'while systemctl is-active "monad-boot-align-*";'
     " do sleep 1; done' >/dev/null && echo in line"
 )
-
-
-def stops(machine: QemuMachine, *told: str) -> None:
-    hear(machine, ENDED, BUILD)
-    log = read_console(machine).rpartition(ECHO)[2]
-    differ(re.findall(ENDED, log), ["1"])
-    for text in told:
-        _, found, log = log.partition(text)
-        differ(found, text)
 
 
 def disks_of(machine: QemuMachine, host: str) -> dict:
@@ -111,23 +103,6 @@ def roles(machine: QemuMachine, array: str) -> dict[str, str]:
         " done"
     ).splitlines()
     return dict(line.split() for line in lines)
-
-
-def differ(found: object, wanted: object) -> None:
-    if found != wanted:
-        message = f"found {found}, not {wanted}"
-        raise AssertionError(message)
-
-
-def keep_passphrase(machine: QemuMachine) -> str:
-    follow(machine, "Press Enter once it is written", BUILD)
-    passphrase = re.findall(WORDS, read_console(machine))[-1]
-    reply(machine, "")
-    for _ in range(2):
-        follow(machine, GROUP, QUESTION)
-        asked = re.findall(GROUP, read_console(machine))[-1]
-        reply(machine, passphrase.split("-")[int(asked) - 1])
-    return passphrase
 
 
 def mark(machine: QemuMachine, disk: str) -> None:

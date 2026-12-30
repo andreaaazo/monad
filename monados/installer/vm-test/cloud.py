@@ -3,20 +3,60 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import datetime as dt
+import re
+import subprocess  # ruff: ignore[S404]  # grep is a program.
+import time
+from pathlib import Path
 from typing import TYPE_CHECKING
 
+from steps import (
+    BOOT,
+    BUILD,
+    ECHO,
+    QUESTION,
+    answer,
+    differ,
+    follow,
+    hear,
+    interview,
+    keep_passphrase,
+    read_console,
+    reply,
+    stops,
+)
+
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from test_driver.machine import QemuMachine
 
+ASKS = dt.timedelta(seconds=10)
+ANSWERS = (
+    (r"role\.cloud\.user", ("alice",)),
+    (r"role\.cloud\.repository", "alice/monad"),
+    (r"role\.cloud\.disk", ("QEMU HARDDISK",)),
+    ("timeZone", "Europe/Rome"),
+)
 COMES_UP = dt.timedelta(minutes=3)
+COPIED = 100
 DOOR = 2222
 ENTERED = "journalctl --boot --grep='Accepted publickey'"
 LEFT = 1024 << 10
+LOCK = "/run/monados-cloud/lock"
 PANEL = "/etc/panel"
+HIDDEN = "typed-by-its-owner"
+SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
+UNLOCKS = 12
+WAITS = dt.timedelta(seconds=20)
+WORK = "/root/monad/monados"
 
 
 def ssh(
-    address: str, system: str, command: str, key: str = "/etc/owner"
+    address: str,
+    system: str,
+    command: str,
+    key: str = "/etc/owner",
+    person: str = "root",
 ) -> str:
     return (
         f"ssh -n -F none -i {key} -o IdentitiesOnly=yes"
@@ -24,19 +64,18 @@ def ssh(
         " -o ServerAliveInterval=2"
         " -o StrictHostKeyChecking=yes"
         f" -o UserKnownHostsFile=/run/monados-cloud/{address}/{system}"
-        f" root@{address} '{command}'"
+        f" {person}@{address} '{command}'"
     )
 
 
-def cloud(address: str, repository: str, action: str, *answers: str) -> str:
-    typed = "\\n".join(answers)
+def cloud(address: str, paths: dict[str, str], action: str, said: str) -> str:
     return (
-        f"cd {repository} && printf '{typed}\\n'"
-        f" | XDG_RUNTIME_DIR=/run cloud {action} {address} 2>&1"
+        f"cd {paths['repository']} && printf '{said}\\n'"
+        f" | XDG_RUNTIME_DIR=/run {paths['cloud']} {action} {address} 2>&1"
     )
 
 
-def expect(said: str, *facts: str) -> None:
+def tells(said: str, *facts: str) -> None:
     for fact in facts:
         if fact not in said:
             raise AssertionError(said)
@@ -48,29 +87,28 @@ def meet_impostor(provider: QemuMachine, pc: QemuMachine, reach: str) -> None:
         f"mv {key} /root/key && ssh-keygen -q -t ed25519 -N '' -f {key} <<<y",
         "systemctl restart sshd",
     )
-    expect(pc.fail(reach), "is not the machine of that console")
+    tells(pc.fail(reach), "is not the machine of that console")
     provider.fail(ENTERED)
     provider.succeed(f"mv /root/key {key}", "systemctl restart sshd")
 
 
 def reach(
-    provider: QemuMachine, pc: QemuMachine, address: str, repository: str
+    provider: QemuMachine, pc: QemuMachine, address: str, paths: dict[str, str]
 ) -> None:
-    public = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
-    shown = provider.succeed(public).strip()
+    shown = provider.succeed(SHOWN).strip()
     pc.succeed("install -D --mode=0400 /etc/owner /root/.ssh/id_ed25519")
 
     def run(action: str, *answers: str) -> str:
-        return cloud(address, repository, action, *answers)
+        return cloud(address, paths, action, "\\n".join((shown, *answers)))
 
-    meet_impostor(provider, pc, run("reach alice", shown, "provider"))
-    said = pc.succeed(run("look", shown))
-    expect(said, "name     provider", " on /\n", "It can become a server")
+    meet_impostor(provider, pc, run("reach alice", "provider"))
+    said = pc.succeed(run("look"))
+    tells(said, "name     provider", " on /\n", "It can become a server")
     provider.succeed(ENTERED)
-    said = pc.fail(run("reach alice", shown, "pc"))
-    expect(said, " laptop (ED25519)", "it is not that: nothing was sent yet")
+    said = pc.fail(run("reach alice", "pc"))
+    tells(said, " laptop (ED25519)", "it is not that: nothing was sent yet")
     provider.fail("test -e /dev/shm/monados")
-    said = pc.succeed(run("reach alice", shown, "provider"))
+    said = pc.succeed(run("reach alice", "provider"))
     enter = next(line for line in said.splitlines() if "  ssh -F" in line)
     pc.succeed(f"{enter} true </dev/null")
 
@@ -83,24 +121,22 @@ def check_memory(pc: QemuMachine, address: str) -> None:
     if state.strip() != "running":
         raise AssertionError(state)
     run("ls /sys/firmware/efi/efivars/SecureBoot-*")
-    run("test -b /dev/sr0 && test -b /dev/vda")
-    run('! grep --extended-regexp "^/dev/(sr|vd)" /proc/mounts')
+    run("test -b /dev/sr0 && test -b /dev/sda")
+    run('! grep --extended-regexp "^/dev/s[dr]" /proc/mounts')
     left = int(run("grep MemAvailable /proc/meminfo").split()[1])
     pc.log(f"{left >> 10} MiB left")
     if left < LEFT:
         raise AssertionError(left)
 
 
-def check_refusal(
-    pc: QemuMachine, address: str, system: str, key: str, offered: str
-) -> None:
-    refusal = pc.fail(ssh(address, system, "true", key) + " 2>&1")
+def check_refusal(pc: QemuMachine, entry: str, offered: str) -> None:
+    refusal = pc.fail(f"{entry} 2>&1")
     if f"Permission denied ({offered})." not in refusal:
         raise AssertionError(refusal)
 
 
 def check_doors(pc: QemuMachine, address: str) -> None:
-    check_refusal(pc, address, "memory", PANEL, "publickey")
+    check_refusal(pc, ssh(address, "memory", "true", PANEL), "publickey")
     answers = ssh(address, "memory", f"</dev/tcp/127.0.0.1/{DOOR}")
     listen = f"systemd-socket-activate --accept --listen={DOOR} true"
     pc.succeed(ssh(address, "memory", f"systemd-run {listen}"))
@@ -110,39 +146,35 @@ def check_doors(pc: QemuMachine, address: str) -> None:
     pc.succeed(answers)
 
 
-def prepare(pc: QemuMachine, address: str, repository: str) -> None:
-    work = "/root/monad/monados"
+def written(steps: str, words: dict[str, str]) -> list[str]:
+    text = Path(steps).read_text(encoding="utf-8")
+    section = text.split("\n## Install a Server in the Cloud\n")[1]
+    commands = [
+        re.sub("|".join(words), lambda it: words[it[0]], block.strip())
+        for block in re.findall(
+            r"```bash\n(.*?)```", section.split("\n## ")[0], re.DOTALL
+        )
+    ]
+    if left := [it for it in commands if "<" in it or "\n" in it]:
+        message = f"the README has words the test does not know: {left}"
+        raise AssertionError(message)
+    return commands
+
+
+def open_copy(pc: QemuMachine, repository: str) -> None:
     git = (
         "git -c user.name=alice -c user.email=alice@example.org -C /root/monad"
     )
     pc.succeed(
         "mkdir /root/monad",
-        f"cp --recursive --no-preserve=mode {repository} {work}",
+        f"cp --recursive --no-preserve=mode {repository} {WORK}",
         f"{git} init --quiet && {git} add monados && {git} commit --quiet -m .",
     )
-    answers = ("1", "alice/monad", "1", "Europe/Rome")
-    said = pc.succeed(cloud(address, work, "prepare web", *answers))
-    expect(said, "web is ready in monados/hosts/web,")
-    host = pc.succeed(f"cat {work}/hosts/web/host.nix")
-    expect(host, 'disk = "/dev/disk/by-path/pci-0000:00:', 'user = "alice";')
-    report = pc.succeed(f"cat {work}/hosts/web/facter.json")
-    expect(report, '"virtualisation": "kvm"')
-    if "/dev/disk/by-id/" in report:
-        raise AssertionError(report)
+    pc.wait_until_succeeds("pgrep --uid root --full 'login -- root|-bash'")
+    pc.send_console(f"cd {WORK}; export XDG_RUNTIME_DIR=/run\n")
 
 
-def start_in_memory(
-    provider: QemuMachine, pc: QemuMachine, address: str, repository: str
-) -> None:
-    pc.start()
-    provider.start()
-    provider.wait_for_unit("cloud-final.service")
-    provider.succeed("echo kept >/root/kept")
-    pc.wait_until_succeeds(f"nc -z -w 3 {address} 22", COMES_UP)
-    reach(provider, pc, address, repository)
-    check_memory(pc, address)
-    check_doors(pc, address)
-    prepare(pc, address, repository)
+def come_back(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
     provider.crash()
     provider.start()
     pc.wait_until_succeeds(
@@ -151,4 +183,226 @@ def start_in_memory(
     pc.succeed(ssh(address, "provider", "true", PANEL))
     offered = "publickey,password,keyboard-interactive"
     pc.succeed("ssh-keygen -q -t ed25519 -N '' -f /root/other")
-    check_refusal(pc, address, "provider", "/root/other", offered)
+    check_refusal(pc, ssh(address, "provider", "true", "/root/other"), offered)
+
+
+def start_memory(provider: QemuMachine, pc: QemuMachine, command: str) -> None:
+    shown = provider.succeed(SHOWN).split()[1]
+    pc.send_console(f"{command}; {ECHO}\n")
+    answer(pc, "Never read it from anywhere else", shown[-12:], BUILD)
+    answer(pc, "leaves the machine as it is", "provider")
+    follow(pc, r"installer ended: 0", BUILD)
+    enter = re.findall(r"^ +(ssh -F .*?)\r?$", read_console(pc), re.MULTILINE)
+    pc.succeed(f"{enter[-1]} true </dev/null")
+
+
+def begin(pc: QemuMachine, command: str) -> str:
+    pc.send_console(f"{command}; {ECHO}\n")
+    interview(pc, ANSWERS)
+    return answer_all(pc)
+
+
+def answer_all(pc: QemuMachine) -> str:
+    answer(pc, "Password of alice", HIDDEN, BUILD)
+    reply(pc, HIDDEN)
+    passphrase = keep_passphrase(pc)
+    follow(pc, "From here nothing goes back", QUESTION)
+    return passphrase
+
+
+def check_files(pc: QemuMachine) -> None:
+    host = pc.succeed(f"cat {WORK}/hosts/web/host.nix")
+    tells(host, 'disk = "/dev/disk/by-path/pci-0000:00:', 'user = "alice";')
+    report = pc.succeed(f"cat {WORK}/hosts/web/facter.json")
+    tells(report, '"virtualisation": "kvm"')
+    if "/dev/disk/by-id/" in report:
+        raise AssertionError(report)
+
+
+def cut(pc: QemuMachine, address: str, command: str) -> str:
+    passphrase = begin(pc, command)
+    check_files(pc)
+    pc.fail(f"test -e {WORK}/hosts/web/key.pub")
+    reply(pc, "web")
+    copied = f"test $(ls /mnt/nix/store | wc --lines) -gt {COPIED}"
+    pc.wait_until_succeeds(ssh(address, "memory", copied), BUILD)
+    pc.block()
+    stops(pc, "What the disk of the server held is lost", command)
+    pc.unblock()
+    return passphrase
+
+
+def wait_for_the_first(pc: QemuMachine, address: str, command: str) -> None:
+    unit = 'systemd-run --unit=first --setenv=PATH="$PATH"'
+    held = ssh(address, "memory", f"! flock --nonblock {LOCK} true")
+    pc.wait_until_succeeds(
+        ssh(address, "memory", f"{unit} flock {LOCK} sleep infinity"), COMES_UP
+    )
+    pc.wait_until_succeeds(held, COMES_UP)
+    pc.send_console(f"{command}; {ECHO}\n")
+    follow(pc, "What an earlier run started on the server still works", BUILD)
+    if "Password of" in read_console(pc).rpartition(ECHO)[2]:
+        message = "a second run goes on while the first one still writes"
+        raise AssertionError(message)
+    pc.succeed(ssh(address, "memory", "systemctl stop first"))
+
+
+def install(
+    provider: QemuMachine, pc: QemuMachine, address: str, command: str
+) -> str:
+    wait_for_the_first(pc, address, command)
+    passphrase = answer_all(pc)
+    reply(pc, "web")
+    follow(pc, r"Done\. web is installed, and restarts now", BUILD)
+    provider.wait_for_shutdown(COMES_UP)
+    pc.succeed(f"grep '^age1pq1' {WORK}/hosts/web/key.pub")
+    pc.fail(f"test -e /run/monados-cloud/{address}")
+    return passphrase
+
+
+def unlock(
+    installed: QemuMachine, pc: QemuMachine, address: str, passphrase: str
+) -> None:
+    hear(installed, "GNU GRUB", BOOT)
+    time.sleep(2)
+    installed.send_key("ret")
+    for _ in range(UNLOCKS):
+        time.sleep(ASKS.seconds)
+        installed.send_chars(f"{passphrase}\n")
+        if (
+            pc.execute(
+                f"timeout {WAITS.seconds} sh -c"
+                f" 'until nc -z -w 1 {address} 22; do sleep 1; done'"
+            )[0]
+            == 0
+        ):
+            return
+    message = "the installed server does not open its disk"
+    raise AssertionError(message)
+
+
+def enter(pc: QemuMachine, command: str) -> None:
+    told = re.findall(r"identity of web: (SHA256:\S{43})", read_console(pc))
+    pc.send_console(f"{command}\n")
+    follow(pc, r"fingerprint is: SHA256:\S{43}", QUESTION)
+    asked = re.findall(r"fingerprint is: (SHA256:\S{43})", read_console(pc))
+    differ(asked[-1], told[-1])
+    answer(pc, "not known by any other names", "yes")
+    reply(pc, 'echo "entered: $(id --user --name)"; exit')
+    follow(pc, "entered: alice", QUESTION)
+
+
+def check_server(
+    pc: QemuMachine, address: str, secrets: tuple[str, ...]
+) -> None:
+    known = "/root/.ssh/known_hosts"
+    pc.succeed(
+        f"install -D {known} /run/monados-cloud/{address}/installed",
+    )
+
+    def run(command: str) -> str:
+        return pc.succeed(ssh(address, "installed", command, person="alice"))
+
+    differ(run("systemctl is-system-running --wait").strip(), "running")
+    differ(run("hostname").strip(), "web")
+    sudo = f"echo {HIDDEN} | sudo --stdin --prompt= "
+    dumped = run(
+        f"{sudo}cryptsetup luksDump /dev/disk/by-partlabel/monad-part2"
+    )
+    differ(len(re.findall(r"^  \d+: luks2$", dumped, re.MULTILINE)), 1)
+    run(f"{sudo}grep --quiet step /persist/installer.log")
+    run(holds_none(f"{sudo}grep", secrets, "/persist/installer.log"))
+    run(f"! {sudo}test -e /root/ran-by-the-panel")
+    for person in ("alice", "root"):
+        entry = ssh(address, "installed", "true", PANEL, person)
+        check_refusal(pc, entry, "publickey")
+
+
+def holds_none(grep: str, secrets: tuple[str, ...], *places: str) -> str:
+    words = " ".join(f'-e "{secret}"' for secret in secrets)
+    return (
+        f"found=0; {grep} --recursive --devices=skip --files-with-matches"
+        f" --fixed-strings {words} {' '.join(places)} || found=$?;"
+        " test $found = 1"
+    )
+
+
+def search(images: list[Path], secrets: tuple[str, ...]) -> None:
+    for image in images:
+        found = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+            [
+                *("grep", "--text", "--quiet", "--fixed-strings"),
+                *(word for secret in secrets for word in ("-e", secret)),
+                str(image),
+            ],
+            check=False,
+        )
+        differ((image.name, found.returncode), (image.name, 1))
+
+
+def boot(
+    create_machine: Callable[..., QemuMachine],
+    provider: QemuMachine,
+    paths: dict[str, str],
+) -> QemuMachine:
+    disk = provider.state_dir / "provider.qcow2"
+    return create_machine(
+        f"{paths['emulator']} -machine q35,accel=kvm -cpu host -smp 2 -m 2048"
+        " -drive if=pflash,format=raw,unit=0,readonly=on"
+        f",file={paths['firmware']}"
+        f" -drive if=pflash,format=raw,unit=1,file={provider.efi_vars_path}"
+        f" -drive if=none,id=main,format=qcow2,file={disk} {paths['disks']}"
+        ' -netdev vde,id=net,sock="$QEMU_VDE_SOCKET_1"'
+        " -device virtio-net-pci,netdev=net,mac=52:54:00:12:01:02",
+        name="installed",
+    )
+
+
+def from_memory(
+    provider: QemuMachine, pc: QemuMachine, address: str, paths: dict[str, str]
+) -> None:
+    pc.start()
+    provider.start()
+    provider.wait_for_unit("cloud-final.service")
+    provider.succeed("test -e /root/ran-by-the-panel && echo kept >/root/kept")
+    pc.wait_until_succeeds(f"nc -z -w 3 {address} 22", COMES_UP)
+    reach(provider, pc, address, paths)
+    check_memory(pc, address)
+    check_doors(pc, address)
+    come_back(provider, pc, address)
+
+
+def from_the_pc(
+    create_machine: Callable[..., QemuMachine],
+    provider: QemuMachine,
+    pc: QemuMachine,
+    address: str,
+    paths: dict[str, str],
+) -> None:
+    from_memory(provider, pc, address, paths)
+    words = {"<address>": address, "<host>": "web", "<person>": "alice"}
+    shell, reaches, installs, enters, adds = written(paths["steps"], words)
+    open_copy(pc, paths["repository"])
+    pc.send_console(f"{shell}\n")
+    start_memory(provider, pc, reaches)
+    typed = (
+        cut(pc, address, installs),
+        install(provider, pc, address, installs),
+    )
+    installed = boot(create_machine, provider, paths)
+    installed.start()
+    unlock(installed, pc, address, typed[-1].replace(" ", ""))
+    enter(pc, enters)
+    secrets = (HIDDEN, *typed, *(it.replace(" ", "") for it in typed))
+    check_server(pc, address, secrets)
+    pc.succeed(
+        f"cd {WORK} && {adds}",
+        f"git -C {WORK} diff --cached --name-only | grep --quiet key.pub",
+        holds_none("grep", secrets, "/nix/.rw-store", "/run"),
+    )
+    installed.crash()
+    pc.crash()
+    search(
+        [provider.state_dir / "provider.qcow2", pc.state_dir / "pc.qcow2"],
+        secrets,
+    )

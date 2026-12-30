@@ -53,10 +53,12 @@ DONE = r"Done\. (The log of this installation|Remove the USB stick)"
 ECHO = 'echo "installer ended: $?"'
 ENDED = r"installer ended: (\d+)"
 INSTALL = f"installer install {HOST}; {ECHO}"
+GROUP = r"From your paper, group (\d) of the passphrase"
 KERNEL = r"\[ *\d+\.\d{6}\] .*\n?"
 LAST = "BECOMES THE KEY"
 LAST_LINES = 40
 NOTHING = "No bootable option or device was found"
+WORDS = r"(?:[cbdefghijklnrtuv]{8}[- ]){7}[cbdefghijklnrtuv]{8}"
 
 CHECKS = {
     "state": "systemctl is-system-running --wait"
@@ -100,6 +102,21 @@ def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
         lines = log[: ended.end()].splitlines()[-LAST_LINES:]
         message = "\n".join((f"no {text}: the installer ended, after", *lines))
         raise AssertionError(message)
+
+
+def differ(found: object, wanted: object) -> None:
+    if found != wanted:
+        message = f"found {found}, not {wanted}"
+        raise AssertionError(message)
+
+
+def stops(machine: QemuMachine, *told: str) -> None:
+    hear(machine, ENDED, BUILD)
+    log = read_console(machine).rpartition(ECHO)[2]
+    differ(re.findall(ENDED, log), ["1"])
+    for text in told:
+        _, found, log = log.partition(text)
+        differ(found, text)
 
 
 def reply(machine: QemuMachine, text: str) -> None:
@@ -176,6 +193,17 @@ def interview(machine: QemuMachine, answers: Answers = ANSWERS) -> None:
 def give_password(machine: QemuMachine, person: str = PERSON) -> None:
     answer(machine, f"Password of {person}", TYPED, BUILD)
     reply(machine, TYPED)
+
+
+def keep_passphrase(machine: QemuMachine) -> str:
+    follow(machine, "Press Enter once it is written", BUILD)
+    passphrase = re.findall(WORDS, read_console(machine))[-1]
+    reply(machine, "")
+    for _ in range(2):
+        follow(machine, GROUP, QUESTION)
+        asked = re.findall(GROUP, read_console(machine))[-1]
+        reply(machine, re.split(r"[- ]", passphrase)[int(asked) - 1])
+    return passphrase
 
 
 def erase(machine: QemuMachine, disks: int) -> None:
