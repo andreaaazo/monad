@@ -58,6 +58,7 @@ jobs:
           - disks-server
           - memory
           - network
+          - server
     uses: ./.github/workflows/monados-benchmarks.yml
     with:
       benchmark: ${{ matrix.benchmark }}

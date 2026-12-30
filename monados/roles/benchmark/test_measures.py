@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import importlib
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "benchmarks"))
+measures = importlib.import_module("measures")
+
+SAID = """\
+200.50 790.00
+version 17
+timestamp 4294892296
+cpu0 0 0 0 0 0 0 1500000000 7 9
+domain0 MC 3 0 0 0 0 0 0 0 0
+cpu1 0 0 0 0 0 0 500000000 7 9
+MemTotal:        2048000 kB
+MemFree:         1024000 kB
+MemAvailable:    1536000 kB
+HugePages_Total:       0
+"""
+
+MORE_WORK = (
+    "at rest the processor works 0.50% of one core, and 0.40% on plain NixOS"
+)
+MORE_MEMORY = (
+    "at rest 137 MiB more than plain NixOS are in use, and 120 more on a"
+    " machine with 32 GiB: past 256"
+)
+
+
+def found(
+    plain: list[float], ours: list[float], more: float = 0
+) -> dict[str, measures.Measure]:
+    names = (measures.PLAIN, measures.OURS)
+    return {
+        measures.PROCESSOR: measures.Measure(
+            unit="%",
+            better="less",
+            samples=dict(zip(names, (plain, ours), strict=True)),
+        ),
+        measures.MEMORY: measures.Measure(
+            unit="MiB",
+            better="less",
+            samples=dict(zip(names, ([200], [200 + more]), strict=True)),
+        ),
+    }
+
+
+class ReadingTest(unittest.TestCase):
+    def test_reads_the_work_of_every_processor_and_the_memory_in_use(
+        self,
+    ) -> None:
+        self.assertEqual(
+            measures.reading(SAID),
+            measures.Reading(uptime=200.5, worked=2, memory=500),
+        )
+
+    def test_the_work_is_a_share_of_one_core_window_by_window(self) -> None:
+        readings = [
+            measures.Reading(uptime=uptime, worked=worked, memory=0)
+            for uptime, worked in ((100, 1), (150, 1.5), (250, 3.5))
+        ]
+        self.assertEqual(measures.processor(readings), [1, 2])
+
+
+class RestTest(unittest.TestCase):
+    def test_reads_at_both_ends_of_each_window_of_the_rest(self) -> None:
+        machine = mock.Mock()
+        machine.succeed.return_value = SAID
+        with mock.patch.object(measures, "sleep") as sleep:
+            readings = measures.rest({measures.OURS: machine})
+        self.assertEqual(
+            sleep.mock_calls,
+            [mock.call(wait) for wait in (180, 30, 30, 30, 30)],
+        )
+        self.assertEqual(
+            readings, {measures.OURS: [measures.reading(SAID)] * 5}
+        )
+
+
+class PastLimitsTest(unittest.TestCase):
+    def test_a_server_that_rests_as_plain_nixos_passes(self) -> None:
+        self.assertEqual(
+            measures.past_limits(found([0.4, 0.5], [0.4, 0.6], 136)), []
+        )
+
+    def test_a_server_that_rests_more_passes(self) -> None:
+        self.assertEqual(
+            measures.past_limits(found([0.8, 0.9], [0.4, 0.5], -9)), []
+        )
+
+    def test_a_core_kept_at_work_fails_though_plain_nixos_does_too(
+        self,
+    ) -> None:
+        self.assertEqual(
+            measures.past_limits(found([1.1, 1.2], [1.1, 1.2])),
+            ["at rest the processor works 1.15% of one core, past 1%"],
+        )
+
+    def test_more_work_than_plain_nixos_fails_once_clear(self) -> None:
+        self.assertEqual(
+            measures.past_limits(found([0.4, 0.4], [0.5, 0.5])),
+            [MORE_WORK],
+        )
+
+    def test_the_table_of_zram_of_a_larger_machine_counts(self) -> None:
+        self.assertEqual(
+            measures.past_limits(found([0.5], [0.5], 137)),
+            [MORE_MEMORY],
+        )

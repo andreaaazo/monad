@@ -61,7 +61,7 @@ is part of the green that `stable` needs, also at its first whole run, on `main`
 
 ## Confirmation
 
-- `testOnlyTheDisksHaveASecondBenchmark`, on one nobody decided.
+- `testOnlyTheseBenchmarksAreNotTheOneOfASlice`, on one nobody decided.
 
 ## Critique
 

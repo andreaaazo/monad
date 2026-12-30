@@ -170,6 +170,7 @@ in
   pieces = import ./pieces.nix arguments;
   person = import ../contracts/person/tests.nix arguments;
   power = import ../modules/power/tests.nix arguments;
+  parts = import ../roles/parts-test.nix arguments;
   roles = import ../roles/tests.nix arguments;
   secrets = import ../modules/secrets/tests.nix arguments;
   slices = import ./slices.nix arguments;

@@ -74,9 +74,9 @@ of the flake, and hold no logic.
   its test (`claude_docs/code/installer.md`).
 - `docs.nix` evaluates `nixosModules.default` with `_module.check = false` and hands its
   `options` to `docs/` (`claude_docs/code/docs.md`).
-- `benchmarks.nix` builds the driver of each NixOS test of `modules/<slice>/benchmark/`,
-  with `nixosModules.slices` as the argument `slices` and `benchmarks/` as a Python
-  package of the driver (`claude_docs/code/benchmarks.md`). Each benchmark is one line.
+- `benchmarks.nix` builds the driver of each benchmark, a line each, with
+  `nixosModules.slices` as `slices`, the whole role as `module`, and `benchmarks/` as a
+  Python package of the driver (`claude_docs/code/benchmarks.md`).
 - `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, a
   line each, `pieces` for the rest of a cut one (ADR 0140), `module` for the whole role;
   `test-host` a folder with one for

@@ -18,7 +18,7 @@ in `claude_docs/topics/release.md`.
 | File | What it holds |
 | --- | --- |
 | `history.py` | when a run opens an entry, and the page with its history |
-| `test_history.py` | the tests of `history.py`, run by `test:unit` |
+| `test_history.py` | its tests |
 | `tests.nix` | the unit tests that hold every list of the benchmarks to `scripts/bench/` |
 | `results/<name>.jsonl` | the history of one benchmark, generated |
 
@@ -32,21 +32,21 @@ in `claude_docs/topics/release.md`.
 - A slice has one benchmark, named after it: the Wi-Fi is a part of `network` (the user
   decided); and a second, `<slice>-<part>`, only when the two together would pass the limit
   of their job: `disks-server` (ADR 0092, the user has still to confirm it).
-- Each is apart: its NixOS test in `modules/<slice>/benchmark/`, its
-  script `scripts/bench/<name>`, its task `bench:<name>`, its page
-  `docs/benchmarks/<name>.md`, its history, its job and its pull request
-  (the user decided).
-- No benchmark needs a real computer: power and graphics have none (the user decided), as a
-  virtual machine would give their profiles the same numbers.
-- Nor has Bluetooth: BlueZ's emulator cannot tell its modes apart.
+- A role has one only for what no slice shows alone: `server`, in `roles/benchmark/`, at
+  rest (`claude_docs/code/roles/server.md`).
+- Each is apart: its NixOS test in `modules/<slice>/benchmark/`, script
+  `scripts/bench/<name>`, task `bench:<name>`, page `docs/benchmarks/<name>.md`,
+  history, job and pull request (the user decided).
+- Power and graphics have none (the user decided): a virtual machine gives their profiles
+  the same numbers. Nor has Bluetooth: BlueZ's emulator cannot tell its modes apart.
 - `docs/benchmarks/` holds only the pages; the code and the histories are here (the user
-  decided). The generated `results/` carry no header: `../REUSE.toml` gives their license.
+  decided). `../REUSE.toml` gives the generated `results/` their license.
 
 ## Adding one
 
-- A new benchmark adds its folder `benchmark/` to the slice, its script, its line in the
-  help of `scripts/measure`, its line in `flake-modules/benchmarks.nix`, its task and its
-  line in `bench`, and an empty history; its page comes from its first run in CI.
+- A new benchmark adds its folder `benchmark/`, its script, its line in the help of
+  `scripts/measure`, its line in `flake-modules/benchmarks.nix`, its task and its line in
+  `bench`, and an empty history; its page comes from its first run in CI.
 - `scripts/bench/` is the list the others are checked against, by `tests.nix` and
   `../tools/maps/templates/benchmarks.tmpl`: a miss fails `task check`, also in the
   matrix of `../.github/workflows/monados.yml` and the table of `../CONTRIBUTING.md`.
@@ -66,8 +66,8 @@ in `claude_docs/topics/release.md`.
 - The driver checks the script with ty and Ruff, and `tests/python.nix` the types of what it
   imports, with no package but the driver, only when it is built, after the merge
   (pinned source, `driver.nix`): `task check` misses a method that does not exist.
-- The machines take the slices (`nixosModules.slices`), not a host, and the default
-  kernel of NixOS, as the hosts today: a kernel chosen for them must come here too.
+- The machines take the slices, or `module`, all of monados, and the default kernel of
+  NixOS, as the hosts today: a kernel chosen for them must come here too.
 - A NixOS test leaves the Internet reachable: the machines of the audio, the boot and
   the cable have `restrictNetwork`, or the network slice would ask the real Quad9 and
   the real clocks.
@@ -107,7 +107,7 @@ in `claude_docs/topics/release.md`.
 
 ## In CI
 
-- The six run in each run of monadOS, at once, never by hand, and are part of the green
+- The seven run in each run of monadOS, at once, never by hand, and are part of the green
   `stable` needs (the user decided): a result depends on the kernel and the packages
   as much as on the slice.
 - One with no entry yet stays green when it fails (ADR 0092), except at its job's limit:

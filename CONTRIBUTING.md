@@ -122,6 +122,7 @@ flowchart LR
         monados_bench --> monados_bench_disks_server["bench:disks-server"]
         monados_bench --> monados_bench_memory["bench:memory"]
         monados_bench --> monados_bench_network["bench:network"]
+        monados_bench --> monados_bench_server["bench:server"]
         monados_check["check"]
         monados_check --> monados_docs_check["docs:check"]
         monados_check --> monados_flake_check["flake:check"]
@@ -358,6 +359,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Benchmark (disks-server) / Measure, in the monadOS workflow | `task bench:disks-server` in `monados/` | a step failed; its page only lists a slow disk. With no entry yet it stays green: a warning, its log's end in the summary |
 | Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message gives each measure past its limit, with its value: look in `monados/modules/network/`, or in the packages updated, for what moved it |
+| Benchmark (server) / Measure, in the monadOS workflow | `task bench:server` in `monados/` | a step of the installation or of the start failed, or the message gives the measure of the server at rest past its limit: a slice of `monados/roles/base.nix` or `server.nix`, or a package updated, that now works or keeps memory at rest. With no entry yet it stays green |
 | Speed judged, in the monadOS workflow | nothing: it only tells that `disks-server` judged its speed | red, the runner failed: "Re-run failed jobs". Skipped after a green benchmark, it is no fault: the open issue waits for the next run, and `stable` too when that kind of processor has too few runs |
 | Speed past the common limits, in the monadOS workflow | nothing: it only tells that `disks-server` lost more than the common limits, within those of its processor | it turns nothing red. The run closes no issue, and moves `stable` only with no red of `disks-server` since the last Speed judged |
 | Ask for limits, in the monadOS workflow | its log | it turns nothing red, and the next run that is not judged asks again. The issue it opens: "A Processor with No Limits", below |

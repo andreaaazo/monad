@@ -24,9 +24,12 @@ in
     expected = [ ];
   };
 
-  testOnlyTheDisksHaveASecondBenchmark = {
+  testOnlyTheseBenchmarksAreNotTheOneOfASlice = {
     expr = lib.subtractLists slices benchmarks;
-    expected = [ "disks-server" ];
+    expected = [
+      "disks-server"
+      "server"
+    ];
   };
 
   testEveryBenchmarkRunsItsOwnMachines = {

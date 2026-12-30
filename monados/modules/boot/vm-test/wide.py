@@ -107,13 +107,13 @@ def write_and_restart(
     return addresses
 
 
-def wide(
+def start_whole(
     installer: QemuMachine,
     machine: QemuMachine,
     client: QemuMachine,
     server: Server,
     key: str,
-) -> None:
+) -> list[str]:
     keys, _ = install_server(
         installer,
         server,
@@ -124,7 +124,17 @@ def wide(
     keep(installer.state_dir, machine.state_dir)
     client.start()
     machine.start(allow_reboot=True)
-    for address in holds_whole(machine, client, server):
+    return holds_whole(machine, client, server)
+
+
+def wide(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+    key: str,
+) -> None:
+    for address in start_whole(installer, machine, client, server, key):
         closed(client, address)
     expect(machine, server, ("first", True), "a server just installed")
     visits = 0

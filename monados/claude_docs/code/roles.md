@@ -16,7 +16,7 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 | `default.nix` | the list of the roles, by hand |
 | `workstation.nix` | the workstation: its settings, and the slices it turns on |
 | `people.nix` | no role: what the roles read of a person (`claude_docs/code/people.md`) |
-| `server.nix` | the server at home: `disks`, `repository`, `user`, and what only it has |
+| `server.nix` | the server at home: `disks`, `repository`, `user`, and what only it has; `parts-test.nix`, `benchmark/`: `claude_docs/code/roles/server.md` |
 | `cloud.nix` | the server at a provider: `claude_docs/code/roles/cloud.md` |
 | `base.nix` | no role: what every server turns on: a value, not a module |
 | `user.nix` | no role: the type and the description of `user`, for all |

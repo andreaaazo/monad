@@ -10,7 +10,10 @@
         test:
         (pkgs.testers.runNixOSTest {
           imports = [ test ];
-          _module.args = { inherit (config.flake.nixosModules) slices; };
+          _module.args = {
+            inherit (config.flake.nixosModules) slices;
+            module = config.flake.nixosModules.default;
+          };
           defaults.documentation.enable = false;
           extraPythonPackages = python: [
             (python.callPackage ../tests/python.nix { } [ ../benchmarks/history.py ])
@@ -25,6 +28,7 @@
         benchmark-disks-server = benchmark ../modules/disks/benchmark/server.nix;
         benchmark-memory = benchmark ../modules/memory/benchmark/machines.nix;
         benchmark-network = benchmark ../modules/network/benchmark/machines.nix;
+        benchmark-server = benchmark ../roles/benchmark/machines.nix;
       };
     };
 }

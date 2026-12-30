@@ -15,6 +15,7 @@ tasks:
       - task: bench:disks-server
       - task: bench:memory
       - task: bench:network
+      - task: bench:server
     desc: Run every benchmark. Long, so CI runs each one
   bench:audio:
     cmds:
@@ -40,6 +41,10 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/bench/network {{.CLI_ARGS}}"
     desc: Measure the network and write the result. Long, so CI runs it
+  bench:server:
+    cmds:
+      - "{{.SCRIPTS}}/bench/server {{.CLI_ARGS}}"
+    desc: Measure a server at rest, write the result. Long, so CI runs it
   bootstrap:
     cmds:
       - "{{.SCRIPTS}}/bootstrap"

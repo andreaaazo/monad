@@ -48,4 +48,3 @@ slice test with the whole role (`nixosModules.default`), as a host has it.
 
 - Not tested: real hardware, `mpt3sas`, a card that hides its disks behind a RAID of its own.
 - True argon2id keys, 1 GiB each to open, on a server of 2 GiB with many disks.
-- To do: the server at rest beside plain NixOS (S18), and the list of what the slices cost (S19).

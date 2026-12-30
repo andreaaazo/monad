@@ -1404,6 +1404,16 @@ name of a folder of people/, which holds their person\.nix, written as people/lu
 
 Server at home, whole with these settings alone, whatever its hardware\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
+What it costs beside a plain NixOS whose disks have the same encryption and copies, by ` docs/benchmarks/ `; each “up to” is the worst of the runs until December 2026:
+
+ - The programs are written up to 57% slower: they take half the space\.
+ - The programs are read up to 38% slower, a large file up to 14%; small reads are up to 16% fewer in a second, and one alone waits up to twice as long; small writes, each synced, are up to 56% fewer; the processor works up to twice as much for the disks: a damaged block is repaired from its copy, and a disk joins with no new format\.
+ - A large file is written up to 71% slower: no block is left half written\.
+ - A name looked up after a silence takes 82 ms, not 35: nobody on the network reads it\.
+ - A clock an hour off is right after 5 seconds, not 0\.3: nobody on the network can move it\.
+
+At rest about 100 MiB more of memory stay in use, for the layers of the disks, the clock and what guards the start: in a trial on three disks, beside a NixOS with SSH alone and no encryption\.
+
 
 
 *Type:*

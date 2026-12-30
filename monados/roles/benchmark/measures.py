@@ -1,0 +1,176 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import json
+from dataclasses import dataclass
+from itertools import pairwise
+from time import sleep
+from typing import TYPE_CHECKING
+
+import history
+from history import Measure, Run
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from test_driver.driver import Driver
+    from test_driver.machine import QemuMachine
+
+PLAIN, OURS = "Plain NixOS", "monados"
+TITLE = "At rest"
+PROCESSOR = "Processor, of one core"
+MEMORY = "Memory in use"
+
+SETTLES = 180
+WINDOWS = 4
+WINDOW = 30
+READ = "cat /proc/uptime /proc/schedstat /proc/meminfo"
+
+PROCESSOR_LIMIT = 1
+MEMORY_LIMIT = 256
+ZRAM_TABLE = 16 / 4096
+MOST_ZRAM, THIS_ZRAM = 32768, 2048
+TABLE_GROWS = (MOST_ZRAM - THIS_ZRAM) * ZRAM_TABLE
+
+INTRODUCTION = f"""\
+# Server at rest benchmark
+
+Written by `task bench:server`. A server of eight disks, installed and started
+as the first one will be, with no service, beside a NixOS of the same version
+with SSH alone, on one disk with no encryption and no copy. Both are virtual
+machines of 4 processors and 2 GiB; the server alone starts by UEFI, which
+keeps some of them, and has the cards of a real one. They rest for {SETTLES}
+seconds after the server has started whole, then for {WINDOWS} windows of
+{WINDOW} seconds, one sample each. The memory in use is what a program could
+not have.
+
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class Reading:
+    uptime: float
+    worked: float
+    memory: float
+
+
+def reading(said: str) -> Reading:
+    uptime, *lines = said.splitlines()
+    fields = [line.split() for line in lines]
+    kibibytes = {
+        name.removesuffix(":"): int(value)
+        for name, value, *_ in fields
+        if name.endswith(":")
+    }
+    return Reading(
+        uptime=float(uptime.split()[0]),
+        worked=sum(int(line[7]) for line in fields if line[0].startswith("cpu"))
+        / 1e9,
+        memory=(kibibytes["MemTotal"] - kibibytes["MemAvailable"]) / 1024,
+    )
+
+
+def processor(readings: Sequence[Reading]) -> list[float]:
+    return [
+        100 * (after.worked - before.worked) / (after.uptime - before.uptime)
+        for before, after in pairwise(readings)
+    ]
+
+
+def rest(machines: Mapping[str, QemuMachine]) -> dict[str, list[Reading]]:
+    sleep(SETTLES)
+    readings: dict[str, list[Reading]] = {name: [] for name in machines}
+    for window in range(WINDOWS + 1):
+        if window:
+            sleep(WINDOW)
+        for name, machine in machines.items():
+            readings[name].append(reading(machine.succeed(READ)))
+    return readings
+
+
+def measures_of(
+    readings: Mapping[str, Sequence[Reading]],
+) -> dict[str, Measure]:
+    return {
+        PROCESSOR: Measure(
+            unit="%",
+            better="less",
+            samples={
+                name: processor(found) for name, found in readings.items()
+            },
+        ),
+        MEMORY: Measure(
+            unit="MiB",
+            better="less",
+            fixed=True,
+            samples={
+                name: [each.memory for each in found]
+                for name, found in readings.items()
+            },
+        ),
+    }
+
+
+def table(measures: Mapping[str, Measure]) -> list[str]:
+    return [
+        f"## {TITLE}",
+        "",
+        f"| Measure | {PLAIN} | {OURS} |",
+        "| --- | --- | --- |",
+        *(
+            f"| {label} | {history.shown(measure.median(PLAIN), measure.unit)}"
+            f" | {history.shown(measure.median(OURS), measure.unit)} |"
+            for label, measure in measures.items()
+        ),
+        "",
+    ]
+
+
+def report(measures: Mapping[str, Measure], versions: Mapping[str, str]) -> str:
+    tools = ", ".join(f"{tool} {version}" for tool, version in versions.items())
+    return INTRODUCTION + "\n".join(
+        [*table(measures), f"Versions: {tools}.", ""]
+    )
+
+
+def past_limits(measures: Mapping[str, Measure]) -> list[str]:
+    worked, used = measures[PROCESSOR], measures[MEMORY]
+    past = []
+    if worked.median(OURS) > PROCESSOR_LIMIT:
+        past.append(
+            f"at rest the processor works {worked.median(OURS):.2f}% of one"
+            f" core, past {PROCESSOR_LIMIT}%"
+        )
+    if worked.median(OURS) > worked.median(PLAIN) and history.clear(
+        worked.samples[PLAIN], worked.samples[OURS]
+    ):
+        past.append(
+            f"at rest the processor works {worked.median(OURS):.2f}% of one"
+            f" core, and {worked.median(PLAIN):.2f}% on plain NixOS"
+        )
+    beyond = used.median(OURS) - used.median(PLAIN)
+    if beyond > MEMORY_LIMIT - TABLE_GROWS:
+        past.append(
+            f"at rest {beyond:.0f} MiB more than plain NixOS are in use, and"
+            f" {TABLE_GROWS:.0f} more on a machine with 32 GiB: past"
+            f" {MEMORY_LIMIT}"
+        )
+    return past
+
+
+def at_rest(driver: Driver, plain: QemuMachine, ours: QemuMachine) -> None:
+    described = json.loads(ours.succeed("cat /etc/benchmark.json"))
+    measures = measures_of(rest({PLAIN: plain, OURS: ours}))
+    history.record(
+        driver.out_dir,
+        "server",
+        report(measures, described["versions"]),
+        Run(
+            versions=described["versions"],
+            settings={TITLE: described["settings"]},
+            results={TITLE: measures},
+        ),
+    )
+    if past := past_limits(measures):
+        raise AssertionError("; ".join(past))
