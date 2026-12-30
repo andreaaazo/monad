@@ -181,11 +181,6 @@ theme, context, medium and motion: there are 60.
   It holds the attributes of `docs/web.md` and of the changelog, and of the table that a product
   copies, to those of the sheet, both ways. It holds the roles that print in the ink of the text to the
   ones `docs/web.md` names there, and that ink to the one it names.
-- **`TestReadmeLinksToWhatIsThere` holds every inline link of `README.md`,** `[words](path)`, to a
-  file, a folder or a heading, of its own or of another file: the forms that it has today. It refuses a
-  web address, a link with a title and a heading with a hyphen or a colon, as a path or a heading that
-  is not there: the first of these teaches it to the test. It does not see a link by
-  reference, `[words][name]`, and takes a comment in a block of code for a heading.
 - **`browser_test.go` proves the style sheet in the pinned browser** (ADR 0039,
   `.ai-docs/code/internal/browser.md`), against the same table of signed values. A page that throws,
   or that lacks a file, fails it with the name of the fault. It escapes the path of its page, and a

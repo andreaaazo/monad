@@ -46,7 +46,10 @@ func TestTheReadmeLeadsToEachPage(t *testing.T) {
 func TestPagesLinkToWhatIsThere(t *testing.T) {
 	t.Parallel()
 
-	for name, page := range pages(t) {
+	leading := pages(t)
+	leading[index] = read(t, index)
+
+	for name, page := range leading {
 		links := link().FindAllStringSubmatch(page, -1)
 		if len(links) == 0 {
 			t.Errorf("%s leads nowhere", name)
@@ -234,10 +237,14 @@ func follow(t *testing.T, name, link string) {
 	t.Helper()
 
 	file, heading, hasHeading := strings.Cut(link, "#")
-	target := path.Join(path.Dir(name), file)
+	target := path.Dir(name) + "/" + file
 
 	if file == "" {
 		target = name
+	}
+
+	if path.IsAbs(file) {
+		t.Errorf("%s links to %s, which starts at the root", name, link)
 	}
 
 	_, err := os.Stat(target)
@@ -284,7 +291,7 @@ func isClassOrValue(name string) bool {
 }
 
 func link() *regexp.Regexp {
-	return regexp.MustCompile(`\[([^]]*)\]\(([^)]*)\)`)
+	return regexp.MustCompile(`\[([^][]*)\]\(([^)]*)\)`)
 }
 
 func looksIn(permutation dtcg.Permutation) map[string][2]string {

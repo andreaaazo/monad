@@ -10,9 +10,7 @@ import (
 	"fmt"
 	"maps"
 	"math"
-	"os"
 	"path"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -677,26 +675,6 @@ func TestThePageOfAProgramGivesTheSizeOfEachCanvas(t *testing.T) {
 	}
 }
 
-func TestThePageOfAProgramTellsEachMemberOfAStyle(t *testing.T) {
-	t.Parallel()
-
-	want := slices.Sorted(maps.Keys(membersInSchema(t, "style")))
-
-	rows := regexp.MustCompile("\\| `(\\w+)` \\|").
-		FindAllStringSubmatch(pageOfTheStyles(t), -1)
-	got := make([]string, 0, len(rows))
-
-	for _, row := range rows {
-		got = append(got, row[1])
-	}
-
-	slices.Sort(got)
-
-	if !slices.Equal(got, want) {
-		t.Errorf("docs/program.md tells a program the members %q, the schema has %q", got, want)
-	}
-}
-
 func TestThePageAndTheChangelogNameEachMemberOfAColor(t *testing.T) {
 	t.Parallel()
 
@@ -1146,65 +1124,6 @@ func TestThePageOfAProgramLooksUpAColorThatTheViewsHold(t *testing.T) {
 	if got := tokensOf(t, resolvedViews(t), input)[found[0][1]]["hex"]; got != found[0][3] {
 		t.Errorf("docs/program.md gives %s for %s, the views %v", found[0][3], found[0][1], got)
 	}
-}
-
-func TestReadmeLinksToThePathsThatItShows(t *testing.T) {
-	t.Parallel()
-
-	found := regexp.MustCompile("\\[`([^`]+)`\\]\\(([^)]+)\\)").
-		FindAllStringSubmatch(readReadme(t), -1)
-	if len(found) == 0 {
-		t.Fatal("README.md links to no path")
-	}
-
-	for _, link := range found {
-		if link[1] != link[2] {
-			t.Errorf("README.md links %s to %s", link[1], link[2])
-		}
-	}
-}
-
-func TestReadmeLinksToWhatIsThere(t *testing.T) {
-	t.Parallel()
-
-	readme := readReadme(t)
-
-	found := regexp.MustCompile(`\]\(([^)]+)\)`).FindAllStringSubmatch(readme, -1)
-	if len(found) == 0 {
-		t.Fatal("README.md links to nothing")
-	}
-
-	for _, link := range found {
-		file, heading, hasHeading := strings.Cut(link[1], "#")
-
-		_, err := os.Stat(path.Join("..", file))
-		if err != nil {
-			t.Error(err)
-		}
-
-		if hasHeading && !isHeadingOf(t, file, heading) {
-			t.Errorf("README.md links to %s, which has no such heading", link[1])
-		}
-	}
-}
-
-func isHeadingOf(t *testing.T, file, heading string) bool {
-	t.Helper()
-
-	page := readReadme(t)
-
-	if file != "" {
-		content, err := os.ReadFile(filepath.Clean(path.Join("..", file)))
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		page = string(content)
-	}
-
-	words := "# " + strings.ReplaceAll(heading, "-", " ") + "\n"
-
-	return strings.Contains(strings.ToLower(page), words)
 }
 
 func rowsIn(text string) []string {

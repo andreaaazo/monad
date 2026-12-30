@@ -43,9 +43,12 @@ K19, K22, K28 and K30.
 `docs/docs_test.go` reads the pages and the list of the roles, and holds what they take from the
 data:
 
-- `README.md` leads to each, and each link is there: a file, or a heading of a page. It refuses a
-  web address and a heading with punctuation, as a path or a heading that is not there. A link is
-  written `[words](path)`, in no other form, and words that are a path are the path it opens.
+- `README.md` leads to each, and each link is there, of the pages and of `README.md`: a file, a folder
+  or a heading. It refuses a web address, a link with a title and a heading with punctuation, as a path
+  or a heading that is not there, and a path that starts with a slash. A link is written `[words](path)`,
+  in no other form, and words that are a path are the path it opens. Nobody asks that a link of
+  `README.md` shows its path. The slash at the end of a folder and a `./` before a path are not looked at,
+  and a comment in a block of code passes for a heading.
 - Each name with a dot between backticks, outside a link and a block of code, is a token or a group,
   with a slash, a comma or a space beside it too. Three are not, and stand in the test:
   `org.gnome.desktop.interface`, a name of GNOME, `armorer.paper`, a layer, and `armorer.css`. So any
