@@ -51,7 +51,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import scrubbed
+    ${builtins.readFile ./scrubbed.py}
     scrubbed(
         installer,
         monados,
