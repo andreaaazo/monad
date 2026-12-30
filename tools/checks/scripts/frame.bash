@@ -32,6 +32,7 @@ target_dir=''
 config=''
 tool=''
 files=()
+mise_bin=''
 git_bin=''
 
 on_error() {
@@ -122,7 +123,6 @@ use_config() {
 }
 
 use_tool() {
-  local mise_bin
   mise_bin=$(type -P mise) \
     || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
 

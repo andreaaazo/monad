@@ -41,6 +41,8 @@ class CheckTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.data = Path(folder.name) / "data"
         self.repo = Path(folder.name) / "repo"
+        self.temporary = Path(folder.name) / "tmp"
+        self.temporary.mkdir()
         self.environment = {
             **{
                 name: value
@@ -51,6 +53,7 @@ class CheckTest(unittest.TestCase):
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
             "XDG_CACHE_HOME": str(Path(folder.name) / "cache"),
+            "TMPDIR": str(self.temporary),
             "XDG_CONFIG_HOME": "/dev/null",
         }
         git = shutil.which("git")
@@ -70,6 +73,7 @@ class CheckTest(unittest.TestCase):
         **more: str,
     ) -> str:
         file = self.repo / name
+        file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text)
         script, *options = command
         ended = subprocess.run(
@@ -83,6 +87,7 @@ class CheckTest(unittest.TestCase):
         file.unlink()
         said = ended.stdout + ended.stderr
         self.assertEqual(ended.returncode, status, said)
+        self.assertEqual(list(self.temporary.iterdir()), [])
         return said
 
     def installed(self, tool: str) -> Path:
@@ -106,6 +111,12 @@ class CheckTest(unittest.TestCase):
                 self.ends(1, FORMAT, name, good.replace(" = ", "="))
                 self.ends(0, LINT, name, good)
                 self.assertIn(bad.split()[0], self.ends(1, LINT, name, bad))
+
+    def test_the_lockfiles_of_mise_are_left_out(self) -> None:
+        for name in (".mise/locks/a.toml", "b/.mise/locks/a.toml"):
+            for command in (FORMAT, LINT):
+                with self.subTest(name, command=command):
+                    self.assertIn("no TOML", self.ends(0, command, name, "a="))
 
     def test_a_schema_that_is_missing_is_red(self) -> None:
         for schema, name in (("mise", "mise.toml"), ("ruff", "ruff.toml")):
