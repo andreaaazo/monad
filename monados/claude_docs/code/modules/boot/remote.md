@@ -16,7 +16,7 @@ when it goes back, is in `confirm.md` and `trial.md`; what it compiles, in `comp
 | `README.md`, "Update a Server" | the steps of the owner, the one place of the commands |
 | `modules/nix/tools.nix` | `dix` |
 | `vm-test/remote.nix` | the server, the PC and its GitHub |
-| `vm-test/typed.exp` | a person at a terminal: types a line at each prompt, and the password |
+| `tests/typed.py`, `tests/typed.exp` | who types the commands of a README, and the password |
 | `vm-test/remote.py` | `by_the_steps`, `pc_off` |
 
 ## Where it ends

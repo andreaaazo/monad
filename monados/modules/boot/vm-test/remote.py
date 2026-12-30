@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import re
-import shlex
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,6 +20,7 @@ from steps import (
     keep,
     starts,
 )
+from typed import REPOSITORY, at_the_pc, says_next, typed, written
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -40,42 +39,8 @@ class Remote:
     tools: str
 
 
-def written(remote: Remote, words: dict[str, str]) -> list[str]:
-    text = Path(remote.readme).read_text(encoding="utf-8")
-    section = text.split("\n## Update a Server\n")[1].split("\n## ")[0]
-    commands = [
-        re.sub("|".join(words), lambda it: words[it[0]], block.strip())
-        for block in re.findall(r"```bash\n(.*?)```", section, re.DOTALL)
-    ]
-    if left := [it for it in commands if "<" in it or "\n" in it]:
-        message = f"the README has words the test does not know: {left}"
-        raise AssertionError(message)
-    return commands
-
-
-def at_the_pc(*lines: str) -> str:
-    words = shlex.join(["expect", "/etc/typed", TYPED, *lines])
-    return f"su --login owner --command {shlex.quote(words)} 2>&1"
-
-
-def typed(client: QemuMachine, *lines: str) -> str:
-    said = client.succeed(at_the_pc(*lines))
-    return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\r", "", said)
-
-
-def says_next(said: str, *wanted: str) -> None:
-    commands = re.findall(r"^  (sudo .*|nh .*)$", said, re.MULTILINE)
-    if list(dict.fromkeys(commands)) != list(wanted):
-        message = f"the server says {commands}, not {wanted}: {said}"
-        raise AssertionError(message)
-
-
 def holds_no_repository(machine: QemuMachine) -> None:
-    found = machine.succeed(
-        "nix path-info --all | tr '\\n' '\\0' | find -files0-from -"
-        " -maxdepth 4 -path '*/monados/flake.nix' -o -name host.nix"
-        " -o -name person.nix -o -name '*.sops.*'"
-    ).split()
+    found = machine.succeed(REPOSITORY).split()
     if len(found) != 1 or not found[0].endswith("-trial.sops.json"):
         message = f"the server holds more than the secret it declares: {found}"
         raise AssertionError(message)
@@ -101,7 +66,8 @@ def set_up(
     )
     person, address = account(machine).split("@")
     return written(
-        remote,
+        remote.readme,
+        "Update a Server",
         {
             "<owner/name>": "alice/monad",
             "<commit>": remote.commit,
@@ -128,7 +94,7 @@ def by_the_steps(
         it.split(" '")[0] for it in commands if it.startswith(("nh ", "sudo "))
     )
     left = commands.index(restart) + 1
-    said = typed(client, *commands[:left])
+    said = typed(client, TYPED, *commands[:left])
     says_next(said, switch, restart)
     for shown in (
         f"Revision:      {remote.commit}\n",
@@ -143,12 +109,12 @@ def by_the_steps(
         f"test $(readlink --canonicalize {PROFILE}) = {server.second}"
     )
     account(machine)
-    said = typed(client, *commands[left:])
+    said = typed(client, TYPED, *commands[left:])
     says_next(said, confirm)
     if f"{server.second} is written for good" not in said:
         message = f"the update does not end: {said}"
         raise AssertionError(message)
-    says_next(typed(client, commands[left]))
+    says_next(typed(client, TYPED, commands[left]))
     holds_no_repository(machine)
 
 
@@ -162,7 +128,7 @@ def off_while_it_builds(
     machine: QemuMachine, client: QemuMachine, *lines: str
 ) -> None:
     building = "pgrep --full '^sleep 15$'"
-    client.succeed(f"systemd-run --quiet {at_the_pc(*lines)}")
+    client.succeed(f"systemd-run --quiet {at_the_pc(TYPED, *lines)}")
     machine.wait_until_succeeds(building, timeout=300)
     client.succeed("sync")
     client.crash()
@@ -186,7 +152,7 @@ def off_while_it_starts(
         f" >{folder}/held.conf",
         "systemctl daemon-reload",
     )
-    client.succeed(f"systemd-run --quiet {at_the_pc(*lines)}")
+    client.succeed(f"systemd-run --quiet {at_the_pc(TYPED, *lines)}")
     machine.wait_until_succeeds(f"{state}activating", timeout=300)
     off()
     machine.succeed(f"{state}activating", ": >/run/off")
@@ -210,7 +176,7 @@ def pc_off(
     machine.succeed(runs.format(server.second))
     goes_back(machine, server, UNWRITTEN.format(server.second), "first")
     turned_on(machine, client)
-    says_next(typed(client, flakes, nh, test), "nh os switch")
+    says_next(typed(client, TYPED, flakes, nh, test), "nh os switch")
     off_while_it_starts(machine, client, client.crash, flakes, nh, switch)
     turned_on(machine, client)
-    says_next(typed(client, enter), "sudo systemctl reboot")
+    says_next(typed(client, TYPED, enter), "sudo systemctl reboot")

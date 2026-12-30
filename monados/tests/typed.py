@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import re
+import shlex
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from test_driver.machine import QemuMachine
+
+REPOSITORY = (
+    'nix path-info --all | tr "\\n" "\\0" | find -files0-from -'
+    ' -maxdepth 4 -path "*/monados/flake.nix" -o -name host.nix'
+    ' -o -name person.nix -o -name "*.sops.*"'
+)
+
+
+def written(readme: str, section: str, words: dict[str, str]) -> list[str]:
+    text = Path(readme).read_text(encoding="utf-8")
+    steps = text.split(f"\n## {section}\n")[1].split("\n## ")[0]
+    known = "|".join(map(re.escape, words))
+    commands = [
+        re.sub(known, lambda it: words[it[0]], block.strip())
+        for block in re.findall(r"```bash\n(.*?)```", steps, re.DOTALL)
+    ]
+    if left := [it for it in commands if "<" in it or "\n" in it]:
+        message = f"the README has words the test does not know: {left}"
+        raise AssertionError(message)
+    return commands
+
+
+def at_the_pc(password: str, *lines: str) -> str:
+    words = shlex.join(["expect", "/etc/typed", password, *lines])
+    return f"su --login owner --command {shlex.quote(words)} 2>&1"
+
+
+def typed(client: QemuMachine, password: str, *lines: str) -> str:
+    said = client.succeed(at_the_pc(password, *lines))
+    return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\r", "", said)
+
+
+def says_next(said: str, *wanted: str) -> None:
+    commands = re.findall(r"^  (sudo .*|nh .*)$", said, re.MULTILINE)
+    if list(dict.fromkeys(commands)) != list(wanted):
+        message = f"the server says {commands}, not {wanted}: {said}"
+        raise AssertionError(message)

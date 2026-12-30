@@ -24,6 +24,18 @@ let
     inherit (reference) pkgs;
   };
 
+  tools = reference.pkgs.closureInfo {
+    rootPaths = with reference.pkgs; [
+      composefs.dev
+      erofs-utils
+      (lib.getBin jq)
+      libcap-text-verifier
+      makeShellWrapper
+      python3
+      stdenvNoCC
+    ];
+  };
+
   keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
 
   address = "192.0.2.2";
@@ -106,10 +118,13 @@ in
   name = "cloud-uefi";
 
   extraPythonPackages = python: [
-    (python.callPackage ../../tests/python.nix { } [ ./steps.py ])
+    (python.callPackage ../../tests/python.nix { } [
+      ../../tests/typed.py
+      ./steps.py
+    ])
   ];
 
-  globalTimeout = 30 * 60;
+  globalTimeout = 40 * 60;
 
   qemu.forceAccel = true;
 
@@ -159,8 +174,10 @@ in
             mode = "0400";
             source = keys.snakeOilPrivateKey;
           };
+          typed.source = ../../tests/typed.exp;
         };
         systemPackages = [
+          pkgs.expect
           pkgs.gitMinimal
           pkgs.netcat
         ];
@@ -203,14 +220,19 @@ in
 
       systemd.services."serial-getty@ttyS0".enable = lib.mkForce true;
 
+      users.users.owner.isNormalUser = true;
+
       virtualisation = {
         additionalPaths = [
           opened
+          reference.pkgs.nh
           repository
+          tools
           tree
         ]
         ++ closure [ reference ];
         cores = 2;
+        diskSize = 4096;
         memorySize = 3072;
       };
     };
@@ -222,11 +244,15 @@ in
       inherit (nodes.provider.virtualisation) efi;
       paths = {
         inherit (efi) firmware;
-        inherit repository;
+        inherit repository tools;
         cloud = lib.getExe opened;
         disks = toString disks;
         emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
         steps = "${../README.md}";
+        updates = "${builtins.path {
+          path = ../../README.md;
+          name = "README.md";
+        }}";
       };
     in
     ''

@@ -69,7 +69,7 @@ What runs on the server, and what becomes of its words: `remote/inside.md`. The 
 
 - Go: each refusal, the order, the words of each failure. nix-unit: the roles refused. `test-cloud-server`: the lock.
 - `test-installer-letters`: seven layouts have the letters on the same keys.
-- `cloud-uefi`: `claude_docs/code/installer/memory.md`.
+- `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
 
 ## Open points
 

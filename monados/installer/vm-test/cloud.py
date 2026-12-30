@@ -6,7 +6,6 @@ import datetime as dt
 import re
 import subprocess  # ruff: ignore[S404]  # grep is a program.
 import time
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from steps import (
@@ -24,9 +23,11 @@ from steps import (
     reply,
     stops,
 )
+from typed import REPOSITORY, says_next, typed, written
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from test_driver.machine import QemuMachine
 
@@ -44,6 +45,7 @@ ENTERED = "journalctl --boot --grep='Accepted publickey'"
 LEFT = 1024 << 10
 LOCK = "/run/monados-cloud/lock"
 PANEL = "/etc/panel"
+GIT = "git -c user.name=alice -c user.email=alice@example.org -C /root/monad"
 HIDDEN = "typed-by-its-owner"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 UNLOCKS = 12
@@ -151,29 +153,11 @@ def check_doors(pc: QemuMachine, address: str) -> None:
     pc.succeed(answers)
 
 
-def written(steps: str, words: dict[str, str]) -> list[str]:
-    text = Path(steps).read_text(encoding="utf-8")
-    section = text.split("\n## Install a Server in the Cloud\n")[1]
-    commands = [
-        re.sub("|".join(words), lambda it: words[it[0]], block.strip())
-        for block in re.findall(
-            r"```bash\n(.*?)```", section.split("\n## ")[0], re.DOTALL
-        )
-    ]
-    if left := [it for it in commands if "<" in it or "\n" in it]:
-        message = f"the README has words the test does not know: {left}"
-        raise AssertionError(message)
-    return commands
-
-
 def open_copy(pc: QemuMachine, repository: str) -> None:
-    git = (
-        "git -c user.name=alice -c user.email=alice@example.org -C /root/monad"
-    )
     pc.succeed(
         "mkdir /root/monad",
         f"cp --recursive --no-preserve=mode {repository} {WORK}",
-        f"{git} init --quiet && {git} add monados && {git} commit --quiet -m .",
+        f"{GIT} init --quiet && {GIT} add monados && {GIT} commit --quiet -m .",
     )
     pc.wait_until_succeeds("pgrep --uid root --full 'login -- root|-bash'")
     pc.send_console(f"cd {WORK}; export XDG_RUNTIME_DIR=/run\n")
@@ -345,6 +329,77 @@ def search(images: list[Path], secrets: tuple[str, ...]) -> None:
         differ((image.name, found.returncode), (image.name, 1))
 
 
+def give_tools(pc: QemuMachine, address: str, tools: str) -> None:
+    def run(command: str) -> str:
+        entered = ssh(address, "installed", command, person="alice")
+        return entered.replace(" -n ", " ", 1)
+
+    lacks = "xargs nix-store --check-validity --print-invalid"
+    brings = 'sh -c "nix-store --import <tools"'
+    pc.succeed(
+        f"{run(lacks)} <{tools}/store-paths >/root/lacks",
+        "xargs nix-store --export </root/lacks >/root/tools",
+        f"{run('cat >tools')} </root/tools",
+        run(f"echo {HIDDEN} | sudo --stdin --prompt= {brings}") + " </dev/null",
+        run("rm tools") + " </dev/null",
+    )
+
+
+def commit(pc: QemuMachine) -> str:
+    pc.succeed(
+        f"{GIT} commit --quiet -m .",
+        f"sed --in-place s:Rome:Paris: {WORK}/hosts/web/host.nix",
+        f"{GIT} commit --quiet --all -m . && {GIT} branch stable",
+        "install --directory --owner=owner --mode=0700 /home/owner/.ssh",
+        "install --owner=owner --mode=0600 /etc/owner"
+        " /home/owner/.ssh/id_ed25519",
+        "git clone --quiet --branch stable /root/monad /home/owner/monad",
+        "chown --recursive owner /home/owner/monad",
+    )
+    return pc.succeed(f"{GIT} rev-parse stable").strip()
+
+
+def check_version(pc: QemuMachine, address: str, version: str) -> None:
+    runs = f"test $(readlink /run/current-system) = {version}"
+    zone = "readlink /etc/localtime | grep --quiet Europe/Paris"
+    holds = f"{runs} && {zone} && {REPOSITORY}"
+    differ(pc.succeed(ssh(address, "installed", holds, person="alice")), "")
+
+
+def update(
+    installed: QemuMachine,
+    pc: QemuMachine,
+    address: str,
+    readme: str,
+    passphrase: str,
+) -> None:
+    here = "git+file:///home/owner/monad?dir=monados"
+    words = {
+        "github:<owner/name>/stable?dir=monados": f"{here}&ref=stable",
+        "github:<owner/name>/<commit>?dir=monados": f"{here}&rev={commit(pc)}",
+        "<address>": address,
+        "<host>": "web",
+        "<person>": "alice",
+        "<version>": "VERSION",
+    }
+    commands = written(readme, "Update a Server", words)
+    left = commands.index("sudo systemctl reboot") + 1
+    said = typed(pc, HIDDEN, *commands[: left - 2])
+    says_next(said, "nh os switch", "sudo systemctl reboot")
+    greeted = typed(pc, HIDDEN, *commands[left - 2 : left])
+    says_next(greeted, "sudo systemctl reboot")
+    version = re.findall(r"^>>> (/nix/store/\S+)$", said, re.MULTILINE)[-1]
+    unlock(installed, pc, address, passphrase.replace(" ", ""))
+    enters, confirms = commands[left:]
+    said = typed(pc, HIDDEN, enters, confirms.replace("VERSION", version))
+    says_next(said, f"sudo monad-boot confirm {version}")
+    tells(said, f"{version} is written for good")
+    said = typed(pc, HIDDEN, enters)
+    says_next(said)
+    tells(said, "\nlogout\n")
+    check_version(pc, address, version)
+
+
 def boot(
     create_machine: Callable[..., QemuMachine],
     provider: QemuMachine,
@@ -386,25 +441,29 @@ def from_the_pc(
 ) -> None:
     from_memory(provider, pc, address, paths)
     words = {"<address>": address, "<host>": "web", "<person>": "alice"}
-    shell, reaches, installs, enters, adds = written(paths["steps"], words)
+    shell, reaches, installs, enters, adds = written(
+        paths["steps"], "Install a Server in the Cloud", words
+    )
     open_copy(pc, paths["repository"])
     pc.send_console(f"{shell}\n")
     start_memory(provider, pc, reaches)
-    typed = (
+    papers = (
         cut(pc, address, installs),
         install(provider, pc, address, installs),
     )
     installed = boot(create_machine, provider, paths)
-    installed.start()
-    unlock(installed, pc, address, typed[-1].replace(" ", ""))
+    installed.start(allow_reboot=True)
+    unlock(installed, pc, address, papers[-1].replace(" ", ""))
     enter(pc, enters)
-    secrets = (HIDDEN, *typed, *(it.replace(" ", "") for it in typed))
+    secrets = (HIDDEN, *papers, *(it.replace(" ", "") for it in papers))
     check_server(pc, address, secrets)
     pc.succeed(
         f"cd {WORK} && {adds}",
         f"git -C {WORK} diff --cached --name-only | grep --quiet key.pub",
         holds_none("grep", secrets, "/nix/.rw-store", "/run"),
     )
+    give_tools(pc, address, paths["tools"])
+    update(installed, pc, address, paths["updates"], papers[-1])
     installed.crash()
     pc.crash()
     search(

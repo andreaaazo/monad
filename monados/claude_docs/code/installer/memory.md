@@ -43,24 +43,7 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
   not start.
 - That archive goes **before** the initrd: after it, the kernel drops it for its alignment (trial).
 
-## Its test, `cloud-uefi`
-
-- The provider is a NixOS with cloud-init, UEFI, 2 GiB and one virtio SCSI disk. Its panel gave it the owner's key, one of
-  its own, a password and a script. The other machine is the PC, and gives one address by DHCP, tied to the MAC.
-- The real `cloud` runs on the PC, in a repository with the layers and one person. The PC has no network but the machine,
-  and builds by `installer/iso/closure.nix`. An impostor first: the provider answers with another identity, `reach` stops,
-  and the provider's journal has no login. Then another name typed, and nothing is sent. The command it prints enters.
-- The system in memory runs whole, sees the disk and does not mount it, and has 1 GiB left. ssh accepts its new identity
-  alone; it refuses the panel's key and offers no password; a port that listens, but for SSH's, does not answer.
-- Then the power goes, as from the panel: the provider's Linux is back, with its files and its identity.
-- Now the commands of `installer/README.md`, word for word, on a terminal of the PC, with the role opened. The cable of
-  the PC comes out while the system is copied: the command says that the disk is lost, and the same one, typed again,
-  waits for a first run that holds the lock, then ends in "Done".
-- The server restarts by itself. On a machine with its disk, the panel's still attached, the last passphrase, typed by
-  key codes, opens it. `ssh` shows the identity that the PC had said. One key opens the disk; the panel's key and script
-  do nothing; no secret is on the two disks, in the log, or in the store of the PC.
-- Its firmware starts the provider's kernel directly, not from the disk. It mounts the Nix store of the PC, so a `kexec`
-  that is not static would start here, and on no real provider: `size-test.nix` sees that.
+Its test, the slice `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
 
 ## Open points
 
