@@ -26,7 +26,7 @@
     };
   };
 
-  perSystem = { pkgs, ... }: {
+  perSystem = { pkgs, self', ... }: {
     packages = {
       monad-disks = pkgs.callPackage ../modules/disks/program { };
       monad-guard = pkgs.callPackage ../modules/boot/program { };
@@ -48,6 +48,8 @@
         inherit (inputs.nixpkgs.lib) nixosSystem;
         inherit (config.flake.nixosModules) slices;
       };
+      test-monad-disks = self'.packages.monad-disks.overrideAttrs { doCheck = true; };
+      test-monad-guard = self'.packages.monad-guard.overrideAttrs { doCheck = true; };
       test-scrub-cancel = import ../modules/disks/cancel-test.nix {
         inherit lib pkgs;
       };

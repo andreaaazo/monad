@@ -44,10 +44,10 @@ readonly GROUPS_EXPR='tests: with builtins; concatStringsSep "\n" (attrNames tes
 readonly TESTS_EXPR='tests: with builtins; concatStringsSep "\n" (concatLists (map (group: map (test: group + "." + test) (attrNames (getAttr group tests))) (attrNames tests)))'
 
 readonly -a BUILDS=(
-  'monad-disks: it does not build, or its tests failed'
+  'test-monad-disks: it does not build, or its tests failed'
   'test-seal: a cut of the signing of the boot leaves no signed set that starts'
-  'installer: it does not build, or its tests failed'
-  'monad-guard: it does not build, or its tests failed'
+  'test-installer: it does not build, or its tests failed'
+  'test-monad-guard: it does not build, or its tests failed'
   'cloud: it does not build, or its tests failed'
   'test-installer-shapes: a layout that the installer works out is refused, or its disks are cut otherwise'
   'test-disks-greeting: who enters a server reads that its disks are well when they are not, or waits for a state that hangs'

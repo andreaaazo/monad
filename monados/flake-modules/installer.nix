@@ -101,7 +101,10 @@ in
             let
               program =
                 (config.packages.installer.override { command = "cloud"; }).overrideAttrs
-                  { subPackages = [ "cmd/cloud" ]; };
+                  {
+                    doCheck = true;
+                    subPackages = [ "cmd/cloud" ];
+                  };
             in
             ''exec ${lib.getExe program} "$@"'';
         };
@@ -109,6 +112,8 @@ in
         installer = pkgs.callPackage ../installer/program { };
 
         iso = iso.config.system.build.image;
+
+        test-installer = config.packages.installer.overrideAttrs { doCheck = true; };
 
         test-installer-answers = import ../installer/vm-test/answers-test.nix {
           inherit lib pkgs;

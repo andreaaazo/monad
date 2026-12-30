@@ -34,10 +34,10 @@ LEFT_OUT = (
 MODULES = ("monados/installer/program", "monados/modules/disks/program")
 OTHERS = ("armorer", "monados/papers/source")
 BUILDS = (
-    "monad-disks",
+    "test-monad-disks",
     "test-seal",
-    "installer",
-    "monad-guard",
+    "test-installer",
+    "test-monad-guard",
     "cloud",
     "test-installer-shapes",
     "test-disks-greeting",
@@ -285,9 +285,9 @@ class Unit(Trial):
 
     def test_a_part_that_is_killed_is_red(self) -> None:
         (self.work / "during").write_text(
-            "[[ $part != installer ]] || kill -KILL $PPID\n"
+            "[[ $part != test-installer ]] || kill -KILL $PPID\n"
         )
-        self.assertEqual(self.ends(1, {"installer"}), sorted(PARTS))
+        self.assertEqual(self.ends(1, {"test-installer"}), sorted(PARTS))
 
     def test_four_parts_run_at_once_even_when_four_end_together(self) -> None:
         at, go = self.work / "at", self.work / "go"
@@ -345,8 +345,8 @@ echo "$part" >>'{order}'
     def test_each_part_is_told_as_it_ends(self) -> None:
         said = self.work / "said"
         (self.work / "during").write_text(
-            f"""[[ $part == */audio/1 ]] || return 0 2>/dev/null || exit 0
-for told in 'unit: test-users-password, ' 'unit: installer failed'; do
+            f"""[[ $part == nix-unit/1 ]] || return 0 2>/dev/null || exit 0
+for told in 'unit: test-users-password, ' 'unit: test-installer failed'; do
   timeout 20 bash -c "until grep -q '$told' '{said}'; do sleep 0.1; done" \\
     || exit 1
 done
@@ -356,13 +356,13 @@ done
             ended = subprocess.run(
                 [self.unit],
                 check=False,
-                env=self.environment | {"RED": "installer"},
+                env=self.environment | {"RED": "test-installer"},
                 stderr=file,
                 stdout=file,
             )
         self.assertEqual(ended.returncode, 1)
         named = re.findall(r"unit: error: (\S+): ", said.read_text())
-        self.assertEqual(named, ["installer"])
+        self.assertEqual(named, ["test-installer"])
 
     def test_each_log_is_whole_and_the_first_red_is_the_last(self) -> None:
         (self.work / "during").write_text(
@@ -375,13 +375,13 @@ while [[ $part == nix-unit/1 && ! -e '{self.work}/first' ]]; do
   sleep 0.1
 done
 [[ $part != nix-unit/1 ]] || sleep 0.5
-[[ $part != installer ]] || touch '{self.work}/first'
+[[ $part != test-installer ]] || touch '{self.work}/first'
 """
         )
         ended = subprocess.run(
             [self.unit],
             check=False,
-            env=self.environment | {"RED": "installer nix-unit/1"},
+            env=self.environment | {"RED": "test-installer nix-unit/1"},
             input="typed says nothing",
             stderr=subprocess.STDOUT,
             stdout=subprocess.PIPE,
@@ -397,13 +397,13 @@ done
         self.assertEqual(said, whole)
         self.assertEqual(len(said), 3 * len(PARTS))
         self.assertEqual(said[-4], "nix-unit/1 says 3")
-        self.assertEqual(said[-1], "installer says 3")
+        self.assertEqual(said[-1], "test-installer says 3")
         titles = re.findall(
             r"^unit: (\S+), \d+ s\n\1 says 1$", ended.stdout, re.MULTILINE
         )
         self.assertEqual(sorted(titles), sorted(PARTS))
         last = [line.split(": ")[2] for line in lines[-2:]]
-        self.assertEqual(last, ["nix-unit/1", "installer"])
+        self.assertEqual(last, ["nix-unit/1", "test-installer"])
 
     def test_what_stops_it_stops_every_part(self) -> None:
         pids, told = self.work / "pids", self.work / "told"
@@ -456,7 +456,7 @@ wait
         at.touch()
         (self.work / "during").write_text(
             f"""echo "$part speaks"
-if [[ $part != monad-disks ]]; then
+if [[ $part != test-monad-disks ]]; then
   echo "$part" >>'{at}'
   sleep 20
 fi
@@ -464,7 +464,7 @@ fi
         )
         running = subprocess.Popen(
             ["/usr/bin/env", "--default-signal", self.unit],
-            env=self.environment | {"RED": "monad-disks"},
+            env=self.environment | {"RED": "test-monad-disks"},
             stderr=subprocess.STDOUT,
             stdout=subprocess.PIPE,
             text=True,
@@ -482,7 +482,7 @@ fi
                 for part in at.read_text().split()
             ),
         )
-        self.assertEqual(named[-1][0], "monad-disks")
+        self.assertEqual(named[-1][0], "test-monad-disks")
         for part, _ in named:
             self.assertRegex(said, rf"\nunit: {part}, \d+ s\n{part} speaks\n")
 

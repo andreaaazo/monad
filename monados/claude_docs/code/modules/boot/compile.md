@@ -23,16 +23,17 @@ What no public cache holds, the server compiles (`remote.md`): with the least me
 - As `nh` does: the PC evaluates and copies the recipes, then the owner builds on the server, with
   2 threads. Meanwhile they log in every few seconds, and use `sudo`.
 - The next version changes our Go program and a module of the initrd: the server compiles the
-  program and runs its tests, takes out the modules, packs the initrd, `etc` and the system. The
-  step fails unless a login saw `go` at work.
+  program, takes out the modules, packs the initrd, `etc` and the system. The step fails unless a
+  login saw `go` at work. The tests of the program are not in its build: `test-monad-guard` runs
+  them, in CI.
 - The memory is that of the role: zram, the Nix of `monad.nix`, and no panic when it runs out, which
   every NixOS test sets. `/proc/vmstat` counts the programs killed; for the steps after it, the
   journal at the end, which must hold four starts. The fifth, cut at its passphrase, leaves none.
 - One login that fails is red: it waits 30 seconds, not the 3 of the other steps, since the
   compiler fills both threads.
-- Measured on a PC, from the start of the build to the tests of the program: 1.3 GiB free at the
+- Measured on a PC, from the start of the build to the end of the compiler: 1.3 GiB free at the
   least, 224 MiB for the largest compiler, the swap empty. A login took 0.5 seconds at the median,
-  7 at the most, on a busy PC. The compiler took 35 seconds, the tests longer.
+  7 at the most, on a busy PC. The compiler took 35 seconds.
 - It evaluates the repo, so a change to any module runs `update-cloud` again, as `update-remote`.
 
 ## Learned from the tools

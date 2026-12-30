@@ -110,7 +110,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `internal/machine/` | the disks and the parts of the machine |
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to people |
-| `default.nix` | the package of one `command`, `CGO_ENABLED=0`; its build runs its tests |
+| `default.nix` | the package of one `command`, `CGO_ENABLED=0`; tested by `test-installer` and `cloud` |
 | `schema.nix` | the questions, from the types of `monad.host` and `monad.people` |
 | `tests.nix` | the unit tests of `schema.nix` and the plan |
 

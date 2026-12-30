@@ -10,16 +10,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `builds.nix` | a script runs each `test-*` package |
+| `builds.nix` | a script runs each `test-*`; which Go builds test |
 | `default.nix` | builds a machine, or one per role; lists each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
-| `machine.nix` | where `machine` writes its kind, read through nixpkgs |
+| `machine.nix` | where `machine` writes its kind, through nixpkgs |
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
-| `pieces.nix` | each piece of a test is in the list; its steps, each name once: `scripts/test/test_slice.py` |
+| `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
 
 - A part's tests live beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,
   `test_*.py`.

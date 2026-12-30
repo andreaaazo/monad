@@ -18,8 +18,29 @@ let
     "iso"
     "slice"
   ];
+
+  runsItsTests = name: packages.${name}.doCheck;
 in
 {
+  testLeavesTheTestsOfTheseProgramsToTheirTestPackage = {
+    expr = lib.genAttrs [
+      "installer"
+      "monad-disks"
+      "monad-guard"
+      "test-installer"
+      "test-monad-disks"
+      "test-monad-guard"
+    ] runsItsTests;
+    expected = {
+      installer = false;
+      monad-disks = false;
+      monad-guard = false;
+      test-installer = true;
+      test-monad-disks = true;
+      test-monad-guard = true;
+    };
+  };
+
   testEachTestIsRunByAScript = {
     expr = {
       found = tests != [ ];

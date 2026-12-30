@@ -8,6 +8,7 @@ buildGoModule {
   version = "1";
   src = ./.;
   vendorHash = null;
+  doCheck = false;
   env.CGO_ENABLED = 0;
   ldflags = [ "-s" ];
 }

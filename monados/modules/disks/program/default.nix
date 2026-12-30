@@ -23,6 +23,7 @@ buildGoModule {
   version = "1";
   src = ./.;
   vendorHash = null;
+  doCheck = false;
   nativeBuildInputs = [ makeBinaryWrapper ];
   postInstall = ''
     wrapProgram $out/bin/monad-disks --set PATH ${

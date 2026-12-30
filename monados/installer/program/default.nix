@@ -20,6 +20,7 @@ buildGoModule {
     ];
   };
   vendorHash = null;
+  doCheck = false;
   nativeCheckInputs = [ gitMinimal ];
   env.CGO_ENABLED = 0;
   ldflags = [

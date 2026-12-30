@@ -10,9 +10,7 @@
   serverImage,
 }:
 let
-  questions = (installer.override { command = "questions"; }).overrideAttrs {
-    doCheck = false;
-  };
+  questions = installer.override { command = "questions"; };
 
   test = lib.fileset.toSource {
     root = ./.;
