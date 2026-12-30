@@ -195,9 +195,8 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   three classes for a claim or one: until they say otherwise, the ones they signed stay. With them go the
   address `fonts/fonts.css` and the names of its fonts, and not the names of the files (ADR 0133). The
   user also confirms that `type.label` may take `color.text.disabled`, one ink more than their ADR 0102
-  lists (ADR 0124). Before 1.0.0 the schema of those members also needs a version of its own, and a
-  renamed style needs its way back: today the reader refuses `$deprecated`, and an alias of a style
-  stops the generator. The form of a style in the resolved views waits for the same yes: one flat
+  lists (ADR 0124). Before 1.0.0 the schema of those members also needs a version of its own. The form
+  of a style in the resolved views waits for the same yes: one flat
   object, its ink by name, each length with its unit, a `rem` of 16 px, enlarged as the system of the
   reader enlarges a text, its face by the name inside its file (ADR 0135). With it goes an exception to
   ADR 0011 that is only proposed, and the version of that file, which nothing says yet. Each holds

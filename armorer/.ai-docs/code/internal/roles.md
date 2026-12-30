@@ -18,6 +18,7 @@ chooses a role with no JSON to resolve.
   it. The package names no role, theme or context of Armorer (principle 12): `cmd/generate` gives
   Light, Dark and Brand.
 - A table for each group, the first two names of a path, in the order of the tokens.
+- An old name is not in it (ADR 0162): one chooses from this list. `cmd/generate` takes it out.
 - **The words of every column stand in the row,** each once. Brand describes `color.surface.page`
   and `color.mark.ring` in words of its own: taken from the first column alone, as in the draft of
   the design, they were lost, and nothing said so.

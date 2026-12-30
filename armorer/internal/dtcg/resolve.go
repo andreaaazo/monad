@@ -53,6 +53,13 @@ func follow(merged map[string]declaredToken, start link) (declaredToken, error) 
 			}
 		}
 
+		if next.token.Deprecated != "" {
+			return declaredToken{}, &Error{
+				Kind: Unsupported, File: current.file, Path: current.path,
+				Detail: "an alias of the old name " + current.target,
+			}
+		}
+
 		first := slices.Index(chain, current.target)
 		chain = append(chain, current.target)
 

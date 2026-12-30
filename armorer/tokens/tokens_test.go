@@ -862,6 +862,10 @@ func resolve(t *testing.T, input dtcg.Input) []dtcg.Token {
 		t.Fatal(err)
 	}
 
+	tokens = slices.DeleteFunc(tokens, func(token dtcg.Token) bool {
+		return token.Deprecated != ""
+	})
+
 	for index := range tokens {
 		if len(tokens[index].Extensions) > 0 {
 			err = tokens[index].Extensions.Canonicalize()

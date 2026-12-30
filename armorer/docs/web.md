@@ -17,6 +17,11 @@ its [distances and edges](#space-and-shape), and the
 
 Nothing checks these rules on your work.
 
+From version 1.0.0 a property or a class that changes its name works under the old one too, until the
+next major version: the [changelog](../CHANGELOG.md) gives the new one. Change it everywhere at once,
+and never set one of the two to the other: the page would lose both. On a part of a page, a value set
+under one name may not be read under the other.
+
 ## Colours
 
 [`tokens/generated/armorer.css`](../tokens/generated/armorer.css) gives each colour role a

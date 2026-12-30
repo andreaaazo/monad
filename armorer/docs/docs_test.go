@@ -408,6 +408,12 @@ func permutations(t *testing.T) []dtcg.Permutation {
 		t.Fatal(err)
 	}
 
+	for index := range all {
+		all[index].Tokens = slices.DeleteFunc(all[index].Tokens, func(token dtcg.Token) bool {
+			return token.Deprecated != ""
+		})
+	}
+
 	return all
 }
 

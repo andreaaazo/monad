@@ -27,6 +27,8 @@ var (
 	ErrForm = errors.New("a value with no form in the file")
 	// ErrGamut says that sRGB does not hold a color, which then has no HEX.
 	ErrGamut = errors.New("color outside sRGB")
+	// ErrOld says that a view holds an old name without the one in its place.
+	ErrOld = errors.New("an old name, and the view holds no")
 	// ErrTwice says that two permutations have one input, so a reader would find two views.
 	ErrTwice = errors.New("given twice")
 )
@@ -58,6 +60,12 @@ type (
 		Unit  dtcg.Unit `json:"unit"`
 		Value float64   `json:"value"`
 	}
+	resolved struct {
+		Schema      string            `json:"$schema"`
+		Deprecated  map[string]string `json:"deprecated,omitempty"`
+		Description string            `json:"description"`
+		Views       []view            `json:"views"`
+	}
 	style struct {
 		aspects
 
@@ -74,10 +82,11 @@ type (
 )
 
 // Write gives the file of the permutations, in their order: one view for each, with its input and
-// each token by its path. The order of the members, the texts and the numbers are those of
-// RFC 8785.
+// each token by its path. An old name holds what the one in its place holds, and the file says once
+// which one to take. The order of the members, the texts and the numbers are those of RFC 8785.
 func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
 	views := make([]view, 0, len(permutations))
+	old := make(map[string]string)
 
 	for _, permutation := range permutations {
 		if slices.ContainsFunc(views, func(shown view) bool {
@@ -86,7 +95,7 @@ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
 			return nil, fmt.Errorf("%v: %w", permutation.Input, ErrTwice)
 		}
 
-		tokens, err := file.resolved(permutation)
+		tokens, err := file.resolve(permutation, old)
 		if err != nil {
 			return nil, err
 		}
@@ -94,8 +103,9 @@ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
 		views = append(views, view{Input: permutation.Input, Tokens: tokens})
 	}
 
-	content, err := json.Marshal(map[string]any{
-		"$schema": file.Schema, "description": file.Description, "views": views,
+	content, err := json.Marshal(resolved{
+		Schema: file.Schema, Deprecated: old, Description: file.Description,
+		Views: views,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("encode the views: %w", err)
@@ -123,18 +133,43 @@ func (file *File) form(value dtcg.Value, extensions jsontext.Value) (any, error)
 	return nil, ErrForm
 }
 
-func (file *File) resolved(permutation dtcg.Permutation) (map[string]any, error) {
+func (file *File) forms(
+	permutation dtcg.Permutation, old map[string]string,
+) (map[string]any, error) {
 	tokens := make(map[string]any, len(permutation.Tokens))
 
 	for _, token := range permutation.Tokens {
-		name := strings.TrimSuffix(token.Path, ".$root")
-
 		form, err := file.form(token.Value, token.Extensions)
 		if err != nil {
-			return nil, fmt.Errorf("%s in %v: %w", name, permutation.Input, err)
+			return nil, fmt.Errorf("%s in %v: %w", nameOf(token.Path), permutation.Input, err)
 		}
 
-		tokens[name] = form
+		tokens[nameOf(token.Path)] = form
+	}
+
+	for _, token := range permutation.Tokens {
+		if token.Deprecated == "" {
+			continue
+		}
+
+		form, stands := tokens[nameOf(token.Alias)]
+		if !stands {
+			return nil, fmt.Errorf("%s in %v: %w %s",
+				nameOf(token.Path), permutation.Input, ErrOld, nameOf(token.Alias))
+		}
+
+		tokens[nameOf(token.Path)], old[nameOf(token.Path)] = form, token.Deprecated
+	}
+
+	return tokens, nil
+}
+
+func (file *File) resolve(
+	permutation dtcg.Permutation, old map[string]string,
+) (map[string]any, error) {
+	tokens, err := file.forms(permutation, old)
+	if err != nil {
+		return nil, err
 	}
 
 	for _, name := range slices.Sorted(maps.Keys(tokens)) {
@@ -192,4 +227,8 @@ func colored(exact dtcg.Translucent) (color, error) {
 	}
 
 	return form, nil
+}
+
+func nameOf(path string) string {
+	return strings.TrimSuffix(path, ".$root")
 }

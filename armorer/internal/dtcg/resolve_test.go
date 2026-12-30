@@ -181,6 +181,52 @@ func TestResolveRefusesAliasWithNoTarget(t *testing.T) {
 	})
 }
 
+func TestResolveGivesAnOldNameTheValueOfTheNewOne(t *testing.T) {
+	t.Parallel()
+
+	const words = "Use {new}."
+
+	files := themed(
+		`{"new":{"$root":`+gray("0.2")+`},"old":{"$value":"{new.$root}","$deprecated":"`+
+			words+`"}}`,
+		`{"new":{"$root":`+gray("0.8")+`}}`,
+	)
+
+	for theme, lightness := range map[string]float64{"light": 0.2, "dark": 0.8} {
+		checkTokens(t, files, Input{"theme": theme}, []Token{
+			grayToken("new.$root", lightness),
+			{
+				Path: "old", Alias: "new.$root", Deprecated: words,
+				Value: Color{Lightness: lightness},
+			},
+		})
+	}
+}
+
+func TestResolveRefusesAnAliasOfAnOldName(t *testing.T) {
+	t.Parallel()
+
+	for _, leaning := range []string{
+		alias("old"), `{"$value":"{old}","$deprecated":"Use {old}."}`,
+	} {
+		files := oneFile(`{"new":` + gray("0.1") +
+			`,"old":{"$value":"{new}","$deprecated":"Use {new}."},"role":` + leaning + `}`)
+		checkResolveRefusal(t, files, nil, &Error{
+			Kind: Unsupported, File: "base.json", Path: "role",
+			Detail: "an alias of the old name old",
+		})
+	}
+
+	files := oneFile(
+		"{" + timeTokens() + `,"old":{"$value":"{curve}","$deprecated":"Use {curve}."},` +
+			transitionNaming("timingFunction", "old") + "}",
+	)
+	checkResolveRefusal(t, files, nil, &Error{
+		Kind: Unsupported, File: "base.json", Path: "change.timingFunction",
+		Detail: "an alias of the old name old",
+	})
+}
+
 func TestResolveRefusesCycle(t *testing.T) {
 	t.Parallel()
 

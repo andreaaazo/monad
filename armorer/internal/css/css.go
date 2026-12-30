@@ -10,7 +10,6 @@
 package css
 
 import (
-	"bytes"
 	_ "embed"
 	"errors"
 	"fmt"
@@ -19,7 +18,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"text/template"
 
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 )
@@ -37,8 +35,14 @@ var (
 	// color follows the theme, that Width, Beside, Capital or Widest is not over zero, or that a
 	// Growing length and the widths it grows between are not all in one unit.
 	ErrForm = errors.New("a value with no form in the sheet")
+	// ErrLost says that the sheet writes nothing for the name in the place of an old one, which
+	// would then leave the sheet with no word.
+	ErrLost = errors.New("an old name, and the sheet holds no")
 	// ErrName says that a path or a context has a name the sheet cannot hold.
 	ErrName = errors.New("a name of other than a to z, 0 to 9, and single dots and dashes inside")
+	// ErrOld says that a role the sheet itself draws with has an old name: a page that sets the old
+	// one would no longer reach what the sheet draws.
+	ErrOld = errors.New("the sheet draws with it, so no old name can stand for it")
 	// ErrPaper says that paper gives a role a color of its own, changes other roles in one view, or
 	// changes none.
 	ErrPaper = errors.New("no form for it on paper")
@@ -94,7 +98,14 @@ type Sheet struct {
 
 type (
 	declaration struct{ Name, Value string }
-	role        struct {
+	filled      struct {
+		Layer, Theme, Context, Ground, Ink, Shrink string
+
+		Roles, Printed []declaration
+		Sections       []section
+		Blocks         []block
+	}
+	role struct {
 		alias string
 		color dtcg.Translucent
 	}
@@ -112,7 +123,35 @@ type (
 // context. A role that paper changes names there the role it takes its color from. A value that is
 // no color stands on the root, and again on each section when a context changes it. A style of text
 // is one class that holds all of it, but for the ink of the page: there it takes the one around it.
+// An old name reads the property in its place wherever that one is written, or is a class beside
+// the one in its place.
 func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
+	inUse, old, err := takeOldNames(permutations)
+	if err != nil {
+		return nil, err
+	}
+
+	parts, err := sheet.assemble(inUse)
+	if err != nil {
+		return nil, err
+	}
+
+	content, err := parts.write()
+	if err != nil {
+		return nil, err
+	}
+
+	err = old.check(content)
+	if err != nil {
+		return nil, err
+	}
+
+	old.join(parts)
+
+	return parts.write()
+}
+
+func (sheet *Sheet) assemble(permutations []dtcg.Permutation) (*filled, error) {
 	media, err := sheet.read(permutations)
 	if err != nil {
 		return nil, err
@@ -152,25 +191,12 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
 		return nil, err
 	}
 
-	var content bytes.Buffer
-
-	err = template.Must(template.New("sheet").Parse(source)).Execute(&content, struct {
-		Layer, Theme, Context, Ground, Ink, Shrink string
-
-		Roles, Printed []declaration
-		Sections       []section
-		Blocks         []block
-	}{
+	return &filled{
 		Layer: sheet.Layer, Theme: sheet.Theme, Context: sheet.Context,
 		Ground: property(sheet.Ground), Ink: property(sheet.Ink), Shrink: shrink,
 		Roles: contexts[sheet.Default].declarations(), Printed: printed, Sections: sections,
 		Blocks: blocks,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("fill the style sheet: %w", err)
-	}
-
-	return content.Bytes(), nil
+	}, nil
 }
 
 func (sheet *Sheet) check(contexts map[string]themes) error {
@@ -273,15 +299,8 @@ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string
 		media[medium] = make(map[string]themes)
 	}
 
-	paths := make(map[string]string)
-
 	for _, permutation := range permutations {
 		err := sheet.place(permutation.Input)
-		if err != nil {
-			return nil, err
-		}
-
-		err = checkProperties(permutation.Tokens, paths)
 		if err != nil {
 			return nil, err
 		}
@@ -393,12 +412,16 @@ func checkName(name string) error {
 
 func checkProperties(tokens []dtcg.Token, paths map[string]string) error {
 	for _, token := range tokens {
-		name := property(token.Path)
-		if other, isTaken := paths[name]; isTaken && other != token.Path {
-			return fmt.Errorf("%s and %s give %s: %w", other, token.Path, name, ErrProperty)
+		name, path := property(token.Path), token.Path
+		if token.Deprecated != "" {
+			path = token.Alias
 		}
 
-		paths[name] = token.Path
+		if other, isTaken := paths[name]; isTaken && other != path {
+			return fmt.Errorf("%s and %s give %s: %w", other, path, name, ErrProperty)
+		}
+
+		paths[name] = path
 	}
 
 	return nil

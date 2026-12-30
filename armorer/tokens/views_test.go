@@ -143,6 +143,17 @@ func TestViewsSchemaTakesItsEdges(t *testing.T) {
 	})
 }
 
+func TestViewsSchemaTakesOldNames(t *testing.T) {
+	t.Parallel()
+
+	resolvedFile().takes(t, []schemaCase{
+		{name: "an old color and an old style", edit: old(members{
+			"color.text.old.2": "Use {color.text.primary}.",
+			"type.old":         "Use {type.body}.",
+		})},
+	})
+}
+
 func TestViewsSchemaTakesTheEdgesOfAStyle(t *testing.T) {
 	t.Parallel()
 
@@ -343,6 +354,11 @@ func TestViewsSchemaRefusesEachFault(t *testing.T) {
 		{name: "no views", edit: func(file, _, _ members) { delete(file, "views") }},
 		{name: "views as text", edit: func(file, _, _ members) { file["views"] = "" }},
 		{name: "a member more", edit: func(file, _, _ members) { file["version"] = "1" }},
+		{name: "no old name in their member", edit: old(members{})},
+		{name: "old names as a list", edit: old([]any{"color.old"})},
+		{name: "an old name of another type", edit: old(members{"edge.old": "Use {edge.new}."})},
+		{name: "an old name with no words", edit: old(members{"color.old": true})},
+		{name: "an old name with an empty text", edit: old(members{"color.old": ""})},
 		{name: "views by their name", edit: func(file, _, _ members) {
 			file["views"] = members{"dark": firstOf(file)}
 		}},
@@ -430,8 +446,9 @@ func TestViewsSchemaDescribesEveryMember(t *testing.T) {
 		"/definitions/style/fontWeight", "/definitions/style/ink",
 		"/definitions/style/letterSpacing", "/definitions/style/ligatures",
 		"/definitions/style/lineHeight", "/definitions/style/trim", "/definitions/style/wrap",
-		"/description", "/views", "/views/*", "/views/*/input", "/views/*/input/context",
-		"/views/*/input/medium", "/views/*/input/theme", "/views/*/tokens",
+		"/deprecated", "/description", "/views", "/views/*", "/views/*/input",
+		"/views/*/input/context", "/views/*/input/medium", "/views/*/input/theme",
+		"/views/*/tokens",
 	})
 }
 
@@ -733,6 +750,10 @@ func memberOf(object members, name string) members {
 	}
 
 	return inner
+}
+
+func old(names any) edit {
+	return func(file, _, _ members) { file["deprecated"] = names }
 }
 
 func resolvedFile() decision {

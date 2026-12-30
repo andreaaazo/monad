@@ -47,6 +47,10 @@ const generated = `{
 }
 `
 
+const oldInk = `"old": {
+	"$value": "{color.state.error}", "$deprecated": "Use {color.state.error}."
+}`
+
 const (
 	asCommand     = "ARMORER_GENERATE_AS_COMMAND"
 	chromaticFile = "generated/chromatic.tokens.json"
@@ -491,6 +495,65 @@ func TestRunRefusesLessMotionThatChangesMore(t *testing.T) {
 	}
 }
 
+func TestRunRefusesAnOldNameThatIsNoAliasInEachView(t *testing.T) {
+	t.Parallel()
+
+	for name, testCase := range map[string]struct {
+		change edit
+		want   string
+	}{
+		"old names in one theme alone": {
+			func(files folder) {
+				for name := range strings.SplitSeq("hgfedcba", "") {
+					replace("light.json", `"surface": {`, strings.Replace(
+						oldInk, "old", name, 1,
+					)+`, "surface": {`)(files)
+				}
+			},
+			"color.a in map[context:calm medium:narrow theme:dark]: " +
+				"an old name, and here no alias of color.state.error",
+		},
+		"an old name with a value of its own on paper": {
+			func(files folder) {
+				replace("light.json", `"surface": {`, oldInk+`, "surface": {`)(files)
+				replace("dark.json", `"surface": {`, oldInk+`, "surface": {`)(files)
+				replace("sheet.json", `"state": {`, `"old": {"$value": "{primitive.dark}"},
+					"state": {`)(files)
+			},
+			"color.old in map[context:calm medium:sheet theme:dark]: " +
+				"an old name, and here no alias of color.state.error",
+		},
+		"an old time of less motion alone": {
+			func(files folder) {
+				moved(`"motion": {"old": {
+					"$value": "{motion.fade}", "$deprecated": "Use {motion.fade}."
+				}}`)(files)
+				replace("colors.json", `{"primitive"`, `{"motion": {"fade": {
+					"$type": "duration", "$value": {"value": 100, "unit": "ms"}
+				}}, "primitive"`)(files)
+			},
+			"motion.old in map[context:calm medium:narrow motion:full theme:dark]: " +
+				"an old name, and here no alias of motion.fade",
+		},
+	} {
+		for _, file := range []string{sheetFile, rolesFile, viewsFile} {
+			t.Run(name+" "+file, func(t *testing.T) {
+				t.Parallel()
+
+				files := colors()
+				testCase.change(files)
+
+				output := new(bytes.Buffer)
+
+				err := run([]string{write(t, files), file}, output)
+				if err == nil || err.Error() != testCase.want || output.Len() > 0 {
+					t.Errorf("wrote %q with %v, want %s", output, err, testCase.want)
+				}
+			})
+		}
+	}
+}
+
 func TestRunListsTheRolesInTheirThreeLooks(t *testing.T) {
 	t.Parallel()
 
@@ -529,6 +592,8 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
 	files := colors()
 	branded(files)
 	described(files)
+	replace("light.json", `"surface": {`, oldInk+`, "surface": {`)(files)
+	replace("dark.json", `"surface": {`, oldInk+`, "surface": {`)(files)
 
 	output := new(bytes.Buffer)
 

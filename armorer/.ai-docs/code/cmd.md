@@ -77,6 +77,14 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
     sheet either one alone stops the command. For the views the word alone does; with the call alone
     taken out the file is written, with 60 views and `motion` in each, and the tests stop it: they
     compare the views with the document, and the schema of the file is closed (tried).
+- **`checkOldNames` asks that an old name stands, as an alias of the new one, in each view where the new one
+  does** (ADR 0162), before any view or group is left out: `TestRunRefusesAnOldNameThatIsNoAliasInEachView` has
+  one written in one theme alone, and one whose value a medium still changes. In a view with no new name the
+  reader refuses the old one already.
+- `TestEachNameOfTodayCanBecomeOld` gives an old name to each name of a copy of `tokens/`, but for
+  `primitive.*` and the three roles that the sheet reads by itself: without their lines the sheet and the
+  list are the ones of today, and in the views each old name holds what the new one holds. A role that can
+  no longer change fails there, before the day it must.
 - Dropping all that is no colour was shorter, and refused: a new kind of token would vanish.
 - It reads the default context and the default medium, the screen, from the document, never
   from a copy here: evidence and product have the same colours today, so a wrong copy would give

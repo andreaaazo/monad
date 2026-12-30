@@ -36,6 +36,9 @@ Nothing checks what your program does with them.
 - The file holds the colours and the [styles of the text](#the-styles-of-the-text) alone, today. The
   rest of what a token can be is in [`tokens/`](../tokens/). There some
   names end in `$root`: [Colour](colour.md) says which.
+- From version 1.0.0, when a name changes, the old one stays in each view until the next major
+  version, and holds the same.
+  `deprecated`, beside `views`, says what to take in its place: without it, they hold no old name.
 - The shape of the file is in
   [`tokens/armorer.views.schema.json`](../tokens/armorer.views.schema.json). It may still
   change, with its line in the [changelog](../CHANGELOG.md).

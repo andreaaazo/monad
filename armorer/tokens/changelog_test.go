@@ -188,13 +188,17 @@ func TestNewestReleaseSaysWhichNamesStand(t *testing.T) {
 	t.Parallel()
 
 	got := namesThatStand("# Changelog\n" +
-		"\n## [2]\n\n### Removed\n\n- `color.a`.\n\n### Added\n\n- `color.b`, for `color.a`.\n" +
-		"\n## [1]\n\n### Added\n\n- `color.a`, `color.c`.\n" +
+		"\n## [2]\n\n### Deprecated\n\n- `color.h`.\n\n### Removed\n\n- `color.a`.\n" +
+		"\n### Added\n\n- `color.b`, for `color.a`.\n- `color.h`.\n" +
+		"\n## [1]\n\n### Added\n\n- `color.a`, `color.c`, `color.f`.\n" +
 		"\n### Changed\n\n- `color.a`, `color.e`.\n" +
-		"\n### Deprecated\n\n- `color.f`.\n" +
+		"\n### Deprecated\n\n- `color.f`: take `color.c`,\n  `color.c` or `color.g`.\n" +
 		"\n### Removed\n\n- `color.b`, `color.d`.\n")
 
-	want := map[string]bool{"color.a": false, "color.b": true, "color.c": true, "color.d": false}
+	want := map[string]bool{
+		"color.a": false, "color.b": true, "color.c": true, "color.d": false, "color.f": false,
+		"color.h": false,
+	}
 	if !maps.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
@@ -281,7 +285,7 @@ func choicesThatStand(changelog string) []string {
 }
 
 func namesInRelease(release string) map[string]bool {
-	names := changelogName()
+	names, old := changelogName(), regexp.MustCompile("^- `[^`]+`")
 	stands := make(map[string]bool)
 	kind := ""
 
@@ -290,13 +294,17 @@ func namesInRelease(release string) map[string]bool {
 			kind = strings.TrimSpace(line)
 		}
 
-		if kind != "### Added" && kind != "### Removed" {
+		switch kind {
+		case "### Added", "### Removed":
+		case "### Deprecated":
+			line = old.FindString(line)
+		default:
 			continue
 		}
 
 		for _, name := range names.FindAllStringSubmatch(line, -1) {
 			standing, known := stands[name[1]]
-			stands[name[1]] = kind != "### Removed" && (standing || !known)
+			stands[name[1]] = kind == "### Added" && (standing || !known)
 		}
 	}
 

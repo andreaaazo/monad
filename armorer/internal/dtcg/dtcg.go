@@ -35,12 +35,14 @@ type Modifier struct {
 
 // Token is a resolved token. Alias is the path its value names, empty for a value of its own.
 // Extensions is its own member $extensions as the file writes it, never that of the token it
-// names, and nil when it has none.
+// names, and nil when it has none. Deprecated is empty for a name in use. For an old name, which
+// names whole the token in its place, it says which one to take.
 type Token struct {
 	Value       Value
 	Path        string
 	Description string
 	Alias       string
+	Deprecated  string
 	Extensions  jsontext.Value
 }
 

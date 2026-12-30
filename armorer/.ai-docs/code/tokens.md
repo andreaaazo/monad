@@ -13,9 +13,9 @@ must have (ADRs 0024 and 0034), the gaps the roles keep between them (ADR 0024),
 result (ADRs 0105, 0106 and 0113), the motion of a change (ADRs 0059 and 0060), and the styles of the text
 (ADRs 0093 and 0123). Its parts: `.ai-docs/code/tokens/rules.md` has the two rules of the steps,
 `.ai-docs/code/tokens/tests.md` how the tests hold it all, with those of the lengths in
-`.ai-docs/code/tokens/lengths.md` and of the page to copy in `.ai-docs/code/tokens/page.md`, and
-`.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the changelog are here, in "The
-changelog".
+`.ai-docs/code/tokens/lengths.md` and of the page to copy in `.ai-docs/code/tokens/page.md`,
+`.ai-docs/code/tokens/unheld.md` what no test holds, and `.ai-docs/code/tokens/old-names.md` how a name
+changes from 1.0.0. The tests of the changelog are here, in "The changelog".
 
 ## The files
 
@@ -268,8 +268,8 @@ Run them all again after each fix, and never make a test read less to turn it gr
 - `CHANGELOG.md` takes a line for each change to a name, a value or a meaning (ADR 0011).
   `changelog_test.go` holds it to the roles both ways: the newest release that names a role, under "Added"
   or "Removed", does not remove it, and a name that is no role any more is under "Removed" there.
-- **Only "Added" and "Removed" say whether a name stands.** So a role taken out of "Added" is found even
-  when another heading names it. Anywhere else a name must stand: its release adds it, or it already stood.
+- **Only "Added", "Removed" and the start of an item of "Deprecated" say whether a name is in use.** So a
+  role taken out of "Added" is found even when another heading names it. Anywhere else a name must stand.
 - The tests read each name in backticks that starts with a group a product reads, as `color.` or `type.`,
   in the words of a line too. These pass, and stay for the review: a name removed and changed in one
   release, one removed that no release added, and a role that is only in the words of another line of
@@ -282,9 +282,9 @@ Run them all again after each fix, and never make a test read less to turn it gr
   test asks for each of its values there.
 - **The newest entry of a choice that says "With none made" names its default:** a test compares it with
   the document, since a product that passes nothing gets that one.
-- **A rename is written as a removal and an addition:** the old name under "Removed", the new one under
-  "Added". A name replaced in place in an old line passes the test, and stays for the review; so does a
-  changed value or meaning with no line.
+- **A rename is a removal and an addition:** the old name under "Removed", or from 1.0.0 "Deprecated", the
+  new one under "Added". A name replaced in place in an old line stays for the review, as does a changed
+  value or meaning with no line.
 - It takes a line for each change to a CSS rule that `docs/web.md` gives, too: a product keeps a copy, and
   nothing else tells it. It names no primitive: no product reads one. A review holds both.
 - Keep a Changelog 1.1.0: on 2026-12-23 still the default of the site, with 2.0.0 a preview.

@@ -104,8 +104,8 @@ text, how a line is drawn, and the three of a motion.
 - **Refused as `Unsupported`,** with the name of the feature, whatever is valid DTCG and no file
   of ours uses: the other types and colour spaces, an `alpha` of 0 or 1, with its number in place of
   a name, `hex`, `none`, a font or a weight as a text, a line as an object, a time in seconds,
-  `$deprecated`, `$extends`, the `$extensions` of a group or of a whole file, which `Resolve` has
-  nowhere to give, a `$ref` in a token;
+  `$extends`, the `$extensions` of a group or of a whole file, which `Resolve` has nowhere to give, a
+  `$ref` in a token, a `$deprecated` that is not the one of an old name ("Old names");
   tokens, sets and modifiers written inside the document; a set named as a source; members
   beside a `$ref`; an address, a fragment, a pointer to anything but a set or a modifier, or one
   with `~`.
@@ -190,6 +190,22 @@ text, how a line is drawn, and the three of a motion.
 - **They belong to the token that writes them.** A context that replaces a token replaces its
   extensions too, and **an alias does not take those of its target**: an alias of a style has
   the style, and none of its extensions. Who reads them follows `Alias`.
+
+## Old names
+
+- **An old name is a token whose whole value is an alias, with a `$deprecated` that names that alias
+  between braces** (ADR 0162): `{"$value": "{new}", "$deprecated": "Use {new}."}`. The words name a role
+  without its `$root`, as products do, and nothing else in braces. `Token.Deprecated` holds them, and is empty for a name in use.
+- Any other `$deprecated` is `Unsupported`: `true`, `false`, no words, words that name another token, one
+  more or none, a value of its own, a group. The format takes them all; a product would learn that a name is old
+  and not what to take, or would be sent to the wrong one.
+- `$extensions` beside it are `Unsupported` too: they would be dropped, since the writers take those of the
+  new name.
+- **Nothing may name an old name,** in use or old, whole or as a part: `Resolve` refuses it as `Unsupported`, "an alias of the
+  old name …". So there is no chain, and an old name can go with no other token to change.
+- The two valid fixtures of the suite, `deprecated-boolean` and `deprecated-string`, have values of their
+  own, so they stay `Unsupported`.
+- A name that goes with nothing in its place is refused: the first one opens this.
 
 ## The order of the refusals
 

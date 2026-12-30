@@ -309,6 +309,7 @@ func (reader *tokenReader) readToken(node tokenNode) declaredToken {
 		token: Token{Path: node.path, Extensions: node.members[memberExtensions]},
 	}
 	declared.token.Description, _ = readString(node.members[memberDescription])
+	declared.token.Deprecated, _ = readString(node.members[memberDeprecated])
 
 	value, found := node.members[memberValue]
 	text, _ := readString(value)

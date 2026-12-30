@@ -96,6 +96,7 @@ is said to be, as in "No run is as low", and the phrases of a page.
 var (
 	errChoice  = errors.New("no view that is kept holds the same")
 	errDefault = errors.New("the choice has no default")
+	errOld     = errors.New("an old name, and here no alias of")
 	errUsage   = errors.New("usage: generate DIRECTORY FILE, the folder of the tokens and " +
 		neutralName + ", " + chromaticName + ", " + sheetName + ", " + rolesName +
 		" or " + viewsName + ", or the folder of the results and " + textsName)
@@ -288,6 +289,39 @@ func deriveViews(dir string) ([]byte, error) {
 	return content, nil
 }
 
+func checkOldNames(permutations []dtcg.Permutation) error {
+	old := oldNames(permutations)
+
+	for _, permutation := range permutations {
+		aliases := make(map[string]string, len(permutation.Tokens))
+		for _, token := range permutation.Tokens {
+			aliases[token.Path] = token.Alias
+		}
+
+		for _, name := range slices.Sorted(maps.Keys(old)) {
+			if _, stands := aliases[old[name]]; stands && aliases[name] != old[name] {
+				return fmt.Errorf("%s in %v: %w %s", name, permutation.Input, errOld, old[name])
+			}
+		}
+	}
+
+	return nil
+}
+
+func oldNames(permutations []dtcg.Permutation) map[string]string {
+	old := make(map[string]string)
+
+	for _, permutation := range permutations {
+		for _, token := range permutation.Tokens {
+			if token.Deprecated != "" {
+				old[token.Path] = token.Alias
+			}
+		}
+	}
+
+	return old
+}
+
 func isUndrawn(permutation dtcg.Permutation) bool {
 	return slices.Contains([]string{coverName, slideName}, permutation.Input[mediumName])
 }
@@ -411,11 +445,17 @@ func resolveRoles(dir, file string) (*dtcg.Document, []dtcg.Permutation, error) 
 		return nil, nil, fmt.Errorf("resolve the tokens: %w", err)
 	}
 
+	err = checkOldNames(permutations)
+	if err != nil {
+		return nil, nil, err
+	}
+
 	for index, permutation := range permutations {
 		permutations[index].Tokens = slices.DeleteFunc(
 			permutation.Tokens,
 			func(token dtcg.Token) bool {
-				return isLeftOut(file, token.Path, permutation.Input[mediumName])
+				return isLeftOut(file, token.Path, permutation.Input[mediumName]) ||
+					file == rolesName && token.Deprecated != ""
 			},
 		)
 	}

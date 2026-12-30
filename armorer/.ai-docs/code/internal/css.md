@@ -107,11 +107,11 @@ In `values.go` (ADR 0121).
 - **`Narrow` asks for a `Width`:** with none the sheet is refused, even where a narrow window changes
   nothing, since no rule could say where one starts. `TestWriteRefusesANarrowWindowWithNoWidth` holds it,
   in the place of the narrow test that ADR 0122 names.
-- **The first fault in this order is the one named:** the choices of a view, two paths for one property,
-  and the names; a form that is missing, or a value that follows the theme; the contexts, the themes and
-  the colours of each medium; a value that some view lacks; the width; a context that follows the theme
-  with colours of its own; paper. Compared before the contexts, the values hid a default one that was
-  missing.
+- **The first fault in this order is the one named:** two paths for one property, and the old names; the
+  choices of a view, and the names; a form that is missing, or a value that follows the theme; the
+  contexts, the themes and the colours of each medium; a value that some view lacks; the width; a context
+  that follows the theme with colours of its own; paper; an old name for what the sheet reads. Compared
+  before the contexts, the values hid a default one that was missing.
 - Another type brings a form of its own, unless it is one string for one token: then it is a case of
   `text`. The styles of the text have theirs, below; the times of the motion are to come (ADR 0120).
 
@@ -169,6 +169,30 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   2026-12-29: Firefox has it from 146, Safari from 17.4, `text-wrap-style` from 124 and 17.5, `text-box`
   from 154 and 18.2. Nothing was drawn in those two.
 
+## An old name
+
+In `old.go` (ADR 0162). An old name is taken out of the tokens before anything is read, and written beside
+the one in its place at the end: it is never worked out again. As a token of its own it lost what the new
+one has by its name or by its `$extensions`: the breaks of `type.code`, the fit of a claim, the growth of
+`page.margin` (tried).
+
+- **`--old: var(--new);` follows each declaration of `--new`,** on `:root`, in a section, in a narrow
+  window and on paper. Once, on `:root` and on each section, was shorter: where a product sets old names on
+  `:root`, a section then gave them the value of the sheet (144 of 8640 elements differed, tried).
+- **In each selector `.new` becomes `:is(.new, .old)`,** the lists of a class in a class and the scopes
+  too. It weighs as one class.
+- An old and a new name that are one property, as `a.b-c` and `a.b.c`, write nothing more. Nor does the
+  old name of a width, which is no property: the one case where the sheet leaves an old name out in
+  silence, and it is told by the group, the same for both names.
+- **What the sheet reads by itself can have no old name:** the ground and the ink of a page, the inks of the
+  styles, and the roles that paper names. A product that sets the old one would no longer reach what the
+  sheet draws, and CSS cannot follow two names. So the sheet is written twice, first with no old name:
+  each `var()` of that text counts, those of the template too.
+- No comment says that a name is old (principle 7): the line reads the new one.
+- **A product that sets the new name on a part and reads the old one there gets the value above it:**
+  `var()` is worked out where its line stands. And one that sets the new name to the old, or the other way
+  round, loses both: a cycle (tried in the pinned browser on 2026-12-30). `docs/web.md` says both.
+
 ## What it refuses
 
 - `ErrForm`: a token of another type, as a time of the motion. It has no form here yet, and left out it
@@ -193,7 +217,10 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   rest; nothing that changes. Nobody has designed these forms: the first change that needs one designs it.
 - `ErrName`: a path or a context with anything but small letters and digits, parted by one dot or one dash.
 - `ErrProperty`: two paths for one custom property, as `a.b-c` and `a.b.c`, in one view or in two: the last
-  would win. The message names both.
+  would win. The message names both, and for an old name the one in its place.
+- `ErrOld`: an old name for a role that the sheet reads by itself.
+- `ErrLost`: an old name whose new one has no property in the sheet, as `window.*`, `motion.*` or a
+  primitive, when the two are not of one group: it would leave the sheet with no word.
 
 ## The tests
 
@@ -208,6 +235,8 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
 - **What is true of each view is tried in each view.** A fault in some chosen views left the others
   free, twice: a check that skipped one passed. So one test plants a fault in each view in turn, and
   one changes a value in each in turn and reads it back in all, as a page and as a section.
+- `old_test.go` adds old names to the literals of the values and of the styles, and wants the same sheet
+  with their lines beside. That every real name can become old is tried in `cmd/generate`.
 - `styles_test.go` does it for the styles: three of them, with each form of each part, one that a
   context changes, one with digits to round, and one that is fitted.
 - Whoever changes the template writes the literal again too, so it stops no fault made on

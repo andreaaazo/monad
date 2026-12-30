@@ -45,6 +45,9 @@ Nothing writes how many they are: a test compares the two.
 - It holds no alias, no description and no default. Where a color comes from belongs to the
   provenance (ADR 0024); a default would let a reader skip the preference of the system, so the
   schema and `README.md`, "Choose the view", say the order instead.
+- **An old name holds the object of the one in its place,** in each view (ADR 0162), so a program that looks
+  it up goes on. `deprecated`, at the root, gives the words of each old name once, as the tokens have them;
+  with no old name the member is absent, and the file is as before.
 - **The bytes** are those of RFC 8785 with an indent, made as in `internal/dtcg`
   (`.ai-docs/code/internal/dtcg.md`): the order of the members never depends on a map.
 
@@ -58,6 +61,8 @@ Nothing writes how many they are: a test compares the two.
   sixth member of ours, which would enter the tokens and be missing here in silence.
   - Of two styles with no ink it names the first by name, so the message never depends on a map.
 - `ErrGamut`: a color that sRGB does not hold, with its role and its view. It is never clipped.
+- `ErrOld`: an old name whose view does not hold the one in its place, as a role that would name a
+  primitive. The file would give `null`.
 - A text that is not UTF-8, which JSON cannot hold.
 - It lets through no permutation, no input and no token: each gives a file that the schema refuses.
 
@@ -96,6 +101,8 @@ Nothing writes how many they are: a test compares the two.
   before it (ADR 0117). A new role of color, or a new style, is a minor one. A change to its shape
   takes its line in `CHANGELOG.md`: a test holds the names that its two items give, those of the
   members of a color and of a style among them, and none of the words.
+- `deprecated` entered it before 1.0.0, since a member more is a major version after it. Its words are any
+  text that is not empty: a name that goes with nothing in its place needs no new shape.
 - It holds the names of the roles by a pattern, not one by one: the table of the tests has them,
   and a second list would be a copy. **The name decides the form:** under `color.` a colour, under
   `type.` a style, and a name of neither is refused. A form that takes one or the other would let a

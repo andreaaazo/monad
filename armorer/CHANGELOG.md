@@ -105,12 +105,15 @@ released yet.
   its ink, and native controls follow the theme. The theme, chosen or of the system, holds where the
   browser imposes a dark one. On paper a chosen dark takes the values of light, and Brand keeps its
   ground.
-- The views of the roles, `tokens/generated/armorer.views.json`, for a program that reads no
-  CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
-  has the choice in `input` and each colour role in `tokens`, with its `colorSpace`, its
-  `components` in OKLCH and its `hex`; and, where the colour lets something through, in `alpha`, how
-  much of what is behind it the colour covers. A program that reads `hex` alone draws such a colour
-  whole, and hides what is behind it. The shape is in `tokens/armorer.views.schema.json`.
+- The views of the roles, `tokens/generated/armorer.views.json`, for a program that reads no CSS:
+  under `views`, a list with one view for each choice of theme, context and medium. A view has the
+  choice in `input` and each colour role in `tokens`, with its `colorSpace`, its `components` in
+  OKLCH and its `hex`; and, where the colour lets something through, in `alpha`, how much of what is
+  behind it the colour covers. A program that reads `hex` alone draws such a colour whole, and hides
+  what is behind it. From version 1.0.0, when a name changes, the old one stays in each view until
+  the next major version, and the member `deprecated` of the file says what to take in its place.
+  They hold no old name today, and the file has no such member. The shape is in
+  `tokens/armorer.views.schema.json`.
 - The styles of the text in the same `tokens`, each whole: the five members of the Design Tokens
   format, `fontFamily`, `fontSize`, `fontWeight`, `letterSpacing` and `lineHeight`; `ink`, the name of
   a colour of the same view; and, where the style asks for them, `figures`, `ligatures`, `trim` and

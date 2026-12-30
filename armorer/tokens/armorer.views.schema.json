@@ -177,6 +177,18 @@
       "const": "../armorer.views.schema.json",
       "description": "This schema, which editors read."
     },
+    "deprecated": {
+      "additionalProperties": false,
+      "description": "The old names that the views still hold, each with what to take in its place: a name between braces. The next major version drops them. Without this member, the views hold no old name.",
+      "minProperties": 1,
+      "patternProperties": {
+        "^(color|type)(\\.[a-z0-9]+)+$": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "description": {
       "description": "What makes the file.",
       "type": "string"

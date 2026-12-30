@@ -309,6 +309,51 @@ func memberCases() []refusalCase {
 			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
 		},
 		{
+			name:    "deprecated token with a value of its own",
+			content: memberWith(`"$deprecated":"Use {blue}."`),
+			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
+		},
+		{
+			name:    "old name that says no other",
+			content: `{"red":{"$value":"{blue}","$deprecated":true}}`,
+			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
+		},
+		{
+			name:    "old name that says another than its own",
+			content: `{"red":{"$value":"{blue}","$deprecated":"Use {blue.dark}."}}`,
+			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
+		},
+		{
+			name:    "old name that says another that ends as its own",
+			content: `{"red":{"$value":"{blue}","$deprecated":"Use {dark.blue}."}}`,
+			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
+		},
+		{
+			name:    "deprecated token whose words name another one too",
+			content: `{"red":{"$value":"{blue}","$deprecated":"Never {blue}: use {dark}."}}`,
+			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
+		},
+		{
+			name:    "deprecated token with extensions",
+			content: `{"red":{"$value":"{blue}","$deprecated":"Use {blue}.","$extensions":{}}}`,
+			want:    Error{Kind: Unsupported, Path: "red", Detail: "$extensions"},
+		},
+		{
+			name:    "deprecated token that says no name between its braces",
+			content: memberWith(`"$deprecated":"Use {}."`),
+			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
+		},
+		{
+			name:    "old name that says the root of a group as its path",
+			content: `{"red":{"$value":"{blue.$root}","$deprecated":"Use {blue.$root}."}}`,
+			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
+		},
+		{
+			name:    "deprecated group",
+			content: `{"reds":{"$deprecated":"Use {blue}."}}`,
+			want:    Error{Kind: Unsupported, Path: "reds", Detail: "$deprecated"},
+		},
+		{
 			name:    "extensions of a group",
 			content: `{"reds":{"$extensions":{"com.example":null}}}`,
 			want:    Error{Kind: Unsupported, Path: "reds", Detail: "$extensions"},

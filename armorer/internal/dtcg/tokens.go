@@ -108,8 +108,30 @@ func (node tokenNode) isAlias() bool {
 	return node.kind == "" && node.members[memberValue].Kind() == jsontext.KindString
 }
 
+func (node tokenNode) isOldName() bool {
+	value, _ := readString(node.members[memberValue])
+	words, _ := readString(node.members[memberDeprecated])
+	target, isAlias := cutBraces(value)
+
+	return isAlias && strings.Count(words, "{") == 1 &&
+		strings.Contains(words, "{"+strings.TrimSuffix(target, "."+memberRoot)+"}")
+}
+
 func (node tokenNode) isToken() bool {
 	return node.has(memberValue) || node.has(memberReference)
+}
+
+func (node tokenNode) takes(member string) bool {
+	switch member {
+	case memberDeprecated:
+		return node.isOldName()
+	case memberExtends, memberReference:
+		return false
+	case memberExtensions:
+		return node.isToken() && !node.has(memberDeprecated)
+	default:
+		return true
+	}
 }
 
 func (reader *tokenReader) checkChild(parent tokenNode, name string) {
@@ -141,14 +163,10 @@ func (reader *tokenReader) checkChild(parent tokenNode, name string) {
 
 func (reader *tokenReader) checkMembers() {
 	for _, node := range reader.nodes {
-		for _, name := range unsupportedMembers() {
-			if node.has(name) {
+		for _, name := range sortedKeys(node.members) {
+			if !node.takes(name) {
 				reader.faults.add(Unsupported, node.path, name)
 			}
-		}
-
-		if node.has(memberExtensions) && !node.isToken() {
-			reader.faults.add(Unsupported, node.path, memberExtensions)
 		}
 	}
 }
@@ -282,10 +300,6 @@ func tokenTypes() []string {
 		typeFontWeight, "gradient", typeNumber, "shadow", typeStrokeStyle, typeTransition,
 		typeTypography,
 	}
-}
-
-func unsupportedMembers() []string {
-	return []string{memberDeprecated, memberExtends, memberReference}
 }
 
 func validName(name string) bool {

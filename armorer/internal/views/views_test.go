@@ -9,6 +9,7 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -154,6 +155,53 @@ func TestWriteGivesTheWholeFile(t *testing.T) {
 
 	if string(got) != written {
 		t.Errorf("got %s", got)
+	}
+}
+
+func TestWriteGivesAnOldNameWhatTheNewOneGives(t *testing.T) {
+	t.Parallel()
+
+	permutations := choices()
+	permutations[0].Tokens = append(
+		permutations[0].Tokens,
+		oldName("a.old.$root", &permutations[0].Tokens[1]),
+		oldName("a.old.line", &permutations[0].Tokens[3]),
+	)
+	permutations[2].Tokens = append(
+		permutations[2].Tokens, oldName("a.late", &permutations[2].Tokens[0]),
+	)
+
+	content, err := file().Write(permutations)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, want := decoded(t, content), decoded(t, []byte(written))
+	tokens := want.Views[0].Tokens
+	tokens["a.old"], tokens["a.old.line"] = tokens["a.ink"], tokens["a.line"]
+	want.Views[2].Tokens["a.late"] = want.Views[2].Tokens["a.ground"]
+	want.Deprecated = map[string]string{
+		"a.late": "Not a.ground.", "a.old": "Not a.ink.$root.", "a.old.line": "Not a.line.$root.",
+	}
+
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %s", content)
+	}
+}
+
+func TestWriteRefusesAnOldNameWithNothingInItsPlace(t *testing.T) {
+	t.Parallel()
+
+	permutations := choices()
+	permutations[2].Tokens = append(
+		permutations[2].Tokens, oldName("a.old.$root", &permutations[0].Tokens[1]),
+	)
+
+	const want = "a.old in map[mode:day place:cave]: an old name, and the view holds no a.ink"
+
+	got, err := file().Write(permutations)
+	if !errors.Is(err, ErrOld) || err.Error() != want || got != nil {
+		t.Errorf("got %s and %v, want %s", got, err, want)
 	}
 }
 
@@ -387,6 +435,26 @@ func choices() []dtcg.Permutation {
 	}
 }
 
+func decoded(t *testing.T, content []byte) resolved {
+	t.Helper()
+
+	var shown resolved
+
+	err := json.Unmarshal(content, &shown)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return shown
+}
+
 func file() *File {
 	return &File{Schema: "../x.schema.json", Description: "Made by hand.", Extension: "x.y"}
+}
+
+func oldName(path string, instead *dtcg.Token) dtcg.Token {
+	return dtcg.Token{
+		Path: path, Alias: instead.Path, Deprecated: "Not " + instead.Path + ".",
+		Value: instead.Value,
+	}
 }
