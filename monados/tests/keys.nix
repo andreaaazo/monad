@@ -54,6 +54,7 @@ in
       "./modules/disks/program/cmd/monad-disks/join_test.go"
       "./modules/disks/program/cmd/monad-disks/replace_test.go"
       "./modules/disks/program/cmd/monad-disks/stick_test.go"
+      "./modules/disks/program/cmd/monad-disks/trial_test.go"
       "./modules/disks/program/internal/sets/stick.go"
       "./modules/disks/tests/layout-file.nix"
       "./modules/disks/vm-test/joined.py"
