@@ -28,12 +28,15 @@ shopt -s inherit_errexit
 unset CDPATH
 
 readonly EX_USAGE=64
+readonly EX_DATAERR=65
 readonly EX_NOINPUT=66
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
 readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
+
+readonly SIGNING_GUIDE=https://github.com/andreaaazo/monad/blob/main/CONTRIBUTING.md#sign-your-commits
 
 title=''
 title_given=false
@@ -59,7 +62,9 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--title TITLE [--number NUMBER] | --print-
 
 Lint the message of every commit in the history of the project in
 DIRECTORY with commitlint. Warnings count as failures, and a shallow clone
-is refused.
+is refused. Then name each commit without a signature that the branch main of
+the remote upstream, or else of origin, does not hold: GitHub takes it in a
+fork, and refuses it only at the merge.
 
 Options:
   --title TITLE    Lint TITLE, the title of a pull request, instead, as the
@@ -74,7 +79,7 @@ Options:
   -h, --help       Show this help and exit.
 
 Exit status: 0 when every message is valid, 2 on warnings only, 3 on an
-error, 65 when the type of TITLE cannot be read.
+error, 65 when a commit has no signature or the type of TITLE cannot be read.
 EOF
 }
 
@@ -190,6 +195,60 @@ require_complete_history() {
   fi
 }
 
+require_signatures() {
+  local -r project_dir=${1}
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local remote
+  local -a merged=()
+  for remote in upstream origin; do
+    if "${git_bin}" -C "${project_dir}" rev-parse --verify --quiet \
+      "refs/remotes/${remote}/main" >/dev/null; then
+      merged=("^refs/remotes/${remote}/main")
+      break
+    fi
+  done
+  readonly merged
+
+  local history
+  history=$("${git_bin}" -C "${project_dir}" log --no-color --no-show-signature \
+    --format=raw HEAD "${merged[@]}") \
+    || die "${EX_UNAVAILABLE}" "git cannot read the history of: ${target_dir}"
+  readonly history
+
+  local commit='' line=''
+  local -A unsigned=()
+  while IFS= read -r line; do
+    case ${line} in
+      'commit '*)
+        commit=${line#commit }
+        unsigned[${commit}]=true
+        ;;
+
+      'gpgsig '* | 'gpgsig-sha256 '*)
+        unset "unsigned[${commit}]"
+        ;;
+
+      *) ;;
+    esac
+  done <<<"${history}"
+
+  if ((${#unsigned[@]} == 0)); then
+    return 0
+  fi
+
+  printf '%s: error: GitHub refuses to merge a commit without a signature:\n' \
+    "${PROGRAM_NAME}" >&2
+  "${git_bin}" -C "${project_dir}" log --no-walk=unsorted --format='  %h %s' \
+    "${!unsigned[@]}" >&2
+  printf 'How to sign them: %s\n' "${SIGNING_GUIDE}" >&2
+  exit "${EX_DATAERR}"
+}
+
 lint_title() {
   local -r header=${1}
 
@@ -267,11 +326,20 @@ main() {
 
   require_complete_history "${project_dir}"
 
-  exec "${mise_bin}" -C "${script_dir}" exec -- "${commitlint_bin}" \
+  local lint_status=0
+  "${mise_bin}" -C "${script_dir}" exec -- "${commitlint_bin}" \
     --config "${config_file}" \
     --cwd "${project_dir}" \
     --strict \
-    --to HEAD
+    --to HEAD \
+    || lint_status=$?
+  readonly lint_status
+
+  require_signatures "${project_dir}"
+
+  if ((lint_status != 0)); then
+    exit "${lint_status}"
+  fi
 }
 
 main "$@"

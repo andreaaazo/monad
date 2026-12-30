@@ -15,6 +15,7 @@ is set up, which job holds which key, and the architecture every workflow keeps.
 - `claude_docs/topics/ci/monad-yamlfmt.md`: the YAML formatter;
 - `claude_docs/topics/ci/slices.md`: the slices and hosts CI tests;
 - `claude_docs/topics/ci/alerts.md`: how a red workflow reaches the owner;
+- `claude_docs/topics/ci/contributors.md`: what a contributor from a fork meets;
 - `claude_docs/topics/ci/renovate.md`: how Renovate keeps every pin up to date;
 - `claude_docs/topics/ci/github.md`: the settings of the repository on GitHub, its
   rulesets, environments and GitHub Apps.
@@ -200,9 +201,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
-- With no test: `task lint:commits`, whose fault shows nowhere; the strict options of yamllint
-  and Biome, since no rule only warns; `cache-key`, `raise-open-files` and
-  `renovate-constraints`, harmless or red elsewhere.
+- With no test: the strict options of yamllint and Biome, since no rule only warns;
+  `cache-key`, `raise-open-files` and `renovate-constraints`, harmless or red elsewhere.
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): `permission-workflows` asked with the key of
   `monad-release` would pass, and no file has the permissions of the Apps.

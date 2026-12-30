@@ -13,6 +13,8 @@ export default {
   extends: [
     "@commitlint/config-conventional",
   ],
+  helpUrl:
+    "https://github.com/andreaaazo/monad/blob/main/CONTRIBUTING.md#names",
   plugins: [
     {
       rules: {

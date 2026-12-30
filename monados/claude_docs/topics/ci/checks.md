@@ -106,21 +106,6 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - A finding of zizmor that does not apply is ignored on its line, with its reason
   (principle 7), as `undocumented-permissions` on each permission `write`.
 
-## Commit messages
-
-- `task lint:commits` lints every commit of the history with commitlint and the rules of
-  `../tools/commits/config/commitlint.config.mjs`. Warnings fail, and a shallow clone is
-  refused.
-- A header holds 92 characters without the ` (#N)` of a squash commit; its scope is
-  required and names a module.
-- `task lint:title` lints the title of a pull request as the header of its squash commit,
-  with `PR_NUMBER` also `TITLE (#NUMBER)`, then reads its type with
-  `../tools/commits/scripts/type`, the parse Labels runs after the merge.
-- That parse takes the lower-case word before `(`, as commitlint does on every title it
-  accepts (pinned source, `conventional-changelog-conventionalcommits`).
-- The title passes through `PR_TITLE`: Task runs the templates in
-  `CLI_ARGS`, so after `--` it would be linted with its `{{…}}` already run (trial).
-
 ## The maps
 
 - `task docs` of the root draws the two maps of `../CONTRIBUTING.md` from the Taskfiles
@@ -144,8 +129,6 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 ## Open points
 
-- The types and scopes in "Names" of `../CONTRIBUTING.md` are a copy of commitlint's that
-  no check compares.
 - The C++ checks of `../tools/checks/` serve no module yet and stay (the user decided,
   2026-12-30).
 - zizmor's audit `self-repository` is off, unexplained.

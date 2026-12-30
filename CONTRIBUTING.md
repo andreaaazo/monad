@@ -8,11 +8,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
    Contributing
    <br>
    <h4 align="center">
-From a fresh clone to a merged pull request.
+From a fork to a merged pull request.
    </h4>
 </h1>
 
 <p align="center">
+  <a href="#a-small-fix-in-the-browser">In the Browser</a> •
   <a href="#setup">Setup</a> •
   <a href="#making-a-change">Making a Change</a> •
   <a href="#names">Names</a> •
@@ -24,53 +25,111 @@ From a fresh clone to a merged pull request.
 
 ---
 
+Everyone works in a fork, a copy of the repository under their own account: you need no
+permission to start. To correct a few words, the browser is enough. For the rest, start
+from [Setup](#setup).
+
+## A Small Fix in the Browser
+
+1. Open the file on GitHub, press the pencil, then **Fork this repository**.
+2. Make the change and press **Commit changes...**.
+3. Replace the message that GitHub proposes, such as `Update README.md`, with one written as
+   in [Names](#names): `docs(repo): fix a typo in the guide`. Leave the description empty.
+   The browser cannot change them afterwards: if they are wrong, start again from a new edit.
+4. Press **Propose changes**, then **Create pull request**. Keep the title: it is that
+   message.
+
+GitHub signs what you commit in the browser. What happens next is in
+[Until It Merges](#until-it-merges).
+
 ## Setup
 
-You need Linux on x86_64, Git, [mise](https://mise.jdx.dev/getting-started.html) and
-[Nix](https://nixos.org/download). The rest is pinned in the repository. The browser that
-tests the style sheet of Armorer also takes libraries from the system, such as `libnss3`,
-`libgbm1` and `libasound2`: a desktop has them.
+You need Linux on x86_64 and:
+
+| Tool | Version | Ubuntu or Debian |
+| --- | --- | --- |
+| [Git](https://git-scm.com/downloads/linux) | any recent one | `git` |
+| [mise](https://mise.jdx.dev/getting-started.html), which installs the tools the repository pins | 2026.12.0 or newer | its site |
+| [Nix](https://nixos.org/download) | 2.18 or newer | its site. With the package of Ubuntu, add yourself to the group `nix-users` |
+| `libatomic.so.1`, for Node.js | any | `libatomic1` |
+| The libraries of Chrome, for the tests of Armorer | any | a desktop has them. If one is missing, Chrome names it, such as `libnss3` |
+| A C compiler, which builds two of the linters | any | `gcc` |
+| `libmagic.so.1`, for the check of the licenses | any | `file` |
+| curl, for the tests | 8.16.0 or newer | `curl`, from Ubuntu 26.04. With an older one only the tests of `scripts/ci/test_install_mise.py` fail, and only on your machine: CI has a newer one |
+
+GitHub must know your SSH key. If you have none, `ssh-keygen -t ed25519` makes one. Then add
+`~/.ssh/id_ed25519.pub` to [your account](https://github.com/settings/keys) twice: as an
+**Authentication Key**, to push, and as a **Signing Key**, to sign.
+
+Press **Fork** on GitHub, then:
 
 ```bash
-git clone git@github.com:andreaaazo/monad.git
+git clone git@github.com:<you>/monad.git
 cd monad
+git remote add upstream https://github.com/andreaaazo/monad.git
 scripts/bootstrap # Installs Task
 task bootstrap    # Installs the pinned tools
 task verify       # Runs what CI runs on a pull request but the title and the VMs: it must pass first
 ```
 
+`origin` is your fork, and `upstream` is this repository. Its owner, who cannot fork it,
+clones it and adds the same `upstream`.
+
 If `task` is not found, [activate mise](https://mise.jdx.dev/getting-started.html) in
 your shell.
 
-GitHub refuses unsigned commits. To sign with your SSH key:
+### Sign Your Commits
+
+Do this before your first commit. Your fork takes commits without a signature, but GitHub
+then refuses to merge the pull request. To sign with your SSH key:
 
 ```bash
+git config --global user.email '<an address of your account>'
 git config --global gpg.format ssh
 git config --global user.signingkey ~/.ssh/id_ed25519.pub
 git config --global commit.gpgsign true
 ```
 
-Then add that key to GitHub as a **Signing Key**: an Authentication Key does not count.
+The address must be a verified one of [your account](https://github.com/settings/emails), and
+the key must be there as a **Signing Key**: an Authentication Key does not count.
+
+If you already have commits without a signature, sign them all and push again:
+
+```bash
+git fetch upstream && git rebase --force-rebase --gpg-sign upstream/main
+git push --force-with-lease
+```
 
 ## Making a Change
 
-1. Branch off `main`:
+1. Branch off the latest `main`:
 
    ```bash
-   git switch main && git pull
-   git switch --create feat/short-description
+   git fetch upstream
+   git switch --create feat/short-description --no-track upstream/main
    ```
 
 2. Commit as you go: `task fmt` formats the repository, `task commit` commits what is
    staged.
-3. Run `task verify`, push, and open a pull request with the template filled in. Open it
-   as a **draft** until it is done: CI runs on drafts too.
-4. If `main` moved, rebase:
+3. Run `task verify`, then push to your fork:
 
    ```bash
-   git fetch origin && git rebase origin/main
+   git push --set-upstream origin HEAD
+   ```
+
+4. Open a pull request with the template filled in. Open it as a **draft** until it is done:
+   CI runs on drafts too.
+5. If `main` moved, rebase:
+
+   ```bash
+   git fetch upstream && git rebase upstream/main
    git push --force-with-lease
    ```
+
+### Until It Merges
+
+On a pull request from a fork, each run of CI waits until the owner allows it: a run that
+does not start is not your mistake.
 
 A pull request merges when `Gate` and `GitGuardian Security Checks` pass, the branch is
 up to date with `main`, every conversation is resolved and the
@@ -88,6 +147,7 @@ Commits and pull request titles follow
 | `type` | `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `style`, `chore` or `revert` |
 | `scope` | required: `monados`, `armorer`, `checks`, `commits`, `maps`, `monad-yamlfmt`, `mise`, `deps`, `readme`, or `repo` for anything else |
 | `subject` | lowercase, no final punctuation |
+| Description, below the first line | optional: lines of 100 characters at most |
 | Whole line | 92 characters at most: GitHub appends ` (#123)`, and the limit is 100 |
 
 ```text
@@ -149,7 +209,7 @@ A command of the root also runs the one of the same name in each module that has
 
 A change reaches the machines through three workflows:
 
-1. **CI**: every pull request, about 4 minutes, or about 15 when it changes a slice with
+1. **CI**: every pull request, about 9 minutes, or about 15 when it changes a slice with
    tests in virtual machines, or nixpkgs: it then runs those tests. Only its `Gate` can
    block a merge.
 2. **monadOS**: after a merge, about 45 minutes, up to 85 when `disks-server` measures a
@@ -346,11 +406,11 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | CI job | Run | Usual fix |
 | --- | --- | --- |
 | Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file. `out of memory`: a limit in `monados/scripts/flake/check` |
-| Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub. "Lost, changed or moved": "A Result That Cannot Merge", below |
+| Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | `git commit --amend`, or `git rebase --interactive upstream/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test (Nix), in the CI workflow | `task test:unit:nix` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names. `std::bad_alloc`: the piece of the Nix tests that the log names passed its limit of memory; build fewer machines at once in its tests |
 | Test (programs), in the CI workflow | `task test:unit:programs` | fix the program or the script that the log names last, or its test when the behaviour changed on purpose |
-| List the hosts and the slices, in the CI workflow | `task test:changed -- origin/main` in `monados/` | the flake does not evaluate: `task check` says where. nix killed: the memory of the runner ran out, so lower `GROUP_SIZE` in `monados/scripts/test/changed` |
+| List the hosts and the slices, in the CI workflow | `task test:changed -- upstream/main` in `monados/` | the flake does not evaluate: `task check` says where. nix killed: the memory of the runner ran out, so lower `GROUP_SIZE` in `monados/scripts/test/changed` |
 | VM (hosts), in the CI workflow | `task test:host -- <host>` in `monados/`, with the host in the name of the job | the message names each failed check; an install that stopped prints its log |
 | VM (slices), in the CI workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |
 | List the slices, in the monadOS workflow | `task test:slice -- --list` in `monados/` | the flake does not evaluate: `task check` says where |
