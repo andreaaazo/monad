@@ -79,6 +79,9 @@ Measured on the page to copy of `docs/web.md`, at each pixel from 320 to 1920.
   - **that line of ADR 0145 stands.** A table that does not fit beside the claims starts at the margin;
   - **the margin that falls at 896 px was refused for the wrong reason.** ADR 0145 forbids a text to get narrower, not a margin: that clause of driver 2 is of this ADR alone. Drawn, that margin has more air, 37 px at 768 and 43 at 895, and at 896 its fall is not noticed, since the whole page changes form there. It loses because it asks for one more public name and one more rule. The air can be added later, and breaks nothing;
   - **an option was missing:** a margin that grows slowly to 25 px at 896, then to 56 at 1200. It loses: 5 px more at 768, and beside a scroll bar the proof has 497 px of its 512.
+- `.ai-docs/reports/crits/2026-12-30-page-grid-and-margin.md`, of what was built, by one critic of what is seen and one of the system. The strongest finding: names beside claims kept `page.names` and left the seam, 208 px from the claims at 1440 px, against ADR 0145. They take the column of the claims now, and `docs/web.md` says so.
+- What else it changed: a table that does not fit takes its heading to the margin with it, by a box that finds by itself where it fits (the manager session, on the user's delegation, 2026-12-30); and in a box as wide as what it holds the proof keeps its measure.
+- What it saw and left: with short values a page leans right from about 960 to 1300 px, the price of a column with room for a long one.
 
 ## Consequences
 
