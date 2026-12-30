@@ -42,7 +42,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import muted
+    ${builtins.readFile ./mute.py}
     muted(
         installer,
         monados,
