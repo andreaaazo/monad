@@ -82,7 +82,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `test:host`, on `task run`'s machine:
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
     SSH's port;
-  - on a server: its services, size, what it leaves out, sets whole, start partitions mounted;
+  - what it leaves out; on a server, its services, size, sets whole, start partitions mounted;
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept.

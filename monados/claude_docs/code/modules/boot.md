@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
 | `splash.nix` | Plymouth |
-| `tests.nix` | nix-unit: the assertions and what GRUB needs |
+| `tests.nix` | the unit tests |
 | `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in seven runs |
 | `vm-test/` | `test:slice`: cuts of an update |
 
@@ -41,7 +41,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
-- NixOS's themes, until monadOS's look is approved.
+- NixOS's themes, until our look is approved. `font` from
+  our GRUB: NixOS's adds 36 MiB.
 
 ## The seal
 
@@ -50,8 +51,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   the menu's signature, before NixOS renames the new menu; `extraInstallCommands` runs the
   seal on the `boot.json` of `$1`, the version NixOS starts first
   (`install-grub.pl:19,567,618`).
-- NixOS deletes every unlisted file of `/boot/kernels`, signatures included, before any
-  hook (`install-grub.pl:671-675`).
+- NixOS deletes every unlisted file of `/boot/kernels`, signatures too, before any hook
+  (`install-grub.pl:671-675`).
 - Its steps, each synced; a file is written beside and renamed, a slot signed last:
   - `files`: syncs the store again, since Perl ignores the hook's failure; sbctl signs
     each kernel again from it, other files of `kernels/` come back from it when they
@@ -68,10 +69,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     `lsblk` asks blkid, since `nixos-install` hides udev's database.
 - `commit`, `slot` and `image` read back from the disk, the cached pages dropped
   (`dd iflag=nocache`): kernels before the menu is signed, GRUB before it replaces
-  the old one; a menu or slot that reads wrong loses its signature, so another set starts,
-  and the switch fails.
-- The image holds `early.cfg`, the GnuPG key and `--disable-shim-lock`; the command line
-  stays (ADR 0048). `early.cfg` runs in GRUB's core parser, which knows no comment and
+  the old one; a menu or slot that reads wrong loses its signature: another set starts, the
+  switch fails.
+- The image holds `early.cfg`, the GnuPG key, `--disable-shim-lock` and the command line
+  (ADR 0048). `early.cfg` runs in GRUB's core parser, which knows no comment and
   no `if`, on the disk GRUB started from (`kern/main.c:119-223`): it reads
   `monados/boot.cfg`, else a slot, else `exit` to the firmware's next entry.
 - `boot.cfg` turns the signatures off when `$lockdown` is not `y`, then reads the menu,

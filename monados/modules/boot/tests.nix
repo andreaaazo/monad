@@ -468,6 +468,15 @@ in
     expectedError.msg = "monad.boot refuses boot.initrd.secrets";
   };
 
+  testTakesTheFontOfTheMenuFromTheGrubItInstalls = {
+    expr =
+      let
+        inherit (machine { }) config pkgs;
+      in
+      config.boot.loader.grub.font == "${pkgs.grub2_efi}/share/grub/unicode.pf2";
+    expected = true;
+  };
+
   testInstallsNoGrubOfItsOwn = {
     expr = { inherit (boot.loader.grub) device efiSupport; };
     expected = {

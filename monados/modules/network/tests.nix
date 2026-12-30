@@ -91,6 +91,29 @@ in
     };
   };
 
+  testLeavesTheMemoryOfTheClockToTheKernel = {
+    expr = onEachRole (
+      config:
+      lib.filter (word: !lib.hasPrefix "/" word) (
+        lib.splitString " " config.systemd.services.chronyd.serviceConfig.ExecStart
+      )
+    );
+    expected =
+      let
+        words = [
+          "-n"
+          "-u"
+          "chrony"
+          "-f"
+        ];
+      in
+      {
+        cloud = words;
+        server = words;
+        workstation = words;
+      };
+  };
+
   testAnswersOnlyTheWire = {
     expr =
       let

@@ -7,5 +7,6 @@
     ./extras.nix
     ./hyprland.nix
     ./options.nix
+    ./portal.nix
   ];
 }

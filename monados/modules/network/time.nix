@@ -12,6 +12,7 @@ in
 
     services.chrony = {
       enable = true;
+      enableMemoryLocking = false;
       enableNTS = true;
       enableRTCTrimming = false;
       extraConfig = "rtcsync";

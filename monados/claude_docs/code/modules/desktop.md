@@ -13,6 +13,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema |
 | `hyprland.nix` | Hyprland, when it is the one chosen |
 | `extras.nix` | what NixOS adds to every desktop, turned off |
+| `portal.nix` | the GTK portal, without its wallpapers |
+| `tests.nix` | its unit tests |
 
 ## How it works
 
@@ -31,8 +33,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   wiki, with a restart after a crash and the systemd targets of the session.
 - `programs.hyprland` is the module of NixOS, with the Hyprland of nixpkgs (0.57.2,
   pinned): the module is the supported way, and nixpkgs has the last release. It brings
-  the two portals: the one of Hyprland, to share the screen, and the GTK one, to choose a
-  file (176 MiB, measured).
+  two portals: Hyprland's, to share the screen, and the GTK one, to choose a file.
+- `portal.nix` leaves the wallpapers out of the GTK portal, and with them gnome-desktop, GTK 4 and
+  a voice, 175 MiB (measured): no program sets the wallpaper through it. No cache has this build:
+  when its inputs change the machine compiles it, in 11 s, with 353 MiB of tools until the
+  cleanup, 82 to download, not 63 (measured). It sets the whole list, by `mkForce`: a slice's
+  test refuses an overlay. A unit test fails when NixOS brings another portal.
+- When that portal no longer takes or builds with gnome-desktop, the evaluation stops, naming the
+  file; a flag Meson no longer knows stops the build, `Unknown option` (trial).
 - `extras.nix` took vader from 4034 MiB to 3112, against 2514 without a desktop
   (measured):
   - the 8 font packages of NixOS (`fonts/packages.nix`). The person sees the font of the
@@ -40,15 +48,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - the speech synthesis (`speechd`);
   - Xwayland, the X server for old programs. Without the program Hyprland does not start
     one (`XWayland.cpp` of 0.57.2);
-  - the start at login of every program with a file in `/etc/xdg/autostart`: what starts
-    is said here, not by a package.
-  Each of the four is a `mkDefault` of `graphical-desktop.nix` or `wayland-session.nix`
-  of NixOS, so a plain value turns it off.
-- Verified by booting a VM: the login, Hyprland, the exit to the console, no failed unit,
-  and none of the programs above. It draws without 3D, although its wiki asks for it in a
-  VM.
-- No unit test: the slice passes a value of the type to a module of NixOS, and the VM
-  test of a host checks Hyprland with a monitor (`claude_docs/code/tests.md`).
+  - the start at login of each program in `/etc/xdg/autostart`: what starts is said here,
+    not by a package.
+  Each is a `mkDefault` of NixOS: a plain value turns it off.
+- Verified in a VM: login, Hyprland, exit to the console, no failed unit, none of the
+  programs above. It draws without 3D, which its wiki wants.
+- The unit tests read the portals alone: the rest passes a value to NixOS. The VM test of a host
+  checks Hyprland with a monitor, no gnome-desktop, one GRUB (`claude_docs/code/tests.md`).
 
 ## When another setting is worth it
 
@@ -56,7 +62,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `programs.hyprland.withUWSM` | to limit the memory or the CPU of each program. Its wiki calls it for advanced users, with quirks of its own |
 | `programs.xwayland.enable = true` | a current program that still needs X11, such as Steam: to look at again with the games |
-| `xdg.portal.extraPortals` without the GTK one | to save its 176 MiB. `wayland-session.nix` sets it without `mkDefault`, so it takes a `mkForce` |
 
 ## Rejected
 
@@ -69,9 +74,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Real hardware, NVIDIA, more monitors and sharing the screen are not tested.
+- Not tested: real hardware, NVIDIA, more monitors, sharing the screen.
 - There is no lock screen yet: a machine left alone stays open. `start-hyprland` starts a killed
   Hyprland again, closed if it was; killed too, it leaves the shell of its login open (trial).
 - A role with this slice and without the audio one still gets PipeWire, with ALSA:
-  `graphical-desktop.nix` turns it on with any desktop. It is not turned off here,
-  because the portal of Hyprland shares the screen through it.
+  `graphical-desktop.nix` turns it on with any desktop. It stays: the portal of Hyprland
+  shares the screen through it.

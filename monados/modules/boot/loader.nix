@@ -49,6 +49,7 @@ in
         device = "nodev";
         efiSupport = false;
         configurationLimit = 3;
+        font = "${seal.grub}/share/grub/unicode.pf2";
         extraPrepareConfig = ''
           ${pkgs.coreutils}/bin/sync --file-system -- ${builtins.storeDir}
           ${pkgs.coreutils}/bin/rm --force -- @bootPath@/grub/grub.cfg.sig

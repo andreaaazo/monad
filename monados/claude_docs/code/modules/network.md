@@ -45,12 +45,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   not for the cable.
 - `Anonymize` acts on DHCPv4 only: `SendHostname = false` and `DUIDType = "link-layer"`
   keep the host name out of DHCPv6, and give each network another DUID.
-- The cable does not send the host name either (trial).
+- Nor does the cable send the host name (trial).
 - `wifi = "fast"` sets two things, which `saving` leaves to their default:
   `PowerSaveDisable = "*"`, so the card never sleeps, and
   `MaximumPeriodicScanInterval = 60`, against 300.
-- With 60, iwd finds a lost network in 59 seconds, not 290 (trial). Less gains
-  little: iwd ignores an access point for 60 seconds after a failed connection, and each
+- With 60, iwd finds a lost network in 59 seconds, not 290 (trial). Less gains little: it ignores an access point for 60 seconds after a failed connection, and each
   scan takes 4 seconds of a radio shared with Bluetooth.
 - No setting raises the width of the channel or the standard: the card, the kernel and
   the access point negotiate them. The pinned iwd has no MLO; every other setting of
@@ -60,22 +59,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A network that blocks port 853 resolves no name. The way out, as root, until
   `resolvectl revert <interface>`: `resolvectl domain <interface> '~.'` and `resolvectl
   dnsovertls <interface> no`.
-- LLMNR and mDNS are off (the user decided): with them resolved listens on ports 5353 and
-  5355 of every interface. Names in `.local`, such as printers, do not resolve.
+- LLMNR and mDNS are off (the user decided): with them resolved listens on every interface.
+  Names in `.local`, such as printers, do not resolve.
 - Time: chrony with NTS, always. Plain NTP is not authenticated: whoever controls the
-  network can move the clock, and with it what counts as an expired certificate.
-- Four operators, one server each, so none decides alone: TimeNL, Netnod, PTB and
-  Cloudflare. PTB never answers through the network of QEMU.
-- The NixOS module writes `pool` instead of `server` for a name that holds "pool"
-  (`chrony.nix`), so TimeNL is `any.time.nl`, not `ntppool1.time.nl`.
-- The clock of the board stays in UTC, and `rtcsync` replaces `enableRTCTrimming`, the
-  default of NixOS, which the module refuses with it: the kernel copies the time
-  to that clock every 11 minutes.
-- `/var/lib/chrony` is kept (`roles/tests.nix`): the drift of the clock and the NTS cookies, so the
+  network moves the clock, and so which certificates have expired.
+- Four operators, so none decides alone: TimeNL, Netnod, PTB and Cloudflare. PTB never
+  answers through QEMU's network.
+- NixOS writes `pool`, not `server`, for a name that holds "pool" (`chrony.nix`), so TimeNL
+  is `any.time.nl`.
+- `enableMemoryLocking = false`: chronyd holds 13 MiB, not 49 (measured). With memory short its
+  pages go to the swap, zram or disk, and it wakes late: a correction overshoots, by 83 ms a
+  second at most, until the next (`sys_generic.c`). What it measures stays right: the kernel
+  stamps the packets (`ntp_io_linux.c`).
+- The clock of the board stays in UTC: the kernel copies the time to it every 11 minutes
+  (`rtcsync`, which refuses NixOS's `enableRTCTrimming`).
+- `/var/lib/chrony` (`roles/tests.nix`) keeps the drift of the clock and the NTS cookies: the
   next boot skips the key exchange.
-- Started without a network, chrony retries after 28 seconds, then doubling, up to
-  an hour (pinned source, `ntp_sources.c`).
-- Firewall: nftables instead of iptables, with no open port; `ping` gets an answer.
+- Started without a network, chrony retries after 28 seconds, then twice as long, up to an
+  hour (`ntp_sources.c`).
+- Firewall: nftables, no open port; `ping` gets an answer.
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
   what the machine sends.
 
@@ -85,8 +87,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   looks for a lost network every 5.
 - By cable: the default of NixOS, the slice, and a third machine that answers as the
   Internet, behind netem.
-- The certificates of the third are valid from 2020: NTS refuses one not yet valid for
-  the clock of the machine.
+- The certificates of the third are valid from 2020: NTS refuses one not yet valid.
 
   | Measure by cable | Setting |
   | --- | --- |

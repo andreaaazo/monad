@@ -1,0 +1,124 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{
+  evaluate,
+  lib,
+  machine,
+  ...
+}:
+let
+  from = change: {
+    settings.nixpkgs.overlays = lib.mkBefore [
+      (_: prev: { xdg-desktop-portal-gtk = change prev; })
+    ];
+  };
+in
+{
+  testBuildsThePortalWithoutTheWallpapers = {
+    expr =
+      let
+        flagged = from (
+          prev:
+          prev.xdg-desktop-portal-gtk.overrideAttrs { mesonFlags = [ "-Dwerror=true" ]; }
+        );
+
+        portals =
+          changes:
+          map
+            (portal: {
+              flags = portal.mesonFlags;
+              gnome = lib.elem "gnome-desktop" (
+                map lib.getName (lib.remove null portal.buildInputs)
+              );
+            })
+            (
+              lib.filter (portal: portal.pname == "xdg-desktop-portal-gtk")
+                (machine changes).config.xdg.portal.extraPortals
+            );
+      in
+      {
+        now = portals { };
+        withFlags = portals flagged;
+      };
+    expected = {
+      now = [
+        {
+          flags = [ "-Dwallpaper=disabled" ];
+          gnome = false;
+        }
+      ];
+      withFlags = [
+        {
+          flags = [
+            "-Dwerror=true"
+            "-Dwallpaper=disabled"
+          ];
+          gnome = false;
+        }
+      ];
+    };
+  };
+
+  testKeepsThePortalsThatNixosBrings = {
+    expr =
+      let
+        portals =
+          settings:
+          lib.sort lib.lessThan (
+            map lib.getName (machine { inherit settings; }).config.xdg.portal.extraPortals
+          );
+      in
+      {
+        ours = portals { };
+        theirs = portals {
+          monad.desktop.enable = lib.mkForce false;
+          programs.hyprland.enable = true;
+        };
+      };
+    expected =
+      let
+        both = [
+          "xdg-desktop-portal-gtk"
+          "xdg-desktop-portal-hyprland"
+        ];
+      in
+      {
+        ours = both;
+        theirs = both;
+      };
+  };
+
+  testRefusesAPortalThatNoLongerTakesGnomeDesktop = {
+    expr = evaluate (
+      from (
+        prev:
+        lib.makeOverridable (
+          { gnome-settings-daemon }:
+          prev.hello.overrideAttrs {
+            buildInputs = [ prev.gnome-desktop ];
+            passthru = { inherit gnome-settings-daemon; };
+          }
+        ) { inherit (prev) gnome-settings-daemon; }
+      )
+    );
+    expectedError.msg = "the one of this nixpkgs no longer takes it";
+  };
+
+  testRefusesAPortalThatNoLongerBuildsWithGnomeDesktop = {
+    expr = evaluate (
+      from (
+        prev:
+        lib.makeOverridable (
+          { gnome-desktop, gtk4 }:
+          prev.hello.overrideAttrs {
+            buildInputs = [ gtk4 ];
+            passthru = { inherit gnome-desktop; };
+          }
+        ) { inherit (prev) gnome-desktop gtk4; }
+      )
+    );
+    expectedError.msg = "or no longer builds with it: read what the portal brings now";
+  };
+}

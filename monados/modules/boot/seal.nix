@@ -19,6 +19,7 @@ let
 in
 pkgs.writeShellApplication {
   name = "monad-boot-seal";
+  passthru = { inherit grub; };
   inheritPath = false;
   runtimeInputs = [
     grub

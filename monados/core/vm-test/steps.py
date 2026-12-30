@@ -93,11 +93,14 @@ SERVICES = {
         "active",
     ),
 }
+PATHS = (
+    "all=$(nix-store --query --requisites /run/current-system)"
+    r""" && printf '%s\n' "$all" |"""
+)
 LIGHT = {
     "left-out": (
         (
-            "all=$(nix-store --query --requisites /run/current-system)"
-            r""" && { printf '%s\n' "$all" | grep --extended-regexp"""
+            f"{PATHS} {{ grep --extended-regexp"
             " -- '-((llvm|man-db|mesa|python3)-[0-9]|source$)' || echo none; }"
         ),
         "none",
@@ -109,6 +112,13 @@ LIGHT = {
         ),
         "1",
     ),
+}
+LEAN = {
+    "desktop-left-out": (
+        f"{PATHS} {{ grep -- '-gnome-desktop-[0-9]' || echo none; }}",
+        "none",
+    ),
+    "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),
 }
 DISKS = {
     "disks": (
@@ -436,7 +446,7 @@ def main(
         get_in()
         wrong = compare(read, always)
         if host.desktop:
-            wrong += compare(read, FONTS)
+            wrong += compare(read, LEAN | FONTS)
             wrong += open_desktop(machine, read, host.person)
             wrong += [
                 f"with the desktop, {difference}"
