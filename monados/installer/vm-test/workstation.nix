@@ -69,7 +69,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import cut_and_install
+    ${builtins.readFile ./workstation.py}
     cut_and_install(
         installer,
         create_machine,

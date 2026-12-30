@@ -14,7 +14,7 @@ The installer in virtual machines, and the fast test of its answers. The ISO:
 | File | What it holds |
 | --- | --- |
 | `node.nix` | the machine of both slices: the modules of the ISO, no image, a test repository |
-| `workstation.nix` | `installer-workstation` |
+| `workstation.nix`, `workstation.py` | `installer-workstation` |
 | `server.nix`, `server.py`, `pair.json` | `installer-server`, and the layout the installer must write for its two disks |
 | `with-server.nix` | offers the role `server`, which `notYet` of `schema.nix` still hides |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso` |
