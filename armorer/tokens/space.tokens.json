@@ -68,7 +68,7 @@
       }
     },
     "margin": {
-      "$description": "The least distance from the text to the edge of the window or of the sheet.",
+      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. In a window it grows up to window.wide.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "media": [

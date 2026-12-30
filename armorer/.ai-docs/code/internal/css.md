@@ -77,34 +77,43 @@ colour: a length or a line, as the ones of the space. A *style* is one of the te
 
 In `values.go` (ADR 0121).
 
-- It is a custom property with the text of the token, `0.875rem`, `12.5px`, `dashed`, after the
-  colours, in the layer of the context. It takes no layer of its own: no value has the name of a
-  colour, so the order of the rules does that work.
+- It is a custom property with the text of the token, `0.875rem`, `12.5px`, `dashed`, after the colours, in
+  the layer of the context. It takes no layer of its own: no value has the name of a colour, so the order
+  of the rules does that work.
 - **`:root` holds every value, and each section again what some context changes:** the rule of
-  `[data-context]`, then the one of the context that differs. Without the first, a section of
-  Evidence inside a page of Product keeps the value of Product. The price: a product that sets such
-  a value on `:root` alone is not followed inside a section.
-- **A narrow window, then paper,** each with only what changes there from the screen, in some
-  context. The rule of a medium comes after the one of the screen and weighs the same, so it writes
-  again also what a context keeps from the screen.
-- A narrow window is `@media screen and (width < …)`. With no `screen` it reaches A4, whose width
-  is that of the page. The width is written as a number, since `var()` stands only in the value of
-  a property. It is the token named by `Width`, the same in every view, and becomes no property.
+  `[data-context]`, then the one of the context that differs. Without the first, a section of Evidence
+  inside a page of Product keeps the value of Product. The price: a product that sets such a value on
+  `:root` alone is not followed inside a section. No length of Armorer is such a value since ADR 0160.
+- **A narrow window, then paper,** each with only what changes there from the screen, in some context. The
+  rule of a medium comes after the one of the screen and weighs the same, so it writes again also what a
+  context keeps from the screen.
+- A narrow window is `@media screen and (width < …)`. With no `screen` it reaches A4, whose width is that
+  of the page. The width is written as a number, since `var()` stands only in the value of a property. It
+  is the token named by `Width`, the same in every view, and becomes no property.
 - **A fitted style has a second width, `Beside`,** `window.seam` (ADR 0159): under it, in a block of its
   own, it stands over its text with its values of `Narrow`; from it, beside its text, with those of the
-  screen. It is asked as `Width` is, and only where `Fitted` names a style.
-- With no `Narrow` in `Sheet`, the screen is every window. The length that `Width` names is then
-  written as any other, but one of 0 or less is refused all the same.
+  screen. It is asked as `Width` is, and only where `Fitted` names a style or `Growing` a length.
+- **`Growing` names one length that has no step at `Width`** (ADR 0160): `page.margin`. In a narrow window
+  it is `max(least, least + (100vw - Beside) * slope)`, so it has its value of `Narrow` up to `Beside` and
+  the one of the screen at `Width`. The slope is a division of two numbers with no unit, written whole and
+  not worked out: a rounded one could miss the end. It follows each context that changes the length. Its
+  two values and the two widths are in rem, or the sheet is refused by name, as with no `Narrow` and with a
+  path that no token has. The refusal names the context, in the order of their names, then the path, the
+  medium and the length that is wrong, which may be one of the two widths. **Nothing here refuses a least
+  over the most, nor two widths that are the same:** the tests of `tokens/` hold the values and the order
+  of the widths.
+- With no `Narrow` in `Sheet`, the screen is every window. The length that `Width` names is then written as
+  any other, but one of 0 or less is refused all the same.
 - **`Narrow` asks for a `Width`:** with none the sheet is refused, even where a narrow window changes
-  nothing, since no rule could say where one starts. `TestWriteRefusesANarrowWindowWithNoWidth` holds
-  it, in the place of the narrow test that ADR 0122 names.
-- **The first fault in this order is the one named:** the choices of a view, two paths for one
-  property, and the names; a form that is missing, or a value that follows the theme; the contexts,
-  the themes and the colours of each medium; a value that some view lacks; the width; a context that
-  follows the theme with colours of its own; paper. Compared before the contexts, the values hid a
-  default one that was missing.
-- Another type brings a form of its own, unless it is one string for one token: then it is a case
-  of `text`. The styles of the text have theirs, below; the times of the motion are to come (ADR 0120).
+  nothing, since no rule could say where one starts. `TestWriteRefusesANarrowWindowWithNoWidth` holds it,
+  in the place of the narrow test that ADR 0122 names.
+- **The first fault in this order is the one named:** the choices of a view, two paths for one property,
+  and the names; a form that is missing, or a value that follows the theme; the contexts, the themes and
+  the colours of each medium; a value that some view lacks; the width; a context that follows the theme
+  with colours of its own; paper. Compared before the contexts, the values hid a default one that was
+  missing.
+- Another type brings a form of its own, unless it is one string for one token: then it is a case of
+  `text`. The styles of the text have theirs, below; the times of the motion are to come (ADR 0120).
 
 ## A style of the text
 
@@ -162,31 +171,29 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
 
 ## What it refuses
 
-- `ErrForm`: a token of another type, as a time of the motion. It has no form here yet, and left out
-  it would be missing from the file with nobody told. A style whose ink is no whole colour of its view, with a
-  member of `$extensions` or a word of one that nobody knows, with no face or one whose name asks for
-  more than quotes, with a size or a line of 0 or less, or with its size and its spacing in two units.
-  A fitted style where `Capital` or `Widest` is not over 0: a division by it would lose the size in
-  silence.
-  And a value or a style that changes with the theme:
-  `light-dark()` takes colours and images only. And one of the two widths that is no length over 0: its
-  rule would never apply, in silence. The message names the token, or the property.
-- `ErrViews`: a modifier more, less or of another name; a theme that is not `light` or `dark`, or
-  one missing; no default context; a default medium that is missing, or is the paper itself; a
-  medium that the sheet does not draw; a view, a context or a token on one medium only; a view with
-  other tokens than the rest; no ground or no ink; a narrow window with a colour of its own; no one
-  width for it, or for a fitted style.
-- `ErrScheme`: a default theme whose ground and ink are of the other scheme, or as light as
-  each other in dark.
-- `ErrFollows`: a context with colours of its own that also change with the theme. It has no
-  form here: it is designed with the first context that needs it.
-- `ErrPaper`: on paper, a colour of its own or one of what is no role; other roles in one view
-  than in the rest; nothing that changes. Nobody has designed these forms: the first change
-  that needs one designs it.
-- `ErrName`: a path or a context with anything but small letters and digits, parted by one dot or
-  one dash.
-- `ErrProperty`: two paths for one custom property, as `a.b-c` and `a.b.c`, in one view or in two:
-  the last would win. The message names both.
+- `ErrForm`: a token of another type, as a time of the motion. It has no form here yet, and left out it
+  would be missing from the file with nobody told. A style whose ink is no whole colour of its view, with a
+  member of `$extensions` or a word of one that nobody knows, with no face or one whose name asks for more
+  than quotes, with a size or a line of 0 or less, or with its size and its spacing in two units. A fitted
+  style where `Capital` or `Widest` is not over 0: a division by it would lose the size in silence. And a
+  value or a style that changes with the theme: `light-dark()` takes colours and images only. And one of
+  the two widths that is no length over 0: its rule would never apply, in silence. And a length that grows,
+  or a width it grows between, in another unit than rem: a number of px less one of rem has no slope. The
+  message names the token, or the property.
+- `ErrViews`: a modifier more, less or of another name; a theme that is not `light` or `dark`, or one
+  missing; no default context; a default medium that is missing, or is the paper itself; a medium that the
+  sheet does not draw; a view, a context or a token on one medium only; a view with other tokens than the
+  rest; no ground or no ink; a narrow window with a colour of its own; no one width for it, for a fitted
+  style or for a length that grows; and such a length with no narrow window.
+- `ErrScheme`: a default theme whose ground and ink are of the other scheme, or as light as each other in
+  dark.
+- `ErrFollows`: a context with colours of its own that also change with the theme. It has no form here: it
+  is designed with the first context that needs it.
+- `ErrPaper`: on paper, a colour of its own or one of what is no role; other roles in one view than in the
+  rest; nothing that changes. Nobody has designed these forms: the first change that needs one designs it.
+- `ErrName`: a path or a context with anything but small letters and digits, parted by one dot or one dash.
+- `ErrProperty`: two paths for one custom property, as `a.b-c` and `a.b.c`, in one view or in two: the last
+  would win. The message names both.
 
 ## The tests
 
@@ -195,7 +202,8 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   the digits past the sixth.
 - `values_test.go` does the same for the values: a literal with what a context, a narrow window and
   paper each change, one with a value that one context changes in one medium alone, one with no
-  narrow window, and the refusals. One length has
+  narrow window, one with a length that grows in two contexts by a slope of its own, and the refusals. One
+  length has
   digits that rounding would lose, and is so small that another format would give it an exponent.
 - **What is true of each view is tried in each view.** A fault in some chosen views left the others
   free, twice: a check that skipped one passed. So one test plants a fault in each view in turn, and
@@ -216,7 +224,8 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
 - **A class in a class needs a case for each pair that `docs/web.md` advises:** without the command in a
   strong word, or the strong word in a title, a rule could go with every test green but the literal
   (tried). `tokens/sheet_test.go` wants every other class in the list of each of the two, since the
-  browser draws five pairs alone: with the claims out of both lists it was green (tried). Each of the 201 values that the
+  browser draws five pairs alone: with the claims out of both lists it was green (tried). Each of the 201
+  values that the
   classes give was changed in the generated file, and the test named each (2026-12-29).
 
 ## Open points

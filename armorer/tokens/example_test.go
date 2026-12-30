@@ -82,6 +82,7 @@ func TestThePageToCopyHoldsWithThePackageAlone(t *testing.T) {
 		{medium: "narrow", claims: "wide", side: "end", width: (seam + wide) / 2},
 		{medium: "narrow", claims: "wide", side: "end", width: seam},
 		{medium: "narrow", claims: "narrow", side: "start", width: seam - 1},
+		{medium: "narrow", claims: "narrow", side: "start", width: 768},
 		{medium: "narrow", claims: "narrow", side: "start", width: fold},
 		{medium: "narrow", claims: "narrow", side: "start", width: fold - 1},
 		{medium: "narrow", claims: "narrow", side: "start", width: 320},
@@ -119,20 +120,24 @@ func TestThePageToCopyIsAsWideAsAPhone(t *testing.T) {
 		t.Errorf("docs/web.md does not say %q", words)
 	}
 
-	for _, size := range []int{rootSize, largeText} {
+	for size, want := range map[int]string{rootSize: "18px", largeText: "36px"} {
 		setting := fmt.Sprint("defaultFontSize=", size)
 		opened := openPage(t, address, map[string]string{"blink-settings": setting}, 0)
 
 		for _, phone := range []int{phone, leastWindow} {
-			var width int
+			var (
+				margin string
+				width  int
+			)
 
 			err := errors.Join(
 				opened.OpenOnPhone(address, phone),
 				opened.Evaluate("document.documentElement.scrollWidth", &width),
+				opened.Evaluate("getComputedStyle(document.body).paddingLeft", &margin),
 			)
-			if err != nil || width != phone {
-				t.Errorf("with a text of %d px the page is %d px wide on a phone of %d: %v",
-					size, width, phone, err)
+			if err != nil || width != phone || margin != want {
+				t.Errorf("with a text of %d px the page is %d px wide on a phone of %d, by %s: %v",
+					size, width, phone, margin, err)
 			}
 		}
 	}
@@ -335,7 +340,7 @@ func (seen sight) column(t *testing.T, window float64) float64 {
 	}
 
 	room := min(window, pixels(lengths["page.widest"])) -
-		2*pixels(lengths["page.margin"]) - pixels(lengths["space.within"]) -
+		2*seen.margin(t) - pixels(lengths["space.within"]) -
 		pixels(lengths["page.measure"])
 
 	return max(pixels(lengths["page.names"]), min(room, most))
@@ -401,6 +406,17 @@ func foldOfTheTable(t *testing.T) int {
 	return width * rootSize
 }
 
+func (seen sight) margin(t *testing.T) float64 {
+	t.Helper()
+
+	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+	from, to := pixels(lengths["window.seam"]), pixels(lengths["window.wide"])
+	least := pixels(lengthsOf(t, sight{medium: "narrow"}.view())["page.margin"])
+	grown := min(1, max(0, (float64(seen.width)-from)/(to-from)))
+
+	return least + grown*(pixels(lengths["page.margin"])-least)
+}
+
 func (seen sight) readExample(
 	t *testing.T, opened *browser.Browser, want map[string]string,
 ) example {
@@ -449,7 +465,7 @@ func (seen sight) startOfText(t *testing.T, window float64) float64 {
 
 	lengths := lengthsOf(t, seen.view())
 	if seen.medium != "sheet" {
-		start = pixels(lengths["page.margin"])
+		start = seen.margin(t)
 	}
 
 	if seen.side == "end" {

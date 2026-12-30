@@ -83,6 +83,8 @@ whole: take every member of it, and nothing from another view.
   the wide view, and that one alone.
 - There the column of the claims, and of the names on the same page, is what `space.within` and
   `page.measure` leave between the margins, never less than `page.names` nor more than `page.claims`.
+- Between 56 rem and 75 `page.margin` goes evenly from its narrow value to its wide one: these
+  lengths are in [`tokens/`](../tokens/), which this file does not hold.
 - Which style a text takes, how large a claim may be, and the other inks of a label and of a strong
   word are in [Type](type.md).
 - What moves in a window when something changes, and with which values, is in [Motion](motion.md).

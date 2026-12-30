@@ -11,16 +11,16 @@ drawn in the pinned browser with the files of the package alone. The style sheet
 `.ai-docs/code/internal/css.md`; what is left to a review, of `.ai-docs/code/tokens/unheld.md`.
 
 - **The page to copy,** in `example_test.go`: it saves the page of `docs/web.md` beside the files of the
-  package alone, opens it at ten widths, in Product and in Brand too, and prints it at two. Each class is
-  whole; title, proofs, table and command start on one line, which the test works out again from the tokens
-  and the window; each claim is centred on its proof, `space.within` from it, and from `window.seam` starts
-  and ends with its letters within half a pixel; the two have one size, `space.next` apart; it folds under
-  `window.seam`, never on paper; a row is a line and twice `space.read-row`, and a value stands under its
-  name under the width that the page writes, 23 rem, the least whole one where the table keeps its lines;
-  it is centred over `page.widest`; a second pair in one `.result` has its measure too; and at 320 px a
-  long word in a proof, in a cell and in a command makes nothing scroll. **On a phone,** emulated, at 390
-  and 320 px, it is as wide as the screen, with the text at 200% too. In 390 it was 980 px wide with no
-  `viewport` line, then 482 for its table (2026-12-30).
+  package alone, opens it at eleven widths, in Product and in Brand too, and prints it at two. Each class
+  is whole; title, proofs, table and command start on one line, which the test works out again from the
+  tokens and the window; each claim is centred on its proof, `space.within` from it, and from `window.seam`
+  starts and ends with its letters within half a pixel; the two have one size, `space.next` apart; it folds
+  under `window.seam`, never on paper; a row is a line and twice `space.read-row`, and a value stands under
+  its name under the width that the page writes, 23 rem, the least whole one where the table keeps its
+  lines; it is centred over `page.widest`; a second pair in one `.result` has its measure too; and at 320
+  px a long word in a proof, in a cell and in a command makes nothing scroll. **On a phone,** emulated, at
+  390 and 320 px, it is as wide as the screen, with the text at 200% too, and its margin is 18 px, 36
+  there. In 390 it was 980 px wide with no `viewport` line, then 482 for its table (2026-12-30).
 - **A claim beside its proof,** in `claim_test.go`: the pair of that page, written again with 6 values, the
   3 classes, a proof of 2, 3 and 4 lines, in Evidence and in Product, 108 pairs in all, at five widths and
   on paper. It runs 14 times: with letters anywhere, near whole pixels and on them, with the text at 200%,

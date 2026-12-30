@@ -513,6 +513,10 @@ func (shown view) isDark() bool {
 func (shown view) readLength(property string) string {
 	for path, length := range shown.lengths() {
 		if propertyName(path) == property {
+			if path == "page.margin" && shown.medium == "narrow" {
+				return "max(1.125rem, 1.125rem + (100vw - 56rem) * (3.5 - 1.125) / (75 - 56))"
+			}
+
 			return length
 		}
 	}

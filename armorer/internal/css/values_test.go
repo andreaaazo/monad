@@ -477,6 +477,117 @@ func TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow(t *testing.T) {
 	}
 }
 
+func TestWriteGrowsALengthFromOneWidthToTheOther(t *testing.T) {
+	t.Parallel()
+
+	const (
+		home = "max(18rem, 18rem + (100vw - 40rem) * (33 - 18) / (75.5 - 40))"
+		cave = "max(16rem, 16rem + (100vw - 40rem) * (20 - 16) / (75.5 - 40))"
+	)
+
+	want := strings.NewReplacer(
+		"      --b-room: 18rem;", "      --b-room: "+home+";",
+		"      --b-room: 16rem;", "      --b-room: "+cave+";",
+	).Replace(valuesOfEachMedium)
+
+	checkValues(t, growing(), seamed(rooms()), want)
+}
+
+func TestWriteNamesTheFirstLengthThatCannotGrow(t *testing.T) {
+	t.Parallel()
+
+	const (
+		want = `cave: b.room grows by b.room on slit, "11px", not in rem: ` +
+			"a value with no form in the sheet"
+		runs = 50
+	)
+
+	permutations := seamed(rooms())
+	for _, permutation := range permutations {
+		if permutation.Input["surface"] == "slit" {
+			length := dtcg.Dimension{Value: 22, Unit: dtcg.Pixel}
+			if permutation.Input["place"] == "cave" {
+				length.Value = 11
+			}
+
+			permutation.Tokens[7].Value = length
+		}
+	}
+
+	for range runs {
+		_, err := growing().Write(permutations)
+		if !errors.Is(err, ErrForm) || err.Error() != want {
+			t.Fatalf("got %v, want %s", err, want)
+		}
+	}
+}
+
+func TestWriteRefusesToGrowALengthWithNoNarrowWindow(t *testing.T) {
+	t.Parallel()
+
+	own := growing()
+	own.Narrow = ""
+
+	const want = "b.room has no narrow window to grow from: uneven views"
+
+	got, err := own.Write(seamed(rooms())[:16])
+	if !errors.Is(err, ErrViews) || err.Error() != want || got != nil {
+		t.Errorf("got %s and %v, want %s", got, err, want)
+	}
+}
+
+func TestWriteRefusesALengthThatCannotGrow(t *testing.T) {
+	t.Parallel()
+
+	const (
+		cave  = "cave: b.room grows by "
+		inRem = `, "1208px", not in rem: a value with no form in the sheet`
+	)
+
+	for name, testCase := range map[string]struct {
+		change  edit
+		growing string
+		want    error
+		says    string
+	}{
+		"no width to grow from": {
+			change: slices.Clone[[]dtcg.Permutation], growing: "b.room",
+			want: ErrViews, says: `on glass: cave: not one "b.mid" for slit: uneven views`,
+		},
+		"a width in pixels": {
+			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
+				return widen(dtcg.Dimension{Value: 1208, Unit: dtcg.Pixel})(seamed(permutations))
+			},
+			growing: "b.room", want: ErrForm, says: cave + "b.far on glass" + inRem,
+		},
+		"its most in pixels": {
+			change: roomInPixels("glass"), growing: "b.room", want: ErrForm,
+			says: cave + "b.room on glass" + inRem,
+		},
+		"its least in pixels": {
+			change: roomInPixels("slit"), growing: "b.room", want: ErrForm,
+			says: cave + "b.room on slit" + inRem,
+		},
+		"a length that nobody holds": {
+			change: seamed, growing: "b.none", want: ErrForm,
+			says: `cave: b.none grows by b.none on glass, "", not in rem: ` +
+				"a value with no form in the sheet",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			own := growing()
+			own.Growing = testCase.growing
+
+			got, err := own.Write(testCase.change(rooms()))
+			if !errors.Is(err, testCase.want) || err.Error() != testCase.says || got != nil {
+				t.Errorf("got %s and %v, want %s", got, err, testCase.says)
+			}
+		})
+	}
+}
+
 func TestWriteRefusesANarrowWindowWithNoWidth(t *testing.T) {
 	t.Parallel()
 
@@ -580,6 +691,25 @@ func gapOf(blocks []block, query string, selectors ...string) string {
 	return last
 }
 
+func growing() *Sheet {
+	own := windowed()
+	own.Beside, own.Growing = "b.mid", "b.room"
+
+	return own
+}
+
+func roomInPixels(surface string) edit {
+	return func(permutations []dtcg.Permutation) []dtcg.Permutation {
+		for _, permutation := range seamed(permutations) {
+			if permutation.Input["surface"] == surface {
+				permutation.Tokens[7].Value = dtcg.Dimension{Value: 1208, Unit: dtcg.Pixel}
+			}
+		}
+
+		return permutations
+	}
+}
+
 func rooms() []dtcg.Permutation {
 	permutations := choices()
 
@@ -618,6 +748,15 @@ func rooms() []dtcg.Permutation {
 			dtcg.Token{Path: "b.room.$root", Value: own},
 			dtcg.Token{Path: "b.far", Value: dtcg.Dimension{Value: 75.5, Unit: dtcg.Rem}},
 		)
+	}
+
+	return permutations
+}
+
+func seamed(permutations []dtcg.Permutation) []dtcg.Permutation {
+	for index := range permutations {
+		permutations[index].Tokens = append(permutations[index].Tokens,
+			dtcg.Token{Path: "b.mid", Value: dtcg.Dimension{Value: 40, Unit: dtcg.Rem}})
 	}
 
 	return permutations

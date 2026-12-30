@@ -396,7 +396,7 @@
 
   @media screen and (width < 75rem) {
     :root {
-      --page-margin: 1.125rem;
+      --page-margin: max(1.125rem, 1.125rem + (100vw - 56rem) * (3.5 - 1.125) / (75 - 56));
     }
 
     .type-name {

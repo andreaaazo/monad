@@ -53,6 +53,8 @@ released yet.
   - the space above and under a row that is only read, in every medium: `space.read-row`;
   - where the text stands and the size of the box of a choice, for `wide`, `narrow` and `sheet`
     alone: `page.margin`, `page.names`, `page.claims`, `page.measure`, `page.widest`, `mark.choice`;
+  - `page.margin` grows evenly from `window.seam`, where it has the value of a narrow window, to
+    `window.wide`: the style sheet does it by itself;
   - the edges: `edge.rest`, `edge.attention`, `edge.pressed`, `edge.current`, `edge.gap`,
     `edge.disabled`;
   - the least size of what answers a click or a touch: `target.least`;

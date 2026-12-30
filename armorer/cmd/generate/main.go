@@ -241,6 +241,7 @@ func deriveSheet(dir string) ([]byte, error) {
 			"type.strong": append([]string{"font-variant-numeric"}, inner...),
 		},
 		Fitted: claimPrefix, Beside: "window.seam", Capital: barlowCapital, Widest: widestClaim,
+		Growing: "page.margin",
 	}
 
 	content, err := sheet.Write(permutations)

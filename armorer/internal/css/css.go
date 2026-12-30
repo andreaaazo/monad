@@ -34,7 +34,8 @@ var (
 	// ErrFollows says that a context changes both its colors and what the theme does to them.
 	ErrFollows = errors.New("follows the theme with colors of its own")
 	// ErrForm says that a token holds a type the sheet cannot write, that a value other than a
-	// color follows the theme, or that Width, Beside, Capital or Widest is not over zero.
+	// color follows the theme, that Width, Beside, Capital or Widest is not over zero, or that a
+	// Growing length and the widths it grows between are not all in one unit.
 	ErrForm = errors.New("a value with no form in the sheet")
 	// ErrName says that a path or a context has a name the sheet cannot hold.
 	ErrName = errors.New("a name of other than a to z, 0 to 9, and single dots and dashes inside")
@@ -47,7 +48,7 @@ var (
 	ErrScheme = errors.New("ground and ink of the other color scheme")
 	// ErrViews says that the views are not each theme in each context, in each medium the sheet
 	// draws, with the same tokens, or that no Width says where a Narrow window ends, or no Beside
-	// where a Fitted style leaves its text.
+	// where a Fitted style leaves its text, or no Narrow window where a Growing length starts.
 	ErrViews = errors.New("uneven views")
 
 	//go:embed sheet.css.tmpl
@@ -67,7 +68,8 @@ var (
 // than its box: Capital is the height of its capitals and Widest the width of its longest text,
 // both as parts of its size. Beside is the path of a length that no property holds either: in a
 // window under it a Fitted style stands over its text, with its values of a Narrow window, and from
-// it beside its text, with those of Screen.
+// it beside its text, with those of Screen. Growing is the path of a length that has its value of a
+// Narrow window under Beside, and grows from there to the one of Screen, at Width.
 type Sheet struct {
 	Inner     map[string][]string
 	Extension string
@@ -82,6 +84,7 @@ type Sheet struct {
 	Narrow    string
 	Width     string
 	Beside    string
+	Growing   string
 	Paper     string
 	Ground    string
 	Ink       string

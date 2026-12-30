@@ -357,6 +357,28 @@ func TestTheWebPageGivesTheWidthsOfAWindow(t *testing.T) {
 	}
 }
 
+func TestAWebPageAndAProgramAreToldHowTheMarginGrows(t *testing.T) {
+	t.Parallel()
+
+	narrow, wide := (view{medium: "narrow"}).lengths(), (view{medium: "wide"}).lengths()
+	number := func(length string) string { return strings.TrimSuffix(length, "rem") }
+
+	want := fmt.Sprintf(
+		"- The margin of a window is %s rem up to %s rem, and grows evenly from there to %s at %s",
+		number(narrow["page.margin"]), number(wide["window.seam"]), number(wide["page.margin"]),
+		number(wide["window.wide"]),
+	)
+	if !strings.Contains(webPageSection(t, "## Space and shape"), want) {
+		t.Errorf("docs/web.md does not say %q", want)
+	}
+
+	want = fmt.Sprintf("- Between %s rem and %s `page.margin` goes evenly from its narrow value ",
+		number(wide["window.seam"]), number(wide["window.wide"]))
+	if !strings.Contains(pageOfTheStyles(t), want) {
+		t.Errorf("docs/program.md does not say %q", want)
+	}
+}
+
 func TestTheWebPageGivesTheMarginOfASheet(t *testing.T) {
 	t.Parallel()
 

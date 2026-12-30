@@ -907,6 +907,8 @@ func colors() folder {
 		}, "window": {
 			"seam": {"$type": "dimension", "$value": {"value": 30, "unit": "rem"}},
 			"wide": {"$type": "dimension", "$value": {"value": 40, "unit": "rem"}}
+		}, "page": {
+			"margin": {"$type": "dimension", "$value": {"value": 3, "unit": "rem"}}
 		}}`,
 		"light.json": `{"color": {
 			"state": {"error": {"$value": "{primitive.dark}"}},

@@ -17,10 +17,10 @@ delegation). The design in force is the third,
 `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`: it makes the 22 fixes of the second crit,
 `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules-2.md`, "ready with fixes". **Of its
 plan these are built:** piece 1, the lines and the small distances; of piece 2 the words of the colours of
-a line, with `color.border.layer.front`; piece 3, the grid of a page, as
-`.ai-docs/reports/designs/2026-12-30-page-grid-and-margin.md` designs it (ADR 0160); and piece 4, the
-strength of a colour. Not built: the margin, the edge of what does not answer and the veil, both in "Open
-points", and every component.
+a line, with `color.border.layer.front`; pieces 3 and 6, the grid of a page and its margin, as
+`.ai-docs/reports/designs/2026-12-30-page-grid-and-margin.md` designs them (ADR 0160); and piece 4, the
+strength of a colour. Not built: the edge of what does not answer and the veil, both in "Open points", and
+every component.
 
 ## The language
 
@@ -146,8 +146,7 @@ the whole width (ADRs 0145 and 0160).
 ## The tokens
 
 As built today. The plan of the third design still adds `color.border.control.disabled` and
-`color.surface.veil`, and changes the words of others: its table "The words" holds each one. The margin
-that grows is designed, not built (ADR 0160).
+`color.surface.veil`, and changes the words of others: its table "The words" holds each one.
 
 21 tokens (the user decided 16 of them, ADRs 0083 to 0092; the others are of ADRs 0142, 0144, 0150 and
 0160): 20 in `tokens/space.tokens.json`, and in the file of each medium that changes one, and `mark.choice`
@@ -178,9 +177,9 @@ in `tokens/mark.tokens.json`.
   2026-12-30).
 - **The window:** `window.*` holds the widths where a page changes form, in rem, so that they follow the
   reader's text (ADRs 0083, 0087): one column under `window.seam`, 56, and the seam from there, with the
-  larger claims (ADR 0159); the wide margins from `window.wide`, 75; the page centred over 90. A table
-  folds where its own words no longer fit, so that width is of each table and no token: 23 rem for the one
-  of the page to copy, whose test finds the least that holds it.
+  larger claims (ADR 0159); the margin grows from there to `window.wide`, 75, with no step; the page
+  centred over 90. A table folds where its own words no longer fit, so that width is of each table and no
+  token: 23 rem for the one of the page to copy, whose test finds the least that holds it.
 - **Edges** are square: `edge.rest` 1 px, `edge.attention` 2, `edge.pressed` 3 and `edge.current` 4, by
   "One line of ink"; `edge.gap` 2 px, between an edge and the ring of the focus; `edge.disabled` dashed.
   Round is only the mark of a choice of one, a switch and the node. A state is never told by a ground
@@ -226,12 +225,11 @@ decided); no form is copied.
 
 ## Open points
 
-- **To build,** one increment at a time (the user decided the order). The next is piece 6, the margin, the
-  second increment of `.ai-docs/reports/designs/2026-12-30-page-grid-and-margin.md`, then the components;
-  what is left of piece 2, and piece 5, the veil, wait for the first two questions to the user below. A
-  slide and a cover wait for the increment that draws them (decided by the manager session on the user's
-  delegation); their values are in the tokens. The trial of the third round gives way where what is built
-  differs (ADR 0121).
+- **To build,** one increment at a time (the user decided the order). The next are the components; what is
+  left of piece 2, and piece 5, the veil, wait for the first two questions to the user below. A slide and a
+  cover wait for the increment that draws them (decided by the manager session on the user's delegation);
+  their values are in the tokens. The trial of the third round gives way where what is built differs (ADR
+  0121).
 - **For the user: may the edge of what does not answer be under Lc 45?** ADR 0146 draws it dim, at 32.6 in
   light and 31.3 in dark; ADR 0006, decided by the user, asks 45 of every shape and has no exception. The
   two contradict each other, and neither changes before the answer: until then that edge is the one of a
@@ -267,9 +265,11 @@ decided); no form is copied.
 - **A product's own value** goes on its context, inside `@media screen and (width >= 75rem)`: outside it, a
   rule with no layer also beats the narrow window and paper. **`page.claims` alone takes no query** (the
   manager session, on the user's delegation, 2026-12-30): inside one, the 25 rem of the example make the
-  column jump from 528 to 400 px at 1200, against ADR 0160. Outside, it is 400 px from 962 up, a phone does
+  column jump from 528 to 400 px at 1200, against ADR 0160. Outside, it is 400 px from 984 up, a phone does
   not change, and on paper it has 290.5 px for 290, since the column takes only what the proof leaves
-  (measured at each pixel from 320 to 1920). The browser test draws it on both sides of each width.
+  (measured at each pixel from 320 to 1920). The browser test draws it on both sides of each width. The
+  others step at 1200 px, and `docs/web.md` says so: a margin of 2 rem goes there from 55.9 px to 32, and a
+  measure of 40 rem takes the column from 528 px to 434 (measured, 2026-12-30).
 - **For the user, before 1.0.0:** the words of `docs/web.md` on paper, which nobody signed: the margin goes
   on the sheet, `@page { margin: 48px; }`, and the page has none. The signed drawing does so, and the text
   is 395 px wide; with the margin of the browser and `--page-margin` together, 343 (tried).

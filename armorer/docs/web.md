@@ -501,7 +501,7 @@ The same file gives the distances, the edges and the place of the text. `space.n
 | --- | --- |
 | `--space-within-small`, `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: a quarter of a line between the parts of one control, half a line between those of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
 | `--space-read-row` | The space above and under the words of a row that is only read. A row that is pressed takes `--target-least`. |
-| `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names where no claim stands, the most that the column of claims takes, the longest line of what is read, and the widest that the page grows with its margins. |
+| `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The margin of the text, the column of names where no claim stands, the most that the column of claims takes, the longest line of what is read, and the widest that the page grows with its margins. |
 | `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | The thickness of a line, which says what happens: at rest, where to look now, held down, and the one that is current, on one side alone. |
 | `--edge-gap`, `--edge-disabled` | The ground between an edge and the ring of the focus, and the style of the edge of what does not answer: nothing else is dashed. |
 | `--mark-choice` | The width and height of the box, or of the circle, of a choice. With its word it is one target, never under `--target-least`. |
@@ -516,9 +516,11 @@ The same file gives the distances, the edges and the place of the text. `space.n
   holds none for them: write the number, and `screen` before it, as the page [above](#text) does.
   With no `screen` a printed page folds, since a sheet of A4 is narrower than the first width. Under
   56 rem, `window.seam`, names and claims stand over their text, in one column. From 75 rem,
-  `window.wide`, the window is no longer narrow.
+  `window.wide`, the margin grows no more, and the larger title of Product and of Brand starts.
 - Never change the text size of `html`. The distances would follow it, and the width where a
   window stops being narrow would not: a media query counts the text size of the browser.
+- The margin of a window is 1.125 rem up to 56 rem, and grows evenly from there to 3.5 at 75, so that a
+  claim has room beside its proof from the first of the two.
 - On paper the margin goes on the sheet, `@page { margin: 48px; }`, and the page has none of its
   own. With `--page-margin` inside the margin of the browser, the text has less room than its
   measure.
@@ -535,8 +537,9 @@ inside too, whatever their context:
 ```
 
 Any other value goes inside the query of a wide window, `@media screen and (width >= 75rem)`: outside it
-would win in a narrow window and on paper too, where the page has less room. The claims take only what
-the proof leaves, so theirs needs no query: in one, their column would jump at that width.
+would win in a narrow window and on paper too, where the page has less room. The page then takes a step at
+that width: a margin smaller than that of the package gets narrower there, while the window grows. The
+claims take only what the proof leaves, so theirs needs no query: in one, their column would jump too.
 
 ## The measures of a result
 

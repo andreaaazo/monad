@@ -37,6 +37,9 @@ is, and the table: `.ai-docs/code/tokens/tests.md`. What is left to a review:
 - at 75 rem and on A4 the margins, the claims, the half line of the seam and the whole measure stand in
   the width there is, and at `window.seam` the same with the names, the least of the claims (ADRs 0087
   and 0160). `page.widest` holds the first sum, and `window.seam` is under `window.wide`;
+- **the margin of a window grows** (ADR 0160): the formula of the sheet is a literal of the browser test, and
+  `TestAWebPageAndAProgramAreToldHowTheMarginGrows` holds the four numbers that `docs/web.md` and
+  `docs/program.md` say of it;
 - the column of the names is never wider than the one of the claims, and no context changes a length:
   `docs/web.md` says the second, and the same test reads it there;
 - a length has the same words in each view, `mark.node` and those of the data too, but for

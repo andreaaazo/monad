@@ -43,12 +43,13 @@ before, and stay, since each is the only one to see a sentence of its own turned
 - **The measures:** what their words say, as those of the node and of the ring swapped on every canvas;
   and what `README.md` says of them: where the node and the line stand, and the two sums.
 - **The space:** what each token and its groups say it is for, which of two edges a description names, as
-  in `page.names`, `page.claims` and `window.seam`, `mark.choice`, `edge.gap` and an `edge.current` over 4
-  px, changed with their row, since no rule ties them to anything, the words of its set and of `media` in
-  the schema, and in `docs/web.md` what each property is for, as the names and the claims swapped in its
-  table, that a page never changes the text size of `html`, that a query on a width asks for `screen` and
-  that a sheet of A4 is why, that the margin of paper is on `@page` alone, and that a value of a product
-  goes on `:root` too and reaches the sections inside.
+  in `page.margin`, `page.names`, `page.claims` and `window.seam`, `mark.choice`, `edge.gap` and an
+  `edge.current` over 4 px, changed with their row, since no rule ties them to anything, the words of its
+  set and of `media` in the schema, and in `docs/web.md` what each property is for, as the names and the
+  claims swapped in its table, that a page never changes the text size of `html`, that a query on a width
+  asks for `screen` and that a sheet of A4 is why, that the margin of paper is on `@page` alone, that a
+  value of a product goes on `:root` too and reaches the sections inside, that one in a query takes a step
+  at 75 rem, measured once (2026-12-30), and what happens at that width.
 - **A drawn result:** the words of its measures, and in `docs/web.md` what each property is of, what is
   drawn as a border, that a narrow window keeps the values of a wide one
   and no context changes one. And `data.scale.thickness`, and the node and the ring of a window,
@@ -101,7 +102,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
   - the head of the table; of the first lines of `README.md` and of "The styles of the text are data
     there too", which generated file holds what; any link there taken out whole, but for the names of a
     row; in `CHANGELOG.md`, what a family is, that a `rem` is enlarged, that "a wide claim gets smaller", what
-    a title and a table lose, and the name of the property in "One more shows a product";
+    a title and a table lose, the two ends between which the margin grows, a path outside `tokens/`, a class,
+    the name of what is removed, and the one of the property in "One more shows a product";
   - that `Inter Variable` is the name inside the files of Inter: the standard library of Go reads no
     WOFF2 (`.ai-docs/code/fonts.md`).
 - **The faces of a page:** in `fonts/fonts.css`, a value written wrong there and in the literal of its

@@ -29,6 +29,11 @@ type (
 		Values   []declaration
 		Limits   []declaration
 	}
+	step struct {
+		Medium string
+		Path   string
+		Length string
+	}
 	values map[string]string
 )
 
@@ -40,21 +45,15 @@ func (sheet *Sheet) blocks(held, styles media) ([]block, error) {
 		}
 	}
 
-	width, err := sheet.takeWidth(held, sheet.Width)
+	widths, err := sheet.takeWidths(held)
 	if err != nil {
 		return nil, err
 	}
 
-	var beside string
-
-	if sheet.Fitted != "" {
-		beside, err = sheet.takeWidth(held, sheet.Beside)
-		if err != nil {
-			return nil, err
-		}
+	beside := under(widths[sheet.Beside])
+	queries := map[string]string{
+		sheet.Narrow: under(widths[sheet.Width]), sheet.Paper: "@media print",
 	}
-
-	queries := map[string]string{sheet.Narrow: under(width), sheet.Paper: "@media print"}
 	blocks := make([]block, 0, 2*len(held))
 
 	for _, medium := range sheet.drawn() {
@@ -72,7 +71,7 @@ func (sheet *Sheet) blocks(held, styles media) ([]block, error) {
 		}
 
 		blocks = append(blocks,
-			block{Query: queries[medium], Rules: rules}, block{Query: under(beside), Rules: fitted})
+			block{Query: queries[medium], Rules: rules}, block{Query: beside, Rules: fitted})
 	}
 
 	return slices.DeleteFunc(blocks, func(own block) bool { return len(own.Rules) == 0 }), nil
@@ -84,6 +83,38 @@ func (sheet *Sheet) drawn() []string {
 	}
 
 	return []string{sheet.Screen, sheet.Narrow, sheet.Paper}
+}
+
+func (sheet *Sheet) grow(held media, from, until string) error {
+	if sheet.Growing == "" {
+		return nil
+	}
+
+	if sheet.Narrow == "" {
+		return fmt.Errorf("%s has no narrow window to grow from: %w", sheet.Growing, ErrViews)
+	}
+
+	name := property(sheet.Growing)
+
+	for _, context := range slices.Sorted(maps.Keys(held[sheet.Narrow])) {
+		shown := held[sheet.Narrow][context]
+
+		slope, err := slopeOf(
+			step{sheet.Screen, sheet.Growing, held[sheet.Screen][context][name]},
+			step{sheet.Narrow, sheet.Growing, shown[name]},
+			step{sheet.Screen, sheet.Width, until},
+			step{sheet.Screen, sheet.Beside, from},
+		)
+		if err != nil {
+			return fmt.Errorf("%s: %s grows by %w", context, sheet.Growing, err)
+		}
+
+		shown[name] = fmt.Sprintf(
+			"max(%[1]s, %[1]s + (100vw - %[2]s) * %[3]s)", shown[name], from, slope,
+		)
+	}
+
+	return nil
 }
 
 func (sheet *Sheet) hold(
@@ -203,6 +234,24 @@ func (sheet *Sheet) takeWidth(held media, path string) (string, error) {
 	return width, nil
 }
 
+func (sheet *Sheet) takeWidths(held media) (map[string]string, error) {
+	widths, names := make(map[string]string), []string{sheet.Width}
+	if sheet.Fitted != "" || sheet.Growing != "" {
+		names = append(names, sheet.Beside)
+	}
+
+	for _, name := range names {
+		width, err := sheet.takeWidth(held, name)
+		if err != nil {
+			return nil, err
+		}
+
+		widths[name] = width
+	}
+
+	return widths, sheet.grow(held, widths[sheet.Beside], widths[sheet.Width])
+}
+
 func (held media) changed(medium, screen string) []string {
 	names := make(map[string]bool)
 
@@ -279,6 +328,22 @@ func length(value dtcg.Dimension) string {
 
 func number(value float64) string {
 	return strconv.FormatFloat(value, 'f', -1, 64)
+}
+
+func slopeOf(steps ...step) (string, error) {
+	counts := make([]any, 0, len(steps))
+
+	for _, own := range steps {
+		count, isRelative := strings.CutSuffix(own.Length, string(dtcg.Rem))
+		if !isRelative {
+			return "", fmt.Errorf("%s on %s, %q, not in %s: %w",
+				own.Path, own.Medium, own.Length, dtcg.Rem, ErrForm)
+		}
+
+		counts = append(counts, count)
+	}
+
+	return fmt.Sprintf("(%s - %s) / (%s - %s)", counts...), nil
 }
 
 func text(value dtcg.Value) string {
