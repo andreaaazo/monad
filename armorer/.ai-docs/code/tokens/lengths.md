@@ -34,23 +34,25 @@ is, and the table: `.ai-docs/code/tokens/tests.md`. What is left to a review:
 - in a window a row that is only read, a line of `type.data` and twice `space.read-row`, is 36 px
   high, and `target.least` is 44 (ADR 0144);
 - `edge.rest`, `.attention`, `.pressed` and `.current` grow in this order, by whole pixels (ADR 0142);
-- at 75 rem, on A4 and at `window.seam`, the margins, the names, the half line of the seam and the
-  whole measure stand in the width there is (ADR 0087). At the seam the measure is the 32 rem of a
-  wide window: that of a narrow one, 36 rem, is for one column. `page.widest` holds the same sum, and
-  `window.stack` is under `window.seam`, and that under `window.wide`;
+- at 75 rem and on A4 the margins, the claims, the half line of the seam and the whole measure stand in
+  the width there is, and at `window.seam` the same with the names, the least of the claims (ADRs 0087
+  and 0160). `page.widest` holds the first sum, and `window.seam` is under `window.wide`;
+- the column of the names is never wider than the one of the claims, and no context changes a length:
+  `docs/web.md` says the second, and the same test reads it there;
 - a length has the same words in each view, `mark.node` and those of the data too, but for
   `space.next` and `data.run-small.thickness` on a cover;
-- the room that a claim and its proof want, 66 rem and 53 in Product, is worked out from the names, the
-  half line and the measure, and every other number in rem that `docs/web.md` says of a claim is a width
-  or one of its page. The 56 of `docs/program.md` is `window.seam`, and its 58 px are the one size that
+- the room that a claim and its proof want, 53 rem, and the 66 where the column of the claims is as wide
+  as it gets, are worked out from the names, the claims, the half line and the measure, and every other
+  number in rem that `docs/web.md` says of a claim is a width or one of its page. The 56 of
+  `docs/program.md` is `window.seam`, and its 58 px are the one size that
   the three claims have in a narrow view;
 - `TestTheWordsSayWhereAWideWindowStarts` holds the 75 rem of each text to `window.wide`, and the
-  1200 px too;
+  1200 px too; of the query that `docs/web.md` gives for a value of one's own, all of it;
 - `README.md` names each group of the space, and no token that is not there;
 - `docs/web.md` names each property of the sheet, in its table, and no other. It gives the five
-  distances from a quarter of a line to four, each name with its words, the three widths of a window
-  with the side each is for, the margin of a sheet, and the length that a context changes. In what is
-  not released yet, each property and file that `CHANGELOG.md` names is there;
+  distances from a quarter of a line to four, each name with its words, the two widths of a window,
+  how many they are and the side each is for, and the margin of a sheet. In what is not released
+  yet, each property and file that `CHANGELOG.md` names is there;
 - **`README.md` and the changelog name the media of a page, the member that lists them, and beside them
   each token that has the list,** `page.*`, `mark.choice` and four groups of the data, and no other: a
   measure of a canvas in that sentence is refused (`TestTheTokensOfAPageAloneAreNamed`, which ADR 0132

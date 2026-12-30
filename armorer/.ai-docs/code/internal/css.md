@@ -211,48 +211,8 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   `.type-strong`, a `.type-strong` in a voice, in a title and in figures, a class beside a `data-theme`
   on one element, a label on a highlight, in forced colours too, and the size and the ink of a title in
   every combination of a page with a section.
-- **The page to copy,** in `tokens/example_test.go`: it saves the page of `docs/web.md` beside the
-  files of the package alone, opens it at nine widths, in Product and in Brand too, and prints it at
-  two. Each class is whole; title, proofs, table and command start on one line, which the tokens give;
-  each claim is centred on its proof, `space.within` from it, and from `window.seam` starts and ends
-  with its letters within half a pixel; the two have one size, `space.next` apart; it folds under
-  `window.seam`, never on paper; a row is a line and twice `space.read-row`, and under `window.stack` a
-  value stands under its name; it is centred over `page.widest`; a second pair in one `.result` has its
-  measure too; and at 320 px a long word in a proof, in a cell and in a command makes nothing scroll.
-  **On a phone,** emulated, at 390 and 320 px, it is as wide as the screen, with the text at 200% too.
-  In 390 it was 980 px wide with no `viewport` line, then 482 for its table (2026-12-30).
-- **A claim beside its proof,** in `tokens/claim_test.go`: the pair of that page, written again with 6
-  values, the 3 classes, a proof of 2, 3 and 4 lines, in Evidence and in Product, 108 pairs in all, at
-  five widths and on paper. It runs 14 times: with letters anywhere, near whole pixels and on them,
-  with the text at 200%, with the spacing of a reader, with a product around it that stretches each
-  pair and gives a margin to each `<div>` and `<p>`, and with no `text-fit`. No claim is taller than
-  its proof by over half a pixel, leaves its column, covers the proof, or stands off its middle; each
-  has the size that the formula gives, worked out again from the signed styles; a proof is as wide as
-  `page.measure` beside its claim, 28 rem at most under it, or as the tokens leave it; and a claim over
-  its proof is `space.within` from it. The size is not asked for under the spacing of a reader with
-  `text-fit`, where only the limits are. On paper each is 52 px, and covers no proof with that spacing
-  either. The pairs stand in a text of another size, `.type-heading`, so that `.type-proof` taken off
-  `.result` is seen.
-  - **`text-wrap: pretty` on a claim broke it on two lines** (tried, 2026-12-30): it is short for
-    `text-wrap-mode: wrap` too, and a rule in no layer wins over the class. So the page writes
-    `text-wrap-style`.
-  - **The box is `container-type: size` wherever the two stand side by side,** and `inline-size` only
-    where the claim stands over its proof, since there a box of `size` has no height. The page had it from
-    75 rem, as the formula: that number could move with every test green, and with no effect on the page.
-    **It keeps the pair on one sheet too:** a box with size containment does not break between two (CSS
-    Containment 1, "Size Containment"). With `inline-size` there, 5 of the 108 were cut (2026-12-30).
-  - **`align-content: start` on `.result`, and no `align-self`** (2026-12-30): in a grid or a flex parent
-    that stretches the pair, and in a `.result` with a height of its own, the first alone keeps the claim
-    on its proof. The second alone fails with that height, and beside the first moves no letter.
-  - With no box, or with one of no height, as `align-items: center` makes it, a claim has the size of
-    its step, or of the text: the same file draws both, and holds the two sentences of `docs/web.md`.
-  - **Accepted:** on paper, with no `text-fit` and with the spacing of a reader, "+1,234 MiB/s" breaks on
-    two lines, over and under its proof (seen in the pinned browser). ADR 0134 gives paper the step with
-    no limit, and one would draw every claim on paper at 39 px there.
-  - `.type-proof` and `.type-body` are drawn alike today, so no browser sees one in the place of the
-    other: `TestTheWebPageNamesTheRulesOfThePageToCopy` reads the class in the page.
-  - The table of `docs/web.md`, what each column holds, is read by that test and held to what is drawn;
-    its 71 and 43 px are worked out from the column and from 7.4.
+- The page to copy, a claim beside its proof and the rules on both are drawn beside the tokens too:
+  `.ai-docs/code/tokens/page.md`.
 - **A class in a class needs a case for each pair that `docs/web.md` advises:** without the command in a
   strong word, or the strong word in a title, a rule could go with every test green but the literal
   (tried). `tokens/sheet_test.go` wants every other class in the list of each of the two, since the

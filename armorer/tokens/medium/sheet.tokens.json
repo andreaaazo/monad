@@ -196,6 +196,22 @@
   },
   "page": {
     "$type": "dimension",
+    "claims": {
+      "$description": "The most the column of claims takes, and of the names beside them, which end on the seam of a page that proves.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "media": [
+            "wide",
+            "narrow",
+            "sheet"
+          ]
+        }
+      },
+      "$value": {
+        "unit": "px",
+        "value": 290
+      }
+    },
     "margin": {
       "$description": "The least distance from the text to the edge of the window or of the sheet.",
       "$extensions": {
@@ -213,7 +229,7 @@
       }
     },
     "measure": {
-      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
+      "$description": "The longest line of what is read. On a page that proves it starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "media": [
@@ -229,7 +245,7 @@
       }
     },
     "names": {
-      "$description": "The column of names and claims, which end on the seam.",
+      "$description": "The width of the column of names on a page with no claim, which end half a line from their values, and the least of the column of claims.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "media": [

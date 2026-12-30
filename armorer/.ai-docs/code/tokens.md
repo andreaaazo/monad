@@ -6,16 +6,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # tokens
 
-The decisions of the system, as data, with the tests that hold them: the colours in DTCG
-2025.10 (ADR 0023), the rules that derive their steps (ADRs 0024 and 0130), the pairs of colours with
-the contrast each must have (ADRs 0024 and 0034), the gaps the roles keep between them
-(ADR 0024), the measures of a canvas (ADR 0065), the space and the shape (ADRs 0083 to
-0092, 0142, 0144 and 0150), the measures of a drawn result (ADRs 0105, 0106 and 0113), the motion of
-a change (ADRs 0059 and 0060), and the styles of the text (ADRs 0093 and 0123). Its parts:
-`.ai-docs/code/tokens/rules.md` has the two rules of the steps, `.ai-docs/code/tokens/tests.md` how the
-tests hold it all, with those of the lengths in `.ai-docs/code/tokens/lengths.md`, and
-`.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the changelog, `changelog_test.go`, are
-here, in "The changelog".
+The decisions of the system, as data, with the tests that hold them: the colours in DTCG 2025.10 (ADR
+0023), the rules that derive their steps (ADRs 0024 and 0130), the pairs of colours with the contrast each
+must have (ADRs 0024 and 0034), the gaps the roles keep between them (ADR 0024), the measures of a canvas
+(ADR 0065), the space and the shape (ADRs 0083 to 0092, 0142, 0144 and 0150), the measures of a drawn
+result (ADRs 0105, 0106 and 0113), the motion of a change (ADRs 0059 and 0060), and the styles of the text
+(ADRs 0093 and 0123). Its parts: `.ai-docs/code/tokens/rules.md` has the two rules of the steps,
+`.ai-docs/code/tokens/tests.md` how the tests hold it all, with those of the lengths in
+`.ai-docs/code/tokens/lengths.md` and of the page to copy in `.ai-docs/code/tokens/page.md`, and
+`.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the changelog are here, in "The
+changelog".
 
 ## The files
 
@@ -26,7 +26,7 @@ here, in "The changelog".
 | `type.tokens.json` | the styles of the text, for a wide window | by hand |
 | `theme/light.tokens.json`, `theme/dark.tokens.json` | the roles, each an alias of a primitive | by hand |
 | `context/brand.tokens.json` | the two roles that Brand changes, over dark, and its larger title in a wide window | by hand |
-| `context/product.tokens.json` | the column of names, narrower in Product, and the same title | by hand |
+| `context/product.tokens.json` | the same larger title | by hand |
 | `space.tokens.json` | the distances, the place of the text, the edges, the least target and the widths of a window | by hand |
 | `data.tokens.json`, `mark.tokens.json` | the lines and the heights of a drawn result in a window, the node with its ring there, and the box of a choice | by hand |
 | `medium/narrow.tokens.json` | the place of the text in a window under 75 rem, and the four styles that it changes: two claims, the name and the title | by hand |
@@ -47,38 +47,37 @@ here, in "The changelog".
 | `testdata/browser/` | the page of the browser test, and its script | by hand |
 | `testdata/dtcg-2025.10/` | the two official schemas of DTCG, byte for byte | by the authors of the format (`.ai-docs/sources.md`) |
 
-- The values and the roles are signed: changing one is a change of form, for
-  `/sistema-progetta`.
-- Evidence and Product take the theme as it is. Brand brings the dark file itself, whatever the
-  theme. Each names its dose of the motion, and Product its column of names.
-- **`medium` is what the view is read on** (ADR 0053): `wide`, a window of 75 rem or more, and
-  `narrow`, one under that; `sheet`, a page of A4 or a web page that is printed;
-  `slide` and `cover`, a canvas each, in the colours of a window. It comes after `context`: before it,
-  Brand would bring its own states back over it, and the generator refuses that.
-- **`wide` names no file:** the sets hold its values. `narrow` has three lengths and four styles of its
-  own (ADR 0122), and the colours of `wide`. A claim beside its proof leaves those styles at
-  `window.seam`, in the style sheet alone (ADR 0159). The 75 rem between the two media are
-  `window.wide`, and stand in words too, in the document, the schema of the views, `README.md` and the
-  changelog: `TestTheWordsSayWhereAWideWindowStarts` holds each to the token.
-- **A medium is one file at most, `medium/<medium>.tokens.json`** (ADR 0078), with the groups of
-  every work in it. A name written twice in one file is refused; of two files of one medium the
-  format takes the last, and says nothing. From 1.0.0 a renamed medium is the exception: for one
-  major version its two names read the file of the new one, and `TestEachMediumIsOneFile`, which
-  refuses that today, learns the pair with the rename.
-- Two of the views, a dark sheet in Evidence and in Product, are never printed by a page: on
-  paper a chosen dark takes the light scheme (ADR 0040), and a program is told the same: on a sheet,
-  always light (ADR 0117). They are signed, measured and written as the rest, since each choice has
-  its view; nobody is to take them.
-- **The generated neutrals and families are two more sources of the set `primitive`,** not sets of
-  their own: a set would add an entry to the order and change no colour, since a token that two
-  files of the sets declare is refused either way.
-- JSON holds no comment: each file written by hand has its licence in a `.license` file beside it,
-  the generated ones and the official schemas in `../REUSE.toml`.
+- The values and the roles are signed: changing one is a change of form, for `/sistema-progetta`.
+- Evidence and Product take the theme as it is. Brand brings the dark file itself, whatever the theme. Each
+  names its dose of the motion.
+- **`medium` is what the view is read on** (ADR 0053): `wide`, a window of 75 rem or more, and `narrow`,
+  one under that; `sheet`, a page of A4 or a web page that is printed; `slide` and `cover`, a canvas each,
+  in the colours of a window. It comes after `context`: before it, Brand would bring its own states back
+  over it, and the generator refuses that.
+- **`wide` names no file:** the sets hold its values. `narrow` has one length and four styles of its own
+  (ADR 0122), and the colours of `wide`. A claim beside its proof leaves those styles at `window.seam`, in
+  the style sheet alone (ADR 0159). The 75 rem between the two media are `window.wide`, and stand in words
+  too, in the document, the schema of the views, `README.md` and the changelog:
+  `TestTheWordsSayWhereAWideWindowStarts` holds each to the token.
+- **A medium is one file at most, `medium/<medium>.tokens.json`** (ADR 0078), with the groups of every work
+  in it. A name written twice in one file is refused; of two files of one medium the format takes the last,
+  and says nothing. From 1.0.0 a renamed medium is the exception: for one major version its two names read
+  the file of the new one, and `TestEachMediumIsOneFile`, which refuses that today, learns the pair with
+  the rename.
+- Two of the views, a dark sheet in Evidence and in Product, are never printed by a page: on paper a chosen
+  dark takes the light scheme (ADR 0040), and a program is told the same: on a sheet, always light (ADR
+  0117). They are signed, measured and written as the rest, since each choice has its view; nobody is to
+  take them.
+- **The generated neutrals and families are two more sources of the set `primitive`,** not sets of their
+  own: a set would add an entry to the order and change no colour, since a token that two files of the sets
+  declare is refused either way.
+- JSON holds no comment: each file written by hand has its licence in a `.license` file beside it, the
+  generated ones and the official schemas in `../REUSE.toml`.
 - Biome formats the files written by hand. It skips `generated/`, whose one owner is the command
-  (`.ai-docs/code/cmd.md`), and the official schemas: never format or edit them. Their folder has
-  the name of the one of the test suite (`.ai-docs/code/internal/dtcg.md`), so one pattern of the
-  JSON scripts skips both. The pattern starts from the root of the monorepo: given this folder
-  alone, the formatter rewrites the official schemas, and the test of their digests fails.
+  (`.ai-docs/code/cmd.md`), and the official schemas: never format or edit them. Their folder has the name
+  of the one of the test suite (`.ai-docs/code/internal/dtcg.md`), so one pattern of the JSON scripts skips
+  both. The pattern starts from the root of the monorepo: given this folder alone, the formatter rewrites
+  the official schemas, and the test of their digests fails.
 
 ## The pairs
 
@@ -175,12 +174,12 @@ code. Here is how the files say them.
 
 `.ai-docs/topics/design/space.md` has the language and what each token is for.
 
-- **One set, `space`, holds the five groups,** as in a wide window, before the choices. Of them Product
-  changes `page.names`, a narrow window three of `page.*`, a canvas the six `space.*`, a sheet both.
-- **`page.*` and `mark.choice` have a value on a slide and on a cover too,** the one of a window, since
-  the format cannot say that a token is absent. The list `media` in their `$extensions` names the media
-  they are for (ADR 0088). A sheet gives `page.*` its own, and leaves `mark.choice` as in a window. No
-  code reads the list: whoever draws a slide does. What each file takes: `.ai-docs/code/cmd.md`.
+- **One set, `space`, holds the five groups,** as in a wide window, before the choices. No context changes
+  one (ADR 0160); a narrow window changes `page.margin`, a canvas the six `space.*`, a sheet both groups.
+- **`page.*` and `mark.choice` have a value on a slide and on a cover too,** the one of a window, since the
+  format cannot say that a token is absent. The list `media` in their `$extensions` names the media they
+  are for (ADR 0088). A sheet gives `page.*` its own, and leaves `mark.choice` as in a window. No code
+  reads the list: whoever draws a slide does. What each file takes: `.ai-docs/code/cmd.md`.
 
 ## The styles of the text
 
@@ -266,28 +265,27 @@ Run them all again after each fix, and never make a test read less to turn it gr
 ## The changelog
 
 - `CHANGELOG.md` takes a line for each change to a name, a value or a meaning (ADR 0011).
-  `changelog_test.go` holds it to the roles both ways: the newest release that names a role, under
-  "Added" or "Removed", does not remove it, and a name that is no role any more is under "Removed" there.
-- **Only "Added" and "Removed" say whether a name stands.** So a role taken out of "Added" is found
-  even when another heading names it. Anywhere else a name must stand: its release adds it, or it
-  already stood.
-- The tests read each name in backticks that starts with a group a product reads, as `color.` or
-  `type.`, in the words of a line too. These pass, and stay for the review: a name removed and
-  changed in one release, one removed that no release added, and a role that is only in the words of
-  another line of "Added", or in the list of another category.
-- **Each choice has an entry of its own,** which starts with "The choice" and its name, and holds
-  each of its values in backticks. The tests read them as they read the names, both ways and by
-  release: a value under the wrong choice selects nothing. The entry goes on to the next item or
-  heading, and there all that is in backticks with no dot is a value. A review holds the rest: an
-  entry that starts with other words, as "The new choice", and one with no value, as a whole choice
-  under "Removed". When a choice does go, a test asks for each of its values there.
+  `changelog_test.go` holds it to the roles both ways: the newest release that names a role, under "Added"
+  or "Removed", does not remove it, and a name that is no role any more is under "Removed" there.
+- **Only "Added" and "Removed" say whether a name stands.** So a role taken out of "Added" is found even
+  when another heading names it. Anywhere else a name must stand: its release adds it, or it already stood.
+- The tests read each name in backticks that starts with a group a product reads, as `color.` or `type.`,
+  in the words of a line too. These pass, and stay for the review: a name removed and changed in one
+  release, one removed that no release added, and a role that is only in the words of another line of
+  "Added", or in the list of another category.
+- **Each choice has an entry of its own,** which starts with "The choice" and its name, and holds each of
+  its values in backticks. The tests read them as they read the names, both ways and by release: a value
+  under the wrong choice selects nothing. The entry goes on to the next item or heading, and there all that
+  is in backticks with no dot is a value. A review holds the rest: an entry that starts with other words,
+  as "The new choice", and one with no value, as a whole choice under "Removed". When a choice does go, a
+  test asks for each of its values there.
 - **The newest entry of a choice that says "With none made" names its default:** a test compares it with
   the document, since a product that passes nothing gets that one.
-- **A rename is written as a removal and an addition:** the old name under "Removed", the new one
-  under "Added". A name replaced in place in an old line passes the test, and stays for the review;
-  so does a changed value or meaning with no line.
-- It takes a line for each change to a CSS rule that `docs/web.md` gives, too: a product keeps a copy,
-  and nothing else tells it. It names no primitive: no product reads one. A review holds both.
+- **A rename is written as a removal and an addition:** the old name under "Removed", the new one under
+  "Added". A name replaced in place in an old line passes the test, and stays for the review; so does a
+  changed value or meaning with no line.
+- It takes a line for each change to a CSS rule that `docs/web.md` gives, too: a product keeps a copy, and
+  nothing else tells it. It names no primitive: no product reads one. A review holds both.
 - Keep a Changelog 1.1.0: on 2026-12-23 still the default of the site, with 2.0.0 a preview.
 
 ## Open points

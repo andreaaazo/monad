@@ -261,7 +261,7 @@ func TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone(t *testing.T) {
 
 	const want = "@media screen and (forced-colors: active), " +
 		"@media print and (forced-colors: active), @layer armorer.paper, @media print, " +
-		"@media screen and (width >= 75rem)"
+		"@media screen and (width < 56rem)"
 
 	conditions := regexp.MustCompile(`@[^{;]*[^{; ]`).FindAllString(webPageRules(t), -1)
 	if got := strings.Join(conditions, ", "); got != want {
@@ -270,7 +270,8 @@ func TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone(t *testing.T) {
 
 	const selectors = ".button:active, .button:disabled, .button:disabled, .field::placeholder, " +
 		".field:disabled, .field:disabled, .filled:active, .filled:focus-visible, " +
-		".filled:hover, :root ::selection, [data-context=\"product\"], dialog::backdrop"
+		".filled:hover, .wide-table::before, .wide-table::before, :root ::selection, " +
+		"[data-context=\"product\"], dialog::backdrop"
 
 	var found []string
 

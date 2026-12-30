@@ -623,25 +623,21 @@ func TestRunLeavesOutTheMotionAndItsChoice(t *testing.T) {
 	}
 }
 
-func TestRunLeavesOutTheLengthsThatAFileHasNoUseFor(t *testing.T) {
+func TestRunLeavesOutTheLengthsThatTheViewsHaveNoUseFor(t *testing.T) {
 	t.Parallel()
 
 	const narrow = "narrow.json"
 
 	for name, testCase := range map[string]struct {
 		left, almost edit
-		file         string
 	}{
-		"the stack": {
-			sized(narrow, "window", "stack"), sized(narrow, "window", "stac"), sheetFile,
-		},
-		"a datum":   {sized(narrow, "data", "base"), sized(narrow, "datas", "base"), viewsFile},
-		"a mark":    {sized(narrow, "mark", "base"), sized(narrow, "marks", "base"), viewsFile},
-		"an edge":   {sized(narrow, "edge", "base"), sized(narrow, "edges", "base"), viewsFile},
-		"a page":    {sized(narrow, "page", "base"), sized(narrow, "pages", "base"), viewsFile},
-		"a space":   {sized(narrow, "space", "base"), sized(narrow, "spaces", "base"), viewsFile},
-		"a target":  {sized(narrow, "target", "base"), sized(narrow, "targets", "base"), viewsFile},
-		"any width": {sized(narrow, "window", "base"), sized(narrow, "windows", "base"), viewsFile},
+		"a datum":   {sized(narrow, "data", "base"), sized(narrow, "datas", "base")},
+		"a mark":    {sized(narrow, "mark", "base"), sized(narrow, "marks", "base")},
+		"an edge":   {sized(narrow, "edge", "base"), sized(narrow, "edges", "base")},
+		"a page":    {sized(narrow, "page", "base"), sized(narrow, "pages", "base")},
+		"a space":   {sized(narrow, "space", "base"), sized(narrow, "spaces", "base")},
+		"a target":  {sized(narrow, "target", "base"), sized(narrow, "targets", "base")},
+		"any width": {sized(narrow, "window", "base"), sized(narrow, "windows", "base")},
 	} {
 		without, with, near := colors(), colors(), colors()
 		for _, files := range []folder{without, with, near} {
@@ -654,16 +650,16 @@ func TestRunLeavesOutTheLengthsThatAFileHasNoUseFor(t *testing.T) {
 		var want, got bytes.Buffer
 
 		err := errors.Join(
-			run([]string{write(t, without), testCase.file}, &want),
-			run([]string{write(t, with), testCase.file}, &got),
+			run([]string{write(t, without), viewsFile}, &want),
+			run([]string{write(t, with), viewsFile}, &got),
 		)
 		if err != nil || got.String() != want.String() {
-			t.Errorf("%s holds %s: %v", testCase.file, name, err)
+			t.Errorf("%s holds %s: %v", viewsFile, name, err)
 		}
 
-		err = run([]string{write(t, near), testCase.file}, t.Output())
+		err = run([]string{write(t, near), viewsFile}, t.Output())
 		if !errors.Is(err, css.ErrViews) && !errors.Is(err, views.ErrForm) {
-			t.Errorf("%s leaves out almost %s: %v", testCase.file, name, err)
+			t.Errorf("%s leaves out almost %s: %v", viewsFile, name, err)
 		}
 	}
 }

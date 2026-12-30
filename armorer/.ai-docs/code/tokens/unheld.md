@@ -42,12 +42,13 @@ before, and stay, since each is the only one to see a sentence of its own turned
   - the words of the two roles of Brand, of the four of a sheet, of the sets and of the primitives.
 - **The measures:** what their words say, as those of the node and of the ring swapped on every canvas;
   and what `README.md` says of them: where the node and the line stand, and the two sums.
-- **The space:** what each token and its groups say it is for, which of two edges a description names,
-  `mark.choice`, `edge.gap` and an `edge.current` over 4 px, changed with their row, since no rule ties
-  them to anything, the words of its set and of `media` in the schema, and in `docs/web.md` what each
-  property is for, that a page never changes the text size of `html`, that a query on a width asks for
-  `screen`, that the margin of paper is on `@page` alone, and how far a value of a product reaches, on
-  `:root` and on a context.
+- **The space:** what each token and its groups say it is for, which of two edges a description names, as
+  in `page.names`, `page.claims` and `window.seam`, `mark.choice`, `edge.gap` and an `edge.current` over 4
+  px, changed with their row, since no rule ties them to anything, the words of its set and of `media` in
+  the schema, and in `docs/web.md` what each property is for, as the names and the claims swapped in its
+  table, that a page never changes the text size of `html`, that a query on a width asks for `screen` and
+  that a sheet of A4 is why, that the margin of paper is on `@page` alone, and that a value of a product
+  goes on `:root` too and reaches the sections inside.
 - **A drawn result:** the words of its measures, and in `docs/web.md` what each property is of, what is
   drawn as a border, that a narrow window keeps the values of a wide one
   and no context changes one. And `data.scale.thickness`, and the node and the ring of a window,
@@ -99,7 +100,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
   - of the list under it, which toolkit each name belongs to, the version of Qt, the systems not tried;
   - the head of the table; of the first lines of `README.md` and of "The styles of the text are data
     there too", which generated file holds what; any link there taken out whole, but for the names of a
-    row; in `CHANGELOG.md`, what a family is, and that a `rem` is enlarged;
+    row; in `CHANGELOG.md`, what a family is, that a `rem` is enlarged, that "a wide claim gets smaller", what
+    a title and a table lose, and the name of the property in "One more shows a product";
   - that `Inter Variable` is the name inside the files of Inter: the standard library of Go reads no
     WOFF2 (`.ai-docs/code/fonts.md`).
 - **The faces of a page:** in `fonts/fonts.css`, a value written wrong there and in the literal of its
@@ -130,8 +132,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
     the faces, where the class goes in `<pre><code>`, which elements need one, that a class goes around
     a link, that neither attribute goes on a title and why, from which version a browser has `@scope`
     and `text-box` and which ignores `pretty`, that `.type-data` goes on cells, what a `::before` and
-    the HTML of a program do, that no text has a height, what folds and what may be cut in a narrow
-    window, and the names of the HTML elements. **A test holds** the 320 px and the 200%, at which the
+    the HTML of a program do, that no text has a height, that a table folds where its columns no longer
+    fit and what may be cut in a narrow window, and the names of the HTML elements. **A test holds** the 320 px and the 200%, at which the
     page to copy is drawn, and the 23 rem where its table folds; what `.type-code` and `.type-strong`
     take, to the sheet both ways, and in which contexts and window a title is larger; the browser, that
     a label follows its highlight, and the page to copy, drawn as it is written. Of that page nothing
@@ -141,14 +143,15 @@ before, and stay, since each is the only one to see a sentence of its own turned
   - of "A claim beside its proof": from which version a browser has `text-fit`, what one with no
     `text-box` draws, that the lines are counted again after a translation, that the proof is one
     element with a `<div>` for each paragraph, what else a page adds to the rule of the line where the
-    reading starts, that none of it goes inside a proof and that a context goes around it all, what to
+    reading starts, that none of it goes inside a proof, that a phone scrolls a table of six columns, what to
     do in a part with less than 53 rem, drawn once at 40 (2026-12-30), and that a value wider than the
     widest may break over the text around it, which was seen once, in the pinned browser without
     `text-fit` (2026-12-30), as was a `<strong>` that covers its proof. The limit of 7.4 leaves room for
     the substitute of Barlow, 7.29 em wide with the spacing of a reader (ADR 0134): the test draws
     Barlow alone. **A test holds** the table of what each column holds, each number in rem, the 71 and
     43 px, the widest value with its letters and its space, that each rule it names stands in the page,
-    the two boxes by name, and what a claim does with no box. The names of a property alone, as
+    the column and the two boxes by name, what a claim does with no box, and what a pair in a box as wide as
+    it, the names beside claims and a table too wide for the line are given. The names of a property alone, as
     `align-items` and `text-wrap`, and of the HTML elements are not held;
   - of paper, beside what the tests read: that a PDF is a print; that a state colour of a product prints
     as it was set, and wants `light-dark()`, both true in the browser test; what a part sets, its

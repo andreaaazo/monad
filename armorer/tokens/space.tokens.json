@@ -51,6 +51,22 @@
   "page": {
     "$description": "Where the text stands in a window or on a printed page. A slide and a cover have none: their composition places their parts.",
     "$type": "dimension",
+    "claims": {
+      "$description": "The most the column of claims takes, and of the names beside them, which end on the seam of a page that proves.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "media": [
+            "wide",
+            "narrow",
+            "sheet"
+          ]
+        }
+      },
+      "$value": {
+        "unit": "rem",
+        "value": 33
+      }
+    },
     "margin": {
       "$description": "The least distance from the text to the edge of the window or of the sheet.",
       "$extensions": {
@@ -68,7 +84,7 @@
       }
     },
     "measure": {
-      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
+      "$description": "The longest line of what is read. On a page that proves it starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "media": [
@@ -84,7 +100,7 @@
       }
     },
     "names": {
-      "$description": "The column of names and claims, which end on the seam.",
+      "$description": "The width of the column of names on a page with no claim, which end half a line from their values, and the least of the column of claims.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "media": [
@@ -96,7 +112,7 @@
       },
       "$value": {
         "unit": "rem",
-        "value": 33
+        "value": 20
       }
     },
     "widest": {
@@ -176,17 +192,10 @@
     "$description": "The widths at which a page in a window changes its form. They count the text size of the reader: at 200% a window is half as wide.",
     "$type": "dimension",
     "seam": {
-      "$description": "From this width names and claims stand beside their text and end on the seam, and a claim of three or four lines has its full size. Under it there is one column, and a table folds.",
+      "$description": "From this width names and claims stand beside their text and end on the seam, and a claim of three or four lines has its full size. Under it there is one column.",
       "$value": {
         "unit": "rem",
         "value": 56
-      }
-    },
-    "stack": {
-      "$description": "Under this width a value stands over the next one and not beside it, and a dialog keeps half a line inside its edge.",
-      "$value": {
-        "unit": "rem",
-        "value": 23
       }
     },
     "wide": {

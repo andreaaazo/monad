@@ -204,8 +204,9 @@ theme, context, medium and motion: there are 60.
   - in each one, every custom property that is no colour, by name and value, against the signed
     lengths: a property more is refused, as a `--window-seam` that leaked. The window is 1200 px wide
     in two of the four systems, 1199 in the third, the two sides of 75 rem, and 895 in the last, under
-    56, where a claim has its values of a narrow window. Paper is read after each. A section of
-    Evidence or of Brand inside a page of Product takes its own column;
+    56, where a claim has its values of a narrow window. Paper is read after each. No
+    context changes one, so a section has those of its page. On paper the rules of `docs/web.md` are drawn
+    too, so a page and a section of Product have the 25 rem of its example there;
   - 117 of them again on paper, read while the browser prints: everything has the values of light, a
     page with no attribute on a dark system too, but for Brand, which keeps its own; the four states
     have the ink of the text; and only Brand prints its ground. The page reads them in a listener of
@@ -268,7 +269,7 @@ theme, context, medium and motion: there are 60.
     for a reader with forced colours. The native field is not: it stays in the palette of the
     system.
 - **`claim_test.go` draws a claim beside its proof** in the page of `docs/web.md`, 108 pairs in 14 runs
-  of the browser: `.ai-docs/code/internal/css.md`, "The tests". It reads the signed sizes once for each
+  of the browser: `.ai-docs/code/tokens/page.md`. It reads the signed sizes once for each
   medium: read again for each pair, they took 80 s of processor in the place of 8, before the files were
   loaded once for all the tests.
 - A missing role would take the ink of the page, as some roles do: the page gives each a red of its own.

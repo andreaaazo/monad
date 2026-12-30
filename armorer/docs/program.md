@@ -81,6 +81,8 @@ whole: take every member of it, and nothing from another view.
 - A narrow view holds one size for every claim, 58 px, for a claim that stands over its proof. In a
   window of 56 rem or more a claim stands beside its proof: there take the whole style of the claim from
   the wide view, and that one alone.
+- There the column of the claims, and of the names on the same page, is what `space.within` and
+  `page.measure` leave between the margins, never less than `page.names` nor more than `page.claims`.
 - Which style a text takes, how large a claim may be, and the other inks of a label and of a strong
   word are in [Type](type.md).
 - What moves in a window when something changes, and with which values, is in [Motion](motion.md).

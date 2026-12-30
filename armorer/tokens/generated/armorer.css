@@ -137,9 +137,10 @@
     --mark-choice: 1.5rem;
     --mark-node: 1.125rem;
     --mark-ring: 2px;
+    --page-claims: 33rem;
     --page-margin: 3.5rem;
     --page-measure: 32rem;
-    --page-names: 33rem;
+    --page-names: 20rem;
     --page-widest: 90rem;
     --space-group: 3.5rem;
     --space-next: 1.75rem;
@@ -148,14 +149,6 @@
     --space-within: 0.875rem;
     --space-within-small: 0.4375rem;
     --target-least: 2.75rem;
-  }
-
-  [data-context] {
-    --page-names: 33rem;
-  }
-
-  [data-context="product"] {
-    --page-names: 20rem;
   }
 
   .type-body {
@@ -404,12 +397,6 @@
   @media screen and (width < 75rem) {
     :root {
       --page-margin: 1.125rem;
-      --page-measure: 36rem;
-      --page-names: 20rem;
-    }
-
-    [data-context] {
-      --page-names: 20rem;
     }
 
     .type-name {
@@ -472,6 +459,7 @@
       --data-run-thickness: 5.333px;
       --data-step-thickness: 1.778px;
       --mark-node: 12px;
+      --page-claims: 290px;
       --page-margin: 48px;
       --page-measure: 395px;
       --page-names: 290px;
@@ -481,10 +469,6 @@
       --space-read-row: 3.571px;
       --space-within: 12.5px;
       --space-within-small: 6.25px;
-    }
-
-    [data-context] {
-      --page-names: 290px;
     }
 
     .type-body {

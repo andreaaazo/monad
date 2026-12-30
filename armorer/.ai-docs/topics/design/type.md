@@ -68,7 +68,7 @@ Its pages are in the report's `source/C/`; their space and shape were a sketch, 
 - **Under 56 rem, `window.seam`,** a claim has one step, 58 px, above its proof: the equal height is
   lost and only "never taller" holds. A proof there is at most 28 rem wide. This answers the
   large result that at 390 px missed its room with Barlow 1.408. From 56 rem it stands beside its proof
-  and is as tall, in a narrow window too, where every context has the column of Product (ADR 0159).
+  and is as tall, in a narrow window too, in the column that the proof leaves it (ADRs 0159 and 0160).
 - **Enlarged text:** a claim grows with it, up to the width of the page (the user decided,
   ADR 0096).
 - **Tables and commands** on a narrow view: a table of words puts each cell under its label, and a
@@ -199,7 +199,7 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **A claim is measured on its proof in the box of `docs/web.md`, and in no other:** it takes the least
   of its step, of the letters of its proof and of its column, and shrinks before it is cut (ADR 0134).
   Outside `.value` it has its step beside any proof. In a browser without `text-fit` that step is a
-  ceiling, 71 px in Evidence and Brand and 43 in Product: confirmed by the manager session on
+  ceiling, 71 px in a column of 33 rem and 43 in one of 20: confirmed by the manager session on
   2026-12-30, on the user's delegation (ADR 0159). Until the check of the pages is built, nobody
   refuses two claims compared with two classes, a claim with no box, one that shrank to its column, one
   beside more lines than its number, nor a value wider or longer than "+1,234 MiB/s".
@@ -207,6 +207,12 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   break is only drawn, so what is copied stays whole (inferred). The component of a command keeps each
   option in one piece; what settles it is a browser test on a command longer than its line
   (`.ai-docs/reports/reviews/2026-12-30-design-page-grid-and-margin.md`, finding 9).
+- **With the text at 200% the two claims of the page to copy are not one height:** from a window of 1792
+  px, 56 rem there, the second proof takes two lines and the first three, so "15 s" is drawn smaller than
+  "7.34 s", against "two claims of one height". It is older than the grid of the page (ADR 0160); at 20 and
+  24 px it does not happen (measured to 3000 px, 2026-12-30). What closes it: words of the second proof that
+  hold three lines at 200% too, and a browser test that asks one height of two compared claims with a text
+  of 32 px.
 - **The text of an empty field, `color.text.placeholder`, has no style** (ADR 0124).
   `/sistema-progetta` decides which one it takes, and whether it prints: at 16 px on a sheet it
   misses its Lc, 69.8 for 70 in light and 59.7 for 70 in Brand. On a screen, at 18 px, it holds

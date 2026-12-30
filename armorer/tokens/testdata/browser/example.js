@@ -41,6 +41,15 @@ const measureResult = ({ children }) => {
   };
 };
 
+const widthOfTable = () => {
+  const free = document.querySelector("table").cloneNode(true);
+  free.style = "position: absolute; margin: 0; width: max-content";
+  document.body.append(free);
+  const { width } = boxOf(free);
+  free.remove();
+  return width;
+};
+
 const measureTable = () => {
   const [head, first, second] = document.querySelectorAll("tr");
   const [name, figure] = first.children;
@@ -54,6 +63,7 @@ const measureTable = () => {
     head: lettersOf(head.lastElementChild).right,
     row: boxOf(second).top - boxOf(first).top - lines,
     rows,
+    table: widthOfTable(),
   };
 };
 

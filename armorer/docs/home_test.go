@@ -217,7 +217,6 @@ func waits() map[string][]string {
 			"target.least",
 			"web.md",
 			"web.md",
-			"window.stack",
 		},
 		index: {
 			index,

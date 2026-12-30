@@ -67,9 +67,9 @@ type (
 		canFit  bool
 	}
 	claimSaid struct {
-		context string
 		name    string
 		value   string
+		column  float64
 		isWhole bool
 	}
 	claimSight struct {
@@ -77,9 +77,23 @@ type (
 		medium    string
 		apart     float64
 		read      float64
+		seam      int
 		taken     float64
 		window    int
 		isStacked bool
+	}
+	wideTable struct {
+		columns       int
+		window        int
+		isAtTheMargin bool
+	}
+	wideTableSeen struct {
+		Bare    []float64 `json:"bare"`
+		Boxed   []float64 `json:"boxed"`
+		Heading float64   `json:"heading"`
+		Line    float64   `json:"line"`
+		Margin  float64   `json:"margin"`
+		Over    float64   `json:"over"`
 	}
 )
 
@@ -107,6 +121,239 @@ func TestAClaimIsWholeAndNeverTallerThanItsProof(t *testing.T) {
 
 			run.check(t)
 		})
+	}
+}
+
+func TestAPairKeepsItsProofInABoxAsWideAsWhatItHolds(t *testing.T) {
+	t.Parallel()
+
+	const (
+		advice = "Where a box takes the width of what it holds, the proof keeps its measure and " +
+			"the claims get their least, `--page-names`: give the pair the whole width, by " +
+			"`flex: 1` in a flex row and by `inline-size: 100%` in a flex column. "
+		column = "display: flex; flex-direction: column; align-items: start"
+	)
+
+	if !strings.Contains(webPageSection(t, aboutClaims), advice) {
+		t.Errorf("docs/web.md does not say %q", advice)
+	}
+
+	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+	names, most := pixels(lengths["page.names"]), pixels(lengths["page.claims"])
+	opened := openPage(
+		t, fileAddress(t, exampleSite(t)), nil, int(pixels(lengths["window.wide"])),
+	)
+
+	for _, own := range []struct {
+		box, rule string
+		claims    float64
+	}{
+		{"display: block", "", most},
+		{"display: flex", "flex: 1", most},
+		{"display: flex", "", names},
+		{column, "inline-size: 100%", most},
+		{column, "", names},
+		{"display: grid; justify-items: start", "", names},
+		{"display: inline-block", "", names},
+		{"inline-size: fit-content", "", names},
+		{"float: left", "", names},
+	} {
+		var got []float64
+
+		err := opened.Evaluate(fmt.Sprintf(`(() => {
+			const pair = document.querySelector(".result");
+			const box = document.createElement("div");
+			box.style = %q;
+			pair.before(box);
+			box.append(pair);
+			pair.style = %q;
+			const got = Array.from(pair.children, (part) => part.getBoundingClientRect().width);
+			box.replaceWith(pair);
+			return got;
+		})()`, own.box, own.rule), &got)
+
+		want := []float64{own.claims, pixels(lengths["page.measure"])}
+		if err != nil || !slices.Equal(got, want) {
+			t.Errorf("with %q in a box of %q the claims and the proof take %v px, want %v: %v",
+				own.rule, own.box, got, want, err)
+		}
+	}
+}
+
+func TestNamesBesideTheClaimsEndOnTheirLine(t *testing.T) {
+	t.Parallel()
+
+	const advice = "Names on the same page end where the claims do: give a list of names and " +
+		"their text the columns of `.result`, and not `--page-names`, which is for a page with " +
+		"no claim. "
+	if !strings.Contains(webPageSection(t, aboutClaims), advice) {
+		t.Errorf("docs/web.md does not say %q", advice)
+	}
+
+	columns := regexp.MustCompile(`\.result \{\s+display: grid;\s+grid-template-columns: ([^;]+);`).
+		FindStringSubmatch(examplePage(t))
+	if columns == nil {
+		t.Fatal("the page to copy gives .result no columns")
+	}
+
+	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+	opened := openPage(t, fileAddress(t, exampleSite(t)), nil, int(pixels(lengths["window.wide"])))
+
+	for rule, isOnTheirLine := range map[string]bool{
+		columns[1]: true, "var(--page-names) minmax(0, var(--page-measure))": false,
+	} {
+		var apart float64
+
+		err := opened.Evaluate(fmt.Sprintf(`(() => {
+			const pair = document.querySelector(".result");
+			const names = document.createElement("dl");
+			names.style = "display: grid; gap: var(--space-within)";
+			names.style.gridTemplateColumns = %q;
+			names.innerHTML = "<dt>File system</dt><dd style='margin: 0'>Btrfs</dd>";
+			pair.after(names);
+			const start = (part) => part.getBoundingClientRect().left;
+			const apart = start(pair.lastElementChild) - start(names.lastElementChild);
+			names.remove();
+			return apart;
+		})()`, rule), &apart)
+		if err != nil || (math.Abs(apart) < 0.5) != isOnTheirLine {
+			t.Errorf("with the columns %q the text of a name starts %v px from a proof: %v",
+				rule, apart, err)
+		}
+	}
+}
+
+func TestAWideTableStandsWhereItFitsByTheRuleOfTheWebPage(t *testing.T) {
+	t.Parallel()
+
+	rule := regexp.MustCompile("```css (\\.wide-table [^`]*)```").
+		FindStringSubmatch(webPageSection(t, aboutClaims))
+	if rule == nil {
+		t.Fatal("docs/web.md gives no rule for a wide table")
+	}
+
+	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+	seam, wide := int(pixels(lengths["window.seam"])), int(pixels(lengths["window.wide"]))
+
+	said := fmt.Sprintf("(width < %vrem)", lengths["window.seam"].Value)
+	if !strings.Contains(rule[1], said) {
+		t.Errorf("the rule for a wide table does not change at %s", said)
+	}
+
+	address := fileAddress(t, exampleSite(t))
+	opened := openPage(t, address, nil, wide)
+
+	for _, own := range []wideTable{
+		{columns: 6, window: seam, isAtTheMargin: true},
+		{columns: 6, window: 1024, isAtTheMargin: true},
+		{columns: 6, window: wide, isAtTheMargin: true},
+		{columns: 6, window: int(pixels(lengths["page.widest"]))},
+		{columns: 2, window: seam - 1, isAtTheMargin: true},
+		{columns: 2, window: seam},
+		{columns: 2, window: wide},
+	} {
+		err := opened.Open(address, own.window)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		own.check(t, opened, rule[1])
+	}
+}
+
+func TestAValueOfYourOwnMovesTheClaimsOfItsSection(t *testing.T) {
+	t.Parallel()
+
+	rule := regexp.MustCompile("```css (\\[data-context[^`]*--page-claims: ([0-9]+)rem;[^`]*)```").
+		FindStringSubmatch(webPageSection(t, "## Space and shape"))
+	if rule == nil {
+		t.Fatal("docs/web.md gives no rule for a column of one's own")
+	}
+
+	own, err := strconv.ParseFloat(rule[2], 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+	seam, wide := int(pixels(lengths["window.seam"])), int(pixels(lengths["window.wide"]))
+	measure := pixels(lengths["page.measure"])
+	site := fileAddress(t, exampleSite(t))
+
+	for _, seen := range []sight{
+		{medium: "narrow", width: seam - 1},
+		{medium: "narrow", side: "end", width: seam},
+		{medium: "narrow", side: "end", width: wide - 1},
+		{medium: "wide", side: "end", width: wide},
+	} {
+		var got struct {
+			Columns []float64 `json:"columns"`
+			Room    float64   `json:"room"`
+		}
+
+		err = openPage(t, site, nil, seen.width).Evaluate(fmt.Sprintf(`(() => {
+			const rule = document.createElement("style");
+			rule.textContent = %q;
+			document.head.append(rule);
+			const section = document.createElement("section");
+			section.dataset.context = "product";
+			const pair = document.querySelector(".result");
+			pair.after(section);
+			section.append(pair.cloneNode(true));
+			return {
+				columns: Array.from(document.querySelectorAll(".value")).slice(0, 2).map(
+					(value) => value.getBoundingClientRect().width,
+				),
+				room: document.documentElement.clientWidth,
+			};
+		})()`, rule[1]), &got)
+
+		want := []float64{measure, measure}
+		if seen.side == "end" {
+			column := seen.column(t, got.Room)
+			want = []float64{column, min(column, own*rootSize)}
+		}
+
+		if err != nil || !slices.Equal(got.Columns, want) {
+			t.Errorf("at %d px the columns of the claims are %v px wide, want %v: %v",
+				seen.width, got.Columns, want, err)
+		}
+	}
+}
+
+func TestEachLengthOfYourOwnMovesTheColumnOfTheClaims(t *testing.T) {
+	t.Parallel()
+
+	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+	wide := int(pixels(lengths["window.wide"]))
+	opened := openPage(t, fileAddress(t, exampleSite(t)), nil, wide)
+
+	names, half := pixels(lengths["page.names"]), pixels(lengths["space.within"])
+
+	for _, own := range []struct {
+		rule         string
+		names, taken float64
+	}{
+		{"--page-measure: 40rem", names, half + 40*rootSize},
+		{"--page-measure: 40rem; --space-within: 2rem", names, 42 * rootSize},
+		{"--page-measure: 40rem; --page-names: 30rem", 30 * rootSize, half + 40*rootSize},
+	} {
+		var got struct {
+			Column float64 `json:"column"`
+			Room   float64 `json:"room"`
+		}
+
+		err := opened.Evaluate(fmt.Sprintf(`(() => {
+			document.documentElement.style = %q;
+			return {
+				column: document.querySelector(".value").getBoundingClientRect().width,
+				room: document.querySelector(".result").getBoundingClientRect().width,
+			};
+		})()`, own.rule), &got)
+
+		if want := max(own.names, got.Room-own.taken); err != nil || got.Column != want {
+			t.Errorf("with %s the claims take %v px, want %v: %v", own.rule, got.Column, want, err)
+		}
 	}
 }
 
@@ -153,9 +400,9 @@ func TestTheWebPageSaysHowWideAValueMayBe(t *testing.T) {
 	for _, words := range []string{
 		fmt.Sprintf("Write no value wider than %#q, nor longer: %d characters, with one space. ",
 			widestClaim, utf8.RuneCountInString(widestClaim)),
-		fmt.Sprintf("a claim is at the most %d px in the column of Evidence and Brand in a wide "+
-			"window, and %d in that of Product. ", mostWithoutFit(t, "evidence"),
-			mostWithoutFit(t, "product")),
+		fmt.Sprintf("a claim is at the most %d px in a column of %v rem, and %d in one of %v. ",
+			mostWithoutFit(t, "page.claims"), widthOf(t, "page.claims"),
+			mostWithoutFit(t, "page.names"), widthOf(t, "page.names")),
 	} {
 		if !strings.Contains(section, words) {
 			t.Errorf("docs/web.md does not say %q", words)
@@ -172,11 +419,10 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
 
 	section := webPageSection(t, aboutClaims)
 	lengths := lengthsOf(t, sight{medium: "wide"}.view())
-	names := lengthsOf(t, view{"light", "product", "wide", "full"})["page.names"].Value
+	names, claims := lengths["page.names"].Value, lengths["page.claims"].Value
 	seam, wide := lengths["window.seam"].Value, lengths["window.wide"].Value
-	measure := lengths["page.measure"].Value
-	pair := math.Ceil(lengths["page.names"].Value + lengths["space.within"].Value + measure)
-	least := math.Ceil(names + lengths["space.within"].Value + measure)
+	proof := lengths["space.within"].Value + lengths["page.measure"].Value
+	least, most := math.Ceil(names+proof), math.Ceil(claims+proof)
 
 	for _, words := range []string{
 		fmt.Sprintf("- From %v rem a claim that does not shrink shares ", seam),
@@ -185,11 +431,13 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
 		fmt.Sprintf(" Under %v rem, where the claim stands over its proof, `.value` is "+
 			"`inline-size`. ", seam),
 		fmt.Sprintf(" and from %v rem it shrinks beside fewer lines too. ", seam),
-		fmt.Sprintf("- The pair wants %v rem of room, and %v in Product. ", pair, least),
-		fmt.Sprintf(" set `--page-names: %vrem` on that part, down to %v rem, ", names, least),
-		fmt.Sprintf(" Under %v the claim stands over its proof there too: give that part the "+
-			"rules that the page has under %v rem, ", least, seam),
-		fmt.Sprintf(" From %v rem to %v every context has the column of Product: ", seam, wide),
+		fmt.Sprintf("- The pair wants %v rem of room, and with %v the column of the claims is as "+
+			"wide as it gets. ", least, most),
+		fmt.Sprintf(" that has less than %v, as an article or a card, the claim stands over its "+
+			"proof: give that part the rules that the page has under %v rem, ", least, seam),
+		fmt.Sprintf(" | Class | %v rem | %v rem | ", claims, names),
+		fmt.Sprintf(" The column is never narrower than %v rem, and is %v rem wide in a window of "+
+			"%v: ", names, claims, wide),
 	} {
 		if !strings.Contains(section, words) {
 			t.Errorf("docs/web.md does not say %q", words)
@@ -197,11 +445,11 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
 	}
 
 	said := strings.Join(attributesIn(section, `([0-9.]+) rem`), " ")
-	if held := fmt.Sprint(least, seam, pair); said != held {
+	if held := fmt.Sprint(names, claims, least, seam); said != held {
 		t.Errorf("docs/web.md speaks of %q rem beside a claim, want %q", said, held)
 	}
 
-	want := []string{strconv.Itoa(stackedProof), fmt.Sprint(measure)}
+	want := []string{strconv.Itoa(stackedProof)}
 
 	proofs := attributesIn(examplePage(t), `max-width: ([0-9.]+)rem;`)
 	if !slices.Equal(proofs, want) {
@@ -338,9 +586,9 @@ func (run *claimRun) checkTable(t *testing.T, seen *claimSight, drawn []claim) {
 
 	for _, said := range claimsInWebPage(t) {
 		found := slices.DeleteFunc(slices.Clone(drawn), func(shown claim) bool {
-			return !seen.shows(&said, &shown)
+			return !seen.shows(t, &said, &shown)
 		})
-		if len(found) == 0 && (seen.medium == "wide" || said.context == "product") {
+		if len(found) == 0 && seen.columnSaid(t) == said.column {
 			t.Errorf("docs/web.md speaks of %+v, which no test draws", said)
 		}
 
@@ -416,6 +664,7 @@ func (run *claimRun) sights(t *testing.T) []claimSight {
 			held = lengths
 		}
 
+		seen[index].seam = seam
 		seen[index].apart = pixels(held["space.within"])
 		seen[index].taken = 2 * pixels(held["page.margin"])
 		if !seen[index].isStacked {
@@ -451,18 +700,62 @@ func (run *claimRun) wanted(seen *claimSight, shown *claim) float64 {
 	return height * min(1, shown.Column/shown.Natural)
 }
 
+func (seen *claimSight) columnSaid(t *testing.T) float64 {
+	t.Helper()
+
+	switch seen.window {
+	case seen.seam:
+		return widthOf(t, "page.names")
+	default:
+		return widthOf(t, "page.claims")
+	}
+}
+
 func (seen *claimSight) place(shown *claim) string {
 	return fmt.Sprintf("in %s, %d px: %+v", seen.medium, seen.window, *shown)
 }
 
-func (seen *claimSight) shows(said *claimSaid, shown *claim) bool {
-	column := shown.Context
-	if seen.medium == "narrow" {
-		column = "product"
+func (seen *claimSight) shows(t *testing.T, said *claimSaid, shown *claim) bool {
+	t.Helper()
+
+	return seen.columnSaid(t) == said.column && shown.Value == said.value &&
+		shown.Name == said.name &&
+		said.name == "type-claim-"+strconv.Itoa(shown.Lines)
+}
+
+func (own wideTable) check(t *testing.T, opened *browser.Browser, rule string) {
+	t.Helper()
+
+	script, err := os.ReadFile("testdata/browser/wide.js")
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	return column == said.context && shown.Value == said.value && shown.Name == said.name &&
-		said.name == "type-claim-"+strconv.Itoa(shown.Lines)
+	var got wideTableSeen
+
+	err = errors.Join(
+		opened.Evaluate(string(script), nil),
+		opened.Evaluate(
+			fmt.Sprintf("readWideTable({ columns: %d, rule: %q })", own.columns, rule), &got,
+		),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := got.Line
+	if own.isAtTheMargin {
+		want = got.Margin
+	}
+
+	if math.Abs(got.Boxed[0]-want) > 0.5 || got.Heading != got.Boxed[0] || got.Over != 0 {
+		t.Errorf("%+v starts at %v px, want %v, its heading at %v, and scrolls %v px",
+			own, got.Boxed[0], want, got.Heading, got.Over)
+	}
+
+	if isBare := slices.Equal(got.Bare, got.Boxed); own.columns == 2 && !isBare {
+		t.Errorf("%+v stands at %v in its box, and at %v with none", own, got.Boxed, got.Bare)
+	}
 }
 
 func claimContexts() []string {
@@ -508,11 +801,13 @@ func claimsInWebPage(t *testing.T) []claimSaid {
 	var said []claimSaid
 
 	for _, row := range rows {
-		for column, context := range claimContexts() {
-			for index, value := range strings.Split(row[2+column], ", not ") {
+		for index, path := range []string{"page.claims", "page.names"} {
+			column := widthOf(t, path)
+
+			for place, value := range strings.Split(row[2+index], ", not ") {
 				said = append(said, claimSaid{
-					context: context, name: row[1], value: strings.Trim(value, "`"),
-					isWhole: index == 0,
+					column: column, name: row[1], value: strings.Trim(value, "`"),
+					isWhole: place == 0,
 				})
 			}
 		}
@@ -521,10 +816,14 @@ func claimsInWebPage(t *testing.T) []claimSaid {
 	return said
 }
 
-func mostWithoutFit(t *testing.T, context string) int {
+func mostWithoutFit(t *testing.T, path string) int {
 	t.Helper()
 
-	column := pixels(lengthsOf(t, view{"light", context, "wide", "full"})["page.names"])
+	return int(widthOf(t, path) * rootSize / widestInEm)
+}
 
-	return int(column / widestInEm)
+func widthOf(t *testing.T, path string) float64 {
+	t.Helper()
+
+	return lengthsOf(t, sight{medium: "wide"}.view())[path].Value
 }

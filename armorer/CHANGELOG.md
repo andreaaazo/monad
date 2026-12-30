@@ -52,11 +52,11 @@ released yet.
     `space.next`, `space.group`, `space.part`;
   - the space above and under a row that is only read, in every medium: `space.read-row`;
   - where the text stands and the size of the box of a choice, for `wide`, `narrow` and `sheet`
-    alone: `page.margin`, `page.names`, `page.measure`, `page.widest`, `mark.choice`;
+    alone: `page.margin`, `page.names`, `page.claims`, `page.measure`, `page.widest`, `mark.choice`;
   - the edges: `edge.rest`, `edge.attention`, `edge.pressed`, `edge.current`, `edge.gap`,
     `edge.disabled`;
   - the least size of what answers a click or a touch: `target.least`;
-  - the widths at which a page changes its form: `window.wide`, `window.seam`, `window.stack`.
+  - the widths at which a page changes its form: `window.wide`, `window.seam`.
     The style sheet has no property for them, and the views hold none of the space and the shape.
 - The styles of the text, one for each thing a text is, with its face, weight, size, line and
   spacing: `type.name`, `type.title`, `type.heading`, `type.claim.2`, `type.claim.3`,
@@ -134,7 +134,7 @@ released yet.
 - The rules of `docs/web.md` for what the sheet does not draw: a link, the selection, the native
   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
-  layer `armorer.paper`. One more shows a product how to set a `--page-names` of its own.
+  layer `armorer.paper`. One more shows a product how to set a `--page-claims` of its own.
 - The shape of a measured result, `results/result.schema.json`, for who writes one. It has one
   `kind` of five, `things`, `outcomes`, `pairs`, `trend` or `answers`: one to three things with
   their runs and the rule of the study, one thing whose runs fall in two groups, two things measured
@@ -211,9 +211,18 @@ released yet.
   program that took it from the font of the system, as 12 pixels, went to `wide` at 900 pixels, and
   now does at 1200.
 - `wide`, of the choice `medium`, is a window of 75 rem or more: it was every window. Under that,
-  take `narrow` in the views. The two have the same colours. In the style sheet `--page-margin`,
-  `--page-names` and `--page-measure` change with the window by themselves; a page that reads none
-  of them draws as before.
+  take `narrow` in the views. The two have the same colours. In the style sheet `--page-margin`
+  changes with the window by itself; a page that does not read it draws as before.
+- `page.names` is the column of names, as wide in Evidence and in Brand as in Product. There it was
+  wider in a wide window, and held the claims too: they now have `page.claims`. On a page of yours take
+  the column of `.result` from `docs/web.md` again, or a wide claim gets smaller, and give the same column
+  to the names beside the claims. A `--page-names` of your own that was for the claims becomes
+  `--page-claims`, in no query. `page.measure` is in a narrow window what it is in a wide one: it was
+  longer.
+- In the page to copy of `docs/web.md` the column of the claims takes what the proof leaves, between
+  `page.names` and `page.claims`, in every context. What starts beside it, as a title or a wide table,
+  has less room than before in a window under `window.wide`, and in Product: a title may take a line more,
+  and a table that no longer fits starts at the margin with its heading, by the rule of `.wide-table`.
 - `color.text.primary` and `color.text.display` say that the 36 px between them are the size as it
   is seen: a slide on a window of 1280 px, a cover on a phone. `color.text.disabled` says how
   light a disabled label may be: weight 500 or heavier. Their values are the same.
@@ -221,3 +230,5 @@ released yet.
 ### Removed
 
 - `edge.active` and `edge.off`: "Changed" gives their new names.
+- `window.stack`: a table folds where its own words no longer fit. Write that width in its query, as
+  the page to copy of `docs/web.md` does.

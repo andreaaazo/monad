@@ -298,7 +298,7 @@ func isLeftOut(file, path, medium string) bool {
 	}
 	groups := map[string][]string{
 		rolesName: append(slices.Clone(inViews), typePrefix),
-		sheetName: {primitivePrefix, motionPrefix, "window.stack"},
+		sheetName: {primitivePrefix, motionPrefix},
 		viewsName: inViews,
 	}[file]
 

@@ -43,10 +43,10 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   later work crosses its own word out. Left out are:
   - the primitives, which no product reads;
   - the motion, `motion.*`, until each file has a form for a time (ADR 0120);
-  - from the style sheet, `window.stack`: a query reads no custom property, so `docs/web.md` gives its
-    number. `window.wide` and `window.seam` are not left out: `css.Sheet` takes the first as the width of a
-    narrow window, the second as the one from which a claim stands beside its proof (ADR 0159), and writes
-    no property for either. A width more is published until it enters the list;
+  - no width of a window from the style sheet: `css.Sheet` takes `window.wide` as the width of a narrow
+    window and `window.seam` as the one from which a claim stands beside its proof (ADR 0159), and writes
+    no property for either, since a query reads none. A width more is published until it enters the list,
+    and a name left there after its token goes is seen by no test;
   - from the views, the space whole, `edge.*`, `page.*`, `space.*`, `target.*` and `window.*`, and
     the measures of a drawn result, `data.*` and `mark.*`: they have no form for a length yet (ADR
     0120). This is provisional: `tokens` in the views is made to hold them;

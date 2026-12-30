@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -42,6 +43,7 @@ type (
 		Room    float64            `json:"room"`
 		Row     float64            `json:"row"`
 		Rows    bool               `json:"rows"`
+		Table   float64            `json:"table"`
 	}
 	result struct {
 		Above  float64 `json:"above"`
@@ -64,7 +66,7 @@ func TestThePageToCopyHoldsWithThePackageAlone(t *testing.T) {
 
 	lengths := lengthsOf(t, sight{medium: "wide"}.view())
 	seam, wide := int(pixels(lengths["window.seam"])), int(pixels(lengths["window.wide"]))
-	stack, widest := int(pixels(lengths["window.stack"])), int(pixels(lengths["page.widest"]))
+	fold, widest := foldOfTheTable(t), int(pixels(lengths["page.widest"]))
 	address := fileAddress(t, exampleSite(t))
 	opened := openPage(
 		t, address, map[string]string{"blink-settings": "preferredColorScheme=1"}, wide,
@@ -77,13 +79,14 @@ func TestThePageToCopyHoldsWithThePackageAlone(t *testing.T) {
 		{medium: "wide", claims: "wide", side: "end", width: widest},
 		{medium: "wide", claims: "wide", side: "end", width: widest + 480},
 		{medium: "narrow", claims: "wide", side: "end", width: wide - 1},
+		{medium: "narrow", claims: "wide", side: "end", width: (seam + wide) / 2},
 		{medium: "narrow", claims: "wide", side: "end", width: seam},
 		{medium: "narrow", claims: "narrow", side: "start", width: seam - 1},
-		{medium: "narrow", claims: "narrow", side: "start", width: stack},
-		{medium: "narrow", claims: "narrow", side: "start", width: stack - 1},
+		{medium: "narrow", claims: "narrow", side: "start", width: fold},
+		{medium: "narrow", claims: "narrow", side: "start", width: fold - 1},
 		{medium: "narrow", claims: "narrow", side: "start", width: 320},
 		{medium: "sheet", claims: "sheet", side: "end", width: seam - 1},
-		{medium: "sheet", claims: "sheet", side: "end", width: stack - 1},
+		{medium: "sheet", claims: "sheet", side: "end", width: fold - 1},
 	} {
 		err := opened.Open(address, seen.width)
 		if err != nil {
@@ -219,10 +222,22 @@ func TestTheWebPageNamesTheRulesOfThePageToCopy(t *testing.T) {
 	}
 }
 
+func TestTheWebPageNamesTheColumnOfThePageToCopy(t *testing.T) {
+	t.Parallel()
+
+	own, sheet := attributesIn(examplePage(t), `(--[a-z-]+): `), readSheet(t)
+
+	said := slices.DeleteFunc(attributesIn(webPageSection(t, aboutClaims), "`(--[a-z-]+)`"),
+		func(property string) bool { return strings.Contains(sheet, " "+property+": ") })
+	if !slices.Equal(own, []string{"--claims"}) || !slices.Equal(said, own) {
+		t.Errorf("docs/web.md speaks of the columns %q, and its page has %q", said, own)
+	}
+}
+
 func (seen sight) checkPage(t *testing.T, got *example) {
 	t.Helper()
 
-	start := got.Left + seen.startOfText(t)
+	start := got.Left + seen.startOfText(t, got.Room)
 	for part, edge := range got.Starts {
 		if math.Abs(edge-start) > 0.5 {
 			t.Errorf("%+v: %s starts at %.1f px, want %.1f", seen, part, edge, start)
@@ -278,6 +293,12 @@ func (seen sight) checkTable(t *testing.T, got *example) {
 		t.Errorf("%+v: a value stands under its name: %t", seen, got.Rows)
 	}
 
+	wanted := got.Table + 2*pixels(lengthsOf(t, sight{medium: "narrow"}.view())["page.margin"])
+	if fold := foldOfTheTable(t); seen.width == fold &&
+		(wanted > float64(fold) || wanted <= float64(fold-rootSize)) {
+		t.Errorf("%+v: the table wants a window of %.1f px, and folds under %d", seen, wanted, fold)
+	}
+
 	if !got.Rows && math.Abs(got.Figure-got.Head) > 0.5 {
 		t.Errorf("%+v: the figures end at %.1f px, their head at %.1f", seen, got.Figure, got.Head)
 	}
@@ -301,6 +322,23 @@ func (shown *result) check(t *testing.T, seen sight) {
 		t.Errorf("%+v: a claim starts %.1f px under its proof and ends %.1f px under it",
 			seen, shown.Above, shown.Below)
 	}
+}
+
+func (seen sight) column(t *testing.T, window float64) float64 {
+	t.Helper()
+
+	lengths := lengthsOf(t, seen.view())
+	most := pixels(lengths["page.claims"])
+
+	if seen.medium == "sheet" {
+		return most
+	}
+
+	room := min(window, pixels(lengths["page.widest"])) -
+		2*pixels(lengths["page.margin"]) - pixels(lengths["space.within"]) -
+		pixels(lengths["page.measure"])
+
+	return max(pixels(lengths["page.names"]), min(room, most))
 }
 
 func (seen sight) exampleParts(t *testing.T) map[string]string {
@@ -344,9 +382,23 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 func (seen sight) isFolded(t *testing.T) bool {
 	t.Helper()
 
-	stack := lengthsOf(t, seen.view())["window.stack"]
+	return seen.medium != "sheet" && seen.width < foldOfTheTable(t)
+}
 
-	return seen.medium != "sheet" && float64(seen.width) < pixels(stack)
+func foldOfTheTable(t *testing.T) int {
+	t.Helper()
+
+	folds := attributesIn(examplePage(t), `@media screen and \(width < ([0-9]+)rem\) \{\s+tr `)
+	if len(folds) != 1 {
+		t.Fatalf("the table of docs/web.md folds under %q rem, want one width", folds)
+	}
+
+	width, err := strconv.Atoi(folds[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return width * rootSize
 }
 
 func (seen sight) readExample(
@@ -390,7 +442,7 @@ func (seen sight) readExample(
 	return got
 }
 
-func (seen sight) startOfText(t *testing.T) float64 {
+func (seen sight) startOfText(t *testing.T, window float64) float64 {
 	t.Helper()
 
 	var start float64
@@ -401,7 +453,7 @@ func (seen sight) startOfText(t *testing.T) float64 {
 	}
 
 	if seen.side == "end" {
-		start += pixels(lengths["page.names"]) + pixels(lengths["space.within"])
+		start += seen.column(t, window) + pixels(lengths["space.within"])
 	}
 
 	return start

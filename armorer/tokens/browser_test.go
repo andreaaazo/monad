@@ -168,7 +168,7 @@ func (shown *dress) check(t *testing.T, medium string, parts, colors map[string]
 	}
 }
 
-func (shown *look) check(t *testing.T, medium string, want view) {
+func (shown *look) check(t *testing.T, medium string, want view, claims string) {
 	t.Helper()
 
 	shown.checkRoles(t, medium, want)
@@ -179,6 +179,8 @@ func (shown *look) check(t *testing.T, medium string, want view) {
 	for _, name := range lengthNames() {
 		lengths[name] = want.readLength(name)
 	}
+
+	lengths["--page-claims"] = claims
 
 	if !maps.Equal(shown.Lengths, lengths) {
 		t.Errorf("%s: the lengths are %v, want %v", place, shown.Lengths, lengths)
@@ -252,6 +254,14 @@ func (shown *look) onPaper() view {
 	return want
 }
 
+func (shown *look) ownClaims(signed string) string {
+	if shown.Page.Context == "product" || shown.Section.Context == "product" {
+		return "25rem"
+	}
+
+	return signed
+}
+
 func (shown *look) place(medium string) string {
 	return fmt.Sprintf(
 		"%s, page %+v, section %+v %s", medium, shown.Page, shown.Section, shown.Product,
@@ -279,22 +289,21 @@ func (seen *report) check(t *testing.T, chosen system) {
 	}
 
 	for _, shown := range seen.Looks {
-		shown.check(t, "on screen", shown.expected(chosen))
+		want := shown.expected(chosen)
+		shown.check(t, "on screen", want, want.readLength("--page-claims"))
 	}
 
 	for _, shown := range seen.Printed {
-		shown.check(t, "on paper", shown.onPaper())
+		want := shown.onPaper()
+		shown.check(t, "on paper", want, shown.ownClaims(want.readLength("--page-claims")))
 	}
 
 	for _, shown := range seen.Dressed {
-		want := (&look{Section: shown.Section}).expected(chosen)
+		inside := look{Section: shown.Section}
+		want := inside.expected(chosen)
 		parts := webPageParts()
 		maps.Copy(parts, want.styleParts(t, chosen.claims()))
-
-		if want.context == "product" && want.medium == "wide" {
-			parts["a --page-names"] = "25rem"
-		}
-
+		parts["a --page-claims"] = inside.ownClaims("--page-claims")
 		shown.check(t, "on screen", parts, want.colors())
 	}
 
@@ -367,8 +376,10 @@ func (seen *report) checkRulesOnPaper(t *testing.T, parts map[string]string) {
 	}
 
 	for _, shown := range seen.DressedOnPaper {
-		want := (&look{Section: shown.Section}).onPaper()
+		inside := look{Section: shown.Section}
+		want := inside.onPaper()
 		maps.Copy(parts, want.styleParts(t, want.medium))
+		parts["a --page-claims"] = inside.ownClaims("--page-claims")
 		shown.check(t, "on paper", parts, want.colors())
 	}
 }
@@ -420,7 +431,7 @@ func (shown view) colors() map[string]string {
 		colors[propertyName(path)] = computed(token.Value)
 	}
 
-	colors["--page-names"] = shown.readLength("--page-names")
+	colors["--page-claims"] = shown.readLength("--page-claims")
 
 	return colors
 }
@@ -723,7 +734,7 @@ func webPageParts() map[string]string {
 		".part>.success color":                     "--color-state-success",
 		".part>.warning color":                     "--color-state-warning",
 		".wrong border-color":                      "rgb(1, 2, 3)",
-		"a --page-names":                           "--page-names",
+		"a --page-claims":                          "--page-claims",
 		"a color":                                  "--color-text-primary",
 		"a text-decoration-color":                  "--color-text-primary",
 		"a text-decoration-line":                   "underline",

@@ -122,16 +122,15 @@ func TestAPageHoldsItsWidestText(t *testing.T) {
 	}
 }
 
-func TestAWindowStacksThenFoldsThenIsNarrow(t *testing.T) {
+func TestAWindowFoldsBeforeItIsNarrow(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
 		lengths := lengthsOf(t, shown)
-		stack, seam, wide := lengths["window.stack"], lengths["window.seam"], lengths["window.wide"]
+		seam, wide := lengths["window.seam"], lengths["window.wide"]
 
-		if stack.Unit != seam.Unit || seam.Unit != wide.Unit ||
-			stack.Value >= seam.Value || seam.Value >= wide.Value {
-			t.Errorf("in %+v the widths are %v, %v and %v", shown, stack, seam, wide)
+		if seam.Unit != wide.Unit || seam.Value <= 0 || seam.Value >= wide.Value {
+			t.Errorf("in %+v the widths are %v and %v", shown, seam, wide)
 		}
 	}
 }
@@ -170,7 +169,12 @@ func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
 	})
 	decodeFile(t, documentName, documents)
 
-	queries := regexp.MustCompile(`@media.*`).FindAllString(webPageRules(t), -1)
+	queries := attributesIn(webPageSection(t, "## Space and shape"), "`(@media [^`]*)`")
+	want := fmt.Sprintf("@media screen and (width >= %vrem)", wide)
+
+	if !slices.Equal(queries, []string{want}) {
+		t.Errorf("docs/web.md gives the queries %q, want %q", queries, want)
+	}
 
 	for name, text := range map[string]string{
 		"the changelog":               strings.Join(strings.Fields(changelog(t)), " "),
@@ -191,7 +195,7 @@ func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
 		}
 	}
 
-	want := fmt.Sprintf(
+	want = fmt.Sprintf(
 		" is %v px as CSS counts them, enlarged as the browser or the system of the reader "+
 			"enlarges a text of 16 px: %v where it draws that text at 24. ",
 		wide*16,
@@ -346,6 +350,11 @@ func TestTheWebPageGivesTheWidthsOfAWindow(t *testing.T) {
 	if !maps.Equal(got, want) {
 		t.Errorf("docs/web.md gives the widths %v, want %v", got, want)
 	}
+
+	count := []string{"no width", "one width", "two widths", "three widths"}[len(want)]
+	if !strings.Contains(section, "- A page changes its form at "+count+". ") {
+		t.Errorf("docs/web.md does not say that a page changes its form at %s", count)
+	}
 }
 
 func TestTheWebPageGivesTheMarginOfASheet(t *testing.T) {
@@ -357,34 +366,35 @@ func TestTheWebPageGivesTheMarginOfASheet(t *testing.T) {
 	}
 }
 
-func TestTheWebPageNamesTheLengthThatAContextChanges(t *testing.T) {
+func TestTheColumnOfTheClaimsHoldsTheOneOfTheNames(t *testing.T) {
 	t.Parallel()
 
-	changed := make([]string, 0)
+	for _, shown := range views() {
+		lengths := lengthsOf(t, shown)
+
+		names, claims := lengths["page.names"], lengths["page.claims"]
+		if names.Unit != claims.Unit || names.Value > claims.Value {
+			t.Errorf("in %+v the names take %v, and the claims %v", shown, names, claims)
+		}
+	}
+}
+
+func TestNoContextChangesALength(t *testing.T) {
+	t.Parallel()
 
 	for _, shown := range views() {
-		usual := view{shown.theme, "evidence", shown.medium, shown.motion}
+		lengths := lengthsOf(t, shown)
+		usual := lengthsOf(t, view{shown.theme, "evidence", shown.medium, shown.motion})
 
-		for path, length := range shown.lengths() {
-			if length != usual.lengths()[path] {
-				changed = append(changed, propertyName(path)+" in "+shown.context)
+		for path := range shown.lengths() {
+			if lengths[path] != usual[path] {
+				t.Errorf("%s in %+v is %v, in evidence %v", path, shown, lengths[path], usual[path])
 			}
 		}
 	}
 
-	slices.Sort(changed)
-
-	page := strings.Join(strings.Fields(readWebPage(t)), " ")
-	found := regexp.MustCompile("A context changes `(--[a-z-]+)` alone, in ([a-z]+)\\.").
-		FindAllStringSubmatch(page, -1)
-
-	said := make([]string, 0, len(found))
-	for _, match := range found {
-		said = append(said, match[1]+" in "+match[2])
-	}
-
-	if want := slices.Compact(changed); !slices.Equal(said, want) {
-		t.Errorf("docs/web.md says that a context changes %q, the tokens change %q", said, want)
+	if !strings.Contains(webPageSection(t, "## Space and shape"), " No context changes one. ") {
+		t.Error("docs/web.md does not say that no context changes a length")
 	}
 }
 
@@ -393,16 +403,12 @@ func (shown view) lengths() map[string]string {
 		"edge.attention": "2px", "edge.current": "4px", "edge.disabled": "dashed",
 		"edge.gap": "2px", "edge.pressed": "3px", "edge.rest": "1px",
 		"mark.choice": "1.5rem",
-		"page.margin": "3.5rem", "page.measure": "32rem", "page.names": "33rem",
-		"page.widest": "90rem",
+		"page.claims": "33rem", "page.margin": "3.5rem", "page.measure": "32rem",
+		"page.names": "20rem", "page.widest": "90rem",
 		"space.group": "3.5rem", "space.next": "1.75rem", "space.part": "7rem",
 		"space.read-row": "0.25rem", "space.within": "0.875rem", "space.within-small": "0.4375rem",
 		"target.least": "2.75rem",
-		"window.seam":  "56rem", "window.stack": "23rem", "window.wide": "75rem",
-	}
-
-	if shown.context == "product" {
-		lengths["page.names"] = "20rem"
+		"window.seam":  "56rem", "window.wide": "75rem",
 	}
 
 	maps.Copy(lengths, map[string]map[string]string{
@@ -410,9 +416,10 @@ func (shown view) lengths() map[string]string {
 			"space.group": "140px", "space.next": "70px", "space.part": "280px",
 			"space.read-row": "10px", "space.within": "35px", "space.within-small": "17.5px",
 		},
-		"narrow": {"page.margin": "1.125rem", "page.measure": "36rem", "page.names": "20rem"},
+		"narrow": {"page.margin": "1.125rem"},
 		"sheet": {
-			"page.margin": "48px", "page.measure": "395px", "page.names": "290px",
+			"page.claims": "290px", "page.margin": "48px", "page.measure": "395px",
+			"page.names":  "290px",
 			"space.group": "50px", "space.next": "25px", "space.part": "100px",
 			"space.read-row": "3.571px", "space.within": "12.5px", "space.within-small": "6.25px",
 		},
@@ -455,15 +462,14 @@ func (shown view) signedSpaces() map[string]dtcg.Token {
 func (shown view) textWidth(t *testing.T) dtcg.Dimension {
 	t.Helper()
 
-	lengths := lengthsOf(t, shown)
+	lengths, column := lengthsOf(t, shown), "page.claims"
 	if shown.medium == "narrow" {
-		wide := view{shown.theme, shown.context, "wide", shown.motion}
-		lengths["page.measure"] = lengthsOf(t, wide)["page.measure"]
+		column = "page.names"
 	}
 
 	width := lengths["page.margin"]
 
-	for _, path := range []string{"page.margin", "page.names", "space.within", "page.measure"} {
+	for _, path := range []string{"page.margin", column, "space.within", "page.measure"} {
 		if lengths[path].Unit != width.Unit {
 			t.Errorf("%s in %+v is %v, page.margin %v", path, shown, lengths[path], width)
 		}

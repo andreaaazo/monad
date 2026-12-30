@@ -327,23 +327,26 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
       table { border-spacing: 0; }
       td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
       td.type-data, th.figures { text-align: end; }
-      h1, table, pre { margin-inline-start: calc(var(--page-names) + var(--space-within)); }
+      body,
+      [data-context] {
+        --claims: clamp(var(--page-names), 100% - var(--space-within) - var(--page-measure), var(--page-claims));
+      }
+      h1, table, pre { margin-inline-start: calc(var(--claims) + var(--space-within)); }
       .result {
         display: grid;
-        grid-template-columns: var(--page-names) minmax(0, var(--page-measure));
+        grid-template-columns: var(--claims) minmax(0, var(--page-measure));
         gap: var(--space-within);
         align-content: start;
       }
       .result > *, .value > * { margin: 0; }
-      .value { align-content: center; container-type: size; text-align: end; }
+      .value { align-content: center; container-type: size; min-inline-size: var(--page-names); text-align: end; }
       .result, table { margin-block: var(--space-group); }
       .result + .result { margin-block-start: calc(var(--space-next) - var(--space-group)); }
-      @media screen and (width < 75rem) { .result > :not(.value) { max-width: 32rem; } }
       @media screen and (width < 56rem) {
         h1, table, pre { margin-inline-start: 0; }
         .result { grid-template-columns: minmax(0, var(--page-measure)); }
         .result > :not(.value) { max-width: 28rem; }
-        .value { container-type: inline-size; text-align: start; }
+        .value { container-type: inline-size; min-inline-size: 0; text-align: start; }
       }
       @media screen and (width < 23rem) {
         tr { display: grid; padding-block: var(--space-read-row); }
@@ -430,9 +433,25 @@ in the page above: in a narrower column the claim shrinks, and from 56 rem it sh
 too. Copy the rules of `.result` and of `.value` whole:
 
 - On a page that proves, all that is read starts on one line: the title, the proof, the table, the
-  command. Only the claim stands before it. The rule for it names `h1, table, pre`: add what else you
-  write around the pairs, as an `<h2>` or a `<p>`, and put none of them inside a proof. A `data-context`
-  goes around them all, since Product has a column of its own.
+  command. Only the claim stands before it, in a column, `--claims`, that takes what the proof leaves.
+  The rule for that line names `h1, table, pre`: add what else you write around the pairs, as an `<h2>`
+  or a `<p>`, and put none of them inside a proof.
+- Names on the same page end where the claims do: give a list of names and their text the columns of
+  `.result`, and not `--page-names`, which is for a page with no claim.
+- A table that does not fit beside the claims, as one of six columns in a window of 1024 px, starts at
+  the margin with its heading, or the page scrolls sideways. Put the two in one `<div>`, and that in a
+  `<div class="wide-table">`: where they fit they stand on the line, as with no box.
+
+  ```css
+  .wide-table { display: flex; flex-wrap: wrap; column-gap: var(--space-within); margin-block: var(--space-group); }
+  .wide-table::before { content: ""; flex: 0 0 var(--claims); }
+  .wide-table > div { display: grid; gap: var(--space-group); justify-items: start; }
+  .wide-table > div > * { margin: 0; }
+  @media screen and (width < 56rem) { .wide-table::before { content: none; } }
+  ```
+
+  A window narrower than the table still scrolls sideways, as a phone does with six columns: there it
+  folds or is cut, as [above](#text).
 - `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-items`: the box
   would have no height, and the claim the size of the text. The row starts at the top, by
   `align-content: start`: stretched by the element around `.result`, it would be taller than the proof,
@@ -442,22 +461,24 @@ too. Copy the rules of `.result` and of `.value` whole:
 - The claim and its proof are each a `<div>` with no margin: a margin would count as lines of the proof,
   and a reader may set one on each `<p>`. A `<strong>` stands lower than its proof, and may cover it. The
   proof is one element: two paragraphs go inside its `<div>`, each in one of its own.
+- `.result` is as wide as the part it stands in, and its column counts on it. Where a box takes the width
+  of what it holds, the proof keeps its measure and the claims get their least, `--page-names`: give the
+  pair the whole width, by `flex: 1` in a flex row and by `inline-size: 100%` in a flex column.
 - From 56 rem a claim that does not shrink shares the first line and the last of its proof, whose lines
   are as wide as in a wide window. Under 56 rem, where it stands over its proof, and on paper, it has one
   size, less than three lines.
-- The pair wants 66 rem of room, and 53 in Product. In a part of the page that has less, as an article or
-  a card, set `--page-names: 20rem` on that part, down to 53 rem, as [Space and shape](#space-and-shape)
-  says of a value of your own. Under 53 the claim stands over its proof there too: give that part the
-  rules that the page has under 56 rem, those of `.result` and of `.value` and the one of what starts on
-  the line, and take `.type-claim-2`.
+- The pair wants 53 rem of room, and with 66 the column of the claims is as wide as it gets. In a part of
+  the page that has less than 53, as an article or a card, the claim stands over its proof: give that part
+  the rules that the page has under 56 rem, those of `.result` and of `.value` and the one of what starts
+  on the line, and take `.type-claim-2`.
 - Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`: on a claim
   that one lets it break on two lines.
 - Count the lines again after a translation: beside more lines than its number a claim stays small, and
   nothing says so.
 - For two claims compared, take a class whose column holds both values: a wider one shrinks, and is then
-  smaller than the other. From 56 rem to 75 every context has the column of Product:
+  smaller than the other. The column is never narrower than 20 rem, and is 33 rem wide in a window of 75:
 
-  | Class | Evidence and Brand | Product |
+  | Class | 33 rem | 20 rem |
   | --- | --- | --- |
   | `.type-claim-2` | `+1,234 MiB/s` | `+1,234 MiB/s` |
   | `.type-claim-3` | `+1,234 MiB/s` | `−7.66 s`, not `123 Mbit/s` |
@@ -466,8 +487,8 @@ too. Copy the rules of `.result` and of `.value` whole:
 - Write no value wider than `+1,234 MiB/s`, nor longer: 12 characters, with one space. Take a larger unit,
   or fewer digits.
 - What shrinks a line is `text-fit`, in Chrome from 150. In a browser with none, as Firefox and Safari, a
-  claim is at the most 71 px in the column of Evidence and Brand in a wide window, and 43 in that of
-  Product. There a value wider than the one above may break on two lines, over the text around it.
+  claim is at the most 71 px in a column of 33 rem, and 43 in one of 20. There a value wider than the one
+  above may break on two lines, over the text around it.
 - Where a browser has no `text-box`, as Firefox before 154 and Safari before 18.2, a claim stands lower
   than its proof, or higher.
 
@@ -480,23 +501,22 @@ The same file gives the distances, the edges and the place of the text. `space.n
 | --- | --- |
 | `--space-within-small`, `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: a quarter of a line between the parts of one control, half a line between those of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
 | `--space-read-row` | The space above and under the words of a row that is only read. A row that is pressed takes `--target-least`. |
-| `--page-margin`, `--page-names`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names and claims, the longest line of what is read, and the widest that the page grows with its margins. |
+| `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names where no claim stands, the most that the column of claims takes, the longest line of what is read, and the widest that the page grows with its margins. |
 | `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | The thickness of a line, which says what happens: at rest, where to look now, held down, and the one that is current, on one side alone. |
 | `--edge-gap`, `--edge-disabled` | The ground between an edge and the ring of the focus, and the style of the edge of what does not answer: nothing else is dashed. |
 | `--mark-choice` | The width and height of the box, or of the circle, of a choice. With its word it is one target, never under `--target-least`. |
 | `--target-least` | The least height and width of what answers a click or a touch, but for a link in a sentence. |
 
-- A narrow window and paper have values of their own, and the properties take them by themselves. A
-  context changes `--page-names` alone, in product.
+- A narrow window and paper have values of their own, and the properties take them by themselves. No
+  context changes one.
 - What each is for, and what it is not for, is in its description, in
   [`tokens/space.tokens.json`](../tokens/space.tokens.json), and that of `--mark-choice` in
   [`tokens/mark.tokens.json`](../tokens/mark.tokens.json).
-- A page changes its form at three widths. A media query reads no custom property, so the file
-  holds none for them: write the number, and `screen` before it, as in the rule below. With no
-  `screen` a printed page folds, since a sheet of A4 is narrower than the first width. Under
-  56 rem, `window.seam`, names and claims stand over their text, in one column. Under 23 rem,
-  `window.stack`, a value stands over the next one and not beside it. From 75 rem, `window.wide`,
-  the window is no longer narrow.
+- A page changes its form at two widths. A media query reads no custom property, so the file
+  holds none for them: write the number, and `screen` before it, as the page [above](#text) does.
+  With no `screen` a printed page folds, since a sheet of A4 is narrower than the first width. Under
+  56 rem, `window.seam`, names and claims stand over their text, in one column. From 75 rem,
+  `window.wide`, the window is no longer narrow.
 - Never change the text size of `html`. The distances would follow it, and the width where a
   window stops being narrow would not: a media query counts the text size of the browser.
 - On paper the margin goes on the sheet, `@page { margin: 48px; }`, and the page has none of its
@@ -505,20 +525,18 @@ The same file gives the distances, the edges and the place of the text. `space.n
 - The file does not hold the distances of a slide and of a cover yet: they are in
   [`tokens/medium/`](../tokens/medium/), as [Choose the view](../README.md#choose-the-view) says.
 
-A value of your own goes on the context it is for, inside the query of a wide window:
+A value of your own goes on the context it is for, or on `:root` for every page. It reaches the sections
+inside too, whatever their context:
 
 ```css
-@media screen and (width >= 75rem) {
-  [data-context="product"] {
-    --page-names: 25rem;
-  }
+[data-context="product"] {
+  --page-claims: 25rem;
 }
 ```
 
-Outside that query it would win in a narrow window and on paper too, where the page has less room.
-With no attribute the context is evidence: there set the value on `:root`, inside the same query. A
-`--page-names` on `:root` does not reach a section with a context, which has its own. Any other of
-these values reaches the sections inside too, whatever their context.
+Any other value goes inside the query of a wide window, `@media screen and (width >= 75rem)`: outside it
+would win in a narrow window and on paper too, where the page has less room. The claims take only what
+the proof leaves, so theirs needs no query: in one, their column would jump at that width.
 
 ## The measures of a result
 
