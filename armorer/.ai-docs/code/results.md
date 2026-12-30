@@ -27,7 +27,7 @@ one end to the other.
 | --- | --- |
 | `result.schema.json` | the contract, written by hand |
 | `schema_test.go` | holds the schema to its examples and to its cases, and has the helpers that edit a result |
-| `text_test.go` | tries each word and each character that a text refuses, a time and a speed with each unit, a value of another type at each place, and that the examples hold every member and `README.md` every kind and word |
+| `text_test.go` | tries each word and each character that a text refuses, a time and a speed with each unit, a value of another type at each place, and that the examples hold every member, and `docs/results.md` every kind, their number, no member that the contract has not, the draft of the schema, the most characters of a number and every word, each list in its row and beside where it is refused |
 | `agree_test.go`, `refusal_test.go` | hold the reader to the same examples and cases, and to the schema |
 | `random_test.go` | makes results at random, and reads those of `testdata/found.jsonl` |
 | `false_test.go` | gives the general test false sentences, titles, feet, images, slides, sheets and covers, which it must see |
@@ -63,7 +63,7 @@ one end to the other.
 - **The patterns ask for whole characters of Unicode,** since the row of what nobody sees goes
   past U+FFFF. Tried on 2026-12-25: Ajv 8.20.0 takes the schema, and so do the JSON service of VS
   Code, which sets the flag `u`, and `jsonschema` of Python; Ajv 6.15.0, and Ajv 8 with
-  `unicodeRegExp` off, refuse it whole. `README.md` says so to who writes a result. In Python a
+  `unicodeRegExp` off, refuse it whole. `docs/results.md` says so to who writes a result. In Python a
   text may end with one line break, since its `$` stands before it.
 - **No member stands beside a pattern that matches it:** for one record with both, Ajv 8 as it comes
   refuses the whole schema, and so `difference` has its `{unit}` in a branch of its own. A test
@@ -131,12 +131,12 @@ what it proves is that edit alone.
 
 - **To add a rule:** a case just past its edge in `refused.jsonl`, and one just inside in
   `taken.jsonl`.
-- **To add a word** that a text refuses: the lists of the schema, of `words.go`, of `README.md` and of
-  `text_test.go`. The test has its own, each with the unit it is tried with and the places that refuse
-  it, and tries each word in each text: at both ends, in capitals and in brackets, and with a space that
-  does not break. `TestALetterBesideAWordJoinsIt` holds what joins a word, once for each pattern: a new
-  pattern gets a line there. A word that denies joins `denies` and `denying` the same way, and a false
-  phrase with it is a case of `refused.jsonl`.
+- **To add a word** that a text refuses: the lists of the schema, of `words.go`, of `docs/results.md`
+  and of `text_test.go`. The test has its own, each with the unit it is tried with and the places that
+  refuse it, and tries each word in each text: at both ends, in capitals and in brackets, and with a
+  space that does not break. `TestALetterBesideAWordJoinsIt` holds what joins a word, once for each
+  pattern: a new pattern gets a line there. A word that denies joins `denies` and `denying` the same
+  way, and a false phrase with it is a case of `refused.jsonl`.
 - **The signed titles stay as they were typed,** in `titles.jsonl` and again in
   `TestSignedTitlesHaveTheirNewOnes`: a new form of the title changes what stands beside each, and the
   user sees it.
@@ -166,7 +166,7 @@ what it proves is that edit alone.
   of such a member is one that its own kind takes, and the rest of the thing is whole: else the case
   is refused for another reason, and the schema can let the member in unseen. A rule
   that the schema and the reader both lose for that kind is seen by those alone. Then the number in
-  `TestSchemaTakesAnExampleOfEachKindAndNothingMore`, `README.md` and the changelog.
+  `TestSchemaTakesAnExampleOfEachKindAndNothingMore`, `docs/results.md` and the changelog.
 
 ## The register of monados
 
@@ -226,8 +226,8 @@ written.
 
 - That the marks of a trend stand in order no check can say, since they are words: a person reads them.
 - **No member says that a trend leaves zero,** which `.ai-docs/topics/design/data.md` lets it do in
-  words: `README.md` and the schema say "from zero", as the signed drawings do. The drawing of a
-  trend adds one or drops the exception.
+  words: the schema says "from zero", as the signed drawings do. The drawing of a trend adds one or
+  drops the exception.
 - **A title is the measure where two things differ and the result has no `words`,** and nothing says why
   but a slide that is asked for. Of three things, of an outcome and of a trend it is always so: words for
   them can come after 1.0.0, as a member that a kind may have (ADR 0156). `most`, that one series of a
@@ -252,7 +252,7 @@ written.
   copied here have three runs each. The first one with nine that is drawn asks which of the two its page
   says.
 - **A time per time counts as a rate,** as `min per month` of silence, where a higher value is not
-  faster. No published result has one, and `README.md` sends it to a share, in %.
+  faster. No published result has one, and `docs/results.md` sends it to a share, in %.
 - **The noun of a run is read after "a",** "Each line is a run", "no run of one reaches a run of the
   other": one that starts with a vowel sound, as "attempt", would read "a attempt". No study has one:
   they say run, result, pass, year, step, value and login. The first that does mends the words, or says

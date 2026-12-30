@@ -13,7 +13,7 @@ its [distances and edges](#space-and-shape), and the
 [list of the roles](../tokens/generated/roles.md). Which theme and which context to take is in
 [Choose the view](../README.md#choose-the-view), what moves when something changes in
 [Motion](motion.md), and how a result is written in
-[A result as data](../README.md#a-result-as-data).
+[Write it as data](results.md#write-it-as-data).
 
 Nothing checks these rules on your work.
 

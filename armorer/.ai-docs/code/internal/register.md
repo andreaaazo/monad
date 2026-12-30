@@ -34,8 +34,8 @@ for who reads a change of the register.
   called, `aside`, and the phrases of a page. A member that is not there stops the page by name, so a new
   kind of text is placed by a person and is not left out unseen (principle 11). Inside `words` the types
   are those of a result, and what the page does not take of them is dropped in silence: `percent` and
-  `difference`, the phrases of a cover, and `ways`, as in "No run is as low". The opening of the page and
-  `README.md` say so to who reads.
+  `difference`, the phrases of a cover, and `ways`, as in "No run is as low".
+  The opening of the page and `docs/results.md` say so to who reads.
 
 ## What it refuses
 

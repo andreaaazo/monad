@@ -20,11 +20,13 @@ of the five kinds. Each has its `source/faults.py` in `.ai-docs/reports/reviews/
 `2026-12-25-result-trend` runs all of the trend again, and cuts each loop short, to its first item,
 to its first two and to its last. These pass every test:
 
-- **The words of a description.** `TestEveryPartOfTheContractIsDescribed` holds that each stands, and the
-  review reads what it says. So for the section "A result as data" of `README.md` and the entry of the
-  changelog, but for the kinds they name, and the lists of words and of units. The numbers they repeat
-  are words too: three things, four series, two marks, three values at an end, 40 characters, 1e-12 and
-  1e15. That a program needs the flag `u` is one of those sentences: no test runs JavaScript.
+- **The words of a description.** `TestEveryPartOfTheContractIsDescribed` holds that each stands, and
+  the review reads what it says. So for the section "Write it as data" of `docs/results.md` and the
+  entry of the changelog, but for the kinds they name, and in the page their number, the draft, the 40
+  characters, and the lists of words and of units, each beside where it is refused. The numbers of a
+  description are words too: three things, four series, two marks, three values at an end, 40
+  characters, 1e-12 and 1e15. That a program needs the flag `u` is one of those sentences: no test runs
+  JavaScript.
 - **Which record a member stands in.** `TestExamplesHoldEachMemberOfTheContract` compares the last
   name alone: `short` of a condition stands for `short` of a thing.
 - **What repeats another rule:** `type` beside a `not`, which already refuses every value that is

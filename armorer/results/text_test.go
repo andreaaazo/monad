@@ -170,17 +170,30 @@ func TestTextRefusesEachCharacterThatNobodySees(t *testing.T) {
 	}
 }
 
-func TestReadmeListsTheWordsThatATextRefuses(t *testing.T) {
+func TestDocsListTheWordsThatATextRefuses(t *testing.T) {
 	t.Parallel()
 
-	readme := strings.Join(strings.Fields(string(readFile(t, "../README.md"))), " ")
-	for _, words := range []string{
-		amounts, comparing, counting, denying, lasting, multiplying, sharing,
-		speeding, timeSigns, timeWords,
+	page, last := strings.Join(strings.Fields(string(readFile(t, "../docs/results.md"))), " "), 0
+
+	for _, list := range []struct{ where, words string }{
+		{"in every text but `source` | what compares", comparing},
+		{"in a condition, the basis, `phrase` and `words` | what counts", counting},
+		{"in `phrase` and `words` | what denies", denying},
+		{"there too | an amount, which the runs may deny", amounts},
+		{"there too and in the unit, but ％ not in `phrase` | a share", sharing},
+		{"there too, but of a time | a word of time", lasting},
+		{"there too, but of a rate | a word of speed", speeding},
+		{"in the unit | a number of times", multiplying},
+		{"when it is a sign or a word of time.** The signs", timeSigns},
+		{"The words, in the plural too", timeWords},
 	} {
-		if !strings.Contains(readme, ": "+words+".") {
-			t.Errorf("README.md does not list, whole: %s", words)
+		place := strings.Index(page, list.where+": "+list.words+".")
+		if place <= last {
+			t.Errorf("docs/results.md does not list, whole and in its place, %s: %s",
+				list.where, list.words)
 		}
+
+		last = max(place, last)
 	}
 }
 
@@ -190,13 +203,59 @@ func TestDocsNameEachKindOfAResult(t *testing.T) {
 	quoted := regexp.MustCompile("`[a-z]+`")
 	kinds := fmt.Sprint(readSchema(t, contract).Properties["kind"].Enum)
 
-	for _, name := range []string{"../README.md", "../CHANGELOG.md"} {
+	for _, name := range []string{"../docs/results.md", "../CHANGELOG.md"} {
 		_, after, _ := strings.Cut(string(readFile(t, name)), "`kind`")
 		said, _, _ := strings.Cut(after, ":")
 
 		got := strings.ReplaceAll(fmt.Sprint(quoted.FindAllString(said, -1)), "`", "")
 		if got != kinds {
 			t.Errorf("%s gives the kinds %s, want %s", name, got, kinds)
+		}
+	}
+
+	page := strings.Join(strings.Fields(string(readFile(t, "../docs/results.md"))), " ")
+	draft := path.Base(path.Dir(readSchema(t, contract).Schema))
+
+	want := fmt.Sprintf("It is JSON Schema, %s: a result has one `kind` of %s,", draft,
+		[]string{"none", "one", "two", "three", "four", "five", "six"}[strings.Count(kinds, " ")+1])
+	if !strings.Contains(page, want) {
+		t.Errorf("docs/results.md does not say %q", want)
+	}
+
+	limit := regexp.MustCompile(`of at most (\d+ characters)`).
+		FindStringSubmatch(readSchema(t, contract).Definitions["run"].Description)
+	if len(limit) == 0 || !strings.Contains(page, "that a number has more than "+limit[1]) {
+		t.Errorf("docs/results.md does not give the most characters of a number, %q", limit)
+	}
+}
+
+func TestDocsNameMembersThatTheContractHas(t *testing.T) {
+	t.Parallel()
+
+	schema := readSchema(t, contract)
+
+	held := map[string]bool{"kind": true, "{unit}": true}
+	for _, kind := range schema.Properties["kind"].Enum {
+		held[fmt.Sprint(kind)] = true
+	}
+
+	for _, record := range schema.Definitions {
+		for member := range cmp.Or(record.Items, record).Properties {
+			held[member] = true
+		}
+	}
+
+	page := string(readFile(t, "../docs/results.md"))
+	page = page[max(0, strings.Index(page, "## Write it as data")):]
+
+	named := regexp.MustCompile("`({?[a-z]+}?)`").FindAllStringSubmatch(page, -1)
+	if len(named) == 0 {
+		t.Error("docs/results.md names no member of the contract")
+	}
+
+	for _, member := range named {
+		if !held[member[1]] {
+			t.Errorf("docs/results.md names %s, which is no member of the contract", member[1])
 		}
 	}
 }

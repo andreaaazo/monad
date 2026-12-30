@@ -19,6 +19,10 @@ words.](slide.png)
 
 - **One subject.** A slide holds the whole claim or none of it: the finding, what it is compared with,
   the unit, how many runs, and the conditions that limit it.
+- **A slide on a method keeps a title,** and one that decides has
+  [its decision as the claim](type.md#a-claim-and-its-proof).
+- **On an opening the artwork takes the column of the claim,** and goes dark before the title.
+- **Monad signs each work,** and a deck or a sheet adds the name of its author.
 - **What does not fit leaves in this order:** the artwork, the name of the study, the drawing, how it was
   measured, which leaves its date and its address. Where the conditions alone are too long, shorten
   them, or the result has no slide.

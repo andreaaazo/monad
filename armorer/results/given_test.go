@@ -122,9 +122,9 @@ func (number *decimal) UnmarshalJSON(content []byte) error {
 	return nil
 }
 
-// Breaks names the rule that a result breaks among those that no schema can say. README.md lists
-// them, and each is worked out here again: the reader is right to refuse such a result, and no
-// other that the schema takes.
+// Breaks names the rule that a result breaks among those that no schema can say. The page
+// docs/results.md lists them, and each is worked out here again: the reader is right to refuse such
+// a result, and no other that the schema takes.
 func (whole *given) breaks() string {
 	switch {
 	case !whole.isNamed():

@@ -15,15 +15,17 @@ for the rest. `README.md`, "Use it", leads to each page. The pages to come, and 
 `.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan", but for one line of it. **What a
 web page takes from the two style sheets is in `docs/web.md` since 2026-12-30,** its distances and its
 edges too, which that plan left in `README.md` until increment 7 (the manager session, on the user's
-delegation). The data of a result stay in `README.md`, and the pages link there. `README.md` sends who
-draws or prints a slide, a cover or a sheet in a browser to "On paper" and to "Fonts" there. So pieces 3
-to 6 of the space write there (`.ai-docs/topics/design/space.md`), and increment 7 writes
-`docs/space.md` alone.
+delegation). `README.md` sends who draws or prints a slide, a cover or a sheet in a browser to "On
+paper" and to "Fonts" there. So pieces 3 to 6 of the space write there
+(`.ai-docs/topics/design/space.md`), and increment 7 writes `docs/space.md` alone.
 
-**`docs/results.md` has the rules of a drawing and of a claim since 2026-12-30, and not those of the
-data:** "A result as data" is in `README.md` until increment 2, so the page shows one result and sends
-there for the rest. The rules whose home is one of the two new pages: D1 to D3, D6 to D8, D10, D11,
-D17, D21, D30, K10 and K29; K1, K4 to K9, K19, K22, K28 and K30.
+**`docs/results.md` has the rules of a drawing and of a claim, and since 2026-12-30 those of the data
+too:** "A result as data" left `README.md` for its section "Write it as data", which says only what
+joins several members of the contract, since each member is described in the schema. The rules whose
+home is a page of a result, by their names in the inventory: in `docs/results.md` D1 to D4, D6 to D8,
+D10 to D21, D24 to D30, K10, K15, K18, K23, K24, K29, R8, R24 and W2; in `docs/slide.md` K1, K3 to K9,
+K14, K17, K19, K22, K28 and K30; in `docs/cover.md` K2, K11, K13, K16, K25, K26 and K27; in
+`docs/sheet.md` K12. D5, a trend that leaves zero, waits for the user.
 
 **`docs/type.md` has what joins several styles of the text since 2026-12-30,** for each medium. Three
 rules left the home that the structure gave them (the manager session, on the user's delegation): T34, a
@@ -218,7 +220,7 @@ of its own page, so a canvas more is a row there:
 - the values of the page, worked out again from the tokens of its medium, and each length that the copy
   sets by the name of a token. What it sets of no token stands in the row, by name;
 - the styles of its texts, the weight of a value read from the page; the roles of its parts, as
-  `docs/results.md` gives them; its one theme and context, and its one node;
+  `docs/results.md` gives them; its one theme and context, that its page says too, and its one node;
 - the words, by `Check` of the reader; the runs, the levels, the lanes and the words for who does not
   see it, from the entry of the network that the slide shows: a sheet has its upload and its search of a
   name, which is "Not clear";
@@ -236,9 +238,10 @@ address, the start of the one of the study; its title, by the reader; the two cl
 of 151 and of 90 against 298 Mbit/s, and one too wide for its column; the four places of a value, set by
 the words of the page; "Not clear", made as the page says, in one row and with its tie under it.
 
-`docs/sheet_test.go` holds what a sheet alone has: its source, said once, with the day and the address of
-the study, over who signs; the height that one result takes from the other, with the last still on the
-bottom margin; a row that ends with its drawing.
+`docs/sheet_test.go` holds what a sheet alone has: its source, said once, with the day and the address
+of the study, over who signs; the height that one result takes from the other, with the last still on
+the bottom margin; a second result that holds, given the parts that the page names; the four lines over
+each result; one title, in the tab and on the page; a row that ends with its drawing.
 
 **`docs/home_test.go` holds the one home** (ADR 0141):
 
@@ -268,9 +271,12 @@ a slide; the four places of a value and its name, on any result but that of the 
 answers on the web; and that its PDF has no margin, keeps its ground and opens the address, tried by
 hand on 2026-12-30. Of the cover: which of its two kinds a page takes, what leaves the label first, that
 a condition never does, the initials on a wallpaper, which side of its level a value takes, a white over
-a run larger than the page asks, and the space between the groups of the label (K21, below). Of the
-sheet: on which result the node is, what leaves the foot first, when the words at zero are shorter, and
-that its PDF is one page of A4 with its grounds, tried by hand on 2026-12-30.
+a run larger than the page asks, that its runs are small from nine lanes on, the words that an image
+needs beside it, and the space between the groups of the label (K21, below). Of the results: which form
+a result takes, from how many runs on a value is written alone, and all that "Write it as data" says
+beside its lists of words. Of the sheet: on which result the node is, what leaves the foot first, when
+the words at zero are shorter, and that its PDF is one page of A4 with its grounds, tried by hand on
+2026-12-30.
 
 ## Open points
 
@@ -293,8 +299,8 @@ that its PDF is one page of A4 with its grounds, tried by hand on 2026-12-30.
     says what happens, and what answers a click or a touch (7);
   - "On paper" says again that a state is told by its sign and its words, C11, with a link to
     `docs/colour.md`: on paper its reason is another, and a test holds the sentence whole.
-- **What `README.md` still says again** is in `waits`: "A result as data" repeats descriptions of the
-  schema (2), "Foundations" some of the space (7).
+- **What `README.md` still says again** is in `waits`: "Foundations" repeats some descriptions of the
+  space (7).
 - **Two descriptions name two other tokens:** the pressed primary and destructive actions, which name
   `edge.rest` and `edge.pressed`. No increment has them yet.
 - **Two rules of the text are not in the guide:** T24, 12 px for a byline, since no style has it and the
