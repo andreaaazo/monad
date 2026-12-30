@@ -34,20 +34,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## The weight of a server
 
-`r2d2`, whose report has a monitor: 2497 MiB before, 1478 after
-(`nix path-info --closure-size`, 2026-12-26).
+`r2d2`, whose report has a monitor: 2497 MiB before, 1279 after
+(`nix path-info --closure-size`, 2026-12-30).
 
 | Left out | MiB | What no longer works on a server |
 | --- | --- | --- |
 | Mesa, LLVM and what they bring | 870 | OpenGL, Vulkan and video on the card, for any program; the console stays |
 | `nixos-rebuild`, `nixos-option`, `nixos-build-vms` (`modules/nix/tools.nix`) | 12, and Python | the three commands: `nh os switch`, `nh os rollback` |
+| The sources of nixpkgs (`modules/nix/sources.nix`, ADR 0171) | 209 | `nix run nixpkgs#…` with no network |
 | Python: those tools, and the end of a scrub (`modules/disks/cancel.nix`) | 138 | nothing: `python3` was never a command there |
 
 - `man` came with `nixos-option`, never as a command: no page was installed.
-- `test:host` fails when one of the four is back on a server, or past 1700 MiB: only a build
-  knows the whole system, so no unit test can.
-- Left in: the firmware, 460 MiB, for any hardware, and the sources of nixpkgs, 209 MiB, for
-  `nix run nixpkgs#…`: the PC evaluates an update (ADR 0087).
+- `test:host` fails when one of them is back on a server, and names it (any path named `source`),
+  or past 1700 MiB: only a build knows the whole system, so no unit test can.
+- Left in: the firmware, 460 MiB, for any hardware.
 
 ## Rejected
 

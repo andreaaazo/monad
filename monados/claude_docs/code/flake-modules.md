@@ -31,8 +31,8 @@ of the flake, and hold no logic.
   - `nixosModules.slices`: the NixOS modules of disko, home-manager, impermanence and
     sops-nix, and `../modules`. It is what a slice needs to be built without a host, as the
     benchmarks and `test:slice` do;
-  - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`
-    and `../roles`. It is what every machine is made of.
+  - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`,
+    `../roles`, and nixpkgs' commit and hash. Every machine is made of it.
 - disko, home-manager, impermanence and sops-nix are frameworks, so the composition root wires
   them, and `inputs` never reaches a module: passed through `specialArgs`, it would let
   any slice reach any input (the user decided).
@@ -58,7 +58,7 @@ of the flake, and hold no logic.
   or `null`, so `nixos-version --json` says which commit a machine runs, `-dirty` for
   changes not committed. Every commit of the monorepo makes another version of every
   machine, even when nothing else changed. Through `path:` there is no commit, and it is
-  `null` (`<commit>-dirty` through `git+file:`), so `task run` does not install again at every commit.
+  `null` (`<commit>-dirty` through `git+file:`), so `task run` does not reinstall each time.
 - `checks.<system>.<name>` lists every host as its toplevel. `nix flake check` alone asks
   each `nixosConfigurations` only for the `type` of its toplevel, which checks the
   assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, `top-level.nix` of the pinned nixpkgs); a check output

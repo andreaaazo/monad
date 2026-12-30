@@ -18,6 +18,10 @@
       ../contracts/person
       ../core
       ../roles
+      {
+        _file = toString ./nixos-modules.nix;
+        monad.nix.nixpkgs = { inherit (inputs.nixpkgs) narHash rev; };
+      }
     ];
   };
 }

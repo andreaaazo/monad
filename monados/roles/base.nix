@@ -25,6 +25,7 @@
   nix = {
     enable = true;
     origin = role.repository;
+    sources = false;
     tools = false;
   };
   persistence.enable = true;

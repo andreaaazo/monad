@@ -2215,6 +2215,54 @@ true
 
 
 
+## monad\.nix\.nixpkgs\.narHash
+
+
+
+Hash of the sources of nixpkgs that this system is built from\. Without ` monad.nix.sources `, Nix refuses a download that differs from it\.
+
+
+
+*Type:*
+string matching the pattern sha256-\[A-Za-z0-9+/]{43}=
+
+
+
+*Example:*
+
+```nix
+"sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.nixpkgs\.rev
+
+
+
+Commit of ` NixOS/nixpkgs ` that this system is built from\.
+
+
+
+*Type:*
+string matching the pattern \[0-9a-f]{40}
+
+
+
+*Example:*
+
+```nix
+"23bf3288d87fd6d46b0f2ef6e7050b770839f5d6"
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
 ## monad\.nix\.origin
 
 
@@ -2256,6 +2304,30 @@ absolute path not in the Nix store *(read only)*
 
 ```nix
 "${config.monad.persistence.root}/monad"
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.sources
+
+
+
+Whether the sources of nixpkgs, 209 MiB, stay on the machine, where ` nixpkgs#<program> ` and ` <nixpkgs> ` find them with no network\. Without them the same names lead to the same commit on GitHub: the first use after a start needs the network and 1 GiB of memory\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
 ```
 
 *Declared by:*

@@ -5,6 +5,18 @@
 { config, lib, ... }: {
   options.monad.nix = {
     enable = lib.mkEnableOption "the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands";
+    nixpkgs = {
+      narHash = lib.mkOption {
+        type = lib.types.strMatching "sha256-[A-Za-z0-9+/]{43}=";
+        description = "Hash of the sources of nixpkgs that this system is built from. Without `monad.nix.sources`, Nix refuses a download that differs from it.";
+        example = "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=";
+      };
+      rev = lib.mkOption {
+        type = lib.types.strMatching "[0-9a-f]{40}";
+        description = "Commit of `NixOS/nixpkgs` that this system is built from.";
+        example = "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
+      };
+    };
     origin = lib.mkOption {
       type = lib.types.strMatching "[A-Za-z0-9-]+/[A-Za-z0-9_-]+";
       description = "Repository on GitHub, as `owner/name`, that holds the hosts of the person: a fork of this one, or this one. `nh os switch` updates the machine from its branch `stable`, and the installer ties the copy on the machine to it.";
@@ -19,6 +31,11 @@
       default = "${config.monad.persistence.root}/monad";
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/monad"'';
       description = "Where the repository of this flake is kept, owned by the person who uses the machine, or by `root` without `monad.users`. The disk layout mounts a file system of its own here, where its scripts can run.";
+    };
+    sources = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether the sources of nixpkgs, 209 MiB, stay on the machine, where `nixpkgs#<program>` and `<nixpkgs>` find them with no network. Without them the same names lead to the same commit on GitHub: the first use after a start needs the network and 1 GiB of memory.";
     };
     tools = lib.mkOption {
       type = lib.types.bool;

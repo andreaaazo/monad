@@ -94,13 +94,13 @@ SERVICES = {
     ),
 }
 LIGHT = {
-    "programs-left-out": (
+    "left-out": (
         (
             "all=$(nix-store --query --requisites /run/current-system)"
-            r""" && printf '%s\n' "$all" | grep --count --extended-regexp"""
-            " -- '-(llvm|man-db|mesa|python3)-[0-9]'"
+            r""" && { printf '%s\n' "$all" | grep --extended-regexp"""
+            " -- '-((llvm|man-db|mesa|python3)-[0-9]|source$)' || echo none; }"
         ),
-        "0",
+        "none",
     ),
     "smaller-than-1700-mib": (
         (

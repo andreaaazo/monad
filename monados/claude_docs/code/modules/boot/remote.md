@@ -84,5 +84,5 @@ Read in nh 4.5.2, `nh-remote` and `nh-nixos`, and seen in the test:
 - A power cut of the server before `switch` may leave empty paths there too, which the next `test`
   takes as built (inferred): `fsync-store-paths` on servers, its cost not measured.
 - The PC lost: the server that evaluates alone, and its test (ADR 0087), come with
-  `installer/README.md`.
+  `installer/README.md`, which says that `nixpkgs#…` needs the network (ADR 0171).
 - Not tried on real machines, nor from a PC without NixOS.

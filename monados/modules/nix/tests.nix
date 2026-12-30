@@ -99,6 +99,102 @@
       };
   };
 
+  testNamesTheSourcesOfNixpkgsOnAServer = {
+    expr = onEachRole (config: {
+      leadsTo = lib.mapAttrs (_: entry: entry.to) config.nix.registry;
+      searches = config.nix.nixPath;
+    });
+    expected =
+      let
+        lock = lib.importJSON ../../flake.lock;
+
+        inherit (lock.nodes.${lock.nodes.root.inputs.nixpkgs}) locked;
+
+        searches = [ "nixpkgs=flake:nixpkgs" ];
+
+        server = {
+          inherit searches;
+          leadsTo.nixpkgs = {
+            inherit (locked) narHash;
+            type = "tarball";
+            url = "https://github.com/${locked.owner}/${locked.repo}/archive/${locked.rev}.tar.gz";
+          };
+        };
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation = {
+          inherit searches;
+          leadsTo.nixpkgs = {
+            path = (machine { }).config.nixpkgs.flake.source;
+            type = "path";
+          };
+        };
+      };
+  };
+
+  testKeepsTheSourcesApartFromTheTools = {
+    expr =
+      map
+        (
+          nix:
+          (machine { settings.monad = { inherit nix; }; })
+          .config.nix.registry.nixpkgs.to.type
+        )
+        [
+          { tools = false; }
+          { sources = false; }
+        ];
+    expected = [
+      "path"
+      "tarball"
+    ];
+  };
+
+  testLeavesTheRegistryOfNixosWithoutTheSlice = {
+    expr =
+      (machine {
+        settings.monad.nix = {
+          enable = lib.mkForce false;
+          sources = false;
+        };
+      }).config.nix.registry.nixpkgs.to.type;
+    expected = "path";
+  };
+
+  testTakesOnlyAWholeCommitAndItsHash = {
+    expr =
+      let
+        inherit ((machine { }).options.monad.nix) nixpkgs;
+
+        accepts = option: lib.filter option.type.check;
+
+        letters = number: lib.strings.replicate number "a";
+      in
+      {
+        narHash = accepts nixpkgs.narHash [
+          ""
+          "sha256-${letters 42}="
+          "sha256-${letters 43}="
+          "sha256-${letters 44}="
+          "sha512-${letters 43}="
+        ];
+        rev = accepts nixpkgs.rev [
+          ""
+          "nixos-unstable"
+          (letters 39)
+          (letters 40)
+          (letters 41)
+          (lib.toUpper (letters 40))
+        ];
+      };
+    expected = {
+      narHash = [ "sha256-${lib.strings.replicate 43 "a"}=" ];
+      rev = [ (lib.strings.replicate 40 "a") ];
+    };
+  };
+
   testLeavesTheCommandsOfNixosWithoutTheSlice = {
     expr =
       (machine {

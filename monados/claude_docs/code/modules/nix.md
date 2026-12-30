@@ -16,6 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `cleanup.nix` | what is deleted, when, and what stays; the assertion that GRUB is the boot loader |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
 | `repository.nix` | the owner of the repo, while the users slice is on |
+| `sources.nix` | where `nixpkgs#…` leads on a server |
 | `tools.nix` | the commands a server leaves out |
 | `updates.nix` | where nh takes a new version of the system from |
 | `tests.nix` | the unit tests |
@@ -31,19 +32,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The number of versions is `monad.boot.versions`, 3, or 2 on a server, so the menu never
   lists a deleted one; what a disk of a server holds beside those is a root of the store.
   An assertion refuses another boot loader, whose versions it cannot know (null).
-- A test covers the number given to nh; the whole string ran in a VM, since nothing reads
-  it before the timer fires (trial).
+- A test covers the number given to nh; the whole string ran in a VM (trial).
 - A collection missed with the machine off runs at the next boot: the timer is
-  `Persistent`, and `/var/lib/systemd`, which the persistence slice keeps, has its date.
+  `Persistent`, and the persistence slice keeps its date.
 - `buildLogRetention = "14d"`: the collection never deletes the logs of the builds, so
   `systemd-tmpfiles-clean` deletes those older than 14 days.
 - Flakes are on for the commands typed by hand; the scripts and `nixos-rebuild` turn them
-  on themselves. Channels are off: they are not pinned (principle 5).
+  on themselves. Channels are off: they are not pinned.
 - `flake-registry = ""` turns off the list of names Nix downloads: they lead to versions
   nobody pinned, and without a network even `nixpkgs#…` failed (trial). Any other flake
   is written in full: `github:nix-community/home-manager`.
-- The registry of NixOS stays on, unlike on the ISO: `nix run nixpkgs#…` uses the nixpkgs
-  of the system, for 209 MiB of sources (measured).
+- The registry of NixOS stays on, unlike on the ISO: on a workstation `nixpkgs#…` uses the
+  nixpkgs of the system, for 209 MiB of sources (measured).
+- `sources = false`, on servers: `nixpkgs#…` and `<nixpkgs>` are the same commit, from GitHub, with
+  its hash (ADR 0171). The first use after a start needs network and 1 GiB of memory.
 - `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the Nix
   daemon. Nobody is in `trusted-users`, which is the same as root.
 - `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
@@ -68,11 +70,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - How `stable` moves is in `claude_docs/topics/release.md`. A new machine is in it from
   the first release that has its two files; until then `nh os switch` fails, and changes
   nothing.
-- The machine knows its commit: `nixos-version --json`, from
-  `system.configurationRevision` in `flake-modules/hosts.nix`.
 - Nix remembers for an hour where the branch was (`tarball-ttl`): `--refresh` asks
   again.
-- In a VM nh took the folder; from the address of GitHub, `boot/remote.md` (trial).
 
 ## Rejected
 
