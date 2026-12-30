@@ -101,12 +101,13 @@ the ground of the page between them. A layer covers its own rectangle, and nothi
 A menu hangs 7 px from the whole row it is about, edge on edge, on the side with more room; its head
 says whose it is, and what removes stands last, under a line. It is never wider than the window, and
 a long one is cut through the letters of a line, or its head says how many entries there are. A
-dialog, near the top, is a question that stops the work, on a veil of the colour of the page: its
-text scrolls and its answers stay in sight; text that is cut is the first stop of Tab. It is 36 rem
-wide at the most, and stands on `page.margin`. Nothing that is cut looks whole, in any layer. **Each
-layer is reached and left by the keyboard:** Enter goes in, Escape comes back to what opened it, at
-the same place; Tab closes a menu and goes on. Once a removal is confirmed the focus goes to the row
-after, or to the title when none is left. What was typed in a form stays there until "Cancel".
+dialog, near the top, is a question that stops the work, on a veil of the colour of the page, which
+waits for the user ("Open points"): its text scrolls and its answers stay in sight; text that is cut
+is the first stop of Tab. It is 36 rem wide at the most, and stands on `page.margin`. Nothing that is
+cut looks whole, in any layer. **Each layer is reached and left by the keyboard:** Enter goes in,
+Escape comes back to what opened it, at the same place; Tab closes a menu and goes on. Once a removal
+is confirmed the focus goes to the row after, or to the title when none is left. What was typed in a
+form stays there until "Cancel".
 
 ### One density
 
@@ -226,12 +227,12 @@ level (the user decided); no form is copied.
 
 ## Open points
 
-- **To build,** one increment at a time (the user decided the order). Five are built: the reader, the
-  writer of a length and of a line, the tokens, the lines with the small distances, and the words of
-  the colours of a line. The next are pieces 3 to 6 of the third design, which write
-  what a web page takes in `docs/web.md`, then the components; what is left of piece 2 waits for the
-  question to the user below. The trial of the third round no longer holds where it differs from what is
-  built (ADR 0121):
+- **To build,** one increment at a time (the user decided the order). Six are built: the reader, the
+  writer of a length and of a line, the tokens, the lines with the small distances, the words of the
+  colours of a line, and the strength of a colour. The next are pieces 3 and 6 of the third design,
+  which write what a web page takes in `docs/web.md`, then the components; what is left of piece 2,
+  and piece 5, the veil, wait for the first two questions to the user below. The trial of the third
+  round no longer holds where it differs from what is built (ADR 0121):
   - no layer `armorer.medium`: the values stand in `armorer.context`;
   - a narrow window is `@media screen and (width < 75rem)`: with no `screen` it reaches A4 too;
   - what a context changes, `page.names`, is written again on each section with a context. In the
@@ -248,6 +249,23 @@ level (the user decided); no form is copied.
   `.ai-docs/reports/reviews/2026-12-30-design-line-colours.md`, finding 5. With none, the dimmest edge
   has 45.6 in light, 47.6 in dark and 48.2 in Brand, for 58.9, 49.1 and 49.8 of a live one:
   `.ai-docs/reports/designs/2026-12-30-line-colours.md`.
+- **For the user: may the words of the page fade behind a dialog, while it is open? Yes or no.**
+  ADR 0143, decided on the user's delegation, veils the page there until its strongest word has Lc 30
+  at the most; ADR 0006, decided by the user, asks of every text what the level Gold of ARC asks, never
+  under 30, and has no exception. The two contradict each other on those words, and neither changes
+  before the answer: until then no veil is in the tokens.
+  - **Yes** brings the veil: the page steps back, and the question stands out alone. In the trial of
+    2026-12-30 the words of the page went from 96.8 to 24.6 in light and from 96.0 to 24.4 in dark:
+    one still sees which page it is, and its words are pale. It is an exception for what is behind a
+    dialog that stops the work, and for nothing else.
+  - **No** brings no veil at all, and the line of ADR 0143 on it goes: the dialog is told by its edge
+    of 2 px of ink. A lighter veil is no third road: under the faint black of the browser, which
+    `docs/web.md` would take away, 7 of the 42 pairs of a text already miss Gold in light, and 16 in
+    dark.
+  - The advice is yes: nothing there can be used before the dialog closes. The draft of WCAG 3 that ADR
+    0006 pins counts what is behind such a dialog out of the view: "Content that constitutes a new view
+    includes modal dialogs, because the other content in the viewport is no longer actively available"
+    (Editor's Draft of 9 December 2026, "view"). ARC has no such line.
 - **For the user: may a line have its Lc 45 on one side alone?** ADR 0006, decided by the user, asks it
   against each adjacent colour. Three lines miss it on one side, and `docs/colour.md` says so: the edge
   of a layer in front where it crosses ink, 0 outside and 96 inside; the line of a progress bar under
