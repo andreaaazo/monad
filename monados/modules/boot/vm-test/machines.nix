@@ -31,6 +31,10 @@ in
 
   qemu.forceAccel = true;
 
+  extraPythonPackages = python: [
+    (python.callPackage ../../../tests/python.nix { } [ ./steps.py ])
+  ];
+
   nodes = {
     installer = { pkgs, ... }: {
       imports = [ machine ];
@@ -104,7 +108,7 @@ in
       second = monados.specialisation.second.configuration;
     in
     ''
-      ${builtins.readFile ./steps.py}
+      from steps import Boot, main
       main(
           installer,
           monados,

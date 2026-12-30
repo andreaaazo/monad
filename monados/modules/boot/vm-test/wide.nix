@@ -99,6 +99,10 @@ in
 
   qemu.forceAccel = true;
 
+  extraPythonPackages = python: [
+    (python.callPackage ../../../tests/python.nix { } [ ./steps.py ])
+  ];
+
   nodes = {
     installer = { pkgs, ... }: {
       imports = [ (servers.installer sizes) ];
@@ -285,6 +289,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
+    from steps import wide
     ${import ./server-script.nix {
       inherit hostPkgs lib;
       inherit (nodes) monados;

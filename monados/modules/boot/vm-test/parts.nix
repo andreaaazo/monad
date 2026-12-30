@@ -92,6 +92,7 @@ in
 
   testScript = lib.mkForce (
     { nodes, ... }: ''
+      from steps import parts
       ${import ./server-script.nix {
         inherit hostPkgs lib;
         inherit (nodes) monados;

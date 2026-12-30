@@ -70,6 +70,7 @@ in
 
   testScript = lib.mkOverride 40 (
     { nodes, ... }: ''
+      from steps import restarted, shut_out
       ${import ./server-script.nix {
         inherit hostPkgs lib;
         inherit (nodes) monados;

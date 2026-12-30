@@ -10,7 +10,7 @@
   stick,
 }:
 ''
-  ${builtins.readFile ./steps.py}
+  from steps import Server
   server = Server(
       target="${monados.monad.boot.keys}",
       template="${monados.virtualisation.efi.variables}",
