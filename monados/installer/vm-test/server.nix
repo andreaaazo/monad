@@ -108,8 +108,8 @@ in
       };
     in
     ''
-      import json
-      from steps import cut_format, cut_starts, install_servers, repair_pair
+      ${builtins.readFile ./server.py}
+      from steps import install_servers
       sizes = ${builtins.toJSON sizes}
       pair = json.loads("""${builtins.readFile ./pair.json}""")
       paths = ${builtins.toJSON paths}

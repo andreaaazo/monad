@@ -14,10 +14,7 @@ let
 
   test = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [
-      ./answers.py
-      ./steps.py
-    ];
+    fileset = lib.fileset.fileFilter (file: file.hasExt "py") ./.;
   };
 in
 pkgs.runCommand "test-installer-answers"

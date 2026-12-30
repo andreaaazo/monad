@@ -15,11 +15,11 @@ The installer in virtual machines, and the fast test of its answers. The ISO:
 | --- | --- |
 | `node.nix` | the machine of both slices: the modules of the ISO, no image, a test repository |
 | `workstation.nix` | `installer-workstation` |
-| `server.nix`, `pair.json` | `installer-server`, and the layout the installer must write for its two disks |
+| `server.nix`, `server.py`, `pair.json` | `installer-server`, and the layout the installer must write for its two disks |
 | `with-server.nix` | offers the role `server`, which `notYet` of `schema.nix` still hides |
 | `machines.nix`, `hosts.nix` | `task test:iso` |
 | `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`: `claude_docs/code/installer/memory.md` |
-| `steps.py` | the steps of the three, and the answers to the questions |
+| `steps.py` | the steps that two share, and the answers to the questions |
 | `answers.py`, `answers-test.nix` | gives the same answers to the real interview, and reads what the steps wait for, in `test:unit` |
 
 Each answer goes by `reply` of `steps.py`, which drops the lines printed before it and fails once the installer has

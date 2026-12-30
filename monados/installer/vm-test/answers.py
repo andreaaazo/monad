@@ -4,6 +4,7 @@
 
 import ast
 import datetime as dt
+import importlib
 import json
 import os
 import pty
@@ -16,14 +17,19 @@ import time
 from contextlib import nullcontext, suppress
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from unittest import mock
 
 import steps
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 KERNEL = "[   11.605633] iTCO_wdt: Found a ICH9 TCO device (Version=2)\n"
 PATIENCE = dt.timedelta(seconds=20)
 QUESTIONS = ("Answer:", "Press Enter", "Type erase")
 QUESTION = r"role\.disk"
+WAITS = ("answer", "follow", "hear")
 
 WRITTEN = {
     "git": {"author": "Alice Rossi", "email": "alice@example.org"},
@@ -352,21 +358,21 @@ def end(shell: str) -> None:
     expect(told.endswith("installer ended: 1"), wanted=True)
 
 
-def repeated(script: str, screens: str) -> list[str]:
+def repeated(script: str, screens: str, names: ModuleType) -> list[str]:
     parts = re.split(rf"(?<=\n)(?={'|'.join(QUESTIONS)})", screens)
     waited = set()
     for node in ast.walk(ast.parse(script)):
         match node:
             case ast.Call(
-                func=ast.Name("answer" | "follow" | "hear"),
+                func=ast.Name(step) | ast.Attribute(attr=step),
                 args=[_, ast.Constant(str(words)), *_],
-            ):
+            ) if step in WAITS:
                 waited.add(words)
             case ast.Call(
-                func=ast.Name("answer" | "follow" | "hear"),
-                args=[_, ast.Name(name), *_],
-            ) if name.isupper():
-                waited.add(getattr(steps, name))
+                func=ast.Name(step) | ast.Attribute(attr=step),
+                args=[_, ast.Name(name) | ast.Attribute(attr=name), *_],
+            ) if step in WAITS and name.isupper():
+                waited.add((vars(steps) | vars(names))[name])
     return [
         words
         for words in sorted(waited)
@@ -381,13 +387,29 @@ def reply_by_one_way(script: str) -> None:
     expect(re.findall(by_hand, script), [])
 
 
+def scripts() -> dict[str, str]:
+    folder = Path(steps.__file__).parent
+    texts = {
+        file.stem: file.read_text(encoding="utf-8")
+        for file in folder.glob("*.py")
+        if file.name != Path(__file__).name
+    }
+    imports = re.compile(rf"^(from|import) {steps.__name__}\b", re.MULTILINE)
+    return {
+        name: text
+        for name, text in texts.items()
+        if name == steps.__name__ or imports.search(text)
+    }
+
+
 def wait_for_one_screen(path: str) -> None:
     screens = Path(path).read_text(encoding="utf-8")
-    script = Path(steps.__file__).read_text(encoding="utf-8")
-    reply_by_one_way(script)
     expect([one for one in QUESTIONS if f"\n{one}" not in screens], [])
-    expect(repeated('follow(machine, "Done", BUILD)', screens), ["Done"])
-    expect(repeated(script, screens), [])
+    twice = 'follow(machine, "Done", BUILD)'
+    expect(repeated(twice, screens, steps), ["Done"])
+    for name, script in scripts().items():
+        reply_by_one_way(script)
+        expect(repeated(script, screens, importlib.import_module(name)), [])
     expect(len(re.findall(steps.LAST, screens)), 1)
     for last in (screens, "Done. Remove the USB stick and run: reboot"):
         expect(len(re.findall(steps.DONE, last)), 1)
