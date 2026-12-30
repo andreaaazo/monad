@@ -12,6 +12,7 @@ let
         !(
           lib.elem (baseNameOf path) [
             "benchmark"
+            "tests"
             "tests.nix"
           ]
           || lib.hasSuffix "-test" path

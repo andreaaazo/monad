@@ -52,7 +52,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `disks/program.md` |
-| `tests.nix`, `arrays-test.nix` | the unit tests |
+| `tests/`, `arrays-test.nix` | the unit tests, a file a topic; `hosts.nix` holds the machines they share |
 | `vm-test/` | `machines.nix`: the workstation, on Adiantum with AES in the report; the others: the server, on AES |
 
 ## How it works

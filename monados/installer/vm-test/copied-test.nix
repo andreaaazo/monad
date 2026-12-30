@@ -12,7 +12,8 @@ let
 
   ofATest =
     path:
-    lib.match "(.*/(benchmark|[^/]+-test)/.*|.*[/-]tests?\\.nix)" path != null;
+    lib.match "(.*/(benchmark|tests|[^/]+-test)/.*|.*[/-]tests?\\.nix)" path
+    != null;
 in
 {
   testTheInstalledCopyHoldsNoTestInNixOrInAMachine = {

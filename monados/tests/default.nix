@@ -149,7 +149,7 @@ in
   contract = import ../contracts/host/tests.nix arguments;
   copied = import ../installer/vm-test/copied-test.nix arguments;
   core = import ../core/tests.nix arguments;
-  disks = import ../modules/disks/tests.nix arguments;
+  disks = import ../modules/disks/tests arguments;
   evaluated = import ./evaluated-test.nix arguments;
   graphics = import ../modules/graphics/tests.nix arguments;
   headless = import ../modules/headless/tests.nix arguments;

@@ -68,8 +68,8 @@ One layout for all, decided by the user.
 - A file of functions or values is not a module: the files that use it import it, and
   `default.nix` does not list it (`report.nix` of `disks/`, `graphics/` and `power/`,
   `keys.nix` of `disks/`).
-- `tests.nix` holds the unit tests of the slice, not a module: `tests/default.nix` lists it
-  (`claude_docs/code/tests.md`).
+- `tests.nix`, or `tests/` by topic, holds the unit tests of the slice, not a module:
+  `tests/default.nix` lists it (`claude_docs/code/tests.md`).
 - `vm-test/` tests what only a whole machine shows: `machines.nix` is a NixOS test,
   listed in `flake-modules/vm-tests.nix`, and `steps.py` its steps.
 - `benchmark/` measures what the settings gain: `machines.nix` is a NixOS test, listed

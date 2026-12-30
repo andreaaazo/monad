@@ -53,7 +53,7 @@ in
       "./modules/disks/program/cmd/monad-disks/join_test.go"
       "./modules/disks/program/cmd/monad-disks/replace_test.go"
       "./modules/disks/server.nix"
-      "./modules/disks/tests.nix"
+      "./modules/disks/tests/format.nix"
       "./modules/disks/vm-test/quick-keys.nix"
       "./modules/disks/vm-test/server.py"
     ];

@@ -3,40 +3,34 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  alone,
+  bulk,
   cloudHost,
+  devices,
+  disks,
   evaluate,
   example,
+  hdd,
   keyed,
+  layoutOf,
   lib,
   machine,
+  mounts,
+  nvme,
   onEachRole,
+  partnered,
+  script,
+  server,
+  serverDisks,
   serverHost,
+  serverWith,
+  stick,
+  tiered,
+  without,
   workstation,
   ...
 }:
 let
-  bulk = {
-    device = "/dev/disk/by-id/ata-example";
-    holds = [ "data" ];
-    type = "hdd";
-  };
-
-  disks = changes: workstation { disks = changes; };
-
-  without =
-    path: setting:
-    lib.updateManyAttrsByPath [
-      {
-        path = [
-          "role"
-          "workstation"
-          "disks"
-        ]
-        ++ path;
-        update = settings: removeAttrs settings [ setting ];
-      }
-    ] example;
-
   withBulk =
     (machine {
       host = disks {
@@ -53,8 +47,6 @@ let
     "persist-bulk-data.mount"
     "persist-bulk-vms.mount"
   ];
-
-  devices = changes: (machine changes).config.disko.devices.disk;
 
   system = changes: (devices changes).main.content.partitions.system.content;
 
@@ -75,13 +67,6 @@ let
       host = workstation { inherit hibernation; };
     }).config.monad.disks.reservedSize;
 
-  mounts =
-    host:
-    lib.mapAttrs (_: fileSystem: lib.remove "x-initrd.mount" fileSystem.options) (
-      lib.filterAttrs (_: fileSystem: fileSystem.fsType == "btrfs")
-        (machine { inherit host; }).config.fileSystems
-    );
-
   bootPartitions =
     built:
     lib.mapAttrs (_: fileSystem: fileSystem.options) (
@@ -92,77 +77,11 @@ let
 
   inherit ((machine { }).config.boot.initrd.systemd.services) reset-root;
 
-  stick = "5d4b1808-be76-774d-88af-03c4c3a41761";
-
-  nvme = serial: {
-    device = "/dev/disk/by-id/nvme-${serial}";
-    type = "nvme";
-    set = "fast";
-  };
-
-  hdd = set: serial: {
-    device = "/dev/disk/by-id/ata-${serial}";
-    type = "hdd";
-    inherit set;
-  };
-
-  serverDisks = changes: (serverHost { }).role.server.disks // changes;
-
-  serverWith = changes: serverHost { disks = serverDisks changes; };
-
-  server = changes: machine { host = serverWith changes; };
-
-  alone = server {
-    disks = [ (nvme "a") ];
-    fastStack = "md";
-    alone = true;
-  };
-
-  layoutOf =
-    built:
-    builtins.fromJSON built.config.environment.etc."monad-disks/layout.json".text;
-
   namesOf = lib.mapAttrsRecursive (
     _: held: if lib.isList held then map (one: one.name) held else held
   );
 
-  partnered = server {
-    disks = [
-      (nvme "a")
-      (hdd "large" "b")
-      (hdd "large" "c")
-      (hdd "none" "d")
-    ];
-    partner = "/dev/disk/by-id/ata-b";
-    partnerSize = 2600;
-    fastStack = "md";
-  };
-
-  tiered = server {
-    disks = [
-      (nvme "a")
-      (nvme "b")
-      (hdd "large" "c")
-      (hdd "large" "d")
-      (hdd "large" "e")
-    ];
-  };
-
   refused = changes: (server changes).config.disko.devices;
-
-  script =
-    text:
-    lib.filter (line: line != "") (
-      map lib.trim (
-        lib.splitString "\n" (
-          lib.concatStrings (
-            lib.filter lib.isString (
-              builtins.split "/nix/store/[^/ ]+/(bin|lib/systemd)/" text
-            )
-          )
-        )
-      )
-    );
 
   firstColumn =
     text:
@@ -1247,7 +1166,7 @@ in
           legs = legs names;
         };
         start = disks: system: fast: {
-          script = import ./arrays.nix {
+          script = import ../arrays.nix {
             inherit
               disks
               fast
@@ -1510,7 +1429,8 @@ in
         "login"
         "sshd"
       ];
-      greeting = (alone.pkgs.callPackage ./greeting.nix { monad-disks = null; }).text;
+      greeting =
+        (alone.pkgs.callPackage ../greeting.nix { monad-disks = null; }).text;
     in
     {
       expr = {
@@ -2206,7 +2126,7 @@ in
                 "usb_storage"
                 "uas"
               ]
-              ++ import ./cards.nix
+              ++ import ../cards.nix
             );
       };
     expected =
