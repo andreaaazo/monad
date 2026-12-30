@@ -23,5 +23,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - The stick pulled while `closeFrom` (`internal/installation/installed.go`) closes the disks goes unnamed: it never asks
   `lacksMedium`.
-- The shell runs from the stick too: if it dies, `getty@` starts again and may clear the words (not tried).
-  `systemd.services."getty@".serviceConfig.TTYVTDisallocate = false`, in `iso/session.nix`, would keep them.
+- The shell runs from the stick too: if it dies, `getty@` starts again and may clear the words (inferred, never seen).
+  `systemd.services."getty@".serviceConfig.TTYVTDisallocate = false`, in `iso/session.nix`, would keep them. Not built:
+  a passphrase typed when the program is killed would stay on the screen until power off, not until logout, and the
+  first screen would come under the messages of the start (read, not tried). A real case, or a trial where the shell
+  dies, reopens it.
