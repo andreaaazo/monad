@@ -7,6 +7,7 @@
     ./crypttab.nix
     ./home.nix
     ./initrd.nix
+    ./layout-file.nix
     ./layout.nix
     ./login.nix
     ./missing.nix
