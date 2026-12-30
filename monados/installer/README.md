@@ -372,6 +372,13 @@ say so: restart the server from the page of the provider. When its console asks 
 server is installed: the last one shown before you typed its name opens it, and you go on from step 7.
 Otherwise start the rescue system there, and begin again from step 4.
 
+If one day the console asks for the passphrase after a restart that is not yours, do not type it yet:
+whoever changed what the server starts would read it. Look on the page of the provider who entered
+your account, who restarted the server, and who started its rescue system. When it was the provider,
+type it. In doubt, never type it there: start the rescue system, copy your files out by hand, as the
+end of [this section](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start)
+says, then delete the server, and install another.
+
 ## A Machine with Secure Boot On Does Not Start
 
 Turn Secure Boot off in the settings of the firmware, with no change to its keys. If
@@ -570,6 +577,8 @@ and install another.
 
 5. Do what its last words say. Once you enter the server, bring the branch into `stable`: until then,
    its next update lets the lost key in again.
+6. On the page of the provider, delete every copy of the disk made before step 4: one put back lets
+   the lost key in again. If you ever need one, mend the server again after it.
 
 If the rescue system lets no other start in its place, `cloud reach` says so. There, open the disk by
 hand, and copy your files out: those of the people are in `/mnt/@home`, those of the services in
