@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # How the installer repairs a server
 
 `repair.go`, for `installer repair <host>`: a PC lost with its SSH key, a password forgotten, a start that fails. It writes a
-new version of monadOS on the disks in use, as a switch does, and formats nothing.
+new version on the disks in use, as a switch does, and formats nothing. `cloud mend` shares its steps: `mend.md`.
 
 ## Before the yes
 
@@ -42,7 +42,7 @@ new version of monadOS on the disks in use, as a switch does, and formats nothin
 ## Never after an intruder
 
 - It keeps what `root` left there: the steps `open`, then `install`.
-- The factory keys too: `root` could add one that `Former` misses.
+- The factory keys too: `root` could add one `Former` misses.
 
 ## Tests
 

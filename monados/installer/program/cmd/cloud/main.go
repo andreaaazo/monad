@@ -37,6 +37,7 @@ const (
 	installAction = "install"
 	lookAction    = "look"
 	lookWords     = 2
+	mendAction    = installation.MendAction
 	prepareAction = "prepare"
 	reachAction   = "reach"
 	reachWords    = 3
@@ -45,6 +46,7 @@ const (
        cloud reach PERSON [USER@]ADDRESS
        cloud prepare HOST ADDRESS
        cloud install HOST ADDRESS
+       cloud mend HOST ADDRESS
 
 Works on a cloud server from the PC of its owner. Run it in the folder monados/ of the repository.
 
@@ -58,8 +60,10 @@ Works on a cloud server from the PC of its owner. Run it in the folder monados/ 
            the server
   install  do the same, then ask for the name of HOST, erase the disk of the server and install
            HOST on it; when it is cut short, it says what the disk holds and what to run
+  mend     from that small monadOS open the disk of HOST by its passphrase, give it a new password
+           and a new version, built on this PC, and let no lost key in again; nothing is erased
 
-  HOST     the name of the server: a folder of hosts/, made when it is new
+  HOST     the name of the server: a folder of hosts/, made by prepare and install when it is new
   PERSON   whose SSH keys enter that small monadOS, as root: a folder of people/
   USER     who enters the Linux that runs there: root if left out, or a user whose sudo asks no
            password
@@ -106,7 +110,9 @@ func run(ctx context.Context, arguments []string, here session, person *screen) 
 	}
 	isLook := len(arguments) == lookWords && arguments[0] == lookAction
 	isLonger := len(arguments) == reachWords &&
-		slices.Contains([]string{installAction, prepareAction, reachAction}, arguments[0])
+		slices.Contains(
+			[]string{installAction, mendAction, prepareAction, reachAction}, arguments[0],
+		)
 	if !isLook && !isLonger {
 		return report(person.stderr, usage, exitUsage)
 	}
@@ -130,7 +136,7 @@ func work(ctx context.Context, arguments []string, here session, person *screen)
 	private := filepath.Join(here.private, privateFolder)
 	cloud := remote.New(owner, programs, private)
 	switch arguments[0] {
-	case installAction, prepareAction:
+	case installAction, mendAction, prepareAction:
 		inside, addressErr := remote.NewInside(programs, private, here.server, arguments[2])
 		if addressErr != nil {
 			return addressErr
@@ -163,11 +169,14 @@ func enter(
 		image, installation.Paths{Working: ".."},
 		owner, inside, slog.New(slog.DiscardHandler),
 	)
-	if arguments[0] == installAction {
+	switch arguments[0] {
+	case installAction:
 		return cloud.InstallCloud(ctx, arguments[1], arguments[2], inside)
+	case mendAction:
+		return cloud.MendCloud(ctx, arguments[1], arguments[2], inside)
+	default:
+		return cloud.PrepareCloud(ctx, arguments[1], arguments[2])
 	}
-
-	return cloud.PrepareCloud(ctx, arguments[1], arguments[2])
 }
 
 func report(output io.Writer, message string, code int) int {

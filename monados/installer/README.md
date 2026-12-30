@@ -541,6 +541,48 @@ key still enters, a lost PC wants only [an update](#update-a-server-without-your
 4. Turn Secure Boot on again, and restart. Once you enter the server, bring the branch into
    `stable`: until then, its next update lets the lost key in again.
 
+## Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start
+
+For a lost PC, a forgotten password or a start that fails. No disk is erased, and the files stay. You
+need the passphrase of the disk: without it nobody opens it. When another key still enters, a lost PC
+wants only [an update](#update-a-server-without-your-pc). When only a start fails, first restart the
+server on the page of the provider, and choose the older version in the menu that its console shows. If
+someone may have been `root` on the server, do not mend it, which keeps what they left there: delete it,
+and install another.
+
+1. On a PC, in a copy of your repository, on a new branch: in `monados/people/<person>/person.nix`, take
+   the lost key out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`.
+2. On the page of the provider take the lost key out, give the new one, and start the rescue system of
+   the server. Open its console.
+3. Do step 4 of "Install a Server in the Cloud", then start the small monadOS in the memory of the
+   server. It asks for the identity that the console shows, now that of the rescue system:
+
+   ```bash
+   cloud reach <person> <address>
+   ```
+
+4. Mend it. It asks for the passphrase of the disk and for a new password, and lists which keys enter
+   and which no more. It writes only after you type `repair`:
+
+   ```bash
+   cloud mend <host> <address>
+   ```
+
+5. Do what its last words say. Once you enter the server, bring the branch into `stable`: until then,
+   its next update lets the lost key in again.
+
+If the rescue system lets no other start in its place, `cloud reach` says so. There, open the disk by
+hand, and copy your files out: those of the people are in `/mnt/@home`, those of the services in
+`/mnt/@persist` and `/mnt/@fast`. Type the 64 letters with no space:
+
+```bash
+cryptsetup open /dev/disk/by-partlabel/monad-part2 system
+```
+
+```bash
+mount --mkdir -o ro,subvol=/ /dev/mapper/system /mnt
+```
+
 ## The Key Stick of a Server Breaks or Is Lost
 
 The server tries its stick each month. When the stick does not open it, or is not there, the first
@@ -583,7 +625,7 @@ If it was stolen:
    the old values, which the server still opens.
 3. Install another server, with a new password. If the old one comes back, do not start it: go on below.
 
-If someone got into it, never run `installer repair`, which keeps what they may have left there. Until
+If someone got into it, never run `installer repair` or `cloud mend`, which keep what they may have left there. Until
 step 4 ends, start the server from the stick of the ISO alone: its disks still start their system.
 
 1. Do steps 1 and 2 of "Give a Server a New SSH Key, or Mend One That Does Not Start", from the newest

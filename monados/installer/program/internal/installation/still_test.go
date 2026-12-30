@@ -29,6 +29,16 @@ func TestALongStepSaysEachMinuteThatItGoesOn(t *testing.T) {
 			checkMinutes(t, human, name, installErr)
 		})
 	}
+	for run, name := range map[string]string{
+		"nix build": buildStep, "server give": sendStep, "server fill": fillStep,
+	} {
+		synctest.Test(t, func(t *testing.T) {
+			fake, human, paths := onPC(t)
+			fake.watch = sleepsAt(run)
+			_, mendErr := mendingFrom(t, fake, human, paths, nil)
+			checkMinutes(t, human, name, mendErr)
+		})
+	}
 	for run, test := range map[string]struct {
 		act  act
 		name string

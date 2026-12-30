@@ -99,6 +99,10 @@ func (todo *job) giveTo(server Server) func(ctx context.Context) error {
 			return encodeErr
 		}
 
+		if todo.format == "" {
+			return server.Give(ctx, order)
+		}
+
 		return server.Give(ctx, order, todo.format)
 	}
 }

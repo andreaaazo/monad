@@ -18,6 +18,10 @@ import (
 const (
 	path   = "PATH"
 	server = "192.0.2.2"
+
+	broken = "broken"
+	later  = "later"
+	now    = "now"
 )
 
 var errLoud = errors.New("a é\n\x1b[2J\r\x9b")
@@ -35,6 +39,7 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 		"reach alice again " + server: exitUsage,
 		"prepare " + server:           exitUsage,
 		"install " + server:           exitUsage,
+		"mend " + server:              exitUsage,
 		"look trial " + server:        exitUsage,
 	} {
 		var stdout, stderr strings.Builder
@@ -53,31 +58,14 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 func TestRunSaysWhyItStops(t *testing.T) {
 	t.Setenv(path, "")
 
-	folder := t.TempDir()
-	broken, later := filepath.Join(folder, "broken"), filepath.Join(folder, "later")
-	now, flake := filepath.Join(folder, "now"), filepath.Join(folder, "monados")
-	host := filepath.Join(flake, "hosts", "trial")
-	if makeErr := os.MkdirAll(host, 0o700); makeErr != nil {
-		t.Fatal(makeErr)
-	}
-	t.Chdir(flake)
-	for file, content := range map[string]string{
-		filepath.Join(host, "host.nix"): "{ }",
-
-		now:    `{"schema": {"kind": "group", "fields": {"role": {"fields": {"cloud": {}}}}}}`,
-		broken: "",
-		later:  `{"schema": {"kind": "group", "fields": {"role": {"notYet": ["cloud"]}}}}`,
-	} {
-		if writeErr := os.WriteFile(file, []byte(content), 0o600); writeErr != nil {
-			t.Fatal(writeErr)
-		}
-	}
+	folder := repository(t)
 	good := session{private: folder}
 	asking := func(questions string) session {
-		return session{private: folder, questions: questions}
+		return session{private: folder, questions: filepath.Join(folder, questions)}
 	}
 	const (
 		install = "install trial " + server
+		mend    = "mend trial " + server
 		noCloud = "installs no cloud server yet"
 		prepare = "prepare trial " + server
 
@@ -94,12 +82,15 @@ func TestRunSaysWhyItStops(t *testing.T) {
 		"no nix":       {good, "reach alice " + server, "build the system in memory: "},
 		"a user":       {good, "prepare trial a@" + server, rootAlone},
 		"an admin":     {good, "install trial a@" + server, rootAlone},
+		"an owner":     {good, "mend trial a@" + server, rootAlone},
 		"no questions": {good, prepare, "read what a host file may say: "},
 		"no schema":    {asking(broken), prepare, "unexpected end of JSON"},
 		"not yet":      {asking(later), prepare, noCloud},
 		"never yet":    {asking(later), install, noCloud},
+		"nor mended":   {asking(later), mend, noCloud},
 		"no reader":    {asking(now), prepare, "read monados/hosts/trial/host.nix"},
 		"nothing yet":  {asking(now), install, "run again:\n  cloud install trial " + server},
+		"no server":    {asking(now), mend, "run again:\n  cloud mend trial " + server},
 	} {
 		var stdout, stderr strings.Builder
 		code := run(
@@ -145,4 +136,34 @@ func TestAMachineThatNeverStopsTalkingIsLeft(t *testing.T) {
 	if code != exitFailure || !strings.Contains(stderr.String(), told) {
 		t.Errorf("run() = %d, %q", code, stderr.String())
 	}
+}
+
+// repository enters one with a host, beside three files of questions: broken, one that takes no
+// cloud server yet (later), and one that does (now).
+func repository(t *testing.T) string {
+	t.Helper()
+
+	folder := t.TempDir()
+	flake := filepath.Join(folder, "monados")
+	host := filepath.Join(flake, "hosts", "trial")
+	if makeErr := os.MkdirAll(host, 0o700); makeErr != nil {
+		t.Fatal(makeErr)
+	}
+	t.Chdir(flake)
+	for file, content := range map[string]string{
+		"monados/hosts/trial/host.nix": "{ }",
+
+		now: `{"schema": {"kind": "group", "fields": {"role": {"fields": {"cloud": {}}}}}}`,
+
+		later: `{"schema": {"kind": "group", "fields": {"role": {"notYet": ["cloud"]}}}}`,
+
+		broken: "",
+	} {
+		writeErr := os.WriteFile(filepath.Join(folder, file), []byte(content), 0o600)
+		if writeErr != nil {
+			t.Fatal(writeErr)
+		}
+	}
+
+	return folder
 }

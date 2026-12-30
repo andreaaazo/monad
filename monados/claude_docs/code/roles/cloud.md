@@ -62,6 +62,7 @@ at home, less what only the home has.
 - A switch changes the running system; a new kernel waits for the restart the owner chooses, at
   the console. Of ours only a fault restarts it: a version that nobody confirms goes back with no
   restart (`claude_docs/code/modules/boot/way-back.md`).
+- A lost key, or a start that fails: `claude_docs/code/installer/program/internal/installation/mend.md`.
 
 ## In a virtual machine
 
@@ -76,7 +77,6 @@ at home, less what only the home has.
 ## Open points
 
 - The installer refuses it (`notYet`): no real one before the cloud gate of the plan.
-- Mending one from the PC: decided (ADR 0163), not written.
 - BIOS, static addresses, a disk of Hyper-V or Xen, which has no place on PCI: 13.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
