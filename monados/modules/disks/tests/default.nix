@@ -7,5 +7,8 @@ let
   described = arguments // import ./hosts.nix arguments;
 in
 lib.foldl' lib.attrsets.unionOfDisjoint { } (
-  map (topic: import topic described) [ ./format.nix ]
+  map (topic: import topic described) [
+    ./format.nix
+    ./workstation.nix
+  ]
 )
