@@ -30,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | static | a linter's or parser's refusal, a stale file | the root `task check` (`claude_docs/topics/ci/checks.md`) | the PC, CI |
 | evaluation | an error, a failed assertion, a warning | `flake:check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): all in monadOS, those changed in CI |
+| virtual machine | what only a machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): `claude_docs/topics/release.md` |
 
 ## Unit tests
 
@@ -43,6 +43,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `scripts/secrets/`'s types into its own terminal (ADR 0050).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
+- A Go test that runs a program it wrote is never parallel (`t.Setenv` or
+  `//nolint:paralleltest`): another's fork holds it open (golang/go#22315). No check stops a
+  new one.
 - Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
 - A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an
@@ -50,20 +53,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Rejected: `lib.runTests`, no message; a saved layout; coverage.
 - The machine comes from `tests/{host,server,cloud,person}.nix` and the test's report, not
   `hosts/` or `people/`.
-- With no `virtualisation` in the report it is neither real, `none`, nor virtual,
-  `kvm` (the user decided).
+- No `virtualisation` in the report is neither real, `none`, nor virtual, `kvm` (the user
+  decided).
 - `evaluate` returns the toplevel's `type`: assertions only.
 
 ## Tests in virtual machines
 
 - Three jobs (the user decided): `test:slice`, in `vm-test/` of a slice or
-  of `installer/`; `test:host`, in `core/vm-test/`; `test:iso`, in
+  `installer/`; `test:host`, in `core/vm-test/`; `test:iso`, in
   `installer/vm-test/`.
-- Each has `machines.nix` and `steps.py`; a slice adds its line to
-  `flake-modules/vm-tests.nix`, naming its `pieces` if cut (ADR 0140).
+- Each has `machines.nix` and `steps.py` (`claude_docs/code/modules.md`); one cut has `pieces`
+  (ADR 0140).
 - They run outside Nix builds, which may lack `/dev/kvm`; a `globalTimeout` under the
   job's keeps the log.
-- The driver reads the console by line, so a prompt shows late: wait for the line before,
+- The driver reads the console by line, so a prompt shows late: wait for
   `Starting password query`.
 - The kernel cuts a sentence in two: `test:host` and `test:iso` drop its lines. A slice's
   journald writes the same stamp (`test-instrumentation.nix`): only `hear` of `boot` and
@@ -72,17 +75,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `! a | grep b` passes when `a` fails; `a | grep -q b` fails while `a` writes:
   `grep b >/dev/null` (grep 2.28). A program left behind prints to `>&2`, or the step
   hangs. systemd refuses a sixth start in 10 seconds.
-- A shutdown soon after a first boot loses `machine-id`: wait for
-  `systemd-machine-id-commit.service`. A switch soon after a person's last session
+- A shutdown soon after a first boot loses `machine-id`
+  (`claude_docs/code/modules/persistence.md`). A switch soon after a person's last session
   fails: `linger`.
 - After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
-- `test:host` starts the machine of `task run`, and checks:
+- `test:host`, on `task run`'s machine:
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
     SSH's port;
   - on a server: its services, size, what it leaves out, sets whole, start partitions mounted;
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
-  - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
-    (the user decided);
+  - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept.
 - The passphrase in US layout: QEMU sends key positions.
 - No Wi-Fi, Bluetooth or real card.

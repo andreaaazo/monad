@@ -109,9 +109,8 @@ func TestDisksThatDoNotReadStopNoVersion(t *testing.T) {
 	}
 }
 
+//nolint:paralleltest // It writes a program and runs it.
 func TestTheDisksAreAskedOfTheVersionThatStarted(t *testing.T) {
-	t.Parallel()
-
 	root := t.TempDir()
 	program := filepath.Join(root, bootedLink, "sw", "bin", "monad-disks")
 
