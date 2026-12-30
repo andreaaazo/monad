@@ -15,7 +15,7 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
   `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py` (`claude_docs/code/modules.md`); one cut has `pieces`
   (ADR 0140).
-- Many in one folder, as in `boot/` and `disks/`: the steps of one test are in `<test>.py`, which its script pastes; those that
+- Many in one folder: the steps of one test are in `<test>.py`, which its script pastes; those that
   two use are in `steps.py`, a module that each `<test>.py` imports. `tests/python.nix` checks its types, since the
   driver checks only what is pasted. No step is named as another, and one that no test runs is refused
   (`scripts/test/test_slice.py`).

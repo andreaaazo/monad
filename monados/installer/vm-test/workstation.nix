@@ -40,6 +40,10 @@ in
 
   qemu.forceAccel = true;
 
+  extraPythonPackages = python: [
+    (python.callPackage ../../tests/python.nix { } [ ./steps.py ])
+  ];
+
   nodes.installer = {
     imports = [
       (node {
@@ -65,7 +69,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    ${builtins.readFile ./steps.py}
+    from steps import cut_and_install
     cut_and_install(
         installer,
         create_machine,

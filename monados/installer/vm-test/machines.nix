@@ -44,10 +44,14 @@ in
 
   qemu.forceAccel = true;
 
+  extraPythonPackages = python: [
+    (python.callPackage ../../tests/python.nix { } [ ./steps.py ])
+  ];
+
   nodes = { };
 
   testScript = ''
-    ${builtins.readFile ./steps.py}
+    from steps import main
     main(create_machine, ${builtins.toJSON paths}, "${revision}")
   '';
 }
