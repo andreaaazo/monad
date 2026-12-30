@@ -71,7 +71,7 @@ commits. A part of `claude_docs/topics/ci.md`.
 - No pull request ever came from a fork: the whole path is proved only when an account
   with no access merges a typo, GitGuardian's check included.
 - That the token of `monad-settings` sees the text of the squash by GraphQL, as a user who
-  only reads does, is not proved: the first run of Settings after 2027-01-04 says so.
+  only reads does, is not proved: the first run of Settings with `9da12783` says so.
 - Who merges can still change the text in the box of GitHub: `main` is then red, for good.
 - The types and scopes in "Names" of `../CONTRIBUTING.md` are a copy of commitlint's that
   no check compares.

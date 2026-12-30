@@ -76,7 +76,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   stood 8 to 10 minutes, the longest other 31 s.
 - Five kinds of job run no setup: the gates, which run only `exit 1`; Take the token,
   which runs one action; Renovate, which runs its image; Choose and Propose, which run the
-  `gh` of the runner ("Open points").
+  `gh` of the runner, which moves with the image. Rejected (the manager session, for the
+  user, 2026-12-30): the setup there, for the pinned `gh`. No red came from its version; it
+  puts more code beside the key of Propose, and in Choose a download that can stop a release.
 - What only one workflow does stays there, not in an action (the user
   decided): the setup is the one action, since every job needs it.
 - Every checkout passes `persist-credentials: false`, so no later step finds the token in
@@ -172,8 +174,6 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - A `run` can still hide its failure by a flag, or in a script of ours.
 - `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, and
   another `read` at the top of a workflow, but `labels.yml`.
-- From 4 January 2027: Choose and `../scripts/ci/auto-merge` take the `gh` of the root, not the
-  runner's, which moves with the image; the setup drops `CARGO_HOME` and `RUSTUP_HOME`.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
 - With no test: the strict options of yamllint and Biome, since no rule only warns;
   `cache-key`, `raise-open-files` and `renovate-constraints`, harmless or red elsewhere.

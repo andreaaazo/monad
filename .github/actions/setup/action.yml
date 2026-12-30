@@ -22,11 +22,9 @@ runs:
   steps:
     - name: Export the mise environment
       run: |  # zizmor: ignore[github-env]
-        printf 'CARGO_HOME=%s\n' "${HOME}/.ci/cargo" >>"${GITHUB_ENV}"
         printf 'MISE_EXEC_AUTO_INSTALL=false\n' >>"${GITHUB_ENV}"
         printf 'MISE_NOT_FOUND_AUTO_INSTALL=false\n' >>"${GITHUB_ENV}"
         printf 'MISE_TRUSTED_CONFIG_PATHS=%s\n' "${GITHUB_WORKSPACE}" >>"${GITHUB_ENV}"
-        printf 'RUSTUP_HOME=%s\n' "${HOME}/.ci/rustup" >>"${GITHUB_ENV}"
         printf '%s\n' "${HOME}/.ci/bin" >>"${GITHUB_PATH}"
         printf '%s\n' "${HOME}/.local/share/mise/shims" >>"${GITHUB_PATH}"
       shell: bash
