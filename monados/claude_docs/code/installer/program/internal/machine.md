@@ -24,6 +24,7 @@ installer: not read is never "there is none".
   which no board prints.
 - The brand is the vendor that SCSI gives apart from the model: `ATA` is no brand, and for a
   SATA or NVMe disk the model holds it.
+- A disk is `Open` when a partition of a monadOS on it has a child in `lsblk`: something here holds it.
 
 ## What a disk holds (`holds.go`)
 

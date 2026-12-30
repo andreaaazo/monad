@@ -56,7 +56,6 @@ new version of monadOS on the disks in use, as a switch does, and formats nothin
 - A spare disk that is here loses the older versions at the next start, by `--align`: its start partition is not mounted.
 - An owner whose stick breaks has no command that makes another: each start asks for the passphrase.
 - A disk that dies during the repair is not named: the cause says the program that failed.
-- In the session that installed, it stops: disks in use. Start the ISO again.
 - With a full store `nixos-install` stops for lack of room, and nothing frees it.
 - The sync of the password is not tested.
 - The server's own copy of its host files (`/persist/monad`) stays as it was: nothing on a server reads it.

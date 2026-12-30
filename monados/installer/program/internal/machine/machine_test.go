@@ -125,6 +125,29 @@ func TestReadKnowsADiskByWhatItHolds(t *testing.T) {
 	}
 }
 
+func TestReadTellsAMonadOSThatSomethingHoldsOpen(t *testing.T) {
+	t.Parallel()
+
+	const layer = `, "children": [{"name": "dm-0", "type": "dm"}]`
+	for part, want := range map[string]bool{
+		`"system-0"` + layer:         true,
+		`"disk-main-system"` + layer: true,
+		`"disk-bulk-bulk"` + layer:   true,
+		`"Windows"` + layer:          false,
+		`"system-0"`:                 false,
+	} {
+		disk := look(t, programs{
+			links: map[string]string{"sda": properties("A1", "ata-Used_A1")},
+			listing: `{"blockdevices": [{"name": "sda", "type": "disk", "size": 1073741824,
+				"children": [{"name": "sda1", "type": "part", "partn": 1},
+				{"name": "sda2", "type": "part", "partn": 2, "partlabel": ` + part + `}]}]}`,
+		}).Disks[0]
+		if disk.Open != want {
+			t.Errorf("with %s, Open = %t", part, disk.Open)
+		}
+	}
+}
+
 func TestReadIsSureOnlyOfADiskThatAnswersForItself(t *testing.T) {
 	t.Parallel()
 

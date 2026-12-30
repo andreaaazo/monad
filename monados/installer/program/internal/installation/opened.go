@@ -52,11 +52,16 @@ const paperText = `
 Have your paper at hand: the passphrase asked next is the recovery one of this server, 8 groups
 of 8 small letters with a dash between them. Nothing shows while you type.`
 
+const heldFormat = `the disks are still open. An installation leaves them so, and so does
+another command while it runs: let that one end. Otherwise run reboot, and start from this USB
+stick again. The files of a host that are in %s alone are lost then.`
+
 const (
 	dataReason    = "     its part of the data holds nothing that reads whole\n"
 	noneReason    = "     no whole copy of the system reads on it\n"
 	olderFormat   = "     its copy of the %s is older: the server went on without it\n"
 	otherReason   = "     it is of a second server\n"
+	spareReason   = "     its part of the system is a spare, with no copy on it yet\n"
 	workReason    = "     it is of a workstation\n"
 	writesText    = "opened to read and write, with nothing erased"
 	writtenFormat = "     last written on 2 January 2006 at 15:04 UTC, by the clock of the server\n"
@@ -95,7 +100,7 @@ func (one *held) set() string {
 }
 
 func (todo *job) lookAtDisks(ctx context.Context) error {
-	if readErr := todo.readMachine(ctx); readErr != nil {
+	if readErr := todo.readClosed(ctx); readErr != nil {
 		return readErr
 	}
 	todo.reasons = make(map[*machine.Details]string)
@@ -123,6 +128,17 @@ func (todo *job) lookAtDisks(ctx context.Context) error {
 	return ctx.Err()
 }
 
+func (todo *job) readClosed(ctx context.Context) error {
+	readErr := todo.readMachine(ctx)
+	if readErr == nil && slices.ContainsFunc(todo.allDisks(), func(disk machine.Disk) bool {
+		return disk.Open
+	}) {
+		return stateError(fmt.Sprintf(heldFormat, todo.paths.Working))
+	}
+
+	return readErr
+}
+
 func (todo *job) leaveOut(ctx context.Context, one *held, readErr error) {
 	unread := fmt.Errorf("%s: %w", one.Device, readErr)
 	todo.log.WarnContext(ctx, "no copy", slog.Any(errorKey, unread))
@@ -131,7 +147,11 @@ func (todo *job) leaveOut(ctx context.Context, one *held, readErr error) {
 
 		return
 	}
-	todo.reasons[one.disk.Details] += noneReason
+	reason := noneReason
+	if errors.Is(readErr, mirror.ErrSpare) {
+		reason = spareReason
+	}
+	todo.reasons[one.disk.Details] += reason
 	if errors.Is(readErr, mirror.ErrNotWhole) {
 		todo.spared = append(todo.spared, one.disk.Details)
 	}

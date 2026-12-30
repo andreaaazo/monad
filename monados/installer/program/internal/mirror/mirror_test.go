@@ -56,6 +56,20 @@ func TestReadRefusesWhatIsNoWholeCopy(t *testing.T) {
 	}
 }
 
+func TestReadTellsASpareFromACopyThatIsNotWhole(t *testing.T) {
+	t.Parallel()
+
+	for role, isSpare := range map[string]bool{
+		"spare": true, "Journal": false, "Replacement device 1": false,
+		"Active device 1\nRecovery Offset : 2048 sectors": false,
+	} {
+		_, readErr := Read(strings.Replace(printed, "Active device 1", role, 1))
+		if errors.Is(readErr, ErrSpare) != isSpare {
+			t.Errorf("%s: Read() = %v", role, readErr)
+		}
+	}
+}
+
 func TestNewestIsSureOnlyWhenNoOtherWorkedAlone(t *testing.T) {
 	t.Parallel()
 

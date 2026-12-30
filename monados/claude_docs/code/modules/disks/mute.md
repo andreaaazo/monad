@@ -29,7 +29,7 @@ A server starts from its good disks when another one opens and then never answer
   disk in for one left out and still silent, when no other set may need it (`status.md`).
 - Once a disk left out is back in the system, the status asks for the restart that starts the fast array; never before.
   For one in use it never asks: without root nothing says whether it answers again.
-- With no disk that holds the system, the screen says so, and the server restarts until one answers.
+- With no disk of the system, the screen names `installer open`, and the server restarts until one answers.
 
 ## The limits
 

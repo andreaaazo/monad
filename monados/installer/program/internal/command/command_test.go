@@ -7,8 +7,10 @@ package command
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -39,8 +41,8 @@ func TestReadShowsTheMessagesOfAFailureOnly(t *testing.T) {
 	}
 
 	_, readErr = runner.Read(t.Context(), typed, shell, "-c", message+"exit 3")
-	if readErr == nil || !strings.Contains(readErr.Error(), "a message") {
-		t.Errorf("Read() = %v, want the message of the program", readErr)
+	if readErr == nil || !strings.Contains(readErr.Error(), "a message") || codeOf(readErr) != 3 {
+		t.Errorf("Read() = %v, want the message and the code of the program", readErr)
 	}
 	if kept := journal(); strings.Count(kept, "\n"+line) != 2 ||
 		strings.Contains(kept, typed) {
@@ -155,7 +157,8 @@ func TestTalkSaysThatTheProgramFailed(t *testing.T) {
 
 	runner, screen, _ := trial(t)
 	talkErr := runner.Talk(t.Context(), shell, "-c", "exit 3")
-	if fmt.Sprint(talkErr) != "sh failed: exit status 3" || screen.String() != "" {
+	if fmt.Sprint(talkErr) != "sh failed: exit status 3" || codeOf(talkErr) != 3 ||
+		screen.String() != "" {
 		t.Errorf("Talk() = %v, after %q", talkErr, screen)
 	}
 }
@@ -174,6 +177,15 @@ func TestReadKeepsTheEndOfALongMessage(t *testing.T) {
 	if screen.String() != "" {
 		t.Errorf(sawFormat, screen)
 	}
+}
+
+func codeOf(failure error) int {
+	var ended *exec.ExitError
+	if !errors.As(failure, &ended) {
+		return 0
+	}
+
+	return ended.ExitCode()
 }
 
 func trial(t *testing.T) (*Runner, *strings.Builder, func() string) {

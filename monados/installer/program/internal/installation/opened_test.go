@@ -187,6 +187,54 @@ func TestEnrollStopsWhenAProgramOfTheISOFails(t *testing.T) {
 	}
 }
 
+func TestNothingIsAskedOrOpenedWhileAnotherHoldsTheDisks(t *testing.T) {
+	t.Parallel()
+
+	const (
+		restart = "the disks are still open. An installation leaves them so, and so does\n" +
+			"another command while it runs: let that one end. Otherwise run reboot, and start" +
+			" from this USB\nstick again. The files of a host that are in %s alone are lost then.\n"
+		held   = `"children": [{"name": "dm-0"}], "partlabel": `
+		server = `"system-0"`
+	)
+	for name, trial := range map[string]struct {
+		command       func(t *testing.T, change func(machine *owned)) *owned
+		before, after string
+	}{
+		"enroll":                  {serving, server, server},
+		"repair":                  {mending, server, server},
+		"open":                    {shown, server, server},
+		"enroll of a workstation": {again, `"system"`, `"disk-main-system"`},
+	} {
+		machine := trial.command(t, func(machine *owned) {
+			machine.replace("lsblk", `"partlabel": `+trial.before, held+trial.after)
+		})
+		told := fmt.Sprint(machine.failure)
+		if !strings.Contains(told, fmt.Sprintf(restart, machine.paths.Working)) ||
+			!strings.Contains(told, "run again: installer ") {
+			t.Errorf("%s: %v", name, machine.failure)
+		}
+		opens := regexp.MustCompile(`^(losetup|blockdev|dmsetup|integritysetup|cryptsetup|mdadm) `)
+		if len(machine.human.said) > 0 || slices.ContainsFunc(machine.fake.ran, opens.MatchString) {
+			t.Errorf("%s said %q and ran %q", name, machine.human.said, machine.fake.ran)
+		}
+	}
+}
+
+func TestEnrollTellsASpareFromADiskThatHoldsNoWholeCopy(t *testing.T) {
+	t.Parallel()
+
+	for role, told := range map[string]string{
+		"spare":                "its part of the system is a spare, with no copy on it yet\n",
+		"Replacement device 1": "no whole copy of the system reads on it\n",
+	} {
+		machine := serving(t, func(machine *owned) {
+			machine.replace(examineQuick, "Active device 1", role)
+		})
+		machine.checkSaid(t, []string{"a monadOS: locked files, vfat\n     " + told})
+	}
+}
+
 func TestEnrollGoesOnWithoutADiskThatDoesNotRead(t *testing.T) {
 	t.Parallel()
 
@@ -305,6 +353,16 @@ func hold(server *attempt) {
 				"Array State : AA ('A' == active)\nDevice Role : Active device %d\n", place,
 		)
 	}
+}
+
+func shown(t *testing.T, change func(machine *owned)) *owned {
+	t.Helper()
+
+	machine := &owned{attempt: attempted(t)}
+	change(machine)
+	machine.open(t.Context())
+
+	return machine
 }
 
 func serving(t *testing.T, change func(machine *owned)) *owned {

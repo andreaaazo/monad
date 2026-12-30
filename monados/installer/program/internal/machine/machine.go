@@ -43,7 +43,8 @@ const (
 // Disk is a disk of the machine. Its links are the names that no other disk here has,
 // or the one of the kernel, which a restart can change, when it has none. Its claim is the
 // type it states, which an adapter or a card in front of it can state in its place. It
-// holds file systems and parts of sets, whose data other disks with the same set hold too.
+// holds file systems and parts of sets, whose data other disks with the same set hold too. It is
+// open while something in this machine holds a part of the monadOS on it.
 type Disk struct {
 	*Details
 
@@ -54,6 +55,7 @@ type Disk struct {
 	Links   []string
 	Size    uint64
 	Monados bool
+	Open    bool
 	Parted  bool
 	Serial  bool
 	USB     bool
@@ -239,6 +241,7 @@ func (facts *Facts) add(
 		USB:    textOf(candidate.Transport) == "usb",
 	}
 	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
+	disk.Open = slices.ContainsFunc(candidate.Children, isHeld)
 	for _, child := range candidate.Children {
 		if child.Label != nil {
 			facts.Partitions = append(facts.Partitions, Partition{
@@ -337,6 +340,8 @@ func isMedium(candidate *device, label string) bool {
 			return isMedium(child, label)
 		})
 }
+
+func isHeld(child *device) bool { return isOurs(child) && len(child.Children) > 0 }
 
 func isOurs(child *device) bool {
 	return child.Label != nil &&

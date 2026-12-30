@@ -22,10 +22,14 @@ const (
 	active  = "Active device "
 	missing = "."
 	near    = 1
+	spare   = "spare"
 )
 
 // ErrNotWhole says that a part of a disk holds no whole copy of a mirror.
 var ErrNotWhole = errors.New("it holds no whole copy")
+
+// ErrSpare says that a part of a disk waits to take the place of one that dies.
+var ErrSpare = fmt.Errorf("it is a spare: %w", ErrNotWhole)
 
 // Copy is a whole copy of a mirror: what it knew of the others when it was last written.
 type Copy struct {
@@ -42,6 +46,9 @@ func Read(printed string) (*Copy, error) {
 	for line := range strings.Lines(printed) {
 		name, value, _ := strings.Cut(line, " : ")
 		told[strings.TrimSpace(name)] = strings.TrimSpace(value)
+	}
+	if told["Device Role"] == spare {
+		return nil, ErrSpare
 	}
 	place, isActive := strings.CutPrefix(told["Device Role"], active)
 	state, _, isTold := strings.Cut(told["Array State"], " ")

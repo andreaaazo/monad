@@ -309,13 +309,14 @@ pkgs.runCommand "test-disks-arrays" { } ''
   mdadm --assemble --name=fast /dev/md/fast fast-0
   END
 
-  none="<3>monad-disks: no disk that answers holds the system: the server does not start, and tries again by itself."
+  none="<3>monad-disks: no disk that answers holds the system: the server does not start, and tries again by itself. If it never does, check the cables of its disks. Then turn Secure Boot off, start it from the USB stick of the installer and run installer open, to read what the disks still hold."
   begin "no disk to name"
   says system-0 spare
+  says fast-0 "Active device 0"
   starts 1 ${five}
   expect ran "with no disk to name, mdadm looks for its own: $why" </dev/null
   expect screen "the screen does not say why the server does not start" <<END
-  <3>monad-disks: waiting up to 90 seconds for by-id/disk-0 by-id/disk-1 by-id/disk-2 by-id/disk-3 by-id/disk-4. Leave the server on: it then starts without.
+  <3>monad-disks: waiting up to 90 seconds for by-id/disk-1 by-id/disk-2 by-id/disk-3 by-id/disk-4. Leave the server on: it then starts without.
   $none
   END
 

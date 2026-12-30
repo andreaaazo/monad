@@ -170,7 +170,7 @@ in
   done
 
   if ((''${#system[@]} == 0)); then
-    say "no disk that answers holds the system: the server does not start, and tries again by itself"
+    say "no disk that answers holds the system: the server does not start, and tries again by itself. If it never does, check the cables of its disks. Then turn Secure Boot off, start it from the USB stick of the installer and run installer open, to read what the disks still hold"
     exit 1
   fi
   for leg in "''${legs[@]}"; do

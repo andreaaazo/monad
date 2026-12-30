@@ -8,10 +8,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 `opened.go` and `internal/mirror`, for `installer enroll` on a server (ADR 0157), and `open.go`, for
 `installer open`. The parts of a server are found by the labels of its partitions (`Parts` of
-`internal/machine`): its host is on the disks.
+`internal/machine`).
 
 ## The look, which writes nothing
 
+- While something holds a part of a monadOS here (its partition has a child in `lsblk`), as an installation
+  or an `open` that runs does, nothing is asked or opened, and the screen says to run `reboot`: a look would
+  call each whole disk not whole (trial).
 - Each part, for `enroll` the system's alone, is opened over a layer: `dmsetup` makes a snapshot of the
   partition whose changes go to a sparse file on the ISO, in memory. What replays a journal writes there:
   the disk stays the same, byte by byte (trial, `cmp` of whole images). 256 MiB hold the largest journal,
@@ -26,7 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `Newest` goes by the events that md counts, never by the clock, which the screen gives as the server's.
 - A copy is used with the newest when each counts the other as present and their events differ by one at
   most: a power cut falls between two writes.
-- An older copy that never worked alone is left out, and the screen says why.
+- An older copy that never worked alone is left out, and the screen says why. So is a spare, by its name.
 - A copy that worked to its end with a disk that is not here, or does not read, cannot know whether that
   one went on (`Lacks`): the screen says so and asks, before a disk is opened.
 - It stops at two copies that each worked alone, at the disks of two servers, and at a workstation's
@@ -44,18 +47,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Before the look, `blockdev --setro` holds each whole disk of the server: the kernel refuses to open it,
   or a part of it, to write or to discard (`bdev_read_only` in `block/`, 6.18.68 and 7.3.9; trial). The
   shell is root's: a wrong command changes nothing. A disk that cannot be held is not opened. `--setrw`
-  ends it, so that `enroll` can follow.
+  ends it.
 - The fast data are picked as the system is. The large ones are a btrfs over a LUKS for each disk, and all
   of them open, an older one too: a server keeps a checksum of each block, so btrfs reads from the other
   what the older one holds wrong (trial).
 - A workstation's disk beside them is no fault here: a PC that works can hold the disks of a dead server.
 - It asks the passphrase once for every part, and shows it: 64 letters typed blind are typed wrong. It asks
-  again while nothing opens and a part says that it is wrong; the screen is then cleared. The passphrase
-  goes to `cryptsetup` on its input, so no log holds it.
+  again while nothing opens and a part says that it is wrong; the screen is then cleared. `cryptsetup`
+  reads it on its input, so no log holds it.
 - What does not open is named, and the rest is shown. A disk that is away cannot be named, as the large set
   of one is not known: the screen says that what is missing may be there.
-- `monad-disks look` shares the layers and not the code: it reads the layout of a server that runs, and
-  belongs to another program.
+- `monad-disks look` shares the layers, not the code: it reads the layout of a server that runs.
 
 ## The opening of `enroll`
 
