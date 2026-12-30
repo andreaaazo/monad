@@ -47,13 +47,13 @@ url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/8
 provenance = "github-attestations"
 
 [[tools."http:mise-schema"]]
-version = "2026.12.15"
+version = "2026.12.16"
 backend = "http:mise-schema"
-specifiers = ["2026.12.15"]
+specifiers = ["2026.12.16"]
 
 [tools."http:mise-schema"."platforms.linux-x64"]
-checksum = "sha256:d3c72b95961b296db9b6ec0101793cfbad51d5898b6a7ca3ab4e9db949e41f86"
-url = "https://raw.githubusercontent.com/jdx/mise/v2026.12.15/schema/mise.json"
+checksum = "sha256:7286cd34ea66a8ad2be8c6682eebf7488b35df3ae8d170e37d5e9fe097a1ba93"
+url = "https://raw.githubusercontent.com/jdx/mise/v2026.12.16/schema/mise.json"
 
 [[tools."http:ruff-schema"]]
 version = "0.17.8"
