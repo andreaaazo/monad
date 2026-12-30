@@ -33,6 +33,17 @@ def named(code: ast.AST) -> set[str]:
     }
 
 
+def lent(file: Path) -> set[str]:
+    return {
+        name.name
+        for test in file.parent.glob("*.py")
+        if not test.name.startswith("test_")
+        for line in ast.parse(test.read_text(encoding="utf-8")).body
+        if isinstance(line, ast.ImportFrom) and line.module == file.stem
+        for name in line.names
+    }
+
+
 def unrun(file: Path) -> set[str]:
     code = ast.parse(file.read_text(encoding="utf-8")).body
     steps = {
@@ -44,7 +55,10 @@ def unrun(file: Path) -> set[str]:
         name
         for test in file.parent.glob("*.nix")
         for name in CALL.findall(test.read_text(encoding="utf-8"))
-    }.union(*(named(it) for it in code if not isinstance(it, ast.FunctionDef)))
+    }.union(
+        lent(file),
+        *(named(it) for it in code if not isinstance(it, ast.FunctionDef)),
+    )
     left = set(steps)
     while found := asked & left:
         left -= found
