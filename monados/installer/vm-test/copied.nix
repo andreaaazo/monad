@@ -13,8 +13,8 @@ let
           lib.elem (baseNameOf path) [
             "benchmark"
             "tests.nix"
-            "vm-test"
           ]
+          || lib.hasSuffix "-test" path
           || lib.hasSuffix "-test.nix" path
         );
     }

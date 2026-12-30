@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `pieces.nix` | each piece of a test is in the list; its steps, each name once: `scripts/test/test_slice.py` |
 
-- A part's tests live beside it: `tests.nix`, `*-test.nix`, `*_test.go` or
+- A part's tests live beside it: `tests.nix`, `*-test.nix` with its `*-test/`, `*_test.go` or
   `test_*.py`.
 
 ## The levels

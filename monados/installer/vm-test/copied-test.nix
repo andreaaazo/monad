@@ -11,7 +11,8 @@ let
   );
 
   ofATest =
-    path: lib.match "(.*/(benchmark|vm-test)/.*|.*[/-]tests?\\.nix)" path != null;
+    path:
+    lib.match "(.*/(benchmark|[^/]+-test)/.*|.*[/-]tests?\\.nix)" path != null;
 in
 {
   testTheInstalledCopyHoldsNoTestInNixOrInAMachine = {

@@ -4,6 +4,14 @@
 
 { lib, pkgs }:
 let
+  inherit (import ./seal-test/stand-ins.nix { inherit lib pkgs; })
+    faultyDisk
+    firmware
+    flip
+    partitionWithoutUdev
+    twoPartitions
+    ;
+
   seal =
     settings:
     import ./seal.nix (
@@ -24,66 +32,6 @@ let
       }
       // settings
     );
-
-  flip = pkgs.writeShellApplication {
-    name = "flip";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.diffutils
-    ];
-    text = ''
-      before=$(mktemp)
-      cat -- "$1" >"$before"
-      chmod u+w "$1"
-      for byte in X Y; do
-        printf %s "$byte" | dd of="$1" bs=1 seek="$2" conv=notrunc status=none
-        cmp --silent -- "$before" "$1" || exit 0
-      done
-    '';
-  };
-
-  faultyDisk = pkgs.symlinkJoin {
-    name = "faulty-disk";
-    paths = [
-      (pkgs.writeShellScriptBin "mv" ''
-        if [[ ''${!#} == "''${CUT_AT:-}" ]]; then kill -KILL 0; fi
-        if [[ -n ''${CUT:-} ]]; then
-          left=$(<"$CUT")
-          echo "$((left - 1))" >"$CUT"
-          if ((left == 1)); then kill -KILL 0; fi
-        fi
-        exec ${pkgs.coreutils}/bin/mv "$@"
-      '')
-      (pkgs.writeShellScriptBin "sync" ''
-        if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
-        if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
-        exec ${pkgs.coreutils}/bin/sync "$@"
-      '')
-      (pkgs.writeShellScriptBin "dd" ''
-        if [[ $* == "if=/dev/part-"?" of=/dev/null bs=1M iflag=direct status=none" ]]; then
-          disk=server/''${1##*-}
-          if [[ -e $disk.missed ]]; then mv "$disk.missed" "$disk.read"; fi
-          [[ ! -e $disk.unread ]]
-          exit
-        fi
-        if [[ -n ''${BAD:-} && $* == "if=$BAD iflag=nocache count=0 "* ]] && cmp --silent "$BAD" "$TMPDIR/on-disk"; then
-          ${lib.getExe flip} "$BAD" 100
-        fi
-        exec ${pkgs.coreutils}/bin/dd "$@"
-      '')
-      (pkgs.writeShellScriptBin "ls" ''
-        if [[ $* == "-l --recursive -- server/"? && -e ''${!#}.read ]]; then
-          mv "''${!#}.read" "''${!#}/monados/a/grub.cfg.sig"
-        fi
-        exec ${pkgs.coreutils}/bin/ls "$@"
-      '')
-      (pkgs.writeShellScriptBin "sleep" ''
-        echo >>"$TMPDIR/polls"
-        exec ${pkgs.coreutils}/bin/sleep 0.1
-      '')
-      pkgs.coreutils
-    ];
-  };
 
   mirrorOf =
     partitions:
@@ -122,51 +70,6 @@ let
     mirror = pkgs.writeShellScriptBin "mirror" ''echo "$@ is written"'';
   };
 
-  twoPartitions = pkgs.symlinkJoin {
-    name = "two-partitions";
-    paths = [
-      (pkgs.writeShellScriptBin "flock" ''exec ${lib.getExe' pkgs.util-linux "flock"} "$@"'')
-      (pkgs.writeShellScriptBin "findmnt" ''
-        esp=''${!#}
-        [[ ! -e $esp.unmounted ]] && echo "/dev/part-''${esp##*/}"
-      '')
-      (pkgs.writeShellScriptBin "lsblk" ''
-        part=''${!#}
-        case "$*" in
-          *" --inverse "*" /dev/part-roots") printf '%s\n' dm-9 md_system dm-0 disk-0 ;;
-          *" --inverse "*" /dev/dm-"*) [[ ! -e unlisted-''${part##*/} ]] && printf '%s\n' "dm-''${part##*-}" "part-''${part##*-}" "disk-''${part##*-}" ;;
-          *" --output PKNAME "*) [[ ! -e gone-''${part##*/} ]] && echo "disk-''${part##*-}" ;;
-          *" --output PARTN "*) echo 1 ;;
-          *) echo "uuid-''${part##*-}" ;;
-        esac
-      '')
-    ];
-  };
-
-  partitionWithoutUdev = pkgs.symlinkJoin {
-    name = "partition-without-udev";
-    paths = [
-      (pkgs.writeShellScriptBin "findmnt" ''[[ "$*" == *" --target /boot" ]] && echo /dev/vdb2'')
-      (pkgs.writeShellScriptBin "lsblk" ''
-        case "$*" in
-          *" --output PKNAME -- /dev/vdb2") echo "$PKNAME" ;;
-          "--properties-by blkid "*" --output PARTN -- /dev/vdb2") echo "$PARTN" ;;
-          "--properties-by blkid "*" --output PARTUUID -- /dev/vdb2") echo "$PARTUUID" ;;
-          *) echo ;;
-        esac
-      '')
-    ];
-  };
-
-  firmware = pkgs.writeShellScriptBin "efibootmgr" ''
-    if (($# == 0)); then
-      echo "$ENTRIES"
-    elif [[ $1 == --create && -n ''${FULL:-} ]]; then
-      exit 1
-    else
-      echo "$*" >>"$CALLS"
-    fi
-  '';
 in
 pkgs.runCommand "test-seal"
   {
