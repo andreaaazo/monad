@@ -1,0 +1,70 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Boot benchmark</title>
+    <style>@layer reset, armorer;</style>
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="stylesheet" href="tokens/generated/armorer.css">
+    <style>
+      @layer reset {
+        body, h1, h2, p, pre { margin: 0; }
+        button, h1, h2, th { font: inherit; text-align: start; }
+      }
+      @page { margin: 48px; }
+      @media screen { body { box-sizing: border-box; margin-inline: auto; max-width: var(--page-widest); padding: var(--page-margin); } }
+      p, li, dd, td, .result > :not(.value) { text-wrap-style: pretty; }
+      pre { white-space: pre-wrap; }
+      table { border-spacing: 0; }
+      td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
+      td.type-data, th.figures { text-align: end; }
+      h1, table, pre { margin-inline-start: calc(var(--page-names) + var(--space-within)); }
+      .result {
+        display: grid;
+        grid-template-columns: var(--page-names) minmax(0, var(--page-measure));
+        gap: var(--space-within);
+        align-content: start;
+        align-self: start;
+      }
+      .result > *, .value > * { margin: 0; }
+      .value { align-content: center; container-type: size; text-align: end; }
+      .result, table { margin-block: var(--space-group); }
+      .result + .result { margin-block-start: calc(var(--space-next) - var(--space-group)); }
+      @media screen and (width < 75rem) { .result > :not(.value) { max-width: 32rem; } }
+      @media screen and (width < 56rem) { .result > :not(.value) { max-width: 28rem; } }
+      @media screen and (width < 56rem) {
+        h1, table, pre { margin-inline-start: 0; }
+        .result { grid-template-columns: minmax(0, var(--page-measure)); }
+        .value { container-type: inline-size; text-align: start; }
+      }
+      @media screen and (width < 23rem) {
+        tr { display: grid; padding-block: var(--space-read-row); }
+        td, th { padding-block: 0; }
+        td.type-data, th.figures { text-align: start; }
+      }
+    </style>
+  </head>
+  <body class="type-body">
+    <h1 class="type-title">monados asks for the disk passphrase in half the time</h1>
+    <div class="result type-proof">
+      <div class="value"><div class="type-claim-3">7.34&nbsp;s</div></div>
+      <div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>
+    </div>
+    <div class="result type-proof">
+      <div class="value"><div class="type-claim-3">15&nbsp;s</div></div>
+      <div>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu would wait 2&nbsp;seconds more.</div>
+    </div>
+    <table>
+      <tr><th class="type-label">System</th><th class="type-label figures">Passphrase after</th></tr>
+      <tr><th class="type-label" scope="row">monados</th><td class="type-data">7.34&nbsp;s</td></tr>
+      <tr><th class="type-label" scope="row">NixOS default</th><td class="type-data">15&nbsp;s</td></tr>
+    </table>
+    <pre><code class="type-code">task bench:boot</code></pre>
+  </body>
+</html>

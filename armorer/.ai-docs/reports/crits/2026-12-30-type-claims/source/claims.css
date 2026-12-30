@@ -1,0 +1,16 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Andrea Zorzi
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+@media screen and (56rem <= width < 75rem) {
+  .type-claim-2 { font-size: clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 3.625rem); letter-spacing: -0.01em; }
+  .type-claim-3 { font-size: clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 6.125rem); letter-spacing: -0.02em; }
+  .type-claim-4 { font-size: clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 8.625rem); letter-spacing: -0.02em; }
+  @supports not (text-fit: shrink per-line-all) {
+    .type-claim-2 { font-size: min(clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 3.625rem), 100cqi / 7.4); }
+    .type-claim-3 { font-size: min(clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 6.125rem), 100cqi / 7.4); }
+    .type-claim-4 { font-size: min(clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 8.625rem), 100cqi / 7.4); }
+  }
+}
