@@ -55,7 +55,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import corrupted, replaced
+    ${builtins.readFile ./server.py}
     scripts = (
         "${nodes.monados.system.build.diskoScript}",
         "${nodes.monados.system.build.formatScript}",
