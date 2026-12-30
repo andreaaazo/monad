@@ -120,20 +120,17 @@ released yet.
   their runs and the rule of the study, one thing whose runs fall in two groups, two things measured
   two by two, one to four series of values in the order of time or of load, or a yes or a no for
   each thing. All have their conditions, and all but the answers a unit. Where the kind has them,
-  `title` and `words` hold what a slide, a sheet and a cover say of it, and the unit decides which
-  words may compare. A title that compares asks for two things, or for a trend that claims a change.
-  Before its two words it names only the thing that the difference is of, and after them only the
-  first, beside that one: a title that names a thing elsewhere is refused, and so is one that
-  compares with a thing before the two, as after unlike or compared with, and one with a word of a
-  closed list that denies or multiplies them, as not, hardly or times, or that gives an amount, as a
-  third. No phrase takes one either, nor the name of a thing, and each of those of `words` starts
-  with the word that the data chooses. A number of times, as x or tenfold, is no unit.
-  A text that ends a sentence, as a condition or a reason, has no full stop of its own, and neither
-  has a phrase. A slide and a sheet say the `basis` of a run, as a page does. The levels are written
-  with as many decimals as it takes for two of them, side by side, to give the difference that was
-  measured to within a tenth of it, whether it holds or not, up to one more than the runs have, and
-  `digits` that do worse are refused.
-  Nothing in Armorer draws a result yet.
+  `words` holds what a slide, a sheet and a cover say of it, and the unit decides which words may
+  compare. Nobody types a title: it is put together from `words` and from the names, or it is the
+  measure, and ends with the short form of each condition. That of a yes or a no is a question. No
+  phrase takes a word of a closed list that denies or multiplies, as not, hardly or times, or that
+  gives an amount, as a third, nor the name of a thing, and each of those of `words` starts with the
+  word that the data chooses. A number of times, as x or tenfold, is no unit. A text that ends a
+  sentence, as a condition or a reason, has no full stop of its own, and neither has a phrase. A
+  slide and a sheet say the `basis` of a run, as a page does. The levels are written with as many
+  decimals as it takes for two of them, side by side, to give the difference that was measured to
+  within a tenth of it, whether it holds or not, up to one more than the runs have, and `digits`
+  that do worse are refused. Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the four faces
   and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper
   White by a rule each. A neutral step is named by its lightness, a chromatic one by its hue and

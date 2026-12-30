@@ -46,6 +46,7 @@ func TestAFalsePieceIsSeen(t *testing.T) {
 
 	all := pieceSlips()
 	maps.Copy(all, madeSlips())
+	maps.Copy(all, titleSlips())
 
 	for name, slip := range all {
 		t.Run(name, func(t *testing.T) {
@@ -114,34 +115,44 @@ func TestAFalseFormIsSeen(t *testing.T) {
 	}
 }
 
-// TestAFalseTitleIsSeen gives the reader titles that the contract refuses, as if one were let in.
-func TestAFalseTitleIsSeen(t *testing.T) {
+// TestAPhraseThatDeniesIsSeen gives the general test a phrase that the contract refuses, in each of
+// the four places, as if it were let in.
+func TestAPhraseThatDeniesIsSeen(t *testing.T) {
 	t.Parallel()
 
-	for title, seen := range map[string]string{
-		"two is [slower|faster]":                 "",
-		"two is [faster|slower]":                 `it is not "faster"`,
-		"two is not [slower|faster]":             "it denies its two words",
-		"Without one two is [slower|faster]":     "without what, and it goes on",
-		"two is slower, or it is [later|sooner]": "a comparison typed by hand",
-		"The time of two is [longer|shorter]":    "",
-		"The speed of two is [higher|lower]":     "a speed in ms",
+	const denials = "no, not, never, hardly, times, rather than, a third, percent, fail to, " +
+		"fails to, stop being, stops being, stopped being, isn't, isnʼt, isn´t, tenfold"
+
+	whole := wholeOf(`"conditions":[],` + canvasOf("15,15,15"))
+	held, reading := decoded(t, whole), readingOf(t, whole)
+	fault := func() string {
+		return held.canvases(reading, result.Slide, newCounts())[0].fault
+	}
+
+	if fault() != "" {
+		t.Fatalf("the right phrases: %s", fault())
+	}
+
+	for place, phrase := range map[string]*string{
+		"phrase": &held.Phrase, "difference": &held.Words.Difference,
+		"percent": &held.Words.Percent, "whole": &held.Words.Whole,
 	} {
-		held := &given{Unit: "ms", Title: &givenTitle{Holds: title}}
-		before, after := held.typed()
-		word, _, _ := strings.Cut(title[len(before)+1:], "|")
+		right := *phrase
 
-		text := held.reads(nil, before+word+after)
-		text.chosen(true)
+		for denial := range strings.SplitSeq(denials, ", ") {
+			*phrase = right + " " + denial + " it"
 
-		if text.fault != seen && (seen == "" || !strings.HasPrefix(text.fault, seen)) {
-			t.Errorf("%s: got %q, want %q", title, text.fault, seen)
+			if !strings.HasPrefix(fault(), "a phrase that denies") {
+				t.Errorf("%s, %q: got %q", place, *phrase, fault())
+			}
 		}
+
+		*phrase = right
 	}
 }
 
-// TestAPairTheWrongWayRoundIsSeen does the same with the words of a canvas, of which the first is
-// that of the lower value.
+// TestAPairTheWrongWayRoundIsSeen gives the general test the words of a canvas, of which the first
+// is that of the lower value.
 func TestAPairTheWrongWayRoundIsSeen(t *testing.T) {
 	t.Parallel()
 
@@ -229,6 +240,10 @@ func piecesOf(t *testing.T, whole []byte, medium result.Medium) []result.Piece {
 
 // WholeOf gives a result with the members that a slip adds.
 func wholeOf(more string) []byte {
+	if strings.Contains(more, `"kind":"answers"`) {
+		return fmt.Appendf(nil, `{"measure":"Wait",%s}`, more)
+	}
+
 	statistic := `"statistic":"median",`
 	if strings.Contains(more, `"kind":"outcomes"`) {
 		statistic = ""
@@ -338,10 +353,6 @@ func pieceSlips() map[string]slip {
 	)
 
 	return map[string]slip{
-		"a title that says the contrary": {
-			first: "title", more: rise + `,"title":{"holds":"two is [slower|faster]"}`,
-			right: "slower", wrong: "faster", seen: `it is not "faster"`,
-		},
 		"a row of another level": {
 			first: "image", more: rise, right: "one: 10", wrong: "one: 11", seen: "no level of it",
 		},
@@ -381,6 +392,39 @@ func pieceSlips() map[string]slip {
 				`{"name":"two","runs":[1.02,1.03,1.04]}],"digits":2`,
 			right: "one: +0.02 to +0.04", wrong: "one: +0.020 to +0.040",
 			seen: "not the decimals asked for",
+		},
+	}
+}
+
+func titleSlips() map[string]slip {
+	return map[string]slip{
+		"a title that says the contrary": {
+			first: "title", more: canvasOf("15,15"),
+			right: "More time", wrong: "Less time", seen: `it is not "less"`,
+		},
+		"a title with a word that is not of its study": {
+			first: "title", more: canvasOf("15,15"),
+			right: "More time", wrong: "High time", seen: `a word that is not of the study: "high"`,
+		},
+		"a title that gives the difference to the other": {
+			first: "title", more: canvasOf("15,15"), right: "with two than with one",
+			wrong: "with one than with two", seen: `no " with two than with one"`,
+		},
+		"a title that leaves its condition out": {
+			first: "title", more: canvasOf("15,15"), right: ", wait", wrong: "",
+			seen: `no ", wait"`,
+		},
+		"a title that claims what is not clear": {
+			first: "title", more: canvasOf("10,16"), right: "Not clear if it is more",
+			wrong: "More", seen: `no "Not clear if `,
+		},
+		"a title that states a yes or a no": {
+			first: "title", more: `"kind":"answers","things":[{"name":"one","answer":false}]`,
+			right: "Wait?", wrong: "Wait", seen: `no "?"`,
+		},
+		"a title with no capital": {
+			first: "title", more: canvasOf("15,15"), right: "More", wrong: "more",
+			seen: `no capital in "more"`,
 		},
 	}
 }

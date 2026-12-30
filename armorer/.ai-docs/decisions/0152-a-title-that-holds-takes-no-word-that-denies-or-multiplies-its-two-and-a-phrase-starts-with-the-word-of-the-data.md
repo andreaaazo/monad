@@ -50,7 +50,7 @@ For a phrase: `{word}` anywhere, with the same list; or `{word}` first and a spa
 - `README.md` says that the list is English and closed, so who writes a title reads it again with its numbers in front.
 - Why it wins: on drivers 1 and 2 for the titles, where the smaller contract loses all of driver 2; for the phrases both cost nothing. It loses on driver 3, since a word that is found missing after 1.0.0 is a major version: accepted, since it is the same for each list of ADR 0118.
 - A list is never finished: each reading of it found more. So the last option is to be decided before 1.0.0, as "Open points" of `.ai-docs/code/results.md` says.
-- Details: `.ai-docs/topics/design/data/contract.md`; how the lists are held: `.ai-docs/code/results.md`, "A case".
+- Details: `.ai-docs/topics/design/data/contract.md`; how the lists are held: `.ai-docs/code/results.md`, "A case"; that nobody types a title, which wins on each line of this ADR about one: ADR 0156.
 
 ## Rejected
 

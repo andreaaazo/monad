@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,6 +19,12 @@ import (
 
 // RowsOfACover is how many rows a cover has under its claim.
 const rowsOfACover = 4
+
+var deniedByHand = regexp.MustCompile(
+	`(?i)\b(no|not|never|hardly|times|rather than|a third|percent|fails? to|` +
+		`stop(s|ped)? being)\b|` +
+		`n['ʼ´]t\b|fold\b`,
+)
 
 // Canvases reads each form of a cover, a sheet or a slide, or wants the refusal of what has none.
 func (whole *given) canvases(

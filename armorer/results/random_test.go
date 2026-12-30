@@ -41,7 +41,6 @@ const (
 	bytesOfAResult = 96
 	randomResults  = 8000
 	startAgain     = "RESULTS_START"
-	titled         = "things with a title"
 )
 
 // AddRandomResults takes other results at each run, and gives how many. A run that fails says how
@@ -312,14 +311,8 @@ func (from *choices) measured(whole members, kind, unit string) {
 		from.moves(whole)
 	case "trend":
 		from.trend(whole)
-	case titled:
-		from.titled(whole, unit)
 	default:
 		from.things(whole, unit)
-	}
-
-	if from.below(8) == 7 && kind != titled {
-		whole["title"] = from.title(whole, unit)
 	}
 
 	from.misname(whole)
@@ -456,28 +449,6 @@ func (from *choices) outcomes(whole members) {
 	whole["thing"] = thing
 }
 
-// Pair gives the two words of a title: half the time a pair that goes with the unit, else any, in
-// either order.
-func (from *choices) pair(unit string) string {
-	if from.below(2) == 1 {
-		return fmt.Sprintf("[%s|%s]", from.opposites()...)
-	}
-
-	pairs := []string{"more|less", "more|fewer", "higher|lower", "larger|smaller", "grew|shrank"}
-
-	switch {
-	case from.below(2) == 1:
-	case lasts(unit):
-		pairs = []string{"longer|shorter", "later|sooner", "later|at once", "slower|faster"}
-	case runs(unit):
-		pairs = []string{"faster|slower"}
-	default:
-		pairs = []string{"better|worse", "worse|better"}
-	}
-
-	return "[" + from.word(pairs...) + "]"
-}
-
 func (from *choices) rarely() bool {
 	return from.below(16) == 15
 }
@@ -495,13 +466,9 @@ func (from *choices) result() members {
 
 	kind := from.word(
 		"things", "things", "things", "things", "things", "things", "outcomes", "pairs", "trend",
-		"trend", "answers", titled, titled,
+		"trend", "answers",
 	)
 	whole["kind"] = kind
-
-	if kind == titled {
-		whole["kind"] = "things"
-	}
 
 	if kind == "answers" {
 		from.answers(whole)
@@ -648,84 +615,6 @@ func (from *choices) thirds(named []members) {
 	from.sums(named, 200*times, 220*times)
 }
 
-// Title chooses between two words, now and then twice, or beside a word that compares. It names
-// things of the result, by any of their names, before the two words and after them.
-func (from *choices) title(whole members, unit string) members {
-	names := called(whole)
-	pair, holds := from.pair(unit), from.word(names...)+" takes "
-
-	switch from.below(8) {
-	case 0, 1, 2:
-		holds += pair
-	case 3:
-		holds = from.word(
-			"Than ",
-			"Than\u00a0",
-			"Next to ",
-			"Compared with ",
-			"Compared to ",
-			"Unlike ",
-			"Versus ",
-			"Without AES, or ",
-			"Without AES, and ",
-			"Without AES, ",
-			"With ",
-			"Without ",
-		) + from.word(
-			names...,
-		) + ", " + holds + pair
-	case 4:
-		holds = pair + " with " + from.word(names...)
-	default:
-		holds += pair + " " + from.noun(unit) +
-			from.word(" than ", " than\u00a0", " next to ", " without ") + from.word(names...)
-	}
-
-	title := members{"holds": holds, "unclear": "they stand together"}
-
-	switch from.below(16) {
-	case 13:
-		delete(title, from.word("holds", "unclear"))
-	case 14:
-		title["holds"] = from.word("", "Not that ", "It isn't so: ", "It isn´t so: ",
-			"In no way ", "Without AES ") +
-			holds + from.word("", " and "+from.word("[more|less]", from.typed()), " tenfold",
-			" four times", " ten-times", " by a third", " rather than so", " and fails to end",
-			" and stopped being so")
-	case 15:
-		return members{"unclear": "the " + from.typed() + " of two"}
-	default:
-	}
-
-	return title
-}
-
-// Titled gives two or three things, of which the second may mix with the first and leave the third
-// to lead. So each pair of words meets each unit, a rise and a fall, and the names of every thing.
-func (from *choices) titled(whole members, unit string) {
-	named, size := from.names(2+from.below(2)), from.size(38, 395.1, 10.4)
-
-	if from.below(4) == 3 {
-		first := from.below(2)
-		named[first] = members{"name": "disko default"}
-		named[1-first] = members{"name": "disko default with LUKS2"}
-	}
-
-	for index, thing := range named {
-		thing["runs"] = from.runs(size, 1, 3, 1+index%2*8)
-		size *= from.size(0.95, 0.5, 0.31, 1.05, 2, 3)
-	}
-
-	if last := named[len(named)-1]; len(named) > 2 && from.below(8) == 7 {
-		delete(last, "runs")
-		last["missing"] = "it stopped"
-	}
-
-	whole["statistic"], whole["rule"] = "median", members{"apart": true}
-	whole["things"] = named
-	whole["title"] = from.title(whole, unit)
-}
-
 // Trend gives one to four series, each a walk from its first values to its last, with some missing.
 func (from *choices) trend(whole members) {
 	marks := 6 + 2*from.below(4)
@@ -766,7 +655,6 @@ func (from *choices) trend(whole members) {
 	whole["claims"] = members{
 		"series": claimed,
 		"ends":   3 + from.below(2),
-		"most":   from.below(2) == 1,
 	}
 }
 

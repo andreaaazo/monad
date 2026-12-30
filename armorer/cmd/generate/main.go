@@ -76,9 +76,9 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
 # The words of the results that a person wrote
 
 Armorer writes these words beside the numbers of monados: a phrase on a slide and on a sheet, a
-condition in short on a cover, a name on all three. No check knows whether they are true: "less time
-saved" would say the contrary of the runs. Read each one that changes here, with the document that
-it comes from in front of you.
+condition in short on a cover, a name on all three, and all of them in a title. No check knows
+whether they are true: "less time saved" would say the contrary of the runs. Read each one that
+changes here, with the document that it comes from in front of you.
 
 Not here, and read in results/monados.json alone: the shorter phrases of a cover, the way that a run
 is said to be, as in "No run is as low", and the phrases of a page.

@@ -233,28 +233,53 @@ func TestReaderTakesWhatOnlyLooksLikeARefusal(t *testing.T) {
 	}
 }
 
-// TestContractTakesEverySignedTitle reads each title that was signed with the pages, in the result
-// that it was signed for. Their number is written here, so that one that goes missing is seen.
-func TestContractTakesEverySignedTitle(t *testing.T) {
+// TestSignedTitlesHaveTheirNewOnes keeps each title that was signed with the pages, as it was
+// typed,
+// beside the one that the data gives of its result. They are written here again, so that one that
+// goes missing or changes is seen.
+func TestSignedTitlesHaveTheirNewOnes(t *testing.T) {
 	t.Parallel()
 
-	const signed = 13
-
-	schema, titles := readContract(t), make(map[result.Title]bool)
+	want := []string{
+		`On a simulated NVMe, monados writes the programs [faster|slower]`,
+		`Reads of swapped memory, measured only once`,
+		`Writing a large file, neither is clearly faster`,
+		`Signal Violet is as vivid as sRGB allows`,
+		`Small reads of a simulated SSD come apart, by less than the rule asks`,
+		`A name looked up right after another takes as long, or nearly`,
+		"After a silence, the card of `fast` answers [later|at once]",
+		`Without AES in the processor, monados reads a large file [faster|slower]`,
+		"With `fast`, the network goes silent for one of two times",
+		`Each hue is most vivid at a lightness of its own`,
+		`In ten days, no change of the silence holds`,
+		`Arctic sea ice [grew|shrank] most in September`,
+		"The silence of `fast` falls in two, and the date does not say which",
+	}
+	schema, titles := readContract(t), make([]string, 0, len(want))
 
 	for line := range bytes.Lines(readFile(t, "testdata/titles.jsonl")) {
-		whole, err := result.Read(line)
-		if err = cmp.Or(err, schema.refuses(line)); err != nil {
+		var one struct {
+			Signed string         `json:"signed"`
+			Title  string         `json:"title"`
+			Result jsontext.Value `json:"result"`
+		}
+
+		err := json.Unmarshal(line, &one)
+		if err = cmp.Or(err, schema.refuses(one.Result)); err != nil {
 			t.Errorf("%s: %v", line, err)
 
 			continue
 		}
 
-		titles[*whole.Title] = true
+		if got := readingOf(t, one.Result).Title(); got != one.Title {
+			t.Errorf("of %s:\n got %s\nwant %s", one.Signed, got, one.Title)
+		}
+
+		titles = append(titles, one.Signed)
 	}
 
-	if len(titles) != signed {
-		t.Errorf("%d signed titles are taken, want %d", len(titles), signed)
+	if !slices.Equal(titles, want) {
+		t.Errorf("the signed titles are %q, want %q", titles, want)
 	}
 }
 
@@ -370,10 +395,9 @@ func brokenValues() map[string]any {
 		"no list": make([]any, 0), "one": []any{"zz"}, "five of them": []any{1, 1, 1, 1, 1},
 		"object": members{}, "member": members{"zz": "zz"},
 		"compared": "Twice the zz", "counted": "in every zz", "quoted": "z`z",
-		"edge": " {word} {unit} of it", "end": "{word} of it ", "title": " [grew|shrank]",
+		"edge": " {word} {unit} of it", "end": "{word} of it ",
 		"fits": "{word} of it", "fits the unit": "{word} {unit} of it",
-		"fits a title": "[grew|shrank]",
-		"huge":         number("1e15"), "under huge": number("999999999999999"),
+		"huge": number("1e15"), "under huge": number("999999999999999"),
 		"tiny": number("9.9e-13"), "over tiny": number("1e-12"),
 		"less": "less", "more": "more",
 		"fewer, more": []any{"fewer", "more"}, "less, more": []any{"less", "more"},

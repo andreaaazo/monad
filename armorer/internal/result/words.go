@@ -41,8 +41,6 @@ const (
 		`fail(s|ed)?\p{Zs}+to|stop(s|ped)?\p{Zs}+being|instead\p{Zs}+of|rather\p{Zs}+than|[` +
 		inWord + `]*n['‘’´ʼ′＇\x60]t|[` + inWord + `]*(fold|[` + hyphens +
 		`](times|(third|quarter|fifth|tenth)s?))`
-	beside  = `compared\p{Zs}+(?:with|to)|unlike|versus|vs`
-	extreme = `best|highest|lowest|worst`
 	lasting = `time|wait|delay|latency|duration|seconds|minutes|hours`
 	outside = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +
 		`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`
@@ -56,7 +54,6 @@ const (
 	edge    = "(^|[^" + inWord + "])((?i)"
 	edgeEnd = ")([^" + inWord + "]|$)"
 	hyphens = "\u2010\u2011-"
-	upTo    = `)([^,\[` + inWord + `](?:[^,\[]|,\p{Zs}*(?i:or|and)[^,\[` + inWord + `])*)?`
 	inWord  = "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2126-\u212b" + hyphens
 
 	spaces = " \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000"
@@ -69,19 +66,15 @@ const (
 )
 
 var (
-	absent       = regexp.MustCompile(`^(` + absence + `|.*n.t)$`)
-	bothWays     = regexp.MustCompile(`\[([^\[|\]]+)\|([^\[|\]]+)\]`)
-	byHand       = regexp.MustCompile(edge + outside + `|` + extreme + edgeEnd)
-	claimed      = regexp.MustCompile(edge + comparing + counting + edgeEnd)
-	compared     = regexp.MustCompile(edge + comparing + edgeEnd)
-	comparedWith = regexp.MustCompile(edge + beside + upTo)
-	denied       = regexp.MustCompile(edge + denying + edgeEnd)
-	ending       = regexp.MustCompile(`(^|/)(basis|long|missing)$`)
-	extremes     = regexp.MustCompile(edge + extreme + edgeEnd)
-	figures      = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`)
-	gaps         = regexp.MustCompile(`^/series/\d+/runs/\d+$`)
-	inShares     = regexp.MustCompile("%.|.%|％|" + perCent)
-	multiplies   = regexp.MustCompile(edge + `times|x|×|[` + inWord + `]*(fold|[` + hyphens +
+	absent     = regexp.MustCompile(`^(` + absence + `|.*n.t)$`)
+	claimed    = regexp.MustCompile(edge + comparing + counting + edgeEnd)
+	compared   = regexp.MustCompile(edge + comparing + edgeEnd)
+	denied     = regexp.MustCompile(edge + denying + edgeEnd)
+	ending     = regexp.MustCompile(`(^|/)(basis|long|missing)$`)
+	figures    = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`)
+	gaps       = regexp.MustCompile(`^/series/\d+/runs/\d+$`)
+	inShares   = regexp.MustCompile("%.|.%|％|" + perCent)
+	multiplies = regexp.MustCompile(edge + `times|x|×|[` + inWord + `]*(fold|[` + hyphens +
 		`]times)` + edgeEnd)
 	ofSpeed       = regexp.MustCompile(edge + speeds + edgeEnd)
 	ofTime        = regexp.MustCompile(edge + lasting + edgeEnd)
@@ -91,8 +84,6 @@ var (
 	severalSpaces = regexp.MustCompile(`\p{Zs}{2}`)
 	signs         = regexp.MustCompile(`^(` + ticks + `)([^\p{L}\p{N}]|$)`)
 	times         = regexp.MustCompile("^" + clock)
-	utmost        = regexp.MustCompile(edge + "most" + edgeEnd)
-	without       = regexp.MustCompile(edge + "without" + upTo + `(\[|)`)
 	wordAlone     = regexp.MustCompile(`^\{word\} ` + rest + "$")
 	wordThenUnit  = regexp.MustCompile(
 		`^\{word\} (` + rest + `|(` + rest + ` )?\{unit\}( ` + rest + ")?)$",
@@ -110,12 +101,6 @@ type Forms struct {
 type Noun struct {
 	Many string `json:"many"`
 	One  string `json:"one"`
-}
-
-// Title is the title of a result, one for each way it can end.
-type Title struct {
-	Holds   string `json:"holds"`
-	Unclear string `json:"unclear"`
 }
 
 // Words holds the parts of the sentences of a canvas.
@@ -184,39 +169,12 @@ func (noun *Noun) texts() []text {
 func (result *Result) checkFigures() error {
 	measured := []text{{words: result.Measure}, {words: result.Unit}}
 
-	err := refuseFigures(result.phrases(), measured, "the measure")
-	if err != nil {
-		return err
-	}
-
-	named, where := measured, "the measure, a name or a condition"
-	for index := range result.Conditions {
-		named = append(named, result.Conditions[index].texts(memberConditions)...)
-	}
-
-	for _, thing := range result.all() {
-		named = append(named, thing.names()...)
-	}
-
-	for index := range result.Marks {
-		named = append(named, result.Marks[index].texts(memberMarks)...)
-	}
-
-	if result.Kind == Trend {
-		where = "the measure, a name, a condition or a mark"
-	}
-
-	return refuseFigures(result.Title.texts(), named, where)
+	return refuseFigures(result.phrases(), measured, "the measure")
 }
 
 // CheckPlaces wants no place in a text that nothing fills: it would be printed as it is.
 func (result *Result) checkPlaces() error {
-	texts := result.told()
-	if result.Title != nil {
-		texts = append(texts, text{field: memberTitle + "/unclear", words: result.Title.Unclear})
-	}
-
-	for _, one := range texts {
+	for _, one := range result.told() {
 		if strings.ContainsAny(one.words, filling) {
 			return refuse(ErrPlace, one.field, one.words,
 				"the data fills nothing here: write it with no bracket and no brace")
@@ -268,8 +226,6 @@ func (result *Result) checkWords() error {
 		result.checkUnit(),
 		result.checkPlaces(),
 		result.checkStops(),
-		result.checkTitle(),
-		result.checkMost(),
 		result.checkFigures(),
 		refuseTyped(claimed, result.told(), result.Words.phrases()),
 		refuseTyped(compared, result.nouns()),
@@ -285,12 +241,7 @@ func (result *Result) checkWords() error {
 // CheckNature wants a word of time only of a time, and one of speed only of a rate: where the one
 // falls the other rises.
 func (result *Result) checkNature() error {
-	texts := result.phrases()
-	if result.Title != nil {
-		texts = append(texts, text{field: memberTitle + "/holds", words: result.Title.Holds})
-	}
-
-	for _, one := range texts {
+	for _, one := range result.phrases() {
 		for _, nature := range []struct {
 			units, words *regexp.Regexp
 			kind         string
@@ -310,20 +261,6 @@ func (result *Result) checkNature() error {
 	}
 
 	return nil
-}
-
-// ComparesNothing gives what to write in place of a title that compares, where nothing is compared.
-func (result *Result) comparesNothing() string {
-	const plain = "write unclear in its place, with no bracket: "
-
-	switch {
-	case result.Kind == Trend && result.Claims == nil:
-		return "add claims, or " + plain + "a trend compares only what its claims name"
-	case result.Kind != Trend && len(result.all()) == 1:
-		return plain + "one thing is compared with nothing"
-	default:
-		return ""
-	}
 }
 
 // CheckPhrases wants no phrase to turn round, or to multiply, the difference that it stands beside,
@@ -392,117 +329,6 @@ func (result *Result) told() []text {
 	}
 
 	return append(told, result.Words.When.texts(memberWords+"/when")...)
-}
-
-// CheckMost keeps a word of the title for the claim that says it.
-func (result *Result) checkMost() error {
-	if result.Title == nil || result.Kind != Trend || result.Claims != nil && result.Claims.Most {
-		return nil
-	}
-
-	word := utmost.FindStringSubmatch(result.Title.Holds)
-	if word == nil {
-		return nil
-	}
-
-	return refuse(ErrTyped, memberTitle+"/holds", word[2],
-		leaveItOut+": it goes with claims whose most is true, where the first series changes most")
-}
-
-func (result *Result) checkTitle() error {
-	title := result.Title
-	if title == nil {
-		return nil
-	}
-
-	last := extremes.FindStringSubmatch(title.Unclear)
-	if last != nil {
-		return refuse(ErrTyped, memberTitle+"/unclear", last[2], leaveItOut)
-	}
-
-	if title.Holds == "" {
-		return nil
-	}
-
-	if instead := result.comparesNothing(); instead != "" {
-		return refuse(ErrMember, titleHolds, title.Holds, instead)
-	}
-
-	pairs := bothWays.FindAllStringSubmatch(title.Holds, -1)
-	if len(pairs) == 0 {
-		return refuse(ErrPlace, titleHolds, title.Holds,
-			"write the two words as [word|other], the one for the higher value first")
-	}
-
-	if len(pairs) > 1 {
-		return refuse(ErrPlace, titleHolds, pairs[1][0],
-			"compare once: a second comparison is another title, or a sentence in the text")
-	}
-
-	around := bothWays.ReplaceAllString(title.Holds, " ; ")
-
-	typed := byHand.FindStringSubmatch(around)
-	if typed != nil {
-		return refuse(ErrTyped, titleHolds, typed[2], leaveItOut+": the two words alone compare")
-	}
-
-	if strings.ContainsAny(around, filling) {
-		return refuse(ErrPlace, titleHolds, title.Holds,
-			"bracket the two words alone, with no brace")
-	}
-
-	err := result.checkDenials(around)
-	if err != nil {
-		return err
-	}
-
-	return result.checkPair(pairs[0])
-}
-
-func (result *Result) checkPair(pair []string) error {
-	turned := result.turned()
-	if slices.Contains(turned, strings.Map(small, pair[1]+"|"+pair[2])) {
-		return nil
-	}
-
-	return refuse(ErrChoice, titleHolds, pair[0], strconv.Quote(pair[1])+
-		" would be said of a higher "+result.Measure+", and "+strconv.Quote(pair[2])+
-		" of a lower: write, of "+result.Unit+", one of "+strings.Join(turned, comma))
-}
-
-// Turned gives the pairs that a title may choose from, the word of the higher value first. The unit
-// says what a higher value is: a longer time, a faster rate, or no more than a higher value.
-func (result *Result) turned() []string {
-	pairs := []string{"more|less", "more|fewer", "higher|lower", "larger|smaller", "grew|shrank"}
-
-	switch {
-	case times.MatchString(result.Unit):
-		pairs = append(pairs, "longer|shorter", "later|sooner", "later|at once", "slower|faster")
-	case rates.MatchString(result.Unit):
-		pairs = append(pairs, "faster|slower")
-	default:
-	}
-
-	switch result.Better {
-	case more:
-		pairs = append(pairs, "better|worse")
-	case less:
-		pairs = append(pairs, "worse|better")
-	default:
-	}
-
-	return pairs
-}
-
-func (title *Title) texts() []text {
-	if title == nil {
-		return nil
-	}
-
-	return []text{
-		{field: memberTitle + "/holds", words: title.Holds},
-		{field: memberTitle + "/unclear", words: title.Unclear},
-	}
 }
 
 func (words *Words) check(unit string) error {
@@ -635,15 +461,6 @@ func joins(letter rune) bool {
 		strings.ContainsRune(hyphens, letter)
 }
 
-// Small gives a letter from A to Z in small, and no other: the schema knows those alone.
-func small(letter rune) rune {
-	if 'A' <= letter && letter <= 'Z' {
-		return letter - 'A' + 'a'
-	}
-
-	return letter
-}
-
 // Reworded says how to write an honest text without a word that denies or multiplies.
 func reworded(word, example string) string {
 	switch word = folded(word); {
@@ -713,4 +530,17 @@ func refuseTyped(words *regexp.Regexp, texts ...[]text) error {
 	}
 
 	return nil
+}
+
+// NameIn gives the first name of a thing that a text holds, or none.
+func (result *Result) nameIn(words string) string {
+	for _, thing := range result.all() {
+		for _, name := range thing.names() {
+			if name.words != "" && standing(folded(words), folded(name.words)) != nowhere {
+				return name.words
+			}
+		}
+	}
+
+	return ""
 }

@@ -25,14 +25,14 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 | `contract.go` | `Result` and its parts, and the shape of each kind: the members it asks for and takes, what its things hold, and how many they are |
 | `read.go` | `Read(content)`, the numbers as they are written, and the checks of the things and of the rule |
 | `trend.go` | what only a trend has: its marks, a value of each series for each, what it claims, and values enough for it |
-| `words.go` | what a text may not hold: the words that compare or count, the names of the things in a phrase, and the characters that nobody sees; what a title and the words of a canvas hold, by the unit, and what is no unit |
+| `words.go` | what a text may not hold: the words that compare or count, the names of the things in a phrase, and the characters that nobody sees; what the words of a canvas hold, by the unit, and what is no unit |
 | `refusal.go` | `RefusalError` and the name of each refusal of the reader, `ErrAbsent` to `ErrUnnamed` |
 | `judge.go` | `Judge()`, which gives a `Reading`: the groups of runs with their levels, one `Verdict` for each thing after the first or for each series claimed, and `Lead`, the one that a sentence speaks of; its two refusals |
-| `ends.go` | the two ends of each series that a trend claims, and `ErrMost`, where the first does not change most |
+| `ends.go` | the two ends of each series that a trend claims |
 | `digits.go` | how many decimals the levels take, and whether they still give the difference |
 | `claim.go` | the claim of a verdict, as a page says it (`Claim`) and as a table does (`Short`) |
 | `page.go` | `Sentence()`, what a page says after the claim or by itself, and `SentenceAlone()`, the same for a page that no foot follows; their two refusals |
-| `title.go` | `Title()`, the title for how the result ends, or the measure where it has none; `ErrTitle`, where the one that is asked for is missing, and `ErrOther`, where it speaks of another difference |
+| `title.go` | `Title()`, which the data puts together: what a slide says, then each condition in short, or the measure; it refuses nothing |
 | `foot.go` | `Foot()`, what a page says under a drawing: the zero, which way is better, the runs and their order; `ErrFoot`, for a kind that has none |
 | `canvas.go` | `Pieces(medium)`, the words of an image, a page, a slide, a sheet and a cover, each a claim, a proof, the labels beside it and what stands at the zero; `Check(medium, piece)`, which refuses a piece of other words; `ErrImage`, where nothing is compared, `ErrMedium` and `ErrPiece` |
 | `spoken.go` | the words of a slide, a sheet and a cover, with those that the data chose; `ErrTwo`, for what is not two things, `ErrClaimless`, where nothing is judged, `ErrUnworded`, without `words`, and `ErrCover`, where a cover would not say how it was measured |
@@ -50,9 +50,9 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   branch. The rule of the pairs, as many runs of each thing, and what only a trend has are checks
   of their own. Where a kind has no `each` or no `rule`, as the answers, their checks and their
   texts are of nothing.
-- **A series is read as a thing:** `all()` gives it as one, so each rule of the things holds for it
-  with no copy, their names, their number, their one value at least, and the figures that a title
-  may type. A null is taken only as a value of a series (`gaps`), and is nil there.
+- **A series is read as a thing:** `all()` gives it as one, so each rule of the things holds for it with
+  no copy, their names, their number and their one value at least. A null is taken only as a value of a
+  series (`gaps`), and is nil there.
 - **A thing holds one of what its kind lets it hold:** none, or two at once, is refused as a
   count, at the thing; one of another kind, as a member, at its own place. `all()` gives the things
   of every kind, and that of an outcome, which stands alone in `thing`.
@@ -72,28 +72,22 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   most 40 characters, so that a file cannot ask for a number of a million digits. The limits are
   checked before the digits are read. A zero has no exponent, by which it could hide a small one.
 - **The words are checked in one order:** the unit, the texts that nothing fills, those that end a
-  sentence with a full stop, the title, the figures of the phrases and of the title, the words that
-  compare or count, then the words of a canvas (their verb and forms, the two words with their ways,
-  the places, the unit), and last the words of time and of speed.
-- **Around its pair a title is read for what denies or multiplies it** (`denied`, ADR 0152), and then
-  for what it does "without" (`checkWithout()`): a thing of the result, by any of its names, or a
-  "without" that no comma closes before the pair. The schema refuses the first and the last; that a
-  thing is named only the reader sees. Where the word stands in the name of a thing, the refusal asks
-  for another of its names (`renamed()`), before it says anything else.
-- **A phrase is read for the same words, and for the names** (`checkPhrases()`): it stands beside a
-  difference, and one that names a thing gives it to that thing, "36% less time with make" where make is
-  the slower. So any name is refused there, of the first thing too, in each kind; a thing called by a
-  common noun of its phrase, or by its article, "A", gets another word or another name. The two places
-  are taken out first, since a thing may be called "unit". It has one space between two words and no full
-  stop at its end, as the sentence goes on.
+  sentence with a full stop, the figures of the phrases, the words that compare or count, then the words
+  of a canvas (their verb and forms, the two words with their ways, the places, the unit), and last the
+  words of time and of speed.
+- **A phrase is read for what denies or multiplies** (`denied`, ADR 0152), **and for the names**
+  (`checkPhrases()`): it stands beside a difference, and one that names a thing gives it to that thing,
+  "36% less time with make" where make is the slower. So any name is refused there, of the first thing
+  too, in each kind; a thing called by a common noun of its phrase, or by its article, "A", gets another
+  word or another name. The two places are taken out first, since a thing may be called "unit". It has
+  one space between two words and no full stop at its end, as the sentence goes on.
 - **A refusal says how an honest text is written** (`reworded()`): "response time" for "response times",
   "without a network" for "no network", "failed builds" for "builds that fail to end", another word for one
   that only ends in fold. Of the other words, as "hardly", it says only what they do. The list stays closed
   to all.
-- **The unit decides,** by the two patterns `times` and `rates`: which pairs a title takes
-  (`turned`), which two words `words` takes with which ways (`directions`), and whether a phrase
-  may speak of time or of speed (`checkNature`). A refusal prints the lists of that unit, so that
-  a person never looks for one. For a pair it says of which value each word would be said.
+- **The unit decides,** by the two patterns `times` and `rates`: which two words `words` takes with which
+  ways (`directions`), and whether a phrase may speak of time or of speed (`checkNature`). A refusal
+  prints the lists of that unit, so that a person never looks for one.
 - **A phrase says its unit,** as a whole word and in its own letters, since mW is no MW, unless
   `difference` has `{unit}`; of a unit that starts with per, `whole` alone. The refusal names both
   ways, `{unit}` first: a unit typed in each phrase reads as "less ms time". `standing` looks for
@@ -103,21 +97,19 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 - **A number of times is no unit** (`multiplies`): times, x, × and a word that ends in fold or, past a
   hyphen, in times. A canvas sets the difference beside "more", and from 3 times to 6 it is "3 times more"
   of what doubled. A size stands in its unit, or as a share, and a product takes a hyphen, "GB-seconds".
-- **A figure is read whole:** "99.100" and "1,000" are one each, in the digits of any script. A
-  phrase may type a figure of the measure or of the unit; a title, one of a name, of a condition or
-  of a mark too.
-- **It sees what the schema cannot:** a figure that nobody measured, in a phrase or in a title; a thing
-  named in a phrase, or without which a title says that something is done; a phrase without its unit; two
-  things with one name, long, short or said, whatever the case and the spaces; a pair with more runs of
-  one thing, and a series with more or fewer values than the marks; a claim of a series that is not
-  there, or of more values at an end than half of those of a series; more than 40 characters; a zero with
-  an exponent; digits or `ends` a hair over a whole number; a unit that starts with a figure of another
-  script; a word with the long s of old print, ſ, which `(?i)` of Go takes for an s.
+- **A figure is read whole:** "99.100" and "1,000" are one each, in the digits of any script. A phrase
+  may type a figure of the measure or of the unit.
+- **It sees what the schema cannot:** a figure that nobody measured, or a thing named, in a phrase; a
+  phrase without its unit; two things with one name, long, short or said, whatever the case and the
+  spaces; a pair with more runs of one thing, and a series with more or fewer values than the marks; a
+  claim of a series that is not there, or of more values at an end than half of those of a series; more
+  than 40 characters; a zero with an exponent; digits or `ends` a hair over a whole number; a unit that
+  starts with a figure of another script; a word with the long s of old print, ſ, which `(?i)` of Go
+  takes for an s.
 - **The words are written twice,** here and in the schema, which has no switch for the case and
   shares no file with Go. Nothing generates one from the other. `inWord` holds the letters and
   the hyphens that join, as the patterns of the schema do. Compared on 2026-12-25 with each
-  character of Unicode before, inside and after a word, the two said the same. A pair of a title
-  is read in the capitals of A to Z alone, as the schema writes it.
+  character of Unicode before, inside and after a word, the two said the same.
   `TestEachTextRefusesTheWordsThatTheDataSays` and `TestTextRefusesEachCharacterThatNobodySees`
   try each word and each row of characters on both.
 
@@ -135,23 +127,23 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 
 ## How the verdict is held
 
-- `TestReadingSaysWhatIsListed`: each row of six lists, word for word. `sentences.jsonl` has each
-  form of a sentence, each of its parts alone, and both refusals (ADRs 0114 and 0115: a condition is
-  said in the words of the study, and in every form). `pieces.jsonl` has the first letters of a
-  sentence, each end of a title and each place of a name in it (ADR 0118), each part of a foot, of an
-  image and of a page, and their refusals. A name, a unit and a noun that end with a full stop have
-  a row for each place where they end a sentence. `canvases.jsonl` has each form of a slide, a sheet and
-  a cover, whole and in its order, and each refusal: the conditions in their short form too, as "VM"
-  (ADR 0115), and the short names (ADR 0116). In `verdicts.jsonl` those at 9.9, 10 and 10.1%
-  confirm ADR 0110, those at 99.4, 99.5 and 100%, with the miss at 9.996%, ADR 0111, and those of
-  the signed ice, its four months on 48 years, ADR 0112. Each limit has a row on both its sides, of
-  a rise and of a fall. A `line` is a refusal whole, as a person reads it. `published.jsonl` has the
-  856 results of monados, each different, that `monados/benchmarks/results/` held on 2026-12-25, and
-  `drawn.jsonl` the 92 of the signed drawings that compare things: a change of how a number is
-  written shows there. Their answers are those of the code before the review, and the fixes left
-  each one as it was, but for the decimals of 220 and of 15 that ADR 0153 changed. The first of the two
-  stays beside the register of `results/`: that has the newest entry of each study, and this the older
-  ones too, whose numbers are written as finely.
+- `TestReadingSaysWhatIsListed`: each row of six lists, word for word. `sentences.jsonl` has each form of
+  a sentence, each of its parts alone, and both refusals (ADRs 0114 and 0115: a condition is said in the
+  words of the study, and in every form). `pieces.jsonl` has the first letters of a sentence, each form
+  of a title and each result that has its measure for one, that of a yes or a no as a question (ADR
+  0156), each part of a foot, of an image and of a page, and their refusals. A name, a unit and a noun
+  that end with a full stop have a row for each place where they end a sentence. `canvases.jsonl` has
+  each form of a slide, a sheet and a cover, whole and in its order, and each refusal: the conditions in
+  their short form too, as "VM" (ADR 0115), and the short names (ADR 0116). In `verdicts.jsonl` those at
+  9.9, 10 and 10.1% confirm ADR 0110, those at 99.4, 99.5 and 100%, with the miss at 9.996%, ADR 0111,
+  and those of the signed ice, its four months on 48 years, ADR 0112. Each limit has a row on both its
+  sides, of a rise and of a fall. A `line` is a refusal whole, as a person reads it. `published.jsonl`
+  has the 856 results of monados, each different, that `monados/benchmarks/results/` held on 2026-12-25,
+  and `drawn.jsonl` the 92 of the signed drawings that compare things: a change of how a number is
+  written shows there. Their answers are those of the code before the review, and the fixes left each one
+  as it was, but for the decimals of 220 and of 15 that ADR 0153 changed. The first of the two stays
+  beside the register of `results/`: that has the newest entry of each study, and this the older ones
+  too, whose numbers are written as finely.
 - `TestCanvasesSayWhatWasSigned`: the 45 results that the signed reading was tried with, against its
   slides and covers. It refuses 30, and so does this one: 24 are not two things with runs enough, two
   have no words, and four are refused before a canvas is asked for. The test names the refusal of each.
@@ -161,7 +153,8 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 - `TestPieceWithoutAWordIsRefused`: each form of each medium of an example, with each of its words left
   out, one at a time: what is left is another form, or is refused (ADR 0114).
   `TestPieceOfOtherWordsSaysWhatItLeavesOut` has a reason, a space and two values changed, and what the
-  refusal says of each, gone or added; `TestPieceIsReadAgainstItsClosestForm` wants it to name no word of a longer form.
+  refusal says of each, gone or added; `TestPieceIsReadAgainstItsClosestForm` wants it to name no word of
+  a longer form.
 - `TestExactlyTenPercentHoldsAtEveryScale`: a thousand levels, each with one a tenth under it.
 - Compared once with the signed reading, on 12,000 random results
   (`.ai-docs/reports/reviews/2026-12-25-implementation-result-verdict.md`): the same verdict and the

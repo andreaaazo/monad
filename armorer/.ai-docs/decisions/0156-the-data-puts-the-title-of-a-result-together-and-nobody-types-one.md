@@ -36,12 +36,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Decision
 
-- Chosen: `title` leaves the contract. The title of two things with their `words` is what a slide says of them, then each condition in short: "Less wait for the passphrase at boot with monados than with NixOS, VM"; and "Not clear if there is less …" where nothing holds. For any other result it is the measure.
+- Chosen: `title` leaves the contract. The title of two things with their `words` is what a slide says of them, then each condition in short: "Less wait for the passphrase at boot with monados than with NixOS, VM"; and "Not clear if there is less …" where nothing holds. For any other result it is the measure, with the same conditions.
+- **The title of a yes or a no is a question:** its last character is "?", after the conditions. The measure of a number claims nothing, but that of a yes or a no is often a statement, and three titles of monados said what an answer denies: "Another IPv6 link-local address on another network", where the three systems say no; "False clock on the network refused", where NixOS takes it; and "Data that shrinks to a third, the program is not killed", the same with a swap disk, where both say yes, and without, where NixOS says no. The critic of the code found it, and the delegated session decided it on 2026-12-30.
 - The conditions are never left out: without them 7 of the 23 measures of monados have opposite titles from a table to another, and 5 more claim in one what is not clear in another. A long title goes on to another line, and nothing of it gives way.
-- **What it does not close:** 54 texts by hand can stand in a title, 23 phrases, 24 conditions in short and 7 names, 47 of them in one today, and any can lie: "{word} time saved", or "not true" for a condition. A person reads each once, in one table generated from the register, so that a new one is seen in the diff. The list of ADR 0152 stays for the phrases alone, and no list reads the conditions: "a list stops the words and not the lie" (the delegated session).
+- **What it does not close:** 54 texts by hand can stand in a title, 23 phrases, 24 conditions in short and 7 names, 52 of them in one today, and any can lie: "{word} time saved", or "not true" for a condition. A person reads each once, in one table generated from the register, so that a new one is seen in the diff. The list of ADR 0152 stays for the phrases alone, and no list reads the conditions: "a list stops the words and not the lie" (the delegated session).
 - `claims.most` goes too, with its check: only a title said it.
 - Why it wins: it says a result, on a page that otherwise opens with a label, with no text that is not on the slides and the covers already. It loses on driver 4 to a typed title: "no free text beats a better sound" (the delegated session).
-- Details: `.ai-docs/topics/design/data/contract.md`, with the code; until then, the design.
+- Details: `.ai-docs/topics/design/data/contract.md`; how the title is written: `.ai-docs/code/internal/result/words.md`; the table of the texts: `.ai-docs/code/internal/register.md`.
 
 ## Rejected
 
@@ -58,17 +59,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | A text of the register that is false | the 54 stand in one generated table, and a change of it is in the diff | `task check` holds the table to the register; that a person reads it is a hope |
 | A result of two things with no `words` has a label, and nothing says why | `README.md` says it; each published one has them | `TestRegisterHasTheWordsOfEachResultAndNoMore` |
 | A person types a title on the page, outside | `README.md` says where one's own words go | a hope |
-| Three things, a trend and an outcome have a label for a title | it is true; words for them are a minor version | none |
+| Three things, a trend and an outcome have a label for a title, and a yes or a no a question that does not say the answers | neither claims anything; words for them are a minor version | `TestPublishedResultsAreToldApart` wants each yes or no asked |
 
 ## Confirmation
 
-- Not built yet: its increments name the tests that they write, in the "Tests" of the analysis. The first is that a typed title is refused by its name.
+- `results/testdata/refused.jsonl` has a typed title of each kind, and `most`, which `TestReaderRefusesByName` and `TestSchemaRefusesWhatLeavesTheContract` read. `testdata/pieces.jsonl` of `internal/result/` has each form of the title and each result that has its measure for one. `FuzzEveryWordIsTrue` reads the title of 8,000 random results at each run from the data alone, and is shown false ones. `TestPublishedResultsAreToldApart` wants no title of the 154 published results said twice, and each yes or no asked, `TestSignedTitlesHaveTheirNewOnes` the 13 signed ones beside the new, and `TestGeneratedFilesAreInLine` the table in line with the register.
 
 ## Critique
 
 - `.ai-docs/reports/designs/2026-12-29-result-title-from-the-data.md`, one critic, 8 findings, each accepted. The strongest: the design said that one text can still lie, and the conditions in short end in the title too, where "not true" is printed. Accepted: the texts are counted and named, and read together in a generated table, which is built first.
+- `.ai-docs/reports/reviews/2026-12-29-implementation-title-from-the-data.md`, one critic on the code, 9 findings, each accepted. The strongest: the measure of a yes or a no can be false as a title.
 
 ## Consequences
 
-- The 13 titles that the user signed go: 5 become sentences, 8 the name of their measure. Each stands beside its new one in the analysis, rows 78 to 90.
+- The 13 titles that the user signed go: 5 become sentences, 8 the name of their measure, 5 of these with conditions. Each stands beside its new one in the analysis, rows 78 to 90, and those 5 in the report of the code.
 - The piece on "at once" is no longer needed: nobody can write it.

@@ -217,20 +217,6 @@ func (text *scan) shows(digits int) bool {
 	})
 }
 
-// Leads says whether the first series claimed changes more than every other, in the unit and in
-// per cent, where both have one.
-func (whole *given) leads() bool {
-	most := whole.Claims.Series[0]
-	first := whole.fact(whole.ends(most))
-
-	return !slices.ContainsFunc(whole.Series, func(one *measured) bool {
-		other := whole.fact(whole.ends(one.Name))
-
-		return one.Name != most && (other.change.Cmp(first.change) >= 0 ||
-			first.part != nil && other.part != nil && other.part.Cmp(first.part) >= 0)
-	})
-}
-
 // Levels reads a result again with each number of decimals that its levels may have. One of them
 // says what the result says by itself. Where nobody asked for them, they are one more than those of
 // the runs at most, and where that gives no whole share, no fewer do that show each level.
@@ -291,9 +277,6 @@ func (whole *given) obeys(read *result.Result, refusal error, tally *counts) *sc
 	case errors.Is(refusal, result.ErrGroups):
 		tally.add("groups refused")
 		text.says(len(whole.groups()[0].runs) == 0, "two groups")
-	case errors.Is(refusal, result.ErrMost):
-		tally.add("most refused")
-		text.says(!whole.leads(), "the first series changes most")
 	default:
 		tally.add("digits refused")
 		text.says(errors.Is(refusal, result.ErrDigits), "a refusal with no name")

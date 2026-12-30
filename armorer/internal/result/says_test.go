@@ -300,12 +300,7 @@ func saySentences(reading *Reading, said map[string]any) {
 }
 
 func sayPieces(reading *Reading, said map[string]any) {
-	title, err := reading.Title()
-	said["title"] = saidOr(title, err)
-
-	if err != nil {
-		said["title line"] = err.Error()
-	}
+	said["title"] = reading.Title()
 
 	foot, err := reading.Foot()
 	said["foot"] = saidOr(foot, err)

@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The contract of a result: what a comparison, a trend, a row of a table and a canvas are given, as a
 schema, with the cases it takes and refuses (ADRs 0110, 0116, 0118 and 0152), and the register of what
 the results of monados do not say of themselves. It holds the five kinds, `things`, `outcomes`, `pairs`,
-`trend` and `answers`, with their words and titles. Its reader is `internal/result/`
+`trend` and `answers`, with their words. Its reader is `internal/result/`
 (`.ai-docs/code/internal/result.md`), which no program calls yet.
 
 Its parts: `.ai-docs/code/results/random.md` has the random results and the general test, and
@@ -17,8 +17,7 @@ Its parts: `.ai-docs/code/results/random.md` has the random results and the gene
 
 Words used here: a *thing* is what is measured, as a system or a setting. A *run* is one
 execution of a measurement. A *text* is a member that a person types in words. A *phrase* is a
-text that a sentence takes in: `phrase`, and the three of `words`. A *pair* is the two words of a
-title, `[more|less]`, of which the data chooses one. A *series* is one line of a trend, and a
+text that a sentence takes in: `phrase`, and the three of `words`. A *series* is one line of a trend, and a
 *mark* is the place of its values, as a year. A trend *claims* that some of its series change from
 one end to the other.
 
@@ -28,7 +27,7 @@ one end to the other.
 | --- | --- |
 | `result.schema.json` | the contract, written by hand |
 | `schema_test.go` | holds the schema to its examples and to its cases, and has the helpers that edit a result |
-| `text_test.go` | tries each word and each character that a text refuses, each pair of a title with each unit, a value of another type at each place, and that the examples hold every member and `README.md` every kind, word and pair |
+| `text_test.go` | tries each word and each character that a text refuses, a time and a speed with each unit, a value of another type at each place, and that the examples hold every member and `README.md` every kind and word |
 | `agree_test.go`, `refusal_test.go` | hold the reader to the same examples and cases, and to the schema |
 | `random_test.go` | makes results at random, and reads those of `testdata/found.jsonl` |
 | `false_test.go` | gives the general test false sentences, titles, feet, images, slides, sheets and covers, which it must see |
@@ -38,13 +37,13 @@ one end to the other.
 | `testdata/refused.jsonl` | results that leave the contract |
 | `testdata/taken.jsonl` | results that only look as if they did |
 | `testdata/found.jsonl` | the results that a fault, real or planted, was seen on, whole, each with its fault |
-| `testdata/titles.jsonl` | the titles that the user signed with the pages, each in a whole result of its unit |
+| `testdata/titles.jsonl` | the 13 titles that the user signed with the pages, as they were typed, each with its result and with the title that the data gives now |
 | `monados.json`, `monados.schema.json` | the register of monados and its schema, written by hand: the rule, the statistic and the systems of every study, the conditions of each table, the words and the phrase of each measure |
 | `monados_test.go` | lays the register over the results of monados, and holds what comes out to the contract |
 | `generated/texts.md` | the words that a person typed in the register, to read; by `task generate` (`.ai-docs/code/internal/register.md`) |
 | `texts_test.go` | holds that page to what the slides, the covers and the pages of the published results print, and names what none prints |
 | `testdata/monados/<study>.jsonl` | the newest entry of each of the six studies on 2026-12-29, as `monados/benchmarks/results/` holds it |
-| `testdata/monados/says.json` | 72 of their pieces, whole, each read against the documents of monados |
+| `testdata/monados/says.json` | 123 of their pieces, each title that is a measure among them, whole, each read against the documents of monados |
 
 ## How it works
 
@@ -70,37 +69,24 @@ one end to the other.
   refuses the whole schema, and so `difference` has its `{unit}` in a branch of its own. A test
   holds it, since no test here runs JavaScript. With `strict: true` Ajv 8 refuses the schema, which
   leaves out a `type` where another rule has it.
-- **The unit says what a higher value is,** and no member is added for it (ADR 0118): `time`, a
-  unit of time; `rate`, a unit over or per one; any other is neither, "Seconds" and "MB/S"
-  included, since a unit is read in its own letters. The conditions at the top of the schema hang
-  three things on it: the pairs of a title, the two words with their ways in `words`, and the
-  words of time and of speed (`lasting`, `speeds`) in a phrase and in a title that holds. Without
-  it "a longer time" could be said of the faster system.
-- **A title compares once, in its pair.** Its `not` finds a comparing word anywhere but right
-  after a bracket or a bar. "Than" may follow the pair: "[more|less] than". Extremes, as "best",
-  stand in no title, since a pair of three things says nothing of the third.
-- **Nothing around the pair of a title turns it round** (ADR 0152). `denies` holds the words that deny
-  or multiply, and those of an amount, as "a third" and "percent". `holds` refuses them, with `phrase`
-  and the three phrases of `words`; `unclear` has no pair. "Without" is no word of that list, since a
-  signed title has it: before the pair a comma closes it, which the schema writes as "without" with no
-  comma up to the bracket; a comma that "or" or "and" follows closes nothing. That it names no thing of
-  the result only the reader sees. "Rather than"
-  stands in the list since "than" alone may follow the pair. A hyphen joins a word to the one beside
-  it, so "no-cache" passes; "ten-times" and "two-thirds" have a rule of their own. A thing that a title
-  compares with before its two words, as after "unlike", is refused by `Title()` alone.
+- **The unit says what a higher value is,** and no member is added for it (ADR 0118): `time`, a unit of
+  time; `rate`, a unit over or per one; any other is neither, "Seconds" and "MB/S" included, since a unit
+  is read in its own letters. The conditions at the top of the schema hang two things on it: the two
+  words with their ways in `words`, and the words of time and of speed (`lasting`, `speeds`) in a phrase.
+  Without it "slower" could be said of the faster system.
+- **Nothing in a phrase turns its word round** (ADR 0152). `denies` holds the words that deny or
+  multiply, and those of an amount, as "a third" and "percent", and `phrase` and the three phrases of
+  `words` refuse them. "Without" is no word of that list: it says honestly what was not there. A hyphen
+  joins a word to the one beside it, so "no-cache" passes; "ten-times" and "two-thirds" have a rule of
+  their own.
 - **A phrase names no thing,** which only the reader sees, since the reading says the names. The schema
   refuses its two spaces (`spaced`) and its full stop (`unstopped`), as the sentence goes on after it.
 - **A number of times is no unit:** times, x, × and a word that ends in fold or in "-times", since a
   canvas would say "3 times more" of what doubled.
-- **One thing is compared with nothing,** so an outcome and a result of one thing have the title
-  `unclear` alone: a title that `holds` would never be said. One whose other things are `missing`
-  keeps both, since who writes the title does not know yet how the measurement ends. A trend
-  compares its two ends, so one series is enough, but only what it claims: with no `claims` it has
-  `unclear` alone. Each signed title of a trend that holds stands in a result that claims.
+- **Nobody types a title** (ADR 0156): `title` is a member of no kind, and is refused by its name. A
+  trend compares its two ends, so one series is enough, but only what it claims.
 - **A claim of a trend asks for runs apart,** since a trend holds when no value of its start mixes
-  with those of its end (ADR 0112), and a `least` is asked beside that, never in its place. A title
-  that holds says "most" only where `most` is true: no other member says what the word claims. And
-  `most` asks for two series, since one is compared with no other.
+  with those of its end (ADR 0112), and a `least` is asked beside that, never in its place.
 - **A series is a thing with a value for each mark:** its `name`, `said` and `code` are those of a
   thing. It has no `short` and no `missing`: a value that is missing is null, and one at least is
   not. A mark takes no word that compares, as a name; it may stand twice, for two values of one
@@ -108,13 +94,12 @@ one end to the other.
 - **`source` alone may compare,** since it cites the title of another's work.
 - **A trend may have a `least`,** as ADR 0112 says and the signed reading does, between the two ends
   of a series. What a limit between two dates never judges is two things (ADR 0119).
-- **The places of a phrase:** it starts with `{word}` and a space, so nothing stands before the word of the
-  data (ADR 0152); `{word}` once, `{unit}` in `difference` alone, between two spaces or
-  at the end, since "{word}{unit}" was printed "lessms"; and no other brace or bracket. A text that a
-  sentence takes as it is has none (`filled`), nor has `unclear`: a pair moved there from `holds` would
-  be printed with its brackets.
-  With `%` as the unit, `difference` has its `{unit}`, which the reading fills with points, and
-  none of the three holds `shares`. `when` is no phrase: it is a condition, and follows its rules.
+- **The places of a phrase:** it starts with `{word}` and a space, so nothing stands before the word of
+  the data (ADR 0152); `{word}` once, `{unit}` in `difference` alone, between two spaces or at the end,
+  since "{word}{unit}" was printed "lessms"; and no other brace or bracket. A text that a sentence takes
+  as it is has none (`filled`). With `%` as the unit, `difference` has its `{unit}`, which the reading
+  fills with points, and none of the three holds `shares`. `when` is no phrase: it is a condition, and
+  follows its rules.
 - **A text that ends a sentence has no full stop** (`unstopped`): the basis, a reason, and the `long`
   of a condition and of `when`. The sentence has its own, and would print two. A name may end with
   one, as "Acme Inc.", and so may what a cover shows alone: the reading then writes no other. A
@@ -146,43 +131,38 @@ what it proves is that edit alone.
 
 - **To add a rule:** a case just past its edge in `refused.jsonl`, and one just inside in
   `taken.jsonl`.
-- **To add a word** that a text refuses: the lists of the schema, of `words.go`, of
-  `README.md` and of `text_test.go`. The test has sixteen, each with the unit it is tried with and
-  the places that refuse it, and tries each word in each text: at both ends, in capitals and in
-  brackets, and with a space that does not break. `TestALetterBesideAWordJoinsIt` holds what joins a word, once for each pattern: a new
-  pattern gets a line there. A word that denies a title joins `denies` and `denying` the same way, and
-  its false title is a case of `refused.jsonl`.
-- **To add a pair:** a row of the table of `README.md`, `turned` in `words.go`, and the schema,
-  which has it twice: among the pairs, and in the condition of the units that do not take it.
-  `TestReadmeListsThePairsThatATitleTakes` tries each pair both ways round with a unit of each
-  sort. A pair enters with the study that asks for it (ADR 0118).
-- **To add a signed title:** a whole result in `titles.jsonl`, and the number in
-  `TestContractTakesEverySignedTitle`.
+- **To add a word** that a text refuses: the lists of the schema, of `words.go`, of `README.md` and of
+  `text_test.go`. The test has its own, each with the unit it is tried with and the places that refuse
+  it, and tries each word in each text: at both ends, in capitals and in brackets, and with a space that
+  does not break. `TestALetterBesideAWordJoinsIt` holds what joins a word, once for each pattern: a new
+  pattern gets a line there. A word that denies joins `denies` and `denying` the same way, and a false
+  phrase with it is a case of `refused.jsonl`.
+- **The signed titles stay as they were typed,** in `titles.jsonl` and again in
+  `TestSignedTitlesHaveTheirNewOnes`: a new form of the title changes what stands beside each, and the
+  user sees it.
 - **To add a member:** an example holds it, or `TestExamplesHoldEachMemberOfTheContract` fails.
   Then every test that walks the examples reads it: absent, of another type. A text goes into
   the example `memory`, where the words are tried, and its place into the list of
   `TestEachTextRefusesTheWordsThatTheDataSays`.
-- The `least` of the example `clock` is made up: no study of monados sets one between two systems,
-  and its 5 s are a limit between two dates (ADR 0119). The example `ice` is a sample of the
-  signed trend, one year of six from 1981 to 2023, with the December that nobody measured. Its
-  claim, that September changes most, holds with both series on the 48 years too, and on a sample
-  of the same step from any other year. Its `ends` are 3 in place of 10; its `better`, its `basis`,
-  its condition and its title that is not clear were written for it, `better` for the pair worse
-  and better alone. An example claims only what the signed reading finds in it.
+- The `least` of the example `clock` is made up: no study of monados sets one between two systems, and
+  its 5 s are a limit between two dates (ADR 0119). The example `ice` is a sample of the signed trend,
+  one year of six from 1981 to 2023, with the December that nobody measured. Its claims, that September
+  and March change, hold on the 48 years too, and on a sample of the same step from any other year. Its
+  `ends` are 3 in place of 10; its `better`, its `basis` and its condition were written for it. An
+  example claims only what the signed reading finds in it.
 - `says` is a part of what the refusal tells to write.
-- `alone` marks what draft-07 cannot say: two names that are one, a number of more than 40
-  characters, a zero written with an exponent, digits or `ends` a hair over a whole number, a unit
-  that starts with a figure of another script, a word with the long s of old print, ſ, which Go
-  takes for an s, and the rules between members: a thing named in a phrase, or without which a title says
-  that something is done, and six more: a figure of a phrase or of a title that nobody
-  measured, a phrase that leaves its unit out, a pair with more runs of one thing than of the other,
-  a series with more or fewer values than the marks, a claim of a series that is not there, and one
-  of more values at an end than half of those of a series. `apartRules` of `agree_test.go` names
-  those six, and one that nothing needs fails.
+- `alone` marks what draft-07 cannot say: two names that are one, a number of more than 40 characters, a
+  zero written with an exponent, digits or `ends` a hair over a whole number, a unit that starts with a
+  figure of another script, a word with the long s of old print, ſ, which Go takes for an s, and the
+  rules between members: a thing named in a phrase, and six more: a figure of a phrase that nobody
+  measured, a phrase that leaves its unit out, a pair with more runs of one thing than of the other, a
+  series with more or fewer values than the marks, a claim of a series that is not there, and one of more
+  values at an end than half of those of a series. `apartRules` of `agree_test.go` names those six, and
+  one that nothing needs fails.
 - **To add a kind:** its record in the schema, in `oneOf` and in the list of `kind`; its shape in
   `contract.go`; an example, and its texts in `TestEachTextRefusesTheWordsThatTheDataSays`; in
   `refused.jsonl`, one case for each member of another kind, for each member that its things do not
-  hold, for a figure in its phrase and in its title, and for its `kind` changed to another. The value
+  hold, for a figure in its phrase, and for its `kind` changed to another. The value
   of such a member is one that its own kind takes, and the rest of the thing is whole: else the case
   is refused for another reason, and the schema can let the member in unseen. A rule
   that the schema and the reader both lose for that kind is seen by those alone. Then the number in
@@ -215,13 +195,13 @@ what it proves is that edit alone.
 - **Each piece is told apart by its conditions,** in their long form and in their short one: the disks
   have one measure in ten tables (`TestPublishedResultsAreToldApart`).
 - **Each table and each measure has a piece in `says.json`** on each of the media that write it, slide,
-  cover and page, whole, read against the documents of monados: a word that changes in the register is
-  red until its piece is read again (`TestEachTableAndEachMeasureHasAListedPiece`).
+  cover and page, and as a title, whole, read against the documents of monados: a word that changes in
+  the register is red until its piece is read again (`TestEachTableAndEachMeasureHasAListedPiece`).
 - **Its words are read all together, in `generated/texts.md`:** 23 phrases with both their words, 24
   conditions in short and 7 names, which no check knows to be true (ADR 0156). Of these, 7 are on no
-  canvas yet: 5 conditions and 2 names of what is measured once or of three systems. After a change of
-  the register, `task generate`; the row that changes is in the diff, and is read against the document of
-  its study.
+  canvas yet: 5 conditions, which stand in a title, and 2 names, of what is measured once or of three
+  systems. After a change of the register, `task generate`; the row that changes is in the diff, and is
+  read against the document of its study.
 - **The entries are copies with a date, and not the files of monados:** a robot adds an entry there with
   a pull request of its own, and a new measure would turn that one red for want of words here. To take
   the newest ones: the last line of each file of `monados/benchmarks/results/` over its copy, then the
@@ -233,37 +213,28 @@ what it proves is that edit alone.
 ## The lines of each piece
 
 The contract comes in sixteen pull requests: the ten of
-`.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", with 4b, the trend, 5b, its
-verdict, 6b, the general test, the fix of the limits, 7b, the random results of the sentence, and
-the last, on the title. A reader with an empty context found what their drafts leave out, each
-planted again. Who writes a piece takes its line, and then the line goes. The draft that is left is in
-the design.
+`.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", with 4b, the trend, 5b, its verdict,
+6b, the general test, the fix of the limits, 7b, the random results of the sentence, and the last, on the
+title. A reader with an empty context found what their drafts leave out, each planted again. All are
+written.
 
 | With | It takes |
 | --- | --- |
-| next, before 1.0.0 | the title that the data puts together, which nobody types: ADR 0156 and its design, `.ai-docs/reports/designs/2026-12-29-result-title-from-the-data.md`. The open points on a title below go with it |
 | each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. all have it whole; 0119 has its own in `monados_test.go`. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
 
 ## Open points
 
-- **That the first series claimed changes most is seen by the verdict alone:** a trend that says it
-  falsely, with `most`, is read, and `Judge()` refuses it. All that is written or drawn passes
-  through there. That its marks stand in order no check can say, since they are words: a person
-  reads them.
+- That the marks of a trend stand in order no check can say, since they are words: a person reads them.
 - **No member says that a trend leaves zero,** which `.ai-docs/topics/design/data.md` lets it do in
   words: `README.md` and the schema say "from zero", as the signed drawings do. The drawing of a
   trend adds one or drops the exception.
-- **Which series the title of a trend names is not read:** it speaks of the first one claimed. The
-  words of a trend read it, as `Title()` reads the title of two things.
-- **A title that names the wrong thing is read by `Read()`, and refused by `Title()` alone:** which
-  thing the difference is of is known only after `Judge()`. So a title that starts with its pair can
-  name no thing: "[More|Less] time goes by with Debian" is refused where it is asked for, since the
-  first thing stands there alone.
-- **"At once" is said of any fall:** `[later|at once]` is a pair of a time, which a signed title says of
-  0 ms, and from 10 to 5 seconds the data writes "answers at once", which is false. No published result
-  does. No piece mends it: nobody types a title once ADR 0156 is built.
-- **A title that names something the result does not hold passes,** as "beside Debian" where no thing
-  is Debian: no list has every name. A person reads it.
+- **A title is the measure where two things differ and the result has no `words`,** and nothing says why
+  but a slide that is asked for. Of three things, of an outcome and of a trend it is always so: words for
+  them can come after 1.0.0, as a member that a kind may have (ADR 0156). `most`, that one series of a
+  trend changes more than the others, went with the title that said it, and comes back with those words.
+- **The title of a yes or a no does not say the answers:** "False clock on the network refused: no with
+  NixOS, yes with monados, VM" would. No page has that sentence, so it asks for a design of its own, to be
+  weighed before 1.0.0 (ADR 0156).
 - **An image does not say what one run is made of:** the waits by Wi-Fi are medians of 100 packets, of 40
   during an upload, of 20 connections and of 3 moves, kept as one number each, and their image says "one
   run each" under a measure whose name ends in "median". A page, a slide and a sheet say the `basis`; the
@@ -280,17 +251,6 @@ the design.
   held there and mix here, so of that entry the contract claimed less, and nothing more. The entries
   copied here have three runs each. The first one with nine that is drawn asks which of the two its page
   says.
-- **A verb can turn the two words round:** "monados saves [more|less] time" says the contrary of the
-  runs, and no list sees it. `README.md` asks to read a title with each of its words.
-- **A name that the two words split is not found,** and `README.md` says not to write one: of "disko
-  default with LUKS2" and "disko default", the title "disko default is [slower|faster] with LUKS2"
-  passes, and gives to the one the difference of the other. A person reads it.
-- **A title typed by hand can still be printed false until ADR 0156 is built.** The list of words that
-  deny or multiply is English and closed (ADR 0152), and each reading of it found another way round it:
-  "far from", "by a factor of ten", "much", "in every run", a thing after "before" or "next to", or
-  inside a list, as in "Without a cache, cargo, or a network". And `unclear` is not read at all: of runs
-  that mix, "cargo is faster than make" is printed. `README.md` asks to read each title with its numbers
-  in front.
 - **A time per time counts as a rate,** as `min per month` of silence, where a higher value is not
   faster. No published result has one, and `README.md` sends it to a share, in %.
 - **The noun of a run is read after "a",** "Each line is a run", "no run of one reaches a run of the

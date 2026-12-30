@@ -48,8 +48,7 @@ type Group struct {
 
 // Reading is a result with its verdicts: of each later group against the first one, and in a trend
 // of the end of each series claimed against its start. Lead is the place of the verdict that a
-// sentence speaks of, or -1 when nothing is compared. The title of a trend speaks of its first one
-// instead.
+// sentence speaks of, or -1 when nothing is compared.
 type Reading struct {
 	Result   *Result
 	Groups   []Group
@@ -87,11 +86,6 @@ func (result *Result) Judge() (*Reading, error) {
 
 	reading := &Reading{
 		Result: result, Groups: groups, Verdicts: result.compared(groups), Lead: noVerdict,
-	}
-
-	err = result.checkLargest(reading.Verdicts)
-	if err != nil {
-		return nil, result.named(err)
 	}
 
 	if !reading.setDigits() {

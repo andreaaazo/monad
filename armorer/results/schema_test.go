@@ -111,7 +111,7 @@ func TestSchemaAsksEachMemberThatIsNotFree(t *testing.T) {
 	t.Parallel()
 
 	free := regexp.MustCompile(
-		`/(basis|code|digits|holds|least|mark|said|source|title|unclear|when)$|` +
+		`/(basis|claims|code|digits|least|mark|said|source|when)$|` +
 			`/rule/percent$|/(thing|things/\d)/short$|^[^/]+/(better|phrase|words)$`,
 	)
 	asked := regexp.MustCompile(`^ice/phrase$`)

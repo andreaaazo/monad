@@ -51,7 +51,6 @@ const (
 	memberSource     = "source"
 	memberStatistic  = "statistic"
 	memberThing      = "thing"
-	memberTitle      = "title"
 	memberUnit       = "unit"
 	memberWords      = "words"
 )
@@ -73,7 +72,6 @@ type Result struct {
 	Each       *Noun    `json:"each"`
 	Rule       *Rule    `json:"rule"`
 	Thing      *Thing   `json:"thing"`
-	Title      *Title   `json:"title"`
 	Words      *Words   `json:"words"`
 	Basis      string   `json:"basis"`
 	Better     string   `json:"better"`
@@ -133,7 +131,7 @@ func shapes() map[Kind]shape {
 			asks: []string{
 				memberKind, memberMeasure, memberUnit, memberEach, memberConditions, memberThing,
 			},
-			takes:  []string{memberBasis, memberBetter, memberDigits, memberPhrase, memberTitle},
+			takes:  []string{memberBasis, memberBetter, memberDigits, memberPhrase},
 			holds:  []string{memberRuns},
 			fewest: 1, most: 1,
 		},
@@ -152,7 +150,7 @@ func shapes() map[Kind]shape {
 				memberConditions, memberRule, string(Things),
 			},
 			takes: []string{
-				memberBasis, memberBetter, memberDigits, memberPhrase, memberTitle, memberWords,
+				memberBasis, memberBetter, memberDigits, memberPhrase, memberWords,
 			},
 			holds:  []string{memberRuns, memberMissing},
 			fewest: 1, most: mostThings,
@@ -164,7 +162,7 @@ func shapes() map[Kind]shape {
 			},
 			takes: []string{
 				memberBasis, memberBetter, memberClaims, memberDigits, memberPhrase, memberRule,
-				memberSource, memberStatistic, memberTitle,
+				memberSource, memberStatistic,
 			},
 			holds:  []string{memberRuns},
 			fewest: 1, most: mostSeries,

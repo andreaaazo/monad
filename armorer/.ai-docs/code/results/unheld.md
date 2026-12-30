@@ -20,33 +20,29 @@ of the five kinds. Each has its `source/faults.py` in `.ai-docs/reports/reviews/
 `2026-12-25-result-trend` runs all of the trend again, and cuts each loop short, to its first item,
 to its first two and to its last. These pass every test:
 
-- **The words of a title and of a description.** `TestEveryPartOfTheContractIsDescribed` holds
-  that each stands, and the review reads what it says. So for the section "A result as data"
-  of `README.md` and the entry of the changelog, but for the kinds they name, the lists of
-  words and of units, and the pairs of a title. The numbers they repeat are words too: three
-  things, four series, two marks, three values at an end, 40 characters, 1e-12 and 1e15. That a
-  program needs the flag `u` is one of those sentences: no test runs JavaScript.
+- **The words of a description.** `TestEveryPartOfTheContractIsDescribed` holds that each stands, and the
+  review reads what it says. So for the section "A result as data" of `README.md` and the entry of the
+  changelog, but for the kinds they name, and the lists of words and of units. The numbers they repeat
+  are words too: three things, four series, two marks, three values at an end, 40 characters, 1e-12 and
+  1e15. That a program needs the flag `u` is one of those sentences: no test runs JavaScript.
 - **Which record a member stands in.** `TestExamplesHoldEachMemberOfTheContract` compares the last
   name alone: `short` of a condition stands for `short` of a thing.
 - **What repeats another rule:** `type` beside a `not`, which already refuses every value that is
   no text, and in the record of a kind, since the top has it; `kind` at the top, and in the
-  `required` of its record; the bracket after a word, in the `not` of a title, where the end of
-  the pattern finds it too.
+  `required` of its record.
 
 The random results alone, with no listed case beside them, were tried on faults of the reading too
 (`.ai-docs/reports/reviews/2026-12-25-implementation-random-results/source/faults.py`). They miss
 what follows. The listed cases of `internal/result/testdata/` see each of these that changes what is
 read, but no list sees what nobody thought of, as a percent over 100 before a review planted it.
 
-- **What the generator never writes:** more than four values at an end, more than twelve runs of a
-  thing or twelve pairs, runs of more than five decimals or with an exponent, a percent of more than
-  three decimals, a least of more than five; a title that names a wrong thing after a right one; a
-  first word made of a unit and a figure, as "s3", or with a space that does not break; the unit `h`,
-  the other sign of micro, a noun of the runs that ends with a full stop, and a `said` that does not
-  hold the name. Those found, in `testdata/found.jsonl`, have the space, the sign of micro and the
-  `said`.
-- **What it writes seldom:** a title for one run of each thing, or beside a result that is missing.
-  A refusal lost there was seen in 8 of 16 runs, so it needs a listed row.
+- **What the generator never writes:** more than four values at an end, more than twelve runs of a thing
+  or twelve pairs, runs of more than five decimals or with an exponent, a percent of more than three
+  decimals, a least of more than five; a first word made of a unit and a figure, as "s3", or with a space
+  that does not break; the unit `h`, the other sign of micro, a noun of the runs that ends with a full
+  stop, and a `said` that does not hold the name. Those found, in `testdata/found.jsonl`, have the space,
+  the sign of micro and the `said`.
+- **What it writes seldom:** a result that is missing beside words. A form lost there needs a listed row.
 - **Two checks of the levels, switched off,** that others tell more of the difference and that any that
   tells is better: with a reader that is right nothing asks for them. A reader that takes any digits
   typed is red by the first alone, and one that looks only at more digits by the second alone.
@@ -74,7 +70,6 @@ read, but no list sees what nobody thought of, as a percent over 100 before a re
 - **What a canvas has no words for in the general test:** the headings of a sheet, where its rows are
   cut, and a form that is missing or in another place. It reads what a piece says, and not how many
   there are: `internal/result/testdata/canvases.jsonl` lists each form, in its order.
-- **The rules that the reader has alone,** past the seven of `breaks()`.
+- **The rules that the reader has alone,** past the six of `breaks()`.
 - **Which refusal comes first,** and a member that is absent or of another type: a random result is
   whole, but for one member at times.
-- **"Most", where another series ties in per cent alone:** no random trend has two such series.

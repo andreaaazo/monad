@@ -26,7 +26,6 @@ type (
 		Each       givenEach    `json:"each"`
 		Rule       *givenRule   `json:"rule"`
 		Thing      *measured    `json:"thing"`
-		Title      *givenTitle  `json:"title"`
 		Words      *givenWords  `json:"words"`
 		Basis      string       `json:"basis"`
 		Better     string       `json:"better"`
@@ -43,7 +42,6 @@ type (
 	givenClaims struct {
 		Series []string `json:"series"`
 		Ends   int      `json:"ends"`
-		Most   bool     `json:"most"`
 	}
 	givenEach struct {
 		Many string `json:"many"`
@@ -57,10 +55,6 @@ type (
 		Least   *decimal `json:"least"`
 		Percent *decimal `json:"percent"`
 		Apart   bool     `json:"apart"`
-	}
-	givenTitle struct {
-		Holds   string `json:"holds"`
-		Unclear string `json:"unclear"`
 	}
 	givenWords struct {
 		When       *givenForm `json:"when"`
@@ -147,21 +141,9 @@ func (whole *given) breaks() string {
 		return "a series with a value too few"
 	case !whole.hasEnds():
 		return "a claim of values that are not there"
-	case whole.isWithoutAThing():
-		return "a title without a thing"
 	default:
 		return ""
 	}
-}
-
-// ClausesOf gives the parts of a title between its commas and its two words, as they are seen: a
-// comma before "or" and before "and" parts nothing.
-func clausesOf(title string) []string {
-	title = strings.NewReplacer(", or ", " or ", ", and ", " and ").Replace(looksLike(title))
-
-	return strings.FieldsFunc(title, func(letter rune) bool {
-		return letter == ',' || letter == '['
-	})
 }
 
 // HasEnds says whether each series that the claims compare is there, with enough values for two
@@ -179,7 +161,7 @@ func (whole *given) hasEnds() bool {
 			found++
 		}
 
-		if (isClaimed || whole.Claims.Most) && len(one.values()) < 2*whole.Claims.Ends {
+		if isClaimed && len(one.values()) < 2*whole.Claims.Ends {
 			return false
 		}
 	}
@@ -205,23 +187,6 @@ func (whole *given) isNamed() bool {
 	}
 
 	return true
-}
-
-// IsWithoutAThing says whether a title says what is done without a thing of the result, in one of
-// its clauses: that is said of the other one.
-func (whole *given) isWithoutAThing() bool {
-	if whole.Title == nil {
-		return false
-	}
-
-	for _, part := range clausesOf(whole.Title.Holds) {
-		_, after, is := strings.Cut(" "+part+" ", " without ")
-		if is && len(whole.namedIn(after)) != 0 {
-			return true
-		}
-	}
-
-	return false
 }
 
 // Phrases gives each text that a sentence takes in after a difference, as it is typed around the

@@ -22,26 +22,26 @@ the words that wait for the user. The code: `.ai-docs/code/results.md` and
   (ADR 0115). Its radios and its sound card are simulated in a virtual machine too, and
   say both. The signed drawings of the Wi-Fi and of the sound leave the machine out. The two
   tables of its memory add "with a swap disk" and "without a swap disk", "swap" and "no swap".
-- The words of a direction come from closed lists, and no comparison is typed by hand: not in a
-  phrase, a condition, a measure, a name, a unit or `each` (ADR 0118). "Worst case" passes in the
-  name of a measure; no title says "best", "worst", "highest" or "lowest".
-- A title compares once, and types no figure of its own. Of the things, it names the one that the
-  difference is of before its two words, and after them only the first, beside that one: another is
-  refused by name. In a trend it speaks of the first series claimed. The two words that the data
-  chooses between are a pair of a closed list, the one for the higher value first, and the unit says
-  which: a time is `[longer|shorter]` or `[slower|faster]`, a rate is `[faster|slower]`, and any unit
-  is `[more|less]` (ADR 0118). An outcome, and a result of one thing, have no title that compares,
-  since nothing is compared there. Nor has a trend with no claims, as in the signed ones.
-- A title takes no word that denies or multiplies its two words, and no amount in words, from a closed
-  list in English, and says "without" only of what is no thing of the result. Nor does it compare with a
-  thing before the two, as after "unlike". Each phrase of a canvas starts with the word that the data
-  chooses, and takes no word of that list, as the phrase of a page (ADR 0152). A person still reads each
-  title with its numbers in front: "far from" passes, and so does "Before cargo, …".
+- The words of a direction come from closed lists, and no comparison is typed by hand: not in a phrase, a
+  condition, a measure, a name, a unit or `each` (ADR 0118). "Worst case" passes in the name of a
+  measure.
+- Nobody types a title: the data puts it together (ADR 0156). Of two things with their `words` it is the
+  sentence of a slide, from the word of the difference to the two names, then the short form of each
+  condition: "Less wait for the passphrase at boot with monados than with NixOS, VM", or "Not clear if
+  there is less …". Of any other result it is the measure with its conditions: one run, a result that is
+  missing, three things, no `words`, an outcome, pairs, a trend. The conditions are never left out:
+  without them two tables gave opposite titles, or the same one. A measure may be a statement, as "False
+  clock on the network refused" of a system that takes it, so the title of a yes or a no is a question:
+  its last character is "?".
+- Each phrase of a canvas starts with the word that the data chooses, and takes no word that denies or
+  multiplies it, nor an amount in words, from a closed list in English, as the phrase of a page (ADR
+  0152). A person still reads each with both its words: "less time saved" passes. No list reads the
+  conditions and the names, which stand in a title too: those of monados are read together, in
+  `results/generated/texts.md`.
 - No phrase names a thing: the reading says both names, and "36% less time with make" was printed of the
   slower one (ADR 0152). So a study of "A" and "B" gives them longer names, or writes no "a" there. No
   unit is a number of times: a slide would say "3 times more" of what doubled.
-- A title or a phrase says "time" or "wait" only where the unit is a time, and "speed" only where
-  it is a rate.
+- A phrase says "time" or "wait" only where the unit is a time, and "speed" only where it is a rate.
 - The levels of one comparison have the same decimals: one more than the runs, at most, when
   who subtracts them would not find the difference that is written, or would find it on the other
   side of what the rule asks. Where none of those does, they take the most of the fewer ones that

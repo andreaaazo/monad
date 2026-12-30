@@ -16,18 +16,14 @@ const (
 	bothEnds    = 2
 	fewestMarks = 2
 	leastAtEnds = 3
-	mostClaimed = memberClaims + "/most"
-	itsTrue     = "true"
 	mostClaims  = 3
 	mostSeries  = 4
 )
 
-// Claims is what a trend claims: how many values stand at each end, of which series, and whether
-// the first of them changes most.
+// Claims is what a trend claims: how many values stand at each end, and of which series.
 type Claims struct {
 	Ends   *Number  `json:"ends"`
 	Series []string `json:"series"`
-	Most   bool     `json:"most"`
 }
 
 // Mark is the place of a value of a trend.
@@ -104,11 +100,6 @@ func (result *Result) checkAsked() error {
 			"write true: a claim holds only where no value of one end reaches one of the other")
 	}
 
-	if result.Claims.Most && len(result.Series) == 1 {
-		return refuse(ErrMember, mostClaimed, itsTrue,
-			leaveItOut+": one series is compared with no other")
-	}
-
 	return result.Claims.check()
 }
 
@@ -145,7 +136,7 @@ func (result *Result) checkClaims() error {
 }
 
 // CheckEnds wants a value for each place of both ends, in each series that the claims compare:
-// those named and, where the first is said to change most, every other.
+// those named.
 func (result *Result) checkEnds() error {
 	claims := result.Claims
 
@@ -154,22 +145,14 @@ func (result *Result) checkEnds() error {
 		claim := slices.Index(claims.Series, name)
 
 		switch {
-		case claim < 0 && !claims.Most, claims.Ends.Cmp(big.NewRat(int64(half), 1)) <= 0:
+		case claim < 0, claims.Ends.Cmp(big.NewRat(int64(half), 1)) <= 0:
 		case half >= leastAtEnds:
-			instead := "or name another series"
-			if claim < 0 {
-				instead = "or leave most out"
-			}
-
 			return refuse(ErrCount, memberClaims+"/ends", claims.Ends.RatString(),
-				"write "+strconv.Itoa(half)+" at most, half of the values of "+name+", "+instead)
-		case claim < 0:
-			return refuse(ErrCount, mostClaimed, itsTrue,
-				leaveItOut+": "+name+" has too few values to compare")
+				"write "+strconv.Itoa(half)+" at most, half of the values of "+name+
+					", or name another series")
 		default:
 			return refuse(ErrCount, at(memberClaims+"/"+memberSeries, claim), name,
-				leaveItOut+", or the claims: it has too few values for two ends, and the title "+
-					"speaks of the first series claimed")
+				leaveItOut+", or the claims: it has too few values for two ends")
 		}
 	}
 

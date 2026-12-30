@@ -19,12 +19,7 @@ decimals of the two levels. It is `judge.go`, `ends.go`, `digits.go` and `claim.
 - **An end of a series is as many of its values as `ends` says** (ADR 0112): one that is missing is
   passed over, and those between the ends are left out. The groups go two by two, the start and
   the end of each claim.
-- **What `most` says is true or refused:** no other series, claimed or not, changes as much as the
-  first, in the unit or in percent, whether its change holds or not. From a level that is none
-  there is no percent, and the unit alone is asked.
-- **The title of a trend speaks of `Verdicts[0]`, the node stands on `Lead`:** where the first claim
-  does not hold and the next one does, they are two. The signed reading takes the title of the
-  next, and so says of September what March did.
+- **The node of a trend stands on `Lead`,** the first claim that holds.
 - **The rule is asked in one order:** a thing with no runs, one with a single run, runs that mix
   where the rule asks them apart, a difference under the least that the rule asks, then `holds`.
   Of a percent and a `least`, the larger is asked. A difference of nothing never holds.
@@ -85,9 +80,8 @@ decimals of the two levels. It is `judge.go`, `ends.go`, `digits.go` and `claim.
   it. It passes over those that make a difference in the unit or in points another than the one that was
   measured, in as many decimals, unless no others do (`blurs()`): 1.45 and 1.6%, typed with one, are sent
   to two, and not to 1 and 2%, where a seventh of a point reads as one. In a trend the runs are those of
-  every series, since they stand on one scale, and the levels those of the claims, unlike the signed
-  reading, which with `most` counts those of the other series too; one that claims nothing has no level,
-  and its values stand for them.
+  every series, since they stand on one scale, and the levels those of the claims; one that claims
+  nothing has no level, and its values stand for them.
 - **Two values side by side give the difference that was measured, to within a tenth of it,** whatever
   the unit and the verdict (`warps()`, ADR 0153): 27.33 and 27.59 of one run each are not 27 and 28, nor
   are 28.3 and 28.1 both 28. `beside()` says which values stand so, each two that one text writes: the
@@ -109,6 +103,4 @@ decimals of the two levels. It is `judge.go`, `ends.go`, `digits.go` and `claim.
   none of those that can be asked would do, it asks for a smaller unit: 18 of 9,000 random times
   ended there, and each was judged, or told how many digits to write, a thousand times smaller. Of
   9,000 counts and 9,000 shares, which have no smaller unit, none did. An outcome that does not fall
-  in two groups is sent to the kind `things`: its runs are measured, and nobody writes others. Of a
-  false `most` it says to leave it out, since often no series changes most both in the unit and in
-  percent, and then no order of the claims would pass.
+  in two groups is sent to the kind `things`: its runs are measured, and nobody writes others.

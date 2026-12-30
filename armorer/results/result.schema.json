@@ -9,22 +9,6 @@
               "$ref": "#/definitions/lasting"
             }
           },
-          "title": {
-            "properties": {
-              "holds": {
-                "not": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/definitions/lasting"
-                    },
-                    {
-                      "pattern": "\\[([Ll][Oo][Nn][Gg][Ee][Rr]\\|[Ss][Hh][Oo][Rr][Tt][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Ss][Oo][Oo][Nn][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Aa][Tt] [Oo][Nn][Cc][Ee]|[Ss][Ll][Oo][Ww][Ee][Rr]\\|[Ff][Aa][Ss][Tt][Ee][Rr])\\]"
-                    }
-                  ]
-                }
-              }
-            }
-          },
           "words": {
             "patternProperties": {
               "^(difference|percent|whole)$": {
@@ -50,22 +34,6 @@
           "phrase": {
             "not": {
               "$ref": "#/definitions/speeds"
-            }
-          },
-          "title": {
-            "properties": {
-              "holds": {
-                "not": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/definitions/speeds"
-                    },
-                    {
-                      "pattern": "\\[([Ff][Aa][Ss][Tt][Ee][Rr]\\|[Ss][Ll][Oo][Ww][Ee][Rr])\\]"
-                    }
-                  ]
-                }
-              }
             }
           },
           "words": {
@@ -108,100 +76,6 @@
                   ]
                 }
               }
-            }
-          }
-        }
-      }
-    },
-    {
-      "else": {
-        "properties": {
-          "title": {
-            "properties": {
-              "holds": {
-                "not": {
-                  "pattern": "\\[[Bb][Ee][Tt][Tt][Ee][Rr]\\|[Ww][Oo][Rr][Ss][Ee]\\]"
-                }
-              }
-            }
-          }
-        }
-      },
-      "if": {
-        "properties": {
-          "better": {
-            "const": "more"
-          }
-        },
-        "required": [
-          "better"
-        ]
-      }
-    },
-    {
-      "else": {
-        "properties": {
-          "title": {
-            "properties": {
-              "holds": {
-                "not": {
-                  "pattern": "\\[[Ww][Oo][Rr][Ss][Ee]\\|[Bb][Ee][Tt][Tt][Ee][Rr]\\]"
-                }
-              }
-            }
-          }
-        }
-      },
-      "if": {
-        "properties": {
-          "better": {
-            "const": "less"
-          }
-        },
-        "required": [
-          "better"
-        ]
-      }
-    },
-    {
-      "if": {
-        "anyOf": [
-          {
-            "required": [
-              "thing"
-            ]
-          },
-          {
-            "properties": {
-              "things": {
-                "maxItems": 1
-              }
-            },
-            "required": [
-              "things"
-            ]
-          },
-          {
-            "not": {
-              "required": [
-                "claims"
-              ]
-            },
-            "properties": {
-              "kind": {
-                "const": "trend"
-              }
-            }
-          }
-        ]
-      },
-      "then": {
-        "properties": {
-          "title": {
-            "not": {
-              "required": [
-                "holds"
-              ]
             }
           }
         }
@@ -295,17 +169,13 @@
     },
     "claimed": {
       "additionalProperties": false,
-      "description": "What the page claims: that each series named here changes from one end to the other. Only these are drawn, and the node stands on the first that holds. It asks for a phrase, a statistic and a rule whose apart is true. The title speaks of the first of them.",
+      "description": "What the page claims: that each series named here changes from one end to the other. Only these are drawn, and the node stands on the first that holds. It asks for a phrase, a statistic and a rule whose apart is true.",
       "properties": {
         "ends": {
-          "description": "How many values at each end the statistic takes. Each series named here has at least twice as many and, where most is true, so has every other.",
+          "description": "How many values at each end the statistic takes. Each series named here has at least twice as many.",
           "exclusiveMaximum": 1000000000000000.0,
           "minimum": 3,
           "type": "integer"
-        },
-        "most": {
-          "description": "The first of them is said to change most, in the unit and in percent, of all the series, which are two at least. Only then does the title that holds say most.",
-          "type": "boolean"
         },
         "series": {
           "description": "Their names, each once and as it stands in the series.",
@@ -379,7 +249,7 @@
       "type": "array"
     },
     "denies": {
-      "description": "A word that denies or multiplies what the data says, or an amount in words, as a third or percent. No title that compares holds one, nor the phrase, nor the phrases of words. It counts whole, as a word that compares does. So does a word that ends in n't, and one that ends in fold or, past a hyphen, in times or a part, as two-thirds.",
+      "description": "A word that denies or multiplies what the data says, or an amount in words, as a third or percent. The phrase holds none, nor do the phrases of words. It counts whole, as a word that compares does. So does a word that ends in n't, and one that ends in fold or, past a hyphen, in times or a part, as two-thirds.",
       "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])(([Aa]|[Oo][Nn][Ee])[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+([Tt][Hh][Ii][Rr][Dd]|[Qq][Uu][Aa][Rr][Tt][Ee][Rr]|[Ff][Ii][Ff][Tt][Hh]|[Tt][Ee][Nn][Tt][Hh])|([Tt][Hh][Ii][Rr][Dd]|[Qq][Uu][Aa][Rr][Tt][Ee][Rr]|[Ff][Ii][Ff][Tt][Hh]|[Tt][Ee][Nn][Tt][Hh])[Ss]|[Oo][Rr][Dd][Ee][Rr][Ss]?[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Oo][Ff][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Mm][Aa][Gg][Nn][Ii][Tt][Uu][Dd][Ee]|[Pp][Ee][Rr][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt]|[Nn][Oo]|[Nn][Oo][Tt]|[Nn][Ee][Vv][Ee][Rr]|[Nn][Oo][Rr]|[Nn][Oo][Nn][Ee]|[Nn][Ee][Ii][Tt][Hh][Ee][Rr]|[Nn][Oo][Bb][Oo][Dd][Yy]|[Nn][Oo][Tt][Hh][Ii][Nn][Gg]|[Nn][Oo][Ww][Hh][Ee][Rr][Ee]|[Cc][Aa][Nn][Nn][Oo][Tt]|[Hh][Aa][Rr][Dd][Ll][Yy]|[Bb][Aa][Rr][Ee][Ll][Yy]|[Ss][Cc][Aa][Rr][Cc][Ee][Ll][Yy]|[Rr][Aa][Rr][Ee][Ll][Yy]|[Ss][Ee][Ll][Dd][Oo][Mm]|[Aa][Ll][Mm][Oo][Ss][Tt]|[Nn][Ee][Aa][Rr][Ll][Yy]|[Tt][Ii][Mm][Ee][Ss]|[Tt][Hh][Rr][Ii][Cc][Ee]|[Hh][Aa][Ll][Ff]|[Ff][Aa][Ii][Ll]([Ss]|[Ee][Dd])?[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Tt][Oo]|[Ss][Tt][Oo][Pp]([Ss]|[Pp][Ee][Dd])?[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Bb][Ee][Ii][Nn][Gg]|[Ii][Nn][Ss][Tt][Ee][Aa][Dd][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Oo][Ff]|[Rr][Aa][Tt][Hh][Ee][Rr][ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+[Tt][Hh][Aa][Nn]|[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]*[Nn]['`\u00b4\u02bc\u2018\u2019\u2032\uff07][Tt]|[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]*([Ff][Oo][Ll][Dd]|[\u2010\u2011-]([Tt][Ii][Mm][Ee][Ss]|([Tt][Hh][Ii][Rr][Dd]|[Qq][Uu][Aa][Rr][Tt][Ee][Rr]|[Ff][Ii][Ff][Tt][Hh]|[Tt][Ee][Nn][Tt][Hh])[Ss]?)))([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
     },
     "digits": {
@@ -569,9 +439,6 @@
         "thing": {
           "$ref": "#/definitions/measured"
         },
-        "title": {
-          "$ref": "#/definitions/title"
-        },
         "unit": {
           "$ref": "#/definitions/unit"
         }
@@ -668,7 +535,7 @@
       "type": "string"
     },
     "places": {
-      "description": "A bracket or a brace, which marks what the data fills.",
+      "description": "A brace, which marks what the data fills, or a bracket.",
       "pattern": "[\\[\\]{}]"
     },
     "quoted": {
@@ -947,9 +814,6 @@
           "minItems": 1,
           "type": "array"
         },
-        "title": {
-          "$ref": "#/definitions/title"
-        },
         "unit": {
           "$ref": "#/definitions/unit"
         },
@@ -997,57 +861,6 @@
       "description": "A unit of time. A higher value takes longer.",
       "pattern": "^(ns|[\u00b5\u03bc]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
     },
-    "title": {
-      "additionalProperties": false,
-      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used where no difference holds, also for want of a result or of runs, and is the only one where nothing is compared: in an outcome, among things where one stands alone, and in a trend that claims nothing. A value one types stands between two backquotes. One that compares names each thing in its place, or is refused where it is asked for. The rest is prose: no check reads whether it is true.",
-      "properties": {
-        "holds": {
-          "allOf": [
-            {
-              "pattern": "^[^\\[\\]{}]*(\\[([Mm][Oo][Rr][Ee]\\|[Ll][Ee][Ss][Ss]|[Mm][Oo][Rr][Ee]\\|[Ff][Ee][Ww][Ee][Rr]|[Hh][Ii][Gg][Hh][Ee][Rr]\\|[Ll][Oo][Ww][Ee][Rr]|[Ll][Aa][Rr][Gg][Ee][Rr]\\|[Ss][Mm][Aa][Ll][Ll][Ee][Rr]|[Gg][Rr][Ee][Ww]\\|[Ss][Hh][Rr][Aa][Nn][Kk]|[Ll][Oo][Nn][Gg][Ee][Rr]\\|[Ss][Hh][Oo][Rr][Tt][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Ss][Oo][Oo][Nn][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Aa][Tt] [Oo][Nn][Cc][Ee]|[Ss][Ll][Oo][Ww][Ee][Rr]\\|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Rr]\\|[Ss][Ll][Oo][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]\\|[Ww][Oo][Rr][Ss][Ee]|[Ww][Oo][Rr][Ss][Ee]\\|[Bb][Ee][Tt][Tt][Ee][Rr])\\][^\\[\\]{}]*)$"
-            },
-            {
-              "$ref": "#/definitions/line"
-            }
-          ],
-          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. Nor does a word that denies or multiplies them, as not, hardly or times, or an amount in words, as a third or percent. Without passes where a comma closes it before the two words, or after them, and never before the name of a thing, which only the reader refuses. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Where it compares things, before the two words it names only the one that the difference is of, and after them only the first, and only where the other stands before them: one that names a thing elsewhere is refused where it is asked for. In a trend the two say how the last values of the first series claimed stand to its first ones, so it names no mark between the two ends.",
-          "not": {
-            "anyOf": [
-              {
-                "$ref": "#/definitions/denies"
-              },
-              {
-                "pattern": "(^|\\])([^\\[]*[^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-][^\\[]*)?(\\[|$)"
-              },
-              {
-                "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])[Ww][Ii][Tt][Hh][Oo][Uu][Tt]([^,\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]([^,\\[]|,[ \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]*([Oo][Rr]|[Aa][Nn][Dd])[^,\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])*)?\\["
-              }
-            ]
-          },
-          "type": "string"
-        },
-        "unclear": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/line"
-            }
-          ],
-          "description": "Where no difference holds, also for want of a result or of runs, and where nothing is compared: its words are true there too. In a trend that claims, it too speaks of the first series claimed alone. It names no best, highest, lowest or worst, and holds no bracket and no brace: nothing fills it.",
-          "not": {
-            "anyOf": [
-              {
-                "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
-              },
-              {
-                "$ref": "#/definitions/places"
-              }
-            ]
-          },
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
     "trend": {
       "additionalProperties": false,
       "allOf": [
@@ -1065,45 +878,6 @@
                     "const": true
                   }
                 }
-              }
-            }
-          }
-        },
-        {
-          "else": {
-            "properties": {
-              "title": {
-                "properties": {
-                  "holds": {
-                    "not": {
-                      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])[Mm][Oo][Ss][Tt]([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "if": {
-            "properties": {
-              "claims": {
-                "properties": {
-                  "most": {
-                    "const": true
-                  }
-                },
-                "required": [
-                  "most"
-                ]
-              }
-            },
-            "required": [
-              "claims"
-            ]
-          },
-          "then": {
-            "properties": {
-              "series": {
-                "minItems": 2
               }
             }
           }
@@ -1177,9 +951,6 @@
         },
         "statistic": {
           "$ref": "#/definitions/statistic"
-        },
-        "title": {
-          "$ref": "#/definitions/title"
         },
         "unit": {
           "$ref": "#/definitions/unit"

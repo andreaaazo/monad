@@ -75,27 +75,15 @@ a slide, a sheet and a cover. It is `page.go`, `title.go`, `foot.go`, `canvas.go
 
 ## How the title, the foot and the image are written
 
-- **The title is the one for how the result ends:** `holds` with the word of the higher or of the
-  lower value, by the sign of `Lead`, else `unclear`; with no title, the measure. Where the one that
-  is asked for is not there, it is refused, `ErrTitle`, and says which to add and why: "the difference
-  does not hold", or "nothing is compared", for want of a result or of runs. It is asked for only
-  then, since who writes a title does not know yet how the measurement ends.
-- **A title speaks of the difference that leads, or is refused,** `ErrOther` (ADR 0118): before the two
-  words it names the thing of `Lead` and no other, after them the first and no other, and the first only
-  where the other stands before. "Than" before the two words is refused too, since what follows it is
-  what the difference is from; and so is a thing named there after "compared with", "compared to",
-  "unlike", "versus" or "vs" (`comparedFirst()`): of a faster cargo "Unlike cargo, the image is built
-  faster" is said of the other. "Unlike a cold start, cargo …" passes, since that is no thing of the
-  result. A comma ends what follows such a word, or "without", unless "or" or "and" comes after it
-  (`upTo`). It names a thing by its `name`, `said` or `short`, in any case and with any spaces, as the
-  names are told apart. A title that names none passes, "A large file is read faster": a person reads
-  whether it is true.
-- **The longest name is looked for first,** and what it takes is not looked at again: "disko default with
-  LUKS2" is one thing, and does not name "disko default". `standing` looks for it, as a unit, so
-  "NixOS-like" names no NixOS: a title that says "NixOS-based images" of the other thing passes, and a
-  person reads it. So does a title whose two words part a name, "disko default is [slower|faster] with
-  LUKS2": `README.md` says not to write one. One that denies its own two words in a way that no list has,
-  "far from [slower|faster]", passes too, and is false: "Open points" of `.ai-docs/code/results.md`.
+- **Nobody types the title:** `Title()` puts together the sentence of a slide (`speak()`, `fill()`), from
+  the word of the difference to the two short names, and each condition in short, that of a `when` first
+  (`limits()`); "Not clear if" and the verb stand before it where nothing holds. Its first letter is a
+  capital, by the rule of any text (`opens()`). So a title says nothing that the slides and the covers do
+  not (ADR 0156).
+- **Where no slide can be written the title is the measure,** with its conditions but not the `when`,
+  which only a sentence has. `Title()` does not say why: `Pieces(Slide)` does, as "no words for a canvas:
+  add it". Nothing is refused, since a label claims nothing. The measure of a yes or a no may be a
+  statement that an answer denies, so that title ends with "?".
 - **The foot says what the drawing cannot:** where the zero is, which way is better, how many runs
   each level is made of, "lowest first" where the runs of a thing are not all one, and always of an
   outcome, whose two groups go up, and of three things that each step is from the first, where one is

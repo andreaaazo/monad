@@ -31,7 +31,6 @@ const (
 	multiplying = "times, x, ×"
 	amounts     = "a third, one third, a quarter, one quarter, a fifth, one fifth, a tenth, " +
 		"one tenth, thirds, quarters, fifths, tenths, order of magnitude, orders of magnitude"
-	extreme   = "best, highest, lowest, worst"
 	lasting   = "time, wait, delay, latency, duration, seconds, minutes, hours"
 	speeding  = "speed, rate, throughput, bandwidth, pace"
 	sharing   = "percent, per cent, percents, percentage, pct, ％"
@@ -39,8 +38,8 @@ const (
 	timeWords = "nanosecond, microsecond, millisecond, second, minute, hour, day, week, month, year"
 )
 
-// Spot is a text of an example, tried with a unit and, when it names one, without another member.
-type spot struct{ of, unit, place, without string }
+// Spot is a text of an example, tried with a unit.
+type spot struct{ of, unit, place string }
 
 // TestEachTextRefusesTheWordsThatTheDataSays tries each word in each text of the example memory,
 // and the first of each list in the texts of the other kinds, which can lose a rule of their own.
@@ -53,15 +52,15 @@ func TestEachTextRefusesTheWordsThatTheDataSays(t *testing.T) {
 		"ice": "/basis /conditions/0/long /conditions/0/short /each/many /each/one " +
 			"/marks/0/full /marks/0/mark /marks/1/full /marks/1/mark /measure /phrase " +
 			"/series/0/said /series/1/name /series/1/said /series/2/said /series/3/name " +
-			"/series/3/said /source /title/holds /title/unclear /unit",
+			"/series/3/said /source /unit",
 		"login": "/conditions/0/long /conditions/0/short /measure " +
 			"/things/0/name /things/0/said /things/0/short /things/1/name /things/2/name",
 		"memory": "/basis /conditions/0/long /conditions/0/short /each/many /each/one /measure " +
 			"/phrase /things/0/missing /things/0/name /things/0/said /things/0/short " +
-			"/things/1/name /title/holds /title/unclear /unit /words/difference /words/percent " +
+			"/things/1/name /unit /words/difference /words/percent " +
 			"/words/when/long /words/when/short /words/whole",
 		"moves": "/basis /conditions/0/long /conditions/0/short /each/many /each/one /measure " +
-			"/phrase /thing/name /title/unclear /unit",
+			"/phrase /thing/name /unit",
 		"pairs": "/basis /conditions/0/long /conditions/0/short /each/many /each/one /measure " +
 			"/phrase /things/0/name /things/0/said /things/0/short /things/1/name /unit",
 	} {
@@ -100,15 +99,9 @@ func TestALetterBesideAWordJoinsIt(t *testing.T) {
 		{"", "all", spot{of: "memory", unit: "µs", place: "/phrase"}},
 		{"", "time", spot{of: "memory", unit: "MiB/s", place: "/phrase"}},
 		{"", "speed", spot{of: "memory", unit: "µs", place: "/phrase"}},
-		{"[grew|shrank] ", "best", spot{of: "memory", unit: "µs", place: "/title/holds"}},
-		{"[grew|shrank] ", "not", spot{of: "memory", unit: "µs", place: "/title/holds"}},
-		{"", "best", spot{of: "memory", unit: "µs", place: "/title/unclear"}},
+		{"", "not", spot{of: "memory", unit: "µs", place: "/phrase"}},
 		{"", "x", spot{of: "memory", unit: "µs", place: "/unit"}},
 		{"{word} {unit} ", "percent", spot{of: "memory", unit: "%", place: "/words/difference"}},
-		{
-			"[grew|shrank] ", "Most",
-			spot{of: "ice", unit: "µs", place: "/title/holds", without: "/claims/most"},
-		},
 	} {
 		texts := make(map[string]bool)
 		for _, letter := range joining + parting {
@@ -121,44 +114,9 @@ func TestALetterBesideAWordJoinsIt(t *testing.T) {
 	}
 }
 
-// TestReadmeListsThePairsThatATitleTakes reads the table of README.md: each of its pairs is taken
-// where it stands, and nowhere else, and the reader offers the same.
-func TestReadmeListsThePairsThatATitleTakes(t *testing.T) {
-	t.Parallel()
-
-	rows, row := make(map[string]string), regexp.MustCompile(`\| (any|a time|a rate) \| (.+) \|`)
-	for _, cells := range row.FindAllStringSubmatch(string(readFile(t, "../README.md")), -1) {
-		rows[cells[1]] = strings.ReplaceAll(cells[2], " and ", "|")
-	}
-
-	const turned = "worse|better"
-
-	all := strings.Join([]string{rows["any"], rows["a time"], rows["a rate"], turned}, ", ")
-	schema := readContract(t)
-
-	for name, unit := range map[string]string{"any": "zz", "a time": "s", "a rate": "MiB/s"} {
-		tries := make(map[string]bool)
-		offered := strings.Join(slices.Compact([]string{rows["any"], rows[name], turned}), ", ")
-
-		for pair := range strings.SplitSeq(all, ", ") {
-			high, low, _ := strings.Cut(pair, "|")
-			for _, tried := range []string{pair, low + "|" + high} {
-				tries["zz ["+tried+"]"] = !strings.Contains(offered, tried)
-			}
-		}
-
-		spot{of: "memory", unit: unit, place: "/title/holds"}.wants(t, schema, tries)
-
-		_, err := result.Read(
-			spot{of: "memory", unit: unit, place: "/title/holds"}.laid(t, "zz [so|thus]"),
-		)
-		if err == nil || !strings.HasSuffix(err.Error(), ": write, of "+unit+", one of "+offered) {
-			t.Errorf("%s: %v, and README.md lists %s", name, err, offered)
-		}
-	}
-}
-
-func TestTitleKnowsATimeAndARateByTheUnit(t *testing.T) {
+// TestAPhraseKnowsATimeAndARateByTheUnit says a time and a speed of each unit: a time is said of a
+// time alone, and a speed of a rate.
+func TestAPhraseKnowsATimeAndARateByTheUnit(t *testing.T) {
 	t.Parallel()
 
 	schema, times := readContract(t), strings.Split(timeSigns+", μs, "+timeWords, ", ")
@@ -172,8 +130,8 @@ func TestTitleKnowsATimeAndARateByTheUnit(t *testing.T) {
 			"zz" + time: "", time + "zz": "", time + "/zz": "", "zzper " + time: "",
 			"per " + time + "zz": "",
 		} {
-			spot{of: "memory", unit: unit, place: "/title/holds"}.wants(t, schema, map[string]bool{
-				"zz [longer|shorter]": nature != "time", "zz [faster|slower]": nature != "rate",
+			spot{of: "memory", unit: unit, place: "/phrase"}.wants(t, schema, map[string]bool{
+				"in the time": nature != "time", "in the speed": nature != "rate",
 			})
 		}
 	}
@@ -223,7 +181,7 @@ func TestReadmeListsTheWordsThatATextRefuses(t *testing.T) {
 
 	readme := strings.Join(strings.Fields(string(readFile(t, "../README.md"))), " ")
 	for _, words := range []string{
-		amounts, beside, comparing, counting, denying, extreme, lasting, multiplying, sharing,
+		amounts, comparing, counting, denying, lasting, multiplying, sharing,
 		speeding, timeSigns, timeWords,
 	} {
 		if !strings.Contains(readme, ": "+words+".") {
@@ -321,10 +279,6 @@ func (here spot) laid(t *testing.T, text string) []byte {
 		whole["phrase"], whole["unit"] = "zz", here.unit
 	}
 
-	if here.without != "" {
-		edited(t, whole, strings.Split(here.without, "/")[1:], nil)
-	}
-
 	return encoded(t, edited(t, whole, strings.Split(here.place, "/")[1:], text))
 }
 
@@ -333,27 +287,24 @@ func (here spot) laid(t *testing.T, text string) []byte {
 func (here spot) tries(t *testing.T, schema contractSchema, start string) {
 	t.Helper()
 
-	const inPhrases = `phrase|title/holds|words/(difference|percent|whole)`
+	const inPhrases = `phrase|words/(difference|percent|whole)`
 
 	beforeTimes, afterTimes, _ := strings.Cut(denying, ", times, ")
 
 	for _, list := range []struct{ words, unit, refusing string }{
-		{strings.TrimSuffix(comparing, ", than"), "µs", `[^st]|series|thing|title/holds`},
-		{"than", "µs", `[^st]|series|thing`},
-		{"half", "µs", `phrase|basis|conditions|title/holds|words`},
-		{strings.TrimPrefix(counting, "half, "), "µs", `phrase|basis|conditions|words`},
+		{comparing, "µs", `[^s]|series`},
+		{counting, "µs", `phrase|basis|conditions|words`},
 		{beforeTimes, "µs", inPhrases},
 		{strings.TrimSuffix(afterTimes, ", half, rather than"), "µs", inPhrases},
 		{"times, tenfold", "µs", `unit|` + inPhrases},
 		{strings.TrimPrefix(multiplying, "times, "), "µs", `unit`},
 		{amounts, "µs", inPhrases},
-		{"rather than", "µs", `[^st]|series|thing|title/holds`},
-		{extreme, "µs", `title`},
+		{"rather than", "µs", `[^s]|series`},
 		{lasting, "MiB/s", inPhrases},
 		{speeding, "µs", inPhrases},
 		{strings.TrimSuffix(sharing, ", ％"), "%", `unit|` + inPhrases},
 		{"％", "%", `unit|words/(difference|percent|whole)`},
-		{"[, ], {, }", "µs", `phrase|basis|conditions|title|words`},
+		{"[, ], {, }", "µs", `phrase|basis|conditions|words`},
 	} {
 		refused := regexp.MustCompile(`^/(` + list.refusing + `)`).MatchString(here.place)
 
@@ -403,7 +354,7 @@ func startsOf(t *testing.T, name string) map[string]string {
 	starts := make(map[string]string)
 
 	for _, place := range placesOf("", example(t, name)) {
-		for _, start := range []string{"{word} {unit} ", "{word} ", "[grew|shrank] ", ""} {
+		for _, start := range []string{"{word} {unit} ", "{word} ", "yy ", ""} {
 			_, err := result.Read(spot{of: name, unit: "µs", place: place}.laid(t, start+"zz"))
 			if err == nil {
 				starts[place] = start

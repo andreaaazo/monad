@@ -6,7 +6,6 @@
 package results
 
 import (
-	"errors"
 	"regexp"
 	"slices"
 	"strings"
@@ -14,89 +13,77 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/result"
 )
 
-var (
-	comparedByHand = regexp.MustCompile(`(?i)\b(more|less|fewer|better|worse|(fast|slow)e(r|st)|` +
-		`higher|lower|greater|twice|double|triple|wins?|winner|beats?|loses?|loser|worst|` +
-		`(b|high|low)est)\b`)
-	deniedByHand = regexp.MustCompile(
-		`(?i)\b(no|not|never|hardly|times|rather than|a third|percent|fails? to|` +
-			`stop(s|ped) being)\b|` +
-			`n['ʼ´]t\b|fold\b`,
-	)
-	twoWords = regexp.MustCompile(`\[[^\]]*\]`)
-	oneWord  = regexp.MustCompile(`^([\p{L}\p{N}\x{2010}\x{2011}-]+|(?s:.))`)
-)
+var oneWord = regexp.MustCompile(`^([\p{L}\p{N}\x{2010}\x{2011}-]+|(?s:.))`)
 
-// Titled reads the title for how the result ends, or wants the refusal of one that is not there, or
-// that speaks of another difference.
+// Titled reads the title, which the data puts together: the sentence that a slide says, from the
+// word of its difference to its two names, or the measure of what no slide says. Its conditions
+// follow in short, and the mark of a question where the answers are a yes or a no.
 func (whole *given) titled(reading *result.Reading, tally *counts) *scan {
-	title, err := reading.Title()
-	facts := whole.facts()
-	place := lead(facts)
-	text, holds := whole.reads(facts, title), facts[place].why == result.Holds
+	text := whole.reads(whole.facts(), reading.Title())
 
-	refused := func(why string, refusal error) *scan {
-		tally.add(why)
-		text.says(errors.Is(err, refusal), "%s: %v", why, err)
+	if whole.noCanvas(text.facts, result.Slide) != nil {
+		tally.add("a title of the measure")
+		text.wants(whole.Measure)
+		whole.closed(text, whole.Conditions, tally)
 
 		return text
 	}
 
-	switch {
-	case whole.Kind == "trend":
-		return refused("a title of a trend", result.ErrTitle)
-	case whole.Title == nil:
-		text.wants(whole.Measure)
-	case holds && whole.Title.Holds == "" || !holds && whole.Title.Unclear == "":
-		return refused("no title for how it ends", result.ErrTitle)
-	case !holds:
-		text.wants(whole.Title.Unclear)
-	case whole.speaksOfAnother(place):
-		text.says(whole.sendsTo(place, err), "another way out: %v", err)
+	tally.add("a title of the words")
 
-		return refused("a title of another difference", result.ErrOther)
-	default:
-		tally.add("a title that holds")
-		text.chosen(facts[place].way > 0)
+	found, start := text.facts[1], "Not clear if "+whole.Words.Verb+" "
+	if found.why != result.Holds {
+		tally.add("a title not clear")
+		text.wants(start)
 	}
 
-	text.says(err == nil, "refused: %v", err)
-	text.ends()
+	word, rest, _ := strings.Cut(text.rest, " ")
+	if found.why == result.Holds {
+		text.says(word != strings.ToLower(word), "no capital in %q", word)
+	}
+
+	word = strings.ToLower(word)
+	text.says(slices.Contains(whole.Words.Words, word), "a word that is not of the study: %q", word)
+	text.says(text.isSo(word, found.way > 0), "it is not %q", word)
+
+	text.rest = "{word} " + rest
+	text.wants(whole.Words.Whole)
+	text.wants(" with " + whole.Things[1].brief() + " than with " + whole.Things[0].brief())
+
+	limits := whole.Conditions
+	if whole.Words.When != nil {
+		limits = slices.Concat([]givenForm{*whole.Words.When}, limits)
+	}
+
+	whole.closed(text, limits, tally)
 
 	return text
 }
 
-// Chosen reads a title that holds: what was typed, and between it a word that is true of values
-// that rise, or fall, in the unit. Nothing that was typed compares.
-func (text *scan) chosen(rises bool) {
-	before, after := text.typed()
-	text.wants(before)
+// Closed reads the end of a title: its conditions, and the mark of a question.
+func (whole *given) closed(text *scan, limits []givenForm, tally *counts) {
+	for _, limit := range limits {
+		tally.add("a title with a condition")
+		text.wants(", " + limit.Short)
+	}
 
-	word, is := strings.CutSuffix(text.rest, after)
-	text.says(is, "another end")
-	text.says(text.isSo(strings.ToLower(word), rises), "it is not %q", word)
-	text.says(!comparedByHand.MatchString(before+";"+after), "a comparison typed by hand")
-	text.says(!deniedByHand.MatchString(before+";"+after), "it denies its two words, or multiplies")
-	text.says(!strings.Contains(before[strings.LastIndex(before, ",")+1:], "Without "),
-		"without what, and it goes on to the two words")
+	if whole.Kind == "answers" {
+		tally.add("a title that asks")
+		text.wants("?")
+	}
 
-	around := strings.ToLower(before + ";" + after)
-	text.says(!ofTimes.MatchString(around) || lasts(text.Unit), "a time in %s", text.Unit)
-	text.says(!ofSpeeds.MatchString(around) || runs(text.Unit), "a speed in %s", text.Unit)
-
-	text.rest = ""
+	text.ends()
 }
 
 // IsSo says whether a word is true of values that rise, or that fall, in the unit: a time that
 // rises is longer, and slower; a rate that rises is faster.
 func (whole *given) isSo(word string, rises bool) bool {
-	rising := []string{"more", "higher", "larger", "grew", "high"}
-	falling := []string{"less", "fewer", "lower", "smaller", "shrank", "low"}
+	rising, falling := []string{"more", "high"}, []string{"less", "fewer", "low"}
 
 	switch {
 	case lasts(whole.Unit):
-		rising = append(rising, "longer", "later", "slower", "long")
-		falling = append(falling, "shorter", "sooner", "at once", "faster", "short")
+		rising = append(rising, "slower", "long")
+		falling = append(falling, "faster", "short")
 	case runs(whole.Unit):
 		rising = append(rising, "faster", "fast")
 		falling = append(falling, "slower", "slow")
@@ -104,30 +91,7 @@ func (whole *given) isSo(word string, rises bool) bool {
 		rising, falling = append(rising, "long"), append(falling, "short")
 	}
 
-	switch whole.Better {
-	case "more":
-		rising, falling = append(rising, "better"), append(falling, "worse")
-	case "less":
-		rising, falling = append(rising, "worse"), append(falling, "better")
-	default:
-	}
-
 	return rises && slices.Contains(rising, word) || !rises && slices.Contains(falling, word)
-}
-
-// ComparesFirst says whether a title compares with a thing before its two words, in one of its
-// clauses: what follows is then said of the other.
-func (whole *given) comparesFirst(before string) bool {
-	for _, clause := range clausesOf(before) {
-		for _, word := range []string{" compared with ", " compared to ", " unlike ", " versus "} {
-			_, beside, is := strings.Cut(" "+clause, word)
-			if is && len(whole.namedIn(beside)) != 0 {
-				return true
-			}
-		}
-	}
-
-	return false
 }
 
 // LongestFirst gives the thing whose name stands whole at the start of a text, the longest if two
@@ -169,34 +133,6 @@ func (whole *given) namedIn(text string) []int {
 	}
 
 	return named
-}
-
-// SpeaksOfAnother says whether a title gives the difference to a thing that it is not of: it says
-// than before its two words, or compares there with a thing, or names another, or after them any
-// but the first, or that one alone.
-func (whole *given) speaksOfAnother(place int) bool {
-	before, after := whole.typed()
-	own, first := whole.namedIn(before), whole.namedIn(after)
-
-	return slices.Contains(strings.Fields(strings.ToLower(before)), "than") ||
-		whole.comparesFirst(before) ||
-		slices.ContainsFunc(own, func(thing int) bool { return thing != place }) ||
-		slices.ContainsFunc(first, func(thing int) bool { return thing != 0 }) ||
-		len(own) == 0 && len(first) != 0
-}
-
-// Typed gives what stands before the two words of a title, and after them.
-func (whole *given) typed() (before, after string) {
-	around := twoWords.Split(whole.Title.Holds, 2)
-
-	return around[0], around[1]
-}
-
-// SendsTo says whether a refusal names the thing that a title may speak of, and the first.
-func (whole *given) sendsTo(place int, refusal error) bool {
-	return refusal != nil && strings.Contains(refusal.Error(),
-		"name "+whole.Things[place].Name+" before the two words, and only "+whole.Things[0].Name+
-			" after them")
 }
 
 func standsFirst(text, name string) bool {

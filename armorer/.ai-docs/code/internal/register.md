@@ -68,5 +68,4 @@ for who reads a change of the register.
 - That a person reads a changed row is a hope: the page makes it seen in the diff.
 - The phrases of a page (`phrases`), the shorter ones of a cover (`percent`, `difference`) and the ways
   of a run (`ways`) are not on it: none ends in a title. They can lie as well.
-- The order of the conditions of a table, in which a title will say them, is not on it:
-  `results/testdata/monados/says.json` holds it for the pieces that it lists.
+- The order of the conditions of a table, in which a title says them, is not on it: `results/testdata/monados/says.json` holds it for the pieces that it lists.

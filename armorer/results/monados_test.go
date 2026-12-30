@@ -63,19 +63,7 @@ func TestPublishedResultsAreToldApart(t *testing.T) {
 	places := make(map[string]string)
 
 	for _, one := range publishedResults(t) {
-		long, short := make([]string, 0, awayMost), make([]string, 0, awayMost)
-		for _, condition := range one.conditions {
-			long, short = append(long, condition.Long), append(short, condition.Short)
-		}
-
-		told := []string{
-			fmt.Sprint(one.measure, long), fmt.Sprint(one.measure, " in short ", short),
-		}
-		if phrase := one.whole["phrase"]; phrase != nil {
-			told = append(told, fmt.Sprint(phrase, long))
-		}
-
-		for _, said := range told {
+		for _, said := range one.told(t) {
 			if other, there := places[said]; there {
 				t.Errorf("%q is said of %s and of %s", said, other, one.part)
 			}
@@ -83,6 +71,31 @@ func TestPublishedResultsAreToldApart(t *testing.T) {
 			places[said] = one.part
 		}
 	}
+}
+
+// Told gives what must be said of no other result: its measure with its conditions, long and short,
+// its phrase with the long ones, and the title that the data puts together.
+func (one *published) told(t *testing.T) []string {
+	t.Helper()
+
+	long, short := make([]string, 0, awayMost), make([]string, 0, awayMost)
+	for _, condition := range one.conditions {
+		long, short = append(long, condition.Long), append(short, condition.Short)
+	}
+
+	told := []string{
+		fmt.Sprint(one.measure, long), fmt.Sprint(one.measure, " in short ", short),
+	}
+	if phrase := one.whole["phrase"]; phrase != nil {
+		told = append(told, fmt.Sprint(phrase, long))
+	}
+
+	title := readingOf(t, encoded(t, one.whole)).Title()
+	if asks := strings.HasSuffix(title, "?"); asks != (one.whole["kind"] == "answers") {
+		t.Errorf("a yes or a no is asked, and nothing else is: %q", title)
+	}
+
+	return append(told, title)
 }
 
 func TestPublishedResultsFollowTheContract(t *testing.T) {
@@ -132,7 +145,7 @@ func TestPublishedResultsSayWhatIsListed(t *testing.T) {
 	}
 
 	counted(t, "pieces", all, map[string]int{
-		"cover": 126, "image": 143, "page": 41, "sheet": 126, "slide": 126,
+		"cover": 126, "image": 143, "page": 41, "sheet": 126, "slide": 126, "title": 154,
 	})
 }
 
@@ -144,7 +157,7 @@ func TestEachTableAndEachMeasureHasAListedPiece(t *testing.T) {
 
 	for name, one := range publishedPieces(t) {
 		of := []string{"table " + one.part}
-		if slices.Contains([]string{"cover", "page", "slide"}, one.medium) {
+		if slices.Contains([]string{"cover", "page", "slide", "title"}, one.medium) {
 			of = append(of, one.medium+", table "+one.part, one.medium+", "+one.measure)
 		}
 
@@ -225,8 +238,8 @@ func counted(t *testing.T, what string, got, want map[string]int) {
 	}
 }
 
-// FirstForms gives the first form of a result on each medium, and wants the check of a piece to
-// take every form.
+// FirstForms gives the first form of a result on each medium, and its title, and wants the check of
+// a piece to take every form.
 func firstForms(t *testing.T, reading *result.Reading) map[string]string {
 	t.Helper()
 
@@ -250,6 +263,8 @@ func firstForms(t *testing.T, reading *result.Reading) map[string]string {
 		words := slices.Concat([]string{pieces[0].Claim}, pieces[0].Proof, pieces[0].Label)
 		first[string(medium)] = strings.ReplaceAll(strings.Join(words, " | "), "\u00a0", " ")
 	}
+
+	first["title"] = reading.Title()
 
 	return first
 }

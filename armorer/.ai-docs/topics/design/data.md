@@ -186,15 +186,14 @@ it carries the citation in its foot; some trials of the reports do not.
   `manager-sessioni-claude` decided on 2026-12-25, delegated by the user). Old and new, side by side:
   `.ai-docs/reports/reviews/2026-12-25-implementation-data-tokens.md`.
 - The user confirms the contract of a result before 1.0.0: its names, kinds, closed values and limits,
-  decided so far by a session on the user's delegation (ADR 0118), and that one thing, and a trend with
-  no claims, have no title that compares, nor any "most" in a title that holds with no claim of it,
-  decided the same way on 2026-12-25; and the decimal of a share, "+12.5%", where one more decimal does
-  not give the whole one, nor do fewer that still show two figures of each level; and that a difference
-  holds as it is written where its share reads as the percent of the rule in the decimals of that
-  percent, one at least, as 12.46% for 12.5; and that a result is refused, "write 2", where only decimals
-  that make another difference would say that it holds, as 1 and 2% for 1.45 and 1.60%; and that two
-  values side by side give the difference that was measured to within a tenth of it, whatever the verdict
-  (ADR 0153), which changes the numbers of 15 drawings that the user signed. No check asks for it.
+  decided so far by a session on the user's delegation (ADR 0118), and the decimal of a share, "+12.5%",
+  where one more decimal does not give the whole one, nor do fewer that still show two figures of each
+  level; and that a difference holds as it is written where its share reads as the percent of the rule in
+  the decimals of that percent, one at least, as 12.46% for 12.5; and that a result is refused, "write
+  2", where only decimals that make another difference would say that it holds, as 1 and 2% for 1.45 and
+  1.60%; and that two values side by side give the difference that was measured to within a tenth of it,
+  whatever the verdict (ADR 0153), which changes the numbers of 15 drawings that the user signed. No
+  check asks for it.
 - **For the user, before 1.0.0:** the words of the sentence of a page. Of the 73 signed results 25
   read otherwise now: the numbers of runs in the order of the names, "reaches" for "passes", a miss
   as the two written levels give it, "%" on each value, the unit once. Others had no signed example.
@@ -220,14 +219,15 @@ it carries the citation in its foot; some trials of the reports do not.
   in the same table. A cover has a colon after each name; the numbers of runs have their names; "The two
   medians are equal."; "before rounding" beside what the rule asks; "%" on both values of a share; and on
   a slide and a sheet what a run is made of, "Each run is the median of 3 moves.". And the closed list of
-  a title and of the phrases (ADR 0152): a word more after 1.0.0 is a major version, and the title, put
-  together by the data (ADR 0156), takes none of it once built.
-- A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it is true,
-  a word that compares or "most" in it included. A person does, until the data puts the title together
-  and nobody types one (ADR 0156, decided on 2026-12-29 by the session `manager-sessioni-claude`,
-  delegated by the user, and not built yet). It takes away the 13 titles that the user signed: they wait
-  for the yes of the user before 1.0.0, rows 78 to 90 of
-  `.ai-docs/reports/designs/2026-12-29-result-title-from-the-data.md`.
+  the phrases (ADR 0152): a word more after 1.0.0 is a major version.
+- **For the user, before 1.0.0:** nobody types a title any more, and the 13 that the user signed are gone
+  (ADR 0156, decided on 2026-12-29 by the session `manager-sessioni-claude`, delegated by the user): 5
+  are sentences that the data puts together, 8 the name of their measure, with its conditions. Signed,
+  new and why, whole: rows 78 to 90 of
+  `.ai-docs/reports/designs/2026-12-29-result-title-from-the-data.md`, five of which have their
+  conditions since, in "Rows 78 to 90" of
+  `.ai-docs/reports/reviews/2026-12-29-implementation-title-from-the-data.md`;
+  `results/testdata/titles.jsonl` keeps each beside its new one.
 - On a slide 32 of 152 values, and on a sheet 88 of 304, stand beside the run they name and
   not over it, for want of room; on a cover none.
 - The composition of the canvases has no answer yet for a claim as wide as "86,776" on a

@@ -89,7 +89,7 @@ func levelOf(statistic string, runs []*big.Rat) *big.Rat {
 func seen() []string {
 	return []string{
 		"refused", "answers", "outcomes", "pairs", "things", "trend",
-		"digits refused", "groups refused", "most refused", "a share with a decimal",
+		"digits refused", "groups refused", "a share with a decimal",
 		string(result.Holds), string(result.Mixed), string(result.TooLittle),
 		string(result.OneRun), string(result.Missing),
 		"a difference", "a kind with no sentence", "no phrase", "nothing claimed",
@@ -98,8 +98,9 @@ func seen() []string {
 		"a typed name", "a percent of a level", "in points", "two equal levels",
 		"before rounding", "before rounding, and a least", "a capital kept",
 		"a full stop of a name", "a full stop of a unit", "an image with a full stop of a name",
-		"a title of a trend", "no title for how it ends", "a title of another difference",
-		"a title that holds", "a kind with no foot", "a foot", "no image", "an image",
+		"a title of the measure", "a title of the words", "a title not clear",
+		"a title with a condition", "a title that asks",
+		"a kind with no foot", "a foot", "no image", "an image",
 		"an image of its conditions", "2 of runs that differ", "3 of runs that differ",
 		"a miss that is not clear",
 		"whose of three", "a typed name in a row", "a row that is missing", "a step from the first",
@@ -283,9 +284,6 @@ func (whole *given) measured(reading *result.Reading) *scan {
 		text.says(found.Level == nil || found.Level.Cmp(levelOf(whole.Statistic, wanted.runs)) == 0,
 			"%s is no level of %q", found.Level, wanted.name)
 	}
-
-	text.says(whole.Claims == nil || !whole.Claims.Most || whole.leads(),
-		"another series changes as much")
 
 	return text
 }
