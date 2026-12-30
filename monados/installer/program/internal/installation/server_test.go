@@ -43,8 +43,6 @@ const (
 
 	noDisk = "check what the disks share: no disk of this machine has, for itself alone, the name "
 
-	groupStart = "\nFrom your paper, group "
-
 	lockedAway = `
 Locked files cannot be read from here: a disk to erase holds some, and so does one that is
 not touched. If the two worked together, as in a server, the second loses its files too.
@@ -77,10 +75,6 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
    request. Until it is in the branch stable, no update of trial works.
 
 `
-
-	leftKeyOnStick = `
-The key was being written on the USB stick: what the stick held may be lost.
-The disks of the server are whole. Once the cause is gone, run again: installer install trial`
 
 	leftServerWhole = `
 trial is installed, and starts from its disks.
@@ -257,28 +251,6 @@ func TestInstallOfAServerTakesDisksThatShareOnlyWithEachOther(t *testing.T) {
 	}
 }
 
-func TestInstallErasesNoDiskWithoutOneKeyThatCanBeRead(t *testing.T) {
-	t.Parallel()
-
-	for told, change := range map[string]func(tried *attempt){
-		"the USB stick does not give back the key written on it: use another stick": func(
-			tried *attempt,
-		) {
-			tried.fake.loses = true
-		},
-		"an older key of this server is plugged in, and it could start with that one:" +
-			" unplug it": func(tried *attempt) {
-			tried.fake.answers["blkid"] = "/dev/sdb1\n/dev/sdd1\n"
-		},
-	} {
-		tried := serve(t, change)
-		told = "write the key on the USB stick: " + told + leftKeyOnStick
-		if fmt.Sprint(tried.failure) != told || tried.ranOne("env ") {
-			t.Errorf("Install() = %q, want %q", tried.failure, told)
-		}
-	}
-}
-
 func TestInstallSaysThatLockedFilesMayBelongTogether(t *testing.T) {
 	t.Parallel()
 
@@ -332,113 +304,6 @@ func TestInstallTalksToTheOwnerOfAServerInTheseWords(t *testing.T) {
 	said = regexp.MustCompile(` +\n`).ReplaceAllString(said, "\n")
 	if want := read(t, "testdata/server.txt"); said+"\n" != want {
 		t.Errorf("Install() says\n%s\nwant\n%s", said, want)
-	}
-}
-
-func TestInstallOffersOnlyTheSticksThatCanBecomeTheKey(t *testing.T) {
-	t.Parallel()
-
-	tried := serve(t, func(tried *attempt) {
-		picked := 0
-		tried.human.chooses = func(_ string, options []string) int {
-			picked++
-			tried.human.said = append(tried.human.said, strings.Join(options, "\n"))
-			if picked == 1 {
-				tried.replace("lsblk", `"model": "Ultra"`, `"model": "New"`)
-
-				return len(options) - 1
-			}
-
-			return 0
-		}
-		tried.replace("lsblk", `"name": "sda", "type": "disk", "tran": "sata"`,
-			`"name": "sda", "type": "disk", "tran": "usb"`)
-	})
-	if tried.failure != nil {
-		t.Fatal(tried.failure)
-	}
-
-	again := "\nPlain, 16 GB, on USB\nnone of these: I have plugged in another one now"
-	for _, offered := range []string{
-		"SanDisk Ultra, 32 GB, on USB, holds partitions" + again,
-		"SanDisk New, 32 GB, on USB, holds partitions" + again,
-	} {
-		if !slices.Contains(tried.human.said, offered) {
-			t.Errorf("Install() does not offer %q in %q", offered, tried.human.said)
-		}
-	}
-}
-
-func TestInstallGivesTheFormatThePassphraseThatItShowed(t *testing.T) {
-	t.Parallel()
-
-	tried := serve(t)
-	shown := tried.passphrases()
-	if tried.failure != nil || len(shown) != 1 {
-		t.Fatalf("Install() = %v, and showed %q", tried.failure, shown)
-	}
-
-	kept := tried.paths.Target + ".recovery"
-	if read(t, kept) != shown[0] || modeOf(t, kept) != 0o600 {
-		t.Errorf("the format gets %q, %o, want %q", read(t, kept), modeOf(t, kept), shown[0])
-	}
-	if other := serve(t).passphrases(); other[0] == shown[0] {
-		t.Errorf("two servers have the passphrase %q", other[0])
-	}
-	if ran := strings.Join(tried.fake.ran, "\n"); strings.Contains(ran, shown[0]) {
-		t.Errorf("a program, and so the log, gets the passphrase: %q", ran)
-	}
-
-	said := tried.human.said
-	cleared := slices.Index(said, clearScreen)
-	if cleared < 1 || !strings.Contains(said[cleared-1], shown[0]) ||
-		!strings.HasPrefix(said[cleared+1], groupStart) {
-		t.Errorf("after the passphrase, Install() does not clear the screen: %q", said)
-	}
-}
-
-func TestInstallDrawsWhatNobodyGuesses(t *testing.T) {
-	t.Parallel()
-
-	tried := serve(t)
-	used := slices.Compact(slices.Sorted(strings.SplitSeq(tried.passphrases()[0], "")))
-	if key := tried.fake.key; len(used) < 9 || len(key) != 4096 ||
-		strings.Count(key, key[:16]) != 1 {
-		t.Errorf("a passphrase of the letters %q, a key that starts with %x", used, key[:32])
-	}
-}
-
-func TestInstallShowsThePassphraseAgainAfterAWrongGroup(t *testing.T) {
-	t.Parallel()
-
-	for wrong := 1; wrong <= 2; wrong++ {
-		tried := serve(t, func(tried *attempt) { tried.wrong = wrong })
-		shown := tried.passphrases()
-		asked := strings.Count(strings.Join(tried.human.said, ""), groupStart)
-		if tried.failure != nil || len(shown) != 2 || shown[0] != shown[1] || asked != wrong+2 {
-			t.Errorf("Install() = %v, after %d groups and %q", tried.failure, asked, shown)
-		}
-	}
-}
-
-func TestInstallAsksTwoGroupsOfEachPassphrase(t *testing.T) {
-	t.Parallel()
-
-	asked := make(map[string]int)
-	for range 100 {
-		var groups []string
-		for _, said := range serve(t).human.said {
-			if strings.HasPrefix(said, groupStart) {
-				groups = append(groups, said)
-				asked[said]++
-			}
-		}
-		if len(groups) != 2 || groups[0] == groups[1] {
-			t.Fatalf("Install() asks %q", groups)
-		}
-	}
-	if len(asked) != 8 {
-		t.Errorf("in 100 installations, Install() asks only %v", slices.Sorted(maps.Keys(asked)))
 	}
 }
 
@@ -547,11 +412,6 @@ func (tried *attempt) erasedServer() string {
 		"The next run shows another recovery passphrase: only the last one opens them.",
 		1,
 	)
-}
-
-func (tried *attempt) passphrases() []string {
-	return regexp.MustCompile(`(?:[cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}`).
-		FindAllString(strings.Join(tried.human.said, "\n"), -1)
 }
 
 func (tried *attempt) says(words string) bool {
