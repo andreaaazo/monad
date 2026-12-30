@@ -40,7 +40,8 @@ On a red gate of `main`, from the checks of the last 50 merges and their pull re
 - A test passed only where it ran, never under `(false, …)`; also in the pull request, when
   its tree is the same.
 - No merge changed it: each test that its log names, `<test>: failed` or a Go test of its
-  build, is intermittent. With none, it was the build, the runner or the network.
+  build, is intermittent, but one `slice --room` refuses, told in its words. With none:
+  build, runner or network.
 - What GitHub hides, or shows after 60 seconds, is not known.
 
 An intermittent test has one issue, `<test> is intermittent`, for every job: each red run
@@ -74,15 +75,15 @@ closes it, and a later failure opens it again.
 
 - In CI each push has a concurrency group of its own, so the `alert` of `ci.yml` has a group
   for each ref, with `queue: max`: without it two reds open two issues,
-  or GitHub drops one that waits (`actions-group-concurrency.md` of `github/docs`).
+  or GitHub drops one waiting (`actions-group-concurrency.md` of `github/docs`).
 
 ## Open points
 
 - Not yet seen on GitHub: a red that names its merges, whose token must read the checks of a
   pull request; two red pushes in a row; a red `alert` in a green run.
-- CI and monadOS red on one intermittent test in the same second open two issues.
+- CI and monadOS red on one test in the same second open two issues.
 - Intermittent tests of pull requests are not counted: 5 of 11 since 24 December.
 - The anchor `#when-a-check-fails` of the script has no check.
-- An older red of CI, ending after a newer green, opens an issue until the next.
+- An older red, ending after a newer green, opens an issue until the next.
 - Two hanging installs read the same.
-- A line `<name>: failed` in an error is taken for a test.
+- `<name>: failed` in an error is taken for a test.

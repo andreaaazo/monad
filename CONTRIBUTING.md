@@ -181,7 +181,8 @@ pull request. A red Alert says which issue it left open, and never holds `stable
 On `main` the issue also names the merges that can have broken each test, the first one
 first. A test that failed with no merge changing it is intermittent: it has an issue of its
 own, commented at each failure, that a green run does not close. Close it from the pull
-request of its cure, with `Closes #<number>`.
+request of its cure, with `Closes #<number>`. One that passed too near its limit gets none:
+its line says how to cure it.
 
 **Settings** compares the settings on GitHub with
 [`.github/settings.json`](.github/settings.json). Its token only reads, so it skips the

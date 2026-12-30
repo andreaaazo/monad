@@ -64,6 +64,12 @@ LATE = """\
 2026-12-25T13:16:48.2Z [900.00s] machine: waiting for the end
 2026-12-25T13:16:49.1Z boot: failed in 901 s
 """
+NEAR = """\
+2026-12-25T13:16:49.1Z \x1b[2m[820.9s]\x1b[0m (finished: it, in 9 seconds)
+2026-12-25T13:16:49.1Z slice: error: {}
+2026-12-25T13:16:49.1Z boot: failed in 821 s
+2026-12-25T13:16:49.2Z slice: error: a test in a virtual machine failed
+"""
 TWO = """\
 2026-12-25T13:16:41.1Z one
 2026-12-25T13:16:41.2Z two
@@ -845,6 +851,37 @@ bb8: failed
                 "boot: failed in 901 s\n"
             )
             self.assertIn(f"````text\n{fell}````", self.github.written[1][2])
+
+    def test_a_test_too_near_its_limit_is_not_intermittent(self) -> None:
+        since = f"- {BOOT}: no merge changed it since it passed at #2. "
+        ssh = "Intermittent, and counted in an issue of its own: ssh. "
+        merges = merge(3, pull=KEPT), merge(2, main={BOOT: True})
+        slow = "the test passed, but in 821 s, over nine tenths of its limit"
+        lost = "the seconds of a test that passed are not in: /tmp/a/boot.log"
+        for why in (slow, lost):
+            near = NEAR.format(why)
+            both = LOG.replace("boot:", "ssh:") + near
+            for log, other, issues in (
+                (near, "", []),
+                (both, ssh, ["ssh is intermittent"]),
+            ):
+                told = f"{since}{other}Not intermittent, boot: {why}."
+                with self.subTest(told):
+                    self.github.log = log
+                    self.github.issues.pop(8, None)
+                    self.assertEqual(self.says(*merges)[1:], [told])
+                    opened = [entry[1] for entry in self.github.written[1:]]
+                    self.assertEqual(opened, issues)
+
+    def test_each_job_tells_only_its_own_test_near_its_limit(self) -> None:
+        ssh = "VM (slices) (ssh)"
+        self.github.log = NEAR.format("the test passed, but late")
+        self.github.jobs = [(BOOT, "failure"), (ssh, "failure")]
+        self.github.jobs.append(("Gate", "failure"))
+        self.github.merges = [merge(2, main={BOOT: True, ssh: True})]
+        self.ends(0)
+        ((_, _, said, _),) = self.github.written
+        self.assertEqual(said.count("Not intermittent, boot: "), 2)
 
     def test_a_unit_test_of_the_build_has_the_issue(self) -> None:
         self.github.log = BUILD

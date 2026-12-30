@@ -152,7 +152,8 @@ one first: every one, when it is not known what each changed. A test that no
 merge changed, and that the log of its job names, is intermittent: it gets one
 issue of its own, commented at each run where it fails with the date, the run and
 the lines that say why. Only the pull request with the cure closes it, and a
-later failure opens it again.
+later failure opens it again. One that passed too near its limit is not: it gets
+no issue, and the alert says its seconds, its limit and its cures.
 
 A green run closes the issue of its workflow and branch or pull request, with a
 comment that names the run, unless the issue names a later run, whose red still
@@ -275,6 +276,7 @@ read_failures() {
     /^Traceback \(most recent call last\):$/ { raised = 1 }
     /^\[[0-9.]+s\] !!! [^ ]/ && !/ Traceback \(/ { cause = with_line(cause) }
     /^\[[0-9.]+s\] timeout reached/ { cause = step "\t" $0 "\t" }
+    /^slice: error: the / { cause = $0 "\t" }
     /^\[[0-9.]+s\] !!! The install of .* failed/ {
       for (line = lines; line > 0 && line > lines - 10; line--) {
         cause = install[line] "\t" cause
@@ -337,7 +339,8 @@ explain_merges() {
   fi
 
   merges=$'\n'
-  local job test passed_at said log failures name day lines names status=0
+  local -r refusal='slice: error: '
+  local job test passed_at said log failures name day lines names near status=0
   while IFS=$'\t' read -r job test passed_at said; do
     if [[ ${job} != - ]]; then
       said="- ${test}: no merge changed it since it passed at ${passed_at}"
@@ -352,13 +355,22 @@ explain_merges() {
       else
         failures=$(read_failures "${log}")
         names=''
+        near=''
         while IFS=$'\t' read -r name day lines; do
           [[ -n ${name} ]] || break
+          if [[ ${lines} == "${refusal}"* ]]; then
+            lines=${lines%%$'\t'*}
+            near+=". Not intermittent, ${name}: ${lines#"${refusal}"}"
+            continue
+          fi
           names+=", ${name}"
           faults[${name}]+=$'\n\n'"On ${day}, in ${test}, which no merge had changed since it passed at ${passed_at}:"$'\n\n````text\n'${lines//$'\t'/$'\n'}$'\n````'
         done <<<"${failures}"
         if [[ -n ${names} ]]; then
-          said+=". Intermittent, and counted in an issue of its own: ${names#, }."
+          said+=". Intermittent, and counted in an issue of its own: ${names#, }"
+        fi
+        if [[ -n ${names}${near} ]]; then
+          said+="${near}."
         else
           said+=', and its log names no test that failed: it can be the build, the runner or the network.'
         fi
