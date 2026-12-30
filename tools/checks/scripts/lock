@@ -35,7 +35,7 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
+source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
 
 check_only=false
 work_dir=''
@@ -142,9 +142,7 @@ copy_lock() {
     cp -R -- "${module_dir}/.mise/locks/." "${copy_dir}/.mise/locks"
   fi
 
-  if [[ -f ${module_dir}/flake.lock ]]; then
-    cp -- "${module_dir}/flake.lock" "${copy_dir}/flake.lock"
-  fi
+  cp -- "${module_dir}/flake.lock" "${copy_dir}/flake.lock"
 }
 
 main() {
@@ -168,18 +166,8 @@ main() {
     || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
   readonly mise_bin
 
-  local bootstrap_nix_bin
-  bootstrap_nix_bin=$(type -P nix) \
-    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
-  readonly bootstrap_nix_bin
-
-  local pinned_nix
-  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
-    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
-    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
-  readonly pinned_nix
-
-  local -r nix_bin=${pinned_nix}/bin/nix
+  use_pinned 'nix^out' "path:${module_dir}"
+  local -r nix_bin=${pinned}/bin/nix
 
   export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-${HOME}/.config}/mise:/etc/mise"
 

@@ -25,7 +25,12 @@ NAME = "andreaaazo/monad"
 API = f"/repos/{NAME}/actions"
 SCRIPT = "scripts/ci/last-tested"
 CHANGED = "monados/scripts/test/changed"
-COMPARED = (CHANGED, "monados/flake.lock", "monados/tests/changed.nix")
+COMPARED = (
+    CHANGED,
+    "monados/flake.lock",
+    "monados/scripts/pinned.bash",
+    "monados/tests/changed.nix",
+)
 SUBJECTS = (
     "green",
     "first",

@@ -134,8 +134,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   rules of `claude_docs/topics/ci.md`. A failure exits 65 and says what to add.
 - The root `config_roots` and `Taskfile.yml` hold each module git tracks. A root task, of
   any name, calls each task it shares with the root, but `default` and `verify`.
-- `bootstrap`, `lock` and `outdated` of a module are, byte for byte, those of
-  `../tools/checks/` when it has a `flake.nix`, or else of `../tools/maps/` (ADR 0111).
+- `bootstrap`, `lock` and `outdated` of a module are, byte for byte, those of `../tools/checks/`,
+  `pinned.bash` too, when it has a `flake.nix`, or `../tools/maps/` (ADR 0111).
 - Each type of commitlint's `type-enum` has a label in `../.github/settings.json` and a
   category of `../.github/release.yml` with that one label, beside one for `dependencies`
   and, last, one for `*`; its `exclude` names only authors.

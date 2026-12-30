@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 UNIT = Path(__file__).resolve().parent / "unit"
+PINNED = UNIT.parents[1] / "pinned.bash"
 SUITES = (
     "monados/benchmarks",
     "monados/modules/one/benchmark",
@@ -88,10 +89,11 @@ set -o pipefail
 part=${{0##*/}}
 if [[ ${{part}} == nix ]]; then
   part=${{!#}}
-  if [[ ${{part}} == nixpkgs#* ]]; then
-    echo '{work}/pinned'
+  if [[ $* == *' --inputs-from path:{work}/repo/monados nixpkgs#'* ]]; then
+    echo "{work}/${{part}}"
     exit
   fi
+  [[ ${{0}} == '{work}/nixpkgs#nix^out/bin/nix' ]] || exit 3
   part=${{part##*#}}
   [[ $* != *' flake prefetch-inputs '* ]] || part=inputs
 elif [[ $* == *' --attr '* ]]; then
@@ -140,6 +142,7 @@ class Trial(unittest.TestCase):
         self.work = Path(folder.name).resolve()
         self.repo = self.work / "repo"
         self.unit = self.write("monados/scripts/test/unit", UNIT.read_text())
+        self.write("monados/scripts/pinned.bash", PINNED.read_text())
         self.write("monados/flake.lock", "{}")
         (self.work / "during").touch()
         (self.work / "tmp").mkdir()
@@ -151,16 +154,21 @@ class Trial(unittest.TestCase):
         attributes = self.work / "git/attributes"
         attributes.parent.mkdir()
         attributes.write_text("* -check\n")
-        program = PROGRAM.format(work=self.work)
-        programs = self.work / "pinned/bin"
-        programs.mkdir(parents=True)
-        for name in ("nix", "nix-unit"):
-            (programs / name).write_text(program)
-            (programs / name).chmod(0o755)
-        (programs / "python3").write_text(
-            f"#!/usr/bin/env bash\nexec '{sys.executable}' \"$@\"\n"
-        )
-        (programs / "python3").chmod(0o755)
+        nix = PROGRAM.format(work=self.work)
+        python = f"#!/usr/bin/env bash\nexec '{sys.executable}' \"$@\"\n"
+        other = "#!/usr/bin/env bash\nexit 3\n"
+        for name, text in (
+            ("bin/nix", nix),
+            ("bin/nix-unit", other),
+            ("bin/python3", other),
+            ("nixpkgs#nix^out/bin/nix", nix),
+            ("nixpkgs#nix-unit/bin/nix-unit", nix),
+            ("nixpkgs#python3^out/bin/python3", python),
+        ):
+            program = self.work / name
+            program.parent.mkdir(exist_ok=True, parents=True)
+            program.write_text(text)
+            program.chmod(0o755)
         self.environment = {
             name: value
             for name, value in os.environ.items()
@@ -169,7 +177,7 @@ class Trial(unittest.TestCase):
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
             "TESTS_OF_NIX": TESTS_OF_NIX,
-            "PATH": f"{programs}:{os.environ['PATH']}",
+            "PATH": f"{self.work}/bin:{os.environ['PATH']}",
             "RED": "",
             "TMPDIR": str(self.work / "tmp"),
             "XDG_CONFIG_HOME": str(self.work),

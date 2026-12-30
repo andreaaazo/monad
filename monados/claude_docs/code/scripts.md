@@ -68,7 +68,7 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 
 - Every script, but the callers of `scripts/measure`, follows one template: copy
   `scripts/flake/check`, or `scripts/docs` for a `--check` mode.
-- Nix is the pinned one of `claude_docs/code/flake.md`; mise runs with
+- Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, so the global configuration never leaks in.
 - A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.
 - The exit codes are those of `sysexits.h`, declared by each script and its usage text; 1

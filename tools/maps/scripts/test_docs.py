@@ -25,6 +25,7 @@ READ = (
     ":(glob)**/scripts/bootstrap",
     ":(glob)**/scripts/lock",
     ":(glob)**/scripts/outdated",
+    ":(glob)**/scripts/pinned.bash",
 )
 CONFIG = "commits.json"
 PRINT_CONFIG = f'#!/usr/bin/env bash\nexec cat -- "${{2}}/{CONFIG}"\n'
@@ -465,6 +466,13 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             "monados/scripts/lock is not tools/checks/scripts/lock byte",
         ),
     ),
+    "monados/scripts/pinned.bash": (
+        (
+            {"readonly TRIES=3": "readonly TRIES=1"},
+            "monados/scripts/pinned.bash is not tools/checks/scripts/pinned",
+        ),
+        (GONE, "monados/scripts/pinned.bash is not tools/checks/scripts/"),
+    ),
     "tools/commits/scripts/bootstrap": (
         (
             {"readonly EX_USAGE=64": "readonly EX_USAGE=65"},
@@ -602,7 +610,7 @@ class Docs(unittest.TestCase):
         before = file.read_bytes()
         if not isinstance(edits, dict):
             file.unlink()
-        elif file.suffix in {"", ".md", ".toml"}:
+        elif file.suffix in {"", ".bash", ".md", ".toml"}:
             text = before.decode()
             for old, new in edits.items():
                 self.assertEqual(text.count(old), 1, old)

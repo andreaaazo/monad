@@ -149,6 +149,7 @@ RUNS_THE_TESTS = (
     "mise.lock",
     "mise.toml",
     "monados/Taskfile.yml",
+    "monados/scripts/pinned.bash",
     "monados/scripts/test/host",
     "monados/scripts/test/slice",
     "scripts/ci/raise-open-files",

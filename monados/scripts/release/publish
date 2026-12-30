@@ -40,7 +40,7 @@ readonly STEPS=monados/installer/README.md
 readonly WORKFLOWS=.github/workflows
 readonly REFUSED='HTTP 403: Resource not accessible by integration'
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
 
 on_error() {
   local -r status=${1}
@@ -192,9 +192,6 @@ main() {
   root_dir=$(cd -- "${module_dir}/.." && pwd -P)
   readonly script_dir module_dir root_dir
 
-  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
-    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
-
   local git_bin
   git_bin=$(type -P git) || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
   readonly git_bin
@@ -207,16 +204,8 @@ main() {
 
   local -r tag=monados-${version}
 
-  local bootstrap_nix_bin
-  bootstrap_nix_bin=$(type -P nix) \
-    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
-  readonly bootstrap_nix_bin
-
-  local gh
-  gh=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
-    --inputs-from "path:${module_dir}" 'nixpkgs#gh^out') \
-    || die "${EX_UNAVAILABLE}" "nix cannot fetch the gh pinned by: ${module_dir}/flake.lock"
-  readonly gh
+  use_pinned 'gh^out' "path:${module_dir}"
+  local -r gh=${pinned}
 
   cd -- "${root_dir}"
 

@@ -17,9 +17,10 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[2]
 FLAGS = re.compile(r"^readonly -a NIX_FLAGS=\((.+)\)$", re.MULTILINE)
 NAMED = "nixpkgs#"
-PINNED = re.compile(
-    r'"\$\{NIX_FLAGS\[@\]\}" .*\\\n +--inputs-from "[^"]+" \'nixpkgs#'
-)
+SHARED = {
+    f"{module}/scripts/pinned.bash" for module in ("monados", "tools/checks")
+}
+PRINTS = "monados/scripts/secrets/sync"
 PRINTED = re.compile(r"\(nix build .* --inputs-from \. nixpkgs#\w+\)")
 NO_NETWORK = {
     f"{protocol}_{name}": "http://127.0.0.1:9"
@@ -50,20 +51,20 @@ class AskingNoRegistry(unittest.TestCase):
             name: text
             for name in named.split("\0")[:-1]
             if not name.endswith(".py")
-            and (text := (ROOT / name).read_text("utf-8")).startswith("#!")
+            and (text := (ROOT / name).read_text("utf-8"))
+            and (name.endswith(".bash") or text.startswith("#!"))
         }
 
     def write(self, name: str, flake: str) -> None:
         (self.work / name).mkdir()
         (self.work / name / "flake.nix").write_text(flake, encoding="utf-8")
 
-    def test_every_name_is_pinned_and_asked_with_the_flags(self) -> None:
-        self.assertTrue(self.scripts)
+    def test_one_text_alone_names_what_is_pinned(self) -> None:
+        self.assertLessEqual(SHARED, self.scripts.keys())
         for name, text in self.scripts.items():
             with self.subTest(name):
-                self.assertEqual(1, len(FLAGS.findall(text)))
-                run = PRINTED.sub("", text)
-                self.assertEqual(run.count(NAMED), len(PINNED.findall(run)))
+                run = PRINTED.sub("", text) if name == PRINTS else text
+                self.assertEqual(int(name in SHARED), run.count(NAMED))
 
     def test_the_flags_find_a_pinned_name_with_no_network(self) -> None:
         users = defaultdict(list)

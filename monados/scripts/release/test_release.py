@@ -68,20 +68,10 @@ def run(*command: str | Path, **settings: object) -> str:
 
 @cache
 def pinned(package: str) -> Path:
+    asked = 'source "$1"; use_pinned "$2" "$3"; printf %s "$pinned"'
+    shared = MODULE / "scripts/pinned.bash"
     return Path(
-        run(
-            "nix",
-            "--extra-experimental-features",
-            "nix-command flakes",
-            "--flake-registry",
-            "",
-            "build",
-            "--no-link",
-            "--print-out-paths",
-            "--inputs-from",
-            f"path:{MODULE}",
-            f"nixpkgs#{package}",
-        ).strip()
+        run("bash", "-c", asked, "test", shared, package, f"path:{MODULE}")
     )
 
 
@@ -231,7 +221,7 @@ class ReleaseTest(unittest.TestCase):
         shutil.copytree(
             MODULE / "scripts/release", self.module / "scripts/release"
         )
-        for file in ("flake.lock", "flake.nix"):
+        for file in ("flake.lock", "flake.nix", "scripts/pinned.bash"):
             shutil.copy(MODULE / file, self.module / file)
         programs = (pinned("gh^out"), pinned("gitMinimal"))
         self.environment = {
@@ -299,6 +289,15 @@ class ReleaseTest(unittest.TestCase):
 
 
 class PublishTest(ReleaseTest):
+    def setUp(self) -> None:
+        super().setUp()
+        other = self.work / "bin/gh"
+        other.parent.mkdir()
+        other.write_text("#!/bin/sh\necho not the pinned gh >&2\nexit 9\n")
+        other.chmod(0o755)
+        path = self.environment["PATH"]
+        self.environment["PATH"] = f"{other.parent}:{path}"
+
     def was_published(self) -> None:
         self.github.refs[f"tags/{TAG}"] = COMMIT
         self.github.released.add(TAG)

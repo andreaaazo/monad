@@ -32,6 +32,9 @@ exit "${STATUS}"
 NIX = """\
 #!/usr/bin/env bash
 asked=${!#}
+if [[ ${asked} == nixpkgs#* ]]; then
+  [[ $* == *" --inputs-from path:${0%/store/*}/monados "* ]] || exit 4
+fi
 echo "${0%/bin/nix}/${asked##*#}"
 """
 
@@ -47,8 +50,10 @@ class KeepingTheRun(unittest.TestCase):
         self.write("store/nix^out/bin/nix", NIX)
         self.write("monados/docs/benchmarks/page.md", "")
         self.write("monados/flake.lock", "")
-        measure = (HERE / "measure").read_text(encoding="utf-8")
-        scripts = {"measure": measure}
+        scripts = {
+            name: (HERE / name).read_text(encoding="utf-8")
+            for name in ("measure", "pinned.bash")
+        }
         for name, text in SCRIPTS.items():
             self.write(f"monados/benchmarks/results/{name}.jsonl", f"{name}\n")
             self.write(

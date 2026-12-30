@@ -16,17 +16,18 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 MODULE = Path(__file__).resolve().parents[2]
-FILES = ("flake.lock", "scripts/flake/check")
+FILES = ("flake.lock", "scripts/flake/check", "scripts/pinned.bash")
 TESTS = ("benchmark-boot", *(f"test-slice.s{number}" for number in range(8)))
 BESIDE_ITS_HEAP = 600
 MOST = 13 * 1024
 UNITS = {"G": 1024, "M": 1}
 STRICT = "--option abort-on-warn true --store dummy://?read-only=false "
 NIX = """#!/usr/bin/env bash
-if [[ " $* " == *' build '* ]]; then
-  echo "${WORK}"
+if [[ $* == *" --inputs-from path:${WORK}/repo/monados nixpkgs#nix^out" ]]; then
+  echo "${WORK}/pinned"
   exit
 fi
+[[ ${0} == "${WORK}/pinned/bin/nix" ]] || exit 3
 echo "$*" >>"${WORK}/calls"
 if [[ " $* " == *' flake check '* ]]; then
   echo "${GC_MAXIMUM_HEAP_SIZE:-none}" >"${WORK}/heap"
@@ -78,11 +79,12 @@ class CheckTest(unittest.TestCase):
             file = self.work / "repo/monados" / name
             file.parent.mkdir(exist_ok=True, parents=True)
             shutil.copy(MODULE / name, file)
-        for name in ("bin", "tmp"):
-            (self.work / name).mkdir()
-        nix = self.work / "bin/nix"
-        nix.write_text(NIX)
-        nix.chmod(0o755)
+        for name in ("bin", "pinned/bin", "tmp"):
+            (self.work / name).mkdir(parents=True)
+        for name in ("bin", "pinned/bin"):
+            nix = self.work / name / "nix"
+            nix.write_text(NIX)
+            nix.chmod(0o755)
         (self.work / "evaluated").touch()
 
     def environment(self, **said: str) -> dict[str, str]:

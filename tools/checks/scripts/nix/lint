@@ -5,8 +5,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
-
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
 
 readonly -a DEADNIX_RULES=(
   --fail
@@ -44,16 +43,9 @@ main() {
   use_tool statix
   local -r statix_bin=${tool}
 
-  local nix_bin
-  nix_bin=$(type -P nix) \
-    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  use_pinned 'nix^out' "path:${CHECKS_DIR}"
 
-  local pinned_nix
-  pinned_nix=$("${nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
-    --inputs-from "path:${CHECKS_DIR}" 'nixpkgs#nix^out') \
-    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${CHECKS_DIR}/flake.lock"
-
-  local -ra parser=("${pinned_nix}/bin/nix-instantiate" --parse)
+  local -ra parser=("${pinned}/bin/nix-instantiate" --parse)
   export NIX_CONF_DIR=${nix_config%/*} NIX_USER_CONF_FILES='' NIX_CONFIG=''
 
   find_files 'Nix files'

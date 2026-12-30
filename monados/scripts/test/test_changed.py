@@ -25,12 +25,18 @@ SLICES = (
     '{"boot": "2", "disks": "2", "home": "1"}',
     '{"boot": "2", "disks": "2", "home": "1"}',
 )
-FILES = ("flake.lock", "scripts/test/changed", "tests/changed.nix")
+FILES = (
+    "flake.lock",
+    "scripts/pinned.bash",
+    "scripts/test/changed",
+    "tests/changed.nix",
+)
 NIX = """#!/usr/bin/env bash
-if [[ " $* " == *' build '* ]]; then
-  echo "${WORK}"
+if [[ $* == *" --inputs-from path:${WORK}/repo/monados nixpkgs#nix^out" ]]; then
+  echo "${WORK}/pinned"
   exit
 fi
+[[ ${0} == "${WORK}/pinned/bin/nix" ]] || exit 1
 for word; do
   if [[ ${word} =~ ^path:(/.*)#test-(host|slice)\\.entries$ ]]; then
     found=$(<"${BASH_REMATCH[1]}/${BASH_REMATCH[2]}.json")
@@ -47,7 +53,7 @@ for ((tries = 0; tries < WAITS; tries++)); do
 done
 ((tries < WAITS || WAITS == 0)) || exit 1
 ((WAITS == 0)) || sleep 0.2
-nix-instantiate --eval --strict --json --argstr found "${found}" \\
+"${0}-instantiate" --eval --strict --json --argstr found "${found}" \\
   --expr "{ found }: (${*: -1}) (builtins.mapAttrs (_: drvPath: {
     drvPath = if drvPath == \\"broken\\" then throw drvPath else drvPath;
   }) (builtins.fromJSON found))"
@@ -68,11 +74,12 @@ class ChangedTest(unittest.TestCase):
             file = self.module / name
             file.parent.mkdir(exist_ok=True, parents=True)
             shutil.copy(MODULE / name, file)
-        (self.work / "bin").mkdir()
-        self.program("nix", NIX)
-        (self.work / "bin/nix-instantiate").symlink_to(
+        for name in ("bin/nix", "pinned/bin/nix"):
+            self.program(name, NIX)
+        (self.work / "pinned/bin/nix-instantiate").symlink_to(
             str(shutil.which("nix-instantiate"))
         )
+        self.program("bin/nix-instantiate", "#!/usr/bin/env bash\nexit 1\n")
         self.environment = {
             name: value
             for name, value in os.environ.items()
@@ -97,7 +104,8 @@ class ChangedTest(unittest.TestCase):
             self.git("commit", "--quiet", "--message", "entries")
 
     def program(self, name: str, text: str) -> None:
-        program = self.work / "bin" / name
+        program = self.work / name
+        program.parent.mkdir(exist_ok=True, parents=True)
         program.write_text(text)
         program.chmod(0o755)
 
@@ -214,7 +222,7 @@ class ChangedTest(unittest.TestCase):
         )
         self.assertIn("git cannot read monados", self.run_on("HEAD~5").stderr)
         cut = f'#!/usr/bin/env bash\n"{shutil.which("tar")}" "$@"\nexit 2\n'
-        self.program("tar", cut)
+        self.program("bin/tar", cut)
         self.assertEqual(
             self.changed("HEAD"), {"hosts": hosts, "slices": slices}
         )

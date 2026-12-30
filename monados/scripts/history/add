@@ -30,13 +30,11 @@ unset CDPATH
 readonly EX_USAGE=64
 readonly EX_DATAERR=65
 readonly EX_NOINPUT=66
-readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
-readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
 
 target_dir=''
 name=''
@@ -158,19 +156,8 @@ main() {
       || die "${EX_NOINPUT}" "readable file not found: ${file}"
   done
 
-  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
-    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
-
-  local bootstrap_nix_bin
-  bootstrap_nix_bin=$(type -P nix) \
-    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
-  readonly bootstrap_nix_bin
-
-  local python
-  python=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
-    --inputs-from "path:${module_dir}" 'nixpkgs#python3^out') \
-    || die "${EX_UNAVAILABLE}" "nix cannot fetch the python pinned by: ${module_dir}/flake.lock"
-  readonly python
+  use_pinned 'python3^out' "path:${module_dir}"
+  local -r python=${pinned}
 
   "${python}/bin/python3" -I -B "${module_dir}/benchmarks/history.py" \
     "${history}" "${target_dir}/docs/benchmarks/${name}.md" "${run_file}" "${page_file}" \

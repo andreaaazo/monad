@@ -35,6 +35,10 @@ machine prints, in monados/: another one opens the secrets to someone else.
   sudo "$age/bin/age-keygen" -y /persist/keys/age.txt
 
 """
+OTHER = """#!/usr/bin/env bash
+[[ " $* " == *' build '* ]] || exit 9
+exec '{nix}' "$@"
+"""
 UNPINNED = {
     "version": 2,
     "flakes": [
@@ -83,20 +87,10 @@ def run(*command: str | Path, **settings: object) -> str:
 
 @cache
 def pinned(package: str) -> Path:
+    asked = 'source "$1"; use_pinned "$2" "$3"; printf %s "$pinned"'
+    shared = MODULE / "scripts/pinned.bash"
     return Path(
-        run(
-            "nix",
-            "--extra-experimental-features",
-            "nix-command flakes",
-            "--flake-registry",
-            "",
-            "build",
-            "--no-link",
-            "--print-out-paths",
-            "--inputs-from",
-            f"path:{MODULE}",
-            f"nixpkgs#{package}",
-        ).strip()
+        run("bash", "-c", asked, "test", shared, package, f"path:{MODULE}")
     )
 
 
@@ -142,6 +136,7 @@ class Repo:
             "flake-modules/lib.nix",
             "flake-modules/secrets.nix",
             "modules/secrets",
+            "scripts/pinned.bash",
             "scripts/secrets",
         ):
             source = MODULE / path
@@ -251,6 +246,13 @@ class SecretsTest(unittest.TestCase):
         settings = self.work / "nix"
         settings.mkdir()
         (settings / "registry.json").write_text(json.dumps(UNPINNED))
+        others = self.work / "bin"
+        others.mkdir()
+        bootstrap = OTHER.format(nix=shutil.which("nix"))
+        for name in ("age", "age-keygen", "jq", "nix", "sops", "sync"):
+            other = others / name
+            other.write_text(bootstrap if name == "nix" else "#!/bin/false\n")
+            other.chmod(0o755)
         nobody = {
             name: value
             for name, value in os.environ.items()
@@ -259,6 +261,7 @@ class SecretsTest(unittest.TestCase):
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
             "NIX_CONFIG_HOME": str(settings),
+            "PATH": f"{others}:{os.environ['PATH']}",
             "XDG_CONFIG_HOME": str(settings),
         }
         settled = mock.patch.dict(os.environ, nobody, clear=True)
@@ -500,6 +503,7 @@ class SyncTest(SecretsTest):
 
         status, said = self.repo.sync("--check")
         self.assertEqual(status, 1, said)
+        self.assertNotIn("is dirty", said)
         added = f"add host beta, whose key ends in {self.beta[-12:]}"
         gone = f"remove the key that ends in {self.gone[-12:]}"
         beta = f"remove the key that ends in {self.beta[-12:]}"

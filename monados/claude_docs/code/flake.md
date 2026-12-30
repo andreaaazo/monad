@@ -43,30 +43,29 @@ composition root; with them, how every Nix that does work is the pinned one.
 
 ## The pinned Nix
 
-- Every Nix that does work is the one of `flake.lock`, and the Nix of the machine only
-  bootstraps it, since that one differs from one PC to another, and from CI (the user
-  decided). Docker or a devShell to pin it were rejected: the bootstrap through
-  `flake.lock` pins it without either. Every script takes it so:
+- Every Nix that does work is the one of `flake.lock`: that of the machine, which differs
+  from PC to PC and in CI, only fetches it (the user decided). Rejected: Docker, a devShell.
+  A script takes it, as any pinned tool, from `scripts/pinned.bash` (ADR 0174):
 
   ```bash
-  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
-    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out')
+  use_pinned 'nix^out' "path:${module_dir}"
+  local -r nix_bin=${pinned}/bin/nix
   ```
 
-  `^out` keeps the man pages out of what it prints.
-- `NIX_FLAGS` turns the registry off: Nix downloads it before it reads
-  `--inputs-from`, and a silent site broke `main` (`scripts/test_nix.py`).
-- A lock that is stale, as when `flake.nix` gained or lost an input, behaves in three
-  ways: `--inputs-from` says what it would change and leaves `flake.lock` as it is; a
-  plain `nix eval` of the flake rewrites it ("warning: updating lock file"); with
-  `--no-update-lock-file` the command fails instead. All three tried on 2026-12-18 with
-  the nix 2.34.3 of the machine, on a copy whose `flake.nix` had lost `impermanence`.
+  `^out` leaves the man pages out.
+- It turns the registry off, which Nix downloads before it reads `--inputs-from`, and
+  alone names `nixpkgs#` (`scripts/test_nix.py`).
+- It asks three times and never builds: a tool the cache lacks is red. A slow line takes one
+  try; a cut one goes on from its last byte, five times a try; a mute one holds a try 300 s,
+  up to five times that on the PC, whose older Nix insists.
+- With a stale lock, as when `flake.nix` gained or lost an input (trials), `--inputs-from`
+  says what it would change and leaves `flake.lock` as it is; a plain `nix eval` of the flake
+  rewrites it; with `--no-update-lock-file` the command fails instead.
 - So every build, evaluation and run of a script passes `--no-update-lock-file`, and no
-  pinned tool runs through a devShell: only `task lock` and `task update` write
-  `flake.lock`. nix-unit has no such flag and needs none: with a stale lock it warns
-  ("not writing modified lock file") and goes on, and `lock:check` fails on that lock
-  (tried on 2026-12-18 with nix-unit 2.35.1).
-- `../tools/checks` has a `flake.nix` and a `flake.lock` of its own, only to pin the Nix
+  pinned tool runs through a devShell: only `task lock` and `task update` write `flake.lock`,
+  and stop without one: a module's first is `nix flake lock`. nix-unit has no such flag:
+  with a stale lock it warns and goes on, and `lock:check` fails (trial).
+- `../tools/checks` has a `flake.nix` and a `flake.lock` of its own, to pin the Nix
   whose parser lints every Nix file of the repo (`claude_docs/topics/ci/checks.md`).
 
 ## What CI sees
