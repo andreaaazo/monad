@@ -54,6 +54,7 @@ readonly -a BUILDS=(
   'test-installer-answers: the test of the ISO does not answer what its installer asks, or the ISO is past its limit'
   'test-installer-memory: the system that installs a cloud server does not build, is too large for one of 2 GB, or needs the libraries of Nix'
   'test-installer-repository: the ISO carries a repository of any size, or refuses one within its limit'
+  'test-installer-steps: the steps of a server do not read how its processor rests and works'
   'test-disk-readable: a disk that does not read passes for a blank one'
   'test-ssh-key: a switch is let through with no key of the machine, or refused with one'
   'test-secrets-key: the check of the key of the secrets takes one key for another'

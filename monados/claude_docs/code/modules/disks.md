@@ -220,7 +220,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - No VM boots an AES `ssd`: the benchmark opens one, a unit test holds its queues.
 - In a VM the watchdog (`iTCO_wdt`) restarts within 20 seconds of a resume: check a real
   one; `task run` cannot hibernate.
-- Not measured: a real disk (the `fio` of ADR 0113, on the first server, which needs the network:
+- Not measured: a real disk (the `fio` of ADR 0113, in `installer/README.md`, on the first server, which needs the network:
   ADR 0171), a server on SATA SSDs, on HDDs alone, on three
   fast disks or without AES, `@models`, the swap file, the second disk's unlock, an HDD as
   system disk, wear, battery, Adiantum with the queues of AES.

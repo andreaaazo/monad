@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Budget: 2300 words (the user decided, 2026-12-19)
 
 The ISO that installs every host offline (`installer/iso/`), its Go program
-(`installer/program/`), the steps (`installer/README.md`) and its test (`installer/vm-test/`):
+(`installer/program/`), the steps (`installer/README.md`; `claude_docs/code/installer/steps.md`) and its test (`installer/vm-test/`):
 `claude_docs/code/installer/vm-test.md`. For a cloud server: `claude_docs/code/installer/memory.md`.
 
 ## Files of the ISO

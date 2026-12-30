@@ -31,7 +31,7 @@ What `monad.power.server.enable` does, in `server.nix`, in place of the two prof
 
 ## Open points
 
-- Not verified on a real server: the frequency at rest, by `cat
-  /sys/devices/system/cpu/cpufreq/policy0/{scaling_driver,scaling_governor,scaling_cur_freq}`,
-  and the power at the wall.
+- Not verified on a real server: the time in each idle state, the speed and the watts, which step 6 of
+  "After, before Any File of Yours" of `installer/README.md` reads; the driver and the governor, by `cat
+  /sys/devices/system/cpu/cpufreq/policy0/{scaling_driver,scaling_governor}`; the power at the wall.
 - A firmware that hides CPPC, as some boards do by a setting of theirs, leaves the driver out.

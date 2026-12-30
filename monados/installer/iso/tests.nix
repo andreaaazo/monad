@@ -377,6 +377,112 @@ in
     expected = [ ];
   };
 
+  testTheStepsOfAServerSayWhatItsScreensSay = {
+    expr =
+      let
+        steps = lib.replaceStrings [ "\n   " ] [ " " ] (builtins.readFile ../README.md);
+        unlike =
+          file:
+          lib.filterAttrs (
+            says: step:
+            !(
+              lib.hasInfix says (builtins.readFile (../.. + "/${file}"))
+              && lib.hasInfix step steps
+            )
+          );
+      in
+      lib.filterAttrs (_: found: found != { }) (
+        lib.mapAttrs unlike {
+          "installer/program/internal/installation/install.go" = {
+            "= \"erase\"" = "4. Type `erase`,";
+          };
+          "installer/program/internal/installation/installation.go" = {
+            " is ready" = "It ends with `<name of the host> is ready`.";
+          };
+          "installer/program/internal/installation/server.go" = {
+            "BECOMES THE KEY, erased too" = "Under `BECOMES THE KEY, erased too` is";
+            "Done. The log of this installation" = "until the screen says `Done`:";
+            "ERASED, with every file on it" = "Under `ERASED, with every file on it` is";
+            "NOT TOUCHED" = "Under `NOT TOUCHED` is";
+          };
+          "modules/boot/mirror.sh" = {
+            "%s is written for good" = "It answers that the version is written for good:";
+          };
+          "modules/disks/greeting.nix" = {
+            "disks: whole" = "The first lines say `disks: whole`.";
+            "not whole" = "If they say `not whole`,";
+          };
+        }
+      );
+    expected = { };
+  };
+
+  testTheStepsOfAServerNameItsKeysAndItsDisks = {
+    expr =
+      let
+        inherit (server.config.disko) devices;
+        inherit (devices.disk.disk-0.content.partitions) system;
+        steps = builtins.readFile ../README.md;
+      in
+      lib.filter (words: !lib.hasInfix words steps) [
+        "`installer prepare <name of the host>`"
+        "Run `installer install <name of the host>`"
+        "ssh-keygen -t ed25519 -f ~/.ssh/server\n"
+        "ssh-keygen -t ed25519 -f ~/.ssh/server-second\n"
+        "     IdentityFile ~/.ssh/server\n"
+        "ssh -F none -o IdentitiesOnly=yes -i ~/.ssh/server-second <you>@<address>\n"
+        "`lsblk --output PARTLABEL,ROTA | grep ${lib.removeSuffix "0" system.label}`"
+        "\n   sshKeys = {\n     first = \"ssh-ed25519 "
+        ''
+          ${"   "}for disk in /dev/disk/by-partlabel/${system.label} /dev/md/${devices.mdadm.system.name}; do
+               sudo nix run nixpkgs#fio -- --readonly --filename=$disk --rw=randread --direct=1 \
+                 --ioengine=io_uring --size=1G --time_based --runtime=20 --name=4k --bs=4k \
+                 --iodepth=1 --name=128k --stonewall --bs=128k --iodepth=2 | grep READ
+             done
+        ''
+      ];
+    expected = [ ];
+  };
+
+  testTheStepsWithoutThePcAreTypedOnTheServer = {
+    expr =
+      let
+        section = lib.head (
+          lib.splitString "\n## " (
+            lib.last (
+              lib.splitString "\n## Update a Server without Your PC\n" (
+                builtins.readFile ../README.md
+              )
+            )
+          )
+        );
+      in
+      map (block: lib.trim (lib.head (lib.splitString "```" block))) (
+        lib.tail (lib.splitString "```bash\n" section)
+      );
+    expected =
+      let
+        enter = "ssh -F none -o IdentitiesOnly=yes -i ~/server-second <person>@<address>";
+      in
+      [
+        "install -m 600 <file of the second key> ~/server-second"
+        enter
+        "nix flake metadata --refresh 'github:<owner/name>/stable?dir=monados'"
+        "nh os test 'github:<owner/name>/<commit>?dir=monados'"
+        "exit"
+        enter
+        "nh os switch 'github:<owner/name>/<commit>?dir=monados'"
+        "sudo systemctl reboot"
+        enter
+        "sudo monad-boot confirm <version>"
+        "sudo monad-boot retire"
+        "sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old"
+        "sudo nix-collect-garbage"
+        "exit"
+        "rm ~/server-second"
+      ];
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
     expr = map (package: package.pname) (
       lib.subtractLists (program null).environment.systemPackages [

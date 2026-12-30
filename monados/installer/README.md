@@ -59,9 +59,227 @@ installed machine refuses to switch to a new name, with which nobody could log i
 old one back in both places. A version that `nh os boot` made still gets into the boot menu:
 if it starts, restart into an older one. Only a new install takes the new name.
 
-The machines of a fork update from its branch `stable`, which it may lack and which nothing
-there moves. Turn on its workflows once, in its tab "Actions"; then, when CI and monadOS are
-green on the last commit of its `main`, run `git push origin main:stable`.
+To bring a change into `stable`, first merge it into `main`, and wait, an hour or two, until CI and monadOS
+are green there, in the tab "Actions". In `andreaaazo/monad` only the workflow monadOS Release moves `stable`:
+by itself each week, or when you start it in that tab.
+
+The machines of a fork update from its own `stable`, which it may lack and which nothing there moves. Turn on
+its workflows once, in the same tab; then run `git push origin main:stable`. With no PC, on the site of GitHub
+delete its branch `stable`, and make it again from `main`.
+
+## Install a Server
+
+These steps take the place of the ones above, and call them by number. Read them to the end before
+you start. **No way back** marks what nobody can undo.
+
+### Before the Day
+
+1. Know what you accept, and stop here if one is too much:
+   - whoever takes the server together with the stick of its key reads every file;
+   - with two disks or more, one that dies loses nothing. A file deleted by mistake, a fire or a theft
+     is lost, until you keep a copy elsewhere;
+   - it never calls you: you read that a disk died when you enter. It updates only when you do it, and
+     after some faults it stays off until you go there;
+   - it is slower than a plain NixOS, and two equal disks hold what one does. The numbers are in
+     [`docs/options.md`](../docs/options.md), under `monad.host.role.server`.
+2. Copy elsewhere every file of the disks that you give to the server. Unplug those disks, and open
+   some files from the copy.
+3. Put together:
+   - the server: a PC with an Intel or AMD processor that starts by UEFI, with 2 threads, 4 GB of
+     memory, a network card with its cable, and two disks or more, of 40 GB at least;
+   - a screen and a keyboard for the day, and a USB cable that carries a stick away from the server;
+   - two USB sticks, both erased: one for the ISO, one that stays with the server for good;
+   - paper, a pen, and your phone for a photo.
+4. On your PC make two SSH keys, for your servers alone, each with a passphrase. If a command asks
+   whether to overwrite a file, answer `n`, and give another name:
+
+   ```bash
+   ssh-keygen -t ed25519 -f ~/.ssh/server
+   ```
+
+   ```bash
+   ssh-keygen -t ed25519 -f ~/.ssh/server-second
+   ```
+
+   Each shows the number of its key, `SHA256:` and 43 characters: write both on the paper.
+
+   A PC with monadOS empties the home at each restart, the keys too. There keep their folder elsewhere, and
+   type the second command again after each restart, before you use `ssh`:
+
+   ```bash
+   mv ~/.ssh /persist/home/<you>/ssh
+   ```
+
+   ```bash
+   ln -s /persist/home/<you>/ssh ~/.ssh
+   ```
+5. In a copy of your repository, on a new branch, write the first two words of `server.pub` and of
+   `server-second.pub` in `monados/people/<you>/person.nix`, and bring it into `stable`, as the end of
+   "Install" says:
+
+   ```nix
+   sshKeys = {
+     first = "ssh-ed25519 AAAA...";
+     second = "ssh-ed25519 AAAA...";
+   };
+   ```
+
+   It is done when GitHub shows both on the branch `stable`. **No way back**: in a public repository
+   they stay public. They let nobody in: the files without `.pub` do, and never leave your hands.
+6. Read this page again on `stable`. Once its first lines no longer say that the installer refuses a
+   server, do steps 1 and 2 of "Install". An ISO built before step 5 finds nobody who can enter, and
+   stops. The stick is ready when `dd` says how many bytes it wrote, and no error.
+7. With the server unplugged, take out of it every disk that will not be its own, above all one that
+   ever held monadOS: it could start in place of the server. Before you add one later, erase it on
+   another machine.
+8. In the settings of its firmware choose the start by UEFI, the start by itself when the power comes
+   back, and the right date and time. Then do step 3 of "Install". It is well when you pull the power
+   cord, plug it in again, and the server turns on by itself.
+9. In the settings of your router, no port leads to the server.
+
+### The Day
+
+1. Connect the network cable, the screen, the keyboard, the disks of the server and both sticks. Start
+   from the stick of the ISO, and run `installer prepare <name of the host>`. You choose the name, in
+   small letters, digits and hyphens. It touches no disk, and says at once what the server lacks:
+   - it shows the numbers of your two keys: they are those of the paper;
+   - it says how the disks work together: another way, later, means to install again.
+
+   It ends with `<name of the host> is ready`. Until step 4 you can turn the server off, and begin
+   again another day.
+2. Run `installer install <name of the host>`. It asks for the stick that stays, for the keyboard you
+   type on, and twice for a password, which `sudo` and the screen of the server will want. Then it shows
+   the recovery passphrase, eight groups of eight letters: write it on the paper, and type back the two
+   groups that it asks. **No way back**: it is never shown again, and once the stick breaks nothing else
+   opens the disks. If you begin again, it shows another: the good one is of the run where you type `erase`.
+   Keep the paper away from the server.
+3. Read the last screen line by line, by the serial number of each disk. In doubt press Enter: it
+   stops, and nothing has changed.
+   - Under `ERASED, with every file on it` is every disk of the server, and none that you did not copy.
+   - Under `BECOMES THE KEY, erased too` is the stick that stays.
+   - Under `NOT TOUCHED` is the rest.
+4. Type `erase`, you and nobody else. **No way back**: what those disks and that stick held is gone.
+5. Leave the server on until the screen says `Done`: it takes from minutes to hours, as the last screen
+   said, and a line says how far it is. If it is cut short, do what step 4 of "Install" says; the stick
+   to take out there is the one of the ISO. If it ends with other words, they say what to do.
+6. Take a photo of that screen, and read on the photo the identity, `SHA256:` and 43 characters. Take
+   out the stick of the ISO, leave the other one, and run `reboot`. It is well when the server starts by
+   itself, and its screen shows an address and the same identity.
+
+### After, before Any File of Yours
+
+1. In the settings of your router, keep the address of the server for its MAC: its screen shows both.
+   On your PC write them in `~/.ssh/config`, which tells `ssh` and `nh` the key:
+
+   ```text
+   Host <address>
+     IdentityFile ~/.ssh/server
+   ```
+
+2. Enter from the PC. Answer `yes` only if it shows the identity of the photo:
+
+   ```bash
+   ssh <you>@<address>
+   ```
+
+   The first lines say `disks: whole`. If they say `not whole`, do what they say, or wait while a disk
+   is copied, for hours at most, and enter again: go on only then.
+3. Leave, and enter with the second key alone:
+
+   ```bash
+   ssh -F none -o IdentitiesOnly=yes -i ~/.ssh/server-second <you>@<address>
+   ```
+
+   Then move `server-second` and `server-second.pub` to a USB stick that you keep away from the PC: with
+   it you still enter the day the PC is lost.
+4. On the server, type these one at a time:
+
+   | Type                 | It is well when you read                                                                |
+   | -------------------- | --------------------------------------------------------------------------------------- |
+   | `systemctl --failed` | `0 loaded units listed.`                                                                |
+   | `chronyc tracking`   | `Leap status     : Normal`. If not, after some minutes too, your network blocks the time |
+   | `sudo sbctl status`  | `Secure Boot:` and `Enabled`. If not, see step 5 of "Install"                           |
+
+5. Read how fast the disks are. First type `lsblk --output PARTLABEL,ROTA | grep system-`: `0` is an SSD,
+   `1` a hard disk. When `system-0` has a `1`, put in its place below one with a `0`; with none, go to
+   step 6. The reading takes two minutes and the network, and writes nothing:
+
+   ```bash
+   for disk in /dev/disk/by-partlabel/system-0 /dev/md/system; do
+     sudo nix run nixpkgs#fio -- --readonly --filename=$disk --rw=randread --direct=1 \
+       --ioengine=io_uring --size=1G --time_based --runtime=20 --name=4k --bs=4k \
+       --iodepth=1 --name=128k --stonewall --bs=128k --iodepth=2 | grep READ
+   done
+   ```
+
+   It prints four lines, `READ: bw=`: two of one disk as it is, then two of the disks as the server uses
+   them. It is well when the third is at least 45% of the first, and the fourth 60% of the second. If
+   not, put no file on the server until you know why: to write the disks in another way means to install
+   again, which costs nothing only today.
+6. Read how the processor rests and works, with nothing else running. It takes a minute:
+
+   ```bash
+   (
+     look() {
+       echo "$1"
+       sudo awk '
+         function read(file, value) { getline value <file; close(file); return value }
+         BEGIN {
+           for (i = 1; i < ARGC; i++) before[i] = read(ARGV[i])
+           system("sleep 20")
+           for (i = 1; i < ARGC; i++) {
+             grown = read(ARGV[i]) - before[i]
+             sub(/[^\/]*$/, "name", ARGV[i])
+             name = read(ARGV[i])
+             if (name ~ /^package/) watts += grown / 20e6
+             if (ARGV[i] ~ /cpuidle/) {
+               if (rest[name] == "") names[++states] = name
+               rest[name] += grown
+             }
+           }
+           while ((getline <"/proc/cpuinfo") > 0) if (/^cpu MHz/) { speed += $NF; threads++ }
+           for (i = 1; i <= states; i++) printf "  %s %.0f%%\n", names[i], rest[names[i]] / threads / 20e4
+           printf "  %.0f MHz\n", speed / threads
+           if (watts) printf "  %.0f W\n", watts
+         }
+       ' /sys/devices/system/cpu/cpu[0-9]*/cpuidle/state*/time \
+         /sys/class/powercap/intel-rapl:[0-9]/energy_uj
+     }
+     look 'At rest:'
+     for ((i = $(nproc); i > 0; i--)); do timeout 25 sha256sum /dev/zero & done
+     look 'Under load:'
+   )
+   ```
+
+   It prints, at rest and then under load, the part of the time in each state of rest, from the lightest
+   to the deepest, the speed and the watts. It is well when, at rest, the last state is deeper than `C1` and
+   `C1E` and has 90% or more, and under load the speed is at least the base one that the maker gives. With no
+   deeper state, look for "C-states" in the settings of the firmware. Otherwise keep the lines and go on:
+   nothing has to be installed again. A processor with no line of watts does not count them; when they are
+   below zero, read again.
+7. Do step 6 of "Install": the stick goes to the end of its cable.
+8. Pull the power cord, and plug it in again. It is well when, some minutes later, you enter, and the
+   first lines say `disks: whole`.
+9. With two disks or more, try the loss of one: a single disk, once, and never with your files there.
+   **No way back**: a disk of the pair comes back by itself, and from then on the other one does not: you
+   replace it by hand. Turn the server off with `sudo systemctl poweroff`, take the disk out, and turn it
+   on: you enter, and the first lines say `not whole` and which disk is missing. Turn it off again, put the
+   same disk back, turn it on, and wait for `disks: whole`.
+10. Bring the files of the server into your repository, as the numbered steps of the photo say, and into
+    `stable`: until then no update works. **No way back**: in a public repository the model and the serial
+    number of each disk stay public.
+11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and
+    no line names a command. The server is ready for your files.
+
+### From Then On
+
+- Until a copy of your files is elsewhere, and gave you one back, keep nothing on the server that is
+  nowhere else.
+- Once a week, and after each power cut, enter and read the first lines: nothing else tells you that a
+  disk died.
+- Once a month do step 4 of "After" again, and type `df -h`: no disk is near 100%.
+- If it hangs, and neither the network nor its keyboard wakes it, turn it off and on by its button, and
+  write down the day: one hang is the reason to give it a timer that restarts it.
 
 ## A Machine with Secure Boot On Does Not Start
 
@@ -111,9 +329,115 @@ The installer could not add them, or an update of the firmware put its own back.
 of "Install" again, start from the stick, run `installer enroll <name of the host>`, which
 asks for the passphrase of the disk, on a server the recovery one, and erases nothing, and restart.
 
+## Update a Server without Your PC
+
+For the day the PC is lost or broken: the server works out the new version by itself. **Nobody has followed
+these steps from end to end yet**: be near the screen and the keyboard of the server. If the new version fails,
+the server goes back alone to the one before.
+
+You need your second key, and a computer with Linux or macOS that you trust: who holds it can read what
+you type, the password of the server too. With no key left, see
+[below](#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start). The words in `<>` are those of
+[Update a Server](../README.md#update-a-server).
+
+1. If someone may have the PC, first close its sessions, its keys and its tokens in your settings of
+   GitHub. Then take its key out of `sshKeys` in `monados/people/<you>/person.nix`, which the site of
+   GitHub can edit, and bring the change into `stable`, as the end of "Install" says. Until step 8 ends, the
+   lost key may still enter.
+2. Copy the second key to the computer, and enter. Answer `yes` only if the screen of the server shows the
+   same identity:
+
+   ```bash
+   install -m 600 <file of the second key> ~/server-second
+   ```
+
+   ```bash
+   ssh -F none -o IdentitiesOnly=yes -i ~/server-second <person>@<address>
+   ```
+
+3. On the server, find the newest version. It is the line `Revision`, the `<commit>` of the next commands:
+
+   ```bash
+   nix flake metadata --refresh 'github:<owner/name>/stable?dir=monados'
+   ```
+
+4. Try it. The server fetches what it needs to work it out, for some minutes; you see what changes, and
+   type your password. Near the end it says that `nh os switch` comes next:
+
+   ```bash
+   nh os test 'github:<owner/name>/<commit>?dir=monados'
+   ```
+
+5. Within ten minutes leave, enter again, and say yes: the server takes it only from who entered after the
+   test. It ends with the command that restarts it:
+
+   ```bash
+   exit
+   ```
+
+   ```bash
+   ssh -F none -o IdentitiesOnly=yes -i ~/server-second <person>@<address>
+   ```
+
+   ```bash
+   nh os switch 'github:<owner/name>/<commit>?dir=monados'
+   ```
+
+6. Restart it. First look at the start of the line: it names the server, or the command restarts the
+   computer:
+
+   ```bash
+   sudo systemctl reboot
+   ```
+
+7. Within ten minutes of its return enter again, and type the command of the greeting. It answers that the
+   version is written for good:
+
+   ```bash
+   ssh -F none -o IdentitiesOnly=yes -i ~/server-second <person>@<address>
+   ```
+
+   ```bash
+   sudo monad-boot confirm <version>
+   ```
+
+8. If someone may have the PC, take away the version before: it still lets the lost key in, and starts again
+   when someone chooses it, or when this one fails. **No way back**: until the next update the server has
+   nothing to go back to, so first see that all of it works:
+
+   ```bash
+   sudo monad-boot retire
+   ```
+
+   ```bash
+   sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old
+   ```
+
+9. Take away what the server fetched: your repository, with the files of your other machines. The versions it
+   can start stay:
+
+   ```bash
+   sudo nix-collect-garbage
+   ```
+
+10. Leave, take the key off the computer, and sign out of GitHub if you entered it there:
+
+    ```bash
+    exit
+    ```
+
+    ```bash
+    rm ~/server-second
+    ```
+
+If something else happens, the table of [Update a Server](../README.md#when-something-goes-wrong) says what
+it means: where it sends you to step 5 on the PC, type step 5 of here. For your next PC make a new key, as
+step 4 of "Before the Day" says, and bring it into `stable`.
+
 ## Give a Server a New SSH Key, or Mend One That Does Not Start
 
-For a lost PC, a lost password or a start that fails. No disk is erased, and the files stay.
+For a lost PC, a lost password or a start that fails. No disk is erased, and the files stay. When another
+key still enters, a lost PC wants only [an update](#update-a-server-without-your-pc).
 
 1. On a PC, in a copy of your fork, on a new branch: in `monados/people/<you>/person.nix`, take the
    lost key out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`. Push it.
