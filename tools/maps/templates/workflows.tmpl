@@ -399,17 +399,17 @@ steps:
     run: task release:publish
     working-directory: monados
 `) }}
-{{- test.Assert "no workflow labels.yml labels each merged pull request with its type: add it back, or the release notes lose their categories" (has (ds "workflows") "labels.yml") }}
+{{- test.Assert "no workflow labels.yml labels the pull requests with their type and product: add it back, or the list of the open ones and the release notes lose their order" (has (ds "workflows") "labels.yml") }}
 {{- $labeller := ds "workflows" "labels.yml" }}
 {{- test.Assert "labels.yml sets more at its top than its cache-mode, concurrency, defaults, env, jobs, name, on and permissions: what is set there reaches the step that holds the token, so drop it" (eq (coll.Sort (coll.Keys $labeller) | data.ToJSON) `["cache-mode","concurrency","defaults","env","jobs","name","on","permissions"]`) }}
 {{- test.Assert "labels.yml does not only read at its top: make its permissions contents: read" (eq (index $labeller "permissions" | data.ToJSON) `{"contents":"read"}`) }}
-{{- test.Assert "labels.yml does not run after each push to main, and only then: make its on one push, with main alone in branches, so that no pull request runs it with a token that writes" (eq (index $labeller "on" | data.ToJSON) `{"push":{"branches":["main"]}}`) }}
+{{- test.Assert "labels.yml does not run after each push to main and each hour, and only then: make its on one push, with main alone in branches, and one schedule, 11 * * * *, so that no pull request runs it with a token that writes" (eq (index $labeller "on" | data.ToJSON) `{"push":{"branches":["main"]},"schedule":[{"cron":"11 * * * *"}]}`) }}
 {{- test.Assert "labels.yml can drop a run that waits, or run two at once: make its concurrency the group ${{ github.workflow }}, with cancel-in-progress: false and queue: max, and nothing else" (eq (index $labeller "concurrency" | data.ToJSON) `{"cancel-in-progress":false,"group":"${{ github.workflow }}","queue":"max"}`) }}
 {{- test.Assert "labels.yml names a secret: its job label writes with the GITHUB_TOKEN alone, so take the secret away" (not (regexp.Match `(?i)secrets` (data.ToJSON $labeller))) }}
-{{- test.Assert "labels.yml does more than label the merged pull requests: keep the jobs alert and label, and no other" (eq (coll.Sort (coll.Keys $labeller.jobs) | data.ToJSON) `["alert","label"]`) }}
+{{- test.Assert "labels.yml does more than label the pull requests: keep the jobs alert and label, and no other" (eq (coll.Sort (coll.Keys $labeller.jobs) | data.ToJSON) `["alert","label"]`) }}
 {{- $label := $labeller.jobs.label }}
 {{- test.Assert "the job label of labels.yml can take a key, be skipped, or hide its red: give it if, name, permissions, runs-on, steps and timeout-minutes, nothing else, and the if of the job take of monados-release-token.yml" (and (eq (coll.Sort (coll.Keys $label) | data.ToJSON) `["if","name","permissions","runs-on","steps","timeout-minutes"]`) (eq (conv.ToString $label.if) (conv.ToString $take.if))) }}
-{{- test.Assert "the job label of labels.yml does not ask exactly what adds a label: give it contents: read and pull-requests: write, and no other permission" (eq (data.ToJSON $label.permissions) `{"contents":"read","pull-requests":"write"}`) }}
+{{- test.Assert "the job label of labels.yml does not ask exactly what sets a label: give it contents: read and pull-requests: write, and no other permission" (eq (data.ToJSON $label.permissions) `{"contents":"read","pull-requests":"write"}`) }}
 {{- $alerter := $labeller.jobs.alert.steps }}
 {{- test.Assert "the job label of labels.yml runs more than its checkout, its setup and scripts/ci/label: give it the first two steps of its alert, then one step with no if that runs scripts/ci/label with GH_TOKEN set to the GITHUB_TOKEN, and no other" (and (eq (len $label.steps) 3) (eq (len $alerter) 3) (eq (index $label.steps 0 | data.ToJSON) (index $alerter 0 | data.ToJSON)) (eq (index $label.steps 1 | data.ToJSON) (index $alerter 1 | data.ToJSON)) (eq (coll.Omit "name" (index $label.steps 2) | data.ToJSON) `{"env":{"GH_TOKEN":"${{ github.token }}"},"run":"scripts/ci/label"}`)) }}
 {{- $updater := ds "workflows" "renovate.yml" }}

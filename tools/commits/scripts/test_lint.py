@@ -31,13 +31,10 @@ REFUSED = (
 )
 
 
-def lint(
-    title: str, number: str = "", scripts: Path = SCRIPTS
-) -> subprocess.Popen[str]:
+def lint(title: str, number: str = "") -> subprocess.Popen[str]:
     return subprocess.Popen(
-        [scripts / "lint", "--title", title, "--number", number, "."],
-        env=os.environ
-        | {"MISE_TRUSTED_CONFIG_PATHS": f"{ROOT}:{scripts.parent}"},
+        [SCRIPTS / "lint", "--title", title, "--number", number, "."],
+        env=os.environ | {"MISE_TRUSTED_CONFIG_PATHS": str(ROOT)},
         stderr=subprocess.STDOUT,
         stdout=subprocess.PIPE,
         text=True,
@@ -173,21 +170,3 @@ class LintTest(unittest.TestCase):
         guide = (ROOT / "CONTRIBUTING.md").read_text()
         for section in ("## Names\n", "### Sign Your Commits\n"):
             self.assertIn(f"\n{section}", guide)
-
-    def test_a_title_whose_type_is_not_read_is_refused(self) -> None:
-        module = self.work / "commits"
-        shutil.copytree(SCRIPTS.parent, module)
-        reader = module / "scripts/type"
-        reader.write_text('#!/bin/sh\n[ "$2" != "fix(repo): a" ] || exit 65\n')
-        self.ends(65, lint("fix(repo): a", scripts=module / "scripts"))
-
-    def test_the_type_is_the_word_before_the_scope(self) -> None:
-        for header, read in (("feat(a)!: b (c)", "feat\n"), ("fix: a (b)", "")):
-            ended = subprocess.run(
-                [SCRIPTS / "type", header],
-                capture_output=True,
-                check=False,
-                text=True,
-            )
-            self.assertEqual(ended.stdout, read)
-            self.assertEqual(ended.returncode, 0 if read else 65)

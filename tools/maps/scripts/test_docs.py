@@ -16,6 +16,7 @@ READ = (
     ".github",
     "CONTRIBUTING.md",
     "monados/scripts/bench",
+    "scripts/ci/label",
     "tools/maps",
     ":(glob)**/.mise/locks/**",
     ":(glob)**/Taskfile*.yml",
@@ -44,6 +45,10 @@ IMAGE = "jobs.renovate.steps.-1.with.renovate-image"
 ALLOWED = "jobs.renovate.steps.-1.env.RENOVATE_ALLOWED_COMMANDS"
 ANY_COMMAND = '["^env MISE_SAFE=1 mise ", "."]'
 ANOTHER_STEP = {"run": "true"}
+TYPES = (
+    *("build", "chore", "ci", "docs", "feat", "fix"),
+    *("perf", "refactor", "revert", "style", "test"),
+)
 
 BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ".git/index": ((GONE, "git tracks no mise.toml at the root"),),
@@ -82,7 +87,15 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"runs.steps.if": GONE}, "has no step that runs a task"),
     ),
     ".github/release.yml": (
-        ({"changelog.exclude.labels": ["feat"]}, "more than authors"),
+        (
+            {"changelog.exclude.labels.+": "feat"},
+            "the labels armorer and no other",
+        ),
+        ({"changelog.exclude.labels": GONE}, "the labels armorer and no other"),
+        (
+            {"changelog.exclude.users": ["a"]},
+            "the labels armorer and no other",
+        ),
         ({"changelog.categories.0.labels": []}, "has no label"),
         (
             {"changelog.categories.exclude.exclude": GONE},
@@ -126,6 +139,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ),
     ".github/settings.json": (
         ({"labels": []}, "GitHub has no label build"),
+        (
+            {"labels": [{"name": name} for name in TYPES]},
+            "GitHub has no label armorer",
+        ),
         (
             {"repository.squash_merge_commit_title": "COMMIT_OR_PR_TITLE"},
             "CI judges the title alone",
@@ -235,16 +252,18 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"env.A": "b"}, "labels.yml lets a git fetch that gets no data"),
         ({"permissions.issues": "read"}, "does not only read at its top"),
         ({"on.push.branches.+": "x"}, "does not run after each push to main"),
+        ({"on.schedule": GONE}, "does not run after each push to main"),
+        ({"on.pull_request_target": {}}, "does not run after each push"),
         ({"concurrency.queue": GONE}, "labels.yml can drop a run"),
         ({"jobs.label.env": WITH_A_KEY}, "labels.yml names a secret"),
         (
             {"jobs.label": GONE, "jobs.alert.needs": []},
-            "does more than label the merged",
+            "does more than label the pull",
         ),
         ({"jobs.label.env": {"A": "b"}}, "label of labels.yml can take a key"),
         (
             {"jobs.label.permissions.issues": "write"},
-            "exactly what adds a label",
+            "exactly what sets a label",
         ),
         ({"jobs.label.steps.run.run": "true"}, "runs more than its checkout"),
     ),
@@ -513,6 +532,20 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         (GONE, "monados/scripts/pinned.bash is not tools/checks/scripts/"),
     ),
+    "scripts/ci/label": (
+        (
+            {"readonly TYPES='build chore": "readonly TYPES='build"},
+            "does not list the types of commitlint",
+        ),
+        (
+            {"readonly PRODUCTS='armorer monados'": "readonly PRODUCTS='a'"},
+            "have a, which commitlint does not allow as a scope",
+        ),
+        (
+            {"PRODUCTS='armorer monados'": "PRODUCTS='armorer monados repo'"},
+            "the labels armorer, repo and no other",
+        ),
+    ),
     "tools/commits/scripts/bootstrap": (
         (
             {"readonly EX_USAGE=64": "readonly EX_USAGE=65"},
@@ -625,7 +658,12 @@ class Docs(unittest.TestCase):
             for label in category["labels"]
         }
         types = sorted(labels - {"*", "dependencies"})
-        config = {"rules": {"type-enum": [2, "always", types]}}
+        config = {
+            "rules": {
+                "scope-enum": [2, "always", ["armorer", "monados", "repo"]],
+                "type-enum": [2, "always", types],
+            }
+        }
         (cls.repo / CONFIG).write_text(json.dumps(config))
         cls.commitlint.write_text(PRINT_CONFIG)
         cls.commitlint.chmod(0o700)

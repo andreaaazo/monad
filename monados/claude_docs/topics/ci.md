@@ -16,6 +16,7 @@ is set up, which job holds which key, and the architecture every workflow keeps.
 - `claude_docs/topics/ci/slices.md`: the slices and hosts CI tests;
 - `claude_docs/topics/ci/alerts.md`: how a red workflow reaches the owner;
 - `claude_docs/topics/ci/contributors.md`: what a contributor from a fork meets;
+- `claude_docs/topics/ci/labels.md`: how a pull request gets its type and product;
 - `claude_docs/topics/ci/renovate.md`: how Renovate keeps every pin up to date;
 - `claude_docs/topics/ci/github.md`: the settings of the repository on GitHub, its
   rulesets, environments and GitHub Apps.
@@ -26,7 +27,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 - Eight files in `../.github/workflows/`: CI, on every pull request into `main` and after
   each merge; monadOS, monadOS Benchmarks, monadOS Release and monadOS Release Token
-  (`claude_docs/topics/release.md`); Labels, below; Renovate and Settings, in their parts.
+  (`claude_docs/topics/release.md`); Labels, Renovate and Settings, in their parts.
 - Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
 - CI runs the tasks of the root `task verify` in five jobs: Checks, Commits, Lockfiles
   and both Test. Commits has the whole history, so it also runs `history:check` against the commit
@@ -107,7 +108,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 | Checks, Commits, Lockfiles, both Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
 | List (CI), Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs |
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
-| Label the merged pull request (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write`, to add a label |
+| Label the pull requests (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write` |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
 | Renovate | the token of `monad-deps`, workflows write among its permissions |
 | Compare (Settings) | the token of `monad-settings`, which only reads |
@@ -122,9 +123,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   wait for an approval; `monad-deps` for the results too, whose key can also change the
   workflows.
 - Two exceptions write with the `GITHUB_TOKEN`: each `alert`
-  (`claude_docs/topics/ci/alerts.md`) and Label, below.
-- Label only adds one, after a merge into `main`: it needs no key (the user decided, ADR
-  0021).
+  (`claude_docs/topics/ci/alerts.md`) and Label, which runs only the code of `main` and
+  needs no key (`claude_docs/topics/ci/labels.md`).
 - Any code in a job can read its key: a runner of GitHub has passwordless `sudo`
   (`github-hosted-runners.md` and `secure-use.md` of `github/docs`). So each job that
   writes or holds a key passes `modules: false`.
@@ -133,25 +133,6 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   keys is the job itself.
 - Publish runs the setup action of the commit it publishes, so a change to the setup
   reaches Publish only with the first release of a commit that holds it.
-
-## Labels
-
-- Labels (`../.github/workflows/labels.yml`) runs after each push to `main`, for the notes
-  of the release (`claude_docs/topics/release.md`): `../scripts/ci/label` takes the
-  pull request from the ` (#N)` of the squash header, or asks GitHub which one merged the
-  commit, and adds the label of its type. With none, it stays green.
-- The type is read from its title by `../tools/commits/scripts/type`, the parse of
-  `task lint:title`, called by its path, since this job installs no tool of its module.
-- It reads the title, which the squash takes as the header (ADR 0184).
-- It writes with the `GITHUB_TOKEN` and `pull-requests: write` alone (ADR 0181, the user
-  decided; its sweep is not built), through `gh api`: `gh pr edit` also asks for the
-  projects, which a token can refuse.
-- It reads the label before it adds it: a type with none fails.
-- One run at a time, by the group of the workflow with `queue: max`. Rejected: a
-  group for each commit, which needs a second one for its `alert`
-  (`claude_docs/topics/ci/alerts.md`).
-- `tools/maps` compares whole its top, its trigger, its concurrency, its jobs and the
-  steps of Label, its `if` with the one of monadOS Release Token, and fails on any secret.
 
 ## Built to last
 
@@ -188,14 +169,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 - In three runs Test (programs) took 316 to 404 s, Test (Nix) 311 to 366, under ADR 0175's model.
   None is red near its 15 minutes, as a slice is: a task knows no time of its job.
-- Until Label runs, the author of a merged pull request, or who can triage, can change its
-  title, and so its label: it only moves in the notes.
-- Labels stays green, and a pull request gets none, when its commit is not the last of a
-  push, or GitHub names it late with no ` (#N)` (not tried).
 - A `run` can still hide its failure by a flag, or in a script of ours.
 - `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, and
   another `read` at the top of a workflow, but `labels.yml`.
-- The pull requests merged before Labels carry none (the command: `../CONTRIBUTING.md`).
 - From 4 January 2027: Choose and `../scripts/ci/auto-merge` take the `gh` of the root, not the
   runner's, which moves with the image; the setup drops `CARGO_HOME` and `RUSTUP_HOME`.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.

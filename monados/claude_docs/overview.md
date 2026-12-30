@@ -82,8 +82,8 @@ its facts.
 - On Sunday at 20:17 and Monday at 08:17, time of Europe/Zurich, or by hand, monadOS
   Release (`../.github/workflows/monados-release.yml`) publishes the last commit green in
   both. A merge that changes that workflow starts monadOS Release Token,
-  which takes the token of the release and publishes nothing. After each merge, Labels
-  (`../.github/workflows/labels.yml`) adds to the pull request the label of its type, by
-  which the notes of the release group it.
+  which takes the token of the release and publishes nothing. After each merge and
+  each hour, Labels (`../.github/workflows/labels.yml`) sets on the pull requests the labels
+  of their type and product, by which the notes of the release group them.
 - Details: `claude_docs/topics/ci.md`, `claude_docs/topics/release.md`; the levels of the
   tests, `claude_docs/code/tests.md`.

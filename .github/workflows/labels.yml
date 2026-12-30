@@ -46,10 +46,10 @@ jobs:
   label:
     if: >-
       github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
-    name: Label the merged pull request
+    name: Label the pull requests
     permissions:
       contents: read
-      pull-requests: write  # zizmor: ignore[undocumented-permissions] # Adds the label of its type to the pull request that the commit merged.
+      pull-requests: write  # zizmor: ignore[undocumented-permissions] # Sets on each pull request the labels of its type and product.
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -63,7 +63,7 @@ jobs:
           nix: false
       - env:
           GH_TOKEN: ${{ github.token }}
-        name: Label the pull request with the type of its title
+        name: Label the open and the merged pull requests by their titles
         run: scripts/ci/label
     timeout-minutes: 10
 name: Labels
@@ -71,6 +71,8 @@ name: Labels
   push:
     branches:
       - main
+  schedule:
+    - cron: 11 * * * *
 permissions:
   contents: read
 ...

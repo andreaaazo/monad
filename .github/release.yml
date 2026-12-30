@@ -49,4 +49,6 @@ changelog:
   exclude:
     authors:
       - monad-bench[bot]
+    labels:
+      - armorer
 ...

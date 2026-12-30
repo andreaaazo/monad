@@ -88,8 +88,9 @@ rule type-enum of the configuration that PROGRAM --print-config prints, each hav
 category of their own in .github/release.yml, beside one for the label dependencies
 and, last, one for *, each category with that one label and its title alone, but the
 category of each type that Renovate writes, which also leaves out dependencies; that
-the release notes exclude only authors; that each type has a label in
-.github/settings.json; and that a squash there takes the title and no message. Then check that each form of .github/ISSUE_TEMPLATE/ sets
+scripts/ci/label lists the same types, and products that the rule scope-enum allows; that
+the release notes exclude authors and each product but monados, alone; that each type and
+product has a label in .github/settings.json; and that a squash there takes the title and no message. Then check that each form of .github/ISSUE_TEMPLATE/ sets
 needs-triage, feat for an idea or fix, the product its name says, and no other label, each
 of them in .github/settings.json; and that its config.yml turns blank issues off and links
 the private report alone. Then check that every workflow keeps the rules of CI:
@@ -126,8 +127,8 @@ and not in the job, and the job commits of ci.yml, which checks that no entry is
 cache and no tools of a module in a job of monados.yml or of a workflow it calls,
 whose green moves stable, nor in one that writes or holds a key: an environment, a
 permission write, or a secret in the job or in the env of its workflow; and the workflow
-labels.yml, whole, which labels each merged pull request with its type after each push
-to main, with the GITHUB_TOKEN and pull-requests write alone, one run at a time; and the
+labels.yml, whole, which labels the open and the merged pull requests with their type and
+product after each push to main and each hour, with the GITHUB_TOKEN and pull-requests write alone, one run at a time; and the
 start of the workflow renovate.yml: after each push to main, on its schedule and by
 hand, one run at a time with none dropped.
 Install gomplate with bootstrap first.

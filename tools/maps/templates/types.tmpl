@@ -7,6 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- test.Assert "the configuration of commitlint has no rule type-enum: the types of the commits cannot be read" (has $rules "type-enum") }}
 {{- $types := coll.Sort (index (index $rules "type-enum") 2) }}
 {{- test.Assert "the rule type-enum of commitlint lists no type" (gt (len $types) 0) }}
+{{- $scopes := index (index $rules "scope-enum") 2 }}
+{{- $labeller := file.Read "scripts/ci/label" }}
+{{- test.Assert (printf "scripts/ci/label does not list the types of commitlint, so it would leave one without its label: make its TYPES %s" (join $types " ")) (regexp.Match (printf "(?m)^readonly TYPES='%s'$" (join $types " ")) $labeller) }}
+{{- $products := regexp.Find `(?m)^readonly PRODUCTS='[a-z ]+'$` $labeller | strings.TrimPrefix "readonly PRODUCTS='" | strings.TrimSuffix "'" | strings.Split " " }}
+{{- range $products }}
+{{-   test.Assert (printf "the PRODUCTS of scripts/ci/label have %s, which commitlint does not allow as a scope: no title could have it" .) (has $scopes .) }}
+{{- end }}
 {{- $renovate := ds "renovate" }}
 {{- $bots := coll.Slice }}
 {{- if has $renovate "semanticCommitType" }}
@@ -21,9 +28,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   test.Assert (printf "Renovate writes the type %s in .github/renovate.json, which commitlint does not allow" .) (has $types .) }}
 {{- end }}
 {{- $changelog := (ds "release").changelog }}
-{{- if has $changelog "exclude" }}
-{{-   test.Assert "the exclude of .github/release.yml leaves out more than authors: a label there drops a whole type from the notes, so keep only authors" (eq (coll.Sort (coll.Keys $changelog.exclude) | data.ToJSON) `["authors"]`) }}
-{{- end }}
+{{- $others := coll.Slice }}
+{{- range $products }}{{ if ne . "monados" }}{{ $others = $others | coll.Append . }}{{ end }}{{ end }}
+{{- test.Assert (printf "the exclude of .github/release.yml does not leave out, beside its authors, the labels %s and no other: the release is of monadOS, so its notes leave out each other product of scripts/ci/label, and any other label there would drop changes of monadOS" (join $others ", ")) (and (eq (coll.Sort (coll.Keys $changelog.exclude) | data.ToJSON) `["authors","labels"]`) (eq (data.ToJSON $changelog.exclude.labels) (data.ToJSON $others))) }}
 {{- $labels := coll.Slice }}
 {{- range $changelog.categories }}
 {{-   test.Assert (printf "the category %s of .github/release.yml has no label, or more than one: give it one, a type of commitlint, dependencies or *" .title) (and (has . "labels") (eq (len .labels) 1)) }}
@@ -45,6 +52,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- range (ds "settings").labels }}
 {{-   $names = $names | coll.Append .name }}
 {{- end }}
-{{- range $types }}
-{{-   test.Assert (printf "GitHub has no label %s in .github/settings.json, so the workflow Labels would fail on the first pull request of that type: create it on GitHub, run task settings, and commit .github/settings.json" .) (has $names .) }}
+{{- range coll.Flatten (coll.Slice $types $products) }}
+{{-   test.Assert (printf "GitHub has no label %s in .github/settings.json, so the workflow Labels would fail: create it on GitHub, run task settings, and commit .github/settings.json" .) (has $names .) }}
 {{- end -}}

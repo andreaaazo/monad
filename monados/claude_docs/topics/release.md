@@ -146,11 +146,12 @@ Three speeds, so each new test has its place (the user decided):
   otherwise use the login saved on the PC, and publish a commit that nobody has tested.
 - GitHub writes what changed since the last release (`--generate-notes`), below our link
   to `installer/README.md` at the tag (ADR 0067). No test holds that the page is there.
-- `../.github/release.yml` leaves out the pull requests of `monad-bench[bot]` and groups
+- `../.github/release.yml` leaves out the pull requests of `monad-bench[bot]` and those of
+  armorer, which no machine gets (52 lines of 190 on 2026-12-29), and groups
   the others by type: one category for each type of commitlint (the user decided, one for
   each type), then `dependencies`, chores without that label, and "Other changes".
-- GitHub groups only by labels, which Labels sets on each merged pull request
-  (`claude_docs/topics/ci.md`, "Labels"). Rejected: notes written by `release:publish`
+- GitHub groups by labels, which Labels sets
+  (`claude_docs/topics/ci/labels.md`). Rejected: notes written by `release:publish`
   from `git log`; git-cliff, one more tool.
 - `release:publish` fails when the immutable releases of the repository are off: with
   them GitHub signs the tag and its commit (`gh release verify`), and no key is kept.

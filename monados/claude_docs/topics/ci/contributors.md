@@ -61,10 +61,8 @@ commits. A part of `claude_docs/topics/ci.md`.
 - A header holds 92 characters without the ` (#N)` of a squash commit; its scope is
   required and names a module.
 - `task lint:title` lints the title of a pull request as the header of its squash commit,
-  with `PR_NUMBER` also `TITLE (#NUMBER)`, then reads its type with
-  `../tools/commits/scripts/type`, the parse Labels runs after the merge.
-- That parse takes the lower-case word before `(`, as commitlint does on every title it
-  accepts (pinned source, `conventional-changelog-conventionalcommits`).
+  with `PR_NUMBER` also `TITLE (#NUMBER)`. A title it takes always has a type Labels reads
+  (`../scripts/ci/test_label.py`).
 - The title passes through `PR_TITLE`: Task runs the templates in
   `CLI_ARGS`, so after `--` it would be linted with its `{{…}}` already run (trial).
 

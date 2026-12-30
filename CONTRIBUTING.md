@@ -147,6 +147,12 @@ git push --force-with-lease
 On a pull request from a fork, each run of CI waits until the owner allows it: a run that
 does not start is not your mistake.
 
+Within a few hours it gets the label of its type and, for `monados` and `armorer`, of its
+product, both read from the title: change the title, not the label. So the open ones can be
+[sorted](https://github.com/andreaaazo/monad/pulls?q=is%3Apr+is%3Aopen+label%3Amonados+label%3Afix),
+and those with [no label](https://github.com/andreaaazo/monad/pulls?q=is%3Apr+is%3Aopen+no%3Alabel)
+are new or have a wrong title.
+
 A pull request merges when `Gate` and `GitGuardian Security Checks` pass, the branch is
 up to date with `main`, every conversation is resolved and the
 [code owner](.github/CODEOWNERS) approved it. Merges are **squash** only: one pull
@@ -308,9 +314,9 @@ flowchart TD
     pr --> ci_programs
     ci_list --> ci_slices
 
-    subgraph labels ["Labels: after a merge"]
+    subgraph labels ["Labels: after a merge, every hour at minute 11"]
         labels_alert["Alert"]
-        labels_label["Label the merged pull request"]
+        labels_label["Label the pull requests"]
     end
     labels_label --> labels_alert
     main --> labels_label
@@ -448,7 +454,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
 | Compare, in the Settings workflow | `task settings:check`, as the owner | "GitHub did not return": give the App read access to it, never write; if only write shows it, make `--read-only` of `scripts/settings` skip it |
 | Renovate, in the Renovate workflow | its log | token of `monad-deps` refused: its key or its installation changed; renew them. While red, its issue gets a comment at each run |
-| Label the merged pull request, in the Labels workflow | `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit> scripts/ci/label`: it writes the label | follow the message |
+| Label the pull requests, in the Labels workflow | `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad scripts/ci/label`: it writes the labels | follow the message. Past a limit of GitHub: the next run, within hours, makes the rest |
 
 ### A Result That Cannot Merge
 

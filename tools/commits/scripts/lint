@@ -73,9 +73,7 @@ Options:
   --all            Judge the message of every commit: for those pushed to main with
                    no pull request, before the push.
   --title TITLE    Lint TITLE, the title of a pull request, instead, as the
-                   header of its squash commit: no message is ignored. Then
-                   read its type with the script type beside this one, as the
-                   workflow Labels reads it for the label of the pull request.
+                   header of its squash commit: no message is ignored.
   --number NUMBER  With --title, lint "TITLE (#NUMBER)" too, the header that
                    GitHub writes when it squashes pull request NUMBER. An
                    empty NUMBER lints the title alone.
@@ -84,7 +82,7 @@ Options:
   -h, --help       Show this help and exit.
 
 Exit status: 0 when every message judged is valid, 2 on warnings only, 3 on an
-error, 65 when a commit has no signature or the type of TITLE cannot be read.
+error, 65 when a commit has no signature.
 EOF
 }
 
@@ -319,14 +317,6 @@ main() {
     lint_title "${title}"
     if [[ -n ${number} ]]; then
       lint_title "${title} (#${number})"
-    fi
-
-    local type_status=0
-    "${script_dir}/type" -- "${title}" >/dev/null || type_status=$?
-    readonly type_status
-
-    if ((type_status != 0)); then
-      exit "${type_status}"
     fi
     exit 0
   fi

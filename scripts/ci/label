@@ -28,14 +28,55 @@ shopt -s inherit_errexit
 unset CDPATH
 
 readonly EX_USAGE=64
-readonly EX_DATAERR=65
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
 readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
-readonly NUMBER_PATTERN=' \(#([1-9][0-9]*)\)$'
+readonly TYPES='build chore ci docs feat fix perf refactor revert style test'
+readonly PRODUCTS='armorer monados'
+readonly MOST_WRITES=100
+
+# shellcheck disable=SC2016 # The variables are those of GraphQL.
+readonly QUERY='
+query($owner: String!, $name: String!, $state: PullRequestState!, $endCursor: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(
+      states: [$state]
+      orderBy: {field: UPDATED_AT, direction: DESC}
+      first: 100
+      after: $endCursor
+    ) {
+      nodes {
+        number
+        state
+        title
+        mergeCommit { messageHeadline }
+        labels(first: 100) { nodes { name } }
+      }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}'
+
+# shellcheck disable=SC2016 # The variables are those of jq.
+readonly WRITES='
+($types | split(" ")) as $types
+| ($products | split(" ")) as $products
+| .[].data.repository.pullRequests.nodes[]
+| .number as $number
+| (.state == "MERGED") as $merged
+| (if $merged then .mergeCommit.messageHeadline else .title end // "") as $header
+| [$header | capture("^(?<type>[a-z]+)\\((?<scope>[^()]*)\\)!?: ")][0] as $read
+| (if $read != null and ($read.type | IN($types[]))
+   then [$read.type, ($read.scope | select(IN($products[])))]
+   elif $merged then empty
+   else [] end) as $wanted
+| [.labels.nodes[].name | select(IN(($types + $products)[]))] as $present
+| ($wanted - $present | select(length > 0) | "add \($number) \(join(" "))"),
+  ($present - $wanted | .[] | "remove \($number) \(.)")
+'
 
 on_error() {
   local -r status=${1}
@@ -53,25 +94,37 @@ usage() {
   cat <<USAGE
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Label the pull request that the commit GITHUB_SHA merged into main with its
-type, so that .github/release.yml groups the release notes by type. The
-header of the commit ends with " (#N)", as GitHub writes it when it squashes
-pull request N, or GitHub names N when asked for the commit; the type is read
-from the title of N, which the notes show, by tools/commits/scripts/type; and
-the label of that name, which must exist, is added to N. A commit pushed with
-no pull request has nothing to label: it says so and ends.
+Give each open pull request, and each of the last 100 merged ones that
+changed, the label of its type and the one of its product, and take away
+those its title lost: whoever sorts the pull requests filters the list by
+them, and .github/release.yml groups the release notes by them. An open one
+is read from its title; a merged one from the header of its commit on main,
+which nobody can edit any more. The labels are only these, and no other label
+is touched:
 
-It reads GITHUB_REPOSITORY and GITHUB_SHA, which GitHub Actions sets, and
-needs GH_TOKEN, with the permission to write pull requests. It uses the gh
-pinned in the root mise configuration, and never the login that gh saved on
-the machine.
+  types:    ${TYPES}
+  products: ${PRODUCTS}
+
+The type is the word before the scope in parentheses, and the product is the
+scope, when it names one product alone. An open pull request whose title
+starts with none of the types keeps none of these labels: CI tells its author.
+
+GitHub allows a workflow 1,000 requests an hour. This asks one for each 100
+open pull requests, two more, and one for each change, at most ${MOST_WRITES} changes a
+run, a second apart: the next run makes the rest. It stops at a limit of
+GitHub, and goes past a pull request whose change GitHub refuses, so that one
+never holds back the others.
+
+It reads GITHUB_REPOSITORY, which GitHub Actions sets, and needs GH_TOKEN,
+with the permission to write pull requests. It uses the gh and the jq pinned
+in the root mise configuration, and never the login that gh saved on the
+machine. It runs no code of a pull request, and no title reaches a command.
 
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 65 when the title has no type or GitHub names more than one
-pull request, 69 when GitHub does not answer, has no label of that type, or
-refuses it, and 78 when a variable is missing.
+Exit status is 69 when GitHub does not answer, lacks one of the labels, or
+refuses a change, and 78 when a variable is missing.
 USAGE
 }
 
@@ -104,28 +157,39 @@ parse_arguments() {
   done
 }
 
+require_labels() {
+  local known
+  known=$("${gh_bin}" api --paginate "repos/${repository}/labels?per_page=100" --jq '.[].name') \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the labels of: ${repository}"
+  readonly known
+
+  local -a needed
+  IFS=' ' read -r -a needed <<<"${TYPES} ${PRODUCTS}"
+  readonly needed
+
+  local label
+  for label in "${needed[@]}"; do
+    [[ $'\n'${known}$'\n' == *$'\n'"${label}"$'\n'* ]] \
+      || die "${EX_UNAVAILABLE}" "GitHub has no label ${label} in ${repository}: create the label, run task settings and commit .github/settings.json, then run the job again"
+  done
+}
+
 main() {
   parse_arguments "$@"
 
   local variable
-  for variable in GH_TOKEN GITHUB_REPOSITORY GITHUB_SHA; do
+  for variable in GH_TOKEN GITHUB_REPOSITORY; do
     [[ -n ${!variable:-} ]] \
       || die "${EX_CONFIG}" "${variable} is missing, which the workflow Labels sets"
   done
 
   local -r repository=${GITHUB_REPOSITORY:-}
-  local -r sha=${GITHUB_SHA:-}
 
   local source_path script_dir root_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
   script_dir=$(cd -- "${source_path}" && pwd -P)
   root_dir=$(cd -- "${script_dir}/../.." && pwd -P)
   readonly script_dir root_dir
-
-  local git_bin
-  git_bin=$(type -P git) \
-    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
-  readonly git_bin
 
   local mise_bin
   mise_bin=$(type -P mise) \
@@ -137,47 +201,81 @@ main() {
     || die "${EX_UNAVAILABLE}" "gh is not pinned or not installed for: ${root_dir}"
   readonly gh_bin
 
-  local header
-  header=$("${git_bin}" -C "${root_dir}" log -1 --format=%s "${sha}") \
-    || die "${EX_UNAVAILABLE}" "the commit is not in the clone: ${sha}"
-  readonly header
+  local jq_bin
+  jq_bin=$("${mise_bin}" -C "${root_dir}" which jq) \
+    || die "${EX_UNAVAILABLE}" "jq is not pinned or not installed for: ${root_dir}"
+  readonly jq_bin
 
-  local number
-  if [[ ${header} =~ ${NUMBER_PATTERN} ]]; then
-    number=${BASH_REMATCH[1]}
-  else
-    number=$("${gh_bin}" api "repos/${repository}/commits/${sha}/pulls" --jq '.[].number') \
-      || die "${EX_UNAVAILABLE}" "GitHub does not say which pull request merged ${sha} into: ${repository}"
+  require_labels
+
+  local -ar list=(
+    api graphql
+    -f query="${QUERY}"
+    -f owner="${repository%%/*}"
+    -f name="${repository#*/}"
+  )
+  local merged open
+  merged=$("${gh_bin}" "${list[@]}" -f state=MERGED) \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the merged pull requests of: ${repository}"
+  open=$("${gh_bin}" "${list[@]}" -f state=OPEN --paginate) \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the open pull requests of: ${repository}"
+  readonly merged open
+
+  local listed
+  listed=$("${jq_bin}" --raw-output --slurp \
+    --arg types "${TYPES}" --arg products "${PRODUCTS}" \
+    "${WRITES}" <<<"${merged}${open}") \
+    || die "${EX_SOFTWARE}" 'the answer of GitHub cannot be read'
+  readonly listed
+
+  local -a changes=()
+  if [[ -n ${listed} ]]; then
+    mapfile -t changes <<<"${listed}"
   fi
-  readonly number
+  readonly changes
 
-  if [[ -z ${number} ]]; then
-    printf '%s: no pull request merged %s, so nothing to label: %s\n' \
-      "${PROGRAM_NAME}" "${sha}" "${header}"
-    return 0
+  local change verb number names label answer limited=false
+  local -a labels call refused=()
+  for change in "${changes[@]:0:MOST_WRITES}"; do
+    IFS=' ' read -r verb number names <<<"${change}"
+    call=(--method DELETE "repos/${repository}/issues/${number}/labels/${names}")
+    if [[ ${verb} == add ]]; then
+      call=(--method POST "repos/${repository}/issues/${number}/labels")
+      IFS=' ' read -r -a labels <<<"${names}"
+      for label in "${labels[@]}"; do
+        call+=(-f "labels[]=${label}")
+      done
+    fi
+
+    sleep 1
+    if answer=$("${gh_bin}" api "${call[@]}" --silent 2>&1); then
+      printf '%s: pull request %s: %s %s\n' "${PROGRAM_NAME}" "${number}" "${verb}" "${names}"
+      continue
+    fi
+    if [[ ${verb} == remove && ${answer} == *'(HTTP 404)'* ]]; then
+      continue
+    fi
+    printf '%s: pull request %s: %s\n' "${PROGRAM_NAME}" "${number}" "${answer}" >&2
+    if [[ ${answer} == *'rate limit'* ]]; then
+      limited=true
+      break
+    fi
+    refused+=("${number}")
+  done
+  readonly limited refused
+
+  if [[ ${limited} == true ]]; then
+    die "${EX_UNAVAILABLE}" 'GitHub takes no more changes for now, as said above: the next run makes the rest'
   fi
 
-  [[ ${number} != *$'\n'* ]] \
-    || die "${EX_DATAERR}" "GitHub names more than one pull request for ${sha}, so give each its label by hand: ${number//$'\n'/, }"
+  if ((${#refused[@]} > 0)); then
+    die "${EX_UNAVAILABLE}" "GitHub refused to change the labels of these pull requests, as said above, and of no other: ${refused[*]}"
+  fi
 
-  local title
-  title=$("${gh_bin}" api "repos/${repository}/pulls/${number}" --jq .title) \
-    || die "${EX_UNAVAILABLE}" "GitHub does not show pull request ${number} of: ${repository}"
-  readonly title
-
-  local commit_type
-  commit_type=$("${root_dir}/tools/commits/scripts/type" -- "${title}") \
-    || die "${EX_DATAERR}" "the type of pull request ${number} cannot be read from its title: edit the title on GitHub, then run the job again"
-  readonly commit_type
-
-  "${gh_bin}" api "repos/${repository}/labels/${commit_type}" --silent \
-    || die "${EX_UNAVAILABLE}" "GitHub has no label ${commit_type} in ${repository}, or does not answer: create the label, run task settings and commit .github/settings.json, then run the job again"
-
-  "${gh_bin}" api --method POST "repos/${repository}/issues/${number}/labels" \
-    -f "labels[]=${commit_type}" --silent \
-    || die "${EX_UNAVAILABLE}" "GitHub refused the label ${commit_type} on pull request ${number} of: ${repository}"
-
-  printf '%s: pull request %s labelled %s\n' "${PROGRAM_NAME}" "${number}" "${commit_type}"
+  if ((${#changes[@]} > MOST_WRITES)); then
+    printf '%s: %d more changes are left to the next run\n' \
+      "${PROGRAM_NAME}" "$((${#changes[@]} - MOST_WRITES))"
+  fi
 }
 
 main "$@"
