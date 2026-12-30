@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0021. The labels that split the release notes are set after each merge, by a workflow of its own, with the `GITHUB_TOKEN`
 
-- Status: Accepted
+- Status: Superseded by 0181
 - Date: 2026-12-19
 - Area: `ci`
 - Decided by: user

@@ -136,18 +136,18 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 ## Labels
 
 - Labels (`../.github/workflows/labels.yml`) runs after each push to `main`, for the notes
-  of the next release (`claude_docs/topics/release.md`): `../scripts/ci/label` takes the
+  of the release (`claude_docs/topics/release.md`): `../scripts/ci/label` takes the
   pull request from the ` (#N)` of the squash header, or asks GitHub which one merged the
   commit, and adds the label of its type. With none, it stays green.
 - The type is read from its title by `../tools/commits/scripts/type`, the parse of
   `task lint:title`, called by its path, since this job installs no tool of its module.
 - It reads the title, not the header: `squash_merge_commit_title` is `COMMIT_OR_PR_TITLE`
   in `../.github/settings.json`, so the header of a single commit may be its own.
-- It writes with the `GITHUB_TOKEN` and `pull-requests: write` alone (ADR 0021, the user
-  decided), through `gh api`: `gh pr edit` also asks for the projects, which a
-  token can refuse.
-- It reads the label before it adds it, so a type with none fails: the job creates none.
-- One run at a time, by the group of the whole workflow with `queue: max`. Rejected: a
+- It writes with the `GITHUB_TOKEN` and `pull-requests: write` alone (ADR 0181, the user
+  decided; its sweep is not built), through `gh api`: `gh pr edit` also asks for the
+  projects, which a token can refuse.
+- It reads the label before it adds it: a type with none fails.
+- One run at a time, by the group of the workflow with `queue: max`. Rejected: a
   group for each commit, which needs a second one for its `alert`
   (`claude_docs/topics/ci/alerts.md`).
 - `tools/maps` compares whole its top, its trigger, its concurrency, its jobs and the
