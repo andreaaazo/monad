@@ -4,6 +4,7 @@
 
 import datetime as dt
 import json
+import math
 import re
 import subprocess  # ruff: ignore[S404]  # virt-fw-vars is a program.
 import time
@@ -998,20 +999,38 @@ def unplug(machine: QemuMachine, name: str, image: str) -> None:
     machine.wait_until_fails(f"test -e {LINKS}/usb-{USB}_{image}-0:0")
 
 
+def refuse_lock(machine: QemuMachine) -> None:
+    unlocked = "setpriv --bounding-set=-ipc_lock prlimit --memlock=0 installer"
+    refused = "in memory: lock the program: operation not permitted"
+    for action in (
+        "enroll pair",
+        "install pair",
+        "open",
+        "prepare pair",
+        "repair pair",
+    ):
+        said = machine.fail(f"{unlocked} {action} 2>&1 </dev/null")
+        differ(re.findall(refused, said), [refused])
+
+
 def pull_medium(machine: QemuMachine, host: str, answers: Answers = ()) -> None:
     make_disks(machine, {"medium": 128})
     plug(machine, "medium", "medium")
     medium = f"{LINKS}/usb-{USB}_medium-0:0"
     machine.succeed(
         f"mkfs.vfat -I {medium} && mount --mkdir {medium} /iso",
-        "cp $(command -v installer) /iso && umount /iso",
-        f"mount {medium} /iso && mkdir /cut && ln -s /iso/installer /cut",
-        "echo '#!/iso/installer' > /cut/sfdisk && chmod +x /cut/sfdisk",
+        "cp $(command -v installer) /iso && cp /iso/installer /iso/sfdisk",
+        f"umount /iso && mount {medium} /iso",
+        "mkdir /cut && ln -s /iso/installer /cut",
+        "echo '#!/iso/sfdisk' > /cut/sfdisk && chmod +x /cut/sfdisk",
     )
     machine.send_console("PATH=/cut:$PATH\n")
     reach_erase(machine, host, answers)
     unplug(machine, "medium", "medium")
     machine.succeed("echo 3 > /proc/sys/vm/drop_caches")
+    fincore = "fincore --bytes --noheadings --output PAGES,SIZE /iso/installer"
+    held, size = map(int, machine.succeed(fincore).split())
+    differ(held, math.ceil(size / 4096))
     reply(machine, "erase")
     stops(machine, "The USB stick of this ISO is not plugged in any more")
     machine.succeed("rm -r /cut && umount --lazy /iso")
@@ -1057,6 +1076,7 @@ def cut_starts(
     time.sleep(1)
     mark(machine, OTHER)
     slow_copies(machine)
+    refuse_lock(machine)
     pull_medium(machine, "pair", serve("rossi/hosts", (QUICK, SLOW)))
     pull_stick(machine, sizes)
 

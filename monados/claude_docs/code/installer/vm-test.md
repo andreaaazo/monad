@@ -30,31 +30,32 @@ another step hands on, the group asked twice (`N` there), nor the format, copy, 
 ## installer-server
 
 - The least machine of a server: 2 threads with no AES, 4 GiB, a SATA SSD of 40 GB, a wired card
-  with nothing behind it. Beside it an NVMe disk, and one that is never chosen.
+  with nothing behind it; an NVMe disk; one never chosen.
 - `installer prepare` runs twice, for the one disk and for both, up to a `host.nix` that evaluates,
-  equal to `pair.json`, with no invented person offered.
+  equal to `pair.json`; no invented person offered.
 - `installer install` then answers every screen, the passphrase read from it. md copies at 20 MB/s at most until the
-  system is written, so that the second disk has no start yet; then at full speed: both partitions end the same.
+  system is written, so the second disk has no start yet; then at full speed: both partitions end the same.
   The slower disk is `write_mostly`, the one not chosen keeps its first bytes, the passphrase opens both arrays and is
   in no file kept, and the server holds the folder of its own host alone.
 - A second machine then starts from those disks and that stick, and the owner enters: both arrays are whole and the
   fast data open within 15 minutes, then every service runs, or the test prints the log of each failed one. Its screen
   shows the given identity and MAC, and a login the state of the disks. The `scp` of the installer runs twice, and
   what it brings holds no MAC, address or serial.
-- Without the rules of md in the ISO the format stops at the first array.
+- Without md's rules in the ISO the format stops at the first array.
 - A disk is a sparse file, by `detect-zeroes=unmap`: dm-integrity writes 66 GiB of zeros.
 
 ## The pieces
 
-The same machine and steps (`passthru.pieces`, `PIECE`), each its own job of CI: `globalTimeout`, 40 minutes, is under
+The same machine and steps (`passthru.pieces`, `PIECE`), each a job of CI: `globalTimeout`, 40 minutes, is under
 the 60 of the job.
 
 - `installer-cut` installs to two equal NVMe disks, the third kept: the power goes with the first one formatted, and the
   same command then ends in a server that starts. From those disks in the format, or while the system is copied, nothing
-  starts. The seal is too quick to stop in: `test-seal` cuts there.
-- `installer-cut-start` runs the installer from a USB stick and pulls it, then the stick of the key, each just before
-  `erase` is typed: the screen names it, and for the key no image grew. The disk copied to then dies while the system is
-  copied: the installer goes on, three power cuts hit the first starts, and the owner enters.
+  starts. The seal is too quick: `test-seal` cuts there.
+- `installer-cut-start` sees each action stop when its program cannot stay in memory. It runs the installer from a USB
+  stick and pulls it, then the stick of the key, each before `erase`: the program is whole in memory, the screen names
+  the stick, and for the key no image grew. The disk copied to dies while the system is copied: the installer goes on,
+  three power cuts hit the first starts, and the owner enters.
 - It then runs `installer open` on those disks: a wrong passphrase, a write to each refused, then the commands of the
   screen, which copy a folder to a USB disk. The count of writes and the images stay the same.
 - Then `installer enroll` three times, a wrong passphrase first: with both disks, with one gone, and with that one back
@@ -62,8 +63,8 @@ the 60 of the job.
   nothing is enrolled.
 - `machine.crash()` is a power cut with a disk that kept each acknowledged write.
 - The second machine's card has no ROM (`romfile=`): with one, the firmware first tries the network.
-- A stick plugged by the test (`plug`) can be pulled; a disk dies by `device/remove` of sysfs.
-- On 2026-12-27 an unnamed unit failed after the cuts; not again in seven starts.
+- A stick the test plugs (`plug`) can be pulled; a disk dies by `device/remove` of sysfs.
+- On 2026-12-27 an unnamed unit failed after the cuts, once in eight starts.
 - `installer-repair` installs by the steps of `installer-server`, starts the ISO again, since the session that installed
   holds the disks open, and pulls one: `claude_docs/code/installer/program/internal/installation/repair.md`. The
   longest: 21 minutes, 27 its job.

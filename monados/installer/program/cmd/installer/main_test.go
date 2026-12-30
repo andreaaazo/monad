@@ -11,14 +11,19 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"regexp"
 	"strings"
+	"syscall"
 	"testing"
 	"testing/fstest"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/installation"
 )
 
-const host = "trial"
+const (
+	host         = "trial"
+	lockedMemory = 8
+)
 
 var errMute = errors.New("nothing is said, and nothing runs")
 
@@ -115,5 +120,63 @@ func TestRunStopsOutsideTheISO(t *testing.T) {
 	}
 	if run(t.Context(), []string{"open"}, nil, &stdout, &stderr) != exitFailure {
 		t.Error("run() takes no open without a host")
+	}
+}
+
+func TestTheProgramStaysInMemory(t *testing.T) {
+	t.Parallel()
+
+	folder := t.TempDir()
+	writeErr := errors.Join(
+		os.WriteFile(folder+"/empty", nil, logMode),
+		os.WriteFile(folder+"/program", make([]byte, 8193), logMode),
+	)
+	if writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	if holdErr := hold(folder + "/program"); holdErr != nil {
+		t.Fatal(holdErr)
+	}
+	mapped, readErr := os.ReadFile("/proc/self/smaps")
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	if !regexp.MustCompile(folder + `/program\n(\w+:.*\n)*?Locked: +12 kB\n`).Match(mapped) {
+		t.Errorf("the program is not locked whole in\n%s", mapped)
+	}
+
+	lockNoMore(t)
+	for name, cause := range map[string]string{
+		"/none":             "open the program: open /none: no such file or directory",
+		"/proc/self/mem":    "read the program: read /proc/self/mem: input/output error",
+		folder + "/empty":   "map the program: invalid argument",
+		folder + "/program": "lock the program: operation not permitted",
+	} {
+		want := cause + `
+This program needs the whole of itself in memory. Turn the machine off and on, and
+start from this USB stick again: if it says the same, start from another one, or
+write this one again. In this run no disk was touched.`
+		if told := fmt.Sprint(hold(name)); told != want {
+			t.Errorf("hold(%q) = %s, want %s", name, told, want)
+		}
+	}
+}
+
+func lockNoMore(t *testing.T) {
+	t.Helper()
+
+	var limit syscall.Rlimit
+	limitErr := syscall.Getrlimit(lockedMemory, &limit)
+	if limitErr != nil {
+		t.Fatal(limitErr)
+	}
+	t.Cleanup(func() {
+		if restoreErr := syscall.Setrlimit(lockedMemory, &limit); restoreErr != nil {
+			t.Error(restoreErr)
+		}
+	})
+	limitErr = syscall.Setrlimit(lockedMemory, &syscall.Rlimit{Cur: 0, Max: limit.Max})
+	if limitErr != nil {
+		t.Fatal(limitErr)
 	}
 }

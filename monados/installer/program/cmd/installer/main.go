@@ -35,10 +35,11 @@ const (
 	prepareAction = "prepare"
 	repairAction  = "repair"
 
-	imageFile = "/etc/installer.json"
-	logFile   = "/var/log/installer.log"
-	logHint   = "The log is in " + logFile + ", and is lost when the machine turns off."
-	logMode   = 0o600
+	imageFile   = "/etc/installer.json"
+	logFile     = "/var/log/installer.log"
+	logHint     = "The log is in " + logFile + ", and is lost when the machine turns off."
+	logMode     = 0o600
+	programFile = "/proc/self/exe"
 
 	argumentsKey = "arguments"
 	errorKey     = "error"
@@ -65,6 +66,10 @@ Installs a machine from this ISO, without a network.
 HOST is the name of the machine. When it is new, the installer asks what it needs.
 When it exists already, the installer asks only what is missing or does not match.
 `
+
+	unheldText = `This program needs the whole of itself in memory. Turn the machine off and on, and
+start from this USB stick again: if it says the same, start from another one, or
+write this one again. In this run no disk was touched.`
 )
 
 func main() {
@@ -145,6 +150,10 @@ func execute(
 		err = errors.Join(err, journal.Close())
 	}()
 
+	if holdErr := hold(programFile); holdErr != nil {
+		return fmt.Errorf("keep this program in memory: %w", holdErr)
+	}
+
 	programs := command.New(stdin, stdout, stderr, journal)
 	person := terminal.New(stdin, stdout, func(echoCtx context.Context, visible bool) error {
 		mode := "-echo"
@@ -175,6 +184,40 @@ func execute(
 		log.ErrorContext(ctx, "stopped", slog.Any(errorKey, actionErr))
 
 		return &stoppedError{action: arguments[0], cause: actionErr, host: host}
+	}
+
+	return nil
+}
+
+func hold(name string) error {
+	if lockErr := lock(name); lockErr != nil {
+		return fmt.Errorf("%w\n%s", lockErr, unheldText)
+	}
+
+	return nil
+}
+
+func lock(name string) (err error) {
+	file, openErr := os.Open(name) //nolint:gosec // The name is a constant.
+	if openErr != nil {
+		return fmt.Errorf("open the program: %w", openErr)
+	}
+	defer func() {
+		err = errors.Join(err, file.Close())
+	}()
+
+	size, readErr := io.Copy(io.Discard, file)
+	if readErr != nil {
+		return fmt.Errorf("read the program: %w", readErr)
+	}
+	pages, mapErr := syscall.Mmap(
+		int(file.Fd()), 0, int(size), syscall.PROT_READ, syscall.MAP_SHARED,
+	)
+	if mapErr != nil {
+		return fmt.Errorf("map the program: %w", mapErr)
+	}
+	if lockErr := syscall.Mlock(pages); lockErr != nil {
+		return fmt.Errorf("lock the program: %w", lockErr)
 	}
 
 	return nil
