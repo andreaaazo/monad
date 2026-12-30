@@ -106,6 +106,14 @@ parse_arguments() {
     || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
 }
 
+starts_with() {
+  local -r program=${1}
+  local first_line=''
+  [[ -r ${2} ]] || return 2
+  IFS= read -r -n 256 first_line <"${2}" || true
+  [[ ${first_line} =~ ^#!.*[/[:space:]]${program}([[:space:]]|$) ]]
+}
+
 use_config() {
   config=${CHECKS_DIR}/config/${1}
   [[ -f ${config} && -r ${config} ]] \

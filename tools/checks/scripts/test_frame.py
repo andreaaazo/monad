@@ -14,7 +14,10 @@ source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 
 usage() { printf 'the usage\\n'; }
 
-selects() { [[ ${1} == *.a ]] || return "${NO:-1}"; }
+selects() {
+  [[ -z ${NO:-} ]] || return "${NO}"
+  [[ ${1} == *.a ]] || starts_with 'a[0-9]*' "${1}"
+}
 
 main() {
   parse_arguments "$@"
@@ -41,8 +44,18 @@ INDEX = f"""100644 {EMPTY} 1\tb b.a
 100644 {EMPTY} 2\tb b.a
 100644 {EMPTY} 0\tgone.a
 """
-FILES = ("b b.a", "c\nd.a", "x/-e.a")
-OTHERS = ("a.b", "ignored.a")
+FILES = ("b b.a", "c\nd.a", "run/1", "run/2", "x/-e.a")
+PROGRAMS = {
+    "run/1": "#!/usr/bin/env a1 -x\n",
+    "run/2": "#!/bin/a",
+}
+OTHERS = {
+    "a.b": "",
+    "ignored.a": "",
+    "other/1": "#!/usr/bin/env ab\n",
+    "other/2": "#!/bin/b\n#!/bin/a\n",
+    "other/3": "/bin/a\n",
+}
 MISUSE = 64
 CALLS = (
     ("fmt", (), MISUSE, "missing required argument: DIRECTORY"),
@@ -70,8 +83,10 @@ class FrameTest(unittest.TestCase):
         self.write("bin/mise", MISE)
         for name in ("bash", "git", "sort"):
             (self.work / "bin" / name).symlink_to(str(shutil.which(name)))
-        for name in (*FILES, *OTHERS, "empty/a"):
-            self.write(f"repo/{name}", "")
+        for name in (*FILES, "empty/a"):
+            self.write(f"repo/{name}", PROGRAMS.get(name, ""))
+        for name, text in OTHERS.items():
+            self.write(f"repo/{name}", text)
         self.write("repo/.gitignore", "ignored.a\n")
         self.repo = self.work / "repo"
         (self.repo / "link.a").symlink_to("b b.a")
@@ -174,11 +189,14 @@ class FrameTest(unittest.TestCase):
     def test_a_script_that_cannot_select_leaves_no_file_out(self) -> None:
         said = self.ends(70, "fmt", ".", NO="2")[1]
         self.assertIn("cannot tell whether to read: ", said)
+        (self.repo / "a.b").chmod(0)
+        said = self.ends(70, "fmt", ".")[1]
+        self.assertIn("cannot tell whether to read: a.b", said)
 
     def test_a_command_that_fails_is_named_with_its_place(self) -> None:
         said = self.ends(70, "fmt", ".", BREAKS="1")[1]
         self.assertRegex(
-            said, r"tools/fmt:13: command exited with status 1: false"
+            said, r"tools/fmt:16: command exited with status 1: false"
         )
 
 
