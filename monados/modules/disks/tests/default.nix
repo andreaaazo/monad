@@ -12,6 +12,7 @@ lib.foldl' lib.attrsets.unionOfDisjoint { } (
     ./declared.nix
     ./format.nix
     ./layout-file.nix
+    ./slower.nix
     ./start.nix
     ./upkeep.nix
     ./virtual.nix
