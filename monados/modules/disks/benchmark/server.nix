@@ -308,9 +308,13 @@ in
 
   qemu.forceAccel = true;
 
-  extraPythonPackages = python: [
-    (python.callPackage ../../../benchmarks { } ./measures.py)
-  ];
+  extraPythonPackages =
+    python:
+    map (python.callPackage ../../../benchmarks { }) [
+      ./limits.py
+      ./losses.py
+      ./measures.py
+    ];
 
   nodes = {
     fast.imports = [

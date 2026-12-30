@@ -16,7 +16,7 @@ from typing import NamedTuple, override
 from urllib.parse import parse_qs, urlsplit
 
 SCRIPT = Path(__file__).resolve().parent / "ask-for-limits"
-BENCHMARK = SCRIPT.parents[2] / "monados/modules/disks/benchmark/server.py"
+BENCHMARK = SCRIPT.parents[2] / "monados/modules/disks/benchmark/limits.py"
 NAME = "andreaaazo/monad"
 SITE = f"https://github.com/{NAME}/actions/runs"
 BOT = "github-actions[bot]"

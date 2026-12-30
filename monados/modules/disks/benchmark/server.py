@@ -3,29 +3,24 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
-import statistics
-from itertools import batched
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any
 
 import history
 import measures
 from history import Measure, Run
+from limits import ALL_MEASURES, SYNCED
+from losses import against_plain, losses, not_judged, speed_said
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
     from pathlib import Path
 
+    from losses import Table
     from test_driver.driver import Driver
     from test_driver.machine import BaseMachine, QemuMachine
 
-type Table = dict[str, Any]
 type Samples = dict[str, list[dict[str, float]]]
 
-SYNCED = "synced write"
-ALL_MEASURES: dict[str, tuple[str, str, Literal["less", "more"]]] = {
-    **measures.MEASURES,
-    SYNCED: ("4 KiB writes, each synced", "per second", "more"),
-}
 FREE = {"bytes": 0, "operations": 0}
 MORE_MEASURES = 2
 
@@ -52,83 +47,6 @@ disk, 90% of the reads, and 90% of the writes, or 45% where the journal of
 dm-integrity writes each block twice.
 
 """
-
-HALF = "the programs take about half the space"
-REPAIR = "a bad block is repaired from the other copy"
-JOIN = "a second disk of any kind joins with no reformat"
-TWICE = f"the journal writes each block twice, and {REPAIR}"
-REQUESTS = "a simulated HDD pays for each request, a real one for each seek"
-CHECKSUMS = "longer checksums are read once: with time the loss goes"
-NOISE = "a reading varies this much, and no setting of ours explains it"
-PROCESSOR = "what a cipher and a checksum cost changes with the processor"
-XEON = "three simulated HDDs cost more CPU on a Xeon, ours most: cause unknown"
-
-LIMITS = [
-    ("One NVMe", "programs written", 0.45, f"{HALF}, and {JOIN}"),
-    ("One NVMe", "programs read", 0.45, JOIN),
-    ("One NVMe", "large write", 0.25, JOIN),
-    ("One NVMe", "large read", 0.7, JOIN),
-    ("One NVMe", "write cpu", 0.3, JOIN),
-    ("One NVMe", "read cpu", 0.75, JOIN),
-    ("One NVMe", "random read", 0.75, JOIN),
-    ("One NVMe", "random write", 0.75, JOIN),
-    ("One NVMe", "latency", 0.4, JOIN),
-    ("One NVMe", SYNCED, 0.75, JOIN),
-    ("Two NVMe, the system", "programs written", 0.65, f"{HALF}, and {REPAIR}"),
-    ("Two NVMe, the system", "programs read", 0.5, REPAIR),
-    ("Two NVMe, the system", "large write", 0.5, REPAIR),
-    ("Two NVMe, the system", "large read", 0.65, REPAIR),
-    ("Two NVMe, the system", "write cpu", 0.55, REPAIR),
-    ("Two NVMe, the system", "read cpu", 0.75, REPAIR),
-    ("Two NVMe, the system", "random read", 0.8, REPAIR),
-    ("Two NVMe, the system", "latency", 0.4, REPAIR),
-    ("Two NVMe, the system", SYNCED, 0.5, REPAIR),
-    ("Two NVMe, the fast data", "large read", 0.25, NOISE),
-    ("Two NVMe, the fast data", "read cpu", 0.61, PROCESSOR),
-    (
-        "One NVMe and its partner, an HDD",
-        "programs written",
-        0.4,
-        f"{HALF}, and {TWICE}",
-    ),
-    ("One NVMe and its partner, an HDD", "programs read", 0.55, REPAIR),
-    ("One NVMe and its partner, an HDD", "large write", 0.25, TWICE),
-    ("One NVMe and its partner, an HDD", "large read", 0.7, REPAIR),
-    ("One NVMe and its partner, an HDD", "write cpu", 0.45, REPAIR),
-    ("One NVMe and its partner, an HDD", "read cpu", 0.45, REPAIR),
-    ("One NVMe and its partner, an HDD", "random read", 0.55, REPAIR),
-    ("One NVMe and its partner, an HDD", "latency", 0.35, REPAIR),
-    ("Three HDDs, the large data", "large write", 0.25, REQUESTS),
-    ("Three HDDs, the large data", "write cpu", 0.61, XEON),
-    ("Three HDDs, the large data", "read cpu", 0.61, PROCESSOR),
-    ("Three HDDs, the large data", "random read", 0.55, CHECKSUMS),
-]
-
-MILAN = "25-1"
-GENOA = "25-17"
-TURIN = "26-2"
-GRANITE_RAPIDS = "6-173"
-EMERALD_RAPIDS = "6-207"
-OWN_LIMITS: dict[str, dict[tuple[str, str], float]] = {
-    MILAN: {},
-    GENOA: {},
-    TURIN: {},
-    GRANITE_RAPIDS: {
-        ("One NVMe", "read cpu"): 0.6,
-        ("Two NVMe, the system", "programs written"): 0.5,
-        ("Two NVMe, the system", "read cpu"): 0.5,
-        ("Two NVMe, the system", SYNCED): 0.35,
-    },
-    EMERALD_RAPIDS: {
-        ("One NVMe", SYNCED): 0.6,
-        ("Two NVMe, the system", SYNCED): 0.25,
-    },
-}
-NEEDED_RUNS = 3
-
-SMALLEST_GAINS = {
-    "programs space": (1.25, "the programs are no longer compressed")
-}
 
 LOSSES = """\
 What is 10% or more worse than plain NixOS, with what it buys. The benchmark
@@ -319,117 +237,6 @@ def measures_of(
 def share_of_one_disk(measure: Measure) -> float:
     one, *_, after = measure.samples
     return measure.median(after) / measure.median(one)
-
-
-def shares_of_plain(measure: Measure) -> list[float]:
-    *_, before, after = (
-        batched(samples, measures.ROUNDS, strict=True)
-        for samples in measure.samples.values()
-    )
-    return [
-        statistics.median(ours) / statistics.median(plain)
-        if history.clear(plain, ours)
-        else 1
-        for plain, ours in zip(before, after, strict=True)
-    ]
-
-
-def against_plain(measure: Measure) -> str:
-    shares = shares_of_plain(measure)
-    judged, *each = [
-        "not clear" if share == 1 else history.percent(1, share)
-        for share in (statistics.median(shares), *shares)
-    ]
-    return f"{judged} (of {', '.join(each)})" if len(each) > 1 else judged
-
-
-def kept(measure: Measure) -> float:
-    share = statistics.median(shares_of_plain(measure))
-    return share if measure.better == "more" else 1 / share
-
-
-def not_judged(generation: str) -> list[str]:
-    if generation in OWN_LIMITS:
-        return []
-    family, _, model = generation.partition("-")
-    fewer = f"fewer than the {NEEDED_RUNS} runs that set its limits"
-    return [
-        f"Speed not judged: CPU family {family}, model {model}, has {fewer}"
-    ]
-
-
-def limit_used(
-    cell: tuple[str, str], limit: float, generation: str
-) -> tuple[float, str]:
-    own = OWN_LIMITS.get(generation, {})
-    if cell in own:
-        return own[cell], ", that of its generation, which lost more"
-    others = any(cell in own for own in OWN_LIMITS.values())
-    return limit, ", the common one" if others else ""
-
-
-def against_limit(share: float, limit: float, whose: str, common: float) -> str:
-    side = "past" if share < limit else "within"
-    speed = f"{100 * limit:.3g}% of the speed of plain NixOS"
-    between = limit <= share < common
-    beyond = f", and past the common one, {common:.0%}" if between else ""
-    return f"{side} its limit, {speed}{whose}{beyond}"
-
-
-def beside_common(share: float, common: float) -> str:
-    beyond = f", past the common limit, {common:.0%}"
-    return f"not judged{beyond if share < common < 1 else ''}"
-
-
-def past_common(results: history.Results) -> bool:
-    return any(
-        kept(measure) < limit
-        for name, key, limit, _ in LIMITS
-        if (measure := results.get(name, {}).get(ALL_MEASURES[key][0]))
-    )
-
-
-def speed_said(generation: str, results: history.Results) -> str:
-    if not_judged(generation):
-        return f"not-judged-{generation}"
-    return "judged-past-common" if past_common(results) else "judged"
-
-
-def losses(
-    table: Table, found: Mapping[str, Measure], generation: str
-) -> list[tuple[str, bool]]:
-    title = table["title"]
-    unjudged = not_judged(generation)
-    accepted = {
-        ALL_MEASURES[key][0]: (
-            *limit_used((name, key), limit, generation),
-            limit,
-            gain,
-        )
-        for name, key, limit, gain in LIMITS
-        if name == title
-    }
-    listed = [
-        (f"{title}: {label}, {against_plain(found[label])}: {lost}", True)
-        for key, (least, lost) in SMALLEST_GAINS.items()
-        if (label := ALL_MEASURES[key][0]) in found
-        and kept(found[label]) < least
-    ]
-    for label, measure in found.items():
-        if (share := kept(measure)) >= 1:
-            continue
-        limit, whose, common, reason = accepted.get(
-            label, (1, "", 1, "nobody accepted it")
-        )
-        past = share < limit and not unjudged
-        if unjudged:
-            reason = f"{beside_common(share, common)}: {reason}"
-        elif whose or (past and label in accepted):
-            reason = f"{against_limit(share, limit, whose, common)}: {reason}"
-        listed.append(
-            (f"{title}: {label}, {against_plain(measure)}: {reason}", past)
-        )
-    return listed
 
 
 def shown(title: str, found: Mapping[str, Measure]) -> list[str]:

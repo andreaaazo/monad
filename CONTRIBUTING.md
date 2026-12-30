@@ -409,7 +409,7 @@ neither `stable` nor the issue of a red. At the third, an issue lists the runs:
 3. Give each two columns in `runs.csv`, `<8 digits of the commit> <CPU family>-<model>
    <processor> plain` and `… monados`, with the medians of the samples of Plain NixOS and of
    monados.
-4. `task test:unit` then prints the line to add to `OWN_LIMITS` of `server.py`, beside that file.
+4. `task test:unit` then prints the line to add to `OWN_LIMITS` of `limits.py`, beside that file.
 5. Open a pull request that closes the issue.
 
 If GitGuardian finds a secret, revoke it first: once pushed it is public, and a new
