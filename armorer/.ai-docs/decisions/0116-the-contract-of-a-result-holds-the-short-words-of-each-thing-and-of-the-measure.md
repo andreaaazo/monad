@@ -66,7 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- PENDING: it answers the second and last crit of the design; the crit of what is built reads it.
+- `.ai-docs/reports/crits/2026-12-30-docs-slide.md`, "ready with fixes", on the first piece built. The strongest finding on this decision is 10, minor: the short word of a thing in the sentence, "NixOS", and its name in the drawing, "NixOS default", stand on one piece. No fix is advised.
 
 ## Consequences
 

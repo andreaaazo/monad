@@ -65,7 +65,8 @@ user decided on 2026-12-24, ADR 0104).
 - One run and two outcomes have no large text: a title, their sentence and the drawing. On
   a cover "Not clear" is one row of 112 px, where a win is 158 (the user decided twice, ADR
   0109).
-- On a canvas (a slide, a cover, a composed sheet) the value stands on its line too, and
+- On a canvas (a slide, a cover, a composed sheet) the value stands on its line too, and the
+  name of a group with it, by "The route" of `composition.md`, not under the lowest run;
   the composition draws the step on its axis from the levels it is given. A value stands
   over the run of its median where there is room, and the two values never stand side by
   side between their two lines.

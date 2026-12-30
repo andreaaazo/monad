@@ -62,7 +62,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- PENDING: decided on the findings of the crit above, after its critics had replied; the crit of what is built reads it.
+- `.ai-docs/reports/crits/2026-12-30-docs-slide.md`, "ready with fixes", on the first piece built. The strongest finding on this decision is 5, important: the sentence that the reading writes, "Each line is a run", stands beside six runs and six other lines. The new words wait for the user.
 
 ## Consequences
 

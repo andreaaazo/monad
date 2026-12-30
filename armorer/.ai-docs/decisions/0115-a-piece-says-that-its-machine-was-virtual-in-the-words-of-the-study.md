@@ -57,7 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- PENDING: decided while the round that answers the second crit was made; the crit of what is built reads it.
+- `.ai-docs/reports/crits/2026-12-30-docs-slide.md`, "ready with fixes", on the first piece built. The strongest finding on this decision is 1, important: the disks were read again beside their study, the network was not. Its upload sends no file, and its line is simulated. The new words wait for the user.
 
 ## Consequences
 

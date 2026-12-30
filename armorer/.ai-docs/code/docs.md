@@ -188,5 +188,13 @@ tried by hand on 2026-12-30, is held by nothing.
   inventory: X17, a page works from 320 px and with text at 200%; T30, a claim grows with the text of its
   reader; T31, a table and a command are read whole in a narrow window; T35, what a face or a size says
   is in the markup too.
+- **What the crit of the slide found** (`.ai-docs/reports/crits/2026-12-30-docs-slide.md`), until each
+  is fixed:
+  - to do now: on `docs/slide.html` the name of a group leaves its level (2); the step vanishes where
+    less is better (3); the source has no address (6) and stands with the result, not at the foot
+    (7); a group does not say its range (8). `docs/slide.md` does not say what a claim too wide for
+    one line does (4), nor to show the PDF (9);
+  - for the user: the words of the upload, which say a file that the study does not send (1), and
+    "Each line is a run", beside lines that are no runs (5).
 - Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:
   "To decide" of the design.
