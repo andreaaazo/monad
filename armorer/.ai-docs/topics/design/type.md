@@ -116,6 +116,10 @@ decided, ADR 0093). Eleven roles; size and line in px, from the tokens:
   than Barlow Regular.
 - No role draws Barlow under 21 px, or in a weight but 500.
 - A title or a label may be tighter than 1.5 while no letters touch (ADR 0095).
+- Why the marks of prose are curly (`docs/type.md`, "Set a text"): at 18 px the straight ones look typed,
+  not set. The user signed it on 2026-12-24, row 18 of
+  `.ai-docs/reports/systems/2026-12-24-type-foundations.md`. The page to copy is held to it
+  (`.ai-docs/code/tokens/tests.md`, `texts_test.go`).
 
 ## The tokens
 
@@ -179,14 +183,11 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`
   (`.ai-docs/code/fonts.md`), and the classes, with the claim that is measured on its proof
   (`.ai-docs/code/internal/css.md`), and the check of the pages, for those that Armorer gives to copy:
-  the page of `docs/web.md` (`.ai-docs/code/tokens/tests.md`, `texts_test.go`; `.ai-docs/code/docs.md`,
+  the page of `docs/web.md` (`.ai-docs/code/tokens/tests.md`, `texts_test.go`; `.ai-docs/code/docs/web.md`,
   `web_test.go`), the slide, the cover and the sheet. **What a reader makes is checked by nothing,** and
   the pages of `docs/` say so: a check for them would be a command that opens a browser, which waits for
   the first component (ADR 0155; the manager session, on the user's delegation, 2026-12-30). Which rules
   it could read is in `.ai-docs/reports/reviews/2026-12-30-implementation-check-of-the-pages.md`.
-- **No page of `docs/` says that prose takes curly quotation marks,** and a command straight ones, which
-  the user signed on 2026-12-24 (decision 18 of the report). The page to copy is held to it. Whether
-  `docs/type.md` tells it to who makes a page is for the next change of that page.
 - **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the manager
   session on the user's delegation: the names `type.*`, the five members of `$extensions` (`ink`,
   `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the style

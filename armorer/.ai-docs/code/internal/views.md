@@ -83,7 +83,7 @@ Nothing writes how many they are: a test compares the two.
     of "On paper" of `docs/web.md` that the page sends to. These copies are from before 2026-12-25, and
     no pattern: a new sentence gets none (`.ai-docs/code/tokens/tests.md`, "Words get no test of their
     own"). The color that it looks up is in the file, and `$schema` leads to the schema. The styles are
-    held by their names and their numbers (`.ai-docs/code/docs.md`, "The tests").
+    held by their names and their numbers (`.ai-docs/code/docs/program.md`).
 
 ## The schema
 

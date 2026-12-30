@@ -19,7 +19,7 @@ composed, by the signed brief, `.ai-docs/reports/briefs/2026-12-23-composition-o
 - No code draws a piece. The seven measures of a canvas are tokens: `.ai-docs/code/tokens.md`, "The
   measures". One slide with a result, one cover and one sheet of two results are pages to copy,
   `docs/slide.html`, `docs/cover.html` and `docs/sheet.html`, held to them, to the words of the reader
-  and to their pictures: `.ai-docs/code/docs.md`.
+  and to their pictures: `slide.md` and `cover-and-sheet.md` of `.ai-docs/code/docs/`.
 - What who makes one must do is in `docs/slide.md`, `docs/cover.md`, `docs/sheet.md` and
   `docs/results.md`; here stay the reasons, the other pieces, and what no page says yet.
 

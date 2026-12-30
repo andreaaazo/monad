@@ -51,7 +51,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
   value of a product goes on `:root` too and reaches the sections inside, that one in a query takes a step
   at 75 rem, measured once (2026-12-30), and what happens at that width.
 - **`docs/space.md`,** all its words but for the names, the counts and the heights that a test reads
-  (`.ai-docs/code/docs.md`, "The tests"): twice the widest gap and three levels, that space comes before a
+  (`.ai-docs/code/docs/space.md`): twice the widest gap and three levels, that space comes before a
   line and in which two cases one is added, what has a frame, which three things are round, that no shadow
   stands outside the artwork, the order of the states, that nothing moves, one filled button, what an error
   has, that dashes say nothing else, where a menu hangs, the 36 rem and the place of a dialog, which no
@@ -65,7 +65,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
   changed with their row.
 - **The motion:**
   - of `docs/motion.md`, all its words but for the names, the numbers and the lists that a test reads
-    (`.ai-docs/code/docs.md`, "The tests"): that a cover, a slide and a sheet never move, when the lines
+    (`.ai-docs/code/docs/motion.md`): that a cover, a slide and a sheet never move, when the lines
     come and when none does, that no word moves, that what leaves is gone at once, that the page settles
     before the lines are measured, that the edge of a dialog neither travels nor fades, that the lines
     are borders, that the setting wins over the context, what the words say and how they reach a screen
@@ -83,12 +83,13 @@ before, and stay, since each is the only one to see a sentence of its own turned
     it, and which generated file holds them. **A test holds** that each name, choice and file there
     exists, and which contexts have a larger title in which window;
   - of `docs/type.md`, all its words but for the names and the numbers that a test reads
-    (`.ai-docs/code/docs.md`, "The tests"). Of its tables a test reads the names, and one word of each
+    (`.ai-docs/code/docs/type.md`). Of its tables a test reads the names, and one word of each
     place of a name: the rest of the place, and on which word an ink goes, may be turned round. Nor is
     it held that a style is chosen by what a text is, that a proof of one line has no claim, in which
     medium two values are two claims or one, that two take the style of the shorter proof, where a claim
     is drawn smaller and where it keeps its size, which lines of a slide are counted, which edge a text
-    and a figure stand on, that only a link is underlined, and what the structure says;
+    and a figure stand on, that only a link is underlined, which marks are curly and which straight, and
+    what the structure says;
   - of the limits told there, which text, which fill, which theme and which advice each number goes
     with. A test holds each number;
   - of `CHANGELOG.md`, beside the names of the styles and of the members: `medium`, `$extensions`, another
@@ -98,7 +99,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
     `proportional` swapped, and the 40 px of `type.claim.unclear`, which the composition gives;
   - a value moved with its row inside its limits, as the 112 px of that claim to 113, or the line of a
     label, which stands on one line.
-- **A style outside a web page** (`.ai-docs/code/docs.md`, "The tests"):
+- **A style outside a web page** (`.ai-docs/code/docs/program.md`):
   - of the table of `docs/program.md` and of the schema of the views, the words around each name: "half
     above the letters and half below", what the absence of a member means; that JetBrains Mono joins its
     signs with `calt`, the 400 that a toolkit may draw, on which canvas a px is counted, and what is 0
@@ -149,7 +150,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
     take, to the sheet both ways, and in which contexts and window a title is larger; the browser, that
     a label follows its highlight, and the page to copy, drawn as it is written. Its texts and its
     numbers are held since 2026-12-30 (`.ai-docs/code/tokens/tests.md`, `texts_test.go`;
-    `.ai-docs/code/docs.md`, `web_test.go`). Of that page nothing holds the space of its title and of
+    `.ai-docs/code/docs/web.md`). Of that page nothing holds the space of its title and of
     its table, the `screen` of its rule for 23 rem, which only a very small sheet would show, and its words,
     by "Why" above: one taken out or changed, as "from the login" for "from the power
     on", passes, and so do a number written in letters, words typed in capitals, which look as UEFI
@@ -177,7 +178,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
     document of the slides alone, and are copied again when one changes;
 - **The first lines of `README.md`:** which groups `tokens/` holds and which of them each generated file
   has.
-- **The pages of `docs/`:** `.ai-docs/code/docs.md`.
+- **The pages of `docs/`:** `.ai-docs/code/docs.md`, and its part on each page.
 - **The other texts:**
   - **two descriptions that cancel each other,** each true alone: `type.name` once gave `type.strong` to
     every name in a list, where `type.strong` marks the one that is chosen, and a pressed row had two

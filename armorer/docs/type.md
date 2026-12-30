@@ -89,6 +89,8 @@ Any other name in a running text keeps the style of the text, and so does the ad
   of a column end together, under the end of its name, and in a window a claim ends at the proof beside
   it.
 - **Only a link is underlined.**
+- **Quotation marks and apostrophes are curly in prose,** “ ” and ’, and straight in code, as in a
+  command.
 - **The margin at each side is at least the size of the running text.**
 - **What a face or a size says, the structure says too,** to who does not see it: a title is a heading
   there, a quote a quote and a command code, in a page, in a program and in a PDF with tags.

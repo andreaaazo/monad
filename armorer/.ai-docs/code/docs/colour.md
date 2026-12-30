@@ -1,0 +1,30 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# docs/colour.md
+
+A part of `.ai-docs/code/docs.md`.
+
+## What it holds
+
+One row of colour in the inventory is not out yet, C38, in "Open points", and C14 never will be: a ground
+may help to tell a state, as the raised one of what is chosen (ADR 0142), and never tells it alone, S20,
+which is in `docs/space.md`. The plan gave C14 to the user, by ADR 0080: that ADR does not hold it.
+
+## The tests
+
+`docs/docs_test.go` holds of it, beside its names and its links:
+
+- The table of the brand: the roles named where a colour stands are every role that takes it, in
+  every view. The ring beside the node is the one exception, by its words.
+- Lc 45 is the `nontext` of `contrast.json`, and the three numbers of the lines that miss it on one side
+  are measured again in every view.
+
+## Open points
+
+- **C38, "equal series take a hue only beside their marker and their name",** waits for the roles of ADR
+  0131: today no role gives a series a hue, and who read the rule would invent one. Decided on 2026-12-25
+  by the session `manager-sessioni-claude`, delegated by the user.

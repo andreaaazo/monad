@@ -7,11 +7,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # internal/browser
 
 Opens a page in the pinned browser, reads what it holds, draws it and prints it. It is what the
-tests of the style sheet, of the faces and of the slide open the browser with, and it holds what
-they use and no more: `.ai-docs/code/tokens/tests.md`, `.ai-docs/code/fonts.md` and
-`.ai-docs/code/docs.md`. It names no theme, look or path of Armorer (principle 12). The library
-`chromedp` speaks to the browser (ADR 0155); ours are the switches, the faults of a page and their
-words. The pin of the browser, its libraries and what it costs are in `.ai-docs/code/scripts.md`.
+tests of the style sheet, of the faces and of the three canvases open the browser with, and it holds
+what they use and no more: `.ai-docs/code/tokens/tests.md`, `.ai-docs/code/fonts.md`, and `slide.md`
+and `cover-and-sheet.md` of `.ai-docs/code/docs/`. It names no theme, look or path of Armorer
+(principle 12). The library `chromedp` speaks to the browser (ADR 0155); ours are the switches, the
+faults of a page and their words. The pin of the browser, its libraries and what it costs are in
+`.ai-docs/code/scripts.md`.
 
 ## How it works
 
