@@ -1,0 +1,983 @@
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -104,13 +104,16 @@
+ - The views of the roles, `tokens/generated/armorer.views.json`, for a program that reads no
+   CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
+   has the choice in `input` and each colour role in `tokens`, with its `colorSpace`, its
+-  `components` in OKLCH and its `hex`. The shape is in `tokens/armorer.views.schema.json`.
++  `components` in OKLCH and its `hex`; and, where the colour lets something through, in `alpha`, how
++  much of what is behind it the colour covers. No colour has one yet. A program that reads `hex`
++  alone draws such a colour whole, and hides what is behind it. The shape is in
++  `tokens/armorer.views.schema.json`.
+ - The styles of the text in the same `tokens`, each whole: the five members of the Design Tokens
+   format, `fontFamily`, `fontSize`, `fontWeight`, `letterSpacing` and `lineHeight`; `ink`, the name of
+   a colour of the same view; and, where the style asks for them, `figures`, `ligatures`, `trim` and
+   `wrap`. A family is a face, by the name inside its file, then its kind.
+ - The list of the roles of colour, `tokens/generated/roles.md`, to read: what each is for, and its
+-  HEX in light, in dark and in Brand.
++  HEX in light, in dark and in Brand, with the `alpha` of a colour that has one.
+ - Two pages on how to use Armorer, in `docs/`: the colour, and a program that reads no CSS, whose
+   section leaves `README.md`. There, "Use it" says which view to take and which page to open.
+ - The rules of `README.md` for what the sheet does not draw: a link, the selection, the native
+--- a/docs/program.md
++++ b/docs/program.md
+@@ -22,6 +22,7 @@
+ | --- | --- |
+ | `components` | The exact colour, in OKLCH: lightness, chroma, and hue in degrees. |
+ | `hex` | The same colour in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH, such as one in Qt. |
++| `alpha` | How much of what is behind it the colour covers, over 0 and under 1, mixed in sRGB. Only a colour that lets something through has it, and neither `components` nor `hex` says it: a program that leaves it out hides what is behind. |
+ 
+ - On a screen, where the reader forces the colours of the system, take those, and none of the
+   views: for a slide shown there too. On a sheet, and for a slide or a cover that a program
+--- a/internal/contrast/orders_test.go
++++ b/internal/contrast/orders_test.go
+@@ -244,9 +244,10 @@
+ 
+ 	const (
+ 		outside = `contrast: color outside sRGB: "neon"`
+-		styled  = `contrast: path that names no color: "text"`
++		styled  = `contrast: path that names no whole color: "text"`
++		through = `contrast: path that names no whole color: "veil"`
+ 		twice   = `contrast: pair measured twice: "coal"`
+-		unnamed = `contrast: path that names no color: "cole"`
++		unnamed = `contrast: path that names no whole color: "cole"`
+ 	)
+ 
+ 	apart := func(tokens ...string) Constraints {
+@@ -295,6 +296,18 @@
+ 			constraints: fading("text", "coal", "ash"),
+ 		},
+ 		{
++			want: ErrPath, name: "one apart lets something through", text: through,
++			constraints: apart("veil", "ash"),
++		},
++		{
++			want: ErrPath, name: "one that fades lets something through", text: through,
++			constraints: fading("sheet", "veil", "ash"),
++		},
++		{
++			want: ErrPath, name: "ground lets something through", text: through,
++			constraints: fading("veil", "coal", "ash"),
++		},
++		{
+ 			want: ErrPath, name: "first constraint", text: unnamed,
+ 			constraints: Constraints{Distinct: []Distinct{
+ 				{Least: 0.1, Tokens: []string{"cole", "ash"}},
+@@ -390,5 +403,6 @@
+ 		{Path: "plum", Value: dtcg.Color{Lightness: 0.6, Chroma: 0.1, Hue: 300}},
+ 		{Path: "sheet", Value: dtcg.Color{Lightness: 1}},
+ 		{Path: "text", Value: dtcg.Typography{}},
++		{Path: "veil", Value: dtcg.Translucent{Lightness: 0.8, Alpha: 0.5}},
+ 	}
+ }
+--- a/internal/contrast/pairs.go
++++ b/internal/contrast/pairs.go
+@@ -23,7 +23,7 @@
+ 	ErrGround   = errors.New("contrast: rule without a ground")
+ 	ErrInput    = errors.New("contrast: input without a choice that a rule names")
+ 	ErrNontext  = errors.New("contrast: no least contrast above 0 for what is no text")
+-	ErrPath     = errors.New("contrast: path that names no color")
++	ErrPath     = errors.New("contrast: path that names no whole color")
+ 	ErrRepeated = errors.New("contrast: pair measured twice")
+ 	ErrRules    = errors.New("contrast: no rule")
+ 	ErrSized    = errors.New("contrast: size or weight of what is no text")
+--- a/internal/contrast/pairs_test.go
++++ b/internal/contrast/pairs_test.go
+@@ -280,32 +280,42 @@
+ 	}{
+ 		{
+ 			want: ErrPath, name: "token that is none",
+-			text:  `contrast: path that names no color: "inc"`,
++			text:  `contrast: path that names no whole color: "inc"`,
+ 			rules: []Rule{{Token: "inc", On: []string{"sheet"}, Use: Nontext}},
+ 		},
+ 		{
+ 			want: ErrPath, name: "ground that is none",
+-			text:  `contrast: path that names no color: "shet"`,
++			text:  `contrast: path that names no whole color: "shet"`,
+ 			rules: []Rule{{Token: "ink", On: []string{"sheet", "shet"}, Use: Nontext}},
+ 		},
+ 		{
+ 			want: ErrPath, name: "ground that is none before one that is",
+-			text:  `contrast: path that names no color: "shet"`,
++			text:  `contrast: path that names no whole color: "shet"`,
+ 			rules: []Rule{{Token: "ink", On: []string{"shet", "sheet"}, Use: Nontext}},
+ 		},
+ 		{
+ 			want: ErrPath, name: "token that is a style",
+-			text:  `contrast: path that names no color: "text"`,
++			text:  `contrast: path that names no whole color: "text"`,
+ 			rules: []Rule{{Token: "text", On: []string{"sheet"}, Use: Nontext}},
+ 		},
+ 		{
+ 			want: ErrPath, name: "ground that is a style",
+-			text:  `contrast: path that names no color: "text"`,
++			text:  `contrast: path that names no whole color: "text"`,
+ 			rules: []Rule{{Token: "ink", On: []string{"text"}, Use: Nontext}},
+ 		},
+ 		{
++			want: ErrPath, name: "token that lets something through",
++			text:  `contrast: path that names no whole color: "veil"`,
++			rules: []Rule{{Token: "veil", On: []string{"sheet"}, Use: Nontext}},
++		},
++		{
++			want: ErrPath, name: "ground that lets something through",
++			text:  `contrast: path that names no whole color: "veil"`,
++			rules: []Rule{{Token: "ink", On: []string{"veil"}, Use: Nontext}},
++		},
++		{
+ 			want: ErrPath, name: "no token",
+-			text:  `contrast: path that names no color: ""`,
++			text:  `contrast: path that names no whole color: ""`,
+ 			rules: []Rule{{On: []string{"sheet"}, Use: Nontext}},
+ 		},
+ 		{
+@@ -381,6 +391,7 @@
+ 		{Path: "night", Value: dtcg.Color{}},
+ 		{Path: "sheet", Value: dtcg.Color{Lightness: 1}},
+ 		{Path: "text", Value: dtcg.Typography{}},
++		{Path: "veil", Value: dtcg.Translucent{Lightness: 1, Alpha: 0.5}},
+ 	}
+ }
+ 
+--- a/internal/css/css.go
++++ b/internal/css/css.go
+@@ -89,7 +89,7 @@
+ 	declaration struct{ Name, Value string }
+ 	role        struct {
+ 		alias string
+-		color dtcg.Color
++		color dtcg.Translucent
+ 	}
+ 	section struct {
+ 		Context string
+@@ -397,7 +397,7 @@
+ 	return nil
+ }
+ 
+-func oklch(color dtcg.Color) string {
++func oklch(color dtcg.Translucent) string {
+ 	components := []float64{color.Lightness, color.Chroma, color.Hue}
+ 	numbers := make([]string, 0, len(components))
+ 
+@@ -405,7 +405,12 @@
+ 		numbers = append(numbers, number(component))
+ 	}
+ 
+-	return "oklch(" + strings.Join(numbers, " ") + ")"
++	shown := strings.Join(numbers, " ")
++	if color.Alpha != 1 {
++		shown += " / " + number(color.Alpha)
++	}
++
++	return "oklch(" + shown + ")"
+ }
+ 
+ func printedRoles(screen, paper map[string]themes) ([]declaration, error) {
+@@ -441,7 +446,7 @@
+ 	shown := make(view)
+ 
+ 	for _, token := range tokens {
+-		color, isColor := token.Value.(dtcg.Color)
++		color, isColor := dtcg.WithAlpha(token.Value)
+ 		if !isColor {
+ 			continue
+ 		}
+--- a/internal/css/css_test.go
++++ b/internal/css/css_test.go
+@@ -8,6 +8,7 @@
+ import (
+ 	"errors"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+@@ -104,6 +105,53 @@
+ 	}
+ }
+ 
++func TestWriteSaysHowMuchAColorCovers(t *testing.T) {
++	t.Parallel()
++
++	const (
++		cave = "    --a-mark: oklch(0.8 0 0);\n"
++		home = "    --a-mark: light-dark(oklch(0.6 0.1 20), oklch(0.8 0 0));\n"
++		snow = "    --a-mark: oklch(0.6 0.1 20);\n"
++		veil = "    --a-veil: "
++	)
++
++	got, err := sheet().Write(veiled())
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	want := strings.NewReplacer(
++		home, home+veil+"light-dark(oklch(0.9 0 0 / 0.75), oklch(0.9 0 0 / 0.5500001));\n",
++		cave, cave+veil+"oklch(0 0 0 / 0.55);\n",
++		snow, snow+veil+"oklch(1 0 0 / 0.0000001);\n",
++	).Replace(written)
++	if string(got) != want {
++		t.Errorf("got %s", got)
++	}
++}
++
++func TestWriteComparesHowMuchAColorCovers(t *testing.T) {
++	t.Parallel()
++
++	for view, want := range map[int]string{
++		4: "cave follows the theme with colors of its own",
++		8: "home, light on paper: --a-veil takes its color from no other role: " +
++			"no form for it on paper",
++	} {
++		permutations := veiled()
++		veil := &permutations[view].Tokens[4]
++
++		exact, isColor := dtcg.WithAlpha(veil.Value)
++		exact.Alpha /= 2
++		veil.Value = exact
++
++		got, err := sheet().Write(permutations)
++		if !isColor || err == nil || err.Error() != want || got != nil {
++			t.Errorf("got %s and %v, want %s", got, err, want)
++		}
++	}
++}
++
+ func TestWriteDoesNotDependOnTheOrderOfTheViews(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -524,6 +572,31 @@
+ 	}
+ }
+ 
++func veiled() []dtcg.Permutation {
++	permutations := choices()
++
++	for index := range permutations {
++		input := permutations[index].Input
++		veil := dtcg.Translucent{Lightness: 0.9, Alpha: 0.75}
++
++		switch {
++		case input["place"] == "cave":
++			veil = dtcg.Translucent{Alpha: 0.55}
++		case input["place"] == "snow":
++			veil = dtcg.Translucent{Lightness: 1, Alpha: 1e-7}
++		case input["mode"] == "dark":
++			veil.Alpha = 0.5500001
++		default:
++		}
++
++		permutations[index].Tokens = append(
++			permutations[index].Tokens, dtcg.Token{Path: "a.veil", Value: veil},
++		)
++	}
++
++	return permutations
++}
++
+ func sheet() *Sheet {
+ 	return &Sheet{
+ 		Layer: "x", Theme: "mode", Context: "place", Default: "home",
+--- a/internal/css/styles_test.go
++++ b/internal/css/styles_test.go
+@@ -195,6 +195,18 @@
+ 	}
+ }
+ 
++func TestWriteRefusesAnInkThatLetsSomethingThrough(t *testing.T) {
++	t.Parallel()
++
++	faint := signs()
++	for _, permutation := range faint {
++		permutation.Tokens[1].Value = dtcg.Translucent{Alpha: 0.5}
++	}
++
++	checkStyles(t, faint, ErrForm,
++		`in t.key: the ink "a.ink" is a value with no form in the sheet`)
++}
++
+ func TestWriteRefusesAStyleThatFitsNoBox(t *testing.T) {
+ 	t.Parallel()
+ 
+--- a/internal/css/values.go
++++ b/internal/css/values.go
+@@ -104,9 +104,9 @@
+ 	shown := make(values)
+ 
+ 	for _, token := range tokens {
+-		//nolint:exhaustive // The two that have a form of their own; the rest is read below.
++		//nolint:exhaustive // The three that have a form of their own; the rest is read below.
+ 		switch token.Value.(type) {
+-		case dtcg.Color, dtcg.Typography:
++		case dtcg.Color, dtcg.Translucent, dtcg.Typography:
+ 			continue
+ 		default:
+ 		}
+--- a/internal/dtcg/color.go
++++ b/internal/dtcg/color.go
+@@ -17,26 +17,62 @@
+ 	floatBits      = 64
+ 	fullTurn       = 360
+ 
++	memberAlpha      = "alpha"
+ 	memberComponents = "components"
+ 	memberSpace      = "colorSpace"
+ 	noValue          = "none"
+ 	spaceOKLCH       = "oklch"
+ )
+ 
+-func (reader *tokenReader) readColor(path string, value jsontext.Value) Color {
++// Translucent is a color that lets what is behind it through. Alpha is how much of that it covers,
++// over 0 and under 1 in a token.
++type Translucent struct {
++	Color
++
++	Alpha float64
++}
++
++// WithAlpha gives a color with its alpha, 1 for one that lets nothing through, and tells false for
++// any other value. Who has no form for the alpha asks for a Color, and so refuses a Translucent.
++func WithAlpha(value Value) (Translucent, bool) {
++	if whole, isWhole := value.(Color); isWhole {
++		return Translucent{Color: whole, Alpha: 1}, true
++	}
++
++	shown, isTranslucent := value.(Translucent)
++
++	return shown, isTranslucent
++}
++
++func (reader *tokenReader) readAlpha(path string, value jsontext.Value) float64 {
++	spot := place{owner: path, member: memberAlpha}
++	alpha := reader.readNumber(spot, value)
++
++	switch {
++	case alpha < 0, alpha > 1:
++		reader.faults.add(Range, spot.path(), string(value))
++	case alpha == 0, alpha == 1:
++		reader.faults.add(Unsupported, spot.path(), string(value))
++	default:
++	}
++
++	return alpha
++}
++
++func (reader *tokenReader) readColor(path string, value jsontext.Value) reading {
+ 	members := make(map[string]jsontext.Value)
+ 
+ 	fault := decode(value, &members)
+ 	if fault != nil {
+ 		reader.faults.add(fault.Kind, path, fault.Detail)
+ 
+-		return Color{}
++		return reading{}
+ 	}
+ 
+ 	for _, name := range sortedKeys(members) {
+ 		switch name {
+-		case memberComponents, memberSpace:
+-		case "alpha", "hex":
++		case memberAlpha, memberComponents, memberSpace:
++		case "hex":
+ 			reader.faults.add(Unsupported, path, name)
+ 		default:
+ 			reader.faults.add(UnknownMember, path, name)
+@@ -45,7 +81,14 @@
+ 
+ 	reader.readSpace(path, members)
+ 
+-	return reader.readComponents(path, members)
++	color := reader.readComponents(path, members)
++
++	alpha, found := members[memberAlpha]
++	if !found {
++		return reading{value: color}
++	}
++
++	return reading{value: Translucent{Color: color, Alpha: reader.readAlpha(path, alpha)}}
+ }
+ 
+ func (reader *tokenReader) readComponent(path string, value jsontext.Value) float64 {
+--- a/internal/dtcg/read.go
++++ b/internal/dtcg/read.go
+@@ -159,7 +159,7 @@
+ func (reader *tokenReader) readKind(spot place, kind string, value jsontext.Value) reading {
+ 	switch kind {
+ 	case typeColor:
+-		return reading{value: reader.readColor(spot.path(), value)}
++		return reader.readColor(spot.path(), value)
+ 	case typeCubicBezier:
+ 		return reading{value: reader.readCubicBezier(spot, value)}
+ 	case typeDimension:
+--- a/internal/dtcg/testdata/dtcg-2025.10.expected.json
++++ b/internal/dtcg/testdata/dtcg-2025.10.expected.json
+@@ -24,7 +24,7 @@
+     "kind": "Unsupported"
+   },
+   "format/negative/colors/color-alpha-out-of-range.json": {
+-    "feature": "alpha",
++    "feature": "srgb",
+     "kind": "Unsupported"
+   },
+   "format/negative/colors/color-component-out-of-range.json": {
+@@ -39,7 +39,7 @@
+     "kind": "Unsupported"
+   },
+   "format/negative/colors/color-hex-with-alpha.json": {
+-    "feature": "alpha",
++    "feature": "hex",
+     "kind": "Unsupported"
+   },
+   "format/negative/colors/color-hex-wrong-format.json": {
+@@ -76,7 +76,7 @@
+     "kind": "InvalidValue"
+   },
+   "format/negative/colors/color-negative-alpha.json": {
+-    "feature": "alpha",
++    "feature": "srgb",
+     "kind": "Unsupported"
+   },
+   "format/negative/colors/color-negative-component.json": {
+@@ -217,8 +217,7 @@
+     "kind": "Cycle"
+   },
+   "format/negative/references/color-curly-brace-in-subvalue.json": {
+-    "feature": "number",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+   },
+   "format/negative/references/composite-json-pointer-missing-required.json": {
+     "feature": "shadow",
+@@ -466,7 +465,7 @@
+     "kind": "Unsupported"
+   },
+   "format/positive/colors/alpha-fully-transparent.json": {
+-    "feature": "alpha",
++    "feature": "srgb",
+     "kind": "Unsupported"
+   },
+   "format/positive/colors/display-p3.json": {
+@@ -517,7 +516,7 @@
+     "kind": "Unsupported"
+   },
+   "format/positive/colors/srgb-with-alpha.json": {
+-    "feature": "alpha",
++    "feature": "srgb",
+     "kind": "Unsupported"
+   },
+   "format/positive/colors/xyz-d50.json": {
+--- a/internal/dtcg/tokens_test.go
++++ b/internal/dtcg/tokens_test.go
+@@ -20,7 +20,7 @@
+ 		inRed[index].want.Path = "red"
+ 	}
+ 
+-	for _, testCase := range slices.Concat(nodeCases(), memberCases(), inRed) {
++	for _, testCase := range slices.Concat(nodeCases(), memberCases(), inRed, alphaCases()) {
+ 		t.Run(testCase.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+@@ -92,6 +92,59 @@
+ 	checkTokens(t, oneFile(content), nil, want)
+ }
+ 
++func TestLoadReadsAColorThatLetsSomethingThrough(t *testing.T) {
++	t.Parallel()
++
++	const content = `{
++		"reds": {
++			"$type": "color",
++			"faint": {"$value": {
++				"alpha": 1e-7, "colorSpace": "oklch", "components": [0.5, 0.1, 20]
++			}},
++			"named": {"$value": "{reds.faint}"},
++			"strong": {"$value": {
++				"alpha": 0.9999999, "colorSpace": "oklch", "components": [0.5, 0.1, 20]
++			}}
++		},
++		"role": {"$value": "{reds.strong}"}
++	}`
++
++	red := Color{Lightness: 0.5, Chroma: 0.1, Hue: 20}
++
++	checkTokens(t, oneFile(content), nil, []Token{
++		{Path: "reds.faint", Value: Translucent{Color: red, Alpha: 1e-7}},
++		{Path: "reds.named", Alias: "reds.faint", Value: Translucent{Color: red, Alpha: 1e-7}},
++		{Path: "reds.strong", Value: Translucent{Color: red, Alpha: 0.9999999}},
++		{Path: "role", Alias: "reds.strong", Value: Translucent{Color: red, Alpha: 0.9999999}},
++	})
++}
++
++func TestWithAlphaTakesColorsAlone(t *testing.T) {
++	t.Parallel()
++
++	red := Color{Lightness: 0.5, Chroma: 0.1, Hue: 20}
++
++	for _, testCase := range []struct {
++		value   Value
++		want    Translucent
++		isColor bool
++	}{
++		{value: red, want: Translucent{Color: red, Alpha: 1}, isColor: true},
++		{
++			value: Translucent{Color: red, Alpha: 0.25},
++			want:  Translucent{Color: red, Alpha: 0.25}, isColor: true,
++		},
++		{value: FontWeight(400)},
++		{value: nil},
++	} {
++		got, isColor := WithAlpha(testCase.value)
++		if got != testCase.want || isColor != testCase.isColor {
++			t.Errorf("%v gives %v, %t; want %v, %t",
++				testCase.value, got, isColor, testCase.want, testCase.isColor)
++		}
++	}
++}
++
+ func TestErrorTellsWhereAndWhy(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -363,11 +416,6 @@
+ 			want:    Error{Kind: Unsupported, Detail: "display-p3"},
+ 		},
+ 		{
+-			name:    "opacity",
+-			content: colorWith(`{"alpha":1,"colorSpace":"oklch","components":[0.5,0,0]}`),
+-			want:    Error{Kind: Unsupported, Detail: "alpha"},
+-		},
+-		{
+ 			name:    "fallback",
+ 			content: colorWith(`{"colorSpace":"oklch","components":[0.5,0,0],"hex":"#636363"}`),
+ 			want:    Error{Kind: Unsupported, Detail: "hex"},
+@@ -400,6 +448,33 @@
+ 	}
+ }
+ 
++func alphaCases() []refusalCase {
++	cases := make([]refusalCase, 0, 11)
++
++	for value, want := range map[string]Error{
++		`0`:                    {Kind: Unsupported, Path: "red.alpha", Detail: "0"},
++		`1`:                    {Kind: Unsupported, Path: "red.alpha", Detail: "1"},
++		`1.0`:                  {Kind: Unsupported, Path: "red.alpha", Detail: "1.0"},
++		`-0.0000001`:           {Kind: Range, Path: "red.alpha", Detail: "-0.0000001"},
++		`1.0000001`:            {Kind: Range, Path: "red.alpha", Detail: "1.0000001"},
++		`1e999`:                {Kind: Range, Path: "red.alpha", Detail: "1e999"},
++		`null`:                 {Kind: MemberType, Path: "red", Detail: "alpha"},
++		`"0.5"`:                {Kind: MemberType, Path: "red", Detail: "alpha"},
++		`"none"`:               {Kind: MemberType, Path: "red", Detail: "alpha"},
++		`"{strengths.half}"`:   {Kind: MemberType, Path: "red", Detail: "alpha"},
++		`{"$ref":"#/a/alpha"}`: {Kind: Unsupported, Path: "red.alpha", Detail: "$ref"},
++	} {
++		cases = append(cases, refusalCase{
++			name: "alpha of " + value, want: want,
++			content: colorWith(
++				`{"alpha":` + value + `,"colorSpace":"oklch","components":[0.5,0,0]}`,
++			),
++		})
++	}
++
++	return cases
++}
++
+ func rangeCases() []refusalCase {
+ 	return []refusalCase{
+ 		{
+--- a/internal/dtcg/value.go
++++ b/internal/dtcg/value.go
+@@ -26,11 +26,12 @@
+ )
+ 
+ // Value is the value of a token: a Color, a CubicBezier, a Dimension, a Duration, a FontFamily,
+-// a FontWeight, a StrokeStyle, a Transition or a Typography. It is nil when it is not known.
++// a FontWeight, a StrokeStyle, a Transition, a Translucent or a Typography. It is nil when it is
++// not known.
+ type Value interface{ kind() string }
+ 
+ type (
+-	// Color is a color in OKLCH.
++	// Color is a color in OKLCH that lets nothing through.
+ 	Color struct {
+ 		Lightness float64
+ 		Chroma    float64
+--- a/internal/dtcg/write_test.go
++++ b/internal/dtcg/write_test.go
+@@ -130,6 +130,11 @@
+ 			want: lost,
+ 		},
+ 		{
++			name:   "color that lets something through",
++			tokens: []Token{{Path: "a.b", Value: Translucent{Alpha: 0.5}}},
++			want:   lost,
++		},
++		{
+ 			name:   "value that is no color",
+ 			tokens: []Token{{Path: "a.b", Value: FontWeight(400)}},
+ 			want:   lost,
+--- a/internal/ramp/generate_test.go
++++ b/internal/ramp/generate_test.go
+@@ -61,11 +61,15 @@
+ 	weighed := declared("a.steps.33")
+ 	weighed[0] = dtcg.Token{Path: "a.dark", Value: dtcg.FontWeight(400)}
+ 
++	faint := declared("a.steps.33")
++	faint[1].Value = dtcg.Translucent{Color: light(), Alpha: 0.5}
++
+ 	for _, testCase := range []struct {
+ 		want   error
+ 		name   string
+ 		tokens []dtcg.Token
+ 	}{
++		{name: "end that lets something through", tokens: faint, want: ErrEnd},
+ 		{name: "no dark end", tokens: declared("a.steps.33")[1:], want: ErrEnd},
+ 		{name: "no light end", tokens: declared()[:1], want: ErrEnd},
+ 		{name: "end declared twice", tokens: twice, want: ErrEnd},
+--- a/internal/roles/roles.go
++++ b/internal/roles/roles.go
+@@ -13,6 +13,7 @@
+ 	"fmt"
+ 	"maps"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 
+ 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+@@ -95,6 +96,17 @@
+ 	return text, nil
+ }
+ 
++func cellOf(exact dtcg.Translucent) (string, bool) {
++	shown, held := oklch.ToRGB(exact.Color)
++	cell := "`" + shown.Hex() + "`"
++
++	if exact.Alpha != 1 {
++		cell += ", alpha " + strconv.FormatFloat(exact.Alpha, 'f', -1, 64)
++	}
++
++	return cell, held
++}
++
+ func (page *Page) rowOf(name string, index int, views [][]dtcg.Token) (string, error) {
+ 	colors := make([]string, 0, len(views))
+ 	words := make([]string, 0, len(views))
+@@ -108,17 +120,17 @@
+ 			return "", fmt.Errorf(ofName, place, ErrWords)
+ 		}
+ 
+-		exact, isColor := token.Value.(dtcg.Color)
++		exact, isColor := dtcg.WithAlpha(token.Value)
+ 		if !isColor {
+ 			return "", fmt.Errorf("%s holds %w", place, ErrColor)
+ 		}
+ 
+-		shown, held := oklch.ToRGB(exact)
++		shown, held := cellOf(exact)
+ 		if !held {
+ 			return "", fmt.Errorf(ofName, place, ErrGamut)
+ 		}
+ 
+-		colors = append(colors, "`"+shown.Hex()+"`")
++		colors = append(colors, shown)
+ 
+ 		if !slices.Contains(words, token.Description) {
+ 			words = append(words, token.Description)
+--- a/internal/roles/roles_test.go
++++ b/internal/roles/roles_test.go
+@@ -32,7 +32,7 @@
+ 
+ | Role | What it is for | Night | Day | Dusk |
+ | --- | --- | --- | --- | --- |
+-| ` + "`b`" + ` | A dot. | ` + "`#BF8557` | `#B184FF` | `#000000`" + ` |
++| ` + "`b`" + ` | A dot. | ` + "`#BF8557`, alpha 0.75 | `#B184FF` | `#000000`" + ` |
+ `
+ 
+ type edit func(permutations []dtcg.Permutation)
+@@ -199,7 +199,10 @@
+ 					Alias: "c.violet", Value: violet,
+ 				},
+ 				{Path: "a.ground.page.wide", Description: "The page.", Value: void},
+-				{Path: "b", Description: "A dot.", Value: brown},
++				{
++					Path: "b", Description: "A dot.",
++					Value: dtcg.Translucent{Color: brown, Alpha: 0.75},
++				},
+ 			},
+ 		},
+ 		{
+--- a/internal/views/views.go
++++ b/internal/views/views.go
+@@ -3,7 +3,8 @@
+ // SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+ // Package views writes design tokens as JSON, resolved for every choice of contexts: each color
+-// in OKLCH, and in HEX for a reader that does not take OKLCH, and each style of text with its ink.
++// in OKLCH, and in HEX for a reader that does not take OKLCH, with its alpha where it lets
++// something through, and each style of text with its ink.
+ //
+ //nolint:maintidx,wrapcheck // Checks stay linear; every error here already names its cause.
+ package views
+@@ -48,6 +49,7 @@
+ 		Wrap      string `json:"wrap,omitzero"`
+ 	}
+ 	color struct {
++		Alpha      *float64  `json:"alpha,omitzero"`
+ 		ColorSpace string    `json:"colorSpace"`
+ 		Hex        string    `json:"hex"`
+ 		Components []float64 `json:"components"`
+@@ -110,7 +112,7 @@
+ }
+ 
+ func (file *File) form(value dtcg.Value, extensions jsontext.Value) (any, error) {
+-	if exact, isColor := value.(dtcg.Color); isColor {
++	if exact, isColor := dtcg.WithAlpha(value); isColor {
+ 		return colored(exact)
+ 	}
+ 
+@@ -137,7 +139,9 @@
+ 
+ 	for _, name := range slices.Sorted(maps.Keys(tokens)) {
+ 		text, isStyle := tokens[name].(style)
+-		if _, isColor := tokens[text.Ink].(color); isStyle && !isColor {
++		ink, isColor := tokens[text.Ink].(color)
++
++		if isStyle && (!isColor || ink.Alpha != nil) {
+ 			return nil, fmt.Errorf(
+ 				"%s in %v: %q is no ink: %w", name, permutation.Input, text.Ink, ErrForm,
+ 			)
+@@ -171,15 +175,21 @@
+ 	}, nil
+ }
+ 
+-func colored(exact dtcg.Color) (color, error) {
+-	shown, held := oklch.ToRGB(exact)
++func colored(exact dtcg.Translucent) (color, error) {
++	shown, held := oklch.ToRGB(exact.Color)
+ 	if !held {
+ 		return color{}, ErrGamut
+ 	}
+ 
+-	return color{
++	form := color{
+ 		ColorSpace: "oklch",
+ 		Hex:        shown.Hex(),
+ 		Components: []float64{exact.Lightness, exact.Chroma, exact.Hue},
+-	}, nil
++	}
++
++	if exact.Alpha != 1 {
++		form.Alpha = &exact.Alpha
++	}
++
++	return form, nil
+ }
+--- a/internal/views/views_test.go
++++ b/internal/views/views_test.go
+@@ -106,6 +106,16 @@
+             58.81
+           ],
+           "hex": "#BF8557"
++        },
++        "a.veil": {
++          "alpha": 0.75,
++          "colorSpace": "oklch",
++          "components": [
++            0.5,
++            0,
++            0
++          ],
++          "hex": "#636363"
+         }
+       }
+     },
+@@ -244,6 +254,11 @@
+ 		refusesTheLine(t, permutations, want)
+ 	}
+ 
++	faint := choices()
++	faint[0].Tokens[1].Value = dtcg.Translucent{Lightness: 0.5, Alpha: 0.5}
++
++	refusesTheLine(t, faint, `"a.ink" is no ink: `+noForm)
++
+ 	permutations := choices()
+ 	permutations[0].Tokens[3].Value = dtcg.Typography{}
+ 
+@@ -357,10 +372,13 @@
+ 		},
+ 		{
+ 			Input: dtcg.Input{"mode": "day", "place": "home"},
+-			Tokens: []dtcg.Token{{
+-				Path:  "a.ground",
+-				Value: dtcg.Color{Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
+-			}},
++			Tokens: []dtcg.Token{
++				{
++					Path:  "a.ground",
++					Value: dtcg.Color{Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
++				},
++				{Path: "a.veil", Value: dtcg.Translucent{Lightness: 0.5, Alpha: 0.75}},
++			},
+ 		},
+ 		{
+ 			Input:  dtcg.Input{"mode": "day", "place": "cave"},
+--- a/tokens/armorer.views.schema.json
++++ b/tokens/armorer.views.schema.json
+@@ -6,6 +6,12 @@
+       "additionalProperties": false,
+       "description": "A color, as the Color module of the Design Tokens format 2025.10 writes it.",
+       "properties": {
++        "alpha": {
++          "description": "How much of what is behind it the color covers: 0.75 lets a quarter through. Only a color that lets something through has it, and neither its components nor its hex say it. The color and what is behind it are mixed in sRGB, as a browser does.",
++          "exclusiveMaximum": 1,
++          "exclusiveMinimum": 0,
++          "type": "number"
++        },
+         "colorSpace": {
+           "const": "oklch",
+           "description": "The space of the components."
+--- a/tokens/chromatic_test.go
++++ b/tokens/chromatic_test.go
+@@ -56,7 +56,7 @@
+ 	}
+ 
+ 	for _, token := range declared {
+-		_, isColor := token.Value.(dtcg.Color)
++		_, isColor := dtcg.WithAlpha(token.Value)
+ 		if isColor && !strings.HasPrefix(token.Path, "primitive.brand.") {
+ 			t.Errorf("%s is a color written by hand: a rule makes it", token.Path)
+ 		}
+@@ -69,8 +69,8 @@
+ 	violet := signedColors()["primitive.brand.primary"]
+ 
+ 	for _, token := range resolve(t, nil) {
+-		color, isColor := token.Value.(dtcg.Color)
+-		if isColor && color != violet && isStrong(color, violet) {
++		color, isColor := dtcg.WithAlpha(token.Value)
++		if isColor && color.Color != violet && isStrong(color.Color, violet) {
+ 			t.Errorf("%s has over three quarters of the chroma of Signal Violet", token.Path)
+ 		}
+ 	}
+@@ -107,12 +107,12 @@
+ 
+ 	for _, shown := range views() {
+ 		for _, token := range resolve(t, shown.input()) {
+-			color, isColor := token.Value.(dtcg.Color)
++			color, isColor := dtcg.WithAlpha(token.Value)
+ 			if !isColor || !isRole(token.Path) || token.Path == "color.mark.node" {
+ 				continue
+ 			}
+ 
+-			if isOfTheArtwork(token.Alias, color) {
++			if isOfTheArtwork(token.Alias, color.Color) {
+ 				t.Errorf("%s in %+v takes %+v, %s", token.Path, shown, color, token.Alias)
+ 			}
+ 		}
+--- a/tokens/contrast_test.go
++++ b/tokens/contrast_test.go
+@@ -79,7 +79,7 @@
+ 
+ 	for _, shown := range views() {
+ 		for _, token := range resolve(t, shown.input()) {
+-			_, isColor := token.Value.(dtcg.Color)
++			_, isColor := dtcg.WithAlpha(token.Value)
+ 			if isColor && isRole(token.Path) && !paired[token.Path] {
+ 				t.Errorf("%s in %+v has no pair", token.Path, shown)
+ 			}
+--- a/tokens/tokens_test.go
++++ b/tokens/tokens_test.go
+@@ -63,8 +63,8 @@
+ 
+ 	for _, shown := range views() {
+ 		for _, token := range resolve(t, shown.input()) {
+-			color, isColor := token.Value.(dtcg.Color)
+-			if token.Description == "" || isColor && !oklch.InSRGB(color) {
++			color, isColor := dtcg.WithAlpha(token.Value)
++			if token.Description == "" || isColor && !oklch.InSRGB(color.Color) {
+ 				t.Errorf("%+v in %+v has no description, or is outside sRGB", token, shown)
+ 			}
+ 		}
+@@ -237,7 +237,7 @@
+ 		screen := undescribed(resolve(t, window.input()))
+ 
+ 		for _, token := range resolve(t, shown.input()) {
+-			if _, isColor := token.Value.(dtcg.Color); isColor &&
++			if _, isColor := dtcg.WithAlpha(token.Value); isColor &&
+ 				token.Value != screen[token.Path].Value {
+ 				t.Errorf("%s in %+v is not the color of the screen", token.Path, shown)
+ 			}
+--- a/tokens/views_test.go
++++ b/tokens/views_test.go
+@@ -128,6 +128,12 @@
+ 		{name: "the most of each number", edit: func(_, _, color members) {
+ 			color["components"] = []any{1, 5, 359.9999}
+ 		}},
++		{name: "the least of an alpha", edit: func(_, _, color members) {
++			color["alpha"] = 0.0001
++		}},
++		{name: "the most of an alpha", edit: func(_, _, color members) {
++			color["alpha"] = 0.9999
++		}},
+ 		{name: "each kind of digit", edit: func(_, _, color members) {
+ 			color["hex"] = "#09AF5C"
+ 		}},
+@@ -688,6 +694,24 @@
+ 	}
+ }
+ 
++func TestThePageAndTheChangelogNameEachMemberOfAColor(t *testing.T) {
++	t.Parallel()
++
++	members := slices.Sorted(maps.Keys(membersInSchema(t, "color")))
++	names := namesInQuotes(itemOf(t, changelog(t), "The views of the roles"))
++	page := pageOfTheViews(t)
++
++	for _, member := range members {
++		if !slices.Contains(names, member) {
++			t.Errorf("CHANGELOG.md names %q for the views, and no %s", names, member)
++		}
++
++		if member != "colorSpace" && !strings.Contains(page, "| `"+member+"` |") {
++			t.Errorf("docs/program.md does not tell a program the member %s", member)
++		}
++	}
++}
++
+ func TestChangelogNamesEachMemberOfAStyle(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -776,7 +800,13 @@
+ 		{name: "no color space", edit: func(_, _, color members) { delete(color, "colorSpace") }},
+ 		{name: "no components", edit: func(_, _, color members) { delete(color, "components") }},
+ 		{name: "no HEX", edit: func(_, _, color members) { delete(color, "hex") }},
+-		{name: "a member more of a color", edit: set("alpha", 1)},
++		{name: "a member more of a color", edit: set("opacity", 0.5)},
++		{name: "an alpha of a color that lets nothing through", edit: set("alpha", 1)},
++		{name: "an alpha of a color that is not there", edit: set("alpha", 0)},
++		{name: "an alpha above 1", edit: set("alpha", 1.2)},
++		{name: "an alpha below 0", edit: set("alpha", -0.0001)},
++		{name: "an alpha as text", edit: set("alpha", "0.5")},
++		{name: "an alpha that is null", edit: set("alpha", nil)},
+ 		{name: "components as text", edit: set("components", "0.5 0.1 20")},
+ 		{name: "two components", edit: set("components", []any{0.5, 0.1})},
+ 		{name: "four components", edit: set("components", []any{0.5, 0.1, 20, 1})},
+@@ -802,7 +832,8 @@
+ 	t.Parallel()
+ 
+ 	resolvedFile().describes(t, []string{
+-		"", "/$schema", "/definitions/color", "/definitions/color/colorSpace",
++		"", "/$schema", "/definitions/color", "/definitions/color/alpha",
++		"/definitions/color/colorSpace",
+ 		"/definitions/color/components", "/definitions/color/components/0",
+ 		"/definitions/color/components/1", "/definitions/color/components/2",
+ 		"/definitions/color/hex", "/definitions/length", "/definitions/length/unit",
+@@ -1029,6 +1060,10 @@
+ 			"| `components` | The exact color, in OKLCH: lightness, chroma, and hue in degrees. ",
+ 		"| | `hex` | The same color in sRGB, rounded to 8 bits a channel, for a program that " +
+ 			"does not take OKLCH, such as one in Qt. ",
++		"| | `alpha` | How much of what is behind it the color covers, over 0 and under 1, " +
++			"mixed in sRGB. ",
++		"Only a color that lets something through has it, and neither `components` nor `hex` " +
++			"says it: a program that leaves it out hides what is behind. ",
+ 		"| - On a screen, where the reader forces the colors of the system, take those, and none " +
+ 			"of the views: for a slide shown there too. ",
+ 		"On a sheet, and for a slide or a cover that a program writes to a file, take those of " +
