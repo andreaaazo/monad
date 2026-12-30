@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Before a copy erases an old disk, `monad-disks read-disks` reads all that the disks in use hold: a block that no longer
 reads there may read only on the old one (ADR 0139). In `program/internal/sets`: `read.go`, `scrubbing.go`. The fast data,
-closed meanwhile: `opening.md`. Design, its increments 1 and 2:
+closed meanwhile: `opening.md`; what `status` says of it: `progress.md`. Design, its increments 1 and 2:
 `claude_docs/reports/designs/2026-12-26-the-read-before-a-disk-comes-back.md`.
 
 ## How it works
@@ -30,7 +30,7 @@ closed meanwhile: `opening.md`. Design, its increments 1 and 2:
   `unverified_errors` is never set in 6.18. A tree of btrfs with no good copy ends the call instead, with `EIO` or
   `EUCLEAN`: that part is lost too.
 - A block lost: it reads the rest, then fails, and says so whatever ends it; the leg of the old disk stays out,
-  unwritten. The journal names files, not each when they are many (`scrub.c:1008`).
+  unwritten. The journal names files, not each when they are many (`scrub.c:1008`); `status` gives the steps.
 - The message names the leg, not the disk: another leg of that disk may be in use, so it says to leave it connected.
 - A mark of md on the disk in use keeps the other out only until the read: after a clean one it lies in free space.
 - It writes nothing on btrfs, so `ProtectSystem=strict` stands: with that flag the call asks no mount to write
@@ -58,7 +58,5 @@ closed meanwhile: `opening.md`. Design, its increments 1 and 2:
 ## Open points
 
 - `replace` measures a disk of md once the array runs: too small, it is refused with the read stopped, and its record gone.
-- `status` does not say that a disk waits, nor how much is left, though the record holds it (increment 4).
-- The message says that the journal names files, also when only the first 17 MiB did not read (increment 4).
 - The read runs at the priority of any service, while a scrub of the month is idle: its weight on a start is not measured.
 - Not tried: `EIO` of a tree in a VM; `EINPROGRESS` against a scrub of `btrfs` by hand on a real disk; a system of more than one part in a VM.

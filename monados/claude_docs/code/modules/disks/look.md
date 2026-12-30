@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 `sudo monad-disks look <disk>`: a shell that shows, read only, what a disk out of its arrays holds, as on the day it went
 out, and the fast data while they stay closed. The owner copies a file back from there before the read erases that disk.
 In `program/internal/sets`: `look.go`, with the opening of `opening.md`. Design:
-`claude_docs/reports/designs/2026-12-26-the-read-before-a-disk-comes-back.md`, its increment 3. `look --write`: `write.md`.
+`claude_docs/reports/designs/2026-12-26-the-read-before-a-disk-comes-back.md`, its increment 3. `look --write`: `write.md`. Who sends to it: `progress.md`.
 
 ## How it works
 
@@ -61,7 +61,6 @@ In `program/internal/sets`: `look.go`, with the opening of `opening.md`. Design:
 
 ## Open points
 
-- The message of a latent block does not name `look` yet (increment 4).
 - With the array of the fast data stopped, their last copy is not shown.
 - The large data of a server, on btrfs, are not shown: a disk of theirs opens only with the others.
 - A program killed by `SIGKILL` while a disk is mute keeps the data in use taken until it answers.

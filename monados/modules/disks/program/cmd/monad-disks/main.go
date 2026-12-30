@@ -204,8 +204,9 @@ server: it says what to do first.
 
 A disk that had a place, whose return copies the disk in use over it, waits for read-disks when
 no two disks in use are whole: it reads each block that the system holds, then those of the fast
-data, 16 GiB at a time, and goes on from there after a restart. With one that does not read, the
-disk stays out, as it may be the only one that still has it.
+data, 16 GiB at a time, and goes on from there after a restart: status says how much is left. With
+one that does not read, the disk stays out, as it may be the only one that still has it: status
+says what to do.
 
 The fast data stay closed until each place of their array has a disk. read-disks opens them for
 itself alone and writes nothing on them: what their opening changes goes to 1 GiB of the disk of

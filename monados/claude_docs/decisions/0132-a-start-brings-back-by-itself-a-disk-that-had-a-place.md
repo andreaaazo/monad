@@ -42,8 +42,8 @@ How many of 500000 random stories (`cut_test.go`, 3 to 5 disks, no bad blocks) l
 ## For the user to sign, before the first server
 
 - **A block that no longer reads on the disk in use, and that nobody found, is erased on the old disk too** (VM).
-  The monthly check makes it rare; `status` names the disks. **No server goes into use before the next
-  increment**, which reads all of that disk first: the user signs what is left.
+  The monthly check makes it rare; `status` names the disks. All of that disk is now read first
+  (ADR 0139), with no server in use before: the user signs what is left.
 - The 48: 10 stories in 100000, 15 with the bitmap always blind.
 
 ## Why a disk that came back proves nothing

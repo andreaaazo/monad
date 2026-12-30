@@ -13,8 +13,13 @@ import (
 	"testing"
 )
 
-const halfway = "it stopped halfway: while monad-disks status shows what is set aside, run this " +
-	"again"
+const (
+	dropShown = "rm --force --dir /run/monad-disks-read"
+	halfway   = "it stopped halfway: while monad-disks status shows what is set aside, run this " +
+		"again"
+	lostBeside = lostInUse + ". sudo journalctl --since='2026-12-24 12:00' " +
+		"--grep='scrub.*path' names the files that hold them, not all when they are many"
+)
 
 func TestKeepErasesNothingBesideFilesThatDoNotRead(t *testing.T) {
 	t.Parallel()
@@ -32,20 +37,20 @@ func TestKeepErasesNothingBesideFilesThatDoNotRead(t *testing.T) {
 	}{
 		"of the system": {func(test *trial) {
 			test.prints[part1] = "damaged"
-		}, lostBlocks, system},
+		}, lostBeside, system},
 		"at the start of the system": {func(test *trial) {
 			test.fails = headers
-		}, lostBlocks, system},
+		}, lostBeside, system},
 		"of a disk that has blocks it could not write, beside a whole one": {func(test *trial) {
 			test.changed[system0+"bad_blocks"], test.prints[part1] = "8 8", "damaged"
 			test.changed[system2+"state"] = "in_sync"
-		}, lostBlocks, system},
+		}, lostBeside, system},
 		"of the closed fast data": {
 			func(test *trial) {
 				asideInBoth(test)
 				closes(test)
 				test.prints[partFast] = "damaged"
-			}, strings.NewReplacer("system", "fast").Replace(lostBlocks),
+			}, strings.NewReplacer("system", "fast").Replace(lostBeside),
 			strings.Replace(lost, "%", "--write ", 1) + ". If it names none, what does not " +
 				"read is in no file: copy what you need of both to another machine, and install " +
 				"this server again\n",
@@ -178,6 +183,29 @@ func TestKeepAsksOnlyWithTheReadThatStillHolds(t *testing.T) {
 				t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, test.text)
 			}
 		})
+	}
+}
+
+func TestKeepTakesAwayTheFolderOfItsRead(t *testing.T) {
+	t.Parallel()
+
+	stays := asideOne()
+	asideInBoth(stays)
+	closes(stays)
+	unpaired(stays)
+	stays.fails = dropShown
+	if code, text, seen := runKeep(t, stays); code != 70 || slices.Contains(seen, askErase) ||
+		text != "monad-disks: "+errStep.Error()+"\n" {
+		t.Errorf("run() = %d, %q after %q, want nothing asked", code, text, seen)
+	}
+
+	cut := asideOne()
+	asideInBoth(cut)
+	closes(cut)
+	unpaired(cut)
+	cut.cut = partFast
+	if code, _, seen := runKeep(t, cut); code != 65 || !slices.Contains(seen, dropShown) {
+		t.Errorf("run() = %d after %q, want %q", code, seen, dropShown)
 	}
 }
 

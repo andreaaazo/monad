@@ -24,8 +24,8 @@ const (
 	alonePlace = "integrity-system-1 stays out of md_system, as it is: it had a place, and may " +
 		"hold writes that the disks in use lack" + leaveIt + "; then do what it says"
 	comesBack = "integrity-system-1 comes back to md_system once monad-disks-read.service has " +
-		"read what the disks in use hold: sudo journalctl --unit=monad-disks-read.service says " +
-		"how it goes"
+		"read what the disks in use hold: monad-disks status says how much is left, and sudo " +
+		"journalctl --unit=monad-disks-read.service says how it goes"
 	dropRead  = "rm --force /" + wasRead
 	firstRead = `{"began":"2026-12-24T12:00:00Z","moved":"2026-12-24T12:00:00Z",` + ofLegs +
 		`"parts":[0]}`
@@ -33,10 +33,10 @@ const (
 
 	lostNow = `{"began":"2026-12-24T12:00:00Z","moved":"2026-12-24T12:00:00Z",` +
 		`"since":"2026-12-24T12:00:00Z",` + ofLegs + `"parts":[0]}`
-	lostBlocks = "md_system holds blocks that do not read, and sudo journalctl " +
-		"--boot --grep='scrub.*path' names files that hold them. Not added again, and left as " +
-		"on the day it went out: integrity-system-1 of /disk/b, which may be the only one that " +
-		"still has them. What else that disk holds may be in use: leave it connected"
+	lostBlocks = lostInUse + ". monad-disks status says what to do"
+	lostInUse  = "md_system holds blocks that do not read. Not added again, and left as on the " +
+		"day it went out: integrity-system-1 of /disk/b, which may be the only one that still " +
+		"has them. What else that disk holds may be in use: leave it connected"
 	lastWeek = "2026-12-17T12:00:00Z"
 	later    = ", again"
 	notWhole = "integrity-system-1 stays out of md_system, as it is: no disk in use is a whole " +
@@ -51,7 +51,8 @@ const (
 	startRead = "systemctl start --no-block " + readUnit
 	stopRead  = "systemctl stop monad-disks-read.service"
 	twoLeft   = "reading what md_system holds on integrity-system-0 before it adds " +
-		"integrity-system-1 of /disk/b again: 2 of 2 parts of 16 GiB are left"
+		"integrity-system-1 of /disk/b again: 2 of 2 parts of 16 GiB are left, and monad-disks " +
+		"status says how much is left"
 	unwritable = 8
 	wasRead    = results + "md_system-read.json"
 )

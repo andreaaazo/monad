@@ -24,13 +24,13 @@ const (
 	announced = "reading what %s holds on %s before it adds %s again: %d of %d parts of 16 GiB " +
 		"are left"
 	head   = -1
-	latent = "%s %w, and sudo journalctl --boot --grep='scrub.*path' names files that hold " +
-		"them. Not added again, and left as on the day it went out: %s, which may be the only " +
-		"one that still has them" + connected
+	latent = "%s %w. Not added again, and left as on the day it went out: %s, which may be the " +
+		"only one that still has them" + connected
 	slow     = " ended in %v: a disk in use is very slow, or gives no answer"
 	restarts = "sudo systemctl start --no-block "
 	slowly   = 30 * time.Minute
 	stretch  = 16 << 30
+	measured = "monad-disks status says how much is left"
 	week     = 7 * day
 )
 
@@ -214,8 +214,12 @@ func (run *reading) all(ctx context.Context) error {
 
 func (run *reading) begins(ctx context.Context, used []string) error {
 	kept, parts := run.kept(used), (run.size+stretch-1)/stretch
-	run.Say(fmt.Sprintf(announced, run.held.array, strings.Join(used, joint), run.waits,
-		parts-len(kept.Parts), parts))
+	line := fmt.Sprintf(announced, run.held.array, strings.Join(used, joint), run.waits,
+		parts-len(kept.Parts), parts)
+	if run.begun == "" {
+		line += ", and " + measured
+	}
+	run.Say(line)
 	run.used, kept.Waits, kept.Fault, kept.Ended = used, run.names, nil, false
 	if run.since.IsZero() {
 		run.since = run.Now().UTC()
@@ -272,12 +276,18 @@ func (run *reading) loses(ctx context.Context, kept *record, part int) error {
 	return run.notes(ctx, kept)
 }
 
+// loss sends to the status for the steps, but for keep, which gives its own: a disk set aside waits
+// for no read there.
 func (run *reading) loss() error {
 	if len(run.lost) == 0 {
 		return nil
 	}
+	step := "monad-disks status says what to do"
+	if run.begun != "" {
+		step = journal(run.since, run.Now())
+	}
 
-	return fmt.Errorf(latent, run.held.array, errBlocks, run.waits)
+	return fmt.Errorf(latent+". %s", run.held.array, errBlocks, run.waits, step)
 }
 
 func (run *reading) not(reason error) error {

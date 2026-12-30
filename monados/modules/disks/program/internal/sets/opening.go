@@ -40,7 +40,7 @@ const (
 	unnamed  = 0x400000
 	unopened = "%s does not open, so it was not read: %w. Not added again, and left as on the " +
 		"day it went out: %s, which may be the only one that still has what it held" + connected +
-		retry
+		". sudo monad-disks look %s shows it" + retry
 	skipped = "%s was not read, so nothing comes back to it: %w" + retry
 )
 
@@ -246,7 +246,7 @@ func (run *reading) reaches(ctx context.Context) error {
 		return run.not(fullErr)
 	}
 
-	return fmt.Errorf(unopened, run.held.array, failure, run.waits, run.again)
+	return fmt.Errorf(unopened, run.held.array, failure, run.waits, run.held.Disk, run.again)
 }
 
 func (held *part) name() string {

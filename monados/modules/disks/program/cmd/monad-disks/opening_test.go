@@ -35,8 +35,8 @@ const (
 		"it, when it ends its other work"
 	lostFast = "md_fast does not open, so it was not read: a step failed. Not added again, and " +
 		"left as on the day it went out: integrity-fast-1 of /disk/b, which may be the only one " +
-		"that still has what it held. What else that disk holds may be in use: leave it connected" +
-		tryAgain
+		"that still has what it held. What else that disk holds may be in use: leave it " +
+		"connected. sudo monad-disks look /disk/b shows it" + tryAgain
 	mountFast = "mount --mkdir=0700 --types btrfs --options ro,nosuid,nodev,noexec " +
 		"/dev/mapper/read-fast-copy /run/monad-disks-read"
 	newKey = "cryptsetup open --type plain --cipher aes-xts-plain64 --key-size 512 --key-file " +
@@ -89,7 +89,8 @@ func TestReadOpensTheClosedDataOnTheirOwn(t *testing.T) {
 	_, _, seen := attempt(t, inUse)
 	if slices.Contains(seen, hideNew) || slices.Contains(seen, opensAll) ||
 		!slices.Contains(seen, "reading what md_fast holds on integrity-fast-0 before it adds "+
-			"integrity-fast-1 of /disk/b again: 1 of 2 parts of 16 GiB are left") {
+			"integrity-fast-1 of /disk/b again: 1 of 2 parts of 16 GiB are left, and "+
+			"monad-disks status says how much is left") {
 		t.Errorf("run() does %q, want the data in use read at their place", seen)
 	}
 	for mount, lines := range map[string][]string{larger.large: second, inUse.large: seen} {
@@ -565,7 +566,8 @@ func openings() (begins, reads, enters []string) {
 			"read | blockdev --getsz /dev/mapper/read-fast", copyFast, mountFast, unwound,
 		}), slices.Concat([]string{
 			"reading what md_fast holds on integrity-fast-0 before it adds integrity-fast-1 of " +
-				"/disk/b again: 1 of 1 parts of 16 GiB are left",
+				"/disk/b again: 1 of 1 parts of 16 GiB are left, and monad-disks status says how " +
+				"much is left",
 			strings.Replace(headers, "system", "fast", 1),
 		}, kept("null"), []string{partFast, fills}, kept("[0]"), []string{
 			"each block that md_fast holds reads", leaveFast,

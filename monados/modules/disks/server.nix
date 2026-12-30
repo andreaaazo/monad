@@ -494,13 +494,15 @@ let
 
   reads =
     adding
+    // {
+      RuntimeDirectory = reading;
+    }
     // lib.optionalAttrs md {
       DeviceAllow = adding.DeviceAllow ++ [
         "/dev/loop-control rw"
         "/dev/mapper/control rw"
         "block-loop rw"
       ];
-      RuntimeDirectory = reading;
       SystemCallFilter = adding.SystemCallFilter ++ [ "@mount" ];
     };
 

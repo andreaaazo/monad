@@ -9,6 +9,7 @@
 package sets
 
 import (
+	"cmp"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -144,6 +145,7 @@ type server struct {
 	opened  map[string]string
 	silent  map[string]string
 	asked   *draft
+	reread  map[string]string
 	begun   beginning
 	judges  bool
 }
@@ -217,7 +219,7 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 		if set.Array != "" {
 			found.Faults = slices.Concat(
 				machine.unanswered(&set), machine.halves(layout, name, now),
-				machine.array(&set, mount),
+				machine.array(&set, mount, now),
 			)
 		}
 		if name == system {
@@ -258,7 +260,7 @@ func (machine *server) advise(layout *Layout, device string) string {
 	return " as it is" + step + ". Keep it: it may hold the only copy of some files"
 }
 
-func (machine *server) array(set *declared, mount string) []string {
+func (machine *server) array(set *declared, mount string, now time.Time) []string {
 	folder := path.Join(arrays, set.Array, "md")
 	entries := folder + "/dev-"
 	copies, spares, work := machine.copyFault, machine.spareFault, machine.work(folder, set.Array)
@@ -270,7 +272,7 @@ func (machine *server) array(set *declared, mount string) []string {
 	}
 
 	return slices.Concat(
-		machine.stuck(set, mount), machine.closed(mount), work,
+		machine.stuck(set, mount), machine.progress(set, mount, now), machine.closed(mount), work,
 		machine.members(machine.awaited(set.Members), entries, set.Return, copies),
 		machine.members(machine.awaited(set.Spares), entries, set.Return, spares),
 		machine.torn(set, mount, entries),
@@ -497,7 +499,7 @@ func (machine *server) members(
 			entry := entries + machine.opened[held.Name]
 			fault = judged(entry, held.Name)
 			if unit != "" && machine.value(entry, role) == "" {
-				fault += machine.mend(unit, held.Disk)
+				fault += cmp.Or(machine.reread[held.Name], machine.mend(unit, held.Disk))
 			}
 		}
 		if fault != "" {
@@ -814,6 +816,7 @@ func look(files fs.FS, namer Namer) *server {
 		aside:  make(map[string]string),
 		opened: make(map[string]string),
 		silent: make(map[string]string),
+		reread: make(map[string]string),
 	}
 	for line := range strings.Lines(machine.value("", asideFile)) {
 		name, last, _ := strings.Cut(strings.TrimSpace(line), " ")

@@ -1815,6 +1815,9 @@ in
         less = lib.subtractLists read added;
         alone = alone.config.systemd.services ? monad-disks-read;
         onBtrfs = (layoutOf (server { })).sets.system.read.unit;
+        runsOnBtrfs =
+          (server { })
+          .config.systemd.services.monad-disks-read.serviceConfig.RuntimeDirectory;
         opensOnBtrfs =
           lib.filter (line: lib.hasInfix "loop" line || lib.hasInfix "mount" line)
             (
@@ -1847,6 +1850,7 @@ in
         ];
         alone = false;
         onBtrfs = "monad-disks-read.service";
+        runsOnBtrfs = "monad-disks-read";
         opensOnBtrfs = [ ];
       };
     };

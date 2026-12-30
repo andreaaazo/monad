@@ -11,16 +11,16 @@ in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and 
 
 ## The order
 
-- From the top: any warning on the start (`start.md`); what became of the files, for a reader who does not know mirrors; what to do, or what the server does
-  alone and until when; then the disks, one a line. A fault that has only a disk to name has no first two.
+- From the top: any warning on the start (`start.md`); what became of the files, for a reader who does not know mirrors;
+  what to do, or what the server does alone and until when; then the disks, one a line. A fault that has only a disk to name has no first two.
 - *In use*: a disk that works. *Set aside*: one that stays out until a person chooses, never one that comes back alone.
 - **No line says to take out a disk that another set may need**: only one whose every leg is set aside, or, once it
-  gave no answer, one that no set uses now and whose sets miss no other disk: else it may hold the only copy.
+  gave no answer, one that no set uses now and whose sets miss no other disk.
 - One disk has one step, the same under each of its sets: the owner reads the first. A leg not open: `names.md`.
-  Unreadable blocks: `halves.md`. While a copy of `look --write` waits, it is the answer (`write.md`), for a leg not
-  open and a missing disk too, and no line offers a new disk or `keep`, which are refused, or the files of the others,
-  which lack the copy. With their array stopped, a silent disk is asked first, then the restart comes: no disk out or
-  missing holds it back, unless a btrfs would close.
+  Unreadable blocks: `halves.md`. One that waits for a read: `progress.md`. While a copy of `look --write` waits, it is
+  the answer (`write.md`), for a leg not open and a missing disk too, and no line offers a new disk or `keep`, which are
+  refused, or the files of the others, which lack the copy. With their array stopped, a silent disk is asked first, then
+  the restart comes: no disk out or missing holds it back, unless a btrfs would close.
 
 ## Two halves
 

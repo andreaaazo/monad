@@ -103,8 +103,8 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	stayed := run.every(ctx, layout, markErr == nil)
 	for _, held := range run.old {
 		host.Say(held.Name, " comes back to ", held.array, " once ", held.read.Unit, " has read "+
-			"what the disks in use hold: sudo journalctl --unit=", held.read.Unit, " says how it "+
-			"goes")
+			"what the disks in use hold: ", measured, ", and sudo journalctl --unit=",
+			held.read.Unit, " says how it goes")
 	}
 	waits := slices.Concat(run.old, run.unplaced)
 	if len(waits) > 0 && waits[0].read.Unit != "" {

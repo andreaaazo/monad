@@ -28,8 +28,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`bad_blocks`) is always read.
   - It says first how long, that a stop goes on from there, and that nothing is erased yet.
   - It runs in a mount namespace apart (`unshare`): no service sees the closed data, and a kill closes them.
-  - A block lost: it erases nothing, and names `look`, or `look --write` for the fast data. In no file: the menu, or for
-    the fast data a new install.
+  - A block lost: it erases nothing, and names the journal, `look`, or `look --write` for fast data. In no file: the
+    menu, or for fast data a reinstall.
   - Only a read of this start counts (its boot id, in the record): another may have run the other half.
   - It stops `monad-disks-read` meanwhile, and starts it again whatever ends it.
 - It shows `status`, then what it erases with both last writes, and any disk missing: with it, the other may

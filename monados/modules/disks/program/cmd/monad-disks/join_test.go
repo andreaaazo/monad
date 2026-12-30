@@ -749,7 +749,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Read: func(ctx context.Context, _ string, words ...string) (string, error) {
 			return step(ctx, "read", words...)
 		},
-		Run:  step,
+		Run:  runner(step),
 		Say:  sayer(lock, &seen),
 		Self: func() (string, error) { return "/self", test.lost },
 		Take: func() (string, error) { return test.holder, test.unheld },
@@ -796,6 +796,17 @@ func inOrder(seen []string) []string {
 	}
 
 	return seen
+}
+
+// runner starts no command after a stop, as os/exec does.
+func runner(step sets.Runner) sets.Runner {
+	return func(ctx context.Context, given string, words ...string) (string, error) {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
+
+		return step(ctx, given, words...)
+	}
 }
 
 func sayer(lock *sync.Mutex, seen *[]string) func(message ...any) {

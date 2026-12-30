@@ -269,14 +269,17 @@ func (run *returning) reads(
 		if len(read) == 0 {
 			run.Say(fmt.Sprintf(readFirst, device))
 		}
-		sound := each.whole(ctx)
-		if ctx.Err() != nil {
+		sound, dropErr := each.whole(ctx), each.drops(ctx)
+		switch {
+		case ctx.Err() != nil:
 			return nil, refuse("nothing was erased: it was stopped before it had read all")
-		}
-		if !sound {
+		case !sound:
 			return nil, each.refuses()
+		case dropErr != nil:
+			return nil, dropErr
+		default:
+			read[each.held.array] = each.size
 		}
-		read[each.held.array] = each.size
 	}
 
 	return read, nil
@@ -372,6 +375,17 @@ func (run *returning) unread(device string, left []rival, moves chan<- string) [
 	}
 
 	return found
+}
+
+// drops takes away the folder where the closed data were read, as that of the unit goes with the
+// unit: to the status, a read runs while it is there.
+func (run *reading) drops(ctx context.Context) error {
+	if run.closed == nil {
+		return nil
+	}
+	_, dropErr := run.Run(context.WithoutCancel(ctx), "", remove, force, "--dir", showing)
+
+	return dropErr
 }
 
 func (run *reading) refuses() error {

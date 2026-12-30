@@ -1551,11 +1551,19 @@ def loses_a_block(machine: QemuMachine) -> None:
     machine.shutdown()
 
 
+def names_the_file(machine: QemuMachine, *steps: str) -> None:
+    unhealthy(machine, "holds blocks that do not read", *steps)
+    machine.succeed(
+        f"eval \"$({STATUS} | sed -n 's/.*sudo \\(.*path.\\) names.*/\\1/p')\""
+        " | grep 'path: .*kept'"
+    )
+
+
 def stays_out(machine: QemuMachine) -> str:
     boot(machine)
     machine.wait_until_succeeds(f"systemctl is-failed {READ}", timeout=WAIT)
+    names_the_file(machine, f"monad-disks {LOOK} shows", "in old/system: copy")
     machine.succeed(
-        "journalctl --boot --grep='scrub.*path' | grep 'path: .*kept'",
         f"journalctl --boot --unit={READ}"
         " | grep 'went out: integrity-system-0 of .*virtio-a,'",
     )
@@ -1586,6 +1594,7 @@ def reads_slowly(machine: QemuMachine) -> None:
         f"systemctl show --property=Result {READ}"
         " | grep -x Result=exit-code >/dev/null"
     )
+    unhealthy(machine, "  scrub /: operation canceled\n")
     expect(machine, "system", {1: "in_sync"})
     machine.succeed(
         f"systemctl restart {RETURN}",
@@ -1593,6 +1602,7 @@ def reads_slowly(machine: QemuMachine) -> None:
         f"systemctl list-jobs | grep '{scrub} *start *waiting'",
         f"systemctl list-jobs | grep '{READ} *start *running'",
         "systemctl is-active systemd-user-sessions.service",
+        f"({STATUS} || test $? = 1) | grep 'md_system holds is read before'",
         f"systemctl stop {READ}",
         f"systemctl show --property=Result {READ}"
         " | grep -x Result=success >/dev/null",
@@ -1616,6 +1626,7 @@ def loses_a_closed_block(machine: QemuMachine) -> None:
 def stays_closed(machine: QemuMachine) -> str:
     boot(machine, fast=False)
     machine.wait_until_succeeds(f"systemctl is-failed {READ}", timeout=WAIT)
+    names_the_file(machine, f"monad-disks {WRITE} shows", "in old/fast/@fast:")
     machine.succeed(
         "dmesg | sed '1,/read-fast-copy/d' | grep 'start tree-log replay'",
         f"journalctl --boot --unit={READ}"
@@ -1636,6 +1647,7 @@ def reads_the_fast_data(machine: QemuMachine) -> None:
     limit(machine, bps_rd=SLOWLY)
     machine.succeed(f"systemctl start --no-block {READ}")
     machine.wait_until_succeeds("dmsetup info read-fast-copy")
+    unhealthy(machine, "md_fast holds is read before", "these data open by")
 
 
 def keeps_looking(machine: QemuMachine) -> None:
