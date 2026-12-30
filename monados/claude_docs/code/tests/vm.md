@@ -26,7 +26,7 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 ## The driver and the machines
 
 - The driver reads the console by line, so a prompt shows late: wait for
-  `Starting password query`.
+  `Starting password query`, with Plymouth `QUESTION` of `disks`.
 - Linux drops, for that start, a PS/2 keyboard that gives over 16 bytes as its driver loads (`i8042_flush`, 6.18.71;
   trial): type once it asks.
 - A command has the terminal of the driver as its input: one that closes its output before it ends, as `ssh` does,
@@ -68,18 +68,18 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 - Not seen: less than 5%, 165 MiB on a workstation, and what only the ISO holds, as the NVIDIA drivers and gcc.
 - A lighter system is not red: its change writes the size, or the room freed goes again unseen.
 - The ISO has no limit (the user decided, ADR 0066).
-- `test-sizes`, in `test:unit`, holds what `sizes.nix` weighs.
 - Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history of the sizes, which stops nothing.
 
 ## Open points
 
 - The report of `vader` is of a virtual machine: the first real workstation brings 487 MiB of firmware, past the
   limit, and writes its size.
-- `server` and `workstation` were measured one nixpkgs before today's: no network that day.
+- `server` and `workstation` were measured one nixpkgs before today's.
 - Listing the changed hosts holds 0.8 GB more, 4.7 (one run): `claude_docs/topics/ci/slices.md`.
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Other slices keep `| grep -q`.
 - A red could name the line of a module: a patch of the driver, or a change asked of NixOS.
-- `disks`, its cure waiting for the user, `installer-workstation`, `cloud-uefi`, `test:host` type before the question.
-  A start that does not open: look for `i8042: No controller found`.
+- `installer-workstation`, `cloud-uefi`, `test:host` type before the question, until the user's yes. A start stays closed:
+  look for `i8042: No controller found`.
+- `QUESTION` also takes a cut `Directory Watch`, 2 places of 63.
 - Read too early? `expect`, `answers`, `sound-server`.

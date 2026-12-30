@@ -108,7 +108,7 @@ is what unblocks it.
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify failed on an untracked folder; now in a clean worktree |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
-| `/implementa` | 1 | 33 | 0 | 2026-12-30: `disks` typed before the question; a unit test proposed, no line |
+| `/implementa` | 1 | 33 | 0 | 2026-12-30: `disks` typed before the question; a unit test, no line |
 | `/progetta` | 0 | 2 | 0 | 2026-12-29: #428, a limit of 60 s inside one of 90 (#460); a line proposed |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
 | `/devops-implementa` | 0 | 1 | 0 | 2026-12-26: #433's run passed 7800 MiB and lost a worker, unread; a line proposed |

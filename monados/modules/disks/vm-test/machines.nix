@@ -37,6 +37,8 @@ in
 
   qemu.forceAccel = true;
 
+  extraPythonPackages = (import ./server-nodes.nix { inherit lib slices; }).steps;
+
   nodes = {
     installer = {
       imports = [ machine ];
