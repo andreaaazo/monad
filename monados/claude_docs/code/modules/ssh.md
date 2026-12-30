@@ -59,8 +59,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `PerSourceMaxStartups = 4`: a source holds four connections that have not logged in, under
   the ten where sshd starts to drop anyone's (`MaxStartups`, `10:30:100`). IPv4 and IPv6 are
   two sources, so eight.
-- With `clients = "anywhere"` a source is a whole `/48` of IPv6, the most one client gets (RIPE-690).
-  Its cost: who shares the `/48` of the owner shares their four logins and their penalties
+- With `clients = "anywhere"` a source is a whole `/48` of IPv6, the largest RIPE-690 advises for one
+  client. Its cost: who shares the `/48` of the owner shares their four logins and their penalties
   (`srclimit.c`). On a wire it stays one address: a house shares one `/64`.
 - Wrong keys are slowed by `PerSourcePenalties`, on by default: who insists is refused, and the
   owner enters from another address (VM test).
