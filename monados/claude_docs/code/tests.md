@@ -64,7 +64,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Each has `machines.nix` and `steps.py` (`claude_docs/code/modules.md`); one cut has `pieces`
   (ADR 0140).
 - Outside Nix builds, which may lack `/dev/kvm`; a `globalTimeout` under the job's keeps
-  the log; past nine tenths `slice --room` fails: cut a wait.
+  the log; past nine tenths `slice --room` fails: cut waits.
 - The driver reads the console by line, so a prompt shows late: wait for
   `Starting password query`.
 - The kernel cuts a sentence in two: `test:host` and `test:iso` drop its lines. A slice's
