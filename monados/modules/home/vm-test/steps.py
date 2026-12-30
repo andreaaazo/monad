@@ -142,6 +142,8 @@ def main(machine: QemuMachine, person: str, hyprland: str) -> None:
     machine.start()
     machine.succeed(
         "dmesg --console-off",
+        "udevadm settle",
+        "systemctl restart systemd-vconsole-setup.service",
         "loadkeys us",
         f"systemctl restart getty@{DESKTOP}.service",
     )
