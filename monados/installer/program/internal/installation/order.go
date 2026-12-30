@@ -64,7 +64,7 @@ func (installation *Installation) Begin(ctx context.Context, order *Order) error
 		return []step{
 			{name: lookStep, run: todo.findPlace},
 			{name: "read both ends of the disk", run: todo.readEnds},
-			{name: askPasswordStep, run: todo.askPassword},
+			{name: askPasswordStep, run: todo.askLongPassword},
 			{name: "give the passphrase", run: todo.givePassphrase},
 			{name: confirmStep, run: todo.confirmCloud},
 			todo.still(step{name: "format the disk", run: todo.formatCloud}),

@@ -47,7 +47,7 @@ func (installation *Installation) Unlock(ctx context.Context, order *Order) erro
 			{name: mountServerStep, run: todo.mountServer},
 			{name: checkDiskStep, run: todo.checkDisk},
 			{name: compareKeysStep, run: todo.compareAll},
-			{name: askPasswordStep, run: todo.askPassword},
+			{name: askPasswordStep, run: todo.askLongPassword},
 			{name: confirmRepairStep, run: todo.confirmRepair},
 			{name: writePasswordStep, run: todo.writePassword},
 		}

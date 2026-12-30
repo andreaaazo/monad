@@ -35,8 +35,8 @@ The secrets are made where they stay (ADR 0164), so the steps of the ISO run the
 script of the format into the store in memory, reads its order in `/run/monados-cloud/order.json`.
 
 1. `cloud-server begin`, on the terminal of the PC (`ssh -t`): it finds the disk by its place again, stops when one that
-   stays shares its data (`spare`), reads both ends of it, asks the password, shows the 64 letters and asks two groups
-   back. The last screen names what is erased and what is not, and takes only the name of the host.
+   stays shares its data (`spare`), reads both ends, asks a password of 15 characters, as a web console stops no guess,
+   shows the 64 letters and asks two groups. The last screen names what is erased, and takes the host's name.
 2. It formats, then writes the password, the key of the machine, the identity and the keys of the boot. The PC reads back
    two public things: `key.pub`, which replaces that of the host only now, and the identity.
 3. The PC copies the system into the store of the new disk: what the public cache holds, the server takes from there.

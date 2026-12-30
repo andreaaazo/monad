@@ -48,6 +48,7 @@ type person struct {
 	picks   *int
 	stop    *fault
 	word    string
+	secrets []string
 	offered []string
 	said    []string
 }
@@ -86,7 +87,16 @@ func (human *person) Say(message string) error {
 func (human *person) Secret(_ context.Context, question string) (string, error) {
 	human.said = append(human.said, question)
 
-	return "secret", human.stop.next(question)
+	if human.secrets == nil {
+		return "secret", human.stop.next(question)
+	}
+	if len(human.secrets) == 0 {
+		return "", errTyped
+	}
+	secret := human.secrets[0]
+	human.secrets = human.secrets[1:]
+
+	return secret, human.stop.next(question)
 }
 
 func (human *person) Text(

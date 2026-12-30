@@ -18,6 +18,8 @@ import (
 	"testing/fstest"
 )
 
+const longPassword = "fifteen letters"
+
 const lastOfCloud = `
 ERASED, with every file on it:
   Fast, 1.0 TB, NVMe SSD
@@ -65,6 +67,26 @@ func TestBeginFormatsTheDiskAndMakesTheSecretsThere(t *testing.T) {
 	}
 	if hash := read(t, target+"/persist/passwords/alice"); hash != aHash(43) {
 		t.Errorf("the disk holds the password %q", hash)
+	}
+}
+
+func TestAShortPasswordOfACloudServerIsAskedAgain(t *testing.T) {
+	t.Parallel()
+
+	shorter := []string{"quattordici èè", longPassword}
+	types := func(tried *attempt) { tried.human.secrets = shorter }
+	unlocked := onOwn(t, (*Installation).Unlock, func(server *owned) { types(server.attempt) })
+	for name, tried := range map[string]*attempt{
+		"Begin()": onCloud(t, (*Installation).Begin, types), "Unlock()": unlocked.attempt,
+	} {
+		if tried.failure != nil || tried.fake.hashed != longPassword {
+			t.Errorf("%s takes %q, %v", name, tried.fake.hashed, tried.failure)
+		}
+		if said := tried.human.said; !slices.Contains(said, errShortPassword.Error()) ||
+			!slices.Contains(said, "\nPassword of alice, for sudo and for the console of the"+
+				" provider, 15 characters or more") {
+			t.Errorf("%s says %q", name, said)
+		}
 	}
 }
 
@@ -287,6 +309,7 @@ func onCloud(t *testing.T, follow act, changes ...func(tried *attempt)) *attempt
 	write(t, paths.Target+"/persist/passwords/luke", "")
 	tried := &attempt{fake: fake, human: human, paths: paths}
 	human.types = tried.answersOnCloud
+	human.secrets = []string{longPassword}
 	for _, change := range changes {
 		change(tried)
 	}

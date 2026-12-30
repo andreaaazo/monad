@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
@@ -36,6 +37,7 @@ const (
 	grubKey         = "grub.pub"
 	keyLoader       = "loadkeys"
 	keyMaker        = "ssh-keygen"
+	leastPassword   = 15
 	rootFlag        = "--root"
 	wholeHash       = `^\$y\$[./A-Za-z0-9]+\$[./A-Za-z0-9]{0,86}\$[./A-Za-z0-9]{43}\n$`
 )
@@ -57,6 +59,9 @@ key.pub: send it with a pull request, and on its branch, on your PC, in monados/
 task secrets:check: when this machine reads a secret, it says what to run next.
 Once the branch stable there has it, nh os switch updates this machine.`
 
+const longPasswordFormat = "\nPassword of %s, for sudo and for the console of the provider," +
+	" %d characters or more"
+
 const eachDisk = `
 Each disk now asks twice for the passphrase that will open it.
 Then it shows a recovery key: write it down, away from this machine.
@@ -76,8 +81,10 @@ var (
 	errDamaged = errors.New(
 		"the USB stick is damaged: write the ISO again, on another stick",
 	)
-	errNoDisk     = errors.New("no disk of this machine has, for itself alone, the name")
-	errNoHash     = errors.New("mkpasswd gave no whole hash of it: nobody could log in")
+	errNoDisk        = errors.New("no disk of this machine has, for itself alone, the name")
+	errNoHash        = errors.New("mkpasswd gave no whole hash of it: nobody could log in")
+	errShortPassword = errors.New("it is too short. The console of a cloud server is a page of" +
+		" the Internet, and nothing there stops who guesses")
 	errNotMounted = errors.New("nothing is mounted at")
 	errTooSmall   = errors.New("the main disk is too small")
 	errUnchecked  = errors.New(
@@ -93,6 +100,28 @@ func (todo *job) askPassword(ctx context.Context) error {
 		return askErr
 	}
 
+	return todo.hashPassword(ctx, password)
+}
+
+// askLongPassword asks again for one that is too short: nothing on the console of a cloud server,
+// a page of the Internet, stops who guesses.
+func (todo *job) askLongPassword(ctx context.Context) error {
+	question := fmt.Sprintf(longPasswordFormat, todo.plan.Name, leastPassword)
+	for {
+		password, askErr := todo.person.Secret(ctx, question)
+		if askErr != nil {
+			return askErr
+		}
+		if utf8.RuneCountInString(password) >= leastPassword {
+			return todo.hashPassword(ctx, password)
+		}
+		if sayErr := todo.person.Say(errShortPassword.Error()); sayErr != nil {
+			return sayErr
+		}
+	}
+}
+
+func (todo *job) hashPassword(ctx context.Context, password string) error {
 	hash, hashErr := todo.programs.Read(
 		ctx, password, "mkpasswd", "--method=yescrypt", "--stdin",
 	)

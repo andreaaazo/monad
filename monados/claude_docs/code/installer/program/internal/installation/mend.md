@@ -25,7 +25,8 @@ test sees each.
 2. Server, `unlock`: it reads who enters the system in memory. One older than the change of `person.nix` lets the lost key in
    as root while the disk is open, so it stops. What an earlier run left open is closed. The disk is found by the labels of
    its two partitions, one of each and on one disk, or it stops: a rescue system may show it at another place (trial).
-3. The passphrase, asked again when it opens nothing; whose disk it is; the keys of each version on it; the new password.
+3. The passphrase, asked again when it opens nothing; whose disk it is; the keys of each version on it; the new password,
+   of 15 characters as at the installation.
 4. The screen says which keys enter and which no more, and takes the word `repair`. Then the password is written, beside the
    old one first.
 5. PC: the system is copied into the store of the disk, which stays open.
