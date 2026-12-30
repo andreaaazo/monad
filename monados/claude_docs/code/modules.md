@@ -71,7 +71,8 @@ One layout for all, decided by the user.
 - `tests.nix`, or `tests/` by topic, holds the unit tests of the slice, not a module:
   `tests/default.nix` lists it (`claude_docs/code/tests.md`).
 - `vm-test/` tests what only a whole machine shows: `machines.nix` is a NixOS test,
-  listed in `flake-modules/vm-tests.nix`, and `steps.py` its steps.
+  listed in `flake-modules/vm-tests.nix`, and `steps.py` its steps; more in one folder:
+  `claude_docs/code/tests/vm.md`.
 - `benchmark/` measures what the settings gain: `machines.nix` is a NixOS test, listed
   in `flake-modules/benchmarks.nix`, and `measures.py` what is measured
   (`claude_docs/code/benchmarks.md`).

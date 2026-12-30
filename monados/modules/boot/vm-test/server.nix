@@ -109,7 +109,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import alone, halves, servers
+    ${builtins.readFile ./server.py}
     ${import ./server-script.nix {
       inherit hostPkgs lib;
       inherit (nodes) monados;
