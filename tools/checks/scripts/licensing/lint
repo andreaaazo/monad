@@ -4,49 +4,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# shellcheck disable=SC2292 # Must parse under POSIX sh.
-if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'lint: error: this script must be run with Bash\n' >&2
-  exit 69
-fi
-
-if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'lint: error: this script must be executed as a file\n' >&2
-  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
-  return 69 2>/dev/null || exit 69
-fi
-
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  printf '%s: error: Bash >= 4.4 required, found %s\n' \
-    "${0##*/}" "${BASH_VERSION}" >&2
-  exit 69
-fi
-
-set -o errexit -o errtrace -o nounset -o pipefail -o noglob
-shopt -s inherit_errexit
-
-unset CDPATH
-
-readonly EX_USAGE=64
-readonly EX_NOINPUT=66
-readonly EX_UNAVAILABLE=69
-readonly EX_SOFTWARE=70
-
-readonly PROGRAM_NAME=${0##*/}
-
-target_dir=''
-
-on_error() {
-  local -r status=${1}
-  local -r line=${2}
-  local -r command=${3}
-
-  printf '%s: error: line %d: command exited with status %d: %s\n' \
-    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
-  exit "${EX_SOFTWARE}"
-}
-
-trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 
 usage() {
   cat <<EOF
@@ -63,87 +21,12 @@ Exit status: 0 when the project is compliant, 1 when it is not.
 EOF
 }
 
-die() {
-  local -r status=${1}
-  local -r message=${2}
-
-  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
-  exit "${status}"
-}
-
-usage_error() {
-  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
-  usage >&2
-  exit "${EX_USAGE}"
-}
-
-parse_arguments() {
-  local -a operands=()
-
-  while (($# > 0)); do
-    case ${1} in
-      -h | --help)
-        usage
-        exit 0
-        ;;
-
-      --)
-        shift
-        operands+=("$@")
-        break
-        ;;
-
-      -*)
-        usage_error "unknown option: ${1}"
-        ;;
-
-      *)
-        operands+=("${1}")
-        shift
-        ;;
-    esac
-  done
-
-  if ((${#operands[@]} == 0)); then
-    usage_error 'missing required argument: DIRECTORY'
-  fi
-
-  if ((${#operands[@]} > 1)); then
-    usage_error "unexpected argument: ${operands[1]}"
-  fi
-
-  target_dir=${operands[0]}
-}
-
-validate_arguments() {
-  [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
-    || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
-}
-
 main() {
   parse_arguments "$@"
-  validate_arguments
-  readonly target_dir
+  use_tool reuse
 
-  local source_path script_dir
-  source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  readonly script_dir
-
-  local mise_bin
-  mise_bin=$(type -P mise) \
-    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
-  readonly mise_bin
-
-  local reuse_bin
-  reuse_bin=$("${mise_bin}" -C "${script_dir}" which reuse) \
-    || die "${EX_UNAVAILABLE}" "REUSE is not pinned or not installed for: ${script_dir}"
-  readonly reuse_bin
-
-  local git_bin
   git_bin=$(type -P git) \
     || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
-  readonly git_bin
 
   local root_dir
   root_dir=$("${git_bin}" -C "${target_dir}" rev-parse --show-toplevel) \
@@ -159,7 +42,7 @@ main() {
 
   cd -- "${root_dir}"
 
-  exec "${reuse_bin}" --root . lint --lines
+  exec "${tool}" --root . lint --lines
 }
 
 main "$@"

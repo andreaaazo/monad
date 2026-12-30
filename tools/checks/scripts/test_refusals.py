@@ -71,7 +71,12 @@ func Paths() []string { return []string{"/a/path", "/a/path"} }
 """
 SOUND = WORKFLOW.format(run="echo a")
 STEPS = ".github/actions/b/action.yml"
-ENDS = {"": 0, "GOFLAGS": 78, "activate_aggressive": 78}
+ENDS = {
+    "": 0,
+    "GOFLAGS": 78,
+    "activate_aggressive": 78,
+    "zizmor cannot run": 70,
+}
 CPP = "a.cc b.cpp c.cxx d.ccm e.cppm f.cxxm g.ixx"
 HEADERS = "h.h i.hh j.hpp k.hxx l.inl m.ipp n.tpp"
 DATABASE = json.dumps(
@@ -203,6 +208,7 @@ ROWS = (
             "SC2250": {FLOW: WORKFLOW.format(run=LOOSE)},
             "anonymous-definition": {FLOW: SOUND.replace("name: A\n", "", 1)},
             "template-injection": {STEPS: ACTION.format(run=INJECTED)},
+            "zizmor cannot run": {STEPS: "a: [\n"},
         },
     ),
     Row(
