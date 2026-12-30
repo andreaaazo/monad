@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 UNIT = Path(__file__).resolve().parent / "unit"
-PINNED = UNIT.parents[1] / "pinned.bash"
+SHARED = ("frame.bash", "pinned.bash")
 SUITES = (
     "monados/benchmarks",
     "monados/modules/one/benchmark",
@@ -145,7 +145,9 @@ class Trial(unittest.TestCase):
         self.work = Path(folder.name).resolve()
         self.repo = self.work / "repo"
         self.unit = self.write("monados/scripts/test/unit", UNIT.read_text())
-        self.write("monados/scripts/pinned.bash", PINNED.read_text())
+        for name in SHARED:
+            text = (UNIT.parents[1] / name).read_text()
+            self.write(f"monados/scripts/{name}", text)
         self.write("monados/flake.lock", "{}")
         (self.work / "during").touch()
         (self.work / "tmp").mkdir()

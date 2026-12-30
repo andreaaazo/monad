@@ -85,7 +85,7 @@ def unjudged: any(.name == "Speed judged" and .conclusion == "SKIPPED");
 def passed: unjudged as $unjudged
   | map(select(.conclusion == "SUCCESS" and (.name | contains("(false, ") | not)) | .name | plain
     | select(($unjudged and test("^(Benchmark \\(disks-server\\) / Measure|monadOS Gate)$")) | not));
-def runs_the_tests: test("^(\\.github/(actions|workflows)/|scripts/|monados/scripts/(pinned\\.bash|test/(host|slice))$|(monados/)?Taskfile\\.yml$|mise\\.(toml|lock)$)");
+def runs_the_tests: test("^(\\.github/(actions|workflows)/|scripts/|monados/scripts/((frame|pinned)\\.bash|test/(host|slice))$|(monados/)?Taskfile\\.yml$|mise\\.(toml|lock)$)");
 def in_order: "\(.[0].name) first\(.[1:] | if . == [] then "" else ", then " + (map(.name) | join(", ")) end)";
 
 [.data.repository.object.history.nodes[]

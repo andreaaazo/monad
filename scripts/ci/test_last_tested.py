@@ -28,6 +28,7 @@ CHANGED = "monados/scripts/test/changed"
 COMPARED = (
     CHANGED,
     "monados/flake.lock",
+    "monados/scripts/frame.bash",
     "monados/scripts/pinned.bash",
     "monados/tests/changed.nix",
 )

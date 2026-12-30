@@ -48,7 +48,7 @@ composition root; with them, how every Nix that does work is the pinned one.
   A script takes it, as any pinned tool, from `scripts/pinned.bash` (ADR 0174):
 
   ```bash
-  use_pinned 'nix^out' "path:${module_dir}"
+  use_pinned 'nix^out' "path:${MODULE_DIR}"
   local -r nix_bin=${pinned}/bin/nix
   ```
 

@@ -27,6 +27,7 @@ SLICES = (
 )
 FILES = (
     "flake.lock",
+    "scripts/frame.bash",
     "scripts/pinned.bash",
     "scripts/test/changed",
     "tests/changed.nix",
@@ -80,6 +81,7 @@ class ChangedTest(unittest.TestCase):
             str(shutil.which("nix-instantiate"))
         )
         self.program("bin/nix-instantiate", "#!/usr/bin/env bash\nexit 1\n")
+        (self.work / "tmp").mkdir()
         self.environment = {
             name: value
             for name, value in os.environ.items()
@@ -92,6 +94,7 @@ class ChangedTest(unittest.TestCase):
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
             "PATH": f"{self.work}/bin:{os.environ['PATH']}",
+            "TMPDIR": str(self.work / "tmp"),
             "WAITS": "0",
             "WORK": str(self.work),
             "XDG_CONFIG_HOME": "/dev/null",
@@ -125,7 +128,7 @@ class ChangedTest(unittest.TestCase):
         self.git("commit", "--all", "--quiet", "--message", "slices")
 
     def run_on(self, *arguments: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
+        ended = subprocess.run(
             [self.module / "scripts/test/changed", *arguments],
             capture_output=True,
             check=False,
@@ -133,6 +136,8 @@ class ChangedTest(unittest.TestCase):
             text=True,
             timeout=60,
         )
+        self.assertEqual(list((self.work / "tmp").iterdir()), [])
+        return ended
 
     def ends(self, status: int, *arguments: str) -> str:
         ended = self.run_on(*arguments)
@@ -229,6 +234,8 @@ class ChangedTest(unittest.TestCase):
 
     def test_what_does_not_evaluate_now_is_no_answer(self) -> None:
         self.assertEqual(self.ends(64, "gone"), "")
+        clone = f"in the clone of: {self.work}/repo\n"
+        self.assertIn(clone, self.run_on("gone").stderr)
         self.write("", SLICES[-1])
         self.assertEqual(self.ends(70, "HEAD"), "")
         self.write(HOSTS[-1], "")
@@ -271,7 +278,7 @@ class ChangedTest(unittest.TestCase):
             " status 1\n",
             said,
         )
-        self.assertNotIn("error: line", said)
+        self.assertNotIn("command exited", said)
 
     def test_an_evaluation_killed_is_said(self) -> None:
         self.commit_slices({"boot": "killed"})

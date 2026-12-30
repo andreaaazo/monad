@@ -16,7 +16,12 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 MODULE = Path(__file__).resolve().parents[2]
-FILES = ("flake.lock", "scripts/flake/check", "scripts/pinned.bash")
+FILES = (
+    "flake.lock",
+    "scripts/flake/check",
+    "scripts/frame.bash",
+    "scripts/pinned.bash",
+)
 TESTS = ("benchmark-boot", *(f"test-slice.s{number}" for number in range(8)))
 BESIDE_ITS_HEAP = 600
 MOST = 13 * 1024
@@ -28,6 +33,8 @@ if [[ $* == *" --inputs-from path:${WORK}/repo/monados nixpkgs#nix^out" ]]; then
   exit
 fi
 [[ ${0} == "${WORK}/pinned/bin/nix" ]] || exit 3
+flake="git+file://${WORK}/repo?dir=monados&exportIgnore=1&shallow=1"
+[[ " $* " == *" ${flake}"[\\ \\#]* ]] || exit 3
 echo "$*" >>"${WORK}/calls"
 if [[ " $* " == *' flake check '* ]]; then
   echo "${GC_MAXIMUM_HEAP_SIZE:-none}" >"${WORK}/heap"

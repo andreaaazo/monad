@@ -4,37 +4,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# shellcheck disable=SC2292 # Must parse under POSIX sh.
-if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'changed: error: this script must be run with Bash\n' >&2
-  exit 69
-fi
-
-if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'changed: error: this script must be executed as a file\n' >&2
-  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
-  return 69 2>/dev/null || exit 69
-fi
-
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  printf '%s: error: Bash >= 4.4 required, found %s\n' \
-    "${0##*/}" "${BASH_VERSION}" >&2
-  exit 69
-fi
-
-set -o errexit -o errtrace -o nounset -o pipefail -o noglob
-shopt -s inherit_errexit
-
-unset CDPATH
-
-readonly EX_USAGE=64
-readonly EX_UNAVAILABLE=69
-readonly EX_SOFTWARE=70
-readonly EX_KILLED=137
-
-readonly PROGRAM_NAME=${0##*/}
-
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
+
+readonly ROOT_DIR=${MODULE_DIR%/*}
+
+readonly EX_KILLED=137
 
 readonly AT_ONCE=3
 readonly GROUP_SIZE=5
@@ -58,21 +33,8 @@ readonly -a KINDS=(host slice)
 
 green=null
 since=''
-work_dir=''
 failed=0
 running=()
-
-on_error() {
-  local -r status=${1}
-  local -r line=${2}
-  local -r command=${3}
-
-  printf '%s: error: line %d: command exited with status %d: %s\n' \
-    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
-  exit "${EX_SOFTWARE}"
-}
-
-trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
@@ -107,31 +69,6 @@ Options:
 Exit status is 64 when no commit is called COMMIT, and 70 when the tests of the
 working tree do not evaluate; nothing is then printed.
 EOF
-}
-
-cleanup() {
-  if [[ -n ${work_dir} ]]; then
-    rm -rf -- "${work_dir:?}"
-  fi
-}
-
-trap cleanup EXIT
-trap 'exit 129' HUP
-trap 'exit 130' INT
-trap 'exit 143' TERM
-
-die() {
-  local -r status=${1}
-  local -r message=${2}
-
-  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
-  exit "${status}"
-}
-
-usage_error() {
-  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
-  usage >&2
-  exit "${EX_USAGE}"
 }
 
 parse_arguments() {
@@ -262,13 +199,6 @@ main() {
   parse_arguments "$@"
   readonly green since
 
-  local source_path script_dir module_dir root_dir
-  source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
-  root_dir=$(cd -- "${module_dir}/.." && pwd -P)
-  readonly script_dir module_dir root_dir
-
   local git_bin
   git_bin=$(type -P git) \
     || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
@@ -281,22 +211,21 @@ main() {
 
   local commit=''
   if [[ -n ${since} ]]; then
-    commit=$("${git_bin}" -C "${root_dir}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
-      || usage_error "no commit is called ${since} in the clone of: ${root_dir}"
+    commit=$("${git_bin}" -C "${ROOT_DIR}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
+      || usage_error "no commit is called ${since} in the clone of: ${ROOT_DIR}"
   fi
 
-  use_pinned 'nix^out' "path:${module_dir}"
+  use_pinned 'nix^out' "path:${MODULE_DIR}"
   local -r pinned_nix=${pinned}
 
-  work_dir=$(mktemp --directory)
-  readonly work_dir
+  use_work_dir
 
   mkdir -- "${work_dir}/before"
   if [[ -n ${commit} ]] \
-    && ! "${git_bin}" -C "${root_dir}" archive --format=tar "${commit}:${module_dir##*/}" \
+    && ! "${git_bin}" -C "${ROOT_DIR}" archive --format=tar "${commit}:${MODULE_DIR##*/}" \
     | "${tar_bin}" --extract --directory="${work_dir}/before"; then
     printf '%s: git cannot read %s at commit %s: every host and slice counts as changed\n' \
-      "${PROGRAM_NAME}" "${module_dir##*/}" "${commit}" >&2
+      "${PROGRAM_NAME}" "${MODULE_DIR##*/}" "${commit}" >&2
     commit=''
   fi
   readonly commit
@@ -310,11 +239,11 @@ main() {
       : >"${work_dir}/before-${kind}"
     done
   fi
-  count_side "${nix_bin}" now "${module_dir}"
+  count_side "${nix_bin}" now "${MODULE_DIR}"
   finish
 
   evaluate_side "${nix_bin}" before "${work_dir}/before"
-  evaluate_side "${nix_bin}" now "${module_dir}"
+  evaluate_side "${nix_bin}" now "${MODULE_DIR}"
   finish
 
   local before now list doubted name lines=''
@@ -325,7 +254,7 @@ main() {
     rule=(
       "${pinned_nix}/bin/nix-instantiate" --eval --strict --argstr kind "${kind}"
       --argstr before "${before}" --argstr green "${green}" --argstr now "${now}"
-      "${module_dir}/tests/changed.nix"
+      "${MODULE_DIR}/tests/changed.nix"
     )
     list=$("${rule[@]}" --json --attr list)
     lines+="${kind}s=${list}"$'\n'

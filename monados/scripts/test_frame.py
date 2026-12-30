@@ -14,18 +14,12 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 WITHOUT = {
     "bootstrap",
-    "flake/check",
     "lock",
     "outdated",
     "release/choose",
     "release/publish",
     "secrets/owner",
     "secrets/sync",
-    "test/changed",
-    "test/host",
-    "test/iso",
-    "test/slice",
-    "test/unit",
 }
 SCRIPT = """#!/usr/bin/env bash
 source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
