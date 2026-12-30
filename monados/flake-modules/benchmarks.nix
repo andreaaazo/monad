@@ -13,7 +13,7 @@
           _module.args = { inherit (config.flake.nixosModules) slices; };
           defaults.documentation.enable = false;
           extraPythonPackages = python: [
-            (python.callPackage ../benchmarks { } ../benchmarks/history.py)
+            (python.callPackage ../benchmarks { } [ ../benchmarks/history.py ])
           ];
         }).driver;
     in

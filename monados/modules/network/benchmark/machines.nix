@@ -358,12 +358,12 @@ in
     fast = monados "fast";
   };
 
-  extraPythonPackages =
-    python:
-    map (python.callPackage ../../../benchmarks { }) [
+  extraPythonPackages = python: [
+    (python.callPackage ../../../benchmarks { } [
       ./cable.py
       ./radios.py
-    ];
+    ])
+  ];
 
   testScript = ''
     ${builtins.readFile ./measures.py}

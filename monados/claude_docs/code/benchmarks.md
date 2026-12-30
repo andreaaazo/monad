@@ -18,7 +18,7 @@ in `claude_docs/topics/release.md`.
 | File | What it holds |
 | --- | --- |
 | `history.py` | when a run opens an entry, and the page with its history |
-| `default.nix` | a Python file as a driver's package |
+| `default.nix` | Python files as a driver's package, types checked |
 | `test_history.py` | the tests of `history.py`, run by `test:unit` |
 | `tests.nix` | the unit tests that hold every list of the benchmarks to `scripts/bench/` |
 | `results/<name>.jsonl` | the history of one benchmark, generated |
