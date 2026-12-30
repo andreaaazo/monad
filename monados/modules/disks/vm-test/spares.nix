@@ -88,7 +88,7 @@ in
     };
 
   testScript = ''
-    from steps import returned
+    ${builtins.readFile ./spares.py}
     returned(machine)
   '';
 }
