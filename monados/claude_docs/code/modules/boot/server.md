@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095). Its way back:
 `guard.md`; who writes: `confirm.md`; the first restart of a version: `trial.md`; an update from
-another machine: `remote.md`; versions that must not start again: `retire.md`.
+another machine: `remote.md`; versions that must not start again: `retire.md`; on any hardware: `wide.md`.
 
 ## Files
 
@@ -80,4 +80,4 @@ another machine: `remote.md`; versions that must not start again: `retire.md`.
 - Each panic writes up to 10 KiB in the firmware, until 5 are left (`efi-pstore.c`).
 - A damaged `boot.cfg` falls to its slot `a`, maybe the older (accepted, ADR 0048).
 - A `boot.json` lacking a field leaves every disk out. After some errors GRUB waits 10 s (trial).
-- Not tested: RAID cards (inferred to rename disks: `mpt3sas`, `megaraid_sas`), hardware, three disks.
+- Not tested: hardware (`wide.md`).

@@ -2950,6 +2950,70 @@ in
     };
   };
 
+  testWaitsForTheDataAsLongAsEveryDiskTakesToOpen = {
+    expr =
+      let
+        waits =
+          { archives, fastStack }:
+          lib.genAttrs [ "fast" "large" ] (
+            set:
+            lib.filter (lib.hasPrefix "x-systemd.device-timeout=")
+              (server {
+                inherit fastStack;
+                disks = [
+                  (nvme "a")
+                  (nvme "b")
+                ]
+                ++ lib.genList (index: hdd "large" "large-${toString index}") archives;
+              }).config.fileSystems."/persist/${set}".options
+          );
+      in
+      map waits [
+        {
+          archives = 4;
+          fastStack = "btrfs";
+        }
+        {
+          archives = 5;
+          fastStack = "btrfs";
+        }
+        {
+          archives = 10;
+          fastStack = "btrfs";
+        }
+        {
+          archives = 10;
+          fastStack = "md";
+        }
+        {
+          archives = 43;
+          fastStack = "md";
+        }
+      ];
+    expected = [
+      {
+        fast = [ ];
+        large = [ ];
+      }
+      {
+        fast = [ "x-systemd.device-timeout=105" ];
+        large = [ "x-systemd.device-timeout=105" ];
+      }
+      {
+        fast = [ "x-systemd.device-timeout=180" ];
+        large = [ "x-systemd.device-timeout=180" ];
+      }
+      {
+        fast = [ "x-systemd.device-timeout=180" ];
+        large = [ "x-systemd.device-timeout=165" ];
+      }
+      {
+        fast = [ "x-systemd.device-timeout=660" ];
+        large = [ "x-systemd.device-timeout=660" ];
+      }
+    ];
+  };
+
   testNamesInTheLayoutTheUnitThatUnlocksEachDisk = {
     expr = lib.mapAttrs (
       _: set: map (member: member.unlock or null) set.members

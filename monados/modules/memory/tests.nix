@@ -2,7 +2,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ machine, workstation, ... }:
+{
+  lib,
+  machine,
+  onEachRole,
+  workstation,
+  ...
+}:
 let
   compression =
     hibernation:
@@ -13,6 +19,12 @@ let
       beforeTheDisk = config.boot.zswap.enable;
       inTheRam = config.zramSwap.enable;
     };
+
+  mebibyte = 1024 * 1024;
+
+  page = 4096;
+
+  tableEntry = 16;
 in
 {
   testCompressesBeforeTheSwapFile = {
@@ -29,5 +41,47 @@ in
       beforeTheDisk = false;
       inTheRam = true;
     };
+  };
+
+  testKeepsTheTableOfTheCompressionSmallOnAnyServer = {
+    expr = onEachRole (
+      { zramSwap, ... }:
+      map
+        (
+          gibibytes:
+          let
+            compressed = gibibytes * 1024 * zramSwap.memoryPercent / 100;
+
+            most =
+              if zramSwap.memoryMax == null then
+                compressed
+              else
+                lib.min compressed (zramSwap.memoryMax / mebibyte);
+          in
+          most * tableEntry / page
+        )
+        [
+          2
+          16
+          1024
+        ]
+    );
+    expected =
+      let
+        server = [
+          8
+          64
+          128
+        ];
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation = [
+          8
+          64
+          4096
+        ];
+      };
   };
 }

@@ -115,12 +115,12 @@ One layout for all, decided by the user.
 
 ## `modules/default.nix`
 
-- It lists the slices by hand (principle 6). A new slice adds its folder and one
+- It lists the slices by hand (principle 6). A new one adds its folder and one
   line here, its unit tests in `tests/default.nix`, its doc and its line in the table
   above; removing it deletes the same.
-- `flake-modules/nixos-modules.nix` exports it as `nixosModules.slices`, which the VM
-  tests of a slice and the benchmarks take without the contract, `core/` or `roles/`
-  (`claude_docs/code/flake-modules.md`).
+- `flake-modules/nixos-modules.nix` exports it as `nixosModules.slices`, which VM
+  tests and benchmarks take without the contract, `core/` or `roles/`
+  (`flake-modules.md`), but `server-wide` (`modules/boot/wide.md`).
 
 ## Open points
 

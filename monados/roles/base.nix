@@ -17,7 +17,10 @@
   };
   headless.enable = true;
   journal.enable = true;
-  memory.enable = true;
+  memory = {
+    enable = true;
+    compressed = 32;
+  };
   network.enable = true;
   nix = {
     enable = true;

@@ -5,8 +5,14 @@
 { lib }:
 let
   keys = pkgs: import (pkgs.path + "/nixos/tests/ssh-keys.nix") pkgs;
+
+  trial = pkgs: {
+    trial = lib.removeSuffix " snakeoil" (keys pkgs).snakeOilEd25519PublicKey;
+  };
 in
 {
+  keys = trial;
+
   server = { pkgs, ... }: {
     monad = {
       network = {
@@ -16,7 +22,7 @@ in
       };
       ssh = {
         enable = true;
-        keys.trial = lib.removeSuffix " snakeoil" (keys pkgs).snakeOilEd25519PublicKey;
+        keys = trial pkgs;
       };
       users = {
         enable = true;

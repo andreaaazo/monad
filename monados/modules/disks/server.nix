@@ -261,6 +261,13 @@ let
       additionalKeyFiles = [ recovery ];
     };
 
+  systemdWaits = 90;
+
+  slowestOpening = 15;
+
+  everyOpening =
+    slowestOpening * (lib.count onBtrfs disks + (if md then 1 else 0));
+
   filesystem = set: extraArgs: {
     type = "btrfs";
     extraArgs = [
@@ -282,11 +289,14 @@ let
         ++ (
           if set == "fast" && md then
             [
-              "x-systemd.device-timeout=180"
+              "x-systemd.device-timeout=${toString (lib.max 180 everyOpening)}"
               "x-systemd.requires=systemd-cryptsetup@fast.service"
             ]
           else
-            map (disk: "x-systemd.after=unlock-${leg disk}.service") (inSet set)
+            lib.optional (
+              everyOpening > systemdWaits
+            ) "x-systemd.device-timeout=${toString everyOpening}"
+            ++ map (disk: "x-systemd.after=unlock-${leg disk}.service") (inSet set)
         );
     };
   };

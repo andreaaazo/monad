@@ -36,6 +36,7 @@
         inherit choose;
         inherit (config.flake.nixosModules) slices;
         inherit (offline) sources;
+        module = config.flake.nixosModules.default;
       };
 
       tests = self'.legacyPackages.test-slice.entries;
@@ -104,6 +105,7 @@
           persistence = slice ../modules/persistence/vm-test/machines.nix;
           power = slice ../modules/power/vm-test/machines.nix;
           secrets = slice ../modules/secrets/vm-test/machines.nix;
+          server-wide = slice ../modules/boot/vm-test/wide.nix;
           ssh = slice ../modules/ssh/vm-test/machines.nix;
           update-cloud = slice ../modules/boot/vm-test/cloud.nix;
           inherit (pieces tests.update-remote) update-cut;

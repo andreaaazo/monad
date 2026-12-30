@@ -33,37 +33,38 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   write-mostly, the fast disk beside a faster partner too, since md reads the first idle one
   (`choose_best_rdev`, `raid1.c` of Linux 6.18.68; trial). Writes wait for both. Trim and
   `autodefrag` follow the faster one too.
-- A power cut can lose the last seconds of data not synced, as on plain NixOS; a
-  real disk's cache is not tried.
+- A power cut can lose the last seconds of data not synced, as on plain NixOS.
 - The system unlocks with the first 4096 bytes of the stick's partition, waiting 10 s,
   then asks for the recovery passphrase (ADR 0037), also when they do not read (trial). The data open in stage 2 from
   `/persist/keys/<set>.key`: on `md` by crypttab, on btrfs by `unlock-<set>-<n>`.
+- The disks open one at a time (argon2id), and btrfs needs the last: the mount waits 15 s
+  for each LUKS, twice CI's slowest, at least 90 (md: 180), or many disks stay unmounted (trial).
 - `unlock-<set>-<n>` is crypttab's own unit with `Requires` for `BindsTo`: bound, a dead
   disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
   The mount names each, so a stop closes LUKS last (`disks.md`).
 - One recovery passphrase is added to every LUKS by `additionalKeyFiles`: `enrollRecovery`
-  unlocks with the whole stick, which LUKS refuses. The format draws it, shows it and waits,
-  unless `MONAD_RECOVERY_KEPT` is set: the installer has done so before the erase.
+  unlocks with the whole stick, which LUKS refuses. The format draws and shows it, and waits,
+  unless `MONAD_RECOVERY_KEPT` is set: the installer did so before.
 - `integritysetup format` writes every byte, silent with `--batch-mode`: its `--progress-json`,
-  through `jq`, says every 30 s how far it is. Without `--batch-mode` it would invite a Ctrl+C,
-  which it takes for a success (cryptsetup 2.8.8, `integritysetup.c`).
+  through `jq`, says how far it is. Without it a Ctrl+C
+  counts as success (cryptsetup 2.8.8, `integritysetup.c`).
 - `readable`, which reads both ends of a device, is an option: the installer runs the format's.
 - `mdadm.conf`: `AUTO -all` (`disks/halves.md`); `CREATE names=yes`, for `md_system` and
   `md_fast`; `PROGRAM` is `logger` by its store path, as mdmonitor uses `execl`.
 - Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
   `systemd-integritysetup` and its generator.
 - A disk missing or mute, `md_system` starts reduced after 90 s (`disks/mute.md`); the data stay unmounted
-  (ADR 0035): `md_fast` does not start, and btrfs does not mount reduced.
+  (ADR 0035): neither `md_fast` nor btrfs starts reduced.
 - Not enough: md starts `md_fast` reduced after a disk that died running.
   `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
   against `raid_disks`, and fails until each slot is taken again (trial). An old disk
   comes back first: `disks/return.md`, `disks/opening.md`.
 - On `md`, the mount of `/persist/fast` asks for that unit too (`x-systemd.requires`), not only
   for `/dev/mapper/fast`, which stays when LUKS cannot close: with the device there, systemd
-  mounted past the guard (trial). So the two stop in order. A stop of LUKS, which systemd binds
-  to `/dev/md/fast`, now stops the mount too, with each service that needs it: a disk that dies
+  mounted past the guard (trial). A stop of LUKS, which systemd binds
+  to `/dev/md/fast`, stops the mount too, with each service that needs it: a disk that dies
   in use, a switch, `join` and `replace` do not (trial). The mount alone, stopped and started
-  with a disk out, meets no guard: LUKS is still up, as when a disk dies in use (ADR 0035).
+  with a disk out, meets no guard: LUKS is still up (ADR 0035).
 
 ## Open points
 

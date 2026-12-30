@@ -14,6 +14,9 @@ in
 
     zramSwap = {
       enable = !swapsToDisk;
+      memoryMax = lib.mapNullable (
+        gibibytes: gibibytes * 1024 * 1024 * 1024
+      ) cfg.compressed;
       memoryPercent = 100;
     };
   };

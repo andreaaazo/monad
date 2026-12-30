@@ -2095,6 +2095,30 @@ true
 
 
 
+## monad\.memory\.compressed
+
+
+
+How many GiB of idle memory the RAM holds compressed at most, on a machine without a swap file; ` null ` for as many as the RAM\. The table that finds them again takes 4 MiB of RAM for each of these GiB from the start, used or not\.
+
+
+
+*Type:*
+null or (positive integer, meaning >0)
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [modules/memory/options\.nix](../modules/memory/options.nix)
+
+
+
 ## monad\.network\.enable
 
 

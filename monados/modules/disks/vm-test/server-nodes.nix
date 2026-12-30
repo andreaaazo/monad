@@ -150,6 +150,13 @@ in
 {
   inherit stick withTrueKeys;
 
+  whole = sizes: {
+    imports = [
+      withQuickKeys
+      (withLayout sizes { })
+    ];
+  };
+
   cloud = size: {
     imports = [
       (withLayout { virtual = size; } {
