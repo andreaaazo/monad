@@ -1,0 +1,94 @@
+diff --git a/monados/installer/program/internal/installation/repair_test.go b/monados/installer/program/internal/installation/repair_test.go
+index 383b3146..00ce6e7f 100644
+--- a/monados/installer/program/internal/installation/repair_test.go
++++ b/monados/installer/program/internal/installation/repair_test.go
+@@ -107,6 +107,26 @@ func TestRepairReadsEachVersionOnceAndKeepsWhatItWrites(t *testing.T) {
+ 	}
+ }
+ 
++func TestRepairWritesOnTheSecondDiskWhenTheFirstIsAway(t *testing.T) {
++	t.Parallel()
++
++	server := mending(t, func(server *owned) {
++		listed := server.fake.answers["lsblk"]
++		start, end := strings.Index(listed, `{"name": "sda"`), strings.Index(listed, `{"name": "nvme0n1"`)
++		server.fake.answers["lsblk"] = listed[:start] + listed[end:]
++	})
++	if server.failure != nil {
++		t.Fatal(server.failure)
++	}
++	server.checkOrder(t, []string{
++		"mount --mkdir --options umask=0077 /dev/disk/by-id/nvme-Quick_2-part1 " + server.paths.Target + "/boot/esp-1",
++		server.verifies("/boot/esp-1", "monados/a/parameters"),
++	})
++	if server.ranOne("ata-Slow_1") {
++		t.Errorf("Repair() used the disk that is away in %q", server.fake.ran)
++	}
++}
++
+ func TestRepairLetsNoVersionStartThatLetsALostKeyIn(t *testing.T) {
+ 	t.Parallel()
+ 
+diff --git a/monados/modules/network/tests.nix b/monados/modules/network/tests.nix
+index 06dc48e3..c9bb816e 100644
+--- a/monados/modules/network/tests.nix
++++ b/monados/modules/network/tests.nix
+@@ -39,6 +39,23 @@ let
+     };
+ in
+ {
++  testSendsEveryNameToQuad9OverTls = {
++    expr = (machine { }).config.services.resolved.settings.Resolve;
++    expected = {
++      DNS = [
++        "9.9.9.9#dns.quad9.net"
++        "149.112.112.112#dns.quad9.net"
++        "2620:fe::fe#dns.quad9.net"
++        "2620:fe::9#dns.quad9.net"
++      ];
++      DNSOverTLS = true;
++      DNSSEC = false;
++      Domains = [ "~." ];
++      LLMNR = false;
++      MulticastDNS = false;
++    };
++  };
++
+   testAnswersOnlyTheWire = {
+     expr =
+       let
+diff --git a/monados/modules/boot/seal-test/seal.nix b/monados/modules/boot/seal-test/seal.nix
+index 64e3fef5..819c6f76 100644
+--- a/monados/modules/boot/seal-test/seal.nix
++++ b/monados/modules/boot/seal-test/seal.nix
+@@ -99,6 +99,18 @@
+     echo "the seal runs sync $(head --lines=1 "$TMPDIR/sealed") before that of the store" >&2
+     exit 1
+   fi
++  if ! awk '
++    $1 == "--" { kept[$2] = 1 }
++    $1 == "mv" {
++      if (!kept[$(NF - 1)]) { print; bad = 1 }
++      delete kept[$(NF - 1)]
++      kept[$NF] = 1
++    }
++    END { exit bad }' \
++    "$TMPDIR/sealed" >&2; then
++    echo "a file takes its name before its bytes are on the disk" >&2
++    exit 1
++  fi
+   expect "$first" 1 "the first version, sealed whole"
+   if ! grub-editenv "$first/monados/a/parameters" list | grep --quiet --line-regexp 'timeout=7'; then
+     echo "the slot holds no timeout=7, the one of the seal" >&2
+diff --git a/monados/modules/boot/seal-test/stand-ins.nix b/monados/modules/boot/seal-test/stand-ins.nix
+index 368b0dc5..5aa3e544 100644
+--- a/monados/modules/boot/seal-test/stand-ins.nix
++++ b/monados/modules/boot/seal-test/stand-ins.nix
+@@ -25,6 +25,7 @@ let
+     name = "faulty-disk";
+     paths = [
+       (pkgs.writeShellScriptBin "mv" ''
++        if [[ -n ''${SYNCED:-} ]]; then echo "mv $*" >>"$SYNCED"; fi
+         if [[ ''${!#} == "''${CUT_AT:-}" ]]; then kill -KILL 0; fi
+         if [[ -n ''${CUT:-} ]]; then
+           left=$(<"$CUT")

@@ -1,0 +1,61 @@
+where,change,line
+installer/program/cmd/installer/main.go:175,"log.ErrorContext(ctx, ""stopped"", slog.Any(errorKey, actionErr)) ->","log.ErrorContext(ctx, ""stopped"", slog.Any(errorKey, actionErr))"
+installer/program/cmd/installer/main.go:30,64 -> (64+1),exitUsage   = 64
+installer/program/cmd/installer/main.go:41,0o600 -> (0o600+1),logMode   = 0o600
+installer/program/cmd/installer/main.go:97,1 -> (1+1),"return run(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr)"
+installer/program/internal/command/command.go:27,* -> /,patience = 10 * time.Second
+installer/program/internal/firmware/firmware.go:189,<= -> <,if each <= ownerSize || (whole-start)%each != 0 {
+installer/program/internal/installation/install.go:143,4 -> (4+1),if fields := strings.Fields(line); len(fields) > 4 && fields[4] == root {
+installer/program/internal/installation/repair.go:259,continue -> break,continue
+installer/program/internal/installation/server.go:240,1 -> (1+1),"arguments := make([]string, 0, len(todo.plan.Disks)+1)"
+installer/program/internal/installation/text.go:89,slices.Sort(found) ->,slices.Sort(found)
+installer/program/internal/interview/interview.go:232,asked.field.Required -> !(asked.field.Required),if asked.field.Required {
+installer/program/internal/layout/layout.go:79,< -> <=,if fastest.data()*tenths < roomiest.data()*nearTenths {
+installer/program/internal/layout/time.go:55,- -> +,"return fmt.Sprintf(""%d hours"", (seconds+hour-1)/hour)"
+installer/program/internal/layout/words.go:83,- -> +,"plan.rooms = append(plan.rooms, end(disks[position].Size)-plan.taken(held))"
+installer/program/internal/machine/machine.go:154,>= -> >,case size >= gigabyte:
+installer/program/internal/terminal/terminal.go:86,< -> <=,if parseErr != nil || len(numbers) < least {
+modules/boot/program/cmd/monad-boot/restarts.go:28,0o600 -> (0o600+1),private   = 0o600
+modules/boot/program/cmd/monad-boot/sessions.go:167,10 -> (10+1),"opened, err := strconv.ParseInt(fields[""TimestampMonotonic""], 10, 64)"
+modules/boot/program/cmd/monad-guard/guard.go:26,10 -> (10+1),brisk    = interval / 10
+modules/boot/program/cmd/monad-guard/guard.go:271,< -> <=,for begun := time.Now(); time.Since(begun) < server.limit; {
+modules/boot/program/cmd/monad-guard/guard.go:327,0xfff00 -> (0xfff00+1),"major, minor := device>>8&0xfff, device&0xff|device>>12&0xfff00"
+modules/boot/program/cmd/monad-guard/guard.go:331,1 -> (1+1),if file < 1 {
+modules/boot/program/cmd/monad-guard/guard.go:331,< -> <=,if file < 1 {
+modules/boot/program/cmd/monad-guard/guard.go:93,< -> <=,"for begun := time.Now(); server.base == """" || time.Since(begun) < server.limit; {"
+modules/boot/program/cmd/monad-guard/main.go:113,1 -> (1+1),"restart: func() error { return syscall.Kill(1, reboot) },"
+modules/boot/program/cmd/monad-guard/main.go:177,log.Print(message) ->,log.Print(message)
+modules/boot/program/cmd/monad-guard/main.go:193,time.Sleep(flush) ->,time.Sleep(flush)
+modules/boot/program/cmd/monad-guard/main.go:197,"say(fmt.Sprintf(""the kernel does not restart the server: %v."", err)) ->","say(fmt.Sprintf(""the kernel does not restart the server: %v."", err))"
+modules/boot/program/cmd/monad-guard/main.go:37,+ -> -,reboot   = syscall.Signal(34 + 5)
+modules/boot/program/cmd/monad-guard/main.go:37,34 -> (34+1),reboot   = syscall.Signal(34 + 5)
+modules/boot/program/cmd/monad-guard/main.go:37,5 -> (5+1),reboot   = syscall.Signal(34 + 5)
+modules/boot/program/cmd/monad-guard/main.go:48,"log.SetPrefix(name + "": "") ->","log.SetPrefix(name + "": "")"
+modules/boot/program/cmd/monad-guard/main.go:73,"log.Printf(alone, err) -> ","log.Printf(alone, err)"
+modules/boot/program/internal/running/running.go:171,panic(failed) ->,panic(failed)
+modules/disks/program/cmd/monad-arrays/main.go:29,1 -> (1+1),"if err := run(os.Args[1:], os.Stdout); err != nil {"
+modules/disks/program/cmd/monad-disks/main.go:242,os.Exit(exitSoftware) -> ,os.Exit(exitSoftware)
+modules/disks/program/cmd/monad-disks/main.go:247,1 -> (1+1),"text, code := run(ctx, os.Args[1:], &sets.Host{"
+modules/disks/program/cmd/monad-disks/main.go:261,&& -> ||,"if _, writeErr := output.WriteString(text); text != """" && writeErr != nil {"
+modules/disks/program/cmd/monad-disks/main.go:482,!= -> ==,if len(words) != joinWords || words[0] != keepName || os.Geteuid() != 0 {
+modules/disks/program/cmd/monad-disks/main.go:482,!= -> ==,if len(words) != joinWords || words[0] != keepName || os.Geteuid() != 0 {
+modules/disks/program/cmd/monad-disks/main.go:482,!= -> ==,if len(words) != joinWords || words[0] != keepName || os.Geteuid() != 0 {
+modules/disks/program/cmd/monad-disks/main.go:482,|| -> &&,if len(words) != joinWords || words[0] != keepName || os.Geteuid() != 0 {
+modules/disks/program/cmd/monad-disks/main.go:482,|| -> &&,if len(words) != joinWords || words[0] != keepName || os.Geteuid() != 0 {
+modules/disks/program/cmd/monad-disks/main.go:490,!= -> ==,if failure != nil || own != shared {
+modules/disks/program/cmd/monad-disks/main.go:490,!= -> ==,if failure != nil || own != shared {
+modules/disks/program/internal/sets/join.go:597,< -> <=,for quiet := time.Duration(0); quiet < patience; {
+modules/disks/program/internal/sets/opening.go:78,1 -> (1+1),"""there"", errRoom, folder, free/mebibyte, size/mebibyte, (size-free)/mebibyte+1)"
+modules/disks/program/internal/sets/read.go:216,- -> +,"kept, parts := run.kept(used), (run.size+stretch-1)/stretch"
+modules/disks/program/internal/sets/scrub.go:110,< -> <=,case age < 0 || age > freshness*day:
+modules/disks/program/internal/sets/scrubbing.go:20,0xc400941b -> (0xc400941b+1),scrubCall = 0xc400941b
+modules/disks/program/internal/turn/turn.go:109,0xfff00 -> (0xfff00+1),"major, minor := status.Dev>>8&0xfff, status.Dev&0xff|status.Dev>>12&0xfff00"
+modules/disks/program/internal/turn/turn.go:109,12 -> (12+1),"major, minor := status.Dev>>8&0xfff, status.Dev&0xff|status.Dev>>12&0xfff00"
+monados/modules/network/dns.nix,"DNSOverTLS = ""opportunistic""",seen by no level
+monados/modules/network/wifi.nix,Anonymize removed,seen by the network benchmark
+monados/modules/network/wifi.nix,AddressRandomization disabled,seen by the network benchmark
+monados/modules/network/firewall.nix,nftables off,seen by test:host
+monados/modules/persistence/etc.nix,/etc writable,seen by test:host
+monados/modules/persistence/state.nix,/var/log not kept,seen by the test of the ISO
+monados/modules/boot/seal.sh:195,no sync of FILE.sig.new before its rename,passes the seven parts of test-seal
+monados/modules/boot/seal.sh:242,no sync of FILE.new before its rename,passes the seven parts of test-seal
