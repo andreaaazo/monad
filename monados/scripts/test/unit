@@ -60,6 +60,7 @@ readonly -a BUILDS=(
   'test-disks-arrays: a start waits for a mute disk, or gives mdadm one with no place, which may come back with old blocks'
   'test-disks-cards: a server does not start from the disks of a card of this kernel'
   'test-scrub-cancel: the end of a scrub fails, or hides why it was not cancelled'
+  'test-python: a test in a virtual machine is built with a step that calls what does not exist'
   'test-users-password: a switch is let through with no password, or refused with one'
 )
 

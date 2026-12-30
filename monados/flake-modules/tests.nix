@@ -56,6 +56,7 @@
         checkFlags = [ "-shuffle=on" ];
         doCheck = true;
       };
+      test-python = import ../tests/python-test.nix { inherit pkgs; };
       test-scrub-cancel = import ../modules/disks/cancel-test.nix {
         inherit lib pkgs;
       };
