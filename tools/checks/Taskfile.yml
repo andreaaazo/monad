@@ -230,19 +230,19 @@ tasks:
   yaml:check:
     cmds:
       - task: yaml:formatter
-      - "{{.SCRIPTS}}/check --formatter {{.YAMLFMT_BIN}} yaml ."
+      - "{{.SCRIPTS}}/check yaml ."
     desc: Check YAML formatting and lint
     dir: "{{.ROOT_DIR}}"
   yaml:fmt:
     cmds:
       - task: yaml:formatter
-      - "{{.SCRIPTS}}/yaml/fmt --formatter {{.YAMLFMT_BIN}} ."
+      - "{{.SCRIPTS}}/yaml/fmt ."
     desc: Format YAML files with monad-yamlfmt
     dir: "{{.ROOT_DIR}}"
   yaml:fmt:check:
     cmds:
       - task: yaml:formatter
-      - "{{.SCRIPTS}}/yaml/fmt --check --formatter {{.YAMLFMT_BIN}} ."
+      - "{{.SCRIPTS}}/yaml/fmt --check ."
     desc: Check YAML formatting without changing files with monad-yamlfmt
     dir: "{{.ROOT_DIR}}"
   yaml:formatter:
@@ -257,6 +257,5 @@ tasks:
     dir: "{{.ROOT_DIR}}"
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
-  YAMLFMT_BIN: "{{.TASKFILE_DIR}}/../monad-yamlfmt/bin/monad-yamlfmt"
 version: "3"
 ...

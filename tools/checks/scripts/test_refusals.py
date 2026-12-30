@@ -97,7 +97,6 @@ PAPERS = {
     ":papers/compile_commands.json": "[]\n",
 }
 NOTHING = r": no .+ found in (\.\./)?:papers\n$"
-YAML_OPTIONS = ("--formatter", str(YAMLFMT / "bin/monad-yamlfmt"))
 INJECTED = "echo ${{ github.head_ref }}"
 LOOSE = 'echo "$HOME"'
 
@@ -190,12 +189,12 @@ ROWS = (
     ),
     Row(
         "check yaml",
-        every("a.yml b.yaml", "---\na: 1\n...\n"),
+        every("a.yml b.yaml", "---\na: 1\n...\n")
+        | every(".mise/locks/a.yml b/.mise/locks/a.yml", "a:  1\n"),
         {
             "not formatted": every("a.yml b.yaml", "---\n? a\n: 1\n...\n"),
             "truthy": every("a.yml b.yaml", "---\na: yes\n...\n"),
         },
-        YAML_OPTIONS,
     ),
     Row(
         "check github",
@@ -331,11 +330,7 @@ class RefusalsTest(unittest.TestCase):
             Row(f"{script.parent.name}/{script.name}", {}, {}, options)
             for name, options in (("fmt", ("--check",)), ("lint", ()))
             for script in SCRIPTS.glob(f"*/{name}")
-            if script.parent.name not in {"go", "licensing", "yaml"}
-        ]
-        rows += [
-            Row("yaml/fmt", {}, {}, ("--check", *YAML_OPTIONS)),
-            Row("yaml/lint", {}, {}),
+            if script.parent.name not in {"go", "licensing"}
         ]
         with ThreadPoolExecutor(os.cpu_count()) as pool:
             runs = [

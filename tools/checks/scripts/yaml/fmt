@@ -4,228 +4,47 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# shellcheck disable=SC2292 # Must parse under POSIX sh.
-if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'fmt: error: this script must be run with Bash\n' >&2
-  exit 69
-fi
-
-if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'fmt: error: this script must be executed as a file\n' >&2
-  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
-  return 69 2>/dev/null || exit 69
-fi
-
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  printf '%s: error: Bash >= 4.4 required, found %s\n' \
-    "${0##*/}" "${BASH_VERSION}" >&2
-  exit 69
-fi
-
-set -o errexit -o errtrace -o nounset -o pipefail -o noglob
-shopt -s inherit_errexit
-
-unset CDPATH
-
-readonly EX_USAGE=64
-readonly EX_NOINPUT=66
-readonly EX_UNAVAILABLE=69
-readonly EX_SOFTWARE=70
-readonly EX_CONFIG=78
-
-readonly PROGRAM_NAME=${0##*/}
-
-check_only=false
-formatter=''
-target_dir=''
-
-on_error() {
-  local -r status=${1}
-  local -r line=${2}
-  local -r command=${3}
-
-  printf '%s: error: line %d: command exited with status %d: %s\n' \
-    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
-  exit "${EX_SOFTWARE}"
-}
-
-trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--check] --formatter PATH DIRECTORY
+Usage: ${PROGRAM_NAME} [-h | --help] [--check] DIRECTORY
 
-Format the YAML files in DIRECTORY with the formatter at PATH, such as
-tools/monad-yamlfmt, and list the files it changes.
+Format the YAML files in DIRECTORY with tools/monad-yamlfmt, once built, and
+list the files it changes.
 
 Options:
-  --formatter PATH  Formatter executable. Required.
-  --check           List every unformatted file, change nothing.
-  -h, --help        Show this help and exit.
+  --check     List every unformatted file, change nothing.
+  -h, --help  Show this help and exit.
 
 Exit status: 0 on success, 1 when --check finds an unformatted file, 2
 when the formatter fails.
 EOF
 }
 
-die() {
-  local -r status=${1}
-  local -r message=${2}
-
-  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
-  exit "${status}"
-}
-
-usage_error() {
-  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
-  usage >&2
-  exit "${EX_USAGE}"
-}
-
-parse_arguments() {
-  local -a operands=()
-
-  while (($# > 0)); do
-    case ${1} in
-      -h | --help)
-        usage
-        exit 0
-        ;;
-
-      --check)
-        check_only=true
-        shift
-        ;;
-
-      --formatter)
-        (($# >= 2)) || usage_error "option requires an argument: ${1}"
-        [[ -z ${formatter} ]] || usage_error "option given more than once: ${1}"
-        formatter=${2}
-        shift 2
-        ;;
-
-      --formatter=*)
-        [[ -z ${formatter} ]] || usage_error 'option given more than once: --formatter'
-        formatter=${1#--formatter=}
-        shift
-        ;;
-
-      --)
-        shift
-        operands+=("$@")
-        break
-        ;;
-
-      -*)
-        usage_error "unknown option: ${1}"
-        ;;
-
-      *)
-        operands+=("${1}")
-        shift
-        ;;
-    esac
-  done
-
-  [[ -n ${formatter} ]] || usage_error 'missing required option: --formatter'
-
-  if ((${#operands[@]} == 0)); then
-    usage_error 'missing required argument: DIRECTORY'
-  fi
-
-  if ((${#operands[@]} > 1)); then
-    usage_error "unexpected argument: ${operands[1]}"
-  fi
-
-  target_dir=${operands[0]}
-}
-
-validate_arguments() {
-  [[ -f ${formatter} && -x ${formatter} ]] \
-    || die "${EX_UNAVAILABLE}" "executable formatter not found: ${formatter}"
-
-  [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
-    || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
-}
-
-list_files() {
-  local -r git_bin=${1}
-
-  GIT_ATTR_NOSYSTEM=1 GIT_LITERAL_PATHSPECS=0 "${git_bin}" -c core.attributesFile=/dev/null \
-    ls-files -z --cached --others --exclude-standard \
-    -- ":(literal)${target_dir}" ':(top,exclude,attr:-check)' \
-    | LC_ALL=C sort -z -u
-}
-
-select_yaml_files() {
-  local path
-
-  while IFS= read -r -d '' path; do
-    [[ -f ${path} && ! -L ${path} ]] || continue
-
-    case ${path} in
-      .mise/locks/* | */.mise/locks/*)
-        continue
-        ;;
-
-      *.yml | *.yaml)
-        printf '%s\0' "${path}"
-        ;;
-
-      *) ;;
-    esac
-  done
+selects() {
+  case ${1} in
+    .mise/locks/* | */.mise/locks/*) return 1 ;;
+    *.yml | *.yaml) ;;
+    *) return 1 ;;
+  esac
 }
 
 main() {
   parse_arguments "$@"
-  validate_arguments
-  readonly check_only formatter target_dir
+  use_config yaml/monad-yamlfmt.yml
 
-  local source_path script_dir
-  source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  readonly script_dir
+  local -r formatter=${CHECKS_DIR%/*}/monad-yamlfmt/bin/monad-yamlfmt
+  [[ -f ${formatter} && -x ${formatter} ]] \
+    || die "${EX_UNAVAILABLE}" "executable formatter not found: ${formatter}"
 
-  local module_dir
-  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
-  readonly module_dir
-
-  local -r config_file=${module_dir}/config/yaml/monad-yamlfmt.yml
-  [[ -f ${config_file} && -r ${config_file} ]] \
-    || die "${EX_CONFIG}" "readable formatter configuration not found: ${config_file}"
-
-  local git_bin
-  git_bin=$(type -P git) \
-    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
-  readonly git_bin
-
-  local inside_work_tree
-  inside_work_tree=$("${git_bin}" rev-parse --is-inside-work-tree) \
-    || inside_work_tree=false
-  [[ ${inside_work_tree} == true ]] \
-    || die "${EX_USAGE}" "current directory is not inside a usable Git work tree: ${PWD}"
-
-  local -a files=()
-  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
-  mapfile -d '' -t files < <(list_files "${git_bin}" | select_yaml_files)
-  wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: ${target_dir}"
-
-  if ((${#files[@]} == 0)); then
-    printf '%s: no YAML files found in %s\n' "${PROGRAM_NAME}" "${target_dir}" >&2
-    exit 0
-  fi
+  find_files 'YAML files'
 
   local -a mode_flags=()
-  if [[ ${check_only} == true ]]; then
-    mode_flags=(--check)
-  fi
+  [[ ${check_only} == false ]] || mode_flags=(--check)
   readonly mode_flags
 
-  exec "${formatter}" \
-    "${mode_flags[@]}" \
-    --config "${config_file}" \
-    -- "${files[@]}"
+  exec "${formatter}" --config "${config}" "${mode_flags[@]}" -- "${files[@]}"
 }
 
 main "$@"

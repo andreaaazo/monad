@@ -24,7 +24,6 @@ ENDS = {
     (1, 69): (69, [FMT, LINT]),
     (2, 0): (2, [FMT]),
 }
-FORMATTERS = (("--formatter", "/a b"), ("--formatter=/a b",), ("--formatter=",))
 MISUSES = {
     "missing required argument: LANGUAGE": (),
     "missing required argument: DIRECTORY": ("a",),
@@ -32,8 +31,6 @@ MISUSES = {
     "unknown option: --a": ("--a", "a", "b"),
     "for the language: none": ("none", "b"),
     "for the language: format": ("format", "b"),
-    "option requires an argument: --formatter": ("--formatter",),
-    "no fmt to give --formatter to: lint": ("--formatter=", "lint", "b"),
     "for the language: ../scripts/a": ("../scripts/a", "b"),
 }
 
@@ -80,14 +77,6 @@ class CheckTest(unittest.TestCase):
         lines = log.read_text().splitlines()
         log.unlink()
         return lines
-
-    def test_a_formatter_reaches_the_fmt_alone(self) -> None:
-        for options in FORMATTERS:
-            with self.subTest(options):
-                self.assertEqual(
-                    self.ran(*options, "a", "."),
-                    [f"fmt --check {' '.join(options)} -- .", "lint -- ."],
-                )
 
     def test_a_language_with_no_fmt_has_its_lint_alone(self) -> None:
         self.assertEqual(self.ran("lint", "."), ["lint -- ."])
