@@ -190,8 +190,6 @@ let
         unit = "${check}${array}.service";
         result = "/var/lib/${results}/${array}.json";
       };
-    }
-    // lib.optionalAttrs (lib.elem array mirrors) {
       read = {
         unit = "${reading}.service";
         result = "/var/lib/${results}/${array}-read.json";
