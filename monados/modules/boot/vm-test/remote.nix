@@ -18,18 +18,7 @@ let
 
   keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
 
-  source = lib.fileset.toSource {
-    root = ../../../.;
-    fileset = lib.fileset.unions [
-      ../../../contracts
-      ../../../core
-      ../../../flake-modules
-      ../../../flake.lock
-      ../../../flake.nix
-      ../../../modules
-      ../../../roles
-    ];
-  };
+  source = import ./source.nix { inherit lib; };
 
   added = builtins.toFile "next.nix" ''
     { self, ... }: {

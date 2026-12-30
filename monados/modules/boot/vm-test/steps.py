@@ -52,6 +52,7 @@ UNLOCKS = "disko"
 START_ID = "cat /proc/sys/kernel/random/boot_id"
 STICK_IMAGE = "empty2.qcow2"
 PERSON, TYPED = "alice", "trial"
+STARTS = 4
 PERSISTED = (
     "mkdir --parents --mode=0700 /persist/keys /persist/passwords",
     f"mkpasswd {TYPED} >/persist/passwords/{PERSON}",
@@ -113,6 +114,12 @@ class Remote:
     readme: str
     commit: str
     key: str
+    tools: str
+
+
+@dataclass(frozen=True)
+class Build:
+    flake: str
     tools: str
 
 
@@ -1564,6 +1571,7 @@ def cloud(
     machine: QemuMachine,
     client: QemuMachine,
     server: Server,
+    build: Build,
 ) -> None:
     keys, _ = install_server(installer, server, *PERSISTED)
     keep(installer.state_dir, machine.state_dir)
@@ -1571,9 +1579,49 @@ def cloud(
     client.start()
     machine.start(allow_reboot=True)
     unlocks(machine, server, "first", "a server just installed")
+    compiles(machine, client, server, build)
     left_in_place(machine, client, server)
     tried_in_place(machine, client, server)
     ends_by_hand(machine, client, server)
+    said = machine.succeed(
+        "journalctl --quiet --boot=all --output=cat"
+        " --grep='Linux version|oom-kill:' _TRANSPORT=kernel"
+    )
+    if said.count("Linux version") < STARTS or "oom-kill:" in said:
+        message = f"a program killed, or not {STARTS} starts: {said}"
+        raise AssertionError(message)
+
+
+def compiles(
+    machine: QemuMachine, client: QemuMachine, server: Server, build: Build
+) -> None:
+    machine.succeed(
+        f"nix-store --load-db <{server.closure}/registration",
+        f"nix-store --load-db <{build.tools}/registration",
+    )
+    entry = enter(machine, client).replace("Timeout=3", "Timeout=30")
+    person = account(machine)
+    recipe = client.succeed(f"nix path-info --derivation {build.flake}").strip()
+    client.succeed(
+        f"NIX_SSHOPTS='{SSH.removeprefix('ssh ')}' nix copy --quiet"
+        f" --derivation --to ssh-ng://{person} {recipe}",
+        "systemd-run --unit=update --remain-after-exit --setenv=PATH"
+        f" {SSH} -n {person} nix build --no-link '{recipe}^out'",
+    )
+    state = "systemctl show --property=SubState --value update"
+    ran = set()
+    while client.succeed(state) == "running\n":
+        ran |= set(client.succeed(entry.format("ps -e -o comm=")).split())
+        time.sleep(2)
+    said = client.succeed("journalctl --unit=update --output=cat")
+    if client.succeed(state) != "exited\n":
+        message = f"the server did not build the next version: {said}"
+        raise AssertionError(message)
+    built = set(re.findall(r"building '/nix/store/\w+-(\w+-\w+)", said))
+    if "go" not in ran or not {"monad-guard", "initrd-linux"} <= built:
+        message = f"it built {built}, and who entered saw {ran}"
+        raise AssertionError(message)
+    machine.succeed("grep --line-regexp 'oom_kill 0' /proc/vmstat")
 
 
 def left_in_place(

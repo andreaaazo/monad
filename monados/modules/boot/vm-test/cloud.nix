@@ -6,6 +6,7 @@
   hostPkgs,
   lib,
   slices,
+  sources,
   ...
 }:
 let
@@ -14,6 +15,8 @@ let
   reached = import ./reached.nix { inherit lib; };
 
   size = 6144;
+
+  next = "legacyPackages.x86_64-linux.test-slice.entries.update-cloud.nodes.monados.system.build.next";
 in
 {
   name = "update-cloud";
@@ -42,10 +45,14 @@ in
     monados = { config, pkgs, ... }: {
       imports = [
         (servers.cloud size)
+        ./compiled.nix
         reached.server
       ];
 
-      boot.kernelParams = [ "no-kvmclock" ];
+      boot = {
+        kernel.sysctl."vm.panic_on_oom" = 0;
+        kernelParams = [ "no-kvmclock" ];
+      };
 
       monad = {
         boot = {
@@ -58,6 +65,12 @@ in
           };
         };
         journal.enable = true;
+        memory.enable = true;
+        nix = {
+          enable = true;
+          origin = "alice/monad";
+          tools = false;
+        };
       };
 
       specialisation = {
@@ -100,7 +113,25 @@ in
       };
     };
 
-    client.imports = [ reached.client ];
+    client = {
+      imports = [ reached.client ];
+
+      nix.settings = {
+        experimental-features = [
+          "flakes"
+          "nix-command"
+        ];
+        flake-registry = "";
+        substituters = lib.mkForce [ ];
+      };
+
+      virtualisation = {
+        additionalPaths = sources;
+        cores = 2;
+        memorySize = 2048;
+        writableStoreUseTmpfs = false;
+      };
+    };
   };
 
   testScript = { nodes, ... }: ''
@@ -109,6 +140,10 @@ in
       inherit (nodes) monados;
       inherit (servers) stick;
     }}
-    cloud(installer, monados, client, server)
+    build = Build(
+        flake="path:${import ./source.nix { inherit lib; }}#${next}",
+        tools="${nodes.monados.system.build.tools}",
+    )
+    cloud(installer, monados, client, server, build)
   '';
 }

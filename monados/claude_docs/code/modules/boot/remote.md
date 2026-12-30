@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # An update of a server from another machine
 
 The PC of the owner evaluates, the server builds, by ADR 0087. What the server then writes, and
-when it goes back, is in `confirm.md` and `trial.md`.
+when it goes back, is in `confirm.md` and `trial.md`; what it compiles, in `compile.md`.
 
 ## Files
 

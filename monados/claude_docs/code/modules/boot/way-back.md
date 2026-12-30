@@ -70,10 +70,9 @@ a version that nobody confirms with no restart, by ADR 0151: a restart would wai
 - `update-cloud`, the disk of the cloud (`cloud` of `server-nodes.nix`), 2 GiB, 1 minute: a version that takes its cable down, then a
   switch that hangs, go back with no restart; a trial waits more than a minute for its passphrase, then
   goes back the same way; tried again, it is confirmed; a trial that nobody unlocks, then a power cut:
-  the one before.
+  the one before. Before them all, `compile.md`.
 
 ## Open points
 
 - A way back needs systemd and D-Bus alive: when they are not, only the restart of the owner helps.
-- An update that builds, with no cache, on 2 GiB (C17): no test yet.
 - Not tried at a provider.

@@ -13,7 +13,7 @@ of them, after a merge: `claude_docs/topics/release.md`, "monadOS".
 
 - List the hosts and the slices runs `task test:changed -- <commit>`: every host and every
   test of a slice of the flake with `changed`, true when that commit gives its name another
-  derivation, or none: its slice, its steps or nixpkgs change it, a doc does not.
+  derivation, or none: by its slice, steps, nixpkgs or the flake it evaluates, no doc.
   The rule is `tests/changed.nix`; `scripts/test/test_changed.py` holds what the script
   compares.
 - Both sides are folders read through `path:`, that of the commit by `git archive`: read as a
