@@ -60,12 +60,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - A restart before the number is written, seconds, or 90 with a disk missing: the next start may stay on the disk
   chosen.
-- A half that ran alone with a clock that lost the time, then both with the clock right: the later one may lose. The
-  status warns.
+- A half that ran alone with a lost clock, then both with it right: the later one may lose. The status warns.
 - Signatures ignore dates, as in GRUB: else GnuPG refuses a key of the future, and a switch deletes a slot, then
-  fails to sign. Not tried: whether NTS, which dates certificates, mends the clock alone. By hand: as the status says.
-- A clock once far ahead, as year 70 read as 2070, leaves a number no time passes: the order holds, but each start
-  with a disk away warns of a right clock.
+  fails to sign. Not tried: whether NTS mends the clock alone.
+- A clock once far ahead leaves a number no time passes: the order holds, but each start with a disk away warns.
+- A disk of another monadOS, its turn higher (trial): with Secure Boot off it starts; on, the menu waits, empty.
 - An ESP with an older GRUB has the old menu, until a switch or `--align`.
 - No test holds the order of two versions with one number, nor `start_disk` with no copy left: tried in QEMU.
 - `regexp` takes `-1` as an option: hence its `--`.

@@ -76,12 +76,12 @@ ADR 0147.
 
 ## Open points
 
-- The data stay as the new version wrote them: the one before may not read a format it changed, as a
-  database's after a major version.
+- The data stay as the new version wrote them: the one before may not read a format it changed.
 - A disk out while the trial ran, then left alone, tries it once more; so does one that went out
   before, also once the trial is given up.
 - One tested while another waits for its restart: when it goes back, that one starts on trial.
 - `confirm` typed by hand holds no lock of NixOS: past the minutes a restart
   cuts its write, while a way back by a switch waits for it.
 - A version from before this, put on trial, stops at a panic from the unlock to its services.
-- A kernel that hangs with no panic stays until a power cut.
+- A kernel that hangs with no panic stays until a power cut. No watchdog before a
+  first hang.
