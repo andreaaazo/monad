@@ -23,7 +23,6 @@ STICK = "empty3.qcow2"
 BROKEN = "empty1.qcow2"
 SHOP = "/dev/disk/by-id/usb-QEMU_QEMU_HARDDISK_shop-0:0"
 
-KEY = "/persist/keys/fast.key"
 FAST = "/persist/fast"
 LARGE = "/persist/large"
 WRITES = 200
