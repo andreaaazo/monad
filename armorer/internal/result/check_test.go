@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,maintidx // Test names and fixtures are the specification.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the specification.
 package result
 
 import (
@@ -14,8 +14,6 @@ import (
 	"testing"
 )
 
-// TestPieceWithoutAWordIsRefused takes each word away from each form of each piece, one at a time,
-// and each of its parts whole: what is left is another form, or is refused.
 func TestPieceWithoutAWordIsRefused(t *testing.T) {
 	t.Parallel()
 
@@ -44,9 +42,6 @@ func TestPieceWithoutAWordIsRefused(t *testing.T) {
 	}
 }
 
-// TestPieceWithOneLetterChangedIsRefused changes each letter of a form by itself, or takes it away,
-// and cuts its rows elsewhere, of a claim with no comma and of one with it: a piece is one of the
-// forms to the letter, or none.
 func TestPieceWithOneLetterChangedIsRefused(t *testing.T) {
 	t.Parallel()
 
@@ -64,8 +59,6 @@ func TestPieceWithOneLetterChangedIsRefused(t *testing.T) {
 	}
 }
 
-// TestPieceOfOtherWordsSaysWhatItLeavesOut wants a refusal to help who wrote the piece: it names
-// the words that are gone from the closest form.
 func TestPieceOfOtherWordsSaysWhatItLeavesOut(t *testing.T) {
 	t.Parallel()
 
@@ -103,8 +96,6 @@ func TestPieceOfOtherWordsSaysWhatItLeavesOut(t *testing.T) {
 	}
 }
 
-// TestPieceIsReadAgainstItsClosestForm takes the last word of each form of a cover away: what
-// refuses it names that word alone, and none of the longer forms.
 func TestPieceIsReadAgainstItsClosestForm(t *testing.T) {
 	t.Parallel()
 
@@ -129,8 +120,6 @@ func TestPieceIsReadAgainstItsClosestForm(t *testing.T) {
 	}
 }
 
-// TestPieceWithAnotherWordIsReadAgainstItsForm changes the statistic of the fullest cover: the next
-// form leaves nothing out of it, but holds less of what it says.
 func TestPieceWithAnotherWordIsReadAgainstItsForm(t *testing.T) {
 	t.Parallel()
 
@@ -150,7 +139,6 @@ func TestPieceWithAnotherWordIsReadAgainstItsForm(t *testing.T) {
 	}
 }
 
-// TestPieceOfWhatHasNoneIsRefused gives the refusal of the result, and not that of the words.
 func TestPieceOfWhatHasNoneIsRefused(t *testing.T) {
 	t.Parallel()
 
@@ -166,8 +154,6 @@ func TestPieceOfWhatHasNoneIsRefused(t *testing.T) {
 	}
 }
 
-// TestEachWordThatDeniesHasItsWayOut wants no way out that is false of its word: "without" says
-// nothing of what hardly happens.
 func TestEachWordThatDeniesHasItsWayOut(t *testing.T) {
 	t.Parallel()
 

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,maintidx // Test names and fixtures are the specification.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the specification.
 package results
 
 import (
@@ -30,8 +30,6 @@ type (
 	}
 )
 
-// FuzzEveryWordIsTrue reads each sentence of a random result, and compares it with what the data
-// says.
 func FuzzEveryWordIsTrue(f *testing.F) {
 	added := addRandomResults(f)
 
@@ -44,7 +42,6 @@ func FuzzEveryWordIsTrue(f *testing.F) {
 	f.Cleanup(func() { tally.check(f, added, seen()...) })
 }
 
-// TestEveryWordIsTrueOfWhatWasFound reads again each random result that found a fault.
 func TestEveryWordIsTrueOfWhatWasFound(t *testing.T) {
 	t.Parallel()
 

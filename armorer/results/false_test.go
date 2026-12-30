@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,maintidx // Test names and fixtures are the specification.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the specification.
 package results
 
 import (
@@ -21,8 +21,6 @@ const twoThings = `"kind":"things","rule":{"apart":true,"percent":10},"things":[
 // Slip is the runs of two things, a part of their sentence, and what a slip writes there.
 type slip struct{ first, second, more, right, wrong, seen string }
 
-// TestAFalseSentenceIsSeen gives the reader a right sentence with one part made false, as a slip of
-// the code would write it: a check that stops looking takes both.
 func TestAFalseSentenceIsSeen(t *testing.T) {
 	t.Parallel()
 
@@ -39,8 +37,6 @@ func TestAFalseSentenceIsSeen(t *testing.T) {
 	}
 }
 
-// TestAFalsePieceIsSeen does the same with a title, a foot, and the claim and the rows of an image,
-// which stand in place of the runs of the first thing.
 func TestAFalsePieceIsSeen(t *testing.T) {
 	t.Parallel()
 
@@ -56,8 +52,6 @@ func TestAFalsePieceIsSeen(t *testing.T) {
 	}
 }
 
-// TestAFalseCanvasIsSeen does the same with a cover, a slide and a sheet of two things, the second
-// with one run more.
 func TestAFalseCanvasIsSeen(t *testing.T) {
 	t.Parallel()
 
@@ -79,8 +73,6 @@ func TestAFalseCanvasIsSeen(t *testing.T) {
 	}
 }
 
-// TestAFalseFormIsSeen gives the readers a claim that ends elsewhere, and a cover of one row more
-// than it has room for: no slip of a text shows them.
 func TestAFalseFormIsSeen(t *testing.T) {
 	t.Parallel()
 
@@ -115,8 +107,6 @@ func TestAFalseFormIsSeen(t *testing.T) {
 	}
 }
 
-// TestAPhraseThatDeniesIsSeen gives the general test a phrase that the contract refuses, in each of
-// the four places, as if it were let in.
 func TestAPhraseThatDeniesIsSeen(t *testing.T) {
 	t.Parallel()
 
@@ -151,8 +141,6 @@ func TestAPhraseThatDeniesIsSeen(t *testing.T) {
 	}
 }
 
-// TestAPairTheWrongWayRoundIsSeen gives the general test the words of a canvas, of which the first
-// is that of the lower value.
 func TestAPairTheWrongWayRoundIsSeen(t *testing.T) {
 	t.Parallel()
 

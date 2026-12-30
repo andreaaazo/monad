@@ -38,7 +38,7 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 | `spoken.go` | the words of a slide, a sheet and a cover, with those that the data chose; `ErrTwo`, for what is not two things, `ErrClaimless`, where nothing is judged, `ErrUnworded`, without `words`, and `ErrCover`, where a cover would not say how it was measured |
 | `number.go` | the arithmetic, in exact fractions, and how a number is written |
 | `testdata/verdicts.jsonl`, `testdata/sentences.jsonl`, `testdata/pieces.jsonl`, `testdata/canvases.jsonl`, `testdata/bases.json` | results in short, with the verdicts, the sentences, the titles, feet and images, and the slides, sheets and covers of each, and the whole results they are laid over |
-| `testdata/published.jsonl`, `testdata/drawn.jsonl` | the same, of the results that monados published and of the signed drawings |
+| `testdata/drawn.jsonl` | the same, of the signed drawings |
 | `testdata/signed.jsonl`, `testdata/signed.differs.jsonl` | 45 results with the slide and the cover that the signed reading gives or refuses, and each that says other words now, with its reason |
 
 ## How it works
@@ -127,7 +127,7 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 
 ## How the verdict is held
 
-- `TestReadingSaysWhatIsListed`: each row of six lists, word for word. `sentences.jsonl` has each form of
+- `TestReadingSaysWhatIsListed`: each row of five lists, word for word. `sentences.jsonl` has each form of
   a sentence, each of its parts alone, and both refusals (ADRs 0114 and 0115: a condition is said in the
   words of the study, and in every form). `pieces.jsonl` has the first letters of a sentence, each form
   of a title and each result that has its measure for one, that of a yes or a no as a question (ADR
@@ -137,13 +137,11 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   their short form too, as "VM" (ADR 0115), and the short names (ADR 0116). In `verdicts.jsonl` those at
   9.9, 10 and 10.1% confirm ADR 0110, those at 99.4, 99.5 and 100%, with the miss at 9.996%, ADR 0111,
   and those of the signed ice, its four months on 48 years, ADR 0112. Each limit has a row on both its
-  sides, of a rise and of a fall. A `line` is a refusal whole, as a person reads it. `published.jsonl`
-  has the 856 results of monados, each different, that `monados/benchmarks/results/` held on 2026-12-25,
-  and `drawn.jsonl` the 92 of the signed drawings that compare things: a change of how a number is
-  written shows there. Their answers are those of the code before the review, and the fixes left each one
-  as it was, but for the decimals of 220 and of 15 that ADR 0153 changed. The first of the two stays
-  beside the register of `results/`: that has the newest entry of each study, and this the older ones
-  too, whose numbers are written as finely.
+  sides, of a rise and of a fall. A `line` is a refusal whole, as a person reads it. `drawn.jsonl`
+  has the 92 results of the signed drawings that compare things: a change of how a number is written
+  shows there. Its answers are those of the code before the review, but for the decimals of 15 that ADR
+  0153 changed. The "Confirmation" of that ADR names `published.jsonl` too, the 856 results of monados: it
+  went on 2026-12-30, and `verdicts.jsonl` and `FuzzEveryWordIsTrue` confirm it alone.
 - `TestCanvasesSayWhatWasSigned`: the 45 results that the signed reading was tried with, against its
   slides and covers. It refuses 30, and so does this one: 24 are not two things with runs enough, two
   have no words, and four are refused before a canvas is asked for. The test names the refusal of each.
@@ -155,6 +153,12 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   `TestPieceOfOtherWordsSaysWhatItLeavesOut` has a reason, a space and two values changed, and what the
   refusal says of each, gone or added; `TestPieceIsReadAgainstItsClosestForm` wants it to name no word of
   a longer form.
+- `TestPieceWithOneLetterChangedIsRefused`: each letter of the first and of the last form of each medium
+  changed or taken away, and its first two rows made one, for a claim with no comma and for one with it.
+  `TestPieceWithAnotherWordIsReadAgainstItsForm`: the fullest form with one word changed is read against
+  that form, though it leaves out no word of a shorter one: what it adds counts too.
+  `TestEachWordThatDeniesHasItsWayOut`: a refusal offers no way out that is false of its word, as "without"
+  is of what hardly happens.
 - `TestExactlyTenPercentHoldsAtEveryScale`: a thousand levels, each with one a tenth under it.
 - Compared once with the signed reading, on 12,000 random results
   (`.ai-docs/reports/reviews/2026-12-25-implementation-result-verdict.md`): the same verdict and the

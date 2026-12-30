@@ -65,8 +65,6 @@ func TestTextsAreThoseThatACanvasSays(t *testing.T) {
 	}
 }
 
-// TestTextsAreThoseThatAPageSays asks each name of two systems alone: of three, a page may leave
-// one out.
 func TestTextsAreThoseThatAPageSays(t *testing.T) {
 	t.Parallel()
 

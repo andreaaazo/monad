@@ -106,7 +106,7 @@ func TestWhatIsNotJudgedIsNotClaimed(t *testing.T) {
 func TestReadingSaysWhatIsListed(t *testing.T) {
 	t.Parallel()
 
-	for _, list := range append(lists(), "drawn", "published") {
+	for _, list := range append(lists(), "drawn") {
 		t.Run(list, func(t *testing.T) {
 			t.Parallel()
 

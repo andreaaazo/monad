@@ -233,10 +233,6 @@ func TestReaderTakesWhatOnlyLooksLikeARefusal(t *testing.T) {
 	}
 }
 
-// TestSignedTitlesHaveTheirNewOnes keeps each title that was signed with the pages, as it was
-// typed,
-// beside the one that the data gives of its result. They are written here again, so that one that
-// goes missing or changes is seen.
 func TestSignedTitlesHaveTheirNewOnes(t *testing.T) {
 	t.Parallel()
 
@@ -308,7 +304,6 @@ func TestSchemaAndReaderAgreeOnEveryBrokenMember(t *testing.T) {
 	})
 }
 
-// FuzzSchemaAndReaderAgree lays the reader beside the schema on random results.
 func FuzzSchemaAndReaderAgree(f *testing.F) {
 	schema, tally := readContract(f), newCounts()
 
@@ -326,7 +321,6 @@ func FuzzSchemaAndReaderAgree(f *testing.F) {
 	})
 }
 
-// TestSchemaAndReaderAgreeOnWhatWasFound reads again each random result that found a fault.
 func TestSchemaAndReaderAgreeOnWhatWasFound(t *testing.T) {
 	t.Parallel()
 

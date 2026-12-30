@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,maintidx // Test names and fixtures are the specification.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the specification.
 package result
 
 import (
@@ -36,8 +36,6 @@ const inOneWord = `"REFUSED"`
 // one had none there.
 var nameThenValue = regexp.MustCompile(`([:,][/ ][^:/|]*): (\d)`)
 
-// TestCanvasesSayWhatWasSigned compares the words of a cover and of a slide with those that were
-// signed. Each other word is listed, whole, with its reason.
 func TestCanvasesSayWhatWasSigned(t *testing.T) {
 	t.Parallel()
 

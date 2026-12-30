@@ -41,8 +41,6 @@ const (
 // Spot is a text of an example, tried with a unit.
 type spot struct{ of, unit, place string }
 
-// TestEachTextRefusesTheWordsThatTheDataSays tries each word in each text of the example memory,
-// and the first of each list in the texts of the other kinds, which can lose a rule of their own.
 func TestEachTextRefusesTheWordsThatTheDataSays(t *testing.T) {
 	t.Parallel()
 
@@ -79,8 +77,6 @@ func TestEachTextRefusesTheWordsThatTheDataSays(t *testing.T) {
 	}
 }
 
-// TestALetterBesideAWordJoinsIt tries, on both sides of a word of each pattern, the two ends of
-// every row of the letters that join, and the characters just past them, which do not.
 func TestALetterBesideAWordJoinsIt(t *testing.T) {
 	t.Parallel()
 
@@ -114,8 +110,6 @@ func TestALetterBesideAWordJoinsIt(t *testing.T) {
 	}
 }
 
-// TestAPhraseKnowsATimeAndARateByTheUnit says a time and a speed of each unit: a time is said of a
-// time alone, and a speed of a rate.
 func TestAPhraseKnowsATimeAndARateByTheUnit(t *testing.T) {
 	t.Parallel()
 
@@ -207,8 +201,6 @@ func TestDocsNameEachKindOfAResult(t *testing.T) {
 	}
 }
 
-// TestNoMemberMatchesAPatternBesideIt holds what Ajv 8 asks as it comes: one record where a name
-// of `properties` matches one of `patternProperties`, and it refuses the whole schema.
 func TestNoMemberMatchesAPatternBesideIt(t *testing.T) {
 	t.Parallel()
 
@@ -251,8 +243,6 @@ func TestExamplesHoldEachMemberOfTheContract(t *testing.T) {
 	}
 }
 
-// TestSchemaRefusesAValueOfAnotherType puts at each place a text that no member takes, for the
-// space at its end, and a record that none takes, for its member.
 func TestSchemaRefusesAValueOfAnotherType(t *testing.T) {
 	t.Parallel()
 
