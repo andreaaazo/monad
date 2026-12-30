@@ -96,7 +96,8 @@ that breaks them is wrong even when it works. Read them whole before you design,
 review. Broken most easily: no comments in code but the license header and directives with
 their reason (7), the schema before the code (3), a test with every change (4), nothing
 speculative (10), no silent fallback (11), data apart from code (12), never from memory,
-each claim with its source (15), and the user's yes on a one-way door (17).
+each claim with its source (15), the user's yes on a one-way door (17), and no option that
+turns out useless: a fact the PC cannot read, and a gain measured on the common cases (19).
 
 ## Map
 
