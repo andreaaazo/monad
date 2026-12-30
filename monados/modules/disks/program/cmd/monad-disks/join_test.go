@@ -173,6 +173,46 @@ func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 	})
 }
 
+func TestJoinStrikesWhatWasWrittenDownOfTheDisk(t *testing.T) {
+	t.Parallel()
+
+	const (
+		wroteE = "integrity-system-4 /disk/e 1797672601 41\n"
+		wroteO = "integrity-system-40 /disk/e2 1797672601 41\n"
+	)
+	both := parted + strings.Replace(parted, "/b", "/e", 1)
+	gives(t, map[string]*gift{
+		"once it entered each array": {
+			slices.Concat(
+				[]string{
+					readable, signatures, tryFast, trySystem, nameE, stopE, partitions, "make e",
+				},
+				unchecked("md_fast"), []string{addFast, markFast}, strikes(wroteA+wroteE),
+				[]string{growFast}, unchecked("md_system"), []string{addSystem, markSystem},
+				strikes(wroteA), putDown(parted), []string{growSystem},
+			),
+			trial{
+				layout: copied(),
+				changed: map[string]string{
+					ranFile:   wroteA + wroteE + "integrity-fast-4 /disk/e 1797672601 41\n",
+					apartFile: both,
+				},
+				effects: map[string]map[string]string{
+					strikes(wroteA + wroteE)[0]: {ranFile: wroteA + wroteE},
+				},
+			},
+		},
+		"and no other, when a join was cut just before": {
+			slices.Concat(strikes(wroteA+wroteO), putDown(parted+partedO)),
+			trial{layout: copied(), changed: opened(map[string]string{
+				newFast + "state": "write_mostly", newFast + "slot": "2", fast + "degraded": "1",
+				newSystem + "state": "in_sync,write_mostly", newSystem + "slot": "2",
+				ranFile: wroteA + wroteE + wroteO, apartFile: both + partedO,
+			})},
+		},
+	})
+}
+
 func TestJoinRefusesADisk(t *testing.T) {
 	t.Parallel()
 

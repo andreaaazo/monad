@@ -173,6 +173,9 @@ in
     say "no disk that answers holds the system: the server does not start, and tries again by itself"
     exit 1
   fi
+  for leg in "''${legs[@]}"; do
+    echo "''${leg##*/} ''${disks[$leg]}"
+  done >>${ran} || true
   for leg in "''${system[@]}"${
     lib.optionalString (fast != [ ]) " \"\${fast[@]}\""
   }; do
@@ -180,7 +183,7 @@ in
     writes=''${BASH_REMATCH[1]}
     [[ ''${said[$leg]} =~ Update\ Time\ :\ ([^$'\n']+) ]] || continue
     wrote=$(date --date="''${BASH_REMATCH[1]}" +%s) || continue
-    echo "''${leg##*/} $wrote $writes" >>${ran} || true
+    echo "''${leg##*/} ''${disks[$leg]} $wrote $writes" >>${ran} || true
   done
   usual="" picked=""
   read -r -a words <${words} || true

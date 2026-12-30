@@ -43,6 +43,7 @@ const (
 	startA    = "35 21 8:0 / /boot/esp-0 rw - vfat /dev/sda1 rw,fmask=0077\n"
 	takes     = "kept | tee /run/monad-disks-start"
 	takesBack = "menu | tee /run/monad-disks-start"
+	wroteFast = "integrity-fast-0 /disk/a 1797672600 30\n"
 )
 
 type refused struct {
@@ -61,9 +62,9 @@ func TestKeepErasesWhatIsSetAside(t *testing.T) {
 	erase := slices.Concat(unchecked("md_system"), []string{
 		enterOld, "writemostly | tee /sys/block/md_system/md/dev-dm-1/state",
 	})
-	after := slices.Concat([]string{dropRead}, putDown(""), []string{startRead})
-	usual := slices.Concat(starts, asks, turned, erase, after)
-	noted := len(usual) - 4
+	entered := slices.Concat(erase, strikes(wroteA), putDown(""))
+	after := []string{dropRead, startRead}
+	usual := slices.Concat(starts, asks, turned, entered, after)
 	quick := slices.Concat(returnFast()[:1], returnFast()[2:4])
 	dropFast := "rm --force /" + keptFast
 	both := []string{
@@ -74,18 +75,18 @@ func TestKeepErasesWhatIsSetAside(t *testing.T) {
 		"to the end, once its terminal is gone": {func(test *trial) { test.cut = enterOld }, usual},
 		"beside one whole disk in use, which it reads first": {
 			unpaired, slices.Concat(starts[:1], reads[:3], pauses, []string{keepsOn, allSystem},
-				asks, turned[:2], reads[:3], erase, after),
+				asks, turned[:2], reads[:3], entered, after),
 		},
 		"and keeps what is written of another disk": {func(test *trial) {
 			test.changed[apartFile] = parted + strings.Replace(parted, "/b", "/d", 1)
-		}, slices.Concat(usual[:noted], putDown(strings.Replace(parted, "/b", "/d", 1)),
-			after[4:])},
+		}, slices.Concat(starts, asks, turned, erase, strikes(wroteA),
+			putDown(strings.Replace(parted, "/b", "/d", 1)), after)},
 		"when what is written does not read": {func(test *trial) {
 			test.changed[apartFile] = folder
-		}, slices.Concat(usual[:noted], after[4:])},
+		}, slices.Concat(starts, asks, turned, erase, strikes(wroteA), after)},
 		"of a server that has no turns": {func(test *trial) {
 			test.layout = withReads(ending(away().layout))
-		}, slices.Concat(usual[:len(starts)+len(asks)], reads, erase, after)},
+		}, slices.Concat(starts, asks, reads, entered, after)},
 		"with a spare missing": {func(test *trial) {
 			test.gone = append(test.gone, "disk/d", system+"dev-dm-3/")
 			test.changed["proc/self/mountinfo"] = strings.Replace(whole()+startA, "esp-3", "3", 1)
@@ -101,16 +102,19 @@ func TestKeepErasesWhatIsSetAside(t *testing.T) {
 			closes(test)
 		}, slices.Concat(starts[:1], quick, reads[:3], pauses,
 			[]string{keepsOn, allFast, allSystem},
-			both, asks[2:], turned[:2], quick, reads[:3], returnFast()[5:], []string{dropFast},
-			erase, after)},
+			both, asks[2:], turned[:2], quick, reads[:3], returnFast()[5:],
+			strikes(wroteA+wroteB+wroteFast), []string{dropFast}, erase,
+			strikes(wroteA+wroteFast), putDown(""), after)},
 		"of the array where the disk works alone": {func(test *trial) {
 			asideInBoth(test)
 			test.gone = []string{system + "dev-dm-1/", fast + "dev-dm-4/"}
 			test.changed[asideDisks] = "integrity-fast-0" + wroteOn + "integrity-system-1" + wroteOn
+			test.changed[ranFile] = wroteA + wroteB
 		}, slices.Concat(usual[:len(starts)], []string{"fast: " + shown}, usual[len(starts):])},
 		"and keeps what is written of a disk whose system stays set aside": {
 			asideInFast, slices.Concat(starts[:1], quick, pauses, []string{keepsOn, fastInUse},
-				both[:3], asks[2:], quick, returnFast()[5:], []string{dropFast, startRead}),
+				both[:3], asks[2:], quick, returnFast()[5:],
+				strikes(wroteA+wroteB+wroteFast), []string{dropFast, startRead}),
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -415,8 +419,8 @@ func TestKeepTakesOutWhatItErasedBeforeAFailure(t *testing.T) {
 	kept.changed[apartFile] = parted + strings.Replace(parted, "/b", "/c", 1)
 	kept.fails = strings.Replace(enterOld, "dm-1", "dm-2", 1)
 	code, text, seen := runKeep(t, kept)
-	want := slices.Concat([]string{kept.fails}, putDown(strings.Replace(parted, "/b", "/c", 1)),
-		[]string{startRead})
+	want := slices.Concat(strikes(wroteA), putDown(strings.Replace(parted, "/b", "/c", 1)),
+		[]string{kept.fails, startRead})
 	if code != 70 || !slices.Equal(seen[len(seen)-len(want):], want) ||
 		slices.Contains(seen, dropRead) {
 		t.Errorf("run() = %d, %q after %q, want %q last", code, text, seen, want)
@@ -436,13 +440,15 @@ func TestKeepClosesWhatAKilledReadLeftOpen(t *testing.T) {
 }
 
 func asideInBoth(test *trial) {
-	test.changed[ranFile] += "integrity-fast-0 1797672600 30\n"
+	test.changed[ranFile] += wroteFast + "integrity-fast-1 /disk/b 1797667200 20\n"
 	test.gone = append(test.gone, fast+"dev-dm-5/")
 	test.changed[fast+"degraded"] = "1"
 	test.changed[asideDisks] = "integrity-fast-1" + wroteOn + "integrity-system-1" + wroteOn
 	test.prints[backs+"5"] = superblock
 	test.prints[raw+"5"+block] = written(ourArray, 1, idle, 1)
 	test.effects[enterCache] = map[string]string{fast + "dev-dm-5/slot": "1"}
+	struck := wroteA + wroteB + wroteFast
+	test.effects[strikes(struck)[0]] = map[string]string{ranFile: struck}
 }
 
 func asideTwo(test *trial) {

@@ -485,7 +485,10 @@ let
       "block-md rw"
     ];
     DevicePolicy = "closed";
-    ReadWritePaths = [ "-/run/mdadm" ];
+    ReadWritePaths = [
+      "-/run/mdadm"
+      "-/run/monad-disks-ran"
+    ];
     RestrictAddressFamilies = "AF_UNIX";
   };
 

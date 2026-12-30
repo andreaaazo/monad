@@ -133,6 +133,10 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 			test.prints[raw+"5"+block] = written(ourArray, 1, 0, 1)
 			test.effects[returnFast()[9]] = map[string]string{fast + "dev-dm-5/slot": "1"}
 		}, slices.Concat(returnFast()[:4], returnFast()[5:], reads[2:], enter)},
+		"and strikes what was written down of it": {func(test *trial) {
+			wasIn(test)
+			test.changed[ranFile], test.changed[apartFile] = wroteA+wroteB, parted+partedO
+		}, slices.Concat(reads, enter, strikes(wroteA), putDown(partedO))},
 		"a spare that had taken one": {func(test *trial) {
 			test.gone = test.gone[:1]
 			test.prints[first[1]] = written(ourArray, 2, 0, idle, 1)
@@ -662,14 +666,14 @@ func TestReturnKeepsHowTheDisksPartedUntilTheyJoin(t *testing.T) {
 		"no more, once it joins, as a spare leaves": {func(test *trial) {
 			inside("degraded", "0")(test)
 			test.gone = []string{system + "dev-dm-3/", "sys/class/block/dm-3/", "disk/d"}
-			test.changed[ranFile] = wroteA + "integrity-system-3 1797679800 50\n"
+			test.changed[ranFile] = wroteA + "integrity-system-3 /disk/d 1797679800 50\n"
 		}, putDown("/disk/d 1797672600 40 1797679800 50\n"), 0},
 	})
 }
 
 func apart(test *trial, ran string) {
 	wasIn(test)
-	test.changed[ranFile] = wroteA + "integrity-system-1 " + ran
+	test.changed[ranFile] = wroteA + "integrity-system-1 /disk/b " + ran
 	test.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
 }
 
@@ -686,6 +690,10 @@ func putDown(content string) []string {
 	line := strings.TrimPrefix(content+" | tee "+file+".new", " | ")
 
 	return []string{line, "mv " + file + ".new " + file, "sync --file-system " + file}
+}
+
+func strikes(left string) []string {
+	return []string{strings.TrimPrefix(left+" | tee /"+ranFile, " | ")}
 }
 
 func marks(t *testing.T, cases map[string]marked) {

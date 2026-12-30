@@ -46,6 +46,7 @@ const (
 		"monad-disks-return.service\n"
 	onceKept = ", but only once the disks that ran apart are written down"
 	parted   = "/disk/b 1797660000 20 1797667200 30\n"
+	partedO  = "/disk/e2 1797660000 20 1797667200 30\n"
 	unseen   = "-62135596800 0\n"
 	forNow   = "  it is for this time alone: the next start goes back to the other disks, and " +
 		"may call this one newer\n"
@@ -64,8 +65,9 @@ const (
 		"sudo journalctl --boot --unit=monad-arrays.service says why\n"
 	version = "taken for the version that the menu started\n"
 
-	wroteA = "integrity-system-0 1797672600 40\n"
-	wroteB = "integrity-system-1 1797667200 30\n"
+	undatedAB = "integrity-system-0 /disk/a\nintegrity-system-1 /disk/b\n"
+	wroteA    = "integrity-system-0 /disk/a 1797672600 40\n"
+	wroteB    = "integrity-system-1 /disk/b 1797667200 30\n"
 )
 
 func TestStatusHoldsEachRestartUntilTheClockIsRight(t *testing.T) {
@@ -116,8 +118,8 @@ func TestStatusSaysThatTheClockWasLostBesideASpare(t *testing.T) {
 			layout:  noting(`"disks": [{` + starting(1) + `}], `),
 			whyFile: "version", notesFile: "clock 1\nundated /boot/esp-1",
 			asideDisks: "integrity-system-2" + wroteOn + "integrity-system-3" + wroteOn,
-			ranFile: wroteA + "integrity-system-2 1797667200 35\n" +
-				"integrity-system-3 1797667200 " + count,
+			ranFile: wroteA + "integrity-system-2 /disk/c 1797667200 35\n" +
+				"integrity-system-3 /disk/d 1797667200 " + count,
 		}, system+"dev-dm-2/", system+"dev-dm-3/"), 1, "fast: whole\nlarge: whole\n"+
 			"system: not whole\n"+lost+want[0]+strings.TrimPrefix(kept, "\n")+"  leave /disk/c in"+
 			": it holds files of large too\n  leave /disk/d"+freed+lastLine+reboots+want[1]+
@@ -141,7 +143,7 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 		},
 		"the disk written most": {
 			files: map[string]string{
-				whyFile: "latest", ranFile: wroteA + "integrity-system-1 1797672600 40\n",
+				whyFile: "latest", ranFile: wroteA + "integrity-system-1 /disk/b 1797672600 40\n",
 			},
 			want: explained + look + usedA + "taken as the one written most\n" + leftB,
 		},
@@ -152,7 +154,7 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 		},
 		"a start that did not say why, nor when": {
 			files: map[string]string{
-				ranFile: "integrity-system-0 now\n" + wroteB, notesFile: "clock now",
+				ranFile: "integrity-system-0 /disk/a now\n" + wroteB, notesFile: "clock now",
 			},
 			gone: []string{whyFile},
 			want: explained + look + keepA + "  in use: /disk/a" + untold + leftB,
@@ -163,13 +165,16 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 		},
 		"another disk written later": {
 			files: map[string]string{
-				apartFile: parted, ranFile: wroteA + "integrity-system-1 1797672601 30\n",
+				apartFile: parted, ranFile: undatedAB + wroteA +
+					"integrity-system-1 /disk/b 1797672601 30\n",
 			},
 			want: "  /disk/b was written after the disk in use, if the clock was right: its " +
 				"files may be newer\n" + explained + look + usedA + version + leftB,
 		},
 		"another disk written more times, which is not written down": {
-			files: map[string]string{ranFile: wroteA + "integrity-system-1 1797672600 41\n"},
+			files: map[string]string{
+				ranFile: wroteA + "integrity-system-1 /disk/b 1797672600 41\n",
+			},
 			want: "  /disk/b was written more times than the disk in use: its files may be " +
 				"newer\n" + notKept + explained + lastLine + reboots + onceKept + "\n" + usedA +
 				version + leftB,
@@ -179,9 +184,14 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 			want:  "  /disk/b" + lookedNewer + explained + look + usedA + version + leftB,
 		},
 		"another disk that was newer at an earlier start, and is missing": {
-			files: map[string]string{apartFile: parted, ranFile: wroteA},
+			files: map[string]string{apartFile: parted, ranFile: undatedAB + wroteA},
 			gone:  []string{"disk/b"},
 			want:  "  /disk/b" + lookedNewer + goneB,
+		},
+		"a disk that is missing since the start, which dated no disk": {
+			files: map[string]string{ranFile: undatedAB},
+			gone:  []string{"disk/b"},
+			want:  goneB,
 		},
 		"a disk that is missing since the start": {
 			files: map[string]string{apartFile: "/disk/b 1797672600 40 " + unseen, ranFile: wroteA},
@@ -189,9 +199,14 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 			want:  goneB,
 		},
 		"a disk that is missing since the start, which is not written down": {
-			files: map[string]string{ranFile: wroteA},
+			files: map[string]string{ranFile: wroteA + "integrity-system-1 /disk/b\n"},
 			gone:  []string{"disk/b"},
 			want:  notKept + goneB,
+		},
+		"a disk that entered since the start, then went away": {
+			files: map[string]string{ranFile: wroteA, notesFile: "undated /boot/esp-1"},
+			gone:  []string{"disk/b"},
+			want:  goneB,
 		},
 		"another disk, when what was written down does not read": {
 			files: map[string]string{apartFile: folder},
@@ -201,14 +216,14 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 		"a disk chosen in the menu, older than the other one, which is not written down": {
 			files: map[string]string{
 				whyFile: "menu", notesFile: "noted",
-				ranFile: wroteA + "integrity-system-1 1797672601 30\n",
+				ranFile: wroteA + "integrity-system-1 /disk/b 1797672601 30\n",
 			},
 			want: byMenu + forNow + copyIt + notKept + explained +
 				strings.TrimSuffix(goBack, "\n") + onceKept + "\n" + usedA + picked + leftB,
 		},
 		"another disk that ran with no clock, whatever its date": {
 			files: map[string]string{
-				apartFile: parted, ranFile: wroteA + "integrity-system-1 1797672601 41\n",
+				apartFile: parted, ranFile: wroteA + "integrity-system-1 /disk/b 1797672601 41\n",
 				notesFile: "undated /boot/esp-1\nundated /boot/esp-4\n",
 			},
 			want: "  /disk/b last ran with a clock that had lost the time, so no date says which " +
@@ -266,13 +281,23 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 		"a spare that took the place of the disk set aside, written last": {
 			files: map[string]string{
 				apartFile:           "/disk/b 1797672600 40 " + unseen,
-				ranFile:             wroteA + "integrity-system-3 1797672601 40\n",
+				ranFile:             wroteA + "integrity-system-3 /disk/d 1797672601 40\n",
 				system + "degraded": "0", system + "dev-dm-3/state": "in_sync",
 				system + "dev-dm-3/slot": "1",
 			},
 			want: explained + look + keepA + "  in use: /disk/a, /disk/d" +
 				strings.Replace(before, "30:00", "30:01", 1) + "; " + version + "  set aside: " +
 				"/disk/b" + lastWrite + "  /disk/d: the spare integrity-system-3 is in use\n",
+		},
+		"a disk in use whose place has the line of another": {
+			files: map[string]string{
+				ranFile:             wroteA + wroteB + "integrity-system-3 /disk/e 1797672601 41\n",
+				system + "degraded": "0", system + "dev-dm-3/state": "in_sync",
+				system + "dev-dm-3/slot": "1",
+			},
+			want: explained + look + keepA + "  in use: /disk/a, /disk/d" + before + "; " +
+				version + "  set aside: /disk/b" + lastWrite +
+				"  /disk/d: the spare integrity-system-3 is in use\n",
 		},
 		"another half, by its name in the menu": {
 			files: map[string]string{
@@ -296,7 +321,7 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 		},
 		"a disk chosen in the menu, which the next start may keep": {
 			files: map[string]string{
-				whyFile: "menu", ranFile: wroteA + "integrity-system-1 1797672601 30\n",
+				whyFile: "menu", ranFile: wroteA + "integrity-system-1 /disk/b 1797672601 30\n",
 			},
 			gone: []string{notesFile},
 			want: byMenu + notNoted + copyIt + neither + notKept + explained + usedA + picked +
@@ -318,6 +343,49 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 			}
 			answers(t, "status", server(t, files, append(test.gone, system+"dev-dm-1/")...), 1,
 				sound+"system: not whole\n"+test.want)
+		})
+	}
+}
+
+func TestStatusSaysNothingOfTheFilesOfANewDisk(t *testing.T) {
+	t.Parallel()
+
+	const old, blank = `"integrity-system-1", "disk": "/disk/b"`, `"disk": "/disk/n"`
+	instead := strings.Replace(noting(`"disks": [{`+strings.Replace(starting(1), "k/b", "k/n", 1)+
+		`}], `), old, `"integrity-system-1", `+blank, 1)
+	beside := strings.Replace(noting(""), `{"name": `+old,
+		`{"name": "integrity-system-4", `+blank+`}, {"name": `+old, 1)
+	for name, test := range map[string]struct {
+		layout, notes, ran, leg string
+		gone                    []string
+	}{
+		"in the place of one that was newer": {
+			layout: instead, ran: "integrity-system-1 /disk/b 1797672601 41\n", leg: "1",
+		},
+		"in the place of one that had lost the time": {
+			layout: instead, ran: wroteB, notes: "undated /boot/esp-1", leg: "1",
+		},
+		"in the place of one that was missing": {
+			layout: instead, ran: "integrity-system-1 /disk/b\n", leg: "1",
+		},
+		"beside the others": {layout: beside, ran: wroteB, leg: "4"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			files, short := map[string]string{
+				layout: test.layout, ranFile: wroteA + test.ran, notesFile: test.notes,
+				whyFile: "version", apartFile: parted, "disk/n": "->../dev/sdn",
+				"disk/n-part1": "->../dev/sdn1", "sys/class/block/sdn1/dev": "8:9",
+			}, ""
+			var gone []string
+			if test.leg == "1" {
+				files[system+"degraded"], short = "1", missesOne
+				gone = []string{system + "dev-dm-1/", "sys/class/block/dm-1/"}
+			}
+			answers(t, "status", server(t, files, gone...), 1, "fast: whole\nlarge: whole\n"+
+				"system: not whole\n"+short+"  /disk/n: integrity-system-"+test.leg+
+				" is not open\n")
 		})
 	}
 }

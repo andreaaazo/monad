@@ -98,6 +98,7 @@ type RefusalError string
 type part struct {
 	member
 
+	apart    string
 	array    string
 	metadata string
 	mount    string
@@ -180,8 +181,11 @@ func (host *Host) add(ctx context.Context, machine *server, held *part) error {
 	if stepErr := host.move(ctx, machine, held, steps); stepErr != nil {
 		return stepErr
 	}
+	if markErr := host.mark(ctx, machine, held, entry); markErr != nil {
+		return markErr
+	}
 
-	return host.mark(ctx, machine, held, entry)
+	return host.strike(ctx, held)
 }
 
 func (host *Host) ask(ctx context.Context, layout *Layout, held *disk) (string, error) {
@@ -466,6 +470,34 @@ func (host *Host) strays(ctx context.Context, machine *server, parts []*part) er
 	return nil
 }
 
+// strike takes out what was written down of a disk before it entered an array, as md copies all of
+// it, and what the start found in its place. What says how another disk parted stays, as that one
+// may come back with its files. A list that does not read names no disk, and the status says so.
+func (host *Host) strike(ctx context.Context, held *part) error {
+	without := func(name, word string) (content string, struck bool) {
+		listed, unread := fs.ReadFile(host.Files, name)
+		if unread != nil {
+			return "", false
+		}
+		lines := slices.Collect(strings.Lines(string(listed)))
+		left := slices.DeleteFunc(slices.Clone(lines), func(line string) bool {
+			return strings.HasPrefix(line, word+" ")
+		})
+
+		return strings.Join(left, ""), len(left) < len(lines)
+	}
+	if content, struck := without(ranFile, held.Name); struck {
+		if _, writeErr := host.Run(ctx, content, tee, "/"+ranFile); writeErr != nil {
+			return writeErr
+		}
+	}
+	if content, struck := without(strings.TrimPrefix(held.apart, "/"), held.Disk); struck {
+		return host.save(ctx, held.apart, content)
+	}
+
+	return nil
+}
+
 func (host *Host) touch(
 	ctx context.Context, machine *server, names []string, words ...string,
 ) error {
@@ -494,7 +526,8 @@ func (layout *Layout) parts(owner *disk) []*part {
 		for place, held := range slices.Concat(set.Members, set.Spares) {
 			if held.Disk == owner.Device {
 				parts = append(parts, &part{
-					member: held, array: set.Array, metadata: set.Metadata,
+					member: held, apart: map[bool]string{true: layout.Apart}[name == system],
+					array: set.Array, metadata: set.Metadata,
 					mount: layout.Mounts[name], reached: private + name,
 					check: set.Check, read: set.Read, scrub: set.Scrub, peers: set.Members,
 					spares: set.Spares, slower: owner.WriteMostly, spare: place >= len(set.Members),

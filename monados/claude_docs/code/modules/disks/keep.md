@@ -44,8 +44,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   a cut leaves what a disk merely old leaves (`return.md`).
 - From there it ends without its terminal, Ctrl+C too. A step that fails between two legs keeps the turn and the read of
   that array: run it again.
-- Last, it takes the disk out of `/var/lib/monad-disks/apart` (`start.md`), and starts
-  `monad-disks-read`, which opens the closed fast data once md gives their place (`opening.md`).
+- Each disk loses its notes as it enters (`start.md`). Last, it starts `monad-disks-read`, which opens the closed fast
+  data once md gives their place (`opening.md`).
 
 ## After it
 

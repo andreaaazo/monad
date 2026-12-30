@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -324,8 +323,7 @@ func (run *returning) takes(ctx context.Context, layout *Layout, left []rival) e
 		if enterErr := run.enter(ctx, &unread); enterErr != nil {
 			next := map[bool]string{true: startsAgain, false: ""}[layout.turns(left)]
 
-			return errors.Join(fmt.Errorf(halfway, enterErr, next), kept,
-				run.settle(ctx, layout, left[:place]))
+			return errors.Join(fmt.Errorf(halfway, enterErr, next), kept)
 		}
 		if place+1 == len(left) || left[place+1].array != each.array {
 			_, dropErr := run.Run(ctx, "", remove, force, each.read.Result)
@@ -333,22 +331,7 @@ func (run *returning) takes(ctx context.Context, layout *Layout, left []rival) e
 		}
 	}
 
-	return errors.Join(kept, run.settle(ctx, layout, left))
-}
-
-func (run *returning) settle(ctx context.Context, layout *Layout, left []rival) error {
-	begun := &run.machine.begun
-	apart := maps.Clone(begun.apart)
-	for _, each := range left {
-		if each.starts() {
-			delete(apart, each.Disk)
-		}
-	}
-	if !maps.Equal(apart, begun.apart) {
-		return run.save(ctx, layout.Apart, lined(apart))
-	}
-
-	return nil
+	return kept
 }
 
 func (run *returning) turn(ctx context.Context, layout *Layout) error {

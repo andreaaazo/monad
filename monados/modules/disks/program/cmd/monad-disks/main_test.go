@@ -906,7 +906,7 @@ func place(t *testing.T, name, content string) {
 	case content == erased:
 		placeErr = os.RemoveAll(name)
 	default:
-		placeErr = os.WriteFile(name, []byte(content+"\n"), 0o600)
+		placeErr = os.WriteFile(name, []byte(strings.TrimSuffix(content, "\n")+"\n"), 0o600)
 	}
 	if placeErr != nil {
 		t.Fatal(placeErr)

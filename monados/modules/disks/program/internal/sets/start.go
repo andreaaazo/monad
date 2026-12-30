@@ -52,7 +52,7 @@ type beginning struct {
 	unread  error
 	apart   map[string]parting
 	floor   time.Time
-	ran     map[string]writes
+	ran     map[string]sighting
 	undated map[string]bool
 	why     string
 	judged  bool
@@ -63,6 +63,12 @@ type beginning struct {
 
 type parting struct {
 	used, left writes
+}
+
+type sighting struct {
+	writes
+
+	disk string
 }
 
 type writes struct {
@@ -81,6 +87,27 @@ func (held writes) after(used writes) string {
 	default:
 		return ""
 	}
+}
+
+func (begun *beginning) hears(line string) {
+	var name string
+	var seconds int64
+	var each sighting
+	_, scanErr := fmt.Sscan(line, &name, &each.disk, &seconds, &each.count)
+	if scanErr == nil {
+		each.last = time.Unix(seconds, 0)
+	}
+	begun.ran[name] = each
+}
+
+// knew gives how the start found a disk, if it had it in this place: not one declared later, nor
+// one that entered since, whose line is struck.
+func (begun *beginning) knew(held *member) (found writes, known bool) {
+	if each := begun.ran[held.Name]; each.disk == held.Disk {
+		return each.writes, true
+	}
+
+	return writes{}, false
 }
 
 func (begun *beginning) note(word, said string, _ bool) {
@@ -127,7 +154,9 @@ func (machine *server) divided(set *declared) bool {
 func (machine *server) doubt(layout *Layout, set *declared, held *member) []string {
 	at := slices.IndexFunc(layout.Disks, func(each disk) bool { return each.Device == held.Disk })
 	said := machine.ahead(set, held)
-	if machine.out(set, held) && at >= 0 && machine.begun.undated[layout.Disks[at].Start] {
+	_, known := machine.begun.knew(held)
+	if known && machine.out(set, held) && at >= 0 &&
+		machine.begun.undated[layout.Disks[at].Start] {
 		said = " last ran with a clock that had lost the time, so no date says which was used last"
 	}
 	if said == "" {
@@ -203,7 +232,7 @@ func (machine *server) reason(set *declared, now time.Time) string {
 func (machine *server) recall(layout *Layout, now time.Time) {
 	begun := &machine.begun
 	*begun = beginning{
-		apart: make(map[string]parting), ran: make(map[string]writes),
+		apart: make(map[string]parting), ran: make(map[string]sighting),
 		undated: make(map[string]bool), why: machine.value("", reasonFile),
 	}
 	content, readErr := fs.ReadFile(machine.files, layout.Apart[1:])
@@ -214,12 +243,7 @@ func (machine *server) recall(layout *Layout, now time.Time) {
 		begun.reads(line)
 	}
 	for line := range strings.Lines(machine.value("", ranFile)) {
-		var name string
-		var seconds int64
-		var count uint64
-		if _, scanErr := fmt.Sscan(line, &name, &seconds, &count); scanErr == nil {
-			begun.ran[name] = writes{last: time.Unix(seconds, 0), count: count}
-		}
+		begun.hears(line)
 	}
 	if notes := strings.TrimPrefix(layout.Notes, "/"); notes != "" {
 		begun.judged = machine.exists(notes)
@@ -243,9 +267,10 @@ func (machine *server) loses(set *declared) bool {
 	}
 
 	return slices.ContainsFunc(set.Members, func(held member) bool {
-		_, seen := machine.begun.ran[held.Name]
+		found, known := machine.begun.knew(&held)
 
-		return !seen && machine.out(set, &held) && !noted(held) && !machine.wrote(set).last.IsZero()
+		return known && found.last.IsZero() && machine.out(set, &held) && !noted(held) &&
+			!machine.wrote(set).last.IsZero()
 	}) || slices.ContainsFunc(slices.Concat(set.Members, set.Spares), func(held member) bool {
 		return machine.ahead(set, &held) != "" && !noted(held)
 	})
@@ -294,7 +319,7 @@ func (machine *server) parted(set *declared, held *member) parting {
 	if !noted {
 		known.used = machine.wrote(set)
 	}
-	if left, seen := machine.begun.ran[held.Name]; seen {
+	if left, _ := machine.begun.knew(held); !left.last.IsZero() {
 		known.left = left
 	}
 
@@ -341,7 +366,7 @@ func (machine *server) wrote(set *declared) writes {
 		if !machine.serves(set.Array, held.Name) {
 			continue
 		}
-		ran := machine.begun.ran[held.Name]
+		ran, _ := machine.begun.knew(&held)
 		most.count = max(most.count, ran.count)
 		if ran.last.After(most.last) {
 			most.last = ran.last

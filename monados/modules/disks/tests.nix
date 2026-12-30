@@ -1782,6 +1782,7 @@ in
       ProtectKernelModules=true
       ProtectSystem=strict
       ReadWritePaths=-/run/mdadm
+      ReadWritePaths=-/run/monad-disks-ran
       RemainAfterExit=true
       RestrictAddressFamilies=AF_UNIX
       RestrictNamespaces=true

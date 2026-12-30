@@ -58,6 +58,8 @@ RECENT = 4000
 STATUS = "runuser --user nobody -- monad-disks status"
 ENTER = "echo exit | script --quiet --command 'login -f root' /dev/null"
 WAITING = "monad-disks: waiting up to 90 seconds for"
+RAN = "/run/monad-disks-ran"
+APART = "/var/lib/monad-disks/apart"
 RETURN = "monad-disks-return.service"
 READ = "monad-disks-read.service"
 STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
@@ -1399,7 +1401,12 @@ def brings_an_old_disk_back(machine: QemuMachine) -> None:
     for array in CHECKS:
         copied_whole(machine, f"integrity-{array}-0")
     written(machine)
-    machine.fail("journalctl --boot | grep 'ordering cycle'")
+    machine.succeed(f"grep virtio-b {RAN}", f"test -f {APART}")
+    machine.fail(
+        "journalctl --boot | grep 'ordering cycle'",
+        f"grep virtio-a {RAN}",
+        f"grep virtio-a {APART}",
+    )
 
 
 def opens_the_data_again(machine: QemuMachine, *, held: bool) -> None:
@@ -1438,13 +1445,12 @@ def keeping(serial: str, typed: str) -> str:
 
 
 def keeps_one_half(machine: QemuMachine) -> None:
-    apart = "/var/lib/monad-disks/apart"
     half = machine.state_dir / "half"
     shutil.copyfile(machine.state_dir / FIRST, half)
     boot(machine)
     disk = "/dev/disk/by-id/virtio-"
     aside = "sha256sum /dev/mapper/integrity-system-0"
-    left = machine.succeed(aside, f"grep '^{disk}a ' {apart}")
+    left = machine.succeed(aside, f"grep '^{disk}a ' {APART}")
     machine.fail(keeping("b", "yes"), asked(f"keep {disk}a", "erase"))
     if not left.startswith(machine.succeed(aside)):
         message = "keep wrote on the half set aside before it was told to"
@@ -1452,7 +1458,7 @@ def keeps_one_half(machine: QemuMachine) -> None:
     machine.succeed(
         "sysctl dev.raid.speed_limit_min=1000 dev.raid.speed_limit_max=1000",
         keeping("b", "erase"),
-        f"test -e {apart} -a ! -s {apart}",
+        f"test -e {APART} -a ! -s {APART}",
         "grep --line-regexp recover /sys/block/md_system/md/sync_action",
     )
     machine.crash()
@@ -1852,7 +1858,7 @@ def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
     machine.succeed(
         f"for leg in /dev/mapper/integrity-{array}-*; do"
         " blkdiscard --force --zeroout $leg; done",
-        "rm --force /var/lib/monad-disks/apart",
+        f"rm --force {APART}",
         f"mdadm --create /dev/md/{array} --run --force --name={array}"
         f" --homehost=any --level=1 --raid-devices={places} --assume-clean"
         f" --bitmap=internal --bitmap-chunk=1M {held}",
@@ -1861,9 +1867,7 @@ def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
 
 
 def starts(machine: QemuMachine, verb: str = "restart") -> int:
-    machine.execute(
-        f"rm --force /run/monad-disks-ran; systemctl {verb} monad-arrays"
-    )
+    machine.execute(f"rm --force {RAN}; systemctl {verb} monad-arrays")
     code, _ = machine.execute(f"systemctl restart {RETURN}")
     machine.succeed("udevadm settle")
     return code
@@ -1903,8 +1907,11 @@ def waits_for_a_slow_disk(machine: QemuMachine) -> None:
     holds(machine, "fast", data["fast"], {**pair, 2: "spare"})
     machine.fail("dmesg | grep 'recover of RAID array'")
     machine.succeed(
-        f"dmesg | grep '{WAITING} /dev/disk/by-id/virtio-b[.]' >/dev/null"
+        f"dmesg | grep '{WAITING} /dev/disk/by-id/virtio-b[.]' >/dev/null",
+        "grep -E '^integrity-fast-1 /dev/disk/by-id/virtio-b [0-9]+ [0-9]+$'"
+        f" {RAN}",
     )
+    machine.fail(f"grep -E '^integrity-(system-3|fast-2) ' {RAN}")
     stop(machine, *CHECKS)
 
 

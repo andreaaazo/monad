@@ -135,6 +135,22 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 	})
 }
 
+func TestReplaceStrikesWhatWasWrittenDownInThePlaceOfTheDeadDisk(t *testing.T) {
+	t.Parallel()
+
+	dead := strings.Replace(parted, "/b", "/a", 1)
+	code, text, seen := attempt(t, mirror(map[string]string{
+		ranFile: wroteA + wroteB, apartFile: dead + strings.Replace(parted, "/b", "/e", 1),
+	}))
+	wrote := slices.DeleteFunc(slices.Clone(seen), func(line string) bool {
+		return !strings.Contains(line, "/"+ranFile) && !strings.Contains(line, "/"+apartFile)
+	})
+	want := slices.Concat(strikes(wroteB), putDown(dead))
+	if code != 0 || !slices.Equal(wrote, want) || seen[slices.Index(seen, addSystem)+1] != want[0] {
+		t.Errorf("run() = %d, %q after %q, want %q once it entered", code, text, seen, want)
+	}
+}
+
 func TestReplaceOfAFullDiskEmptiesNoOtherChunk(t *testing.T) {
 	t.Parallel()
 

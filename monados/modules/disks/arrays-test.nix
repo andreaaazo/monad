@@ -396,12 +396,23 @@ pkgs.runCommand "test-disks-arrays" { } ''
   for n in 1 2 3 4; do echo "         Events : $((n + 7))" >>"$TMPDIR/system-$n"; done
   for n in 0 3 4; do echo "    Update Time : Sat Dec 19 09:3$n:00 2026" >>"$TMPDIR/system-$n"; done
   echo "    Update Time : no time" >>"$TMPDIR/system-1"
+  echo mute >>"$TMPDIR/system-0"
   says fast-2 "Active device 0"
   printf '    Update Time : Sat Dec 19 09:32:00 2026\n         Events : 7\n' >>"$TMPDIR/fast-2"
   starts 0 ${five}
-  expect wrote "the start says when a disk was written that did not say it, or not of the one that did" <<END
-  system-3 1797672780 10
-  fast-2 1797672720 7
+  expect wrote "the start does not name each disk, says when one was written that did not say it, or not of the one that did" <<END
+  fast-0 by-id/disk-0
+  system-0 by-id/disk-0
+  fast-1 by-id/disk-1
+  system-1 by-id/disk-1
+  fast-2 by-id/disk-2
+  system-2 by-id/disk-2
+  fast-3 by-id/disk-3
+  system-3 by-id/disk-3
+  fast-4 by-id/disk-4
+  system-4 by-id/disk-4
+  system-3 by-id/disk-3 1797672780 10
+  fast-2 by-id/disk-2 1797672720 7
   END
 
   begin "the disk of the menu, beside one that comes back to it"
