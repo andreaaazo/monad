@@ -101,7 +101,7 @@ func TestAClaimIsWholeAndNeverTallerThanItsProof(t *testing.T) {
 	}
 }
 
-func TestAClaimWithNoBoxHasTheSizeThatReadmeSays(t *testing.T) {
+func TestAClaimWithNoBoxHasTheSizeThatTheWebPageSays(t *testing.T) {
 	t.Parallel()
 
 	const sizeOfTheText = 18
@@ -126,8 +126,8 @@ func TestAClaimWithNoBoxHasTheSizeThatReadmeSays(t *testing.T) {
 		t.Run(rule, func(t *testing.T) {
 			t.Parallel()
 
-			if !strings.Contains(readmeSection(t, aboutClaims), kept.says) {
-				t.Errorf("README.md does not say %q", kept.says)
+			if !strings.Contains(webPageSection(t, aboutClaims), kept.says) {
+				t.Errorf("docs/web.md does not say %q", kept.says)
 			}
 
 			run := claimRun{hinting: "none", reader: rule, size: rootSize, canFit: true}
@@ -136,10 +136,10 @@ func TestAClaimWithNoBoxHasTheSizeThatReadmeSays(t *testing.T) {
 	}
 }
 
-func TestReadmeSaysHowWideAValueMayBe(t *testing.T) {
+func TestTheWebPageSaysHowWideAValueMayBe(t *testing.T) {
 	t.Parallel()
 
-	section, page := readmeSection(t, aboutClaims), examplePage(t)
+	section, page := webPageSection(t, aboutClaims), examplePage(t)
 	seam := lengthsOf(t, sight{medium: "wide"}.view())["window.seam"]
 
 	for _, words := range []string{
@@ -155,7 +155,7 @@ func TestReadmeSaysHowWideAValueMayBe(t *testing.T) {
 			seam.Value),
 	} {
 		if !strings.Contains(section, words) {
-			t.Errorf("README.md does not say %q", words)
+			t.Errorf("docs/web.md does not say %q", words)
 		}
 	}
 
@@ -284,20 +284,20 @@ func (run *claimRun) checkSize(t *testing.T, seen *claimSight, shown *claim) {
 func (run *claimRun) checkTable(t *testing.T, seen *claimSight, drawn []claim) {
 	t.Helper()
 
-	for _, said := range claimsInReadme(t) {
+	for _, said := range claimsInWebPage(t) {
 		index := slices.IndexFunc(drawn, func(shown claim) bool {
 			return shown.Context == said.context && shown.Value == said.value &&
 				shown.Name == said.name && said.name == "type-claim-"+strconv.Itoa(shown.Lines)
 		})
 		if index < 0 {
-			t.Errorf("README.md speaks of %+v, which no test draws", said)
+			t.Errorf("docs/web.md speaks of %+v, which no test draws", said)
 
 			continue
 		}
 
 		most := seen.sizes[said.name] * barlowCap * run.scale()
 		if isWhole := most-drawn[index].Height < 1; isWhole != said.isWhole {
-			t.Errorf("README.md says %+v, and it is drawn at its size: %t", said, isWhole)
+			t.Errorf("docs/web.md says %+v, and it is drawn at its size: %t", said, isWhole)
 		}
 	}
 }
@@ -416,13 +416,13 @@ func claimsInAPage() int {
 	return len(claimContexts()) * len(claimLines()) * len(claimNames()) * len(claimValues())
 }
 
-func claimsInReadme(t *testing.T) []claimSaid {
+func claimsInWebPage(t *testing.T) []claimSaid {
 	t.Helper()
 
 	rows := regexp.MustCompile("(?m)^ *\\| `\\.(type-claim-[234])` \\| (`[^|]*) \\| (`[^|]*) \\|$").
-		FindAllStringSubmatch(readReadme(t), -1)
+		FindAllStringSubmatch(readWebPage(t), -1)
 	if len(rows) != len(claimNames()) {
-		t.Fatalf("README.md says what fits %d classes, want %d", len(rows), len(claimNames()))
+		t.Fatalf("docs/web.md says what fits %d classes, want %d", len(rows), len(claimNames()))
 	}
 
 	var said []claimSaid

@@ -6,7 +6,7 @@ What each role of colour is for, and its colour on a screen: in the light theme,
 and in Brand. Nothing checks them on your work.
 
 What joins several roles is in [Colour](../../docs/colour.md), and what paper changes in
-[On paper](../../README.md#on-paper).
+[On paper](../../docs/web.md#on-paper).
 
 ## `color.action`
 

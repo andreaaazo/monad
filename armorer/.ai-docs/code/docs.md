@@ -6,10 +6,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # docs
 
-How to use Armorer, for a person or an agent who has only the package (ADR 0141). Two pages today:
-`docs/colour.md`, a subject, and `docs/program.md`, a thing one makes. `README.md`, "Use it", leads
-to each. The pages to come, and their order:
-`.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan".
+How to use Armorer, for a person or an agent who has only the package (ADR 0141). Three pages today:
+`docs/colour.md`, a subject; `docs/web.md` and `docs/program.md`, each a thing one makes. `README.md`,
+"Use it", leads to each. The pages to come, and their order:
+`.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan", but for one line of it.
+**What a web page takes from the two style sheets is in `docs/web.md` since 2026-12-30,** its distances
+and its edges too, which that plan left in `README.md` until increment 7 (the manager session, on the
+user's delegation). The motion of a change, which no style sheet holds yet, and the data of a result
+stay in `README.md`, and the page links to both. Until increment 1c gives a slide a page, `README.md`
+sends who draws or prints one in a browser to "On paper" and to "Fonts" there. So pieces 3 to 6 of the
+space write there (`.ai-docs/topics/design/space.md`), and increment 7 writes `docs/space.md` alone.
 
 ## Where a rule goes
 
@@ -32,15 +38,24 @@ data:
 - `README.md` leads to each, and each link is there: a file, or a heading of a page. It refuses a
   web address and a heading with punctuation, as a path or a heading that is not there. A link is
   written `[words](path)`, in no other form, and words that are a path are the path it opens.
-- Each name with a dot between backticks, outside a link, is a token or a group, with a slash, a
-  comma or a space beside it too; `org.gnome.desktop.interface`, a name of GNOME, is the one
-  exception. So a file is named in a link, never between backticks alone, and `colour.text.primary`
-  fails too.
+- Each name with a dot between backticks, outside a link and a block of code, is a token or a group,
+  with a slash, a comma or a space beside it too. Three are not, and stand in the test:
+  `org.gnome.desktop.interface`, a name of GNOME, `armorer.paper`, a layer, and `armorer.css`. So any
+  other file is named in a link, never between backticks alone, and `colour.text.primary` fails too.
+- A name that starts with a dot is a class, and stands in the style sheet or in a rule of the same page.
+  A value with its minus, as `−7.66 s`, is no name.
 - The table of the brand: the roles named where a colour stands are every role that takes it, in
   every view. The ring beside the node is the one exception, by its words.
 - Lc 45 is the `nontext` of `contrast.json`, and the three numbers of the lines that miss it on one side
   are measured again in every view.
 - The list of the roles: `.ai-docs/code/internal/roles.md`.
+
+**`docs/web.md` is read by the tests of `tokens/` and of `fonts/`,** as when it was in `README.md`:
+its rules, its page to copy and its code run in the pinned browser, and its names and numbers are held to
+the data (`.ai-docs/code/tokens/tests.md`, `.ai-docs/code/internal/css.md`, `.ai-docs/code/fonts.md`).
+The test that wants every property known, the one that spells it after its token, and those of a large
+text, of the attributes and of the classes read `README.md` too, so a name written there again is seen.
+What no test holds of it: `.ai-docs/code/tokens/unheld.md`.
 
 `docs/program.md` is read by `tokens/views_test.go`. What stands before "The styles of the text" is
 held sentence by sentence, as when it was a section of `README.md`
@@ -75,11 +90,20 @@ sees the same words twice comes with increment 1c.
   0117). They were public already, and moved as they were.
 - **K21, the space between the groups of a label,** waits for the revision of the space. Increment
   1c moves `slide.md` without it, so its test of the values counts 19 of them and not 20.
-- **For increment 1b.** "Text in a web page" is new in `README.md`, and moves with the sections beside
-  it (the manager session, on the user's delegation, 2026-12-27). What one style is for is in its
-  description, and not there. Its page to copy is read by `tokens/example_test.go`, which finds it by its
-  `<!doctype html>`, and `fonts/faces_test.go` reads the section before it by its heading. "On paper" of `README.md` says C11 again: a state is told by its sign and
-  its words. And it says how to set a colour of yours, beside "No product has a colour of its own"
-  (C9): the page of the web must say that this is how the sheet behaves, and link to the rule.
+- **What `docs/web.md` still says twice,** and which increment takes it away:
+  - its two tables of properties, and the line on the widths of a window, repeat words of 15
+    descriptions, by runs of seven words: eight of the space (7), seven of a drawn result (1c). The rows
+    are held to the names of the sheet, so a row stays when its words go;
+  - four phrases of those tables stand in "Foundations" of `README.md` too: the line of one run and
+    the space to the next, the line of zero and those of a grid (1c), the thickness of a line, which
+    says what happens, and what answers a click or a touch (7);
+  - which role draws each part of a result stands in the descriptions of the roles too (1c);
+  - "On paper" says again that a state is told by its sign and its words, C11, with a link to
+    `docs/colour.md`: on paper its reason is another, and a test holds the sentence whole;
+  - "a proof of one line has no claim" stands in "Foundations" of `README.md` too (3).
+- **Rules of a web page that nobody outside can read yet,** for increment 3, by their names in the
+  inventory: X17, a page works from 320 px and with text at 200%; T30, a claim grows with the text of its
+  reader; T31, a table and a command are read whole in a narrow window; T35, what a face or a size says
+  is in the markup too.
 - Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:
   "To decide" of the design.

@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Which colour a thing takes, whatever you make. This page holds what joins several roles. What one
 role is for is in the [list of the roles](../tokens/generated/roles.md): open it to choose one.
-How a web page gets them is in [Colours in a web page](../README.md#colours-in-a-web-page), and
+How a web page gets them is in [A web page](web.md), and
 how a program does in [A program that reads no CSS](program.md).
 
 Nothing checks these rules on your work.
@@ -65,5 +65,5 @@ and in Brand.
 
 Each pair in [`tokens/contrast.json`](../tokens/contrast.json) holds, at the size and the weight
 that it gives. What misses at another size, or on white paper, is in
-[On paper](../README.md#on-paper), and a large text while it is selected in
-[Links and native controls](../README.md#links-and-native-controls).
+[On paper](web.md#on-paper), and a large text while it is selected in
+[Links and native controls](web.md#links-and-native-controls).

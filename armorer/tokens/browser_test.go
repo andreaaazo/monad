@@ -110,7 +110,7 @@ func TestBrowserGivesTheSignedColorsInEveryCombination(t *testing.T) {
 	}
 }
 
-func TestBrowserKeepsTheRulesOfTheReadmeInForcedColors(t *testing.T) {
+func TestBrowserKeepsTheRulesOfTheWebPageInForcedColors(t *testing.T) {
 	t.Parallel()
 
 	seen := browse(t, "preferredColorScheme=1,inForcedColors=true", "wide")
@@ -148,7 +148,7 @@ func (shown *dress) check(t *testing.T, medium string, parts, colors map[string]
 
 		if got := shown.Parts[part]; got != want {
 			t.Errorf(
-				"by README.md %s, section %+v: %s is %q, want %q",
+				"by docs/web.md %s, section %+v: %s is %q, want %q",
 				medium, shown.Section, part, got, want,
 			)
 		}
@@ -250,7 +250,7 @@ func (seen *report) check(t *testing.T, chosen system) {
 
 	if len(seen.Looks) != 123 || len(seen.Printed) != 117 || len(seen.Dressed) != 12 {
 		t.Errorf(
-			"got %d combinations, %d on paper and %d by README.md, want 123, 117 and 12",
+			"got %d combinations, %d on paper and %d by docs/web.md, want 123, 117 and 12",
 			len(seen.Looks), len(seen.Printed), len(seen.Dressed),
 		)
 	}
@@ -275,7 +275,7 @@ func (seen *report) check(t *testing.T, chosen system) {
 
 	for _, shown := range seen.Dressed {
 		want := (&look{Section: shown.Section}).expected(chosen)
-		parts := readmeParts()
+		parts := webPageParts()
 		maps.Copy(parts, want.styleParts(t))
 
 		if want.context == "product" && want.medium == "wide" {
@@ -607,12 +607,12 @@ func pageAddress(t *testing.T) string {
 	maps.Copy(parts, view{context: "evidence", medium: "wide"}.styleParts(t))
 
 	asked := url.Values{
-		"kept":   {readmeKeptStates(t)},
+		"kept":   {webPageKeptStates(t)},
 		"name":   propertyNames(),
-		"order":  {readmeLayers(t)},
+		"order":  {webPageLayers(t)},
 		"part":   slices.Sorted(maps.Keys(parts)),
 		"ring":   ringParts(),
-		"rules":  {readmeRules(t)},
+		"rules":  {webPageRules(t)},
 		"system": {"CanvasText", "GrayText", "Highlight", "HighlightText"},
 	}
 
@@ -668,7 +668,7 @@ func quoted(family dtcg.FontFamily) string {
 }
 
 func paperParts() map[string]string {
-	parts := readmeParts()
+	parts := webPageParts()
 	parts[".part border-color"] = "rgb(7, 8, 9)"
 	parts[".part print-color-adjust"] = "exact"
 
@@ -679,7 +679,7 @@ func paperParts() map[string]string {
 	return parts
 }
 
-func readmeParts() map[string]string {
+func webPageParts() map[string]string {
 	parts := map[string]string{
 		".bar background-color":                    "--color-data-series",
 		".filled.hovered:enabled background-color": "--color-action-primary-hover",

@@ -141,7 +141,7 @@ Their form:
   for a medium holds the whole token.
 - **In the style sheet a page asks for a style with one class,** `.type-body`, which holds all of it; a
   style with the ink of the page takes that of the text around it (ADR 0133). How to use them is in
-  `README.md`, "Text in a web page", which names both links: with `armorer.css` alone a style is drawn
+  `docs/web.md`, "Text", which names both links: with `armorer.css` alone a style is drawn
   in another font, with no error.
 - From 1.0.0 a changed value of a type token is a minor version, with its page before and after
   in the changelog (the user decided, ADR 0099).
@@ -195,8 +195,8 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **The names of the faces were not tried on macOS and Windows.** With fontconfig, Pango and Qt, on
   Linux, `Inter Variable`, `Barlow`, `Literata` and `JetBrains Mono` find their files. Pango skips a
   WOFF2 file, so there the three in that format were unpacked first.
-- **A claim is measured on its proof in the box of `README.md`, and in no other:** it takes the least of
-  its step, of the letters of its proof and of its column, and shrinks before it is cut (ADR 0134).
+- **A claim is measured on its proof in the box of `docs/web.md`, and in no other:** it takes the least
+  of its step, of the letters of its proof and of its column, and shrinks before it is cut (ADR 0134).
   Outside `.value` it has its step beside any proof. Until the check of the pages is built, nobody
   refuses a claim with no box, one that shrank to its column, one beside more lines than its number, nor
   a value wider or longer than "+1,234 MiB/s".

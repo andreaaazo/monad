@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Every change to a name, a value or a meaning of the tokens of Armorer, to the shape of the
 files that a product reads or writes, to the name of a font file in `fonts/`, and to the code
-that its `README.md` gives a product to copy.
+that `docs/web.md` gives a product to copy.
 The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is
 released yet.
 
@@ -67,7 +67,7 @@ released yet.
 - A class of the style sheet for each style of a page: `.type-name`, `.type-title`, `.type-heading`,
   `.type-claim-2`, `.type-claim-3`, `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`,
   `.type-strong`, `.type-label`, `.type-data` and `.type-code`. Each holds the whole style, and
-  changes by itself in a narrow window, on paper and in each context. `README.md` gives a page to
+  changes by itself in a narrow window, on paper and in each context. `docs/web.md` gives a page to
   copy, with a title, a claim beside its proof, a table and a command. On a phone it is as wide as the
   screen. In the box that this page puts around it, a claim is never taller than its proof, nor wider
   than its column: it shrinks before it is cut. A browser without `text-fit` draws a large one smaller.
@@ -81,7 +81,7 @@ released yet.
   of the four families, and for each a substitute from the fonts of the machine, as tall and, at the
   sizes of a window and of a sheet, about as wide, until the face arrives: `Barlow fallback`,
   `Inter fallback`, `JetBrains Mono fallback` and `Literata fallback`. Each family of the primitives
-  names its substitute after its face. `README.md` gives a page the code that fails when a face
+  names its substitute after its face. `docs/web.md` gives a page the code that fails when a face
   is missing.
 - The member `media` in the `$extensions` of a token, for the media that its value is for, and five
   for a style: `figures`, `ink`, `ligatures`, `trim` and `wrap`. The shape is in
@@ -111,9 +111,12 @@ released yet.
   `wrap`. A family is a face, by the name inside its file, then its kind.
 - The list of the roles of colour, `tokens/generated/roles.md`, to read: what each is for, and its
   HEX in light, in dark and in Brand.
-- Two pages on how to use Armorer, in `docs/`: the colour, and a program that reads no CSS, whose
-  section leaves `README.md`. There, "Use it" says which view to take and which page to open.
-- The rules of `README.md` for what the sheet does not draw: a link, the selection, the native
+- Three pages on how to use Armorer, in `docs/`: the colour, a web page, and a program that reads no
+  CSS. The sections of the last two leave `README.md`, where "Use it" says which view to take and
+  which page to open, and a link to one of them breaks. In `docs/web.md` "Colours in a web page" is
+  "Colours", and "Fonts", "Text", "Space and shape" and "The measures of a result" lose the same
+  words. The headings inside them keep their names.
+- The rules of `docs/web.md` for what the sheet does not draw: a link, the selection, the native
   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
   layer `armorer.paper`. One more shows a product how to set a `--page-names` of its own.
@@ -169,7 +172,7 @@ released yet.
   is for all that is chosen, no longer for a row under the pointer, and never under a menu or a
   dialog. `color.surface.pressed` is no longer for a row: pressed, it keeps the ground that says
   whether it is chosen. Their values are the same.
-- The rules of `README.md` for `.field`, `.button` and `.filled` take the thickness and the style of
+- The rules of `docs/web.md` for `.field`, `.button` and `.filled` take the thickness and the style of
   their lines from `--edge-rest`, `--edge-attention`, `--edge-gap` and `--edge-disabled`, where they
   had numbers. They draw the same.
 - `color.border.structure` is no longer for Evidence alone: it draws every line that parts, as between

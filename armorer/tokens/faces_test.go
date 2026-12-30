@@ -19,7 +19,7 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 )
 
-const fontsOfAPage = "## Fonts in a web page"
+const fontsOfAPage = "## Fonts"
 
 type pageFace struct {
 	family             string
@@ -86,14 +86,14 @@ func TestReadersOfAPageAreToldAFamilyOfTheTokens(t *testing.T) {
 		}
 	}
 
-	told := attributesIn(readmeSection(t, fontsOfAPage), "`font-family: ([^`]+)`")
+	told := attributesIn(webPageSection(t, fontsOfAPage), "`font-family: ([^`]+)`")
 	if len(told) == 0 {
-		t.Error("README.md shows a page no family whole")
+		t.Error("docs/web.md shows a page no family whole")
 	}
 
 	for _, family := range told {
 		if !slices.Contains(written, family) {
-			t.Errorf("README.md shows a page the family %s, the tokens write %q", family, written)
+			t.Errorf("docs/web.md shows a page the family %s, the tokens write %q", family, written)
 		}
 	}
 }
@@ -102,7 +102,7 @@ func TestThePageCheckAsksForEachFaceOfAStyle(t *testing.T) {
 	t.Parallel()
 
 	words := regexp.MustCompile(`["'](?:(\d+) )?1em "?([^"']+)`).
-		FindAllStringSubmatch(readmeSection(t, fontsOfAPage), -1)
+		FindAllStringSubmatch(webPageSection(t, fontsOfAPage), -1)
 	asked := make([]pageFace, 0, len(words))
 
 	for _, found := range words {
@@ -114,7 +114,7 @@ func TestThePageCheckAsksForEachFaceOfAStyle(t *testing.T) {
 
 	for _, face := range asked {
 		if !slices.Contains(styled, face) {
-			t.Errorf("README.md has a page ask for %s of weight %d, which no style takes",
+			t.Errorf("docs/web.md has a page ask for %s of weight %d, which no style takes",
 				face.family, face.lightest)
 		}
 	}
@@ -122,7 +122,7 @@ func TestThePageCheckAsksForEachFaceOfAStyle(t *testing.T) {
 	for _, face := range pageFaces(t) {
 		draws := func(one pageFace) bool { return face.draws(one.family, one.lightest) }
 		if slices.ContainsFunc(styled, draws) && !slices.ContainsFunc(asked, draws) {
-			t.Errorf("README.md has no page ask for the %s that styles take", face.family)
+			t.Errorf("docs/web.md has no page ask for the %s that styles take", face.family)
 		}
 	}
 }
@@ -131,11 +131,11 @@ func TestReadersOfTheFacesAreToldTheirNames(t *testing.T) {
 	t.Parallel()
 
 	substitutes := familyNames(t, 1)
-	told := readmeSection(t, fontsOfAPage)
+	told := webPageSection(t, fontsOfAPage)
 
 	for place, words := range map[string]string{
-		"CHANGELOG.md":           itemOf(t, changelog(t), "The faces of the text"),
-		"README.md, its section": told,
+		"CHANGELOG.md":             itemOf(t, changelog(t), "The faces of the text"),
+		"docs/web.md, its section": told,
 	} {
 		if got := attributesIn(words, "`([^`]* fallback)`"); !slices.Equal(got, substitutes) {
 			t.Errorf("%s names the substitutes %q, want %q", place, got, substitutes)
@@ -156,7 +156,7 @@ func TestReadersOfTheFacesAreToldTheirNames(t *testing.T) {
 
 	got := attributesIn(told, `([A-Z][A-Za-z ]* at weight \d+) alone`)
 	if !slices.Equal(got, want) {
-		t.Errorf("README.md gives one weight to %q, fonts.css to %q", got, want)
+		t.Errorf("docs/web.md gives one weight to %q, fonts.css to %q", got, want)
 	}
 }
 

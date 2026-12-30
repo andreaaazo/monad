@@ -39,4 +39,4 @@ person or an agent who chooses a role with no JSON to resolve.
 - `TestTheListOfTheRolesHoldsEachLookOfAScreen` of `docs/` holds the real file to what its opening
   says: each role has, in one of the three columns, its colour and its words in every view of a
   screen. A colour of Product alone, or of a slide alone, which no column shows, fails there. Paper
-  is left out: the opening sends to "On paper" of `README.md`.
+  is left out: the opening sends to "On paper" of `docs/web.md`.

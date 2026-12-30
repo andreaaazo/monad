@@ -284,7 +284,7 @@ Run them all again after each fix, and never make a test read less to turn it gr
 - **A rename is written as a removal and an addition:** the old name under "Removed", the new one
   under "Added". A name replaced in place in an old line passes the test, and stays for the review;
   so does a changed value or meaning with no line.
-- It takes a line for each change to a CSS rule that `README.md` gives, too: a product keeps a copy,
+- It takes a line for each change to a CSS rule that `docs/web.md` gives, too: a product keeps a copy,
   and nothing else tells it. It names no primitive: no product reads one. A review holds both.
 - Keep a Changelog 1.1.0: on 2026-12-23 still the default of the site, with 2.0.0 a preview.
 

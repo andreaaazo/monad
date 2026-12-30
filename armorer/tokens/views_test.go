@@ -26,7 +26,10 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/oklch"
 )
 
-const viewsName = "generated/armorer.views.json"
+const (
+	programPage = "docs/program.md"
+	viewsName   = "generated/armorer.views.json"
+)
 
 type resolvedView struct {
 	Input  map[string]string  `json:"input"`
@@ -1034,7 +1037,7 @@ func TestThePageOfAProgramTellsWhatTheFileCannot(t *testing.T) {
 		"On a sheet, and for a slide or a cover that a program writes to a file, take those of " +
 			"the views. ",
 		"- In Brand a toolkit draws its own controls in their dark form. ",
-		"- What [On paper](../README.md#on-paper) says of the sign and the words of a state, and " +
+		"- What [On paper](web.md#on-paper) says of the sign and the words of a state, and " +
 			"of the ground and the proof of a Brand page, holds here too. ",
 		"- What each role is for is in the [list of the roles](../tokens/generated/roles.md), " +
 			"and not in the views. ",
@@ -1065,19 +1068,19 @@ func TestThePageOfAProgramTellsWhatTheFileCannot(t *testing.T) {
 	}
 }
 
-func TestReadmeOfPaperSaysWhatTheViewsSendTo(t *testing.T) {
+func TestTheWebPageSaysOfPaperWhatTheViewsSendTo(t *testing.T) {
 	t.Parallel()
 
-	paper := readmeSection(t, "### On paper")
+	paper := webPageSection(t, "### On paper")
 	for _, want := range []string{
 		"Brand keeps its ground.",
-		" Their sign and their words say which state it is. A color alone, as an edge, a dot, a " +
-			"bar or a line, no longer says it: put the sign and the words beside it, and leave a " +
-			"gap between two grounds that touch. ",
+		" Their sign and their words say which state it is, as [Color](color.md) asks. A color " +
+			"alone, as an edge, a dot, a bar or a line, no longer says it: put the sign and the " +
+			"words beside it, and leave a gap between two grounds that touch. ",
 		"- Print a proof of a Brand page before a print run. ",
 	} {
 		if !strings.Contains(paper, want) {
-			t.Errorf("README.md does not say %q of paper", want)
+			t.Errorf("docs/web.md does not say %q of paper", want)
 		}
 	}
 }
@@ -1329,7 +1332,7 @@ func signedHex() map[string]string {
 func readmeOfTheChoices(t *testing.T) string {
 	t.Helper()
 
-	return readmeSection(t, "### Choose the view")
+	return pageSection(t, "README.md", "### Choose the view")
 }
 
 func membersInSchema(
@@ -1407,12 +1410,18 @@ func rowOfMember(t *testing.T, member string) string {
 	return strings.SplitN(rest, " |", 2)[0]
 }
 
-func readmeSection(t *testing.T, heading string) string {
+func webPageSection(t *testing.T, heading string) string {
 	t.Helper()
 
-	_, section, isThere := strings.Cut(inOneSpelling(readReadme(t)), "\n"+heading+"\n")
+	return pageSection(t, webPage, heading)
+}
+
+func pageSection(t *testing.T, name, heading string) string {
+	t.Helper()
+
+	_, section, isThere := strings.Cut(inOneSpelling(readPage(t, name)), "\n"+heading+"\n")
 	if !isThere {
-		t.Fatalf("README.md has no %q", heading)
+		t.Fatalf("%s has no %q", name, heading)
 	}
 
 	return strings.Join(strings.Fields(strings.SplitN(section, "\n#", 2)[0]), " ")
@@ -1459,29 +1468,13 @@ func firstOf(file members) members {
 func pageOfTheViews(t *testing.T) string {
 	t.Helper()
 
-	return sectionOfTheProgram(t, "# A program that reads no CSS")
+	return pageSection(t, programPage, "# A program that reads no CSS")
 }
 
 func pageOfTheStyles(t *testing.T) string {
 	t.Helper()
 
-	return sectionOfTheProgram(t, "## The styles of the text")
-}
-
-func sectionOfTheProgram(t *testing.T, heading string) string {
-	t.Helper()
-
-	content, err := os.ReadFile("../docs/program.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	_, section, isThere := strings.Cut(inOneSpelling(string(content)), "\n"+heading+"\n")
-	if !isThere {
-		t.Fatalf("docs/program.md has no %q", heading)
-	}
-
-	return strings.Join(strings.Fields(strings.SplitN(section, "\n#", 2)[0]), " ")
+	return pageSection(t, programPage, "## The styles of the text")
 }
 
 func choicesOfTheViews(t *testing.T) []dtcg.Modifier {

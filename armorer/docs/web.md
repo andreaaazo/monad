@@ -1,0 +1,503 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# A web page
+
+How a web page takes the [colours](#colours), the [faces](#fonts) and the [text](#text) of Armorer,
+its [distances and edges](#space-and-shape), and the
+[measures of a result](#the-measures-of-a-result). Which colour a thing takes is in
+[Colour](colour.md), and what one role is for in the
+[list of the roles](../tokens/generated/roles.md). Which theme and which context to take is in
+[Choose the view](../README.md#choose-the-view), the motion of a change in
+[Foundations](../README.md#foundations), and how a result is written in
+[A result as data](../README.md#a-result-as-data).
+
+Nothing checks these rules on your work.
+
+## Colours
+
+[`tokens/generated/armorer.css`](../tokens/generated/armorer.css) gives each colour role a
+custom property: `color.text.primary` is `--color-text-primary`. A page that links the
+file draws its own ground and ink, light or dark as the system prefers, even where the
+browser imposes a dark theme. Two attributes change that, on `<html>` or on a section:
+
+| Attribute | Values | Use |
+| --- | --- | --- |
+| `data-theme` | `light`, `dark` | The reader chose a theme. It wins over the preference of the system, and over a dark theme that the browser imposes. Keep that choice from one visit to the next. |
+| `data-context` | `evidence`, `product`, `brand` | The context of use. Without it, evidence. |
+
+- Nothing goes inside a Brand section: no theme, and no other context.
+- Choose the theme of a page or of a part with `data-theme`, never with `color-scheme`. In a
+  part the roles would change and the ground would not, so text in a role would disappear;
+  a dark page would not print in light.
+- What this page says of a colour of yours, or of a role that you set, is how the file behaves with
+  one, and no leave to have one: the rule is in [Colour](colour.md).
+- Set the ground and the ink of a part together, or neither. Under a ground of your own
+  alone, the ink still changes with the theme.
+- Your own rules win over the file, whose rules are in cascade layers. If yours are in
+  layers too, name `armorer` before them, ahead of the link: `@layer armorer, app;`. A reset
+  of the elements goes before `armorer`: [Text](#text). Only the `color-scheme` of the two
+  attributes stays. A role that you set on `:root` does not reach a Brand section, which has its
+  own, but for `--color-mark-node`, the same everywhere.
+- A variable of your own that reads a role, such as `--card: var(--color-surface-page)`,
+  goes on the element that uses it. Set on `:root` it follows a theme, but a Brand section
+  gets the page of the dark theme, not its own.
+- A property that children inherit, such as `fill` or `accent-color`, goes on the element
+  that uses it too. Set on `:root` it keeps the colour of the page in every section.
+- Do not register with `@property` a role, or a variable that reads one: its colour would
+  be fixed on the page, and a section with another theme would keep it.
+- A script that reads a role may get the text `light-dark(…)`. To get the colour, read the
+  computed `color` of an element that uses it.
+
+### Links and native controls
+
+They follow the theme, in the colours of the browser. In a dark theme a link, a placeholder,
+the edge of a control and the text of a disabled button are too faint, and the blue is no
+colour of Armorer. These rules give them the roles, where `.field` is a text field or a
+`<select>` of yours, `.button` a button, a submit too, and `.filled`, beside `.button`, the one
+of the primary action. A change to these rules is in the [changelog](../CHANGELOG.md) too:
+
+```css
+a {
+  color: inherit;
+}
+
+:root ::selection {
+  background-color: var(--color-surface-highlight);
+  color: var(--color-text-inverse);
+}
+
+input,
+progress {
+  accent-color: var(--color-action-primary);
+}
+
+.button,
+.field {
+  border: var(--edge-rest) solid var(--color-border-control);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.button:active {
+  border-color: var(--color-border-control-pressed);
+  background-color: var(--color-surface-pressed);
+}
+
+.filled {
+  background-color: var(--color-action-primary);
+  color: var(--color-text-inverse);
+  print-color-adjust: exact;
+}
+
+.filled:hover {
+  background-color: var(--color-action-primary-hover);
+}
+
+.filled:active {
+  background-color: var(--color-action-primary-pressed);
+}
+
+.filled:focus-visible {
+  outline: var(--edge-attention) solid var(--color-focus-ring);
+  outline-offset: var(--edge-gap);
+}
+
+.button:disabled,
+.field:disabled {
+  border: var(--edge-rest) var(--edge-disabled) var(--color-border-control);
+  background-color: transparent;
+  color: var(--color-text-disabled);
+  opacity: 1;
+}
+
+.field::placeholder {
+  color: var(--color-text-placeholder);
+  opacity: 1;
+}
+```
+
+- A link takes the colour of the words around it, on a highlight too. Keep its underline:
+  nothing else says that it is one.
+- The ring of focus stays the one of the browser, but on `.filled`: there it has the colour of
+  the fill and cannot be seen, so the rule draws one with a gap.
+- A button that is held down, and a filled one under the pointer, change their colours alone here. The
+  lines that tell those states, of `--edge-pressed` and of `--edge-rest`, and the one of
+  `--edge-current` are in no rule yet, since Armorer has no component that draws them.
+- Keep `:root` before `::selection`. Alone, `::selection` paints a section with the colours
+  of the page, and in a section of the other theme the selection cannot be seen.
+- A selection cannot be seen over words already in `--color-surface-highlight`, nor on a
+  filled button: they have its two colours.
+- Selected text over 36 px has more contrast than the 90 a large text may have, in the Lc of
+  APCA: 104.7 in light, 95.0 in dark and in Brand. It lasts as long as the selection.
+- The edge of a native checkbox, radio button or range takes no colour from a rule, and a
+  border or a ground on a progress bar turns it green on grey. Where the edge is too faint,
+  draw your own: a range in both themes, a checkbox and a radio button in a dark one, with
+  `--color-border-control`; a progress bar in both, as one open line of
+  `--color-border-structure`, as thick as `--edge-rest`, under the part that is done, in
+  `--color-action-primary`: nobody presses it, so it has no closed edge. That part is a ground: keep it
+  in forced colours and on paper, as the next two sections say.
+
+### In forced colours
+
+Where the reader forces the colours of the system, the browser takes away every ground of
+yours. After the rules that draw them, give highlighted words the selection of the system, a
+bar its ink, a node its edge, and a disabled control the grey of the system:
+
+```css
+@media screen and (forced-colors: active) {
+  .button:disabled,
+  .field:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .highlight {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .bar {
+    background-color: CanvasText;
+  }
+
+  .node {
+    border: var(--mark-ring) solid CanvasText;
+    background-color: Highlight;
+  }
+}
+```
+
+Keep `screen`. A browser gives your colours back as it prints, and still says that they are
+forced: without it, a bar prints black on the black of Brand.
+
+On paper a checkbox, a radio button, a range and a progress bar keep the ground of the system,
+where an accent of yours may not be seen. Leave it to the browser:
+
+```css
+@media print and (forced-colors: active) {
+  input,
+  progress {
+    accent-color: auto;
+  }
+}
+```
+
+### On paper
+
+- A dark theme prints in the colours of the light one. Brand keeps its ground.
+- A browser leaves out every other ground, unless the reader asks for them, and the light words
+  that stood on one print pale. What must stay, as a mark, a bar or highlighted words, takes
+  `print-color-adjust: exact`, as `.filled` does.
+- The four states, `--color-state-error`, `--color-state-warning`, `--color-state-success` and
+  `--color-state-info`, print in the ink of the text: in grey a colour would stand out less than
+  the words around it. Their sign and their words say which state it is, as [Colour](colour.md)
+  asks. A colour alone, as an edge, a dot, a bar or a line, no longer says it: put the sign and the
+  words beside it, and leave a gap between two grounds that touch.
+- That ink is the `--color-text-primary` of `:root`, or of Brand. A state colour that you set
+  yourself prints as you set it. Give a role of yours that changes with the theme its two values
+  with `light-dark()`: one set under `[data-theme="dark"]` alone prints pale.
+- A PDF that a browser makes is a print too, that of a slide included: its states take the ink
+  of the text. To keep their colours there, those of the light theme and of Brand, set them
+  again in the document of the slides alone: after the link, inside `@layer armorer.paper` and
+  `@media print`, on `:root` and `[data-context="brand"]`, with the lines of the four states that
+  hold `light-dark()` in `armorer.css`. Copy them again when the changelog changes one.
+- The margins of a Brand page print in the dark of the browser. When `<html>` itself is Brand,
+  `@page { background-color: var(--color-surface-page); }` gives them its ground. Keep the
+  margins: without them, the text of the second sheet starts at the edge of the paper. The date
+  and the address that a browser prints there are black, and cannot be seen on it.
+- Three texts miss on paper the contrast that their size asks for, in the Lc of APCA:
+  - the label of the filled button of a confirmation, on `--color-action-destructive-pressed`, in
+    Brand: 73.8 for 75 at 16 px. Close the confirmation before you print;
+  - the hint of an empty field, in `--color-text-placeholder`: at 16 px, 69.8 for 70 in light and
+    59.7 in Brand. No style takes it yet: say the same in words that are not a hint;
+  - text over 36 px, in `--color-text-display`, on the white of a sheet whose ground the browser
+    leaves out: 93.4, where a large text may have 90 at the most.
+- Print a proof of a Brand page before a print run. A large black field does not come out the
+  same on every paper.
+
+A part of the page with a ground and an ink of its own sets `color`, `--color-text-primary`, its
+four states and, for a text over 36 px inside it, `--color-text-display`: on a ground of the other
+scheme those of the theme cannot be read. Set the states inside `@media screen`, so that they print
+in the ink of the part, but in the document of the slides for every medium, so that its PDF keeps
+them. After the link, this rule keeps the ground of the part on paper, and gives the ink to each
+state that has no colour of yours there. Here `.part` is that part:
+
+```css
+@layer armorer.paper {
+  @media print {
+    .part {
+      print-color-adjust: exact;
+      --color-state-error: var(--color-text-primary);
+      --color-state-info: var(--color-text-primary);
+      --color-state-success: var(--color-text-primary);
+      --color-state-warning: var(--color-text-primary);
+    }
+  }
+}
+```
+
+## Fonts
+
+A page takes the four families with a link of its own, to [`fonts/fonts.css`](../fonts/fonts.css):
+
+```html
+<link rel="stylesheet" href="fonts/fonts.css">
+```
+
+It gives each family its face, under the name that the tokens use, and a substitute that holds the
+place until the face arrives: `Barlow fallback`, `Inter fallback`, `JetBrains Mono fallback` and
+`Literata fallback` are fonts of the machine, where it has them.
+
+- Take the folder [`fonts/`](../fonts/) whole, and name the style sheet alone: it reads the files from
+  the folders beside it, and their names may change.
+- Link the style sheet or bundle it, and never paste it in a page: its addresses would start from
+  the page. A browser refuses all four faces from another origin, unless that one answers with the
+  header `Access-Control-Allow-Origin`, and under a content policy that leaves them out of its
+  `font-src`, or of its `default-src` when it has no other.
+- Name a family whole, its substitute too: `font-family: "Inter", "Inter fallback", sans-serif`. In a
+  page Inter is `Inter`, never `Inter Variable`.
+- If you write your own `@font-face` instead, use these names, and never beside this style sheet: a
+  browser would mix the two.
+- The style sheet holds the upright faces alone, and Barlow at weight 500 alone: of an italic, or of
+  a bolder Barlow, a browser draws an imitation.
+- At the sizes of a window and of a sheet a substitute is about as wide as its face, so that lines
+  break about where they will when it arrives. At those of a slide or a cover the one of Inter is
+  wider.
+
+When a face does not arrive its substitute stays, and only the console of the browser says so. Worse,
+a browser may draw the Inter installed on your machine: the page then looks right to you, and not to
+your readers. So let each page run this, in a `<script type="module">`, or in a file of its own where
+a content policy forbids a script inside the page. It waits for the four faces, and fails when one
+is missing, with a `NetworkError` when its file did not arrive:
+
+```js
+const faces = ["500 1em Barlow", "1em Inter", '1em "JetBrains Mono"', "1em Literata"];
+const found = await Promise.all(faces.map((face) => document.fonts.load(face)));
+if (found.some((face) => face.length === 0)) throw new Error("no fonts/fonts.css");
+```
+
+What saves a page to a file, as a PDF or an image, runs this in the page first, and saves nothing
+when it fails. The command line of a browser does not wait for it: it saves the page all the same,
+in the substitutes.
+
+## Text
+
+[`tokens/generated/armorer.css`](../tokens/generated/armorer.css) gives each style of the text a class:
+`type.body` is `.type-body`. A page that takes one links two files, this one and
+[`fonts/fonts.css`](../fonts/fonts.css). With this one alone each text is drawn in another font, and
+nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save beside
+[`fonts/`](../fonts/) and [`tokens/`](../tokens/):
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Boot benchmark</title>
+    <style>@layer reset, armorer;</style>
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="stylesheet" href="tokens/generated/armorer.css">
+    <style>
+      @layer reset {
+        body, h1, h2, p, pre { margin: 0; }
+        button, h1, h2, th { font: inherit; text-align: start; }
+      }
+      @page { margin: 48px; }
+      @media screen { body { padding: var(--page-margin); } }
+      p, li, dd, td { text-wrap-style: pretty; }
+      pre { white-space: pre-wrap; }
+      table { border-spacing: 0; }
+      td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
+      .result {
+        display: grid;
+        grid-template-columns: var(--page-names) minmax(0, var(--page-measure));
+        gap: var(--space-within);
+      }
+      .value { align-content: center; container-type: size; text-align: end; }
+      .result, table { margin-block: var(--space-group); }
+      @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+      @media screen and (width < 56rem) {
+        .result { grid-template-columns: minmax(0, var(--page-measure)); }
+        .value { container-type: inline-size; text-align: start; }
+      }
+    </style>
+  </head>
+  <body class="type-body">
+    <h1 class="type-title">monados asks for the disk passphrase in half the time</h1>
+    <div class="result type-proof">
+      <div class="value"><p class="type-claim-3">7.34 s</p></div>
+      <p>with monados, from the power on to the passphrase of the disk on the screen. Median of 3 boots of a virtual machine with UEFI. GRUB is not started.</p>
+    </div>
+    <table>
+      <tr><th class="type-label">System</th><th class="type-label">Passphrase after</th></tr>
+      <tr><th class="type-label" scope="row">monados</th><td class="type-data">7.34 s</td></tr>
+      <tr><th class="type-label" scope="row">NixOS default</th><td class="type-data">15 s</td></tr>
+    </table>
+    <pre><code class="type-code">task bench:boot</code></pre>
+  </body>
+</html>
+```
+
+- Its reset stands in a layer named before `armorer`. The classes are in a layer too, so that a rule of
+  yours wins over them: `h1 { font-size: inherit }` in none would draw the title as small as the text,
+  and nothing would say so. With a layer of yours beside them it is `@layer reset, armorer, app;`.
+- Keep the line of the `viewport`: without it a phone draws the page wider than its screen, and small.
+- `text-wrap-style: pretty` leaves no word alone on the last line of a paragraph; Firefox ignores it.
+  And `white-space: pre-wrap` breaks a command longer than its line.
+- The classes are `.type-name`, `.type-title`, `.type-heading`, `.type-claim-2`, `.type-claim-3`,
+  `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`, `.type-strong`, `.type-label`,
+  `.type-data` and `.type-code`. What each is for is in the description of its style, in
+  [`tokens/type.tokens.json`](../tokens/type.tokens.json).
+- A class says what a text is, whatever its element: an `<h2>` that names the page takes
+  `.type-title`. It sets no margin: the distances are in [Space and shape](#space-and-shape).
+- Put `.type-body` on `<body>`, and each text to which the browser gives no style of its own takes it. A
+  heading, the head of a table, a button, a field, `<pre>` and `<code>` have one: give each its class.
+  A button and a field keep the colour of the browser too, until they take the rules of
+  [Links and native controls](#links-and-native-controls). Never put a class on `<html>`, where every
+  distance would grow with its size.
+- Give an element one class alone: two of them make a third style, which nobody chose. A strong word
+  in a command is a `.type-code` inside a `.type-strong`.
+- Inside an element with another class, `.type-code` and `.type-strong` take its size, its line and
+  its spacing. `.type-code` takes its weight too, and `.type-strong` its figures, so that a strong
+  number stays in its column. In `<pre><code>` the class goes on the `<code>`, to which the browser
+  gives a face of its own.
+- The class of a text over 36 px sets its colour, `--color-text-display`. Every other takes the colour
+  of the text around it, so that a label on a filled button and a strong word in a highlight stay
+  legible. On a link the class goes on the element around it, since the rule for a link gives it the
+  colour around. But for its colour, and for what the two classes above take, a class is whole wherever
+  it stands, and upright in an `<em>` or a `<cite>` too.
+- A title is larger in Product and in Brand, in a wide window. The class follows the nearest
+  `data-context` above the title, so put that attribute, and `data-theme`, on the page or on a section,
+  and never on the title: it would keep the size of the context around it, and its ink could be lost on
+  the new ground. Where a browser has no `@scope`, as Firefox before 146 and Safari before 17.4, every
+  title is of the smaller size.
+- `.type-data` goes on the cells that hold figures, and not on the table: in the names of the rows,
+  which take `.type-label`, it would space a hyphen as a figure.
+- A `::before` has the style of its element and takes no other. Where a narrow table repeats the name of
+  a column in each cell, write it in a `<span class="type-label" aria-hidden="true">` that a wide window
+  hides. HTML that a program writes, as from Markdown, gets its classes from that program.
+- The sizes follow the text size of the browser, and a word longer than its line breaks. In a table and
+  in a flex row only one in a `.type-code` does: write a path there as one. Give no text a height, or it
+  is cut when its reader enlarges it.
+- No property holds a size, a line or a face: a text takes a style whole.
+
+### A claim beside its proof
+
+A claim, a measured value in large type, is never taller than the lines that prove it, and never cut. Its
+class measures the box around it, `.value` in the page above: beside fewer lines than its number, or in a
+narrower column, the claim shrinks. Copy the rules of `.result` and of `.value` whole:
+
+- `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-items`: the box
+  would have no height, and the claim the size of the text. Under 56 rem, where the claim stands over its
+  proof, it is `inline-size`. With no box a claim has the size of its number, whatever stands beside it.
+- `.type-proof` stands on `.result`, since the class counts the lines of the text around the claim. The
+  claim is a `<p>`, or another element that is a block: a `<strong>` stands lower than its proof, and may
+  cover it.
+- In a wide window a claim that does not shrink shares the first line and the last of its proof. In a
+  narrow one, and on paper, it has one size, less than three lines, and in a narrow one its proof is at
+  most 28 rem wide, so that it keeps two.
+- Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`: on a claim
+  that one lets it break on two lines.
+- The number of a class is the lines of its proof in a wide window. Count them as the page draws them, and
+  again after a translation: beside more lines than its number a claim stays small, and nothing says so.
+  A proof of one line has no claim: leave its value in the text or in a table.
+- Of two claims compared each has the class of its own proof. Take a class whose column holds the value,
+  too: a wider one shrinks, and is then smaller than another claim of its class. In a wide window:
+
+  | Class | Evidence and Brand | Product |
+  | --- | --- | --- |
+  | `.type-claim-2` | `+1,234 MiB/s` | `+1,234 MiB/s` |
+  | `.type-claim-3` | `+1,234 MiB/s` | `−7.66 s`, not `123 Mbit/s` |
+  | `.type-claim-4` | `−7.66 s`, not `123 Mbit/s` | `−51%`, not `−7.66 s` |
+
+- Write no value wider than `+1,234 MiB/s`, nor longer: 12 characters, with one space. Take a larger unit,
+  or fewer digits.
+- What shrinks a line is `text-fit`, in Chrome from 150. In a browser with none, as Firefox and Safari, a
+  claim is at the most 71 px in the column of Evidence and Brand in a wide window, and 43 in that of
+  Product. There a value wider than the one above may break on two lines, over the text around it.
+- Where a browser has no `text-box`, as Firefox before 154 and Safari before 18.2, a claim stands lower
+  than its proof, or higher.
+
+## Space and shape
+
+The same file gives the distances, the edges and the place of the text. `space.next` is
+`--space-next`:
+
+| Properties | What they are for |
+| --- | --- |
+| `--space-within-small`, `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: a quarter of a line between the parts of one control, half a line between those of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
+| `--space-read-row` | The space above and under the words of a row that is only read. A row that is pressed takes `--target-least`. |
+| `--page-margin`, `--page-names`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names and claims, the longest line of what is read, and the widest that the page grows with its margins. |
+| `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | The thickness of a line, which says what happens: at rest, where to look now, held down, and the one that is current, on one side alone. |
+| `--edge-gap`, `--edge-disabled` | The ground between an edge and the ring of the focus, and the style of the edge of what does not answer: nothing else is dashed. |
+| `--mark-choice` | The width and height of the box, or of the circle, of a choice. With its word it is one target, never under `--target-least`. |
+| `--target-least` | The least height and width of what answers a click or a touch, but for a link in a sentence. |
+
+- A narrow window and paper have values of their own, and the properties take them by themselves. A
+  context changes `--page-names` alone, in product.
+- What each is for, and what it is not for, is in its description, in
+  [`tokens/space.tokens.json`](../tokens/space.tokens.json), and that of `--mark-choice` in
+  [`tokens/mark.tokens.json`](../tokens/mark.tokens.json).
+- A page changes its form at three widths. A media query reads no custom property, so the file
+  holds none for them: write the number, and `screen` before it, as in the rule below. With no
+  `screen` a printed page folds, since a sheet of A4 is narrower than the first width. Under
+  56 rem, `window.seam`, names and claims stand over their text, in one column. Under 23 rem,
+  `window.stack`, a value stands over the next one and not beside it. From 75 rem, `window.wide`,
+  the window is no longer narrow.
+- Never change the text size of `html`. The distances would follow it, and the width where a
+  window stops being narrow would not: a media query counts the text size of the browser.
+- On paper the margin goes on the sheet, `@page { margin: 48px; }`, and the page has none of its
+  own. With `--page-margin` inside the margin of the browser, the text has less room than its
+  measure.
+- The file does not hold the distances of a slide and of a cover yet: they are in
+  [`tokens/medium/`](../tokens/medium/), as [Choose the view](../README.md#choose-the-view) says.
+
+A value of your own goes on the context it is for, inside the query of a wide window:
+
+```css
+@media screen and (width >= 75rem) {
+  [data-context="product"] {
+    --page-names: 25rem;
+  }
+}
+```
+
+Outside that query it would win in a narrow window and on paper too, where the page has less room.
+With no attribute the context is evidence: there set the value on `:root`, inside the same query. A
+`--page-names` on `:root` does not reach a section with a context, which has its own. Any other of
+these values reaches the sections inside too, whatever their context.
+
+## The measures of a result
+
+The same file gives the measures of a chart and of a table of results:
+
+| Properties | What they are for |
+| --- | --- |
+| `--data-run-thickness`, `--data-run-gap` | The line of one run, and the space to the next. |
+| `--data-run-small-thickness`, `--data-run-small-gap` | The same where runs are many, or in a row of a table. |
+| `--data-scale-thickness` | The line of zero, and those of a grid. |
+| `--data-step-thickness` | The line that joins two levels where the difference holds, and the short one that stops at what the rule asks. |
+| `--data-plot-height`, `--data-row-height` | From zero to the highest run, in a drawing and in a row of a table. The first grows where the words of a result do not fit. |
+| `--data-group-gap` | The space between two groups of runs, with the step in its middle. |
+| `--mark-node`, `--mark-ring` | The node where a result holds, its ring included, and the width of that ring. |
+
+- What each is for is in its description, in
+  [`tokens/data.tokens.json`](../tokens/data.tokens.json) and
+  [`tokens/mark.tokens.json`](../tokens/mark.tokens.json).
+- The ring is inside the node: draw it as a border, with `box-sizing: border-box`, or the node
+  comes out two rings wider.
+- A run takes `--color-data-series`, the step `--color-data-step`, the line of zero and a grid
+  `--color-border-structure`, the node `--color-mark-node` and its ring `--color-mark-ring`.
+- Draw the step, the line of zero and a grid as borders. Where the reader forces the colours of the
+  system, a border takes its ink and a ground is gone. A run takes the rule of `.bar` there, and the
+  node that of `.node`: [In forced colours](#in-forced-colours).
+- A narrow window keeps the values of a wide one. Paper has its own, and the properties take them by
+  themselves. No context changes one.
+- A slide and a cover have values of their own, in [`tokens/medium/`](../tokens/medium/), and the file
+  does not hold them yet: [Choose the view](../README.md#choose-the-view).
+- Nothing in Armorer draws a result yet: these are the measures alone.

@@ -286,21 +286,21 @@ func TestReadersOfTheStylesAreToldTheirNumbers(t *testing.T) {
 		inks[token.Path] = token.Description
 	}
 
-	readme, changes := readReadme(t), changelog(t)
+	readme, page, changes := readReadme(t), readWebPage(t), changelog(t)
 	label := float64(stylesOf(t, view{"light", "evidence", "wide", "full"})["type.label"].weight)
 	light, dark := lcIn(t, "light", "evidence"), lcIn(t, "dark", "evidence")
 	brand := lcIn(t, "light", "brand")
 
 	for words, want := range map[string][]float64{
 		itemOf(t, readme, "The styles of the text"): {3, slideWindow, phone, largeOver},
-		itemOf(t, readme, "Three texts"): {
+		itemOf(t, page, "Three texts"): {
 			brand("text.inverse", "action.destructive.pressed"), askedOnPaper, leastOnPaper,
 			leastOnPaper, light("text.placeholder", "surface.page"), 70,
 			brand("text.placeholder", "surface.raised"),
 			largeOver, light("text.display", "white"), 90,
 		},
-		itemOf(t, readme, "The class of a text"): {largeOver},
-		itemOf(t, readme, "Selected text"): {
+		itemOf(t, page, "The class of a text"): {largeOver},
+		itemOf(t, page, "Selected text"): {
 			largeOver, 90, light("text.inverse", "surface.highlight"),
 			dark("text.inverse", "surface.highlight"),
 		},
@@ -314,12 +314,12 @@ func TestReadersOfTheStylesAreToldTheirNumbers(t *testing.T) {
 	}
 }
 
-func TestReadmeCallsALargeTextOneOverTheSameSize(t *testing.T) {
+func TestTheGuideCallsALargeTextOneOverTheSameSize(t *testing.T) {
 	t.Parallel()
 
 	want := []string{strconv.Itoa(largeOver)}
-	if got := attributesIn(readReadme(t), `text\s+over ([0-9.]+) px`); !slices.Equal(got, want) {
-		t.Errorf("README.md calls large a text over %q px, want %q", got, want)
+	if got := attributesIn(readGuide(t), `text\s+over ([0-9.]+) px`); !slices.Equal(got, want) {
+		t.Errorf("the guide calls large a text over %q px, want %q", got, want)
 	}
 }
 
@@ -364,7 +364,7 @@ func TestReadersAreToldWhereATitleIsLarger(t *testing.T) {
 	for _, words := range []string{
 		fmt.Sprint(readFile(t, documentName)["modifiers"]),
 		itemOf(t, changelog(t), "The styles of the text"),
-		itemOf(t, readReadme(t), "A title"),
+		itemOf(t, readWebPage(t), "A title"),
 	} {
 		said := regexp.MustCompile(`[^.]*(have a larger title|is larger in)[^.]*`).FindString(words)
 		said = strings.ToLower(said)

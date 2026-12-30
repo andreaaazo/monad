@@ -245,7 +245,7 @@ it carries the citation in its foot; some trials of the reports do not.
 - Under forced colours a step drawn as a border takes the ink of the system. A canvas fills
   it, and the browser leaves a `fill` as it is: in a chosen dark or in Brand, on a light
   palette, the step is near white on white (computed in the pinned browser, 2026-12-24). As a
-  ground it is lost too, and so is the line of zero: `README.md` tells a product to draw both as
+  ground it is lost too, and so is the line of zero: `docs/web.md` tells a product to draw both as
   borders. The increment of the canvases gives them an ink of the system, or says that a canvas is
   only ever an image.
 - On a run the step has only Lc 12.4 in light. It is accepted because weight, place and

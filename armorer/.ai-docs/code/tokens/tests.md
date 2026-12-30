@@ -94,21 +94,21 @@ theme, context, medium and motion: there are 60.
   - the other inks of `type.label` and `type.strong` are a literal, held to their words both ways, and
     the pairs have the weights of the styles that take them. The inks of the pairs that no style takes
     are a literal too: `color.text.placeholder` alone;
-  - **the limits that `README.md` tells are worked out again from the colours of a sheet:** the label
+  - **the limits that `docs/web.md` tells are worked out again from the colours of a sheet:** the label
     that misses, the hint of a field in light and in Brand, the text over 36 px on white paper, which
     no pair has, and the same text while it is selected;
   - `README.md` sends to the files that hold the styles and to no other: the folder of a choice that
-    changes none, or another schema, is refused. A larger title is told for each context and window
-    that has one, and for no other;
+    changes none, or another schema, is refused. A larger title is told in `docs/web.md` for each
+    context and window that has one, and for no other;
   - a style writes neither a face nor a weight, and the faces are the four of `fonts/fonts.json`.
 - **What a program is told of a style,** in the schema of the views and in `docs/program.md`:
   `.ai-docs/code/docs.md`, "The tests".
 - **The faces of a page,** in `faces_test.go`: the families of the tokens, each with its substitute,
   are those of `fonts/fonts.css`, both ways; each style has a face of its weight in each view, by a
-  limit tried on literals; `README.md` and `CHANGELOG.md` name the file and the four substitutes, and
-  the first the one weight of Barlow and how the names end that a program with no page leaves out.
-  The family that `README.md` shows whole is one of the tokens, and its code asks for each face that
-  a style takes, by a weight of a style; that the code works is a test of `fonts/`.
+  limit tried on literals; `docs/web.md` and `CHANGELOG.md` name the file and the four substitutes,
+  the first the one weight of Barlow, and `README.md` how the names end that a program with no page
+  leaves out. The family that `docs/web.md` shows whole is one of the tokens, and its code asks for each
+  face that a style takes, by a weight of a style; that the code works is a test of `fonts/`.
 - The defaults are a literal (ADR 0025), and no input at all resolves as they do.
 - Every `.tokens.json` in the folder is a source that the document names, and the other way round.
 - **`schemas_test.go` holds each file to the official schema that its `$schema` names** (ADR 0023),
@@ -138,7 +138,7 @@ theme, context, medium and motion: there are 60.
     measures each style, above (ADR 0124).
   - No row stands on white paper, where all but Brand stands once a browser leaves the grounds out:
     the text over 36 px is measured there, above. Tried by hand: a state has Lc 104.8 there, and the
-    ink of a filled button or of highlighted words 0, so both keep their ground (`README.md`, "On
+    ink of a filled button or of highlighted words 0, so both keep their ground (`docs/web.md`, "On
     paper"). Brand asks the browser to keep its ground (ADR 0040): printed by the pinned Chrome with the
     grounds off, it does, and its text has 96.7 (2026-12-25). Without that request Chrome darkens the
     words by itself, to 53.4; one that did not would leave them at 7.6.
@@ -172,18 +172,19 @@ theme, context, medium and motion: there are 60.
 - `sheet_test.go` reads the style sheet as text: its properties are the 33 roles and the 29 lengths
   and no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser
   shows that last one, since a browser always has a preference. It holds each `--color-` name in
-  `README.md` to a property of the sheet, and the one that `README.md` says Brand leaves out to the
-  block of Brand, and it closes the list of what the sheet does beside the roles: its plain
-  properties, `!important` on a `color-scheme` with `only` alone, two conditions of `@media`, print and
-  a narrow window, three of `@scope`, and one class for each style, which the two texts name too, with a
-  link to each of the two files that it needs. A ground kept for the screen, or a role that a product
-  cannot set, passes in the browser. It holds the attributes of the two texts, and of the table that a
-  product copies, to those of the sheet, both ways. It holds the roles that print in the ink of the text
-  to the ones `README.md` names there, and that ink to the one it names.
+  `README.md` and `docs/web.md` to a property of the sheet, and the one that the second says Brand
+  leaves out to the block of Brand, and it closes the list of what the sheet does beside the roles: its
+  plain properties, `!important` on a `color-scheme` with `only` alone, two conditions of `@media`,
+  print and a narrow window, three of `@scope`, and one class for each style, which `docs/web.md` and
+  the changelog name too, with a link to each of the two files that it needs. A ground kept for the
+  screen, or a role that a product cannot set, passes in the browser. It holds the attributes of
+  `docs/web.md` and of the changelog, and of the table that a product copies, to those of the sheet,
+  both ways. It holds the roles that print in the ink of the text to the ones `docs/web.md` names there,
+  and that ink to the one it names.
 - **`TestReadmeLinksToWhatIsThere` holds every inline link of `README.md`,** `[words](path)`, to a
-  file, a folder or a heading of its own: the forms that it has today. It refuses a web address, a
-  heading of another file, a link with a title and a heading with a hyphen or a colon, as a path or
-  a heading that is not there: the first of these teaches it to the test. It does not see a link by
+  file, a folder or a heading, of its own or of another file: the forms that it has today. It refuses a
+  web address, a link with a title and a heading with a hyphen or a colon, as a path or a heading that
+  is not there: the first of these teaches it to the test. It does not see a link by
   reference, `[words][name]`, and takes a comment in a block of code for a heading.
 - **`browser_test.go` proves the style sheet in the pinned browser** (ADR 0039,
   `.ai-docs/code/internal/browser.md`), against the same table of signed values. A page that throws,
@@ -206,20 +207,20 @@ theme, context, medium and motion: there are 60.
     page with no attribute on a dark system too, but for Brand, which keeps its own; the four states
     have the ink of the text; and only Brand prints its ground. The page reads them in a listener of
     `matchMedia("print")`, and keeps the whole report, which the test asks for after the print;
-  - on paper too, in 24 combinations that differ, 12 of them in the layer that `README.md` names (a
+  - on paper too, in 24 combinations that differ, 12 of them in the layer that `docs/web.md` names (a
     count alone passed with half of them written twice, tried), a colour that a product gives the
     error on `:root` and on Brand, and an ink: the error prints as it was set, by its light value in
     a chosen dark too and by its dark one in Brand, and the other three states in that ink. So the
     rule of print stands in its layer, on `:root` and on Brand, not on every section, and names the
     ink, not its colour: with the literal of `internal/css` written again beside a fault in the
     template, nothing else saw it;
-  - in as many, the way `README.md` gives the PDF of a slide its state colours back, held to its
+  - in as many, the way `docs/web.md` gives the PDF of a slide its state colours back, held to its
     words with the four lines of the sheet: every role prints as on the screen, in light and in
     Brand, but for an error that a product sets on `:root`, which stays its own;
   - a ground and an ink of a product, written before the link, win over the sheet outside a layer,
-    and in a layer that the line of `README.md` names; in a layer that no line names they lose.
+    and in a layer that the line of `docs/web.md` names; in a layer that no line names they lose.
     After the link they would win with no line at all, and prove nothing.
-- **It holds the rules that `README.md` gives a product,** read from the file itself, every block of
+- **It holds the rules that `docs/web.md` gives a product,** read from the file itself, every block of
   CSS in its order, and drawn on real controls in the 12 choices of a section, on screen and on
   paper: each colour is the signed one of its role, a link takes the ink of the words around it, a
   highlight included, and keeps its underline, hovered too, a filled button has its three fills, its
@@ -228,7 +229,7 @@ theme, context, medium and motion: there are 60.
   with an ink of its own keeps on the screen the state colours of the theme; on paper it keeps its
   ground, and its states and its edge take that ink. In a second part, the state that it sets stays
   its own in both. The expected parts are a table in the test, so whoever changes a rule of
-  `README.md` changes it too.
+  `docs/web.md` changes it too.
   - `sheet_test.go` closes the list of the conditions and the layers of those rules: the pinned
     browser prints in colour alone, so a rule for colour printers only passed (tried). It closes the
     list of their selectors with a colon or an attribute too, in any order. In the browser these
@@ -260,8 +261,8 @@ theme, context, medium and motion: there are 60.
     on paper there too, in the same 117 combinations: the states print in the ink of the text also
     for a reader with forced colours. The native field is not: it stays in the palette of the
     system.
-- **`claim_test.go` draws a claim beside its proof** in the page of `README.md`, 108 pairs in 12 runs of
-  the browser: `.ai-docs/code/internal/css.md`, "The tests". It reads the signed sizes once for each
+- **`claim_test.go` draws a claim beside its proof** in the page of `docs/web.md`, 108 pairs in 12 runs
+  of the browser: `.ai-docs/code/internal/css.md`, "The tests". It reads the signed sizes once for each
   medium: read again for each pair, they took 80 s of processor in the place of 8.
 - A missing role would take the ink of the page, as some roles do: the page gives each a red of its own.
 - It reads computed values, in OKLCH with six digits, as Chromium writes them. What a browser does

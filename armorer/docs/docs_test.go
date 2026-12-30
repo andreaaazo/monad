@@ -27,7 +27,6 @@ const (
 	colorPage = "colour.md"
 	folder    = "docs"
 	listName  = "../tokens/generated/roles.md"
-	ofGNOME   = "org.gnome.desktop.interface"
 )
 
 func TestTheReadmeLeadsToEachPage(t *testing.T) {
@@ -56,7 +55,7 @@ func TestPagesLinkToWhatIsThere(t *testing.T) {
 			showsItsTarget(t, name, found[1], found[2])
 		}
 
-		if rest := link().ReplaceAllString(page, ""); strings.ContainsAny(rest, "[]") {
+		if rest := code().ReplaceAllString(prose(page), ""); strings.ContainsAny(rest, "[]") {
 			t.Errorf("%s has a link that is no [words](path)", name)
 		}
 	}
@@ -65,17 +64,34 @@ func TestPagesLinkToWhatIsThere(t *testing.T) {
 func TestPagesNameTokensThatAreThere(t *testing.T) {
 	t.Parallel()
 
+	others := []string{"armorer.css", "armorer.paper", "org.gnome.desktop.interface"}
 	paths := pathsOf(t)
 
 	for name, page := range pages(t) {
-		named := namesIn(link().ReplaceAllString(page, ""))
+		named := slices.DeleteFunc(namesIn(prose(page)), isClassOrValue)
 		if len(named) == 0 {
 			t.Errorf("%s names no token", name)
 		}
 
 		for _, token := range named {
-			if token != ofGNOME && !paths[strings.TrimSuffix(token, ".")] {
+			if !slices.Contains(others, token) && !paths[strings.TrimSuffix(token, ".")] {
 				t.Errorf("%s names %s, which is no token", name, token)
+			}
+		}
+	}
+}
+
+func TestPagesNameClassesThatAreThere(t *testing.T) {
+	t.Parallel()
+
+	sheet := read(t, "../tokens/generated/armorer.css")
+
+	for name, page := range pages(t) {
+		held := classesIn(strings.Join(block().FindAllString(page, -1), "") + sheet)
+
+		for _, class := range namesIn(prose(page)) {
+			if strings.HasPrefix(class, ".") && !slices.Contains(held, class) {
+				t.Errorf("%s names %s, a class of none of its rules nor of the sheet", name, class)
 			}
 		}
 	}
@@ -174,6 +190,25 @@ func TestTheListOfTheRolesHoldsEachLookOfAScreen(t *testing.T) {
 	}
 }
 
+func block() *regexp.Regexp {
+	return regexp.MustCompile("(?s)```.*?```")
+}
+
+func classesIn(rules string) []string {
+	found := regexp.MustCompile(`\s(\.[a-z][a-z0-9-]*)`).FindAllStringSubmatch(rules, -1)
+	classes := make([]string, 0, len(found))
+
+	for _, class := range found {
+		classes = append(classes, class[1])
+	}
+
+	return classes
+}
+
+func code() *regexp.Regexp {
+	return regexp.MustCompile("`[^`]*`")
+}
+
 func columnOf(input dtcg.Input) int {
 	if input["context"] == "brand" {
 		return 3
@@ -231,6 +266,10 @@ func lc(t *testing.T, seen map[string]oklch.RGB, shape, ground string) string {
 	return strconv.FormatFloat(tenths/10, 'f', -1, 64)
 }
 
+func isClassOrValue(name string) bool {
+	return regexp.MustCompile(`^[−.]`).MatchString(name)
+}
+
 func link() *regexp.Regexp {
 	return regexp.MustCompile(`\[([^]]*)\]\(([^)]*)\)`)
 }
@@ -255,7 +294,7 @@ func looksIn(permutation dtcg.Permutation) map[string][2]string {
 }
 
 func namesIn(text string) []string {
-	codes := regexp.MustCompile("`[^`]*`").FindAllString(text, -1)
+	codes := code().FindAllString(text, -1)
 	names := make([]string, 0, len(codes))
 
 	for _, code := range codes {
@@ -313,6 +352,10 @@ func permutations(t *testing.T) []dtcg.Permutation {
 	}
 
 	return all
+}
+
+func prose(page string) string {
+	return link().ReplaceAllString(block().ReplaceAllString(page, ""), "")
 }
 
 func read(t *testing.T, name string) string {

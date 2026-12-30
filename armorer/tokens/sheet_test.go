@@ -18,19 +18,20 @@ import (
 const (
 	property  = `--color-[a-z0-9-]+`
 	sheetFile = "generated/armorer.css"
+	webPage   = "docs/web.md"
 )
 
-func TestReadmeNamesPropertiesOfTheSheet(t *testing.T) {
+func TestTheGuideNamesPropertiesOfTheSheet(t *testing.T) {
 	t.Parallel()
 
-	named := regexp.MustCompile(property).FindAllString(readReadme(t), -1)
+	named := regexp.MustCompile(property).FindAllString(readGuide(t), -1)
 	if len(named) == 0 {
-		t.Fatal("README.md names no property")
+		t.Fatal("the guide names no property")
 	}
 
 	for _, name := range named {
 		if !slices.Contains(propertyNames(), name) {
-			t.Errorf("README.md names %s, which the sheet does not hold", name)
+			t.Errorf("the guide names %s, which the sheet does not hold", name)
 		}
 	}
 }
@@ -40,13 +41,13 @@ func TestTheTextsNameTheAttributesOfTheSheet(t *testing.T) {
 
 	const name = "`(data-[a-z-]+)`"
 
-	readme := readReadme(t)
+	page := readWebPage(t)
 	want := attributesIn(readSheet(t), `\[(data-[a-z-]+)`)
 
 	for place, got := range map[string][]string{
-		"each release":            attributesIn(changelog(t), name),
-		"README.md, each mention": attributesIn(readme, name),
-		"README.md, in its table": attributesIn(readme, "(?m)^\\| "+name+" \\|"),
+		"each release":              attributesIn(changelog(t), name),
+		"the guide, each mention":   attributesIn(readGuide(t), name),
+		"docs/web.md, in its table": attributesIn(page, "(?m)^\\| "+name+" \\|"),
 	} {
 		if !slices.Equal(got, want) {
 			t.Errorf("%s names the attributes %q, the sheet has %q", place, got, want)
@@ -104,12 +105,12 @@ func TestEachStyleOfAPageHasAClass(t *testing.T) {
 	)
 
 	want := classNames()
-	readme, changes := readReadme(t), changelog(t)
+	page, changes := readWebPage(t), changelog(t)
 
 	for place, got := range map[string][]string{
 		"the sheet":                 attributesIn(readSheet(t), ruled),
-		"README.md":                 attributesIn(readme, name),
-		"README.md, in its list":    attributesIn(itemOf(t, readme, "The classes are"), told),
+		"the guide":                 attributesIn(readGuide(t), name),
+		"docs/web.md, in its list":  attributesIn(itemOf(t, page, "The classes are"), told),
 		"CHANGELOG.md":              attributesIn(changes, name),
 		"CHANGELOG.md, in its list": attributesIn(itemOf(t, changes, "A class of the style"), told),
 	} {
@@ -138,14 +139,14 @@ func TestTwoClassesTakeFromEveryOther(t *testing.T) {
 	}
 }
 
-func TestReadmeSaysWhatAClassTakesInsideAnother(t *testing.T) {
+func TestTheWebPageSaysWhatAClassTakesInsideAnother(t *testing.T) {
 	t.Parallel()
 
 	said := regexp.MustCompile("`.type-code` and `.type-strong` take ([^.]*)\\. " +
 		"`.type-code` takes (its [a-z]+) too, and `.type-strong` (its [a-z]+),").
-		FindStringSubmatch(itemOf(t, readReadme(t), "Inside an element with another class, "))
+		FindStringSubmatch(itemOf(t, readWebPage(t), "Inside an element with another class, "))
 	if said == nil {
-		t.Fatal("README.md does not say what a class takes inside another")
+		t.Fatal("docs/web.md does not say what a class takes inside another")
 	}
 
 	parts := strings.NewReplacer(
@@ -164,25 +165,25 @@ func TestReadmeSaysWhatAClassTakesInsideAnother(t *testing.T) {
 		"strong": attributesIn(parts.Replace(said[1]+" "+said[3]), `its ([a-z-]+)`),
 	}
 	if !maps.EqualFunc(got, want, slices.Equal) {
-		t.Errorf("inside another class the sheet takes %q, README.md says %q", got, want)
+		t.Errorf("inside another class the sheet takes %q, docs/web.md says %q", got, want)
 	}
 }
 
-func TestReadmeLinksBothFilesOfAText(t *testing.T) {
+func TestTheWebPageLinksBothFilesOfAText(t *testing.T) {
 	t.Parallel()
 
-	got := attributesIn(readmeSection(t, "## Text in a web page"), `\]\(([^)]+\.css)\)`)
-	if want := []string{"fonts/fonts.css", "tokens/" + sheetFile}; !slices.Equal(got, want) {
-		t.Errorf("README.md links %q for a text, want %q", got, want)
+	got := attributesIn(webPageSection(t, "## Text"), `\]\(([^)]+\.css)\)`)
+	if want := []string{"../fonts/fonts.css", "../tokens/" + sheetFile}; !slices.Equal(got, want) {
+		t.Errorf("docs/web.md links %q for a text, want %q", got, want)
 	}
 }
 
-func TestBrandWritesEveryRoleButTheOneTheReadmeNames(t *testing.T) {
+func TestBrandWritesEveryRoleButTheOneTheWebPageNames(t *testing.T) {
 	t.Parallel()
 
-	named := regexp.MustCompile("but for `(" + property + ")`").FindStringSubmatch(readReadme(t))
+	named := regexp.MustCompile("but for `(" + property + ")`").FindStringSubmatch(readWebPage(t))
 	if named == nil {
-		t.Fatal("README.md names no role that Brand leaves out")
+		t.Fatal("docs/web.md names no role that Brand leaves out")
 	}
 
 	block := regexp.MustCompile(`(?s)print-color-adjust: exact;\n.*?\}`).FindString(readSheet(t))
@@ -197,14 +198,14 @@ func TestBrandWritesEveryRoleButTheOneTheReadmeNames(t *testing.T) {
 	}
 }
 
-func TestPaperInksTheRolesTheReadmeNames(t *testing.T) {
+func TestPaperInksTheRolesTheWebPageNames(t *testing.T) {
 	t.Parallel()
 
 	words := regexp.MustCompile(
 		"(?s)- The four states, (.*?), print in the ink of the text.*?That ink is the `(.*?)`",
-	).FindStringSubmatch(readReadme(t))
+	).FindStringSubmatch(readWebPage(t))
 	if words == nil {
-		t.Fatal("README.md does not name the roles that paper inks, and their ink")
+		t.Fatal("docs/web.md does not name the roles that paper inks, and their ink")
 	}
 
 	named := regexp.MustCompile(property).FindAllString(words[1], -1)
@@ -218,22 +219,22 @@ func TestPaperInksTheRolesTheReadmeNames(t *testing.T) {
 	}
 
 	if len(named) == 0 || !slices.Equal(inked, named) {
-		t.Errorf("paper inks %q, README.md names %q", inked, named)
+		t.Errorf("paper inks %q, docs/web.md names %q", inked, named)
 	}
 }
 
-func TestReadmeGivesAPartTheInkOfTheSheet(t *testing.T) {
+func TestTheWebPageGivesAPartTheInkOfTheSheet(t *testing.T) {
 	t.Parallel()
 
 	inks := regexp.MustCompile(`--color-state-.*: var\(.*;`)
 
-	got, want := inks.FindAllString(readmeRules(t), -1), inks.FindAllString(readSheet(t), -1)
+	got, want := inks.FindAllString(webPageRules(t), -1), inks.FindAllString(readSheet(t), -1)
 	if len(want) != 4 || !slices.Equal(got, want) {
-		t.Errorf("README.md gives the states of a part %q, the sheet %q", got, want)
+		t.Errorf("docs/web.md gives the states of a part %q, the sheet %q", got, want)
 	}
 }
 
-func TestReadmeRulesDrawTheseLinesAlone(t *testing.T) {
+func TestTheRulesOfTheWebPageDrawTheseLinesAlone(t *testing.T) {
 	t.Parallel()
 
 	want := []string{
@@ -247,24 +248,24 @@ func TestReadmeRulesDrawTheseLinesAlone(t *testing.T) {
 	}
 
 	got := regexp.MustCompile(`(border|outline|box-shadow)[a-z-]*: [^;]+`).
-		FindAllString(readmeRules(t), -1)
+		FindAllString(webPageRules(t), -1)
 	if !slices.Equal(got, want) {
-		t.Errorf("the rules of README.md draw the lines %q, want %q", got, want)
+		t.Errorf("the rules of docs/web.md draw the lines %q, want %q", got, want)
 	}
 }
 
-func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
+func TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone(t *testing.T) {
 	t.Parallel()
 
-	checkReadmeSays(t, "After the link, this rule keeps the ground of the part on paper")
+	checkWebPageSays(t, "After the link, this rule keeps the ground of the part on paper")
 
 	const want = "@media screen and (forced-colors: active), " +
 		"@media print and (forced-colors: active), @layer armorer.paper, @media print, " +
 		"@media screen and (width >= 75rem)"
 
-	conditions := regexp.MustCompile(`@[^{;]*[^{; ]`).FindAllString(readmeRules(t), -1)
+	conditions := regexp.MustCompile(`@[^{;]*[^{; ]`).FindAllString(webPageRules(t), -1)
 	if got := strings.Join(conditions, ", "); got != want {
-		t.Errorf("the rules of README.md hold under %q, want %q", got, want)
+		t.Errorf("the rules of docs/web.md hold under %q, want %q", got, want)
 	}
 
 	const selectors = ".button:active, .button:disabled, .button:disabled, .field::placeholder, " +
@@ -274,7 +275,7 @@ func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
 	var found []string
 
 	opening := regexp.MustCompile(`([^{};]+)\{`)
-	for _, rule := range opening.FindAllStringSubmatch(readmeRules(t), -1) {
+	for _, rule := range opening.FindAllStringSubmatch(webPageRules(t), -1) {
 		for selector := range strings.SplitSeq(rule[1], ",") {
 			selector = strings.TrimSpace(selector)
 			if strings.ContainsAny(selector, ":[") && !strings.HasPrefix(selector, "@") {
@@ -286,7 +287,7 @@ func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
 	slices.Sort(found)
 
 	if got := strings.Join(found, ", "); got != selectors {
-		t.Errorf("the rules of README.md draw %q, want %q", got, selectors)
+		t.Errorf("the rules of docs/web.md draw %q, want %q", got, selectors)
 	}
 }
 
@@ -348,10 +349,16 @@ func readSheet(t *testing.T) string {
 	return string(content)
 }
 
-func readReadme(t *testing.T) string {
+func readGuide(t *testing.T) string {
 	t.Helper()
 
-	content, err := fs.ReadFile(os.DirFS(".."), "README.md")
+	return readReadme(t) + readWebPage(t)
+}
+
+func readPage(t *testing.T, name string) string {
+	t.Helper()
+
+	content, err := fs.ReadFile(os.DirFS(".."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -359,18 +366,30 @@ func readReadme(t *testing.T) string {
 	return string(content)
 }
 
-func checkReadmeSays(t *testing.T, words string) {
+func readReadme(t *testing.T) string {
 	t.Helper()
 
-	if !strings.Contains(strings.Join(strings.Fields(readReadme(t)), " "), words) {
-		t.Fatalf("README.md does not say: %s", words)
+	return readPage(t, "README.md")
+}
+
+func readWebPage(t *testing.T) string {
+	t.Helper()
+
+	return readPage(t, webPage)
+}
+
+func checkWebPageSays(t *testing.T, words string) {
+	t.Helper()
+
+	if !strings.Contains(strings.Join(strings.Fields(readWebPage(t)), " "), words) {
+		t.Fatalf("docs/web.md does not say: %s", words)
 	}
 }
 
-func readmeKeptStates(t *testing.T) string {
+func webPageKeptStates(t *testing.T) string {
 	t.Helper()
 
-	checkReadmeSays(t, "after the link, inside `@layer armorer.paper` and `@media print`, on "+
+	checkWebPageSays(t, "after the link, inside `@layer armorer.paper` and `@media print`, on "+
 		"`:root` and `[data-context=\"brand\"]`, with the lines of the four states that "+
 		"hold `light-dark()` in `armorer.css`")
 
@@ -383,21 +402,22 @@ func readmeKeptStates(t *testing.T) string {
 		strings.Join(states, " ") + " } } }"
 }
 
-func readmeLayers(t *testing.T) string {
+func webPageLayers(t *testing.T) string {
 	t.Helper()
 
-	order := regexp.MustCompile("`(@layer [^`]*\\bapp\\b[^`]*;)`").FindStringSubmatch(readReadme(t))
+	order := regexp.MustCompile("`(@layer [^`]*\\bapp\\b[^`]*;)`").
+		FindStringSubmatch(readWebPage(t))
 	if order == nil {
-		t.Fatal("README.md orders no layer named app")
+		t.Fatal("docs/web.md orders no layer named app")
 	}
 
 	return order[1]
 }
 
-func readmeRules(t *testing.T) string {
+func webPageRules(t *testing.T) string {
 	t.Helper()
 
-	blocks := regexp.MustCompile("(?s)```css\n(.*?)```").FindAllStringSubmatch(readReadme(t), -1)
+	blocks := regexp.MustCompile("(?s)```css\n(.*?)```").FindAllStringSubmatch(readWebPage(t), -1)
 
 	rules := make([]string, 0, len(blocks))
 	for _, block := range blocks {

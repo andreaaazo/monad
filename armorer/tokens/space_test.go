@@ -171,12 +171,12 @@ func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
 	})
 	decodeFile(t, documentName, documents)
 
-	queries := regexp.MustCompile(`@media.*`).FindAllString(readmeRules(t), -1)
+	queries := regexp.MustCompile(`@media.*`).FindAllString(webPageRules(t), -1)
 
 	for name, text := range map[string]string{
 		"the changelog":               strings.Join(strings.Fields(changelog(t)), " "),
 		"the document":                documents.Modifiers["medium"].Description,
-		"the queries of README.md":    strings.Join(queries, " "),
+		"the queries of docs/web.md":  strings.Join(queries, " "),
 		"the schema of the views":     schema.Properties["medium"].Description,
 		"README.md, beside the views": readmeOfTheChoices(t),
 	} {
@@ -217,13 +217,13 @@ func TestChangelogCountsTheWindowsOfTheTwoRems(t *testing.T) {
 	}
 }
 
-func TestReadmeNamesEachLengthOfTheSheet(t *testing.T) {
+func TestTheWebPageNamesEachLengthOfTheSheet(t *testing.T) {
 	t.Parallel()
 
-	rows := regexp.MustCompile("(?m)^\\| `--[^|]+").FindAllString(readReadme(t), -1)
+	rows := regexp.MustCompile("(?m)^\\| `--[^|]+").FindAllString(readWebPage(t), -1)
 
 	for name, text := range map[string]string{
-		"README.md, its table": strings.Join(rows, " "), "README.md, whole": readReadme(t),
+		"docs/web.md, its table": strings.Join(rows, " "), "the guide, whole": readGuide(t),
 	} {
 		got := regexp.MustCompile(`--(data|edge|mark|page|space|target|window)-[a-z0-9-]+`).
 			FindAllString(text, -1)
@@ -235,18 +235,18 @@ func TestReadmeNamesEachLengthOfTheSheet(t *testing.T) {
 	}
 }
 
-func TestReadmeSpellsAPropertyAfterItsToken(t *testing.T) {
+func TestTheGuideSpellsAPropertyAfterItsToken(t *testing.T) {
 	t.Parallel()
 
 	spelt := regexp.MustCompile("`([a-z0-9.]+)` is `(--[a-z0-9-]+)`").
-		FindAllStringSubmatch(strings.Join(strings.Fields(readReadme(t)), " "), -1)
+		FindAllStringSubmatch(strings.Join(strings.Fields(readGuide(t)), " "), -1)
 	if len(spelt) == 0 {
-		t.Error("README.md does not say how the property of a token is called")
+		t.Error("the guide does not say how the property of a token is called")
 	}
 
 	for _, name := range spelt {
 		if name[2] != propertyName(name[1]) {
-			t.Errorf("README.md calls %s %s", name[1], name[2])
+			t.Errorf("the guide calls %s %s", name[1], name[2])
 		}
 	}
 }
@@ -270,10 +270,10 @@ func TestChangelogNamesWhatIsThere(t *testing.T) {
 	}
 }
 
-func TestReadmeGivesTheDistancesFromAQuarterOfALineToFour(t *testing.T) {
+func TestTheWebPageGivesTheDistancesFromAQuarterOfALineToFour(t *testing.T) {
 	t.Parallel()
 
-	row := regexp.MustCompile("(?m)^\\| `--space-.*").FindString(readReadme(t))
+	row := regexp.MustCompile("(?m)^\\| `--space-.*").FindString(readWebPage(t))
 	lengths := lengthsOf(t, view{"light", "evidence", "wide", "full"})
 	names := regexp.MustCompile("`--(space)-([a-z-]+)`").FindAllStringSubmatch(row, -1)
 	lines := make([]float64, 0, len(names))
@@ -284,13 +284,13 @@ func TestReadmeGivesTheDistancesFromAQuarterOfALineToFour(t *testing.T) {
 	}
 
 	if want := []float64{0.25, 0.5, 1, 2, 4}; !slices.Equal(lines, want) {
-		t.Errorf("README.md names distances of %v lines, want %v", lines, want)
+		t.Errorf("docs/web.md names distances of %v lines, want %v", lines, want)
 	}
 
 	said := regexp.MustCompile("[a-z ]+").FindAllString(row[strings.LastIndex(row, ":"):], -1)
 	for index, words := range []string{" a quarter of ", " half ", " a line ", " two ", " four "} {
 		if index >= len(said) || !strings.HasPrefix(said[index], words) {
-			t.Errorf("README.md gives the distances as %q, want %q at %d", said, words, index)
+			t.Errorf("docs/web.md gives the distances as %q, want %q at %d", said, words, index)
 		}
 	}
 }
@@ -358,12 +358,12 @@ func TestReadmeNamesEachGroupOfTheLengths(t *testing.T) {
 	}
 }
 
-func TestReadmeGivesTheWidthsOfAWindow(t *testing.T) {
+func TestTheWebPageGivesTheWidthsOfAWindow(t *testing.T) {
 	t.Parallel()
 
 	got, want := make(map[string]string), make(map[string]string)
 
-	section := readmeSection(t, "## Space and shape in a web page")
+	section := webPageSection(t, "## Space and shape")
 	for _, width := range regexp.MustCompile("(From|Under) ([0-9.]+) rem, `(window\\.[a-z]+)`").
 		FindAllStringSubmatch(section, -1) {
 		got[width[3]] = width[1] + " " + width[2] + "rem"
@@ -378,20 +378,20 @@ func TestReadmeGivesTheWidthsOfAWindow(t *testing.T) {
 	want["window.wide"] = "From " + (view{medium: "wide"}).lengths()["window.wide"]
 
 	if !maps.Equal(got, want) {
-		t.Errorf("README.md gives the widths %v, want %v", got, want)
+		t.Errorf("docs/web.md gives the widths %v, want %v", got, want)
 	}
 }
 
-func TestReadmeGivesTheMarginOfASheet(t *testing.T) {
+func TestTheWebPageGivesTheMarginOfASheet(t *testing.T) {
 	t.Parallel()
 
 	want := "`@page { margin: " + view{medium: "sheet"}.lengths()["page.margin"] + "; }`"
-	if !strings.Contains(readmeSection(t, "## Space and shape in a web page"), want) {
-		t.Errorf("README.md does not give a sheet %s", want)
+	if !strings.Contains(webPageSection(t, "## Space and shape"), want) {
+		t.Errorf("docs/web.md does not give a sheet %s", want)
 	}
 }
 
-func TestReadmeNamesTheLengthThatAContextChanges(t *testing.T) {
+func TestTheWebPageNamesTheLengthThatAContextChanges(t *testing.T) {
 	t.Parallel()
 
 	changed := make([]string, 0)
@@ -408,9 +408,9 @@ func TestReadmeNamesTheLengthThatAContextChanges(t *testing.T) {
 
 	slices.Sort(changed)
 
-	readme := strings.Join(strings.Fields(readReadme(t)), " ")
+	page := strings.Join(strings.Fields(readWebPage(t)), " ")
 	found := regexp.MustCompile("A context changes `(--[a-z-]+)` alone, in ([a-z]+)\\.").
-		FindAllStringSubmatch(readme, -1)
+		FindAllStringSubmatch(page, -1)
 
 	said := make([]string, 0, len(found))
 	for _, match := range found {
@@ -418,7 +418,7 @@ func TestReadmeNamesTheLengthThatAContextChanges(t *testing.T) {
 	}
 
 	if want := slices.Compact(changed); !slices.Equal(said, want) {
-		t.Errorf("README.md says that a context changes %q, the tokens change %q", said, want)
+		t.Errorf("docs/web.md says that a context changes %q, the tokens change %q", said, want)
 	}
 }
 

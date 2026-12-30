@@ -51,15 +51,15 @@ repository is public: what a push publishes cannot be called back.
   `Inter fallback` too, for who hosts the files alone (ADR 0133).
 - It holds what a style takes and no more: the upright files, Barlow at 500, and the other three with
   every weight that their file declares. No signed style has an italic: of one a browser draws an
-  imitation, as of a bolder Barlow, and `README.md` says so. A style with a weight that no face has
+  imitation, as of a bolder Barlow, and `docs/web.md` says so. A style with a weight that no face has
   turns a test red.
 - The addresses start from the folder of the file, so the families stay beside it, and the sheet is
   never pasted in a page. Another origin without its header, and a policy without `font-src`, refuse
-  all four faces: `README.md` says so.
+  all four faces: `docs/web.md` says so.
 - **A page is not told that it lost a face:** the console alone says so. With no file
   `document.fonts.ready` resolves, and `document.fonts.check()` is true. Where Inter is installed, Chrome 159 draws that one and not
   `Inter fallback`, though CSS Fonts 4 forbids it: the page looks right to its author alone. So
-  `README.md` gives a page the code that fails then, which reads the empty list too, since a wrong
+  `docs/web.md` gives a page the code that fails then, which reads the empty list too, since a wrong
   address of the sheet refuses nothing. It stops the script, not a browser that prints from its
   command line: that one writes the PDF in Liberation Sans and exits 0 (tried).
 - **The text is drawn at once in a substitute** (`font-display: swap`), a font of the machine made
@@ -80,7 +80,7 @@ repository is public: what a push publishes cannot be called back.
 - **It holds for a page, not for a slide or a cover:** the letters of Inter get narrower up to 32 px, by
   the axis `opsz` of its file, so at 36 and 56 px Inter is 92 to 94% of its substitute; Literata is 98%.
   `size-adjust` has one value for every size. Who writes a slide to a file waits for the faces, as
-  `README.md` says; one shown on a screen changes its lines as Inter arrives.
+  `docs/web.md` says; one shown on a screen changes its lines as Inter arrives.
 - **The test compares the whole file, each line and its header:** a space that cannot be broken after
   `src:`, or a `*/` inside the header, takes a face away with nothing to see in the diff (tried).
 - Not tried: Arial, Times New Roman and Courier New themselves, Windows, macOS, a phone, Firefox and
@@ -115,8 +115,8 @@ repository is public: what a push publishes cannot be called back.
   again, and so are the two numbers of `TestAPageDrawsWithEachFile`.
 - With a new Inter, read its name again:
   `fc-scan --format '%{family}\n' fonts/inter/InterVariable.woff2`. It stands in `facesIn` of
-  `cmd/generate/main.go`, in `README.md`, in `docs/program.md` and in the literal of
-  `tokens/views_test.go`. No test reads it from the file: the standard library of Go reads no WOFF2.
+  `cmd/generate/main.go`, in `README.md`, in `docs/web.md`, in `docs/program.md` and in the literal
+  of `tokens/views_test.go`. No test reads it from the file: the standard library of Go reads no WOFF2.
 - A red SHA-256 means that the file is not the one of the list: take the file from its
   origin again. Changing the hash to make the test green hides the fault from every check
   but the one against the origin.
@@ -234,12 +234,12 @@ git fetch --prune origin &&
   files outside the module, so it answers `(cached)` to a new font in `../monados/`. The
   task runs with `-count=1`.
 - **Two open a page in the pinned browser** (`.ai-docs/code/internal/browser.md`), with a copy of this
-  folder beside it. They take the link and the code from "Fonts in a web page" of `README.md` alone,
-  since "Text in a web page" has a page of its own, and run the code as a module, as it says. One wants it to go on, then draws an `&` with each face: its width and its right edge
-  differ in all 24 files, so a missing file, a wrong address and the file of another font are each red
-  (tried on the four). The other wants it to stop, with one face at a time out of the sheet, and then
-  with files that hold no font: a missing one would prove nothing, since the browser package turns it
-  into an error by itself.
+  folder beside it. They take the link and the code from "Fonts" of `docs/web.md` alone,
+  since "Text" has a page of its own, and run the code as a module, as it says. One wants it to go on,
+  then draws an `&` with each face: its width and its right edge differ in all 24 files, so a missing
+  file, a wrong address and the file of another font are each red (tried on the four). The other wants
+  it to stop, with one face at a time out of the sheet, and then with files that hold no font: a missing
+  one would prove nothing, since the browser package turns it into an error by itself.
 - They need `git`, and a checkout: outside a repository they fail. A linked worktree and one
   of a bare repository both work.
 - When the guard is red, take the file out before the push. If a commit of the branch holds

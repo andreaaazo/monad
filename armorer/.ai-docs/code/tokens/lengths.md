@@ -42,16 +42,16 @@ is, and the table: `.ai-docs/code/tokens/tests.md`. What is left to a review:
   `space.next` and `data.run-small.thickness` on a cover;
 - `TestTheWordsSayWhereAWideWindowStarts` holds the 75 rem of each text to `window.wide`, and the
   1200 px too;
-- `README.md` names each property of the sheet, in its table, and no other; each group of the
-  space, and no token that is not there. It gives the five distances from a quarter of a line to four,
-  each name with its words, the three widths of a window with the side each is for, the margin of a
-  sheet, and the length that a context changes. In what is not released yet, each property and file
-  that `CHANGELOG.md` names is there;
-- **both texts name the media of a page, the member that lists them, and beside them each token that
-  has the list,** `page.*`, `mark.choice` and four groups of the data, and no other: a measure of a
-  canvas in that sentence is refused (`TestTheTokensOfAPageAloneAreNamed`, which ADR 0132 knows by
-  the name it had for the data alone). They name the marks that a canvas shares with a window, where
-  `mark.choice` has no place.
+- `README.md` names each group of the space, and no token that is not there;
+- `docs/web.md` names each property of the sheet, in its table, and no other. It gives the five
+  distances from a quarter of a line to four, each name with its words, the three widths of a window
+  with the side each is for, the margin of a sheet, and the length that a context changes. In what is
+  not released yet, each property and file that `CHANGELOG.md` names is there;
+- **`README.md` and the changelog name the media of a page, the member that lists them, and beside them
+  each token that has the list,** `page.*`, `mark.choice` and four groups of the data, and no other: a
+  measure of a canvas in that sentence is refused (`TestTheTokensOfAPageAloneAreNamed`, which ADR 0132
+  knows by the name it had for the data alone). They name the marks that a canvas shares with a window,
+  where `mark.choice` has no place.
 
 ## The measures of a result
 

@@ -29,7 +29,7 @@ func TestAPageDrawsWithEachFile(t *testing.T) {
 
 	err := opened.Evaluate(pageCheck(t), nil)
 	if err != nil {
-		t.Fatalf("the check of README.md stops a page that has every face: %v", err)
+		t.Fatalf("the check of docs/web.md stops a page that has every face: %v", err)
 	}
 
 	var got map[string][2]int
@@ -67,7 +67,7 @@ func TestThePageCheckStopsWithoutAFace(t *testing.T) {
 
 		err := opened.Evaluate(pageCheck(t), nil)
 		if err == nil || !strings.Contains(err.Error(), "Error: no fonts/fonts.css") {
-			t.Errorf("the check of README.md says %v of a page with no %s", err, family)
+			t.Errorf("the check of docs/web.md says %v of a page with no %s", err, family)
 		}
 	}
 
@@ -75,7 +75,7 @@ func TestThePageCheckStopsWithoutAFace(t *testing.T) {
 
 	err := opened.Evaluate(pageCheck(t), nil)
 	if err == nil || !strings.Contains(err.Error(), "NetworkError") {
-		t.Errorf("the check of README.md says %v of a page where no file arrives", err)
+		t.Errorf("the check of docs/web.md says %v of a page where no file arrives", err)
 	}
 }
 
@@ -160,7 +160,7 @@ func openPage(t *testing.T, opened *browser.Browser, changes ...string) {
 
 	sheet := strings.NewReplacer(changes...).Replace(string(readFile(t, "fonts.css")))
 	write(t, site, "fonts/fonts.css", sheet)
-	write(t, site, "page.html", "<!doctype html>"+readmeBlock(t, "html"))
+	write(t, site, "page.html", "<!doctype html>"+webPageBlock(t, "html"))
 
 	page := url.URL{Scheme: "file", Path: filepath.Join(site, "page.html")}
 
@@ -173,20 +173,24 @@ func openPage(t *testing.T, opened *browser.Browser, changes ...string) {
 func pageCheck(t *testing.T) string {
 	t.Helper()
 
-	module := "data:text/javascript," + url.PathEscape(readmeBlock(t, "js"))
+	module := "data:text/javascript," + url.PathEscape(webPageBlock(t, "js"))
 
 	return `import("` + module + `").then(() => {})`
 }
 
-func readmeBlock(t *testing.T, language string) string {
+func webPageBlock(t *testing.T, language string) string {
 	t.Helper()
 
-	section := regexp.MustCompile("(?s)\n## Fonts in a web page\n.*?\n## ").
-		FindString(string(readFile(t, "../README.md")))
+	section := regexp.MustCompile("(?s)\n## Fonts\n.*?\n## ").
+		FindString(string(readFile(t, "../docs/web.md")))
 
 	blocks := regexp.MustCompile("(?s)```"+language+"\n(.*?)```").FindAllStringSubmatch(section, -1)
 	if len(blocks) != 1 {
-		t.Fatalf("README.md has %d blocks of %s, want the one of the faces", len(blocks), language)
+		t.Fatalf(
+			"docs/web.md has %d blocks of %s, want the one of the faces",
+			len(blocks),
+			language,
+		)
 	}
 
 	return blocks[0][1]

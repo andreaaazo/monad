@@ -15,24 +15,25 @@ review reads it. How the rest is held: `.ai-docs/code/tokens/tests.md`.
 and says nothing of its meaning (the session `manager-sessioni-claude` decided on 2026-12-25,
 delegated by the user). A test holds the names, the values, the lists, the links and the selectors
 that a sentence takes from the data or the code. Six tests that compare whole sentences of
-`README.md`, of `docs/program.md`, of the schema of the views or of the resolver document are from
+`README.md`, of the pages of `docs/`, of the schema of the views or of the resolver document are from
 before, and stay, since each is the only one to see a sentence of its own turned round:
-`TestThePageOfAProgramTellsWhatTheFileCannot`, `TestReadmeOfPaperSaysWhatTheViewsSendTo`,
+`TestThePageOfAProgramTellsWhatTheFileCannot`, `TestTheWebPageSaysOfPaperWhatTheViewsSendTo`,
 `TestReadersOfTheTokensAreToldTheThemeOfASheet`, `TestReadersOfTheViewsAreToldEachChoice`,
 `TestViewsSchemaSaysHowAViewIsFound` and `TestViewsSchemaSaysWhatAColorHolds`.
 
 ## The list
 
-- **"Choose the view" of `README.md`,** the sentences beside its table, but for the one on Brand. Until
-  2026-12-25 they stood in the section on the views, which a test read whole: a sentence more failed
-  there, and passes now. The rows of the table are held both ways.
+- **"Choose the view" of `README.md`,** the sentences beside its table, as that a slide in a web page is
+  still a slide and takes its own distances, but for the one on Brand. Until 2026-12-25 they stood in
+  the section on the views, which a test read whole: a sentence more failed there, and passes now. The
+  rows of the table are held both ways.
 - **The colours:**
   - the meaning of a role changed in both themes: a test only asks the same words in light and in
     dark;
   - which of two roles of one colour a rule names, as the ink of a disabled control and of a
     placeholder, or `color.border.layer.front` and the edge of a control under the pointer: the test
     compares colours;
-  - which role `README.md` advises for the edge of a range and of a checkbox, and for the scale of a
+  - which role `docs/web.md` advises for the edge of a range and of a checkbox, and for the scale of a
     progress bar;
   - a colour word missing from the list of the test of the names;
   - the word of a family: `.ai-docs/code/tokens/rules.md`, "The tests of the families";
@@ -41,12 +42,11 @@ before, and stay, since each is the only one to see a sentence of its own turned
   and what `README.md` says of them: where the node and the line stand, and the two sums.
 - **The space:** what each token and its groups say it is for, which of two edges a description names,
   `mark.choice`, `edge.gap` and an `edge.current` over 4 px, changed with their row, since no rule ties
-  them to anything,
-  the words of its set and of `media` in the schema, and in `README.md` what each property is for, that
-  a slide in a web page is still a slide and takes its own distances, that a page never changes the text
-  size of `html`, that a query on a width asks for `screen`, that the margin of paper is on `@page`
-  alone, and how far a value of a product reaches, on `:root` and on a context.
-- **A drawn result:** the words of its measures, and in `README.md` what each property is for, the
+  them to anything, the words of its set and of `media` in the schema, and in `docs/web.md` what each
+  property is for, that a page never changes the text size of `html`, that a query on a width asks for
+  `screen`, that the margin of paper is on `@page` alone, and how far a value of a product reaches, on
+  `:root` and on a context.
+- **A drawn result:** the words of its measures, and in `docs/web.md` what each property is for, the
   colour of each mark, what is drawn as a border, that a narrow window keeps the values of a wide one
   and no context changes one. And `data.scale.thickness`, and the node and the ring of a window,
   changed with their row.
@@ -94,26 +94,27 @@ before, and stay, since each is the only one to see a sentence of its own turned
 - **The faces of a page:** in `fonts/fonts.css`, a value written wrong there and in the literal of its
   test alike: the `size-adjust`, the three heights and the `local()` of a substitute, one of the two
   rules of `Inter fallback` left out, the weight where the second takes over, `swap`, a weight that no
-  style takes, and a line more, as a `unicode-range` that leaves letters out. In `README.md`,
-  `Inter Variable`, the name inside the files of Inter, and that a page never asks for it, that the
-  folder is taken whole, that the names of the files may change, where the four are and how the list
-  writes them, what another origin and a policy refuse, that a file which did not arrive is a
-  `NetworkError`, that the sheet is never pasted, nor linked beside a face of one's own,
-  that only the console tells of a lost face, `type="module"`, when to run the code and that the
-  command line of a browser does not wait for it, that the sheet holds the upright faces alone, at which
-  sizes a substitute is as wide as its face, that who writes their own `@font-face` uses the same
-  names, that a program leaves out the names that a test reads there, and what a browser draws of an
-  italic or of a bolder Barlow. In `CHANGELOG.md`, that the substitute comes after the face, which the
-  signed table of the primitives holds in the data.
-- **What `README.md` tells a product:**
+  style takes, and a line more, as a `unicode-range` that leaves letters out. In `README.md`
+  and `docs/web.md`, `Inter Variable`, the name inside the files of Inter, and that a page never asks for
+  it, that the folder is taken whole, that the names of the files may change, where the four are and how
+  the list writes them, what another origin and a policy refuse, that a file which did not arrive is a
+  `NetworkError`, that the sheet is never pasted, nor linked beside a face of one's own, that only the
+  console tells of a lost face, `type="module"`, when to run the code and that the command line of a
+  browser does not wait for it, that the sheet holds the upright faces alone, at which sizes a
+  substitute is as wide as its face, that who writes their own `@font-face` uses the same names, that a
+  program leaves out the names that a test reads there, and what a browser draws of an italic or of a
+  bolder Barlow. In `CHANGELOG.md`, that the substitute comes after the face, which the signed table of
+  the primitives holds in the data.
+- **What `docs/web.md` tells a product:**
   - of its rules, the ones that only pixels show: the ground of `@page`, and a visited link, whose colour
     a browser hides from a page. A render of the report of a change draws them. The `opacity` of the
     placeholder is for other browsers: Chromium has it at 1 already, as it already gives a disabled
     button the grey of the system in forced colours;
-  - the advice in "Colours in a web page", and in the lists beside its rules, but for each name, value,
+  - the advice in "Colours", and in the lists beside its rules, but for each name, value,
     link and selector in it: that nothing goes inside a Brand section, that a theme is never chosen with
-    `color-scheme`;
-  - of "Text in a web page", beside the names of the classes, the two links and the 36 px: that a class
+    `color-scheme`, that the choice of a reader is kept from one visit to the next, and that the page
+    gives no leave to have a colour of one's own;
+  - of "Text", beside the names of the classes, the two links and the 36 px: that a class
     goes on no `<html>`, that one element has one class, that a text is drawn in another font without
     the sheet of the faces, where the class goes in `<pre><code>`, which elements need one, that a class
     goes around a link, that neither attribute goes on a title and why, from which version a browser has
@@ -137,15 +138,16 @@ before, and stay, since each is the only one to see a sentence of its own turned
     as it was set, and wants `light-dark()`, both true in the browser test; what a part sets, its
     `color`, its ink and its four states, and for which medium; that the lines of a PDF go in the
     document of the slides alone, and are copied again when one changes;
-  - in its first lines, which groups `tokens/` holds and which of them each generated file has.
+- **The first lines of `README.md`:** which groups `tokens/` holds and which of them each generated file
+  has.
 - **The pages of `docs/`:** `.ai-docs/code/docs.md`.
 - **The other texts:**
   - **two descriptions that cancel each other,** each true alone: `type.name` once gave `type.strong` to
     every name in a list, where `type.strong` marks the one that is chosen, and a pressed row had two
     grounds. Whoever writes what a token is for lists every `$description`, and every `why` of the
     pairs, that has the same noun, as "name" or "row", and reads them one under the other;
-  - in `CHANGELOG.md`, which old name became which new one; there and in `README.md`, which existing
-    token or property a sentence speaks of;
+  - in `CHANGELOG.md`, which old name became which new one; there, in `README.md` and in `docs/web.md`,
+    which existing token or property a sentence speaks of;
   - what `CHANGELOG.md` says of `medium`, but for where `narrow` starts, which a test holds to
     `window.wide`; and its sentences around the names, as the one that says the style sheet and the
     views have no motion yet, or what `reduced` takes. Which choice stands

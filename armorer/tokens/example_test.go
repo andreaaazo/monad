@@ -38,7 +38,7 @@ type (
 	}
 )
 
-func TestThePageOfTheReadmeHoldsWithThePackageAlone(t *testing.T) {
+func TestThePageToCopyHoldsWithThePackageAlone(t *testing.T) {
 	t.Parallel()
 
 	lengths := lengthsOf(t, sight{medium: "wide"}.view())
@@ -75,7 +75,7 @@ func TestThePageOfTheReadmeHoldsWithThePackageAlone(t *testing.T) {
 	}
 }
 
-func TestThePageOfTheReadmeIsAsWideAsAPhone(t *testing.T) {
+func TestThePageToCopyIsAsWideAsAPhone(t *testing.T) {
 	t.Parallel()
 
 	const phone = 390
@@ -94,33 +94,33 @@ func TestThePageOfTheReadmeIsAsWideAsAPhone(t *testing.T) {
 	}
 }
 
-func TestReadmeNamesTheRulesOfItsPage(t *testing.T) {
+func TestTheWebPageNamesTheRulesOfThePageToCopy(t *testing.T) {
 	t.Parallel()
 
-	page, section := examplePage(t), readmeSection(t, "## Text in a web page")
-	claims := readmeSection(t, "### A claim beside its proof")
+	page, section := examplePage(t), webPageSection(t, "## Text")
+	claims := webPageSection(t, "### A claim beside its proof")
 
 	for _, rule := range attributesIn(section+claims, "`([a-z-]+: [a-z-]+)`") {
 		if !strings.Contains(page, rule+";") {
-			t.Errorf("README.md speaks of %s, which its page does not hold", rule)
+			t.Errorf("docs/web.md speaks of %s, which its page does not hold", rule)
 		}
 	}
 
 	boxes := attributesIn(claims, "`\\.([a-z]+)`")
 	if !slices.Equal(boxes, []string{"result", "value"}) {
-		t.Errorf("README.md speaks of the classes %q, want the two of its page", boxes)
+		t.Errorf("docs/web.md speaks of the classes %q, want the two of its page", boxes)
 	}
 
 	if !strings.Contains(claims, "`.type-proof` stands on `.result`") ||
 		!strings.Contains(page, `<div class="result type-proof">`) {
-		t.Error("README.md or its page does not put .type-proof on .result")
+		t.Error("docs/web.md or its page does not put .type-proof on .result")
 	}
 
 	const order = "@layer reset, armorer"
 
 	if got := attributesIn(section, "`(@layer [^`]+)`"); !strings.Contains(page, order+";") ||
 		!slices.Equal(got, []string{order + ", app;"}) {
-		t.Errorf("README.md orders the layers %q, and its page not as %s", got, order)
+		t.Errorf("docs/web.md orders the layers %q, and its page not as %s", got, order)
 	}
 }
 
@@ -231,9 +231,9 @@ func examplePage(t *testing.T) string {
 	t.Helper()
 
 	page := regexp.MustCompile("(?s)```html\n(<!doctype html>.*?)```").
-		FindStringSubmatch(readReadme(t))
+		FindStringSubmatch(readWebPage(t))
 	if page == nil {
-		t.Fatal("README.md gives no page to copy")
+		t.Fatal("docs/web.md gives no page to copy")
 	}
 
 	return page[1]

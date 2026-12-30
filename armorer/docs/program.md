@@ -27,7 +27,7 @@ Nothing checks what your program does with them.
   views: for a slide shown there too. On a sheet, and for a slide or a cover that a program
   writes to a file, take those of the views.
 - In Brand a toolkit draws its own controls in their dark form.
-- What [On paper](../README.md#on-paper) says of the sign and the words of a state, and of the
+- What [On paper](web.md#on-paper) says of the sign and the words of a state, and of the
   ground and the proof of a Brand page, holds here too.
 - What each role is for is in the [list of the roles](../tokens/generated/roles.md), and not in
   the views. Some are for one size or weight of text alone. What joins several is in

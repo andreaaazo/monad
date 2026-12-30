@@ -228,9 +228,10 @@ level (the user decided); no form is copied.
 
 - **To build,** one increment at a time (the user decided the order). Five are built: the reader, the
   writer of a length and of a line, the tokens, the lines with the small distances, and the words of
-  the colours of a line. The next are pieces 3 to 6 of the third design, then the
-  components; what is left of piece 2 waits for the question to the user below. The trial of the
-  third round no longer holds where it differs from what is built (ADR 0121):
+  the colours of a line. The next are pieces 3 to 6 of the third design, which write
+  what a web page takes in `docs/web.md`, then the components; what is left of piece 2 waits for the
+  question to the user below. The trial of the third round no longer holds where it differs from what is
+  built (ADR 0121):
   - no layer `armorer.medium`: the values stand in `armorer.context`;
   - a narrow window is `@media screen and (width < 75rem)`: with no `screen` it reaches A4 too;
   - what a context changes, `page.names`, is written again on each section with a context. In the
@@ -255,13 +256,13 @@ level (the user decided); no form is copied.
   side tells it. A no costs a thread of the colour of the page round each layer, and one between a line
   and what stands on it.
 - **A product's own value** goes on its context, inside `@media screen and (width >= 75rem)`:
-  `README.md` says so, and the browser test draws its rule. Set outside that query, on
+  `docs/web.md` says so, and the browser test draws its rule. Set outside that query, on
   `:root, [data-context]`, it also beats the narrow window and paper, since a rule with no layer
   wins: a phone takes 25 rem for 20 and paper 25 rem for 290 px (tried).
-- **For the user, before 1.0.0:** the words of `README.md` on paper, which nobody signed: the margin
+- **For the user, before 1.0.0:** the words of `docs/web.md` on paper, which nobody signed: the margin
   goes on the sheet, `@page { margin: 48px; }`, and the page has none. The signed drawing does so, and
   the text is 395 px wide; with the margin of the browser and `--page-margin` together, 343 (tried).
-- The rules that `README.md` gives a button and a field take the names of `edge.*`, but draw neither
+- The rules that `docs/web.md` gives a button and a field take the names of `edge.*`, but draw neither
   what is held down nor what is current, and say so: the approved drawing uses `::after`, which a
   submit input has not. The first component brings the states of ADR 0142.
 - **With people, nothing was tried.** Six tests are written in

@@ -50,7 +50,7 @@ colour: a length or a line, as the ones of the space. A *style* is one of the te
   - The rule reaches every PDF that a browser makes, since it makes each by printing. The PDF of
     a slide keeps its colours (ADR 0054). `slide` and `cover` are choices of the tokens, and
     `cmd/generate` leaves them out; the increment that gives them a style sheet changes this rule.
-    Until then `README.md` tells a product how to keep them. That increment takes the advice
+    Until then `docs/web.md` tells a product how to keep them. That increment takes the advice
     away, and tells the products in the changelog to drop their copy, which would win over it. It
     also meets the theme: a slide in a chosen dark prints on a light ground, not as its screen.
 - **A context prints its ground,** by `print-color-adjust: exact`, which its children inherit.
@@ -144,7 +144,7 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
 - **The ink of the page is not written:** a style takes the one of the text around it, on a filled
   button, in a highlight, in a section with its own theme. `leaveTheInkAround` takes the part away when it
   is `inherit` in every view. The title alone has two inks, so it writes `inherit` where it has the one
-  of the page. **So a title with a `data-theme` of its own is dark on dark** (tried): `README.md` asks
+  of the page. **So a title with a `data-theme` of its own is dark on dark** (tried): `docs/web.md` asks
   for that attribute on the page or on a section, and no test holds the reader to it.
 - **What a context changes stands inside `@scope`,** where the nearest `data-context` wins: with
   `[data-context="product"] .type-title`, Evidence inside Product takes the title of Product. A rule in
@@ -206,16 +206,15 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   `.type-strong`, a `.type-strong` in a voice, in a title and in figures, a class beside a `data-theme`
   on one element, a label on a highlight, in forced colours too, and the size and the ink of a title in
   every combination of a page with a section.
-- **The page to copy,** in `tokens/example_test.go`: it saves the page of `README.md` as it is beside the
-  files of the package alone, opens it at six widths, and prints it. Each class is whole beside the
+- **The page to copy,** in `tokens/example_test.go`: it saves the page of `docs/web.md` as it is beside
+  the files of the package alone, opens it at six widths, and prints it. Each class is whole beside the
   reset of the page; the claim is centred on its proof, `space.within` from it, and in a wide window
   starts and ends with its letters within half a pixel; it folds under `window.seam`, read from the
   token, and never on paper; a row is a line and twice `space.read-row`; and at 320 px a long path in a
-  cell and a long command make nothing scroll. In a narrow window and on paper the three claims have
-  one size, less than three lines, so there a claim is centred and no more.
-  **On a phone,** emulated, it is as wide as the screen: at 390 px it was laid out 980 px wide and
-  drawn at 40%, for want of its `viewport` line, and six widths of a window had not shown it
-  (2026-12-30).
+  cell and a long command make nothing scroll. In a narrow window and on paper the three claims have one
+  size, less than three lines, so there a claim is centred and no more. **On a phone,** emulated, it is
+  as wide as the screen: at 390 px it was laid out 980 px wide and drawn at 40%, for want of its
+  `viewport` line, and six widths of a window had not shown it (2026-12-30).
 - **A claim beside its proof,** in `tokens/claim_test.go`: the pair of that page, written again with
   6 values, the 3 classes, a proof of 2, 3 and 4 lines, in Evidence and in Product, 108 pairs in
   all, at five widths and on paper. It runs 12 times: with letters anywhere, near whole pixels and
@@ -235,15 +234,15 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
     **It keeps the pair on one sheet too:** a box with size containment does not break between two (CSS
     Containment 1, "Size Containment"). With `inline-size` there, 5 of the 108 were cut (2026-12-30).
   - With no box, or with one of no height, as `align-items: center` makes it, a claim has the size of
-    its step, or of the text: the same file draws both, and holds the two sentences of `README.md`.
+    its step, or of the text: the same file draws both, and holds the two sentences of `docs/web.md`.
   - **Accepted:** on paper, with no `text-fit` and with the spacing of a reader, "+1,234 MiB/s" breaks on
     two lines, over and under its proof (seen in the pinned browser). ADR 0134 gives paper the step with
     no limit, and one would draw every claim on paper at 39 px there.
   - `.type-proof` and `.type-body` are drawn alike today, so no browser sees one in the place of the
-    other: `TestReadmeNamesTheRulesOfItsPage` reads the class in the page.
-  - The table of `README.md`, what each column holds, is read by that test and held to what is drawn;
+    other: `TestTheWebPageNamesTheRulesOfThePageToCopy` reads the class in the page.
+  - The table of `docs/web.md`, what each column holds, is read by that test and held to what is drawn;
     its 71 and 43 px are worked out from the column and from 7.4.
-- **A class in a class needs a case for each pair that `README.md` advises:** without the command in a
+- **A class in a class needs a case for each pair that `docs/web.md` advises:** without the command in a
   strong word, or the strong word in a title, a rule could go with every test green but the literal
   (tried). `tokens/sheet_test.go` wants every other class in the list of each of the two, since the
   browser draws five pairs alone: with the claims out of both lists it was green (tried). Each of the 201 values that the
@@ -252,22 +251,22 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
 ## Open points
 
 - A part of a product with its own `color-scheme` changes the roles and not the ground, which
-  is unreadable. `README.md` tells the product to use `data-theme`; no test, as no product
+  is unreadable. `docs/web.md` tells the product to use `data-theme`; no test, as no product
   exists.
 - A variable of a product set on `:root` from a role takes the value `:root` has: the schemes
   are in it, the colours of a context are not. In a Brand section `color.surface.page` and
-  `color.mark.ring` then give the dark page (tried). `README.md` says where to set it.
+  `color.mark.ring` then give the dark page (tried). `docs/web.md` says where to set it.
 - An ink that a product sets on a part of the page, and not on `:root`, is not followed by the
   states. On a screen, and in a PDF that keeps their colours, a ground of the other scheme then
-  hides them, as dark green on navy: `README.md` asks the part to set its four states too, for
+  hides them, as dark green on navy: `docs/web.md` asks the part to set its four states too, for
   the screen alone on a page, or they would print in colour, against ADR 0050, and for every
   medium on a slide, whose PDF keeps them (ADR 0054). On paper it gives a rule that hands them the
   ink of the part and keeps its ground, without which a light ink prints pale on white; the
   browser test draws it.
 - A role that a part sets reaches what stands inside it: a section with a theme or a context, but
   for Brand, a `.button` and a `.field` draw their own ground under the ink of the part, white on
-  near white (tried), on a screen and on paper. No rule of `README.md` says so.
-- **The layer `armorer.paper` is of the rules that `README.md` gives to copy, not of the sheet:**
+  near white (tried), on a screen and on paper. No rule of `docs/web.md` says so.
+- **The layer `armorer.paper` is of the rules that `docs/web.md` gives to copy, not of the sheet:**
   a colour of the product, in its own layer or in none, wins over them. A layer of the sheet
   would do the same, but a rule of a product in `armorer.context`, written before the link, turns
   the two layers of the sheet round, and a page that is all Brand loses its black (tried). Both
@@ -279,12 +278,12 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   no form stops: `TestSheetHoldsTheRolesAndTheLengthsAlone` and the browser test of `tokens/` see it.
 - Highlights: Chromium 159 paints a bare `::selection` in a light or a dark section with the
   scheme of the page, though `getComputedStyle` gives the one of the section, which CSS
-  Pseudo-Elements 4 asks for. `README.md` gives `:root ::selection`, which paints right; no
+  Pseudo-Elements 4 asks for. `docs/web.md` gives `:root ::selection`, which paints right; no
   test, since only pixels show it.
 - A selection over words already highlighted, or on a filled button, cannot be seen: it has the
-  same two colours, by ADR 0018. `README.md` says so; the component that draws either one
+  same two colours, by ADR 0018. `docs/web.md` says so; the component that draws either one
   decides its own.
 - The date and the address that a browser prints in the margins of a Brand document are black
-  on Void Black, and the `color` of `@page` does not reach them (tried). `README.md` says so.
+  on Void Black, and the `color` of `@page` does not reach them (tried). `docs/web.md` says so.
 - The audits of the signed foundations read `rgb()` alone, and Chromium gives `oklch()`: the
   increment that brings them back changes them.
