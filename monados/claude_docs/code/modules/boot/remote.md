@@ -17,7 +17,7 @@ when it goes back, is in `confirm.md` and `trial.md`; what it compiles, in `comp
 | `modules/nix/tools.nix` | `dix` |
 | `vm-test/remote.nix` | the server, the PC and its GitHub |
 | `vm-test/typed.exp` | a person at a terminal: types a line at each prompt, and the password |
-| `vm-test/steps.py`, from `Remote` | `by_the_steps`, `pc_off` |
+| `vm-test/remote.py` | `by_the_steps`, `pc_off` |
 
 ## Where it ends
 

@@ -187,7 +187,7 @@ in
 
   testScript = lib.mkOverride 40 (
     { nodes, ... }: ''
-      from steps import Remote, by_the_steps, pc_off
+      ${builtins.readFile ./remote.py}
       ${import ./server-script.nix {
         inherit hostPkgs lib;
         inherit (nodes) monados;
