@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  lib,
+  slices,
+  hostPkgs,
+  ...
+}:
 let
   accessPoint =
     {
@@ -357,6 +362,17 @@ in
 
     fast = monados "fast";
   };
+
+  extraPythonPackages =
+    python:
+    map (
+      name:
+      python.toPythonModule (
+        hostPkgs.writeTextDir "${python.python.sitePackages}/${name}.py" (
+          builtins.readFile (./. + "/${name}.py")
+        )
+      )
+    ) [ "cable" ];
 
   testScript = ''
     ${builtins.readFile ./measures.py}

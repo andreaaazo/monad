@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from cable import Wired
+
 sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
 history = importlib.import_module("history")
 measures = importlib.import_module("measures")
@@ -102,14 +104,14 @@ class Moving:
 
 
 def by_cable(**monados: Any) -> dict[str, Any]:  # ruff: ignore[ANN401]  # A field of any type.
-    nixos = measures.Wired(
+    nixos = Wired(
         first_names=[30.0, 35.0, 40.0],
         next_names=[22.0],
         clocks=[0.3],
         doubts_impostor=False,
         uploads=[100.0, 110.0, 120.0],
     )
-    ours = measures.Wired(
+    ours = Wired(
         first_names=[75.0, 80.0, 90.0],
         next_names=[22.0],
         clocks=[5.2],

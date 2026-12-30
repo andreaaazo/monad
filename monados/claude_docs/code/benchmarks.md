@@ -56,8 +56,9 @@ in `claude_docs/topics/release.md`.
 ## The test
 
 - Two files (the user decided): `machines.nix` has the machines, `measures.py` what is
-  measured and the table; a second benchmark names its own after its part, as `server.nix`,
-  and may import `measures.py`. Nix reads the Python as it is and adds the line that calls it.
+  measured and the table; a long one keeps the table and imports a file a topic, as
+  `network`; a second benchmark names its own after its part, as `server.nix`, and may
+  import `measures.py`. Nix only adds the line that calls it.
 - What the Python needs is in `/etc/benchmark.json` of each machine, from the evaluated
   configuration.
 - A rule that needs no machine has its unit tests beside it, in `test_<file>.py`, which
