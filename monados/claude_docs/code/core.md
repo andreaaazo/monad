@@ -21,7 +21,7 @@ What every machine needs, with no option.
 | `vm-server.nix`, `vm-names.nix` | what it changes in a server; the names of its disks |
 | `true-keys.nix` | refuses a format that weakens a key (ADR 0143) |
 | `tests.nix` | its unit tests |
-| `vm-test/` | `test:host`: `machines.nix` and `steps.py` (`claude_docs/code/tests.md`) |
+| `vm-test/` | `test:host`: `machines.nix` and `steps.py` (`claude_docs/code/tests/vm.md`) |
 
 ## The profiles
 

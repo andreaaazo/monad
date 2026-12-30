@@ -81,7 +81,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
   a finished read of any disk but virtio (QEMU #4581). Each start checks it;
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
-- Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), never typing
+- Its steps pause at a prompt with no newline (`claude_docs/code/tests/vm.md`), never typing
   ahead: sudo-rs and cryptsetup drop it (trial).
 - `installer-workstation`, in `test:slice`, before the merge: the ISO's modules with no
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;

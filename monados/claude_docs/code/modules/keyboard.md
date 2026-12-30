@@ -42,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Verified in a VM with UEFI: a passphrase with y, z, `-`, `?` and `ö` typed in Plymouth
   on the keys of a Swiss keyboard, then y and z at the login. The VM test of a host
   compares the layout of the console with the one of the host
-  (`claude_docs/code/tests.md`).
+  (`claude_docs/code/tests/vm.md`).
 
 ## Rejected
 

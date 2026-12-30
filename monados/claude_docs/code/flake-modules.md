@@ -80,7 +80,7 @@ of the flake, and hold no logic.
 - `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, a
   line each, `pieces` for the rest of a cut one (ADR 0140), `module` for the whole role;
   `test-host` a folder with one for
-  every host, so a new host needs no change (`claude_docs/code/tests.md`).
+  every host, so a new host needs no change (`claude_docs/code/tests/vm.md`).
 - `vm-tests.nix` and `benchmarks.nix` turn off the documentation of the packages, not
   `man-db`: one that does not build would stop the test (`tests/nodes.nix`).
 - `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
