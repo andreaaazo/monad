@@ -175,9 +175,8 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **To build,** by the report of 2026-12-24, in five increments. The reader and the tokens are built
   (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`), and so are the resolved views
   (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`
-  (`.ai-docs/code/fonts.md`), and the classes (`.ai-docs/code/internal/css.md`); the claim that is
-  measured on its proof is designed, not built: `.ai-docs/reports/designs/2026-12-25-type-styles.md`,
-  increment 3. Then the check of the pages.
+  (`.ai-docs/code/fonts.md`), and the classes, with the claim that is measured on its proof
+  (`.ai-docs/code/internal/css.md`). Then the check of the pages.
 - **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the
   manager session on the user's delegation: the names `type.*`, the five members of `$extensions`
   (`ink`, `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the
@@ -196,11 +195,11 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **The names of the faces were not tried on macOS and Windows.** With fontconfig, Pango and Qt, on
   Linux, `Inter Variable`, `Barlow`, `Literata` and `JetBrains Mono` find their files. Pango skips a
   WOFF2 file, so there the three in that format were unpacked first.
-- **Not built yet: a claim measured on its proof.** It takes the least of its step, of the letters of its
-  proof and of its column: it shrinks before it is cut (ADR 0134). It stands 14 px from its proof,
-  `space.within` (ADR 0083). Until then a claim takes its step beside any proof, as `README.md` says: one
-  wider than its column breaks on two lines, or leaves it. And until the check of the pages is built,
-  nobody refuses a claim that shrank to its column, nor a value wider or longer than "+1,234 MiB/s".
+- **A claim is measured on its proof in the box of `README.md`, and in no other:** it takes the least of
+  its step, of the letters of its proof and of its column, and shrinks before it is cut (ADR 0134).
+  Outside `.value` it has its step beside any proof. Until the check of the pages is built, nobody
+  refuses a claim with no box, one that shrank to its column, one beside more lines than its number, nor
+  a value wider or longer than "+1,234 MiB/s".
 - **The text of an empty field, `color.text.placeholder`, has no style** (ADR 0124).
   `/sistema-progetta` decides which one it takes, and whether it prints: at 16 px on a sheet it
   misses its Lc, 69.8 for 70 in light and 59.7 for 70 in Brand. On a screen, at 18 px, it holds

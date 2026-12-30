@@ -258,6 +258,9 @@ theme, context, medium and motion: there are 60.
     on paper there too, in the same 117 combinations: the states print in the ink of the text also
     for a reader with forced colours. The native field is not: it stays in the palette of the
     system.
+- **`claim_test.go` draws a claim beside its proof** in the page of `README.md`, 108 pairs in 12 runs of
+  the browser: `.ai-docs/code/internal/css.md`, "The tests". It reads the signed sizes once for each
+  medium: read again for each pair, they took 80 s of processor in the place of 8.
 - A missing role would take the ink of the page, as some roles do: the page gives each a red of its own.
 - It reads computed values, in OKLCH with six digits, as Chromium writes them. What a browser does
   after that, as it paints, it cannot see: an imposed dark over a chosen dark, a selection, and the

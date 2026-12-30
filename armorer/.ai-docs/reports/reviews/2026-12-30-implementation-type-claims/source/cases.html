@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-context="evidence" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Boot benchmark</title>
+    <style>@layer reset, armorer;</style>
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="stylesheet" href="tokens/generated/armorer.css">
+    <style>
+      @layer reset {
+        body, h1, h2, p, pre { margin: 0; }
+        button, h1, h2, th { font: inherit; text-align: start; }
+      }
+      @page { margin: 48px; }
+      @media screen { body { padding: var(--page-margin); } }
+      p, li, dd, td { text-wrap-style: pretty; }
+      pre { white-space: pre-wrap; }
+      table { border-spacing: 0; }
+      td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
+      .result {
+        display: grid;
+        grid-template-columns: var(--page-names) minmax(0, var(--page-measure));
+        gap: var(--space-within);
+      }
+      .value { align-content: center; container-type: size; text-align: end; }
+      .result, table { margin-block: var(--space-group); }
+      @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+      @media screen and (width < 56rem) {
+        .result { grid-template-columns: minmax(0, var(--page-measure)); }
+        .value { container-type: inline-size; text-align: start; }
+      }
+    </style>
+  </head>
+  <body class="type-body">
+    <h1 class="type-title">monados asks for the disk passphrase in half the time</h1>
+    <div class="result type-proof"><div class="value"><p class="type-claim-3">7.34 s</p></div><p>with monados, from the power on to<br>the passphrase of the disk on the screen.<br>Median of 3 boots of a virtual machine.</p></div>
+<div class="result type-proof"><div class="value"><p class="type-claim-4">+1,234 MiB/s</p></div><p>with monados, from the power on to<br>the passphrase of the disk on the screen.<br>Median of 3 boots of a virtual machine.<br>GRUB is not started.</p></div>
+<div class="result type-proof"><div class="value"><p class="type-claim-4">−7.66 s</p></div><p>with monados, from the power on to<br>the passphrase of the disk on the screen.</p></div>
+<div class="result type-proof"><div class="value"><p class="type-claim-2">−51%</p></div><p>with monados, from the power on to<br>the passphrase of the disk on the screen.</p></div>
+<div class="result type-proof"><div class="value"><p class="type-claim-3">+12,345 Mbit/s</p></div><p>with monados, from the power on to<br>the passphrase of the disk on the screen.<br>Median of 3 boots of a virtual machine.</p></div>
+  </body>
+</html>

@@ -1,0 +1,252 @@
+== the writer of the sheet and internal/browser
+does not build | internal/browser/browser.go:52:delete | func Start(
+does not build | internal/browser/browser.go:53:delete | ctx context.Context, folder string, switches map[string]string,
+does not build | internal/browser/browser.go:54:delete | ) (*Browser, error) {
+does not build | internal/browser/browser.go:60:delete | options := make([]chromedp.ExecAllocatorOption, 0, len(switches))
+does not build | internal/browser/browser.go:60:0->-1 | options := make([]chromedp.ExecAllocatorOption, 0, len(switches))
+caught | internal/browser/browser.go:60:0->1 | options := make([]chromedp.ExecAllocatorOption, 0, len(switches))
+does not build | internal/browser/browser.go:61:delete | for name, value := range switches {
+does not build | internal/browser/browser.go:62:delete | options = append(options, chromedp.Flag(name, value))
+does not build | internal/browser/browser.go:65:delete | started, end := chromedp.NewExecAllocator(ctx, append(
+does not build | internal/browser/browser.go:66:delete | options,
+does not build | internal/browser/browser.go:76:delete | )...)
+does not build | internal/browser/browser.go:125:delete | return browser.load(address, width)
+does not build | internal/browser/browser.go:130:delete | func (browser *Browser) OpenOnPhone(address string, width int) error {
+does not build | internal/browser/browser.go:131:delete | return browser.load(address, width, chromedp.EmulateMobile)
+does not build | internal/browser/browser.go:181:delete | func (browser *Browser) load(
+does not build | internal/browser/browser.go:182:delete | address string, width int, options ...chromedp.EmulateViewportOption,
+does not build | internal/browser/browser.go:183:delete | ) error {
+caught | internal/browser/browser.go:184:'!='->'=='@16 | if browser.tab != browser.first {
+does not build | internal/browser/browser.go:184:delete | if browser.tab != browser.first {
+caught | internal/browser/browser.go:185:delete | browser.leave(nil)
+caught | internal/browser/browser.go:188:delete | browser.attach(browser.first)
+does not build | internal/browser/browser.go:190:delete | err := browser.explain(chromedp.Do(
+does not build | internal/browser/browser.go:191:delete | browser.tab,
+caught | internal/browser/browser.go:192:delete | chromedp.EmulateViewport(int64(width), 0, options...),
+caught | internal/browser/browser.go:192:0->-1 | chromedp.EmulateViewport(int64(width), 0, options...),
+caught | internal/browser/browser.go:192:0->1 | chromedp.EmulateViewport(int64(width), 0, options...),
+caught | internal/browser/browser.go:193:delete | chromedp.Navigate(address),
+does not build | internal/browser/browser.go:194:delete | ))
+does not build | internal/browser/browser.go:195:delete | if err == nil {
+caught | internal/browser/browser.go:195:'=='->'!='@8 | if err == nil {
+caught | internal/browser/browser.go:196:delete | err = browser.Evaluate("document.fonts.ready.then(() => {})", nil)
+does not build | internal/browser/browser.go:199:delete | if err != nil {
+caught | internal/browser/browser.go:199:'!='->'=='@8 | if err != nil {
+caught | internal/browser/browser.go:200:delete | return fmt.Errorf("open %s: %w", address, err)
+does not build | internal/browser/browser.go:203:delete | return nil
+does not build | internal/css/css.go:71:delete | Fitted    string
+does not build | internal/css/css.go:84:delete | Capital   float64
+does not build | internal/css/css.go:84:'Capital'->'Widest'@1 | Capital   float64
+does not build | internal/css/css.go:85:'Widest'->'Capital'@1 | Widest    float64
+does not build | internal/css/css.go:85:delete | Widest    float64
+does not build | internal/css/css.go:151:delete | Layer, Theme, Context, Ground, Ink, Shrink string
+caught | internal/css/css.go:158:delete | Ground: property(sheet.Ground), Ink: property(sheet.Ink), Shrink: shrink,
+does not build | internal/css/css.go:158:'shrink'->'grow'@68 | Ground: property(sheet.Ground), Ink: property(sheet.Ink), Shrink: shrink,
+caught | internal/css/sheet.css.tmpl:76:delete | {{- with .Limits }}
+caught | internal/css/sheet.css.tmpl:78:delete | {{ $in }}@supports not (text-fit: {{ $.Shrink }}) {
+caught | internal/css/sheet.css.tmpl:78:'supports not'->'supports'@14 | {{ $in }}@supports not (text-fit: {{ $.Shrink }}) {
+caught | internal/css/sheet.css.tmpl:79:delete | {{- range . }}
+caught | internal/css/sheet.css.tmpl:80:delete | {{ $in }}{{ .Name }}: {{ .Value }};
+caught | internal/css/sheet.css.tmpl:82:delete | {{ $in }}}
+does not build | internal/css/styles.go:24:delete | fontSize  = "font-size"
+does not build | internal/css/styles.go:27:delete | shrink    = "shrink per-line-all"
+caught | internal/css/styles.go:27:' per-line-all'->''@20 | shrink    = "shrink per-line-all"
+does not build | internal/css/styles.go:27:'shrink'->'grow'@1 | shrink    = "shrink per-line-all"
+caught | internal/css/styles.go:27:'shrink'->'grow'@14 | shrink    = "shrink per-line-all"
+caught | internal/css/styles.go:27:'per-line-all'->'per-line'@21 | shrink    = "shrink per-line-all"
+caught | internal/css/styles.go:27:'per-line-all'->'consistent'@21 | shrink    = "shrink per-line-all"
+does not build | internal/css/styles.go:54:delete | func (sheet *Sheet) fit(parts values, path, medium string) error {
+does not build | internal/css/styles.go:55:delete | if !sheet.isFitted(class(path)) {
+caught | internal/css/styles.go:56:delete | return nil
+caught | internal/css/styles.go:59:0->1 | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+caught | internal/css/styles.go:59:'<='->'<'@39 | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+caught | internal/css/styles.go:59:'<='->'=='@39 | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+caught | internal/css/styles.go:59:'||'->'&&'@23 | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+does not build | internal/css/styles.go:59:'Capital'->'Widest'@10 | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+does not build | internal/css/styles.go:59:'Widest'->'Capital'@32 | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+does not build | internal/css/styles.go:59:delete | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+caught | internal/css/styles.go:59:0->-1 | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+caught | internal/css/styles.go:59:'<='->'<'@18 | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+caught | internal/css/styles.go:59:'<='->'=='@18 | if sheet.Capital <= 0 || sheet.Widest <= 0 {
+does not build | internal/css/styles.go:60:delete | return fmt.Errorf("the capitals of %s or the width of %s is %w",
+caught | internal/css/styles.go:60:'is %w'->'%w'@59 | return fmt.Errorf("the capitals of %s or the width of %s is %w",
+caught | internal/css/styles.go:60:' or '->' and '@39 | return fmt.Errorf("the capitals of %s or the width of %s is %w",
+does not build | internal/css/styles.go:61:delete | number(sheet.Capital), number(sheet.Widest), ErrForm)
+caught | internal/css/styles.go:61:'Widest'->'Capital'@39 | number(sheet.Capital), number(sheet.Widest), ErrForm)
+caught | internal/css/styles.go:61:'Capital'->'Widest'@16 | number(sheet.Capital), number(sheet.Widest), ErrForm)
+caught | internal/css/styles.go:64:'nowrap'->'wrap'@55 | parts["text-fit"], parts["text-wrap-mode"] = shrink, "nowrap"
+caught | internal/css/styles.go:64:delete | parts["text-fit"], parts["text-wrap-mode"] = shrink, "nowrap"
+does not build | internal/css/styles.go:64:'shrink'->'grow'@46 | parts["text-fit"], parts["text-wrap-mode"] = shrink, "nowrap"
+does not build | internal/css/styles.go:66:delete | tall := map[string]string{
+caught | internal/css/styles.go:67:delete | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:'1lh'->'1em'@26 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:'1cap'->'1ex'@32 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:100->101 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:100->99 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:1->2 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:1->0 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:' - '->' + '@23 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:' + '->' - '@29 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:'cqh'->'cqi'@20 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:67:'Screen'->'Narrow'@8 | sheet.Screen: "100cqh - 1lh + 1cap",
+caught | internal/css/styles.go:68:1->2 | sheet.Narrow: "1lh + 1cap",
+caught | internal/css/styles.go:68:1->0 | sheet.Narrow: "1lh + 1cap",
+caught | internal/css/styles.go:68:'Narrow'->'Screen'@8 | sheet.Narrow: "1lh + 1cap",
+caught | internal/css/styles.go:68:delete | sheet.Narrow: "1lh + 1cap",
+caught | internal/css/styles.go:68:' + '->' - '@20 | sheet.Narrow: "1lh + 1cap",
+caught | internal/css/styles.go:68:'1lh'->'1em'@17 | sheet.Narrow: "1lh + 1cap",
+caught | internal/css/styles.go:68:'1cap'->'1ex'@23 | sheet.Narrow: "1lh + 1cap",
+does not build | internal/css/styles.go:69:delete | }[medium]
+does not build | internal/css/styles.go:70:delete | if tall != "" {
+caught | internal/css/styles.go:70:'!='->'=='@9 | if tall != "" {
+caught | internal/css/styles.go:71:1->2 | parts[fontSize] = fmt.Sprintf("clamp(1em, (%s) / %s, %s)",
+caught | internal/css/styles.go:71:1->0 | parts[fontSize] = fmt.Sprintf("clamp(1em, (%s) / %s, %s)",
+caught | internal/css/styles.go:71:'clamp(1em'->'clamp(2em'@33 | parts[fontSize] = fmt.Sprintf("clamp(1em, (%s) / %s, %s)",
+caught | internal/css/styles.go:71:'clamp(1em'->'clamp(0em'@33 | parts[fontSize] = fmt.Sprintf("clamp(1em, (%s) / %s, %s)",
+does not build | internal/css/styles.go:71:delete | parts[fontSize] = fmt.Sprintf("clamp(1em, (%s) / %s, %s)",
+does not build | internal/css/styles.go:72:delete | tall, number(sheet.Capital), parts[fontSize])
+caught | internal/css/styles.go:72:'Capital'->'Widest'@22 | tall, number(sheet.Capital), parts[fontSize])
+does not build | internal/css/styles.go:75:delete | return nil
+caught | internal/css/styles.go:157:delete | fontSize:         length(size),
+does not build | internal/css/styles.go:180:delete | func (sheet *Sheet) isFitted(selector string) bool {
+caught | internal/css/styles.go:181:'&&'->'||'@27 | return sheet.Fitted != "" && strings.HasPrefix(selector, class(sheet.Fitted))
+caught | internal/css/styles.go:181:'!='->'=='@21 | return sheet.Fitted != "" && strings.HasPrefix(selector, class(sheet.Fitted))
+does not build | internal/css/styles.go:181:delete | return sheet.Fitted != "" && strings.HasPrefix(selector, class(sheet.Fitted))
+does not build | internal/css/styles.go:184:delete | func (sheet *Sheet) limit(written []rule, medium string) {
+does not build | internal/css/styles.go:185:delete | for index := range written {
+does not build | internal/css/styles.go:186:delete | if sheet.isFitted(written[index].Selector) {
+caught | internal/css/styles.go:187:delete | written[index].Limits = sheet.limits(written[index].Values, medium)
+does not build | internal/css/styles.go:192:delete | func (sheet *Sheet) limits(parts []declaration, medium string) []declaration {
+does not build | internal/css/styles.go:193:delete | var limits []declaration
+does not build | internal/css/styles.go:195:delete | for _, value := range parts {
+does not build | internal/css/styles.go:196:delete | switch {
+does not build | internal/css/styles.go:197:delete | case value.Name == fontSize && medium != sheet.Paper:
+caught | internal/css/styles.go:197:'!='->'=='@40 | case value.Name == fontSize && medium != sheet.Paper:
+caught | internal/css/styles.go:197:'&&'->'||'@30 | case value.Name == fontSize && medium != sheet.Paper:
+caught | internal/css/styles.go:197:'=='->'!='@18 | case value.Name == fontSize && medium != sheet.Paper:
+caught | internal/css/styles.go:197:'Paper'->'Screen'@49 | case value.Name == fontSize && medium != sheet.Paper:
+caught | internal/css/styles.go:198:100->101 | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+caught | internal/css/styles.go:198:100->99 | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+does not build | internal/css/styles.go:198:' + '->' - '@23 | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+does not build | internal/css/styles.go:198:' + '->' - '@76 | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+caught | internal/css/styles.go:198:'min('->'max('@18 | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+caught | internal/css/styles.go:198:'cqi'->'cqh'@46 | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+caught | internal/css/styles.go:198:'Widest'->'Capital'@69 | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+caught | internal/css/styles.go:198:delete | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+does not build | internal/css/styles.go:198:' + '->' - '@37 | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+does not build | internal/css/styles.go:198:' + '->' - '@53 | value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+caught | internal/css/styles.go:199:delete | limits = append(limits, value)
+caught | internal/css/styles.go:200:'=='->'!='@18 | case value.Name == "text-wrap-mode":
+caught | internal/css/styles.go:200:delete | case value.Name == "text-wrap-mode":
+caught | internal/css/styles.go:201:delete | limits = append(limits, declaration{Name: value.Name, Value: "wrap"})
+caught | internal/css/styles.go:201:'"wrap"'->'"nowrap"'@64 | limits = append(limits, declaration{Name: value.Name, Value: "wrap"})
+survives | internal/css/styles.go:202:delete | default:
+does not build | internal/css/styles.go:206:delete | return limits
+does not build | internal/css/styles.go:209:delete | func (sheet *Sheet) readStyles(tokens []dtcg.Token, medium string) (values, error) {
+caught | internal/css/styles.go:226:'=='->'!='@9 | if err == nil {
+does not build | internal/css/styles.go:226:delete | if err == nil {
+caught | internal/css/styles.go:227:delete | err = sheet.fit(parts, path, medium)
+caught | internal/css/styles.go:235:delete | shown.add(class(path), parts)
+caught | internal/css/styles.go:264:delete | sheet.limit(written, medium)
+does not build | internal/css/styles.go:296:delete | func (shown values) add(selector string, parts values) {
+does not build | internal/css/styles.go:297:delete | for name, value := range parts {
+does not build | internal/css/styles.go:298:delete | shown[selector+" "+name] = value
+does not build | internal/css/values.go:30:delete | Limits   []declaration
+does not build | internal/css/values.go:72:delete | permutations []dtcg.Permutation,
+does not build | internal/css/values.go:73:delete | read func(tokens []dtcg.Token, medium string) (values, error),
+does not build | internal/css/values.go:78:delete | medium, context := permutation.Input[sheet.Medium], permutation.Input[sheet.Context]
+does not build | internal/css/values.go:80:delete | shown, err := read(permutation.Tokens, medium)
+does not build | internal/css/values.go:103:delete | func (sheet *Sheet) readValues(tokens []dtcg.Token, _ string) (values, error) {
+== cmd/generate
+does not build | cmd/generate/main.go:32:delete | barlowCapital        = 0.7
+caught | cmd/generate/main.go:32:0.7->0.78 | barlowCapital        = 0.7
+caught | cmd/generate/main.go:32:0.7->0.62 | barlowCapital        = 0.7
+does not build | cmd/generate/main.go:32:'Capital'->'Widest'@7 | barlowCapital        = 0.7
+does not build | cmd/generate/main.go:39:delete | claimPrefix        = "type.claim."
+caught | cmd/generate/main.go:39:'"type.claim."'->'"type."'@22 | claimPrefix        = "type.claim."
+caught | cmd/generate/main.go:39:'"type.claim."'->'"type.claim.2"'@22 | claimPrefix        = "type.claim."
+does not build | cmd/generate/main.go:93:delete | widestClaim      = 7.4
+caught | cmd/generate/main.go:93:7.4->8.15 | widestClaim      = 7.4
+caught | cmd/generate/main.go:93:7.4->6.65 | widestClaim      = 7.4
+caught | cmd/generate/main.go:243:delete | Fitted: claimPrefix, Capital: barlowCapital, Widest: widestClaim,
+caught | cmd/generate/main.go:243:'Capital'->'Widest'@23 | Fitted: claimPrefix, Capital: barlowCapital, Widest: widestClaim,
+does not build | cmd/generate/main.go:243:'Capital'->'Widest'@38 | Fitted: claimPrefix, Capital: barlowCapital, Widest: widestClaim,
+caught | cmd/generate/main.go:243:'Widest'->'Capital'@47 | Fitted: claimPrefix, Capital: barlowCapital, Widest: widestClaim,
+== the page to copy
+caught | README.md:426:delete | p, li, dd, td { text-wrap-style: pretty; }
+caught | README.md:426:'pretty'->'auto'@39 | p, li, dd, td { text-wrap-style: pretty; }
+caught | README.md:426:'text-wrap-style'->'text-wrap'@22 | p, li, dd, td { text-wrap-style: pretty; }
+caught | README.md:435:delete | .value { align-content: center; container-type: size; text-align: end; }
+caught | README.md:435:'end;'->'start;'@72 | .value { align-content: center; container-type: size; text-align: end; }
+caught | README.md:435:'center'->'start'@30 | .value { align-content: center; container-type: size; text-align: end; }
+caught | README.md:435:'center'->'end'@30 | .value { align-content: center; container-type: size; text-align: end; }
+caught | README.md:437:delete | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:75->76 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:75->74 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:28->29 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:28->27 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:'< '->'>= '@31 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:'< '->'<= '@31 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:'last-child'->'first-child'@53 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:'75rem'->'74rem'@33 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:'75rem'->'76rem'@33 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:'28rem'->'27rem'@77 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:437:'28rem'->'29rem'@77 | @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+caught | README.md:440:delete | .value { container-type: inline-size; text-align: start; }
+caught | README.md:440:'inline-size'->'size'@33 | .value { container-type: inline-size; text-align: start; }
+caught | README.md:440:'start;'->'end;'@58 | .value { container-type: inline-size; text-align: start; }
+caught | README.md:446:delete | <div class="result type-proof">
+caught | README.md:446:'type-proof'->'type-body'@23 | <div class="result type-proof">
+caught | README.md:447:delete | <div class="value"><p class="type-claim-3">7.34 s</p></div>
+caught | README.md:447:3->4 | <div class="value"><p class="type-claim-3">7.34 s</p></div>
+caught | README.md:447:3->2 | <div class="value"><p class="type-claim-3">7.34 s</p></div>
+survives | README.md:447:7.34->8.084 | <div class="value"><p class="type-claim-3">7.34 s</p></div>
+survives | README.md:447:7.34->6.596 | <div class="value"><p class="type-claim-3">7.34 s</p></div>
+does not build | README.md:448:delete | <p>with monados, from the power on to the passphrase of the disk on the screen. Median of
+survives | README.md:448:3->4 | <p>with monados, from the power on to the passphrase of the disk on the screen. Median of
+survives | README.md:448:3->2 | <p>with monados, from the power on to the passphrase of the disk on the screen. Median of
+== the names and numbers of the section and of CHANGELOG.md
+caught | README.md:509:.result->x@54 | narrower column, the claim shrinks. Copy the rules of `.result` and of `.value` whole:
+caught | README.md:511:.value->x@2 | - `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-
+survives | README.md:511:container-type: size->x@37 | - `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-
+caught | README.md:511:.result->x@64 | - `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-
+survives | README.md:511:align-items->x@83 | - `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-
+caught | README.md:512:56+1@66 | would have no height, and the claim the size of the text. Under 56 rem, where the claim st
+caught | README.md:513:inline-size->x@15 | proof, it is `inline-size`. With no box a claim has the size of its number, whatever stand
+caught | README.md:530:.type-claim-2->x@4 | | `.type-claim-2` | `+1,234 MiB/s` | `+1,234 MiB/s` |
+caught | README.md:531:.type-claim-3->x@4 | | `.type-claim-3` | `+1,234 MiB/s` | `−7.66 s`, not `123 Mbit/s` |
+caught | README.md:531:+1,234 MiB/s->x@22 | | `.type-claim-3` | `+1,234 MiB/s` | `−7.66 s`, not `123 Mbit/s` |
+caught | README.md:531:123 Mbit/s->x@54 | | `.type-claim-3` | `+1,234 MiB/s` | `−7.66 s`, not `123 Mbit/s` |
+caught | README.md:532:.type-claim-4->x@4 | | `.type-claim-4` | `−7.66 s`, not `123 Mbit/s` | `−51%`, not `−7.66 s` |
+caught | README.md:532:−7.66 s->x@22 | | `.type-claim-4` | `−7.66 s`, not `123 Mbit/s` | `−51%`, not `−7.66 s` |
+caught | README.md:532:123 Mbit/s->x@37 | | `.type-claim-4` | `−7.66 s`, not `123 Mbit/s` | `−51%`, not `−7.66 s` |
+caught | README.md:532:−51%->x@52 | | `.type-claim-4` | `−7.66 s`, not `123 Mbit/s` | `−51%`, not `−7.66 s` |
+caught | README.md:532:−7.66 s->x@64 | | `.type-claim-4` | `−7.66 s`, not `123 Mbit/s` | `−51%`, not `−7.66 s` |
+survives | README.md:536:text-fit->x@25 | - What shrinks a line is `text-fit`, in Chrome from 150. In a browser with none, as Firefo
+survives | README.md:536:150+1@52 | - What shrinks a line is `text-fit`, in Chrome from 150. In a browser with none, as Firefo
+caught | README.md:537:43+1@87 | claim is at the most 71 px in the column of Evidence and Brand in a wide window, and 43 in
+survives | README.md:539:154+1@55 | - Where a browser has no `text-box`, as Firefox before 154 and Safari before 18.2, a claim
+survives | CHANGELOG.md:69:.type-data->x@33 | `.type-strong`, `.type-label`, `.type-data` and `.type-code`. Each holds the whole style,
+survives | CHANGELOG.md:69:.type-code->x@50 | `.type-strong`, `.type-label`, `.type-data` and `.type-code`. Each holds the whole style,
+survives | CHANGELOG.md:74:7.4+1@14 | column over 7.4.
+caught | README.md:508:.value->x@34 | class measures the box around it, `.value` in the page above: beside fewer lines than its
+caught | README.md:509:.value->x@71 | narrower column, the claim shrinks. Copy the rules of `.result` and of `.value` whole:
+caught | README.md:514:.type-proof->x@2 | - `.type-proof` stands on `.result`, since the class counts the lines of the text around t
+caught | README.md:514:.result->x@26 | - `.type-proof` stands on `.result`, since the class counts the lines of the text around t
+survives | README.md:515:<p>->x@13 | claim is a `<p>`, or another element that is a block: a `<strong>` stands lower than its p
+survives | README.md:515:<strong>->x@58 | claim is a `<p>`, or another element that is a block: a `<strong>` stands lower than its p
+caught | README.md:519:28+1@7 | most 28 rem wide, so that it keeps two.
+survives | README.md:520:text-wrap-style->x@8 | - Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`
+survives | README.md:520:text-wrap->x@79 | - Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`
+caught | README.md:530:+1,234 MiB/s->x@22 | | `.type-claim-2` | `+1,234 MiB/s` | `+1,234 MiB/s` |
+caught | README.md:530:+1,234 MiB/s->x@39 | | `.type-claim-2` | `+1,234 MiB/s` | `+1,234 MiB/s` |
+caught | README.md:531:−7.66 s->x@39 | | `.type-claim-3` | `+1,234 MiB/s` | `−7.66 s`, not `123 Mbit/s` |
+caught | README.md:534:+1,234 MiB/s->x@28 | - Write no value wider than `+1,234 MiB/s`, nor longer: 12 characters, with one space. Tak
+caught | README.md:534:12+1@56 | - Write no value wider than `+1,234 MiB/s`, nor longer: 12 characters, with one space. Tak
+caught | README.md:537:71+1@23 | claim is at the most 71 px in the column of Evidence and Brand in a wide window, and 43 in
+survives | README.md:539:text-box->x@25 | - Where a browser has no `text-box`, as Firefox before 154 and Safari before 18.2, a claim
+survives | README.md:539:18+1@77 | - Where a browser has no `text-box`, as Firefox before 154 and Safari before 18.2, a claim
+survives | CHANGELOG.md:69:.type-strong->x@2 | `.type-strong`, `.type-label`, `.type-data` and `.type-code`. Each holds the whole style,
+survives | CHANGELOG.md:69:.type-label->x@18 | `.type-strong`, `.type-label`, `.type-data` and `.type-code`. Each holds the whole style,
+survives | CHANGELOG.md:70:README.md->x@70 | changes by itself in a narrow window, on paper and in each context. `README.md` gives a pa
+survives | CHANGELOG.md:73:text-fit->x@66 | than its column: it shrinks before it is cut. A browser without `text-fit` draws it no lar

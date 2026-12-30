@@ -47,27 +47,33 @@ type Browser struct {
 	noting sync.Mutex
 }
 
-// Start runs the pinned browser until its context ends. It keeps its files in the folder, and
-// the settings are those of its switch blink-settings.
-func Start(ctx context.Context, folder, settings string) (*Browser, error) {
+// Start runs the pinned browser until its context ends. It keeps its files in the folder. The
+// switches are those of the browser, by name, and change none that this package gives.
+func Start(
+	ctx context.Context, folder string, switches map[string]string,
+) (*Browser, error) {
 	path, err := exec.LookPath(program)
 	if err != nil {
 		return nil, fmt.Errorf("run task bootstrap: %w", err)
 	}
 
-	started, end := chromedp.NewExecAllocator(
-		ctx,
+	options := make([]chromedp.ExecAllocatorOption, 0, len(switches))
+	for name, value := range switches {
+		options = append(options, chromedp.Flag(name, value))
+	}
+
+	started, end := chromedp.NewExecAllocator(ctx, append(
+		options,
 		chromedp.ExecPath(path),
 		chromedp.NoSandbox,
 		chromedp.Flag("host-resolver-rules", "MAP * ~NOTFOUND"),
 		chromedp.Flag("force-webrtc-ip-handling-policy", "disable_non_proxied_udp"),
-		chromedp.Flag("blink-settings", settings),
 		chromedp.UserDataDir(filepath.Join(folder, "profile")),
 		chromedp.Env(
 			"DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, "bus"),
 			"XDG_RUNTIME_DIR="+folder,
 		),
-	)
+	)...)
 	browser := &Browser{end: end}
 	browser.attach(started)
 	browser.first = browser.tab //nolint:fatcontext // The tab of each page is beside the first.
@@ -116,26 +122,13 @@ func (browser *Browser) Evaluate(script string, result any) error {
 // Open loads the page at an address in a new tab, with all that it links and its fonts, and leaves
 // the last page. A width of 0 leaves the window to the browser.
 func (browser *Browser) Open(address string, width int) error {
-	if browser.tab != browser.first {
-		browser.leave(nil)
-	}
+	return browser.load(address, width)
+}
 
-	browser.attach(browser.first)
-
-	err := browser.explain(chromedp.Do(
-		browser.tab,
-		chromedp.EmulateViewport(int64(width), 0),
-		chromedp.Navigate(address),
-	))
-	if err == nil {
-		err = browser.Evaluate("document.fonts.ready.then(() => {})", nil)
-	}
-
-	if err != nil {
-		return fmt.Errorf("open %s: %w", address, err)
-	}
-
-	return nil
+// OpenOnPhone loads a page as Open does, on a phone of that width: the page is as wide as its
+// viewport asks, and wider than the phone when it asks nothing.
+func (browser *Browser) OpenOnPhone(address string, width int) error {
+	return browser.load(address, width, chromedp.EmulateMobile)
 }
 
 // Print prints the page, which can then say what it saw as it was printed.
@@ -183,6 +176,31 @@ func (browser *Browser) follow(frame *cdp.Frame) {
 		browser.faults = append(browser.faults, fmt.Errorf("%w: it goes to %s", errPage, frame.URL))
 	default:
 	}
+}
+
+func (browser *Browser) load(
+	address string, width int, options ...chromedp.EmulateViewportOption,
+) error {
+	if browser.tab != browser.first {
+		browser.leave(nil)
+	}
+
+	browser.attach(browser.first)
+
+	err := browser.explain(chromedp.Do(
+		browser.tab,
+		chromedp.EmulateViewport(int64(width), 0, options...),
+		chromedp.Navigate(address),
+	))
+	if err == nil {
+		err = browser.Evaluate("document.fonts.ready.then(() => {})", nil)
+	}
+
+	if err != nil {
+		return fmt.Errorf("open %s: %w", address, err)
+	}
+
+	return nil
 }
 
 func (browser *Browser) note(shown context.Context, event any) {

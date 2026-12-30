@@ -22,7 +22,7 @@ func TestBrowserSaysThatAPageBreaksItAndOpensTheNext(t *testing.T) {
 	limited, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 	defer cancel()
 
-	opened, err := Start(limited, t.TempDir(), "")
+	opened, err := Start(limited, t.TempDir(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

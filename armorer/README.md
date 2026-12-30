@@ -412,6 +412,7 @@ to save beside [`fonts/`](fonts/) and [`tokens/`](tokens/):
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
     <title>Boot benchmark</title>
     <style>@layer reset, armorer;</style>
     <link rel="stylesheet" href="fonts/fonts.css">
@@ -423,7 +424,7 @@ to save beside [`fonts/`](fonts/) and [`tokens/`](tokens/):
       }
       @page { margin: 48px; }
       @media screen { body { padding: var(--page-margin); } }
-      p, li, dd, td { text-wrap: pretty; }
+      p, li, dd, td { text-wrap-style: pretty; }
       pre { white-space: pre-wrap; }
       table { border-spacing: 0; }
       td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
@@ -431,21 +432,21 @@ to save beside [`fonts/`](fonts/) and [`tokens/`](tokens/):
         display: grid;
         grid-template-columns: var(--page-names) minmax(0, var(--page-measure));
         gap: var(--space-within);
-        align-items: center;
       }
-      .result > :first-child { justify-self: end; }
+      .value { align-content: center; container-type: size; text-align: end; }
       .result, table { margin-block: var(--space-group); }
+      @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
       @media screen and (width < 56rem) {
         .result { grid-template-columns: minmax(0, var(--page-measure)); }
-        .result > :first-child { justify-self: start; }
+        .value { container-type: inline-size; text-align: start; }
       }
     </style>
   </head>
   <body class="type-body">
     <h1 class="type-title">monados asks for the disk passphrase in half the time</h1>
-    <div class="result">
-      <p class="type-claim-3">7.34 s</p>
-      <p class="type-proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3 boots of a virtual machine with UEFI. GRUB is not started.</p>
+    <div class="result type-proof">
+      <div class="value"><p class="type-claim-3">7.34 s</p></div>
+      <p>with monados, from the power on to the passphrase of the disk on the screen. Median of 3 boots of a virtual machine with UEFI. GRUB is not started.</p>
     </div>
     <table>
       <tr><th class="type-label">System</th><th class="type-label">Passphrase after</th></tr>
@@ -460,10 +461,9 @@ to save beside [`fonts/`](fonts/) and [`tokens/`](tokens/):
 - Its reset stands in a layer named before `armorer`. The classes are in a layer too, so that a rule of
   yours wins over them: `h1 { font-size: inherit }` in none would draw the title as small as the text,
   and nothing would say so. With a layer of yours beside them it is `@layer reset, armorer, app;`.
-- A claim stands beside its proof, `--space-within` apart, and in a wide window `align-items: center`
-  gives the two one first line and one last.
-- `text-wrap: pretty` leaves no word alone on the last line of a paragraph; Firefox ignores it. And
-  `white-space: pre-wrap` breaks a command longer than its line.
+- Keep the line of the `viewport`: without it a phone draws the page wider than its screen, and small.
+- `text-wrap-style: pretty` leaves no word alone on the last line of a paragraph; Firefox ignores it.
+  And `white-space: pre-wrap` breaks a command longer than its line.
 - The classes are `.type-name`, `.type-title`, `.type-heading`, `.type-claim-2`, `.type-claim-3`,
   `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`, `.type-strong`, `.type-label`,
   `.type-data` and `.type-code`. What each is for is in the description of its style, in
@@ -492,12 +492,6 @@ to save beside [`fonts/`](fonts/) and [`tokens/`](tokens/):
   and never on the title: it would keep the size of the context around it, and its ink could be lost on
   the new ground. Where a browser has no `@scope`, as Firefox before 146 and Safari before 17.4, every
   title is of the smaller size.
-- The number of a claim is the lines of its proof, and in a wide window its size is the one of that many
-  lines. The class measures neither the proof nor the column yet: beside a proof of fewer lines take the
-  class of those, and of two claims compared each has the class of its own. Look that the value stands
-  on one line, its sign too: in its column, in a window of 320 px, and with the text at 200%. Where a
-  browser has no `text-box`, as Firefox before 154 and Safari before 18.2, the row of a claim is taller
-  than its proof, and the value stands lower.
 - `.type-data` goes on the cells that hold figures, and not on the table: in the names of the rows,
   which take `.type-label`, it would space a hyphen as a figure.
 - A `::before` has the style of its element and takes no other. Where a narrow table repeats the name of
@@ -507,6 +501,43 @@ to save beside [`fonts/`](fonts/) and [`tokens/`](tokens/):
   in a flex row only one in a `.type-code` does: write a path there as one. Give no text a height, or it
   is cut when its reader enlarges it.
 - No property holds a size, a line or a face: a text takes a style whole.
+
+### A claim beside its proof
+
+A claim, a measured value in large type, is never taller than the lines that prove it, and never cut. Its
+class measures the box around it, `.value` in the page above: beside fewer lines than its number, or in a
+narrower column, the claim shrinks. Copy the rules of `.result` and of `.value` whole:
+
+- `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-items`: the box
+  would have no height, and the claim the size of the text. Under 56 rem, where the claim stands over its
+  proof, it is `inline-size`. With no box a claim has the size of its number, whatever stands beside it.
+- `.type-proof` stands on `.result`, since the class counts the lines of the text around the claim. The
+  claim is a `<p>`, or another element that is a block: a `<strong>` stands lower than its proof, and may
+  cover it.
+- In a wide window a claim that does not shrink shares the first line and the last of its proof. In a
+  narrow one, and on paper, it has one size, less than three lines, and in a narrow one its proof is at
+  most 28 rem wide, so that it keeps two.
+- Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`: on a claim
+  that one lets it break on two lines.
+- The number of a class is the lines of its proof in a wide window. Count them as the page draws them, and
+  again after a translation: beside more lines than its number a claim stays small, and nothing says so.
+  A proof of one line has no claim: leave its value in the text or in a table.
+- Of two claims compared each has the class of its own proof. Take a class whose column holds the value,
+  too: a wider one shrinks, and is then smaller than another claim of its class. In a wide window:
+
+  | Class | Evidence and Brand | Product |
+  | --- | --- | --- |
+  | `.type-claim-2` | `+1,234 MiB/s` | `+1,234 MiB/s` |
+  | `.type-claim-3` | `+1,234 MiB/s` | `−7.66 s`, not `123 Mbit/s` |
+  | `.type-claim-4` | `−7.66 s`, not `123 Mbit/s` | `−51%`, not `−7.66 s` |
+
+- Write no value wider than `+1,234 MiB/s`, nor longer: 12 characters, with one space. Take a larger unit,
+  or fewer digits.
+- What shrinks a line is `text-fit`, in Chrome from 150. In a browser with none, as Firefox and Safari, a
+  claim is at the most 71 px in the column of Evidence and Brand in a wide window, and 43 in that of
+  Product. There a value wider than the one above may break on two lines, over the text around it.
+- Where a browser has no `text-box`, as Firefox before 154 and Safari before 18.2, a claim stands lower
+  than its proof, or higher.
 
 ## Space and shape in a web page
 

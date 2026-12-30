@@ -21,8 +21,10 @@ import (
 const (
 	around    = "inherit"
 	balance   = "balance"
+	fontSize  = "font-size"
 	millionth = 1e6
 	none      = "none"
+	shrink    = "shrink per-line-all"
 	usual     = "normal"
 )
 
@@ -47,6 +49,30 @@ func (sheet *Sheet) breakOf(path string) string {
 	}
 
 	return "break-word"
+}
+
+func (sheet *Sheet) fit(parts values, path, medium string) error {
+	if !sheet.isFitted(class(path)) {
+		return nil
+	}
+
+	if sheet.Capital <= 0 || sheet.Widest <= 0 {
+		return fmt.Errorf("the capitals of %s or the width of %s is %w",
+			number(sheet.Capital), number(sheet.Widest), ErrForm)
+	}
+
+	parts["text-fit"], parts["text-wrap-mode"] = shrink, "nowrap"
+
+	tall := map[string]string{
+		sheet.Screen: "100cqh - 1lh + 1cap",
+		sheet.Narrow: "1lh + 1cap",
+	}[medium]
+	if tall != "" {
+		parts[fontSize] = fmt.Sprintf("clamp(1em, (%s) / %s, %s)",
+			tall, number(sheet.Capital), parts[fontSize])
+	}
+
+	return nil
 }
 
 func (sheet *Sheet) innerRules(styles values) []rule {
@@ -128,7 +154,7 @@ func (sheet *Sheet) readStyle(
 	shown := values{
 		"color":          "var(" + property(asked.Ink) + ")",
 		"font-family":    family,
-		"font-size":      length(size),
+		fontSize:         length(size),
 		"font-style":     usual,
 		"font-weight":    number(float64(text.FontWeight)),
 		"letter-spacing": number(math.Round(spacing.Value/size.Value*millionth)/millionth) + "em",
@@ -151,7 +177,36 @@ func (sheet *Sheet) readStyle(
 	return shown, nil
 }
 
-func (sheet *Sheet) readStyles(tokens []dtcg.Token) (values, error) {
+func (sheet *Sheet) isFitted(selector string) bool {
+	return sheet.Fitted != "" && strings.HasPrefix(selector, class(sheet.Fitted))
+}
+
+func (sheet *Sheet) limit(written []rule, medium string) {
+	for index := range written {
+		if sheet.isFitted(written[index].Selector) {
+			written[index].Limits = sheet.limits(written[index].Values, medium)
+		}
+	}
+}
+
+func (sheet *Sheet) limits(parts []declaration, medium string) []declaration {
+	var limits []declaration
+
+	for _, value := range parts {
+		switch {
+		case value.Name == fontSize && medium != sheet.Paper:
+			value.Value = "min(" + value.Value + ", 100cqi / " + number(sheet.Widest) + ")"
+			limits = append(limits, value)
+		case value.Name == "text-wrap-mode":
+			limits = append(limits, declaration{Name: value.Name, Value: "wrap"})
+		default:
+		}
+	}
+
+	return limits
+}
+
+func (sheet *Sheet) readStyles(tokens []dtcg.Token, medium string) (values, error) {
 	shown := make(values)
 
 	for _, token := range tokens {
@@ -168,15 +223,16 @@ func (sheet *Sheet) readStyles(tokens []dtcg.Token) (values, error) {
 		}
 
 		parts, err := sheet.readStyle(&text, token.Extensions, tokens)
+		if err == nil {
+			err = sheet.fit(parts, path, medium)
+		}
+
 		if err != nil {
 			return nil, fmt.Errorf("in %s: %w", path, err)
 		}
 
 		parts["overflow-wrap"] = sheet.breakOf(path)
-
-		for name, value := range parts {
-			shown[class(path)+" "+name] = value
-		}
+		shown.add(class(path), parts)
 	}
 
 	return shown, nil
@@ -205,6 +261,8 @@ func (sheet *Sheet) styleRules(styles media, medium string) []rule {
 		}
 	}
 
+	sheet.limit(written, medium)
+
 	if medium == sheet.Screen {
 		written = append(written, sheet.innerRules(styles[medium][sheet.Default])...)
 	}
@@ -232,6 +290,12 @@ func (asked *aspects) list() []aspect {
 			property: "text-wrap-style", asked: asked.Wrap,
 			forms: map[string]string{"": "auto", balance: balance},
 		},
+	}
+}
+
+func (shown values) add(selector string, parts values) {
+	for name, value := range parts {
+		shown[selector+" "+name] = value
 	}
 }
 

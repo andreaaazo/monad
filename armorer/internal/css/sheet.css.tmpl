@@ -73,6 +73,14 @@
 {{- range .Values }}
     {{ $in }}{{ .Name }}: {{ .Value }};
 {{- end }}
+{{- with .Limits }}
+
+    {{ $in }}@supports not (text-fit: {{ $.Shrink }}) {
+{{- range . }}
+      {{ $in }}{{ .Name }}: {{ .Value }};
+{{- end }}
+    {{ $in }}}
+{{- end }}
   {{ $in }}}{{ if .Within }} }{{ end }}
 {{- end }}
 {{- with .Query }}

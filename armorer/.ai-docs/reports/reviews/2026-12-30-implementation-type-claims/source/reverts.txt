@@ -1,0 +1,41 @@
+== the writer as it was
+1 TestWriteGivesEachStyleAClass | styles_test.go:146: got /*
+== the sheet as it was
+1 TestSheetSetsNothingElse | sheet_test.go:74: (?m)^ *([a-z][a-z-]*):  finds "background-color, color, color-scheme, font-family, font-size, font-style, font-variant-ligatures, font-variant-numeric, f
+1 TestSheetSetsNothingElse | sheet_test.go:74: (?m)^ *(@supports.*) \{ finds "", want "@supports not (text-fit: shrink per-line-all)"
+33 .value_{_container-type:_normal_} | claim_test.go:134: {Context:evidence Name:type-claim-4 Value:123 Mbit/s Column:528 Height:234.59375 Left:217.734375 Lines:2 Natural:577.53125 Offset:-52.1015625
+108 .result_{_align-items:_center_} | claim_test.go:134: {Context:evidence Name:type-claim-2 Value:−51% Column:528 Height:40.59375 Left:459.46875 Lines:2 Natural:124.53125 Offset:20.546875 Over:0 Proo
+2 TestThePageOfTheReadmeHoldsWithThePackageAlone | example_test.go:70: {medium:wide side:end width:1200}: .value>:first-child text-wrap-mode is "wrap", want "nowrap"
+== README as it was
+1 TestReadmeSaysHowWideAValueMayBe | claim_test.go:142: README.md has no "### A claim beside its proof"
+1 TestReadmeNamesTheRulesOfItsPage | example_test.go:101: README.md has no "### A claim beside its proof"
+1 .result_{_align-items:_center_} | claim_test.go:129: README.md has no "### A claim beside its proof"
+1 .value_{_container-type:_normal_} | claim_test.go:129: README.md has no "### A claim beside its proof"
+1 TestThePageOfTheReadmeIsAsWideAsAPhone | example_test.go:93: the page is 980 px wide on a phone of 390: <nil>
+== the short text-wrap
+1 TestReadmeNamesTheRulesOfItsPage | example_test.go:105: README.md speaks of text-wrap-style: pretty, which its page does not hold
+33 .value_{_container-type:_normal_} | claim_test.go:134: {Context:evidence Name:type-claim-4 Value:123 Mbit/s Column:528 Height:234.59375 Left:217.734375 Lines:2 Natural:577.53125 Offset:-52.1015625
+2 TestThePageOfTheReadmeHoldsWithThePackageAlone | example_test.go:70: {medium:wide side:end width:1200}: .value>:first-child text-wrap-mode is "wrap", want "nowrap"
+2 TestThePageOfTheReadmeHoldsWithThePackageAlone | example_test.go:70: {medium:narrow side:end width:1199}: .value>:first-child text-wrap-mode is "wrap", want "nowrap"
+2 TestThePageOfTheReadmeHoldsWithThePackageAlone | example_test.go:70: {medium:narrow side:start width:895}: .value>:first-child text-wrap-mode is "wrap", want "nowrap"
+== a box that paper may cut
+5 without_text-fit,_at_200% | claim_test.go:99: on paper {Context:evidence Name:type-claim-2 Value:−7.66 s Column:290 Height:36.40625 Left:141.171875 Lines:3 Natural:148.828125 Offset:3.45052083333333
+5 letters_on_whole_pixels | claim_test.go:99: on paper {Context:evidence Name:type-claim-2 Value:−7.66 s Column:290 Height:36.40625 Left:142.625 Lines:3 Natural:147.375 Offset:3.450520833333334 Over:0
+5 text_at_200% | claim_test.go:99: on paper {Context:evidence Name:type-claim-2 Value:−7.66 s Column:290 Height:36.40625 Left:141.171875 Lines:3 Natural:148.828125 Offset:3.450520833333334 Over:0 Proo
+5 whole_pixels,_with_no_fit | claim_test.go:99: on paper {Context:evidence Name:type-claim-2 Value:−7.66 s Column:290 Height:36.40625 Left:142.625 Lines:3 Natural:147.375 Offset:3.450520833333334 Over
+5 letters_anywhere | claim_test.go:99: on paper {Context:evidence Name:type-claim-2 Value:−7.66 s Column:290 Height:36.40625 Left:141.171875 Lines:3 Natural:148.828125 Offset:3.450520833333334 Over:0
+== no viewport line
+1 TestThePageOfTheReadmeIsAsWideAsAPhone | example_test.go:93: the page is 980 px wide on a phone of 390: <nil>
+== a phone that is a plain window
+1 TestBrowserOpensAPageAsAPhoneDoes | browser_test.go:126: a page with "" is 390 px wide: <nil>, want 980
+== the switches of the caller last
+1 TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops | browser_test.go:69: says start the browser: chrome failed to start:
+1 TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops | --no-sandbox
+1 TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops | --host-resolver-rules=MAP * ~NOTFOUND
+1 TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops | --force-webrtc-ip-handling-policy=disable_non_proxied_udp
+1 TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops | --user-data-dir=/elsewhere
+== the switches of the caller lost
+1 TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops | browser_test.go:69: says start the browser: chrome failed to start:
+1 TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops | --blink-settings=
+1 TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops | --user-data-dir=<scratch>/002/profile
+1 TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops | --no-sandbox

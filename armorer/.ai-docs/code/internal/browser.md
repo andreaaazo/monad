@@ -15,12 +15,15 @@ faults of a page and their words. The pin of the browser, its libraries and what
 
 ## How it works
 
-- `Start(ctx, folder, settings)` runs the browser, which lives until `Close` or until the context
+- `Start(ctx, folder, switches)` runs the browser, which lives until `Close` or until the context
   ends. **The caller gives the limit of time,** and joins `ctx.Err()` to what `Close` says. The tests
   give a minute.
 - `Open(address, width)` loads a page in a tab of its own, closes the one before, and waits for the
   `load`, then for the fonts, one that a script asks for at the `load` included. What a timer brings
   later is not waited for. A width of 0 leaves the window to the browser, 800 by 600.
+- **`OpenOnPhone(address, width)` does the same as a phone would,** by the emulation of the browser. A
+  narrow window is no phone: there the line of the `viewport` counts for nothing, and a page without it
+  passes, while a phone of 390 px lays it out 980 px wide (seen, 2026-12-30).
 - `Evaluate(script, result)` runs a script in the page, waits for its promise, and decodes what it
   gives. The test of the style sheet reads its report so, after the print: the page can say what it
   saw while it printed.
@@ -54,7 +57,9 @@ faults of a page and their words. The pin of the browser, its libraries and what
 
 ## The switches
 
-The package gives them all: none of the usual ones of the library is taken.
+None of the usual ones of the library is taken. The package gives its own, and the caller more, by
+name; the ones of the package are written after them, so that a caller cannot open the network or move
+the profile. `TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops` tries it on the profile.
 
 - `NoSandbox`, since Ubuntu blocks the browser's own sandbox for a program with no profile: without
   it the browser does not start (tried). So only pages of ours are opened.
@@ -63,6 +68,10 @@ The package gives them all: none of the usual ones of the library is taken.
   one that does nothing gives no error: the page says what it sees, and a test of the style sheet
   fails when one of them does nothing (tried on each; an imposed dark on a dark system changes no
   computed value, so there it is not seen).
+- Two more that callers give, read on the source of Chromium 159.0.8154.112 on 2026-12-30:
+  `font-render-hinting`, `none`, `slight`, `medium` or `full`, the default of the headless browser, which
+  moves the letters to whole pixels and so changes their widths; and `disable-blink-features`, a list of
+  names of `runtime_enabled_features.json5`, as `CssTextFit`. A name that does not exist gives no error.
 - **Nothing of the network is reached** (`host-resolver-rules`): a page of the network does not open,
   and a name, a bare address, `localhost` and a WebSocket are all stopped, on a server that listens
   on the same machine too (tried on 159.0.8154.112 on 2026-12-25). Each one is a fault of the page.

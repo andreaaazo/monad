@@ -66,9 +66,11 @@ released yet.
   title in a wide window.
 - A class of the style sheet for each style of a page: `.type-name`, `.type-title`, `.type-heading`,
   `.type-claim-2`, `.type-claim-3`, `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`,
-  `.type-strong`, `.type-label`, `.type-data` and `.type-code`. Each holds the whole style, and changes
-  by itself in a narrow window, on paper and in each context. `README.md` gives a page to copy, with a
-  title, a claim beside its proof, a table and a command.
+  `.type-strong`, `.type-label`, `.type-data` and `.type-code`. Each holds the whole style, and
+  changes by itself in a narrow window, on paper and in each context. `README.md` gives a page to
+  copy, with a title, a claim beside its proof, a table and a command. On a phone it is as wide as the
+  screen. In the box that this page puts around it, a claim is never taller than its proof, nor wider
+  than its column: it shrinks before it is cut. A browser without `text-fit` draws a large one smaller.
 - The measures of a drawn result, which the views do not hold yet:
   - in every medium, the line of a run and the space to the next: `data.run.thickness`,
     `data.run.gap`; the same where runs are many: `data.run-small.thickness`,

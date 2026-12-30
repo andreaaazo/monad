@@ -62,10 +62,11 @@ func TestSheetSetsNothingElse(t *testing.T) {
 	for pattern, want := range map[string]string{
 		`(?m)^ *([a-z][a-z-]*): `: "background-color, color, color-scheme, font-family, " +
 			"font-size, font-style, font-variant-ligatures, font-variant-numeric, font-weight, " +
-			"letter-spacing, line-height, overflow-wrap, print-color-adjust, text-box, " +
-			"text-wrap-style",
-		`(?m)^ *(.*) !important`: "color-scheme: only dark, color-scheme: only light",
-		`(?m)^ *(@media.*) \{`:   "@media print, @media screen and (width < 75rem)",
+			"letter-spacing, line-height, overflow-wrap, print-color-adjust, text-box, text-fit, " +
+			"text-wrap-mode, text-wrap-style",
+		`(?m)^ *(.*) !important`:  "color-scheme: only dark, color-scheme: only light",
+		`(?m)^ *(@media.*) \{`:    "@media print, @media screen and (width < 75rem)",
+		`(?m)^ *(@supports.*) \{`: "@supports not (text-fit: shrink per-line-all)",
 		`(@scope [^{]*) \{`: "@scope ([data-context=\"brand\"]), " +
 			"@scope ([data-context=\"product\"]), @scope ([data-context])",
 	} {

@@ -27,7 +27,7 @@ import (
 func TestBrowserNamesTheTaskThatInstallsIt(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 
-	_, err := browser.Start(t.Context(), t.TempDir(), "")
+	_, err := browser.Start(t.Context(), t.TempDir(), nil)
 	if err == nil || !strings.Contains(err.Error(), "run task bootstrap: ") {
 		t.Errorf("says %v, want the task that installs the browser", err)
 	}
@@ -38,7 +38,7 @@ func TestBrowserSaysThatItCannotStart(t *testing.T) {
 	t.Setenv("PATH", programs)
 	standIn(t, programs, "no program")
 
-	_, err := browser.Start(t.Context(), t.TempDir(), "")
+	_, err := browser.Start(t.Context(), t.TempDir(), nil)
 	if err == nil || !strings.Contains(err.Error(), "start the browser: ") {
 		t.Errorf("says %v, want that it does not start", err)
 	}
@@ -52,12 +52,15 @@ printf '%s\n' "$@" "bus ${DBUS_SESSION_BUS_ADDRESS}" "runtime ${XDG_RUNTIME_DIR}
 exit 1
 `)
 
-	_, err := browser.Start(t.Context(), folder, "")
+	_, err := browser.Start(t.Context(), folder, map[string]string{
+		"blink-settings": "defaultFontSize=32", "user-data-dir": "/elsewhere",
+	})
 	if err == nil {
 		t.Fatal("starts a program that stops at once")
 	}
 
 	for _, want := range []string{
+		"\n--blink-settings=defaultFontSize=32\n",
 		"\n--user-data-dir=" + folder + "/profile\n",
 		"\nbus unix:path=" + folder + "/bus\n",
 		"\nruntime " + folder + "\n",
@@ -74,7 +77,7 @@ func TestBrowserEndsWithItsContextAndStillSaysWhatItKnows(t *testing.T) {
 	limited, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
-	opened, err := browser.Start(limited, t.TempDir(), "")
+	opened, err := browser.Start(limited, t.TempDir(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,6 +96,34 @@ func TestBrowserEndsWithItsContextAndStillSaysWhatItKnows(t *testing.T) {
 	} {
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("says %v once its context ends, want %q", err, want)
+		}
+	}
+}
+
+func TestBrowserOpensAPageAsAPhoneDoes(t *testing.T) {
+	t.Parallel()
+
+	const asked = `<meta name="viewport" content="width=device-width">`
+
+	opened := start(t)
+
+	for _, phone := range []struct {
+		open func(address string, width int) error
+		page string
+		want int
+	}{
+		{page: asked, open: opened.OpenOnPhone, want: 390},
+		{page: "", open: opened.OpenOnPhone, want: 980},
+		{page: "", open: opened.Open, want: 390},
+	} {
+		var got int
+
+		err := errors.Join(
+			phone.open(write(t, "<!doctype html>"+phone.page), 390),
+			opened.Evaluate("document.documentElement.clientWidth", &got),
+		)
+		if err != nil || got != phone.want {
+			t.Errorf("a page with %q is %d px wide: %v, want %d", phone.page, got, err, phone.want)
 		}
 	}
 }
@@ -506,7 +537,7 @@ func start(t *testing.T) *browser.Browser {
 	limited, cancel := context.WithTimeout(context.Background(), time.Minute)
 	t.Cleanup(cancel)
 
-	opened, err := browser.Start(limited, t.TempDir(), "")
+	opened, err := browser.Start(limited, t.TempDir(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

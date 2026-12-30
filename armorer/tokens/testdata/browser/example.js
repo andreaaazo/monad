@@ -12,7 +12,8 @@ const wear = (name, style, text) => {
 };
 
 const measure = () => {
-  const [claim, proof] = document.querySelector(".result").children;
+  const [{ firstElementChild: claim }, proof] =
+    document.querySelector(".result").children;
   const { font, lineHeight } = getComputedStyle(proof);
   const line = Number.parseFloat(lineHeight);
   const pen = document.createElement("canvas").getContext("2d");

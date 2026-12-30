@@ -173,7 +173,7 @@
   .type-claim-2 {
     color: var(--color-text-display);
     font-family: "Barlow", "Barlow fallback", sans-serif;
-    font-size: 3.625rem;
+    font-size: clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 3.625rem);
     font-style: normal;
     font-variant-ligatures: normal;
     font-variant-numeric: proportional-nums;
@@ -182,13 +182,20 @@
     line-height: 1;
     overflow-wrap: break-word;
     text-box: trim-both cap alphabetic;
+    text-fit: shrink per-line-all;
+    text-wrap-mode: nowrap;
     text-wrap-style: auto;
+
+    @supports not (text-fit: shrink per-line-all) {
+      font-size: min(clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 3.625rem), 100cqi / 7.4);
+      text-wrap-mode: wrap;
+    }
   }
 
   .type-claim-3 {
     color: var(--color-text-display);
     font-family: "Barlow", "Barlow fallback", sans-serif;
-    font-size: 6.125rem;
+    font-size: clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 6.125rem);
     font-style: normal;
     font-variant-ligatures: normal;
     font-variant-numeric: proportional-nums;
@@ -197,13 +204,20 @@
     line-height: 1;
     overflow-wrap: break-word;
     text-box: trim-both cap alphabetic;
+    text-fit: shrink per-line-all;
+    text-wrap-mode: nowrap;
     text-wrap-style: auto;
+
+    @supports not (text-fit: shrink per-line-all) {
+      font-size: min(clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 6.125rem), 100cqi / 7.4);
+      text-wrap-mode: wrap;
+    }
   }
 
   .type-claim-4 {
     color: var(--color-text-display);
     font-family: "Barlow", "Barlow fallback", sans-serif;
-    font-size: 8.625rem;
+    font-size: clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 8.625rem);
     font-style: normal;
     font-variant-ligatures: normal;
     font-variant-numeric: proportional-nums;
@@ -212,7 +226,14 @@
     line-height: 1;
     overflow-wrap: break-word;
     text-box: trim-both cap alphabetic;
+    text-fit: shrink per-line-all;
+    text-wrap-mode: nowrap;
     text-wrap-style: auto;
+
+    @supports not (text-fit: shrink per-line-all) {
+      font-size: min(clamp(1em, (100cqh - 1lh + 1cap) / 0.7, 8.625rem), 100cqi / 7.4);
+      text-wrap-mode: wrap;
+    }
   }
 
   .type-code {
@@ -389,14 +410,30 @@
       --page-names: 20rem;
     }
 
+    .type-claim-2 {
+      font-size: clamp(1em, (1lh + 1cap) / 0.7, 3.625rem);
+
+      @supports not (text-fit: shrink per-line-all) {
+        font-size: min(clamp(1em, (1lh + 1cap) / 0.7, 3.625rem), 100cqi / 7.4);
+      }
+    }
+
     .type-claim-3 {
-      font-size: 3.625rem;
+      font-size: clamp(1em, (1lh + 1cap) / 0.7, 3.625rem);
       letter-spacing: -0.01em;
+
+      @supports not (text-fit: shrink per-line-all) {
+        font-size: min(clamp(1em, (1lh + 1cap) / 0.7, 3.625rem), 100cqi / 7.4);
+      }
     }
 
     .type-claim-4 {
-      font-size: 3.625rem;
+      font-size: clamp(1em, (1lh + 1cap) / 0.7, 3.625rem);
       letter-spacing: -0.01em;
+
+      @supports not (text-fit: shrink per-line-all) {
+        font-size: min(clamp(1em, (1lh + 1cap) / 0.7, 3.625rem), 100cqi / 7.4);
+      }
     }
 
     .type-name {

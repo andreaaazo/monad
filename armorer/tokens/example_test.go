@@ -44,7 +44,9 @@ func TestThePageOfTheReadmeHoldsWithThePackageAlone(t *testing.T) {
 	lengths := lengthsOf(t, sight{medium: "wide"}.view())
 	seam, wide := int(pixels(lengths["window.seam"])), int(pixels(lengths["window.wide"]))
 	address := fileAddress(t, exampleSite(t))
-	opened := openPage(t, address, "preferredColorScheme=1", wide)
+	opened := openPage(
+		t, address, map[string]string{"blink-settings": "preferredColorScheme=1"}, wide,
+	)
 
 	for _, seen := range []sight{
 		{medium: "wide", side: "end", width: wide},
@@ -73,15 +75,45 @@ func TestThePageOfTheReadmeHoldsWithThePackageAlone(t *testing.T) {
 	}
 }
 
+func TestThePageOfTheReadmeIsAsWideAsAPhone(t *testing.T) {
+	t.Parallel()
+
+	const phone = 390
+
+	address := fileAddress(t, exampleSite(t))
+	opened := openPage(t, address, nil, 0)
+
+	var width int
+
+	err := errors.Join(
+		opened.OpenOnPhone(address, phone),
+		opened.Evaluate("document.documentElement.clientWidth", &width),
+	)
+	if err != nil || width != phone {
+		t.Errorf("the page is %d px wide on a phone of %d: %v", width, phone, err)
+	}
+}
+
 func TestReadmeNamesTheRulesOfItsPage(t *testing.T) {
 	t.Parallel()
 
 	page, section := examplePage(t), readmeSection(t, "## Text in a web page")
+	claims := readmeSection(t, "### A claim beside its proof")
 
-	for _, rule := range attributesIn(section, "`([a-z-]+: [a-z-]+)`") {
+	for _, rule := range attributesIn(section+claims, "`([a-z-]+: [a-z-]+)`") {
 		if !strings.Contains(page, rule+";") {
 			t.Errorf("README.md speaks of %s, which its page does not hold", rule)
 		}
+	}
+
+	boxes := attributesIn(claims, "`\\.([a-z]+)`")
+	if !slices.Equal(boxes, []string{"result", "value"}) {
+		t.Errorf("README.md speaks of the classes %q, want the two of its page", boxes)
+	}
+
+	if !strings.Contains(claims, "`.type-proof` stands on `.result`") ||
+		!strings.Contains(page, `<div class="result type-proof">`) {
+		t.Error("README.md or its page does not put .type-proof on .result")
 	}
 
 	const order = "@layer reset, armorer"
@@ -127,7 +159,7 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 	parts, colors := make(map[string]string), shown.colors()
 
 	for selector, path := range map[string]string{
-		".result>:first-child": "type.claim.3", ".result>:last-child": "type.proof",
+		".value>:first-child": "type.claim.3", ".result>:last-child": "type.proof",
 		"body": "type.body", "button": "type.label", "h1": "type.title", "pre>code": "type.code",
 		"td:last-child": "type.data", "th[scope]": "type.label", "th:last-child": "type.label",
 	} {
@@ -140,11 +172,11 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 
 	delete(parts, "button color")
 
-	parts[".result>:first-child justify-self"] = seen.side
+	parts[".value text-align"] = seen.side
 	parts["th:last-child text-align"] = "start"
 
 	for _, selector := range []string{
-		".result>:first-child", ".result>:last-child", "td:last-child",
+		".value>:first-child", ".result>:last-child", "td:last-child",
 	} {
 		parts[selector+" text-wrap-style"] = "pretty"
 	}

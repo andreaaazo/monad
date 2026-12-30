@@ -441,7 +441,7 @@ func (shown view) drawnStyle(t *testing.T, path string) map[string]string {
 		tracking = fmt.Sprintf("%.6gpx", pixels(style.LetterSpacing))
 	}
 
-	return map[string]string{
+	drawn := map[string]string{
 		"color":                  propertyName(asked["ink"]),
 		"font-family":            quoted(style.FontFamily),
 		"font-size":              fmt.Sprintf("%.6gpx", size),
@@ -456,8 +456,14 @@ func (shown view) drawnStyle(t *testing.T, path string) map[string]string {
 		"overflow-wrap":   cmp.Or(map[string]string{"type.code": "anywhere"}[path], "break-word"),
 		"text-box-edge":   cmp.Or(trim, "auto"),
 		"text-box-trim":   map[string]string{"": "none", "cap alphabetic": "trim-both"}[trim],
+		"text-fit":        "none",
 		"text-wrap-style": cmp.Or(asked["wrap"], "auto"),
 	}
+	if strings.HasPrefix(path, "type.claim.") {
+		drawn["text-fit"], drawn["text-wrap-mode"] = "shrink per-line-all", "nowrap"
+	}
+
+	return drawn
 }
 
 func (shown view) drawnTitle(t *testing.T) string {
@@ -539,7 +545,7 @@ func browse(t *testing.T, settings, window string) report {
 	t.Helper()
 
 	width := map[string]int{"narrow": 1199, "wide": 1200}[window]
-	opened := openPage(t, pageAddress(t), settings, width)
+	opened := openPage(t, pageAddress(t), map[string]string{"blink-settings": settings}, width)
 
 	err := opened.Print()
 	if err != nil {
@@ -556,13 +562,15 @@ func browse(t *testing.T, settings, window string) report {
 	return seen
 }
 
-func openPage(t *testing.T, address, settings string, width int) *browser.Browser {
+func openPage(
+	t *testing.T, address string, switches map[string]string, width int,
+) *browser.Browser {
 	t.Helper()
 
 	limited, cancel := context.WithTimeout(context.Background(), time.Minute)
 	t.Cleanup(cancel)
 
-	opened, err := browser.Start(limited, t.TempDir(), settings)
+	opened, err := browser.Start(limited, t.TempDir(), switches)
 	if err != nil {
 		t.Fatal(err)
 	}

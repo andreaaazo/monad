@@ -34,7 +34,7 @@ var (
 	// ErrFollows says that a context changes both its colors and what the theme does to them.
 	ErrFollows = errors.New("follows the theme with colors of its own")
 	// ErrForm says that a token holds a type the sheet cannot write, that a value other than a
-	// color follows the theme, or that Width is no length over zero.
+	// color follows the theme, or that Width, Capital or Widest is not over zero.
 	ErrForm = errors.New("a value with no form in the sheet")
 	// ErrName says that a path or a context has a name the sheet cannot hold.
 	ErrName = errors.New("a name of other than a to z, 0 to 9, and single dots and dashes inside")
@@ -61,10 +61,14 @@ var (
 // tokens that draw a section. Extension is the key of $extensions under which a style of text says
 // what the format has no member for. Inner gives, by the path of a style, the CSS properties that
 // it takes from the text around it inside another style. Machine is the path of the style of what a
-// machine writes, as a command: with no space to break at, it breaks at any letter.
+// machine writes, as a command: with no space to break at, it breaks at any letter. Fitted starts
+// the path of each style that stands on one line, no taller than the text beside it and no wider
+// than its box: Capital is the height of its capitals and Widest the width of its longest text,
+// both as parts of its size.
 type Sheet struct {
 	Inner     map[string][]string
 	Extension string
+	Fitted    string
 	Machine   string
 	Layer     string
 	Theme     string
@@ -77,6 +81,8 @@ type Sheet struct {
 	Paper     string
 	Ground    string
 	Ink       string
+	Capital   float64
+	Widest    float64
 }
 
 type (
@@ -142,14 +148,14 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
 	var content bytes.Buffer
 
 	err = template.Must(template.New("sheet").Parse(source)).Execute(&content, struct {
-		Layer, Theme, Context, Ground, Ink string
+		Layer, Theme, Context, Ground, Ink, Shrink string
 
 		Roles, Printed []declaration
 		Sections       []section
 		Blocks         []block
 	}{
 		Layer: sheet.Layer, Theme: sheet.Theme, Context: sheet.Context,
-		Ground: property(sheet.Ground), Ink: property(sheet.Ink),
+		Ground: property(sheet.Ground), Ink: property(sheet.Ink), Shrink: shrink,
 		Roles: contexts[sheet.Default].declarations(), Printed: printed, Sections: sections,
 		Blocks: blocks,
 	})

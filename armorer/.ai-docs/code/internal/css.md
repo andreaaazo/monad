@@ -126,6 +126,21 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   that a strong number stays in its column. The figures of a `type.code` are those of its face, all as
   wide.
 - The spacing is in em, to the millionth, so that it follows a claim that shrinks (ADR 0134).
+- **`Fitted` starts the path of each style that stands on one line, no taller than the text beside it and
+  no wider than its box:** `type.claim.` (ADR 0134). `Capital`, 0.7, is the cap height of its face, and
+  `Widest`, 7.4, the width in em of the widest value, "+1,234 MiB/s", with the spacing that a reader may
+  set (WCAG 2.2, 1.4.12); each stands in `cmd/generate`, which alone knows the names of Armorer.
+  - Its size in a wide window is `clamp(1em, (100cqh - 1lh + 1cap) / 0.7, <its step>)`: the box is as
+    tall as the proof, `1lh` and `1cap` are those of the text around, since a unit of the font in
+    `font-size` is of the parent, and `1em`, the size of the proof, is the least. In a narrow one two
+    lines stand in the place of the box, `(1lh + 1cap) / 0.7`. On paper it is the step alone.
+  - `text-fit: shrink per-line-all` takes it to the width of the box, and changes no computed size.
+    `shrink` alone leaves a line wider than its box (a fault of Chrome, ADR 0134).
+  - `text-wrap-mode: nowrap`, and not `white-space`, which would change the spaces of the value too.
+  - **What a browser with no `text-fit` gets is nested in the rule,** in `@supports not (…)`, so that it
+    holds in a scope too: at most `100cqi / 7.4`, and the line may break. On paper the size is the step
+    again, since its rule comes later and weighs the same.
+  - `text-fit` and `text-wrap-mode` are inherited: a claim holds its value and nothing else.
 - **The ink of the page is not written:** a style takes the one of the text around it, on a filled
   button, in a highlight, in a section with its own theme. `leaveTheInkAround` takes the part away when it
   is `inherit` in every view. The title alone has two inks, so it writes `inherit` where it has the one
@@ -146,6 +161,8 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   it would be missing from the file with nobody told. A style whose ink is no colour of its view, with a
   member of `$extensions` or a word of one that nobody knows, with no face or one whose name asks for
   more than quotes, with a size or a line of 0 or less, or with its size and its spacing in two units.
+  A fitted style where `Capital` or `Widest` is not over 0: a division by it would lose the size in
+  silence.
   And a value or a style that changes with the theme:
   `light-dark()` takes colours and images only. And a width that is no length over 0: the rule of
   the narrow window would never apply, in silence. The message names the token, or the property.
@@ -179,7 +196,7 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   free, twice: a check that skipped one passed. So one test plants a fault in each view in turn, and
   one changes a value in each in turn and reads it back in all, as a page and as a section.
 - `styles_test.go` does it for the styles: three of them, with each form of each part, one that a
-  context changes, and one with digits to round.
+  context changes, one with digits to round, and one that is fitted.
 - Whoever changes the template writes the literal again too, so it stops no fault made on
   purpose. `tokens/sheet_test.go` closes the form of the real file: `.ai-docs/code/tokens/tests.md`.
 - What the colours do on a page is proved beside the tokens, in a browser:
@@ -196,6 +213,36 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   token, and never on paper; a row is a line and twice `space.read-row`; and at 320 px a long path in a
   cell and a long command make nothing scroll. In a narrow window and on paper the three claims have
   one size, less than three lines, so there a claim is centred and no more.
+  **On a phone,** emulated, it is as wide as the screen: at 390 px it was laid out 980 px wide and
+  drawn at 40%, for want of its `viewport` line, and six widths of a window had not shown it
+  (2026-12-30).
+- **A claim beside its proof,** in `tokens/claim_test.go`: the pair of that page, written again with
+  6 values, the 3 classes, a proof of 2, 3 and 4 lines, in Evidence and in Product, 108 pairs in
+  all, at five widths and on paper. It runs 12 times: with letters anywhere, near whole pixels and
+  on them, with the text at 200%, with the spacing of a reader, and with no `text-fit`. No claim is
+  taller than its proof by over half a pixel, leaves its column or the window, covers the proof, or
+  stands off its middle; each has the size that the formula gives, worked out again from the signed
+  styles; and in a narrow window, and there alone, no proof is over 28 rem. The size is not asked
+  for under the spacing of a reader with `text-fit`, where only the limits are. On paper each is 52
+  px, and covers no proof with that spacing either. The pairs stand in a text of another size,
+  `.type-heading`, so that `.type-proof` taken off `.result` is seen.
+  - **`text-wrap: pretty` on a claim broke it on two lines** (tried, 2026-12-30): it is short for
+    `text-wrap-mode: wrap` too, and a rule in no layer wins over the class. So the page writes
+    `text-wrap-style`.
+  - **The box is `container-type: size` wherever the two stand side by side,** and `inline-size` only
+    where the claim stands over its proof, since there a box of `size` has no height. The page had it from
+    75 rem, as the formula: that number could move with every test green, and with no effect on the page.
+    **It keeps the pair on one sheet too:** a box with size containment does not break between two (CSS
+    Containment 1, "Size Containment"). With `inline-size` there, 5 of the 108 were cut (2026-12-30).
+  - With no box, or with one of no height, as `align-items: center` makes it, a claim has the size of
+    its step, or of the text: the same file draws both, and holds the two sentences of `README.md`.
+  - **Accepted:** on paper, with no `text-fit` and with the spacing of a reader, "+1,234 MiB/s" breaks on
+    two lines, over and under its proof (seen in the pinned browser). ADR 0134 gives paper the step with
+    no limit, and one would draw every claim on paper at 39 px there.
+  - `.type-proof` and `.type-body` are drawn alike today, so no browser sees one in the place of the
+    other: `TestReadmeNamesTheRulesOfItsPage` reads the class in the page.
+  - The table of `README.md`, what each column holds, is read by that test and held to what is drawn;
+    its 71 and 43 px are worked out from the column and from 7.4.
 - **A class in a class needs a case for each pair that `README.md` advises:** without the command in a
   strong word, or the strong word in a title, a rule could go with every test green but the literal
   (tried). `tokens/sheet_test.go` wants every other class in the list of each of the two, since the

@@ -198,7 +198,7 @@ func startBrowser(t *testing.T) *browser.Browser {
 	limited, cancel := context.WithTimeout(context.Background(), time.Minute)
 	t.Cleanup(cancel)
 
-	opened, err := browser.Start(limited, t.TempDir(), "")
+	opened, err := browser.Start(limited, t.TempDir(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

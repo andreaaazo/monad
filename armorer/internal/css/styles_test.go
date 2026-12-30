@@ -50,7 +50,7 @@ const (
   .t-sum-2 {
     color: var(--a-mark);
     font-family: "One", sans-serif;
-    font-size: 3rem;
+    font-size: clamp(1em, (100cqh - 1lh + 1cap) / 0.75, 3rem);
     font-style: normal;
     font-variant-ligatures: normal;
     font-variant-numeric: proportional-nums;
@@ -59,7 +59,14 @@ const (
     line-height: 0.5;
     overflow-wrap: break-word;
     text-box: trim-both cap alphabetic;
+    text-fit: shrink per-line-all;
+    text-wrap-mode: nowrap;
     text-wrap-style: auto;
+
+    @supports not (text-fit: shrink per-line-all) {
+      font-size: min(clamp(1em, (100cqh - 1lh + 1cap) / 0.75, 3rem), 100cqi / 0.5);
+      text-wrap-mode: wrap;
+    }
   }
 
   @scope ([data-place]) { .t-sign {
@@ -88,6 +95,14 @@ const (
       color: inherit;
       font-size: 2rem;
       letter-spacing: 0.03125em;
+    }
+
+    .t-sum-2 {
+      font-size: clamp(1em, (1lh + 1cap) / 0.75, 3rem);
+
+      @supports not (text-fit: shrink per-line-all) {
+        font-size: min(clamp(1em, (1lh + 1cap) / 0.75, 3rem), 100cqi / 0.5);
+      }
     }
 
     @scope ([data-place]) { .t-sign {
@@ -176,6 +191,30 @@ func TestWriteRefusesAStyleWithNoForm(t *testing.T) {
 
 			checkStyleRefusal(t, change, ErrForm,
 				"in t.key: "+says+"a value with no form in the sheet")
+		})
+	}
+}
+
+func TestWriteRefusesAStyleThatFitsNoBox(t *testing.T) {
+	t.Parallel()
+
+	for says, edited := range map[string]func(own *Sheet){
+		"the capitals of 0 or the width of 0.5 is ":     func(own *Sheet) { own.Capital = 0 },
+		"the capitals of -0.75 or the width of 0.5 is ": func(own *Sheet) { own.Capital = -0.75 },
+		"the capitals of 0.75 or the width of 0 is ":    func(own *Sheet) { own.Widest = 0 },
+		"the capitals of 0.75 or the width of -0.5 is ": func(own *Sheet) { own.Widest = -0.5 },
+	} {
+		t.Run(says, func(t *testing.T) {
+			t.Parallel()
+
+			own := styled()
+			edited(own)
+
+			got, err := own.Write(signs())
+			if !errors.Is(err, ErrForm) || got != nil ||
+				err.Error() != "in t.sum.2: "+says+"a value with no form in the sheet" {
+				t.Errorf("got %s and %v, want %s", got, err, says)
+			}
 		})
 	}
 }
@@ -312,6 +351,7 @@ func styled() *Sheet {
 	own := windowed()
 	own.Extension = "org.example"
 	own.Machine = "t.key"
+	own.Fitted, own.Capital, own.Widest = "t.sum.", 0.75, 0.5
 	own.Inner = map[string][]string{
 		"t.key": {"line-height", "font-size"}, "t.sign": {"font-weight"},
 	}

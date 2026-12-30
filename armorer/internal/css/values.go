@@ -27,6 +27,7 @@ type (
 		Within   string
 		Selector string
 		Values   []declaration
+		Limits   []declaration
 	}
 	values map[string]string
 )
@@ -68,17 +69,19 @@ func (sheet *Sheet) drawn() []string {
 }
 
 func (sheet *Sheet) hold(
-	permutations []dtcg.Permutation, read func(tokens []dtcg.Token) (values, error),
+	permutations []dtcg.Permutation,
+	read func(tokens []dtcg.Token, medium string) (values, error),
 ) (media, error) {
 	held := make(media)
 
 	for _, permutation := range permutations {
-		shown, err := read(permutation.Tokens)
+		medium, context := permutation.Input[sheet.Medium], permutation.Input[sheet.Context]
+
+		shown, err := read(permutation.Tokens, medium)
 		if err != nil {
 			return nil, err
 		}
 
-		medium, context := permutation.Input[sheet.Medium], permutation.Input[sheet.Context]
 		if held[medium] == nil {
 			held[medium] = make(map[string]values)
 		}
@@ -97,7 +100,7 @@ func (sheet *Sheet) hold(
 	return held, nil
 }
 
-func (sheet *Sheet) readValues(tokens []dtcg.Token) (values, error) {
+func (sheet *Sheet) readValues(tokens []dtcg.Token, _ string) (values, error) {
 	shown := make(values)
 
 	for _, token := range tokens {
