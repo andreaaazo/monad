@@ -4,36 +4,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# shellcheck disable=SC2292 # Must parse under POSIX sh.
-if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'lint: error: this script must be run with Bash\n' >&2
-  exit 69
-fi
-
-if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'lint: error: this script must be executed as a file\n' >&2
-  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
-  return 69 2>/dev/null || exit 69
-fi
-
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  printf '%s: error: Bash >= 4.4 required, found %s\n' \
-    "${0##*/}" "${BASH_VERSION}" >&2
-  exit 69
-fi
-
-set -o errexit -o errtrace -o nounset -o pipefail -o noglob
-shopt -s inherit_errexit
-
-unset CDPATH
-
-readonly EX_USAGE=64
-readonly EX_NOINPUT=66
-readonly EX_UNAVAILABLE=69
-readonly EX_SOFTWARE=70
-readonly EX_CONFIG=78
-
-readonly PROGRAM_NAME=${0##*/}
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
@@ -41,20 +12,6 @@ readonly -a DEADNIX_RULES=(
   --fail
   --warn-used-underscore
 )
-
-target_dir=''
-
-on_error() {
-  local -r status=${1}
-  local -r line=${2}
-  local -r command=${3}
-
-  printf '%s: error: line %d: command exited with status %d: %s\n' \
-    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
-  exit "${EX_SOFTWARE}"
-}
-
-trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
@@ -72,199 +29,63 @@ cannot run, its own status is returned at once.
 EOF
 }
 
-die() {
-  local -r status=${1}
-  local -r message=${2}
-
-  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
-  exit "${status}"
-}
-
-usage_error() {
-  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
-  usage >&2
-  exit "${EX_USAGE}"
-}
-
-parse_arguments() {
-  local -a operands=()
-
-  while (($# > 0)); do
-    case ${1} in
-      -h | --help)
-        usage
-        exit 0
-        ;;
-
-      --)
-        shift
-        operands+=("$@")
-        break
-        ;;
-
-      -*)
-        usage_error "unknown option: ${1}"
-        ;;
-
-      *)
-        operands+=("${1}")
-        shift
-        ;;
-    esac
-  done
-
-  if ((${#operands[@]} == 0)); then
-    usage_error 'missing required argument: DIRECTORY'
-  fi
-
-  if ((${#operands[@]} > 1)); then
-    usage_error "unexpected argument: ${operands[1]}"
-  fi
-
-  target_dir=${operands[0]}
-}
-
-validate_arguments() {
-  [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
-    || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
-}
-
-list_files() {
-  local -r git_bin=${1}
-
-  GIT_ATTR_NOSYSTEM=1 GIT_LITERAL_PATHSPECS=0 "${git_bin}" -c core.attributesFile=/dev/null \
-    ls-files -z --cached --others --exclude-standard \
-    -- ":(literal)${target_dir}" ':(top,exclude,attr:-check)' \
-    | LC_ALL=C sort -z -u
-}
-
-select_nix_files() {
-  local path
-
-  while IFS= read -r -d '' path; do
-    [[ -f ${path} && ! -L ${path} ]] || continue
-
-    case ${path} in
-      *.nix)
-        printf '%s\0' "${path}"
-        ;;
-
-      *) ;;
-    esac
-  done
+selects() {
+  [[ ${1} == *.nix ]]
 }
 
 main() {
   parse_arguments "$@"
-  validate_arguments
-  readonly target_dir
+  use_config nix/nix.conf
+  local -r nix_config=${config}
+  use_config nix/statix.toml
 
-  local source_path script_dir
-  source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  readonly script_dir
+  use_tool deadnix
+  local -r deadnix_bin=${tool}
+  use_tool statix
+  local -r statix_bin=${tool}
 
-  local module_dir
-  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
-  readonly module_dir
-
-  local -r config_file=${module_dir}/config/nix/statix.toml
-  [[ -f ${config_file} && -r ${config_file} ]] \
-    || die "${EX_CONFIG}" "readable statix configuration not found: ${config_file}"
-
-  local -r nix_config_dir=${module_dir}/config/nix
-  local -r nix_config_file=${nix_config_dir}/nix.conf
-  [[ -f ${nix_config_file} && -r ${nix_config_file} ]] \
-    || die "${EX_CONFIG}" "readable Nix configuration not found: ${nix_config_file}"
-
-  local mise_bin
-  mise_bin=$(type -P mise) \
-    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
-  readonly mise_bin
-
-  local deadnix_bin statix_bin
-  deadnix_bin=$("${mise_bin}" -C "${script_dir}" which deadnix) \
-    || die "${EX_UNAVAILABLE}" "deadnix is not pinned or not installed for: ${script_dir}"
-  statix_bin=$("${mise_bin}" -C "${script_dir}" which statix) \
-    || die "${EX_UNAVAILABLE}" "statix is not pinned or not installed for: ${script_dir}"
-  readonly deadnix_bin statix_bin
-
-  local bootstrap_nix_bin
-  bootstrap_nix_bin=$(type -P nix) \
+  local nix_bin
+  nix_bin=$(type -P nix) \
     || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
-  readonly bootstrap_nix_bin
 
   local pinned_nix
-  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
-    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
-    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
-  readonly pinned_nix
+  pinned_nix=$("${nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${CHECKS_DIR}" 'nixpkgs#nix^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${CHECKS_DIR}/flake.lock"
 
-  local -r nix_instantiate_bin=${pinned_nix}/bin/nix-instantiate
+  local -ra parser=("${pinned_nix}/bin/nix-instantiate" --parse)
+  export NIX_CONF_DIR=${nix_config%/*} NIX_USER_CONF_FILES='' NIX_CONFIG=''
 
-  local git_bin
-  git_bin=$(type -P git) \
-    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
-  readonly git_bin
+  find_files 'Nix files'
 
-  local inside_work_tree
-  inside_work_tree=$("${git_bin}" rev-parse --is-inside-work-tree) \
-    || inside_work_tree=false
-  [[ ${inside_work_tree} == true ]] \
-    || die "${EX_USAGE}" "current directory is not inside a usable Git work tree: ${PWD}"
+  local report
+  report=$(printf '{ }\n' | "${statix_bin}" check --config "${config}" --stdin 2>&1) \
+    || die "${EX_CONFIG}" "statix cannot run with its configuration: ${config}"
+  [[ -z ${report} ]] \
+    || die "${EX_CONFIG}" "statix rejected ${config}: ${report%%$'\n'*}"
 
-  local -a files=()
-  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
-  mapfile -d '' -t files < <(list_files "${git_bin}" | select_nix_files)
-  wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: ${target_dir}"
+  report=$("${parser[@]}" --expr '{ }' 2>&1 >/dev/null) \
+    || die "${EX_CONFIG}" "the Nix parser cannot run with ${nix_config}: ${report%%$'\n'*}"
+  [[ -z ${report} ]] \
+    || die "${EX_CONFIG}" "the Nix parser rejected ${nix_config}: ${report%%$'\n'*}"
 
-  if ((${#files[@]} == 0)); then
-    printf '%s: no Nix files found in %s\n' "${PROGRAM_NAME}" "${target_dir}" >&2
-    exit 0
-  fi
+  local found=0 status=0
+  "${deadnix_bin}" "${DEADNIX_RULES[@]}" -- "${files[@]}" || found=$?
+  ((found <= 1)) || exit "${found}"
 
-  local config_report
-  config_report=$(printf '{ }\n' | "${statix_bin}" check --config "${config_file}" --stdin 2>&1) \
-    || die "${EX_CONFIG}" "statix cannot run with its configuration: ${config_file}"
-  [[ -z ${config_report} ]] \
-    || die "${EX_CONFIG}" "statix rejected ${config_file}: ${config_report%%$'\n'*}"
-
-  local parser_report
-  parser_report=$(
-    NIX_CONF_DIR=${nix_config_dir} NIX_USER_CONF_FILES='' NIX_CONFIG='' \
-      "${nix_instantiate_bin}" --parse --expr '{ }' 2>&1 >/dev/null
-  ) || die "${EX_CONFIG}" "the Nix parser cannot run with ${nix_config_file}: ${parser_report%%$'\n'*}"
-  [[ -z ${parser_report} ]] \
-    || die "${EX_CONFIG}" "the Nix parser rejected ${nix_config_file}: ${parser_report%%$'\n'*}"
-
-  local deadnix_status=0
-  "${deadnix_bin}" "${DEADNIX_RULES[@]}" -- "${files[@]}" || deadnix_status=$?
-  if ((deadnix_status > 1)); then
-    exit "${deadnix_status}"
-  fi
-
-  local statix_status=0 file_status file
+  local file
   for file in "${files[@]}"; do
-    file_status=0
-    "${statix_bin}" check --config "${config_file}" -- "${file}" || file_status=$?
-    if ((file_status > 1)); then
-      exit "${file_status}"
-    fi
-
-    if ((file_status == 1)); then
-      statix_status=1
-    fi
+    status=0
+    "${statix_bin}" check --config "${config}" -- "${file}" || status=$?
+    ((status <= 1)) || exit "${status}"
+    ((status == 0)) || found=1
   done
 
-  local parse_status=0
   for file in "${files[@]}"; do
-    NIX_CONF_DIR=${nix_config_dir} NIX_USER_CONF_FILES='' NIX_CONFIG='' \
-      "${nix_instantiate_bin}" --parse -- "${file}" >/dev/null || parse_status=1
+    "${parser[@]}" -- "${file}" >/dev/null || found=1
   done
 
-  if ((deadnix_status == 1 || statix_status == 1 || parse_status == 1)); then
-    exit 1
-  fi
+  exit "${found}"
 }
 
 main "$@"

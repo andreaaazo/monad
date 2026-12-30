@@ -160,6 +160,8 @@ ROWS = (
             "Unused": every("a.nix", "a: b: a\n"),
             "inherit": every("a.nix", "a: { a = a; }\n"),
             "undefined variable": every("a.nix", "{ a = b; }\n"),
+            "absolute path": every("a.nix", "{ a = /etc; }\n"),
+            "URL literal": every("a.nix", "{ a = http://a; }\n"),
         },
     ),
     Row(
@@ -232,6 +234,8 @@ class RefusalsTest(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.work = Path(folder.name).resolve()
+        nix_config = self.work / "nix.conf"
+        nix_config.write_text("lint-url-literals = ignore\n")
         self.environment = {
             name: value
             for name, value in os.environ.items()
@@ -240,6 +244,8 @@ class RefusalsTest(unittest.TestCase):
             **NO_NETWORK,
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
+            "NIX_CONFIG": "lint-absolute-path-literals = ignore",
+            "NIX_USER_CONF_FILES": str(nix_config),
             "MISE_TRUSTED_CONFIG_PATHS": f"{SCRIPTS.parents[2]}:{self.work}",
             "XDG_CONFIG_HOME": "/dev/null",
         }
