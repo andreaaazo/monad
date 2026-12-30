@@ -75,13 +75,3 @@ JSON Schema validator. Its one program derives each generated file, and nothing 
 - For a documentation change, check relative links and every new file too.
   Git's ordinary diff omits untracked files. The licensing tool and its pin
   are in `.ai-docs/sources.md`.
-
-## Open points
-
-- In this checkout on 2026-12-19 the 23 directories in `.agents/skills/` were
-  ordinary directories. A recursive diff matched `.claude/skills/`. The expected
-  links in `.ai-docs/codex.md` need checking in the source checkout before editing
-  skills. The local `.codex/config.toml` also configures the Figma MCP server.
-- The initial harness has unfilled SPDX headers and MCP configuration files
-  without licence metadata. Check them before delivery. No automated annotation
-  was applied across the user's files.
