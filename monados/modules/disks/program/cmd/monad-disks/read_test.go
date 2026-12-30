@@ -275,9 +275,11 @@ func TestReadKeepsAnOldDiskOut(t *testing.T) {
 			test.prints[raw+"2"+block] = written(ourArray, 2, 0, idle, 1, idle)
 			test.prints[part1] = "damaged"
 		}, strings.Replace(lostBlocks, oldLeg, oldLegs, 1), slices.Concat(
-			begins[:4], []string{backs + "2", raw + "2" + block, strings.NewReplacer(
-				oldLeg, oldLegs, "2 of 2", "1 of 1",
-			).Replace(twoLeft), headers, part1},
+			begins[:2], []string{backs + "2"}, begins[2:4], []string{
+				raw + "2" + block,
+				strings.NewReplacer(oldLeg, oldLegs, "2 of 2", "1 of 1").Replace(twoLeft),
+				headers, part1,
+			},
 		)},
 		"for the start of the array, with the rest read": {func(test *trial) {
 			test.fails = headers

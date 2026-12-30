@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/halves"
@@ -130,22 +131,31 @@ func (host *Host) returning(layout *Layout, read map[string][]string) *returning
 	}
 }
 
+// ask gives one time to all of the legs, whatever their disks: each is asked at once. The names are
+// read before, as the machine is not to be read by two at a time.
 func (run *returning) ask(ctx context.Context, legs []*part) map[string]answer {
-	heard := make(map[string]answer)
-	for _, each := range legs {
+	given, asked := make([]answer, len(legs)), sync.WaitGroup{}
+	for place, each := range legs {
 		if each.array == "" {
 			continue
 		}
-		said, failure := run.examine(ctx, run.machine, each.Name, "monad-disk-answers")
-		heard[each.Name] = answer{said: said, failure: failure}
-		if errors.Is(failure, errSilent) {
-			run.mute = append(run.mute, each.Disk)
-			run.machine.silent[each.Disk] = leftOut
-			for _, other := range legs {
-				heard[other.Name] = heard[each.Name]
-			}
+		leg, movedErr := run.machine.node(each.Name)
+		if movedErr != nil {
+			given[place].failure = movedErr
 
-			return heard
+			continue
+		}
+		asked.Go(func() {
+			said, failure := run.fields(ctx, "monad-disk-answers", leg)
+			given[place] = answer{said: said, failure: failure}
+		})
+	}
+	asked.Wait()
+	heard := make(map[string]answer)
+	for place, each := range legs {
+		heard[each.Name] = given[place]
+		if run.hush(each.Disk, given[place].failure) {
+			run.mute = append(run.mute, each.Disk)
 		}
 	}
 
@@ -198,6 +208,8 @@ func (run *returning) doubt(
 ) (doubt, failure error) {
 	left, failure := run.leg(ctx, held.Name)
 	if failure != nil {
+		run.hush(held.Disk, failure)
+
 		return nil, failure
 	}
 	doubt, failure = run.judge(ctx, held, left)
@@ -206,6 +218,20 @@ func (run *returning) doubt(
 	}
 
 	return run.signs(ctx, held, said)
+}
+
+// doubted gives the legs of each disk to ask: one with a leg out of its array, or one that gave no
+// answer at the start.
+func (run *returning) doubted(layout *Layout) [][]*part {
+	var disks [][]*part
+	for place := range layout.Disks {
+		legs := layout.parts(&layout.Disks[place])
+		if len(run.strays(legs)) > 0 || run.unasked(legs) {
+			disks = append(disks, legs)
+		}
+	}
+
+	return disks
 }
 
 func (run *returning) enter(ctx context.Context, held *part) error {
@@ -237,9 +263,11 @@ func (run *returning) enter(ctx context.Context, held *part) error {
 }
 
 func (run *returning) every(ctx context.Context, layout *Layout, marked bool) error {
-	var stayed error
-	for place := range layout.Disks {
-		if !run.tried(ctx, layout.parts(&layout.Disks[place])) {
+	disks, stayed := run.doubted(layout), error(nil)
+	heard := run.ask(ctx, slices.Concat(disks...))
+	run.wakes(disks)
+	for _, legs := range disks {
+		if !run.tried(ctx, legs, heard) {
 			stayed = errStayed
 		}
 	}
@@ -267,6 +295,16 @@ func (run *returning) hear(ctx context.Context, name string) *witness {
 	}
 
 	return run.heard[name]
+}
+
+// hush says whether a read of a disk gave no answer, and notes it: no other leg of it comes back.
+func (run *returning) hush(device string, failure error) bool {
+	silent := errors.Is(failure, errSilent)
+	if silent {
+		run.machine.silent[device] = leftOut
+	}
+
+	return silent
 }
 
 func (run *returning) judge(
@@ -383,6 +421,8 @@ func (run *returning) signs(
 	}
 	said, failure = run.examine(ctx, run.machine, held.Name, mdadm, "--examine-bitmap")
 	if failure != nil {
+		run.hush(held.Disk, failure)
+
 		return nil, failure
 	}
 	var bits, dirty int
@@ -404,23 +444,23 @@ func (run *returning) strays(legs []*part) []*part {
 	})
 }
 
-func (run *returning) tried(ctx context.Context, legs []*part) bool {
-	out := run.strays(legs)
-	if len(out) == 0 && !run.unasked(legs) {
-		return true
-	}
-	heard, device := run.ask(ctx, legs), legs[0].Disk
-	if run.machine.silent[device] != "" && !slices.Contains(run.mute, device) {
-		run.late = append(run.late, device)
-		delete(run.machine.silent, device)
-	} else if len(out) == 0 {
+// tried keeps a disk out whole when one of its legs is silent, or when it went silent since.
+func (run *returning) tried(
+	ctx context.Context, legs []*part, heard map[string]answer,
+) bool {
+	out, device := run.strays(legs), legs[0].Disk
+	if run.machine.silent[device] != "" && len(out) == 0 {
 		run.Say(device, ": ", errSilent)
 
 		return false
 	}
 	back := true
 	for _, each := range out {
-		if failure := run.back(ctx, each, heard[each.Name], legs); failure != nil {
+		said := heard[each.Name]
+		if run.machine.silent[device] != "" {
+			said = answer{said: nil, failure: errSilent}
+		}
+		if failure := run.back(ctx, each, said, legs); failure != nil {
 			run.Say(failure)
 			back = false
 		}
@@ -462,6 +502,17 @@ func (run *returning) verdict(
 	}
 }
 
+// wakes notes each disk that gave no answer at the start, and gives one now.
+func (run *returning) wakes(disks [][]*part) {
+	for _, legs := range disks {
+		device := legs[0].Disk
+		if run.machine.silent[device] != "" && !slices.Contains(run.mute, device) {
+			run.late = append(run.late, device)
+			delete(run.machine.silent, device)
+		}
+	}
+}
+
 // ways offers a new disk only for one that no other array uses, and never while a copy waits, as
 // replace then refuses.
 func (run *returning) ways(legs []*part) string {
@@ -499,9 +550,7 @@ func (run *returning) witnesses(
 		case !run.machine.serves(held.array, peer.Name):
 		case said.failure != nil:
 			failure = errors.Join(failure, used(peer.Name, said.failure))
-			if errors.Is(said.failure, errSilent) {
-				run.machine.silent[peer.Disk] = leftOut
-			}
+			run.hush(peer.Disk, said.failure)
 		case run.machine.value(entry, badBlocks) == "":
 			inside = append(inside, said.leg)
 		case read:
@@ -521,7 +570,12 @@ func (host *Host) examine(
 	if movedErr != nil {
 		return nil, movedErr
 	}
-	printed, readErr := host.answer(ctx, append(words, leg)...)
+
+	return host.fields(ctx, append(words, leg)...)
+}
+
+func (host *Host) fields(ctx context.Context, words ...string) (map[string]string, error) {
+	printed, readErr := host.answer(ctx, words...)
 	said := make(map[string]string)
 	for line := range strings.Lines(printed) {
 		key, value, _ := strings.Cut(line, " : ")

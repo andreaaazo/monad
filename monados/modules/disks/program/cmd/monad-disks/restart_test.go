@@ -191,6 +191,23 @@ func TestReturnSaysWhatOnlyAStartOpens(t *testing.T) {
 	}
 }
 
+// TestReturnSaysWhatOpensALegOfADiskThatGoesMute takes a disk in use, mute as another one is
+// judged: nothing else of this run names its other leg.
+func TestReturnSaysWhatOpensALegOfADiskThatGoesMute(t *testing.T) {
+	t.Parallel()
+
+	first, whole, _ := asked()
+	synctest.Test(t, func(t *testing.T) {
+		mute := away()
+		mute.gone = []string{system + "dev-dm-2/", fast + "dev-dm-4/", "sys/class/block/dm-4/"}
+		mute.hangs = whole[0]
+		joins(t, mute, 0, "", slices.Concat(first, whole, []string{
+			"integrity-system-0, in use: it gave no answer in 15s",
+			bits + "2", enterRest, markRest, "integrity-fast-0" + reopens,
+		}))
+	})
+}
+
 func TestReturnSaysWhatARestartWaitsFor(t *testing.T) {
 	t.Parallel()
 

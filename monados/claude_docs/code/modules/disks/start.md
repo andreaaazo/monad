@@ -51,7 +51,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   start until it is back: what is noted is how the disk in use was at the start, not when that one left (read).
 - A disk noted, wiped, then declared again "looked newer" until it joins: its line waits for it and its files.
 - When the disks in use at the start all leave, the one that entered since has no date: `keep` refuses until a restart.
-- `monad-disks-return` asks one disk after the other, 15 seconds each, within its 50: four mute disks pass it, and
-  systemd stops it before the last is asked (read in the code, not tried).
+- `monad-disks-return` reads each disk again after its answer, in turn, for 15 seconds, within its 50: with three that go
+  mute meanwhile, systemd can stop it before its end (unit tests; not tried).
 - A last `sync` that fails shows only in the failed unit: the file is there.
 - A disk chosen in the menu that did not start alone: the status gives the reason of the others, not that.

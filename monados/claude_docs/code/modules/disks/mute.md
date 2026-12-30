@@ -21,9 +21,9 @@ A server starts from its good disks when another one opens and then never answer
 - The start (`arrays.nix`) asks every leg at once, for 90 seconds from the unit's start, its opening included, with
   no shorter limit inside (ADR 0162). After 5 the screen names the disks it waits for; then, once chosen, each silent
   one and the step.
-- The step, `sudo systemctl restart monad-disks-return.service`, asks every leg of the disk again, 15 seconds each at
-  most, and adds it back by the rule of `return.md`, with no name too (`names.md`). A restart of the server does not
-  end while the disk is mute.
+- The step, `sudo systemctl restart monad-disks-return.service`, asks every leg of each such disk at once, 15 seconds
+  in all, and adds it back by `return.md`, with no name too (`names.md`). A restart of the server does not end while
+  the disk is mute.
 - `monad-disks status` names each leg of a silent disk out of a running array, with the reason and the step. The unit
   leaves the names in `/run/monad-disks-silent`, until a restart, each `out` or `used`. It says to put a new
   disk in for one left out and still silent, when no other set may need it (`status.md`).
@@ -58,8 +58,8 @@ A server starts from its good disks when another one opens and then never answer
 
 ## Open points
 
-- A leg mute only between two of the places asked, 1 GiB apart on `r2d2`, or once its array runs, stalls the array:
-  minutes on a real disk, for ever on a virtual one.
+- A leg mute only between two of the places asked, 1 GiB apart on `r2d2`, after its answer, or once its array runs,
+  stalls the array: minutes on a real disk, for ever on a virtual one.
 - Not tried: a real mute disk, a SAS card.
 - `update-shut-out`, with its card named `cable`: to show ten green runs in a row on `main`, since the fault came by
   chance. A red opens #435 again by itself (`alert`); the next `/qa-analizza` counts the greens and takes this line away.

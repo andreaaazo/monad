@@ -45,9 +45,9 @@ In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 
 ## What the start does
 
-- `return-disks` asks each disk (`mute.md`), adds back each leg the rule lets in, and waits 5 seconds for its place:
-  then `systemd-cryptsetup@fast`, ordered after it, opens the data. For one with no place yet, as when md copies
-  another, `monad-disks-read` waits, then opens them, as for one that comes back later: `opening.md`.
+- `return-disks` asks the disks out, all at once (`mute.md`), adds back each leg the rule lets in, and waits 5 seconds
+  for its place: then `systemd-cryptsetup@fast`, ordered after it, opens the data. For one with no place, as when md
+  copies another, `monad-disks-read` waits, then opens them, as for one back later: `opening.md`.
 - An old disk waits for `monad-disks-read`, unless two whole ones are in use: `read.md`. While a copy of
   `look --write` has no answer, none comes back, and one not open waits too: `write.md`.
 - The journal names one that stays out, and why, and one not open (`names.md`); `status` exits 1. The unit fails only

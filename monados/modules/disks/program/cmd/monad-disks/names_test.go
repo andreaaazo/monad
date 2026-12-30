@@ -20,8 +20,10 @@ const (
 func TestNoCommandReachesADeviceThatTookTheNumberOfALeg(t *testing.T) {
 	t.Parallel()
 
-	first, whole, last := asked()
+	first, whole, _ := asked()
 	halfway := opened(map[string]string{newFast + "state": "spare", newFast + "slot": "none"})
+	parted := away()
+	apart(parted, "1797672601 30")
 	for name, test := range map[string]struct {
 		trial       *trial
 		after       string
@@ -29,7 +31,7 @@ func TestNoCommandReachesADeviceThatTookTheNumberOfALeg(t *testing.T) {
 		never       string
 	}{
 		"the question that writes back what it reads": {
-			away(), first[0], "integrity-system-3", "dm-3", last[0],
+			parted, "sync --file-system /" + apartFile, "integrity-system-1", "dm-1", backs + "1",
 		},
 		"the read of its superblock": {away(), first[0], "integrity-system-2", "dm-2", first[1]},
 		"the read of its bitmap":     {away(), whole[1], "integrity-system-2", "dm-2", bits + "2"},
@@ -59,10 +61,8 @@ func TestNoCommandReachesADeviceThatTookTheNumberOfALeg(t *testing.T) {
 		"the start of its array": {
 			closed("1024000"), askFast, "integrity-fast-1", "dm-5", runFast,
 		},
-		"the copy of a spare": {spared(), addSystem, "integrity-system-2", "dm-2", swapSpare},
-		"the copy to a new disk": {
-			spared(), addSystem, "integrity-system-0", "dm-8", swapSpare,
-		},
+		"the copy of a spare":   {spared(), addSystem, "integrity-system-2", "dm-2", swapSpare},
+		"the copy to a new one": {spared(), addSystem, "integrity-system-0", "dm-8", swapSpare},
 		"the return of a spare": {spared(), swapSpare, "integrity-system-2", "dm-2", takeRest},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -76,6 +76,24 @@ func TestNoCommandReachesADeviceThatTookTheNumberOfALeg(t *testing.T) {
 				t.Errorf("run() = %d, %q after %q, want no %q", code, text, seen, test.never)
 			}
 		})
+	}
+}
+
+// TestReturnAddsNoLegThatItCouldNotAsk gives the leg its number back after the questions.
+func TestReturnAddsNoLegThatItCouldNotAsk(t *testing.T) {
+	t.Parallel()
+
+	const noted, back = "sync --file-system /" + apartFile, raw + "1" + block
+	test := away()
+	apart(test, "1797672601 30")
+	test.gone = append(test.gone, system+"dev-dm-2/", system+"dev-dm-3/")
+	taken(test, noted, "dm-2")
+	test.effects[back] = map[string]string{"sys/class/block/dm-2/dm/name": "integrity-system-2"}
+	code, text, seen := attempt(t, test)
+	if code != 70 || !slices.Contains(seen, back) || slices.Contains(seen, backs+"2") ||
+		slices.Contains(seen, enterRest) || !slices.Contains(seen, backs+"3") ||
+		!strings.Contains(strings.Join(seen, "\n"), "integrity-system-2"+moved) {
+		t.Errorf("run() = %d, %q after %q, want a leg not asked kept out", code, text, seen)
 	}
 }
 

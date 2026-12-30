@@ -716,7 +716,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		if line == test.breaks {
 			return "", errStep
 		}
-		outside(lock, func() { test.waits(ctx, line) })
+		test.waits(ctx, lock, line)
 		if ctx.Err() != nil {
 			return "", ctx.Err()
 		}
@@ -754,13 +754,46 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 	}, 0)
 	test.goesOn(t)
 
-	return code, unscrubbed(text), seen
+	return code, unscrubbed(text), inOrder(seen)
 }
 
-func outside(lock *sync.Mutex, wait func()) {
-	lock.Unlock()
-	defer lock.Lock()
-	wait()
+// asksFirst puts each question beside the first: return-disks asks all of them before it goes on.
+func asksFirst(lines []string) []string {
+	asks := func(line string) bool { return strings.HasPrefix(line, backs) }
+	first := slices.IndexFunc(lines, asks)
+	if first < 0 {
+		return lines
+	}
+	var questions, rest []string
+	for _, line := range lines {
+		if asks(line) {
+			questions = append(questions, line)
+		} else {
+			rest = append(rest, line)
+		}
+	}
+
+	return inOrder(slices.Concat(rest[:first], questions, rest[first:]))
+}
+
+// inOrder puts the questions that were asked at once in the order of the disks and of their sets.
+func inOrder(seen []string) []string {
+	place := func(line string) int {
+		return strings.Index("405123", strings.TrimPrefix(line, backs))
+	}
+	for start := range seen {
+		asked := slices.IndexFunc(seen[start:], func(line string) bool {
+			return !strings.HasPrefix(line, backs)
+		})
+		if asked < 0 {
+			asked = len(seen) - start
+		}
+		slices.SortStableFunc(seen[start:start+asked], func(one, other string) int {
+			return cmp.Compare(place(one), place(other))
+		})
+	}
+
+	return seen
 }
 
 func sayer(lock *sync.Mutex, seen *[]string) func(message ...any) {
@@ -781,6 +814,10 @@ func (test *trial) goesOn(t *testing.T) {
 	if !test.ended {
 		t.Error("a question goes on once nobody waits for it, and writes when the disk wakes")
 	}
+}
+
+func (test *trial) mute(line string) bool {
+	return test.hangs != "" && strings.HasPrefix(line, test.hangs)
 }
 
 // stops takes the commands that fail one a line.
@@ -843,6 +880,9 @@ func joins(t *testing.T, test *trial, want int, text string, lines []string) {
 
 	if strings.HasPrefix(text, "/disk/e") || strings.Contains(text, oneCopy) {
 		lines = slices.Concat(lines, []string{reload, mountE})
+	}
+	if test.asked == "return-disks" {
+		lines = asksFirst(lines)
 	}
 	code, said, seen := attempt(t, test)
 	if code != want || said != text || !slices.Equal(seen, lines) {
@@ -1001,14 +1041,17 @@ func stops(t *testing.T, test *gift, place int) {
 	}
 }
 
-func (test *trial) waits(ctx context.Context, line string) {
+// waits lets the other commands go on meanwhile.
+func (test *trial) waits(ctx context.Context, lock *sync.Mutex, line string) {
+	lock.Unlock()
 	if strings.HasPrefix(line, "scrub ") {
 		time.Sleep(test.takes)
 	}
-	if line == test.hangs {
+	if test.mute(line) {
 		<-ctx.Done()
-		test.ended = true
 	}
+	lock.Lock()
+	test.ended = test.ended || test.mute(line)
 }
 
 func (test *trial) words() []string {

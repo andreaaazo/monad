@@ -563,30 +563,98 @@ func TestReturnLeavesOutADiskWithOneSilentPart(t *testing.T) {
 		hangs      string
 		gone, want []string
 	}{
-		"the one in its place": {both[0], nil, []string{both[0], system1}},
+		"the one in its place": {both[0], nil, append(both[:2:2], system1)},
 		"the one that is out":  {both[1], nil, append(both[:2:2], system1)},
 		"the one of an array that does not run": {
-			both[0], []string{fast}, []string{both[0], system1},
+			both[0], []string{fast}, append(both[:2:2], system1),
 		},
 		"and names each that is out, asked once": {
-			both[0], []string{fast + "dev-dm-5/"}, []string{both[0], fast1, system1},
+			both[0], []string{fast + "dev-dm-5/"}, append(both[:2:2], fast1, system1),
 		},
 		"nor the one that answers": {
 			both[1], []string{fast + "dev-dm-5/"}, append(both[:2:2], fast1, system1),
+		},
+		"nor the next, once a superblock does not read": {
+			raw + "5" + block,
+			[]string{fast + "dev-dm-5/"},
+			append(both[:2:2], raw+"5"+block, fast1, system1),
+		},
+		"nor the next, once a bitmap does not read": {
+			bits + "5",
+			[]string{fast + "dev-dm-5/"},
+			append(both[:2:2], raw+"5"+block, raw+"4"+block, bits+"5", fast1, system1),
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			synctest.Test(t, func(t *testing.T) {
-				mute, began := away(), time.Now()
-				wasIn(mute)
-				mute.gone, mute.hangs = append(mute.gone, test.gone...), test.hangs
-				joins(t, mute, 70, failed, test.want)
-				if took := time.Since(began); took != 15*time.Second {
-					t.Errorf("a disk with a silent part took %v, want 15 s", took)
-				}
-			})
+			mute := away()
+			wasIn(mute)
+			mute.gone, mute.hangs = append(mute.gone, test.gone...), test.hangs
+			waitsOnce(t, mute, test.want)
+		})
+	}
+}
+
+func TestReturnGivesAllTheDisksOneTimeToAnswer(t *testing.T) {
+	t.Parallel()
+
+	const (
+		silent = " stays out of md_%s, as it is: it gave no answer in 15s"
+		judged = " stays out of md_system, as it is: integrity-system-1, in use: it gave no " +
+			"answer in 15s"
+	)
+	stays := func(leg, set string) string {
+		return "integrity-" + set + "-" + leg + fmt.Sprintf(silent, set)
+	}
+	every := []string{
+		backs + "4", backs + "0", backs + "5", backs + "1", backs + "2", backs + "3",
+	}
+	first, whole, last := asked()
+	enter := []string{bits + "2", enterRest, markRest}
+	for name, test := range map[string]struct {
+		hangs      string
+		gone, want []string
+	}{
+		"a mute disk, and one that comes back before": {
+			last[0], nil, slices.Concat(first[:1], last[:1], first[1:], whole, enter,
+				[]string{stays("3", "system")}),
+		},
+		"four mute disks": {
+			backs, []string{fast + "dev-dm-4/", system + "dev-dm-1/"}, append(
+				every[:6:6], stays("0", "fast"), stays("1", "system"), stays("2", "system"),
+				stays("3", "system"),
+			),
+		},
+		"a mute disk, and one that comes back after": {
+			first[0], nil, slices.Concat(first[:1], last[:1], []string{stays("2", "system")},
+				last[1:2], whole, last[2:]),
+		},
+		"a mute disk in use, which still proves another one": {
+			backs + "1",
+			[]string{fast + "dev-dm-5/"},
+			slices.Concat(every[2:], []string{stays("1", "fast")}, first[1:], whole, enter,
+				last[1:]),
+		},
+		"a disk that answered, then went mute as another one is judged by it": {
+			raw + "1" + block,
+			[]string{system + "dev-dm-0/", fast + "dev-dm-5/"},
+			slices.Concat(every, []string{
+				raw + "0" + block, raw + "1" + block, "integrity-system-0" + judged,
+				stays("1", "fast"),
+				raw + "2" + block, "integrity-system-2" + judged,
+				raw + "3" + block, "integrity-system-3" + judged,
+			}),
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mute := away()
+			mute.gone, mute.hangs = append(mute.gone, test.gone...), test.hangs
+			mute.prints[backs+"0"], mute.prints[backs+"4"] = superblock, superblock
+			mute.prints[backs+"1"] = superblock
+			waitsOnce(t, mute, test.want)
 		})
 	}
 }
@@ -772,6 +840,18 @@ func away() *trial {
 			returnLast: {system + "dev-dm-3/state": "spare", system + "dev-dm-3/slot": "none"},
 		},
 	}
+}
+
+func waitsOnce(t *testing.T, mute *trial, want []string) {
+	t.Helper()
+
+	synctest.Test(t, func(t *testing.T) {
+		began := time.Now()
+		joins(t, mute, 70, failed, want)
+		if took := time.Since(began); took != 15*time.Second {
+			t.Errorf("the disks took %v, want 15 s for all of them", took)
+		}
+	})
 }
 
 func wasIn(test *trial) {
