@@ -24,6 +24,21 @@ commits. A part of `claude_docs/topics/ci.md`.
   libraries of Chrome, a C compiler for deadnix and statix, which cargo builds,
   `libmagic.so.1` for REUSE, and curl 8.16.0 for `../scripts/ci/test_install_mise.py`.
 
+## The issues
+
+- Four forms in `../.github/ISSUE_TEMPLATE/`: a fault of monadOS, of Armorer, of working on
+  the code, and an idea. Each asks only the version, the steps, and what was expected.
+  `config.yml` shuts out a blank issue, but for who can write, and links the private report.
+- A form sets the labels, with no script: `fix` or `feat`, `monados` or `armorer`, and
+  `needs-triage`, which the owner takes off once decided. The product of an idea is a
+  question of its form, since a form cannot set a label by an answer.
+- Rejected: the native types Bug and Feature, a second word for `fix` and `feat` (the
+  manager session, for the user); a job that labels, for a new event and a token.
+- GitHub drops, in silence, a label it does not have, so `task check` fails on one that
+  `../.github/settings.json` lacks (`claude_docs/topics/ci/checks.md`, "The maps").
+- The formatter sorts the keys of a form, `body` first: so are those of mochajs/mocha,
+  whose forms work and label the issue of a stranger (read 2026-12-30).
+
 ## Commit messages
 
 - `task lint:commits` lints every commit of the history with commitlint and the rules of
@@ -55,5 +70,7 @@ commits. A part of `claude_docs/topics/ci.md`.
   the squash takes the title and no body, and CI lints the title alone.
 - The types and scopes in "Names" of `../CONTRIBUTING.md` are a copy of commitlint's that
   no check compares.
+- No check holds a form to the schema of GitHub. The five files are valid by the one of
+  SchemaStore (trial, 2026-12-30); a broken form says so on its page on GitHub.
 - A signature with a key or an address GitHub does not know passes here, and is refused at
   the merge.

@@ -1,0 +1,34 @@
+---
+body:
+  - attributes:
+      description: >-
+        What `git log -1 --format=%h` prints, or the link to the pull request
+      label: Version
+    id: version
+    type: input
+    validations:
+      required: true
+  - attributes:
+      description: >-
+        The page you followed, or the commands you ran, one for each line
+      label: Steps to see it again
+    id: steps
+    type: textarea
+    validations:
+      required: true
+  - attributes:
+      description: Paste the whole error message, if there is one
+      label: What you expected, and what happened instead
+    id: expected
+    type: textarea
+    validations:
+      required: true
+description: The guide, a command or a check of a pull request does not work
+labels:
+  - fix
+  - needs-triage
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: "Working on the code: something is wrong"
+...

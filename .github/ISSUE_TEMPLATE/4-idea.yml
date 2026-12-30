@@ -1,0 +1,34 @@
+---
+body:
+  - attributes:
+      label: What is it about?
+      options:
+        - monadOS, the operating system
+        - Armorer, the design system
+        - Working on the code
+    id: part
+    type: dropdown
+    validations:
+      required: true
+  - attributes:
+      description: Say what you were trying to do
+      label: What is hard or missing today?
+    id: problem
+    type: textarea
+    validations:
+      required: true
+  - attributes:
+      label: What would you like instead?
+    id: idea
+    type: textarea
+    validations:
+      required: true
+description: Something new, or something that could work better
+labels:
+  - feat
+  - needs-triage
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: An idea
+...

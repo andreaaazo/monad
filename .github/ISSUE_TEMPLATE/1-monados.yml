@@ -1,0 +1,46 @@
+---
+body:
+  - attributes:
+      value: |
+        A security problem does not go here, where everyone reads it:
+        [report it privately](https://github.com/andreaaazo/monad/security/advisories/new).
+    type: markdown
+  - attributes:
+      description: >-
+        What `nixos-version --configuration-revision` prints, or the release you
+        installed
+      label: Version
+      placeholder: monados-20261230.9a113e2f67c6
+    id: version
+    type: input
+    validations:
+      required: true
+  - attributes:
+      description: >-
+        From the start, one for each line. Name the machine if the problem may
+        depend on it
+      label: Steps to see it again
+      placeholder: |
+        1. Turn on the computer
+        2. Open ...
+    id: steps
+    type: textarea
+    validations:
+      required: true
+  - attributes:
+      description: Paste the whole error message, if there is one
+      label: What you expected, and what happened instead
+    id: expected
+    type: textarea
+    validations:
+      required: true
+description: monadOS does not install, start, update or work as it should
+labels:
+  - fix
+  - monados
+  - needs-triage
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: "monadOS: something is wrong"
+...

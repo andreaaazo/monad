@@ -1,0 +1,36 @@
+---
+body:
+  - attributes:
+      description: The release or the commit of Armorer that you use
+      label: Version
+    id: version
+    type: input
+    validations:
+      required: true
+  - attributes:
+      description: >-
+        From the start, one for each line. Say what shows it: the browser, the
+        program or the printer, and the light or the dark theme
+      label: Steps to see it again
+    id: steps
+    type: textarea
+    validations:
+      required: true
+  - attributes:
+      description: A picture helps. You can drag it here
+      label: What you expected, and what happened instead
+    id: expected
+    type: textarea
+    validations:
+      required: true
+description: >-
+  A colour, a font, a size or a file of the design system is not as it should be
+labels:
+  - fix
+  - armorer
+  - needs-triage
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: "Armorer: something is wrong"
+...

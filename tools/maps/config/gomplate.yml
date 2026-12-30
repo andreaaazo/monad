@@ -5,6 +5,8 @@
 datasources:
   commits:
     url: stdin:///commits.json
+  issues:
+    url: .github/ISSUE_TEMPLATE/
   mise:
     url: mise.toml
   mise-files:
@@ -34,6 +36,8 @@ templates:
     url: tools/maps/templates/ci.tmpl
   commands:
     url: tools/maps/templates/commands.tmpl
+  issues:
+    url: tools/maps/templates/issues.tmpl
   modules:
     url: tools/maps/templates/modules.tmpl
   relock:

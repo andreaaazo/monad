@@ -115,8 +115,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   of a cell, since `monados/modules/memory/benchmark/measures.py` prints none of its four
   fixes (the user decided, 2026-12-19).
 - First it checks that the benchmarks are listed alike everywhere
-  (`claude_docs/code/benchmarks.md`), the modules, the types of the commits, and the
-  rules of `claude_docs/topics/ci.md`. A failure exits 65 and says what to add.
+  (`claude_docs/code/benchmarks.md`), the modules, the types of the commits, the labels of
+  the issue forms, and the rules of `claude_docs/topics/ci.md`. A failure exits 65 and says what to add.
 - The root `config_roots` and `Taskfile.yml` hold each module git tracks. A root task, of
   any name, calls each task it shares with the root, but `default` and `verify`.
 - `bootstrap`, `lock` and `outdated` of a module are, byte for byte, those of `../tools/checks/`,
@@ -126,6 +126,9 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   and, last, one for `*`; its `exclude` names only authors.
 - The category of each type that Renovate writes (`semanticCommitType`) also leaves out
   the label `dependencies`.
+- Each form of `../.github/ISSUE_TEMPLATE/` sets `needs-triage`, `fix` or, for the idea,
+  `feat`, the product its name says (`1-monados.yml`), and no other label, each of them in
+  `../.github/settings.json`; `config.yml` is compared whole.
 
 ## Open points
 

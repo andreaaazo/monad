@@ -63,6 +63,8 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
   - one label for each type of commitlint, which `../scripts/ci/label` adds
     (`claude_docs/topics/ci.md`, "Labels"); a type with no label fails `task check`
     (`claude_docs/topics/ci/checks.md`, "The maps");
+  - `monados`, `armorer` and `needs-triage`, for the forms of the issues
+    (`claude_docs/topics/ci/contributors.md`); the ten defaults of GitHub, on nothing, went;
   - no rule `code_quality` in `main-branch`: Code Quality is for Team or Enterprise Cloud
     only;
   - `can_admins_bypass: false` on every environment; the REST API has no field for it, so

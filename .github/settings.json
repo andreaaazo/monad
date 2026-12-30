@@ -120,14 +120,9 @@
   },
   "labels": [
     {
-      "color": "f143ab",
-      "description": "Barrier affecting people with disabilities",
-      "name": "accessibility"
-    },
-    {
-      "color": "d73a4a",
-      "description": "Something isn't working",
-      "name": "bug"
+      "color": "5319e7",
+      "description": "About Armorer, the design system",
+      "name": "armorer"
     },
     {
       "color": "c5def5",
@@ -155,54 +150,29 @@
       "name": "docs"
     },
     {
-      "color": "0075ca",
-      "description": "Improvements or additions to documentation",
-      "name": "documentation"
-    },
-    {
-      "color": "cfd3d7",
-      "description": "This issue or pull request already exists",
-      "name": "duplicate"
-    },
-    {
-      "color": "a2eeef",
-      "description": "New feature or request",
-      "name": "enhancement"
-    },
-    {
       "color": "c5def5",
-      "description": "Type of a merged pull request, read from its title",
+      "description": "An idea, or the pull request that adds it",
       "name": "feat"
     },
     {
       "color": "c5def5",
-      "description": "Type of a merged pull request, read from its title",
+      "description": "A fault, or the pull request that corrects it",
       "name": "fix"
     },
     {
-      "color": "7057ff",
-      "description": "Good for newcomers",
-      "name": "good first issue"
+      "color": "5319e7",
+      "description": "About monadOS, the operating system",
+      "name": "monados"
     },
     {
-      "color": "008672",
-      "description": "Extra attention is needed",
-      "name": "help wanted"
-    },
-    {
-      "color": "e4e669",
-      "description": "This doesn't seem right",
-      "name": "invalid"
+      "color": "fbca04",
+      "description": "New: nobody has decided yet what to do with it",
+      "name": "needs-triage"
     },
     {
       "color": "c5def5",
       "description": "Type of a merged pull request, read from its title",
       "name": "perf"
-    },
-    {
-      "color": "d876e3",
-      "description": "Further information is requested",
-      "name": "question"
     },
     {
       "color": "d73a4a",
@@ -228,11 +198,6 @@
       "color": "c5def5",
       "description": "Type of a merged pull request, read from its title",
       "name": "test"
-    },
-    {
-      "color": "ffffff",
-      "description": "This will not be worked on",
-      "name": "wontfix"
     }
   ],
   "private_vulnerability_reporting": true,

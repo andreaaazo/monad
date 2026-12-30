@@ -1,0 +1,10 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+blank_issues_enabled: false
+contact_links:
+  - about: Report it in private. Only the people who can correct it read it
+    name: A security problem
+    url: https://github.com/andreaaazo/monad/security/advisories/new
+...

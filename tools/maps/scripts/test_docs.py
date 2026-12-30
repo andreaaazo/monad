@@ -47,6 +47,36 @@ ANOTHER_STEP = {"run": "true"}
 
 BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ".git/index": ((GONE, "git tracks no mise.toml at the root"),),
+    ".github/ISSUE_TEMPLATE/1-monados.yml": (
+        ({"labels.+": "gone"}, "sets the label gone, which"),
+        ({"labels": GONE}, "the labels fix, monados, needs-triage, and no"),
+        *(
+            (
+                {"labels": labels},
+                "the labels fix, monados, needs-triage, and no",
+            )
+            for labels in (
+                ["fix", "monados"],
+                ["feat", "monados", "needs-triage"],
+                ["fix", "needs-triage"],
+                ["fix", "armorer", "needs-triage"],
+                ["feat", "fix", "monados", "needs-triage"],
+            )
+        ),
+    ),
+    ".github/ISSUE_TEMPLATE/3-repository.yml": (
+        ({"labels.+": "monados"}, "the labels fix, needs-triage, and no"),
+    ),
+    ".github/ISSUE_TEMPLATE/4-idea.yml": (
+        ({"labels.0": "fix"}, "the labels feat, needs-triage, and no other"),
+    ),
+    ".github/ISSUE_TEMPLATE/config.yml": (
+        ({"blank_issues_enabled": True}, "must turn blank issues off"),
+        ({"blank_issues_enabled": GONE}, "must turn blank issues off"),
+        ({"contact_links": []}, "link the private report alone"),
+        ({"contact_links": GONE}, "link the private report alone"),
+        ({"contact_links.0.url": "https://a.example"}, "the private report"),
+    ),
     ".github/actions/setup/action.yml": (
         ({"runs.steps.if.if": GONE}, "runs whatever its input modules"),
         ({"runs.steps.if": GONE}, "has no step that runs a task"),

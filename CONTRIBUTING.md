@@ -13,6 +13,7 @@ From a fork to a merged pull request.
 </h1>
 
 <p align="center">
+  <a href="#a-problem-or-an-idea">A Problem or an Idea</a> •
   <a href="#a-small-fix-in-the-browser">In the Browser</a> •
   <a href="#setup">Setup</a> •
   <a href="#making-a-change">Making a Change</a> •
@@ -24,6 +25,24 @@ From a fork to a merged pull request.
 </p>
 
 ---
+
+## A Problem or an Idea
+
+[Open an issue](https://github.com/andreaaazo/monad/issues/new/choose) and pick the form
+closest to it. A security problem never goes there: see [`SECURITY.md`](SECURITY.md).
+
+The form gives the issue its labels:
+
+| Label | Means |
+| --- | --- |
+| `fix` or `feat` | a fault, or an idea |
+| `monados` or `armorer` | what it is about; neither is on an issue about working on the code |
+| `needs-triage` | the owner has not decided yet what to do with it, and takes the label off then |
+
+An idea has no label of what it is about until the owner reads it. The new ones are
+[here](https://github.com/andreaaazo/monad/issues?q=is%3Aissue+is%3Aopen+label%3Aneeds-triage).
+
+## Before You Change Anything
 
 Everyone works in a fork, a copy of the repository under their own account: you need no
 permission to start. To correct a few words, the browser is enough. For the rest, start
@@ -497,5 +516,4 @@ commit does not hide it.
 - **Licenses**: every file has an SPDX header. `task annotate` adds the missing ones,
   in a `.license` file beside a file that cannot hold a comment. A new generated file
   goes in [`REUSE.toml`](REUSE.toml) first: a header inside it would be lost.
-- **Vulnerabilities** never go in an issue: see [`SECURITY.md`](SECURITY.md).
 - Everyone who takes part follows the [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).

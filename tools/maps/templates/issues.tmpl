@@ -1,0 +1,29 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- $known := coll.Slice }}
+{{- range (ds "settings").labels }}
+{{-   $known = $known | coll.Append .name }}
+{{- end }}
+{{- range $file := ds "issues" }}
+{{-   if ne $file "config.yml" }}
+{{-     $form := ds "issues" $file }}
+{{-     $labels := coll.Slice }}
+{{-     if has $form "labels" }}{{ $labels = $form.labels }}{{ end }}
+{{-     $about := $file | regexp.Replace `^[0-9]+-(.*)[.]yml$` "$1" }}
+{{-     $want := coll.Slice "needs-triage" }}
+{{-     if eq $about "idea" }}{{ $want = $want | coll.Append "feat" }}{{ else }}{{ $want = $want | coll.Append "fix" }}{{ end }}
+{{-     if has $known $about }}{{ $want = $want | coll.Append $about }}{{ end }}
+{{-     $want = join (coll.Sort $want) ", " }}
+{{-     range $labels }}
+{{-       test.Assert (printf "the form .github/ISSUE_TEMPLATE/%s sets the label %s, which .github/settings.json does not have: GitHub would leave it out of the issue and say nothing. Use a label of that file, or create it on GitHub, run task settings, and commit .github/settings.json" $file .) (has $known .) }}
+{{-     end }}
+{{-     test.Assert (printf "the form .github/ISSUE_TEMPLATE/%s must set the labels %s, and no other: feat for an idea or fix for a fault, needs-triage, and the product its name says" $file $want) (eq (join (coll.Sort $labels) ", ") $want) }}
+{{-   end }}
+{{- end }}
+{{- $chooser := ds "issues" "config.yml" }}
+{{- $links := coll.Slice }}
+{{- range index $chooser "contact_links" }}{{ $links = $links | coll.Append .url }}{{ end }}
+{{- test.Assert ".github/ISSUE_TEMPLATE/config.yml must turn blank issues off and link the private report alone: a blank issue has no label, and a vulnerability must have a private way" (and (eq (data.ToJSON (index $chooser "blank_issues_enabled")) "false") (eq (data.ToJSON $links) `["https://github.com/andreaaazo/monad/security/advisories/new"]`)) -}}
