@@ -62,10 +62,10 @@ func (installation *Installation) InstallCloud(
 			slices.Insert(
 				todo.cloudFiles(), 1, step{name: "check the server", run: server.Check},
 			),
-			step{name: "send the installer to the server", run: todo.giveTo(server)},
+			todo.still(step{name: "send the installer to the server", run: todo.giveTo(server)}),
 			step{name: "erase the disk", run: todo.beginOn(server)},
 			step{name: "take the public halves of the keys", run: todo.takeKeys},
-			step{name: "copy the system on the disk", run: todo.fillOf(server)},
+			todo.still(step{name: "copy the system on the disk", run: todo.fillOf(server)}),
 			step{name: installStep, run: todo.finishOn(server)},
 			step{name: sayNextStep, run: todo.sayInstalled},
 			step{name: "restart the server", run: server.Leave},
@@ -121,7 +121,7 @@ func (todo *job) cloudFiles() []step {
 		{name: completeHostStep, run: todo.completeHost},
 		{name: "show the files of the host to Git", run: todo.track},
 		{name: evaluateStep, run: todo.evaluate},
-		{name: buildStep, run: todo.build},
+		todo.still(step{name: buildStep, run: todo.build}),
 	}
 }
 

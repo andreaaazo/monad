@@ -59,7 +59,7 @@ script of the format into the store in memory, reads its order in `/run/monados-
 | while the start is written | whole or not: how to see it, by the console and the identity |
 | after it | installed: restart it |
 
-Every row but the last gives the command that begins again.
+A long step says each minute that it goes on (`still.go`). Every row but the last gives the command that begins again.
 The last passphrase shown before the name was typed opens the disk, also if a later run stopped sooner.
 
 What runs on the server, and what becomes of its words: `remote/inside.md`. The questions come from

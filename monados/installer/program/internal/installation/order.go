@@ -65,7 +65,7 @@ func (installation *Installation) Begin(ctx context.Context, order *Order) error
 			{name: askPasswordStep, run: todo.askPassword},
 			{name: "give the passphrase", run: todo.givePassphrase},
 			{name: confirmStep, run: todo.confirmCloud},
-			{name: "format the disk", run: todo.formatCloud},
+			todo.still(step{name: "format the disk", run: todo.formatCloud}),
 			{name: checkMountedStep, run: todo.checkMounted},
 			{name: writePasswordStep, run: todo.writePassword},
 			{name: writeKeyStep, run: todo.writeKey},
@@ -80,7 +80,7 @@ func (installation *Installation) Begin(ctx context.Context, order *Order) error
 func (installation *Installation) Finish(ctx context.Context, order *Order) error {
 	return installation.obey(ctx, order, func(todo *job) []step {
 		return []step{
-			{name: installStep, run: todo.installSystem},
+			todo.still(step{name: installStep, run: todo.installSystem}),
 			{name: readStartsStep, run: todo.readStarts},
 			{name: keepLogStep, run: todo.keepLog},
 		}
