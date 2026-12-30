@@ -21,7 +21,7 @@
     grubTheme = null;
     makeBiosBootable = false;
     makeEfiBootable = true;
-    squashfsCompression = "xz -Xdict-size 100% -Xbcj x86";
+    squashfsCompression = "zstd -Xcompression-level 6";
   };
 
   system = {

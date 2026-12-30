@@ -104,6 +104,22 @@ in
     ];
   };
 
+  testOpensFastRatherThanSmall = {
+    expr =
+      let
+        inherit
+          (iso.config.system.build.image.override {
+            squashfsContents = [ iso.pkgs.emptyFile ];
+          })
+          squashfsCommand
+          ;
+      in
+      builtins.match ".* -comp ([^\\]*) \\\\.*" (
+        builtins.unsafeDiscardStringContext squashfsCommand
+      );
+    expected = [ "zstd -Xcompression-level 6" ];
+  };
+
   testCarriesWhatMakesEachFileAndCheckOfTheHome = {
     expr =
       let
