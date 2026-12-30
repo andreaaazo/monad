@@ -1,0 +1,92 @@
+diff --git a/internal/css/css.go b/internal/css/css.go
+index 3085fb2..f06bbc4 100644
+--- a/internal/css/css.go
++++ b/internal/css/css.go
+@@ -48,7 +48,7 @@ var (
+ 	ErrScheme = errors.New("ground and ink of the other color scheme")
+ 	// ErrViews says that the views are not each theme in each context, in each medium the sheet
+ 	// draws, with the same tokens, or that no Width says where a Narrow window ends, or no Beside
+-	// where a Fitted style leaves its text.
++	// where a Fitted style leaves its text, or no Narrow window where a Growing length starts.
+ 	ErrViews = errors.New("uneven views")
+ 
+ 	//go:embed sheet.css.tmpl
+diff --git a/internal/css/values.go b/internal/css/values.go
+index c90e489..01bb3cd 100644
+--- a/internal/css/values.go
++++ b/internal/css/values.go
+@@ -85,6 +85,10 @@ func (sheet *Sheet) grow(held media, from, until string) error {
+ 		return nil
+ 	}
+ 
++	if sheet.Narrow == "" {
++		return fmt.Errorf("%s has no narrow window to grow from: %w", sheet.Growing, ErrViews)
++	}
++
+ 	name := property(sheet.Growing)
+ 
+ 	for context, shown := range held[sheet.Narrow] {
+diff --git a/internal/css/values_test.go b/internal/css/values_test.go
+index 23e5825..a23a29a 100644
+--- a/internal/css/values_test.go
++++ b/internal/css/values_test.go
+@@ -493,6 +493,20 @@ func TestWriteGrowsALengthFromOneWidthToTheOther(t *testing.T) {
+ 	checkValues(t, growing(), seamed(rooms()), want)
+ }
+ 
++func TestWriteRefusesToGrowALengthWithNoNarrowWindow(t *testing.T) {
++	t.Parallel()
++
++	own := growing()
++	own.Narrow = ""
++
++	const want = "b.room has no narrow window to grow from: uneven views"
++
++	got, err := own.Write(seamed(rooms())[:16])
++	if !errors.Is(err, ErrViews) || err.Error() != want || got != nil {
++		t.Errorf("got %s and %v, want %s", got, err, want)
++	}
++}
++
+ func TestWriteRefusesALengthThatCannotGrow(t *testing.T) {
+ 	t.Parallel()
+ 
+diff --git a/tokens/medium/narrow.tokens.json b/tokens/medium/narrow.tokens.json
+index 5f701de..ab86d3a 100644
+--- a/tokens/medium/narrow.tokens.json
++++ b/tokens/medium/narrow.tokens.json
+@@ -3,7 +3,7 @@
+   "page": {
+     "$type": "dimension",
+     "margin": {
+-      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. It grows with the window, up to window.wide.",
++      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. In a window it grows up to window.wide.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [
+diff --git a/tokens/medium/sheet.tokens.json b/tokens/medium/sheet.tokens.json
+index 34e4ff7..fd30a55 100644
+--- a/tokens/medium/sheet.tokens.json
++++ b/tokens/medium/sheet.tokens.json
+@@ -213,7 +213,7 @@
+       }
+     },
+     "margin": {
+-      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. It grows with the window, up to window.wide.",
++      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. In a window it grows up to window.wide.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [
+diff --git a/tokens/space.tokens.json b/tokens/space.tokens.json
+index 3282a16..973a530 100644
+--- a/tokens/space.tokens.json
++++ b/tokens/space.tokens.json
+@@ -68,7 +68,7 @@
+       }
+     },
+     "margin": {
+-      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. It grows with the window, up to window.wide.",
++      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. In a window it grows up to window.wide.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [

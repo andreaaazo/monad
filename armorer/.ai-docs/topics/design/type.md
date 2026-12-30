@@ -202,6 +202,10 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   2026-12-30, on the user's delegation (ADR 0159). Until the check of the pages is built, nobody
   refuses two claims compared with two classes, a claim with no box, one that shrank to its column, one
   beside more lines than its number, nor a value wider or longer than "+1,234 MiB/s".
+- **A command breaks inside an option:** `--` ends a line and `boots 3` starts the next, today too. The
+  break is only drawn, so what is copied stays whole (inferred). The component of a command keeps each
+  option in one piece; what settles it is a browser test on a command longer than its line
+  (`.ai-docs/reports/reviews/2026-12-30-design-page-grid-and-margin.md`, finding 9).
 - **The text of an empty field, `color.text.placeholder`, has no style** (ADR 0124).
   `/sistema-progetta` decides which one it takes, and whether it prints: at 16 px on a sheet it
   misses its Lc, 69.8 for 70 in light and 59.7 for 70 in Brand. On a screen, at 18 px, it holds

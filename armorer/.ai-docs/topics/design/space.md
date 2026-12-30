@@ -151,7 +151,8 @@ Each says if it is to compare or to act (ADR 0147). To compare: the columns stay
 its row in a narrow window, the cut falls between two columns, never in a figure, and is said. To
 act: name and action on one line, the values under it, the head once, "Sort by" and "Choose all"
 over it; the head never covers what takes the focus. A value beside its name comes only when the
-columns do not fit.
+columns do not fit. On a page that proves a table starts on the seam; one that does not fit beside the
+claims starts at the margin and takes the whole width (ADRs 0145 and 0160).
 
 ## The tokens
 
@@ -295,14 +296,17 @@ level (the user decided); no form is copied.
   overturn it. The second no longer asks for a density: it compares the row of 57 px of today with
   that of 36.
 - **To try with people on the final form:** a long table with blue lines, and the thickness of a line
-  that stays in px while the text doubles.
+  that stays in px while the text doubles; and the margin of 18 px on a tablet held upright. If it is
+  tight, the way back is drawn: a margin that grows from 20 rem to 43 px, and falls to 18 at 56 rem
+  (`.ai-docs/reports/reviews/2026-12-30-design-page-grid-and-margin.md`, finding 4).
 - **Not decided:** the first view of a page of Brand, how many panes a tool may show, what parts two
   charts, an error on a row that is chosen, and the form of a switch. The first is a matter of
   `.ai-docs/topics/design/composition.md`.
 - The insight of the brief is assumed: nobody was asked whether air pulls a claim from its
   proof. Its study waits for the user.
 - For the components: what a field does with a value longer than itself, and a table with fields
-  in a narrow window, which the design only refuses; and what the edge of a window behind does under
+  in a narrow window, which the design only refuses; a table whose names stand under the claims, end
+  on the seam, and leave the figures to start on it, drawn in that same review, finding 1; and what the edge of a window behind does under
   the pointer, since the ink a control takes there (ADR 0142) is that of the layer in front (ADR 0143).
 - Motion was drawn on a phone with a margin of 16 px and a dialog 21 px from the window;
   `page.margin` is 18 there (ADR 0160), and the dialog stands on it. Its lines shrink to the room they

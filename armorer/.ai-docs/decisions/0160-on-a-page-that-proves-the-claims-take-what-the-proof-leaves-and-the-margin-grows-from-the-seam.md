@@ -74,7 +74,11 @@ Measured on the page to copy of `docs/web.md`, at each pixel from 320 to 1920.
 
 ## Critique
 
-- PENDING: the design is at the full level, so the two critics of `/revisiona` read it, and this ADR with it.
+- `.ai-docs/reports/reviews/2026-12-30-design-page-grid-and-margin.md`, by two critics of the code and one of what is seen. The strongest finding: ADR 0145 says that "a wide table takes the whole width", this ADR took that away and did not name it, and a table of six columns that fits today at 960 and 1024 px made the page scroll sideways.
+- What it changed, decided by the manager session on the user's delegation, 2026-12-30:
+  - **that line of ADR 0145 stands.** A table that does not fit beside the claims starts at the margin;
+  - **the margin that falls at 896 px was refused for the wrong reason.** ADR 0145 forbids a text to get narrower, not a margin: that clause of driver 2 is of this ADR alone. Drawn, that margin has more air, 37 px at 768 and 43 at 895, and at 896 its fall is not noticed, since the whole page changes form there. It loses because it asks for one more public name and one more rule. The air can be added later, and breaks nothing;
+  - **an option was missing:** a margin that grows slowly to 25 px at 896, then to 56 at 1200. It loses: 5 px more at 768, and beside a scroll bar the proof has 497 px of its 512.
 
 ## Consequences
 

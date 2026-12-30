@@ -1,0 +1,234 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 25ccbb9..de98996 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -125,7 +125,7 @@ released yet.
+ - The rules of `docs/web.md` for what the sheet does not draw: a link, the selection, the native
+   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
+   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
+-  layer `armorer.paper`. One more shows a product how to set a `--page-names` of its own.
++  layer `armorer.paper`. One more shows a product how to set a `--page-claims` of its own.
+ - The shape of a measured result, `results/result.schema.json`, for who writes one. It has one
+   `kind` of five, `things`, `outcomes`, `pairs`, `trend` or `answers`: one to three things with
+   their runs and the rule of the study, one thing whose runs fall in two groups, two things measured
+@@ -211,7 +211,8 @@ released yet.
+   narrow window what it is in a wide one: it was longer.
+ - In the page to copy of `docs/web.md` the column of the claims takes what the proof leaves, between
+   `page.names` and `page.claims`, in every context. What starts beside it, as a title or a wide table,
+-  has less room than before in a window under `window.wide`, and in Product.
++  has less room than before in a window under `window.wide`, and in Product: a title may take a line more,
++  and a table that no longer fits starts at the margin.
+ - `color.text.primary` and `color.text.display` say that the 36 px between them are the size as it
+   is seen: a slide on a window of 1280 px, a cover on a phone. `color.text.disabled` says how
+   light a disabled label may be: weight 500 or heavier. Their values are the same.
+diff --git a/docs/web.md b/docs/web.md
+index bb42f5b..0dcafed 100644
+--- a/docs/web.md
++++ b/docs/web.md
+@@ -321,7 +321,8 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
+       table { border-spacing: 0; }
+       td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
+       td.type-data, th.figures { text-align: end; }
+-      body {
++      body,
++      [data-context] {
+         --claims: clamp(var(--page-names), 100% - var(--space-within) - var(--page-measure), var(--page-claims));
+       }
+       h1, table, pre { margin-inline-start: calc(var(--claims) + var(--space-within)); }
+@@ -423,6 +424,8 @@ whole:
+   command. Only the claim stands before it, in a column, `--claims`, that takes what the proof leaves.
+   The rule for that line names `h1, table, pre`: add what else you write around the pairs, as an `<h2>`
+   or a `<p>`, and put none of them inside a proof.
++- A table that does not fit beside the claims, as one of six columns in a window of 1024 px, starts at
++  the margin and takes the whole width: give it `margin-inline-start: 0`. A smaller one stays on the line.
+ - `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-items`: the box
+   would have no height, and the claim the size of the text. The row starts at the top, by
+   `align-content: start`: stretched by the element around `.result`, it would be taller than the proof,
+@@ -446,8 +449,8 @@ whole:
+ - Count the lines again after a translation: beside more lines than its number a claim stays small, and
+   nothing says so. A proof of one line has no claim: leave its value in the text or in a table.
+ - Two claims compared have one size: both take the class of the shorter proof. Take a class whose column
+-  holds both values, too: a wider one shrinks, and is then smaller than the other. The column is as
+-  narrow as 20 rem in a window of 56, and 33 rem wide in a window of 75:
++  holds both values, too: a wider one shrinks, and is then smaller than the other. The column is
++  never narrower than 20 rem, and is 33 rem wide in a window of 75:
+ 
+   | Class | 33 rem | 20 rem |
+   | --- | --- | --- |
+@@ -504,7 +507,7 @@ wide window:
+ ```css
+ @media screen and (width >= 75rem) {
+   [data-context="product"] {
+-    --page-names: 25rem;
++    --page-claims: 25rem;
+   }
+ }
+ ```
+diff --git a/tokens/browser_test.go b/tokens/browser_test.go
+index 40ee92d..4c35d64 100644
+--- a/tokens/browser_test.go
++++ b/tokens/browser_test.go
+@@ -292,7 +292,7 @@ func (seen *report) check(t *testing.T, chosen system) {
+ 		maps.Copy(parts, want.styleParts(t, chosen.claims()))
+ 
+ 		if want.context == "product" && want.medium == "wide" {
+-			parts["a --page-names"] = "25rem"
++			parts["a --page-claims"] = "25rem"
+ 		}
+ 
+ 		shown.check(t, "on screen", parts, want.colors())
+@@ -420,7 +420,7 @@ func (shown view) colors() map[string]string {
+ 		colors[propertyName(path)] = computed(token.Value)
+ 	}
+ 
+-	colors["--page-names"] = shown.readLength("--page-names")
++	colors["--page-claims"] = shown.readLength("--page-claims")
+ 
+ 	return colors
+ }
+@@ -723,7 +723,7 @@ func webPageParts() map[string]string {
+ 		".part>.success color":                     "--color-state-success",
+ 		".part>.warning color":                     "--color-state-warning",
+ 		".wrong border-color":                      "rgb(1, 2, 3)",
+-		"a --page-names":                           "--page-names",
++		"a --page-claims":                          "--page-claims",
+ 		"a color":                                  "--color-text-primary",
+ 		"a text-decoration-color":                  "--color-text-primary",
+ 		"a text-decoration-line":                   "underline",
+diff --git a/tokens/claim_test.go b/tokens/claim_test.go
+index 4c844a3..8b5aa8f 100644
+--- a/tokens/claim_test.go
++++ b/tokens/claim_test.go
+@@ -111,6 +111,121 @@ func TestAClaimIsWholeAndNeverTallerThanItsProof(t *testing.T) {
+ 	}
+ }
+ 
++func TestAPairInAFlexRowKeepsItsProofByTheRuleOfTheWebPage(t *testing.T) {
++	t.Parallel()
++
++	const advice = "In a flex row give it `flex: 1`: it would shrink, and its proof with it."
++	if !strings.Contains(webPageSection(t, aboutClaims), advice) {
++		t.Errorf("docs/web.md does not say %q", advice)
++	}
++
++	lengths := lengthsOf(t, sight{medium: "wide"}.view())
++	measure, wide := pixels(lengths["page.measure"]), int(pixels(lengths["window.wide"]))
++	opened := openPage(t, fileAddress(t, exampleSite(t)), nil, wide)
++
++	for rule, isWhole := range map[string]bool{"flex: 1": true, "flex: initial": false} {
++		var proof float64
++
++		err := opened.Evaluate(fmt.Sprintf(`(() => {
++			const pair = document.querySelector(".result");
++			const row = document.createElement("div");
++			row.style = "display: flex";
++			pair.before(row);
++			row.append(pair);
++			pair.style = %q;
++			const { width } = pair.lastElementChild.getBoundingClientRect();
++			row.replaceWith(pair);
++			return width;
++		})()`, rule), &proof)
++		if err != nil || (math.Abs(proof-measure) < 0.5) != isWhole {
++			t.Errorf("in a flex row with %s a proof is %v px wide, of %v: %v",
++				rule, proof, measure, err)
++		}
++	}
++}
++
++func TestATableOfSixColumnsFitsByTheRuleOfTheWebPage(t *testing.T) {
++	t.Parallel()
++
++	const advice = "A table that does not fit beside the claims, as one of six columns in a " +
++		"window of 1024 px, starts at the margin and takes the whole width: give it " +
++		"`margin-inline-start: 0`. "
++	if !strings.Contains(webPageSection(t, aboutClaims), advice) {
++		t.Errorf("docs/web.md does not say %q", advice)
++	}
++
++	site := fileAddress(t, exampleSite(t))
++
++	for _, window := range []int{960, 1024} {
++		opened := openPage(t, site, nil, window)
++
++		for rule, doesFit := range map[string]bool{
++			"margin-inline-start: 0": true, "margin-inline-start: revert-layer": false,
++		} {
++			var missing float64
++
++			err := opened.Evaluate(fmt.Sprintf(`(() => {
++				const table = document.querySelector("table");
++				for (const row of table.rows) {
++					while (row.cells.length < 6) {
++						row.append(row.cells[1].cloneNode(true));
++					}
++				}
++				for (const head of Array.from(table.rows[0].cells).slice(1)) {
++					head.textContent = "Highest";
++				}
++				table.style = %q;
++				const { width } = table.getBoundingClientRect();
++				table.style.inlineSize = "max-content";
++				return table.getBoundingClientRect().width - width;
++			})()`, rule), &missing)
++			if err != nil || (missing == 0) != doesFit {
++				t.Errorf("at %d px, with %s, a table misses %v px to keep its lines: %v",
++					window, rule, missing, err)
++			}
++		}
++	}
++}
++
++func TestAValueOfYourOwnMovesTheClaimsOfItsSection(t *testing.T) {
++	t.Parallel()
++
++	rule := regexp.MustCompile("```css (@media screen[^`]*--page-claims: ([0-9]+)rem;[^`]*)```").
++		FindStringSubmatch(webPageSection(t, "## Space and shape"))
++	if rule == nil {
++		t.Fatal("docs/web.md gives no rule for a column of one's own")
++	}
++
++	own, err := strconv.ParseFloat(rule[2], 64)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	lengths := lengthsOf(t, sight{medium: "wide"}.view())
++	opened := openPage(t, fileAddress(t, exampleSite(t)), nil, int(pixels(lengths["window.wide"])))
++
++	var columns []float64
++
++	err = opened.Evaluate(fmt.Sprintf(`(() => {
++		const rule = document.createElement("style");
++		rule.textContent = %q;
++		document.head.append(rule);
++		const section = document.createElement("section");
++		section.dataset.context = "product";
++		const pair = document.querySelector(".result");
++		pair.after(section);
++		section.append(pair.cloneNode(true));
++		return Array.from(document.querySelectorAll(".value")).slice(0, 2).map(
++			(value) => value.getBoundingClientRect().width,
++		);
++	})()`, rule[1]), &columns)
++
++	want := []float64{pixels(lengths["page.claims"]), own * rootSize}
++	if err != nil || !slices.Equal(columns, want) {
++		t.Errorf("the columns of the claims are %v px wide, want %v: %v", columns, want, err)
++	}
++}
++
+ func TestAClaimWithNoBoxHasTheSizeThatTheWebPageSays(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -189,8 +304,8 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
+ 			"wide as it gets. ", least, most),
+ 		fmt.Sprintf(" that has less than %v, as an article or a card, the claim stands over its "+
+ 			"proof: give that part the rules that the page has under %v rem, ", least, seam),
+-		fmt.Sprintf(" The column is as narrow as %v rem in a window of %v, and %v rem wide in a "+
+-			"window of %v: ", names, seam, claims, wide),
++		fmt.Sprintf(" The column is never narrower than %v rem, and is %v rem wide in a window of "+
++			"%v: ", names, claims, wide),
+ 	} {
+ 		if !strings.Contains(section, words) {
+ 			t.Errorf("docs/web.md does not say %q", words)
