@@ -61,8 +61,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   two sources, so eight.
 - With `clients = "anywhere"` a source is a whole `/64` of IPv6, which one client on the internet
   holds. On a wire it stays one address: the house shares one `/64`, the owner too.
-- Wrong keys are slowed by `PerSourcePenalties`, on by default in OpenSSH: the VM test sees
-  who insists refused, and the owner, from another address, in at each of eight tries.
+- Wrong keys are slowed by `PerSourcePenalties`, on by default: in the VM test
+  who insists is refused, and the owner, from another address, enters.
 
 ## Rejected
 
@@ -78,6 +78,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Nothing copies the key of the machine off it.
-- Three sources of four connections reach the ten: not tried.
+- Many sources hold every login that waits: a limit at home (`claude_docs/code/roles/server.md`);
+  `/security-analizza the cloud role` weighs it there, before `notYet` goes.
 - `NIXOS_NO_CHECK=1` skips the check, as every one of `system.preSwitchChecks`.
 - Not tested: real hardware, the mask on vsock, a client other than OpenSSH.

@@ -59,6 +59,8 @@ Why, and what was rejected: ADR 0150.
 
 ## Open points
 
+- sshd also prints `Last login`, by itself: the last one with a terminal alone (`monitor.c`, `mm_answer_pty`,
+  10.6p2; read, not tried), so one that asked for none stays unseen.
 - A disk that hangs for real is not tried: the test hangs the program.
 - While a set is not whole, a whole one read too long ago is not named.
 - A USB network card that is out stays on the screen until a restart.

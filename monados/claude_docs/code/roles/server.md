@@ -44,6 +44,24 @@ The list is in the description of `monad.host.role.server` (`docs/options.md`), 
 | the clock right after 5.2 s and not 0.3, by NTS | waits for the user |
 | about 100 MiB more in use at rest: 95 on three disks (trial, two runs) | waits for the user |
 
+## What it does not stop
+
+- Who takes the machine and its stick together reads the data (ADR 0037): waits for the user's yes.
+- Who is already on the house's network can hold every login that waits, and keep the owner out while it lasts: no
+  data, no access. OpenSSH works so (`MaxStartups`). Unplug it, or use the server's screen: there `monad-boot
+  confirm` refuses, and a version on trial goes back, or stays by `nh os boot --install-bootloader`, unchecked.
+- Someone at the keyboard: ADR 0048.
+
+Left out, as it answers no threat:
+
+| What | Why |
+| --- | --- |
+| kernel lockdown | `root` holds the keys of the start (ADR 0027) |
+| TPM2 | with no measured start, it opens a stolen machine |
+| a password of the firmware | a thief reads the stick on another PC |
+| auditd, AIDE | who becomes `root` erases what they say |
+| lists of algorithms | NixOS's put the post-quantum exchange first |
+
 ## Open points
 
 - `bench:server` has never run: no number at rest is known, and its limits (1% of one core, plain NixOS's and 10% once

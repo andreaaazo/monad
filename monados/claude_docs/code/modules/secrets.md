@@ -85,5 +85,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - If GitGuardian flags `vm-test/key.txt`, mark it a test credential (the user decided,
   2026-12-21).
 - A pull request that swaps a `key.pub` or an `owner.pub`, in the files too, passes
-  `secrets:check`: read each that changes (for `/security-analizza`).
+  `secrets:check`: read each that changes.
 - Not tried: a real stick.
