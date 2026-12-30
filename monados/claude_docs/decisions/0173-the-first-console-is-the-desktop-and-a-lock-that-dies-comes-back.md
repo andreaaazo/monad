@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0173. The login of the first console is the desktop, and a lock that dies comes back by itself
 
-- Status: Accepted
+- Status: Accepted for the login of the first console, in force; its lock is superseded by 0177
 - Date: 2026-12-30
 - Area: `modules/home`, `modules/lock`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated
@@ -15,9 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - The person types `start-hyprland` in the shell of their login: it answers, logged in, when
   the desktop ends.
-- When the program of the lock dies, Hyprland stays closed and shows a page with the steps back, which R5 of the
-  spec asked for.
-- Analysis: `claude_docs/reports/designs/2026-12-30-the-lock-of-the-screen.md`.
+- When the program of the lock dies, Hyprland stays closed and shows a page with the steps back.
 
 ## Drivers
 
@@ -49,7 +47,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The lock starts again after every end while Hyprland says it is closed, exit 0 included, without limit, with a
   growing wait.
 - The program is swaylock, not hyprlock, which the request named: in a VM with no 3D it closes in 0.1 to 0.3 seconds,
-  against 0.6 to 2, where R2 asks for 1; 14 open issues say crash, against 78. The person sees a ring
+  against 0.6 to 2, where the limit was 1; 14 open issues say crash, against 78. The person sees a ring
   on black, no clock.
 
 ## Rejected
@@ -59,7 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `exec start-hyprland` | it restarted with those settings: this reopens the ADR |
 | greetd | a desktop could not end its login |
 | The page | a lock could not come back |
-| hyprlock | it met R2 with no 3D, and crashed less |
+| hyprlock | it closed within that second with no 3D, and crashed less |
 
 ## Risks
 

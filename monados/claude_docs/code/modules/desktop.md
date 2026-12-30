@@ -79,8 +79,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Not tested: real hardware, NVIDIA, more monitors, sharing the screen.
-- There is no lock screen yet: a machine left alone stays open. ADR 0173 decides it; the code is
-  still to write.
+- There is no lock of the screen (the user decided, ADR 0177).
 - A role with this slice and without the audio one still gets PipeWire, with ALSA:
   `graphical-desktop.nix` turns it on with any desktop. It stays: the portal of Hyprland
   shares the screen through it.
