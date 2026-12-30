@@ -31,6 +31,26 @@ every configuration.
 Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Secure,Cutting-edge,Agnostic,Modular,Bloat-free,Declarative,Reproducible,Deterministic,Immutable,Resilient,Reversible,Optimized,Lightweight,Transparent,Verifiable,Rigorous,Rational,Orthogonal
 ```
 
+### It Asks Only What It Cannot Know
+
+monadOS reads by itself what a machine can tell: its processor, its memory, its
+graphics card, its disks. It asks only what no machine can know, and tunes
+itself with the answer: faster, more precise, lighter.
+
+A disk shows its size, never what you will keep on it. So on a workstation
+monadOS asks, and treats each content in its own way:
+
+| What you keep on it                | What changes                                                     |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| Virtual machines and databases     | A write changes the file in place, so an image does not scatter  |
+| Games, media, archives and backups | No compression, so the processor has nothing to unpack           |
+| Local AI models                    | Compressed on a SATA or USB SSD, left as they are on other disks |
+
+For virtual machines the proof is a number: the
+[benchmark of the disks](docs/benchmarks/disks.md) counts the pieces an image
+breaks into, before and after. A new option is measured on its most common
+cases, so that none comes in and then proves useless.
+
 ### Tools
 
 - `flake` oriented

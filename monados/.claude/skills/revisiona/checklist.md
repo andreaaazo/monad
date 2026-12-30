@@ -84,6 +84,9 @@ new section takes its row here.
 - An option that each of its givers must set fails when one does not: a type with an
   empty value, as `nullOr`, gives that value without a word (nixpkgs `lib/modules.nix`,
   `emptyValue`).
+- An option, new or changed, that tunes the machine by a person's answer names where the PC
+  was searched for that fact, in vain, and a number before and after on its most common
+  case, never one for each answer: without either it breaks principle 19.
 - A deprecated or renamed option, interface or dependency: the warnings of the build and
   of the tools stay empty (principle 15).
 - A file, unit or path that upstream ships is verified in the output of the pinned

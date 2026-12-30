@@ -91,7 +91,7 @@ Each command runs from `monados/`; `--dir ..` runs a task of the root.
 
 ## Principles
 
-The 18 principles of `claude_docs/principles.md` bind every change and every snippet: one
+The 19 principles of `claude_docs/principles.md` bind every change and every snippet: one
 that breaks them is wrong even when it works. Read them whole before you design, write or
 review. Broken most easily: no comments in code but the license header and directives with
 their reason (7), the schema before the code (3), a test with every change (4), nothing

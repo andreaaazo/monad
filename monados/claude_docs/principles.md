@@ -9,8 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 These principles are binding for every change to the project, and for every snippet
 given to the user. A change that breaks one of them is wrong even when it works. Where a
 principle cannot apply as written (a shell script has no schema, a JSON file has no
-types), its nearest rule applies. Each principle names its facts of this project in the
-doc of its path, never here.
+types), its nearest rule applies. Each principle but the 19th names its facts of this
+project in the doc of its path, never here.
 
 ## 1. Modular monolith in vertical slices
 
@@ -225,3 +225,31 @@ doc of its path, never here.
   the effect it expects.
 - A setting with neither a measure nor a source is not added. When speed conflicts with
   another characteristic, the measure says what the speed is worth.
+
+## 19. Told what it cannot know, monadOS tunes itself
+
+- This is what makes monadOS strong (the user decided, ADR 0178): it reads by itself all
+  that a machine can tell, asks only what no machine can know, and tunes itself with the
+  answer.
+- An option is born when monadOS lacks a piece of information that it cannot find out by
+  itself and that, once known, lets it configure the PC better: faster, more precise,
+  lighter, by the design characteristics and these principles. It enters only when all four
+  hold:
+  1. Missing: the PC cannot read that information by itself; if it can, it is done
+     automatically, with no option.
+  2. Useful: the answer really changes the configuration.
+  3. Measured: a trial shows the improvement, real and effective, with a number before and
+     after; otherwise it is dropped. It tries the most common cases, not every possible
+     answer: its purpose is that no option comes in and then proves useless.
+  4. Nothing more: no new program and no new feature.
+- The model is `monad.disks.*.holds`. The PC sees a disk and its size, never what will be
+  kept on it; each answer changes how that content is written:
+  - `vms`: no copy at each write, so an image does not scatter over the disk;
+  - `gaming` and `data`: no compression;
+  - `ai`: compressed on a SATA or USB SSD only.
+
+  Its number is that of `vms`; the other answers owe none (the user decided).
+- `bluetooth.mode` and `network.wifi` are of the same kind: they say a preference that the
+  PC cannot know.
+- It holds for what is new and for what exists already. On an option it wins over principle
+  18, which lets in a setting not measured when its source is named.

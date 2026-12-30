@@ -10,7 +10,7 @@ How this folder is made and kept.
 
 ## What is here
 
-- `overview.md`: how the parts of the project connect. `principles.md`: the 18 principles,
+- `overview.md`: how the parts of the project connect. `principles.md`: the 19 principles,
   changed only by the user. `sources.md`: how a source is read. `critique.md`: the levels
   and the critic. `skills.md`, with its part `skills/learning.md`: the skills.
 - `code/`: each path of the project as it is today; `topics/`: what no path owns.
