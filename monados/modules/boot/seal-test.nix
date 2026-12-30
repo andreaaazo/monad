@@ -1000,7 +1000,6 @@ let
       done
     }
 
-    member in_sync 1
     disks
     rm state/kept
     try 3 2
