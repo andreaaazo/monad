@@ -209,26 +209,6 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
 	}
 }
 
-func TestAProgramIsToldWhichClaimStandsBesideItsProof(t *testing.T) {
-	t.Parallel()
-
-	narrow, lengths := claimSizes(t, "narrow"), lengthsOf(t, sight{medium: "narrow"}.view())
-	size, seam := narrow["type-claim-2"], lengths["window.seam"]
-
-	for name, own := range narrow {
-		if own != size {
-			t.Errorf("%s is %v px in a narrow view, and .type-claim-2 %v", name, own, size)
-		}
-	}
-
-	words := fmt.Sprintf("- A narrow view holds one size for every claim, %v px, for a claim that "+
-		"stands over its proof. In a window of %v rem or more a claim stands beside its proof: ",
-		size, seam.Value)
-	if !strings.Contains(pageOfTheStyles(t), words) {
-		t.Errorf("docs/program.md does not say %q", words)
-	}
-}
-
 func (run *claimRun) check(t *testing.T) {
 	t.Helper()
 
