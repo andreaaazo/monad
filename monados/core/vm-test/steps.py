@@ -373,7 +373,6 @@ def open_desktop(machine: QemuMachine, read: Read, person: str) -> list[str]:
         machine.send_chars(f"{text}\n")
         time.sleep(3)
     wrong += compare(read, SCREEN)
-    machine.send_chars("start-hyprland\n")
     return wrong + compare(read, DESKTOP)
 
 

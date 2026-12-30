@@ -59,6 +59,12 @@ in
               '')
             ];
 
+            programs.bash.profileExtra = ''
+              if [[ -z $WAYLAND_DISPLAY && $(${lib.getExe' pkgs.coreutils "tty"}) == /dev/tty1 ]]; then
+                exec ${lib.getExe hyprland}
+              fi
+            '';
+
             wayland.windowManager.hyprland = {
               enable = true;
               configType = "lua";
@@ -66,7 +72,10 @@ in
               package = null;
               portalPackage = null;
               settings = {
-                config.input.kb_layout = keyboard.layout;
+                config = {
+                  input.kb_layout = keyboard.layout;
+                  misc.disable_watchdog_warning = true;
+                };
                 device = lib.mapAttrsToList (name: kb_layout: {
                   inherit kb_layout name;
                 }) cfg.keyboards;

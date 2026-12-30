@@ -41,15 +41,14 @@ in
     };
 
     networking.resolvconf.enable = false;
-    programs.bash.loginShellInit = "start-hyprland";
-    services = {
-      getty.autologinUser = person;
-      userborn.enable = true;
-    };
+    services.userborn.enable = true;
     time.timeZone = "UTC";
     users.users = {
       root.hashedPassword = lib.mkForce null;
-      ${person}.hashedPasswordFile = lib.mkForce null;
+      ${person} = {
+        hashedPasswordFile = lib.mkForce null;
+        password = "disko";
+      };
     };
 
     virtualisation = {
@@ -61,8 +60,12 @@ in
     };
   };
 
-  testScript = ''
+  testScript = { nodes, ... }: ''
     ${builtins.readFile ./steps.py}
-    main(monados, "${person}")
+    main(
+        monados,
+        "${person}",
+        "${lib.getExe nodes.monados.programs.hyprland.package}",
+    )
   '';
 }

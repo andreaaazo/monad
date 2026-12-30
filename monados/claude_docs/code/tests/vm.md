@@ -31,6 +31,8 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 - The kernel cuts a sentence in two: `test:host` and `test:iso` drop its lines. A slice's
   journald writes the same stamp (`test-instrumentation.nix`): only `hear` of `boot` and
   `asks` of `disks` read past them.
+- The kernel writes on tty1 too, after `login: `: a step that wants the prompt last on the screen
+  starts with `dmesg --console-off`, as `home` does (trial).
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
   `! a | grep b` passes when `a` fails; `a | grep -q b` fails while `a` writes:
   `grep b >/dev/null` (grep 2.28). A program left behind prints to `>&2`, or the step

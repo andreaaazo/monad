@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `options.nix` | the schema |
-| `desktop.nix` | Hyprland, its layouts, and the check of both |
+| `desktop.nix` | Hyprland, its start, its layouts, and the check of both |
 | `person.nix` | home-manager for the person of the machine, and its state |
 | `extras.nix` | what home-manager adds to every home, turned off |
 | `fonts.nix` | the one font of the person |
@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `shell.nix` | bash, which gives the programs the variables set here |
 | `terminal.nix` | kitty |
 | `tests.nix` | the unit tests: what each topic sets, and that no other slice sets a home |
-| `vm-test/` | the layout of a listed keyboard, a second of its name, one not listed |
+| `vm-test/` | the layouts of three keyboards, how the login ends |
 
 ## How it works
 
@@ -34,10 +34,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   the value it needs, never `osConfig`, which opens every option of the system.
 - `person.nix` asserts the users slice, and every file waits for `cfg.enable &&
   users.enable`, so a missing users slice gives that message, not a missing name.
-- home-manager is a module of NixOS and not a command of its own (the user decided): one
-  build, one version in the menu of GRUB, one way back.
-- `useUserPackages` puts the programs in `/etc/profiles/per-user`, not in a profile of the
-  home, lost at every reboot.
+- home-manager is a module of NixOS, not a command of its own (the user decided): one build,
+  one way back.
+- `useUserPackages` puts the programs in `/etc/profiles/per-user`: a profile of the home is
+  lost at every reboot.
 - home-manager does not read what NixOS turned off: `nh os switch --ask` lists what is new.
 - `programs.man` and the manual of home-manager are off: no man page on the machines.
 - `xdg.mime` is on only where the one of NixOS is off: with any desktop NixOS makes the
@@ -52,8 +52,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   links home-manager made last, or a file no longer declared stays in a persisted
   directory for good (trial).
 - home-manager fills the home at each boot, before login.
-- A file already in the way makes the switch fail with exit code 4, names it, and is not
-  touched; a reboot removes it, unless it is in a persisted directory.
+- A file already in the way stops the switch with exit code 4, and stays; a reboot removes it,
+  unless it is in a persisted directory.
 - `home.enableNixpkgsReleaseCheck` keeps its default: its warning fails the fast checks
   while home-manager and nixpkgs are of two releases.
 - `desktop.nix` gives Hyprland the layout of the machine and, to each listed keyboard, its
@@ -61,10 +61,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   slice, and starts its systemd target itself (`Compositor.cpp` of 0.57.2).
 - It loads the example configuration of Hyprland first, or no key would exit, until the
   step of the keys.
+- It makes the login of tty1 the desktop, by `exec` in `.profile` (ADR 0173). A login shell inside
+  the desktop starts no other: a terminal inherits `XDG_VTNR`, so it asks `tty`; what a key starts
+  has tty1 too, so it asks `WAYLAND_DISPLAY`.
+- `vm-test/` mounts a program that falls over Hyprland: removing it stands for
+  `nh os rollback` (trial).
 - `home.checks` stops the build on a layout XKB lacks, for which Hyprland would use `us`
   (`IKeyboard.cpp`), and on what `Hyprland --verify-config` refuses (trial).
 - An assertion refuses a name Hyprland never gives.
-- Everything declared here is public, in the repo and in the store: never a secret.
+- Everything declared here is public, in repo and store: never a secret.
 
 ## Where a program goes
 
@@ -78,17 +83,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   slice sets a home.
 - A topic whose condition reads something new of the machine adds its value to `fixture`
   of `tests.nix`: without it the first test stops, and names what is missing.
-- A value of NixOS read with `or` does not stop that test, and hides what it guards:
-  never give one a fallback (principle 11).
+- Never read a value of NixOS with `or`: that test would not stop (principle 11).
 - One file per topic (the user decided, ADR 0012). A topic is a job of the person, named
   after it (`terminal.nix`, `editor.nix`), never after a kind (`tools.nix`).
-- A program with no setting goes in the topic it serves too: with `programs.<name>`, or
-  `home.packages` when home-manager has no module.
+- A program with no setting joins its topic: `programs.<name>`, or `home.packages` when
+  home-manager has no module.
 - A topic with a file that is not a module, as Lua or an image, is a folder, with
-  `default.nix` as its module (the user decided, ADR 0012); every other topic stays one
-  file, however long.
-- The settings are in Nix, through the options of home-manager; a native file only where
-  it has no module, or where the configuration is code (the user decided, ADR 0012).
+  `default.nix` as its module (the user decided, ADR 0012); any other is one file.
+- The settings are in Nix, by the options of home-manager; a native file only where it has
+  none, or for a configuration that is code (the user decided, ADR 0012).
 - The source of a program the owner writes lives outside the home, which installs and
   sets it as any other (the user decided, ADR 0012).
 - A topic keeps the state of its programs through `monad.persistence.users`, directories
@@ -96,9 +99,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   as `programs.bash.historyFile`.
 - A topic that depends on a choice of the machine waits for a narrower condition too, as
   `desktop.nix` on `monad.desktop.compositor`.
-- A value of another topic is read, never copied: the part of the home is then a
-  function, `home-manager.users.${users.name} = { config, ... }: { … }`, where `config`
-  is the home.
+- A value of another topic is read, never copied, through the `config` of the home:
+  `home-manager.users.${users.name} = { config, ... }: { … }`.
 - What `extras.nix` turns off and a topic turns on leaves `extras.nix`: two definitions
   stop the evaluation.
 - The server will use some of these programs, with settings of its own (the user decided,

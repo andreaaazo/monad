@@ -273,6 +273,9 @@ in
       hl.config({
         ["input"] = {
           ["kb_layout"] = "ch"
+        },
+        ["misc"] = {
+          ["disable_watchdog_warning"] = true
         }
       })
 
@@ -296,7 +299,10 @@ in
     };
     expected = {
       full = {
-        config.input.kb_layout = "ch";
+        config = {
+          input.kb_layout = "ch";
+          misc.disable_watchdog_warning = true;
+        };
         device = [
           {
             kb_layout = "de";
@@ -305,7 +311,10 @@ in
         ];
       };
       empty = {
-        config.input.kb_layout = "ch";
+        config = {
+          input.kb_layout = "ch";
+          misc.disable_watchdog_warning = true;
+        };
         device = [ ];
       };
     };
@@ -389,9 +398,47 @@ in
 
   testSetsNoHyprlandWithoutTheDesktop = {
     expr =
-      (homeOf { monad.desktop.enable = lib.mkForce false; })
-      .wayland.windowManager.hyprland.enable;
-    expected = false;
+      let
+        home = homeOf { monad.desktop.enable = lib.mkForce false; };
+      in
+      {
+        hyprland = home.wayland.windowManager.hyprland.enable;
+        login = home.programs.bash.profileExtra;
+      };
+    expected = {
+      hyprland = false;
+      login = "";
+    };
+  };
+
+  testMakesTheLoginOfTheFirstConsoleTheDesktop = {
+    expr =
+      let
+        inherit
+          (machine { settings.programs.hyprland.xwayland.enable = lib.mkForce false; })
+          config
+          pkgs
+          ;
+        home = config.home-manager.users.alice;
+      in
+      {
+        login =
+          lib.replaceStrings
+            [ "${pkgs.coreutils}" "${config.programs.hyprland.package}" ]
+            [ "<coreutils>" "<hyprland>" ]
+            home.programs.bash.profileExtra;
+        written =
+          lib.hasInfix "== /dev/tty1 ]]; then"
+            home.home.file.".profile".source.text;
+      };
+    expected = {
+      login = ''
+        if [[ -z $WAYLAND_DISPLAY && $(<coreutils>/bin/tty) == /dev/tty1 ]]; then
+          exec <hyprland>/bin/Hyprland
+        fi
+      '';
+      written = true;
+    };
   };
 
   testNeedsTheLayoutOfTheMachine = {

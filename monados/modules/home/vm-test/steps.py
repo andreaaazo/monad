@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import datetime as dt
 import json
 import time
 from typing import TYPE_CHECKING
@@ -9,8 +10,14 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
-SECONDS = 60
+WAIT = dt.timedelta(minutes=1)
 ATTEMPTS = 20
+
+TYPED = "disko"
+DESKTOP = "tty1"
+ANOTHER = "tty2"
+LOGINS = 3
+FALLS = "/run/falls-at-once"
 
 BUILT_IN = "at-translated-set-2-keyboard"
 LISTED = "qemu-qemu-usb-keyboard"
@@ -57,11 +64,86 @@ def plug(machine: QemuMachine, name: str) -> None:
         raise AssertionError(message)
 
 
-def main(machine: QemuMachine, person: str) -> None:
-    machine.start()
-    machine.wait_until_succeeds(
-        ask_the_desktop(person, "monitors | grep --quiet Monitor"), SECONDS
+def running_on(machine: QemuMachine, console: str) -> str:
+    return " ".join(
+        machine.execute(f"ps --no-headers -o comm -t {console}")[1].split()
     )
+
+
+def expect_a_login(machine: QemuMachine, console: str, when: str) -> None:
+    for _ in range(ATTEMPTS):
+        found = running_on(machine, console)
+        if found == "agetty":
+            return
+        time.sleep(1)
+    message = f"{when} {console} runs {found}, and does not ask for a login"
+    raise AssertionError(message)
+
+
+def log_in(machine: QemuMachine, person: str, console: str) -> None:
+    number = console.removeprefix("tty")
+    for prompt, text in (("login", person), ("Password", TYPED)):
+        machine.wait_until_tty_matches(number, rf"{prompt}: \s*\Z", WAIT)
+        machine.send_chars(f"{text}\n")
+
+
+def open_the_desktop(machine: QemuMachine, person: str) -> None:
+    expect_a_login(machine, DESKTOP, "with no desktop")
+    log_in(machine, person, DESKTOP)
+    machine.wait_until_succeeds(
+        ask_the_desktop(person, "monitors | grep --quiet Monitor"), WAIT
+    )
+
+
+def start_a_login_shell(machine: QemuMachine, person: str) -> None:
+    ran = f"/home/{person}/ran"
+    command = f'hl.dsp.exec_cmd([[bash --login -c "touch {ran}"]])'
+    machine.succeed(ask_the_desktop(person, f"dispatch '{command}'"))
+    machine.wait_until_succeeds(f"test -e {ran}", WAIT)
+
+
+def end_the_desktop(machine: QemuMachine, person: str) -> None:
+    machine.succeed("pkill --signal KILL --exact .Hyprland-wrapp")
+    expect_a_login(machine, DESKTOP, "after a crash of the desktop")
+
+    open_the_desktop(machine, person)
+    machine.send_key("meta_l-m")
+    expect_a_login(machine, DESKTOP, "after the key that exits")
+
+
+def get_in_with_no_desktop(
+    machine: QemuMachine, person: str, hyprland: str
+) -> None:
+    starts = f"/home/{person}/starts"
+    machine.succeed(
+        f"printf '#!/bin/sh\\necho >>{starts}\\nkill -SEGV $$\\n' >{FALLS}",
+        f"chmod 755 {FALLS}",
+        f"mount --bind {FALLS} {hyprland}",
+    )
+    for start in range(1, LOGINS + 1):
+        log_in(machine, person, DESKTOP)
+        machine.wait_until_succeeds(
+            f"test $(wc --lines <{starts}) = {start}", WAIT
+        )
+        expect_a_login(machine, DESKTOP, "with a desktop that falls at once")
+
+    machine.send_key("ctrl-alt-f2")
+    log_in(machine, person, ANOTHER)
+    machine.send_chars(f"echo {TYPED} | sudo --stdin umount {hyprland}\n")
+    machine.wait_until_fails(f"findmnt --mountpoint {hyprland}", WAIT)
+
+    machine.send_key("ctrl-alt-f1")
+    open_the_desktop(machine, person)
+
+
+def main(machine: QemuMachine, person: str, hyprland: str) -> None:
+    machine.start()
+    machine.succeed(
+        "dmesg --console-off",
+        "loadkeys us",
+        f"systemctl restart getty@{DESKTOP}.service",
+    )
+    open_the_desktop(machine, person)
     expect(machine, person, UNPLUGGED, "with no USB keyboard")
 
     plug(machine, "first")
@@ -69,3 +151,7 @@ def main(machine: QemuMachine, person: str) -> None:
 
     plug(machine, "second")
     expect(machine, person, TWO, "with a second one of the same name")
+
+    start_a_login_shell(machine, person)
+    end_the_desktop(machine, person)
+    get_in_with_no_desktop(machine, person, hyprland)

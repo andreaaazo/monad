@@ -4,7 +4,7 @@
 
 { lib, options, ... }: {
   options.monad.home = {
-    enable = lib.mkEnableOption "the settings and the programs of the person who uses the machine, through home-manager, with those of Hyprland only while `monad.desktop` runs it";
+    enable = lib.mkEnableOption "the settings and the programs of the person who uses the machine, through home-manager, with those of Hyprland only while `monad.desktop` runs it. The login of the first console is then the desktop, and ends with it; every other console, such as the one of Ctrl+Alt+F2, gives a shell: when the desktop no longer starts, log in there and run `nh os rollback`, which goes back to the version before. When no console answers, start an older version from the menu of GRUB, and run it there: without it the next restart starts the broken one";
     git = {
       author = lib.mkOption {
         type = lib.types.strMatching "[^[:cntrl:][:space:]<>]+( [^[:cntrl:][:space:]<>]+)*";
