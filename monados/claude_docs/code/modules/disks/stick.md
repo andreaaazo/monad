@@ -31,6 +31,9 @@ alone breaks or is lost, it makes another, on the server in use. Design:
 - The header is in the array, so md copies it on each disk in use. A disk that is out keeps the older one, and `keep`,
   which may bring it back, says to run `stick` again.
 
+- The guide keeps it apart, at the end of a cable: who takes both reads the data (ADR 0037). The start finds
+  it by its PARTUUID, at any port.
+
 ## What it refuses
 
 - A name that is not `usb-…`, whose drivers the start has; a part of a stick; a disk of the layout, by any of its names; one
@@ -63,4 +66,4 @@ alone breaks or is lost, it makes another, on the server in use. Design:
 
 - Next, once the user says yes: `stick` closes the older keys (increment 2, one-way). Until then a lost stick opens the
   disks of the server, and each run takes one more slot of LUKS, 32 at most.
-- Not tried: a real stick.
+- Not tried: a real stick, a long cable.

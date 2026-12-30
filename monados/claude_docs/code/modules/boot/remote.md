@@ -21,8 +21,9 @@ when it goes back, is in `confirm.md` and `trial.md`; what it compiles, in `comp
 
 ## Where it ends
 
-- The lost PC, and a server nobody can enter, are of `installer/README.md`: it links to the commands
-  here, and "When Something Goes Wrong" links there once its sections exist.
+- The lost PC, a server nobody can enter, a theft: `installer/README.md`.
+- GitHub tells of a release to who watches the repository. `Custom` with `Releases` alone would hide the
+  issues of a red `main` (`claude_docs/topics/ci/alerts.md`).
 
 ## What nh does
 

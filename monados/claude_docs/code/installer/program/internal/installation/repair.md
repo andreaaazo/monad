@@ -39,6 +39,11 @@ new version of monadOS on the disks in use, as a switch does, and formats nothin
   leaves the slot of the version that started last whole.
 - The identity of the server stays; the last screen shows it, for a new PC.
 
+## Never after an intruder
+
+- It keeps what `root` left there: the steps `open`, then `install`.
+- The factory keys too: `root` could add one that `Former` misses.
+
 ## Tests
 
 - `repair_test.go`: the order, either disk out, a version that does not read, each refusal before the yes, a fault at each step.

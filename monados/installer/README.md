@@ -47,6 +47,9 @@ this page holds its ISO, and its own steps in its notes.
    question.
 5. Restart, and run `sudo sbctl status`: it says whether Secure Boot is on. If it is not,
    turn it on in the settings of the firmware.
+6. On a server, move the stick of the key to the end of a USB cable, fixed where it stays behind when
+   someone takes the server: whoever has both reads every file. Then restart once near its screen: it
+   asks nothing.
 
 A person lives once in `people/<name>/`, for all their machines, and `<name>` is their login
 name. For their next machine build a new ISO: an older one asks who they are again. To
@@ -115,7 +118,7 @@ For a lost PC, a lost password or a start that fails. No disk is erased, and the
 1. On a PC, in a copy of your fork, on a new branch: in `monados/people/<you>/person.nix`, take the
    lost key out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`. Push it.
 2. Build the ISO as in "Install", with the name of your branch in place of `stable`, and write it on a
-   stick. The stick of the key stays in the server.
+   stick. The stick of the key stays in its place.
 3. Connect every disk of the server that still works, turn Secure Boot off as "Install" says for a
    repair, start from the stick of the ISO, and run
    `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
@@ -132,12 +135,52 @@ pulled out goes back in, and nothing else is needed.
 Without a stick that opens it, the server asks for the recovery passphrase on its own screen at each
 start: type it. If it stops before it asks, pull the stick out, and start it again.
 
-1. Pull the old stick out, and plug in another USB stick, which is erased.
+1. Pull the old stick out, and plug another USB stick in its place, which is erased.
 2. On the server, find its name with `ls /dev/disk/by-id/usb-*`, the one that does not end with
    `-part` and a number, and run `sudo monad-disks stick <name>`, with the recovery passphrase at
    hand.
 3. Leave the new stick there, and restart once near the screen of the server: it asks nothing.
 4. Destroy the old stick: it still opens the disks of the server. So does one that was lost.
+
+## A Server Is Stolen, or Someone Got Into It
+
+Whoever has a server with its stick of the key, or was `root` on it, may have read all it held: your
+files, your password, its secrets, its identity, the keys that sign its start. Disks alone tell nothing,
+unless a stick that opens them, an older one too, or the recovery passphrase is gone as well.
+
+First, in both cases:
+
+1. If you still have the server, pull its network cable out, hold its button until it is off, and type
+   nothing on it.
+2. If they may have come by your PC, do all these steps on another one. In your settings of GitHub, close
+   the sessions, the keys and the tokens of that PC: with them they can change what the server installs.
+   If it opened your key of the secrets, that one is lost too: see `task secrets:sync -- --help`.
+3. Make what the server held worthless where it comes from: a token at its service, your password
+   wherever else you use it.
+4. On each PC that entered the server, forget its identity, which they can now show as theirs:
+   `ssh-keygen -R <address>`.
+
+If it was stolen:
+
+1. In a copy of your fork, in `monados/`, run `git rm -r hosts/<name of the host>`, then
+   `task secrets:sync -- <copy>`, with a copy of your key of the secrets: the server reads them no more.
+2. Only then write the new value of each secret in its file, and bring all of it into `stable`. Git keeps
+   the old values, which the server still opens.
+3. Install another server, with a new password. If the old one comes back, do not start it: go on below.
+
+If someone got into it, never run `installer repair`, which keeps what they may have left there. Until
+step 4 ends, start the server from the stick of the ISO alone: its disks still start their system.
+
+1. Do steps 1 and 2 of "Give a Server a New SSH Key, or Mend One That Does Not Start", from the newest
+   `stable`.
+2. In the settings of the firmware, restore the factory keys, also when Secure Boot is off: who was
+   `root` can turn it off, and add keys. Then do step 3 of "Install" again.
+3. Start from the stick, and run `installer open`, with the recovery passphrase at hand. Copy out the
+   files you need: documents, never a program or a script. Then unplug the disk that you copied them to.
+4. Run `installer install <name of the host>`, which erases the disks, with a new password. Do what its
+   last screen says, but on the branch of step 1: your new SSH key has to reach `stable` too.
+5. Only then write the new value of each secret in its file, on the same branch. Bring it into `stable`,
+   and update the server.
 
 ## Read the Files of a Server That Does Not Start
 

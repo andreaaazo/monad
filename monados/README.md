@@ -254,6 +254,14 @@ A new version runs at once, but the server keeps it only after two yes from you:
 runs, one after a restart. Without them the server goes back alone to the version before. Only
 the programs go back: your data stay as the new version left them.
 
+The server does not say that a new version waits, and one may close a hole that a device of your
+home could use. Let GitHub tell you: on the page of
+[andreaaazo/monad](https://github.com/andreaaazo/monad), open "Watch". "All Activity" is enough.
+With "Custom", tick "Releases", and leave the rest as it is. A mail comes only if your
+[settings](https://github.com/settings/notifications) send one for what you watch: update soon
+after it. When your hosts are in a fork, first bring the release into its `stable`, as the end of
+[Install](installer/README.md#install) says.
+
 You need a server that is on, a PC with an Intel or AMD processor, Linux and
 [Nix](https://nixos.org/download), and on the PC a key that enters the server. In each command,
 put your own words in place of these:

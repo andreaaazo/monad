@@ -191,11 +191,11 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
   at every exit, or
   says to restart: `cryptsetup` opens no disk twice (trial). The ISO first clears a
   hibernation (trial).
-- `enroll` cannot load the layout of the host, which is on that disk: it says the stick's,
+- `enroll` cannot load the host's layout, on that disk: it says the stick's,
   `keyMap` of `installer.json`, and names `loadkeys`.
 - Outside Setup Mode, with both keys of this machine, Secure Boot works beside any list.
 - The steps restore the factory keys only when a former monadOS no longer starts: they
-  drop later updates of db and dbx (the user decided).
+  drop later updates of db and dbx (the user decided); or after an intruder (`repair.md`).
 - A certificate Go cannot read is not ours: the ASUS's has a negative serial (trial).
 - The repair and the way back are in `installer/README.md`; unit tests hold their commands
   but `loadkeys` (ADR 0067).
