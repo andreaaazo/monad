@@ -5,8 +5,10 @@
 import unittest
 from collections import UserList
 from contextlib import nullcontext
+from itertools import count
 from queue import Empty
 from types import SimpleNamespace
+from unittest import mock
 
 import steps
 
@@ -25,13 +27,19 @@ class Lines(UserList[str]):
 def hears(sentence: str, lines: Lines) -> str:
     console = SimpleNamespace(last_lines=lines, nested=nullcontext)
     try:
-        steps.hear(console, sentence, 0.01)
+        steps.hear(console, sentence, 10)
     except AssertionError as refusal:
         return str(refusal)
     return "heard"
 
 
 class Hearing(unittest.TestCase):
+    def setUp(self) -> None:
+        clock = SimpleNamespace(monotonic=count(1000).__next__)
+        patch = mock.patch.object(steps, "time", clock)
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def test_a_sentence_is_heard_whole_or_cut_by_the_kernel(self) -> None:
         for lines in (
             ("[    3.373120] systemd[1]: Startup finished in 1.7s.",),

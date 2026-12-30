@@ -2,11 +2,10 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import datetime as dt
-import time
 import unittest
 from collections import UserList
 from contextlib import nullcontext
+from itertools import count
 from queue import Empty
 from types import SimpleNamespace
 from unittest import mock
@@ -45,14 +44,10 @@ class Console:
 
 class OnTheConsole(unittest.TestCase):
     def setUp(self) -> None:
-        clock = SimpleNamespace(monotonic=time.monotonic, sleep=lambda _: None)
-        moment = dt.timedelta(seconds=0.01)
-        for name, value in {
-            "ANSWER": moment,
-            "ATTEMPT": moment,
-            "ATTEMPTS": 2,
-            "time": clock,
-        }.items():
+        clock = SimpleNamespace(
+            monotonic=count(1000).__next__, sleep=lambda _: None
+        )
+        for name, value in {"ATTEMPTS": 2, "time": clock}.items():
             patch = mock.patch.object(steps, name, value)
             patch.start()
             self.addCleanup(patch.stop)

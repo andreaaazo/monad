@@ -61,7 +61,7 @@ class Machine:
 
 class Starting(unittest.TestCase):
     def setUp(self) -> None:
-        clock = SimpleNamespace(monotonic=count().__next__)
+        clock = SimpleNamespace(monotonic=count(1000).__next__)
         patch = mock.patch.object(steps, "time", clock)
         patch.start()
         self.addCleanup(patch.stop)

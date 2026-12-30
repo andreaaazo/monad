@@ -49,6 +49,8 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 - One that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore`.
 - `scripts/secrets/`'s types into its own terminal (ADR 0050).
+- A wait is tried on a clock that counts its looks from past every limit (`count(1000).__next__`): from 0, a deadline
+  that forgets now is green; on a short real limit, a process that stops is red with the right code (trial).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
 - A Go test that runs a program it wrote is never parallel (`t.Setenv` or
