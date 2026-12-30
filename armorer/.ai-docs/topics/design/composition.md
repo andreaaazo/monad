@@ -17,10 +17,11 @@ composed, by the signed brief, `.ai-docs/reports/briefs/2026-12-23-composition-o
 - The third round makes those fixes (ADRs 0076 and 0077):
   `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md`.
 - No code draws a piece. The seven measures of a canvas are tokens: `.ai-docs/code/tokens.md`, "The
-  measures". One slide with a result is a page to copy, `docs/slide.html`, held to them, to the
-  words of the reader and to its picture: `.ai-docs/code/docs.md`.
-- What who makes a slide must do is in `docs/slide.md` and in `docs/results.md`; here stay the
-  reasons, the other pieces, and what no page says yet.
+  measures". One slide with a result and one cover are pages to copy, `docs/slide.html` and
+  `docs/cover.html`, held to them, to the words of the reader and to their pictures:
+  `.ai-docs/code/docs.md`.
+- What who makes a slide or a cover must do is in `docs/slide.md`, in `docs/cover.md` and in
+  `docs/results.md`; here stay the reasons, the other pieces, and what no page says yet.
 
 A *piece* is one cover, slide, A4 page or brand work. A *brand work* is artwork with no result to
 prove, such as a wallpaper or a cover without a result. A *canvas* is a cover, a slide or an A4

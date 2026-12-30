@@ -35,6 +35,16 @@ const (
 	resultsPage = "results.md"
 	slide       = "slide.html"
 	slidePage   = "slide.md"
+	upload      = "Upload to a far server, median"
+
+	// StyleOf gives a script the style of a part, as stylesOn writes one.
+	styleOf = `
+		const style = (part) => {
+			const held = getComputedStyle(part);
+			const sizes = [held.fontSize, held.lineHeight, held.letterSpacing];
+			return [held.fontFamily.split(",")[0].replaceAll('"', ""), held.fontWeight,
+				...sizes.map((size) => +(parseFloat(size) || 0).toPrecision(4))].join(" ");
+		};`
 )
 
 // Seen is what the slide holds, as the browser reads it. A part is its class, its lane, its value,
@@ -172,57 +182,16 @@ func TestTheSlideShowsTheResultOfItsPage(t *testing.T) {
 func TestThePageShowsWhatItsStudyMeasured(t *testing.T) {
 	t.Parallel()
 
-	const measure = "Upload to a far server, median"
+	var got map[string]any
 
-	var (
-		entry struct {
-			Results map[string]map[string]struct {
-				Samples map[string][]any `json:"samples"`
-				Better  any              `json:"better"`
-				Unit    any              `json:"unit"`
-			} `json:"results"`
-			Date string `json:"date"`
-		}
-		register struct {
-			Conditions map[string]map[string]any `json:"conditions"`
-			Words      map[string]any            `json:"words"`
-			Each       any                       `json:"each"`
-			Rule       any                       `json:"rule"`
-			Statistic  any                       `json:"statistic"`
-			Things     []map[string]any          `json:"things"`
-		}
-		got map[string]any
-	)
-
-	parse(t, read(t, "../results/testdata/monados/network.jsonl"), &entry)
-	parse(t, read(t, "../results/monados.json"), &register)
 	parse(t, exampleOf(t), &got)
 
-	measured, things := entry.Results["Cable"][measure], make([]any, 0)
-
-	for _, thing := range register.Things {
-		if runs := measured.Samples[fmt.Sprint(thing["name"])]; runs != nil {
-			thing["runs"] = runs
-			things = append(things, thing)
-		}
-	}
-
-	want := map[string]any{
-		"kind": "things", "measure": measure, "unit": measured.Unit, "better": measured.Better,
-		"statistic": register.Statistic, "rule": register.Rule, "each": register.Each,
-		"conditions": register.Conditions["network"]["Cable"], "words": register.Words[measure],
-		"things": things,
-	}
+	want, date := studied(t, upload)
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("%s shows\n%v\nthe study measured\n%v", resultsPage, got, want)
 	}
 
-	day, err := time.Parse(time.DateOnly, entry.Date)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if from := "Runs of " + day.Format("2 January 2006"); !strings.Contains(read(t, slide), from) {
+	if from := "Runs of " + date; !strings.Contains(read(t, slide), from) {
 		t.Errorf("%s does not say %q", slide, from)
 	}
 }
@@ -595,15 +564,7 @@ func TestTheSlideTakesTheLargestScaleThatItsPageAllows(t *testing.T) {
 func TestTheSlideSetsItsWordsInTheStylesOfASlide(t *testing.T) {
 	t.Parallel()
 
-	styles, tokens := make(map[string]string), tokensOf(t)
-
-	for path, token := range tokens {
-		if style, isStyle := token.Value.(dtcg.Typography); isStyle {
-			size := style.FontSize.Value
-			styles[path] = fmt.Sprintf("%s %v %.4g %.4g %.4g", style.FontFamily[0],
-				style.FontWeight, size, style.LineHeight*size, style.LetterSpacing.Value)
-		}
-	}
+	styles := stylesOn(t, result.Slide)
 
 	weight := regexp.MustCompile(`at weight (\d+)`).FindStringSubmatch(pages(t)[slidePage])
 	if weight == nil {
@@ -623,7 +584,9 @@ func TestTheSlideSetsItsWordsInTheStylesOfASlide(t *testing.T) {
 	}
 
 	ink := rolesOfRule(t, read(t, slide), "h1")[0]
-	if held := string(tokens["type.claim.3"].Extensions); !strings.Contains(held, `"`+ink+`"`) {
+
+	held := string(tokensOf(t)["type.claim.3"].Extensions)
+	if !strings.Contains(held, `"`+ink+`"`) {
 		t.Errorf("%s sets its claim in %s, the token in %s", slide, ink, held)
 	}
 }
@@ -631,22 +594,7 @@ func TestTheSlideSetsItsWordsInTheStylesOfASlide(t *testing.T) {
 func TestTheSlideTakesTheColorsThatThePageOfResultsGives(t *testing.T) {
 	t.Parallel()
 
-	content, page := read(t, slide), pages(t)[resultsPage]
-
-	for part, selector := range map[string]string{
-		"a run": ".run", "the step": ".step", "zero, and a grid": ".zero",
-		"the node, inside its ring": ".node",
-	} {
-		row := regexp.MustCompile(`(?m)^\| ` + part + ` \| (.*) \|$`).FindStringSubmatch(page)
-		if row == nil {
-			t.Fatalf("%s gives no color to %s", resultsPage, part)
-		}
-
-		got := rolesOfRule(t, content, selector)
-		if want := slices.Sorted(slices.Values(namesIn(row[1]))); !slices.Equal(got, want) {
-			t.Errorf("%s draws %s in %q, %s says %q", slide, part, got, resultsPage, want)
-		}
-	}
+	takesTheColorsOfResults(t, slide)
 }
 
 func TestThePageOfResultsSaysEachDifferenceAsTheReaderDoes(t *testing.T) {
@@ -675,26 +623,7 @@ func TestThePageOfResultsSaysEachDifferenceAsTheReaderDoes(t *testing.T) {
 func TestTheSlideIsDrawnAsItsPicture(t *testing.T) {
 	t.Parallel()
 
-	content, err := openSlide(t).Capture()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	got, kept := decoded(t, content), decoded(t, []byte(read(t, picture)))
-	if reflect.DeepEqual(got, kept) {
-		return
-	}
-
-	err = os.WriteFile(filepath.Join(t.ArtifactDir(), picture), content, 0o600)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	t.Errorf("%s is not drawn as %s: %s. Draw it again on another machine, with the browser of "+
-		"mise.toml: go test ./docs -run %s -artifacts -outputdir <a folder>. If that is red too, "+
-		"look at the new picture and put it in the place of the old one. If it is green, the page "+
-		"is right, and the first machine draws it otherwise",
-		slide, picture, differences(got, kept), t.Name())
+	isDrawnAs(t, slide, picture)
 }
 
 func decoded(t *testing.T, content []byte) image.Image {
@@ -802,9 +731,15 @@ func judge(t *testing.T, content string) *result.Reading {
 func lengthsOf(t *testing.T) map[string]float64 {
 	t.Helper()
 
+	return lengthsOn(t, result.Slide)
+}
+
+func lengthsOn(t *testing.T, medium result.Medium) map[string]float64 {
+	t.Helper()
+
 	lengths := make(map[string]float64)
 
-	for path, token := range tokensOf(t) {
+	for path, token := range tokensOn(t, medium) {
 		length, isLength := token.Value.(dtcg.Dimension)
 		if style, isStyle := token.Value.(dtcg.Typography); isStyle {
 			length, isLength = style.FontSize, true
@@ -818,14 +753,20 @@ func lengthsOf(t *testing.T) map[string]float64 {
 	return lengths
 }
 
-// Evaluate gives what a script says of the slide. It has all the parts of a selector, and the place
-// of a part.
 func evaluate[T any](t *testing.T, script string) *T {
+	t.Helper()
+
+	return evaluateOn[T](t, slide, script)
+}
+
+// EvaluateOn gives what a script says of a page. It has all the parts of a selector, and the place
+// of a part.
+func evaluateOn[T any](t *testing.T, name, script string) *T {
 	t.Helper()
 
 	said := new(T)
 
-	err := openSlide(t).Evaluate(`(() => {
+	err := openPage(t, name).Evaluate(`(() => {
 		const all = (selector) => [...document.querySelectorAll(selector)];
 		const box = (part) => part.getBoundingClientRect();
 		`+script+`
@@ -840,14 +781,8 @@ func evaluate[T any](t *testing.T, script string) *T {
 func look(t *testing.T) seen {
 	t.Helper()
 
-	return *evaluate[seen](t, `
+	return *evaluate[seen](t, styleOf+`
 		const words = (part) => part.innerText;
-		const style = (part) => {
-			const held = getComputedStyle(part);
-			const sizes = [held.fontSize, held.lineHeight, held.letterSpacing];
-			return [held.fontFamily.split(",")[0].replaceAll('"', ""), held.fontWeight,
-				...sizes.map((size) => +(parseFloat(size) || 0).toPrecision(4))].join(" ");
-		};
 		return {
 			alternative: document.querySelector("[role=img]").ariaLabel,
 			claim: words(document.querySelector("h1")),
@@ -887,9 +822,9 @@ func numberIn(t *testing.T, page, pattern string) float64 {
 	return value
 }
 
-// OpenSlide opens the slide with no help of the machine for its letters: neither their hinting nor
-// the colors of its screen, so that each machine draws the same.
-func openSlide(t *testing.T) *browser.Browser {
+// OpenPage opens a page of the folder with no help of the machine for its letters: neither their
+// hinting nor the colors of its screen, so that each machine draws the same.
+func openPage(t *testing.T, name string) *browser.Browser {
 	t.Helper()
 
 	limited, cancel := context.WithTimeout(context.Background(), time.Minute)
@@ -909,7 +844,7 @@ func openSlide(t *testing.T) *browser.Browser {
 		}
 	})
 
-	address, err := filepath.Abs(slide)
+	address, err := filepath.Abs(name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -942,10 +877,103 @@ func rolesOfRule(t *testing.T, content, selector string) []string {
 	return slices.Sorted(slices.Values(roles))
 }
 
+// Studied gives a measure of the network as a result, with the words, the rule and the conditions
+// of
+// its register, and the day of its runs.
+func studied(t *testing.T, measure string) (whole map[string]any, date string) {
+	t.Helper()
+
+	var (
+		entry struct {
+			Results map[string]map[string]struct {
+				Samples map[string][]any `json:"samples"`
+				Better  any              `json:"better"`
+				Unit    any              `json:"unit"`
+			} `json:"results"`
+			Date string `json:"date"`
+		}
+		register struct {
+			Conditions map[string]map[string]any `json:"conditions"`
+			Words      map[string]any            `json:"words"`
+			Each       any                       `json:"each"`
+			Rule       any                       `json:"rule"`
+			Statistic  any                       `json:"statistic"`
+			Things     []map[string]any          `json:"things"`
+		}
+	)
+
+	parse(t, read(t, "../results/testdata/monados/network.jsonl"), &entry)
+	parse(t, read(t, "../results/monados.json"), &register)
+
+	study, things := entry.Results["Cable"][measure], make([]any, 0)
+
+	for _, thing := range register.Things {
+		if runs := study.Samples[fmt.Sprint(thing["name"])]; runs != nil {
+			thing["runs"] = runs
+			things = append(things, thing)
+		}
+	}
+
+	day, err := time.Parse(time.DateOnly, entry.Date)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return map[string]any{
+		"kind": "things", "measure": measure, "unit": study.Unit, "better": study.Better,
+		"statistic": register.Statistic, "rule": register.Rule, "each": register.Each,
+		"conditions": register.Conditions["network"]["Cable"], "words": register.Words[measure],
+		"things": things,
+	}, day.Format("2 January 2006")
+}
+
+func stylesOn(t *testing.T, medium result.Medium) map[string]string {
+	t.Helper()
+
+	styles := make(map[string]string)
+
+	for path, token := range tokensOn(t, medium) {
+		if style, isStyle := token.Value.(dtcg.Typography); isStyle {
+			size := style.FontSize.Value
+			styles[path] = fmt.Sprintf("%s %v %.4g %.4g %.4g", style.FontFamily[0],
+				style.FontWeight, size, style.LineHeight*size, style.LetterSpacing.Value)
+		}
+	}
+
+	return styles
+}
+
+func takesTheColorsOfResults(t *testing.T, name string) {
+	t.Helper()
+
+	content, page := read(t, name), pages(t)[resultsPage]
+
+	for part, selector := range map[string]string{
+		"a run": ".run", "the step": ".step", "zero, and a grid": ".zero",
+		"the node, inside its ring": ".node",
+	} {
+		row := regexp.MustCompile(`(?m)^\| ` + part + ` \| (.*) \|$`).FindStringSubmatch(page)
+		if row == nil {
+			t.Fatalf("%s gives no color to %s", resultsPage, part)
+		}
+
+		got := rolesOfRule(t, content, selector)
+		if want := slices.Sorted(slices.Values(namesIn(row[1]))); !slices.Equal(got, want) {
+			t.Errorf("%s draws %s in %q, %s says %q", name, part, got, resultsPage, want)
+		}
+	}
+}
+
 func tokensOf(t *testing.T) map[string]dtcg.Token {
 	t.Helper()
 
-	tokens, err := document(t).Resolve(dtcg.Input{"medium": "slide"})
+	return tokensOn(t, result.Slide)
+}
+
+func tokensOn(t *testing.T, medium result.Medium) map[string]dtcg.Token {
+	t.Helper()
+
+	tokens, err := document(t).Resolve(dtcg.Input{"medium": string(medium)})
 	if err != nil {
 		t.Fatal(err)
 	}

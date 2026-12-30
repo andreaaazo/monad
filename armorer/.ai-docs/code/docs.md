@@ -6,12 +6,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # docs
 
-How to use Armorer, for a person or an agent who has only the package (ADR 0141). Seven pages today:
+How to use Armorer, for a person or an agent who has only the package (ADR 0141). Eight pages today:
 `docs/colour.md`, `docs/type.md`, `docs/motion.md` and `docs/results.md`, each a subject; `docs/web.md`,
-`docs/program.md` and `docs/slide.md`, each a thing one makes. `docs/slide.html` is a slide to copy, and
-`docs/slide.png` its render, which two pages show. `README.md`, "Use it", leads to each page. The pages
-to come, and their order: `.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan", but
-for one line of it. **What a web page takes from the two style sheets is in `docs/web.md` since
+`docs/program.md`, `docs/slide.md` and `docs/cover.md`, each a thing one makes. `docs/slide.html` and
+`docs/cover.html` are to copy, each with its render beside it. **A page on a canvas says only where it
+differs from the slide,** and links to it for the rest. `README.md`, "Use it", leads to each page. The
+pages to come, and their order: `.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan",
+but for one line of it. **What a web page takes from the two style sheets is in `docs/web.md` since
 2026-12-30,** its distances and its edges too, which that plan left in `README.md` until increment 7
 (the manager session, on the user's delegation). The data of a result stay in `README.md`, and the pages
 link there. `README.md` sends who draws or prints a slide, a cover or a sheet in a browser to "On paper"
@@ -20,7 +21,7 @@ increment 7 writes `docs/space.md` alone.
 
 **`docs/results.md` has the rules of a drawing and of a claim since 2026-12-30, and not those of the
 data:** "A result as data" is in `README.md` until increment 2, so the page shows one result and
-sends there for the rest. A cover and a sheet have no page until then either. The rules whose home
+sends there for the rest. A sheet has no page until then either. The rules whose home
 is one of the two new pages: D1 to D3, D6 to D8, D10, D11, D17, D21, D30, K10 and K29; K1, K4 to K9,
 K19, K22, K28 and K30.
 
@@ -167,9 +168,10 @@ the user: if one comes, its rule takes the place of this one.
     its line, clears a higher run, and the words at zero then stand at the start. The test moves them
     there: the slide itself has no such name;
   - the same row under its level, the fourth place, clears the level and the run over it, and is nearer
-    to its own than to one under it. The test puts the two spans as the page says, by its words
-    "before" and "lowest", so turning them round is red. The words of a row never break: one with no room passes the
-    drawing, where a person sees it, and then ends with it, by the two properties that the page gives;
+    to its own than to one under it. The test puts the two spans as the page says, by its words "before"
+    and "lowest", so turning them round is red. The words of a row never break: one with no room passes
+    the drawing, where a person sees it, and then ends with it, by the two properties that the page
+    gives;
   - "Not clear" keeps its tie alone, from the middle of the node that is gone to the lower level, once
     the test has taken away what the page names;
   - the step goes from one level to the other with its two values in either order, and the line from
@@ -209,6 +211,30 @@ the user: if one comes, its rule takes the place of this one.
 - It is not one of the files of `task generate`: who has the package runs that, and nothing it runs may
   open a browser (ADR 0155).
 
+**`docs/canvas_test.go` holds the canvases that differ from the slide,** the cover today, in the pinned
+browser where it must be seen. Each test runs on every canvas of `canvases()`, with the numbers of its
+own page, so a canvas more is a row there:
+
+- the values of the page, worked out again from the tokens of its medium, and each length that the copy
+  sets by the name of a token. What it sets of no token stands in the row, by name;
+- the styles of its texts, the weight of a value read from the page; the roles of its parts, as
+  `docs/results.md` gives them; its one theme and context, and its one node;
+- the words, by `Check` of the reader; the runs, the levels, the lanes and the words for who does not see
+  it, from the entry of the network that the slide shows;
+- the scale, the largest that leaves both whites of the page, to the claim from the highest word and from
+  the highest run;
+- the place of the tie, of the node, of the step and of the label, by the sums of the page, with the two
+  levels in either order; that a claim keeps to its column, and the label to the margins;
+- that each word is at most 2.9 capitals from its level, nearer to it than to the other, over nothing, and
+  cannot break;
+- each part that "Copy it" names is in the copy, as a class, an element or a property;
+- the picture, pixel by pixel, as for the slide.
+
+`docs/cover_test.go` holds what a cover alone has: its rows, as many as the reader writes at most; its
+address, the start of the one of the study; its title, by the reader; the two claims that the page gives,
+of 151 and of 90 against 298 Mbit/s, and one too wide for its column; the four places of a value, set by
+the words of the page; "Not clear", made as the page says, in one row and with its tie under it.
+
 **`docs/home_test.go` holds the one home** (ADR 0141):
 
 - **No page, and not `README.md`, says seven words in a row that stand in another place, or in
@@ -235,7 +261,9 @@ address is; the words of `docs/slide.md` on where each part stands, on the row o
 leaves first, on the PDF and on a small window, and the word of `docs/results.md` that parts a page from
 a slide; the four places of a value and its name, on any result but that of the slide; that the address
 answers on the web; and that its PDF has no margin, keeps its ground and opens the address, tried by hand
-on 2026-12-30.
+on 2026-12-30. Of the cover: which of its two kinds a page takes, what leaves the label first, that a
+condition never does, the initials on a wallpaper, which side of its level a value takes, a white over a
+run larger than the page asks, and the space between the groups of the label (K21, below).
 
 ## Open points
 
@@ -247,8 +275,9 @@ on 2026-12-30.
 - **X11 and X12,** how a program finds a view and which theme a file takes, are provisional (ADR
   0117). They were public already, and moved as they were.
 - **K21, the space between the groups of a label,** waits for the revision of the space, so
-  `docs/slide.md` does not say it, and its test counts 19 values and not 20. `docs/slide.html` draws
-  one blank line, `space.next`, as the signed slide does.
+  neither `docs/slide.md` nor `docs/cover.md` says it, and the test of each counts 19 values and not 20.
+  `docs/slide.html` draws one blank line, `space.next`, and `docs/cover.html` half a line, `space.within`,
+  as the signed ones do.
 - **What `docs/web.md` still says twice,** and which increment takes it away:
   - its table of the space and of the shape, and the line on the widths of a window, repeat words of
     nine descriptions (7). The rows are held to the names of the sheet, so a row stays when its
@@ -259,7 +288,7 @@ on 2026-12-30.
     `docs/colour.md`: on paper its reason is another, and a test holds the sentence whole.
 - **What `README.md` still says again** is in `waits`: "A result as data" repeats descriptions of the
   schema (2), "Foundations" some of the space (7).
-- **The scale of a cover and of a sheet** has no page: the 99 px are those of a slide (2).
+- **The scale of a sheet** has no page: the 99 px are those of a slide, and a cover has its own (2).
 - **Two descriptions name two other tokens:** the pressed primary and destructive actions, which name
   `edge.rest` and `edge.pressed`. No increment has them yet.
 - **Two rules of the text are not in the guide:** T24, 12 px for a byline, since no style has it and the
@@ -288,11 +317,14 @@ on 2026-12-30.
     the source, and were so before. By the page the drawing leaves and then the key, three lines: much
     for 10 px. Their conditions take three or four lines.
 - **The slide was filled again on 2026-12-30 with all the 126 comparisons,** the 55 that are "Not clear"
-  too. By the three places that it gave until then, 23 of these had none for the second
-  value: over the lower of two close levels it is nearer to the line of the higher. The fourth place is
-  theirs, for the value and its name together. 22 take it, and one ends its row with the drawing. Two still have none, those
-  above; and seven more labels are too long, 14 in all, from four conditions. When results are added, the
-  scripts of `.ai-docs/reports/designs/2026-12-30-cover-and-sheet-to-copy.md` fill the page again: no
-  test does.
+  too. By the three places that it gave until then, 23 of these had none for the second value: over the
+  lower of two close levels it is nearer to the line of the higher. The fourth place is theirs, for the
+  value and its name together. 22 take it, and one ends its row with the drawing. Two still have none,
+  those above; and seven more labels are too long, 14 in all, from four conditions. When results are
+  added, the scripts of `.ai-docs/reports/designs/2026-12-30-cover-and-sheet-to-copy.md` fill the page
+  again: no test does.
+- **The cover was filled too:** 91 of the 126 are whole. 34 have a row wider than its 614 px in each
+  form that the reader writes, from six phrases, for `/copy-scrive`; the clock one hour ahead has no
+  place for its zero. 23 of the 91 have no room for the number of runs, which may give way (ADR 0110).
 - Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:
   "To decide" of the design.
