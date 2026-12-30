@@ -248,10 +248,11 @@ func (todo *job) copyRepository(ctx context.Context) error {
 
 	for _, arguments := range [][]string{
 		{"init", quietFlag, "--initial-branch=main"},
-		{"remote", "add", "origin", todo.plan.Origin},
+		{"remote", addWord, "origin", todo.plan.Origin},
 		{"config", "set", revisionSetting, todo.image.Revision},
 	} {
-		gitErr := todo.programs.Run(ctx, "git", append([]string{"-C", target}, arguments...)...)
+		words := append([]string{"-C", target}, arguments...)
+		gitErr := todo.programs.Run(ctx, gitProgram, words...)
 		if gitErr != nil {
 			return fmt.Errorf("prepare Git: %w", gitErr)
 		}

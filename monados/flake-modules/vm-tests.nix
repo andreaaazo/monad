@@ -70,6 +70,7 @@
             inherit inMemory;
             inherit (offline) sources;
             inherit (self'.packages) cloud;
+            reference = offline.cloud;
           } ../installer/vm-test/cloud.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
           inherit (pieces tests.disks-read) disks-closed;

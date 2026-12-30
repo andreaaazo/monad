@@ -10,8 +10,9 @@ The command `cloud` (`cmd/cloud/`) works on a machine of a provider from the PC 
 `internal/remote/` (ADR 0163). `packages.cloud` wraps it with our OpenSSH: `nix run .#cloud`, in
 `monados/`. `cloud look [USER@]ADDRESS` only reads: what runs there, and whether the machine can become a
 server. `cloud reach PERSON [USER@]ADDRESS` does the same, then starts the system in memory of
-`installer/memory/` in place of its Linux: alone, a rescue system. It writes no
-disk. Which programs of the installer run on the server: `remote/inside.md`.
+`installer/memory/` in place of its Linux: alone, a rescue system. `cloud prepare`
+then writes the files of a host: `installation/cloud.md`. None writes a disk. Which programs run on
+the server: `remote/inside.md`.
 
 ## Who the machine is (`identity.go`)
 

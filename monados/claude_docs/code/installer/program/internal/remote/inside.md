@@ -18,4 +18,5 @@ hardware of a machine reads those of a server, once `cloud reach` has started th
 ## Its test
 
 - Go: what goes by ssh and what stays on the PC, the words of each failure, and hostile words in each program's output.
-- nix-unit: `testHoldsTheProgramsThatReadTheHardware` keeps the four programs in the system in memory.
+- nix-unit: `testHoldsTheProgramsThatReadTheHardware` keeps the four programs in the system in memory; `cloud-uefi` has
+  them answer from there.

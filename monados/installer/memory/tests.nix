@@ -112,8 +112,15 @@ in
   testTheCommandBringsItsPrograms = {
     expr = lib.all (program: lib.hasInfix "-${program}-" packages.cloud.text) [
       "cpio"
+      "git-minimal"
+      "nixfmt"
       "openssh"
     ];
+    expected = true;
+  };
+
+  testTheCommandKnowsItsQuestions = {
+    expr = lib.hasInfix "\nMONADOS_QUESTIONS=" packages.cloud.text;
     expected = true;
   };
 

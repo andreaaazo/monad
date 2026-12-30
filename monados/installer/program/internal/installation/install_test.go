@@ -27,7 +27,8 @@ func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
 	}
 
 	order := []string{
-		"nix eval", "nix build --no-link --print-out-paths /system.drv^out",
+		"nix eval --json --no-update-lock-file path:" + paths.Working + "/monados#",
+		"nix build --no-link --print-out-paths /system.drv^out",
 		"nix build --no-link --print-out-paths /format.drv^out",
 		"nix path-info --closure-size --json --json-format 2 /system",
 		"nix store verify --quiet --recursive --no-trust /system /format", "loadkeys /keymap",

@@ -7,10 +7,23 @@
   hostPkgs,
   inMemory,
   lib,
+  reference,
   sources,
   ...
 }:
 let
+  opened = cloud.override {
+    schema = import ../program/schema.nix {
+      inherit lib;
+      notYet = [ "server" ];
+    };
+  };
+
+  closure = import ../iso/closure.nix {
+    inherit lib sources;
+    inherit (reference) pkgs;
+  };
+
   keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
 
   address = "192.0.2.2";
@@ -133,7 +146,8 @@ in
           };
         };
         systemPackages = [
-          cloud
+          opened
+          pkgs.gitMinimal
           pkgs.netcat
         ];
       };
@@ -174,7 +188,7 @@ in
           repository
           tree
         ]
-        ++ sources;
+        ++ closure [ reference ];
         cores = 2;
         memorySize = 3072;
       };

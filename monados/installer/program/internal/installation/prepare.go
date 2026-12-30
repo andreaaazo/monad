@@ -34,6 +34,7 @@ const (
 	publicFile   = 0o644
 	publicFolder = 0o755
 	redactFile   = "monados/contracts/host/redact.nix"
+	reportFile   = "facter.json"
 	userSetting  = "user"
 
 	workstationRole = "workstation"
@@ -125,6 +126,9 @@ func (todo *job) complete(
 	if readErr != nil {
 		return nil, readErr
 	}
+	if current == nil && todo.role != "" {
+		current = map[string]any{"role": map[string]any{todo.role: make(map[string]any)}}
+	}
 
 	people, listErr := todo.listFolders(peopleFolder)
 	if listErr != nil {
@@ -168,7 +172,8 @@ func (todo *job) completeHost(ctx context.Context) error {
 	host, completeErr := todo.complete(
 		ctx, path.Join(hostsFolder, todo.host, hostFile), todo.image.Schema,
 	)
-	if settings := settingsOf(host); settings.role == workstationRole {
+	settings := settingsOf(host)
+	if settings.role == workstationRole || settings.role == cloudRole {
 		todo.user = settings.text(userSetting)
 	}
 
@@ -192,7 +197,10 @@ func (todo *job) evaluate(ctx context.Context) error {
 		return sayErr
 	}
 
-	flake := "path:" + filepath.Join(todo.paths.Working, "monados")
+	flake := filepath.Join(todo.paths.Working, "monados")
+	if todo.role == "" {
+		flake = "path:" + flake
+	}
 	printed, evaluateErr := todo.programs.Read(
 		ctx, "", nixProgram, "eval", jsonFlag, "--no-update-lock-file",
 		flake+"#nixosConfigurations."+todo.host+".config", "--apply", planExpression,
@@ -380,7 +388,7 @@ func (todo *job) saveReport(report []byte) error {
 		return folderErr
 	}
 
-	name := path.Join(folder, "facter.json")
+	name := path.Join(folder, reportFile)
 	before, readErr := todo.repository.ReadFile(name)
 	if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
 		return readErr

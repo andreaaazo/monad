@@ -52,6 +52,8 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
   The command it prints at the end enters.
 - The system in memory runs whole, sees the two disks and mounts none, and has 1 GiB left. ssh accepts its new identity
   alone; it refuses the panel's key and offers no password; a port that listens, but for SSH's, does not answer.
+- `cloud prepare`, with the role opened, writes and builds a host
+  (`claude_docs/code/installer/program/internal/installation/cloud.md`).
 - Then the power goes, as from the panel: the provider's Linux is back, with its files and its identity.
 - Its firmware starts the provider's kernel directly, not from the disk. It mounts the Nix store of the PC, so a `kexec`
   that is not static would start here, and on no real provider: `size-test.nix` sees that.

@@ -47,6 +47,7 @@ in
       };
 
     offline = {
+      cloud = machine ../installer/vm-test/cloud-host.nix;
       reference = machine ../installer/iso/reference.nix;
       server = machine ../installer/iso/server.nix;
       sources = map (input: input.outPath) (
@@ -91,22 +92,10 @@ in
     in
     {
       packages = {
-        cloud = pkgs.writeShellApplication {
-          name = "cloud";
-          runtimeInputs = [
-            pkgs.cpio
-            pkgs.openssh
-          ];
-          text =
-            let
-              program =
-                (config.packages.installer.override { command = "cloud"; }).overrideAttrs
-                  {
-                    doCheck = true;
-                    subPackages = [ "cmd/cloud" ];
-                  };
-            in
-            ''exec ${lib.getExe program} "$@"'';
+        cloud = pkgs.callPackage ../installer/program/cloud.nix {
+          inherit (config.packages) installer;
+          inherit (offline.reference) options;
+          nixpkgs = inputs.nixpkgs.outPath;
         };
 
         installer = pkgs.callPackage ../installer/program { };

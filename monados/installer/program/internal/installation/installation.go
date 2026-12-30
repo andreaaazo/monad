@@ -25,6 +25,7 @@ import (
 const (
 	errorKey   = "error"
 	nameKey    = "name"
+	rootFormat = "open the repository: %w"
 	readFormat = "read %s: %w"
 	stepFormat = "%s: %w"
 )
@@ -52,6 +53,7 @@ const (
 	lookStep          = "look at the disks"
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
+	completeHostStep  = "complete the host file"
 	enrollKeysStep    = "enroll the keys of the boot"
 	askPasswordStep   = "ask for the password"
 	buildStep         = "build the system"
@@ -63,6 +65,7 @@ const (
 	readStartsStep    = "read the start back"
 	sayNextStep       = "say what comes next"
 	writePasswordStep = "write the password"
+	writeReportStep   = "write the hardware report"
 )
 
 const (
@@ -135,6 +138,7 @@ type job struct {
 	user       string
 	identity   string
 	recovery   string
+	role       string
 	microsoft  []byte
 	opened     [][]string
 	password   []byte
@@ -281,7 +285,7 @@ func (installation *Installation) work(
 	state := stateError(fmt.Sprintf(untouchedFormat, action, host))
 	repository, openErr := installation.openRepository()
 	if openErr != nil {
-		return errors.Join(fmt.Errorf("open the repository: %w", openErr), state)
+		return errors.Join(fmt.Errorf(rootFormat, openErr), state)
 	}
 	todo := &job{
 		Installation: installation, action: action, host: host, repository: repository,
@@ -330,8 +334,8 @@ func checkName(host string) error {
 func (todo *job) preparation() []step {
 	return []step{
 		{name: "read the machine", run: todo.readMachine},
-		{name: "write the hardware report", run: todo.writeReport},
-		{name: "complete the host file", run: todo.completeHost},
+		{name: writeReportStep, run: todo.writeReport},
+		{name: completeHostStep, run: todo.completeHost},
 		{name: "complete the file of the person", run: todo.completePerson},
 		{name: evaluateStep, run: todo.evaluate},
 	}

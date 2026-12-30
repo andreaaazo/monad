@@ -113,7 +113,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to people |
 | `default.nix` | the package of one `command`, `CGO_ENABLED=0`; tested by `test-installer` and `cloud` |
-| `questions.nix` | what the ISO asks, by `schema.nix`, from the types of `monad.host` and `monad.people` |
+| `cloud.nix` | the package of `cloud` |
+| `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people` |
 | `tests.nix` | the unit tests of `schema.nix` and the plan |
 
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
@@ -210,7 +211,7 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
   that Linux is sure of; one already there is kept.
 
 Under `claude_docs/code/installer/program/internal/`: `machine.md`, how it reads the machine;
-`interview.md`, what it asks; `remote.md`.
+`interview.md`, what it asks; `remote.md`, `installation/cloud.md`.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
 (`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key

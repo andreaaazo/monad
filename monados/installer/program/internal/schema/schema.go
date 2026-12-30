@@ -41,6 +41,15 @@ type Field struct {
 // Kind says how a field is asked.
 type Kind string
 
+// Installs says whether the installer can install a role: a list it cannot read has none.
+func (field *Field) Installs(role string) bool {
+	if field == nil || field.Fields["role"] == nil {
+		return false
+	}
+
+	return field.Fields["role"].Fields[role] != nil
+}
+
 // Later lists the roles that a host may have, and that the installer cannot
 // install yet.
 func (field *Field) Later() []string {

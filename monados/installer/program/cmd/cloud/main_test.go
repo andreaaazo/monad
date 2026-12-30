@@ -33,10 +33,12 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 		"look " + server + " again":   exitUsage,
 		"reach " + server:             exitUsage,
 		"reach alice again " + server: exitUsage,
+		"prepare " + server:           exitUsage,
+		"look trial " + server:        exitUsage,
 	} {
 		var stdout, stderr strings.Builder
 		code := run(
-			t.Context(), strings.Fields(arguments), t.TempDir(),
+			t.Context(), strings.Fields(arguments), session{private: t.TempDir()},
 			&screen{stdout: &stdout, stderr: &stderr},
 		)
 		isHelp := want == exitSuccess
@@ -50,17 +52,45 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 func TestRunSaysWhyItStops(t *testing.T) {
 	t.Setenv(path, "")
 
-	session := t.TempDir()
-	for name, test := range map[string]struct{ session, arguments, told string }{
-		"no session":  {"", "look " + server, errNoSession.Error()},
-		"a name":      {session, "look example.org", "with an IP address"},
-		"no identity": {session, "look " + server, "check the identity of the machine: "},
-		"no person":   {session, "reach ../alice " + server, "a folder of people/"},
-		"no nix":      {session, "reach alice " + server, "build the system in memory: "},
+	folder := t.TempDir()
+	broken, later := filepath.Join(folder, "broken"), filepath.Join(folder, "later")
+	now, flake := filepath.Join(folder, "now"), filepath.Join(folder, "monados")
+	host := filepath.Join(flake, "hosts", "trial")
+	if makeErr := os.MkdirAll(host, 0o700); makeErr != nil {
+		t.Fatal(makeErr)
+	}
+	t.Chdir(flake)
+	for file, content := range map[string]string{
+		filepath.Join(host, "host.nix"): "{ }",
+
+		now:    `{"schema": {"kind": "group", "fields": {"role": {"fields": {"cloud": {}}}}}}`,
+		broken: "",
+		later:  `{"schema": {"kind": "group", "fields": {"role": {"notYet": ["cloud"]}}}}`,
+	} {
+		if writeErr := os.WriteFile(file, []byte(content), 0o600); writeErr != nil {
+			t.Fatal(writeErr)
+		}
+	}
+	good := session{private: folder}
+	const prepare = "prepare trial " + server
+	for name, test := range map[string]struct {
+		here            session
+		arguments, told string
+	}{
+		"no session":   {session{}, "look " + server, errNoSession.Error()},
+		"a name":       {good, "look example.org", "with an IP address"},
+		"no identity":  {good, "look " + server, "check the identity of the machine: "},
+		"no person":    {good, "reach ../alice " + server, "a folder of people/"},
+		"no nix":       {good, "reach alice " + server, "build the system in memory: "},
+		"a user":       {good, "prepare trial a@" + server, "the ADDRESS of the server"},
+		"no questions": {good, prepare, "read what a host file may say: "},
+		"no schema":    {session{broken, folder}, prepare, "unexpected end of JSON"},
+		"not yet":      {session{later, folder}, prepare, "installs no cloud server yet"},
+		"no reader":    {session{now, folder}, prepare, "read monados/hosts/trial/host.nix"},
 	} {
 		var stdout, stderr strings.Builder
 		code := run(
-			t.Context(), strings.Fields(test.arguments), test.session,
+			t.Context(), strings.Fields(test.arguments), test.here,
 			&screen{stdin: strings.NewReader(""), stdout: &stdout, stderr: &stderr},
 		)
 		if code != exitFailure || !strings.Contains(stderr.String(), test.told) {
@@ -74,7 +104,7 @@ func TestAFailureWritesAsTextAlone(t *testing.T) {
 
 	var stdout, stderr strings.Builder
 	broken := iotest.ErrReader(errLoud)
-	code := run(t.Context(), []string{lookAction, server}, t.TempDir(), &screen{
+	code := run(t.Context(), []string{lookAction, server}, session{private: t.TempDir()}, &screen{
 		stdin: broken, stdout: &stdout, stderr: &stderr,
 	})
 	if code != exitFailure || !strings.HasSuffix(stderr.String(), "a é\n\uFFFD[2J\uFFFD\uFFFD\n") {
@@ -95,7 +125,7 @@ func TestAMachineThatNeverStopsTalkingIsLeft(t *testing.T) {
 	}
 	t.Setenv(path, folder)
 	var stdout, stderr strings.Builder
-	code := run(t.Context(), []string{lookAction, server}, t.TempDir(), &screen{
+	code := run(t.Context(), []string{lookAction, server}, session{private: t.TempDir()}, &screen{
 		stdin: strings.NewReader("JtpDD3Av4aFE\n"), stdout: &stdout, stderr: &stderr,
 	})
 	told := "more than it may: 1048576 bytes"

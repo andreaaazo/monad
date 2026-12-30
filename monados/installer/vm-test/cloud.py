@@ -110,6 +110,27 @@ def check_doors(pc: QemuMachine, address: str) -> None:
     pc.succeed(answers)
 
 
+def prepare(pc: QemuMachine, address: str, repository: str) -> None:
+    work = "/root/monad/monados"
+    git = (
+        "git -c user.name=alice -c user.email=alice@example.org -C /root/monad"
+    )
+    pc.succeed(
+        "mkdir /root/monad",
+        f"cp --recursive --no-preserve=mode {repository} {work}",
+        f"{git} init --quiet && {git} add monados && {git} commit --quiet -m .",
+    )
+    answers = ("1", "alice/monad", "1", "Europe/Rome")
+    said = pc.succeed(cloud(address, work, "prepare web", *answers))
+    expect(said, "web is ready in monados/hosts/web,")
+    host = pc.succeed(f"cat {work}/hosts/web/host.nix")
+    expect(host, 'disk = "/dev/disk/by-path/pci-0000:00:', 'user = "alice";')
+    report = pc.succeed(f"cat {work}/hosts/web/facter.json")
+    expect(report, '"virtualisation": "kvm"')
+    if "/dev/disk/by-id/" in report:
+        raise AssertionError(report)
+
+
 def start_in_memory(
     provider: QemuMachine, pc: QemuMachine, address: str, repository: str
 ) -> None:
@@ -121,6 +142,7 @@ def start_in_memory(
     reach(provider, pc, address, repository)
     check_memory(pc, address)
     check_doors(pc, address)
+    prepare(pc, address, repository)
     provider.crash()
     provider.start()
     pc.wait_until_succeeds(

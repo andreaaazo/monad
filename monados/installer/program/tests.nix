@@ -6,6 +6,7 @@
   lib,
   machine,
   onEachRole,
+  packages,
   ...
 }:
 let
@@ -72,6 +73,14 @@ in
         "server"
       ];
       offered = [ "workstation" ];
+    };
+  };
+
+  testAsksOnThePCWhatTheISOAsksAndRefusesTheSameRoles = {
+    expr = { inherit (packages.cloud.questions) person schema; };
+    expected = {
+      inherit person;
+      schema = asked options.monad.host.type;
     };
   };
 

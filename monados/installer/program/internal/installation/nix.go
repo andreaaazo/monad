@@ -19,6 +19,8 @@ const (
 	decodeFailure  = "decode: %w"
 	jsonFlag       = "--json"
 	nixInstantiate = "nix-instantiate"
+	addWord        = "add"
+	gitProgram     = "git"
 	nixProgram     = "nix"
 	strictFlag     = "--strict"
 	textFlag       = "--argstr"
