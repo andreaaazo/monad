@@ -56,6 +56,7 @@ let
     btrfs
     luks
     readable
+    recovery
     root
     subvolumes
     ;
@@ -65,8 +66,6 @@ let
   integritysetup = lib.getExe' pkgs.cryptsetup "integritysetup";
 
   installKey = set: "/tmp/${set}.key";
-
-  recovery = "/tmp/recovery";
 
   stick = "/dev/disk/by-partuuid/${server.stick}";
 

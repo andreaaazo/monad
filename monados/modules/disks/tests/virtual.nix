@@ -117,6 +117,28 @@
     };
   };
 
+  testOpensTheDiskOfTheCloudByThePassphraseOfTheInstallerAlone = {
+    expr = {
+      inherit
+        ((devices { host = cloudHost { }; }).main.content.partitions.system.content)
+        additionalKeyFiles
+        askPassword
+        enrollFido2
+        enrollRecovery
+        passwordFile
+        settings
+        ;
+    };
+    expected = {
+      additionalKeyFiles = [ ];
+      askPassword = false;
+      enrollFido2 = false;
+      enrollRecovery = false;
+      passwordFile = "/tmp/recovery";
+      settings.crypttabExtraOpts = [ "tries=0" ];
+    };
+  };
+
   testRefusesAVirtualDiskBesideTheDisksOfAServer = {
     expr = devices {
       host = serverHost { };

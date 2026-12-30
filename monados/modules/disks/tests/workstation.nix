@@ -364,14 +364,8 @@ in
   };
 
   testMakesARecoveryPassphraseWhenItFormats = {
-    expr = map (host: (system { inherit host; }).enrollRecovery) [
-      example
-      (cloudHost { })
-    ];
-    expected = [
-      true
-      true
-    ];
+    expr = (system { host = example; }).enrollRecovery;
+    expected = true;
   };
 
   testRefusesAReportWithoutACpu = {

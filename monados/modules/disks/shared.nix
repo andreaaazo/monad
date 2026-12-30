@@ -35,6 +35,8 @@ in
 
   bootSize = 4 * 1024;
 
+  recovery = "/tmp/recovery";
+
   esp = mountpoint: options: {
     type = "filesystem";
     format = "vfat";

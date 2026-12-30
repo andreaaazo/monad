@@ -40,6 +40,8 @@ in
         pkgs.sbctl
       ];
 
+      systemd.tmpfiles.settings.passphrase."/tmp/recovery".f.argument = "disko";
+
       virtualisation = {
         cores = 4;
         useEFIBoot = true;

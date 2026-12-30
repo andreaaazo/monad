@@ -87,7 +87,7 @@ What the layouts share, and the one of a workstation. Its parts:
   property set … compression none` in the `postCreateHook` (`properties`), and `@vms`
   `chattr +C`.
 - `luks`: LUKS2, `--sector-size 4096`, `--luks2-metadata-size 64k`, a recovery key
-  (`enrollRecovery`). Without AES both disks use Adiantum (`--cipher
+  (`enrollRecovery`), but on the cloud (`claude_docs/code/roles/cloud.md`). Without AES both disks use Adiantum (`--cipher
   xchacha12,aes-adiantum-plain64`).
 - The dm-crypt queues: an `ssd` with AES bypasses both (`bypassWorkqueues`),
   being slower than the CPU; an `nvme` with AES on a battery only the write queue

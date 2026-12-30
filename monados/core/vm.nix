@@ -65,6 +65,8 @@ let
     fi
   '';
 
+  passphraseCopy = lib.optionalString isVirtual "--pre-format-files ${pkgs.writeText "vm-passphrase" password} ${lib.escapeShellArg disks.main.content.partitions.system.content.passwordFile}";
+
   bootKeysCopy = lib.optionalString boot.enable "--post-format-files \"$state/keys\" ${lib.escapeShellArg boot.keys}";
 
   sshKey = lib.optionalString ssh.enable ''
@@ -153,7 +155,7 @@ in
               user.hashedPasswordFile
             ]) (lib.attrValues accounts)
           )
-        } ${bootKeysCopy} ${sshKeyCopy} >install.log 2>&1; then
+        } ${passphraseCopy} ${bootKeysCopy} ${sshKeyCopy} >install.log 2>&1; then
           printf 'The install of ${hostName} failed. Log: %s\n' "$state/install.log" >&2
           exit 1
         fi

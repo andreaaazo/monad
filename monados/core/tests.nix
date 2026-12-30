@@ -306,6 +306,42 @@ in
     };
   };
 
+  testGivesTheFormatOfTheCloudAloneItsPassphraseInTheVm = {
+    expr =
+      lib.mapAttrs
+        (
+          _: host:
+          let
+            given = found "--pre-format-files ([^ ]+ [^ ]+) " (vm host).text;
+            inherit (vm host) guest;
+          in
+          {
+            inherit given;
+            read = map (disk: disk.content.partitions.system.content.passwordFile or null) (
+              lib.attrValues guest.config.disko.devices.disk
+            );
+          }
+        )
+        {
+          cloud = cloudHost { };
+          workstation = workstation { };
+        };
+    expected = {
+      cloud = {
+        given = [
+          "${
+            (machine { host = cloudHost { }; }).pkgs.writeText "vm-passphrase" "disko"
+          } /tmp/recovery"
+        ];
+        read = [ "/tmp/recovery" ];
+      };
+      workstation = {
+        given = [ ];
+        read = [ null ];
+      };
+    };
+  };
+
   testStartsTheVmOfAServerWithItsStickAndItsKey = {
     expr = lib.filter (part: lib.hasInfix part serverScript) [
       "drive=disk-0,serial=disk-0"

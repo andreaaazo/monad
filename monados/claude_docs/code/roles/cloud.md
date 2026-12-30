@@ -25,10 +25,9 @@ at home, less what only the home has.
 - A service is a slice, turned on in `cloud.nix`, or in `base.nix` for both servers. It opens
   its own port; its data go in `monad.disks.data.fast`, `/persist/fast` as at home, here a
   subvolume of the one disk.
-- It differs from the server at home in six things: the disk, the menu of 30 seconds, in
-  time for a web console, the way back by a switch, the answers to the whole Internet, no `firmware`, since from its
-  report NixOS puts no `linux-firmware` on a virtual machine, and no `power.server`, since
-  the host rules the processor.
+- It differs from the server at home in six things: the disk, the menu of 30 seconds, for a web
+  console, the way back by a switch, the answers to the whole Internet, no `firmware`, since NixOS puts no
+  `linux-firmware` on a virtual machine, and no `power.server`, since the host rules the processor.
 
 ## What the Internet reaches
 
@@ -48,17 +47,18 @@ at home, less what only the home has.
   and `monad-part2` (ADR 0085): the end `-part1` is what the boot slice asks.
 - A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with
   the subvolumes of every machine. Nothing follows it, so a larger disk can be filled.
+- One key opens it, the passphrase, which the format reads in `/tmp/recovery` (ADR 0164): without it
+  cryptsetup formats nothing (trial).
 - LUKS lets no discard through, so btrfs sends none, and the weekly `fstrim` skips it: only
   the start partition is trimmed.
-- A copy of the disk shows the header of the encryption, the start files with the name of
-  the host, and how much was ever written. Nothing else (C7).
+- A copy of the disk shows the header of LUKS, the start files with the name of
+  the host, and how much was ever written (C7).
 - Its kind, `virtual`, is neither an SSD nor an HDD: Linux says some virtual disks rotate.
 
 ## The start
 
-- After every restart, one by the provider too, the machine stands still and answers nothing
-  until its owner types the passphrase on the console, with no limit of time or of attempts
-  (`tries=0`; ADR 0084). The description of the role says it first.
+- After every restart, one by the provider too, the machine answers nothing until its owner types
+  the passphrase on the console, with no limit of time or of attempts (`tries=0`; ADR 0084).
 - A switch changes the running system; a new kernel waits for the restart the owner chooses, at
   the console. Of ours only a fault restarts it: a version that nobody confirms goes back with no
   restart (`claude_docs/code/modules/boot/way-back.md`).

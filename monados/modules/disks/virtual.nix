@@ -21,6 +21,7 @@ let
     esp
     luks
     readable
+    recovery
     root
     subvolumes
     ;
@@ -79,6 +80,8 @@ in
               size = "100%";
               type = "8309";
               content = encrypted // {
+                enrollRecovery = false;
+                passwordFile = recovery;
                 settings = encrypted.settings // {
                   crypttabExtraOpts = [ "tries=0" ];
                 };

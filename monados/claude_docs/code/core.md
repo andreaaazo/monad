@@ -51,8 +51,8 @@ What every machine needs, with no option.
 
 - `vm.nix` is the whole machine on virtual disks, with its partitions, encryption,
   GRUB, Plymouth and login: `task run` tries the host (the user decided).
-- Rejected: `vmWithDisko` of disko, which starts the kernel without GRUB and reads the
-  programs of the PC; a host made only for the VM, a copy to keep in line.
+- Rejected: `vmWithDisko` of disko, which starts the kernel without GRUB, on the
+  programs of the PC; a host made only for the VM.
 - `diskoImagesScript` of disko installs the host, and QEMU starts it. Unlike the machine: disks of 1 TB in qcow2, the QEMU drivers (`profiles/qemu-guest.nix`, but in
   the cloud), and the password `disko` for the disks and each account with one.
 - The hash has a fixed salt (principle 5).
@@ -71,7 +71,8 @@ What every machine needs, with no option.
 - Three workarounds (principle 8) rest on internals of disko: that rule, held by the unit
   tests, and two whose change stops the command.
 - `testMode`, marked internal, gives LUKS the password `disko` without asking; the supported
-  way, another key in its settings, is not the layout of the machine.
+  way, another key in its settings, is not the layout of the machine. The cloud's reads a file,
+  given by `--pre-format-files`.
 - `efivars.fd`, of disko's build, stays with the disks: it has the entry of the boot.
 - With the boot slice, it makes throwaway boot keys once, in `keys/` beside the
   disks, which disko copies to `monad.boot.keys`: the VM signs its boot as a machine does.
