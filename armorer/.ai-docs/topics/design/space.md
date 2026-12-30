@@ -134,7 +134,7 @@ token.
 ### What does not answer, and what is only read
 
 Dashed and dim, with no ground, and in forced colours all in the grey of the system; its mark of a
-choice stays. Dashes say nothing else. What is only read is plain text beside its name, with the
+choice stays. That it is dim waits for the user: "Open points". Dashes say nothing else. What is only read is plain text beside its name, with the
 reason when one would expect to change it (ADR 0146).
 
 ### Tables
@@ -233,6 +233,12 @@ level (the user decided); no form is copied.
   - a slide and a cover wait for the increment that draws them (decided by the manager session on
     the user's delegation). In the trial the PDF of a slide takes the distances of A4, 25 px for 56:
     it was read on a screen alone. Their values are in the tokens.
+- **For the user: may the edge of what does not answer be under Lc 45?** ADR 0146 draws it dim, at 32.6
+  in light and 31.3 in dark; ADR 0006, decided by the user, asks 45 of every shape and has no
+  exception. The two contradict each other, and neither changes before the answer: until then that
+  edge is the one of a live control, dashed. The advice is an exception, from 25 to 40, where 25 is a
+  judgement. With none, the dimmest edge has 45.6 in light, 47.6 in dark and 48.2 in Brand, for 58.9,
+  49.1 and 49.8 of a live one: `.ai-docs/reports/designs/2026-12-30-line-colours.md`.
 - **A product's own value** goes on its context, inside `@media screen and (width >= 75rem)`:
   `README.md` says so, and the browser test draws its rule. Set outside that query, on
   `:root, [data-context]`, it also beats the narrow window and paper, since a rule with no layer

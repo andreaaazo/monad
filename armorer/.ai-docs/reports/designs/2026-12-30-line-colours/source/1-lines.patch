@@ -1,0 +1,359 @@
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -22,7 +22,7 @@
+   - text: `color.text.primary`, `color.text.secondary`, `color.text.display`,
+     `color.text.inverse`, `color.text.disabled`, `color.text.placeholder`;
+   - borders: `color.border.structure`, `color.border.control`,
+-    `color.border.control.hover`, `color.border.control.pressed`;
++    `color.border.control.hover`, `color.border.control.pressed`, `color.border.layer.front`;
+   - marks: `color.mark.change`, `color.mark.node`, `color.mark.ring`;
+   - focus: `color.focus.ring`;
+   - actions: `color.action.primary`, `color.action.primary.hover`,
+@@ -172,8 +172,16 @@
+ - The rules of `README.md` for `.field`, `.button` and `.filled` take the thickness and the style of
+   their lines from `--edge-rest`, `--edge-attention`, `--edge-gap` and `--edge-disabled`, where they
+   had numbers. They draw the same.
+-- `color.border.structure` is no longer for Evidence alone: it also draws the lines that stay
+-  beside an open answer or round a dialog. Its values are the same.
++- `color.border.structure` is no longer for Evidence alone: it draws every line that parts, as between
++  two rows or under the head of a table, and the lines that stay beside an open answer or round a
++  dialog. `color.border.control` no longer draws one of those, but the edge of what can be pressed or
++  typed in, and of a window that is behind. Their values are the same.
++- `color.border.control.hover` is also for a control that has something open. Its values are the same.
++- `color.text.disabled` is also for the tick or the dot of a choice that does not answer. Its values are
++  the same.
++- `color.action.primary.pressed` says how the states of the first button are told: a line inside its
++  edge, in the ink of its words, of `edge.rest` under the pointer and of `edge.pressed` while pressed.
++  Its values are the same.
+ - `color.state.error`, `color.state.warning`, `color.state.success` and `color.state.info` now say how
+   light their words may be: weight 500 or heavier. `color.text.inverse` says the same of a label on a
+   fill, while highlighted text keeps its own weight. At 400 and 18 pixels some of these words miss
+--- a/armorer/docs/colour.md
++++ b/armorer/docs/colour.md
+@@ -28,7 +28,7 @@
+ | Colour | Where it stands | Never |
+ | --- | --- | --- |
+ | Signal Violet | the node alone, `color.mark.node`, inside `color.mark.ring` | a text, a fill, a button, a link |
+-| Flux Blue | the lines of structure alone, `color.border.structure` | a text, a link, the edge of a control, `color.border.control` |
++| Flux Blue | the lines that part, `color.border.structure` | a text, a link, the edge of a control, `color.border.control` |
+ | Resonance Ember, and every step of copper and of violet | the artwork | a text, a control, a chart |
+ 
+ No colour of the brand means error, warning, success or information.
+@@ -43,11 +43,20 @@
+   word.
+ - **Never take away the ring of focus:** it shows a reader who uses the keyboard where they are.
+ 
++## Lines and edges
++
++- **A line that parts takes `color.border.structure`,** between two rows as between two sections.
++- **An edge takes `color.border.control`** when the thing can be pressed or typed in. A menu, a dialog
++  or a window in front has `color.border.layer.front`.
++- **The colour of a line never says alone that a thing can be pressed.** Close its edge on its four
++  sides, or give it a mark, an underline or a sign beside its word. A line that parts stays open, but
++  for the frame of a cover and the outer lines of a dialog.
++
+ ## Contrast
+ 
+ Contrast is measured in Lc, by APCA. A text has what the level Gold of ARC asks for its size and
+-its weight. The ring of focus, an icon and each part of a drawing have Lc 45 or more against what
+-is next to them.
++its weight. The ring of focus, an icon, a line, an edge and each part of a drawing have Lc 45 or
++more against the surface beside them.
+ 
+ Each pair in [`tokens/contrast.json`](../tokens/contrast.json) holds, at the size and the weight
+ that it gives. What misses at another size, or on white paper, is in
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -242,7 +242,8 @@
+   nothing else says that it is one.
+ - The ring of focus stays the one of the browser, but on `.filled`: there it has the colour of
+   the fill and cannot be seen, so the rule draws one with a gap.
+-- A button that is held down changes its colours alone here. The lines of `--edge-pressed` and
++- A button that is held down, and a filled one under the pointer, change their colours alone here. The
++  lines that tell those states, of `--edge-pressed` and of `--edge-rest`, and the one of
+   `--edge-current` are in no rule yet, since Armorer has no component that draws them.
+ - Keep `:root` before `::selection`. Alone, `::selection` paints a section with the colours
+   of the page, and in a section of the other theme the selection cannot be seen.
+@@ -252,8 +253,9 @@
+   APCA: 104.7 in light, 95.0 in dark and in Brand. It lasts as long as the selection.
+ - The edge of a native checkbox, radio button or range takes no colour from a rule, and a
+   border or a ground on a progress bar turns it green on grey. Where the edge is too faint,
+-  draw your own with `--color-border-control`: a range and a progress bar in both themes, a
+-  checkbox and a radio button in a dark one.
++  draw your own: a range in both themes, a checkbox and a radio button in a dark one, with
++  `--color-border-control`; a progress bar in both, which nobody presses, with
++  `--color-border-structure`.
+ 
+ ### In forced colours
+ 
+--- a/armorer/tokens/constraints.json
++++ b/armorer/tokens/constraints.json
+@@ -41,6 +41,15 @@
+         "color.text.placeholder"
+       ],
+       "why": "What matters is read first, and a hint is never taken for a value."
++    },
++    {
++      "least": 35,
++      "on": "color.surface.page",
++      "tokens": [
++        "color.border.layer.front",
++        "color.border.control.$root"
++      ],
++      "why": "The ink round the layer in front is told from the grey of what is behind it."
+     }
+   ]
+ }
+--- a/armorer/tokens/constraints_test.go
++++ b/armorer/tokens/constraints_test.go
+@@ -269,5 +269,6 @@
+ 		{"data.step", "data.series.$root", page, 14, 14.5, 46.9},
+ 		{"text.primary", "text.secondary", page, 10, 11.4, 18.2},
+ 		{"text.secondary", "text.placeholder", page, 10, 15.6, 16.8},
++		{"border.layer.front", "border.control.$root", page, 35, 37.9, 46.9},
+ 	}
+ }
+--- a/armorer/tokens/contrast.json
++++ b/armorer/tokens/contrast.json
+@@ -76,7 +76,7 @@
+       ],
+       "token": "color.text.disabled",
+       "use": "nontext",
+-      "why": "The icon of a disabled control."
++      "why": "The icon, the tick and the dot of a disabled control."
+     },
+     {
+       "on": [
+@@ -105,11 +105,13 @@
+     {
+       "on": [
+         "color.action.primary.$root",
++        "color.action.primary.hover",
++        "color.action.primary.pressed",
+         "color.action.destructive.pressed"
+       ],
+       "token": "color.text.inverse",
+       "use": "nontext",
+-      "why": "Icons on those fills."
++      "why": "Icons on those fills, and the line inside them that tells the state."
+     },
+     {
+       "on": [
+@@ -265,7 +267,7 @@
+       ],
+       "token": "color.border.structure",
+       "use": "nontext",
+-      "why": "Rules, grids and axes, and the lines that stay beside an open answer or round a dialog."
++      "why": "A line that parts: rows, sections, the head of a table, grids and axes, and the lines that stay beside an open answer or round a dialog."
+     },
+     {
+       "on": [
+@@ -275,7 +277,7 @@
+       ],
+       "token": "color.border.control.$root",
+       "use": "nontext",
+-      "why": "The edge of a control or a row against what is next to it."
++      "why": "The edge of a control against what is next to it."
+     },
+     {
+       "on": [
+@@ -285,7 +287,7 @@
+       ],
+       "token": "color.border.control.hover",
+       "use": "nontext",
+-      "why": "The edge of a control or a row against what is next to it."
++      "why": "The edge of a control against what is next to it."
+     },
+     {
+       "on": [
+@@ -295,7 +297,17 @@
+       ],
+       "token": "color.border.control.pressed",
+       "use": "nontext",
+-      "why": "The edge of a control or a row against what is next to it."
++      "why": "The edge of a control against what is next to it."
++    },
++    {
++      "on": [
++        "color.surface.page",
++        "color.surface.raised",
++        "color.surface.pressed"
++      ],
++      "token": "color.border.layer.front",
++      "use": "nontext",
++      "why": "The edge of the layer in front, against its own ground and what it covers."
+     },
+     {
+       "on": [
+--- a/armorer/tokens/contrast_test.go
++++ b/armorer/tokens/contrast_test.go
+@@ -121,6 +121,13 @@
+ 			want:  nil,
+ 		},
+ 		{
++			name:  "the edge of the layer in front as grey as what is behind it",
++			theme: "light",
++			role:  "color.border.layer.front",
++			color: signed["primitive.neutral.60"],
++			want:  []string{"color.border.layer.front to color.border.control.$root"},
++		},
++		{
+ 			name:  "the first series as the faintest",
+ 			theme: "dark",
+ 			role:  "color.data.series.1",
+@@ -548,6 +555,8 @@
+ 		{"text.inverse", "action.primary.pressed", text, 18, 500, 70, -95.3, 78.3, 78.3},
+ 		{"text.inverse", "action.destructive.pressed", text, 18, 500, 70, -92.1, 73.8, 73.8},
+ 		{"text.inverse", "action.primary.$root", shape, 0, 0, 45, -104.7, 95, 95},
++		{"text.inverse", "action.primary.hover", shape, 0, 0, 45, -101.1, 85.6, 85.6},
++		{"text.inverse", "action.primary.pressed", shape, 0, 0, 45, -95.3, 78.3, 78.3},
+ 		{"text.inverse", "action.destructive.pressed", shape, 0, 0, 45, -92.1, 73.8, 73.8},
+ 		{"text.inverse", "surface.highlight", body, 18, 400, 75, -104.7, 95, 95},
+ 		{"state.error", "surface.page", text, 18, 600, 60, 76.6, -73.1, -73.8},
+@@ -598,6 +607,9 @@
+ 		{"border.control.pressed", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+ 		{"border.control.pressed", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+ 		{"border.control.pressed", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
++		{"border.layer.front", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
++		{"border.layer.front", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
++		{"border.layer.front", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+ 		{"focus.ring", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+ 		{"focus.ring", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+ 		{"focus.ring", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+--- a/armorer/tokens/theme/dark.tokens.json
++++ b/armorer/tokens/theme/dark.tokens.json
+@@ -19,7 +19,7 @@
+           "$value": "{primitive.neutral.90}"
+         },
+         "pressed": {
+-          "$description": "The fill of the primary action while pressed: one step further toward the page than hover.",
++          "$description": "The fill of the primary action while pressed: one step further toward the page than hover. A line stands inside it, in the ink of its words: of edge.rest under the pointer, of edge.pressed while pressed.",
+           "$value": "{primitive.neutral.86}"
+         }
+       }
+@@ -27,11 +27,11 @@
+     "border": {
+       "control": {
+         "$root": {
+-          "$description": "The neutral edge of a control, a list row or a table rule at rest.",
++          "$description": "The edge of what can be pressed or typed in, at rest; a window that is behind too, since pressing it brings it in front. Never a line that parts.",
+           "$value": "{primitive.neutral.70}"
+         },
+         "hover": {
+-          "$description": "The edge of a control while it is hovered.",
++          "$description": "The edge of a control under the pointer, or of one that has something open.",
+           "$value": "{primitive.neutral.95}"
+         },
+         "pressed": {
+@@ -39,8 +39,14 @@
+           "$value": "{primitive.neutral.95}"
+         }
+       },
++      "layer": {
++        "front": {
++          "$description": "The edge of the layer that answers, and of the one it was opened from, and the line under its title.",
++          "$value": "{primitive.neutral.95}"
++        }
++      },
+       "structure": {
+-        "$description": "Structure: section rules, chart grids and axes, the frame of a cover, and the lines that stay beside an open answer or round a dialog.",
++        "$description": "A line that parts: sections, rows, the head of a table, the bar; the grid and the axes of a chart, the frame of a cover, and the lines that stay beside an open answer or round a dialog. Never what can be pressed.",
+         "$value": "{primitive.chromatic.274.72}"
+       }
+     },
+@@ -130,7 +136,7 @@
+     },
+     "text": {
+       "disabled": {
+-        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control also keeps its dashed edge and loses its fill.",
++        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill and keeps its edge, dashed, and its tick or its dot takes this ink.",
+         "$value": "{primitive.neutral.77}"
+       },
+       "display": {
+--- a/armorer/tokens/theme/light.tokens.json
++++ b/armorer/tokens/theme/light.tokens.json
+@@ -19,7 +19,7 @@
+           "$value": "{primitive.neutral.30}"
+         },
+         "pressed": {
+-          "$description": "The fill of the primary action while pressed: one step further toward the page than hover.",
++          "$description": "The fill of the primary action while pressed: one step further toward the page than hover. A line stands inside it, in the ink of its words: of edge.rest under the pointer, of edge.pressed while pressed.",
+           "$value": "{primitive.neutral.38}"
+         }
+       }
+@@ -27,11 +27,11 @@
+     "border": {
+       "control": {
+         "$root": {
+-          "$description": "The neutral edge of a control, a list row or a table rule at rest.",
++          "$description": "The edge of what can be pressed or typed in, at rest; a window that is behind too, since pressing it brings it in front. Never a line that parts.",
+           "$value": "{primitive.neutral.60}"
+         },
+         "hover": {
+-          "$description": "The edge of a control while it is hovered.",
++          "$description": "The edge of a control under the pointer, or of one that has something open.",
+           "$value": "{primitive.neutral.20}"
+         },
+         "pressed": {
+@@ -39,8 +39,14 @@
+           "$value": "{primitive.neutral.20}"
+         }
+       },
++      "layer": {
++        "front": {
++          "$description": "The edge of the layer that answers, and of the one it was opened from, and the line under its title.",
++          "$value": "{primitive.neutral.20}"
++        }
++      },
+       "structure": {
+-        "$description": "Structure: section rules, chart grids and axes, the frame of a cover, and the lines that stay beside an open answer or round a dialog.",
++        "$description": "A line that parts: sections, rows, the head of a table, the bar; the grid and the axes of a chart, the frame of a cover, and the lines that stay beside an open answer or round a dialog. Never what can be pressed.",
+         "$value": "{primitive.brand.secondary}"
+       }
+     },
+@@ -130,7 +136,7 @@
+     },
+     "text": {
+       "disabled": {
+-        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control also keeps its dashed edge and loses its fill.",
++        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill and keeps its edge, dashed, and its tick or its dot takes this ink.",
+         "$value": "{primitive.neutral.52}"
+       },
+       "display": {
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -319,7 +319,8 @@
+ 	}
+ 
+ 	for _, name := range []string{
+-		"color.border.control", "color.border.control.hover", "color.data.series.4",
++		"color.border.control", "color.border.control.hover", "color.border.layer.front",
++		"color.data.series.4",
+ 		"data.group.gap", "data.run-small.thickness", "data.run.gap",
+ 		"layout.canvas.width", "layout.margin", "mark.node",
+ 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
+@@ -334,6 +335,7 @@
+ 
+ 	for _, name := range []string{
+ 		"color.border.control.hover.pressed", "color.border.control.selected",
++		"color.border.layer.behind", "color.border.layer.front.hover",
+ 		"color.data.series.0", "color.data.series.10", "color.data.series.one",
+ 		"color.hue.control", "color.border", "color.text.violet", "color.border.control2",
+ 		"color.surface.raised.selected", "color.state.error.pressed.hover", "colors.border.control",
+@@ -906,7 +908,7 @@
+ 
+ 	return regexp.MustCompile(
+ 		`^(color\.(action|border|data|focus|mark|state|surface|text)`+
+-			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?|`+
++			`\.[a-z]+(\.[1-9])?(\.(front|hover|pressed))?|`+
+ 			`data\.[a-z]+(-small)?\.(gap|height|thickness)|`+
+ 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
+ 			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
+@@ -1137,6 +1139,7 @@
+ 		"color.border.control.$root":       {light: "neutral.60", dark: "neutral.70"},
+ 		"color.border.control.hover":       {light: "neutral.20", dark: "neutral.95"},
+ 		"color.border.control.pressed":     {light: "neutral.20", dark: "neutral.95"},
++		"color.border.layer.front":         {light: "neutral.20", dark: "neutral.95"},
+ 		"color.border.structure":           {light: "brand.secondary", dark: "chromatic.274.72"},
+ 		"color.data.series.$root":          {light: "neutral.41", dark: "neutral.70"},
+ 		"color.data.series.1":              {light: "neutral.41", dark: "neutral.86"},

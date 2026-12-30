@@ -1,0 +1,790 @@
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -21,7 +21,7 @@
+     `color.surface.highlight`;
+   - text: `color.text.primary`, `color.text.secondary`, `color.text.display`,
+     `color.text.inverse`, `color.text.disabled`, `color.text.placeholder`;
+-  - borders: `color.border.structure`, `color.border.control`,
++  - borders: `color.border.structure`, `color.border.control`, `color.border.control.disabled`,
+     `color.border.control.hover`, `color.border.control.pressed`, `color.border.layer.front`;
+   - marks: `color.mark.change`, `color.mark.node`, `color.mark.ring`;
+   - focus: `color.focus.ring`;
+@@ -171,17 +171,21 @@
+   whether it is chosen. Their values are the same.
+ - The rules of `README.md` for `.field`, `.button` and `.filled` take the thickness and the style of
+   their lines from `--edge-rest`, `--edge-attention`, `--edge-gap` and `--edge-disabled`, where they
+-  had numbers. They draw the same.
++  had numbers. The two are the same.
+ - `color.border.structure` is no longer for Evidence alone: it draws every line that parts, as between
+   two rows or under the head of a table, and the lines that stay beside an open answer or round a
+   dialog. `color.border.control` no longer draws one of those, but the edge of what can be pressed or
+   typed in, and of a window that is behind. Their values are the same.
+ - `color.border.control.hover` is also for a control that has something open. Its values are the same.
+-- `color.text.disabled` is also for the tick or the dot of a choice that does not answer. Its values are
+-  the same.
++- `color.text.disabled` is also for the tick or the dot of a choice that does not answer, and the
++  dashed edge beside it takes `color.border.control.disabled`. Its values are the same.
+ - `color.action.primary.pressed` says how the states of the first button are told: a line inside its
+   edge, in the ink of its words, of `edge.rest` under the pointer and of `edge.pressed` while pressed.
+   Its values are the same.
++- The rule of `README.md` for a disabled button and field takes `--color-border-control-disabled`: its
++  edge is dimmer than the one of a control that answers, where it was the same.
++- In `tokens/contrast.json` a pair may have one use more, `dim`, for the edge of what does not
++  answer. It has a least and a most contrast, in the member of the same name.
+ - `color.state.error`, `color.state.warning`, `color.state.success` and `color.state.info` now say how
+   light their words may be: weight 500 or heavier. `color.text.inverse` says the same of a label on a
+   fill, while highlighted text keeps its own weight. At 400 and 18 pixels some of these words miss
+--- a/armorer/docs/colour.md
++++ b/armorer/docs/colour.md
+@@ -46,8 +46,9 @@
+ ## Lines and edges
+ 
+ - **A line that parts takes `color.border.structure`,** between two rows as between two sections.
+-- **An edge takes `color.border.control`** when the thing can be pressed or typed in. A menu, a dialog
+-  or a window in front has `color.border.layer.front`.
++- **An edge says whether a thing answers.** What can be pressed or typed in has
++  `color.border.control`, and `color.border.control.disabled` once it does not answer. A menu, a
++  dialog or a window in front has `color.border.layer.front`.
+ - **The colour of a line never says alone that a thing can be pressed.** Close its edge on its four
+   sides, or give it a mark, an underline or a sign beside its word. A line that parts stays open, but
+   for the frame of a cover and the outer lines of a dialog.
+@@ -56,7 +57,8 @@
+ 
+ Contrast is measured in Lc, by APCA. A text has what the level Gold of ARC asks for its size and
+ its weight. The ring of focus, an icon, a line, an edge and each part of a drawing have Lc 45 or
+-more against the surface beside them.
++more against the surface beside them. One thing has less on purpose: the edge of what does not answer, from Lc 25 to
++Lc 40, so that it is seen and stays behind every edge that does.
+ 
+ Each pair in [`tokens/contrast.json`](../tokens/contrast.json) holds, at the size and the weight
+ that it gives. What misses at another size, or on white paper, is in
+--- a/armorer/docs/docs_test.go
++++ b/armorer/docs/docs_test.go
+@@ -6,7 +6,6 @@
+ package docs
+ 
+ import (
+-	"encoding/json/v2"
+ 	"maps"
+ 	"os"
+ 	"path"
+@@ -17,6 +16,7 @@
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/andreaaazo/monad/armorer/internal/contrast"
+ 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+ 	"github.com/andreaaazo/monad/armorer/internal/oklch"
+ )
+@@ -100,23 +100,23 @@
+ 	}
+ }
+ 
+-func TestThePageOfColorGivesTheLeastContrast(t *testing.T) {
++func TestThePageOfColorGivesTheLimitsOfWhatIsNoText(t *testing.T) {
+ 	t.Parallel()
+ 
+-	pairs := new(struct {
+-		Nontext float64 `json:"nontext"`
+-	})
+-
+-	err := json.Unmarshal([]byte(read(t, "../tokens/contrast.json")), pairs)
++	pairs, err := contrast.ReadPairs([]byte(read(t, "../tokens/contrast.json")))
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 
+-	said := regexp.MustCompile(`Lc ([0-9.]+)`).FindAllStringSubmatch(pages(t)[colorPage], -1)
+-	want := strconv.FormatFloat(pairs.Nontext, 'f', -1, 64)
++	said := regexp.MustCompile(`Lc [0-9.]+`).FindAllString(pages(t)[colorPage], -1)
++
++	want := make([]string, 0, len(said))
++	for _, limit := range []float64{pairs.Nontext, pairs.Dim.Least, pairs.Dim.Most} {
++		want = append(want, "Lc "+strconv.FormatFloat(limit, 'f', -1, 64))
++	}
+ 
+-	if len(said) != 1 || said[0][1] != want {
+-		t.Errorf("%s gives the least contrasts %q, want %s", colorPage, said, want)
++	if !slices.Equal(said, want) {
++		t.Errorf("%s gives the limits %q, want %q", colorPage, said, want)
+ 	}
+ }
+ 
+--- a/armorer/internal/contrast/least.go
++++ b/armorer/internal/contrast/least.go
+@@ -24,9 +24,11 @@
+ type Use string
+ 
+ // The uses. Body is a block of more than two lines, Text any other text that is content, Spot
+-// text that is no content, as a placeholder or a disabled label, and Nontext all the rest.
++// text that is no content, as a placeholder or a disabled label. Dim is no text and does not
++// answer, as the edge of a disabled control, and Nontext is all the rest.
+ const (
+ 	Body    Use = "body"
++	Dim     Use = "dim"
+ 	Nontext Use = "nontext"
+ 	Spot    Use = "spot"
+ 	Text    Use = "text"
+@@ -37,14 +39,22 @@
+ 	least [9]float64
+ }
+ 
++func (use Use) isText() bool {
++	return use != Nontext && use != Dim
++}
++
+ // limits gives the least and the most contrast of a rule: of the file for what is no text, and
+ // by the level Gold of ARC for a text. Between two sizes of the table it takes the smaller one,
+ // which asks more.
+-func (rule *Rule) limits(nontext float64) (least, most float64, err error) {
++func (rule *Rule) limits(pairs *Pairs) (least, most float64, err error) {
+ 	most = math.Inf(1)
+ 
+ 	if rule.Use == Nontext {
+-		return nontext, most, nil
++		return pairs.Nontext, most, nil
++	}
++
++	if rule.Use == Dim {
++		return pairs.Dim.Least, pairs.Dim.Most, nil
+ 	}
+ 
+ 	least = inTable(rule.Size, rule.Weight)
+--- a/armorer/internal/contrast/least_test.go
++++ b/armorer/internal/contrast/least_test.go
+@@ -92,7 +92,7 @@
+ 	} {
+ 		rule := &Rule{Use: testCase.use, Size: testCase.size, Weight: testCase.weight}
+ 
+-		least, most, err := rule.limits(1)
++		least, most, err := rule.limits(new(Pairs))
+ 		if err != nil || least != testCase.least || most != testCase.most {
+ 			t.Errorf("%+v gives %v, %v and %v", testCase, least, most, err)
+ 		}
+@@ -102,10 +102,17 @@
+ func TestWhatIsNoTextTakesTheContrastOfTheFile(t *testing.T) {
+ 	t.Parallel()
+ 
+-	least, most, err := (&Rule{Use: Nontext}).limits(51)
++	pairs := &Pairs{Nontext: 51, Dim: Limits{Least: 23, Most: 37}}
++
++	least, most, err := (&Rule{Use: Nontext}).limits(pairs)
+ 	if err != nil || least != 51 || !math.IsInf(most, 1) {
+ 		t.Errorf("got %v, %v and %v, want 51, no most and no error", least, most, err)
+ 	}
++
++	least, most, err = (&Rule{Use: Dim}).limits(pairs)
++	if err != nil || least != 23 || most != 37 {
++		t.Errorf("what is dim has %v, %v and %v, want 23, 37 and no error", least, most, err)
++	}
+ }
+ 
+ func TestTextThatNoContrastMakesFitIsRefused(t *testing.T) {
+@@ -128,7 +135,8 @@
+ 		{47, 100}:  `"ink", 47 px at weight 100`,
+ 	} {
+ 		for _, use := range []Use{Body, Spot, Text} {
+-			_, _, err := (&Rule{Token: "ink", Use: use, Size: text[0], Weight: text[1]}).limits(1)
++			_, _, err := (&Rule{Token: "ink", Use: use, Size: text[0], Weight: text[1]}).
++				limits(new(Pairs))
+ 			if !errors.Is(err, ErrText) || err.Error() != reason+want {
+ 				t.Errorf("%s of %v gives %v, want %s%s", use, text, err, reason, want)
+ 			}
+--- a/armorer/internal/contrast/pairs.go
++++ b/armorer/internal/contrast/pairs.go
+@@ -19,6 +19,7 @@
+ 
+ // The refusals of a file of pairs, and of the input and the tokens it is measured on.
+ var (
++	ErrDim      = errors.New("contrast: no limits of what is dim, above 0 and under nontext")
+ 	ErrGamut    = errors.New("contrast: color outside sRGB")
+ 	ErrGround   = errors.New("contrast: rule without a ground")
+ 	ErrInput    = errors.New("contrast: input without a choice that a rule names")
+@@ -44,11 +45,20 @@
+ 	Most   float64
+ }
+ 
++// Limits are the least and the most contrast of a use that has both in the file.
++type Limits struct {
++	Least float64 `json:"least"`
++	Most  float64 `json:"most"`
++}
++
+ // Pairs is the content of a file of pairs. Nontext is the least contrast of what is no text.
++// Dim holds the limits of what is no text and does not answer: its most is under Nontext, so
++// it stays behind every shape that does.
+ type Pairs struct {
+ 	Schema  string  `json:"$schema"`
+ 	Rules   []Rule  `json:"rules"`
+ 	Nontext float64 `json:"nontext"`
++	Dim     Limits  `json:"dim"`
+ }
+ 
+ // Rule names the grounds, On, that a token may sit on for one use. A text has the smallest
+@@ -65,7 +75,8 @@
+ }
+ 
+ // ReadPairs decodes a file of pairs. It refuses an unknown or repeated member, and each absence
+-// that would let a pair pass: of the least contrast, of the rules, of a ground, of a known use.
++// that would let a pair pass: of a limit of what is no text, of the rules, of a ground, of a
++// known use.
+ func ReadPairs(content []byte) (*Pairs, error) {
+ 	pairs := new(Pairs)
+ 
+@@ -78,6 +89,11 @@
+ 		return nil, ErrNontext
+ 	}
+ 
++	if dim := pairs.Dim; dim.Least <= 0 || dim.Least >= dim.Most ||
++		dim.Most >= pairs.Nontext {
++		return nil, ErrDim
++	}
++
+ 	if len(pairs.Rules) == 0 {
+ 		return nil, ErrRules
+ 	}
+@@ -107,7 +123,7 @@
+ 	measured := make([]Pair, 0)
+ 
+ 	for index := range pairs.Rules {
+-		ofRule, err := pairs.Rules[index].measure(pairs.Nontext, input, colors)
++		ofRule, err := pairs.Rules[index].measure(pairs, input, colors)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -149,9 +165,9 @@
+ 	switch {
+ 	case len(rule.On) == 0:
+ 		return refuse(ErrGround, rule.Token)
+-	case !slices.Contains([]Use{Body, Nontext, Spot, Text}, rule.Use):
++	case !slices.Contains([]Use{Body, Dim, Nontext, Spot, Text}, rule.Use):
+ 		return refuse(ErrUse, rule.Token)
+-	case rule.Use == Nontext && (rule.Size != 0 || rule.Weight != 0):
++	case !rule.Use.isText() && (rule.Size != 0 || rule.Weight != 0):
+ 		return refuse(ErrSized, rule.Token)
+ 	default:
+ 		return nil
+@@ -159,7 +175,7 @@
+ }
+ 
+ func (rule *Rule) measure(
+-	nontext float64,
++	pairs *Pairs,
+ 	input dtcg.Input,
+ 	colors map[string]dtcg.Color,
+ ) ([]Pair, error) {
+@@ -168,7 +184,7 @@
+ 		return nil, err
+ 	}
+ 
+-	least, most, err := rule.limits(nontext)
++	least, most, err := rule.limits(pairs)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+--- a/armorer/internal/contrast/pairs_test.go
++++ b/armorer/internal/contrast/pairs_test.go
+@@ -23,6 +23,7 @@
+ 	got, err := ReadPairs([]byte(`{
+ 		"$schema": "./any.schema.json",
+ 		"nontext": 45.5,
++		"dim": {"least": 24.5, "most": 40.5},
+ 		"rules": [
+ 			{
+ 				"on": ["a.ground", "a.other"],
+@@ -33,7 +34,8 @@
+ 				"when": [{"mode": "night"}, {"mode": "day", "place": "home"}],
+ 				"why": "A hint."
+ 			},
+-			{"on": ["a.ground"], "token": "a.edge", "use": "nontext"}
++			{"on": ["a.ground"], "token": "a.edge", "use": "nontext"},
++			{"on": ["a.ground"], "token": "a.dash", "use": "dim"}
+ 		]
+ 	}`))
+ 	if err != nil {
+@@ -43,6 +45,7 @@
+ 	want := &Pairs{
+ 		Schema:  "./any.schema.json",
+ 		Nontext: 45.5,
++		Dim:     Limits{Least: 24.5, Most: 40.5},
+ 		Rules: []Rule{
+ 			{
+ 				On: []string{
+@@ -57,6 +60,7 @@
+ 				Why:    "A hint.",
+ 			},
+ 			{On: []string{"a.ground"}, Token: "a.edge", Use: Nontext},
++			{On: []string{"a.ground"}, Token: "a.dash", Use: Dim},
+ 		},
+ 	}
+ 	if !reflect.DeepEqual(got, want) {
+@@ -70,11 +74,14 @@
+ 	const (
+ 		rule  = `{"on":["b"],"token":"a","use":"nontext"}`
+ 		sized = `{"on":["b"],"token":"a","use":"nontext",`
++		dash  = `{"on":["b"],"token":"a","use":"dim",`
++		dim   = `"dim":{"least":25,"most":40},`
+ 	)
+ 
+ 	texts := map[error]string{
+ 		ErrGround:  `contrast: rule without a ground: "a"`,
+ 		ErrNontext: "contrast: no least contrast above 0 for what is no text",
++		ErrDim:     "contrast: no limits of what is dim, above 0 and under nontext",
+ 		ErrRules:   "contrast: no rule",
+ 		ErrSized:   `contrast: size or weight of what is no text: "a"`,
+ 		ErrUse:     `contrast: unknown use: "a"`,
+@@ -89,9 +96,22 @@
+ 		{want: ErrNontext, name: "null", content: `{"nontext":null,"rules":[` + rule + `]}`},
+ 		{want: ErrNontext, name: "nontext 0", content: `{"nontext":0,"rules":[` + rule + `]}`},
+ 		{want: ErrNontext, name: "below 0", content: `{"nontext":-1,"rules":[` + rule + `]}`},
+-		{want: ErrRules, name: "no rules", content: `{"nontext":45}`},
+-		{want: ErrRules, name: "rules null", content: `{"nontext":45,"rules":null}`},
+-		{want: ErrRules, name: "rules empty", content: `{"nontext":45,"rules":[]}`},
++		{want: ErrDim, name: "no dim", content: `{"nontext":45,"rules":[` + rule + `]}`},
++		{want: ErrDim, name: "dim null", content: `{"nontext":45,"dim":null}`},
++		{want: ErrDim, name: "no least", content: `{"nontext":45,"dim":{"most":40}}`},
++		{want: ErrDim, name: "no most", content: `{"nontext":45,"dim":{"least":25}}`},
++		{want: ErrDim, name: "least 0", content: `{"nontext":45,"dim":{"least":0,"most":40}}`},
++		{
++			want: ErrDim, name: "one contrast alone",
++			content: `{"nontext":45,"dim":{"least":40,"most":40}}`,
++		},
++		{
++			want: ErrDim, name: "as loud as what answers",
++			content: `{"nontext":45,"dim":{"least":25,"most":45}}`,
++		},
++		{want: ErrRules, name: "no rules", content: `{` + dim + `"nontext":45}`},
++		{want: ErrRules, name: "rules null", content: `{` + dim + `"nontext":45,"rules":null}`},
++		{want: ErrRules, name: "rules empty", content: `{` + dim + `"nontext":45,"rules":[]}`},
+ 		{want: ErrGround, name: "no on", content: `{"token":"a","use":"nontext"}`},
+ 		{want: ErrGround, name: "on null", content: `{"on":null,"token":"a","use":"nontext"}`},
+ 		{want: ErrGround, name: "on empty", content: `{"on":[],"token":"a","use":"nontext"}`},
+@@ -103,13 +123,15 @@
+ 		{want: ErrUse, name: "another case", content: `{"on":["b"],"token":"a","use":"Text"}`},
+ 		{want: ErrSized, name: "size", content: sized + `"size":18}`},
+ 		{want: ErrSized, name: "weight", content: sized + `"weight":400}`},
++		{want: ErrSized, name: "size of what is dim", content: dash + `"size":18}`},
++		{want: ErrSized, name: "weight of what is dim", content: dash + `"weight":400}`},
+ 	} {
+ 		t.Run(testCase.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+ 			content := testCase.content
+-			if !slices.Contains([]error{ErrNontext, ErrRules}, testCase.want) {
+-				content = `{"nontext":45,"rules":[` + content + `]}`
++			if !slices.Contains([]error{ErrNontext, ErrDim, ErrRules}, testCase.want) {
++				content = `{` + dim + `"nontext":45,"rules":[` + content + `]}`
+ 			}
+ 
+ 			_, err := ReadPairs([]byte(content))
+@@ -187,6 +209,30 @@
+ 	}
+ }
+ 
++func TestMeasureKeepsWhatIsDimBetweenItsLimits(t *testing.T) {
++	t.Parallel()
++
++	pairs := &Pairs{Nontext: 45, Dim: Limits{Least: 25, Most: 40}, Rules: []Rule{
++		{Token: "dash", On: []string{"white"}, Use: Dim},
++	}}
++
++	for lightness, want := range map[float64]bool{
++		0.7684: false, 0.7716: true, 0.8561: true, 0.8592: false,
++	} {
++		got, err := pairs.Measure(nil, []dtcg.Token{
++			{Path: "dash", Value: dtcg.Color{Lightness: lightness}},
++			{Path: "white", Value: dtcg.Color{Lightness: 1}},
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++
++		if len(got) != 1 || got[0].Least != 25 || got[0].Most != 40 || got[0].Holds() != want {
++			t.Errorf("a dash at %v is %+v, want one pair that holds: %t", lightness, got, want)
++		}
++	}
++}
++
+ func TestMeasureJudgesTheContrastUnrounded(t *testing.T) {
+ 	t.Parallel()
+ 
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -226,7 +226,7 @@
+ 
+ .button:disabled,
+ .field:disabled {
+-  border: var(--edge-rest) var(--edge-disabled) var(--color-border-control);
++  border: var(--edge-rest) var(--edge-disabled) var(--color-border-control-disabled);
+   background-color: transparent;
+   color: var(--color-text-disabled);
+   opacity: 1;
+@@ -332,6 +332,8 @@
+     59.7 in Brand. No style takes it yet: say the same in words that are not a hint;
+   - text over 36 px, in `--color-text-display`, on the white of a sheet whose ground the browser
+     leaves out: 93.4, where a large text may have 90 at the most.
++- The dashed edge of a disabled control has Lc 40.6 on the white of a sheet, where 40 is its most. The
++  edge of one that answers has 66.8 there, so the two stay apart.
+ - Print a proof of a Brand page before a print run. A large black field does not come out the
+   same on every paper.
+ 
+--- a/armorer/tokens/browser_test.go
++++ b/armorer/tokens/browser_test.go
+@@ -720,7 +720,7 @@
+ 
+ 	for _, control := range disabledControls() {
+ 		parts[control+":disabled background-color"] = "rgba(0, 0, 0, 0)"
+-		parts[control+":disabled border-color"] = "--color-border-control"
++		parts[control+":disabled border-color"] = "--color-border-control-disabled"
+ 		parts[control+":disabled border-style"] = "dashed"
+ 		parts[control+":disabled border-width"] = "1px"
+ 		parts[control+":disabled color"] = "--color-text-disabled"
+--- a/armorer/tokens/contrast.json
++++ b/armorer/tokens/contrast.json
+@@ -1,5 +1,9 @@
+ {
+   "$schema": "./contrast.schema.json",
++  "dim": {
++    "least": 25,
++    "most": 40
++  },
+   "nontext": 45,
+   "rules": [
+     {
+@@ -311,6 +315,15 @@
+     },
+     {
+       "on": [
++        "color.surface.page",
++        "color.surface.raised"
++      ],
++      "token": "color.border.control.disabled",
++      "use": "dim",
++      "why": "The edge of a control that does not answer: seen, and behind every edge that does."
++    },
++    {
++      "on": [
+         "color.surface.page",
+         "color.surface.raised",
+         "color.surface.pressed"
+--- a/armorer/tokens/contrast.schema.json
++++ b/armorer/tokens/contrast.schema.json
+@@ -7,6 +7,29 @@
+       "const": "./contrast.schema.json",
+       "description": "This schema, which editors read."
+     },
++    "dim": {
++      "additionalProperties": false,
++      "description": "The lightness contrast (Lc) of what is no text and does not answer, against each color beside it: enough to be seen, and under nontext, so that it stays behind every shape that answers.",
++      "properties": {
++        "least": {
++          "description": "The least: under it the shape is lost.",
++          "exclusiveMinimum": 0,
++          "maximum": 100,
++          "type": "number"
++        },
++        "most": {
++          "description": "The most: over it the shape looks live. It is under nontext.",
++          "exclusiveMinimum": 0,
++          "maximum": 100,
++          "type": "number"
++        }
++      },
++      "required": [
++        "least",
++        "most"
++      ],
++      "type": "object"
++    },
+     "nontext": {
+       "description": "The least lightness contrast (Lc) of what is no text, against each color beside it.",
+       "exclusiveMinimum": 0,
+@@ -27,7 +50,10 @@
+         "if": {
+           "properties": {
+             "use": {
+-              "const": "nontext"
++              "enum": [
++                "dim",
++                "nontext"
++              ]
+             }
+           }
+         },
+@@ -55,9 +81,10 @@
+             "type": "string"
+           },
+           "use": {
+-            "description": "What the token draws. body: a block of more than two lines. text: any other text that is content. spot: text that is no content, as a placeholder or a disabled label. nontext: an icon, an edge, a fill, a mark or a series.",
++            "description": "What the token draws. body: a block of more than two lines. text: any other text that is content. spot: text that is no content, as a placeholder or a disabled label. nontext: an icon, an edge, a fill, a mark or a series. dim: the edge of what does not answer.",
+             "enum": [
+               "body",
++              "dim",
+               "nontext",
+               "spot",
+               "text"
+@@ -136,6 +163,7 @@
+   },
+   "required": [
+     "$schema",
++    "dim",
+     "nontext",
+     "rules"
+   ],
+--- a/armorer/tokens/contrast_test.go
++++ b/armorer/tokens/contrast_test.go
+@@ -20,6 +20,7 @@
+ 
+ const (
+ 	body       = contrast.Body
++	dim        = contrast.Dim
+ 	shape      = contrast.Nontext
+ 	spot       = contrast.Spot
+ 	text       = contrast.Text
+@@ -128,6 +129,37 @@
+ 			want:  []string{"color.border.layer.front to color.border.control.$root"},
+ 		},
+ 		{
++			name:  "the edge of a disabled control as loud as a live one",
++			theme: "light",
++			role:  "color.border.control.disabled",
++			color: signed["primitive.neutral.60"],
++			want: []string{
++				"color.border.control.disabled on color.surface.page",
++				"color.border.control.disabled on color.surface.raised",
++			},
++		},
++		{
++			name:  "the edge of a disabled control just over its most",
++			theme: "light",
++			role:  "color.border.control.disabled",
++			color: dtcg.Color{Lightness: 0.7608, Chroma: 0.0099, Hue: 304.54},
++			want:  []string{"color.border.control.disabled on color.surface.raised"},
++		},
++		{
++			name:  "the edge of a disabled control at its most",
++			theme: "light",
++			role:  "color.border.control.disabled",
++			color: dtcg.Color{Lightness: 0.7631, Chroma: 0.0099, Hue: 304.54},
++			want:  nil,
++		},
++		{
++			name:  "the edge of a disabled control that is lost",
++			theme: "dark",
++			role:  "color.border.control.disabled",
++			color: dtcg.Color{Lightness: 0.5415, Chroma: 0.0146, Hue: 295.81},
++			want:  []string{"color.border.control.disabled on color.surface.raised"},
++		},
++		{
+ 			name:  "the first series as the faintest",
+ 			theme: "dark",
+ 			role:  "color.data.series.1",
+@@ -253,6 +285,7 @@
+ 		}},
+ 		{name: "the heaviest text", edit: func(_, text, _ members) { text["weight"] = 900 }},
+ 		{name: "a spot text", edit: func(_, text, _ members) { text["use"] = "spot" }},
++		{name: "a dim edge", edit: func(_, _, shape members) { shape["use"] = "dim" }},
+ 		{name: "one rule, of the shortest reason", edit: func(file, text, _ members) {
+ 			file["rules"], text["why"] = []any{text}, "?"
+ 		}},
+@@ -287,6 +320,15 @@
+ 		{name: "nontext as text", edit: set("nontext", "45")},
+ 		{name: "nontext 0", edit: set("nontext", 0)},
+ 		{name: "nontext past 100", edit: set("nontext", 100.1)},
++		{name: "no dim", edit: func(file, _, _ members) { delete(file, "dim") }},
++		{name: "dim as a number", edit: set("dim", 40)},
++		{name: "dim with no least", edit: set("dim", members{"most": 40})},
++		{name: "dim with no most", edit: set("dim", members{"least": 25})},
++		{name: "dim of 0", edit: set("dim", members{"least": 0, "most": 40})},
++		{name: "dim past 100", edit: set("dim", members{"least": 25, "most": 100.1})},
++		{name: "unknown member of dim", edit: set("dim", members{
++			"least": 25, "most": 40, "why": "The edge.",
++		})},
+ 		{name: "rules as members", edit: set("rules", members{})},
+ 		{name: "no rule in the list", edit: set("rules", make([]any, 0))},
+ 		{name: "a rule that is a path", edit: set("rules", []any{page})},
+@@ -325,6 +367,9 @@
+ 		{name: "why is a number", edit: setText("why", 1)},
+ 		{name: "why is empty", edit: setText("why", "")},
+ 		{name: "size of what is no text", edit: setShape("size", 18)},
++		{name: "size of what is dim", edit: func(_, _, shape members) {
++			shape["use"], shape["size"], shape["weight"] = "dim", 18, 400
++		}},
+ 		{name: "weight of what is no text", edit: setShape("weight", 400)},
+ 		{name: "when is one choice", edit: setShape("when", members{"theme": "dark"})},
+ 		{name: "when is empty", edit: setShape("when", make([]any, 0))},
+@@ -354,10 +399,10 @@
+ 	t.Parallel()
+ 
+ 	contrastRules().describes(t, []string{
+-		"", "/$schema", "/nontext", "/rules", "/rules/*", "/rules/*/on", "/rules/*/on/*",
+-		"/rules/*/size", "/rules/*/token", "/rules/*/use", "/rules/*/weight", "/rules/*/when",
+-		"/rules/*/when/*", "/rules/*/when/*/context", "/rules/*/when/*/medium",
+-		"/rules/*/when/*/theme", "/rules/*/why",
++		"", "/$schema", "/dim", "/dim/least", "/dim/most", "/nontext", "/rules", "/rules/*",
++		"/rules/*/on", "/rules/*/on/*", "/rules/*/size", "/rules/*/token", "/rules/*/use",
++		"/rules/*/weight", "/rules/*/when", "/rules/*/when/*", "/rules/*/when/*/context",
++		"/rules/*/when/*/medium", "/rules/*/when/*/theme", "/rules/*/why",
+ 	})
+ }
+ 
+@@ -404,16 +449,11 @@
+ 		default:
+ 		}
+ 
+-		most := math.Inf(1)
+-		if signed.size > 36 {
+-			most = 90
+-		}
+-
+ 		if measured != unmeasured {
+ 			pairs = append(pairs, contrast.Pair{
+ 				Token: "color." + signed.token, Ground: "color." + signed.ground, Use: signed.use,
+ 				Size: signed.size, Weight: signed.weight,
+-				Lc: measured, Least: signed.least, Most: most,
++				Lc: measured, Least: signed.least, Most: signed.most(),
+ 			})
+ 		}
+ 	}
+@@ -421,6 +461,17 @@
+ 	return pairs
+ }
+ 
++func (signed *signedPair) most() float64 {
++	switch {
++	case signed.use == dim:
++		return 40
++	case signed.size > 36:
++		return 90
++	default:
++		return math.Inf(1)
++	}
++}
++
+ func contrastRules() decision {
+ 	return decision{
+ 		file:   "contrast.json",
+@@ -610,6 +661,8 @@
+ 		{"border.layer.front", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+ 		{"border.layer.front", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+ 		{"border.layer.front", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
++		{"border.control.disabled", "surface.page", dim, 0, 0, 25, 32.6, -31.3, -32},
++		{"border.control.disabled", "surface.raised", dim, 0, 0, 25, 38.6, -30, -30},
+ 		{"focus.ring", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+ 		{"focus.ring", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+ 		{"focus.ring", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+--- a/armorer/tokens/sheet_test.go
++++ b/armorer/tokens/sheet_test.go
+@@ -229,7 +229,7 @@
+ 		"border-color: var(--color-border-control-pressed)",
+ 		"outline: var(--edge-attention) solid var(--color-focus-ring)",
+ 		"outline-offset: var(--edge-gap)",
+-		"border: var(--edge-rest) var(--edge-disabled) var(--color-border-control)",
++		"border: var(--edge-rest) var(--edge-disabled) var(--color-border-control-disabled)",
+ 		"border-color: GrayText",
+ 		"border: var(--mark-ring) solid CanvasText",
+ 	}
+--- a/armorer/tokens/theme/dark.tokens.json
++++ b/armorer/tokens/theme/dark.tokens.json
+@@ -30,6 +30,10 @@
+           "$description": "The edge of what can be pressed or typed in, at rest; a window that is behind too, since pressing it brings it in front. Never a line that parts.",
+           "$value": "{primitive.neutral.70}"
+         },
++        "disabled": {
++          "$description": "The edge of what does not answer: dashed, and dimmer than any that does.",
++          "$value": "{primitive.neutral.58}"
++        },
+         "hover": {
+           "$description": "The edge of a control under the pointer, or of one that has something open.",
+           "$value": "{primitive.neutral.95}"
+@@ -136,7 +140,7 @@
+     },
+     "text": {
+       "disabled": {
+-        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill and keeps its edge, dashed, and its tick or its dot takes this ink.",
++        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill, its tick or its dot takes this ink, and its dashed edge color.border.control.disabled.",
+         "$value": "{primitive.neutral.77}"
+       },
+       "display": {
+--- a/armorer/tokens/theme/light.tokens.json
++++ b/armorer/tokens/theme/light.tokens.json
+@@ -30,6 +30,10 @@
+           "$description": "The edge of what can be pressed or typed in, at rest; a window that is behind too, since pressing it brings it in front. Never a line that parts.",
+           "$value": "{primitive.neutral.60}"
+         },
++        "disabled": {
++          "$description": "The edge of what does not answer: dashed, and dimmer than any that does.",
++          "$value": "{primitive.neutral.77}"
++        },
+         "hover": {
+           "$description": "The edge of a control under the pointer, or of one that has something open.",
+           "$value": "{primitive.neutral.20}"
+@@ -136,7 +140,7 @@
+     },
+     "text": {
+       "disabled": {
+-        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill and keeps its edge, dashed, and its tick or its dot takes this ink.",
++        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill, its tick or its dot takes this ink, and its dashed edge color.border.control.disabled.",
+         "$value": "{primitive.neutral.52}"
+       },
+       "display": {
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -319,8 +319,8 @@
+ 	}
+ 
+ 	for _, name := range []string{
+-		"color.border.control", "color.border.control.hover", "color.border.layer.front",
+-		"color.data.series.4",
++		"color.border.control", "color.border.control.disabled", "color.border.control.hover",
++		"color.border.layer.front", "color.data.series.4",
+ 		"data.group.gap", "data.run-small.thickness", "data.run.gap",
+ 		"layout.canvas.width", "layout.margin", "mark.node",
+ 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
+@@ -335,7 +335,7 @@
+ 
+ 	for _, name := range []string{
+ 		"color.border.control.hover.pressed", "color.border.control.selected",
+-		"color.border.layer.behind", "color.border.layer.front.hover",
++		"color.border.control.off", "color.border.layer.behind", "color.border.layer.front.hover",
+ 		"color.data.series.0", "color.data.series.10", "color.data.series.one",
+ 		"color.hue.control", "color.border", "color.text.violet", "color.border.control2",
+ 		"color.surface.raised.selected", "color.state.error.pressed.hover", "colors.border.control",
+@@ -908,7 +908,7 @@
+ 
+ 	return regexp.MustCompile(
+ 		`^(color\.(action|border|data|focus|mark|state|surface|text)`+
+-			`\.[a-z]+(\.[1-9])?(\.(front|hover|pressed))?|`+
++			`\.[a-z]+(\.[1-9])?(\.(disabled|front|hover|pressed))?|`+
+ 			`data\.[a-z]+(-small)?\.(gap|height|thickness)|`+
+ 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
+ 			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
+@@ -1137,6 +1137,7 @@
+ 		"color.action.primary.hover":       {light: "neutral.30", dark: "neutral.90"},
+ 		"color.action.primary.pressed":     {light: "neutral.38", dark: "neutral.86"},
+ 		"color.border.control.$root":       {light: "neutral.60", dark: "neutral.70"},
++		"color.border.control.disabled":    {light: "neutral.77", dark: "neutral.58"},
+ 		"color.border.control.hover":       {light: "neutral.20", dark: "neutral.95"},
+ 		"color.border.control.pressed":     {light: "neutral.20", dark: "neutral.95"},
+ 		"color.border.layer.front":         {light: "neutral.20", dark: "neutral.95"},
+--- a/armorer/tokens/type_test.go
++++ b/armorer/tokens/type_test.go
+@@ -246,7 +246,7 @@
+ 	taken, left := takenInks(t), make([]string, 0)
+ 
+ 	for _, rule := range rules.Rules {
+-		if rule.Use != contrast.Nontext && !slices.Contains(taken, rule.Token) {
++		if rule.Size > 0 && !slices.Contains(taken, rule.Token) {
+ 			left = append(left, rule.Token)
+ 		}
+ 	}
+@@ -300,6 +300,9 @@
+ 			largeOver, light("text.display", "white"), 90,
+ 		},
+ 		itemOf(t, readme, "The class of a text"): {largeOver},
++		itemOf(t, readme, "The dashed edge"): {
++			light("border.control.disabled", "white"), 40, light("border.control.$root", "white"),
++		},
+ 		itemOf(t, readme, "Selected text"): {
+ 			largeOver, 90, light("text.inverse", "surface.highlight"),
+ 			dark("text.inverse", "surface.highlight"),
