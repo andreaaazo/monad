@@ -111,7 +111,7 @@ each claim with its source (15), and the user's yes on a one-way door (17).
 | `roles/` | a role turns slices on and passes them its settings; a host has exactly one |
 | `hosts/<name>/` | the data of one machine: `host.nix`, `facter.json` and `key.pub` |
 | `people/<name>/` | the data of one person, once for all their machines: `person.nix`, and their `*.sops.json` with their `owner.pub`; the name is their login |
-| `installer/` | the offline ISO in `iso/`, its Go program in `program/`, their test in `vm-test/`, the steps in `README.md` |
+| `installer/` | the offline ISO in `iso/`, the system that installs a cloud server in `memory/`, the Go program in `program/`, their test in `vm-test/`, the steps in `README.md` |
 | `docs/` | what a person reads, all generated: `options.md` and the pages of the benchmarks |
 | `benchmarks/` | what the benchmarks share, and their histories in `results/`, written by CI |
 | `scripts/` | one Bash script per task, at the path of its name, with its test beside it when it has one |

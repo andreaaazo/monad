@@ -16,7 +16,7 @@ of the flake, and hold no logic.
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
 | `hosts.nix` | `nixosConfigurations.<name>` for every folder of `hosts/`, and `checks.<system>.<name>` |
-| `installer.nix` | `packages.<system>.installer`, `iso`, `test-iso`, `test-installer-answers` and `test-installer-repository` |
+| `installer.nix` | `packages.<system>.installer`, `iso`, `test-iso`, `test-installer-{answers,memory,repository}`; `inMemory`, for the tests |
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
@@ -77,8 +77,8 @@ of the flake, and hold no logic.
 - `benchmarks.nix` builds the driver of each NixOS test of `modules/<slice>/benchmark/`,
   with `nixosModules.slices` as the argument `slices` and `benchmarks/` as a Python
   package of the driver (`claude_docs/code/benchmarks.md`). Each benchmark is one line.
-- `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, one
-  line each, `pieces` for the rest of one that is cut (ADR 0140); `test-host` a folder with one for
+- `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, a
+  line each, `pieces` for the rest of a cut one (ADR 0140); `test-host` a folder with one for
   every host, so a new host needs no change (`claude_docs/code/tests.md`).
 - `vm-tests.nix` and `benchmarks.nix` turn off the documentation of the packages, not
   `man-db`: one that does not build would stop the test (`tests/nodes.nix`).

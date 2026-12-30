@@ -59,6 +59,7 @@ in
     systemPackages = [
       installer
       pkgs.age
+      pkgs.gitMinimal
       pkgs.gnupg
       pkgs.mkpasswd
       pkgs.nixfmt

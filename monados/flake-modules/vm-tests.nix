@@ -4,6 +4,7 @@
 
 {
   config,
+  inMemory,
   lib,
   offline,
   ...
@@ -64,6 +65,7 @@
           inherit (pieces tests.boot-server) boot-each-disk boot-halves;
           boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
+          cloud-uefi = driver { inherit inMemory; } ../installer/vm-test/cloud.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
           inherit (pieces tests.disks-read) disks-closed;
           inherit (pieces tests.disks-server) disks-corrupted;

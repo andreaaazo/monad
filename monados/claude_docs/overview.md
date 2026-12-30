@@ -35,7 +35,8 @@ its facts.
 7. The installer builds one offline ISO with the repo; `installer install <host>`
    writes `facter.json`, asks only what `host.nix` and `person.nix` lack, then formats with disko and
    installs; `installer enroll <host>` adds the keys of its boot to the firmware later.
-   Details: `claude_docs/code/installer.md`.
+   Details: `claude_docs/code/installer.md`. A cloud server gets a system in memory from the
+   PC instead, of which only the start is written: `claude_docs/code/installer/memory.md`.
 
 ## The layers
 

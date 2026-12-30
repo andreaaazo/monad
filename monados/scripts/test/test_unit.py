@@ -40,6 +40,7 @@ BUILDS = (
     "monad-guard",
     "test-installer-shapes",
     "test-installer-answers",
+    "test-installer-memory",
     "test-installer-repository",
     "test-disk-readable",
     "test-ssh-key",

@@ -4,6 +4,7 @@
 
 {
   config,
+  inMemory,
   inputs,
   lib,
   offline,
@@ -26,12 +27,31 @@ let
   );
 in
 {
-  _module.args.offline = {
-    reference = machine ../installer/iso/reference.nix;
-    server = machine ../installer/iso/server.nix;
-    sources = map (input: input.outPath) (
-      lib.attrValues (removeAttrs inputs [ "self" ])
-    );
+  _module.args = {
+    inMemory =
+      person: people:
+      nixosSystem {
+        modules = [
+          config.flake.nixosModules.slices
+          ../contracts/person
+          ../installer/memory
+          ../roles/people.nix
+          {
+            _file = toString ./installer.nix;
+            _module.args = { inherit person; };
+            monad = { inherit people; };
+            nixpkgs.hostPlatform = "x86_64-linux";
+          }
+        ];
+      };
+
+    offline = {
+      reference = machine ../installer/iso/reference.nix;
+      server = machine ../installer/iso/server.nix;
+      sources = map (input: input.outPath) (
+        lib.attrValues (removeAttrs inputs [ "self" ])
+      );
+    };
   };
 
   perSystem =
@@ -75,6 +95,10 @@ in
           inherit (config.packages) installer;
           image = iso.config.environment.etc."installer.json".source;
           serverImage = withServer.config.environment.etc."installer.json".source;
+        };
+
+        test-installer-memory = import ../installer/memory/size-test.nix {
+          inherit inMemory pkgs;
         };
 
         test-installer-repository =

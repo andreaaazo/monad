@@ -9,8 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Budget: 2300 words (the user decided, 2026-12-19)
 
 The ISO that installs every host offline (`installer/iso/`), its Go program
-(`installer/program/`), the steps (`installer/README.md`) and its test (`installer/vm-test/`),
-whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`.
+(`installer/program/`), the steps (`installer/README.md`) and its test (`installer/vm-test/`):
+`claude_docs/code/installer/vm-test.md`. For a cloud server: `claude_docs/code/installer/memory.md`.
 
 ## Files of the ISO
 
@@ -21,7 +21,7 @@ whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`
 | `image.nix` | the image's format |
 | `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
 | `network.nix` | the cable, with DHCP by networkd, and nftables |
-| `nix.nix` | Nix with flakes and no registry, and Git |
+| `nix.nix` | Nix with flakes and no registry |
 | `offline.nix` | what a host needs to be built offline |
 | `program.nix` | the installer, `/etc/installer.json`, what it must know, and `/etc/installer.md`, the steps |
 | `recovery.nix` | what opens the disks of a machine that does not start |
@@ -61,7 +61,7 @@ whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`
   `usbBootable`, under a `mkForce`: `makeUsbBootable` needs `makeBiosBootable`, whose
   Perl the perlless profile refuses (pinned source, `iso-image.nix`), until that works.
 - Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on files that are the
-  same, 1 ISO in 5 in CI; `squashfs.nix`, for the ISO only, adds its author's two fixes
+  same, 1 ISO in 5 in CI; `squashfs.nix`, for our two images, adds its author's two fixes
   (trial); `../README.md` says until when. Rejected: `-no-duplicates`, larger; `-mem`
   and `-processors`, only rarer.
 - `services.lvm` stays on: without its rules `cryptsetup` waits forever (trial).

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  inMemory,
   lib,
   module,
   nixosSystem,
@@ -79,6 +80,7 @@ let
     inherit
       alice
       example
+      inMemory
       lib
       machine
       nixosSystem
@@ -151,6 +153,7 @@ in
   graphics = import ../modules/graphics/tests.nix arguments;
   headless = import ../modules/headless/tests.nix arguments;
   home = import ../modules/home/tests.nix arguments;
+  inMemory = import ../installer/memory/tests.nix arguments;
   installer = import ../installer/program/tests.nix arguments;
   iso = import ../installer/iso/tests.nix arguments;
   journal = import ../modules/journal/tests.nix arguments;

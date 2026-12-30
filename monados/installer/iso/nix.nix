@@ -2,9 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ pkgs, ... }: {
-  environment.systemPackages = [ pkgs.gitMinimal ];
-
+{
   nix = {
     channel.enable = false;
     settings = {

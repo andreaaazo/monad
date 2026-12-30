@@ -6,18 +6,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # installer/vm-test
 
-The tests of the installer in virtual machines, and the fast one of its answers. The ISO:
+The installer in virtual machines, and the fast test of its answers. The ISO:
 `claude_docs/code/installer.md`.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `node.nix` | the machine of the two slices: the modules of the ISO, with no image, and a repository of the test |
+| `node.nix` | the machine of both slices: the modules of the ISO, with no image, and a test repository |
 | `workstation.nix` | `installer-workstation` |
 | `server.nix`, `pair.json` | `installer-server`, and the layout the installer must write for its two disks |
 | `with-server.nix` | offers the role `server`, which `notYet` of `schema.nix` still hides |
 | `machines.nix`, `hosts.nix` | `task test:iso` |
+| `cloud.nix`, `cloud.py` | `cloud-uefi`: `claude_docs/code/installer/memory.md` |
 | `steps.py` | the steps of the three, and the answers to the questions |
 | `answers.py`, `answers-test.nix` | gives the same answers to the real interview, and reads what the steps wait for, in `test:unit` |
 
@@ -33,7 +34,7 @@ another step hands on, the group asked twice (`N` there), nor the format, copy, 
 - `installer prepare` runs twice, for the one disk and for both, up to a `host.nix` that evaluates,
   equal to `pair.json`, with no invented person offered.
 - `installer install` then answers every screen, the passphrase read from it. md copies at 20 MB/s at most until the
-  system is written, so that the second disk has no start yet; then at full speed, and both partitions end the same.
+  system is written, so that the second disk has no start yet; then at full speed: both partitions end the same.
   The slower disk is `write_mostly`, the one not chosen keeps its first bytes, the passphrase opens both arrays and is
   in no file kept, and the server holds the folder of its own host alone.
 - A second machine then starts from those disks and that stick, and the owner enters: both arrays are whole and the
