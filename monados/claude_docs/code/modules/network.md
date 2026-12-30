@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `tcp.nix` | `bbr` and the send buffer |
 | `time.nix` | chrony, its state, and the servers it takes the time from |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
-| `tests.nix` | unit tests: every opening of the firewall, the DNS |
+| `tests.nix` | unit tests: every opening of the firewall, the DNS, the time |
 | `vm-test/` | `test:slice`, a server whose one cable moves between its cards |
 
 ## How it works
@@ -64,17 +64,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   5355 of every interface. Names in `.local`, such as printers, do not resolve.
 - Time: chrony with NTS, always. Plain NTP is not authenticated: whoever controls the
   network can move the clock, and with it what counts as an expired certificate.
-- Four operators, one server each, so none of them decides alone: TimeNL, Netnod, PTB and
+- Four operators, one server each, so none decides alone: TimeNL, Netnod, PTB and
   Cloudflare. PTB never answers through the network of QEMU.
 - The NixOS module writes `pool` instead of `server` for a name that holds "pool"
-  (`chrony.nix`), so TimeNL is `any.time.nl` and not `ntppool1.time.nl`.
+  (`chrony.nix`), so TimeNL is `any.time.nl`, not `ntppool1.time.nl`.
 - The clock of the board stays in UTC, and `rtcsync` replaces `enableRTCTrimming`, the
-  default of NixOS, which the module refuses together with it: the kernel copies the time
+  default of NixOS, which the module refuses with it: the kernel copies the time
   to that clock every 11 minutes.
-- `/var/lib/chrony` is kept: it holds the drift of the clock and the NTS cookies, so the
+- `/var/lib/chrony` is kept (`roles/tests.nix`): the drift of the clock and the NTS cookies, so the
   next boot skips the key exchange.
-- Started without a network, chrony retries after 28 seconds, then twice as long each
-  time, up to an hour (pinned source, `ntp_sources.c`).
+- Started without a network, chrony retries after 28 seconds, then doubling, up to
+  an hour (pinned source, `ntp_sources.c`).
 - Firewall: nftables instead of iptables, with no open port; `ping` gets an answer.
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
   what the machine sends.
@@ -173,7 +173,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   with the card on, and the kernel does not compute the address again (trial);
   `IPv6LinkLocalAddressGenerationMode = "random"` only adds one.
 - A network that blocks port 4460 or UDP gives no time: the clock of the board holds, with
-  no fallback.
+  no fallback to plain NTP (trial), and nothing tells.
 - The VPN slice is not started: the provider is not chosen, and its key needs a place
   outside the repo.
 - From 150 ms, a silence 100 ms longer opens an entry in 15 runs of 100 (simulated). After

@@ -37,7 +37,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `Windows`, our entry, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
-  (`mirroredBoots`); the keys need persistence on.
+  (`mirroredBoots`; a second menu beside it, untested, is harmless); the keys need
+  persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
 - NixOS's themes, until monadOS's look is approved.
@@ -102,8 +103,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Benchmark
 
 - `task bench:boot`, about 3 minutes: Plymouth as NixOS turns it on against the slice.
-- The prompt is there when the screen holds still for 12 seconds and a key changes it.
-- The limit, over three starts each: a median at least 2 seconds before the default's.
+- The prompt: the screen still for 12 seconds, then changed by a key.
+- The limit, over three starts: a median at least 2 seconds before the default's.
 
 ## Rejected
 
@@ -116,7 +117,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `useOSProber` | it looks at the rebuild, not at boot |
 | A password for GRUB | typed at every edit and rollback (ADR 0048) |
 | `--disable-cli` | it edits NixOS's menu (ADR 0048) |
-| `default = "saved"` | an old generation would start again silently |
+| `default = "saved"` | starts an old generation silently |
 
 ## Open points
 

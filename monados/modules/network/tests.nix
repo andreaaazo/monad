@@ -39,6 +39,38 @@ let
     };
 in
 {
+  testTakesTheTimeOnlyFromServersThatProveWhoTheyAre = {
+    expr =
+      let
+        inherit ((machine { }).config) services;
+      in
+      {
+        inherit (services.chrony)
+          enable
+          enableNTS
+          extraConfig
+          extraFlags
+          servers
+          ;
+        steps = services.chrony.initstepslew.enabled;
+        timesyncd = services.timesyncd.enable;
+      };
+    expected = {
+      enable = true;
+      enableNTS = true;
+      extraConfig = "rtcsync";
+      extraFlags = [ ];
+      servers = [
+        "any.time.nl"
+        "nts.netnod.se"
+        "ptbtime1.ptb.de"
+        "time.cloudflare.com"
+      ];
+      steps = false;
+      timesyncd = false;
+    };
+  };
+
   testSendsEveryNameToQuad9OverTls = {
     expr = { inherit ((machine { }).config.services.resolved) enable settings; };
     expected = {

@@ -9,7 +9,7 @@
   ...
 }:
 let
-  inherit ((machine { }).config) boot environment;
+  inherit ((machine { }).config) boot environment monad;
 
   server = changes: {
     settings = lib.recursiveUpdate {
@@ -536,6 +536,17 @@ in
       };
     };
     expectedError.msg = "monad.boot signs GRUB's files in /efi, where NixOS does not write them";
+  };
+
+  testKeepsThreeVersionsInTheMenu = {
+    expr = {
+      inherit (boot.loader.grub) configurationLimit;
+      inherit (monad.boot) versions;
+    };
+    expected = {
+      configurationLimit = 3;
+      versions = 3;
+    };
   };
 
   testRefusesAnotherNumberOfVersions = {
