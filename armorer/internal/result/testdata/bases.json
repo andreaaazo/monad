@@ -17,6 +17,10 @@
     "unit": "fragments",
     "words": {
       "difference": "{word} fragments of a VM",
+      "direction": [
+        "fewer",
+        "more"
+      ],
       "percent": "{word} fragments",
       "verb": "there are",
       "ways": [
@@ -27,11 +31,7 @@
         "long": "after random writes",
         "short": "random writes"
       },
-      "whole": "{word} fragments in an image",
-      "words": [
-        "fewer",
-        "more"
-      ]
+      "whole": "{word} fragments in an image"
     }
   },
   "fragments, two conditions": {
@@ -61,6 +61,10 @@
     "unit": "fragments",
     "words": {
       "difference": "{word} fragments of a VM",
+      "direction": [
+        "fewer",
+        "more"
+      ],
       "percent": "{word} fragments",
       "verb": "there are",
       "ways": [
@@ -71,11 +75,7 @@
         "long": "after random writes",
         "short": "random writes"
       },
-      "whole": "{word} fragments in an image",
-      "words": [
-        "fewer",
-        "more"
-      ]
+      "whole": "{word} fragments in an image"
     }
   },
   "outcomes": {
@@ -116,17 +116,17 @@
     "unit": "per second",
     "words": {
       "difference": "{word} reads",
+      "direction": [
+        "fewer",
+        "more"
+      ],
       "percent": "{word} random reads",
       "verb": "there are",
       "ways": [
         "low",
         "high"
       ],
-      "whole": "{word} random reads of 4 KiB per second",
-      "words": [
-        "fewer",
-        "more"
-      ]
+      "whole": "{word} random reads of 4 KiB per second"
     }
   },
   "read": {
@@ -147,17 +147,17 @@
     "unit": "MiB/s",
     "words": {
       "difference": "{word} {unit} to read a file",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to read a file",
       "verb": "it is",
       "ways": [
         "slow",
         "fast"
       ],
-      "whole": "{word} to read a large file",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to read a large file"
     }
   },
   "read, two conditions": {
@@ -187,17 +187,17 @@
     "unit": "MiB/s",
     "words": {
       "difference": "{word} {unit} to read a file",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to read a file",
       "verb": "it is",
       "ways": [
         "slow",
         "fast"
       ],
-      "whole": "{word} to read a large file",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to read a large file"
     }
   },
   "trend": {

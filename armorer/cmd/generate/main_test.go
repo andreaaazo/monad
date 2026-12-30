@@ -967,7 +967,7 @@ func registered(files folder) {
 		"conditions": {"study": {"Table": [{"long": "in a tent", "short": "tent"}]}},
 		"things": [{"name": "Pot"}],
 		"words": {"Tea": {
-			"verb": "there is", "whole": "{word} time to boil a pot", "words": ["less", "more"]
+			"verb": "there is", "whole": "{word} time to boil a pot", "direction": ["less", "more"]
 		}}
 	}`
 }

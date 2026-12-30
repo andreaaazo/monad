@@ -130,7 +130,7 @@ func marksOf(runs string) []members {
 	marks := make([]members, 0, len(values))
 
 	for index := range values {
-		marks = append(marks, members{"full": strconv.Itoa(index + 1)})
+		marks = append(marks, members{"long": strconv.Itoa(index + 1)})
 	}
 
 	return marks

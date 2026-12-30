@@ -92,13 +92,13 @@
 {"name": "a verb that denies", "of": "read", "at": "/words/verb", "want": "choice", "to": "it is not"}
 {"name": "a test with no long form", "of": "read", "at": "/words/when", "want": "absent", "to": {"short": "after writes"}, "field": "/words/when/long"}
 {"name": "a test with no short form", "of": "read", "at": "/words/when", "want": "absent", "to": {"long": "after a write"}, "field": "/words/when/short"}
-{"name": "no words", "of": "read", "at": "/words/words", "want": "choice", "field": "/words/words"}
-{"name": "no ways", "of": "read", "at": "/words/ways", "want": "choice", "field": "/words/words"}
-{"name": "words the other way round", "of": "read", "at": "/words/words", "want": "choice", "field": "/words/words", "to": ["faster", "slower"]}
-{"name": "ways the other way round", "of": "read", "at": "/words/ways", "want": "choice", "to": ["fast", "slow"], "field": "/words/words"}
-{"name": "slow where less is said", "of": "read", "at": "/words/words", "want": "choice", "field": "/words/words", "to": ["less", "more"]}
-{"name": "long where slower is said", "of": "read", "at": "/words/ways", "want": "choice", "to": ["short", "long"], "field": "/words/words"}
-{"name": "slow where less time is said", "of": "clock", "at": "/words/ways", "want": "choice", "to": ["slow", "fast"], "field": "/words/words"}
+{"name": "no words", "of": "read", "at": "/words/direction", "want": "choice", "field": "/words/direction"}
+{"name": "no ways", "of": "read", "at": "/words/ways", "want": "choice", "field": "/words/direction"}
+{"name": "words the other way round", "of": "read", "at": "/words/direction", "want": "choice", "field": "/words/direction", "to": ["faster", "slower"]}
+{"name": "ways the other way round", "of": "read", "at": "/words/ways", "want": "choice", "to": ["fast", "slow"], "field": "/words/direction"}
+{"name": "slow where less is said", "of": "read", "at": "/words/direction", "want": "choice", "field": "/words/direction", "to": ["less", "more"]}
+{"name": "long where slower is said", "of": "read", "at": "/words/ways", "want": "choice", "to": ["short", "long"], "field": "/words/direction"}
+{"name": "slow where less time is said", "of": "clock", "at": "/words/ways", "want": "choice", "to": ["slow", "fast"], "field": "/words/direction"}
 {"name": "no phrase in the unit", "of": "read", "at": "/words/difference", "want": "place"}
 {"name": "no phrase in per cent", "of": "read", "at": "/words/percent", "want": "place"}
 {"name": "no phrase of a slide", "of": "read", "at": "/words/whole", "want": "place"}
@@ -134,7 +134,7 @@
 {"name": "better sideways", "of": "clock", "at": "/better", "want": "choice", "to": "sideways"}
 {"name": "a least of 1e15", "of": "clock", "at": "/rule/least", "want": "number", "to": 1000000000000000}
 {"name": "a share of 1e15", "of": "clock", "at": "/rule/percent", "want": "number", "to": 1000000000000000}
-{"name": "other words for the ways", "of": "clock", "at": "/words/words", "want": "choice", "field": "/words/words", "to": ["less", "longer"]}
+{"name": "other words for the ways", "of": "clock", "at": "/words/direction", "want": "choice", "field": "/words/direction", "to": ["less", "longer"]}
 {"name": "one name twice, with two spaces", "of": "read", "at": "/things/1/name", "want": "names", "to": "disko  default", "alone": true}
 {"name": "one name twice, with a space that does not break", "of": "read", "at": "/things/1/name", "want": "names", "to": "disko default", "alone": true}
 {"name": "a name with a filler that shows nothing", "of": "read", "at": "/things/1/name", "want": "empty", "to": "ㅤ"}
@@ -144,10 +144,10 @@
 {"name": "a name with a tag that nobody sees", "of": "read", "at": "/things/1/name", "want": "empty", "to": "monados󠁁"}
 {"name": "a name with an accent that stands alone", "of": "read", "at": "/things/1/name", "want": "empty", "to": "Più"}
 {"name": "a name with a half filler", "of": "read", "at": "/things/1/name", "want": "empty", "to": "monaﾠdos"}
-{"name": "a difference of shares with no place for its points", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} load of a file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
-{"name": "a difference of shares that types the sign", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit} of the % to read", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
-{"name": "a phrase of shares that types the sign", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} % of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
-{"name": "a phrase of shares that types per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} Per Cent of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a difference of shares with no place for its points", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} load of a file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/direction": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a difference of shares that types the sign", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit} of the % to read", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/direction": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a phrase of shares that types the sign", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} % of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/direction": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a phrase of shares that types per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} Per Cent of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/direction": ["fewer", "more"], "/words/ways": ["low", "high"]}}
 {"name": "a unit that is only the end of a possessive", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word} time to set the clock's hand", "alone": true, "says": "write {unit} after {word} in difference, or", "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
 {"name": "a name that says worse", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the worse one"}
 {"name": "a name that says slower", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the slower one"}
@@ -169,10 +169,10 @@
 {"name": "a word of speed in the difference of a time", "of": "clock", "at": "/words/difference", "want": "choice", "to": "{word} {unit} at that speed"}
 {"name": "a word of speed in the short phrase of a time", "of": "clock", "at": "/words/percent", "want": "choice", "to": "{word} speed to set a clock"}
 {"name": "a word of speed in the whole phrase of a time", "of": "clock", "at": "/words/whole", "want": "choice", "to": "{word} speed to set the clock"}
-{"name": "short and long, of a rate", "of": "read", "at": "/words/ways", "want": "choice", "field": "/words/words", "to": ["short", "long"], "with": {"/words/words": ["less", "more"]}}
-{"name": "slower and faster, of a time", "of": "clock", "at": "/words/words", "want": "choice", "field": "/words/words", "to": ["slower", "faster"], "with": {"/words/ways": ["slow", "fast"]}}
-{"name": "slower and faster, of a unit that is no rate", "of": "read", "at": "/unit", "want": "choice", "to": "%", "with": {"/phrase": "in the load of a file"}, "field": "/words/words"}
-{"name": "a phrase of shares that cuts per cent short", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} pct of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "short and long, of a rate", "of": "read", "at": "/words/ways", "want": "choice", "field": "/words/direction", "to": ["short", "long"], "with": {"/words/direction": ["less", "more"]}}
+{"name": "slower and faster, of a time", "of": "clock", "at": "/words/direction", "want": "choice", "field": "/words/direction", "to": ["slower", "faster"], "with": {"/words/ways": ["slow", "fast"]}}
+{"name": "slower and faster, of a unit that is no rate", "of": "read", "at": "/unit", "want": "choice", "to": "%", "with": {"/phrase": "in the load of a file"}, "field": "/words/direction"}
+{"name": "a phrase of shares that cuts per cent short", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} pct of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/direction": ["fewer", "more"], "/words/ways": ["low", "high"]}}
 {"name": "a phrase that says more", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read more of a file"}
 {"name": "a phrase that says less", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read less of a file"}
 {"name": "a phrase that says fewer", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read fewer files"}
@@ -195,8 +195,8 @@
 {"name": "the word twice, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} {word} {unit} to read a file"}
 {"name": "a brace that opens after the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} {unit} { to read a file"}
 {"name": "a brace that closes after the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} {unit} } to read a file"}
-{"name": "two words written as one", "of": "read", "at": "/words/words", "want": "choice", "to": ["slower|faster"], "field": "/words/words"}
-{"name": "two ways written as one", "of": "read", "at": "/words/ways", "want": "choice", "to": ["slow|fast"], "field": "/words/words"}
+{"name": "two words written as one", "of": "read", "at": "/words/direction", "want": "choice", "to": ["slower|faster"], "field": "/words/direction"}
+{"name": "two ways written as one", "of": "read", "at": "/words/ways", "want": "choice", "to": ["slow|fast"], "field": "/words/direction"}
 {"name": "a unit that a hyphen joins", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} to read a file of MiB/s-size", "alone": true}
 {"name": "a unit that a raised figure joins", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} MiB/s² to read a file", "alone": true}
 {"name": "a unit that is only the end of the last word", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word} time to set the hands", "alone": true, "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
@@ -207,7 +207,7 @@
 {"name": "a long figure made of two of the measure", "of": "memory", "at": "/phrase", "want": "typed", "to": "99,100 reads end within", "alone": true}
 {"name": "a figure of another script", "of": "read", "at": "/phrase", "want": "typed", "to": "in the speed to read ９ files", "alone": true}
 {"name": "a rate in words that a cover leaves out", "of": "read", "at": "/unit", "want": "place", "to": "requests per second", "field": "/words/difference", "with": {"/words/difference": "{word} to read a file", "/words/whole": "{word} requests per second"}, "alone": true}
-{"name": "a unit in letters of another size", "of": "read", "at": "/unit", "want": "place", "to": "MW", "field": "/words/difference", "with": {"/phrase": "in the load of a file", "/words/words": ["less", "more"], "/words/ways": ["low", "high"], "/words/difference": "{word} mW to read", "/words/percent": "{word} MW to read", "/words/whole": "{word} MW to read"}, "alone": true}
+{"name": "a unit in letters of another size", "of": "read", "at": "/unit", "want": "place", "to": "MW", "field": "/words/difference", "with": {"/phrase": "in the load of a file", "/words/direction": ["less", "more"], "/words/ways": ["low", "high"], "/words/difference": "{word} mW to read", "/words/percent": "{word} MW to read", "/words/whole": "{word} MW to read"}, "alone": true}
 {"name": "a member whose name holds the mark of a place", "of": "read", "at": "/a~1b", "want": "member", "field": "/a~01b", "to": 1}
 {"name": "a place in the phrase that follows a claim", "of": "read", "at": "/phrase", "want": "place", "to": "{word} files to read", "says": "with no bracket"}
 {"name": "a unit that is only the end of a possessive, as print writes it", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word} time to set the clock’s hand", "alone": true, "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
@@ -272,9 +272,9 @@
 {"name": "the runs of answers, called by a name", "of": "login", "at": "/each", "want": "member", "to": {"many": "logins", "one": "login"}}
 {"name": "a statistic of answers", "of": "login", "at": "/statistic", "want": "member", "to": "mean"}
 {"name": "the thing of an outcome among answers", "of": "login", "at": "/thing", "want": "member", "to": {"name": "fast", "runs": [1]}}
-{"name": "the words of answers", "of": "login", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of silence", "percent": "{word} silence", "verb": "there is", "ways": ["low", "high"], "whole": "{word} ms of silence", "words": ["less", "more"]}}
-{"name": "the words of an outcome", "of": "moves", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of silence", "percent": "{word} silence", "verb": "there is", "ways": ["low", "high"], "whole": "{word} ms of silence", "words": ["less", "more"]}}
-{"name": "the words of pairs", "of": "pairs", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of silence", "percent": "{word} silence", "verb": "there is", "ways": ["low", "high"], "whole": "{word} ms of silence", "words": ["less", "more"]}}
+{"name": "the words of answers", "of": "login", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of silence", "percent": "{word} silence", "verb": "there is", "ways": ["low", "high"], "whole": "{word} ms of silence", "direction": ["less", "more"]}}
+{"name": "the words of an outcome", "of": "moves", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of silence", "percent": "{word} silence", "verb": "there is", "ways": ["low", "high"], "whole": "{word} ms of silence", "direction": ["less", "more"]}}
+{"name": "the words of pairs", "of": "pairs", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of silence", "percent": "{word} silence", "verb": "there is", "ways": ["low", "high"], "whole": "{word} ms of silence", "direction": ["less", "more"]}}
 {"name": "the thing of an outcome among pairs", "of": "pairs", "at": "/thing", "want": "member", "to": {"name": "fast", "runs": [1]}}
 {"name": "answers under the kind of things", "of": "login", "at": "/kind", "want": "absent", "to": "things", "field": "/unit"}
 {"name": "an outcome under the kind of pairs", "of": "moves", "at": "/kind", "want": "absent", "to": "pairs", "field": "/statistic"}
@@ -295,14 +295,14 @@
 {"name": "an answer, and a reason beside it", "of": "login", "at": "/things/0/missing", "want": "count", "to": "it stopped", "field": "/things/0", "says": "alone: answer"}
 {"name": "no marks", "of": "ice", "at": "/marks", "want": "absent"}
 {"name": "no series", "of": "ice", "at": "/series", "want": "absent"}
-{"name": "a comparison in the full form of a mark", "of": "ice", "at": "/marks/1/full", "want": "typed", "to": "the higher 1984"}
-{"name": "a comparison in the short form of a mark", "of": "ice", "at": "/marks/0/mark", "want": "typed", "to": "the higher 1984"}
+{"name": "a comparison in the long form of a mark", "of": "ice", "at": "/marks/1/long", "want": "typed", "to": "the higher 1984"}
+{"name": "a comparison in the short form of a mark", "of": "ice", "at": "/marks/0/short", "want": "typed", "to": "the higher 1984"}
 {"name": "a comparison in the name of a series", "of": "ice", "at": "/series/3/name", "want": "typed", "to": "Lower December"}
 {"name": "a comparison in what a series is called", "of": "ice", "at": "/series/3/said", "want": "typed", "to": "in the lower December"}
 {"name": "a backquote in the name of a series", "of": "ice", "at": "/series/3/name", "want": "typed", "to": "mon`ados", "says": "set code to true"}
 {"name": "a backquote in what a series is called", "of": "ice", "at": "/series/3/said", "want": "typed", "to": "mon`ados"}
-{"name": "one mark", "of": "ice", "at": "/marks", "want": "count", "to": [{"full": "1984"}], "says": "write 2 at least"}
-{"name": "a mark with no full form", "of": "ice", "at": "/marks/0/full", "want": "absent"}
+{"name": "one mark", "of": "ice", "at": "/marks", "want": "count", "to": [{"long": "1984"}], "says": "write 2 at least"}
+{"name": "a mark with no long form", "of": "ice", "at": "/marks/0/long", "want": "absent"}
 {"name": "no series at all", "of": "ice", "at": "/series", "want": "count", "to": [], "says": "write 1 at least, 4 at most"}
 {"name": "five series", "of": "ice", "at": "/series", "want": "count", "to": [{"name": "a", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}, {"name": "b", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}, {"name": "c", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}, {"name": "d", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}, {"name": "e", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}], "says": "write 1 at least, 4 at most"}
 {"name": "a series with no name", "of": "ice", "at": "/series/3/name", "want": "absent"}
@@ -341,23 +341,23 @@
 {"name": "a rule of a trend that asks nothing", "of": "ice", "at": "/rule", "want": "rule", "to": {"apart": false}}
 {"name": "a trend under the kind of things", "of": "ice", "at": "/kind", "want": "absent", "to": "things", "field": "/things"}
 {"name": "things under the kind of a trend", "of": "read", "at": "/kind", "want": "absent", "to": "trend", "field": "/marks"}
-{"name": "the words of a trend", "of": "ice", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of ice", "percent": "{word} ice", "verb": "there is", "ways": ["low", "high"], "whole": "{word} million km² of ice", "words": ["less", "more"]}}
+{"name": "the words of a trend", "of": "ice", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of ice", "percent": "{word} ice", "verb": "there is", "ways": ["low", "high"], "whole": "{word} million km² of ice", "direction": ["less", "more"]}}
 {"name": "the things of a trend", "of": "ice", "at": "/things", "want": "member", "to": [{"name": "July", "runs": [1]}]}
 {"name": "the thing of an outcome in a trend", "of": "ice", "at": "/thing", "want": "member", "to": {"name": "July", "runs": [1]}}
 {"name": "the claims of a trend in things", "of": "read", "at": "/claims", "want": "member", "to": {"ends": 3, "series": ["March"]}}
-{"name": "the marks of a trend in things", "of": "read", "at": "/marks", "want": "member", "to": [{"full": "1984"}, {"full": "1985"}]}
+{"name": "the marks of a trend in things", "of": "read", "at": "/marks", "want": "member", "to": [{"long": "1984"}, {"long": "1985"}]}
 {"name": "the series of a trend in things", "of": "read", "at": "/series", "want": "member", "to": [{"name": "March", "runs": [1, 2]}]}
 {"name": "the source of a trend in things", "of": "read", "at": "/source", "want": "member", "to": "the National Snow and Ice Data Center"}
 {"name": "the claims of a trend in an outcome", "of": "moves", "at": "/claims", "want": "member", "to": {"ends": 3, "series": ["March"]}}
-{"name": "the marks of a trend in an outcome", "of": "moves", "at": "/marks", "want": "member", "to": [{"full": "1984"}, {"full": "1985"}]}
+{"name": "the marks of a trend in an outcome", "of": "moves", "at": "/marks", "want": "member", "to": [{"long": "1984"}, {"long": "1985"}]}
 {"name": "the series of a trend in an outcome", "of": "moves", "at": "/series", "want": "member", "to": [{"name": "March", "runs": [1, 2]}]}
 {"name": "the source of a trend in an outcome", "of": "moves", "at": "/source", "want": "member", "to": "the National Snow and Ice Data Center"}
 {"name": "the claims of a trend in pairs", "of": "pairs", "at": "/claims", "want": "member", "to": {"ends": 3, "series": ["March"]}}
-{"name": "the marks of a trend in pairs", "of": "pairs", "at": "/marks", "want": "member", "to": [{"full": "1984"}, {"full": "1985"}]}
+{"name": "the marks of a trend in pairs", "of": "pairs", "at": "/marks", "want": "member", "to": [{"long": "1984"}, {"long": "1985"}]}
 {"name": "the series of a trend in pairs", "of": "pairs", "at": "/series", "want": "member", "to": [{"name": "March", "runs": [1, 2]}]}
 {"name": "the source of a trend in pairs", "of": "pairs", "at": "/source", "want": "member", "to": "the National Snow and Ice Data Center"}
 {"name": "the claims of a trend in answers", "of": "login", "at": "/claims", "want": "member", "to": {"ends": 3, "series": ["March"]}}
-{"name": "the marks of a trend in answers", "of": "login", "at": "/marks", "want": "member", "to": [{"full": "1984"}, {"full": "1985"}]}
+{"name": "the marks of a trend in answers", "of": "login", "at": "/marks", "want": "member", "to": [{"long": "1984"}, {"long": "1985"}]}
 {"name": "the series of a trend in answers", "of": "login", "at": "/series", "want": "member", "to": [{"name": "March", "runs": [1, 2]}]}
 {"name": "the source of a trend in answers", "of": "login", "at": "/source", "want": "member", "to": "the National Snow and Ice Data Center"}
 {"name": "every series with a value less than the marks", "of": "ice", "at": "/series", "want": "count", "with": {"/claims/series": ["March"]}, "to": [{"name": "March", "runs": [1, 2, 3, 4, 5, 6, 7]}], "field": "/series/0/runs", "alone": true, "says": "write 8, one for each mark"}
@@ -366,8 +366,8 @@
 {"name": "a run of an outcome that is null", "of": "moves", "at": "/thing/runs/0", "want": "empty", "to": null}
 {"name": "a run of a pair that is null", "of": "pairs", "at": "/things/0/runs/0", "want": "empty", "to": null}
 {"name": "an answer that is null", "of": "login", "at": "/things/0/answer", "want": "empty", "to": null}
-{"name": "a comparison in the last mark", "of": "ice", "at": "/marks/7/full", "want": "typed", "to": "the faster 2023"}
-{"name": "a last mark with no full form", "of": "ice", "at": "/marks/7", "want": "absent", "to": {"mark": "’23"}, "field": "/marks/7/full"}
+{"name": "a comparison in the last mark", "of": "ice", "at": "/marks/7/long", "want": "typed", "to": "the faster 2023"}
+{"name": "a last mark with no long form", "of": "ice", "at": "/marks/7", "want": "absent", "to": {"short": "’23"}, "field": "/marks/7/long"}
 {"name": "a third claim, of a series that is not there", "of": "ice", "at": "/claims/series", "want": "unnamed", "to": ["March", "June", "July"], "field": "/claims/series/2", "alone": true}
 {"name": "a claim of one series twice, with another between", "of": "ice", "at": "/claims/series", "want": "names", "to": ["March", "June", "March"], "field": "/claims/series/2"}
 {"name": "a claim of a series in other letters", "of": "ice", "at": "/claims/series/1", "want": "unnamed", "to": "march", "alone": true}

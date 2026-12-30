@@ -28,8 +28,8 @@ type Claims struct {
 
 // Mark is the place of a value of a trend.
 type Mark struct {
-	Full string `json:"full"`
-	Mark string `json:"mark"`
+	Long  string `json:"long"`
+	Short string `json:"short"`
 }
 
 // Series is one line of a trend. A value that is missing is nil.
@@ -63,8 +63,8 @@ func (claims *Claims) check() error {
 
 func (mark *Mark) texts(field string) []text {
 	return []text{
-		{field: field + "/" + memberFull, words: mark.Full},
-		{field: field + "/mark", words: mark.Mark},
+		{field: field + "/" + memberLong, words: mark.Long},
+		{field: field + "/" + memberShort, words: mark.Short},
 	}
 }
 
@@ -172,8 +172,8 @@ func (result *Result) checkTrend() error {
 	}
 
 	for index := range result.Marks {
-		if result.Marks[index].Full == "" {
-			return refuse(ErrAbsent, at(memberMarks, index)+"/"+memberFull, "", addIt)
+		if result.Marks[index].Long == "" {
+			return refuse(ErrAbsent, at(memberMarks, index)+"/"+memberLong, "", addIt)
 		}
 	}
 

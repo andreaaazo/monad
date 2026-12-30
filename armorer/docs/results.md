@@ -108,7 +108,7 @@ the picture draws. On a page its claim is "+97%":
   "each": { "one": "run", "many": "runs" },
   "conditions": [{ "long": "in a virtual machine", "short": "VM" }],
   "words": {
-    "words": ["slower", "faster"],
+    "direction": ["slower", "faster"],
     "ways": ["slow", "fast"],
     "verb": "it is",
     "whole": "{word} to upload a file",

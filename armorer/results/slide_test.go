@@ -311,11 +311,11 @@ func (text *scan) cover(piece *result.Piece, tally *counts) (isNone bool) {
 	}
 
 	words, way := text.Words, max(text.facts[1].way, 0)
-	own := text.filled(words.Percent, words.Words[way], piece.Claim) + tail
+	own := text.filled(words.Percent, words.Direction[way], piece.Claim) + tail
 
 	isOwn := (said == "" || strings.HasSuffix(said, "%")) && text.takes(own)
 	if isOwn {
-		text.turned(words.Words)
+		text.turned(words.Direction)
 	} else {
 		text.wants(text.filled(words.Difference, text.plain(), piece.Claim) + ":")
 	}
@@ -442,7 +442,7 @@ func (text *scan) plain() string {
 	switch {
 	case text.facts[1].way > 0:
 		return "more"
-	case text.Words.Words[0] == "fewer":
+	case text.Words.Direction[0] == "fewer":
 		return "fewer"
 	default:
 		return "less"
@@ -479,11 +479,11 @@ func (text *scan) reason(from, into shown) {
 // Slide reads the claim of a slide and the sentence that goes on from it, and says whether a level
 // is written as none.
 func (text *scan) slide(piece *result.Piece, tally *counts) (isNone bool) {
-	word := text.Words.Words[max(text.facts[1].way, 0)]
+	word := text.Words.Direction[max(text.facts[1].way, 0)]
 	said := text.starts(word, piece.Claim)
 
 	text.wants(text.filled(text.Words.Whole, word, piece.Claim))
-	text.turned(text.Words.Words)
+	text.turned(text.Words.Direction)
 	text.wants(" with " + text.Things[1].brief() + " than with " + text.Things[0].brief() + ": ")
 
 	text.named = []int{1, 0}

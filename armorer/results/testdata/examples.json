@@ -118,6 +118,10 @@
     "unit": "s",
     "words": {
       "difference": "{word} {unit} to set a clock",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} time to set a clock",
       "verb": "there is",
       "ways": [
@@ -128,11 +132,7 @@
         "long": "with a clock one hour ahead",
         "short": "1 hour ahead"
       },
-      "whole": "{word} time to set the clock right",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} time to set the clock right"
     }
   },
   "ice": {
@@ -159,30 +159,30 @@
     "kind": "trend",
     "marks": [
       {
-        "full": "1981",
-        "mark": "1981"
+        "long": "1981",
+        "short": "1981"
       },
       {
-        "full": "1987",
-        "mark": "’87"
+        "long": "1987",
+        "short": "’87"
       },
       {
-        "full": "1993"
+        "long": "1993"
       },
       {
-        "full": "1999"
+        "long": "1999"
       },
       {
-        "full": "2005"
+        "long": "2005"
       },
       {
-        "full": "2011"
+        "long": "2011"
       },
       {
-        "full": "2017"
+        "long": "2017"
       },
       {
-        "full": "2023"
+        "long": "2023"
       }
     ],
     "measure": "Extent of the Arctic sea ice",
@@ -320,6 +320,10 @@
     "unit": "µs",
     "words": {
       "difference": "{word} {unit} to read swapped memory",
+      "direction": [
+        "fewer",
+        "more"
+      ],
       "percent": "{word} to read swapped memory",
       "verb": "there are",
       "ways": [
@@ -330,11 +334,7 @@
         "long": "with data that shrinks to a third",
         "short": "a third"
       },
-      "whole": "{word} to read memory that was swapped",
-      "words": [
-        "fewer",
-        "more"
-      ]
+      "whole": "{word} to read memory that was swapped"
     }
   },
   "moves": {
@@ -455,17 +455,17 @@
     "unit": "MiB/s",
     "words": {
       "difference": "{word} {unit} to read a file",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to read a file",
       "verb": "it is",
       "ways": [
         "slow",
         "fast"
       ],
-      "whole": "{word} to read a large file",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to read a large file"
     }
   }
 }

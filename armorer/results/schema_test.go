@@ -111,8 +111,8 @@ func TestSchemaAsksEachMemberThatIsNotFree(t *testing.T) {
 	t.Parallel()
 
 	free := regexp.MustCompile(
-		`/(basis|claims|code|digits|least|mark|said|source|when)$|` +
-			`/rule/percent$|/(thing|things/\d)/short$|^[^/]+/(better|phrase|words)$`,
+		`/(basis|claims|code|digits|least|said|source|when)$|` +
+			`/rule/percent$|/(thing|(marks|things)/\d)/short$|^[^/]+/(better|phrase|words)$`,
 	)
 	asked := regexp.MustCompile(`^ice/phrase$`)
 	schema := readContract(t)

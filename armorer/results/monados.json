@@ -288,62 +288,66 @@
   "words": {
     "4 KiB random reads": {
       "difference": "{word} random reads",
+      "direction": [
+        "fewer",
+        "more"
+      ],
       "percent": "{word} random reads",
       "verb": "there are",
       "ways": [
         "low",
         "high"
       ],
-      "whole": "{word} random reads of 4 KiB per second",
-      "words": [
-        "fewer",
-        "more"
-      ]
+      "whole": "{word} random reads of 4 KiB per second"
     },
     "4 KiB random writes": {
       "difference": "{word} random writes",
+      "direction": [
+        "fewer",
+        "more"
+      ],
       "percent": "{word} random writes",
       "verb": "there are",
       "ways": [
         "low",
         "high"
       ],
-      "whole": "{word} random writes of 4 KiB per second",
-      "words": [
-        "fewer",
-        "more"
-      ]
+      "whole": "{word} random writes of 4 KiB per second"
     },
     "4 KiB read, median wait": {
       "difference": "{word} {unit} for a read",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} wait for a read",
       "verb": "there is",
       "ways": [
         "short",
         "long"
       ],
-      "whole": "{word} wait for a read of 4 KiB",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} wait for a read of 4 KiB"
     },
     "4 KiB writes, each synced": {
       "difference": "{word} synced writes",
+      "direction": [
+        "fewer",
+        "more"
+      ],
       "percent": "{word} synced writes",
       "verb": "there are",
       "ways": [
         "low",
         "high"
       ],
-      "whole": "{word} synced writes of 4 KiB per second",
-      "words": [
-        "fewer",
-        "more"
-      ]
+      "whole": "{word} synced writes of 4 KiB per second"
     },
     "Clock one hour ahead, right after, median": {
       "difference": "{word} {unit} to set a clock",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} time to set a clock",
       "verb": "there is",
       "ways": [
@@ -354,42 +358,42 @@
         "long": "with a clock one hour ahead",
         "short": "1 hour ahead"
       },
-      "whole": "{word} time to set the clock right",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} time to set the clock right"
     },
     "CPU to read 1 GiB": {
       "difference": "{word} CPU {unit} for a read",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} CPU for a read",
       "verb": "there is",
       "ways": [
         "short",
         "long"
       ],
-      "whole": "{word} processor time to read 1 GiB",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} processor time to read 1 GiB"
     },
     "CPU to write 1 GiB": {
       "difference": "{word} CPU {unit} for a write",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} CPU for a write",
       "verb": "there is",
       "ways": [
         "short",
         "long"
       ],
-      "whole": "{word} processor time to write 1 GiB",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} processor time to write 1 GiB"
     },
     "Game save after random writes": {
       "difference": "{word} fragments of a save",
+      "direction": [
+        "fewer",
+        "more"
+      ],
       "percent": "{word} fragments of a save",
       "verb": "there are",
       "ways": [
@@ -400,14 +404,14 @@
         "long": "after random writes",
         "short": "random writes"
       },
-      "whole": "{word} fragments in the save of a game",
-      "words": [
-        "fewer",
-        "more"
-      ]
+      "whole": "{word} fragments in the save of a game"
     },
     "Game save, read after that": {
       "difference": "{word} {unit} to read a save",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to read a save",
       "verb": "it is",
       "ways": [
@@ -418,14 +422,14 @@
         "long": "after random writes",
         "short": "random writes"
       },
-      "whole": "{word} to read the save of a game",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to read the save of a game"
     },
     "Game, first read": {
       "difference": "{word} {unit} from a game",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to read a game",
       "verb": "it is",
       "ways": [
@@ -436,56 +440,56 @@
         "long": "on a first read",
         "short": "first read"
       },
-      "whole": "{word} to read a game",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to read a game"
     },
     "Game, written": {
       "difference": "{word} {unit} to write a game",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to write a game",
       "verb": "it is",
       "ways": [
         "slow",
         "fast"
       ],
-      "whole": "{word} to write a game",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to write a game"
     },
     "Large file, read": {
       "difference": "{word} {unit} to read a file",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to read a file",
       "verb": "it is",
       "ways": [
         "slow",
         "fast"
       ],
-      "whole": "{word} to read a large file",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to read a large file"
     },
     "Large file, written": {
       "difference": "{word} {unit} to write a file",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to write a file",
       "verb": "it is",
       "ways": [
         "slow",
         "fast"
       ],
-      "whole": "{word} to write a large file",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to write a large file"
     },
     "Name looked up after 20 s of silence, median": {
       "difference": "{word} {unit} to find a name",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} wait for a name",
       "verb": "there is",
       "ways": [
@@ -496,14 +500,14 @@
         "long": "after 20 s idle",
         "short": "after 20 s idle"
       },
-      "whole": "{word} time to find a name",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} time to find a name"
     },
     "Name looked up right after another, median": {
       "difference": "{word} {unit} to find a name",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} wait for a name",
       "verb": "there is",
       "ways": [
@@ -514,28 +518,28 @@
         "long": "right after another name",
         "short": "after another name"
       },
-      "whole": "{word} time to find a name",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} time to find a name"
     },
     "Passphrase asked after, median": {
       "difference": "{word} {unit} to boot",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} wait at boot",
       "verb": "there is",
       "ways": [
         "short",
         "long"
       ],
-      "whole": "{word} wait for the passphrase at boot",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} wait for the passphrase at boot"
     },
     "Programs, first read": {
       "difference": "{word} {unit} to read apps",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to read apps",
       "verb": "it is",
       "ways": [
@@ -546,42 +550,42 @@
         "long": "on a first read",
         "short": "first read"
       },
-      "whole": "{word} to read the programs",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to read the programs"
     },
     "Programs, written": {
       "difference": "{word} {unit} to write apps",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to write apps",
       "verb": "it is",
       "ways": [
         "slow",
         "fast"
       ],
-      "whole": "{word} to write the programs",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to write the programs"
     },
     "Space of the programs": {
       "difference": "{word} {unit} for apps",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} space for apps",
       "verb": "there is",
       "ways": [
         "low",
         "high"
       ],
-      "whole": "{word} space for the programs",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} space for the programs"
     },
     "Upload to a far server, median": {
       "difference": "{word} {unit} to upload",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to upload",
       "verb": "it is",
       "ways": [
@@ -592,14 +596,14 @@
         "long": "to a far server",
         "short": "far server"
       },
-      "whole": "{word} to upload a file",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to upload a file"
     },
     "VM image after random writes": {
       "difference": "{word} fragments of a VM",
+      "direction": [
+        "fewer",
+        "more"
+      ],
       "percent": "{word} fragments of a VM",
       "verb": "there are",
       "ways": [
@@ -610,14 +614,14 @@
         "long": "after random writes",
         "short": "random writes"
       },
-      "whole": "{word} fragments in the image of a virtual machine",
-      "words": [
-        "fewer",
-        "more"
-      ]
+      "whole": "{word} fragments in the image of a virtual machine"
     },
     "VM image, read after that": {
       "difference": "{word} {unit} from a VM",
+      "direction": [
+        "slower",
+        "faster"
+      ],
       "percent": "{word} to read a VM",
       "verb": "it is",
       "ways": [
@@ -628,14 +632,14 @@
         "long": "after random writes",
         "short": "random writes"
       },
-      "whole": "{word} to read the image of a virtual machine",
-      "words": [
-        "slower",
-        "faster"
-      ]
+      "whole": "{word} to read the image of a virtual machine"
     },
     "Written by reading the game again": {
       "difference": "{word} {unit} written",
+      "direction": [
+        "less",
+        "more"
+      ],
       "percent": "{word} written",
       "verb": "there is",
       "ways": [
@@ -646,11 +650,7 @@
         "long": "on a second read",
         "short": "game read again"
       },
-      "whole": "{word} written to the disk by reading a game",
-      "words": [
-        "less",
-        "more"
-      ]
+      "whole": "{word} written to the disk by reading a game"
     }
   }
 }

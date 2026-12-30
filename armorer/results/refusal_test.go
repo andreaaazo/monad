@@ -74,8 +74,8 @@ func TestReaderKeepsAGapAsNoValue(t *testing.T) {
 	}
 
 	for index, run := range read.Series[3].Runs {
-		if gap := run == nil; gap != (read.Marks[index].Full == "1987") {
-			t.Errorf("December %s is read as %v", read.Marks[index].Full, run)
+		if gap := run == nil; gap != (read.Marks[index].Long == "1987") {
+			t.Errorf("December %s is read as %v", read.Marks[index].Long, run)
 		}
 	}
 }
@@ -85,7 +85,7 @@ func TestReaderTakesEachValueThatTheSchemaLists(t *testing.T) {
 
 	parts := readSchema(t, contract).Definitions
 	parts["words/verb"] = parts["words"].Properties["verb"]
-	parts["words/words"] = parts["words"].AnyOf[0].Properties["words"]
+	parts["words/direction"] = parts["words"].AnyOf[0].Properties["direction"]
 	parts["words/ways"] = parts["words"].AnyOf[0].Properties["ways"]
 
 	for member, part := range parts {

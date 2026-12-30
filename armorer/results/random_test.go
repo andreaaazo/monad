@@ -637,7 +637,7 @@ func (from *choices) trend(whole members) {
 		}
 	}
 
-	whole["series"], whole["marks"] = series, slices.Repeat([]any{members{"full": "a day"}}, marks)
+	whole["series"], whole["marks"] = series, slices.Repeat([]any{members{"long": "a day"}}, marks)
 
 	if from.below(4) == 3 {
 		return
@@ -722,7 +722,7 @@ func (from *choices) word(among ...string) string {
 func (from *choices) words(unit string) members {
 	pair := from.ways(unit)
 	words := members{
-		"words": pair[0], "ways": pair[1], "verb": from.word("there is", "it is", "there are"),
+		"direction": pair[0], "ways": pair[1], "verb": from.word("there is", "it is", "there are"),
 		"difference": "{word} {unit} to read files",
 		"percent":    "{word} " + from.noun(unit) + " to read files",
 		"whole":      "{word} " + from.noun(unit) + " to read large files",

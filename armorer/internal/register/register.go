@@ -155,14 +155,16 @@ func (register *held) measured() (*table, error) {
 
 	for _, measure := range slices.Sorted(maps.Keys(register.Words)) {
 		words := register.Words[measure]
-		if len(words.Words) != bothWords {
+		if len(words.Direction) != bothWords {
 			return nil, fmt.Errorf(ofName, measure, ErrPair)
 		}
 
-		lower := strings.ReplaceAll(words.Whole, wordPlace, words.Words[0])
-		higher := strings.ReplaceAll(words.Whole, wordPlace, words.Words[1])
+		lower := strings.ReplaceAll(words.Whole, wordPlace, words.Direction[0])
+		higher := strings.ReplaceAll(words.Whole, wordPlace, words.Direction[1])
 
-		err := check(measure, measure, words.Whole, words.Verb, words.Words[0], words.Words[1])
+		err := check(
+			measure, measure, words.Whole, words.Verb, words.Direction[0], words.Direction[1],
+		)
 		if err != nil {
 			return nil, err
 		}

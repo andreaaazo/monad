@@ -75,15 +75,15 @@ func (reading *Reading) speak() (*spoken, error) {
 		Reading: reading, verdict: verdict, words: words, asShare: share,
 		first: reading.Groups[0].Thing.brief(), second: reading.Groups[1].Thing.brief(),
 		number: written(change, digits),
-		more:   less, word: words.Words[0], way: words.Ways[0],
+		more:   less, word: words.Direction[0], way: words.Ways[0],
 	}
 
-	if words.Words[0] == fewer {
+	if words.Direction[0] == fewer {
 		said.more = fewer
 	}
 
 	if verdict.Sign == plus {
-		said.more, said.word, said.way = more, words.Words[1], words.Ways[1]
+		said.more, said.word, said.way = more, words.Direction[1], words.Ways[1]
 	}
 
 	return said, nil

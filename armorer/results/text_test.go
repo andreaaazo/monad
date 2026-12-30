@@ -48,7 +48,7 @@ func TestEachTextRefusesTheWordsThatTheDataSays(t *testing.T) {
 
 	for name, want := range map[string]string{
 		"ice": "/basis /conditions/0/long /conditions/0/short /each/many /each/one " +
-			"/marks/0/full /marks/0/mark /marks/1/full /marks/1/mark /measure /phrase " +
+			"/marks/0/long /marks/0/short /marks/1/long /marks/1/short /measure /phrase " +
 			"/series/0/said /series/1/name /series/1/said /series/2/said /series/3/name " +
 			"/series/3/said /source /unit",
 		"login": "/conditions/0/long /conditions/0/short /measure " +

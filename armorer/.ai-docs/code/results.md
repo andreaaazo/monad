@@ -72,7 +72,7 @@ one end to the other.
 - **The unit says what a higher value is,** and no member is added for it (ADR 0118): `time`, a unit of
   time; `rate`, a unit over or per one; any other is neither, "Seconds" and "MB/S" included, since a unit
   is read in its own letters. The conditions at the top of the schema hang two things on it: the two
-  words with their ways in `words`, and the words of time and of speed (`lasting`, `speeds`) in a phrase.
+  words of `direction` with their `ways`, and the words of time and of speed (`lasting`, `speeds`) in a phrase.
   Without it "slower" could be said of the faster system.
 - **Nothing in a phrase turns its word round** (ADR 0152). `denies` holds the words that deny or
   multiply, and those of an amount, as "a third" and "percent", and `phrase` and the three phrases of
@@ -90,7 +90,8 @@ one end to the other.
 - **A series is a thing with a value for each mark:** its `name`, `said` and `code` are those of a
   thing. It has no `short` and no `missing`: a value that is missing is null, and one at least is
   not. A mark takes no word that compares, as a name; it may stand twice, for two values of one
-  day.
+  day. Its two forms are `long` and `short`, as those of a condition (ADR 0161), but its `long` ends
+  no sentence, so "Dec." is taken.
 - **`source` alone may compare,** since it cites the title of another's work.
 - **A trend may have a `least`,** as ADR 0112 says and the signed reading does, between the two ends
   of a series. What a limit between two dates never judges is two things (ADR 0119).

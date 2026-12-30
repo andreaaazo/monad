@@ -48,7 +48,7 @@
 {"name": "a condition of the highest load", "of": "read", "at": "/conditions/0/long", "to": "at the highest load"}
 {"name": "a mean of the runs", "of": "read", "at": "/statistic", "to": "mean"}
 {"name": "the verb of what is counted", "of": "clock", "at": "/words/verb", "to": "there are"}
-{"name": "a share, with the place of its points", "of": "read", "at": "/unit", "to": "%", "with": {"/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a share, with the place of its points", "of": "read", "at": "/unit", "to": "%", "with": {"/phrase": "in the load of a file", "/words/direction": ["fewer", "more"], "/words/ways": ["low", "high"]}}
 {"name": "a phrase with a share of the measure", "of": "read", "at": "/words/whole", "to": "{word} to end a % of the file"}
 {"name": "a time in hours", "of": "clock", "at": "/unit", "to": "hours"}
 {"name": "a time in microseconds, with the Greek letter", "of": "clock", "at": "/unit", "to": "μs"}
@@ -56,13 +56,13 @@
 {"name": "a rate where less is better", "of": "read", "at": "/better", "to": "less"}
 {"name": "a rate where neither is better", "of": "read", "at": "/better"}
 {"name": "a rate in words", "of": "read", "at": "/unit", "to": "requests per second"}
-{"name": "short and long, of a unit that is neither", "of": "read", "at": "/unit", "to": "frames", "with": {"/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["short", "long"]}}
+{"name": "short and long, of a unit that is neither", "of": "read", "at": "/unit", "to": "frames", "with": {"/phrase": "in the load of a file", "/words/direction": ["fewer", "more"], "/words/ways": ["short", "long"]}}
 {"name": "a unit that stands after a word that holds it", "of": "clock", "at": "/words/difference", "to": "{word} clocks set in s", "with": {"/words/percent": "{word} s to set a clock", "/words/whole": "{word} s to set a clock"}}
 {"name": "a figure with a point, of the measure", "of": "read", "at": "/phrase", "to": "in the speed to read 1.5 GiB", "with": {"/measure": "Speed to read a file of 1.5 GiB"}}
-{"name": "a phrase with the figure of the unit", "of": "read", "at": "/unit", "to": "per 1000 requests", "with": {"/phrase": "in the failures per 1000 requests", "/words/difference": "{word} failures", "/words/percent": "{word} failures", "/words/whole": "{word} failures per 1000 requests", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a phrase with the figure of the unit", "of": "read", "at": "/unit", "to": "per 1000 requests", "with": {"/phrase": "in the failures per 1000 requests", "/words/difference": "{word} failures", "/words/percent": "{word} failures", "/words/whole": "{word} failures per 1000 requests", "/words/direction": ["fewer", "more"], "/words/ways": ["low", "high"]}}
 {"name": "a unit with the sign of micro, and phrases with the Greek letter", "of": "memory", "at": "/words/difference", "to": "{word} μs to read swapped memory", "with": {"/words/percent": "{word} μs to read swapped memory", "/words/whole": "{word} μs to read swapped memory"}}
 {"name": "a unit with the Greek letter, and phrases with the sign of micro", "of": "memory", "at": "/unit", "to": "μs", "with": {"/words/difference": "{word} µs to read swapped memory", "/words/percent": "{word} µs to read swapped memory", "/words/whole": "{word} µs to read swapped memory"}}
-{"name": "a unit that starts with per, and is no rate", "of": "read", "at": "/unit", "to": "per file", "with": {"/phrase": "in the calls of a read", "/words/difference": "{word} calls", "/words/percent": "{word} calls", "/words/whole": "{word} calls per file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a unit that starts with per, and is no rate", "of": "read", "at": "/unit", "to": "per file", "with": {"/phrase": "in the calls of a read", "/words/difference": "{word} calls", "/words/percent": "{word} calls", "/words/whole": "{word} calls per file", "/words/direction": ["fewer", "more"], "/words/ways": ["low", "high"]}}
 {"name": "a unit with an apostrophe, typed in each phrase", "of": "memory", "at": "/unit", "to": "points d'accès", "with": {"/words/difference": "{word} points d'accès", "/words/percent": "{word} points d’accès", "/words/whole": "{word} points d'accès in sight"}}
 {"name": "a unit in seconds of a count, left to its place", "of": "memory", "at": "/unit", "to": "seconds per file"}
 {"name": "a unit that holds a word that compares", "of": "pairs", "at": "/unit", "to": "losses"}
@@ -85,11 +85,12 @@
 {"name": "a claim on half of its eight values, where another has seven", "of": "ice", "at": "/claims/ends", "to": 4}
 {"name": "a series with one value alone, at the first mark", "of": "ice", "at": "/series/3/runs", "to": [13.22, null, null, null, null, null, null, null]}
 {"name": "a series with one value alone, at the last mark", "of": "ice", "at": "/series/3/runs", "to": [null, null, null, null, null, null, null, 0]}
-{"name": "a mark twice, for two values of one day", "of": "ice", "at": "/marks/1/full", "to": "1981"}
-{"name": "a mark that holds a word that counts", "of": "ice", "at": "/marks/1/full", "to": "half of 1987"}
+{"name": "a mark twice, for two values of one day", "of": "ice", "at": "/marks/1/long", "to": "1981"}
+{"name": "a mark that holds a word that counts", "of": "ice", "at": "/marks/1/long", "to": "half of 1987"}
 {"name": "a source that compares, counts and has brackets", "of": "ice", "at": "/source", "to": "Twice as fast: [half] of {all} results, more than ever"}
-{"name": "a mark in brackets", "of": "ice", "at": "/marks/1/full", "to": "1987 [new satellite]"}
-{"name": "a trend of twelve marks, with a gap at the eleventh", "of": "ice", "at": "/series", "with": {"/claims/series": ["March"], "/marks": [{"full": "1980"}, {"full": "1981"}, {"full": "1982"}, {"full": "1983"}, {"full": "1984"}, {"full": "1985"}, {"full": "1986"}, {"full": "1987"}, {"full": "1988"}, {"full": "1989"}, {"full": "1990"}, {"full": "1991"}]}, "to": [{"name": "March", "runs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null, 12]}]}
+{"name": "a mark that ends with a full stop", "of": "ice", "at": "/marks/1/long", "to": "Dec."}
+{"name": "a mark in brackets", "of": "ice", "at": "/marks/1/long", "to": "1987 [new satellite]"}
+{"name": "a trend of twelve marks, with a gap at the eleventh", "of": "ice", "at": "/series", "with": {"/claims/series": ["March"], "/marks": [{"long": "1980"}, {"long": "1981"}, {"long": "1982"}, {"long": "1983"}, {"long": "1984"}, {"long": "1985"}, {"long": "1986"}, {"long": "1987"}, {"long": "1988"}, {"long": "1989"}, {"long": "1990"}, {"long": "1991"}]}, "to": [{"name": "March", "runs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null, 12]}]}
 {"name": "a trend whose ends lie a least apart too", "of": "ice", "at": "/rule/least", "to": 0.5}
 {"name": "a trend that claims nothing, whose rule lets runs mix", "of": "ice", "at": "/claims", "with": {"/rule": {"apart": false, "least": 0.5}}}
 {"name": "a thing of an outcome with a short name", "of": "moves", "at": "/thing/short", "to": "fast"}

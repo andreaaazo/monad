@@ -41,16 +41,17 @@ const (
   "words": {
     "Tea": {
       "difference": "{word} {unit} to boil", "percent": "{word} time to boil", "verb": "there is",
-      "ways": ["short", "long"], "whole": "{word} time to boil a pot", "words": ["less", "more"]
+      "ways": ["short", "long"], "whole": "{word} time to boil a pot", "direction": ["less", "more"]
     },
     "Cups": {
       "difference": "{word} cups", "percent": "{word} cups", "verb": "there are",
-      "ways": ["low", "high"], "whole": "{word} cups on a table", "words": ["fewer", "more"],
+      "ways": ["low", "high"], "whole": "{word} cups on a table", "direction": ["fewer", "more"],
       "when": {"long": "after a party", "short": "party"}
     },
     "Bread": {
       "difference": "{word} {unit} to cut", "percent": "{word} to cut", "verb": "it is",
-      "ways": ["slow", "fast"], "whole": "{word} to cut the bread", "words": ["slower", "faster"],
+      "ways": ["slow", "fast"], "whole": "{word} to cut the bread",
+      "direction": ["slower", "faster"],
       "when": {"long": "after a party", "short": "party"}
     }
   }

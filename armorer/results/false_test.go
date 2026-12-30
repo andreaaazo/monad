@@ -273,7 +273,7 @@ func wholeOf(more string) []byte {
 func canvasOf(second string) string {
 	return fmt.Sprintf(`"kind":"things","rule":{"apart":true,"percent":10},"things":[`+
 		`{"name":"one","runs":[10,10]},{"name":"two","runs":[%s]}],"better":"less","words":{`+
-		`"words":["less","more"],"ways":["short","long"],"verb":"it is",`+
+		`"direction":["less","more"],"ways":["short","long"],"verb":"it is",`+
 		`"difference":"{word} {unit} to read","percent":"{word} time to read",`+
 		`"whole":"{word} time to read a file","when":{"long":"after a wait","short":"wait"}}`,
 		second)

@@ -70,7 +70,7 @@ var (
 	claimed    = regexp.MustCompile(edge + comparing + counting + edgeEnd)
 	compared   = regexp.MustCompile(edge + comparing + edgeEnd)
 	denied     = regexp.MustCompile(edge + denying + edgeEnd)
-	ending     = regexp.MustCompile(`(^|/)(basis|long|missing)$`)
+	ending     = regexp.MustCompile(`(^|/)(basis|missing|(conditions/\d+|when)/long)$`)
 	figures    = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`)
 	gaps       = regexp.MustCompile(`^/series/\d+/runs/\d+$`)
 	inShares   = regexp.MustCompile("%.|.%|％|" + perCent)
@@ -110,8 +110,8 @@ type Words struct {
 	Percent    string   `json:"percent"`
 	Verb       string   `json:"verb"`
 	Whole      string   `json:"whole"`
+	Direction  []string `json:"direction"`
 	Ways       []string `json:"ways"`
-	Words      []string `json:"words"`
 }
 
 type text struct {
@@ -346,13 +346,13 @@ func (words *Words) check(unit string) error {
 			"write it is, there are or there is")
 	}
 
-	told := strings.Join(words.Words, "|") + " with " + strings.Join(words.Ways, "|")
+	told := strings.Join(words.Direction, "|") + " with " + strings.Join(words.Ways, "|")
 	allowed := directions(unit)
 
-	if len(words.Words) != bothWords || len(words.Ways) != bothWords ||
+	if len(words.Direction) != bothWords || len(words.Ways) != bothWords ||
 		!slices.Contains(allowed, told) {
-		return refuse(ErrChoice, memberWords+"/"+memberWords,
-			strings.Join(slices.Concat(words.Words, words.Ways), comma),
+		return refuse(ErrChoice, memberWords+"/"+memberDirection,
+			strings.Join(slices.Concat(words.Direction, words.Ways), comma),
 			"write, of "+unit+", one of "+strings.Join(allowed, comma))
 	}
 

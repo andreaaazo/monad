@@ -62,8 +62,8 @@ type (
 		Percent    string     `json:"percent"`
 		Verb       string     `json:"verb"`
 		Whole      string     `json:"whole"`
+		Direction  []string   `json:"direction"`
 		Ways       []string   `json:"ways"`
-		Words      []string   `json:"words"`
 	}
 	measured struct {
 		Missing string     `json:"missing"`

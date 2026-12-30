@@ -43,7 +43,8 @@ func (whole *given) titled(reading *result.Reading, tally *counts) *scan {
 	}
 
 	word = strings.ToLower(word)
-	text.says(slices.Contains(whole.Words.Words, word), "a word that is not of the study: %q", word)
+	text.says(slices.Contains(whole.Words.Direction, word),
+		"a word that is not of the study: %q", word)
 	text.says(text.isSo(word, found.way > 0), "it is not %q", word)
 
 	text.rest = "{word} " + rest

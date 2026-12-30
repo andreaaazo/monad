@@ -45,7 +45,7 @@
               }
             },
             "properties": {
-              "words": {
+              "direction": {
                 "not": {
                   "const": [
                     "slower",
@@ -320,7 +320,7 @@
       "additionalProperties": false,
       "description": "The place of a value: a year, a date, a load.",
       "properties": {
-        "full": {
+        "long": {
           "allOf": [
             {
               "$ref": "#/definitions/line"
@@ -332,7 +332,7 @@
           },
           "type": "string"
         },
-        "mark": {
+        "short": {
           "allOf": [
             {
               "$ref": "#/definitions/line"
@@ -346,7 +346,7 @@
         }
       },
       "required": [
-        "full"
+        "long"
       ],
       "type": "object"
     },
@@ -1001,6 +1001,18 @@
       "anyOf": [
         {
           "properties": {
+            "direction": {
+              "enum": [
+                [
+                  "less",
+                  "more"
+                ],
+                [
+                  "fewer",
+                  "more"
+                ]
+              ]
+            },
             "ways": {
               "enum": [
                 [
@@ -1012,33 +1024,21 @@
                   "long"
                 ]
               ]
-            },
-            "words": {
-              "enum": [
-                [
-                  "less",
-                  "more"
-                ],
-                [
-                  "fewer",
-                  "more"
-                ]
-              ]
             }
           }
         },
         {
           "properties": {
+            "direction": {
+              "const": [
+                "slower",
+                "faster"
+              ]
+            },
             "ways": {
               "const": [
                 "slow",
                 "fast"
-              ]
-            },
-            "words": {
-              "const": [
-                "slower",
-                "faster"
               ]
             }
           }
@@ -1073,6 +1073,9 @@
             ]
           },
           "type": "string"
+        },
+        "direction": {
+          "description": "The two words of the direction, the lower value first. Slower and faster only of a rate."
         },
         "percent": {
           "allOf": [
@@ -1148,16 +1151,13 @@
             ]
           },
           "type": "string"
-        },
-        "words": {
-          "description": "The two words of the direction, the lower value first. Slower and faster only of a rate."
         }
       },
       "required": [
         "difference",
         "percent",
         "whole",
-        "words",
+        "direction",
         "ways",
         "verb"
       ],

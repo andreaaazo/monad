@@ -85,9 +85,11 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   "without a network" for "no network", "failed builds" for "builds that fail to end", another word for one
   that only ends in fold. Of the other words, as "hardly", it says only what they do. The list stays closed
   to all.
-- **The unit decides,** by the two patterns `times` and `rates`: which two words `words` takes with which
-  ways (`directions`), and whether a phrase may speak of time or of speed (`checkNature`). A refusal
+- **The unit decides,** by the two patterns `times` and `rates`: which two words `direction` takes with
+  which ways (`directions`), and whether a phrase may speak of time or of speed (`checkNature`). A refusal
   prints the lists of that unit, so that a person never looks for one.
+- **A text ends a sentence by its place, and not by its name alone** (`ending`): the basis, a reason, and
+  the `long` of a condition and of `when`. That of a mark ends none, and may have a full stop.
 - **A phrase says its unit,** as a whole word and in its own letters, since mW is no MW, unless
   `difference` has `{unit}`; of a unit that starts with per, `whole` alone. The refusal names both
   ways, `{unit}` first: a unit typed in each phrase reads as "less ms time". `standing` looks for

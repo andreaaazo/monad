@@ -190,6 +190,10 @@ released yet.
 - In `docs/slide.html` and `docs/cover.html` the property `white-before-9` is now `white-before`, as in
   `docs/sheet.html`.
 - `type.claim.4` says that it is for a proof of four lines or more. Its values are the same.
+- In `results/result.schema.json` the member `words` inside `words` is now `direction`: the word of a
+  lower value, then that of a higher one.
+- There, in one of the `marks` of a trend, the member `full` is now `long`, as in a condition.
+- Beside it, the member `mark` is now `short`, as in a condition too.
 - `edge.gap` is the ground between an edge and the ring of the focus alone. What is held down has one
   line, of `edge.pressed`, and no longer two with this gap between them. Its value is the same.
 - `type.strong` is also for the name of what is chosen. Its values are the same.
