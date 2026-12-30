@@ -83,13 +83,18 @@ def tells(said: str, *facts: str) -> None:
 
 def meet_impostor(provider: QemuMachine, pc: QemuMachine, reach: str) -> None:
     key = "/etc/ssh/ssh_host_ed25519_key"
+    shown = provider.succeed(SHOWN)
     provider.succeed(
-        f"mv {key} /root/key && ssh-keygen -q -t ed25519 -N '' -f {key} <<<y",
+        f"mv {key} {key}.pub /root",
+        f"ssh-keygen -q -t ed25519 -N '' -f {key}",
         "systemctl restart sshd",
     )
     tells(pc.fail(reach), "is not the machine of that console")
     provider.fail(ENTERED)
-    provider.succeed(f"mv /root/key {key}", "systemctl restart sshd")
+    provider.succeed(
+        "mv /root/ssh_host_ed25519_key* /etc/ssh", "systemctl restart sshd"
+    )
+    differ(provider.succeed(SHOWN), shown)
 
 
 def reach(
