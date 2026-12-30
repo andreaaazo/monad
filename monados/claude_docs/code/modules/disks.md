@@ -39,7 +39,8 @@ What the layouts share, and the one of a workstation. Its parts:
 | `layout.nix` | `disko.devices`, and the assertions on the RAM and that the persistence slice is on |
 | `report.nix` | `aes` and `memoryBytes`, from the facter report |
 | `keys.nix` | where the keys of the data are |
-| `shared.nix` | what the layouts share; as the two above and `system.nix`, values, not modules |
+| `legs.nix` | a server's disks, their partitions and legs, and the names of its units |
+| `shared.nix` | what the layouts share; as the three above and `system.nix`, values, not modules |
 | `virtual.nix` | the layout of the cloud: `claude_docs/code/roles/cloud.md` |
 | `readable.nix`, `readable-test.nix` | `disks/unread.md` |
 | `answers.nix` | `disks/mute.md` |

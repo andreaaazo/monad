@@ -1,0 +1,138 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ config, lib }:
+let
+  inherit (config.monad.disks) server startPartitions;
+
+  mounts = config.monad.disks.data;
+
+  keys = import ./keys.nix { persist = config.monad.persistence.root; };
+
+  stickSize = 4096;
+
+  numbers = {
+    esp = 1;
+    system = 2;
+    data = 3;
+    partner = 4;
+  };
+
+  startPartition = disk: lib.elemAt startPartitions (lib.toInt disk.n);
+
+  results = "monad-disks";
+
+  check = "monad-disks-md-check@";
+
+  returning = "monad-disks-return";
+
+  reading = "monad-disks-read";
+
+  md = server.fastStack == "md";
+
+  mirrors = lib.optionals (!server.alone) (
+    [ "md_system" ] ++ lib.optional md "md_fast"
+  );
+
+  disks = lib.imap0 (index: disk: disk // { n = toString index; }) server.disks;
+
+  inSet = set: lib.filter (disk: disk.set == set) disks;
+
+  fast = inSet "fast";
+
+  large = inSet "large";
+
+  isPartner = disk: disk.device == server.partner;
+
+  partners = lib.filter isPartner disks;
+
+  spares = lib.filter (disk: disk.set != "fast" && !isPartner disk) disks;
+
+  active = fast ++ partners;
+
+  speeds = {
+    hdd = 0;
+    ssd = 1;
+    nvme = 2;
+  };
+
+  slower =
+    disk: lib.any (other: speeds.${disk.type} < speeds.${other.type}) active;
+
+  diskName = disk: "disk-${disk.n}";
+
+  partition = part: disk: "${disk.device}-part${toString numbers.${part}}";
+
+  part =
+    set: disk:
+    if set == "system" then
+      "system"
+    else if isPartner disk then
+      "partner"
+    else
+      "data";
+
+  members = {
+    system = disks;
+  }
+  // lib.optionalAttrs md { fast = active; };
+
+  setsOf =
+    disk: lib.filter (set: lib.elem disk members.${set}) (lib.attrNames members);
+
+  integrity = set: disk: "integrity-${set}-${disk.n}";
+
+  discards = disk: disk.type != "hdd";
+
+  opening =
+    set: disk:
+    "open ${lib.optionalString (discards disk) "--allow-discards "}${partition (part set disk) disk} ${integrity set disk}";
+
+  formatting = held: "format --batch-mode --sector-size 4096 ${held}";
+
+  opened = set: disk: "/dev/mapper/${integrity set disk}";
+
+  leg = disk: "${disk.set}-${disk.n}";
+
+  onBtrfs = disk: disk.set == "large" || (disk.set == "fast" && !md);
+
+  metadata = set: if lib.length (inSet set) > 2 then "raid1c3" else "raid1";
+in
+{
+  inherit
+    active
+    check
+    discards
+    diskName
+    disks
+    fast
+    formatting
+    inSet
+    integrity
+    isPartner
+    keys
+    large
+    leg
+    md
+    members
+    metadata
+    mirrors
+    mounts
+    numbers
+    onBtrfs
+    opened
+    opening
+    part
+    partition
+    partners
+    reading
+    results
+    returning
+    setsOf
+    slower
+    spares
+    startPartition
+    stickSize
+    ;
+}
