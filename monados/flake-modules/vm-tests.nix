@@ -68,6 +68,7 @@
           boot-server = slice ../modules/boot/vm-test/server.nix;
           cloud-uefi = driver {
             inherit inMemory;
+            inherit (offline) sources;
             inherit (self'.packages) cloud;
           } ../installer/vm-test/cloud.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;

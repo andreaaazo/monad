@@ -31,20 +31,29 @@ const (
 	mostRead      = 1 << 20
 	privateFolder = "monados-cloud"
 
-	lookAction = "look"
+	lookAction  = "look"
+	lookWords   = 2
+	reachAction = "reach"
+	reachWords  = 3
 
 	usage = `Usage: cloud look [USER@]ADDRESS
+       cloud reach PERSON [USER@]ADDRESS
 
-Works on a cloud server from the PC of its owner.
+Works on a cloud server from the PC of its owner. Run it in the folder monados/ of the repository.
 
-  look  say what runs on the server now, and whether it can become a server of monadOS; nothing
-        is written on it
+  look   say what runs on the server now, and whether it can become a server of monadOS; nothing
+         is written on it
+  reach  do the same, then start a small monadOS in its memory, in place of its Linux, to rescue
+         it; nothing is written on its disks, and a restart from the page of the provider brings
+         its Linux back
 
+  PERSON   whose SSH keys enter that small monadOS, as root: a folder of people/
   USER     who enters the Linux that runs there: root if left out, or a user whose sudo asks no
            password
   ADDRESS  the IP address of the server
 
 It asks for the SSH identity that the console of the provider shows, and enters no other machine.
+Before it stops a Linux, it asks for the name of its machine.
 `
 )
 
@@ -75,11 +84,13 @@ func run(ctx context.Context, arguments []string, session string, person *screen
 	if len(arguments) == 1 && arguments[0] == "--help" {
 		return report(person.stdout, usage, exitSuccess)
 	}
-	if len(arguments) != 2 || arguments[0] != lookAction {
+	isLook := len(arguments) == lookWords && arguments[0] == lookAction
+	isReach := len(arguments) == reachWords && arguments[0] == reachAction
+	if !isLook && !isReach {
 		return report(person.stderr, usage, exitUsage)
 	}
 
-	if runErr := look(ctx, arguments[1], session, person); runErr != nil {
+	if runErr := work(ctx, arguments, session, person); runErr != nil {
 		return report(
 			person.stderr, "\ncloud: "+strings.Map(plain, runErr.Error())+"\n", exitFailure,
 		)
@@ -88,15 +99,19 @@ func run(ctx context.Context, arguments []string, session string, person *screen
 	return exitSuccess
 }
 
-func look(ctx context.Context, target, session string, person *screen) error {
+//nolint:wrapcheck // Each error of the package says all.
+func work(ctx context.Context, arguments []string, session string, person *screen) error {
 	if session == "" {
 		return errNoSession
 	}
 	programs := command.New(person.stdin, person.stdout, person.stderr, io.Discard).AtMost(mostRead)
 	owner := terminal.New(person.stdin, person.stdout, nil)
-	private := filepath.Join(session, privateFolder)
+	cloud := remote.New(owner, programs, filepath.Join(session, privateFolder))
+	if arguments[0] == reachAction {
+		return cloud.Reach(ctx, arguments[1], arguments[2])
+	}
 
-	return remote.New(owner, programs, private).Look(ctx, target) //nolint:wrapcheck // It says all.
+	return cloud.Look(ctx, arguments[1])
 }
 
 // plain drops what would write on the terminal otherwise than as text: a failure holds words of

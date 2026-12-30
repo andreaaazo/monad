@@ -9,9 +9,8 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 COMES_UP = dt.timedelta(minutes=3)
-CREDENTIAL = ".extra/system_credentials/ssh.identity.cred"
 DOOR = 2222
-FOLDER = "/dev/shm/memory"  # ruff: ignore[S108]  # Only root writes there.
+ENTERED = "journalctl --boot --grep='Accepted publickey'"
 LEFT = 1024 << 10
 PANEL = "/etc/panel"
 
@@ -24,51 +23,56 @@ def ssh(
         " -o ConnectTimeout=3 -o NumberOfPasswordPrompts=0"
         " -o ServerAliveInterval=2"
         " -o StrictHostKeyChecking=yes"
-        f" -o UserKnownHostsFile=/root/{system} root@{address} '{command}'"
+        f" -o UserKnownHostsFile=/run/monados-cloud/{address}/{system}"
+        f" root@{address} '{command}'"
     )
 
 
-def know(pc: QemuMachine, address: str, system: str, public: str) -> None:
-    kind, key, *_ = public.split()
-    pc.succeed(f"echo {address} {kind} {key} >/root/{system}")
+def cloud(address: str, repository: str, action: str, *answers: str) -> str:
+    typed = "\\n".join(answers)
+    return (
+        f"cd {repository} && printf '{typed}\\n'"
+        f" | XDG_RUNTIME_DIR=/run cloud {action} {address} 2>&1"
+    )
 
 
-def check_look(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
-    shown = provider.succeed(
-        "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
-    ).strip()
-    pc.succeed("install -D --mode=0400 /etc/owner /root/.ssh/id_ed25519")
-    look = f"XDG_RUNTIME_DIR=/run cloud look {address} 2>&1 <<<"
-    said = pc.succeed(f"{look}'{shown}'")
-    for fact in ("name     provider", " on /\n", "It can become a server"):
+def expect(said: str, *facts: str) -> None:
+    for fact in facts:
         if fact not in said:
             raise AssertionError(said)
-    said = pc.fail(f"{look}{'A' * 12}")
-    if "is not the machine of that console" not in said:
-        raise AssertionError(said)
 
 
-def make_identity(pc: QemuMachine, address: str) -> None:
-    pc.succeed(
-        "ssh-keygen -q -t ed25519 -N '' -C '' -f /root/identity",
-        f"install -D --mode=0400 /root/identity /root/extra/{CREDENTIAL}",
-        "cd /root/extra && find . -print0 | cpio --create --null --quiet"
-        " --format=newc --owner=+0:+0 >/root/extra.cpio",
+def meet_impostor(provider: QemuMachine, pc: QemuMachine, reach: str) -> None:
+    key = "/etc/ssh/ssh_host_ed25519_key"
+    provider.succeed(
+        f"mv {key} /root/key && ssh-keygen -q -t ed25519 -N '' -f {key} <<<y",
+        "systemctl restart sshd",
     )
-    know(pc, address, "memory", pc.succeed("cat /root/identity.pub"))
+    expect(pc.fail(reach), "is not the machine of that console")
+    provider.fail(ENTERED)
+    provider.succeed(f"mv /root/key {key}", "systemctl restart sshd")
 
 
-def start_memory(pc: QemuMachine, address: str, tree: str) -> None:
-    receive = f"umask 077 && mkdir {FOLDER} && tar --extract -C {FOLDER}"
-    pc.succeed(
-        f"tar --create --dereference -C {tree} bzImage kexec kexec-boot | "
-        + ssh(address, "provider", receive),
-        f"cat /root/extra.cpio {tree}/initrd.gz | "
-        + ssh(address, "provider", f"cat >{FOLDER}/initrd.gz"),
-    )
-    begin = f"cd {FOLDER} && PATH=$PWD:$PATH bash -e ./kexec-boot"
-    pc.fail(ssh(address, "provider", begin))
-    pc.wait_until_succeeds(ssh(address, "memory", "true"), COMES_UP)
+def reach(
+    provider: QemuMachine, pc: QemuMachine, address: str, repository: str
+) -> None:
+    public = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
+    shown = provider.succeed(public).strip()
+    pc.succeed("install -D --mode=0400 /etc/owner /root/.ssh/id_ed25519")
+
+    def run(action: str, *answers: str) -> str:
+        return cloud(address, repository, action, *answers)
+
+    meet_impostor(provider, pc, run("reach alice", shown, "provider"))
+    said = pc.succeed(run("look", shown))
+    expect(said, "name     provider", " on /\n", "It can become a server")
+    provider.succeed(ENTERED)
+    said = pc.fail(run("reach alice", shown, "pc"))
+    expect(said, " laptop (ED25519)", "it is not that: nothing was sent yet")
+    provider.fail("test -e /dev/shm/monados")
+    said = pc.succeed(run("reach alice", shown, "provider"))
+    enter = next(line for line in said.splitlines() if "  ssh -F" in line)
+    pc.succeed(f"{enter} true")
 
 
 def check_memory(pc: QemuMachine, address: str) -> None:
@@ -107,21 +111,14 @@ def check_doors(pc: QemuMachine, address: str) -> None:
 
 
 def start_in_memory(
-    provider: QemuMachine, pc: QemuMachine, address: str, tree: str
+    provider: QemuMachine, pc: QemuMachine, address: str, repository: str
 ) -> None:
     pc.start()
     provider.start()
     provider.wait_for_unit("cloud-final.service")
     provider.succeed("echo kept >/root/kept")
-    public = provider.succeed("cat /etc/ssh/ssh_host_ed25519_key.pub")
-    know(pc, address, "provider", public)
-    for key in ("/etc/owner", PANEL):
-        pc.wait_until_succeeds(ssh(address, "provider", "true", key), COMES_UP)
-    check_look(provider, pc, address)
-    make_identity(pc, address)
-    offered = "publickey,password,keyboard-interactive"
-    check_refusal(pc, address, "provider", "/root/identity", offered)
-    start_memory(pc, address, tree)
+    pc.wait_until_succeeds(f"nc -z -w 3 {address} 22", COMES_UP)
+    reach(provider, pc, address, repository)
     check_memory(pc, address)
     check_doors(pc, address)
     provider.crash()
@@ -129,3 +126,7 @@ def start_in_memory(
     pc.wait_until_succeeds(
         ssh(address, "provider", "grep kept /root/kept"), COMES_UP
     )
+    pc.succeed(ssh(address, "provider", "true", PANEL))
+    offered = "publickey,password,keyboard-interactive"
+    pc.succeed("ssh-keygen -q -t ed25519 -N '' -f /root/other")
+    check_refusal(pc, address, "provider", "/root/other", offered)

@@ -15,7 +15,10 @@ import (
 	"testing/iotest"
 )
 
-const server = "192.0.2.2"
+const (
+	path   = "PATH"
+	server = "192.0.2.2"
+)
 
 var errLoud = errors.New("a é\n\x1b[2J\r\x9b")
 
@@ -23,11 +26,13 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 	t.Parallel()
 
 	for arguments, want := range map[string]int{
-		"--help":                    exitSuccess,
-		"":                          exitUsage,
-		"look":                      exitUsage,
-		"erase " + server:           exitUsage,
-		"look " + server + " again": exitUsage,
+		"--help":                      exitSuccess,
+		"":                            exitUsage,
+		"look":                        exitUsage,
+		"erase " + server:             exitUsage,
+		"look " + server + " again":   exitUsage,
+		"reach " + server:             exitUsage,
+		"reach alice again " + server: exitUsage,
 	} {
 		var stdout, stderr strings.Builder
 		code := run(
@@ -43,17 +48,19 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 }
 
 func TestRunSaysWhyItStops(t *testing.T) {
-	t.Parallel()
+	t.Setenv(path, "")
 
 	session := t.TempDir()
-	for name, test := range map[string]struct{ session, target, told string }{
-		"no session":  {"", server, errNoSession.Error()},
-		"a name":      {session, "example.org", "with an IP address"},
-		"no identity": {session, server, "check the identity of the machine: "},
+	for name, test := range map[string]struct{ session, arguments, told string }{
+		"no session":  {"", "look " + server, errNoSession.Error()},
+		"a name":      {session, "look example.org", "with an IP address"},
+		"no identity": {session, "look " + server, "check the identity of the machine: "},
+		"no person":   {session, "reach ../alice " + server, "a folder of people/"},
+		"no nix":      {session, "reach alice " + server, "build the system in memory: "},
 	} {
 		var stdout, stderr strings.Builder
 		code := run(
-			t.Context(), []string{lookAction, test.target}, test.session,
+			t.Context(), strings.Fields(test.arguments), test.session,
 			&screen{stdin: strings.NewReader(""), stdout: &stdout, stderr: &stderr},
 		)
 		if code != exitFailure || !strings.Contains(stderr.String(), test.told) {
@@ -86,7 +93,7 @@ func TestAMachineThatNeverStopsTalkingIsLeft(t *testing.T) {
 	if writeErr != nil {
 		t.Fatal(writeErr)
 	}
-	t.Setenv("PATH", folder)
+	t.Setenv(path, folder)
 	var stdout, stderr strings.Builder
 	code := run(t.Context(), []string{lookAction, server}, t.TempDir(), &screen{
 		stdin: strings.NewReader("JtpDD3Av4aFE\n"), stdout: &stdout, stderr: &stderr,

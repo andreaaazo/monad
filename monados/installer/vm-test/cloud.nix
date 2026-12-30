@@ -7,6 +7,7 @@
   hostPkgs,
   inMemory,
   lib,
+  sources,
   ...
 }:
 let
@@ -47,12 +48,35 @@ let
         genisoimage -joliet -rock -volid cidata -output "$out" meta-data user-data
       '';
 
+  alice = import ../../tests/person.nix // {
+    sshKeys.laptop = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
+  };
+
   tree =
-    (inMemory "alice" {
-      alice.monad.people.alice = import ../../tests/person.nix // {
-        sshKeys.laptop = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
-      };
-    }).config.system.build.memory;
+    (inMemory "alice" { alice.monad.people = { inherit alice; }; })
+    .config.system.build.memory;
+
+  repository = hostPkgs.runCommand "repository" { } ''
+    cp --recursive --no-preserve=mode ${
+      lib.fileset.toSource {
+        root = ../../.;
+        fileset = lib.fileset.unions [
+          ../../contracts
+          ../../core
+          ../../flake-modules
+          ../../flake.lock
+          ../../flake.nix
+          ../../installer/iso
+          ../../installer/memory
+          ../../modules
+          ../../roles
+        ];
+      }
+    } "$out"
+    install -D ${
+      hostPkgs.writeText "person.nix" (lib.generators.toPretty { } alice)
+    } "$out/people/alice/person.nix"
+  '';
 in
 {
   name = "cloud-uefi";
@@ -110,7 +134,6 @@ in
         };
         systemPackages = [
           cloud
-          pkgs.cpio
           pkgs.netcat
         ];
       };
@@ -127,6 +150,15 @@ in
         };
       };
 
+      nix.settings = {
+        experimental-features = [
+          "flakes"
+          "nix-command"
+        ];
+        flake-registry = "";
+        substituters = lib.mkForce [ ];
+      };
+
       services.dnsmasq = {
         enable = true;
         settings = {
@@ -136,11 +168,21 @@ in
           port = 0;
         };
       };
+
+      virtualisation = {
+        additionalPaths = [
+          repository
+          tree
+        ]
+        ++ sources;
+        cores = 2;
+        memorySize = 3072;
+      };
     };
   };
 
   testScript = ''
     ${builtins.readFile ./cloud.py}
-    start_in_memory(provider, pc, "${address}", "${tree}")
+    start_in_memory(provider, pc, "${address}", "${repository}")
   '';
 }

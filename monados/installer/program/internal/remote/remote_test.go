@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -158,6 +159,20 @@ func TestLookTakesTheEndOfTheIdentityAndAUserWithSudo(t *testing.T) {
 	}
 }
 
+func TestLookKnowsTheSystemInMemory(t *testing.T) {
+	t.Parallel()
+
+	trial := newLab(t)
+	memory, keepErr := identity{key: public}.keep(
+		filepath.Join(trial.folder, address), memoryFile, address,
+	)
+	lookErr := trial.look(t, address)
+	if keepErr != nil || !errors.Is(lookErr, errRunning) ||
+		!strings.Contains(lookErr.Error(), memory+" root@"+address) {
+		t.Errorf("Look() = %v", lookErr)
+	}
+}
+
 func TestLookTakesAnAddressAlone(t *testing.T) {
 	t.Parallel()
 
@@ -211,7 +226,7 @@ func (trial *lab) Read(
 	_ context.Context, input, name string, arguments ...string,
 ) ([]byte, error) {
 	script := arguments[len(arguments)-1]
-	if name == "ssh-keyscan" {
+	if name == scanner {
 		trial.calls = append(trial.calls, name+" "+strings.Join(arguments, " "))
 		keys := address + " ssh-rsa QUJD\n" + address + " ssh-ed25519 " + trial.offered + "\n"
 
@@ -242,6 +257,8 @@ func (trial *lab) Say(message string) error {
 
 	return nil
 }
+
+func (*lab) Send(context.Context, io.Reader, string, ...string) error { return errThem }
 
 func (trial *lab) Text(
 	_ context.Context, question string, check func(answer string) error,

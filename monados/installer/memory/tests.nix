@@ -111,6 +111,7 @@ in
 
   testTheCommandBringsItsPrograms = {
     expr = lib.all (program: lib.hasInfix "-${program}-" packages.cloud.text) [
+      "cpio"
       "openssh"
     ];
     expected = true;

@@ -47,7 +47,7 @@ type identity struct {
 
 // scan asks the machine for its identity, which nothing proves yet.
 func scan(ctx context.Context, programs Programs, address string) (identity, error) {
-	printed, scanErr := programs.Read(ctx, "", "ssh-keyscan", "-T", "10", "-t", "ed25519", address)
+	printed, scanErr := programs.Read(ctx, "", scanner, "-T", "10", "-t", algorithm, address)
 	if scanErr != nil {
 		return identity{}, scanErr
 	}
@@ -77,8 +77,9 @@ func (known identity) keep(folder, name, address string) (string, error) {
 		return "", folderErr
 	}
 	file := filepath.Join(folder, name)
-	line := address + " " + keyKind + " " + known.key + "\n"
-	if writeErr := os.WriteFile(file, []byte(line), knownMode); writeErr != nil {
+	//nolint:gosec // The address was parsed, and the names are constants.
+	writeErr := os.WriteFile(file, []byte(known.line(address)), knownMode)
+	if writeErr != nil {
 		return "", writeErr
 	}
 
@@ -99,6 +100,10 @@ func typed(answer string) (string, error) {
 	}
 
 	return fields[0], nil
+}
+
+func (known identity) line(address string) string {
+	return address + " " + keyKind + " " + known.key + "\n"
 }
 
 // matches says whether this is what the person typed, whole or by its end.

@@ -93,7 +93,10 @@ in
       packages = {
         cloud = pkgs.writeShellApplication {
           name = "cloud";
-          runtimeInputs = [ pkgs.openssh ];
+          runtimeInputs = [
+            pkgs.cpio
+            pkgs.openssh
+          ];
           text =
             let
               program =

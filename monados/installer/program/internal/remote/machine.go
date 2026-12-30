@@ -59,7 +59,7 @@ func (reached *machine) look(ctx context.Context) (facts, error) {
 }
 
 func (reached *machine) read(ctx context.Context, input, script string) (string, error) {
-	printed, readErr := reached.programs.Read(ctx, input, "ssh", reached.ssh(script)...)
+	printed, readErr := reached.programs.Read(ctx, input, secureShell, reached.ssh(script)...)
 
 	return string(printed), readErr
 }

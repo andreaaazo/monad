@@ -8,16 +8,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The command `cloud` (`cmd/cloud/`) works on a machine of a provider from the PC of its owner, by
 `internal/remote/` (ADR 0163). `packages.cloud` wraps it with our OpenSSH: `nix run .#cloud`, in
-`monados/`. So far it only reads: `cloud look [USER@]ADDRESS` says what runs there, and whether the
-machine can become a server.
+`monados/`. `cloud look [USER@]ADDRESS` only reads: what runs there, and whether the machine can become a
+server. `cloud reach PERSON [USER@]ADDRESS` does the same, then starts the system in memory of
+`installer/memory/` in place of its Linux: alone, a rescue system. It writes no disk.
 
 ## Who the machine is (`identity.go`)
 
 - The owner writes the identity that the provider's console shows **before** the command shows one:
   whole, or its last 12 characters, 70 bits, where a console lets nothing be copied.
 - `ssh-keyscan` then asks the machine for its ed25519 key. Another key stops the command: nothing is
-  sent, and it does not log in. No flag skips it. `cloud-uefi` tries the right one and
-  12 wrong letters, by the real command.
+  sent, and it does not log in. No flag skips it. `cloud-uefi` tries the right one and an impostor.
 - The key goes alone into `provider`, in `$XDG_RUNTIME_DIR/monados-cloud/<address>/`, in RAM and for
   the owner only. `ssh` accepts that one alone and reads no configuration of the PC (`-F none`): a
   key of the owner with another name, or a passphrase, must be in an agent. Never by `sudo`, which has
@@ -41,8 +41,27 @@ machine can become a server.
 - A fact the machine does not say is refused, never guessed. Not mounted is not "off": Secure Boot and
   lockdown count as absent only where their folder is there and holds none.
 
+## How it takes the place of a Linux (`reach.go`, `start.go`)
+
+1. It builds `lib.inMemory.<person>` of the flake in its folder, by the `nix` of the PC, before it asks
+   anything: a mistake in `people/` stops nothing.
+2. The checks of `look`. Then it says that the Linux stops as when the power goes, since `kexec` shuts
+   nothing down, and shows the keys that will enter. It has the name of the machine typed; its address,
+   when the name is empty, `localhost` or odd. No flag skips it (decided on the user's delegation).
+3. `ssh-keygen` makes the identity of the system in memory, one a run, in the private folder; `cpio` packs
+   it, and the folder loses it at once. Its public half is `memory`, beside `provider`.
+4. The four files go to `/dev/shm/monados`, for root alone: the archive with the identity before the
+   initrd, as `claude_docs/code/installer/memory.md` says.
+5. `kexec-boot`. When it works the ssh dies, by `ServerAliveInterval`. A script that ends started nothing, and
+   neither did a lost ssh after which the old identity still lets the PC in: the Linux runs (`errStayed`).
+6. It tries the new identity for 3 minutes. A refused key, a machine that never answers and Ctrl+C have
+   their own words: the way back is a restart from the provider's page.
+7. A Linux that stays is cleaned of what was sent, after Ctrl+C too; when that fails, it says what is left.
+
+Run again while the system in memory runs, `look` and `reach` know its identity by `memory`, and say how to enter it.
+
 ## Open points
 
-- `cloud reach`, which starts the system in memory, is 2d of
-  `claude_docs/reports/designs/2026-12-30-a-cloud-server-installed-from-the-pc.md`.
+- Two runs at once on one machine share their files, and the first may wait for nothing: no lock yet.
+- `/dev/shm` mounted `noexec` would read as a missing `kexec` (inferred).
 - `sshd` on a port other than 22 is not reached. Not tried: a real provider.

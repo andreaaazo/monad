@@ -11,7 +11,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/netip"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -20,6 +22,14 @@ import (
 const (
 	enough     = "It can become a server of monadOS. Nothing was written on it."
 	stepFormat = "%s: %w"
+
+	administrator = "root"
+	algorithm     = "ed25519"
+	keygen        = "ssh-keygen"
+	memoryFile    = "memory"
+	nameFact      = "name"
+	scanner       = "ssh-keyscan"
+	secureShell   = "ssh"
 )
 
 var (
@@ -38,6 +48,7 @@ var (
 // Programs runs the programs of the PC.
 type Programs interface {
 	Read(ctx context.Context, input, name string, arguments ...string) ([]byte, error)
+	Send(ctx context.Context, input io.Reader, name string, arguments ...string) error
 }
 
 // Person answers the questions.
@@ -67,28 +78,36 @@ func (remote *Remote) Look(ctx context.Context, target string) error {
 	if parseErr != nil {
 		return parseErr
 	}
-	provider, identityErr := remote.identify(ctx, user, address)
-	if identityErr != nil {
-		return fmt.Errorf(stepFormat, "check the identity of the machine", identityErr)
-	}
-	found, readErr := provider.look(ctx)
-	if readErr != nil {
-		return fmt.Errorf(stepFormat, "read the machine", readErr)
-	}
-	if sayErr := remote.person.Say(found.told(address)); sayErr != nil {
-		return sayErr
-	}
-	if lackErr := found.check(); lackErr != nil {
-		return fmt.Errorf(stepFormat, "it cannot become a server of monadOS", lackErr)
+	if _, _, lookErr := remote.examine(ctx, user, address); lookErr != nil {
+		return lookErr
 	}
 
 	return remote.person.Say(enough)
 }
 
+func (remote *Remote) examine(ctx context.Context, user, address string) (*machine, facts, error) {
+	provider, identityErr := remote.identify(ctx, user, address)
+	if identityErr != nil {
+		return nil, nil, fmt.Errorf(stepFormat, "check the identity of the machine", identityErr)
+	}
+	found, readErr := provider.look(ctx)
+	if readErr != nil {
+		return nil, nil, fmt.Errorf(stepFormat, "read the machine", readErr)
+	}
+	if sayErr := remote.person.Say(found.told(address)); sayErr != nil {
+		return nil, nil, sayErr
+	}
+	if lackErr := found.check(); lackErr != nil {
+		return nil, nil, fmt.Errorf(stepFormat, "it cannot become a server of monadOS", lackErr)
+	}
+
+	return provider, found, nil
+}
+
 func parse(target string) (user, address string, err error) {
 	user, address, hasUser := strings.Cut(target, "@")
 	if !hasUser {
-		user, address = "root", target
+		user, address = administrator, target
 	}
 	parsed, addressErr := netip.ParseAddr(address)
 	if addressErr != nil || parsed.Zone() != "" || !userName.MatchString(user) {
@@ -116,10 +135,16 @@ func (remote *Remote) identify(ctx context.Context, user, address string) (*mach
 	if readErr != nil {
 		return nil, readErr
 	}
+	folder := filepath.Join(remote.folder, address)
+	memory := filepath.Join(folder, memoryFile)
+	made, noneErr := os.ReadFile(memory) //nolint:gosec // An earlier run wrote it.
+	if noneErr == nil && string(made) == found.line(address) {
+		return nil, fmt.Errorf("%w:\n"+enterFormat, errRunning, memory, address)
+	}
 	if !isIt {
 		return nil, errStranger
 	}
-	known, keepErr := found.keep(filepath.Join(remote.folder, address), "provider", address)
+	known, keepErr := found.keep(folder, "provider", address)
 
 	return &machine{
 		programs: remote.programs, address: address, known: known, user: user,

@@ -153,6 +153,20 @@ func (runner *Runner) Run(ctx context.Context, name string, arguments ...string)
 	return nil
 }
 
+// Send runs a program that takes a large input. The person sees its messages only when it
+// fails.
+func (runner *Runner) Send(
+	ctx context.Context, input io.Reader, name string, arguments ...string,
+) error {
+	messages := &tail{}
+	quiet := New(input, io.Discard, messages, runner.journal)
+	if runErr := quiet.Run(ctx, name, arguments...); runErr != nil {
+		return fmt.Errorf("%w\n%s", runErr, strings.TrimSpace(string(messages.kept)))
+	}
+
+	return nil
+}
+
 // Talk runs a program that shows or asks for a secret: what it prints is not
 // in the log.
 func (runner *Runner) Talk(ctx context.Context, name string, arguments ...string) error {

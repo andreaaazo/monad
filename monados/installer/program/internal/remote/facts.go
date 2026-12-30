@@ -64,7 +64,7 @@ func (read facts) told(address string) string {
 	add := func(name, value string) {
 		lines = append(lines, "  "+name+strings.Trim(strconv.Quote(value), `"`))
 	}
-	add("name     ", read.one("name"))
+	add("name     ", read.one(nameFact))
 	up, readErr := strconv.ParseUint(read.one("up"), 10, 32)
 	if readErr == nil {
 		add("running  for ", (time.Duration(up) * time.Second).String())

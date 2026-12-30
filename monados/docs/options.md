@@ -2449,7 +2449,7 @@ attribute set of string matching the pattern \[a-z]{2,}
 
 
 
-Whether this person is invented, for the hosts that are placeholders: the installer neither offers them nor installs a host that names them\. Remove it once every value is the one of a real person\.
+Whether this person is invented, for the hosts that are placeholders: the installer neither offers them nor installs a host that names them, and ` cloud reach ` refuses them\. Remove it once every value is the one of a real person\.
 
 
 

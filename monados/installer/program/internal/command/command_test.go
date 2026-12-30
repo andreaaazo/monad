@@ -76,6 +76,21 @@ func TestReadStopsAProgramThatPrintsMoreThanItMay(t *testing.T) {
 	}
 }
 
+func TestSendGivesTheWholeInputToTheProgram(t *testing.T) {
+	t.Parallel()
+
+	runner, screen, _ := trial(t)
+	const isWhole = message + `echo shown; [ "$(cat)" = typed ] || exit 3`
+	sendErr := runner.Send(t.Context(), strings.NewReader(typed), shell, "-c", isWhole)
+	if sendErr != nil || screen.String() != "" {
+		t.Errorf("Send() = %v, and "+sawFormat, sendErr, screen)
+	}
+	sendErr = runner.Send(t.Context(), strings.NewReader("half"), shell, "-c", isWhole)
+	if codeOf(sendErr) != 3 || !strings.HasSuffix(sendErr.Error(), "\na message") {
+		t.Errorf("Send() = %v", sendErr)
+	}
+}
+
 func TestReadKeepsCtrlCFromAProgramThatNothingCancels(t *testing.T) {
 	t.Parallel()
 
