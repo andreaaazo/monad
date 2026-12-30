@@ -139,7 +139,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import Build, cloud
+    ${builtins.readFile ./cloud.py}
     ${import ./server-script.nix {
       inherit hostPkgs lib;
       inherit (nodes) monados;

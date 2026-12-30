@@ -16,7 +16,7 @@ What no public cache holds, the server compiles (`remote.md`): with the least me
 | `vm-test/compiled.nix` | a next version, and the tools that build it |
 | `vm-test/source.nix` | the part of the repo that the PC evaluates, of `remote.nix` too |
 | `vm-test/cloud.nix` | the server and the PC |
-| `vm-test/steps.py`, `compiles` | the step of `update-cloud` |
+| `vm-test/cloud.py`, `compiles` | the step of `update-cloud` |
 
 ## The test
 
