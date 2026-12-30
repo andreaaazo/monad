@@ -4,3 +4,4 @@
 
 enable=all
 external-sources=true
+source-path=SCRIPTDIR

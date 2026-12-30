@@ -25,6 +25,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   machine (principle 6).
 - `scripts/check` runs `fmt --check`, then `lint`, of one language, unless the first cannot
   judge a file; GitHub's is `lint` alone. Bash's are shfmt and ShellCheck.
+- `fmt` and `lint` call the steps of `scripts/frame.bash`, or will (ADR 0167).
 - Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
   golangci-lint and `go mod tidy -diff`.
 
@@ -58,8 +59,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 - A license is in one of three places (the user decided): an SPDX header in every file that
   can hold a comment, `../REUSE.toml`, or a `.license` file next to the rest.
-- `../REUSE.toml` holds the generated files, which a header would put out of line. A new
-  generated file goes there. Rejected: a `.license` file next to each.
+- `../REUSE.toml` holds the generated files, which a header would put out of line: a new one
+  goes there.
 - It holds the test suite and the official schemas of the design tokens too, under the license
   of their authors: no byte of them may change.
 - `task annotate` touches only the files REUSE finds without a license. It asks first and
@@ -67,7 +68,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - Its `main` ends with `exit 0`: it may write the header into itself, and Bash would go on
   reading the old file.
 - `../LICENSE` is a copy of `../LICENSES/AGPL-3.0-or-later.txt`: REUSE wants the second,
-  GitHub looks for the first.
+  GitHub the first.
 
 ## Python
 
@@ -102,7 +103,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - actionlint and zizmor run on every workflow and action. actionlint does not know
   `cache-mode`, `queue` or the image `ubuntu-26.04`: `config/github/actionlint.yaml`
   ignores the first two and lists the third as a label.
-- A finding of zizmor that does not apply is ignored on its line, with the reason there
+- A finding of zizmor that does not apply is ignored on its line, with its reason
   (principle 7), as `undocumented-permissions` on each permission `write`.
 
 ## Commit messages
@@ -123,7 +124,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 ## The maps
 
 - `task docs` of the root draws the two maps of `../CONTRIBUTING.md` from the Taskfiles
-  and the workflows, with gomplate; `docs:check` fails on one not in line, so a new task or
+  and the workflows; `docs:check` fails on one not in line, so a new task or
   workflow needs `task docs` (the user decided).
 - In its table of failures the cell of the memory benchmark holds 45 words, past the 25
   of a cell, since `monados/modules/memory/benchmark/measures.py` prints none of its four
