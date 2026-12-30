@@ -130,7 +130,7 @@ def printed_by_ssh(
     key: str = "/etc/key",
 ) -> list[str]:
     _, printed = other.execute(
-        f"ssh {QUIET} -i {key} -b {source} {account} {command!r} 2>&1"
+        f"ssh -n {QUIET} -i {key} -b {source} {account} {command!r} 2>&1"
     )
     return [
         line for line in printed.splitlines() if "Permanently added" not in line
@@ -385,7 +385,7 @@ def expect_in_during_the_floods_of_a_house(
     clients: Clients, address: str
 ) -> None:
     account = f"{clients.person}@{address}"
-    wrong = f"ssh {QUIET} -i /root/another -b {clients.stranger} {account}"
+    wrong = f"ssh -n {QUIET} -i /root/another -b {clients.stranger} {account}"
     expect_in_during(
         clients.machine,
         f"until {wrong}; do :; done",

@@ -19,7 +19,7 @@ def ssh(
     address: str, system: str, command: str, key: str = "/etc/owner"
 ) -> str:
     return (
-        f"ssh -F none -i {key} -o IdentitiesOnly=yes"
+        f"ssh -n -F none -i {key} -o IdentitiesOnly=yes"
         " -o ConnectTimeout=3 -o NumberOfPasswordPrompts=0"
         " -o ServerAliveInterval=2"
         " -o StrictHostKeyChecking=yes"
@@ -72,7 +72,7 @@ def reach(
     provider.fail("test -e /dev/shm/monados")
     said = pc.succeed(run("reach alice", shown, "provider"))
     enter = next(line for line in said.splitlines() if "  ssh -F" in line)
-    pc.succeed(f"{enter} true")
+    pc.succeed(f"{enter} true </dev/null")
 
 
 def check_memory(pc: QemuMachine, address: str) -> None:

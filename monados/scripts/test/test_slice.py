@@ -14,6 +14,10 @@ SLICE = Path(__file__).resolve().parent / "slice"
 MODULE = Path(__file__).resolve().parents[2]
 CALL = re.compile(r"\b(\w+)\(")
 RUN = re.compile(r"\b(testScript|passthru\.pieces)\b")
+READS_THE_DRIVER = re.compile(
+    r"""(?:(?<!SSH = \(\n {4})["']|&&|;) ?(?:\w+=\S+ )*"""
+    r"(?:ssh|\{SSH\}) (?!-n |').*"
+)
 FILES = sorted(MODULE.glob("**/vm-test/*.py"))
 LISTS = "".join(
     it.read_text(encoding="utf-8") for it in MODULE.glob("flake-modules/*.nix")
@@ -156,6 +160,36 @@ class EachStepRuns(unittest.TestCase):
         for file in FILES:
             with self.subTest(file=str(file.relative_to(MODULE))):
                 self.assertEqual(bound_again(file), set())
+
+    def test_no_ssh_reads_the_next_command_of_the_driver(self) -> None:
+        for file in FILES:
+            with self.subTest(file=str(file.relative_to(MODULE))):
+                text = file.read_text(encoding="utf-8")
+                self.assertEqual(READS_THE_DRIVER.findall(text), [])
+
+    def test_an_ssh_that_reads_the_driver_is_told_from_the_others(
+        self,
+    ) -> None:
+        passes = (
+            'SSH = (\n    "ssh -F none"',
+            "    options = SSH.removeprefix('ssh ')",
+            '    run(f"ssh -n {QUIET} {host}")',
+            '    run(f"{SSH} -n {host}")',
+            '    run(f"echo exit | {SSH} -tt {host}")',
+        )
+        reads = (
+            '"ssh -F none host")',
+            '"ssh {host} -n")',
+            '"{SSH} {host}")',
+            '"LC_ALL=C ssh {host}")',
+            "'ssh {host} \"true\"')",
+            "&& ssh {host}",
+            "; ssh {host}",
+        )
+        text = "\n".join((*passes, 'ENTER = (\n    "ssh {host}")', *reads))
+        self.assertEqual(
+            READS_THE_DRIVER.findall(text), ['"ssh {host}")', *reads]
+        )
 
     def test_the_list_holds_each_test(self) -> None:
         self.assertTrue(TESTS)
