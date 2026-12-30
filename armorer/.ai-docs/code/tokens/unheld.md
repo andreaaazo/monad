@@ -48,8 +48,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
   property is for, that a page never changes the text size of `html`, that a query on a width asks for
   `screen`, that the margin of paper is on `@page` alone, and how far a value of a product reaches, on
   `:root` and on a context.
-- **A drawn result:** the words of its measures, and in `docs/web.md` what each property is for, the
-  colour of each mark, what is drawn as a border, that a narrow window keeps the values of a wide one
+- **A drawn result:** the words of its measures, and in `docs/web.md` what each property is of, what is
+  drawn as a border, that a narrow window keeps the values of a wide one
   and no context changes one. And `data.scale.thickness`, and the node and the ring of a window,
   changed with their row.
 - **The motion:**

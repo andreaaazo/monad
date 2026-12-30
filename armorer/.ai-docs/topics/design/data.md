@@ -21,6 +21,9 @@ it on each medium.
 
 ## Idea
 
+What who draws or claims a result must do is in `docs/results.md`; here stay the reasons, the rejected
+forms, and what no page says yet.
+
 Proposition: in Monad's charts and tables, the reader can check the claim with their own
 eyes. Idea: draw every run, mark what holds.
 

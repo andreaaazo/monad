@@ -38,7 +38,7 @@ JSON Schema validator. Its one program derives each generated file, and nothing 
 | Part | What it is | Its doc |
 | --- | --- | --- |
 | `tokens/` | the decisions, as data, with their tests: the colour tokens, the space and the shape, the measures of a canvas and of a drawn result, the motion of a change, the styles of the text, the rules of the neutrals and of the families, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
-| `docs/` | how to use Armorer, a page for what one makes and one for a subject, with the test of what they take from the data | `.ai-docs/code/docs.md` |
+| `docs/` | how to use Armorer, a page for what one makes and one for a subject, with a slide to copy and its picture, and the tests of what they take from the data and that each rule stands in one place | `.ai-docs/code/docs.md` |
 | `results/` | the contract of a result, which says what a chart, a table and a canvas are given: its schema, with the cases it takes and refuses, and the register that makes such results out of the entries of monados | `.ai-docs/code/results.md` |
 | `cmd/generate/` | prints one generated file: the neutral tokens, the chromatic families, the style sheet, the resolved views, the list of the roles, or the words of the results | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256, and `fonts.css`, written by hand, which gives a page their faces; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
@@ -48,7 +48,7 @@ JSON Schema validator. Its one program derives each generated file, and nothing 
 | `internal/roles/` | writes the list of the roles: what each is for, and its HEX in each column | `.ai-docs/code/internal/roles.md` |
 | `internal/result/` | reads a result, refuses by name each part that leaves its contract, judges its differences by the rule of its study, and writes the words of a page, an image, a slide, a sheet and a cover | `.ai-docs/code/internal/result.md` |
 | `internal/register/` | writes the words that a person typed of the results of a study, to read: what was measured, the conditions in short, the names of the systems | `.ai-docs/code/internal/register.md` |
-| `internal/browser/` | opens a page in the pinned browser, reads what it holds and prints it, with nothing from the network | `.ai-docs/code/internal/browser.md` |
+| `internal/browser/` | opens a page in the pinned browser, reads what it holds, draws it and prints it, with nothing from the network | `.ai-docs/code/internal/browser.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes and its HEX | `.ai-docs/code/internal/oklch.md` |
 | `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs, and the gaps between tokens to what another file asks | `.ai-docs/code/internal/contrast.md` |
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name; for a palette, for each step its rule lists too | `.ai-docs/code/internal/ramp.md` |

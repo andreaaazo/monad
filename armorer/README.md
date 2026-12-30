@@ -59,8 +59,13 @@ own from [`tokens/medium/`](tokens/medium/).
 | --- | --- |
 | a web page, or an interface | [A web page](docs/web.md) |
 | a program that reads no CSS | [A program that reads no CSS](docs/program.md) |
-| a slide, a cover, a sheet of A4 | no page yet: [Foundations](#foundations). Where a browser draws or prints it, [On paper](docs/web.md#on-paper) and [Fonts](docs/web.md#fonts) too |
+| a slide with a result | [A slide with a result](docs/slide.md) |
+| a slide with no result, a cover, a sheet of A4 | no page yet: [Foundations](#foundations) |
+| any of them, with a measured result | [A measured result](docs/results.md) |
 | any of them, in colour | [Colour](docs/colour.md), and the [list of the roles](tokens/generated/roles.md) |
+
+Where a browser draws or prints a slide, a cover or a sheet, read [On paper](docs/web.md#on-paper) and
+[Fonts](docs/web.md#fonts) too.
 
 What one role is for is in that list. What one distance, style or measure is for is in its
 `$description`, in [`tokens/`](tokens/). Nothing checks these rules on your work.
@@ -72,21 +77,17 @@ What one role is for is in that list. What one distance, style or measure is for
   and, for the four states, on paper (the choice `medium`). Every change to one is in the
   [changelog](CHANGELOG.md).
 - The measures of a canvas are data there too, in pixels, for a slide, a cover and a page of A4
-  (the choices `slide`, `cover` and `sheet` of `medium`). `layout.*` gives its size, its margin
-  and the column of the claim; `mark.*` the violet node with its ring, the ring alone, and the
-  line from the claim to the levels it names. Compute the rest: the proof starts three nodes after
-  the column of the claim; the node, and the line down from it, stand in the middle of that
-  space; and between the two levels the line is four times as wide. In a window there are
+  (the choices `slide`, `cover` and `sheet` of `medium`): `layout.*` and `mark.*`. Compute the rest
+  as [A slide with a result](docs/slide.md#its-measures) does; a cover and a page of A4 do it with
+  their own values. In a window there are
   `mark.node` and `mark.ring` alone, and the style sheet holds no other of these. A web page whose
   text flows does not take `layout.margin` when it prints: it is the margin of a page composed
   whole.
 - The measures of a drawn result are data there too, in
-  [`tokens/data.tokens.json`](tokens/data.tokens.json). `data.run.*` is the line of one run and the
-  space to the next, `data.run-small.*` the same where runs are many, `data.scale.thickness` the
-  line of zero and those of a grid. The rest is for `wide`, `narrow` and `sheet` alone:
+  [`tokens/data.tokens.json`](tokens/data.tokens.json). Each medium has `data.run.*`,
+  `data.run-small.*` and `data.scale.thickness`. The rest is for `wide`, `narrow` and `sheet` alone:
   `data.step.thickness`, `data.plot.height`, `data.row.height` and `data.group.gap`. A slide, a
-  cover and a page of A4 composed whole take these from their composition: there the step is the
-  line four times as wide.
+  cover and a page of A4 composed whole take these from their composition.
 - The space and the shape are data there too, in
   [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the distances
   between two things, counted in blank lines of the text of each medium, and the space above and
@@ -269,7 +270,7 @@ JSON Schema, draft-07, and the description of each member says what to write the
   So does Ajv 8 with `strict: true`, which asks for a type beside each rule.
 - It takes no member that it does not name for that kind, not even `$schema`: say in the settings
   of your editor which files follow it.
-- Nothing in Armorer draws a result yet. The shape may still change, with its line in the
+- No code of Armorer draws a result from its data yet. The shape may still change, with its line in the
   [changelog](CHANGELOG.md).
 
 ## Proposed first trial

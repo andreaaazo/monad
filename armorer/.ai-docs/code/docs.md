@@ -6,16 +6,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # docs
 
-How to use Armorer, for a person or an agent who has only the package (ADR 0141). Three pages today:
-`docs/colour.md`, a subject; `docs/web.md` and `docs/program.md`, each a thing one makes. `README.md`,
-"Use it", leads to each. The pages to come, and their order:
-`.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan", but for one line of it.
-**What a web page takes from the two style sheets is in `docs/web.md` since 2026-12-30,** its distances
-and its edges too, which that plan left in `README.md` until increment 7 (the manager session, on the
-user's delegation). The motion of a change, which no style sheet holds yet, and the data of a result
-stay in `README.md`, and the page links to both. Until increment 1c gives a slide a page, `README.md`
-sends who draws or prints one in a browser to "On paper" and to "Fonts" there. So pieces 3 to 6 of the
-space write there (`.ai-docs/topics/design/space.md`), and increment 7 writes `docs/space.md` alone.
+How to use Armorer, for a person or an agent who has only the package (ADR 0141). Five pages today:
+`docs/colour.md` and `docs/results.md`, each a subject; `docs/web.md`, `docs/program.md` and
+`docs/slide.md`, each a thing one makes. `docs/slide.html` is a slide to copy, and `docs/slide.png`
+its render, which two pages show. `README.md`, "Use it", leads to each page. The pages to come, and
+their order: `.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan", but for one
+line of it. **What a web page takes from the two style sheets is in `docs/web.md` since
+2026-12-30,** its distances and its edges too, which that plan left in `README.md` until increment 7
+(the manager session, on the user's delegation). The motion of a change, which no style sheet holds
+yet, and the data of a result stay in `README.md`, and the pages link to both. `README.md` sends who
+draws or prints a slide, a cover or a sheet in a browser to "On paper" and to "Fonts" there. So
+pieces 3 to 6 of the space write there (`.ai-docs/topics/design/space.md`), and increment 7 writes
+`docs/space.md` alone.
+
+**`docs/results.md` has the rules of a drawing and of a claim since 2026-12-30, and not those of the
+data:** "A result as data" is in `README.md` until increment 2, so the page shows one result and
+sends there for the rest. A cover and a sheet have no page until then either. The rules whose home
+is one of the two new pages: D1 to D3, D6 to D8, D10, D11, D17, D21, D30, K10 and K29; K1, K4 to K9,
+K19, K22, K28 and K30.
 
 ## Where a rule goes
 
@@ -75,11 +83,71 @@ schema of the views:
   line "never a multiple" of the one of the font, a space "with its unit", `liga` and `calt` "off".
   The rest: `.ai-docs/code/tokens/unheld.md`, "A style outside a web page".
 
+**`docs/slide_test.go` holds the slide,** in the pinned browser where it must be seen:
+
+- `docs/slide.md` gives 19 values, each worked out again from the tokens of a slide that its row names,
+  with its sums and its multiples. A row whose last cell is no such value fails.
+- Each length that `docs/slide.html` sets by the name of a token is the one of that token, on a slide,
+  and so is the size of its sheet when it prints. Three are its own, by name: the height of one Mbit/s,
+  the white before the first letter of the claim, and the white between a level and its word.
+- Its scale is the largest, to a hundredth, that leaves under the claim the 99 px that `docs/slide.md`
+  asks. They are the signed rule: a blank line as the eye sees it, 86 px from the foot of one line to
+  the top of the next, and the 13 px that a word keeps above it as below (`fit` and `gap.seen` in the
+  sources of `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md`).
+- What `docs/slide.md` tells who copies the slide to set is in the slide, by name.
+- Its words are set in the family, weight, size, line and spacing of the styles of a slide, as the
+  browser computes them; a value is `type.data` at 600.
+- **The result that `docs/results.md` shows is the one measured:** the entry of the network in
+  `results/testdata/monados/`, with the words, the rule and the conditions that `results/monados.json`
+  gives it. The slide says its date. A newer entry there asks for a new page and a new picture.
+- **Its words are those of the reader:** the title, the claim, the first three parts of the label
+  and the words at zero are given to `Check` of `internal/result`, with the result that
+  `docs/results.md` shows. So a change of the contract that would leave the slide behind is red. The
+  lanes, the values and the names of the drawing, and its words for who does not see it, are worked
+  out from the same result.
+- The roles that `docs/results.md` gives to the parts are those of the rules of `docs/slide.html`,
+  and the differences it says are those that the reader says.
+- **`TestTheSlideIsDrawnAsItsPicture` draws the slide again and compares each pixel** with
+  `docs/slide.png`, with no tolerance. This can hold because nothing of the machine reaches the
+  drawing: the browser is the pinned one, the letters are ours, and two switches take away the
+  hinting and the colours of the screen that the machine asks for. Tried on 2026-12-30: the same
+  bytes with four configurations of the fonts of a machine, with one font installed, and in virtual
+  machines on processors from SSE4.2 to AVX-512:
+  `.ai-docs/reports/reviews/2026-12-30-implementation-usage-rules-results-page/source/processors.txt`.
+  Without the two switches the configuration of the fonts did change the pixels. The one that asks
+  for letters with no smoothing at all still does.
+- **When it is red,** the page, a token, a font or the browser changed, or that machine draws
+  otherwise: the same test on another machine says which. Its message gives the command, which
+  leaves the new picture in a folder: look at it, and put it in the place of the old one. The pinned
+  Go and browser come first in `PATH`. With no `-outputdir` the image lands in `docs/_artifacts/`,
+  in the tree. An update of the browser that changes how letters are drawn holds back its pull
+  request until then.
+- It is not one of the files of `task generate`: who has the package runs that, and nothing it runs may
+  open a browser (ADR 0155).
+
+**`docs/home_test.go` holds the one home** (ADR 0141):
+
+- **No page, and not `README.md`, says seven words in a row that stand in another place, or in
+  another part of itself.** The places are the descriptions of the tokens, those of the schema of a
+  result, the pages and `README.md`. What is still said again is a list in the test, `waits`, by the
+  name of the place, once for each paragraph, item or table: one more is red, and so is one that is
+  gone and still on the list. A name between backticks or a link ends a run: "of `x` and of `y`, and the
+  one" stands in any two pages and says no rule. The notice that nothing checks the rules does not count.
+  The test does not see a rule said again in new words, nor one whose names leave no seven words in a row.
+- **Two descriptions with the same words pass:** some twenty groups of them do so, most on purpose, as the
+  series of a chart or a hover and its press. A description is read alone, beside its own token.
+- A paragraph, an item or a table of `docs/colour.md` and of `docs/results.md` that names a token
+  names two or more: a rule on one stands in its description. This is how a row of `docs/colour.md`
+  on the line that parts was found, and joined to the one on the edge.
+- A description names one other token at most, but for the four that the test lists.
+
 **What no test holds, and a review reads:** all the other words. A rule turned round ("take away the
 ring of focus"), the column "Never" of the brand, the notice that nothing checks the rules, and a
 rule said twice in new words: seeded on 2026-12-25, for the design or here, each passed. So each
-increment is read rule by rule against `homes.psv`, and its report says what it found. The test that
-sees the same words twice comes with increment 1c.
+increment is read rule by rule against `homes.psv`, and its report says what it found. Of the slide:
+the name of its source and who signs are typed; where each part stands, in the words of
+`docs/slide.md`, is seen in the render alone; and that its PDF has no margin and keeps its ground,
+tried by hand on 2026-12-30, is held by nothing.
 
 ## Open points
 
@@ -90,19 +158,29 @@ sees the same words twice comes with increment 1c.
   user.
 - **X11 and X12,** how a program finds a view and which theme a file takes, are provisional (ADR
   0117). They were public already, and moved as they were.
-- **K21, the space between the groups of a label,** waits for the revision of the space. Increment
-  1c moves `slide.md` without it, so its test of the values counts 19 of them and not 20.
+- **K21, the space between the groups of a label,** waits for the revision of the space, so
+  `docs/slide.md` does not say it, and its test counts 19 values and not 20. `docs/slide.html` draws
+  one blank line, `space.next`, as the signed slide does.
 - **What `docs/web.md` still says twice,** and which increment takes it away:
-  - its two tables of properties, and the line on the widths of a window, repeat words of 15
-    descriptions, by runs of seven words: eight of the space (7), seven of a drawn result (1c). The rows
-    are held to the names of the sheet, so a row stays when its words go;
-  - four phrases of those tables stand in "Foundations" of `README.md` too: the line of one run and
-    the space to the next, the line of zero and those of a grid (1c), the thickness of a line, which
+  - its table of the space and of the shape, and the line on the widths of a window, repeat words of
+    nine descriptions (7). The rows are held to the names of the sheet, so a row stays when its
+    words go;
+  - two phrases of that table stand in "Foundations" of `README.md` too: the thickness of a line, which
     says what happens, and what answers a click or a touch (7);
-  - which role draws each part of a result stands in the descriptions of the roles too (1c);
   - "On paper" says again that a state is told by its sign and its words, C11, with a link to
     `docs/colour.md`: on paper its reason is another, and a test holds the sentence whole;
   - "a proof of one line has no claim" stands in "Foundations" of `README.md` too (3).
+- **What `README.md` still says again** is in `waits`: "A result as data" repeats descriptions of the
+  schema (2), "Foundations" some of the space (7) and of the motion.
+- **The scale of a cover and of a sheet** has no page: the 99 px are those of a slide (2).
+- **Four descriptions name two other tokens:** `type.label` and `type.name` (3), and the pressed
+  primary and destructive actions, which name `edge.rest` and `edge.pressed`: no increment has them
+  yet.
+- **On the runner of CI the picture is not tried yet:** it draws it for the first time when this
+  reaches it, and keeps no image of a red run. If it differs there and nowhere else, that test goes
+  and the picture stays (the manager session, on the user's delegation). The others hold the
+  lengths, the styles, the words, the values, the lanes, the roles and the scale. What nothing would
+  hold then: the place of each part, and that the picture is of the page as it is.
 - **Rules of a web page that nobody outside can read yet,** for increment 3, by their names in the
   inventory: X17, a page works from 320 px and with text at 200%; T30, a claim grows with the text of its
   reader; T31, a table and a command are read whole in a narrow window; T35, what a face or a size says

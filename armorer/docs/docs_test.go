@@ -25,8 +25,10 @@ import (
 
 const (
 	colorPage = "colour.md"
+	decisions = "../tokens"
 	folder    = "docs"
 	listName  = "../tokens/generated/roles.md"
+	structure = "color.border.structure"
 )
 
 func TestTheReadmeLeadsToEachPage(t *testing.T) {
@@ -160,7 +162,7 @@ func TestThePageOfColorGivesWhatMissesTheLeastContrast(t *testing.T) {
 		want := [3]string{
 			lc(t, seen, front, fill),
 			lc(t, seen, front, "color.surface.highlight"),
-			lc(t, seen, fill, "color.border.structure"),
+			lc(t, seen, fill, structure),
 		}
 
 		if got != want {
@@ -215,6 +217,17 @@ func columnOf(input dtcg.Input) int {
 	}
 
 	return map[string]int{"light": 1, "dark": 2}[input["theme"]]
+}
+
+func document(t *testing.T) *dtcg.Document {
+	t.Helper()
+
+	loaded, err := dtcg.Load(decisions, "armorer.resolver.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return loaded
 }
 
 func follow(t *testing.T, name, link string) {
@@ -341,12 +354,7 @@ func pathsOf(t *testing.T) map[string]bool {
 func permutations(t *testing.T) []dtcg.Permutation {
 	t.Helper()
 
-	document, err := dtcg.Load("../tokens", "armorer.resolver.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	all, err := document.Permutations()
+	all, err := document(t).Permutations()
 	if err != nil {
 		t.Fatal(err)
 	}

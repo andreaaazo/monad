@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package browser opens a page in the pinned browser, reads what it holds and prints it.
+// Package browser opens a page in the pinned browser, reads what it holds, draws it and prints it.
 //
 // It speaks to the browser through a pipe, so no port is open. No name or address resolves, and no
 // packet is sent, so nothing comes from the network or goes to it.
@@ -29,7 +29,10 @@ import (
 	"github.com/chromedp/chromedp"
 )
 
-const program = "chrome-headless-shell"
+const (
+	lossless = 100
+	program  = "chrome-headless-shell"
+)
 
 var (
 	errBroken = errors.New("it breaks the browser, or takes too much memory")
@@ -86,6 +89,13 @@ func Start(
 	}
 
 	return browser, nil
+}
+
+// Capture draws the whole page, what its window does not show too, as a PNG.
+func (browser *Browser) Capture() ([]byte, error) {
+	drawn, err := chromedp.Run(browser.tab, chromedp.FullScreenshot(lossless))
+
+	return drawn, browser.explain(err)
 }
 
 // Close ends the browser, and says when it ends badly.

@@ -94,7 +94,7 @@
       }
     },
     "tie": {
-      "$description": "The hairline from the claim to the two levels its number names; four times as wide between them.",
+      "$description": "The hairline from the claim to the two levels its number names.",
       "$value": {
         "unit": "px",
         "value": 3

@@ -45,8 +45,8 @@ crests, and each halo close to its line. Logos, text, icons, controls, states an
 
 ## Lines and edges
 
-- **A line that parts takes `color.border.structure`,** between two rows as between two sections.
-- **An edge takes `color.border.control`** when the thing can be pressed or typed in. A menu, a dialog
+- **A line that parts takes `color.border.structure`, and an edge `color.border.control`** when the
+  thing can be pressed or typed in. A menu, a dialog
   or a window in front has `color.border.layer.front`, and so has the window under its menu; a window
   behind has the grey of a control. The inner side of that ink always meets the ground of the page; the
   outer one can cross a filled button or a highlight, of the same ink, and is not seen there.

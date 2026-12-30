@@ -511,30 +511,29 @@ these values reaches the sections inside too, whatever their context.
 
 ## The measures of a result
 
-The same file gives the measures of a chart and of a table of results:
+The same file gives the measures of a chart and of a table of results. How to draw one, and the colour
+of each part, is in [A measured result](results.md).
 
-| Properties | What they are for |
+| Properties | Of |
 | --- | --- |
-| `--data-run-thickness`, `--data-run-gap` | The line of one run, and the space to the next. |
-| `--data-run-small-thickness`, `--data-run-small-gap` | The same where runs are many, or in a row of a table. |
-| `--data-scale-thickness` | The line of zero, and those of a grid. |
-| `--data-step-thickness` | The line that joins two levels where the difference holds, and the short one that stops at what the rule asks. |
-| `--data-plot-height`, `--data-row-height` | From zero to the highest run, in a drawing and in a row of a table. The first grows where the words of a result do not fit. |
-| `--data-group-gap` | The space between two groups of runs, with the step in its middle. |
-| `--mark-node`, `--mark-ring` | The node where a result holds, its ring included, and the width of that ring. |
+| `--data-run-thickness`, `--data-run-gap` | a run |
+| `--data-run-small-thickness`, `--data-run-small-gap` | a small run |
+| `--data-scale-thickness` | zero, a grid |
+| `--data-step-thickness` | the step |
+| `--data-plot-height`, `--data-row-height` | a drawing, a row of a table |
+| `--data-group-gap` | two groups of runs |
+| `--mark-node`, `--mark-ring` | the node, its ring |
 
 - What each is for is in its description, in
   [`tokens/data.tokens.json`](../tokens/data.tokens.json) and
   [`tokens/mark.tokens.json`](../tokens/mark.tokens.json).
 - The ring is inside the node: draw it as a border, with `box-sizing: border-box`, or the node
   comes out two rings wider.
-- A run takes `--color-data-series`, the step `--color-data-step`, the line of zero and a grid
-  `--color-border-structure`, the node `--color-mark-node` and its ring `--color-mark-ring`.
 - Draw the step, the line of zero and a grid as borders. Where the reader forces the colours of the
   system, a border takes its ink and a ground is gone. A run takes the rule of `.bar` there, and the
   node that of `.node`: [In forced colours](#in-forced-colours).
 - A narrow window keeps the values of a wide one. Paper has its own, and the properties take them by
   themselves. No context changes one.
 - A slide and a cover have values of their own, in [`tokens/medium/`](../tokens/medium/), and the file
-  does not hold them yet: [Choose the view](../README.md#choose-the-view).
-- Nothing in Armorer draws a result yet: these are the measures alone.
+  does not hold them yet. Those of a slide are in [A slide with a result](slide.md#its-measures).
+- No code of Armorer draws a result from its data yet: these are the measures alone.

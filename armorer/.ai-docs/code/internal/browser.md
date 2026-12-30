@@ -6,12 +6,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # internal/browser
 
-Opens a page in the pinned browser, reads what it holds and prints it. It is what the tests of the
-style sheet and of the faces open the browser with, and it holds what they use and no more:
-`.ai-docs/code/tokens/tests.md` and `.ai-docs/code/fonts.md`. It names no theme, look or path of Armorer
-(principle 12). The library `chromedp` speaks to the browser (ADR 0155); ours are the switches, the
-faults of a page and their words. The pin of the browser, its libraries and what it costs are in
-`.ai-docs/code/scripts.md`.
+Opens a page in the pinned browser, reads what it holds, draws it and prints it. It is what the
+tests of the style sheet, of the faces and of the slide open the browser with, and it holds what
+they use and no more: `.ai-docs/code/tokens/tests.md`, `.ai-docs/code/fonts.md` and
+`.ai-docs/code/docs.md`. It names no theme, look or path of Armorer (principle 12). The library
+`chromedp` speaks to the browser (ADR 0155); ours are the switches, the faults of a page and their
+words. The pin of the browser, its libraries and what it costs are in `.ai-docs/code/scripts.md`.
 
 ## How it works
 
@@ -28,6 +28,9 @@ faults of a page and their words. The pin of the browser, its libraries and what
   gives. The test of the style sheet reads its report so, after the print: the page can say what it
   saw while it printed.
 - `Print()` prints the page and keeps no sheet: the page says what it saw.
+- `Capture()` gives the whole page as a PNG, what stands past the window too, one pixel for each px
+  of CSS. The library calls it a full screenshot: a quality of 100 is what makes it a PNG and not a
+  JPEG.
 - **The browser is the first `chrome-headless-shell` of `PATH`,** and `Start` does not ask which: the
   package names no file of the project (principle 12). The tasks put the pinned one first; a `go test`
   by hand may find another. `TestBrowserIsThePinnedOne` asks that program its version, and looks for it
@@ -72,6 +75,11 @@ the profile. `TestBrowserKeepsItsFilesInItsFolderAndSaysWhyItStops` tries it on 
   `font-render-hinting`, `none`, `slight`, `medium` or `full`, the default of the headless browser, which
   moves the letters to whole pixels and so changes their widths; and `disable-blink-features`, a list of
   names of `runtime_enabled_features.json5`, as `CssTextFit`. A name that does not exist gives no error.
+- **For an image that is the same on each machine, a caller gives two:** `font-render-hinting`,
+  `none`, and `disable-lcd-text`. Without them the letters follow the configuration of the fonts of
+  the machine (`FONTCONFIG_FILE`, tried on 2026-12-30). An empty configuration is no way: with no
+  font on the machine the browser drew no letter of ours, on a page of four faces, and gave no
+  error.
 - **Nothing of the network is reached** (`host-resolver-rules`): a page of the network does not open,
   and a name, a bare address, `localhost` and a WebSocket are all stopped, on a server that listens
   on the same machine too (tried on 159.0.8154.112 on 2026-12-25). Each one is a fault of the page.

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Faster to upload a file with monados than with NixOS, far server, VM</title>
+    <link rel="stylesheet" href="../fonts/fonts.css">
+    <link rel="stylesheet" href="../tokens/generated/armorer.css">
+    <style>
+      @page {
+        size: 1920px 1080px;
+        margin: 0;
+      }
+
+      :root {
+        --layout-canvas-width: 1920px;
+        --layout-canvas-height: 1080px;
+        --layout-margin: 84px;
+        --layout-thing: 1064px;
+        --mark-node: 24px;
+        --mark-ring: 3px;
+        --mark-tie: 2px;
+        --data-run-thickness: 12px;
+        --data-run-gap: 4px;
+        --space-next: 56px;
+        --height-of-one: 2.12px;
+        --white-before-9: 9px;
+        --above-a-line: 13px;
+        --axis: calc(var(--layout-thing) + 1.5 * var(--mark-node));
+        --lane: calc((var(--layout-thing) + var(--data-run-gap)) / 7);
+        --thin: var(--mark-tie) solid var(--color-border-structure);
+        print-color-adjust: exact;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        position: relative;
+        width: var(--layout-canvas-width);
+        height: var(--layout-canvas-height);
+        font: 400 36px/1.5556 "Inter", "Inter fallback", sans-serif;
+      }
+
+      .claim {
+        position: absolute;
+        top: var(--layout-margin);
+        left: var(--layout-margin);
+        display: flex;
+        align-items: end;
+        gap: calc(var(--mark-node) / 2);
+        width: var(--axis);
+      }
+
+      h1 {
+        margin-left: calc(-1 * var(--white-before-9));
+        color: var(--color-text-display);
+        font: 500 197px/1 "Barlow", "Barlow fallback", sans-serif;
+        letter-spacing: -3.94px;
+        text-box: trim-both cap alphabetic;
+      }
+
+      .lead {
+        flex: 1;
+        margin-bottom: calc((var(--mark-node) - var(--mark-tie)) / 2);
+        border-top: var(--thin);
+      }
+
+      .fall {
+        position: absolute;
+        top: calc(100% - var(--mark-node) / 2);
+        right: calc(var(--mark-tie) / -2);
+        bottom: calc(100% + 2 * var(--layout-margin) - var(--layout-canvas-height) + var(--level));
+        border-left: var(--thin);
+      }
+
+      .node {
+        position: absolute;
+        right: calc(var(--mark-node) / -2);
+        width: var(--mark-node);
+        height: var(--mark-node);
+        border: var(--mark-ring) solid var(--color-mark-ring);
+        border-radius: 50%;
+        background: var(--color-mark-node);
+      }
+
+      .label {
+        position: absolute;
+        inset: var(--layout-margin);
+        left: calc(var(--layout-margin) + var(--layout-thing) + 3 * var(--mark-node));
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-next);
+      }
+
+      .label > :first-child {
+        text-box: trim-start cap alphabetic;
+      }
+
+      .label > :last-child {
+        margin-top: auto;
+        text-box: trim-end cap alphabetic;
+      }
+
+      .label strong {
+        display: block;
+        font: 500 48px/1.1667 "Barlow", "Barlow fallback", sans-serif;
+      }
+
+      .drawing {
+        position: absolute;
+        bottom: var(--layout-margin);
+        left: var(--layout-margin);
+        width: var(--layout-thing);
+        font-variant-numeric: tabular-nums;
+      }
+
+      [style] {
+        --level: calc(var(--value) * var(--height-of-one));
+      }
+
+      .drawing > * {
+        position: absolute;
+        bottom: var(--level);
+        left: calc(var(--at) * var(--lane));
+      }
+
+      .zero {
+        width: var(--layout-thing);
+        border-top: var(--thin);
+      }
+
+      .level {
+        right: calc(var(--layout-thing) - var(--axis));
+        border-top: var(--thin);
+      }
+
+      .step {
+        left: calc(var(--axis) - 2 * var(--mark-tie));
+        height: calc(var(--to) * var(--height-of-one) - var(--level) + var(--mark-tie));
+        border-left: calc(4 * var(--mark-tie)) solid var(--color-data-step);
+      }
+
+      .run {
+        width: calc(var(--lane) - var(--data-run-gap));
+        margin-bottom: calc((var(--mark-tie) - var(--data-run-thickness)) / 2);
+        border-top: var(--data-run-thickness) solid var(--color-data-series);
+      }
+
+      .value,
+      .name,
+      .unit {
+        margin-block: calc(var(--mark-tie) + var(--above-a-line));
+        text-box: trim-both cap alphabetic;
+      }
+
+      .value {
+        font-weight: 600;
+      }
+
+      .name {
+        top: calc(-1 * var(--level) - var(--mark-tie));
+        bottom: auto;
+      }
+
+      .unit {
+        right: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="claim">
+      <h1>97% faster</h1>
+      <i class="lead"></i>
+      <i class="fall" style="--value: 298.2"></i>
+      <i class="node"></i>
+    </div>
+    <div class="label">
+      <p>to upload a file with monados than with NixOS: 298&nbsp;Mbit/s, not 151. No run of NixOS is as fast.</p>
+      <p>Each line is a run, from the lowest; each value is the median of the 3.</p>
+      <p>To a far server, in a virtual machine.</p>
+      <p>Runs of 25 December 2026, in the network benchmark of monados</p>
+      <p><strong>Monad</strong>Andrea Zorzi</p>
+    </div>
+    <div class="drawing" role="img" aria-label="On one zero, in Mbit/s. NixOS default, from the lowest: 90.43, 151, 154.4; median 151. monados, from the lowest: 297.3, 298.2, 301.1; median 298.">
+      <i class="zero" style="--at: 0; --value: 0"></i>
+      <span class="unit" style="--value: 0">0&nbsp;Mbit/s, more is better</span>
+      <i class="level" style="--at: 0; --value: 151"></i>
+      <i class="run" style="--at: 0; --value: 90.43"></i>
+      <i class="run" style="--at: 1; --value: 151"></i>
+      <i class="run" style="--at: 2; --value: 154.4"></i>
+      <span class="name" style="--at: 0; --value: 90.43">NixOS default</span>
+      <span class="value" style="--at: 1; --value: 151">151</span>
+      <i class="level" style="--at: 4; --value: 298.2"></i>
+      <i class="run" style="--at: 4; --value: 297.3"></i>
+      <i class="run" style="--at: 5; --value: 298.2"></i>
+      <i class="run" style="--at: 6; --value: 301.1"></i>
+      <span class="name" style="--at: 4; --value: 297.3">monados</span>
+      <span class="value" style="--at: 5; --value: 298.2">298</span>
+      <i class="step" style="--value: 151; --to: 298.2"></i>
+    </div>
+  </body>
+</html>

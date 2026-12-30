@@ -6,8 +6,12 @@
 package browser_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"image"
+	"image/color"
+	"image/png"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -290,6 +294,42 @@ func TestBrowserWaitsForThePromiseOfAScript(t *testing.T) {
 	}
 }
 
+func TestBrowserDrawsAllThePage(t *testing.T) {
+	t.Parallel()
+
+	opened := start(t)
+
+	err := open(t, opened, `<body style="margin: 0; background: #123456">
+		<div style="width: 1200px; height: 900px"></div>
+		<div style="width: 1200px; height: 1px; background: #fedcba"></div>`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	content, err := opened.Capture()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	drawn, err := png.Decode(bytes.NewReader(content))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got, want := drawn.Bounds(), image.Rect(0, 0, 1200, 901); got != want {
+		t.Errorf("draws %v of the page, want %v", got, want)
+	}
+
+	for y, want := range map[int]color.Color{
+		0: color.RGBA{0x12, 0x34, 0x56, 0xff}, 899: color.RGBA{0x12, 0x34, 0x56, 0xff},
+		900: color.RGBA{0xfe, 0xdc, 0xba, 0xff},
+	} {
+		if got := drawn.At(1199, y); got != want {
+			t.Errorf("draws %v at the end of line %d, want %v", got, y, want)
+		}
+	}
+}
+
 func TestBrowserPrintsThePage(t *testing.T) {
 	t.Parallel()
 
@@ -416,9 +456,12 @@ func TestBrowserNamesWhatFailsInAPage(t *testing.T) {
 			"/gone.js\nthe page fails: Uncaught ReferenceError: gone is not defined\n",
 	} {
 		opened := start(t)
+		first := open(t, opened, content)
+		_, drawn := opened.Capture()
 
 		for command, err := range map[string]error{
-			"the first command": open(t, opened, content),
+			"the first command": first,
+			"a drawing":         drawn,
 			"a later one":       opened.Evaluate("0", nil),
 		} {
 			if err == nil || !strings.Contains(err.Error(), "the page fails: ") ||

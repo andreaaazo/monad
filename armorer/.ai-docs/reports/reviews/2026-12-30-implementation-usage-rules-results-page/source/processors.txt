@@ -1,0 +1,16 @@
+docs/slide.html, drawn on 2026-12-30 in a virtual machine for each processor, by the pinned Chrome headless
+shell 159.0.8154.112, with font-render-hinting=none and disable-lcd-text. Then the test
+TestTheSlideIsDrawnAsItsPicture in the same machine. KVM, two processors, 3 GB, Linux 6.18.71.
+
+processor, as the machine names it                    instructions                          SHA-256 of the picture
+Intel Core i7 9xx (Nehalem Core i7, IBRS update)      ssse3 sse4_2                          3071eb256ab660e44b82d6a323ae24650b447d35b6826c2fda5313a205c20f13
+Intel Core Processor (Haswell, no TSX, IBRS)          ssse3 sse4_2 avx avx2                 3071eb256ab660e44b82d6a323ae24650b447d35b6826c2fda5313a205c20f13
+AMD Ryzen AI 9 HX 370 w/ Radeon 890M                  ssse3 sse4_2 avx avx2 avx512f avx512bw  3071eb256ab660e44b82d6a323ae24650b447d35b6826c2fda5313a205c20f13
+
+docs/slide.png                                                                              3071eb256ab660e44b82d6a323ae24650b447d35b6826c2fda5313a205c20f13
+The test                                              passes in all three
+
+Four other machines, two Nehalem and two Haswell, gave no picture: in six starts of six the browser did not answer
+in 30 s, the limit of its library. The computer below was busy, with a load from 77 to 146 on 24 threads, and in the
+last one a wait of 12 s and a few reads of /proc took 73 s. The test that draws the page with no comparison, which
+had passed in the three machines above, failed there the same way. The load is the likely cause, not a proved one.
