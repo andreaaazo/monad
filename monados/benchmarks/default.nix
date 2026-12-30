@@ -7,8 +7,9 @@
   toPythonModule,
   writeTextDir,
 }:
+file:
 toPythonModule (
-  writeTextDir "${python.sitePackages}/history.py" (
-    builtins.readFile ./history.py
+  writeTextDir "${python.sitePackages}/${baseNameOf file}" (
+    builtins.readFile file
   )
 )

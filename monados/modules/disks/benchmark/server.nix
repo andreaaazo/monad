@@ -309,11 +309,7 @@ in
   qemu.forceAccel = true;
 
   extraPythonPackages = python: [
-    (python.toPythonModule (
-      hostPkgs.writeTextDir "${python.python.sitePackages}/measures.py" (
-        builtins.readFile ./measures.py
-      )
-    ))
+    (python.callPackage ../../../benchmarks { } ./measures.py)
   ];
 
   nodes = {

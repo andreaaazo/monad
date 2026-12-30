@@ -2,12 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  lib,
-  slices,
-  hostPkgs,
-  ...
-}:
+{ lib, slices, ... }:
 let
   accessPoint =
     {
@@ -365,19 +360,10 @@ in
 
   extraPythonPackages =
     python:
-    map
-      (
-        name:
-        python.toPythonModule (
-          hostPkgs.writeTextDir "${python.python.sitePackages}/${name}.py" (
-            builtins.readFile (./. + "/${name}.py")
-          )
-        )
-      )
-      [
-        "cable"
-        "radios"
-      ];
+    map (python.callPackage ../../../benchmarks { }) [
+      ./cable.py
+      ./radios.py
+    ];
 
   testScript = ''
     ${builtins.readFile ./measures.py}
