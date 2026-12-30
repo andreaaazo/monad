@@ -68,6 +68,7 @@ GENOA = "25-17"
 TURIN = "26-2"
 GRANITE_RAPIDS = "6-173"
 EMERALD_RAPIDS = "6-207"
+ICE_LAKE = "6-106"
 OWN_LIMITS: dict[str, dict[tuple[str, str], float]] = {
     MILAN: {},
     GENOA: {},
@@ -80,6 +81,13 @@ OWN_LIMITS: dict[str, dict[tuple[str, str], float]] = {
     },
     EMERALD_RAPIDS: {
         ("One NVMe", SYNCED): 0.6,
+        ("Two NVMe, the system", SYNCED): 0.25,
+    },
+    ICE_LAKE: {
+        ("One NVMe", SYNCED): 0.65,
+        ("Two NVMe, the system", "programs written"): 0.5,
+        ("Two NVMe, the system", "read cpu"): 0.65,
+        ("Two NVMe, the system", "random read"): 0.65,
         ("Two NVMe, the system", SYNCED): 0.25,
     },
 }
