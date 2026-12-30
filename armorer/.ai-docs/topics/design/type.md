@@ -167,17 +167,17 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 
 ## Open points
 
-- **One review at the full level, `/revisiona`, once before 1.0.0, on all the names together:** the
-  styles, the colours and the space (the manager session, on the user's delegation, 2026-12-29). So the
-  code of the classes had its crit, and no review of its own. What it looks at first:
-  - **the break of a paragraph.** The signed pages leave no word alone on a last line, by
-    `text-wrap: pretty`, and no token says so: today a page copies a rule, and a rule that each page
-    copies is forgotten. Its better home is a value `pretty` of the member `wrap`, in `type.body`,
-    `type.proof` and `type.voice`. It touches two published schemas, `tokens/extensions.schema.json` and
-    `tokens/armorer.views.schema.json`; `tokens/type.tokens.json` and the files of `tokens/medium/` that
-    write those styles again; the forms of `internal/css`; and `docs/program.md`. It can move a line of a
-    proof, and so the number of its claim. The crit:
-    `.ai-docs/reports/crits/2026-12-29-type-classes.md`, finding 4.
+- **All the names together had their one review at the full level, 2026-12-30:**
+  `.ai-docs/reports/reviews/2026-12-30-published-names.md`. Not ready for 1.0.0, by its finding 1, the
+  way back below. The names that wait for the user, each with an advice, are in its two tables.
+- **The break of a paragraph becomes a value before 1.0.0:** `pretty` of the member `wrap`, in
+  `type.body`, `type.proof` and `type.voice` (the manager session, on the user's delegation, 2026-12-30;
+  finding 3 of that review). The signed pages leave no word alone on a last line, and no token says so:
+  today each page copies `text-wrap-style: pretty`. It touches two published schemas,
+  `tokens/extensions.schema.json` and `tokens/armorer.views.schema.json`; `tokens/type.tokens.json` and
+  the files of `tokens/medium/` that write those styles again; the forms of `internal/css`; and
+  `docs/program.md`. It can move a line of a proof, and so the number of its claim. For `/progetta`,
+  after the way back.
 - **To build,** by the report of 2026-12-24, in five increments. The reader and the tokens are built
   (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`), and so are the resolved views
   (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`
@@ -191,8 +191,8 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the manager
   session on the user's delegation: the names `type.*`, the five members of `$extensions` (`ink`,
   `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the style
-  sheet (ADR 0133), with two choices that only the user can make: `name` or `opening`, and three
-  classes for a claim or one: until they say otherwise, the ones they signed stay. With them go the
+  sheet (ADR 0133), with two choices that only the user can make: another word for `name`, and
+  three classes for a claim or one: until they say otherwise, the ones they signed stay. With them go the
   address `fonts/fonts.css` and the names of its fonts, and not the names of the files (ADR 0133). The
   user also confirms that `type.label` may take `color.text.disabled`, one ink more than their ADR 0102
   lists (ADR 0124). Before 1.0.0 the schema of those members also needs a version of its own, and a

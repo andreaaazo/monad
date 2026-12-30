@@ -67,7 +67,8 @@ The signed steps, 58, 98 and 138 px, are a constraint of the user (ADR 0096).
 
 ## Critique
 
-- PENDING: the code had the mutation trial of its implementation alone, `.ai-docs/reports/reviews/2026-12-30-implementation-look-of-a-claim.md`. The decision comes from a crit with two critics, and it waits for the review at the full level that comes once before 1.0.0, on all the names together.
+- The code had the mutation trial of its implementation alone, `.ai-docs/reports/reviews/2026-12-30-implementation-look-of-a-claim.md`. The decision comes from a crit with two critics.
+- `.ai-docs/reports/reviews/2026-12-30-published-names.md`, at the full level, read the names of this ADR and no more. The strongest finding, 14: `window.seam` is a word that no page of `docs/` explains.
 
 ## Consequences
 
