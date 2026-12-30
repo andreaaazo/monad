@@ -66,13 +66,13 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 
 ## The template of a script
 
-- Every script, but the callers of `scripts/measure`, follows one template: copy
-  `scripts/flake/check`, or `scripts/docs` for a `--check` mode.
+- A script sources `scripts/frame.bash` (ADR 0174): the start, the exit codes, `die`,
+  `usage_error`, and steps to call. Copy `scripts/docs`. Not yet: `flake/check`, `test/`,
+  `release/`, `secrets/`; never: `bootstrap`, `lock`, `outdated`, `bench/`.
 - Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
-  `MISE_IGNORED_CONFIG_PATHS`, so the global configuration never leaks in.
+  `MISE_IGNORED_CONFIG_PATHS`, against the global configuration.
 - A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.
-- The exit codes are those of `sysexits.h`, declared by each script and its usage text; 1
-  means a check or a test failed.
+- The exit codes are those of `sysexits.h`; 1 means a check or a test failed.
 - A script carries its license after its first line; shfmt and shellcheck check it.
 
 ## mise

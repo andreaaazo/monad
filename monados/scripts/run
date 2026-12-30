@@ -4,50 +4,10 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# shellcheck disable=SC2292 # Must parse under POSIX sh.
-if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'run: error: this script must be run with Bash\n' >&2
-  exit 69
-fi
-
-if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'run: error: this script must be executed as a file\n' >&2
-  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
-  return 69 2>/dev/null || exit 69
-fi
-
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  printf '%s: error: Bash >= 4.4 required, found %s\n' \
-    "${0##*/}" "${BASH_VERSION}" >&2
-  exit 69
-fi
-
-set -o errexit -o errtrace -o nounset -o pipefail -o noglob
-shopt -s inherit_errexit
-
-unset CDPATH
-
-readonly EX_USAGE=64
-readonly EX_NOINPUT=66
-readonly EX_SOFTWARE=70
-
-readonly PROGRAM_NAME=${0##*/}
-
+source "${BASH_SOURCE[0]%/*}/frame.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
 
 host=''
-
-on_error() {
-  local -r status=${1}
-  local -r line=${2}
-  local -r command=${3}
-
-  printf '%s: error: line %d: command exited with status %d: %s\n' \
-    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
-  exit "${EX_SOFTWARE}"
-}
-
-trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
@@ -65,20 +25,6 @@ Options:
 
 Exit status is the VM's, when it stops.
 EOF
-}
-
-die() {
-  local -r status=${1}
-  local -r message=${2}
-
-  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
-  exit "${status}"
-}
-
-usage_error() {
-  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
-  usage >&2
-  exit "${EX_USAGE}"
 }
 
 parse_arguments() {
@@ -129,16 +75,10 @@ main() {
   validate_arguments
   readonly host
 
-  local source_path script_dir module_dir
-  source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
-  readonly script_dir module_dir
+  [[ -d ${MODULE_DIR}/hosts/${host} ]] \
+    || die "${EX_NOINPUT}" "host not found: ${MODULE_DIR}/hosts/${host}"
 
-  [[ -d ${module_dir}/hosts/${host} ]] \
-    || die "${EX_NOINPUT}" "host not found: ${module_dir}/hosts/${host}"
-
-  use_pinned 'nix^out' "path:${module_dir}"
+  use_pinned 'nix^out' "path:${MODULE_DIR}"
   local -r nix_bin=${pinned}/bin/nix
 
   printf '%s: starting the VM of %s; close its window to stop it\n' \
@@ -147,7 +87,7 @@ main() {
   exec "${nix_bin}" "${NIX_FLAGS[@]}" \
     run \
     --no-update-lock-file \
-    "path:${module_dir}#nixosConfigurations.${host}.config.system.build.vm"
+    "path:${MODULE_DIR}#nixosConfigurations.${host}.config.system.build.vm"
 }
 
 main "$@"

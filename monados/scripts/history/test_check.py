@@ -32,6 +32,7 @@ class Check(unittest.TestCase):
         self.check = self.module / "scripts/history/check"
         self.check.parent.mkdir(parents=True)
         shutil.copy(CHECK, self.check)
+        shutil.copy(CHECK.parents[1] / "frame.bash", self.module / "scripts")
         self.kept.write_text("one\ntwo\nthree\n")
         self.git("init", "--quiet")
         self.git("add", ".")

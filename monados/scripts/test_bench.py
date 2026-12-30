@@ -16,6 +16,7 @@ SCRIPTS = {
 }
 DRIVER = """\
 #!/usr/bin/env bash
+[[ ${BENCHMARK_COMMIT} == 5127031 ]] || exit 4
 if [[ -n ${RUN} ]]; then
   for history in "${3}"/*.jsonl; do
     echo entry >>"${history}"
@@ -32,10 +33,17 @@ exit "${STATUS}"
 NIX = """\
 #!/usr/bin/env bash
 asked=${!#}
+module=path:${0%/store/*}/monados
 if [[ ${asked} == nixpkgs#* ]]; then
-  [[ $* == *" --inputs-from path:${0%/store/*}/monados "* ]] || exit 4
+  [[ $* == *" --inputs-from ${module} "* ]] || exit 4
+else
+  [[ ${asked} == "${module}#benchmark-"* ]] || exit 4
 fi
 echo "${0%/bin/nix}/${asked##*#}"
+"""
+GIT = """\
+#!/usr/bin/env bash
+[[ ${1} == -C && ${2} == "${0%/store/*}/monados" ]] && echo 5127031
 """
 
 
@@ -44,15 +52,16 @@ class KeepingTheRun(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.work = Path(folder.name).resolve()
+        (self.work / "tmp").mkdir()
         self.write("kvm", "")
-        self.write("store/bin/git", "#!/usr/bin/env bash\necho 5127031\n")
+        self.write("store/bin/git", GIT)
         self.write("store/bin/nix", NIX)
         self.write("store/nix^out/bin/nix", NIX)
         self.write("monados/docs/benchmarks/page.md", "")
         self.write("monados/flake.lock", "")
         scripts = {
             name: (HERE / name).read_text(encoding="utf-8")
-            for name in ("measure", "pinned.bash")
+            for name in ("frame.bash", "measure", "pinned.bash")
         }
         for name, text in SCRIPTS.items():
             self.write(f"monados/benchmarks/results/{name}.jsonl", f"{name}\n")
@@ -90,11 +99,12 @@ class KeepingTheRun(unittest.TestCase):
                 "RUN": run,
                 "SPEED": speed,
                 "STATUS": str(status),
-                "TMPDIR": str(self.work),
+                "TMPDIR": str(self.work / "tmp"),
             },
             stderr=subprocess.PIPE,
             text=True,
         )
+        self.assertEqual(list((self.work / "tmp").iterdir()), [])
         return done.returncode, done.stderr
 
     def kept(self) -> dict[str, str]:

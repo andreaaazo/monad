@@ -4,53 +4,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# shellcheck disable=SC2292 # Must parse under POSIX sh.
-if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'update: error: this script must be run with Bash\n' >&2
-  exit 69
-fi
-
-if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'update: error: this script must be executed as a file\n' >&2
-  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
-  return 69 2>/dev/null || exit 69
-fi
-
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  printf '%s: error: Bash >= 4.4 required, found %s\n' \
-    "${0##*/}" "${BASH_VERSION}" >&2
-  exit 69
-fi
-
-set -o errexit -o errtrace -o nounset -o pipefail -o noglob
-shopt -s inherit_errexit
-
-unset CDPATH
-
-readonly EX_USAGE=64
-readonly EX_SOFTWARE=70
-readonly EX_CONFIG=78
-
-readonly PROGRAM_NAME=${0##*/}
-
+source "${BASH_SOURCE[0]%/*}/frame.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
 
 readonly LOCKED_INPUTS_EXPR='{ lock }: builtins.concatStringsSep "\n"
   (builtins.attrNames (builtins.fromJSON lock).nodes.root.inputs)'
 
 inputs=()
-
-on_error() {
-  local -r status=${1}
-  local -r line=${2}
-  local -r command=${3}
-
-  printf '%s: error: line %d: command exited with status %d: %s\n' \
-    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
-  exit "${EX_SOFTWARE}"
-}
-
-trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
@@ -64,20 +24,6 @@ Options:
 
 Exit status is nix flake update's own.
 EOF
-}
-
-die() {
-  local -r status=${1}
-  local -r message=${2}
-
-  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
-  exit "${status}"
-}
-
-usage_error() {
-  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
-  usage >&2
-  exit "${EX_USAGE}"
 }
 
 parse_arguments() {
@@ -144,24 +90,18 @@ main() {
   parse_arguments "$@"
   readonly inputs
 
-  local source_path script_dir module_dir
-  source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
-  readonly script_dir module_dir
+  [[ -f ${MODULE_DIR}/flake.nix && -r ${MODULE_DIR}/flake.nix ]] \
+    || die "${EX_CONFIG}" "readable flake not found: ${MODULE_DIR}/flake.nix"
 
-  [[ -f ${module_dir}/flake.nix && -r ${module_dir}/flake.nix ]] \
-    || die "${EX_CONFIG}" "readable flake not found: ${module_dir}/flake.nix"
-
-  use_pinned 'nix^out' "path:${module_dir}"
+  use_pinned 'nix^out' "path:${MODULE_DIR}"
   local -r nix_bin=${pinned}/bin/nix
 
   if ((${#inputs[@]} > 0)); then
-    validate_inputs "${pinned}/bin/nix-instantiate" "${module_dir}/flake.lock"
+    validate_inputs "${pinned}/bin/nix-instantiate" "${MODULE_DIR}/flake.lock"
   fi
 
   exec "${nix_bin}" "${NIX_FLAGS[@]}" flake update "${inputs[@]}" \
-    --flake "path:${module_dir}"
+    --flake "path:${MODULE_DIR}"
 }
 
 main "$@"

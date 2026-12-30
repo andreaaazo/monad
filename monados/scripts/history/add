@@ -4,54 +4,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# shellcheck disable=SC2292 # Must parse under POSIX sh.
-if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'add: error: this script must be run with Bash\n' >&2
-  exit 69
-fi
-
-if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'add: error: this script must be executed as a file\n' >&2
-  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
-  return 69 2>/dev/null || exit 69
-fi
-
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  printf '%s: error: Bash >= 4.4 required, found %s\n' \
-    "${0##*/}" "${BASH_VERSION}" >&2
-  exit 69
-fi
-
-set -o errexit -o errtrace -o nounset -o pipefail -o noglob
-shopt -s inherit_errexit
-
-unset CDPATH
-
-readonly EX_USAGE=64
-readonly EX_DATAERR=65
-readonly EX_NOINPUT=66
-readonly EX_SOFTWARE=70
-
-readonly PROGRAM_NAME=${0##*/}
-
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
 
 target_dir=''
 name=''
 run_file=''
 page_file=''
-
-on_error() {
-  local -r status=${1}
-  local -r line=${2}
-  local -r command=${3}
-
-  printf '%s: error: line %d: command exited with status %d: %s\n' \
-    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
-  exit "${EX_SOFTWARE}"
-}
-
-trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOT
@@ -73,20 +32,6 @@ Options:
 Exit status is 65 when RUN is refused, or when RUN, PAGE or the history cannot be
 read as such, and 66 when one of them does not exist.
 EOT
-}
-
-die() {
-  local -r status=${1}
-  local -r message=${2}
-
-  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
-  exit "${status}"
-}
-
-usage_error() {
-  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
-  usage >&2
-  exit "${EX_USAGE}"
 }
 
 parse_arguments() {
@@ -139,13 +84,7 @@ main() {
   [[ ${run_file} != *.red ]] \
     || die "${EX_DATAERR}" "a red run never enters the history, the log of its benchmark says why: ${run_file}"
 
-  local source_path script_dir module_dir
-  source_path=$(dirname -- "${BASH_SOURCE[0]}")
-  script_dir=$(cd -- "${source_path}" && pwd -P)
-  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
-  readonly script_dir module_dir
-
-  [[ -n ${target_dir} ]] || target_dir=${module_dir}
+  [[ -n ${target_dir} ]] || target_dir=${MODULE_DIR}
   readonly target_dir
 
   local -r history=${target_dir}/benchmarks/results/${name}.jsonl
@@ -156,10 +95,10 @@ main() {
       || die "${EX_NOINPUT}" "readable file not found: ${file}"
   done
 
-  use_pinned 'python3^out' "path:${module_dir}"
+  use_pinned 'python3^out' "path:${MODULE_DIR}"
   local -r python=${pinned}
 
-  "${python}/bin/python3" -I -B "${module_dir}/benchmarks/history.py" \
+  "${python}/bin/python3" -I -B "${MODULE_DIR}/benchmarks/history.py" \
     "${history}" "${target_dir}/docs/benchmarks/${name}.md" "${run_file}" "${page_file}" \
     || die "${EX_DATAERR}" "the run cannot be added to the history of ${name}: the error above says why"
 }
