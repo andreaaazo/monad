@@ -11,6 +11,8 @@ readonly ROOT_DIR=${MODULE_DIR%/*}
 
 readonly AT_ONCE=4
 readonly LARGEST_HEAP=3G
+readonly LARGEST_TEST=2G
+readonly AGAIN_FOR=300
 readonly LARGEST_PIECE=10
 
 readonly GROUPS_EXPR='tests: with builtins; concatStringsSep "\n" (attrNames tests)'
@@ -152,13 +154,14 @@ with the Go that compiles its programs.
 
 It runs four parts at once. The tests in Nix are cut in pieces of at most
 ${LARGEST_PIECE}, each a process that holds at most ${LARGEST_HEAP} of memory: more tests take more time and
-no more memory. A test that runs out of it beside others runs again alone, so
-none is red for its neighbours. The builds start first, from the longest, and
-these pieces last, so that no long part is left to run alone. The log of a part
-comes whole when it ends, with its seconds; those of the parts that failed come
-last, then their names, the first to fail at the very end. A part that fails
-stops no other. Stopping this script stops every part, and shows the logs of
-those that had failed or still ran.
+no more memory. When a piece fails, each of its tests that did not pass runs
+again alone, once, within ${LARGEST_TEST} and ${AGAIN_FOR} s for all of them, and the log says so:
+none is red for its neighbours, and one that is wrong is red again. The builds
+start first, from the longest, and these pieces last, so that no long part is
+left to run alone. The log of a part comes whole when it ends, with its seconds;
+those of the parts that failed come last, then their names, the first to fail at
+the very end. A part that fails stops no other. Stopping this script stops every
+part, and shows the logs of those that had failed or still ran.
 
 CI runs it as two halves, each on a machine of its own: nix, the tests in Nix alone, and
 programs, every other part. With neither it runs both, as a PC does.
@@ -239,29 +242,39 @@ test_in_nix() {
   local -r tests=${2}
   shift 2
 
-  local -ra run=(
-    env "GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP}"
-    "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${tests}"
-  )
+  local -ra run=("${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${tests}")
   local name
   local -a piece=()
   for name in "$@"; do
     piece+=(--attr "${name}")
   done
 
-  local log
+  local log ended=0
   log=$(mktemp) || return
-  ! "${run[@]}" "${piece[@]}" 2>&1 | tee -- "${log}" || return 0
-  if (($# < 2)) || ! grep --quiet --line-regexp --fixed-strings 'std::bad_alloc' -- "${log}"; then
-    return 1
-  fi
+  GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP} "${run[@]}" "${piece[@]}" | tee -- "${log}" || ended=$?
+  ((ended != 0)) || return 0
 
-  local status=0
-  for name in "$@"; do
-    ! grep --quiet --line-regexp --fixed-strings "✅ ${name}" -- "${log}" || continue
-    printf '%s: %s runs again alone: its piece passed %s of memory\n' \
-      "${PROGRAM_NAME}" "${name}" "${LARGEST_HEAP}"
-    "${run[@]}" --attr "${name}" || status=1
+  local -a alone=()
+  if (($# > 1)); then
+    for name in "$@"; do
+      grep --quiet --line-regexp --fixed-strings "✅ ${name}" -- "${log}" || alone+=("${name}")
+    done
+  fi
+  ((${#alone[@]} > 0)) || return 1
+
+  local -r end=$((SECONDS + AGAIN_FOR))
+  local left status=0
+  for name in "${alone[@]}"; do
+    left=$((end - SECONDS))
+    if ((left <= 0)); then
+      printf '%s: %s did not run again: the %d s for it are over\n' "${PROGRAM_NAME}" "${name}" "${AGAIN_FOR}"
+      status=1
+      continue
+    fi
+    printf '%s: %s runs again alone, within %s of memory: its piece ended with status %d, and it had not passed\n' \
+      "${PROGRAM_NAME}" "${name}" "${LARGEST_TEST}" "${ended}"
+    GC_MAXIMUM_HEAP_SIZE=${LARGEST_TEST} timeout --foreground --kill-after=10 "${left}" \
+      "${run[@]}" --attr "${name}" || status=1
   done
   return "${status}"
 }
@@ -341,7 +354,7 @@ main() {
   fi
 
   if [[ ${half} != programs ]]; then
-    local -r red="a unit test in Nix failed; std::bad_alloc means that it alone passed ${LARGEST_HEAP} of memory"
+    local -r red="a unit test in Nix failed; std::bad_alloc in one that ran alone means that it needs over ${LARGEST_TEST} of memory"
     local from
     local -a names=()
     [[ -z ${listed} ]] || mapfile -t names <<<"${listed}"

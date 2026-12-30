@@ -83,6 +83,7 @@ NIX = {
     "nix-unit/2": ["boot.test11"],
 }
 PARTS = {*SUITES, *BUILDS, *NIX}
+AGAIN = ["nix-unit/1"] * len(NIX["nix-unit/1"])
 RUNNER = 16
 FLAGS = "--extra-experimental-features nix-command flakes --flake-registry "
 INPUTS = f"nix {FLAGS} flake prefetch-inputs --no-update-lock-file"
@@ -236,6 +237,7 @@ class Trial(unittest.TestCase):
         }
         self.assertEqual(named, red)
         self.said = ended.stderr
+        self.told = ended.stdout
         self.assertEqual(list((self.work / "tmp").iterdir()), [])
         first, *parts = (self.work / "ran").read_text().split()
         self.assertEqual(first, "inputs")
@@ -403,17 +405,17 @@ for line in 1 2 3; do
   echo "$part says $line" >&"$((line % 2 + 1))"
   sleep 0.05
 done
-while [[ $part == nix-unit/1 && ! -e '{self.work}/first' ]]; do
+while [[ $part == nix-unit/2 && ! -e '{self.work}/first' ]]; do
   sleep 0.1
 done
-[[ $part != nix-unit/1 ]] || sleep 0.5
+[[ $part != nix-unit/2 ]] || sleep 0.5
 [[ $part != test-installer ]] || touch '{self.work}/first'
 """
         )
         ended = subprocess.run(
             [self.unit],
             check=False,
-            env=self.environment | {"RED": "test-installer nix-unit/1"},
+            env=self.environment | {"RED": "test-installer nix-unit/2"},
             input="typed says nothing",
             stderr=subprocess.STDOUT,
             stdout=subprocess.PIPE,
@@ -428,24 +430,27 @@ done
         ]
         self.assertEqual(said, whole)
         self.assertEqual(len(said), 3 * len(PARTS))
-        self.assertEqual(said[-4], "nix-unit/1 says 3")
+        self.assertEqual(said[-4], "nix-unit/2 says 3")
         self.assertEqual(said[-1], "test-installer says 3")
         titles = re.findall(
             r"^unit: (\S+), \d+ s\n\1 says 1$", ended.stdout, re.MULTILINE
         )
         self.assertEqual(sorted(titles), sorted(PARTS))
         last = [line.split(": ")[2] for line in lines[-2:]]
-        self.assertEqual(last, ["nix-unit/1", "test-installer"])
+        self.assertEqual(last, ["nix-unit/2", "test-installer"])
 
     def test_what_stops_it_stops_every_part(self) -> None:
         pids, told = self.work / "pids", self.work / "told"
         immune = "$([[ $part == nix-unit/2 ]] || echo --ignore-signal=TERM)"
-        for stop, status, child in (
-            (signal.SIGHUP, 129, "sleep 60"),
-            (signal.SIGINT, 130, f"env {immune} sleep 20"),
-            (signal.SIGTERM, 143, "sleep 60"),
+        names = " ".join(f"test{number:02} = 1;" for number in range(1, 41))
+        self.environment["TESTS_OF_NIX"] = f"{{ audio = {{ {names} }}; }}"
+        for stop, status, child, half in (
+            (signal.SIGHUP, 129, "sleep 60", ()),
+            (signal.SIGINT, 130, f"env {immune} sleep 20", ()),
+            (signal.SIGTERM, 143, "sleep 60", ()),
+            (signal.SIGTERM, 143, "sleep 60", ("nix",)),
         ):
-            with self.subTest(stop.name):
+            with self.subTest(stop.name, half=half):
                 pids.write_text("")
                 told.write_text("")
                 (self.work / "during").write_text(
@@ -457,7 +462,7 @@ wait
 """
                 )
                 running = subprocess.Popen(
-                    ["/usr/bin/env", "--default-signal", self.unit],
+                    ["/usr/bin/env", "--default-signal", self.unit, *half],
                     env=self.environment,
                     stderr=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
@@ -527,36 +532,44 @@ fi
         for red in ({part} for part in PARTS):
             with self.subTest(red=red):
                 (self.work / "ran").unlink(missing_ok=True)
-                self.assertEqual(self.ends(1, red), sorted(PARTS))
+                again = AGAIN if red == {"nix-unit/1"} else []
+                self.assertEqual(self.ends(1, red), sorted([*PARTS, *again]))
 
     def test_no_part_runs_when_the_inputs_do_not_come(self) -> None:
         self.assertEqual(self.ends(69, {"inputs"}), [])
         self.assertIn("no test ran: the network failed, or", self.said)
 
     def test_all_reds_are_named(self) -> None:
-        self.assertEqual(self.ends(1, PARTS), sorted(PARTS))
+        self.assertEqual(self.ends(1, PARTS), sorted([*PARTS, *AGAIN]))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-class OutOfMemory(Trial):
+class NixTestsAgain(Trial):
     def setUp(self) -> None:
         super().setUp()
-        self.environment["ALONE"] = ""
+        self.environment |= {"ALONE": "none", "ENDS": "fallen"}
         (self.work / "during").write_text(
             """falls() {
   printf '☢️ %s\nstd::bad_alloc\n\n' "$1" >&2
 }
 if [[ $part == nix-unit/* && $# -gt 8 ]]; then
-  printf '✅ audio.test%s\n' 01 03 05
+  printf '✅ audio.test%s\n' 01 02AndMore 03 05
+  [[ $ENDS != killed ]] || kill -KILL $$
   falls audio.test02
   falls boot.test07
   printf '✅ boot.test%s\n' 08 09 10
+  [[ $ENDS != late ]] || printf '✅ %s\n' "$@"
   exit 1
-elif [[ $part == nix-unit/* && ${!#} == *"${ALONE:-none}" ]]; then
-  falls "${!#}"
+elif [[ $part == nix-unit/* && ${!#} == *"$ALONE" ]]; then
+  if [[ $ENDS == slow ]]; then
+    sleep 0.7
+    exit
+  fi
+  if [[ $ENDS == hung ]]; then
+    echo $$ >"${BASH_SOURCE[0]%/*}/hung"
+    exec sleep 60
+  fi
+  [[ $ENDS != wrong ]] || printf '❌ %s\n1 is not 2\n' "${!#}" >&2
+  [[ $ENDS == wrong ]] || falls "${!#}"
   exit 1
 fi
 """
@@ -564,31 +577,101 @@ fi
 
     def ran_alone(self) -> list[str]:
         asked = (self.work / "asked").read_text().splitlines()
-        return sorted(
+        return [
             line.rpartition(" ")[2]
             for line in asked
             if line.startswith("nix-unit ") and line.count(" --attr ") == 1
-        )
+        ]
 
-    def test_beside_others_a_nix_test_runs_again_alone(self) -> None:
-        again = ["audio.test02", "audio.test04", "audio.test06", "boot.test07"]
-        self.assertEqual(
-            self.ends(0, set()), sorted([*PARTS, *["nix-unit/1"] * 4])
-        )
-        self.assertEqual(self.ran_alone(), [*again, "boot.test11"])
+    def test_what_did_not_pass_in_a_piece_runs_again_alone(self) -> None:
+        fallen = ["audio.test02", "audio.test04", "audio.test06", "boot.test07"]
+        killed = [*fallen, "boot.test08", "boot.test09", "boot.test10"]
+        for ends, again in (("fallen", fallen), ("killed", killed)):
+            with self.subTest(ends):
+                self.environment["ENDS"] = ends
+                parts = [*NIX, *["nix-unit/1"] * len(again)]
+                self.assertEqual(self.ends(0, set(), "nix"), sorted(parts))
+                self.assertEqual(
+                    sorted(self.ran_alone()), [*again, "boot.test11"]
+                )
+                status = 137 if ends == "killed" else 1
+                why = f"its piece ended with status {status}, and it had not"
+                for name in again:
+                    told = f"\nunit: {name} runs again alone, within 2G of"
+                    self.assertIn(f"{told} memory: {why} passed\n", self.told)
+                heaps = (self.work / "heaps").read_text().split()
+                self.assertEqual(
+                    sorted(heaps), ["2G"] * len(again) + ["3G"] * len(NIX)
+                )
+                for file in ("asked", "heaps", "ran"):
+                    (self.work / file).unlink()
 
-    def test_alone_a_nix_test_is_red_and_runs_no_more(self) -> None:
+    def test_what_fails_alone_is_red_and_runs_no_more(self) -> None:
         for alone, red in (("02", "nix-unit/1"), ("11", "nix-unit/2")):
             with self.subTest(alone):
                 self.environment["ALONE"] = f"test{alone}"
-                self.ends(1, {red})
-                self.assertIn("it alone passed 3G of memory", self.said)
+                self.ends(1, {red}, "nix")
+                self.assertIn("it needs over 2G of memory", self.said)
                 again = [name[-2:] for name in self.ran_alone()]
                 self.assertEqual(again.count(alone), 1)
                 for file in ("asked", "ran"):
                     (self.work / file).unlink()
 
+    def test_a_wrong_value_is_red_again_with_its_error(self) -> None:
+        self.environment |= {"ALONE": "test02", "ENDS": "wrong"}
+        self.ends(1, {"nix-unit/1"}, "nix")
+        self.assertIn("❌ audio.test02\n1 is not 2\n", self.told)
+        self.assertEqual(self.ran_alone().count("audio.test02"), 1)
+
+    def limit(self, seconds: int) -> None:
+        text = UNIT.read_text()
+        self.assertIn("\nreadonly AGAIN_FOR=300\n", text)
+        text = text.replace("AGAIN_FOR=300", f"AGAIN_FOR={seconds}")
+        self.write("monados/scripts/test/unit", text)
+
+    def test_what_has_no_time_to_run_again_is_red(self) -> None:
+        self.limit(1)
+        self.environment |= {"ALONE": "", "ENDS": "slow"}
+        self.ends(1, {"nix-unit/1"}, "nix")
+        self.assertNotIn("boot.test07", self.ran_alone())
+        self.assertIn("\nunit: boot.test07 did not run again: ", self.told)
+
+    def test_what_hangs_alone_is_cut_and_red(self) -> None:
+        self.limit(2)
+        self.environment |= {"ALONE": "test02", "ENDS": "hung"}
+        began = time.monotonic()
+        self.ends(1, {"nix-unit/1"}, "nix")
+        self.assertLess(time.monotonic() - began, 20)
+        self.assertNotIn("audio.test04", self.ran_alone())
+        self.assertIn(
+            "\nunit: audio.test04 did not run again: the 2 s", self.told
+        )
+
+    def test_a_stop_ends_the_one_that_runs_again(self) -> None:
+        hung = self.work / "hung"
+        running = subprocess.Popen(
+            ["/usr/bin/env", "--default-signal", self.unit, "nix"],
+            env=self.environment | {"ALONE": "test02", "ENDS": "hung"},
+            stderr=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+        )
+        self.addCleanup(running.wait, 20)
+        self.addCleanup(running.terminate)
+        self.within(20, lambda: hung.exists() and hung.read_text())
+        running.send_signal(signal.SIGTERM)
+        self.assertEqual(running.wait(timeout=20), 143)
+        pid = hung.read_text().strip()
+        self.within(2, lambda: not Path("/proc", pid).exists())
+
+    def test_a_piece_that_fails_with_every_test_passed_is_red(self) -> None:
+        self.environment["ENDS"] = "late"
+        self.assertEqual(self.ends(1, {"nix-unit/1"}, "nix"), sorted(NIX))
+
     def test_with_no_names_it_is_red(self) -> None:
         self.environment["TESTS_OF_NIX"] = 'throw "broken"'
         self.environment["ALONE"] = "#lib.tests"
-        self.assertIn("nix-unit/1", self.ends(1, {"nix-unit/1"}))
+        self.assertEqual(self.ends(1, {"nix-unit/1"}, "nix"), ["nix-unit/1"])
+
+
+if __name__ == "__main__":
+    unittest.main()

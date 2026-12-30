@@ -138,8 +138,8 @@ let
       };
 
   provided = vm: {
-    onScsi = lib.hasInfix " -device scsi-hd," vm.text;
     qemuDrivers = lib.elem "virtio_balloon" vm.drivers;
+    scsiDisks = found "-device scsi-hd,drive=([^ ]+) " vm.text;
   };
 
   disksOf = (serverHost { }).role.server.disks;
@@ -267,24 +267,24 @@ in
   testGivesTheCloudTheDiskAndTheDriversOfAProvider = {
     expr = provided vms.cloud;
     expected = {
-      onScsi = true;
       qemuDrivers = false;
+      scsiDisks = [ "main" ];
     };
   };
 
   testGivesAServerNeitherTheDiskNorTheDriversOfAProvider = {
     expr = provided vms.server;
     expected = {
-      onScsi = false;
       qemuDrivers = true;
+      scsiDisks = [ ];
     };
   };
 
   testGivesAWorkstationNeitherTheDiskNorTheDriversOfAProvider = {
     expr = provided vms.workstation;
     expected = {
-      onScsi = false;
       qemuDrivers = true;
+      scsiDisks = [ ];
     };
   };
 
