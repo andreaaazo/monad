@@ -53,10 +53,16 @@ before, and stay, since each is the only one to see a sentence of its own turned
   and no context changes one. And `data.scale.thickness`, and the node and the ring of a window,
   changed with their row.
 - **The motion:**
-  - of the paragraph of `README.md`, its words, as what `motion.leave` is for or that a slide never
-    moves. **A test holds what they take from the data,** both ways: each name of a motion, the choice
-    `reduced`, and which contexts move and which are still. The same for the words of `motion` in the
-    resolver document: `reduced`, and the dose it names;
+  - of `docs/motion.md`, all its words but for the names, the numbers and the lists that a test reads
+    (`.ai-docs/code/docs.md`, "The tests"): that a cover, a slide and a sheet never move, when the lines
+    come and when none does, that no word moves, that what leaves is gone at once, that the page settles
+    before the lines are measured, that the edge of a dialog neither travels nor fades, that the lines
+    are borders, that the setting wins over the context, what the words say and how they reach a screen
+    reader, what a line does where it starts at its rest, and which value of the portal asks for less.
+    Nor a sentence added that says the contrary of a true one. Nor that the table goes once the style
+    sheet and the JSON file hold the motion;
+  - of the words of `motion` in the resolver document, all but `reduced` and the dose it names, which a
+    test holds;
   - what each token, its groups and the set `constant` say of it, as when no line is drawn or what may
     fade; and a value moved with its row inside its limits, as 240 to 241 ms, another curve, or the
     clearance, which nothing in the data ties to another value.

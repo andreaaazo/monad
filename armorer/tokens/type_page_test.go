@@ -28,7 +28,7 @@ func TestThePageOfTypeGivesEachStyleToItsFace(t *testing.T) {
 	t.Parallel()
 
 	got, want := make(map[string][]string), make(map[string][]string)
-	for _, row := range rowsOf(t, "## Take a style, never a size") {
+	for _, row := range rowsOf(t, typePage, "## Take a style, never a size") {
 		got[row[0]] = namedStyles(row[2])
 	}
 
@@ -65,7 +65,7 @@ func TestThePageOfTypeGivesANameTheStyleOfItsPlace(t *testing.T) {
 	}
 	styles := stylesOf(t, view{"light", "evidence", "wide", "full"})
 
-	rows := rowsOf(t, "## Which style a name takes")
+	rows := rowsOf(t, typePage, "## Which style a name takes")
 	if len(rows) != len(want) {
 		t.Fatalf("%s has %d places for a name, want %d", typePage, len(rows), len(want))
 	}
@@ -110,7 +110,7 @@ func TestThePageOfTypeNamesEachOtherInkOfAStyle(t *testing.T) {
 
 	got := make(map[string][]string)
 
-	for _, row := range rowsOf(t, "## The ink of a style") {
+	for _, row := range rowsOf(t, typePage, "## The ink of a style") {
 		inks := regexp.MustCompile(`color(?:\.[a-z0-9]+)+`).FindAllString(row[1], -1)
 		slices.Sort(inks)
 
@@ -239,17 +239,9 @@ func TestThePageOfTypeSaysHowSmallACanvasIsSeen(t *testing.T) {
 func inksThatSay(t *testing.T, form string) []string {
 	t.Helper()
 
-	said, inks := regexp.MustCompile(form), make([]string, 0, 2)
-
-	for _, token := range resolve(t, view{"light", "evidence", "wide", "full"}.input()) {
-		if strings.HasPrefix(token.Path, "color.text.") && said.MatchString(token.Description) {
-			inks = append(inks, token.Path)
-		}
-	}
-
-	slices.Sort(inks)
-
-	return inks
+	return slices.DeleteFunc(tokensThatSay(t, form), func(path string) bool {
+		return !strings.HasPrefix(path, "color.text.")
+	})
 }
 
 func namedStyles(words string) []string {
@@ -257,27 +249,4 @@ func namedStyles(words string) []string {
 	slices.Sort(named)
 
 	return named
-}
-
-func rowsOf(t *testing.T, heading string) [][]string {
-	t.Helper()
-
-	_, section, isThere := strings.Cut(readPage(t, typePage), "\n"+heading+"\n")
-	if !isThere {
-		t.Fatalf("%s has no %q", typePage, heading)
-	}
-
-	lines := regexp.MustCompile(`(?m)^\| (.*) \|$`).
-		FindAllStringSubmatch(strings.SplitN(section, "\n## ", 2)[0], -1)
-	rows := make([][]string, 0, len(lines))
-
-	for _, line := range lines {
-		rows = append(rows, strings.Split(line[1], " | "))
-	}
-
-	if len(rows) < 3 {
-		t.Fatalf("%s has no table under %q", typePage, heading)
-	}
-
-	return rows[2:]
 }

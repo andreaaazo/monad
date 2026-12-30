@@ -56,7 +56,8 @@ theme, context, medium and motion: there are 60.
   it, and every test would stay green.
 - **The lengths:** `.ai-docs/code/tokens/lengths.md`.
 - `pages_test.go` holds no test: it has the functions that the other files read `README.md`, a page of
-  `docs/` or `CHANGELOG.md` with, whole or by a section, an item or the names between backticks.
+  `docs/` or `CHANGELOG.md` with, whole or by a section, an item, the rows of a table or the names
+  between backticks, and the one that finds the tokens whose description says some words.
 - **`extensions_test.go`** holds each token to `extensions.schema.json`, as `schema_test.go` holds the
   other files, with the faults on both ends of each member; the media of the schema to the ones of the
   document; and the members that `CHANGELOG.md` names to those of the schema. The official schemas
@@ -106,7 +107,8 @@ theme, context, medium and motion: there are 60.
     context and window that has one, and for no other;
   - a style writes neither a face nor a weight, and the faces are the four of `fonts/fonts.json`.
 - **What a program is told of a style,** in the schema of the views and in `docs/program.md`:
-  `.ai-docs/code/docs.md`, "The tests". There, too, what `type_page_test.go` holds of `docs/type.md`.
+  `.ai-docs/code/docs.md`, "The tests". There, too, what `type_page_test.go` holds of `docs/type.md`,
+  and `motion_page_test.go` of `docs/motion.md`.
 - **The faces of a page,** in `faces_test.go`: the families of the tokens, each with its substitute,
   are those of `fonts/fonts.css`, both ways; each style has a face of its weight in each view, by a
   limit tried on literals; `docs/web.md` and `CHANGELOG.md` name the file and the four substitutes,
@@ -246,6 +248,9 @@ theme, context, medium and motion: there are 60.
     colour and were paler on the screen. A render showed it, and the test now reads `opacity`.
   - No page can press or hover a button: `:active` and `:hover` are read as classes. Chromium matches
     `:active` on a disabled button too.
+  - A dialog is opened with `showModal()` while the parts are read, on the screen and on paper. Closed,
+    its `::backdrop` has no ground even without the rule of `docs/web.md`, and the test passed with
+    nothing to prove (tried).
   - The ring of focus of each control is the one that the browser draws with no rule of ours, in
     each section. A filled button has the ring of `color.focus.ring`, with its gap: the one of the
     browser has the colour of the fill, and on dark 7 pixels changed, against 308 now.

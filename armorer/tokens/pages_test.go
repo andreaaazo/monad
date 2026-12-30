@@ -103,7 +103,7 @@ func numbersTold(t *testing.T, words, form string) []float64 {
 	return numbers
 }
 
-func namesInQuotes(words string) []string {
+func namesInOrder(words string) []string {
 	found := regexp.MustCompile("`([^`]+)`").FindAllStringSubmatch(words, -1)
 	names := make([]string, 0, len(found))
 
@@ -111,9 +111,50 @@ func namesInQuotes(words string) []string {
 		names = append(names, name[1])
 	}
 
-	slices.Sort(names)
-
 	return names
+}
+
+func namesInQuotes(words string) []string {
+	return slices.Sorted(slices.Values(namesInOrder(words)))
+}
+
+func rowsOf(t *testing.T, name, heading string) [][]string {
+	t.Helper()
+
+	_, section, isThere := strings.Cut(readPage(t, name), "\n"+heading+"\n")
+	if !isThere {
+		t.Fatalf("%s has no %q", name, heading)
+	}
+
+	lines := regexp.MustCompile(`(?m)^\| (.*) \|$`).
+		FindAllStringSubmatch(strings.SplitN(section, "\n## ", 2)[0], -1)
+	rows := make([][]string, 0, len(lines))
+
+	for _, line := range lines {
+		rows = append(rows, strings.Split(line[1], " | "))
+	}
+
+	if len(rows) < 3 {
+		t.Fatalf("%s has no table under %q", name, heading)
+	}
+
+	return rows[2:]
+}
+
+func tokensThatSay(t *testing.T, form string) []string {
+	t.Helper()
+
+	said, paths := regexp.MustCompile(form), make([]string, 0)
+
+	for _, token := range resolve(t, view{"light", "evidence", "wide", "full"}.input()) {
+		if said.MatchString(token.Description) {
+			paths = append(paths, token.Path)
+		}
+	}
+
+	slices.Sort(paths)
+
+	return paths
 }
 
 func webPageSection(t *testing.T, heading string) string {

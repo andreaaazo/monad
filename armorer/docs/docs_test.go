@@ -24,12 +24,13 @@ import (
 )
 
 const (
-	colorPage = "colour.md"
-	decisions = "../tokens"
-	folder    = "docs"
-	listName  = "../tokens/generated/roles.md"
-	structure = "color.border.structure"
-	typePage  = "type.md"
+	colorPage  = "colour.md"
+	decisions  = "../tokens"
+	folder     = "docs"
+	listName   = "../tokens/generated/roles.md"
+	motionPage = "motion.md"
+	structure  = "color.border.structure"
+	typePage   = "type.md"
 )
 
 func TestTheReadmeLeadsToEachPage(t *testing.T) {
@@ -72,7 +73,9 @@ func TestPagesLinkToWhatIsThere(t *testing.T) {
 func TestPagesNameTokensThatAreThere(t *testing.T) {
 	t.Parallel()
 
-	others := []string{"armorer.css", "armorer.paper", "org.gnome.desktop.interface"}
+	others := []string{
+		"armorer.css", "armorer.paper", "org.freedesktop.appearance", "org.gnome.desktop.interface",
+	}
 	paths := pathsOf(t)
 
 	for name, page := range pages(t) {

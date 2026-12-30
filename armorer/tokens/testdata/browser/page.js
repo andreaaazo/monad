@@ -4,6 +4,7 @@
 
 const page = document.documentElement;
 const section = document.querySelector("section");
+const question = document.querySelector("dialog");
 const field = document.querySelector("input");
 const swatch = document.querySelector("#swatch");
 const title = document.querySelector(".type-title");
@@ -156,6 +157,12 @@ const dress = (parts, see) => {
     };
   });
 };
+const dressBehindQuestion = () => {
+  question.showModal();
+  const seen = dress(asked.getAll("part"), read);
+  question.close();
+  return seen;
+};
 const focus = (part) => {
   section.querySelector(part.split(" ")[0]).focus();
   return read(part);
@@ -165,7 +172,7 @@ const drawnRules = asked
   .replaceAll(":active", ".pressed")
   .replaceAll(":hover", ".hovered");
 rules.textContent = `${drawnRules} .wrong { border-color: rgb(1, 2, 3) }`;
-const dressed = dress(asked.getAll("part"), read);
+const dressed = dressBehindQuestion();
 
 const focused = {};
 const focusOnce = () => {
@@ -191,7 +198,7 @@ const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
 paper.addEventListener("change", ({ matches }) => {
   if (matches) {
     const printed = lookEverywhere();
-    const dressedOnPaper = dress(asked.getAll("part"), read);
+    const dressedOnPaper = dressBehindQuestion();
     const inks =
       ':root, [data-context="brand"] { --color-state-error: light-dark(rgb(1, 2, 3), rgb(7, 8, 9)); --color-text-primary: rgb(4, 5, 6) }';
     const inkedOnPaper = lookWith(inks);

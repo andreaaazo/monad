@@ -9,12 +9,10 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
-	"maps"
 	"math"
 	"os"
 	"path/filepath"
 	"reflect"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -215,7 +213,6 @@ func TestPromisesOfTheMotionAreBrokenJustPastTheirEdge(t *testing.T) {
 	t.Parallel()
 
 	bare, typed := members{"$value": 1}, members{"$type": "", "$value": 1}
-	held := map[string]dtcg.Token{"motion.fade": {}, "motion.rest.1": {}, "motion.rest.2": {}}
 
 	for name, got := range map[string][2]bool{
 		"0 ms":                    {isInTime(dtcg.Transition{Duration: 0}, "full"), true},
@@ -256,63 +253,9 @@ func TestPromisesOfTheMotionAreBrokenJustPastTheirEdge(t *testing.T) {
 		"1 rem":                   {isLength(dtcg.Dimension{Value: 1, Unit: "rem"}), false},
 		"a type on the group":     {untyped(members{"$type": "", "a": bare}) == nil, true},
 		"no type on one token":    {len(untyped(members{"a": typed, "b": bare})) == 1, true},
-		"a token by its name":     {len(tokensNamed(held, "motion.fade")) == 1, true},
-		"tokens by their group":   {len(tokensNamed(held, "motion.rest.*")) == 2, true},
-		"a name cut short":        {len(tokensNamed(held, "motion.fad")) == 0, true},
-		"a group with no star":    {len(tokensNamed(held, "motion.rest.")) == 0, true},
 	} {
 		if got[0] != got[1] {
 			t.Errorf("%s: got %t, want %t", name, got[0], got[1])
-		}
-	}
-}
-
-func TestReadmeNamesEachMotion(t *testing.T) {
-	t.Parallel()
-
-	motions := motionsOf(t, view{"light", "evidence", "wide", "full"})
-	named := map[string]bool{"motion": false, "reduced": false}
-
-	for token := range motions {
-		named[token] = false
-	}
-
-	for _, name := range regexp.MustCompile("`([^`]+)`").FindAllStringSubmatch(
-		motionOfTheReadme(t), -1,
-	) {
-		held := tokensNamed(motions, name[1])
-		maps.Copy(named, held)
-
-		if _, isChoice := named[name[1]]; len(held) == 0 && !isChoice {
-			t.Errorf("README.md names %s, which is no motion and no choice of one", name[1])
-		}
-
-		named[name[1]] = true
-	}
-
-	for name, isNamed := range named {
-		if !isNamed {
-			t.Errorf("README.md does not name %s", name)
-		}
-	}
-}
-
-func TestReadmeListsWhoMoves(t *testing.T) {
-	t.Parallel()
-
-	contexts := make(map[bool][]string)
-
-	for _, context := range []string{"Evidence", "Product", "Brand"} {
-		full := motionsOf(t, view{"light", strings.ToLower(context), "wide", "full"})
-		reduced := motionsOf(t, view{"light", strings.ToLower(context), "wide", "reduced"})
-
-		isStill := reflect.DeepEqual(full, reduced)
-		contexts[isStill] = append(contexts[isStill], context)
-	}
-
-	for isStill, names := range contexts {
-		if list := strings.Join(names, " and "); !strings.Contains(motionOfTheReadme(t), list) {
-			t.Errorf("README.md does not list %s, still: %t", list, isStill)
 		}
 	}
 }
@@ -384,9 +327,7 @@ func isDosed(lasts dtcg.Duration, isCut bool) bool {
 }
 
 func isInTime(motion dtcg.Transition, choice string) bool {
-	most := map[string]dtcg.Duration{"full": 300, "reduced": 200}[choice]
-
-	return motion.Delay == 0 && motion.Duration >= 0 && motion.Duration <= most
+	return motion.Delay == 0 && motion.Duration >= 0 && motion.Duration <= longestTimes()[choice]
 }
 
 func isLength(length dtcg.Dimension) bool {
@@ -403,19 +344,6 @@ func isOnTheEdge(near, width float64) bool {
 
 func isTravel(start, rest float64, isStill bool) bool {
 	return start >= rest && start <= 28 && (start == rest) == isStill
-}
-
-func tokensNamed(motions map[string]dtcg.Token, name string) map[string]bool {
-	held := make(map[string]bool)
-
-	for token := range motions {
-		if group, isGroup := strings.CutSuffix(name, "*"); token == name ||
-			isGroup && strings.HasPrefix(token, group) {
-			held[token] = true
-		}
-	}
-
-	return held
 }
 
 func timeOf(value dtcg.Value) dtcg.Transition {
@@ -440,14 +368,8 @@ func linesOf(t *testing.T, motions map[string]dtcg.Token, place string) [3]float
 	}
 }
 
-func motionOfTheReadme(t *testing.T) string {
-	t.Helper()
-
-	items := slices.DeleteFunc(strings.Split(readReadme(t), "\n- "), func(item string) bool {
-		return !strings.Contains(item, "`motion.")
-	})
-
-	return strings.Join(strings.Fields(strings.Join(items, " ")), " ")
+func longestTimes() map[string]dtcg.Duration {
+	return map[string]dtcg.Duration{"full": 300, "reduced": 200}
 }
 
 func motionsAmong(tokens []dtcg.Token) map[string]dtcg.Token {

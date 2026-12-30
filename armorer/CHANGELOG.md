@@ -122,6 +122,10 @@ released yet.
   words. The headings inside them keep their names.
 - A page in `docs/` on the text, `docs/type.md`: which style a text and a name take, when a value is a
   claim and which one, and how a text is set. What `README.md` said of it is there now.
+- A page in `docs/` on the motion, `docs/motion.md`: what moves in a window and what never does, when the
+  three lines come, what a reader sees who asks for less motion, and the values. What `README.md` said
+  of it is there now.
+- A rule in `docs/web.md`, `dialog::backdrop`: it takes away the black that a browser puts behind a dialog.
 - Two pages more in `docs/`: how to say and to draw a measured result, and a slide that holds one, with
   the slide to copy, `docs/slide.html`, and its picture.
 - The rules of `docs/web.md` for what the sheet does not draw: a link, the selection, the native

@@ -62,6 +62,7 @@ own from [`tokens/medium/`](tokens/medium/).
 | a slide with a result | [A slide with a result](docs/slide.md) |
 | a slide with no result, a cover, a sheet of A4 | no page yet: [Foundations](#foundations) |
 | any of them, with a measured result | [A measured result](docs/results.md) |
+| a web page or a program, where something changes | [Motion](docs/motion.md) |
 | any of them, with text | [Type](docs/type.md) |
 | any of them, in colour | [Colour](docs/colour.md), and the [list of the roles](tokens/generated/roles.md) |
 
@@ -100,19 +101,9 @@ What one role is for is in that list. What one distance, style or measure is for
   `sheet` alone: on a slide or a cover the composition places each part, and nothing is chosen. These
   tokens say so in `media`, a member of ours that the format does not have:
   [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means.
-- The motion of a change is data there too. `motion.arrive` says how the three lines that mark
-  a change close on something new, `motion.leave` how they close the gap of something gone,
-  and `motion.fade` how a veil, an edge, a mark or a fill that holds no words fades: each is a
-  time, a wait and a curve. `motion.line.start.*` and `motion.line.rest.*` say where each line
-  starts and where it ends, in pixels, from the edge of what changed to the far side of the
-  line, the first the nearest; `motion.line.width` how wide it is, and `motion.line.clearance`
-  the space it keeps from the nearest letter, icon, focus ring or edge that is not its own.
-  Product and Brand move. Evidence is still: a change is a cut, and each line starts where it
-  rests. Where a line starts at its rest, one that passes is not drawn, and one that stays
-  fades in where it is. When the system of the reader asks for less motion, take the choice
-  `reduced` of `motion`: every context then has the values of Evidence. A printed page, a
-  slide and a cover never move, in any context, though the data give them these values too.
-  The style sheet and the JSON file do not hold them yet.
+- The motion of a change is data there too, in [`tokens/motion/`](tokens/motion/): how three thin
+  lines mark, in a window alone, what came or went. When they do, and what a reader sees who asks for
+  less motion, is in [Motion](docs/motion.md). The style sheet and the JSON file do not hold it yet.
 - The faces are those of four open families: Barlow, Inter, Literata and JetBrains Mono. Their files are
   in [`fonts/`](fonts/), each family with its licence beside it. Which one speaks when is in
   [Type](docs/type.md), and how a web page takes them in [Fonts](docs/web.md#fonts).

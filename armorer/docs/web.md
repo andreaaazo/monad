@@ -11,8 +11,8 @@ its [distances and edges](#space-and-shape), and the
 [measures of a result](#the-measures-of-a-result). Which style a text takes is in
 [Type](type.md), which colour a thing takes in [Colour](colour.md), and what one role is for in the
 [list of the roles](../tokens/generated/roles.md). Which theme and which context to take is in
-[Choose the view](../README.md#choose-the-view), the motion of a change in
-[Foundations](../README.md#foundations), and how a result is written in
+[Choose the view](../README.md#choose-the-view), what moves when something changes in
+[Motion](motion.md), and how a result is written in
 [A result as data](../README.md#a-result-as-data).
 
 Nothing checks these rules on your work.
@@ -118,6 +118,10 @@ progress {
   color: var(--color-text-placeholder);
   opacity: 1;
 }
+
+dialog::backdrop {
+  background-color: transparent;
+}
 ```
 
 - A link takes the colour of the words around it, on a highlight too. Keep its underline:
@@ -129,6 +133,8 @@ progress {
   `--edge-current` are in no rule yet, since Armorer has no component that draws them.
 - Keep `:root` before `::selection`. Alone, `::selection` paints a section with the colours
   of the page, and in a section of the other theme the selection cannot be seen.
+- A browser puts a faint black of its own behind a `<dialog>` that `showModal()` opens, and in light the
+  [lines round it](motion.md#how-they-close) are too faint there. The rule takes it away.
 - A selection cannot be seen over words already in `--color-surface-highlight`, nor on a
   filled button: they have its two colours.
 - Selected text over 36 px has more contrast than the 90 a large text may have, in the Lc of

@@ -164,7 +164,7 @@ code. Here is how the files say them.
 - **Product and Brand name `moving` alone.** The signed list names `still` before it, for the 0 ms of
   the signature: until that comes no test sees the line, so it comes back with it ("Open points" of
   `motion.md`).
-- **The moving values reach every medium,** a slide too, though only a window moves: `README.md` says
+- **The moving values reach every medium,** a slide too, though only a window moves: `docs/motion.md` says
   so to whoever draws, and no test can.
 - `contrast.schema.json` has no `motion`: the generator refuses a colour that less motion changes, so
   a pair for one of the two could only be a mistake. The test that compares the choices names that

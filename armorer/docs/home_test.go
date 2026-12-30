@@ -50,7 +50,7 @@ func TestAPageOnASubjectJoinsTokens(t *testing.T) {
 
 	paths := pathsOf(t)
 
-	for _, name := range []string{colorPage, resultsPage, typePage} {
+	for _, name := range []string{colorPage, motionPage, resultsPage, typePage} {
 		for _, said := range parts(pages(t)[name]) {
 			if named := tokensIn(said, paths); len(named) == 1 {
 				t.Errorf("%s says of %s alone what its description is there for: %s",
@@ -241,9 +241,6 @@ func waits() map[string][]string {
 			"definitions.words",
 			"definitions.words",
 			"edge",
-			"motion.line",
-			"motion.line.clearance",
-			"page",
 			"program.md",
 			"program.md",
 			"program.md",

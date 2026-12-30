@@ -733,6 +733,7 @@ func webPageParts() map[string]string {
 		"a::selection color":                       "--color-text-inverse",
 		"button.pressed background-color":          "--color-surface-pressed",
 		"button.pressed border-color":              "--color-border-control-pressed",
+		"dialog::backdrop background-color":        "rgba(0, 0, 0, 0)",
 		"input accent-color":                       "--color-action-primary",
 		"input.field::placeholder color":           "--color-text-placeholder",
 		"input.field::placeholder opacity":         "1",

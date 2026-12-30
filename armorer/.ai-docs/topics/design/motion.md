@@ -15,6 +15,10 @@ by the user. The colours of its lines and its tokens are in `tokens/`, but for t
 the style sheet and the lines are the next increments. What the design and the review of those
 colours call ADR 0047, `.ai-docs/reports/designs/2026-12-24-change-mark-role.md`, is ADR 0061 here.
 
+**How to use it is in `docs/motion.md`** since 2026-12-30, for who has only the package: what moves,
+when the lines come, who sees them move, the words, the values. Here are the reasons, what is not built,
+and what waits: the signature, the fade of M6 and the veil.
+
 To *move* is any change spread over more than one frame: of place, size, shape, colour or
 opacity. A *cut* is made in one frame, and is no motion.
 
@@ -76,7 +80,10 @@ empty margin and close their gaps on the edge of what is new. No word ever moves
 - On a list the lines reach the edge and are gone: the page at rest has nothing added.
   Beside an open answer and round a dialog they stay, at 1, 4 and 10 px, in the colour of
   structure (the user decided): a dialog has no shadow, its lines raise it. The first of the three,
-  round a dialog, is ink of 2 px while it answers (ADR 0143).
+  round a dialog, is ink of 2 px while it answers (ADR 0143). It is the edge of the dialog: whole from
+  its first instant, it neither travels nor fades, in any context. Only the two outside it do, and
+  between the three is the ground of the page (the manager session, on the user's delegation,
+  2026-12-30).
 - A line that passes is ink, a line that stays is Flux Blue; the ink ring is the focus.
 - A failure or a result marks its message, never its run a second time.
 - The signature: the lines of the artwork gather over the first 70% of the time while
@@ -121,6 +128,12 @@ context when the reader asks for less motion; *moving* is Product and Brand (ADR
 ## When, and when not
 
 - Lines: a row added, a result, a message, an answer that opens, a dialog, a thing removed.
+- **An answer that closes has the lines of a thing removed, in Product as in Brand** (the manager
+  session, on the user's delegation, 2026-12-30). The signed drawing is of a note of Brand alone
+  (`.ai-docs/reports/systems/2026-12-24-motion-foundations-2.md`, "A gap that shuts"). Product
+  follows by the rule of the dose, Brand "as Product, and the signature", and not by a drawing:
+  nobody has seen it.
+- A text that comes a bit at a time has none until it has ended.
 - A cut: hover, pressed, focus, a key; a menu, a tooltip, a tab; a list in another order, a
   filter, a page, a theme; a dialog that closes.
 - One mark at a time in a view, and a new act ends the one before. When several things change
@@ -130,7 +143,9 @@ context when the reader asks for less motion; *moving* is Product and Brand (ADR
 - The words of a row added or removed say where, as "Boot, between Audio and Disks, is no longer
   in this list": with less motion, or out of the window, nothing else does. The place is always a
   link, which brings the row beside it into the window and gives it the focus (the user decided).
-- What a motion says is in the words too, and reaches a screen reader as a status message.
+- What a motion says is in the words too, and reaches a screen reader once, by the name, the state or a
+  message (ADR 0057): an answer that opens by its state, a dialog by its name, the rest as a status
+  message.
 - A need with no token goes to `/sistema-progetta`, never a time of its own. Known and left
   out: a thing that goes from one place to another.
 
@@ -174,6 +189,7 @@ The one that is missing was looked for before the routes were drawn, and not fou
   black veil of 5% takes `color.border.structure` on the page from Lc 56.5 to 49.5, and one of
   10% to 42.6, under the 45 it needs. In dark it does not, nor does a veil of the colour of the
   page, as in the trial. So its lines are measured on the ground that the veil gives.
+  Since 2026-12-30 a rule of `docs/web.md` takes away the faint black of the browser, 10%.
 - For the increment that draws the lines: a line that is seen does not prove that the style sheet
   has the role. With a missing `--color-mark-change`, `border-left-color` alone falls back to the
   ink of the text, the same colour in every view. So its test asks who set the value.
@@ -193,6 +209,10 @@ The one that is missing was looked for before the routes were drawn, and not fou
 - `motion` goes last in the resolver document, after `medium` (ADR 0125): less motion holds even
   on a medium with a motion of its own. The user has yet to confirm it before 1.0.0, with the
   names `motion.*` and the choice `motion`, `full` or `reduced`, which close then.
+- **For the user: may words over empty ground fade,** as ADR 0056 says, or nothing that holds words, as
+  the description of `motion.fade` does? `docs/motion.md` says neither: it says that what arrives is
+  whole from its first instant and that no word moves, which both keep. The advice of the plan is that
+  no word fades ("To decide" 4 of `.ai-docs/reports/plans/2026-12-25-usage-rules.md`).
 - For who draws a slide, a cover or an A4 page: it never moves, but no token says so. The data give
   Product and Brand the values that move on every medium, a slide too. So a piece takes no start
   and no time from them.

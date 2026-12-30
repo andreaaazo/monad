@@ -270,7 +270,7 @@ func TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone(t *testing.T) {
 
 	const selectors = ".button:active, .button:disabled, .button:disabled, .field::placeholder, " +
 		".field:disabled, .field:disabled, .filled:active, .filled:focus-visible, " +
-		".filled:hover, :root ::selection, [data-context=\"product\"]"
+		".filled:hover, :root ::selection, [data-context=\"product\"], dialog::backdrop"
 
 	var found []string
 

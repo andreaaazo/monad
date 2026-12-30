@@ -6,18 +6,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # docs
 
-How to use Armorer, for a person or an agent who has only the package (ADR 0141). Six pages today:
-`docs/colour.md`, `docs/type.md` and `docs/results.md`, each a subject; `docs/web.md`, `docs/program.md` and
-`docs/slide.md`, each a thing one makes. `docs/slide.html` is a slide to copy, and `docs/slide.png`
-its render, which two pages show. `README.md`, "Use it", leads to each page. The pages to come, and
-their order: `.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan", but for one
-line of it. **What a web page takes from the two style sheets is in `docs/web.md` since
+How to use Armorer, for a person or an agent who has only the package (ADR 0141). Seven pages today:
+`docs/colour.md`, `docs/type.md`, `docs/motion.md` and `docs/results.md`, each a subject; `docs/web.md`,
+`docs/program.md` and `docs/slide.md`, each a thing one makes. `docs/slide.html` is a slide to copy, and
+`docs/slide.png` its render, which two pages show. `README.md`, "Use it", leads to each page. The pages
+to come, and their order: `.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan", but
+for one line of it. **What a web page takes from the two style sheets is in `docs/web.md` since
 2026-12-30,** its distances and its edges too, which that plan left in `README.md` until increment 7
-(the manager session, on the user's delegation). The motion of a change, which no style sheet holds
-yet, and the data of a result stay in `README.md`, and the pages link to both. `README.md` sends who
-draws or prints a slide, a cover or a sheet in a browser to "On paper" and to "Fonts" there. So
-pieces 3 to 6 of the space write there (`.ai-docs/topics/design/space.md`), and increment 7 writes
-`docs/space.md` alone.
+(the manager session, on the user's delegation). The data of a result stay in `README.md`, and the pages
+link there. `README.md` sends who draws or prints a slide, a cover or a sheet in a browser to "On paper"
+and to "Fonts" there. So pieces 3 to 6 of the space write there (`.ai-docs/topics/design/space.md`), and
+increment 7 writes `docs/space.md` alone.
 
 **`docs/results.md` has the rules of a drawing and of a claim since 2026-12-30, and not those of the
 data:** "A result as data" is in `README.md` until increment 2, so the page shows one result and
@@ -34,6 +33,15 @@ the example: so read each of its rules against `docs/slide.md`, `docs/slide.html
 `docs/web.md` and the values of a sheet and of a cover, and name there the media where it does not hold.
 Two critics found eleven rules that had lost one. Why, with the options rejected:
 `.ai-docs/reports/designs/2026-12-30-usage-rules-type.md`.
+
+**`docs/motion.md` has the motion since 2026-12-30,** for a window alone, and says once that a cover, a
+slide and a sheet never move. It has the paragraph that stood in "Foundations" of `README.md`. Two rules
+of the plan had changed: M21, since the first line round a dialog is now its own edge (ADR 0143), and
+M11, which goes there and not in `docs/slide.md`. **Its table of values goes** when both the style sheet
+and the JSON file hold the motion. Until then it is the one place where who reads no token file finds
+them, as in `docs/slide.md`. What is not in the page, and where it will go: "Open points". The
+agreement, with its eight answers:
+`.ai-docs/reports/reviews/2026-12-30-implementation-usage-rules-motion.md`.
 
 ## Where a rule goes
 
@@ -61,9 +69,10 @@ data:
   a folder and a `./` before a path are not looked at, and a comment in a block of code passes for a
   heading.
 - Each name with a dot between backticks, outside a link and a block of code, is a token or a group,
-  with a slash, a comma or a space beside it too. Three are not, and stand in the test:
-  `org.gnome.desktop.interface`, a name of GNOME, `armorer.paper`, a layer, and `armorer.css`. So any
-  other file is named in a link, never between backticks alone, and `colour.text.primary` fails too.
+  with a slash, a comma or a space beside it too. Four are not, and stand in the test:
+  `org.gnome.desktop.interface`, a name of GNOME, `org.freedesktop.appearance`, one of the settings
+  portal of Linux, `armorer.paper`, a layer, and `armorer.css`. So any other file is named in a link,
+  never between backticks alone, and `colour.text.primary` fails too.
 - A name that starts with a dot is a class, and stands in the style sheet or in a rule of the same page.
   A value with its minus, as `−7.66 s`, is no name.
 - The table of the brand: the roles named where a colour stands are every role that takes it, in
@@ -110,6 +119,28 @@ resolved:
   the 28 rem. The 80, 45 and 75, and the 16 px and the 500 of a control, are literals: no token has
   them;
 - that a slide is seen at two thirds and a cover at a third, worked out from the two canvases.
+
+`docs/motion.md` is read by `tokens/motion_page_test.go`, by the values as they are resolved:
+
+- its table has each token of the motion once, and no other, with its value still and its value moving,
+  in every view; the curve and the wait of each time;
+- which contexts move and which is still, in each of the four places that say it, the order of the two
+  columns too; the names of the transitions; the 300 and the 200 ms, which are those of the test of the
+  tokens;
+- **four sentences by their names in their order,** since a set of names passed with two of them swapped
+  (the critic of 2026-12-30): what draws a dialog, its edge, its two other lines and the ground between,
+  by what the description of each token says; the choice `reduced` of `motion`, by the document; what is
+  left with less motion, the one time that is not 0 and the starts that point at a rest; and what says
+  how much room a line needs. The two colours of a line are held each to its own words;
+- three names are literals: `prefers-reduced-motion`, tried once in the pinned browser, with the
+  preference and without; `reduced-motion` and `org.freedesktop.appearance`, read in the settings portal
+  1.21.1 of XDG, and asked once on a desktop with GNOME 50. No program was built, and nothing was read
+  of Android, iOS, macOS and Windows.
+
+**The ground between the lines of a dialog is the page** (ADR 0143), so `docs/web.md` takes away the
+black that a browser puts behind a `<dialog>`: with it `color.border.structure` goes in light from Lc
+56.5 to 42.6, under the 45 it needs. The rule says nothing of a veil on the page behind, which waits for
+the user: if one comes, its rule takes the place of this one.
 
 **`docs/slide_test.go` holds the slide,** in the pinned browser where it must be seen:
 
@@ -182,9 +213,9 @@ resolved:
   The test does not see a rule said again in new words, nor one whose names leave no seven words in a row.
 - **Two descriptions with the same words pass:** some twenty groups of them do so, most on purpose, as the
   series of a chart or a hover and its press. A description is read alone, beside its own token.
-- A paragraph, an item or a table of `docs/colour.md`, `docs/type.md` and `docs/results.md` that names a
-  token names two or more: a rule on one stands in its description. This is how a row of
-  `docs/colour.md` on the line that parts was found, and joined to the one on the edge.
+- A paragraph, an item or a table of `docs/colour.md`, `docs/type.md`, `docs/motion.md` and
+  `docs/results.md` that names a token names two or more: a rule on one stands in its description. This
+  is how a row of `docs/colour.md` on the line that parts was found, and joined to the one on the edge.
 - A description names one other token at most, but for the two that the test lists.
 
 **What no test holds, and a review reads:** all the other words. A rule turned round ("take away the
@@ -219,7 +250,7 @@ no margin, keeps its ground and opens the address, tried by hand on 2026-12-30.
   - "On paper" says again that a state is told by its sign and its words, C11, with a link to
     `docs/colour.md`: on paper its reason is another, and a test holds the sentence whole.
 - **What `README.md` still says again** is in `waits`: "A result as data" repeats descriptions of the
-  schema (2), "Foundations" some of the space (7) and of the motion.
+  schema (2), "Foundations" some of the space (7).
 - **The scale of a cover and of a sheet** has no page: the 99 px are those of a slide (2).
 - **Two descriptions name two other tokens:** the pressed primary and destructive actions, which name
   `edge.rest` and `edge.pressed`. No increment has them yet.
@@ -227,6 +258,11 @@ no margin, keeps its ground and opens the address, tried by hand on 2026-12-30.
   page would send its reader to break "no product has a size of its own" (the manager session, on the
   user's delegation); and T6, a quotation in one paragraph, which waits for the user
   (`.ai-docs/topics/design/type.md`, "Open points").
+- **Three rules of the motion are not in the guide.** What may fade, M6, and the veil behind a dialog
+  wait for the user (the open points of `motion.md` and of `space.md` in `.ai-docs/topics/design/`): the
+  first goes in "What moves" of `docs/motion.md`, beside "no word does", the second there and, for its
+  CSS, in `docs/web.md`. The signature of Brand, M23, and the 5 s of M8 wait for a calmer picture (ADR
+  0057): "How they close" then names it as the one that lasts longer.
 - **On the runner of CI the picture is not tried yet:** it draws it for the first time when this
   reaches it, and keeps no image of a red run. If it differs there and nowhere else, that test goes
   and the picture stays (the manager session, on the user's delegation). The others hold the
