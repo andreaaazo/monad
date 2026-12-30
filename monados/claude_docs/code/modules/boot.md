@@ -22,7 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
 | `splash.nix` | Plymouth |
 | `tests.nix` | nix-unit: the assertions and what GRUB needs |
-| `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry` |
+| `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in seven runs |
 | `vm-test/` | `test:slice`: cuts of an update |
 
 ## How it works
