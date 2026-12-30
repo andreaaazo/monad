@@ -155,14 +155,7 @@ func execute(
 	}
 
 	programs := command.New(stdin, stdout, stderr, journal)
-	person := terminal.New(stdin, stdout, func(echoCtx context.Context, visible bool) error {
-		mode := "-echo"
-		if visible {
-			mode = "echo"
-		}
-
-		return programs.Talk(echoCtx, "stty", mode)
-	})
+	person := terminal.New(stdin, stdout, programs.Echo)
 	log := slog.New(slog.NewTextHandler(journal, nil))
 
 	installer := installation.New(image, installation.Paths{

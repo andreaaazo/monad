@@ -35,10 +35,10 @@ Press Enter once it is written. The screen is then cleared, and two of its eight
 asked:
 ESC[HESC[2JESC[3J
 
-From your paper, group N of the recovery passphrase.
+From your paper, group N of the passphrase.
 Answer:
 
-From your paper, group N of the recovery passphrase.
+From your paper, group N of the passphrase.
 Answer:
 
 ERASED, with every file on it:

@@ -71,6 +71,18 @@ func (stop *fault) next(met string) error {
 	return nil
 }
 
+// onwards is what ran after the error, less the stop of the agent that gpg leaves behind.
+func (stop *fault) onwards() []string {
+	if !strings.HasPrefix(stop.at, gnupgProgram+" ") {
+		return stop.after
+	}
+	if len(stop.after) == 0 || !strings.HasSuffix(stop.after[0], " --kill gpg-agent") {
+		return append([]string{"with gpg-agent, which still runs"}, stop.after...)
+	}
+
+	return stop.after[1:]
+}
+
 func TestInstallGoesNoFurtherThanAnError(t *testing.T) {
 	t.Parallel()
 
@@ -509,7 +521,7 @@ func (tried *attempt) checkLeft(t *testing.T, stop *fault) {
 	if stop.at == enrolledText || strings.HasPrefix(stop.at, "sync ") || enrolls(stop.at) {
 		left, rest = "\nthe log is kept on the disk", tried.human.said[len(tried.human.said)-1]
 	}
-	if after := strings.Join(stop.after, "\n"); after != rest {
+	if after := strings.Join(stop.onwards(), "\n"); after != rest {
 		t.Errorf("after %q failed, Install() went on with %q", stop.at, after)
 	}
 	if stop.at != "" && !strings.HasSuffix(fmt.Sprint(tried.failure), left) {

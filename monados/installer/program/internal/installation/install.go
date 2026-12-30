@@ -390,7 +390,7 @@ func (todo *job) sayNext(context.Context) error {
 	)
 }
 
-func (todo *job) makeBootKeys(ctx context.Context) error {
+func (todo *job) makeBootKeys(ctx context.Context) (err error) {
 	if todo.plan.Keys == nil {
 		return nil
 	}
@@ -404,18 +404,19 @@ func (todo *job) makeBootKeys(ctx context.Context) error {
 		return keysErr
 	}
 
+	defer func() {
+		err = errors.Join(err, todo.programs.Run(
+			context.WithoutCancel(ctx), "gpgconf", gnupgHome, gnupg, "--kill", "gpg-agent",
+		))
+	}()
 	keyErr := todo.programs.Run(ctx, gnupgProgram, gnupgHome, gnupg, gnupgBatch,
 		"--passphrase", "", "--quick-gen-key", "monadOS boot", "rsa4096", "sign", "never")
 	if keyErr != nil {
 		return keyErr
 	}
-	exportErr := todo.programs.Run(ctx, gnupgProgram, gnupgHome, gnupg, gnupgBatch, "--yes",
-		"--export", outputFlag, filepath.Join(folder, grubKey))
-	if exportErr != nil {
-		return exportErr
-	}
 
-	return todo.programs.Run(ctx, "gpgconf", gnupgHome, gnupg, "--kill", "gpg-agent")
+	return todo.programs.Run(ctx, gnupgProgram, gnupgHome, gnupg, gnupgBatch, "--yes",
+		"--export", outputFlag, filepath.Join(folder, grubKey))
 }
 
 func stickError(verifyErr error) error {

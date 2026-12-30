@@ -31,9 +31,7 @@ func TestInstallGivesTheFormatThePassphraseThatItShowed(t *testing.T) {
 	if other := serve(t).passphrases(); other[0] == shown[0] {
 		t.Errorf("two servers have the passphrase %q", other[0])
 	}
-	if ran := strings.Join(tried.fake.ran, "\n"); strings.Contains(ran, shown[0]) {
-		t.Errorf("a program, and so the log, gets the passphrase: %q", ran)
-	}
+	tried.checkSecret(t, shown[0])
 
 	said := tried.human.said
 	cleared := slices.Index(said, clearScreen)
@@ -85,6 +83,14 @@ func TestInstallAsksTwoGroupsOfEachPassphrase(t *testing.T) {
 	}
 	if len(asked) != 8 {
 		t.Errorf("in 100 installations, Install() asks only %v", slices.Sorted(maps.Keys(asked)))
+	}
+}
+
+func (tried *attempt) checkSecret(t *testing.T, passphrase string) {
+	t.Helper()
+
+	if ran := strings.Join(tried.fake.ran, "\n"); strings.Contains(ran, passphrase) {
+		t.Errorf("a program, and so the log, gets the passphrase: %q", ran)
 	}
 }
 

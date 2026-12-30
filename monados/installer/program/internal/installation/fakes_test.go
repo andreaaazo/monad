@@ -401,6 +401,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		Disks:       []string{"/dev/disk/by-id/nvme-Fast_1"},
 		Format:      "/format.drv",
 		Group:       os.Getgid(),
+		Identity:    "/persist/keys/ssh_host_ed25519_key",
 		Key:         "/persist/keys/age.txt",
 		KeyMap:      "/keymap",
 		Keys:        &keys,

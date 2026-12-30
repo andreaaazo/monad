@@ -48,6 +48,7 @@ var writeExpression string
 
 type plan struct {
 	Format      string   `json:"format"`
+	Identity    string   `json:"identity"`
 	Key         string   `json:"key"`
 	KeyMap      string   `json:"keyMap"`
 	Keys        *string  `json:"keys"`
@@ -58,6 +59,8 @@ type plan struct {
 	Origin      string   `json:"origin"`
 	Password    string   `json:"password"`
 	Persistence string   `json:"persistence"`
+	Readable    string   `json:"readable"`
+	Recovery    string   `json:"recovery"`
 	Repository  string   `json:"repository"`
 	System      string   `json:"system"`
 	Disks       []string `json:"disks"`

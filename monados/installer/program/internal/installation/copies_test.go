@@ -279,8 +279,8 @@ func waits(ctx context.Context, t *testing.T, states [][2]string) (said []string
 	paths.System = copies{since: time.Now(), states: states}
 	todo := &job{
 		Installation: installer(fake, human, paths),
-		plan: &plan{Server: &server{
-			Arrays: []string{"/dev/md/system", "/dev/md/fast"}, Readable: "/readable",
+		plan: &plan{Readable: "/readable", Server: &server{
+			Arrays: []string{"/dev/md/system", "/dev/md/fast"},
 		}},
 	}
 	told = fmt.Sprint(todo.waitForCopies(ctx))

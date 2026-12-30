@@ -94,6 +94,18 @@ func (runner *Runner) AtMost(most int) *Runner {
 	return &limited
 }
 
+// Echo turns on and off what the terminal of the person shows while they type.
+//
+//nolint:revive // The terminal asks for the one and for the other.
+func (runner *Runner) Echo(ctx context.Context, visible bool) error {
+	mode := "-echo"
+	if visible {
+		mode = "echo"
+	}
+
+	return runner.Talk(ctx, "stty", mode)
+}
+
 // Read runs a program with the given input and returns what it prints. The
 // person sees its messages only when it fails. With a context that nothing
 // cancels, Ctrl+C does not stop it: it is out of its reach, and one that is

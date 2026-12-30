@@ -22,6 +22,11 @@ const (
 	letters     = "cbdefghijklnrtuv"
 )
 
+// how a passphrase is shown, and what joins its groups on the screen and in the file.
+type passphrase struct {
+	format, between, kept string
+}
+
 const passphraseFormat = `
 The recovery passphrase of this server. It opens the disks when the USB stick is lost or
 broken: with neither of them nobody can, and all they hold is gone.
@@ -32,21 +37,37 @@ Write it on paper now, and keep it away from the server. It is never shown again
 Press Enter once it is written. The screen is then cleared, and two of its eight groups are
 asked: `
 
+const cloudPassphraseFormat = `
+The passphrase of the disk of this server, 64 letters. After every restart you type them on the
+console of the provider, with no space. Nothing else opens the disk: lost, all it holds is gone.
+Who has them and a copy of the disk, of any day, reads it all.
+Write it on paper now, and use it nowhere else. It is never shown again.
+
+  %s
+
+Press Enter once it is written. The screen is then cleared, and two of its eight groups are
+asked: `
+
 const groupFormat = `
-From your paper, group %d of the recovery passphrase.
+From your paper, group %d of the passphrase.
 Answer: `
 
 var errOtherGroup = errors.New("that is not the group that was shown: here is the passphrase again")
 
 func (todo *job) givePassphrase(ctx context.Context) error {
 	written := drawPassphrase()
+	way := passphrase{format: passphraseFormat, between: "-", kept: "-"}
+	if todo.plan.Server == nil {
+		way = passphrase{format: cloudPassphraseFormat, between: " "}
+	}
+	shown := fmt.Sprintf(way.format, strings.Join(written, way.between))
 	for {
-		askErr := todo.showPassphrase(ctx, written)
+		askErr := todo.showPassphrase(ctx, shown, written)
 		if errors.Is(askErr, errOtherGroup) {
 			askErr = todo.person.Say(errOtherGroup.Error())
 		} else if askErr == nil {
 			return os.WriteFile(
-				todo.plan.Server.Recovery, []byte(strings.Join(written, "-")), logFile,
+				todo.plan.Recovery, []byte(strings.Join(written, way.kept)), logFile,
 			)
 		}
 		if askErr != nil {
@@ -55,12 +76,9 @@ func (todo *job) givePassphrase(ctx context.Context) error {
 	}
 }
 
-func (todo *job) showPassphrase(ctx context.Context, written []string) error {
+func (todo *job) showPassphrase(ctx context.Context, shown string, written []string) error {
 	take := func(string) error { return nil }
-	_, readErr := todo.person.Text(
-		ctx, fmt.Sprintf(passphraseFormat, strings.Join(written, "-")), take,
-	)
-	if readErr != nil {
+	if _, readErr := todo.person.Text(ctx, shown, take); readErr != nil {
 		return readErr
 	}
 	if sayErr := todo.person.Say(clearScreen); sayErr != nil {

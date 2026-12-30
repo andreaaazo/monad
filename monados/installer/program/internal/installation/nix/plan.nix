@@ -19,6 +19,7 @@ in
   disks = map (name: disk.${name}.device) (builtins.attrNames disk);
   format = config.system.build.diskoScript.drvPath;
   group = config.users.groups.${person.group}.gid;
+  identity = config.monad.ssh.hostKey;
   key = config.monad.secrets.keyFile;
   keyMap = "${config.console.keyMap}";
   keys = if boot.enable then boot.keys else null;
@@ -29,6 +30,14 @@ in
   origin = "https://github.com/${config.monad.nix.origin}.git";
   password = person.hashedPasswordFile;
   persistence = config.monad.persistence.root;
+  readable = "${config.monad.disks.readable}/bin/monad-disk-readable";
+  recovery =
+    if role ? server then
+      builtins.head mdadm.system.content.additionalKeyFiles
+    else if role ? cloud then
+      disk.main.content.partitions.system.content.passwordFile
+    else
+      null;
   repository = config.monad.nix.repository;
   reserved = onMain config.monad.disks.reservedSize;
   server =
@@ -36,7 +45,6 @@ in
       {
         arrays = map (name: "/dev/md/${name}") (builtins.attrNames mdadm);
         enter = config.monad.ssh.keys;
-        identity = config.monad.ssh.hostKey;
         layout = config.monad.disks.server;
         mounts =
           map
@@ -52,8 +60,6 @@ in
                 || builtins.elem mount.mountPoint boot.server.partitions
               ) config.system.build.fileSystems
             );
-        readable = "${config.monad.disks.readable}/bin/monad-disk-readable";
-        recovery = builtins.head mdadm.system.content.additionalKeyFiles;
       }
     else
       null;

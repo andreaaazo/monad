@@ -50,7 +50,7 @@ ASKS_ALONE = dt.timedelta(minutes=3)
 
 COPIED = 900
 CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
-GROUP = r"From your paper, group (\d) of the recovery passphrase"
+GROUP = r"From your paper, group (\d) of the passphrase"
 LINKS = "/dev/disk/by-id"
 OTHER = "nvme-QEMU_NVMe_Ctrl_other_1"
 PORT = 2222

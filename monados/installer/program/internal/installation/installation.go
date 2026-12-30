@@ -53,6 +53,8 @@ const (
 	lookStep          = "look at the disks"
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
+	checkMountedStep  = "check the persistence root is mounted"
+	confirmStep       = "ask before erasing"
 	completeHostStep  = "complete the host file"
 	enrollKeysStep    = "enroll the keys of the boot"
 	askPasswordStep   = "ask for the password"
@@ -61,9 +63,12 @@ const (
 	installStep       = "install the system"
 	keepLogStep       = "keep the log"
 	loadKeysStep      = "load the keyboard layout"
+	makeBootKeysStep  = "make the keys of the boot"
 	openDisksStep     = "open the disks"
 	readStartsStep    = "read the start back"
 	sayNextStep       = "say what comes next"
+	writeIdentityStep = "write the identity of the server"
+	writeKeyStep      = "write the machine key"
 	writePasswordStep = "write the password"
 	writeReportStep   = "write the hardware report"
 )
@@ -234,14 +239,14 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "give the recovery passphrase", run: todo.onServer(todo.givePassphrase)},
 			step{name: "find the disks again", run: todo.findDisks},
 			step{name: "read both ends of each disk", run: todo.onServer(todo.readEnds)},
-			step{name: "ask before erasing", run: todo.confirm},
+			step{name: confirmStep, run: todo.confirm},
 			step{name: "write the key on the USB stick", run: todo.onServer(todo.writeStick)},
 			step{name: "format the disks", run: todo.eraseDisks},
-			step{name: "check the persistence root is mounted", run: todo.checkMounted},
+			step{name: checkMountedStep, run: todo.checkMounted},
 			step{name: writePasswordStep, run: todo.writePassword},
-			step{name: "write the machine key", run: todo.writeKey},
-			step{name: "write the identity of the server", run: todo.onServer(todo.writeIdentity)},
-			step{name: "make the keys of the boot", run: todo.makeBootKeys},
+			step{name: writeKeyStep, run: todo.writeKey},
+			step{name: writeIdentityStep, run: todo.onServer(todo.writeIdentity)},
+			step{name: makeBootKeysStep, run: todo.makeBootKeys},
 			step{name: "copy the repository", run: todo.copyRepository},
 			step{name: "see which disks the copy still fills", run: todo.onServer(todo.findFilled)},
 			step{name: installStep, run: todo.installSystem},
@@ -302,12 +307,10 @@ func (todo *job) follow(ctx context.Context, steps []step) error {
 	var late error
 	todo.killed = todo.countKilled(ctx)
 	for _, next := range steps {
-		todo.log.InfoContext(ctx, "step", slog.String(nameKey, next.name))
-		stepErr := next.run(ctx)
+		stepErr := todo.take(ctx, next)
 		if stepErr == nil {
 			continue
 		}
-		stepErr = fmt.Errorf(stepFormat, next.name, stepErr)
 		if !next.late {
 			todo.judgeCopies(ctx, stepErr)
 
@@ -339,4 +342,13 @@ func (todo *job) preparation() []step {
 		{name: "complete the file of the person", run: todo.completePerson},
 		{name: evaluateStep, run: todo.evaluate},
 	}
+}
+
+func (todo *job) take(ctx context.Context, next step) error {
+	todo.log.InfoContext(ctx, "step", slog.String(nameKey, next.name))
+	if stepErr := next.run(ctx); stepErr != nil {
+		return fmt.Errorf(stepFormat, next.name, stepErr)
+	}
+
+	return nil
 }

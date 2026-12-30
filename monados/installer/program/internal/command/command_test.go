@@ -193,6 +193,21 @@ func TestTalkKeepsNoSecret(t *testing.T) {
 	}
 }
 
+func TestEchoTurnsOffWhatThePersonTypes(t *testing.T) {
+	folder := t.TempDir()
+	//nolint:gosec // The runner runs it.
+	writeErr := os.WriteFile(filepath.Join(folder, "stty"), []byte("#!/bin/sh\necho $@\n"), 0o700)
+	if writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	t.Setenv("PATH", folder)
+	runner, screen, _ := trial(t)
+	echoErr := errors.Join(runner.Echo(t.Context(), false), runner.Echo(t.Context(), true))
+	if echoErr != nil || screen.String() != "-echo\necho\n" {
+		t.Errorf("Echo() = %v, and ran stty with %q", echoErr, screen)
+	}
+}
+
 func TestTalkSaysThatTheProgramFailed(t *testing.T) {
 	t.Parallel()
 

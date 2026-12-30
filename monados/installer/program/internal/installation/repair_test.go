@@ -527,7 +527,6 @@ func mending(t *testing.T, change func(server *owned)) *owned {
 					"laptop": keyOf("N"), "desk": keyOf("K"), "work": keyOf("W"),
 					"phone": keyOf("P"), "tablet": keyOf("T"),
 				},
-				Identity: "/persist/keys/ssh_host_ed25519_key",
 				Layout: &layout.Layout{Partner: &partner, Disks: []layout.Disk{
 					{Device: "/dev/disk/by-id/ata-Slow_1", Set: "fast"},
 					{Device: partner, Set: "none"},

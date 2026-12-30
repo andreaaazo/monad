@@ -153,7 +153,7 @@ func (todo *job) readCopies(ctx context.Context) (string, error) {
 
 func (todo *job) reads(ctx context.Context, array string) bool {
 	_, readErr := todo.programs.Read(
-		context.WithoutCancel(ctx), "", todo.plan.Server.Readable, "/dev/"+array,
+		context.WithoutCancel(ctx), "", todo.plan.Readable, "/dev/"+array,
 	)
 
 	return readErr == nil || todo.lacksMedium(ctx) && !todo.isLeft(ctx, array)

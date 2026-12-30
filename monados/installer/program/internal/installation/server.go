@@ -21,13 +21,10 @@ import (
 )
 
 type server struct {
-	Enter    map[string]string `json:"enter"`
-	Layout   *layout.Layout    `json:"layout"`
-	Identity string            `json:"identity"`
-	Readable string            `json:"readable"`
-	Recovery string            `json:"recovery"`
-	Arrays   []string          `json:"arrays"`
-	Mounts   []Mount           `json:"mounts"`
+	Enter  map[string]string `json:"enter"`
+	Layout *layout.Layout    `json:"layout"`
+	Arrays []string          `json:"arrays"`
+	Mounts []Mount           `json:"mounts"`
 }
 
 const keyboardQuestion = `
@@ -39,7 +36,7 @@ const sharedFormat = `%w:
   %s
   %s
 They were joined by RAID, LVM, btrfs or ZFS, and to erase the first would break what the
-second keeps. If you need nothing of it, unplug the second or choose both. %s`
+second keeps. If you need nothing of it, %s`
 
 const lastFormat = `
 ERASED, with every file on it:
@@ -147,8 +144,16 @@ func (todo *job) checkShared(context.Context) error {
 		}
 		todo.erased = append(todo.erased, disk)
 	}
-	chosen := append([]machine.Disk{*todo.stick}, todo.erased...)
 
+	return todo.spare(
+		append([]machine.Disk{*todo.stick}, todo.erased...),
+		"unplug the second or choose both. "+todo.chooseAgain(),
+	)
+}
+
+// spare tells the disks that stay from the chosen ones, and stops when erasing one of these would
+// break one of those.
+func (todo *job) spare(chosen []machine.Disk, way string) error {
 	for _, other := range slices.Concat(todo.facts.Disks, todo.facts.Unnamed) {
 		if slices.ContainsFunc(chosen, func(disk machine.Disk) bool {
 			return disk.Link() == other.Link()
@@ -161,7 +166,7 @@ func (todo *job) checkShared(context.Context) error {
 		})
 		if position >= 0 {
 			return fmt.Errorf(
-				sharedFormat, errShared, chosen[position], other, todo.chooseAgain(),
+				sharedFormat, errShared, chosen[position], other, way,
 			)
 		}
 	}
@@ -239,15 +244,16 @@ func (todo *job) reach() string {
 func (todo *job) readEnds(ctx context.Context) error {
 	arguments := make([]string, 0, len(todo.plan.Disks)+1)
 	arguments = append(arguments, todo.plan.Disks...)
-	_, readErr := todo.programs.Read(
-		ctx, "", todo.plan.Server.Readable, append(arguments, todo.stick.Link())...,
-	)
+	if todo.stick != nil {
+		arguments = append(arguments, todo.stick.Link())
+	}
+	_, readErr := todo.programs.Read(ctx, "", todo.plan.Readable, arguments...)
 
 	return readErr
 }
 
 func (todo *job) writeIdentity(ctx context.Context) error {
-	key := filepath.Join(todo.paths.Target, todo.plan.Server.Identity)
+	key := filepath.Join(todo.paths.Target, todo.plan.Identity)
 
 	makeErr := todo.programs.Run(
 		ctx, keyMaker, "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", key,
@@ -260,7 +266,7 @@ func (todo *job) writeIdentity(ctx context.Context) error {
 }
 
 func (todo *job) readIdentity(ctx context.Context) error {
-	key := filepath.Join(todo.paths.Target, todo.plan.Server.Identity)
+	key := filepath.Join(todo.paths.Target, todo.plan.Identity)
 	shown, showErr := todo.programs.Read(ctx, "", keyMaker, "-l", "-f", key)
 	if showErr != nil {
 		return showErr

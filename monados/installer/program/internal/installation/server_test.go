@@ -168,8 +168,8 @@ func TestInstallOfAServerGoesNoFurtherThanAnError(t *testing.T) {
 			strings.Contains(told, "run: installer enroll trial") {
 			t.Errorf("Install() = %v, and does not say how to add the keys", tried.failure)
 		}
-		if stop.at != "" && !slices.Equal(stop.after, rest) {
-			t.Errorf("after %q failed, Install() went on with %q", stop.at, stop.after)
+		if stop.at != "" && !slices.Equal(stop.onwards(), rest) {
+			t.Errorf("after %q failed, Install() went on with %q", stop.at, stop.onwards())
 		}
 
 		return tried.failure
@@ -457,8 +457,7 @@ func (tried *attempt) becomeServer(t *testing.T) {
 	decided.MainDisk, decided.Reserved = "", 0
 	decided.Origin = "https://github.com/alice/digit.git"
 	decided.Server = &server{
-		Arrays:   []string{"/dev/md/fast", "/dev/md/system"},
-		Identity: "/persist/keys/ssh_host_ed25519_key",
+		Arrays: []string{"/dev/md/fast", "/dev/md/system"},
 		Layout: &layout.Layout{
 			Disks: []layout.Disk{
 				{Device: "/dev/disk/by-id/nvme-Fast_1", Set: "fast", Type: "nvme"},
@@ -467,9 +466,8 @@ func (tried *attempt) becomeServer(t *testing.T) {
 			FastStack: "md", Partner: &partner, PartnerSize: &copied,
 			Stick: stickNumber, SystemSize: 65536,
 		},
-		Readable: "/readable",
-		Recovery: tried.paths.Target + ".recovery",
 	}
+	decided.Readable, decided.Recovery = "/readable", tried.paths.Target+".recovery"
 	//nolint:gosec // It is the name of a file, and not a password.
 	encoded, encodeErr := json.Marshal(decided)
 	if encodeErr != nil {

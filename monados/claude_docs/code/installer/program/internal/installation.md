@@ -14,14 +14,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Step | What it does |
 | --- | --- |
 | the stick of the key (`stick.go`) | lists the USB disks, read again at each look; never the ISO's, by `/iso` or its volume label, nor a disk of the layout |
-| what the disks share | stops when a disk to erase, or the stick, holds a part of a btrfs, ZFS, RAID or LVM set that one not chosen holds too |
+| what the disks share | stops when a disk to erase, or the stick, holds a part of a btrfs, ZFS, RAID or LVM set that one not chosen holds too; the last screen says when LUKS or dm-integrity hides it |
 | the room | the system fits `systemSize` |
 | the keyboard | asks the layout for this session, by the names of kbd, tried by `loadkeys`; a host says none |
 | the recovery passphrase (`passphrase.go`) | shows 8 groups of 8 letters, clears the screen, asks two back; a wrong one shows it again |
 | both ends of each disk | runs `monad.disks.readable` on the disks and the stick (ADR 0118) |
 | the last screen (`server.go`) | each disk with its brand, size, place, number, content and use; what is not touched; what one death costs, and the time |
 
-- LUKS and dm-integrity hide their set: with both on a disk to erase and on another, the screen says it.
 
 ## The writes
 
@@ -30,6 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`iflag=direct`) through the PARTUUID, as at the start. An old stick has it too: two stop it (`blkid`).
 - The format gets the passphrase in `/tmp/recovery`; by `MONAD_RECOVERY_KEPT` the hook draws no other.
 - `/persist/monad` holds this host's folder alone.
+- gpg's agent ends at each exit: it would keep `/mnt` from a second format.
 - `ssh-keygen` writes the identity where `monad.ssh.hostKey` reads it, before the first start.
 
 ## The last words (`reach`)
@@ -73,6 +73,6 @@ past the cache (what Ctrl+C kills had not started: it runs again), or, with the 
 
 ## Open points
 
-- The passphrase stays in memory until power off.
-- Ctrl+C in the wait: unit tests.
-- A set whose other disk did not read goes unseen.
+- The passphrase stays in RAM.
+- Ctrl+C in the wait: Go alone.
+- A set whose other disk is unread goes unseen.
