@@ -27,7 +27,7 @@ func TestDistancesAreCountedInLines(t *testing.T) {
 		line := lengths["space.next"]
 
 		for path, lines := range map[string]float64{
-			"space.group": 2, "space.part": 4, "space.within": 0.5, "space.within-small": 0.25,
+			"space.group": 2, "space.part": 4, "space.within": 0.5, "space.within-control": 0.25,
 		} {
 			want := dtcg.Dimension{Value: lines * line.Value, Unit: line.Unit}
 			if lengths[path] != want {
@@ -291,6 +291,29 @@ func TestTheMediaOfAPageAreNamed(t *testing.T) {
 	}
 }
 
+func TestTheDistanceOfAControlSendsToTheOneOfItsEdge(t *testing.T) {
+	t.Parallel()
+
+	want := tokensThatSay(t, "an edge and the text it holds")
+	if len(want) != 1 {
+		t.Fatalf("%q part an edge from the text it holds, want one", want)
+	}
+
+	for _, shown := range views() {
+		words := ""
+
+		for _, token := range resolve(t, shown.input()) {
+			if token.Path == "space.within-control" {
+				words = token.Description
+			}
+		}
+
+		if got := namesIn(words); !slices.Equal(got, want) {
+			t.Errorf("space.within-control in %+v sends to %q, want %q", shown, got, want)
+		}
+	}
+}
+
 func TestReadmeNamesTokensThatAreThere(t *testing.T) {
 	t.Parallel()
 
@@ -428,7 +451,8 @@ func (shown view) lengths() map[string]string {
 		"page.claims": "33rem", "page.margin": "3.5rem", "page.measure": "32rem",
 		"page.names": "20rem", "page.widest": "90rem",
 		"space.group": "3.5rem", "space.next": "1.75rem", "space.part": "7rem",
-		"space.read-row": "0.25rem", "space.within": "0.875rem", "space.within-small": "0.4375rem",
+		"space.read-row": "0.25rem",
+		"space.within":   "0.875rem", "space.within-control": "0.4375rem",
 		"target.least": "2.75rem",
 		"window.seam":  "56rem", "window.wide": "75rem",
 	}
@@ -436,18 +460,18 @@ func (shown view) lengths() map[string]string {
 	maps.Copy(lengths, map[string]map[string]string{
 		"cover": {
 			"space.group": "140px", "space.next": "70px", "space.part": "280px",
-			"space.read-row": "10px", "space.within": "35px", "space.within-small": "17.5px",
+			"space.read-row": "10px", "space.within": "35px", "space.within-control": "17.5px",
 		},
 		"narrow": {"page.margin": "1.125rem"},
 		"sheet": {
 			"page.claims": "290px", "page.margin": "48px", "page.measure": "395px",
 			"page.names":  "290px",
 			"space.group": "50px", "space.next": "25px", "space.part": "100px",
-			"space.read-row": "3.571px", "space.within": "12.5px", "space.within-small": "6.25px",
+			"space.read-row": "3.571px", "space.within": "12.5px", "space.within-control": "6.25px",
 		},
 		"slide": {
 			"space.group": "112px", "space.next": "56px", "space.part": "224px",
-			"space.read-row": "8px", "space.within": "28px", "space.within-small": "14px",
+			"space.read-row": "8px", "space.within": "28px", "space.within-control": "14px",
 		},
 	}[shown.medium])
 

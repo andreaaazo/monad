@@ -30,6 +30,8 @@ const (
 	folder     = "docs"
 	listName   = "../tokens/generated/roles.md"
 	motionPage = "motion.md"
+	pairsFile  = "../tokens/contrast.json"
+	rootOf     = ".$root"
 	spacePage  = "space.md"
 	structure  = "color.border.structure"
 	typePage   = "type.md"
@@ -138,7 +140,7 @@ func TestThePageOfColorGivesTheLeastContrast(t *testing.T) {
 		Nontext float64 `json:"nontext"`
 	})
 
-	err := json.Unmarshal([]byte(read(t, "../tokens/contrast.json")), pairs)
+	err := json.Unmarshal([]byte(read(t, pairsFile)), pairs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,6 +181,38 @@ func TestThePageOfColorGivesWhatMissesTheLeastContrast(t *testing.T) {
 		if got != want {
 			t.Errorf("%s says %q in %v, want %q", colorPage, got, permutation.Input, want)
 		}
+	}
+}
+
+func TestThePageOfColorSaysWhichNamesEndInRoot(t *testing.T) {
+	t.Parallel()
+
+	roots := make(map[string]bool)
+
+	for _, permutation := range permutations(t) {
+		for _, token := range permutation.Tokens {
+			if name, isRoot := strings.CutSuffix(token.Path, rootOf); isRoot {
+				roots[name] = true
+			}
+		}
+	}
+
+	paired := make(map[string]bool)
+	for _, name := range regexp.MustCompile(`"([a-z.]+)\.\$root"`).
+		FindAllStringSubmatch(read(t, pairsFile), -1) {
+		paired[name[1]] = true
+	}
+
+	page := strings.Join(strings.Fields(pages(t)[colorPage]), " ")
+	said := regexp.MustCompile("There the names of ([^:]+) end in `\\$root`").FindString(page)
+	got := namesIn(said)
+
+	if want := slices.Sorted(maps.Keys(roots)); !slices.Equal(got, want) {
+		t.Errorf("%s says that %q end in $root, the tokens %q", colorPage, got, want)
+	}
+
+	if want := slices.Sorted(maps.Keys(paired)); !slices.Equal(got, want) {
+		t.Errorf("%s says that %q end in $root, the pairs %q", colorPage, got, want)
 	}
 }
 
@@ -313,7 +347,7 @@ func looksIn(permutation dtcg.Permutation) map[string][2]string {
 		color, isColor := token.Value.(dtcg.Color)
 		if isColor && strings.HasPrefix(token.Path, "color.") {
 			shown, _ := oklch.ToRGB(color)
-			name := strings.TrimSuffix(token.Path, ".$root")
+			name := strings.TrimSuffix(token.Path, rootOf)
 			looks[name] = [2]string{token.Description, "`" + shown.Hex() + "`"}
 		}
 	}

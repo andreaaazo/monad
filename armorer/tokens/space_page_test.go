@@ -27,9 +27,10 @@ func TestThePageOfSpaceCountsEachDistanceInLines(t *testing.T) {
 	t.Parallel()
 
 	page := strings.Join(strings.Fields(readPage(t, spacePage)), " ")
-	said := regexp.MustCompile("(half a|one|two|four) lines?\\b[^`:.]*`(space\\.[a-z-]+)`").
-		FindAllStringSubmatch(page, -1)
-	counts := map[string]float64{"half a": 0.5, "one": 1, "two": 2, "four": 4}
+	said := regexp.MustCompile(
+		"(half a|the half|one|two|four) lines?\\b[^`:.]*`(space\\.[a-z-]+)`",
+	).FindAllStringSubmatch(page, -1)
+	counts := map[string]float64{"half a": 0.5, "the half": 0.5, "one": 1, "two": 2, "four": 4}
 	got := make(map[string]bool)
 
 	for _, shown := range views() {
@@ -49,6 +50,18 @@ func TestThePageOfSpaceCountsEachDistanceInLines(t *testing.T) {
 	want := []string{"space.group", "space.next", "space.part", "space.within"}
 	if names := slices.Sorted(maps.Keys(got)); !slices.Equal(names, want) {
 		t.Errorf("%s counts the lines of %q, want %q", spacePage, names, want)
+	}
+}
+
+func TestThePageOfSpaceSaysWhatTheSeamIs(t *testing.T) {
+	t.Parallel()
+
+	page := strings.Join(strings.Fields(readPage(t, spacePage)), " ")
+	got := attributesIn(page, "the seam, [^`:.]*`([^`]+)`")
+
+	want := tokensThatSay(t, "the two sides of the seam")
+	if len(want) != 1 || !slices.Equal(got, want) {
+		t.Errorf("%s says that the seam is %q, the tokens %q", spacePage, got, want)
 	}
 }
 

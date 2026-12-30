@@ -183,7 +183,7 @@ func TestThePageToCopyGivesEachPartItsClass(t *testing.T) {
 		`<th([^>]*)>`: {
 			` class="type-label figures"`, ` class="type-label"`, ` class="type-label" scope="row"`,
 		},
-		`class="value"><div([^>]*)>`: {` class="type-claim-3"`},
+		`class="claim"><div([^>]*)>`: {` class="type-claim-3"`},
 	} {
 		if held := attributesIn(examplePage(t), part); !slices.Equal(held, want) {
 			t.Errorf("the page of docs/web.md has %s with %q, want %q", part, held, want)
@@ -204,7 +204,7 @@ func TestTheWebPageNamesTheRulesOfThePageToCopy(t *testing.T) {
 	}
 
 	boxes := attributesIn(claims, "`\\.([a-z]+)`")
-	if !slices.Equal(boxes, []string{"result", "value"}) {
+	if !slices.Equal(boxes, []string{"claim", "result"}) {
 		t.Errorf("docs/web.md speaks of the classes %q, want the two of its page", boxes)
 	}
 
@@ -353,7 +353,7 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 	parts, colors := make(map[string]string), shown.colors()
 
 	for selector, path := range map[string]string{
-		".value>:first-child": "type.claim.3", ".result>:last-child": "type.proof",
+		".claim>:first-child": "type.claim.3", ".result>:last-child": "type.proof",
 		"body": "type.body", "button": "type.label", "h1": "type.title", "pre>code": "type.code",
 		"td:last-child": "type.data", "th[scope]": "type.label", "th:last-child": "type.label",
 	} {
@@ -366,7 +366,7 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 
 	delete(parts, "button color")
 
-	parts[".value text-align"] = seen.side
+	parts[".claim text-align"] = seen.side
 
 	figures := "end"
 	if seen.isFolded(t) {

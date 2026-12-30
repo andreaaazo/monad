@@ -71,7 +71,7 @@
         }
       },
       "4": {
-        "$description": "A measured result with a proof of four lines: never taller than they are.",
+        "$description": "A measured result with a proof of four lines or more: never taller than they are.",
         "$extensions": {
           "io.github.andreaaazo.armorer": {
             "figures": "proportional",

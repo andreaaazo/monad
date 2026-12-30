@@ -331,7 +331,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"layout.canvas.width", "layout.margin", "mark.node",
 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
 		"edge.disabled", "mark.choice", "page.margin", "space.read-row", "space.within",
-		"space.within-small", "target.least", "window.wide",
+		"space.within-control", "target.least", "window.wide",
 		"type.body", "type.claim.4", "type.claim.unclear",
 	} {
 		if !isRoleName(name) {
@@ -358,7 +358,8 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"motion.line.rest.10", "motion.line.width.1", "motion.reduced", "motions.arrive",
 		"edge", "edge.active", "edge.hover", "edge.off", "edge.rest.2", "page.margin.2",
 		"page.margin2", "page.product", "page.wide", "pages.margin", "space.14", "space.next-small",
-		"space.next.wide", "space.read", "space.small", "space.within-large", "spaces.next",
+		"space.next.wide", "space.read", "space.small", "space.within-large", "space.within-small",
+		"spaces.next",
 		"target.44", "target.brand", "window.narrow", "window.wide.2", "windows.wide",
 		"type", "type.body.2", "type.body.hover", "type.claim.1", "type.claim.5", "type.claim.58",
 		"type.claim.barlow", "type.claim.large", "type.claim.3.wide", "type.cover", "type.product",
@@ -392,6 +393,56 @@ func TestRolesMeanTheSameInBothThemes(t *testing.T) {
 	for path, description := range dark {
 		if got, known := light[path]; !known || got != description {
 			t.Errorf("%s is %q in light, %q in dark", path, got, description)
+		}
+	}
+}
+
+func TestTheGroupOfTheMarksNamesEachOfThem(t *testing.T) {
+	t.Parallel()
+
+	marks := make(map[string]bool)
+
+	for _, shown := range views() {
+		for _, token := range resolve(t, shown.input()) {
+			if name, isMark := strings.CutPrefix(token.Path, "mark."); isMark {
+				marks[name] = true
+			}
+		}
+	}
+
+	names := slices.Sorted(maps.Keys(marks))
+	words := textsOf(t, "mark.tokens.json", "$description")[0]
+	got := make([]string, 0, len(names))
+
+	for item := range strings.SplitSeq(words[strings.Index(words, ": ")+1:], ", ") {
+		got = append(got, regexp.MustCompile(`\b(`+strings.Join(names, "|")+`)\b`).
+			FindString(item))
+	}
+
+	slices.Sort(got)
+
+	if !slices.Equal(got, names) {
+		t.Errorf("the words of mark speak of %q, want each of %q once", got, names)
+	}
+}
+
+func TestReadmeNamesTheMarksOfACanvas(t *testing.T) {
+	t.Parallel()
+
+	item := itemOf(t, readReadme(t), "The measures of a canvas are data there too,")
+	got := attributesIn(item, "`(mark\\.[^`]+)`")
+
+	for medium, measures := range signedMeasures() {
+		want := make([]string, 0, len(got))
+
+		for _, path := range slices.Sorted(maps.Keys(measures)) {
+			if strings.HasPrefix(path, "mark.") {
+				want = append(want, path)
+			}
+		}
+
+		if !slices.Equal(got, want) {
+			t.Errorf("README.md gives a canvas the marks %q, a %s has %q", got, medium, want)
 		}
 	}
 }
@@ -706,7 +757,7 @@ func isRoleName(name string) bool {
 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
 			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
 			`edge\.(attention|current|disabled|gap|pressed|rest)|page\.[a-z]+|`+
-			`space\.(group|next|part|read-row|within(-small)?)|target\.[a-z]+|`+
+			`space\.(group|next|part|read-row|within(-control)?)|target\.[a-z]+|`+
 			`type\.([a-z]+|claim\.([2-4]|[a-z]+))|window\.(seam|stack|wide))$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
 		part = strings.TrimSuffix(part, "-small")

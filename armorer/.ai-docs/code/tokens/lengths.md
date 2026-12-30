@@ -20,6 +20,9 @@ is, and the table: `.ai-docs/code/tokens/tests.md`. What is left to a review:
 - The file of each canvas holds the seven itself: a window has a node, and a canvas that forgot its
   own would take that one; where the values are equal, as the ring of a sheet, nothing else tells.
 - A medium names one file at most, by its own name; a measure has the same words on each canvas.
+- The group `mark` says what it holds in one list, and each `mark.*` of any medium stands there once.
+  `README.md` names one by one the marks that a canvas has, since `mark.*` would take the box of a choice
+  too: the test reads them against the signed measures of the three.
 - A narrow window, a slide and a cover have the colours of a wide window (ADRs 0054 and 0122). The
   generator leaves the last two out whole, so a colour that only they change would be dropped
   unseen; one that only a narrow window changes stops the style sheet too.
@@ -28,11 +31,12 @@ is, and the table: `.ai-docs/code/tokens/tests.md`. What is left to a review:
 
 `space_test.go`. The table holds each value in each view, with its list of media. Beside it:
 
-- on each medium `space.within-small`, `.within`, `.group` and `.part` are ¼, ½, 2 and 4 times
+- on each medium `space.within-control`, `.within`, `.group` and `.part` are ¼, ½, 2 and 4 times
   `space.next`, in its unit, and `space.read-row` is a seventh of it, to 0.0005 since A4 has 3.571 px:
   a line changed with its row leaves the others behind;
 - in a window a row that is only read, a line of `type.data` and twice `space.read-row`, is 36 px
   high, and `target.least` is 44 (ADR 0144);
+- `space.within-control` sends, by its words, to the distance that says it is for an edge and its text;
 - `edge.rest`, `.attention`, `.pressed` and `.current` grow in this order, by whole pixels (ADR 0142);
 - at 75 rem and on A4 the margins, the claims, the half line of the seam and the whole measure stand in
   the width there is, and at `window.seam` the same with the names, the least of the claims (ADRs 0087

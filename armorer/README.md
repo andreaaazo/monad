@@ -82,12 +82,11 @@ What one role is for is in that list. What one distance, style or measure is for
   and, for the four states, on paper (the choice `medium`). Every change to one is in the
   [changelog](CHANGELOG.md).
 - The measures of a canvas are data there too, in pixels, for a slide, a cover and a page of A4
-  (the choices `slide`, `cover` and `sheet` of `medium`): `layout.*` and `mark.*`. Compute the rest
-  as [A slide with a result](docs/slide.md#its-measures) does; a cover and a page of A4 do it with
-  their own values. In a window there are
-  `mark.node` and `mark.ring` alone, and the style sheet holds no other of these. A web page whose
-  text flows does not take `layout.margin` when it prints: it is the margin of a page composed
-  whole.
+  (the choices `slide`, `cover` and `sheet` of `medium`): `layout.*`, `mark.node`, `mark.ring` and
+  `mark.tie`. Compute the rest as [A slide with a result](docs/slide.md#its-measures) does; a cover
+  and a page of A4 do it with their own values. In a window there are `mark.node` and `mark.ring` alone,
+  and the style sheet holds no other of these. A web page whose text flows does not take `layout.margin`
+  when it prints: it is the margin of a page composed whole.
 - The measures of a drawn result are data there too, in
   [`tokens/data.tokens.json`](tokens/data.tokens.json). Each medium has `data.run.*`,
   `data.run-small.*` and `data.scale.thickness`. The rest is for `wide`, `narrow` and `sheet` alone:
@@ -98,11 +97,11 @@ What one role is for is in that list. What one distance, style or measure is for
   where the text stands in a page, `edge.*` the lines and the edges, `target.least` the least size of
   what one clicks or touches, and `window.*` the widths at which a page changes its form. How to use
   them is in [Space and shape](docs/space.md). `mark.choice`, in
-  [`tokens/mark.tokens.json`](tokens/mark.tokens.json), is the size of the box of a choice, and the
-  one `mark.*` that is no measure of a canvas. `page.*` and `mark.choice` are for `wide`, `narrow` and
-  `sheet` alone: on a slide or a cover the composition places each part, and nothing is chosen. These
-  tokens say so in `media`, a member of ours that the format does not have:
-  [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means.
+  [`tokens/mark.tokens.json`](tokens/mark.tokens.json), is the size of the box of a choice.
+  `page.*` and `mark.choice` are for `wide`, `narrow` and `sheet` alone: on a slide or a cover the
+  composition places each part, and nothing is chosen. These tokens say so in `media`, a member of ours
+  that the format does not have: [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says
+  what it means.
 - The motion of a change is data there too, in [`tokens/motion/`](tokens/motion/): how three thin
   lines mark, in a window alone, what came or went. When they do, and what a reader sees who asks for
   less motion, is in [Motion](docs/motion.md). The style sheet and the JSON file do not hold it yet.

@@ -305,6 +305,25 @@ func TestSheetOrdersItsLayersAndPrefersLight(t *testing.T) {
 	}
 }
 
+func TestTheWebPageSaysWhichClassesOfForcedColorsAreYours(t *testing.T) {
+	t.Parallel()
+
+	section := webPageSection(t, "### In forced colors")
+	told := webPageSection(t, "### Links and native controls") + readSheet(t)
+	rules := regexp.MustCompile("```css.*?```").FindString(section)
+
+	list := regexp.MustCompile("((?:`[^`]+`(?:, | and ))*`[^`]+`) are classes of your own").
+		FindString(section)
+	got := attributesIn(list, "`\\.([a-z-]+)`")
+	want := slices.DeleteFunc(attributesIn(rules, `\.([a-z-]+)`), func(class string) bool {
+		return regexp.MustCompile(`\.` + class + `\b`).MatchString(told)
+	})
+
+	if len(want) == 0 || !slices.Equal(got, want) {
+		t.Errorf("docs/web.md says that %q are of the reader, its rule takes %q", got, want)
+	}
+}
+
 func className(path string) string {
 	return strings.TrimPrefix(propertyName(path), "--")
 }

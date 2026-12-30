@@ -140,7 +140,7 @@ func TestTheSlideTakesItsMeasuresFromTheTokens(t *testing.T) {
 		}
 	}
 
-	want := []string{"height-of-one", "white-before-9", "above-a-line"}
+	want := []string{"height-of-one", "white-before", "above-a-line"}
 	if !slices.Equal(own, want) {
 		t.Errorf("%s has the measures %q, which are of no token, want %q", slide, own, want)
 	}

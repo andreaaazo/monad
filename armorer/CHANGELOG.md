@@ -48,7 +48,7 @@ released yet.
   - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`;
   - what is drawn on it: `mark.node`, `mark.ring`, `mark.tie`.
 - The space and the shape:
-  - the distances between two things, in every medium: `space.within-small`, `space.within`,
+  - the distances between two things, in every medium: `space.within-control`, `space.within`,
     `space.next`, `space.group`, `space.part`;
   - the space above and under a row that is only read, in every medium: `space.read-row`;
   - where the text stands and the size of the box of a choice, for `wide`, `narrow` and `sheet`
@@ -180,8 +180,16 @@ released yet.
   changes the colour of its line and not the thickness. `edge.off` is now `edge.disabled`. It is for
   what does not answer, and no longer for what is behind an open dialog. Their values are the same.
 - `space.within` no longer parts a label from its field, nor a mark from its word: they are the parts
-  of one control, and take `space.within-small`, half as much. It also parts a name from its value.
+  of one control, and take `space.within-control`, half as much. It also parts a name from its value.
   Its values are the same.
+- `space.within-small` is now `space.within-control`, and `--space-within-control` in the style sheet. It
+  also says that the edge of a control stands `space.within` from its words. Its values are the same.
+- In `docs/web.md` the class `.highlight` is now `.highlighted`: tools that colour code use the old name.
+- In the page to copy of `docs/web.md` the class `.value` is now `.claim`, as in the slide, the cover and
+  the sheet to copy.
+- In `docs/slide.html` and `docs/cover.html` the property `white-before-9` is now `white-before`, as in
+  `docs/sheet.html`.
+- `type.claim.4` says that it is for a proof of four lines or more. Its values are the same.
 - `edge.gap` is the ground between an edge and the ring of the focus alone. What is held down has one
   line, of `edge.pressed`, and no longer two with this gap between them. Its value is the same.
 - `type.strong` is also for the name of what is chosen. Its values are the same.
@@ -233,6 +241,6 @@ released yet.
 
 ### Removed
 
-- `edge.active` and `edge.off`: "Changed" gives their new names.
+- `edge.active`, `edge.off` and `space.within-small`: "Changed" gives their new names.
 - `window.stack`: a table folds where its own words no longer fit. Write that width in its query, as
   the page to copy of `docs/web.md` does.

@@ -147,7 +147,7 @@
     --space-part: 7rem;
     --space-read-row: 0.25rem;
     --space-within: 0.875rem;
-    --space-within-small: 0.4375rem;
+    --space-within-control: 0.4375rem;
     --target-least: 2.75rem;
   }
 
@@ -468,7 +468,7 @@
       --space-part: 100px;
       --space-read-row: 3.571px;
       --space-within: 12.5px;
-      --space-within-small: 6.25px;
+      --space-within-control: 6.25px;
     }
 
     .type-body {

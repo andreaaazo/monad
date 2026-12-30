@@ -159,8 +159,8 @@ in `tokens/mark.tokens.json`.
 - **Distances:** `space.within`, `.next`, `.group` and `.part` are ½, 1, 2 and 4 lines of the text of the
   medium: 14, 28, 56 and 112 px in a window, from a line of 28; 25 on A4, 56 on a slide, 70 on a cover. A
   distance runs from line to line, and no text that is read is trimmed to its letters; claims and names are
-  (ADR 0090). `space.within-small`, a quarter of a line, 7 px in a window, parts what is of one control
-  (ADR 0150).
+  (ADR 0090). `space.within-control`, a quarter of a line, 7 px in a window, parts what is of one control
+  (ADRs 0150 and 0161).
 - **A row that is only read** has `space.read-row` above and under its words, 4 px in a window and a
   seventh of a line elsewhere (ADR 0144).
 - **Which one:** a claim stands `space.within` from its proof, the node at the end of the proof; two

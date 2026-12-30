@@ -438,7 +438,7 @@ func canvases() map[string]canvas {
 		"cover": {
 			medium: result.Cover, measures: []string{upload}, values: 19, parts: 11,
 			root:    `data-theme="dark" data-context="brand"`,
-			own:     []string{"above-a-line", "height-of-one", "white-before-9"},
+			own:     []string{"above-a-line", "height-of-one", "white-before"},
 			grounds: map[string]string{"html": "exact", "node": "exact"},
 			styles: map[string]string{
 				"h1":                          "type.claim.2",

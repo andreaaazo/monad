@@ -27,9 +27,9 @@ resolved:
 
 - the face of each style, in every view, `type.claim.unclear` of a cover too; the style of a name in each
   of its places, a literal, with a word that the description of that style has; the claim of each number
-  of lines; the other inks of each style, both ways; the two texts at 600; the one style that a single
-  medium has; and, by their descriptions, the inks that change at 36 px and those of a highlight and of an
-  empty field;
+  of lines, with its "or more", in every medium; the other inks of each style, both ways; the two texts at
+  600; the one style that a single medium has; and, by their descriptions, the inks that change at 36 px
+  and those of a highlight and of an empty field;
 - the limits, as numbers and with their direction, "80 characters at most": the window of a slide, the
   phone of a cover, the 36 px, the least size on a screen, on a sheet and in a control, the line height,
   the 28 rem. The 80, 45 and 75, and the 16 px and the 500 of a control, are literals: no token has

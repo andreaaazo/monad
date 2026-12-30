@@ -114,7 +114,7 @@ of a page whose text flows, as `page.margin` or `data.plot.height`.
 - **Give the address twice:** in the words, short enough for one line, and whole in the link, which a PDF
   opens. The link is of a commit where the page has your numbers, whole or rounded, `/blob/<commit>/`, and of
   no branch: there the next runs change them.
-- **Set `--white-before-9`,** the white that the first letter of the claim has at its left, or the letter
+- **Set `--white-before`,** the white that the first letter of the claim has at its left, or the letter
   stands off the margin. It changes with the letter and with the size.
 - **Write what the drawing says** in its `aria-label` too, for who does not see it.
 - **A PDF of it is one page,** as large as the canvas, by its `@page`. Show that one: a window smaller than

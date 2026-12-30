@@ -28,6 +28,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
   the section on the views, which a test read whole: a sentence more failed there, and passes now. The
   rows of the table are held both ways.
 - **The colours:**
+  - why a name ends in `$root` in the files of `tokens/`, in `docs/colour.md` and `docs/program.md`. Which
+    names do, a test holds;
   - the meaning of a role changed in both themes: a test only asks the same words in light and in
     dark;
   - which of two roles of one colour a rule names, as the ink of a disabled control and of a
@@ -123,7 +125,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
   and `docs/web.md`, `Inter Variable`, the name inside the files of Inter, and that a page never asks for
   it, that the folder is taken whole, that the names of the files may change, where the four are and how
   the list writes them, what another origin and a policy refuse, that a file which did not arrive is a
-  `NetworkError`, that the sheet is never pasted, nor linked beside a face of one's own, that only the
+  `NetworkError`, that the sheet is never pasted, nor linked beside a face of one's own or of a build,
+  as `next/font` and fontaine write one, and that code can lose its columns there, that only the
   console tells of a lost face, `type="module"`, when to run the code and that the command line of a
   browser does not wait for it, that the sheet holds the upright faces alone, at which sizes a
   substitute is as wide as its face, that who writes their own `@font-face` uses the same names, that a

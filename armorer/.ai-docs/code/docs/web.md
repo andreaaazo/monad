@@ -20,6 +20,15 @@ black that a browser puts behind a `<dialog>`: with it `color.border.structure` 
 56.5 to 42.6, under the 45 it needs. The rule says nothing of a veil on the page behind, which waits for
 the user: if one comes, its rule takes the place of this one.
 
+**A class to copy has a name that no known tool uses, and one meaning in all the pages** (2026-12-30).
+`.highlighted`, and not `.highlight`: Pygments gives that one to each block of code, and in forced colours
+the whole block would take the ground of a selection. `.claim` is the box of a claim, as in the slide, the
+cover and the sheet to copy: `.value` is the number over a level of the slide and of the sheet.
+
+**An `@font-face` of a build is named beside the one that a reader writes:** `next/font` and fontaine write
+one called as our substitutes, "Inter Fallback" and "Inter fallback", and a browser joins the two without
+looking at the case. The four names stay (the manager session, on the user's delegation, 2026-12-30).
+
 ## The tests
 
 **`docs/web.md` is read by the tests of `tokens/` and of `fonts/`,** as when it was in `README.md`:

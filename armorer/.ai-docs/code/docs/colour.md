@@ -20,6 +20,9 @@ which is in `docs/space.md`. The plan gave C14 to the user, by ADR 0080: that AD
 
 - The table of the brand: the roles named where a colour stands are every role that takes it, in
   every view. The ring beside the node is the one exception, by its words.
+- The names that end in `$root` are those of the tokens and those of `contrast.json`, both ways. A role
+  has that ending where others stand under it, and only in the files of `tokens/`: `docs/program.md` sends
+  here for which ones.
 - Lc 45 is the `nontext` of `contrast.json`, and the three numbers of the lines that miss it on one side
   are measured again in every view.
 

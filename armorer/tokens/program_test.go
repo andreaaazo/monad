@@ -445,6 +445,7 @@ func TestThePageOfAProgramTellsWhatTheFileCannot(t *testing.T) {
 		"- The file holds the colors and the [styles of the text](#the-styles-of-the-text) " +
 			"alone, today. ",
 		"The rest of what a token can be is in [`tokens/`](../tokens/). ",
+		"There some names end in `$root`: [Color](color.md) says which. ",
 		"- The shape of the file is in " +
 			"[`tokens/armorer.views.schema.json`](../tokens/armorer.views.schema.json). ",
 		"It may still change, with its line in the [changelog](../CHANGELOG.md).",

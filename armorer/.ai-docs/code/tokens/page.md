@@ -57,7 +57,7 @@ drawn in the pinned browser with the files of the package alone. The style sheet
   (2026-12-30):
   - **a pair in a box as wide as what it holds,** in six forms: the proof keeps 32 rem and the claims get 20,
     and with the advice of the page they get all their column. The column holds a `100%`, which such a box
-    counts as nothing, and `.value` has no width of its own, by its `size` containment: with no
+    counts as nothing, and `.claim` has no width of its own, by its `size` containment: with no
     `min-inline-size` the proof falls to 192 px, in silence. It is 0 where the claim stands over its proof,
     or a phone scrolls;
   - **names beside claims** start their text on the line of the proofs with the columns of `.result`, and

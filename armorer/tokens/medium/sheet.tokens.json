@@ -298,8 +298,8 @@
         "value": 12.5
       }
     },
-    "within-small": {
-      "$description": "A quarter of a line: the parts of one control. A label and its field, a mark and its word, a menu and the row it is about.",
+    "within-control": {
+      "$description": "A quarter of a line: the parts of one control. A label and its field, a mark and its word, a menu and the row it is about. From the edge of a control to its words, take space.within.",
       "$value": {
         "unit": "px",
         "value": 6.25
@@ -377,7 +377,7 @@
         }
       },
       "4": {
-        "$description": "A measured result with a proof of four lines: never taller than they are.",
+        "$description": "A measured result with a proof of four lines or more: never taller than they are.",
         "$extensions": {
           "io.github.andreaaazo.armorer": {
             "figures": "proportional",

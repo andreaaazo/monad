@@ -34,6 +34,8 @@ The run, with where each clause of those ADRs is:
 - **each count of lines beside its distance, in every medium and on the whole page,** "two lines,
   `space.group`": the count that stands nearest before the name. And the two ends of the five distances, by
   their size;
+- which distance the seam is: the one whose words say "the two sides of the seam". The page is where the
+  word is said, since `window.seam` and four descriptions use it;
 - that two texts of one kind stand one line apart in Inter and two in Literata, and on a cover two in Inter
   too: worked out from 250% of the single line of the face (ADR 0079), the size and the line of
   `type.body`, `type.proof` and `type.voice` in each view. The single lines, 1.21 and 1.485, are literals;

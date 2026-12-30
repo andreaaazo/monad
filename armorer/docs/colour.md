@@ -19,7 +19,9 @@ Nothing checks these rules on your work.
   a value nor a token whose name starts with `primitive.`. A role changes with the theme, the
   context and the paper, and those do not.
 - **Put a role only on the grounds it was measured on.** They are in
-  [`tokens/contrast.json`](../tokens/contrast.json), each pair with its use.
+  [`tokens/contrast.json`](../tokens/contrast.json), each pair with its use. There the names of
+  `color.action.primary`, `color.border.control` and `color.data.series` end in `$root`, since other
+  roles stand under each: they are the same roles.
 - **No product has a colour, a hue or a typeface of its own.** It differs by its name and by what
   it holds.
 

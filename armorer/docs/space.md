@@ -19,7 +19,7 @@ Nothing checks these rules on your work.
 In every medium, a distance is counted in blank lines of its text.
 
 - **The gap says what belongs together,** before a word is read. Choose it by what the two things are to
-  each other, from `space.within-small` to `space.part`, and never by how airy the page should look.
+  each other, from `space.within-control` to `space.part`, and never by how airy the page should look.
 - **The space goes around what is tied, never inside it.** Around a group leave at least twice the widest
   gap inside it, or draw a line there. So for a group inside another too, three levels at most.
 - **Two texts of one kind, one of them longer than a line, stand one line apart in Inter, `space.next`,
@@ -91,7 +91,7 @@ In a window, and in a page that prints as its text flows. A page has one of thre
 
 | The page is there | What stands where |
 | --- | --- |
-| to prove a result | The claims, and the names beside them, end on one line, in `page.claims` at most. All that is read starts `space.within` after it, the title too. A table that does not fit there [starts at the margin](web.md#a-claim-beside-its-proof). |
+| to prove a result | The claims, and the names beside them, end on one line, in `page.claims` at most. All that is read starts after the seam, the half line between a claim and its proof, `space.within`: the title too. A table that does not fit there [starts at the margin](web.md#a-claim-beside-its-proof). |
 | to read, or to set something | The title starts at the margin. The names take `page.names`, and end `space.within` before their text. |
 | to work, in a window | A list and what it opens stand side by side. The title starts at the margin. |
 

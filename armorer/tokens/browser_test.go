@@ -670,9 +670,9 @@ func fileAddress(t *testing.T, name string) string {
 func forcedParts() map[string]string {
 	parts := map[string]string{
 		".bar background-color":          "CanvasText",
-		".highlight background-color":    "Highlight",
-		".highlight color":               "HighlightText",
-		".highlight>a color":             "HighlightText",
+		".highlighted background-color":  "Highlight",
+		".highlighted color":             "HighlightText",
+		".highlighted>a color":           "HighlightText",
 		".marked color":                  "HighlightText",
 		"a.hovered text-decoration-line": "underline",
 		".node background-color":         "Highlight",
@@ -728,8 +728,8 @@ func webPageParts() map[string]string {
 		".filled:enabled border-width":             "1px",
 		".filled:enabled color":                    "--color-text-inverse",
 		".filled:enabled print-color-adjust":       "exact",
-		".highlight background-color":              "--color-surface-highlight",
-		".highlight>a color":                       "--color-text-inverse",
+		".highlighted background-color":            "--color-surface-highlight",
+		".highlighted>a color":                     "--color-text-inverse",
 		".node background-color":                   "--color-mark-node",
 		".own color":                               "rgb(1, 2, 3)",
 		".part border-color":                       "--color-state-error",

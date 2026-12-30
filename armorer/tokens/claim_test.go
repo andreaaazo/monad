@@ -301,8 +301,8 @@ func TestAValueOfYourOwnMovesTheClaimsOfItsSection(t *testing.T) {
 			pair.after(section);
 			section.append(pair.cloneNode(true));
 			return {
-				columns: Array.from(document.querySelectorAll(".value")).slice(0, 2).map(
-					(value) => value.getBoundingClientRect().width,
+				columns: Array.from(document.querySelectorAll(".claim")).slice(0, 2).map(
+					(claim) => claim.getBoundingClientRect().width,
 				),
 				room: document.documentElement.clientWidth,
 			};
@@ -346,7 +346,7 @@ func TestEachLengthOfYourOwnMovesTheColumnOfTheClaims(t *testing.T) {
 		err := opened.Evaluate(fmt.Sprintf(`(() => {
 			document.documentElement.style = %q;
 			return {
-				column: document.querySelector(".value").getBoundingClientRect().width,
+				column: document.querySelector(".claim").getBoundingClientRect().width,
 				room: document.querySelector(".result").getBoundingClientRect().width,
 			};
 		})()`, own.rule), &got)
@@ -372,7 +372,7 @@ func TestAClaimWithNoBoxHasTheSizeThatTheWebPageSays(t *testing.T) {
 			height: func(*claim) float64 { return sizeOfTheText * barlowCap },
 			says:   "the box would have no height, and the claim the size of the text. ",
 		},
-		".value { container-type: normal }": {
+		".claim { container-type: normal }": {
 			height: func(shown *claim) float64 {
 				return signed[shown.Name] * barlowCap * min(1, shown.Column/shown.Natural)
 			},
@@ -428,7 +428,7 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
 		fmt.Sprintf("- From %v rem a claim that does not shrink shares ", seam),
 		fmt.Sprintf(" Under %v rem, where it stands over its proof, and on paper, it has one "+
 			"size, ", seam),
-		fmt.Sprintf(" Under %v rem, where the claim stands over its proof, `.value` is "+
+		fmt.Sprintf(" Under %v rem, where the claim stands over its proof, `.claim` is "+
 			"`inline-size`. ", seam),
 		fmt.Sprintf(" and from %v rem it shrinks beside fewer lines too. ", seam),
 		fmt.Sprintf("- The pair wants %v rem of room, and with %v the column of the claims is as "+

@@ -170,8 +170,8 @@
         "value": 0.875
       }
     },
-    "within-small": {
-      "$description": "A quarter of a line: the parts of one control. A label and its field, a mark and its word, a menu and the row it is about.",
+    "within-control": {
+      "$description": "A quarter of a line: the parts of one control. A label and its field, a mark and its word, a menu and the row it is about. From the edge of a control to its words, take space.within.",
       "$value": {
         "unit": "rem",
         "value": 0.4375
@@ -179,6 +179,7 @@
     }
   },
   "target": {
+    "$description": "The size of what answers a click or a touch.",
     "$type": "dimension",
     "least": {
       "$description": "The least height and width of what answers a click or a touch, drawn or not. A link in a sentence is exempt.",

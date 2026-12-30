@@ -150,8 +150,9 @@ dialog::backdrop {
 ### In forced colours
 
 Where the reader forces the colours of the system, the browser takes away every ground of
-yours. After the rules that draw them, give highlighted words the selection of the system, a
-bar its ink, a node its edge, and a disabled control the grey of the system:
+yours. `.highlighted`, `.bar` and `.node` are classes of your own, and the style sheet holds
+none of them. After the rules that draw them, give highlighted words the selection of the
+system, a bar its ink, a node its edge, and a disabled control the grey of the system:
 
 ```css
 @media screen and (forced-colors: active) {
@@ -161,7 +162,7 @@ bar its ink, a node its edge, and a disabled control the grey of the system:
     color: GrayText;
   }
 
-  .highlight {
+  .highlighted {
     background-color: Highlight;
     color: HighlightText;
   }
@@ -267,7 +268,8 @@ place until the face arrives: `Barlow fallback`, `Inter fallback`, `JetBrains Mo
 - Name a family whole, its substitute too: `font-family: "Inter", "Inter fallback", sans-serif`. In a
   page Inter is `Inter`, never `Inter Variable`.
 - If you write your own `@font-face` instead, use these names, and never beside this style sheet: a
-  browser would mix the two.
+  browser would mix the two. Nor let a build write one beside it, as `next/font` and fontaine do: code
+  can lose its columns.
 - The style sheet holds the upright faces alone, and Barlow at weight 500 alone: of an italic, or of
   a bolder Barlow, a browser draws an imitation.
 - At the sizes of a window and of a sheet a substitute is about as wide as its face, so that lines
@@ -322,7 +324,7 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
           padding: var(--page-margin);
         }
       }
-      p, li, dd, td, .result > :not(.value) { text-wrap-style: pretty; }
+      p, li, dd, td, .result > :not(.claim) { text-wrap-style: pretty; }
       pre { white-space: pre-wrap; }
       table { border-spacing: 0; }
       td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
@@ -338,15 +340,15 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
         gap: var(--space-within);
         align-content: start;
       }
-      .result > *, .value > * { margin: 0; }
-      .value { align-content: center; container-type: size; min-inline-size: var(--page-names); text-align: end; }
+      .result > *, .claim > * { margin: 0; }
+      .claim { align-content: center; container-type: size; min-inline-size: var(--page-names); text-align: end; }
       .result, table { margin-block: var(--space-group); }
       .result + .result { margin-block-start: calc(var(--space-next) - var(--space-group)); }
       @media screen and (width < 56rem) {
         h1, table, pre { margin-inline-start: 0; }
         .result { grid-template-columns: minmax(0, var(--page-measure)); }
-        .result > :not(.value) { max-width: 28rem; }
-        .value { container-type: inline-size; min-inline-size: 0; text-align: start; }
+        .result > :not(.claim) { max-width: 28rem; }
+        .claim { container-type: inline-size; min-inline-size: 0; text-align: start; }
       }
       @media screen and (width < 23rem) {
         tr { display: grid; padding-block: var(--space-read-row); }
@@ -358,11 +360,11 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
   <body class="type-body">
     <h1 class="type-title">monados asks for the disk passphrase in half the time</h1>
     <div class="result type-proof">
-      <div class="value"><div class="type-claim-3">7.50&nbsp;s</div></div>
+      <div class="claim"><div class="type-claim-3">7.50&nbsp;s</div></div>
       <div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>
     </div>
     <div class="result type-proof">
-      <div class="value"><div class="type-claim-3">15.20&nbsp;s</div></div>
+      <div class="claim"><div class="type-claim-3">15.20&nbsp;s</div></div>
       <div>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu would wait 2&nbsp;seconds more.</div>
     </div>
     <table>
@@ -427,9 +429,9 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
 ### A claim beside its proof
 
 Which value is a claim, and which style it takes, is in
-[A claim and its proof](type.md#a-claim-and-its-proof). Its class also measures the box around it, `.value`
+[A claim and its proof](type.md#a-claim-and-its-proof). Its class also measures the box around it, `.claim`
 in the page above: in a narrower column the claim shrinks, and from 56 rem it shrinks beside fewer lines
-too. Copy the rules of `.result` and of `.value` whole:
+too. Copy the rules of `.result` and of `.claim` whole:
 
 - On a page that proves, all that is read starts on one line: the title, the proof, the table, the
   command. Only the claim stands before it, in a column, `--claims`, that takes what the proof leaves.
@@ -451,10 +453,10 @@ too. Copy the rules of `.result` and of `.value` whole:
 
   A window narrower than the table still scrolls sideways, as a phone does with six columns: there it
   folds or is cut, as [above](#text).
-- `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-items`: the box
+- `.claim` is as tall as its row, by `container-type: size`, so `.result` takes no `align-items`: the box
   would have no height, and the claim the size of the text. The row starts at the top, by
   `align-content: start`: stretched by the element around `.result`, it would be taller than the proof,
-  and so would the claim. Under 56 rem, where the claim stands over its proof, `.value` is `inline-size`.
+  and so would the claim. Under 56 rem, where the claim stands over its proof, `.claim` is `inline-size`.
   With no box a claim has the size of its number, whatever stands beside it.
 - `.type-proof` stands on `.result`, since the class counts the lines of the text around the claim.
 - The claim and its proof are each a `<div>` with no margin: a margin would count as lines of the proof,
@@ -468,7 +470,7 @@ too. Copy the rules of `.result` and of `.value` whole:
   size, less than three lines.
 - The pair wants 53 rem of room, and with 66 the column of the claims is as wide as it gets. In a part of
   the page that has less than 53, as an article or a card, the claim stands over its proof: give that part
-  the rules that the page has under 56 rem, those of `.result` and of `.value` and the one of what starts
+  the rules that the page has under 56 rem, those of `.result` and of `.claim` and the one of what starts
   on the line, and take `.type-claim-2`.
 - Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`: on a claim
   that one lets it break on two lines.
@@ -498,7 +500,7 @@ The same file gives the distances, the edges and the place of the text. `space.n
 
 | Properties | What they are for |
 | --- | --- |
-| `--space-within-small`, `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: a quarter of a line between the parts of one control, half a line between those of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
+| `--space-within-control`, `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: a quarter of a line between the parts of one control, half a line between those of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
 | `--space-read-row` | The space inside a row that is only read, over and under its words. One that is pressed takes `--target-least`. |
 | `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The margin of the text, the column of names where no claim stands, the most that the column of claims takes, the longest line of a text, and the widest that the page grows with its margins. |
 | `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | A line at rest, where to look now, held down, and on one side of what is current. |

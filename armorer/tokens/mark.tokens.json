@@ -1,6 +1,7 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "mark": {
+    "$description": "A sign drawn beside words: the node of a claim, its ring, its tie, and the box of a choice.",
     "$type": "dimension",
     "choice": {
       "$description": "The width and height of the box, or of the circle, of a choice.",

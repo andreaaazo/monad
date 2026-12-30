@@ -18,7 +18,9 @@ and the sheet: `.ai-docs/code/docs/cover-and-sheet.md`. Which rules of the inven
   with its sums and its multiples. A row whose last cell is no such value fails.
 - Each length that `docs/slide.html` sets by the name of a token is the one of that token, on a slide,
   and so is the size of its sheet when it prints. Three are its own, by name: the height of one Mbit/s,
-  the white before the first letter of the claim, and the white between a level and its word.
+  the white before the first letter of the claim, and the white between a level and its word. That white
+  has one name in the three pages to copy, `--white-before`, and not the one of its letter, which changes
+  with the claim.
 - Its scale is the largest, to a hundredth, that leaves under the claim the 99 px that `docs/slide.md`
   asks. They are the signed rule: a blank line as the eye sees it, 86 px from the foot of one line to
   the top of the next, and the 13 px that a word keeps above it as below (`fit` and `gap.seen` in the

@@ -34,7 +34,8 @@ Nothing checks what your program does with them.
   the views. Some are for one size or weight of text alone. What joins several is in
   [Colour](colour.md).
 - The file holds the colours and the [styles of the text](#the-styles-of-the-text) alone, today. The
-  rest of what a token can be is in [`tokens/`](../tokens/).
+  rest of what a token can be is in [`tokens/`](../tokens/). There some
+  names end in `$root`: [Colour](colour.md) says which.
 - The shape of the file is in
   [`tokens/armorer.views.schema.json`](../tokens/armorer.views.schema.json). It may still
   change, with its line in the [changelog](../CHANGELOG.md).

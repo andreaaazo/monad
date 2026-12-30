@@ -86,22 +86,28 @@ func TestThePageOfTypeChoosesAClaimByTheLinesOfItsProof(t *testing.T) {
 	t.Parallel()
 
 	item := itemOf(t, readPage(t, typePage), "**The proof chooses the claim.**")
-	got, want := make(map[string]string), make(map[string]string)
+	got := make(map[string]string)
 
-	form := regexp.MustCompile(`(two|three|four)(?: take| or more)? .(type\.claim\.\d)`)
+	form := regexp.MustCompile(`(two|three|four)(?: take|( or more))? .(type\.claim\.\d)`)
 	for _, said := range form.FindAllStringSubmatch(item, -1) {
-		got[said[2]] += said[1]
+		got[said[3]] += said[1] + said[2]
 	}
 
-	for path, style := range stylesOf(t, view{"light", "evidence", "wide", "full"}) {
-		said := regexp.MustCompile(`proof of (\w+) lines`).FindStringSubmatch(style.words)
-		if len(said) > 0 {
-			want[path] = said[1]
+	for _, shown := range views() {
+		want := make(map[string]string)
+
+		for path, style := range stylesOf(t, shown) {
+			said := regexp.MustCompile(`proof of (\w+) lines( or more)?`).
+				FindStringSubmatch(style.words)
+			if len(said) > 0 {
+				want[path] = said[1] + said[2]
+			}
 		}
-	}
 
-	if len(want) != len(claimLines()) || !maps.Equal(got, want) {
-		t.Errorf("%s gives the claims the lines %q, their styles %q", typePage, got, want)
+		if len(want) != len(claimLines()) || !maps.Equal(got, want) {
+			t.Errorf("%s gives the claims the lines %q, their styles in %+v %q",
+				typePage, got, shown, want)
+		}
 	}
 }
 

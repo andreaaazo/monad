@@ -107,7 +107,7 @@ const widthsOfProofs = () => {
   const [first, second] = document.querySelectorAll(".result");
   first.append(...second.cloneNode(true).children);
   return [
-    ...document.querySelectorAll(".result > :not(.value)"),
+    ...document.querySelectorAll(".result > :not(.claim)"),
   ].map((proof) => boxOf(proof).width);
 };
 
@@ -132,7 +132,7 @@ globalThis.readExample = (parts) => {
   const measured = measure();
   document.querySelector("td").append(wear("code", "type-code", long));
   document.querySelector("pre>code").textContent = `task bench:boot -- ${long}`;
-  document.querySelector(".result > :not(.value)").append(` ${long}`);
+  document.querySelector(".result > :not(.claim)").append(` ${long}`);
   return {
     ...measured,
     over:
