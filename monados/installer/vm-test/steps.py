@@ -289,6 +289,19 @@ def stops(machine: QemuMachine, *told: str) -> None:
         differ(found, text)
 
 
+def reply(machine: QemuMachine, text: str) -> None:
+    time.sleep(1)
+    dropped = ""
+    with suppress(Empty):
+        while True:
+            dropped += re.sub(KERNEL, "", machine.last_lines.get_nowait())
+    if re.search(ENDED, dropped):
+        log = read_console(machine).rpartition(ECHO)[2]
+        message = f"no {text!r} typed: the installer ended, after\n{log}"
+        raise AssertionError(message)
+    machine.send_console(f"{text}\n")
+
+
 def answer(
     machine: QemuMachine,
     question: str,
@@ -296,8 +309,7 @@ def answer(
     timeout: dt.timedelta = QUESTION,
 ) -> None:
     follow(machine, question, timeout)
-    time.sleep(1)
-    machine.send_console(f"{text}\n")
+    reply(machine, text)
 
 
 def choose(machine: QemuMachine, question: str, names: tuple[str, ...]) -> str:
@@ -343,8 +355,7 @@ def interview(machine: QemuMachine, answers: Answers = ANSWERS) -> None:
             else wanted
         )
         first, *others = text.split("\n")
-        time.sleep(1)
-        machine.send_console(f"{first}\n")
+        reply(machine, first)
         for other in others:
             answer(machine, "there is nothing with this name", other)
 
@@ -373,8 +384,7 @@ def build_others(machine: QemuMachine) -> None:
 
 def give_password(machine: QemuMachine, person: str = PERSON) -> None:
     answer(machine, f"Password of {person}", TYPED, BUILD)
-    time.sleep(1)
-    machine.send_console(f"{TYPED}\n")
+    reply(machine, TYPED)
 
 
 def erase(machine: QemuMachine, disks: int) -> None:
@@ -699,13 +709,11 @@ def differ(found: object, wanted: object) -> None:
 def keep_passphrase(machine: QemuMachine) -> str:
     follow(machine, "Press Enter once it is written", BUILD)
     passphrase = re.findall(WORDS, read_console(machine))[-1]
-    time.sleep(1)
-    machine.send_console("\n")
+    reply(machine, "")
     for _ in range(2):
         follow(machine, GROUP, QUESTION)
         asked = re.findall(GROUP, read_console(machine))[-1]
-        time.sleep(1)
-        machine.send_console(f"{passphrase.split('-')[int(asked) - 1]}\n")
+        reply(machine, passphrase.split("-")[int(asked) - 1])
     return passphrase
 
 
@@ -723,8 +731,7 @@ def reach_erase(machine: QemuMachine, host: str, answers: Answers = ()) -> str:
     interview(machine, answers)
     answer(machine, "Start from this USB stick again", "y", BUILD)
     follow(machine, STICK, QUESTION)
-    time.sleep(1)
-    machine.send_console(f"{choose(machine, STICK, ('QEMU HARDDISK',))}\n")
+    reply(machine, choose(machine, STICK, ("QEMU HARDDISK",)))
     answer(machine, "it would be another password", "us", BUILD)
     give_password(machine, "alice")
     passphrase = keep_passphrase(machine)
@@ -745,7 +752,7 @@ def install_pair(machine: QemuMachine, answers: Answers = ()) -> str:
     mark(machine, OTHER)
     slow_copies(machine)
     passphrase = reach_erase(machine, "pair", answers)
-    machine.send_console("erase\n")
+    reply(machine, "erase")
     follow(machine, "disk 1 is left out", BUILD)
     follow(machine, "still copying one disk to the other", BUILD)
     machine.succeed("sysctl --write dev.raid.speed_limit_max=$(cat /run/speed)")
@@ -942,7 +949,7 @@ def begin_twins(
     see_slow(machine, "ata-QEMU_HARDDISK_slow")
     disks = (QUICK, QUICK.replace("quick", "other"))
     reach_erase(machine, "twins", serve("rossi/hosts", disks))
-    machine.send_console("erase\n")
+    reply(machine, "erase")
 
 
 def check_dead(
@@ -1005,7 +1012,7 @@ def pull_medium(machine: QemuMachine, host: str, answers: Answers = ()) -> None:
     reach_erase(machine, host, answers)
     unplug(machine, "medium", "medium")
     machine.succeed("echo 3 > /proc/sys/vm/drop_caches")
-    machine.send_console("erase\n")
+    reply(machine, "erase")
     stops(machine, "The USB stick of this ISO is not plugged in any more")
     machine.succeed("rm -r /cut && umount --lazy /iso")
 
@@ -1015,7 +1022,7 @@ def pull_stick(machine: QemuMachine, sizes: dict[str, int]) -> None:
     unplug(machine, "key", "stick")
     machine.succeed("sync")
     before = [written(machine, name) for name in sizes]
-    machine.send_console("erase\n")
+    reply(machine, "erase")
     number = "serial number: stick"
     stops(machine, UNPLUGGED, number, "The disks of the server are whole")
     machine.succeed("sync")
@@ -1054,7 +1061,7 @@ def cut_starts(
     pull_stick(machine, sizes)
 
     passphrase = reach_erase(machine, "pair")
-    machine.send_console("erase\n")
+    reply(machine, "erase")
     lose_disk(machine)
     check_mark(machine, OTHER)
     machine.shutdown()
@@ -1130,8 +1137,7 @@ def repair_alone(machine: QemuMachine, passphrase: str) -> None:
     answer(machine, "it would be another password", "us", BUILD)
     give_password(machine, "alice")
     follow(machine, "opens the disks in use any more", BUILD)
-    time.sleep(1)
-    machine.send_console("repair\n")
+    reply(machine, "repair")
     follow(
         machine,
         r"pair starts with the new version(.|\n)*installer enroll",
@@ -1267,8 +1273,7 @@ def open_pair(machine: QemuMachine, passphrase: str) -> None:
     follow(machine, "Welcome to NixOS", BOOT)
     count = "awk '{ print $5, $12 }' /sys/block/{sd,nvme}*/stat"
     writes = machine.succeed(count)
-    time.sleep(1)
-    machine.send_console(f"installer open; {ECHO}\n")
+    reply(machine, f"installer open; {ECHO}")
     answer(machine, "until it is right", passphrase[::-1])
     answer(machine, "opens nothing here", passphrase.upper())
     follow(machine, "When you have all you need", QUESTION)

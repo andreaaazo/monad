@@ -157,6 +157,13 @@ class Console:
         message = f"no more comes; the last lines: {self.log[-9:]}"
         raise AssertionError(message)
 
+    def get_nowait(self) -> str:
+        self.fill(0)
+        if self.read == len(self.log):
+            raise queue.Empty
+        self.read += 1
+        return self.log[self.read - 1]
+
     def send_console(self, chars: str) -> None:
         expect(self.asked, wanted=True)
         self.asked = False
@@ -265,6 +272,28 @@ def hear() -> None:
     expect(told, "the console never said never")
 
 
+def reply() -> None:
+    console = prints("Go on?\nDone, as the screen before says\nDone")
+    console.send_console = console.last_lines.put
+    clock = SimpleNamespace(
+        monotonic=time.monotonic,
+        sleep=lambda _: console.last_lines.put("Done, a moment later"),
+    )
+    with mock.patch.object(steps, "time", clock):
+        steps.answer(console, "Go on", "yes", PATIENCE)
+    expect(list(console.last_lines.queue), ["yes\n"])
+
+    ended = f"It failed\ninstaller {KERNEL}ended: 1"
+    try:
+        steps.reply(prints(ended), "yes")
+    except AssertionError as refusal:
+        told = str(refusal)
+    else:
+        told = "nothing"
+    after = "It failed\ninstaller ended: 1"
+    expect(told, f"no 'yes' typed: the installer ended, after\n{after}")
+
+
 def greet() -> None:
     late = "disks: whole, but not all read in the last 35 days: run it"
     for said, wanted in {
@@ -343,9 +372,17 @@ def repeated(script: str, screens: str) -> list[str]:
     ]
 
 
+def reply_by_one_way(script: str) -> None:
+    by_hand = (
+        r"sleep\(1\)\n +machine\.send_console|send_console\(\"(?:erase|repair)"
+    )
+    expect(re.findall(by_hand, script), [])
+
+
 def wait_for_one_screen(path: str) -> None:
     screens = Path(path).read_text(encoding="utf-8")
     script = Path(steps.__file__).read_text(encoding="utf-8")
+    reply_by_one_way(script)
     expect([one for one in QUESTIONS if f"\n{one}" not in screens], [])
     expect(repeated('follow(machine, "Done", BUILD)', screens), ["Done"])
     expect(repeated(script, screens), [])
@@ -362,6 +399,7 @@ if __name__ == "__main__":
         prepare_server([questions, server])
         choose()
         hear()
+        reply()
         greet()
         fail(shell)
         end(shell)

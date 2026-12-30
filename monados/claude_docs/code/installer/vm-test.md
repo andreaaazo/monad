@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # installer/vm-test
 
-The tests of the installer in virtual machines, and the fast one of its answers. That of the
-whole ISO: `claude_docs/code/installer.md`.
+The tests of the installer in virtual machines, and the fast one of its answers. The ISO:
+`claude_docs/code/installer.md`.
 
 ## Files
 
@@ -21,32 +21,32 @@ whole ISO: `claude_docs/code/installer.md`.
 | `steps.py` | the steps of the three, and the answers to the questions |
 | `answers.py`, `answers-test.nix` | gives the same answers to the real interview, and reads what the steps wait for, in `test:unit` |
 
-A wait of `steps.py` reads each line not yet read: words that the screen before holds too meet it at once.
-`answers.py` lets no words given to `answer`, `follow` or `hear` stand on two screens of `server.txt`. It does not see
-words that another step hands on, the group asked twice (`N` there), nor the screens not there: format, copy, repair,
-workstation.
+Each answer goes by `reply` of `steps.py`, which drops the lines printed before it and fails once the installer has
+ended; waits with none between read on. With a step left out, a wait can meet an earlier screen:
+`answers.py` lets no words given to `answer`, `follow` or `hear` stand on two of `server.txt`. It does not see words that
+another step hands on, the group asked twice (`N` there), nor the format, copy, repair and workstation screens.
 
 ## installer-server
 
 - The least machine of a server: 2 threads with no AES, 4 GiB, a SATA SSD of 40 GB, a wired card
   with nothing behind it. Beside it an NVMe disk, and one that is never chosen.
 - `installer prepare` runs twice, for the one disk and for both, up to a `host.nix` that evaluates,
-  equal to `pair.json`. An invented person is not offered.
+  equal to `pair.json`, with no invented person offered.
 - `installer install` then answers every screen, the passphrase read from it. md copies at 20 MB/s at most until the
   system is written, so that the second disk has no start yet; then at full speed, and both partitions end the same.
-  The slower disk is `write_mostly`, the disk not chosen keeps its first bytes, the passphrase opens both arrays and is
+  The slower disk is `write_mostly`, the one not chosen keeps its first bytes, the passphrase opens both arrays and is
   in no file kept, and the server holds the folder of its own host alone.
 - A second machine then starts from those disks and that stick, and the owner enters: both arrays are whole and the
   fast data open within 15 minutes, then every service runs, or the test prints the log of each failed one. Its screen
-  shows the identity and the MAC given, and a login the state of the disks. The `scp` of the installer runs twice, and
+  shows the given identity and MAC, and a login the state of the disks. The `scp` of the installer runs twice, and
   what it brings holds no MAC, address or serial.
-- Without the rules of md in the ISO this format stops at the first array.
+- Without the rules of md in the ISO the format stops at the first array.
 - A disk is a sparse file, by `detect-zeroes=unmap`: dm-integrity writes 66 GiB of zeros.
 
 ## The pieces
 
-The same machine and steps (`passthru.pieces`, `PIECE`), each its own job of CI: `globalTimeout`, 40 minutes, stays
-under the 60 of the job.
+The same machine and steps (`passthru.pieces`, `PIECE`), each its own job of CI: `globalTimeout`, 40 minutes, is under
+the 60 of the job.
 
 - `installer-cut` installs to two equal NVMe disks, the third kept: the power goes with the first one formatted, and the
   same command then ends in a server that starts. From those disks in the format, or while the system is copied, nothing
@@ -59,10 +59,10 @@ under the 60 of the job.
 - Then `installer enroll` three times, a wrong passphrase first: with both disks, with one gone, and with that one back
   and behind. The server starts again with both, and brings that one in line. The firmware of the test takes no key, so
   nothing is enrolled.
-- `machine.crash()` is a power cut with a disk that kept each write it had acknowledged.
-- The second machine's card has no ROM (`romfile=`): with one, the firmware first looks for the network.
-- A stick that the test plugged in (`plug`) can be pulled; a disk dies by `device/remove` of sysfs.
-- On 2026-12-27 a unit failed after the cuts, unnamed; not again in seven starts.
+- `machine.crash()` is a power cut with a disk that kept each acknowledged write.
+- The second machine's card has no ROM (`romfile=`): with one, the firmware first tries the network.
+- A stick plugged by the test (`plug`) can be pulled; a disk dies by `device/remove` of sysfs.
+- On 2026-12-27 an unnamed unit failed after the cuts; not again in seven starts.
 - `installer-repair` installs by the steps of `installer-server`, starts the ISO again, since the session that installed
-  holds the disks open, and pulls one: `claude_docs/code/installer/program/internal/installation/repair.md`. 22 to 24
-  minutes, an estimate until its first green run.
+  holds the disks open, and pulls one: `claude_docs/code/installer/program/internal/installation/repair.md`. The
+  longest: 21 minutes, 27 its job.
