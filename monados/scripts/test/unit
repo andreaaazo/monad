@@ -61,6 +61,7 @@ readonly -a BUILDS=(
   'test-disks-cards: a server does not start from the disks of a card of this kernel'
   'test-scrub-cancel: the end of a scrub fails, or hides why it was not cancelled'
   'test-python: a test in a virtual machine is built with a step that calls what does not exist'
+  'test-sizes: the weight of a host is not that of what it ships'
   'test-users-password: a switch is let through with no password, or refused with one'
 )
 

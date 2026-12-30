@@ -78,6 +78,15 @@ LIMITS = [
     ("noAes", "read cpu", 0.6, "the cipher is no longer light without AES"),
 ]
 
+SMALLEST_GAINS = [
+    (
+        "laptop",
+        "random write",
+        1.2,
+        "a laptop no longer writes at random faster",
+    ),
+]
+
 
 def timed(machine: BaseMachine, command: str) -> tuple[float, float]:
     output = machine.succeed(
@@ -343,11 +352,17 @@ def page(results: history.Results, versions: Mapping[str, str]) -> str:
 
 
 def lost_effects(runs: Runs, scenarios: Mapping[str, Scenario]) -> list[str]:
-    return [
+    past = [
         f"{message}: {measured:.2f} of the default, limit {limit}"
         for name, key, limit, message in LIMITS
         if (measured := ratio(runs, scenarios[name], key)) > limit
     ]
+    short = [
+        f"{message}: {measured:.2f} of the default, at least {least}"
+        for name, key, least, message in SMALLEST_GAINS
+        if (measured := ratio(runs, scenarios[name], key)) < least
+    ]
+    return past + short
 
 
 def main(driver: Driver, machines: Sequence[BaseMachine]) -> None:

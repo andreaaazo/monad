@@ -44,15 +44,35 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 - `test:host`, on `task run`'s machine:
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
     SSH's port;
-  - what it leaves out; on a server, its services, size, sets whole, start partitions mounted;
+  - what it leaves out; on a server, its services, sets whole, start partitions mounted;
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept.
 - The passphrase in US layout: QEMU sends key positions.
 - No Wi-Fi, Bluetooth or real card.
 
+## The size
+
+- `test:host` ends with the weight of what each host ships, its whole closure: red past 5% more than its role in
+  `tests/sizes.json`. The red says what grew and gives the entry to write there. It comes last, since a machine that
+  does not work matters more.
+- By role, not by host (the manager session decided, for the user, 2026-12-30): a new host has its limit at once.
+  The heaviest host of a role gives its size; a role with none does not evaluate.
+- 5% (the manager session decided, for the user, 2026-12-30): 10% let the 212 MiB that `vader` lost in December 2026
+  come back unseen. It comes from one update seen, `lando` 2% lighter: when two in a row pass it by no fault of ours,
+  raise it. A nixpkgs update past it, security fixes included, waits for the new entry: paste the one of the red.
+- Not seen: less than 5%, 165 MiB on a workstation, and what only the ISO holds, as the NVIDIA drivers and gcc.
+- A lighter system is not red: the change that makes it so writes its size, or the room it freed goes again unseen.
+- The ISO has no limit: of any size, it never holds a release back (the user decided, ADR 0066).
+- `test-sizes`, in `test:unit`, holds what `sizes.nix` weighs.
+- Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history of the sizes, which stops nothing.
+
 ## Open points
 
+- The report of `vader` is of a virtual machine: the first real workstation brings 487 MiB of firmware, past the
+  limit, and writes its size.
+- `server` and `workstation` were measured one nixpkgs before today's: no network that day.
+- Listing the changed hosts holds 0.8 GB more, 4.7 (one run): `claude_docs/topics/ci/slices.md`.
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Other slices keep `| grep -q`.
 - A red would show the line of a module too, if the driver kept its frames beside those of `<string>`: a patch of two

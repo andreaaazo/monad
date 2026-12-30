@@ -166,6 +166,8 @@ What the layouts share, and the one of a workstation. Its parts:
   - large file, the median of three reads, CPU per GiB: the cipher, its sectors
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
+- It fails past `LIMITS`, or when a laptop writes at random less than 1.2 times the default (worst of
+  44 runs, 1.37).
 - `task bench:disks-server`, 30-82 minutes: the server. An HDD is throttled
   only while measured, and each LUKS has one quick key, that of the tests:
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone

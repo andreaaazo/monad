@@ -65,8 +65,9 @@ ${OPEN_FILES} open files, and takes long. With HOST, install and use that one al
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 1 when a host does not work: the logs of its install and of its
-machine are then printed. It is 64 when no host is called HOST.
+Exit status is 1 when a host does not work, or weighs more than tests/sizes.json
+lets its role: the logs of its install and of its machine are then printed. It
+is 64 when no host is called HOST.
 EOF
 }
 
@@ -201,7 +202,7 @@ main() {
     rm -rf -- "${host_dir:?}"
   done <<<"${names}"
 
-  ((failed == 0)) || die 1 'a host does not work'
+  ((failed == 0)) || die 1 'a host does not work, or is too heavy'
 }
 
 main "$@"

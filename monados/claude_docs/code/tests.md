@@ -22,6 +22,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
+| `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/vm.md`) |
 | `python.nix`, `python-test.nix` | Python files as a driver's package, types checked; that a wrong one is refused |
 
 - A part's tests live beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,

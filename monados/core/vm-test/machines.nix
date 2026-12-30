@@ -38,6 +38,11 @@ let
     else
       monad.disks.data.fast;
 
+  sizes = import ../../tests/sizes.nix {
+    inherit lib;
+    pkgs = hostPkgs;
+  };
+
   memory = toString (
     if options.monad.disks.virtual.isDefined then 2048 else 4096
   );
@@ -47,9 +52,14 @@ in
 
   globalTimeout = 20 * 60;
 
+  extraPythonPackages = python: [
+    (python.callPackage ../../tests/python.nix { } [ ../../tests/sizes.py ])
+  ];
+
   nodes = { };
 
   testScript = ''
+    from sizes import weigh
     ${builtins.readFile ./steps.py}
     main(
         create_machine,
@@ -72,5 +82,6 @@ in
             },
         ),
     )
+    weigh("${sizes.host host}")
   '';
 }

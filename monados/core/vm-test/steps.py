@@ -105,13 +105,6 @@ LIGHT = {
         ),
         "none",
     ),
-    "smaller-than-1700-mib": (
-        (
-            "nix path-info --closure-size /run/current-system"
-            " | awk '{print ($2 < 1700 * 1048576)}'"
-        ),
-        "1",
-    ),
 }
 LEAN = {
     "desktop-left-out": (

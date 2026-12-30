@@ -105,7 +105,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `task bench:boot`, about 3 minutes: Plymouth as NixOS turns it on against the slice.
 - The prompt: the screen still for 12 seconds, then changed by a key.
-- The limit, over three starts: a median at least 2 seconds before the default's.
+- The limit, over three starts: a median at least 6 seconds before the default's.
 
 ## Rejected
 

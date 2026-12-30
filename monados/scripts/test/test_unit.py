@@ -49,6 +49,7 @@ BUILDS = (
     "test-disks-cards",
     "test-scrub-cancel",
     "test-python",
+    "test-sizes",
     "test-users-password",
 )
 AT_ONCE = 4

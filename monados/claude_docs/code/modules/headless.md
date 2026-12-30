@@ -45,8 +45,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Python: those tools, and the end of a scrub (`modules/disks/cancel.nix`) | 138 | nothing: `python3` was never a command there |
 
 - `man` came with `nixos-option`, never as a command: no page was installed.
-- `test:host` fails when one of them is back on a server, and names it (any path named `source`),
-  or past 1700 MiB: only a build knows the whole system, so no unit test can.
+- `test:host` fails when one of them is back on a server, and names it (any path named `source`):
+  only a build knows the whole system, so no unit test can. Its size: `claude_docs/code/tests/vm.md`.
 - Left in: the firmware, 460 MiB, for any hardware.
 
 ## Rejected

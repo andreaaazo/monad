@@ -20,7 +20,7 @@ BOOTS = 3
 STILL_SECONDS = 12
 ASKED_SECONDS = 120
 TYPED_SECONDS = 5
-SAVED_SECONDS = 2
+SAVED_SECONDS = 6
 
 COLUMNS = {"nixos": "NixOS default", "monados": "monados"}
 ASKED = "Passphrase asked after, median"
@@ -111,6 +111,16 @@ def page(asked: Measure, versions: Mapping[str, str]) -> str:
     )
 
 
+def lost(waits: Mapping[str, Sequence[float]]) -> str:
+    saved = median(waits["nixos"]) - median(waits["monados"])
+    if saved >= SAVED_SECONDS:
+        return ""
+    return (
+        f"the passphrase is asked {saved:.2f} s earlier,"
+        f" not {SAVED_SECONDS}: {waits}"
+    )
+
+
 def main(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     waits = {machine.name: boots(machine) for machine in machines}
     asked = Measure(
@@ -130,7 +140,5 @@ def main(driver: Driver, machines: Sequence[QemuMachine]) -> None:
             results={"Boot": {ASKED: asked}},
         ),
     )
-    saved = median(waits["nixos"]) - median(waits["monados"])
-    if saved < SAVED_SECONDS:
-        message = f"the passphrase is no longer asked earlier: {waits}"
+    if message := lost(waits):
         raise AssertionError(message)

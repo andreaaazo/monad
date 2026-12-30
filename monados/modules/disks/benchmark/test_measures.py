@@ -29,3 +29,64 @@ class LargeFile(unittest.TestCase):
             found = measures.measure_large_file(mock.Mock(), "/games")
         self.assertEqual((found["large read"], found["read cpu"]), (1900, 2))
         self.assertEqual(list(speeds), [])
+
+
+class LostEffects(unittest.TestCase):
+    @staticmethod
+    def lost(writes: float = 1200, space: float = 50) -> list[str]:
+        ours = {
+            "programs space": space,
+            "written by reading": 0.0,
+            "image extents": 1.0,
+            "save extents": 50.0,
+            "read cpu": 50.0,
+            "random write": writes,
+        }
+        machines = ("desktop", "laptop", "hdd", "noAes")
+        return measures.lost_effects(
+            {
+                (machine, system): [values]
+                for machine in machines
+                for system, values in {
+                    "disko": dict.fromkeys(ours, 1000.0),
+                    "monados": ours
+                    if machine == "laptop"
+                    else ours | {"random write": 1000.0},
+                }.items()
+            },
+            {
+                machine: {
+                    "machine": machine,
+                    "before": "disko",
+                    "after": "monados",
+                }
+                for machine in machines
+            },
+        )
+
+    def test_a_laptop_writes_at_random_a_fifth_faster(self) -> None:
+        self.assertEqual(self.lost(writes=1200), [])
+        self.assertEqual(
+            self.lost(writes=1190),
+            [
+                (
+                    "a laptop no longer writes at random faster:"
+                    " 1.19 of the default, at least 1.2"
+                ),
+            ],
+        )
+
+    def test_a_loss_past_a_limit_is_named_beside_a_gain_too_small(self) -> None:
+        self.assertEqual(
+            self.lost(writes=1190, space=810),
+            [
+                (
+                    "the programs are no longer compressed:"
+                    " 0.81 of the default, limit 0.8"
+                ),
+                (
+                    "a laptop no longer writes at random faster:"
+                    " 1.19 of the default, at least 1.2"
+                ),
+            ],
+        )
