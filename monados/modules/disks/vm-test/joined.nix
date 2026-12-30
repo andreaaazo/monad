@@ -64,7 +64,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import joined
+    ${builtins.readFile ./joined.py}
     joined(
         installer,
         monados,
