@@ -35,7 +35,7 @@ readonly EX_KILLED=137
 
 readonly PROGRAM_NAME=${0##*/}
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
 
 readonly AT_ONCE=3
 readonly GROUP_SIZE=5

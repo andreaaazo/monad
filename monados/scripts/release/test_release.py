@@ -73,6 +73,8 @@ def pinned(package: str) -> Path:
             "nix",
             "--extra-experimental-features",
             "nix-command flakes",
+            "--flake-registry",
+            "",
             "build",
             "--no-link",
             "--print-out-paths",

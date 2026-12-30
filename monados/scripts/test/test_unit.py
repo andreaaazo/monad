@@ -79,7 +79,7 @@ NIX = {
 }
 PARTS = {*SUITES, *MODULES, *BUILDS, *NIX}
 RUNNER = 16
-FLAGS = "--extra-experimental-features nix-command flakes"
+FLAGS = "--extra-experimental-features nix-command flakes --flake-registry "
 INPUTS = f"nix {FLAGS} flake prefetch-inputs --no-update-lock-file"
 LIST = f"nix {FLAGS} eval --raw --no-update-lock-file"
 BUILD = f"nix {FLAGS} build --no-link --no-update-lock-file --print-build-logs"

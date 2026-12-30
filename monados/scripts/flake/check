@@ -34,7 +34,7 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
 
 readonly AT_ONCE=4
 readonly LARGEST_HEAP=8G

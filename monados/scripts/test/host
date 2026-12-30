@@ -36,7 +36,7 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly OPEN_FILES=524288
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
 
 host=''
 work_dir=''

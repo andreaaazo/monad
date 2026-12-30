@@ -36,9 +36,8 @@ composition root; with them, how every Nix that does work is the pinned one.
   unit tests and the tasks share (`claude_docs/code/benchmarks.md`,
   `claude_docs/code/tests.md`, `claude_docs/code/scripts.md`).
 - There is no `src/` (the user decided): almost everything here is code, Nix needs no
-  such folder, and none of the six pinned inputs has one (checked on 2026-12-20). The folder
-  of what every machine needs is named `core/`
-  (`claude_docs/code/core.md`).
+  such folder, and none of the six pinned inputs has one (checked on 2026-12-20). What every
+  machine needs is in `core/`.
 - A new top folder is a new layer: it gets its row in the table of
   `claude_docs/overview.md` and in the map of `CLAUDE.md`.
 
@@ -54,8 +53,9 @@ composition root; with them, how every Nix that does work is the pinned one.
     --inputs-from "path:${module_dir}" 'nixpkgs#nix^out')
   ```
 
-  `^out` keeps the output of the man pages out of what it prints. It is the same idea as
-  `mise which` for the tools of mise.
+  `^out` keeps the man pages out of what it prints.
+- `NIX_FLAGS` turns the registry off: Nix downloads it before it reads
+  `--inputs-from`, and a silent site broke `main` (`scripts/test_nix.py`).
 - A lock that is stale, as when `flake.nix` gained or lost an input, behaves in three
   ways: `--inputs-from` says what it would change and leaves `flake.lock` as it is; a
   plain `nix eval` of the flake rewrites it ("warning: updating lock file"); with

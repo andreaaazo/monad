@@ -88,6 +88,8 @@ def pinned(package: str) -> Path:
             "nix",
             "--extra-experimental-features",
             "nix-command flakes",
+            "--flake-registry",
+            "",
             "build",
             "--no-link",
             "--print-out-paths",
@@ -730,7 +732,9 @@ class SyncTest(SecretsTest):
         self.assertIn("Before the passphrase, compare the end of each", usage)
         script = "\n".join(("set -o errexit", *printed))
         flakes = "--extra-experimental-features 'nix-command flakes'"
-        for written, here in (("nix build", f"nix {flakes} build"), *replaced):
+        settings = f"{flakes} --flake-registry ''"
+        built = ("nix build", f"nix {settings} build")
+        for written, here in (built, *replaced):
             self.assertEqual(script.count(written), 1, script)
             script = script.replace(written, here)
         return run("bash", "-c", script, cwd=self.repo.module)

@@ -36,7 +36,7 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
 
 target_dir=''
 name=''

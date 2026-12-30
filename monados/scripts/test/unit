@@ -38,7 +38,7 @@ readonly AT_ONCE=4
 readonly LARGEST_HEAP=3G
 readonly LARGEST_PIECE=10
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
 
 readonly GROUPS_EXPR='tests: with builtins; concatStringsSep "\n" (attrNames tests)'
 readonly TESTS_EXPR='tests: with builtins; concatStringsSep "\n" (concatLists (map (group: map (test: group + "." + test) (attrNames (getAttr group tests))) (attrNames tests)))'

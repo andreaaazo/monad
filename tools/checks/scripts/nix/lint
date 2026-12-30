@@ -6,7 +6,7 @@
 
 source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
 
 readonly -a DEADNIX_RULES=(
   --fail

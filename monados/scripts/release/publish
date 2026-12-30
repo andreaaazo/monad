@@ -40,7 +40,7 @@ readonly STEPS=monados/installer/README.md
 readonly WORKFLOWS=.github/workflows
 readonly REFUSED='HTTP 403: Resource not accessible by integration'
 
-readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes' --flake-registry '')
 
 on_error() {
   local -r status=${1}
