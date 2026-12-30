@@ -37,16 +37,7 @@ func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
 		"nixos-install --root " + paths.Target +
 			" --system /system --no-root-password --no-channel-copy", "sysctl", "gpgv",
 	}
-	before := -1
-	for _, name := range order {
-		position := slices.IndexFunc(fake.ran, func(run string) bool {
-			return strings.HasPrefix(run, name)
-		})
-		if position <= before {
-			t.Fatalf("%q is out of order in %q", name, fake.ran)
-		}
-		before = position
-	}
+	checkFirstRuns(t, fake.ran, order)
 }
 
 func TestInstallMakesTheKeysOfTheBootBeforeTheSystem(t *testing.T) {
@@ -68,16 +59,7 @@ func TestInstallMakesTheKeysOfTheBootBeforeTheSystem(t *testing.T) {
 		"gpgconf --homedir " + keys + "/gnupg --kill gpg-agent",
 		"nixos-install --root " + paths.Target,
 	}
-	before := -1
-	for _, name := range order {
-		position := slices.IndexFunc(fake.ran, func(run string) bool {
-			return strings.HasPrefix(run, name)
-		})
-		if position <= before {
-			t.Fatalf("%q is out of order in %q", name, fake.ran)
-		}
-		before = position
-	}
+	checkFirstRuns(t, fake.ran, order)
 
 	settings := "keydir: " + keys + "/keys\nguid: " + keys + "/GUID\nfiles_db: " + keys +
 		"/files.json\nbundles_db: " + keys + "/bundles.json\n"
@@ -377,22 +359,20 @@ func TestInstallKeepsTheSecretsAndTheirOwner(t *testing.T) {
 func TestInstallRefusesAPersistenceThatIsNotMounted(t *testing.T) {
 	t.Parallel()
 
-	fake, human, paths := trial(t)
-	system, isMap := paths.System.(fstest.MapFS)
-	if !isMap {
-		t.Fatal("the system of the trial is not a map")
+	tried := install(t, func(tried *attempt) {
+		target := tried.paths.Target
+		tried.system(t)["proc/self/mountinfo"] = &fstest.MapFile{
+			Data: []byte("22 1 0:21 / " + target + " rw - btrfs /dev/mapper/main rw\n" +
+				"24 22 0:22 /@data " + target + "/persist/bulk/data" +
+				" rw - btrfs /dev/mapper/bulk rw\n"),
+		}
+	})
+	if !errors.Is(tried.failure, errNotMounted) ||
+		!strings.HasPrefix(tried.failure.Error(), "check the persistence root is mounted: ") {
+		t.Fatalf("Install() did not stop at the mount: %v", tried.failure)
 	}
-	system["proc/self/mountinfo"] = &fstest.MapFile{
-		Data: []byte("22 1 0:21 / " + paths.Target + " rw - btrfs /dev/mapper/main rw\n" +
-			"24 22 0:22 /@data " + paths.Target + "/persist/bulk/data" +
-			" rw - btrfs /dev/mapper/bulk rw\n"),
-	}
-	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
-	if !errors.Is(installErr, errNotMounted) ||
-		!strings.HasPrefix(installErr.Error(), "check the persistence root is mounted: ") {
-		t.Fatalf("Install() did not stop at the mount: %v", installErr)
-	}
-	if _, statErr := os.Stat(paths.Target + "/persist"); !errors.Is(statErr, fs.ErrNotExist) {
+	persistence := tried.paths.Target + "/persist"
+	if _, statErr := os.Stat(persistence); !errors.Is(statErr, fs.ErrNotExist) {
 		t.Errorf("something was written under the persistence root: %v", statErr)
 	}
 }
@@ -489,6 +469,21 @@ func TestInstallRefusesANameThatCannotBe(t *testing.T) {
 				t.Errorf("the name %q gives %v, want %v", name, refusal, ErrHostName)
 			}
 		}
+	}
+}
+
+func checkFirstRuns(t *testing.T, ran, order []string) {
+	t.Helper()
+
+	before := -1
+	for _, name := range order {
+		position := slices.IndexFunc(ran, func(run string) bool {
+			return strings.HasPrefix(run, name)
+		})
+		if position <= before {
+			t.Fatalf("%q is out of order in %q", name, ran)
+		}
+		before = position
 	}
 }
 

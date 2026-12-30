@@ -16,7 +16,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"testing/fstest"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware/firmwaretest"
 )
@@ -439,10 +438,6 @@ func prepared(t *testing.T, changes []func(tried *attempt)) *attempt {
 	t.Helper()
 
 	fake, human, paths := trial(t)
-	system, isMap := paths.System.(fstest.MapFS)
-	if !isMap {
-		t.Fatal("the system of the trial is not a map")
-	}
 	write(t, paths.Working+".der", microsoft)
 
 	tried := &attempt{
@@ -452,7 +447,7 @@ func prepared(t *testing.T, changes []func(tried *attempt)) *attempt {
 	for _, change := range changes {
 		change(tried)
 	}
-	tried.variables.Write(system)
+	tried.variables.Write(tried.system(t))
 
 	return tried
 }

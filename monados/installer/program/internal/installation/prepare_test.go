@@ -166,17 +166,9 @@ func TestRealPeopleHaveTheirKeysAndNobodyInvented(t *testing.T) {
 		write(t, filepath.Join(paths.Working, peopleFolder, name, personFile), "of "+name)
 		fake.answers[readNix+"of "+name] = answered
 	}
-	repository, openErr := os.OpenRoot(paths.Working)
-	if openErr != nil {
-		t.Fatal(openErr)
+	todo := &job{
+		Installation: installer(fake, human, paths), repository: openRoot(t, paths.Working),
 	}
-	t.Cleanup(func() {
-		if closeErr := repository.Close(); closeErr != nil {
-			t.Error(closeErr)
-		}
-	})
-
-	todo := &job{Installation: installer(fake, human, paths), repository: repository}
 	people, readErr := todo.realPeople(t.Context(), []string{"alice", "bob", "luke", "new"})
 	want := []interview.Person{
 		{Name: "alice", Keys: map[string]string{
@@ -260,17 +252,7 @@ func TestTheOtherHostsAreNotOfferedWhenTheirFolderCannotBeRead(t *testing.T) {
 
 	folder := t.TempDir()
 	write(t, filepath.Join(folder, hostsFolder), "not a folder")
-	repository, openErr := os.OpenRoot(folder)
-	if openErr != nil {
-		t.Fatal(openErr)
-	}
-	t.Cleanup(func() {
-		if closeErr := repository.Close(); closeErr != nil {
-			t.Error(closeErr)
-		}
-	})
-
-	hosts, listErr := (&job{repository: repository}).hostsOf(t.Context(), "alice")
+	hosts, listErr := (&job{repository: openRoot(t, folder)}).hostsOf(t.Context(), "alice")
 	if listErr == nil {
 		t.Errorf("hostsOf() = %v, want it to stop at %s", hosts, hostsFolder)
 	}
@@ -470,6 +452,22 @@ func TestHeaderGivesALicenseToANewFile(t *testing.T) {
 			t.Errorf("header() = %q", lines)
 		}
 	}
+}
+
+func openRoot(t *testing.T, folder string) *os.Root {
+	t.Helper()
+
+	root, openErr := os.OpenRoot(folder)
+	if openErr != nil {
+		t.Fatal(openErr)
+	}
+	t.Cleanup(func() {
+		if closeErr := root.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	return root
 }
 
 func tied(fake *programs, human *person, paths Paths) *Installation {

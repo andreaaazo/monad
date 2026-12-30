@@ -15,7 +15,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"testing/fstest"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
@@ -422,11 +421,7 @@ func TestInstallStopsWhenItCannotWriteWhatTheSystemNeeds(t *testing.T) {
 			write(t, tried.keys+"/gnupg", "a file")
 		},
 		"no list of the mounts": func(tried *attempt) {
-			system, isMap := tried.paths.System.(fstest.MapFS)
-			if !isMap {
-				t.Error("the system of the trial is not a map")
-			}
-			delete(system, "proc/self/mountinfo")
+			delete(tried.system(t), "proc/self/mountinfo")
 		},
 	} {
 		tried := install(t, change)
