@@ -107,6 +107,8 @@ def end_the_desktop(machine: QemuMachine, person: str) -> None:
     expect_a_login(machine, DESKTOP, "after a crash of the desktop")
 
     open_the_desktop(machine, person)
+    start_a_login_shell(machine, person)
+    machine.fail("pgrep --full '[h]yprland-update-screen'")
     machine.send_key("meta_l-m")
     expect_a_login(machine, DESKTOP, "after the key that exits")
 
@@ -152,6 +154,5 @@ def main(machine: QemuMachine, person: str, hyprland: str) -> None:
     plug(machine, "second")
     expect(machine, person, TWO, "with a second one of the same name")
 
-    start_a_login_shell(machine, person)
     end_the_desktop(machine, person)
     get_in_with_no_desktop(machine, person, hyprland)

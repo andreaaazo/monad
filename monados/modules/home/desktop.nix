@@ -73,6 +73,7 @@ in
               portalPackage = null;
               settings = {
                 config = {
+                  ecosystem.no_update_news = true;
                   input.kb_layout = keyboard.layout;
                   misc.disable_watchdog_warning = true;
                 };

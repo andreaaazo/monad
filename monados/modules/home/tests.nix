@@ -271,6 +271,9 @@ in
       require("example")
       -- settings.config
       hl.config({
+        ["ecosystem"] = {
+          ["no_update_news"] = true
+        },
         ["input"] = {
           ["kb_layout"] = "ch"
         },
@@ -300,6 +303,7 @@ in
     expected = {
       full = {
         config = {
+          ecosystem.no_update_news = true;
           input.kb_layout = "ch";
           misc.disable_watchdog_warning = true;
         };
@@ -312,6 +316,7 @@ in
       };
       empty = {
         config = {
+          ecosystem.no_update_news = true;
           input.kb_layout = "ch";
           misc.disable_watchdog_warning = true;
         };

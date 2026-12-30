@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `git.nix` | Git, and who signs the commits |
 | `shell.nix` | bash, which gives the programs the variables set here |
 | `terminal.nix` | kitty |
-| `tests.nix` | the unit tests: what each topic sets, and that no other slice sets a home |
+| `tests.nix` | the unit tests |
 | `vm-test/` | the layouts of three keyboards, how the login ends |
 
 ## How it works
@@ -33,19 +33,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `home-manager.users.${users.name}`. It reads the options `monad.*`, and of NixOS only
   the value it needs, never `osConfig`, which opens every option of the system.
 - `person.nix` asserts the users slice, and every file waits for `cfg.enable &&
-  users.enable`, so a missing users slice gives that message, not a missing name.
-- home-manager is a module of NixOS, not a command of its own (the user decided): one build,
+  users.enable`: without it that message comes, not a missing name.
+- home-manager is a module of NixOS, not a command (the user decided): one build,
   one way back.
 - `useUserPackages` puts the programs in `/etc/profiles/per-user`: a profile of the home is
   lost at every reboot.
-- home-manager does not read what NixOS turned off: `nh os switch --ask` lists what is new.
+- home-manager ignores what NixOS turned off: `nh os switch --ask` lists what is new.
 - `programs.man` and the manual of home-manager are off: no man page on the machines.
 - `xdg.mime` is on only where the one of NixOS is off: with any desktop NixOS makes the
   file types of the person too (`users-groups.nix`).
 - `fonts.nix` installs the one font of the person, makes it every default, also of kitty,
   and hides the DejaVu Sans of fontconfig (ADR 0064), together: kitty needs one (trial).
-- Git is here and not in the Nix slice (the user decided): a machine rebuilds without it.
-- `sudo` finds Git through the `PATH` of the person.
+- Git is here, not in the Nix slice (the user decided): a machine rebuilds without it;
+  `sudo` finds it through the `PATH` of the person.
 - `programs.bash.enable`: home-manager passes `home.sessionVariables` only through the
   files of a shell it manages (trial).
 - `.local/state/home-manager` is kept through `monad.persistence.users`: it says which
@@ -53,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   directory for good (trial).
 - home-manager fills the home at each boot, before login.
 - A file already in the way stops the switch with exit code 4, and stays; a reboot removes it,
-  unless it is in a persisted directory.
+  unless in a persisted directory.
 - `home.enableNixpkgsReleaseCheck` keeps its default: its warning fails the fast checks
   while home-manager and nixpkgs are of two releases.
 - `desktop.nix` gives Hyprland the layout of the machine and, to each listed keyboard, its
@@ -64,6 +64,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - It makes the login of tty1 the desktop, by `exec` in `.profile` (ADR 0173). A login shell inside
   the desktop starts no other: a terminal inherits `XDG_VTNR`, so it asks `tty`; what a key starts
   has tty1 too, so it asks `WAYLAND_DISPLAY`.
+- It turns off the news of Hyprland: the home, emptied at each start, forgets which it showed, and they
+  opened at every second login (trial).
 - `vm-test/` mounts a program that falls over Hyprland: removing it stands for
   `nh os rollback` (trial).
 - `home.checks` stops the build on a layout XKB lacks, for which Hyprland would use `us`
@@ -86,10 +88,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Never read a value of NixOS with `or`: that test would not stop (principle 11).
 - One file per topic (the user decided, ADR 0012). A topic is a job of the person, named
   after it (`terminal.nix`, `editor.nix`), never after a kind (`tools.nix`).
-- A program with no setting joins its topic: `programs.<name>`, or `home.packages` when
-  home-manager has no module.
+- A program with no setting joins its topic: `programs.<name>`, or `home.packages` with
+  no module.
 - A topic with a file that is not a module, as Lua or an image, is a folder, with
-  `default.nix` as its module (the user decided, ADR 0012); any other is one file.
+  `default.nix` as its module (the user decided, ADR 0012).
 - The settings are in Nix, by the options of home-manager; a native file only where it has
   none, or for a configuration that is code (the user decided, ADR 0012).
 - The source of a program the owner writes lives outside the home, which installs and
