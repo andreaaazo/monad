@@ -8,6 +8,7 @@ let
 in
 lib.foldl' lib.attrsets.unionOfDisjoint { } (
   map (topic: import topic described) [
+    ./bulk.nix
     ./format.nix
     ./workstation.nix
   ]
