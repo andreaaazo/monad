@@ -17,8 +17,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## How it works
 
 - `modules/journal/`: turned on by the server roles: who enters a server reads there what
-  happened before a restart. A slice, not part of `persistence/`: the workstation keeps its
-  journal in memory (`README.md`, "Volatile Logs").
+  happened before a restart. A slice, not part of `persistence/`: `README.md`, "Volatile Logs",
+  wants the journal of a workstation in memory, which no slice sets yet
+  (`claude_docs/code/modules/persistence.md`, "Open points").
 - It asserts `monad.persistence`, which already keeps `/var/log`: without it a journal called
   persistent would go at each restart.
 - 1 GiB and 90 days, the first that is reached.

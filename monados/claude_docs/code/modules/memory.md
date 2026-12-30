@@ -40,7 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Benchmark
 
-- `task bench:memory`, about 4 minutes: four machines with 2 GiB of RAM, with a swap disk and without, each with the default of NixOS and with the slice.
+- `task bench:memory`, about 4 minutes: four machines of 2 GiB, with a swap disk and without, each by default and with the slice.
 - The program is fio on a tmpfs of 2560 MiB, which the kernel swaps like the memory of a
   program; the wait is the 99th percentile of the reads. It runs in `program.service`, in
   `system.slice`.
@@ -72,6 +72,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
+- `systemd-oomd` watches nothing (evaluated): only the kernel stops a runaway.
 - Real hardware is not tested.
 - The shell timeout never fires in CI: a green run shows only that 300 seconds are
   enough. The pinned driver raised `TimeoutError` on a socket that does not answer
