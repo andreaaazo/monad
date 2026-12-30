@@ -46,8 +46,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `man` came with `nixos-option`, never as a command: no page was installed.
 - `test:host` fails when one of the four is back on a server, or past 1700 MiB: only a build
   knows the whole system, so no unit test can.
-- Left in: the firmware, 460 MiB, for any hardware, and the sources of nixpkgs, 209 MiB, which a
-  switch evaluates.
+- Left in: the firmware, 460 MiB, for any hardware, and the sources of nixpkgs, 209 MiB, for
+  `nix run nixpkgs#…`: the PC evaluates an update (ADR 0087).
 
 ## Rejected
 

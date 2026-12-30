@@ -38,11 +38,11 @@ whose files and slice of a server are in `claude_docs/code/installer/vm-test.md`
 - One ISO, with the systems of two references, a workstation and a server with most of what
   a host can have, installs every host (the user decided).
 - Rejected by the user: an ISO that downloads the system; a second, small one. Also
-  rejected: a copy of each host; `image.repart`, not built on Ubuntu; `zstd`, too large.
+  rejected: a copy of each host; `image.repart`, not built on Ubuntu.
 - No untracked file is in the ISO, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
   64 MiB of repo no ISO builds and `test:unit` is red, naming the largest folders (ADR 0159).
 - `xz`, with a whole-block dictionary and the x86 filter, was for a 2 GiB release (ADR 0066);
-  nothing faster is measured.
+  `zstd` 6: 1/63 of the CPU, +11%.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - `offline.nix` puts in the ISO the system and the format script of each reference, the
   source of every flake input, what makes its home, built again for each person, and the

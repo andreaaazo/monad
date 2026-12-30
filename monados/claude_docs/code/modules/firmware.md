@@ -15,9 +15,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `modules/firmware/`: `monad.firmware.enable`, turned on by the workstation. It drops
-  three folders of `linux-firmware` that no PC uses: `qcom` (ARM chips and AI cards of
-  Qualcomm), `mellanox` and `mrvl/prestera` (network switches). On linux-firmware
+- `modules/firmware/`: `monad.firmware.enable`, on for the workstation and the server at
+  home. It drops three folders of `linux-firmware` that no PC uses: `qcom` (ARM chips and
+  AI cards of Qualcomm), `mellanox` and `mrvl/prestera` (network switches). On linux-firmware
   20261124, the pinned version, they are about 380 MiB of 850 once compressed with zstd
   as NixOS installs them (measured with `du` on 2026-12-18), on every machine and in the
   ISO.
