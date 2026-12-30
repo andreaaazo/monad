@@ -56,23 +56,33 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--run FILE] BENCHMARK
 
-Measure a part of monados against the NixOS default, in virtual machines
-without a window, and write the result to docs/benchmarks/BENCHMARK.md. When
-the settings or the results have changed, add an entry to the history in
-benchmarks/results/BENCHMARK.jsonl. It needs KVM: without it the times mean
-nothing.
+Measure a part of monados against the default of NixOS or disko, in virtual
+machines without a window, and write the result to
+docs/benchmarks/BENCHMARK.md. When the settings or the results have changed,
+add an entry to the history in benchmarks/results/BENCHMARK.jsonl. It needs
+KVM: without it the times mean nothing.
 
 Benchmarks:
-  audio   The sound, fast and saving. It takes about 10 minutes.
-  boot    When monados asks for the passphrase of the disk. It takes about 3
-          minutes.
-  memory  The compression of the memory, with a swap disk and without. It
-          takes about 4 minutes and needs 2 GiB of free memory.
+  audio         The sound, fast and saving. It takes about 10 minutes.
+  boot          When monados asks for the passphrase of the disk. It takes
+                about 3 minutes.
+  disks         The disk layouts, against disko without options. It takes about
+                30 minutes, 8 GiB of free memory, and room for the simulated
+                disks in the temporary directory.
+  disks-server  The disks of a server, against disko with the same copies and
+                against one disk. It takes about 30 minutes and 12 GiB. A loss
+                that nobody accepted, or past its limit, is out of it, once it
+                is measured twice more: up to 82 minutes.
+  memory        The compression of the memory, with a swap disk and without. It
+                takes about 4 minutes and needs 2 GiB of free memory.
+  network       The network, by cable and by Wi-Fi. It takes about 25 minutes.
 
 Options:
   --run FILE  Write the run to FILE too, for task history:add, or to FILE.red
-              when it ends red. The FILE and FILE.red of an earlier run go
-              first.
+              when it ends red. With disks-server FILE.speed comes beside FILE:
+              judged, judged-past-common when only the limits of that processor
+              accept a loss, or not-judged-<CPU family>-<model> when it has too
+              few runs to set them. Those of an earlier run go first.
   -h, --help  Show this help and exit.
 
 Exit status is 0 when the settings still have their effect, and 1 when a
@@ -142,7 +152,7 @@ main() {
   readonly benchmark run_file
 
   if [[ -n ${run_file} ]]; then
-    rm -f -- "${run_file}" "${run_file}.red"
+    rm -f -- "${run_file}" "${run_file}.red" "${run_file}.speed"
   fi
 
   local source_path script_dir module_dir
@@ -224,6 +234,9 @@ main() {
 
   if [[ -n ${run_file} ]]; then
     install -m 0644 -- "${work_dir}/${benchmark}.run.json" "${run_file}"
+    if [[ -f ${work_dir}/${benchmark}.speed ]]; then
+      install -m 0644 -- "${work_dir}/${benchmark}.speed" "${run_file}.speed"
+    fi
   fi
 }
 

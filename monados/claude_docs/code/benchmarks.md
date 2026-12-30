@@ -45,9 +45,9 @@ in `claude_docs/topics/release.md`.
 
 ## Adding one
 
-- A new benchmark adds its folder `benchmark/` to the slice, its script, its line in
-  `flake-modules/benchmarks.nix`, its task and its line in `bench`, and an empty history;
-  its page comes from its first run in CI.
+- A new benchmark adds its folder `benchmark/` to the slice, its script, its line in the
+  help of `scripts/measure`, its line in `flake-modules/benchmarks.nix`, its task and its
+  line in `bench`, and an empty history; its page comes from its first run in CI.
 - `scripts/bench/` is the list the others are checked against, by `tests.nix` and
   `../tools/maps/templates/benchmarks.tmpl`: a miss fails `task check`, also in the
   matrix of `../.github/workflows/monados.yml` and the table of `../CONTRIBUTING.md`.
@@ -122,7 +122,6 @@ in `claude_docs/topics/release.md`.
 
 ## Open points
 
-- `scripts/bench/network` and `disks` still repeat `scripts/measure`.
 - The 60 lines of a missed measure may hold only its page, not the reason.
 - "Re-run all jobs" may propose the first attempt's entry: one artifact name.
 - `run.json` does not say what its run lost: a red one renamed by hand enters the history.

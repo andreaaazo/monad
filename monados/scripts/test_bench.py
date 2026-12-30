@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -170,6 +171,16 @@ class KeepingTheRun(unittest.TestCase):
         found, said = self.bench("audio", status=0, run="run")
         self.assertEqual(found, 70)
         self.assertIn("nix cannot build the audio benchmark", said)
+
+    def test_the_help_says_what_each_benchmark_measures(self) -> None:
+        help_text = subprocess.run(
+            [HERE / "measure", "--help"],
+            check=True,
+            stdout=subprocess.PIPE,
+            text=True,
+        ).stdout
+        named = re.findall(r"^  ([a-z][a-z-]*)  ", help_text, re.MULTILINE)
+        self.assertEqual(named, sorted(SCRIPTS))
 
     def test_a_call_that_names_no_benchmark_of_ours_stops(self) -> None:
         (self.work / "kept").mkdir()
