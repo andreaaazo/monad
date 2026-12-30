@@ -55,7 +55,7 @@ says which (ADR 0183). The menu, the slots and the keys are those of `claude_doc
   key, damage in either half and in the first sector, what does not read back, each refusal with its words, the server
   with and without a UEFI, a trial with another GRUB and its way back.
 - The slice `cloud-bios`: `claude_docs/code/installer/vm-test/cloud-bios.md`. It alone sees `early.cfg`, the
-  prefix and `biosdisk` missing: such a core does not start.
+  prefix and `biosdisk` missing: such a core does not start; and `pgp` missing: it starts files with no signature.
 - nix-unit: the option changes the hook, its default does not; the partition.
 
 ## Open points
@@ -65,7 +65,5 @@ says which (ADR 0183). The menu, the slots and the keys are those of `claude_doc
   with the same GRUB finds its core there and writes nothing. The way out, in `installer/README.md`, never tried: mend
   with the `flake.lock` of before the last two updates, since the version that started writes the core. The old core
   lies whole in the other half, and nothing points back to it.
-- No trial shows a file with no signature refused by BIOS: `test-seal` reads which key the core holds, not that the
-  signature is asked. Without `pgp` among the modules of `bios.nix` no test would fail.
 - An older `boot.cfg` under a newer core, the state after a way back: inferred to work, never tried.
 - Nothing checks the 440 bytes and the core before they run. By UEFI the cloud has no Secure Boot either.

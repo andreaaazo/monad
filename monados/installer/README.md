@@ -610,10 +610,23 @@ machines of your provider. The server then needs the one before, until a release
 
 1. First read [this](#a-server-in-the-cloud-restarted-and-not-by-you), and go on only if it says that
    nobody used your account: whoever broke the start waits for the passphrase, which step 3 asks.
-2. On a PC, in a copy of your repository, make a new branch from `stable`. There put `monados/flake.lock`
-   back as it was before the last two updates, and commit it: with a newer one the next step finds the
-   GRUB that does not start, and leaves it. This branch is for this server alone. Never bring it into
-   `stable`: every machine of yours would go back to older programs, and to the holes closed since.
+2. On a PC, in `monados/` of a copy of your repository, make a new branch from `stable`. List the last
+   changes of `flake.lock`, each with its day:
+
+   ```bash
+   git log -20 --format='%h %cs %s' -- flake.lock
+   ```
+
+   Take the newest one from before the last two updates of this server, and when in doubt an older one:
+   with a newer one the next step finds the GRUB that does not start, and leaves it. Put it back with the
+   first word of its line, and commit it:
+
+   ```bash
+   git restore --source=<commit> flake.lock
+   ```
+
+   This branch is for this server alone. Never bring it into `stable`: every machine of yours would go
+   back to older programs, and to the holes closed since.
 3. On this branch, do steps 2 to 4 of
    [the section above](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start), but
    leave your SSH key as it is. Of the last words of `cloud mend`, do the first two points, not the third.

@@ -18,7 +18,9 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
   port, where the test listens.
 - Before "Update a Server" a page of the half in use is zeroed: after the restart the server runs only if the switch wrote
   a whole core in the other half.
-- Last, the same disk on a machine with a UEFI and blank variables: it starts, runs whole, and shows the same version.
+- Then the same disk on a machine with a UEFI and blank variables: it starts, runs whole, and shows the same version.
+- Last, by BIOS again, its start files without their signatures: GRUB gives up in silence, and the BIOS tries its next
+  disk. With no `pgp` in the core the menu comes instead (trial).
 - Left to `cloud-uefi`: the impostor, the doors of the memory, the cut, the lost key.
 - Its red: "the console never said GNU GRUB" is a disk that BIOS does not start; "does not open its disk", a core that
   finds no menu.

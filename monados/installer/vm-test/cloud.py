@@ -629,6 +629,24 @@ def check_start(pc: QemuMachine, address: str, *, bios: bool) -> str:
     return run("readlink /run/current-system")
 
 
+def unsign(pc: QemuMachine, address: str) -> None:
+    signatures = 'find /boot -name "*.sig" -delete'
+    sudo = f"echo {HIDDEN} | sudo --stdin --prompt= "
+    pc.succeed(
+        ssh(address, "installed", f"{sudo}{signatures} && sync", person="alice")
+    )
+
+
+def refuse_unsigned(
+    create_machine: Callable[..., QemuMachine],
+    provider: QemuMachine,
+    paths: dict[str, str],
+) -> None:
+    changed = boot(create_machine, provider, paths, "changed", bios=True)
+    with running(changed):
+        hear(changed, r"Welcome to GRUB(?s:.*)Booting from", BOOT)
+
+
 def install_by_bios(
     provider: QemuMachine, pc: QemuMachine, address: str, paths: dict[str, str]
 ) -> str:
@@ -677,3 +695,5 @@ def by_bios(
     with running(moved):
         unlock(moved, pc, address, passphrase)
         differ(check_start(pc, address, bios=False), version)
+        unsign(pc, address)
+    refuse_unsigned(create_machine, provider, paths)
