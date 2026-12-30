@@ -66,6 +66,10 @@ func (whole *given) canvases(
 		texts = append(texts, read(facts, piece, tally)...)
 	}
 
+	if medium == result.Cover {
+		all.says(whole.countsRuns(pieces), "a cover that leaves its runs out, and has them nowhere")
+	}
+
 	return texts
 }
 
@@ -111,7 +115,10 @@ func (whole *given) covered(facts []fact, piece *result.Piece, tally *counts) []
 	tally.told(map[string]bool{
 		"a cover of two rows of levels": len(piece.Proof) == 3,
 		"a cover cut in two":            len(piece.Label) == 2,
+		"a cover with its runs over":    piece.Runs != "",
 	})
+	label.says(piece.Runs == "" || piece.Runs == whole.count() && whole.leavesRuns(piece),
+		"another number of runs over the zero")
 
 	zero.wants("0")
 
@@ -163,11 +170,39 @@ func (whole *given) slid(facts []fact, piece *result.Piece, tally *counts) []*sc
 	return []*scan{head, how, zero}
 }
 
+// CountsRuns wants as many covers with their runs over the zero as with their runs nowhere, and
+// none of either where the two things have not as many.
+func (whole *given) countsRuns(pieces []result.Piece) bool {
+	nowhere, over := 0, 0
+
+	for index := range pieces {
+		switch piece := &pieces[index]; {
+		case piece.Runs != "":
+			over++
+		case whole.leavesRuns(piece):
+			nowhere++
+		default:
+		}
+	}
+
+	return over == nowhere
+}
+
+// LeavesRuns says whether the label of a cover leaves out a number of runs that both things have.
+func (whole *given) leavesRuns(piece *result.Piece) bool {
+	return len(whole.Things[0].Runs) == len(whole.Things[1].Runs) &&
+		!strings.Contains(strings.Join(piece.Label, " "), whole.count())
+}
+
+func (whole *given) count() string {
+	return strconv.Itoa(len(whole.Things[0].Runs)) + " " + whole.Each.Many
+}
+
 // HowMeasured gives by hand each row that a cover may have: how many runs, where both have as many,
 // with their statistic or without, and each condition. A unit that starts with per stands first,
 // but where the claim said it, past the names that hold it.
 func (whole *given) howMeasured(claim string) []string {
-	count, rows := strconv.Itoa(len(whole.Things[0].Runs))+" "+whole.Each.Many, make([]string, 0, 3)
+	count, rows := whole.count(), make([]string, 0, 3)
 	counts := []string{whole.Statistic + " of " + count, count, ""}
 	inNames := strings.Count(whole.Things[0].brief()+"/"+whole.Things[1].brief(), whole.Unit)
 

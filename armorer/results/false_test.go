@@ -107,6 +107,34 @@ func TestAFalseFormIsSeen(t *testing.T) {
 	}
 }
 
+func TestAFalseNumberOfRunsOverTheZeroIsSeen(t *testing.T) {
+	t.Parallel()
+
+	whole := wholeOf(`"conditions":[],` + canvasOf("15,15"))
+	held, covers := decoded(t, whole), piecesOf(t, whole, result.Cover)
+	facts, last := held.facts(), len(covers)-1
+
+	if held.countsRuns(covers[:last]) || !held.countsRuns(covers) {
+		t.Error("nobody says that a cover has its runs nowhere")
+	}
+
+	for runs, seen := range map[string]bool{"2 runs": false, "3 runs": true} {
+		for index, isTwice := range map[int]bool{0: true, last: false} {
+			cover := covers[index]
+			cover.Runs = runs
+
+			texts := held.covered(facts, &cover, newCounts())
+			isSeen := slices.ContainsFunc(texts, func(text *scan) bool {
+				return strings.HasPrefix(text.fault, "another number of runs over the zero")
+			})
+
+			if isSeen != (seen || isTwice) {
+				t.Errorf("%q over the zero of %q: seen %t", runs, cover.Label, isSeen)
+			}
+		}
+	}
+}
+
 func TestAPhraseThatDeniesIsSeen(t *testing.T) {
 	t.Parallel()
 

@@ -184,7 +184,8 @@ func (whole *given) pieces(reading *result.Reading) *scan {
 func (text *scan) checked(reading *result.Reading, medium result.Medium, pieces []result.Piece) {
 	isSame := func(one, other *result.Piece) bool {
 		return one.Claim == other.Claim && slices.Equal(one.Proof, other.Proof) &&
-			slices.Equal(one.Label, other.Label) && slices.Equal(one.Zero, other.Zero)
+			slices.Equal(one.Label, other.Label) && one.Runs == other.Runs &&
+			slices.Equal(one.Zero, other.Zero)
 	}
 
 	for index := range pieces {
@@ -193,10 +194,11 @@ func (text *scan) checked(reading *result.Reading, medium result.Medium, pieces 
 		text.says(err == nil, "its own words, refused: %v", err)
 
 		for _, less := range []result.Piece{
-			{Proof: piece.Proof, Label: piece.Label, Zero: piece.Zero},
-			{Claim: piece.Claim, Label: piece.Label, Zero: piece.Zero},
-			{Claim: piece.Claim, Proof: piece.Proof, Zero: piece.Zero},
-			{Claim: piece.Claim, Proof: piece.Proof, Label: piece.Label},
+			{Proof: piece.Proof, Label: piece.Label, Runs: piece.Runs, Zero: piece.Zero},
+			{Claim: piece.Claim, Label: piece.Label, Runs: piece.Runs, Zero: piece.Zero},
+			{Claim: piece.Claim, Proof: piece.Proof, Runs: piece.Runs, Zero: piece.Zero},
+			{Claim: piece.Claim, Proof: piece.Proof, Label: piece.Label, Zero: piece.Zero},
+			{Claim: piece.Claim, Proof: piece.Proof, Label: piece.Label, Runs: piece.Runs},
 		} {
 			isForm := slices.ContainsFunc(pieces, func(one result.Piece) bool {
 				return isSame(&one, &less)

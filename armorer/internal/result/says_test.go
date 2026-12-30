@@ -319,6 +319,10 @@ func sayPieces(reading *Reading, said map[string]any) {
 				form["zero"] = piece.Zero
 			}
 
+			if piece.Runs != "" {
+				form["runs"] = piece.Runs
+			}
+
 			forms = append(forms, form)
 		}
 
@@ -327,16 +331,21 @@ func sayPieces(reading *Reading, said map[string]any) {
 }
 
 // SayForms gives the forms of a canvas, each on one line, and the first one alone: a bar parts the
-// claim, the proof, the label and the zero, and a stroke their rows.
+// claim, the proof, the label, the runs over the zero where there are, and the zero, and a stroke
+// their rows.
 func sayForms(reading *Reading, medium Medium, said map[string]any) {
 	pieces, err := reading.Pieces(medium)
 	forms := make([]string, 0, len(pieces))
 
 	for _, piece := range pieces {
-		forms = append(forms, strings.Join([]string{
+		parts := []string{
 			piece.Claim, strings.Join(piece.Proof, "/"), strings.Join(piece.Label, "/"),
-			strings.Join(piece.Zero, "/"),
-		}, " | "))
+		}
+		if piece.Runs != "" {
+			parts = append(parts, piece.Runs)
+		}
+
+		forms = append(forms, strings.Join(append(parts, strings.Join(piece.Zero, "/")), " | "))
 	}
 
 	said[string(medium)] = saidOr(forms, err)

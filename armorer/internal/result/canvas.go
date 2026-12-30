@@ -35,11 +35,13 @@ const (
 // Piece is all the words of one piece: its claim, what proves it, what stands beside it, and what
 // stands at the zero. The label of an image has the name of each thing with its value, and that of
 // a canvas says how the result was measured. At the zero a page has its whole foot, and a canvas
-// one or two forms of a few words, the first where there is room.
+// one or two forms of a few words, the first where there is room. A cover whose label leaves out
+// how many runs there are may say it over the zero.
 type Piece struct {
 	Claim string
 	Proof []string
 	Label []string
+	Runs  string
 	Zero  []string
 }
 
@@ -242,7 +244,8 @@ func (reading *Reading) pages() ([]Piece, error) {
 
 func (piece *Piece) equals(other *Piece) bool {
 	return piece.Claim == other.Claim && slices.Equal(piece.Proof, other.Proof) &&
-		slices.Equal(piece.Label, other.Label) && slices.Equal(piece.Zero, other.Zero)
+		slices.Equal(piece.Label, other.Label) && piece.Runs == other.Runs &&
+		slices.Equal(piece.Zero, other.Zero)
 }
 
 // Lost gives the words of a piece that another one leaves out, in their order.
@@ -260,7 +263,9 @@ func (piece *Piece) lost(other *Piece) []string {
 }
 
 func (piece *Piece) words() []string {
-	rows := slices.Concat([]string{piece.Claim}, piece.Proof, piece.Label, piece.Zero)
+	rows := slices.Concat(
+		[]string{piece.Claim}, piece.Proof, piece.Label, []string{piece.Runs}, piece.Zero,
+	)
 
 	return strings.Fields(strings.Join(rows, " "))
 }

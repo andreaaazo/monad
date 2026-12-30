@@ -130,15 +130,23 @@ func (said *spoken) claim() string {
 	}
 }
 
+// Counted is what a cover says of how its result was measured: in its label, and how many runs
+// there are over its zero, where the label leaves them out.
+type counted struct {
+	runs  string
+	label []string
+}
+
 // Covers gives each form of a cover that has room, the fullest first: what gives way is what the
-// levels are, then how many runs there are, which stand on the page that a cover leads to. A unit
-// that starts with per stands among them where what proves the claim leaves it out.
+// levels are, then how many runs there are, which go over the zero, then to the page that a cover
+// leads to. A unit that starts with per stands among them where what proves the claim leaves it
+// out.
 func (said *spoken) covers() ([]Piece, error) {
 	measured := said.measured()
 	pieces := make([]Piece, 0, len(measured))
 
-	for _, items := range measured {
-		pieces = append(pieces, said.coversWith(items)...)
+	for _, one := range measured {
+		pieces = append(pieces, said.coversWith(one)...)
 	}
 
 	if len(pieces) == 0 {
@@ -151,9 +159,10 @@ func (said *spoken) covers() ([]Piece, error) {
 
 // CoversWith gives the forms of a cover whose label is made of some items, after the unit where the
 // proof leaves it out.
-func (said *spoken) coversWith(items []string) []Piece {
+func (said *spoken) coversWith(one counted) []Piece {
 	zero, pieces := said.zeros("", said.order(), ""), make([]Piece, 0)
-	bare, full := said.cuts(items), said.cuts(append([]string{said.Result.Unit}, items...))
+	bare := said.cuts(one.label)
+	full := said.cuts(append([]string{said.Result.Unit}, one.label...))
 
 	for index := range full {
 		for _, proof := range said.proofs() {
@@ -164,7 +173,8 @@ func (said *spoken) coversWith(items []string) []Piece {
 
 			if index < len(labels) && len(proof)+len(labels[index]) <= mostRows {
 				pieces = append(pieces, Piece{
-					Claim: said.claim(), Proof: proof, Label: labels[index], Zero: zero,
+					Claim: said.claim(), Proof: proof, Label: labels[index],
+					Runs: one.runs, Zero: zero,
 				})
 			}
 		}
@@ -234,7 +244,7 @@ func (said *spoken) limits() []Forms {
 
 // Measured gives the items of a cover that say how it was measured, the fullest first: how many
 // runs each thing has, where they are as many, and what must be true.
-func (said *spoken) measured() [][]string {
+func (said *spoken) measured() []counted {
 	runs, limits := len(said.Groups[0].Runs), said.limits()
 	last := make([]string, 0, len(limits))
 
@@ -242,18 +252,19 @@ func (said *spoken) measured() [][]string {
 		last = append(last, limit.Short)
 	}
 
-	measured := [][]string{last}
+	measured := []counted{{label: last}}
 
 	if runs == len(said.Groups[1].Runs) {
 		count := strconv.Itoa(runs) + " " + said.Result.Each.Many
-		measured = [][]string{
-			append([]string{said.Result.Statistic + " of " + count}, last...),
-			append([]string{count}, last...),
-			last,
+		measured = []counted{
+			{label: append([]string{said.Result.Statistic + " of " + count}, last...)},
+			{label: append([]string{count}, last...)},
+			{label: last, runs: count},
+			{label: last},
 		}
 	}
 
-	return slices.DeleteFunc(measured, func(items []string) bool { return len(items) == 0 })
+	return slices.DeleteFunc(measured, func(one counted) bool { return len(one.label) == 0 })
 }
 
 // Proofs gives what stands under the claim of a cover: the phrase, with the unit, and each value

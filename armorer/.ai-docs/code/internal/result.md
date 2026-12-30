@@ -34,7 +34,7 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 | `page.go` | `Sentence()`, what a page says after the claim or by itself, and `SentenceAlone()`, the same for a page that no foot follows; their two refusals |
 | `title.go` | `Title()`, which the data puts together: what a slide says, then each condition in short, or the measure; it refuses nothing |
 | `foot.go` | `Foot()`, what a page says under a drawing: the zero, which way is better, the runs and their order; `ErrFoot`, for a kind that has none |
-| `canvas.go` | `Pieces(medium)`, the words of an image, a page, a slide, a sheet and a cover, each a claim, a proof, the labels beside it and what stands at the zero; `Check(medium, piece)`, which refuses a piece of other words; `ErrImage`, where nothing is compared, `ErrMedium` and `ErrPiece` |
+| `canvas.go` | `Pieces(medium)`, the words of an image, a page, a slide, a sheet and a cover, each a claim, a proof, the labels beside it and what stands at the zero, with `Runs`, the number of runs that a cover says over its zero; `Check(medium, piece)`, which refuses a piece of other words; `ErrImage`, where nothing is compared, `ErrMedium` and `ErrPiece` |
 | `spoken.go` | the words of a slide, a sheet and a cover, with those that the data chose; `ErrTwo`, for what is not two things, `ErrClaimless`, where nothing is judged, `ErrUnworded`, without `words`, and `ErrCover`, where a cover would not say how it was measured |
 | `number.go` | the arithmetic, in exact fractions, and how a number is written |
 | `testdata/verdicts.jsonl`, `testdata/sentences.jsonl`, `testdata/pieces.jsonl`, `testdata/canvases.jsonl`, `testdata/bases.json` | results in short, with the verdicts, the sentences, the titles, feet and images, and the slides, sheets and covers of each, and the whole results they are laid over |
@@ -147,12 +147,14 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   have no words, and four are refused before a canvas is asked for. The test names the refusal of each.
   Of the 30 slides and covers of the other 15, 14 say the same, 10 other words, and 6 are refused; each of
   the 16 is listed whole with its reason, and one that is not needed any more fails. The colon after a
-  name on a cover, which no signed one had, is put there by a rule of the test and not listed.
+  name on a cover, which no signed one had, is put there by a rule of the test and not listed; another
+  one leaves out the forms with their runs over the zero, which none had either.
 - `TestPieceWithoutAWordIsRefused`: each form of each medium of an example, with each of its words left
   out, one at a time: what is left is another form, or is refused (ADR 0114).
   `TestPieceOfOtherWordsSaysWhatItLeavesOut` has a reason, a space and two values changed, and what the
   refusal says of each, gone or added; `TestPieceIsReadAgainstItsClosestForm` wants it to name no word of
-  a longer form.
+  a longer form. `TestPieceWithOtherRunsOverItsZeroSaysWhatItAdds` puts a wrong number over the zero of
+  each cover, and wants it named before the words at the zero.
 - `TestPieceWithOneLetterChangedIsRefused`: each letter of the first and of the last form of each medium
   changed or taken away, and its first two rows made one, for a claim with no comma and for one with it.
   `TestPieceWithAnotherWordIsReadAgainstItsForm`: the fullest form with one word changed is read against
@@ -189,7 +191,11 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   length up to that of the contract, and nothing here measures them. The design measured its lines at
   297 of the 304 px that it has. Who draws it, after the rules of the space, measures them again.
 - **A canvas is not measured either:** a cover has room for the first of its forms, or for a later one,
-  only by the letters and the room that the design gives it. `Pieces()` gives them all, the fullest
-  first, and who draws a cover takes the first that fits, and refuses a result of which none does.
+  only by the letters and the room that the design gives it. `Pieces()` gives them all, the fullest first,
+  and who draws a cover takes the first that fits, and refuses a result of which none does. A form with
+  `Runs` comes before the same one with none: it asks for a row more in the drawing. `Check` takes the one
+  with none too, and cannot tell a number that had no room from one forgotten. The words of 91 covers of
+  the 126 comparisons of monados, all that `docs/cover.md` can draw, were read back from the page on
+  2026-12-30, and `Check` took each; 23 have `Runs`.
 - **A cover of two numbers of runs says its conditions alone,** and neither the median nor the runs: the
   page that it leads to says them. Without a condition and a `when` it is refused.

@@ -141,8 +141,9 @@ a slide, a sheet and a cover. It is `page.go`, `title.go`, `foot.go`, `canvas.go
   headings "How it was measured" and "The conditions".
 - **A cover says less, and has at most four rows:** the claim, the phrase, each thing with its value, and
   how it was measured, "Median of 3 runs, desktop, VM". What gives way is first what the levels are, then
-  how many runs there are, which the page it leads to says; the conditions never do. A cover that would
-  say none of the three is refused, `ErrCover`, and so is one that would say its unit "per second" alone.
+  how many runs there are, which go over the zero, and then to the page it leads to; the conditions never
+  do. A cover that would say none of the three is refused, `ErrCover`, and so is one that would say its
+  unit "per second" alone.
 - **A cover has a unit that starts with per before how it was measured,** since only `whole` must say it,
   and never where the phrase or a value beside it has said it (`leavesRate()`): "50% more reads, per
   second:" goes on with "Median of 2 runs". The name of a thing that holds the unit, "9 reads per

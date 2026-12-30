@@ -30,9 +30,9 @@ func TestPieceWithoutAWordIsRefused(t *testing.T) {
 			form := forms[index]
 			tried = append(tried, withoutAWord(&form)...)
 			tried = append(tried,
-				Piece{Claim: form.Claim, Proof: form.Proof, Label: form.Label},
-				Piece{Claim: form.Claim, Proof: form.Proof, Zero: form.Zero},
-				Piece{Claim: form.Claim, Label: form.Label, Zero: form.Zero},
+				Piece{Claim: form.Claim, Proof: form.Proof, Label: form.Label, Runs: form.Runs},
+				Piece{Claim: form.Claim, Proof: form.Proof, Runs: form.Runs, Zero: form.Zero},
+				Piece{Claim: form.Claim, Label: form.Label, Runs: form.Runs, Zero: form.Zero},
 			)
 		}
 
@@ -120,6 +120,26 @@ func TestPieceIsReadAgainstItsClosestForm(t *testing.T) {
 	}
 }
 
+func TestPieceWithOtherRunsOverItsZeroSaysWhatItAdds(t *testing.T) {
+	t.Parallel()
+
+	reading := readingOfTwo(t)
+
+	forms, err := reading.Pieces(Cover)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, piece := range forms {
+		piece.Runs, piece.Zero = "9 laps", append(slices.Clone(piece.Zero), "1")
+
+		err = reading.Check(Cover, &piece)
+		if err == nil || !strings.HasSuffix(err.Error(), `spaces too; it adds "9", "laps", "1"`) {
+			t.Errorf("%q with 9 laps over its zero: %v", piece.Label, err)
+		}
+	}
+}
+
 func TestPieceWithAnotherWordIsReadAgainstItsForm(t *testing.T) {
 	t.Parallel()
 
@@ -198,12 +218,14 @@ func readingBeside(t *testing.T, runs ...any) *Reading {
 func nearly(piece *Piece) []Piece {
 	pieces := make([]Piece, 0)
 
-	for place, rows := range [][]string{{piece.Claim}, piece.Proof, piece.Label, piece.Zero} {
+	whole := [][]string{{piece.Claim}, piece.Proof, piece.Label, {piece.Runs}, piece.Zero}
+	for place, rows := range whole {
 		for _, near := range nearlyRows(rows) {
-			parts := [][]string{{piece.Claim}, piece.Proof, piece.Label, piece.Zero}
+			parts := slices.Clone(whole)
 			parts[place] = near
 			pieces = append(pieces, Piece{
-				Claim: parts[0][0], Proof: parts[1], Label: parts[2], Zero: parts[3],
+				Claim: parts[0][0], Proof: parts[1], Label: parts[2], Runs: parts[3][0],
+				Zero: parts[4],
 			})
 		}
 	}
@@ -294,7 +316,7 @@ func withoutAWord(piece *Piece) []Piece {
 
 		all = append(all, Piece{
 			Claim: cut(piece.Claim), Proof: each(piece.Proof), Label: each(piece.Label),
-			Zero: each(piece.Zero),
+			Runs: cut(piece.Runs), Zero: each(piece.Zero),
 		})
 	}
 

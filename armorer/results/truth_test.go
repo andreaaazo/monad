@@ -113,6 +113,7 @@ func seen() []string {
 		"a canvas before rounding", "a canvas of a typed name", "a canvas of a short name",
 		"a canvas with a full stop of a name", "a cover of two rows of levels",
 		"a cover in the words of the study", "a cover in plain words", "a cover cut in two",
+		"a cover with its runs over",
 	}
 }
 
