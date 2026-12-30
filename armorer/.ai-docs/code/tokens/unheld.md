@@ -61,13 +61,17 @@ before, and stay, since each is the only one to see a sentence of its own turned
     fade; and a value moved with its row inside its limits, as 240 to 241 ms, another curve, or the
     clearance, which nothing in the data ties to another value.
 - **The styles of the text:**
-  - of the paragraph of `README.md`, two thirds of a slide and a third of a cover, or the two swapped,
-    that a proof of one line has no claim, which window the first file is for, a style named for another
-    that exists, as `type.heading` for `type.title`, a link whose words are right and whose target is
-    another file that exists, that the last file that holds a style gives the whole of it, and which
-    generated file holds them. **A test holds**
-    that each name, choice and file there exists, the pixels, the lines of a claim, and which contexts
-    have a larger title in which window;
+  - of the paragraph of `README.md`, which window the first file is for, a link whose words are right and
+    whose target is another file that exists, that the last file that holds a style gives the whole of
+    it, and which generated file holds them. **A test holds** that each name, choice and file there
+    exists, and which contexts have a larger title in which window;
+  - of `docs/type.md`, all its words but for the names and the numbers that a test reads
+    (`.ai-docs/code/docs.md`, "The tests"). Of its tables a test reads the names, and one word of each
+    place of a name: the rest of the place, and on which word an ink goes, may be turned round. Nor is
+    it held that a style is chosen by what a text is, that a proof of one line has no claim, in which
+    medium two values are two claims or one, that two take the style of the shorter proof, where a claim
+    is drawn smaller and where it keeps its size, which lines of a slide are counted, which edge a text
+    and a figure stand on, that only a link is underlined, and what the structure says;
   - of the limits told there, which text, which fill, which theme and which advice each number goes
     with. A test holds each number;
   - of `CHANGELOG.md`, beside the names of the styles and of the members: `medium`, `$extensions`, another
@@ -86,8 +90,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
   - what Qt 6.10.2 did in the trials of 2026-12-25, which no test can do again: the weight that it
     reports and does not draw, the 12 or 15 px of the font of a system, and where QML and
     `QTextDocument` put the letters. The numbers beside them are worked out again;
-  - of the list under it, which toolkit each name belongs to, the version of Qt, the systems not
-    tried, and that a claim is drawn smaller beside a smaller proof;
+  - of the list under it, which toolkit each name belongs to, the version of Qt, the systems not tried;
   - the head of the table; of the first lines of `README.md` and of "The styles of the text are data
     there too", which generated file holds what; any link there taken out whole, but for the names of a
     row; in `CHANGELOG.md`, what a family is, and that a `rem` is enlarged;
@@ -121,21 +124,22 @@ before, and stay, since each is the only one to see a sentence of its own turned
     the faces, where the class goes in `<pre><code>`, which elements need one, that a class goes around
     a link, that neither attribute goes on a title and why, from which version a browser has `@scope`
     and `text-box` and which ignores `pretty`, that `.type-data` goes on cells, what a `::before` and
-    the HTML of a program do, that no text has a height, and the names of the HTML elements. **A test
-    holds** what `.type-code` and `.type-strong` take, to the sheet both ways, and in which contexts
-    and window a title is larger; the browser, that a label follows its highlight, and the page to
-    copy, drawn as it is written. Of that page nothing holds the space of its title and of its table,
-    its words, the `screen` of its rules for 75 and 23 rem, which only a very small sheet would show,
-    and its numbers, which are those of `../monados/docs/benchmarks/boot.md`;
+    the HTML of a program do, that no text has a height, what folds and what may be cut in a narrow
+    window, and the names of the HTML elements. **A test holds** the 320 px and the 200%, at which the
+    page to copy is drawn, and the 23 rem where its table folds; what `.type-code` and `.type-strong`
+    take, to the sheet both ways, and in which contexts and window a title is larger; the browser, that
+    a label follows its highlight, and the page to copy, drawn as it is written. Of that page nothing
+    holds the space of its title and of its table, its words, the `screen` of its rules for 75 and 23
+    rem, which only a very small sheet would show, and its numbers, which are those of
+    `../monados/docs/benchmarks/boot.md`;
   - of "A claim beside its proof": from which version a browser has `text-fit`, what one with no
-    `text-box` draws, that a proof of one line has no claim, that the lines are counted again after a
-    translation, that two claims compared both have the class of the shorter proof, that the proof is
-    one element with a `<div>` for each paragraph, what else a page adds to the rule of the line where
-    the reading starts, that none of it goes inside a proof and that a context goes around it all, what
-    to do in a part with less than 53 rem, drawn once at 40 (2026-12-30), and that a value wider than
-    the widest may break over the text around it, which was seen once, in the pinned browser without
-    `text-fit` (2026-12-30), as was a `<strong>` that covers its proof. The limit of 7.4 leaves room
-    for the substitute of Barlow, 7.29 em wide with the spacing of a reader (ADR 0134): the test draws
+    `text-box` draws, that the lines are counted again after a translation, that the proof is one
+    element with a `<div>` for each paragraph, what else a page adds to the rule of the line where the
+    reading starts, that none of it goes inside a proof and that a context goes around it all, what to
+    do in a part with less than 53 rem, drawn once at 40 (2026-12-30), and that a value wider than the
+    widest may break over the text around it, which was seen once, in the pinned browser without
+    `text-fit` (2026-12-30), as was a `<strong>` that covers its proof. The limit of 7.4 leaves room for
+    the substitute of Barlow, 7.29 em wide with the spacing of a reader (ADR 0134): the test draws
     Barlow alone. **A test holds** the table of what each column holds, each number in rem, the 71 and
     43 px, the widest value with its letters and its space, that each rule it names stands in the page,
     the two boxes by name, and what a claim does with no box. The names of a property alone, as

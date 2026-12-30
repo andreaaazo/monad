@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 How a web page takes the [colours](#colours), the [faces](#fonts) and the [text](#text) of Armorer,
 its [distances and edges](#space-and-shape), and the
-[measures of a result](#the-measures-of-a-result). Which colour a thing takes is in
-[Colour](colour.md), and what one role is for in the
+[measures of a result](#the-measures-of-a-result). Which style a text takes is in
+[Type](type.md), which colour a thing takes in [Colour](colour.md), and what one role is for in the
 [list of the roles](../tokens/generated/roles.md). Which theme and which context to take is in
 [Choose the view](../README.md#choose-the-view), the motion of a change in
 [Foundations](../README.md#foundations), and how a result is written in
@@ -376,8 +376,10 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
   `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`, `.type-strong`, `.type-label`,
   `.type-data` and `.type-code`. What each is for is in the description of its style, in
   [`tokens/type.tokens.json`](../tokens/type.tokens.json).
-- A class says what a text is, whatever its element: an `<h2>` that names the page takes
-  `.type-title`. It sets no margin: the distances are in [Space and shape](#space-and-shape).
+- A class draws what a text is, and its element says it to who does not see it. Choose each by itself: an
+  `<h2>` that names the page takes `.type-title`, and a title is an `<h1>` to an `<h6>` in any class. So
+  a quote is a `<blockquote>`, a command a `<code>`, the name of a column a `<th>`. A class sets no
+  margin: the distances are in [Space and shape](#space-and-shape).
 - Put `.type-body` on `<body>`, and each text to which the browser gives no style of its own takes it. A
   heading, the head of a table, a button, a field, `<pre>` and `<code>` have one: give each its class.
   A button and a field keep the colour of the browser too, until they take the rules of
@@ -404,18 +406,22 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
 - A `::before` has the style of its element and takes no other. Where a narrow table repeats the name of
   a column in each cell, write it in a `<span class="type-label" aria-hidden="true">` that a wide window
   hides. HTML that a program writes, as from Markdown, gets its classes from that program.
-- The sizes follow the text size of the browser, and a word longer than its line breaks. In a table and
-  in a flex row only one in a `.type-code` does: write a path there as one. Give no text a height, or it
-  is cut when its reader enlarges it.
+- The sizes follow the text size of the browser, that of a claim until it is as wide as its column, and a
+  word longer than its line breaks. In a table and in a flex row only one in a `.type-code` does: write a
+  path there as one. Give no text a height, or it is cut when its reader enlarges it.
+- A page works from 320 px, in one column there, and with its text at 200%, with nothing lost. A command
+  breaks on more lines, and in a table of words each cell goes under its label. A table of figures keeps
+  its columns while they fit, and then folds, as the one above does under 23 rem. One that is there to
+  compare may be cut at the side instead, between two columns, where a line and a sentence say how many
+  follow: never one with an action in its rows.
 - No property holds a size, a line or a face: a text takes a style whole.
 
 ### A claim beside its proof
 
-A claim, a measured value in large type, is never taller than the lines that prove it, and never cut.
-Count the lines of its proof, as a wide window draws them, and take the class of that number. The class
-also measures the box around the claim, `.value` in the page above: in a narrower column the claim
-shrinks, and from 56 rem it shrinks beside fewer lines too. Copy the rules of `.result` and of `.value`
-whole:
+Which value is a claim, and which style it takes, is in
+[A claim and its proof](type.md#a-claim-and-its-proof). Its class also measures the box around it, `.value`
+in the page above: in a narrower column the claim shrinks, and from 56 rem it shrinks beside fewer lines
+too. Copy the rules of `.result` and of `.value` whole:
 
 - On a page that proves, all that is read starts on one line: the title, the proof, the table, the
   command. Only the claim stands before it. The rule for it names `h1, table, pre`: add what else you
@@ -431,8 +437,8 @@ whole:
   and a reader may set one on each `<p>`. A `<strong>` stands lower than its proof, and may cover it. The
   proof is one element: two paragraphs go inside its `<div>`, each in one of its own.
 - From 56 rem a claim that does not shrink shares the first line and the last of its proof, whose lines
-  are as wide as in a wide window. Under 56 rem, and on paper, it has one size, less than three lines;
-  under 56 rem its proof is at most 28 rem wide, so that it keeps two.
+  are as wide as in a wide window. Under 56 rem, where it stands over its proof, and on paper, it has one
+  size, less than three lines.
 - The pair wants 66 rem of room, and 53 in Product. In a part of the page that has less, as an article or
   a card, set `--page-names: 20rem` on that part, down to 53 rem, as [Space and shape](#space-and-shape)
   says of a value of your own. Under 53 the claim stands over its proof there too: give that part the
@@ -441,10 +447,9 @@ whole:
 - Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`: on a claim
   that one lets it break on two lines.
 - Count the lines again after a translation: beside more lines than its number a claim stays small, and
-  nothing says so. A proof of one line has no claim: leave its value in the text or in a table.
-- Two claims compared have one size: both take the class of the shorter proof. Take a class whose column
-  holds both values, too: a wider one shrinks, and is then smaller than the other. From
-  56 rem to 75 every context has the column of Product:
+  nothing says so.
+- For two claims compared, take a class whose column holds both values: a wider one shrinks, and is then
+  smaller than the other. From 56 rem to 75 every context has the column of Product:
 
   | Class | Evidence and Brand | Product |
   | --- | --- | --- |

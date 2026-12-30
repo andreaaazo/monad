@@ -120,6 +120,8 @@ released yet.
   which page to open, and a link to one of them breaks. In `docs/web.md` "Colours in a web page" is
   "Colours", and "Fonts", "Text", "Space and shape" and "The measures of a result" lose the same
   words. The headings inside them keep their names.
+- A page in `docs/` on the text, `docs/type.md`: which style a text and a name take, when a value is a
+  claim and which one, and how a text is set. What `README.md` said of it is there now.
 - Two pages more in `docs/`: how to say and to draw a measured result, and a slide that holds one, with
   the slide to copy, `docs/slide.html`, and its picture.
 - The rules of `docs/web.md` for what the sheet does not draw: a link, the selection, the native
@@ -155,9 +157,8 @@ released yet.
 
 ### Changed
 
-- `type.name` says what any other name takes: in a text `type.strong`; in a table or a list
-  `type.label`, `type.strong` once it is chosen, and `type.heading` where it opens a text of its own.
-  Its values are the same.
+- `type.label` and `type.strong` no longer say which other ink they may take, nor `type.name` which style
+  any other name takes: `docs/type.md` says both. Their values are the same.
 - `color.action.destructive.pressed` says how its states are told. Inside a confirmation the fill
   is the same at rest, under the pointer and pressed; a line inside its edge, in the ink of its
   words, tells the state: of `edge.rest` under the pointer, of `edge.pressed` while pressed, there

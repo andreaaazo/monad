@@ -180,8 +180,8 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
 
 	for _, words := range []string{
 		fmt.Sprintf("- From %v rem a claim that does not shrink shares ", seam),
-		fmt.Sprintf(" Under %v rem, and on paper, it has one size, ", seam),
-		fmt.Sprintf("; under %v rem its proof is at most %d rem wide, ", seam, stackedProof),
+		fmt.Sprintf(" Under %v rem, where it stands over its proof, and on paper, it has one "+
+			"size, ", seam),
 		fmt.Sprintf(" Under %v rem, where the claim stands over its proof, `.value` is "+
 			"`inline-size`. ", seam),
 		fmt.Sprintf(" and from %v rem it shrinks beside fewer lines too. ", seam),
@@ -197,7 +197,7 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
 	}
 
 	said := strings.Join(attributesIn(section, `([0-9.]+) rem`), " ")
-	if held := fmt.Sprint(stackedProof, least, seam, pair); said != held {
+	if held := fmt.Sprint(least, seam, pair); said != held {
 		t.Errorf("docs/web.md speaks of %q rem beside a claim, want %q", said, held)
 	}
 

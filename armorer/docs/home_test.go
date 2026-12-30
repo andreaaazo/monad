@@ -38,8 +38,6 @@ func TestADescriptionSpeaksOfItsOwnToken(t *testing.T) {
 	want := []string{
 		"color.action.destructive.pressed",
 		"color.action.primary.pressed",
-		"type.label",
-		"type.name",
 	}
 	if !slices.Equal(joins, want) {
 		t.Errorf("the descriptions of %q name two other tokens or more, want %q: "+
@@ -52,7 +50,7 @@ func TestAPageOnASubjectJoinsTokens(t *testing.T) {
 
 	paths := pathsOf(t)
 
-	for _, name := range []string{colorPage, resultsPage} {
+	for _, name := range []string{colorPage, resultsPage, typePage} {
 		for _, said := range parts(pages(t)[name]) {
 			if named := tokensIn(said, paths); len(named) == 1 {
 				t.Errorf("%s says of %s alone what its description is there for: %s",

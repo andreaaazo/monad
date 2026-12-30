@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # docs
 
-How to use Armorer, for a person or an agent who has only the package (ADR 0141). Five pages today:
-`docs/colour.md` and `docs/results.md`, each a subject; `docs/web.md`, `docs/program.md` and
+How to use Armorer, for a person or an agent who has only the package (ADR 0141). Six pages today:
+`docs/colour.md`, `docs/type.md` and `docs/results.md`, each a subject; `docs/web.md`, `docs/program.md` and
 `docs/slide.md`, each a thing one makes. `docs/slide.html` is a slide to copy, and `docs/slide.png`
 its render, which two pages show. `README.md`, "Use it", leads to each page. The pages to come, and
 their order: `.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan", but for one
@@ -24,6 +24,16 @@ data:** "A result as data" is in `README.md` until increment 2, so the page show
 sends there for the rest. A cover and a sheet have no page until then either. The rules whose home
 is one of the two new pages: D1 to D3, D6 to D8, D10, D11, D17, D21, D30, K10 and K29; K1, K4 to K9,
 K19, K22, K28 and K30.
+
+**`docs/type.md` has what joins several styles of the text since 2026-12-30,** for each medium. Three
+rules left the home that the structure gave them (the manager session, on the user's delegation): T34, a
+slide seen at two thirds and a cover at a third, holds for two media; T36, the other inks of a style,
+joins two styles; T35, what a face says is in the markup too, holds in a program and in a PDF, and
+`docs/web.md` keeps the elements of HTML. A page for every medium loses the exception that stood beside
+the example: so read each of its rules against `docs/slide.md`, `docs/slide.html`, the page to copy of
+`docs/web.md` and the values of a sheet and of a cover, and name there the media where it does not hold.
+Two critics found eleven rules that had lost one. Why, with the options rejected:
+`.ai-docs/reports/designs/2026-12-30-usage-rules-type.md`.
 
 ## Where a rule goes
 
@@ -43,12 +53,13 @@ K19, K22, K28 and K30.
 `docs/docs_test.go` reads the pages and the list of the roles, and holds what they take from the
 data:
 
-- `README.md` leads to each, and each link is there, of the pages and of `README.md`: a file, a folder
-  or a heading. It refuses a web address, a link with a title and a heading with punctuation, as a path
-  or a heading that is not there, and a path that starts with a slash. A link is written `[words](path)`,
-  in no other form, and words that are a path are the path it opens. Nobody asks that a link of
-  `README.md` shows its path. The slash at the end of a folder and a `./` before a path are not looked at,
-  and a comment in a block of code passes for a heading.
+- `README.md` leads to each, in the table of "Open the page of what you make", and each link is there,
+  of the pages and of `README.md`: a file, a folder or a heading. It refuses a web address, a link with
+  a title and a heading with punctuation, as a path or a heading that is not there, and a path that
+  starts with a slash. A link is written `[words](path)`, in no other form, and words that are a path
+  are the path it opens. Nobody asks that a link of `README.md` shows its path. The slash at the end of
+  a folder and a `./` before a path are not looked at, and a comment in a block of code passes for a
+  heading.
 - Each name with a dot between backticks, outside a link and a block of code, is a token or a group,
   with a slash, a comma or a space beside it too. Three are not, and stand in the test:
   `org.gnome.desktop.interface`, a name of GNOME, `armorer.paper`, a layer, and `armorer.css`. So any
@@ -85,6 +96,20 @@ schema of the views:
 - Of the words alone, a test holds those that would draw a wrong text: the ink "of the same view", a
   line "never a multiple" of the one of the font, a space "with its unit", `liga` and `calt` "off".
   The rest: `.ai-docs/code/tokens/unheld.md`, "A style outside a web page".
+
+`docs/type.md` is read by `tokens/type_page_test.go`, since what it says is held to the styles as they are
+resolved:
+
+- the face of each style, in every view, `type.claim.unclear` of a cover too; the style of a name in each
+  of its places, a literal, with a word that the description of that style has; the claim of each number
+  of lines; the other inks of each style, both ways; the two texts at 600; the one style that a single
+  medium has; and, by their descriptions, the inks that change at 36 px and those of a highlight and of an
+  empty field;
+- the limits, as numbers and with their direction, "80 characters at most": the window of a slide, the
+  phone of a cover, the 36 px, the least size on a screen, on a sheet and in a control, the line height,
+  the 28 rem. The 80, 45 and 75, and the 16 px and the 500 of a control, are literals: no token has
+  them;
+- that a slide is seen at two thirds and a cover at a third, worked out from the two canvases.
 
 **`docs/slide_test.go` holds the slide,** in the pinned browser where it must be seen:
 
@@ -157,16 +182,17 @@ schema of the views:
   The test does not see a rule said again in new words, nor one whose names leave no seven words in a row.
 - **Two descriptions with the same words pass:** some twenty groups of them do so, most on purpose, as the
   series of a chart or a hover and its press. A description is read alone, beside its own token.
-- A paragraph, an item or a table of `docs/colour.md` and of `docs/results.md` that names a token
-  names two or more: a rule on one stands in its description. This is how a row of `docs/colour.md`
-  on the line that parts was found, and joined to the one on the edge.
-- A description names one other token at most, but for the four that the test lists.
+- A paragraph, an item or a table of `docs/colour.md`, `docs/type.md` and `docs/results.md` that names a
+  token names two or more: a rule on one stands in its description. This is how a row of
+  `docs/colour.md` on the line that parts was found, and joined to the one on the edge.
+- A description names one other token at most, but for the two that the test lists.
 
 **What no test holds, and a review reads:** all the other words. A rule turned round ("take away the
-ring of focus"), the column "Never" of the brand, the notice that nothing checks the rules, and a
-rule said twice in new words: seeded on 2026-12-25, for the design or here, each passed. So each
-increment is read rule by rule against `homes.psv`, and its report says what it found. Of the slide:
-the name of its source and who signs are typed, and seen in the picture alone, as the ink of the
+ring of focus"), the column "Never" of the brand, the notice that nothing checks the rules, and a rule
+said twice in new words: seeded on 2026-12-25, for the design or here, each passed, and so did three of
+`docs/type.md` on 2026-12-30: "always justify", "and by how large", "one line of proof is a claim". So
+each increment is read rule by rule against `homes.psv`, and its report says what it found. Of the
+slide: the name of its source and who signs are typed, and seen in the picture alone, as the ink of the
 address is; the words of `docs/slide.md` on where each part stands, on what leaves first, on the PDF and
 on a small window, and the word of `docs/results.md` that parts a page from a slide; the three places of
 a name, on any result but that of the slide; that the address answers on the web; and that its PDF has
@@ -191,23 +217,21 @@ no margin, keeps its ground and opens the address, tried by hand on 2026-12-30.
   - two phrases of that table stand in "Foundations" of `README.md` too: the thickness of a line, which
     says what happens, and what answers a click or a touch (7);
   - "On paper" says again that a state is told by its sign and its words, C11, with a link to
-    `docs/colour.md`: on paper its reason is another, and a test holds the sentence whole;
-  - "a proof of one line has no claim" stands in "Foundations" of `README.md` too (3).
+    `docs/colour.md`: on paper its reason is another, and a test holds the sentence whole.
 - **What `README.md` still says again** is in `waits`: "A result as data" repeats descriptions of the
   schema (2), "Foundations" some of the space (7) and of the motion.
 - **The scale of a cover and of a sheet** has no page: the 99 px are those of a slide (2).
-- **Four descriptions name two other tokens:** `type.label` and `type.name` (3), and the pressed
-  primary and destructive actions, which name `edge.rest` and `edge.pressed`: no increment has them
-  yet.
+- **Two descriptions name two other tokens:** the pressed primary and destructive actions, which name
+  `edge.rest` and `edge.pressed`. No increment has them yet.
+- **Two rules of the text are not in the guide:** T24, 12 px for a byline, since no style has it and the
+  page would send its reader to break "no product has a size of its own" (the manager session, on the
+  user's delegation); and T6, a quotation in one paragraph, which waits for the user
+  (`.ai-docs/topics/design/type.md`, "Open points").
 - **On the runner of CI the picture is not tried yet:** it draws it for the first time when this
   reaches it, and keeps no image of a red run. If it differs there and nowhere else, that test goes
   and the picture stays (the manager session, on the user's delegation). The others hold the
   lengths, the styles, the words, the values, the lanes, the roles and the scale. What nothing would
   hold then: the place of each part, and that the picture is of the page as it is.
-- **Rules of a web page that nobody outside can read yet,** for increment 3, by their names in the
-  inventory: X17, a page works from 320 px and with text at 200%; T30, a claim grows with the text of its
-  reader; T31, a table and a command are read whole in a narrow window; T35, what a face or a size says
-  is in the markup too.
 - **What the crit of the slide leaves to the user** (`.ai-docs/reports/crits/2026-12-30-docs-slide.md`):
   the words of the upload, which say a file that the study does not send (1), and "Each line is a run",
   beside lines that are no runs (5).

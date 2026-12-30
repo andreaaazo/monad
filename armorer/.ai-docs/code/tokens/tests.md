@@ -93,9 +93,11 @@ theme, context, medium and motion: there are 60.
     pair misses, and the test expects it with its number: the label of
     `color.action.destructive.pressed` on a dark sheet, 73.8 for 75 (ADR 0126). Selected text is
     asked for the least alone, since in dark and in light it goes over the most of Lc 90 (ADR 0124);
-  - the other inks of `type.label` and `type.strong` are a literal, held to their words both ways, and
-    the pairs have the weights of the styles that take them. The inks of the pairs that no style takes
-    are a literal too: `color.text.placeholder` alone;
+  - the other inks of `type.label` and `type.strong` are a literal, held both ways to the table of
+    `docs/type.md` by `TestThePageOfTypeNamesEachOtherInkOfAStyle` (in ADR 0124 it is the test of their
+    two descriptions, which had them until 2026-12-30), and the pairs have the weights of the styles
+    that take them. The inks of the pairs that no style takes are a literal too:
+    `color.text.placeholder` alone;
   - **the limits that `docs/web.md` tells are worked out again from the colours of a sheet:** the label
     that misses, the hint of a field in light and in Brand, the text over 36 px on white paper, which
     no pair has, and the same text while it is selected;
@@ -104,7 +106,7 @@ theme, context, medium and motion: there are 60.
     context and window that has one, and for no other;
   - a style writes neither a face nor a weight, and the faces are the four of `fonts/fonts.json`.
 - **What a program is told of a style,** in the schema of the views and in `docs/program.md`:
-  `.ai-docs/code/docs.md`, "The tests".
+  `.ai-docs/code/docs.md`, "The tests". There, too, what `type_page_test.go` holds of `docs/type.md`.
 - **The faces of a page,** in `faces_test.go`: the families of the tokens, each with its substitute,
   are those of `fonts/fonts.css`, both ways; each style has a face of its weight in each view, by a
   limit tried on literals; `docs/web.md` and `CHANGELOG.md` name the file and the four substitutes,

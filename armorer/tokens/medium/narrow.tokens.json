@@ -102,7 +102,7 @@
       }
     },
     "name": {
-      "$description": "The name that opens a page of Brand or a CV: of a person or of an idea. A name in a text takes type.strong. In a table or a list it takes type.label, and type.strong once it is chosen; type.heading where it opens a text of its own.",
+      "$description": "The name that opens a page of Brand or a CV: of a person or of an idea.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "ink": "color.text.display"

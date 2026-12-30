@@ -29,16 +29,19 @@ const (
 	folder    = "docs"
 	listName  = "../tokens/generated/roles.md"
 	structure = "color.border.structure"
+	typePage  = "type.md"
 )
 
 func TestTheReadmeLeadsToEachPage(t *testing.T) {
 	t.Parallel()
 
-	readme := read(t, "../README.md")
+	section := regexp.MustCompile(`(?s)### Open the page of what you make\n.*?\n#`).
+		FindString(read(t, index))
+	rows := strings.Join(regexp.MustCompile(`(?m)^\| .*$`).FindAllString(section, -1), "\n")
 
 	for name := range pages(t) {
-		if link := "](" + path.Join(folder, name) + ")"; !strings.Contains(readme, link) {
-			t.Errorf("README.md does not lead to %s", name)
+		if link := "](" + path.Join(folder, name) + ")"; !strings.Contains(rows, link) {
+			t.Errorf("the table of README.md does not lead to %s", name)
 		}
 	}
 }

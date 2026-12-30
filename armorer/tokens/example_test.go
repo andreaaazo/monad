@@ -22,6 +22,11 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/browser"
 )
 
+const (
+	largeText   = 32
+	leastWindow = 320
+)
+
 type (
 	example struct {
 		Parts   map[string]string  `json:"parts"`
@@ -105,12 +110,17 @@ func TestThePageToCopyIsAsWideAsAPhone(t *testing.T) {
 
 	address := fileAddress(t, exampleSite(t))
 
-	for _, size := range []string{"16", "32"} {
-		opened := openPage(
-			t, address, map[string]string{"blink-settings": "defaultFontSize=" + size}, 0,
-		)
+	words := fmt.Sprintf("- A page works from %d px, in one column there, and with its text "+
+		"at %d%%, ", leastWindow, 100*largeText/rootSize)
+	if !strings.Contains(webPageSection(t, "## Text"), words) {
+		t.Errorf("docs/web.md does not say %q", words)
+	}
 
-		for _, phone := range []int{390, 320} {
+	for _, size := range []int{rootSize, largeText} {
+		setting := fmt.Sprint("defaultFontSize=", size)
+		opened := openPage(t, address, map[string]string{"blink-settings": setting}, 0)
+
+		for _, phone := range []int{phone, leastWindow} {
 			var width int
 
 			err := errors.Join(
@@ -118,10 +128,27 @@ func TestThePageToCopyIsAsWideAsAPhone(t *testing.T) {
 				opened.Evaluate("document.documentElement.scrollWidth", &width),
 			)
 			if err != nil || width != phone {
-				t.Errorf("with a text of %s px the page is %d px wide on a phone of %d: %v",
+				t.Errorf("with a text of %d px the page is %d px wide on a phone of %d: %v",
 					size, width, phone, err)
 			}
 		}
+	}
+}
+
+func TestTheWebPageSaysWhereItsTableFolds(t *testing.T) {
+	t.Parallel()
+
+	folds := regexp.MustCompile(`\(width < (\d+)rem\) \{\s+tr \{ display: grid;`).
+		FindStringSubmatch(examplePage(t))
+	if len(folds) == 0 {
+		t.Fatal("the table of the page to copy folds in no window")
+	}
+
+	text := strings.Join(strings.Fields(webPageSection(t, "## Text")), " ")
+	words := "then folds, as the one above does under " + folds[1] + " rem. "
+
+	if !strings.Contains(text, words) {
+		t.Errorf("docs/web.md does not say %q", words)
 	}
 }
 

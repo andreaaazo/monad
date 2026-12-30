@@ -11,7 +11,8 @@ A part of `.ai-docs/topics/design.md`: the language of the type, by its signed b
 its foundations, by their own brief (ADRs 0094 and 0095), a first round (ADRs 0096 to 0098)
 and the fixes of its crit (ADRs 0099 to 0102), all signed by the user. The reports are in the
 table "Engagement" of `design.md`. The tokens are in `tokens/` (`.ai-docs/code/tokens.md`, "The
-styles of the text"); the resolved views hold them, and the style sheet gives each a class.
+styles of the text"); the resolved views hold them, and the style sheet gives each a class. How to use
+them is in `docs/type.md`; here are the reasons.
 
 ## The language
 
@@ -223,6 +224,9 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **May a quotation in `type.voice` have more than one paragraph?** For the user. The signed rule says
   one, and `space.group` and `space.part` speak of paragraphs in Literata, by ADR 0081. If it may, the
   description of `type.voice` says so; if not, the words of those two distances change.
+- **A proof of more than four lines takes `type.claim.4`,** the largest there is (the manager session, on
+  the user's delegation, 2026-12-30). So beside six or seven lines a claim keeps the size of four. If it
+  ever looks small there, the question for the user is whether that text is still a proof.
 - The insight of the brief of the language is assumed: no hiring manager or technical lead was
   asked how they read. Its task test waits for the user, as every study with people.
 - The insight of the brief of the foundations is assumed too: whoever makes a page would make a

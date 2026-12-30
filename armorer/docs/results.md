@@ -26,8 +26,9 @@ Nothing checks these rules on your work.
 
 ## Say it
 
-- **The claim is the difference that the drawing measures,** and neither of the two values. A number
-  compared with nothing is no claim.
+- **The claim is the difference that the drawing measures,** and neither of the two values. A
+  page whose text flows, with no drawing, has two claims:
+  [A claim and its proof](type.md#a-claim-and-its-proof). A number compared with nothing is no claim.
 - **Say it in per cent while it rounds to less than 100, and from there in its unit.** 151 against 298
   Mbit/s is "97%", and 90 against 298 Mbit/s is "208 Mbit/s".
 - **The direction is a sign on a page and in a table, and a word on a slide, a cover and a sheet:**

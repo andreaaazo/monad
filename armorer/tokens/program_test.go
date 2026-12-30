@@ -270,8 +270,7 @@ func TestThePageOfAProgramNamesWhatOneMeets(t *testing.T) {
 	want := []string{
 		"devicePixelRatio", "gtk-xft-dpi", "input", "layout.canvas.height", "layout.canvas.width",
 		"org.gnome.desktop.interface",
-		"rem", "rem", "text-scaling-factor", "tokens/medium/", "tokens/type.tokens.json",
-		"type.body", "type.body",
+		"rem", "rem", "text-scaling-factor", "tokens/medium/", "type.body", "type.body",
 	}
 	if got := namesInQuotes(section); !slices.Equal(got, want) {
 		t.Errorf("docs/program.md tells a program the names %q, want %q", got, want)

@@ -62,6 +62,7 @@ own from [`tokens/medium/`](tokens/medium/).
 | a slide with a result | [A slide with a result](docs/slide.md) |
 | a slide with no result, a cover, a sheet of A4 | no page yet: [Foundations](#foundations) |
 | any of them, with a measured result | [A measured result](docs/results.md) |
+| any of them, with text | [Type](docs/type.md) |
 | any of them, in colour | [Colour](docs/colour.md), and the [list of the roles](tokens/generated/roles.md) |
 
 Where a browser draws or prints a slide, a cover or a sheet, read [On paper](docs/web.md#on-paper) and
@@ -112,10 +113,9 @@ What one role is for is in that list. What one distance, style or measure is for
   `reduced` of `motion`: every context then has the values of Evidence. A printed page, a
   slide and a cover never move, in any context, though the data give them these values too.
   The style sheet and the JSON file do not hold them yet.
-- Barlow sets titles, Inter text and labels, Literata the passages where a person
-  speaks, JetBrains Mono code, commands and identifiers. Their files are in
-  [`fonts/`](fonts/), each family with its open licence beside it.
-  How a web page takes them is in [Fonts](docs/web.md#fonts).
+- The faces are those of four open families: Barlow, Inter, Literata and JetBrains Mono. Their files are
+  in [`fonts/`](fonts/), each family with its licence beside it. Which one speaks when is in
+  [Type](docs/type.md), and how a web page takes them in [Fonts](docs/web.md#fonts).
 - A program that finds a font by the name it is installed with leaves out the names that end in
   `fallback`, which [`fonts/fonts.css`](fonts/fonts.css) alone defines, and asks for Inter as
   `Inter Variable`, the name inside its files: the JSON file does both by itself. One that loads a
@@ -128,14 +128,10 @@ What one role is for is in that list. What one distance, style or measure is for
   `context` and `medium` change, its size above all, is in
   [`tokens/context/`](tokens/context/) and [`tokens/medium/`](tokens/medium/), and
   [`tokens/armorer.resolver.json`](tokens/armorer.resolver.json) says which files make a view: the
-  last that holds a style gives the whole of it. A style says what a text is, never how large:
-  `type.body`, `type.title`, or `type.claim.3`, a measured result whose proof has three lines.
-  Choose the claim by the lines of its proof, and none for a proof of one line. A slide is seen at
-  two thirds of its size, on a window of 1280 px, and a cover at a third, on a phone of 390 px:
-  the 36 px in the words of two inks are of that size. What the format has no member for, as the
-  ink, stands beside each style, and
-  [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means. The JSON
-  file holds the styles, each whole:
+  last that holds a style gives the whole of it. What the format has no member for, as the ink,
+  stands beside each style, and
+  [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means. Which one a
+  text takes is in [Type](docs/type.md). The JSON file holds the styles, each whole:
   [A program that reads no CSS](docs/program.md#the-styles-of-the-text). The style sheet gives each
   a class: [Text](docs/web.md#text).
 

@@ -286,13 +286,12 @@ func TestReadersOfTheStylesAreToldTheirNumbers(t *testing.T) {
 		inks[token.Path] = token.Description
 	}
 
-	readme, page, changes := readReadme(t), readWebPage(t), changelog(t)
+	page, changes := readWebPage(t), changelog(t)
 	label := float64(stylesOf(t, view{"light", "evidence", "wide", "full"})["type.label"].weight)
 	light, dark := lcIn(t, "light", "evidence"), lcIn(t, "dark", "evidence")
 	brand := lcIn(t, "light", "brand")
 
 	for words, want := range map[string][]float64{
-		itemOf(t, readme, "The styles of the text"): {3, slideWindow, phone, largeOver},
 		itemOf(t, page, "Three texts"): {
 			brand("text.inverse", "action.destructive.pressed"), askedOnPaper, leastOnPaper,
 			leastOnPaper, light("text.placeholder", "surface.page"), 70,
@@ -328,10 +327,6 @@ func TestReadersOfTheStylesAreToldTheirNames(t *testing.T) {
 
 	styles := stylesOf(t, view{"light", "evidence", "wide", "full"})
 	readme := itemOf(t, readReadme(t), "The styles of the text")
-
-	if got := linesOfTheProof(readme); got != 3 {
-		t.Errorf("README.md gives type.claim.3 a proof of %d lines", got)
-	}
 
 	got, want := make([]string, 0), []string{
 		"tokens/" + documentName, "tokens/" + typeName, "tokens/" + extensionsOfTokens().schema,
@@ -379,18 +374,6 @@ func TestReadersAreToldWhereATitleIsLarger(t *testing.T) {
 			}
 		}
 	}
-}
-
-func TestDescriptionsNameEachInkOfTheirStyle(t *testing.T) {
-	t.Parallel()
-
-	eachStyle(t, func(t *testing.T, _ view, path string, style textStyle) {
-		t.Helper()
-
-		if got, want := style.namedInks(), otherInks(path); !slices.Equal(got, want) {
-			t.Errorf("%s says that it takes %q beside its ink, the test tries %q", path, got, want)
-		}
-	})
 }
 
 func TestStylesAliasTheirFaceAndTheirWeight(t *testing.T) {
@@ -542,22 +525,6 @@ func (style *textStyle) in(ink string, all *contrast.Pairs) *contrast.Pairs {
 	}
 
 	return own
-}
-
-func (style *textStyle) namedInks() []string {
-	named := regexp.MustCompile(`color(\.[a-z0-9]+)+`).FindAllString(style.words, -1)
-
-	if regexp.MustCompile(`ink of a state|a state may take its ink`).MatchString(style.words) {
-		for _, token := range style.tokens {
-			if strings.HasPrefix(token.Path, "color.state.") {
-				named = append(named, token.Path)
-			}
-		}
-	}
-
-	slices.Sort(named)
-
-	return named
 }
 
 func eachStyle(t *testing.T, check func(t *testing.T, shown view, path string, style textStyle)) {
