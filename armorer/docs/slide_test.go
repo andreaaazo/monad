@@ -91,8 +91,8 @@ func TestThePageOfASlideNamesWhatACopySets(t *testing.T) {
 
 	named := regexp.MustCompile("`(--[a-z0-9-]+|@page|aria-label|lead|node|step|fall|"+
 		"fonts/[^`]+|tokens/[^`]+)`").FindAllStringSubmatch(pages(t)[slidePage], -1)
-	if len(named) != 18 {
-		t.Errorf("%s names %q, want 18 parts of %s", slidePage, named, slide)
+	if len(named) != 19 {
+		t.Errorf("%s names %q, want 19 parts of %s", slidePage, named, slide)
 	}
 
 	page := inOneLine(t, slidePage)

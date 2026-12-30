@@ -21,6 +21,7 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/contrast"
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 	"github.com/andreaaazo/monad/armorer/internal/oklch"
+	"github.com/andreaaazo/monad/armorer/internal/result"
 )
 
 const (
@@ -303,7 +304,7 @@ func link() *regexp.Regexp {
 func looksIn(permutation dtcg.Permutation) map[string][2]string {
 	looks := make(map[string][2]string)
 
-	if permutation.Input["medium"] == "sheet" {
+	if permutation.Input["medium"] == string(result.Sheet) {
 		return looks
 	}
 

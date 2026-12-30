@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>The network of monados, measured against NixOS</title>
+    <link rel="stylesheet" href="../fonts/fonts.css">
+    <link rel="stylesheet" href="../tokens/generated/armorer.css">
+    <style>
+      @page {
+        size: 794px 1123px;
+        margin: 0;
+      }
+
+      :root {
+        --layout-canvas-width: 794px;
+        --layout-canvas-height: 1123px;
+        --layout-margin: 50px;
+        --layout-thing: 296px;
+        --mark-node: 12px;
+        --mark-ring: 2px;
+        --mark-tie: 1px;
+        --data-run-thickness: 5.333px;
+        --data-run-gap: 1.778px;
+        --space-next: 25px;
+        --space-part: 100px;
+        --above-a-line: 6px;
+        --finding: 402px;
+        --axis: calc(var(--layout-thing) + 1.5 * var(--mark-node));
+        --thin: var(--mark-tie) solid var(--color-border-structure);
+        print-color-adjust: exact;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        width: var(--layout-canvas-width);
+        height: var(--layout-canvas-height);
+        padding: var(--layout-margin);
+        font: 400 16px/1.5625 "Inter", "Inter fallback", sans-serif;
+      }
+
+      h1 {
+        font: 500 27px/1.1852 "Barlow", "Barlow fallback", sans-serif;
+        text-box: trim-both cap alphabetic;
+      }
+
+      section {
+        --lane: calc((var(--layout-thing) + var(--data-run-gap)) / var(--lanes));
+
+        position: relative;
+        height: var(--finding);
+        margin-top: var(--space-part);
+      }
+
+      .claim {
+        position: absolute;
+        display: flex;
+        align-items: end;
+        gap: calc(var(--mark-node) / 2);
+        width: var(--axis);
+      }
+
+      h2 {
+        margin-left: calc(-1 * var(--white-before));
+        color: var(--color-text-display);
+        font: 500 52px/1 "Barlow", "Barlow fallback", sans-serif;
+        letter-spacing: -0.52px;
+        text-box: trim-both cap alphabetic;
+      }
+
+      .lead {
+        flex: 1;
+        margin-bottom: calc((var(--mark-node) - var(--mark-tie)) / 2);
+        border-top: var(--thin);
+      }
+
+      .fall {
+        position: absolute;
+        top: calc(100% - var(--mark-node) / 2);
+        right: calc(var(--mark-tie) / -2);
+        bottom: calc(100% - var(--finding) + var(--level));
+        border-left: var(--thin);
+      }
+
+      .node {
+        position: absolute;
+        right: calc(var(--mark-node) / -2);
+        width: var(--mark-node);
+        height: var(--mark-node);
+        border: var(--mark-ring) solid var(--color-mark-ring);
+        border-radius: 50%;
+        background: var(--color-mark-node);
+      }
+
+      .label {
+        position: absolute;
+        inset: 0;
+        left: calc(var(--layout-thing) + 3 * var(--mark-node));
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-next);
+      }
+
+      .label > :first-child {
+        text-box: trim-start cap alphabetic;
+      }
+
+      .label > .whose {
+        margin-top: auto;
+        text-box: trim-end cap alphabetic;
+      }
+
+      .label a {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      h3,
+      strong {
+        display: block;
+        font: 500 21px/1.1905 "Barlow", "Barlow fallback", sans-serif;
+      }
+
+      .drawing {
+        position: absolute;
+        bottom: 0;
+        width: var(--layout-thing);
+        font-variant-numeric: tabular-nums;
+      }
+
+      [style] {
+        --level: calc(var(--value) * var(--height-of-one));
+      }
+
+      .drawing > * {
+        position: absolute;
+        bottom: var(--level);
+        left: calc(var(--at) * var(--lane));
+      }
+
+      .zero {
+        width: var(--layout-thing);
+        border-top: var(--thin);
+      }
+
+      .level {
+        right: calc(var(--layout-thing) - var(--axis));
+        border-top: var(--thin);
+      }
+
+      .step {
+        --level: calc(min(var(--value), var(--to)) * var(--height-of-one));
+
+        left: calc(var(--axis) - 2 * var(--mark-tie));
+        height: calc(max(var(--value), var(--to)) * var(--height-of-one) - var(--level) + var(--mark-tie));
+        border-left: calc(4 * var(--mark-tie)) solid var(--color-data-step);
+      }
+
+      .run {
+        width: calc(var(--lane) - var(--data-run-gap));
+        margin-bottom: calc((var(--mark-tie) - var(--data-run-thickness)) / 2);
+        border-top: var(--data-run-thickness) solid var(--color-data-series);
+      }
+
+      .value,
+      .name,
+      .unit {
+        margin-block: calc(var(--mark-tie) + var(--above-a-line));
+        white-space: nowrap;
+        text-box: trim-both cap alphabetic;
+      }
+
+      .value {
+        font-weight: 600;
+      }
+
+      .name {
+        top: calc(-1 * var(--level) - var(--mark-tie));
+        bottom: auto;
+        font-weight: 400;
+      }
+
+      .unit {
+        right: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>The network of monados, measured against NixOS</h1>
+    <section style="--lanes: 7; --height-of-one: 1.01px; --white-before: 2.4px">
+      <div class="claim">
+        <h2>97% faster</h2>
+        <i class="lead"></i>
+        <i class="fall" style="--value: 298.2"></i>
+        <i class="node"></i>
+      </div>
+      <div class="label">
+        <p>to upload a file with monados than with NixOS: 298&nbsp;Mbit/s, not 151. No run of NixOS is as fast.</p>
+        <div><h3>How it was measured</h3><p>Each line is a run, from the lowest; each value is the median of the 3.</p></div>
+        <div><h3>The conditions</h3><p>To a far server, in a virtual machine.</p></div>
+      </div>
+      <div class="drawing" role="img" aria-label="On one zero, in Mbit/s. NixOS default, from the lowest: 90.43, 151, 154.4; median 151. monados, from the lowest: 297.3, 298.2, 301.1; median 298.">
+        <i class="zero" style="--at: 0; --value: 0"></i>
+        <span class="unit" style="--value: 0">0&nbsp;Mbit/s, more is better</span>
+        <i class="level" style="--at: 0; --value: 151"></i>
+        <i class="run" style="--at: 0; --value: 90.43"></i>
+        <i class="run" style="--at: 1; --value: 151"></i>
+        <i class="run" style="--at: 2; --value: 154.4"></i>
+        <span class="name" style="--at: 0; --value: 151">NixOS default</span>
+        <span class="value" style="--at: 1; --value: 151">151</span>
+        <i class="level" style="--at: 4; --value: 298.2"></i>
+        <i class="run" style="--at: 4; --value: 297.3"></i>
+        <i class="run" style="--at: 5; --value: 298.2"></i>
+        <i class="run" style="--at: 6; --value: 301.1"></i>
+        <span class="name" style="--at: 4; --value: 297.3">monados</span>
+        <span class="value" style="--at: 5; --value: 298.2">298</span>
+        <i class="step" style="--value: 151; --to: 298.2"></i>
+      </div>
+    </section>
+    <section style="--lanes: 21; --height-of-one: 9.09px; --white-before: 4px">
+      <div class="claim">
+        <h2>Not clear</h2>
+        <i class="fall" style="--value: 22.27"></i>
+      </div>
+      <div class="label">
+        <p>if there is more time to find a name with monados than with NixOS: 22.55&nbsp;ms, not 22.27. The runs of the two mix.</p>
+        <div><h3>How it was measured</h3><p>Each line is a run, from the lowest; each value is the median of the 10.</p></div>
+        <div><h3>The conditions</h3><p>Right after another name, in a virtual machine.</p></div>
+        <p>Runs of 25 December 2026 <a href="https://github.com/andreaaazo/monad/blob/main/monados/docs/benchmarks/network.md">github.com/andreaaazo/monad</a></p>
+        <p class="whose"><strong>Monad</strong>Andrea Zorzi</p>
+      </div>
+      <div class="drawing" role="img" aria-label="On one zero, in ms. NixOS default, from the lowest: 22.11, 22.21, 22.25, 22.25, 22.26, 22.28, 22.31, 22.43, 22.48, 35.13; median 22.27. monados, from the lowest: 22.34, 22.34, 22.4, 22.47, 22.48, 22.61, 22.67, 22.72, 22.74, 35.71; median 22.55.">
+        <i class="zero" style="--at: 0; --value: 0"></i>
+        <span class="unit" style="--value: 0">0&nbsp;ms, less is better</span>
+        <i class="level" style="--at: 0; --value: 22.27"></i>
+        <i class="run" style="--at: 0; --value: 22.11"></i>
+        <i class="run" style="--at: 1; --value: 22.21"></i>
+        <i class="run" style="--at: 2; --value: 22.25"></i>
+        <i class="run" style="--at: 3; --value: 22.25"></i>
+        <i class="run" style="--at: 4; --value: 22.26"></i>
+        <i class="run" style="--at: 5; --value: 22.28"></i>
+        <i class="run" style="--at: 6; --value: 22.31"></i>
+        <i class="run" style="--at: 7; --value: 22.43"></i>
+        <i class="run" style="--at: 8; --value: 22.48"></i>
+        <i class="run" style="--at: 9; --value: 35.13"></i>
+        <span class="name" style="--at: 0; --value: 22.11">NixOS default</span>
+        <span class="value" style="--at: 5; --value: 22.48">22.27</span>
+        <i class="level" style="--at: 11; --value: 22.545"></i>
+        <i class="run" style="--at: 11; --value: 22.34"></i>
+        <i class="run" style="--at: 12; --value: 22.34"></i>
+        <i class="run" style="--at: 13; --value: 22.4"></i>
+        <i class="run" style="--at: 14; --value: 22.47"></i>
+        <i class="run" style="--at: 15; --value: 22.48"></i>
+        <i class="run" style="--at: 16; --value: 22.61"></i>
+        <i class="run" style="--at: 17; --value: 22.67"></i>
+        <i class="run" style="--at: 18; --value: 22.72"></i>
+        <i class="run" style="--at: 19; --value: 22.74"></i>
+        <i class="run" style="--at: 20; --value: 35.71"></i>
+        <span class="value" style="right: 0; left: auto; --value: 22.74">22.55 <span class="name">monados</span></span>
+      </div>
+    </section>
+  </body>
+</html>

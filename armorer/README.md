@@ -61,7 +61,8 @@ own from [`tokens/medium/`](tokens/medium/).
 | a program that reads no CSS | [A program that reads no CSS](docs/program.md) |
 | a slide with a result | [A slide with a result](docs/slide.md) |
 | a cover | [A cover](docs/cover.md) |
-| a slide with no result, a sheet of A4 | no page yet: [Foundations](#foundations) |
+| a sheet of A4 with two results | [A sheet with two results](docs/sheet.md) |
+| a slide with no result | no page yet: [Foundations](#foundations) |
 | any of them, with a measured result | [A measured result](docs/results.md) |
 | a web page or a program, where something changes | [Motion](docs/motion.md) |
 | any of them, with text | [Type](docs/type.md) |

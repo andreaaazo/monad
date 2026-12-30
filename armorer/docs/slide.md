@@ -36,7 +36,8 @@ words.](slide.png)
    The value of a group and its name stand with their level, at the first of these places where both can.
    There neither is more than 76 px from the level, reaches the line of zero, or is nearer to the line of
    the other level that passes there:
-   1. the value over the level, and the name under it, at the start of the runs, with the lowest and the
+   1. the value over the level, in the lane of the first run that reaches it, and over the highest run
+      that it meets; the name under the level, at the start of the runs, with the lowest and the
       highest: "NixOS default, 90 to 154", or "all 151" where they read alike;
    2. the same, with the name under a run that is in its way there: one that would touch the name, or take
       the white that the value has over its own run;
@@ -95,9 +96,10 @@ of a page whose text flows, as `page.margin` or `data.plot.height`.
 - **Send its two links to the package,** to [`fonts/fonts.css`](../fonts/fonts.css) and to
   [`tokens/generated/armorer.css`](../tokens/generated/armorer.css). With a wrong address the drawing is
   gone, the letters are others, and nothing says so.
-- **Give each part its place:** `--value` is what it measures, `--at` its lane, from 0. The step takes the
-  two levels, one as `--value` and one as `--to`, in either order. The line from the node, in the claim,
-  takes the higher one. The 7 in `--lane` is how many lanes there are.
+- **Give each part its place:** `--value` is what it measures, `--at` its lane, from 0. The step takes
+  the two levels, one as `--value` and one as `--to`, in either order. The line from the node, in the
+  claim, takes the higher one. The 7 in `--lane` is how many lanes there are. A word that a run is in
+  the way of takes the `--value` of that run.
 - **For "Not clear",** take away the `lead`, the `node` and the `step`, and give the `fall` the lower level.
 - **Set the scale:** `--height-of-one` is how many pixels one unit takes.
 - **For a name that follows its value,** put the span of the name in the span of the value, after the

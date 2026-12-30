@@ -429,6 +429,22 @@ func canvases() map[string]canvas {
 				".over, .under":               "type.data, heavier",
 			},
 		},
+		"sheet": {
+			medium: result.Sheet, measures: []string{upload, lookup}, values: 18, parts: 8,
+			root: `data-theme="light"`,
+			own: []string{
+				"above-a-line", "finding", "height-of-one", "height-of-one",
+				"white-before", "white-before",
+			},
+			styles: map[string]string{
+				"h1":           "type.title",
+				"h2":           "type.claim.2",
+				".label p":     "type.proof",
+				"h3, strong":   "type.heading",
+				".name, .unit": "type.data",
+				".value":       "type.data, heavier",
+			},
+		},
 	}
 }
 

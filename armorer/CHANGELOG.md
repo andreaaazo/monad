@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Every change to a name, a value or a meaning of the tokens of Armorer, to the shape of the
 files that a product reads or writes, to the name of a font file in `fonts/`, and to the code
-that `docs/web.md`, `docs/slide.html` and `docs/cover.html` give a product to copy.
+that `docs/web.md`, `docs/slide.html`, `docs/cover.html` and `docs/sheet.html` give a product to copy.
 The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is
 released yet.
 
@@ -129,6 +129,8 @@ released yet.
 - Two pages more in `docs/`: how to say and to draw a measured result, and a slide that holds one, with
   the slide to copy, `docs/slide.html`, and its picture.
 - A page on a cover, in `docs/`, with the cover to copy, `docs/cover.html`, and its picture.
+- A page on a sheet of A4 with two results, in `docs/`, with the sheet to copy, `docs/sheet.html`, and its
+  picture.
 - The rules of `docs/web.md` for what the sheet does not draw: a link, the selection, the native
   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
