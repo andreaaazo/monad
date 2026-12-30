@@ -11,12 +11,13 @@ import (
 	"strings"
 )
 
-// How ssh ends when sudo asks a password, when cloud-init does not let a user in, and when no key
-// of the PC enters.
+// How ssh ends when sudo asks a password, when cloud-init does not let a user in, when no key of
+// the PC enters, and when it reaches no machine of this identity.
 const (
 	notBySudo   = "exit status 1\n"
 	notThisUser = "exit status 142\n"
 	refusal     = "Permission denied"
+	unreached   = "exit status 255\n"
 )
 
 // machine is one system at an address: its user, and the file with the one identity it may show.

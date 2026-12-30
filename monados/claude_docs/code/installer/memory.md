@@ -15,6 +15,7 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 | --- | --- |
 | `default.nix` | the modules, three of them of the ISO: network, Nix, `mksquashfs` |
 | `image.nix` | nixpkgs' netboot image, and `system.build.memory`, the four files to send, and `keys`, which `cloud reach` shows |
+| `hardware.nix` | nixos-facter; `lsblk`, `udevadm` and `pvs` are NixOS's |
 | `login.nix` | who enters, and with which identity it answers |
 | `ramdisk.nix` | the workaround for the image that nixpkgs does not build |
 | `tests.nix`, `size-test.nix` | who enters, in nix-unit; its four files, their size and a static `kexec`, in `test:unit` |
@@ -25,9 +26,9 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
   Linux may have none, nor its libraries. `kexec-boot` finds it on the `PATH`.
 - `kexec-boot` goes on after a load that failed: run it by `bash -e`. When it works, the ssh that ran it hangs for ever
   (trial): give it `ServerAliveInterval`.
-- 347 MiB, by `zstd` at level 6, built in 25 seconds (not a benchmark). Past 450 MiB `test-installer-memory` fails: the
+- 349 MiB, by `zstd` at level 6, built in 25 seconds (not a benchmark). Past 450 MiB `test-installer-memory` fails: the
   format of a server of 2 GB had 608 MiB free at the least (trial), and each MiB more is taken from there.
-- Of the tools of the installation it has only nixpkgs' `nixos-install` yet. No firmware: the cards of a virtual machine need none (inferred).
+- Of the tools of the installation it has those that read the hardware, and `nixos-install`. No firmware: the cards of a virtual machine need none (inferred).
 - It speaks on the screen and on `ttyS0`: a provider's console shows one or the other.
 
 ## Who enters

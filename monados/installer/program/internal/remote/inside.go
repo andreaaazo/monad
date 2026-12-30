@@ -1,0 +1,90 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // Each program is named, and explain wraps the failure of ssh.
+package remote
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"strings"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/installation"
+)
+
+const (
+	linksProgram = "udevadm"
+	nixProgram   = "nix"
+)
+
+var (
+	errOutside = errors.New("the system in memory of this session does not answer there: start " +
+		"it first, with cloud reach")
+	errRootAlone = errors.New("give the ADDRESS of the server, an IP address, and no user")
+)
+
+// Local runs the programs of the PC, as the installer runs those of the ISO.
+type Local interface {
+	Programs
+	installation.Programs
+}
+
+// Inside runs the programs of the installer: those that read the hardware in the system in
+// memory of a server, as its root, and the others on the PC.
+type Inside struct {
+	Local
+
+	memory *machine
+}
+
+// NewInside returns the programs for the server at this address, which Reach entered before.
+func NewInside(programs Local, private, target string) (*Inside, error) {
+	user, address, parseErr := parse(target)
+	if parseErr != nil || user != administrator {
+		return nil, errRootAlone
+	}
+
+	return &Inside{Local: programs, memory: &machine{
+		programs: programs, address: address, user: administrator,
+		known: filepath.Join(private, address, memoryFile),
+	}}, nil
+}
+
+// Read runs a program and returns what it prints. Only the identity that Reach made for the
+// server is accepted, and what the server prints is text alone.
+func (inside *Inside) Read(
+	ctx context.Context, input, name string, arguments ...string,
+) ([]byte, error) {
+	switch name {
+	case "lsblk", "nixos-facter", "pvs", linksProgram:
+		words := append([]string{name}, arguments...)
+		printed, readErr := inside.memory.read(ctx, input, "exec "+strings.Join(words, " "))
+		if readErr != nil {
+			return nil, explain(readErr, map[string]error{unreached: errOutside})
+		}
+
+		if name == linksProgram {
+			return []byte(strings.Map(Plain, printed)), nil
+		}
+
+		return plainJSON(printed)
+	case nixProgram:
+		arguments = append(experimental(), arguments...)
+	default:
+	}
+
+	printed, readErr := inside.Local.Read(ctx, input, name, arguments...)
+	if readErr != nil {
+		return nil, fmt.Errorf("on this PC: %w", readErr)
+	}
+
+	return printed, nil
+}
+
+// experimental turns on, for one command, what the Nix of the PC may leave off.
+func experimental() []string {
+	return []string{"--extra-experimental-features", "nix-command flakes"}
+}

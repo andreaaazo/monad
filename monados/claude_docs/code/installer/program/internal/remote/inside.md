@@ -1,0 +1,21 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# The programs of the installer, for a server in memory
+
+`Inside` (`inside.go`) stands where the installer expects the machine it runs on: the code that reads the disks and the
+hardware of a machine reads those of a server, once `cloud reach` has started the system in memory there.
+
+- `lsblk`, `udevadm`, `pvs` and `nixos-facter` run in the system in memory, as its root, by the identity that `reach`
+  kept: a lost connection or another identity says to run `reach` again.
+- The rest runs on the PC. `nix` is the PC's, with flakes turned on for that command; Git and `nixfmt` come with ours.
+- What the server prints is data: read up to 1 MiB, never run, and made text of one line before anything uses it
+  (`plain.go`). The model of a disk can hold what clears a screen, writes the clipboard, or passes for a choice of a menu.
+
+## Its test
+
+- Go: what goes by ssh and what stays on the PC, the words of each failure, and hostile words in each program's output.
+- nix-unit: `testHoldsTheProgramsThatReadTheHardware` keeps the four programs in the system in memory.

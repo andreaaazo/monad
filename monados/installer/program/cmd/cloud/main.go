@@ -16,7 +16,6 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
-	"unicode"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/command"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/remote"
@@ -92,7 +91,7 @@ func run(ctx context.Context, arguments []string, session string, person *screen
 
 	if runErr := work(ctx, arguments, session, person); runErr != nil {
 		return report(
-			person.stderr, "\ncloud: "+strings.Map(plain, runErr.Error())+"\n", exitFailure,
+			person.stderr, "\ncloud: "+strings.Map(remote.Plain, runErr.Error())+"\n", exitFailure,
 		)
 	}
 
@@ -112,16 +111,6 @@ func work(ctx context.Context, arguments []string, session string, person *scree
 	}
 
 	return cloud.Look(ctx, arguments[1])
-}
-
-// plain drops what would write on the terminal otherwise than as text: a failure holds words of
-// the machine.
-func plain(letter rune) rune {
-	if letter == '\n' || unicode.IsPrint(letter) {
-		return letter
-	}
-
-	return unicode.ReplacementChar
 }
 
 func report(output io.Writer, message string, code int) int {

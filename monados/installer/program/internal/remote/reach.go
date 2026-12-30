@@ -56,8 +56,10 @@ func (remote *Remote) Reach(ctx context.Context, person, target string) error {
 		return sayErr
 	}
 	printed, buildErr := remote.programs.Read(
-		ctx, "", "nix", "--extra-experimental-features", "nix-command flakes",
-		"build", "--no-link", "--print-out-paths", ".#lib.inMemory."+person,
+		ctx, "", nixProgram, append(
+			experimental(),
+			"build", "--no-link", "--print-out-paths", ".#lib.inMemory."+person,
+		)...,
 	)
 	if buildErr != nil {
 		return fmt.Errorf(stepFormat, "build the system in memory", buildErr)

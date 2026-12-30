@@ -7,6 +7,7 @@
     ../iso/network.nix
     ../iso/nix.nix
     ../iso/squashfs.nix
+    ./hardware.nix
     ./image.nix
     ./login.nix
     ./ramdisk.nix

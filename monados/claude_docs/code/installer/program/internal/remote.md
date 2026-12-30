@@ -10,7 +10,8 @@ The command `cloud` (`cmd/cloud/`) works on a machine of a provider from the PC 
 `internal/remote/` (ADR 0163). `packages.cloud` wraps it with our OpenSSH: `nix run .#cloud`, in
 `monados/`. `cloud look [USER@]ADDRESS` only reads: what runs there, and whether the machine can become a
 server. `cloud reach PERSON [USER@]ADDRESS` does the same, then starts the system in memory of
-`installer/memory/` in place of its Linux: alone, a rescue system. It writes no disk.
+`installer/memory/` in place of its Linux: alone, a rescue system. It writes no
+disk. Which programs of the installer run on the server: `remote/inside.md`.
 
 ## Who the machine is (`identity.go`)
 
@@ -28,7 +29,7 @@ server. `cloud reach PERSON [USER@]ADDRESS` does the same, then starts the syste
 - One script, by `sh` as root or by `sudo` with no password, prints a fact a line; Go judges.
 - It shows the name, for how long it runs and the mounted disks, but snap's loops, which hid them on
   an Ubuntu (trial). The machine writes on the owner's terminal as text alone: the facts are quoted,
-  and `plain` of `cmd/cloud/` drops the rest from a failure, which holds the words of the machine.
+  and `Plain` drops the rest from a failure, which holds the words of the machine.
 - What a program prints is read up to 1 MiB, then it is killed: a hostile machine cannot fill the memory
   of the PC. The limit is of `cloud` alone (`AtMost` of `internal/command`): the installer has none.
 - cloud-init ends a login as `root` with status 142: the command asks for the user of that Linux.

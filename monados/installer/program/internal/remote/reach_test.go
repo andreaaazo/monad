@@ -289,7 +289,7 @@ func (trial *site) enter(ctx context.Context, arguments []string) error {
 // make is what the programs of the PC make, on the files that the true ones need.
 func (trial *site) make(name, final string, arguments []string) ([]byte, error) {
 	switch {
-	case name == "nix":
+	case name == "nix" && arguments[1] == "nix-command flakes":
 		return []byte(trial.tree + "\n"), nil
 	case arguments[0] == "-l":
 		return []byte(owner), nil

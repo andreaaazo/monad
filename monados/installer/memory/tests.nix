@@ -117,6 +117,16 @@ in
     expected = true;
   };
 
+  testHoldsTheProgramsThatReadTheHardware = {
+    expr = lib.subtractLists (map lib.getName config.environment.systemPackages) [
+      "lvm2"
+      "nixos-facter"
+      "systemd"
+      "util-linux"
+    ];
+    expected = [ ];
+  };
+
   testSpeaksOnTheScreenAndOnTheSerialLine = {
     expr = builtins.filter (
       parameter: builtins.match "console=.*" parameter != null
