@@ -150,6 +150,10 @@ in
 {
   inherit stick withTrueKeys;
 
+  steps = python: [
+    (python.callPackage ../../../tests/python.nix { } [ ./steps.py ])
+  ];
+
   whole = sizes: {
     imports = [
       withQuickKeys

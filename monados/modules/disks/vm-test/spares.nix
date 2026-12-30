@@ -20,6 +20,8 @@ in
 
   qemu.forceAccel = true;
 
+  extraPythonPackages = servers.steps;
+
   nodes.machine =
     { modulesPath, pkgs, ... }:
     let
@@ -86,7 +88,7 @@ in
     };
 
   testScript = ''
-    ${builtins.readFile ./server.py}
+    from steps import returned
     returned(machine)
   '';
 }

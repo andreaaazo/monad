@@ -15,6 +15,8 @@ in
 
   qemu.forceAccel = true;
 
+  extraPythonPackages = servers.steps;
+
   nodes = {
     installer = servers.installer sizes;
 
@@ -40,7 +42,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    ${builtins.readFile ./server.py}
+    from steps import muted
     muted(
         installer,
         monados,

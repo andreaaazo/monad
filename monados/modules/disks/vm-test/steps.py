@@ -9,10 +9,11 @@ import time
 from contextlib import suppress
 from itertools import starmap
 from queue import Empty
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from typing import Any
 
     from test_driver.machine import QemuMachine
 

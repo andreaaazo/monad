@@ -57,7 +57,7 @@ in
       "./modules/disks/program/internal/sets/stick.go"
       "./modules/disks/tests/layout-file.nix"
       "./modules/disks/vm-test/quick-keys.nix"
-      "./modules/disks/vm-test/server.py"
+      "./modules/disks/vm-test/steps.py"
     ];
   };
 }
