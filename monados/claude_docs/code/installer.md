@@ -16,14 +16,15 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 
 | File | What it holds |
 | --- | --- |
+| `closure.nix` | what builds a system offline |
 | `default.nix` | its modules |
 | `hardware.nix` | drivers, firmware and md |
 | `image.nix` | the image's format |
 | `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
-| `network.nix` | the cable, with DHCP by networkd, and nftables |
+| `network.nix` | the cable, DHCP by networkd, nftables |
 | `nix.nix` | Nix with flakes and no registry |
-| `offline.nix` | what a host needs to be built offline |
-| `program.nix` | the installer, `/etc/installer.json`, what it must know, and `/etc/installer.md`, the steps |
+| `offline.nix` | the references, by `closure.nix` |
+| `program.nix` | the installer, `/etc/installer.json`, what it must know, `/etc/installer.md`, the steps |
 | `recovery.nix` | what opens the disks of a machine that does not start |
 | `reference.nix` | the machine whose system is in the ISO; no module of it |
 | `repository.nix`, `repository-test.nix` | its copy of the repo |
@@ -36,20 +37,19 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 ## The ISO
 
 - One ISO, with the systems of two references, a workstation and a server with most of what
-  a host can have, installs every host (the user decided).
+  a host can have, installs all (the user decided).
 - Rejected by the user: an ISO that downloads the system; a second, small one. Also
-  rejected: a copy of each host; `image.repart`, not built on Ubuntu.
+  rejected: a copy per host; `image.repart`, not built on Ubuntu.
 - No untracked file is in the ISO, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
   64 MiB of repo no ISO builds and `test:unit` is red, naming the largest folders (ADR 0159).
 - `zstd` 6: 2.4 GiB. A sample of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
   of CPU to open, not 7, 1/63 to write. `xz` was for a 2 GiB release (ADR 0066); nixpkgs' 19 saves
   5%, for 23 times the CPU.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
-- `offline.nix` puts in the ISO the system and the format script of each reference, the
-  source of every flake input, what makes its home, built again for each person, and the
-  other build tools, by hand: `task test:iso` names only the first missing. disko's
-  script, built for each host, needs `makeBinaryWrapper` (nixpkgs' `writers/scripts.nix`), and so
-  gcc, 285 MiB.
+- The ISO holds the system and the format script of each reference, the source of every flake
+  input, what makes its home, built again for each person, and the other build tools, by hand:
+  `task test:iso` names only the first missing. disko's script, built for each host, needs
+  `makeBinaryWrapper` (nixpkgs' `writers/scripts.nix`), and so gcc, 285 MiB.
 - What makes its home is the `inputDerivation` of each check and enabled file, which holds
   its builder's cores: another count, another ISO (the user decided).
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
@@ -102,28 +102,27 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | Path | What it holds |
 | --- | --- |
 | `cmd/installer/` | the command, and the ISO's paths |
-| `cmd/cloud/`, `internal/remote/` | a cloud server, from the PC |
+| `cmd/cloud/`, `internal/remote/` | a cloud server |
 | `cmd/questions/` | the interview, for `answers.py`; not on the ISO |
 | `internal/command/` | how it runs and logs another program; Ctrl+C spares what nothing cancels |
 | `internal/firmware/` | the keys the firmware holds |
-| `internal/installation/` | the steps; `nix/`, its two Nix expressions |
-| `internal/interview/` | what it asks, and what it tells alone |
+| `internal/installation/` | the steps; `nix/`, two expressions |
+| `internal/interview/` | what it asks and tells |
 | `internal/layout/` | what each disk of a server holds |
 | `internal/machine/` | the disks and the parts of the machine |
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to people |
 | `default.nix` | the package of one `command`, `CGO_ENABLED=0`; tested by `test-installer` and `cloud` |
-| `schema.nix` | the questions, from the types of `monad.host` and `monad.people` |
+| `questions.nix` | what the ISO asks, by `schema.nix`, from the types of `monad.host` and `monad.people` |
 | `tests.nix` | the unit tests of `schema.nix` and the plan |
 
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
   files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
   `repair` writes a new version on it.
   A bad name, or wrong arguments, exit 64; other failures 1.
-- `notYet` of `schema.nix` lists the roles it never offers: a server waits for the owner's
-  yes on a real one.
+- `notYet` of `schema.nix` lists the roles it never offers: a server waits for the owner's yes.
 - A new option needs its answer in `steps.py` and `answers.py`; an unknown type fails the ISO's
-  evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `program.nix`
+  evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `questions.nix`
   goes by last name.
 
 What it does (`internal/installation/installation.go`); for a server, also

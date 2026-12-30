@@ -18,6 +18,12 @@ let
 
   inherit (disko.devices.disk.main.content.partitions) system;
 
+  questions = import ../program/questions.nix {
+    inherit lib pkgs schema;
+    inherit (reference) options;
+    nixpkgs = toString pkgs.path;
+  };
+
   mount = path: {
     inherit (fileSystems.${path}) device;
     inherit path;
@@ -31,32 +37,27 @@ in
 
   environment = {
     etc."installer.md".source = ../README.md;
-    etc."installer.json".text = builtins.toJSON {
-      inherit (config.console) keyMap;
-      inherit (monad.disks) arrays;
-      inherit repository revision;
-      installed = {
-        inherit (monad.boot) keys;
-        inherit (monad.nix) repository;
-        inherit (system) label;
-        inherit (system.content) name;
-        mounts = map mount [
-          "/nix"
-          monad.persistence.root
-          monad.nix.repository
-        ];
-      };
-      microsoftKek = import ./microsoft-kek.nix { inherit pkgs; };
-      folders = {
-        layout = "${pkgs.xkeyboard_config}/share/X11/xkb/symbols";
-        timeZone = "${pkgs.tzdata}/share/zoneinfo";
-      };
-      nixpkgs = toString pkgs.path;
-      person = schema reference.options.monad.people.type.nestedTypes.elemType;
-      release = lib.trivial.release;
-      schema = schema reference.options.monad.host.type;
-      volume = config.isoImage.volumeID;
-    };
+    etc."installer.json".text = builtins.toJSON (
+      questions
+      // {
+        inherit (config.console) keyMap;
+        inherit (monad.disks) arrays;
+        inherit repository revision;
+        installed = {
+          inherit (monad.boot) keys;
+          inherit (monad.nix) repository;
+          inherit (system) label;
+          inherit (system.content) name;
+          mounts = map mount [
+            "/nix"
+            monad.persistence.root
+            monad.nix.repository
+          ];
+        };
+        microsoftKek = import ./microsoft-kek.nix { inherit pkgs; };
+        volume = config.isoImage.volumeID;
+      }
+    );
     systemPackages = [
       installer
       pkgs.age
