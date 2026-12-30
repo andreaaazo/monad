@@ -28,6 +28,7 @@ const (
 	exitSuccess = 0
 	exitUsage   = 64
 
+	mostRead      = 1 << 20
 	privateFolder = "monados-cloud"
 
 	lookAction = "look"
@@ -36,7 +37,8 @@ const (
 
 Works on a cloud server from the PC of its owner.
 
-  look  say what runs on the server now; nothing is written on it
+  look  say what runs on the server now, and whether it can become a server of monadOS; nothing
+        is written on it
 
   USER     who enters the Linux that runs there: root if left out, or a user whose sudo asks no
            password
@@ -90,7 +92,7 @@ func look(ctx context.Context, target, session string, person *screen) error {
 	if session == "" {
 		return errNoSession
 	}
-	programs := command.New(person.stdin, person.stdout, person.stderr, io.Discard)
+	programs := command.New(person.stdin, person.stdout, person.stderr, io.Discard).AtMost(mostRead)
 	owner := terminal.New(person.stdin, person.stdout, nil)
 	private := filepath.Join(session, privateFolder)
 

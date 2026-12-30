@@ -32,6 +32,8 @@ const (
 	tailSize   = 4096
 )
 
+var errTooMuch = errors.New("it was stopped, because it printed more than it may")
+
 // Runner runs programs on the terminal of the person.
 type Runner struct {
 	input   io.Reader
@@ -39,6 +41,28 @@ type Runner struct {
 	errors  io.Writer
 	journal io.Writer
 	log     *slog.Logger
+	most    int
+}
+
+// bounded keeps what a program prints, and stops one that prints more than it may.
+type bounded struct {
+	refused error
+	program *exec.Cmd
+	kept    []byte
+	most    int
+}
+
+func (printed *bounded) Write(content []byte) (int, error) {
+	if printed.most > 0 && len(printed.kept)+len(content) > printed.most {
+		printed.refused = errors.Join(
+			fmt.Errorf("%w: %d bytes", errTooMuch, printed.most), printed.program.Process.Kill(),
+		)
+
+		return 0, printed.refused
+	}
+	printed.kept = append(printed.kept, content...)
+
+	return len(content), nil
 }
 
 type tail struct {
@@ -62,6 +86,14 @@ func New(input io.Reader, output, faults, journal io.Writer) *Runner {
 	}
 }
 
+// AtMost returns the same Runner, whose Read stops a program that prints more bytes than these.
+func (runner *Runner) AtMost(most int) *Runner {
+	limited := *runner
+	limited.most = most
+
+	return &limited
+}
+
 // Read runs a program with the given input and returns what it prints. The
 // person sees its messages only when it fails. With a context that nothing
 // cancels, Ctrl+C does not stop it: it is out of its reach, and one that is
@@ -77,11 +109,15 @@ func (runner *Runner) Read(
 	program.Stdin = strings.NewReader(input)
 	program.Stderr = io.MultiWriter(runner.journal, messages)
 
-	var printed []byte
-	runErr := runner.record(ctx, program, func() (outputErr error) {
-		printed, outputErr = program.Output()
+	printed := &bounded{most: runner.most, program: program}
+	program.Stdout = printed
+	runErr := runner.record(ctx, program, func() error {
+		endErr := program.Run()
+		if printed.refused != nil {
+			return printed.refused
+		}
 
-		return outputErr
+		return endErr
 	})
 	if ctx.Done() == nil && isInterrupted(runErr) {
 		return runner.Read(ctx, input, name, arguments...)
@@ -95,7 +131,7 @@ func (runner *Runner) Read(
 		)
 	}
 
-	return printed, nil
+	return printed.kept, nil
 }
 
 // Run runs a program that shows the person what it does.

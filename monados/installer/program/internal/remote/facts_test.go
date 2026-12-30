@@ -16,22 +16,55 @@ import (
 func TestTheMachineIsReadAsItIs(t *testing.T) {
 	t.Parallel()
 
-	root := t.TempDir()
-	copyErr := os.CopyFS(root, fstest.MapFS{
-		"proc/mounts": {
-			Data: []byte("/dev/loop1 /snap/a a\n/dev/vda1 / ext4 rw\ntmpfs /run a\n"),
+	const efi, security, kinds = "sys/firmware/efi/", "sys/kernel/security/", "proc/filesystems"
+	large := []byte("99999999\n")
+	for want, own := range map[string]map[string]string{
+		"firmware=uefi\nsealed=1\nclosed=0\nlockdown=[none] integrity\n": {
+			efi + "efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c": "\x06\x00\x00\x00\x01",
+			security + "lockdown": "[none] integrity\n",
 		},
-		"proc/uptime": {Data: []byte("93784.10 1.00\n")},
-	})
-	if copyErr != nil {
-		t.Fatal(copyErr)
-	}
-	shell := exec.CommandContext(t.Context(), "sh")
-	shell.Stdin = strings.NewReader(strings.ReplaceAll(readFacts, "/proc/", root+"/proc/"))
-	printed, runErr := shell.Output()
-	want := strings.TrimPrefix(good, "name=web-1")
-	if !strings.HasSuffix(string(printed), want) || runErr != nil {
-		t.Errorf("it reads %q, %v, want %q", printed, runErr, want)
+		"firmware=uefi\nsealed=0\nclosed=0\nlockdown=[none]\n": {
+			efi + "efivars/Boot0000": "", security + "lsm": "",
+		},
+		"firmware=uefi\nclosed=0\n":   {efi + "runtime": ""},
+		"closed=0\nlockdown=[none]\n": {kinds: "nodev\ttmpfs\n"},
+	} {
+		files := fstest.MapFS{
+			kinds: {Data: []byte("nodev\tsecurityfs\n")},
+			"proc/meminfo": {
+				Data: []byte("MemTotal:  2015232 kB\nMemFree: 1 kB\n"),
+			},
+			"proc/mounts": {
+				Data: []byte("/dev/loop1 /snap/a a\n/dev/vda1 / ext4 rw\ntmpfs /run a\n"),
+			},
+			"proc/sys/kernel/kexec_load_disabled": {Data: []byte("0\n")},
+			"proc/uptime":                         {Data: []byte("93784.10 1.00\n")},
+			"sys/block/loop0/removable":           {Data: []byte("0\n")},
+			"sys/block/loop0/size":                {Data: large},
+			"sys/block/sr0/device":                {},
+			"sys/block/sr0/removable":             {Data: []byte("1\n")},
+			"sys/block/sr0/size":                  {Data: large},
+			"sys/block/vda/device":                {},
+			"sys/block/vda/removable":             {Data: []byte("0\n")},
+			"sys/block/vda/size":                  {Data: []byte("83886080\n")},
+		}
+		for name, content := range own {
+			files[name] = &fstest.MapFile{Data: []byte(content)}
+		}
+		root := t.TempDir()
+		if copyErr := os.CopyFS(root, files); copyErr != nil {
+			t.Fatal(copyErr)
+		}
+		shell := exec.CommandContext(t.Context(), "sh")
+		shell.Stdin = strings.NewReader(
+			strings.NewReplacer("/proc/", root+"/proc/", "/sys/", root+"/sys/").Replace(readFacts),
+		)
+		printed, runErr := shell.Output()
+		_, found, _ := strings.Cut(string(printed), "\nup=")
+		common := good[strings.Index(good, "up=")+3 : strings.Index(good, "firmware=")]
+		if found != common+want || runErr != nil {
+			t.Errorf("it reads %q, %v, want %q", found, runErr, common+want)
+		}
 	}
 	if told := parseFacts("").told(address); !strings.HasSuffix(told, "\n  name     ") {
 		t.Errorf("a machine that says nothing is told as %q", told)

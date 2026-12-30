@@ -18,9 +18,16 @@ import (
 
 const (
 	address = "192.0.2.2"
-	good    = `name=web-1
+	good    = `architecture=x86_64
+name=web-1
 up=93784
+memory=2015232
+disk=83886080
 mounted=/dev/vda1 on /
+firmware=uefi
+sealed=0
+closed=0
+lockdown=[none] integrity confidentiality
 `
 	failed = "%s: Look() = %v, want %v"
 	last   = "JtpDD3Av4aFE"
@@ -44,7 +51,7 @@ type lab struct {
 	answers, calls, said       []string
 }
 
-func TestLookSaysWhatRunsThere(t *testing.T) {
+func TestLookSaysWhatRunsThereAndThatItIsEnough(t *testing.T) {
 	t.Parallel()
 
 	trial := newLab(t)
@@ -63,7 +70,7 @@ func TestLookSaysWhatRunsThere(t *testing.T) {
   name     web-1
   running  for 26h3m4s
   mounted  /dev/vda1 on /
-  mounted  /dev/vdb on /\x1b[2Jsrv`, untouched}
+  mounted  /dev/vdb on /\x1b[2Jsrv`, enough}
 	if !slices.Equal(trial.said, said) {
 		t.Errorf("it says %q, want %q", trial.said, said)
 	}
@@ -119,6 +126,9 @@ func TestLookTellsWhyItCannotRead(t *testing.T) {
 			func(trial *lab) { trial.id, trial.sudo = user, errLost }, errLost, false,
 		},
 		"root is cut off": {func(trial *lab) { trial.sudo = errLost }, errLost, false},
+		"it lacks memory": {func(trial *lab) {
+			trial.facts = strings.Replace(good, memory, little, 1)
+		}, errLittle, false},
 	} {
 		trial := newLab(t)
 		test.change(trial)
@@ -128,8 +138,8 @@ func TestLookTellsWhyItCannotRead(t *testing.T) {
 		if !errors.Is(lookErr, test.want) || hints != test.hints {
 			t.Errorf(failed, name, lookErr, test.want)
 		}
-		if slices.Contains(trial.said, untouched) {
-			t.Errorf("%s: it says that all went well", name)
+		if slices.Contains(trial.said, enough) {
+			t.Errorf("%s: it says that the machine is enough", name)
 		}
 	}
 }

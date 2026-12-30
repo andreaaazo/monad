@@ -11,10 +11,29 @@ import (
 	"time"
 )
 
-// readFacts prints one fact a line.
-const readFacts = `echo "name=$(uname -n)"
+// readFacts prints one fact a line. One that it cannot read is empty or left out, and is refused:
+// a firmware with no Secure Boot, and a kernel with no lockdown, are said.
+const readFacts = `echo "architecture=$(uname -m)"
+echo "name=$(uname -n)"
 echo "up=$(cut -d. -f1 /proc/uptime)"
+echo "memory=$(sed -n 's/^MemTotal: *\([0-9]*\) kB$/\1/p' /proc/meminfo)"
+for disk in /sys/block/*; do
+  [ -e "$disk/device" ] && [ "$(cat "$disk/removable")" = 0 ] && echo "disk=$(cat "$disk/size")"
+done
 sed -n '\|^/dev/loop|d; s|^\(/dev/[^ ]*\) \([^ ]*\) .*|mounted=\1 on \2|p' /proc/mounts
+[ ! -d /sys/firmware/efi ] || echo firmware=uefi
+sealed=/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c
+if [ -e "$sealed" ]; then
+  echo "sealed=$(tail -c 1 "$sealed" | od -An -t u1 | tr -d ' ')"
+elif [ -n "$(ls /sys/firmware/efi/efivars)" ]; then
+  echo sealed=0
+fi
+echo "closed=$(cat /proc/sys/kernel/kexec_load_disabled)"
+if [ -e /sys/kernel/security/lockdown ]; then
+  echo "lockdown=$(cat /sys/kernel/security/lockdown)"
+elif [ -e /sys/kernel/security/lsm ] || ! grep -q securityfs /proc/filesystems; then
+  echo "lockdown=[none]"
+fi
 `
 
 // facts is what a machine says of itself.

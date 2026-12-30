@@ -16,12 +16,15 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 )
 
 const (
 	keptFormat = "the log is %q"
 	line       = "a message\n"
+	echo       = "cat"
 	message    = "echo a message >&2; "
+	readFormat = "Read() = %q, %v"
 	sawFormat  = "the person saw %q"
 	secret     = "recovery-key"
 	shell      = "sh"
@@ -32,9 +35,9 @@ func TestReadShowsTheMessagesOfAFailureOnly(t *testing.T) {
 	t.Parallel()
 
 	runner, screen, journal := trial(t)
-	printed, readErr := runner.Read(t.Context(), typed, shell, "-c", message+"cat")
+	printed, readErr := runner.Read(t.Context(), typed, shell, "-c", message+echo)
 	if readErr != nil || string(printed) != typed {
-		t.Fatalf("Read() = %q, %v", printed, readErr)
+		t.Fatalf(readFormat, printed, readErr)
 	}
 	if screen.String() != "" {
 		t.Errorf(sawFormat, screen)
@@ -46,6 +49,29 @@ func TestReadShowsTheMessagesOfAFailureOnly(t *testing.T) {
 	}
 	if kept := journal(); strings.Count(kept, "\n"+line) != 2 ||
 		strings.Contains(kept, typed) {
+		t.Errorf(keptFormat, kept)
+	}
+}
+
+func TestReadStopsAProgramThatPrintsMoreThanItMay(t *testing.T) {
+	t.Parallel()
+
+	runner, _, journal := trial(t)
+	limited := runner.AtMost(len(typed))
+	printed, readErr := limited.Read(t.Context(), typed, shell, "-c", echo)
+	if readErr != nil || string(printed) != typed {
+		t.Errorf(readFormat, printed, readErr)
+	}
+	started := time.Now()
+	_, readErr = limited.Read(t.Context(), typed, shell, "-c", "cat; echo; exec sleep 5")
+	if !errors.Is(readErr, errTooMuch) || time.Since(started) > 4*time.Second {
+		t.Errorf("Read() = %v, after %s", readErr, time.Since(started))
+	}
+	printed, readErr = runner.Read(t.Context(), typed, shell, "-c", "cat; echo")
+	if readErr != nil || string(printed) != typed+"\n" {
+		t.Errorf(readFormat, printed, readErr)
+	}
+	if kept := journal(); !strings.Contains(kept, "more than it may: 5 bytes") {
 		t.Errorf(keptFormat, kept)
 	}
 }

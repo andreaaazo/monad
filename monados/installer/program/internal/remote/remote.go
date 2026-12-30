@@ -18,8 +18,8 @@ import (
 )
 
 const (
+	enough     = "It can become a server of monadOS. Nothing was written on it."
 	stepFormat = "%s: %w"
-	untouched  = "Nothing was written on it."
 )
 
 var (
@@ -59,8 +59,9 @@ func New(person Person, programs Programs, private string) *Remote {
 	return &Remote{person: person, programs: programs, folder: private}
 }
 
-// Look tells the person what runs now on the machine at this address. It writes nothing on it, and
-// enters only the machine whose identity the person gives.
+// Look tells the person whether the machine at this address can become a server of monadOS, and
+// what runs there now. It writes nothing on it, and enters only the machine whose identity the
+// person gives.
 func (remote *Remote) Look(ctx context.Context, target string) error {
 	user, address, parseErr := parse(target)
 	if parseErr != nil {
@@ -77,8 +78,11 @@ func (remote *Remote) Look(ctx context.Context, target string) error {
 	if sayErr := remote.person.Say(found.told(address)); sayErr != nil {
 		return sayErr
 	}
+	if lackErr := found.check(); lackErr != nil {
+		return fmt.Errorf(stepFormat, "it cannot become a server of monadOS", lackErr)
+	}
 
-	return remote.person.Say(untouched)
+	return remote.person.Say(enough)
 }
 
 func parse(target string) (user, address string, err error) {

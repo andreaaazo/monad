@@ -7,6 +7,9 @@ package main
 
 import (
 	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"testing/iotest"
@@ -69,5 +72,27 @@ func TestAFailureWritesAsTextAlone(t *testing.T) {
 	})
 	if code != exitFailure || !strings.HasSuffix(stderr.String(), "a é\n\uFFFD[2J\uFFFD\uFFFD\n") {
 		t.Errorf("a failure writes %q", stderr.String())
+	}
+}
+
+func TestAMachineThatNeverStopsTalkingIsLeft(t *testing.T) {
+	const loud = "#!/bin/sh\nline=$(printf %%%[1]dd 0)\ni=0\n" +
+		"while [ $i -lt %[1]d ]; do echo \"$line\"; i=$((i + 1)); done\n"
+
+	folder := t.TempDir()
+	program := filepath.Join(folder, "ssh-keyscan")
+	//nolint:gosec // The command runs it.
+	writeErr := os.WriteFile(program, fmt.Appendf(nil, loud, 1<<10), 0o700)
+	if writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	t.Setenv("PATH", folder)
+	var stdout, stderr strings.Builder
+	code := run(t.Context(), []string{lookAction, server}, t.TempDir(), &screen{
+		stdin: strings.NewReader("JtpDD3Av4aFE\n"), stdout: &stdout, stderr: &stderr,
+	})
+	told := "more than it may: 1048576 bytes"
+	if code != exitFailure || !strings.Contains(stderr.String(), told) {
+		t.Errorf("run() = %d, %q", code, stderr.String())
 	}
 }

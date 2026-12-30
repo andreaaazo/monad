@@ -81,6 +81,7 @@ in
 
       virtualisation = {
         cores = 2;
+        diskSize = 40960;
         efi.keepVariables = false;
         memorySize = 2048;
         qemu = {

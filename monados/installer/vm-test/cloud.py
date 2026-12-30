@@ -40,7 +40,7 @@ def check_look(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
     pc.succeed("install -D --mode=0400 /etc/owner /root/.ssh/id_ed25519")
     look = f"XDG_RUNTIME_DIR=/run cloud look {address} 2>&1 <<<"
     said = pc.succeed(f"{look}'{shown}'")
-    for fact in ("name     provider", " on /\n", "Nothing was written on it."):
+    for fact in ("name     provider", " on /\n", "It can become a server"):
         if fact not in said:
             raise AssertionError(said)
     said = pc.fail(f"{look}{'A' * 12}")
