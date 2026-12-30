@@ -177,8 +177,8 @@ one, and `mark.choice` in `tokens/mark.tokens.json`.
   0086).
 - **The window:** `window.*` holds the widths where a page changes form, in rem, so that they
   follow the reader's text (ADRs 0083, 0087): one column under `window.seam`, 56, and the
-  seam from there; a value over the next one under `window.stack`, 23; the wide margins and
-  larger claims from `window.wide`, 75; the page centred over 90.
+  seam from there, with the larger claims (ADR 0159); a value over the next one under `window.stack`, 23;
+  the wide margins from `window.wide`, 75; the page centred over 90.
 - **Edges** are square: `edge.rest` 1 px, `edge.attention` 2, `edge.pressed` 3 and `edge.current` 4,
   by "One line of ink"; `edge.gap` 2 px, between an edge and the ring of the focus; `edge.disabled`
   dashed. Round is only the mark of a choice of one, a switch and the node. A state is never told by a

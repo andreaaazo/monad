@@ -80,5 +80,8 @@ whole: take every member of it, and nothing from another view.
   face and says nothing. Unpack it to TTF first; the names inside stay the same.
 - The size of a claim is the most it takes: draw it smaller where the lines of its proof, as they
   are drawn, are less tall, and where its place is less wide.
+- A narrow view holds one size for every claim, 58 px, for a claim that stands over its proof. In a
+  window of 56 rem or more a claim stands beside its proof: there take the whole style of the claim from
+  the wide view, and that one alone.
 - What each style is for, and the other inks that a label or a strong word may take, is in its
   description, in [`tokens/type.tokens.json`](../tokens/type.tokens.json).

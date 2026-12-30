@@ -64,9 +64,10 @@ Its pages are in the report's `source/C/`; their space and shape were a sketch, 
   and 138 px over text of 18 on 28 (ADR 0096). It takes the least of that and of the lines
   really beside it. A value whose proof has one line is no claim: it stays in the text or in
   a table (the user decided, ADR 0101).
-- **On a narrow window** a claim has one step, 58 px, above its proof: the equal height is
+- **Under 56 rem, `window.seam`,** a claim has one step, 58 px, above its proof: the equal height is
   lost and only "never taller" holds. A proof there is at most 28 rem wide. This answers the
-  large result that at 390 px missed its room with Barlow 1.408.
+  large result that at 390 px missed its room with Barlow 1.408. From 56 rem it stands beside its proof
+  and is as tall, in a narrow window too, where every context has the column of Product (ADR 0159).
 - **Enlarged text:** a claim grows with it, up to the width of the page (the user decided,
   ADR 0096).
 - **Tables and commands** on a narrow view: a table of words puts each cell under its label, and a
@@ -88,7 +89,7 @@ decided, ADR 0093). Eleven roles; size and line in px, from the tokens:
 | `name` | the name that opens a page of Brand or a CV | Barlow 500 | 138/140 | 48/52 | 85/88 | 276/280 | 92/100 |
 | `title` | a whole: a page, a task, a work | Barlow 500 | 30/36; 58/64 in Product and Brand | 30/36 | 27/32 | 60/72 | 92/100 |
 | `heading` | a part, a group, a row | Barlow 500 | 24/28 | 24/28 | 21/25 | 48/56 | 56/64 |
-| `claim` | a result, by the lines of its proof: `.2`, `.3`, `.4` | Barlow 500 | 58, 98, 138 | 58 | 52 | 117, 197, 277 | 158 |
+| `claim` | a result, by the lines of its proof: `.2`, `.3`, `.4` | Barlow 500 | 58, 98, 138, from 56 rem | 58, under 56 rem | 52 | 117, 197, 277 | 158 |
 | `voice` | the author in person, in one paragraph | Literata 400 | 24/36 | 24/36 | 21/32 | 48/72 | 56/70 |
 | `proof`, `body` | what a claim rests on; running text | Inter 400 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
 | `strong` | words to be found inside text; the name of what is chosen | Inter 600 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
@@ -177,29 +178,30 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`
   (`.ai-docs/code/fonts.md`), and the classes, with the claim that is measured on its proof
   (`.ai-docs/code/internal/css.md`). Then the check of the pages.
-- **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the
-  manager session on the user's delegation: the names `type.*`, the five members of `$extensions`
-  (`ink`, `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the
-  style sheet (ADR 0133), with two choices that only the user can make: `name` or `opening`, and three
+- **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the manager
+  session on the user's delegation: the names `type.*`, the five members of `$extensions` (`ink`,
+  `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the style
+  sheet (ADR 0133), with two choices that only the user can make: `name` or `opening`, and three
   classes for a claim or one: until they say otherwise, the ones they signed stay. With them go the
-  address `fonts/fonts.css` and the names of its fonts, and not the names of the files (ADR 0133). The user also confirms that, in a
-  browser without `text-fit`, their sizes of a claim are ceilings: in a wide window 138 and 98 px are
-  drawn at 71 in Evidence and Brand, and all three at 43 in Product; at 320 px, 58 at 38 (ADR 0134). The user also confirms that
-  `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124).
-  Before 1.0.0 the schema of those members also needs a version of its own, and a renamed style needs
-  its way back: today the reader refuses `$deprecated`, and an alias of a style stops the generator.
-  The form of a style in the resolved views waits for the same yes: one flat object, its ink by name,
-  each length with its unit, a `rem` of 16 px, enlarged as the system of the reader enlarges a text,
-  its face by the name inside its file (ADR 0135). With it goes an exception to ADR 0011 that is only
-  proposed, and the version of that file, which nothing says yet. Each holds 1.0.0 back.
+  address `fonts/fonts.css` and the names of its fonts, and not the names of the files (ADR 0133). The
+  user also confirms that `type.label` may take `color.text.disabled`, one ink more than their ADR 0102
+  lists (ADR 0124). Before 1.0.0 the schema of those members also needs a version of its own, and a
+  renamed style needs its way back: today the reader refuses `$deprecated`, and an alias of a style
+  stops the generator. The form of a style in the resolved views waits for the same yes: one flat
+  object, its ink by name, each length with its unit, a `rem` of 16 px, enlarged as the system of the
+  reader enlarges a text, its face by the name inside its file (ADR 0135). With it goes an exception to
+  ADR 0011 that is only proposed, and the version of that file, which nothing says yet. Each holds
+  1.0.0 back.
 - **The names of the faces were not tried on macOS and Windows.** With fontconfig, Pango and Qt, on
   Linux, `Inter Variable`, `Barlow`, `Literata` and `JetBrains Mono` find their files. Pango skips a
   WOFF2 file, so there the three in that format were unpacked first.
 - **A claim is measured on its proof in the box of `docs/web.md`, and in no other:** it takes the least
   of its step, of the letters of its proof and of its column, and shrinks before it is cut (ADR 0134).
-  Outside `.value` it has its step beside any proof. Until the check of the pages is built, nobody
-  refuses a claim with no box, one that shrank to its column, one beside more lines than its number, nor
-  a value wider or longer than "+1,234 MiB/s".
+  Outside `.value` it has its step beside any proof. In a browser without `text-fit` that step is a
+  ceiling, 71 px in Evidence and Brand and 43 in Product: confirmed by the manager session on
+  2026-12-30, on the user's delegation (ADR 0159). Until the check of the pages is built, nobody
+  refuses two claims compared with two classes, a claim with no box, one that shrank to its column, one
+  beside more lines than its number, nor a value wider or longer than "+1,234 MiB/s".
 - **The text of an empty field, `color.text.placeholder`, has no style** (ADR 0124).
   `/sistema-progetta` decides which one it takes, and whether it prints: at 16 px on a sheet it
   misses its Lc, 69.8 for 70 in light and 59.7 for 70 in Brand. On a screen, at 18 px, it holds

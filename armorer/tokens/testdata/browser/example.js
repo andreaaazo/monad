@@ -11,37 +11,105 @@ const wear = (name, style, text) => {
   return element;
 };
 
-const measure = () => {
-  const [{ firstElementChild: claim }, proof] =
-    document.querySelector(".result").children;
-  const { font, lineHeight } = getComputedStyle(proof);
-  const line = Number.parseFloat(lineHeight);
+const boxOf = (part) => part.getBoundingClientRect();
+
+const lettersOf = (part) => {
+  const letters = new Range();
+  letters.selectNodeContents(part);
+  return letters.getBoundingClientRect();
+};
+
+const lineOf = (part) => Number.parseFloat(getComputedStyle(part).lineHeight);
+
+const measureResult = ({ children }) => {
+  const [{ firstElementChild: claim }, proof] = children;
   const pen = document.createElement("canvas").getContext("2d");
-  pen.font = font;
+  pen.font = getComputedStyle(proof).font;
   const capital = pen.measureText("H");
+  const line = lineOf(proof);
   const base =
     (line + capital.fontBoundingBoxAscent - capital.fontBoundingBoxDescent) / 2;
-  const value = claim.getBoundingClientRect();
-  const lines = proof.getBoundingClientRect();
-  const letters = new Range();
-  letters.selectNodeContents(claim);
-  const { left, right } = letters.getBoundingClientRect();
-  const [, first, second] = document.querySelectorAll("tr");
-  const cell = getComputedStyle(first.querySelector("td"));
+  const value = boxOf(claim);
+  const lines = boxOf(proof);
+  const { left, right } = lettersOf(claim);
   return {
     above: value.top - (lines.top + base - capital.actualBoundingBoxAscent),
     apart: Math.max(lines.left - right, lines.top - value.bottom),
     below: value.bottom - (lines.bottom - line + base),
+    height: value.height,
     indent: left - lines.left,
-    row:
-      second.getBoundingClientRect().top -
-      first.getBoundingClientRect().top -
-      Number.parseFloat(cell.lineHeight),
   };
 };
 
+const measureTable = () => {
+  const [head, first, second] = document.querySelectorAll("tr");
+  const [name, figure] = first.children;
+  const rows = boxOf(figure).top >= boxOf(name).bottom;
+  let lines = lineOf(figure);
+  if (rows) {
+    lines += lineOf(name);
+  }
+  return {
+    figure: lettersOf(figure).right,
+    head: lettersOf(head.lastElementChild).right,
+    row: boxOf(second).top - boxOf(first).top - lines,
+    rows,
+  };
+};
+
+const measure = () => {
+  const results = [
+    ...document.querySelectorAll(".result"),
+  ];
+  const [first, second] = results;
+  const page = boxOf(document.body);
+  const table = measureTable();
+  const parts = [
+    "h1",
+    "th",
+    "pre>code",
+  ];
+  if (table.rows) {
+    parts.push("td");
+  }
+  const starts = Object.fromEntries(
+    parts.map((part) => [
+      part,
+      lettersOf(document.querySelector(part)).left,
+    ]),
+  );
+  return {
+    ...table,
+    body: page.width,
+    left: page.left,
+    next: boxOf(second).top - boxOf(first).bottom,
+    results: results.map(measureResult),
+    room: document.documentElement.clientWidth,
+    starts: {
+      ...starts,
+      proof: boxOf(first.lastElementChild).left,
+      second: boxOf(second.lastElementChild).left,
+    },
+  };
+};
+
+const widthsOfProofs = () => {
+  const [first, second] = document.querySelectorAll(".result");
+  first.append(...second.cloneNode(true).children);
+  return [
+    ...document.querySelectorAll(".result > :not(.value)"),
+  ].map((proof) => boxOf(proof).width);
+};
+
 globalThis.readExample = (parts) => {
-  document.body.append(wear("button", "type-label", "Run it again"));
+  document.body.append(
+    wear("button", "type-label", "Run it again"),
+    ...[
+      "dd",
+      "li",
+      "p",
+    ].map((name) => wear(name, "", long)),
+  );
   const read = parts.map((part) => {
     const [selector, property] = part.split(" ");
     return [
@@ -54,10 +122,14 @@ globalThis.readExample = (parts) => {
   const measured = measure();
   document.querySelector("td").append(wear("code", "type-code", long));
   document.querySelector("pre>code").textContent = `task bench:boot -- ${long}`;
+  document.querySelector(".result > :not(.value)").append(` ${long}`);
   return {
     ...measured,
+    over:
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
     parts: Object.fromEntries(read),
-    width: document.documentElement.scrollWidth,
+    proofs: widthsOfProofs(),
   };
 };
 

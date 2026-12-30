@@ -90,6 +90,9 @@ In `values.go` (ADR 0121).
 - A narrow window is `@media screen and (width < …)`. With no `screen` it reaches A4, whose width
   is that of the page. The width is written as a number, since `var()` stands only in the value of
   a property. It is the token named by `Width`, the same in every view, and becomes no property.
+- **A fitted style has a second width, `Beside`,** `window.seam` (ADR 0159): under it, in a block of its
+  own, it stands over its text with its values of `Narrow`; from it, beside its text, with those of the
+  screen. It is asked as `Width` is, and only where `Fitted` names a style.
 - With no `Narrow` in `Sheet`, the screen is every window. The length that `Width` names is then
   written as any other, but one of 0 or less is refused all the same.
 - **`Narrow` asks for a `Width`:** with none the sheet is refused, even where a narrow window changes
@@ -132,9 +135,9 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   no wider than its box:** `type.claim.` (ADR 0134). `Capital`, 0.7, is the cap height of its face, and
   `Widest`, 7.4, the width in em of the widest value, "+1,234 MiB/s", with the spacing that a reader may
   set (WCAG 2.2, 1.4.12); each stands in `cmd/generate`, which alone knows the names of Armorer.
-  - Its size in a wide window is `clamp(1em, (100cqh - 1lh + 1cap) / 0.7, <its step>)`: the box is as
+  - Its size beside its text is `clamp(1em, (100cqh - 1lh + 1cap) / 0.7, <its step>)`: the box is as
     tall as the proof, `1lh` and `1cap` are those of the text around, since a unit of the font in
-    `font-size` is of the parent, and `1em`, the size of the proof, is the least. In a narrow one two
+    `font-size` is of the parent, and `1em`, the size of the proof, is the least. Under `Beside` two
     lines stand in the place of the box, `(1lh + 1cap) / 0.7`. On paper it is the step alone.
   - `text-fit: shrink per-line-all` takes it to the width of the box, and changes no computed size.
     `shrink` alone leaves a line wider than its box (a fault of Chrome, ADR 0134).
@@ -166,13 +169,13 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   A fitted style where `Capital` or `Widest` is not over 0: a division by it would lose the size in
   silence.
   And a value or a style that changes with the theme:
-  `light-dark()` takes colours and images only. And a width that is no length over 0: the rule of
-  the narrow window would never apply, in silence. The message names the token, or the property.
+  `light-dark()` takes colours and images only. And one of the two widths that is no length over 0: its
+  rule would never apply, in silence. The message names the token, or the property.
 - `ErrViews`: a modifier more, less or of another name; a theme that is not `light` or `dark`, or
   one missing; no default context; a default medium that is missing, or is the paper itself; a
   medium that the sheet does not draw; a view, a context or a token on one medium only; a view with
   other tokens than the rest; no ground or no ink; a narrow window with a colour of its own; no one
-  width for it.
+  width for it, or for a fitted style.
 - `ErrScheme`: a default theme whose ground and ink are of the other scheme, or as light as
   each other in dark.
 - `ErrFollows`: a context with colours of its own that also change with the theme. It has no
@@ -208,25 +211,28 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   `.type-strong`, a `.type-strong` in a voice, in a title and in figures, a class beside a `data-theme`
   on one element, a label on a highlight, in forced colours too, and the size and the ink of a title in
   every combination of a page with a section.
-- **The page to copy,** in `tokens/example_test.go`: it saves the page of `docs/web.md` as it is beside
-  the files of the package alone, opens it at six widths, and prints it. Each class is whole beside the
-  reset of the page; the claim is centred on its proof, `space.within` from it, and in a wide window
-  starts and ends with its letters within half a pixel; it folds under `window.seam`, read from the
-  token, and never on paper; a row is a line and twice `space.read-row`; and at 320 px a long path in a
-  cell and a long command make nothing scroll. In a narrow window and on paper the three claims have one
-  size, less than three lines, so there a claim is centred and no more. **On a phone,** emulated, it is
-  as wide as the screen: at 390 px it was laid out 980 px wide and drawn at 40%, for want of its
-  `viewport` line, and six widths of a window had not shown it (2026-12-30).
-- **A claim beside its proof,** in `tokens/claim_test.go`: the pair of that page, written again with
-  6 values, the 3 classes, a proof of 2, 3 and 4 lines, in Evidence and in Product, 108 pairs in
-  all, at five widths and on paper. It runs 12 times: with letters anywhere, near whole pixels and
-  on them, with the text at 200%, with the spacing of a reader, and with no `text-fit`. No claim is
-  taller than its proof by over half a pixel, leaves its column or the window, covers the proof, or
-  stands off its middle; each has the size that the formula gives, worked out again from the signed
-  styles; and in a narrow window, and there alone, no proof is over 28 rem. The size is not asked
-  for under the spacing of a reader with `text-fit`, where only the limits are. On paper each is 52
-  px, and covers no proof with that spacing either. The pairs stand in a text of another size,
-  `.type-heading`, so that `.type-proof` taken off `.result` is seen.
+- **The page to copy,** in `tokens/example_test.go`: it saves the page of `docs/web.md` beside the
+  files of the package alone, opens it at nine widths, in Product and in Brand too, and prints it at
+  two. Each class is whole; title, proofs, table and command start on one line, which the tokens give;
+  each claim is centred on its proof, `space.within` from it, and from `window.seam` starts and ends
+  with its letters within half a pixel; the two have one size, `space.next` apart; it folds under
+  `window.seam`, never on paper; a row is a line and twice `space.read-row`, and under `window.stack` a
+  value stands under its name; it is centred over `page.widest`; a second pair in one `.result` has its
+  measure too; and at 320 px a long word in a proof, in a cell and in a command makes nothing scroll.
+  **On a phone,** emulated, at 390 and 320 px, it is as wide as the screen, with the text at 200% too.
+  In 390 it was 980 px wide with no `viewport` line, then 482 for its table (2026-12-30).
+- **A claim beside its proof,** in `tokens/claim_test.go`: the pair of that page, written again with 6
+  values, the 3 classes, a proof of 2, 3 and 4 lines, in Evidence and in Product, 108 pairs in all, at
+  five widths and on paper. It runs 14 times: with letters anywhere, near whole pixels and on them,
+  with the text at 200%, with the spacing of a reader, with a product around it that stretches each
+  pair and gives a margin to each `<div>` and `<p>`, and with no `text-fit`. No claim is taller than
+  its proof by over half a pixel, leaves its column, covers the proof, or stands off its middle; each
+  has the size that the formula gives, worked out again from the signed styles; a proof is as wide as
+  `page.measure` beside its claim, 28 rem at most under it, or as the tokens leave it; and a claim over
+  its proof is `space.within` from it. The size is not asked for under the spacing of a reader with
+  `text-fit`, where only the limits are. On paper each is 52 px, and covers no proof with that spacing
+  either. The pairs stand in a text of another size, `.type-heading`, so that `.type-proof` taken off
+  `.result` is seen.
   - **`text-wrap: pretty` on a claim broke it on two lines** (tried, 2026-12-30): it is short for
     `text-wrap-mode: wrap` too, and a rule in no layer wins over the class. So the page writes
     `text-wrap-style`.
@@ -235,6 +241,9 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
     75 rem, as the formula: that number could move with every test green, and with no effect on the page.
     **It keeps the pair on one sheet too:** a box with size containment does not break between two (CSS
     Containment 1, "Size Containment"). With `inline-size` there, 5 of the 108 were cut (2026-12-30).
+  - **`align-content: start` on `.result`, and no `align-self`** (2026-12-30): in a grid or a flex parent
+    that stretches the pair, and in a `.result` with a height of its own, the first alone keeps the claim
+    on its proof. The second alone fails with that height, and beside the first moves no letter.
   - With no box, or with one of no height, as `align-items: center` makes it, a claim has the size of
     its step, or of the text: the same file draws both, and holds the two sentences of `docs/web.md`.
   - **Accepted:** on paper, with no `text-fit` and with the spacing of a reader, "+1,234 MiB/s" breaks on

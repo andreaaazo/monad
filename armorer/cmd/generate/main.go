@@ -240,7 +240,7 @@ func deriveSheet(dir string) ([]byte, error) {
 			codePath:      append([]string{"font-weight"}, inner...),
 			"type.strong": append([]string{"font-variant-numeric"}, inner...),
 		},
-		Fitted: claimPrefix, Capital: barlowCapital, Widest: widestClaim,
+		Fitted: claimPrefix, Beside: "window.seam", Capital: barlowCapital, Widest: widestClaim,
 	}
 
 	content, err := sheet.Write(permutations)
@@ -298,7 +298,7 @@ func isLeftOut(file, path, medium string) bool {
 	}
 	groups := map[string][]string{
 		rolesName: append(slices.Clone(inViews), typePrefix),
-		sheetName: {primitivePrefix, motionPrefix, "window.seam", "window.stack"},
+		sheetName: {primitivePrefix, motionPrefix, "window.stack"},
 		viewsName: inViews,
 	}[file]
 

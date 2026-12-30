@@ -308,35 +308,58 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
         button, h1, h2, th { font: inherit; text-align: start; }
       }
       @page { margin: 48px; }
-      @media screen { body { padding: var(--page-margin); } }
-      p, li, dd, td { text-wrap-style: pretty; }
+      @media screen {
+        body {
+          box-sizing: border-box;
+          margin-inline: auto;
+          max-width: var(--page-widest);
+          padding: var(--page-margin);
+        }
+      }
+      p, li, dd, td, .result > :not(.value) { text-wrap-style: pretty; }
       pre { white-space: pre-wrap; }
       table { border-spacing: 0; }
       td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
+      td.type-data, th.figures { text-align: end; }
+      h1, table, pre { margin-inline-start: calc(var(--page-names) + var(--space-within)); }
       .result {
         display: grid;
         grid-template-columns: var(--page-names) minmax(0, var(--page-measure));
         gap: var(--space-within);
+        align-content: start;
       }
+      .result > *, .value > * { margin: 0; }
       .value { align-content: center; container-type: size; text-align: end; }
       .result, table { margin-block: var(--space-group); }
-      @media screen and (width < 75rem) { .result > :last-child { max-width: 28rem; } }
+      .result + .result { margin-block-start: calc(var(--space-next) - var(--space-group)); }
+      @media screen and (width < 75rem) { .result > :not(.value) { max-width: 32rem; } }
       @media screen and (width < 56rem) {
+        h1, table, pre { margin-inline-start: 0; }
         .result { grid-template-columns: minmax(0, var(--page-measure)); }
+        .result > :not(.value) { max-width: 28rem; }
         .value { container-type: inline-size; text-align: start; }
+      }
+      @media screen and (width < 23rem) {
+        tr { display: grid; padding-block: var(--space-read-row); }
+        td, th { padding-block: 0; }
+        td.type-data, th.figures { text-align: start; }
       }
     </style>
   </head>
   <body class="type-body">
     <h1 class="type-title">monados asks for the disk passphrase in half the time</h1>
     <div class="result type-proof">
-      <div class="value"><p class="type-claim-3">7.34 s</p></div>
-      <p>with monados, from the power on to the passphrase of the disk on the screen. Median of 3 boots of a virtual machine with UEFI. GRUB is not started.</p>
+      <div class="value"><div class="type-claim-3">7.34&nbsp;s</div></div>
+      <div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>
+    </div>
+    <div class="result type-proof">
+      <div class="value"><div class="type-claim-3">15&nbsp;s</div></div>
+      <div>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu would wait 2&nbsp;seconds more.</div>
     </div>
     <table>
-      <tr><th class="type-label">System</th><th class="type-label">Passphrase after</th></tr>
-      <tr><th class="type-label" scope="row">monados</th><td class="type-data">7.34 s</td></tr>
-      <tr><th class="type-label" scope="row">NixOS default</th><td class="type-data">15 s</td></tr>
+      <tr><th class="type-label">System</th><th class="type-label figures">Passphrase after</th></tr>
+      <tr><th class="type-label" scope="row">monados</th><td class="type-data">7.34&nbsp;s</td></tr>
+      <tr><th class="type-label" scope="row">NixOS default</th><td class="type-data">15&nbsp;s</td></tr>
     </table>
     <pre><code class="type-code">task bench:boot</code></pre>
   </body>
@@ -388,26 +411,40 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
 
 ### A claim beside its proof
 
-A claim, a measured value in large type, is never taller than the lines that prove it, and never cut. Its
-class measures the box around it, `.value` in the page above: beside fewer lines than its number, or in a
-narrower column, the claim shrinks. Copy the rules of `.result` and of `.value` whole:
+A claim, a measured value in large type, is never taller than the lines that prove it, and never cut.
+Count the lines of its proof, as a wide window draws them, and take the class of that number. The class
+also measures the box around the claim, `.value` in the page above: in a narrower column the claim
+shrinks, and from 56 rem it shrinks beside fewer lines too. Copy the rules of `.result` and of `.value`
+whole:
 
+- On a page that proves, all that is read starts on one line: the title, the proof, the table, the
+  command. Only the claim stands before it. The rule for it names `h1, table, pre`: add what else you
+  write around the pairs, as an `<h2>` or a `<p>`, and put none of them inside a proof. A `data-context`
+  goes around them all, since Product has a column of its own.
 - `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-items`: the box
-  would have no height, and the claim the size of the text. Under 56 rem, where the claim stands over its
-  proof, it is `inline-size`. With no box a claim has the size of its number, whatever stands beside it.
-- `.type-proof` stands on `.result`, since the class counts the lines of the text around the claim. The
-  claim is a `<p>`, or another element that is a block: a `<strong>` stands lower than its proof, and may
-  cover it.
-- In a wide window a claim that does not shrink shares the first line and the last of its proof. In a
-  narrow one, and on paper, it has one size, less than three lines, and in a narrow one its proof is at
-  most 28 rem wide, so that it keeps two.
+  would have no height, and the claim the size of the text. The row starts at the top, by
+  `align-content: start`: stretched by the element around `.result`, it would be taller than the proof,
+  and so would the claim. Under 56 rem, where the claim stands over its proof, `.value` is `inline-size`.
+  With no box a claim has the size of its number, whatever stands beside it.
+- `.type-proof` stands on `.result`, since the class counts the lines of the text around the claim.
+- The claim and its proof are each a `<div>` with no margin: a margin would count as lines of the proof,
+  and a reader may set one on each `<p>`. A `<strong>` stands lower than its proof, and may cover it. The
+  proof is one element: two paragraphs go inside its `<div>`, each in one of its own.
+- From 56 rem a claim that does not shrink shares the first line and the last of its proof, whose lines
+  are as wide as in a wide window. Under 56 rem, and on paper, it has one size, less than three lines;
+  under 56 rem its proof is at most 28 rem wide, so that it keeps two.
+- The pair wants 66 rem of room, and 53 in Product. In a part of the page that has less, as an article or
+  a card, set `--page-names: 20rem` on that part, down to 53 rem, as [Space and shape](#space-and-shape)
+  says of a value of your own. Under 53 the claim stands over its proof there too: give that part the
+  rules that the page has under 56 rem, those of `.result` and of `.value` and the one of what starts on
+  the line, and take `.type-claim-2`.
 - Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`: on a claim
   that one lets it break on two lines.
-- The number of a class is the lines of its proof in a wide window. Count them as the page draws them, and
-  again after a translation: beside more lines than its number a claim stays small, and nothing says so.
-  A proof of one line has no claim: leave its value in the text or in a table.
-- Of two claims compared each has the class of its own proof. Take a class whose column holds the value,
-  too: a wider one shrinks, and is then smaller than another claim of its class. In a wide window:
+- Count the lines again after a translation: beside more lines than its number a claim stays small, and
+  nothing says so. A proof of one line has no claim: leave its value in the text or in a table.
+- Two claims compared have one size: both take the class of the shorter proof. Take a class whose column
+  holds both values, too: a wider one shrinks, and is then smaller than the other. From
+  56 rem to 75 every context has the column of Product:
 
   | Class | Evidence and Brand | Product |
   | --- | --- | --- |

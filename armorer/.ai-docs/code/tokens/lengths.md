@@ -40,6 +40,10 @@ is, and the table: `.ai-docs/code/tokens/tests.md`. What is left to a review:
   `window.stack` is under `window.seam`, and that under `window.wide`;
 - a length has the same words in each view, `mark.node` and those of the data too, but for
   `space.next` and `data.run-small.thickness` on a cover;
+- the room that a claim and its proof want, 66 rem and 53 in Product, is worked out from the names, the
+  half line and the measure, and every other number in rem that `docs/web.md` says of a claim is a width
+  or one of its page. The 56 of `docs/program.md` is `window.seam`, and its 58 px are the one size that
+  the three claims have in a narrow view;
 - `TestTheWordsSayWhereAWideWindowStarts` holds the 75 rem of each text to `window.wide`, and the
   1200 px too;
 - `README.md` names each group of the space, and no token that is not there;

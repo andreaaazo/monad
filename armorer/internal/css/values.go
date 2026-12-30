@@ -40,24 +40,42 @@ func (sheet *Sheet) blocks(held, styles media) ([]block, error) {
 		}
 	}
 
-	width, err := sheet.takeWidth(held)
+	width, err := sheet.takeWidth(held, sheet.Width)
 	if err != nil {
 		return nil, err
 	}
 
-	queries := map[string]string{
-		sheet.Narrow: "@media screen and (width < " + width + ")", sheet.Paper: "@media print",
-	}
-	blocks := make([]block, 0, len(held))
+	var beside string
 
-	for _, medium := range sheet.drawn() {
-		rules := append(sheet.rules(held, medium), sheet.styleRules(styles, medium)...)
-		if len(rules) > 0 {
-			blocks = append(blocks, block{Query: queries[medium], Rules: rules})
+	if sheet.Fitted != "" {
+		beside, err = sheet.takeWidth(held, sheet.Beside)
+		if err != nil {
+			return nil, err
 		}
 	}
 
-	return blocks, nil
+	queries := map[string]string{sheet.Narrow: under(width), sheet.Paper: "@media print"}
+	blocks := make([]block, 0, 2*len(held))
+
+	for _, medium := range sheet.drawn() {
+		rules := append(sheet.rules(held, medium), sheet.styleRules(styles, medium)...)
+
+		var fitted []rule
+
+		if medium == sheet.Narrow {
+			fitted = slices.DeleteFunc(slices.Clone(rules), func(own rule) bool {
+				return !sheet.isFitted(own.Selector)
+			})
+			rules = slices.DeleteFunc(rules, func(own rule) bool {
+				return sheet.isFitted(own.Selector)
+			})
+		}
+
+		blocks = append(blocks,
+			block{Query: queries[medium], Rules: rules}, block{Query: under(beside), Rules: fitted})
+	}
+
+	return slices.DeleteFunc(blocks, func(own block) bool { return len(own.Rules) == 0 }), nil
 }
 
 func (sheet *Sheet) drawn() []string {
@@ -121,7 +139,8 @@ func (sheet *Sheet) readValues(tokens []dtcg.Token, _ string) (values, error) {
 		name := property(path)
 		shown[name] = text(token.Value)
 
-		if shown[name] == "" || name == property(sheet.Width) && !isWidth(token.Value) {
+		isBound := name == property(sheet.Width) || name == property(sheet.Beside)
+		if shown[name] == "" || isBound && !isWidth(token.Value) {
 			return nil, fmt.Errorf("%s holds %w", path, ErrForm)
 		}
 	}
@@ -161,12 +180,12 @@ func (sheet *Sheet) rules(held media, medium string) []rule {
 	return rules
 }
 
-func (sheet *Sheet) takeWidth(held media) (string, error) {
+func (sheet *Sheet) takeWidth(held media, path string) (string, error) {
 	if sheet.Narrow == "" {
 		return "", nil
 	}
 
-	name := property(sheet.Width)
+	name := property(path)
 	width := held[sheet.Screen][sheet.Default][name]
 
 	for _, medium := range slices.Sorted(maps.Keys(held)) {
@@ -174,7 +193,7 @@ func (sheet *Sheet) takeWidth(held media) (string, error) {
 			shown := held[medium][context]
 			if shown[name] == "" || shown[name] != width {
 				return "", fmt.Errorf("on %s: %s: not one %q for %s: %w",
-					medium, context, sheet.Width, sheet.Narrow, ErrViews)
+					medium, context, path, sheet.Narrow, ErrViews)
 			}
 
 			delete(shown, name)
@@ -272,4 +291,8 @@ func text(value dtcg.Value) string {
 	default:
 		return ""
 	}
+}
+
+func under(width string) string {
+	return "@media screen and (width < " + width + ")"
 }

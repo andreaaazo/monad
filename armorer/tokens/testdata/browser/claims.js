@@ -57,12 +57,13 @@ const measureClaims = () => {
     const letters = new Range();
     letters.selectNodeContents(claim);
     const { left, right } = letters.getBoundingClientRect();
-    const { height, top } = claim.getBoundingClientRect();
+    const { bottom, height, top } = claim.getBoundingClientRect();
     const column = box.getBoundingClientRect();
     const read = proof.getBoundingClientRect();
     const lines = Number(own.dataset.lines);
     const line = read.height / lines;
     return {
+      apart: read.top - bottom,
       column: column.width,
       context: own.dataset.context,
       height,

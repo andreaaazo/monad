@@ -169,18 +169,18 @@ theme, context, medium and motion: there are 60.
   the file passes, each edge passes, each fault is refused, and the schema describes each member. One
   test asks for the file and then for its edges, which start from it: it stops on the error of the
   file. Every fault changes one member of the real file, and stops the test when it changes nothing.
-- `sheet_test.go` reads the style sheet as text: its properties are the 33 roles and the 29 lengths
-  and no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser
-  shows that last one, since a browser always has a preference. It holds each `--color-` name in
-  `README.md` and `docs/web.md` to a property of the sheet, and the one that the second says Brand
-  leaves out to the block of Brand, and it closes the list of what the sheet does beside the roles: its
-  plain properties, `!important` on a `color-scheme` with `only` alone, two conditions of `@media`,
-  print and a narrow window, three of `@scope`, and one class for each style, which `docs/web.md` and
-  the changelog name too, with a link to each of the two files that it needs. A ground kept for the
-  screen, or a role that a product cannot set, passes in the browser. It holds the attributes of
-  `docs/web.md` and of the changelog, and of the table that a product copies, to those of the sheet,
-  both ways. It holds the roles that print in the ink of the text to the ones `docs/web.md` names there,
-  and that ink to the one it names.
+- `sheet_test.go` reads the style sheet as text: its properties are the 33 roles and the 29 lengths and
+  no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser shows
+  that last one, since a browser always has a preference. It holds each `--color-` name in `README.md`
+  and `docs/web.md` to a property of the sheet, and the one that the second says Brand leaves out to
+  the block of Brand, and it closes the list of what the sheet does beside the roles: its plain
+  properties, `!important` on a `color-scheme` with `only` alone, three conditions of `@media`, print,
+  a narrow window and one where a claim stands over its proof, three of `@scope`, and one class for
+  each style, which `docs/web.md` and the changelog name too, with a link to each of the two files that
+  it needs. A ground kept for the screen, or a role that a product cannot set, passes in the browser.
+  It holds the attributes of `docs/web.md` and of the changelog, and of the table that a product
+  copies, to those of the sheet, both ways. It holds the roles that print in the ink of the text to the
+  ones `docs/web.md` names there, and that ink to the one it names.
 - **`TestReadmeLinksToWhatIsThere` holds every inline link of `README.md`,** `[words](path)`, to a
   file, a folder or a heading, of its own or of another file: the forms that it has today. It refuses a
   web address, a link with a title and a heading with a hyphen or a colon, as a path or a heading that
@@ -201,9 +201,10 @@ theme, context, medium and motion: there are 60.
     `alpha` is red until `computed` can write one. The field is left out of a theme inside Brand, which
     is not supported: it follows its own section;
   - in each one, every custom property that is no colour, by name and value, against the signed
-    lengths: a property more is refused, as a `--window-seam` that leaked. The window is 1199 px wide
-    in two of the four systems and 1200 in the others, the two sides of 75 rem, and paper is read
-    after each. A section of Evidence or of Brand inside a page of Product takes its own column;
+    lengths: a property more is refused, as a `--window-seam` that leaked. The window is 1200 px wide
+    in two of the four systems, 1199 in the third, the two sides of 75 rem, and 895 in the last, under
+    56, where a claim has its values of a narrow window. Paper is read after each. A section of
+    Evidence or of Brand inside a page of Product takes its own column;
   - 117 of them again on paper, read while the browser prints: everything has the values of light, a
     page with no attribute on a dark system too, but for Brand, which keeps its own; the four states
     have the ink of the text; and only Brand prints its ground. The page reads them in a listener of
@@ -262,7 +263,7 @@ theme, context, medium and motion: there are 60.
     on paper there too, in the same 117 combinations: the states print in the ink of the text also
     for a reader with forced colours. The native field is not: it stays in the palette of the
     system.
-- **`claim_test.go` draws a claim beside its proof** in the page of `docs/web.md`, 108 pairs in 12 runs
+- **`claim_test.go` draws a claim beside its proof** in the page of `docs/web.md`, 108 pairs in 14 runs
   of the browser: `.ai-docs/code/internal/css.md`, "The tests". It reads the signed sizes once for each
   medium: read again for each pair, they took 80 s of processor in the place of 8.
 - A missing role would take the ink of the page, as some roles do: the page gives each a red of its own.

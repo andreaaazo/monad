@@ -39,7 +39,7 @@ Constraints of the user: the four faces (ADR 0028, 0029), the values of ADR 0031
 - A claim grows with the text of the reader, up to the width of the page (the user decided).
 - 16 px for controls and 12 px for secondary text stay out, since no page needs them (the user decided). The floors of ADR 0031 stay.
 - Why it wins: on the first driver, wholly. It loses on rank: in a list, dates and codes are as loud as the names. Accepted by the user.
-- Details: `.ai-docs/topics/design/type.md`, "The roles".
+- Details: `.ai-docs/topics/design/type.md`, "The roles"; that the one step of 58 px holds under 56 rem and not under 75, which wins on that line of this ADR: ADR 0159.
 
 ## Rejected
 

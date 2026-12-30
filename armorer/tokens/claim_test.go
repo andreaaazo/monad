@@ -23,10 +23,12 @@ import (
 
 const (
 	aboutClaims = "### A claim beside its proof"
+	around      = "body { display: grid; grid-auto-rows: 20rem } div, p { margin-block: 1em }"
 	spaced      = "* { letter-spacing: 0.12em !important; line-height: 1.5 !important; " +
-		"word-spacing: 0.16em !important }"
-	widestClaim = "+1,234 MiB/s"
-	widestInEm  = 7.4
+		"word-spacing: 0.16em !important } p { margin-block-end: 2em !important }"
+	stackedProof = 28
+	widestClaim  = "+1,234 MiB/s"
+	widestInEm   = 7.4
 )
 
 type (
@@ -34,6 +36,7 @@ type (
 		Context string  `json:"context"`
 		Name    string  `json:"name"`
 		Value   string  `json:"value"`
+		Apart   float64 `json:"apart"`
 		Column  float64 `json:"column"`
 		Height  float64 `json:"height"`
 		Left    float64 `json:"left"`
@@ -58,6 +61,7 @@ type (
 	}
 	claimRun struct {
 		hinting string
+		product string
 		reader  string
 		size    int
 		canFit  bool
@@ -71,6 +75,9 @@ type (
 	claimSight struct {
 		sizes     map[string]float64
 		medium    string
+		apart     float64
+		read      float64
+		taken     float64
 		window    int
 		isStacked bool
 	}
@@ -92,6 +99,8 @@ func TestAClaimIsWholeAndNeverTallerThanItsProof(t *testing.T) {
 		"that spacing, 200%, no fit": {hinting: "none", size: 32, reader: spaced},
 		"that spacing, text at 200%": {hinting: "none", size: 32, canFit: true, reader: spaced},
 		"whole pixels, with no fit":  {hinting: "full", size: 16},
+		"a product around it":        {hinting: "none", size: 16, canFit: true, product: around},
+		"that product, with no fit":  {hinting: "none", size: 32, product: around},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -139,8 +148,7 @@ func TestAClaimWithNoBoxHasTheSizeThatTheWebPageSays(t *testing.T) {
 func TestTheWebPageSaysHowWideAValueMayBe(t *testing.T) {
 	t.Parallel()
 
-	section, page := webPageSection(t, aboutClaims), examplePage(t)
-	seam := lengthsOf(t, sight{medium: "wide"}.view())["window.seam"]
+	section := webPageSection(t, aboutClaims)
 
 	for _, words := range []string{
 		fmt.Sprintf("Write no value wider than %#q, nor longer: %d characters, with one space. ",
@@ -148,11 +156,6 @@ func TestTheWebPageSaysHowWideAValueMayBe(t *testing.T) {
 		fmt.Sprintf("a claim is at the most %d px in the column of Evidence and Brand in a wide "+
 			"window, and %d in that of Product. ", mostWithoutFit(t, "evidence"),
 			mostWithoutFit(t, "product")),
-		"its proof is at most " + strings.Join(
-			attributesIn(page, `max-width: (\d+)rem;`), " or ",
-		) + " rem wide",
-		fmt.Sprintf("Under %v rem, where the claim stands over its proof, it is `inline-size`. ",
-			seam.Value),
 	} {
 		if !strings.Contains(section, words) {
 			t.Errorf("docs/web.md does not say %q", words)
@@ -161,6 +164,68 @@ func TestTheWebPageSaysHowWideAValueMayBe(t *testing.T) {
 
 	if strings.Count(widestClaim, " ") != 1 || !slices.Contains(claimValues(), widestClaim) {
 		t.Errorf("%q has not one space, or no test draws it", widestClaim)
+	}
+}
+
+func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
+	t.Parallel()
+
+	section := webPageSection(t, aboutClaims)
+	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+	names := lengthsOf(t, view{"light", "product", "wide", "full"})["page.names"].Value
+	seam, wide := lengths["window.seam"].Value, lengths["window.wide"].Value
+	measure := lengths["page.measure"].Value
+	pair := math.Ceil(lengths["page.names"].Value + lengths["space.within"].Value + measure)
+	least := math.Ceil(names + lengths["space.within"].Value + measure)
+
+	for _, words := range []string{
+		fmt.Sprintf("- From %v rem a claim that does not shrink shares ", seam),
+		fmt.Sprintf(" Under %v rem, and on paper, it has one size, ", seam),
+		fmt.Sprintf("; under %v rem its proof is at most %d rem wide, ", seam, stackedProof),
+		fmt.Sprintf(" Under %v rem, where the claim stands over its proof, `.value` is "+
+			"`inline-size`. ", seam),
+		fmt.Sprintf(" and from %v rem it shrinks beside fewer lines too. ", seam),
+		fmt.Sprintf("- The pair wants %v rem of room, and %v in Product. ", pair, least),
+		fmt.Sprintf(" set `--page-names: %vrem` on that part, down to %v rem, ", names, least),
+		fmt.Sprintf(" Under %v the claim stands over its proof there too: give that part the "+
+			"rules that the page has under %v rem, ", least, seam),
+		fmt.Sprintf(" From %v rem to %v every context has the column of Product: ", seam, wide),
+	} {
+		if !strings.Contains(section, words) {
+			t.Errorf("docs/web.md does not say %q", words)
+		}
+	}
+
+	said := strings.Join(attributesIn(section, `([0-9.]+) rem`), " ")
+	if held := fmt.Sprint(stackedProof, least, seam, pair); said != held {
+		t.Errorf("docs/web.md speaks of %q rem beside a claim, want %q", said, held)
+	}
+
+	want := []string{strconv.Itoa(stackedProof), fmt.Sprint(measure)}
+
+	proofs := attributesIn(examplePage(t), `max-width: ([0-9.]+)rem;`)
+	if !slices.Equal(proofs, want) {
+		t.Errorf("the proofs of docs/web.md are at most %q rem wide, want %q", proofs, want)
+	}
+}
+
+func TestAProgramIsToldWhichClaimStandsBesideItsProof(t *testing.T) {
+	t.Parallel()
+
+	narrow, lengths := claimSizes(t, "narrow"), lengthsOf(t, sight{medium: "narrow"}.view())
+	size, seam := narrow["type-claim-2"], lengths["window.seam"]
+
+	for name, own := range narrow {
+		if own != size {
+			t.Errorf("%s is %v px in a narrow view, and .type-claim-2 %v", name, own, size)
+		}
+	}
+
+	words := fmt.Sprintf("- A narrow view holds one size for every claim, %v px, for a claim that "+
+		"stands over its proof. In a window of %v rem or more a claim stands beside its proof: ",
+		size, seam.Value)
+	if !strings.Contains(pageOfTheStyles(t), words) {
+		t.Errorf("docs/program.md does not say %q", words)
 	}
 }
 
@@ -182,7 +247,7 @@ func (run *claimRun) check(t *testing.T) {
 			run.checkSize(t, &seen, &drawn[index])
 		}
 
-		if run.canFit && run.reader == "" && seen.medium == "wide" {
+		if run.canFit && run.reader == "" && !seen.isStacked {
 			run.checkTable(t, &seen, drawn)
 		}
 	}
@@ -249,8 +314,15 @@ func (run *claimRun) checkPlace(t *testing.T, seen *claimSight, shown *claim) {
 		t.Errorf("%s stands %.1f px from its edge", seen.place(shown), gap)
 	}
 
-	if !seen.isStacked && (shown.Right > shown.Seam ||
-		math.Abs(2*shown.Offset+shown.Height-shown.Proof) > 1) {
+	if seen.isStacked {
+		if math.Abs(shown.Apart-seen.apart*run.scale()) > 1 {
+			t.Errorf("%s stands %.1f px over its proof", seen.place(shown), shown.Apart)
+		}
+
+		return
+	}
+
+	if shown.Right > shown.Seam || math.Abs(2*shown.Offset+shown.Height-shown.Proof) > 1 {
 		t.Errorf("%s covers its proof, or stands not on its middle", seen.place(shown))
 	}
 }
@@ -262,9 +334,9 @@ func (run *claimRun) checkSize(t *testing.T, seen *claimSight, shown *claim) {
 		t.Errorf("%s is taller than its proof", seen.place(shown))
 	}
 
-	isShort := shown.Read <= 28*rootSize*run.scale()
-	if isShort != (seen.medium == "narrow") {
-		t.Errorf("%s has a proof of at most 28 rem: %t", seen.place(shown), isShort)
+	read := min(seen.read*run.scale(), shown.Room-seen.taken*run.scale())
+	if math.Abs(shown.Read-read) > 0.5 {
+		t.Errorf("%s has a proof %v px wide, want %v", seen.place(shown), shown.Read, read)
 	}
 
 	if run.reader != "" && run.canFit {
@@ -285,19 +357,19 @@ func (run *claimRun) checkTable(t *testing.T, seen *claimSight, drawn []claim) {
 	t.Helper()
 
 	for _, said := range claimsInWebPage(t) {
-		index := slices.IndexFunc(drawn, func(shown claim) bool {
-			return shown.Context == said.context && shown.Value == said.value &&
-				shown.Name == said.name && said.name == "type-claim-"+strconv.Itoa(shown.Lines)
+		found := slices.DeleteFunc(slices.Clone(drawn), func(shown claim) bool {
+			return !seen.shows(&said, &shown)
 		})
-		if index < 0 {
+		if len(found) == 0 && (seen.medium == "wide" || said.context == "product") {
 			t.Errorf("docs/web.md speaks of %+v, which no test draws", said)
-
-			continue
 		}
 
 		most := seen.sizes[said.name] * barlowCap * run.scale()
-		if isWhole := most-drawn[index].Height < 1; isWhole != said.isWhole {
-			t.Errorf("docs/web.md says %+v, and it is drawn at its size: %t", said, isWhole)
+
+		for index := range found {
+			if isWhole := most-found[index].Height < 1; isWhole != said.isWhole {
+				t.Errorf("docs/web.md says %+v, and %s", said, seen.place(&found[index]))
+			}
 		}
 	}
 }
@@ -311,8 +383,8 @@ func (run *claimRun) draw(t *testing.T, opened *browser.Browser) []claim {
 	}
 
 	asked, err := json.Marshal(claimAsked{
-		Contexts: claimContexts(), Lines: claimLines(), Names: claimNames(), Reader: run.reader,
-		Values: claimValues(),
+		Contexts: claimContexts(), Lines: claimLines(), Names: claimNames(),
+		Reader: run.reader + run.product, Values: claimValues(),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -343,17 +415,35 @@ func (run *claimRun) sights(t *testing.T) []claimSight {
 	t.Helper()
 
 	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+	narrow := lengthsOf(t, sight{medium: "narrow"}.view())
 	large, small := claimSizes(t, "wide"), claimSizes(t, "narrow")
 	seam := int(pixels(lengths["window.seam"]) * run.scale())
 	wide := int(pixels(lengths["window.wide"]) * run.scale())
 
-	return []claimSight{
-		{medium: "wide", sizes: large, window: wide},
-		{medium: "narrow", sizes: small, window: wide - 1},
-		{medium: "narrow", sizes: small, window: seam},
-		{medium: "narrow", sizes: small, window: seam - 1, isStacked: true},
-		{medium: "narrow", sizes: small, window: 320, isStacked: true},
+	read, short := pixels(lengths["page.measure"]), float64(stackedProof*rootSize)
+
+	seen := []claimSight{
+		{medium: "wide", sizes: large, read: read, window: wide},
+		{medium: "narrow", sizes: large, read: read, window: wide - 1},
+		{medium: "narrow", sizes: large, read: read, window: seam},
+		{medium: "narrow", sizes: small, read: short, window: seam - 1, isStacked: true},
+		{medium: "narrow", sizes: small, read: short, window: 320, isStacked: true},
 	}
+
+	for index := range seen {
+		held := narrow
+		if seen[index].medium == "wide" {
+			held = lengths
+		}
+
+		seen[index].apart = pixels(held["space.within"])
+		seen[index].taken = 2 * pixels(held["page.margin"])
+		if !seen[index].isStacked {
+			seen[index].taken += pixels(held["page.names"]) + seen[index].apart
+		}
+	}
+
+	return seen
 }
 
 func (run *claimRun) switches() map[string]string {
@@ -370,7 +460,7 @@ func (run *claimRun) switches() map[string]string {
 
 func (run *claimRun) wanted(seen *claimSight, shown *claim) float64 {
 	height := min(seen.sizes[shown.Name]*barlowCap*run.scale(), shown.Proof)
-	if seen.medium == "narrow" {
+	if seen.isStacked {
 		height = min(height, shown.Two)
 	}
 
@@ -383,6 +473,16 @@ func (run *claimRun) wanted(seen *claimSight, shown *claim) float64 {
 
 func (seen *claimSight) place(shown *claim) string {
 	return fmt.Sprintf("in %s, %d px: %+v", seen.medium, seen.window, *shown)
+}
+
+func (seen *claimSight) shows(said *claimSaid, shown *claim) bool {
+	column := shown.Context
+	if seen.medium == "narrow" {
+		column = "product"
+	}
+
+	return column == said.context && shown.Value == said.value && shown.Name == said.name &&
+		said.name == "type-claim-"+strconv.Itoa(shown.Lines)
 }
 
 func claimContexts() []string {

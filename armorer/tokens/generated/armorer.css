@@ -412,6 +412,28 @@
       --page-names: 20rem;
     }
 
+    .type-name {
+      font-size: 3rem;
+      letter-spacing: -0.01em;
+      line-height: 1.0833;
+    }
+
+    .type-title {
+      color: inherit;
+      font-size: 1.875rem;
+      letter-spacing: 0em;
+      line-height: 1.2;
+    }
+
+    @scope ([data-context]) { .type-title {
+      color: inherit;
+      font-size: 1.875rem;
+      letter-spacing: 0em;
+      line-height: 1.2;
+    } }
+  }
+
+  @media screen and (width < 56rem) {
     .type-claim-2 {
       font-size: clamp(1em, (1lh + 1cap) / 0.7, 3.625rem);
 
@@ -437,26 +459,6 @@
         font-size: min(clamp(1em, (1lh + 1cap) / 0.7, 3.625rem), 100cqi / 7.4);
       }
     }
-
-    .type-name {
-      font-size: 3rem;
-      letter-spacing: -0.01em;
-      line-height: 1.0833;
-    }
-
-    .type-title {
-      color: inherit;
-      font-size: 1.875rem;
-      letter-spacing: 0em;
-      line-height: 1.2;
-    }
-
-    @scope ([data-context]) { .type-title {
-      color: inherit;
-      font-size: 1.875rem;
-      letter-spacing: 0em;
-      line-height: 1.2;
-    } }
   }
 
   @media print {

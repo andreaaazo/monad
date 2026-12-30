@@ -176,7 +176,7 @@
     "$description": "The widths at which a page in a window changes its form. They count the text size of the reader: at 200% a window is half as wide.",
     "$type": "dimension",
     "seam": {
-      "$description": "From this width names and claims stand beside their text and end on the seam. Under it there is one column, and a table folds.",
+      "$description": "From this width names and claims stand beside their text and end on the seam, and a claim of three or four lines has its full size. Under it there is one column, and a table folds.",
       "$value": {
         "unit": "rem",
         "value": 56
@@ -190,7 +190,7 @@
       }
     },
     "wide": {
-      "$description": "From this width the window is the medium wide: the widest margins, and a claim of three or four lines at its full size. Under it, the medium narrow.",
+      "$description": "From this width the window is the medium wide, with the widest margins. Under it, the medium narrow.",
       "$value": {
         "unit": "rem",
         "value": 75

@@ -24,6 +24,8 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 )
 
+const claimGroup = "type.claim."
+
 type (
 	choice struct {
 		Context string `json:"context"`
@@ -66,6 +68,7 @@ type (
 		unchosen string
 		freed    string
 		window   string
+		width    int
 	}
 )
 
@@ -83,24 +86,26 @@ func TestBrowserGivesTheSignedColorsInEveryCombination(t *testing.T) {
 
 	for name, chosen := range map[string]system{
 		"dark": {
-			settings: "preferredColorScheme=0", unchosen: "dark", freed: "dark", window: "narrow",
+			settings: "preferredColorScheme=0", unchosen: "dark", freed: "dark",
+			window: "narrow", width: 895,
 		},
 		"dark, where the browser imposes dark": {
 			settings: "preferredColorScheme=0,forceDarkModeEnabled=true",
-			unchosen: "dark", freed: "dark", window: "wide",
+			unchosen: "dark", freed: "dark", window: "wide", width: 1200,
 		},
 		"light": {
-			settings: "preferredColorScheme=1", unchosen: "light", freed: "light", window: "wide",
+			settings: "preferredColorScheme=1", unchosen: "light", freed: "light",
+			window: "wide", width: 1200,
 		},
 		"light, where the browser imposes dark": {
 			settings: "preferredColorScheme=1,forceDarkModeEnabled=true",
-			unchosen: "light", freed: "dark", window: "narrow",
+			unchosen: "light", freed: "dark", window: "narrow", width: 1199,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			seen := browse(t, chosen.settings, chosen.window)
+			seen := browse(t, chosen.settings, chosen.width)
 			if seen.PrefersDark != (chosen.unchosen == "dark") {
 				t.Fatalf("%s does not give a %s system", chosen.settings, name)
 			}
@@ -113,7 +118,7 @@ func TestBrowserGivesTheSignedColorsInEveryCombination(t *testing.T) {
 func TestBrowserKeepsTheRulesOfTheWebPageInForcedColors(t *testing.T) {
 	t.Parallel()
 
-	seen := browse(t, "preferredColorScheme=1,inForcedColors=true", "wide")
+	seen := browse(t, "preferredColorScheme=1,inForcedColors=true", 1200)
 	if len(seen.Dressed) != 12 {
 		t.Errorf("got %d combinations, want 12", len(seen.Dressed))
 	}
@@ -136,6 +141,14 @@ func TestBrowserKeepsTheRulesOfTheWebPageInForcedColors(t *testing.T) {
 
 	seen.checkRulesOnPaper(t, onPaper)
 	seen.checkRings(t, "Highlight", func(*dress) map[string]string { return seen.System })
+}
+
+func (chosen system) claims() string {
+	if chosen.width < 896 {
+		return "narrow"
+	}
+
+	return "wide"
 }
 
 func (shown *dress) check(t *testing.T, medium string, parts, colors map[string]string) {
@@ -276,7 +289,7 @@ func (seen *report) check(t *testing.T, chosen system) {
 	for _, shown := range seen.Dressed {
 		want := (&look{Section: shown.Section}).expected(chosen)
 		parts := webPageParts()
-		maps.Copy(parts, want.styleParts(t))
+		maps.Copy(parts, want.styleParts(t, chosen.claims()))
 
 		if want.context == "product" && want.medium == "wide" {
 			parts["a --page-names"] = "25rem"
@@ -355,7 +368,7 @@ func (seen *report) checkRulesOnPaper(t *testing.T, parts map[string]string) {
 
 	for _, shown := range seen.DressedOnPaper {
 		want := (&look{Section: shown.Section}).onPaper()
-		maps.Copy(parts, want.styleParts(t))
+		maps.Copy(parts, want.styleParts(t, want.medium))
 		shown.check(t, "on paper", parts, want.colors())
 	}
 }
@@ -459,7 +472,7 @@ func (shown view) drawnStyle(t *testing.T, path string) map[string]string {
 		"text-fit":        "none",
 		"text-wrap-style": cmp.Or(asked["wrap"], "auto"),
 	}
-	if strings.HasPrefix(path, "type.claim.") {
+	if strings.HasPrefix(path, claimGroup) {
 		drawn["text-fit"], drawn["text-wrap-mode"] = "shrink per-line-all", "nowrap"
 	}
 
@@ -472,6 +485,14 @@ func (shown view) drawnTitle(t *testing.T) string {
 	title := shown.drawnStyle(t, "type.title")
 
 	return title["font-size"] + " " + shown.colors()[title["color"]]
+}
+
+func (shown view) forClaims(path, medium string) view {
+	if strings.HasPrefix(path, claimGroup) {
+		shown.medium = medium
+	}
+
+	return shown
 }
 
 func (shown view) isDark() bool {
@@ -488,7 +509,7 @@ func (shown view) readLength(property string) string {
 	return ""
 }
 
-func (shown view) styleParts(t *testing.T) map[string]string {
+func (shown view) styleParts(t *testing.T, claims string) map[string]string {
 	t.Helper()
 
 	themed := shown
@@ -502,7 +523,7 @@ func (shown view) styleParts(t *testing.T) map[string]string {
 	}
 
 	for path := range shown.signedStyles() {
-		for property, value := range shown.drawnStyle(t, path) {
+		for property, value := range shown.forClaims(path, claims).drawnStyle(t, path) {
 			parts["."+className(path)+" "+property] = value
 		}
 	}
@@ -541,10 +562,9 @@ func brightness(t *testing.T, color string) int {
 	return red + green + blue
 }
 
-func browse(t *testing.T, settings, window string) report {
+func browse(t *testing.T, settings string, width int) report {
 	t.Helper()
 
-	width := map[string]int{"narrow": 1199, "wide": 1200}[window]
 	opened := openPage(t, pageAddress(t), map[string]string{"blink-settings": settings}, width)
 
 	err := opened.Print()
@@ -604,7 +624,7 @@ func pageAddress(t *testing.T) string {
 
 	parts := paperParts()
 	maps.Copy(parts, forcedParts())
-	maps.Copy(parts, view{context: "evidence", medium: "wide"}.styleParts(t))
+	maps.Copy(parts, view{context: "evidence", medium: "wide"}.styleParts(t, "wide"))
 
 	asked := url.Values{
 		"kept":   {webPageKeptStates(t)},

@@ -254,6 +254,11 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			change: replace("colors.json", `"wide": {"$type"`, `"width": {"$type"`),
 		},
 		{
+			name: "no width for a claim beside its proof", file: sheetFile, want: css.ErrViews,
+			step:   `write the style sheet: on narrow: calm: not one "window.seam" for narrow: `,
+			change: replace("colors.json", `"seam": {"$type"`, `"seams": {"$type"`),
+		},
+		{
 			name: "a size in a narrow window alone", file: sheetFile, want: css.ErrViews,
 			step: "write the style sheet: on narrow: calm: --size-base, not in both ",
 			change: func(files folder) {
@@ -627,9 +632,6 @@ func TestRunLeavesOutTheLengthsThatAFileHasNoUseFor(t *testing.T) {
 		left, almost edit
 		file         string
 	}{
-		"the seam": {
-			sized(narrow, "window", "seam"), sized(narrow, "window", "sea"), sheetFile,
-		},
 		"the stack": {
 			sized(narrow, "window", "stack"), sized(narrow, "window", "stac"), sheetFile,
 		},
@@ -907,6 +909,7 @@ func colors() folder {
 			"dark": {"$value": {"colorSpace": "oklch", "components": [0.1, 0.01, 10]}},
 			"light": {"$value": {"colorSpace": "oklch", "components": [0.9, 0.01, 50]}}
 		}, "window": {
+			"seam": {"$type": "dimension", "$value": {"value": 30, "unit": "rem"}},
 			"wide": {"$type": "dimension", "$value": {"value": 40, "unit": "rem"}}
 		}}`,
 		"light.json": `{"color": {

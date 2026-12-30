@@ -6,6 +6,7 @@
 package tokens
 
 import (
+	"cmp"
 	"encoding/json/v2"
 	"errors"
 	"fmt"
@@ -23,18 +24,33 @@ import (
 
 type (
 	example struct {
-		Parts  map[string]string `json:"parts"`
-		Above  float64           `json:"above"`
-		Apart  float64           `json:"apart"`
-		Below  float64           `json:"below"`
-		Indent float64           `json:"indent"`
-		Row    float64           `json:"row"`
-		Width  float64           `json:"width"`
+		Parts   map[string]string  `json:"parts"`
+		Starts  map[string]float64 `json:"starts"`
+		Proofs  []float64          `json:"proofs"`
+		Results []result           `json:"results"`
+		Body    float64            `json:"body"`
+		Figure  float64            `json:"figure"`
+		Head    float64            `json:"head"`
+		Left    float64            `json:"left"`
+		Next    float64            `json:"next"`
+		Over    float64            `json:"over"`
+		Room    float64            `json:"room"`
+		Row     float64            `json:"row"`
+		Rows    bool               `json:"rows"`
+	}
+	result struct {
+		Above  float64 `json:"above"`
+		Apart  float64 `json:"apart"`
+		Below  float64 `json:"below"`
+		Height float64 `json:"height"`
+		Indent float64 `json:"indent"`
 	}
 	sight struct {
-		medium string
-		side   string
-		width  int
+		context string
+		medium  string
+		claims  string
+		side    string
+		width   int
 	}
 )
 
@@ -43,19 +59,26 @@ func TestThePageToCopyHoldsWithThePackageAlone(t *testing.T) {
 
 	lengths := lengthsOf(t, sight{medium: "wide"}.view())
 	seam, wide := int(pixels(lengths["window.seam"])), int(pixels(lengths["window.wide"]))
+	stack, widest := int(pixels(lengths["window.stack"])), int(pixels(lengths["page.widest"]))
 	address := fileAddress(t, exampleSite(t))
 	opened := openPage(
 		t, address, map[string]string{"blink-settings": "preferredColorScheme=1"}, wide,
 	)
 
 	for _, seen := range []sight{
-		{medium: "wide", side: "end", width: wide},
-		{medium: "wide", side: "end", width: wide + 240},
-		{medium: "narrow", side: "end", width: wide - 1},
-		{medium: "narrow", side: "end", width: seam},
-		{medium: "narrow", side: "start", width: seam - 1},
-		{medium: "narrow", side: "start", width: 320},
-		{medium: "sheet", side: "end", width: seam - 1},
+		{medium: "wide", claims: "wide", side: "end", width: wide},
+		{context: "product", medium: "wide", claims: "wide", side: "end", width: wide},
+		{context: "brand", medium: "wide", claims: "wide", side: "end", width: wide},
+		{medium: "wide", claims: "wide", side: "end", width: widest},
+		{medium: "wide", claims: "wide", side: "end", width: widest + 480},
+		{medium: "narrow", claims: "wide", side: "end", width: wide - 1},
+		{medium: "narrow", claims: "wide", side: "end", width: seam},
+		{medium: "narrow", claims: "narrow", side: "start", width: seam - 1},
+		{medium: "narrow", claims: "narrow", side: "start", width: stack},
+		{medium: "narrow", claims: "narrow", side: "start", width: stack - 1},
+		{medium: "narrow", claims: "narrow", side: "start", width: 320},
+		{medium: "sheet", claims: "sheet", side: "end", width: seam - 1},
+		{medium: "sheet", claims: "sheet", side: "end", width: stack - 1},
 	} {
 		err := opened.Open(address, seen.width)
 		if err != nil {
@@ -71,26 +94,65 @@ func TestThePageToCopyHoldsWithThePackageAlone(t *testing.T) {
 			}
 		}
 
-		seen.check(t, &got)
+		seen.checkPage(t, &got)
+		seen.checkResults(t, &got)
+		seen.checkTable(t, &got)
 	}
 }
 
 func TestThePageToCopyIsAsWideAsAPhone(t *testing.T) {
 	t.Parallel()
 
-	const phone = 390
-
 	address := fileAddress(t, exampleSite(t))
-	opened := openPage(t, address, nil, 0)
 
-	var width int
+	for _, size := range []string{"16", "32"} {
+		opened := openPage(
+			t, address, map[string]string{"blink-settings": "defaultFontSize=" + size}, 0,
+		)
 
-	err := errors.Join(
-		opened.OpenOnPhone(address, phone),
-		opened.Evaluate("document.documentElement.clientWidth", &width),
-	)
-	if err != nil || width != phone {
-		t.Errorf("the page is %d px wide on a phone of %d: %v", width, phone, err)
+		for _, phone := range []int{390, 320} {
+			var width int
+
+			err := errors.Join(
+				opened.OpenOnPhone(address, phone),
+				opened.Evaluate("document.documentElement.scrollWidth", &width),
+			)
+			if err != nil || width != phone {
+				t.Errorf("with a text of %s px the page is %d px wide on a phone of %d: %v",
+					size, width, phone, err)
+			}
+		}
+	}
+}
+
+func TestThePageToCopyKeepsANumberWithItsUnit(t *testing.T) {
+	t.Parallel()
+
+	parts := strings.Split(examplePage(t), "<body")
+	body := parts[len(parts)-1]
+
+	if parted := attributesIn(body, `>[^<]*?([0-9] +[A-Za-z%]+)`); len(parted) > 0 {
+		t.Errorf("the page of docs/web.md may break its line in %q", parted)
+	}
+
+	if held := attributesIn(body, `([0-9]&nbsp;[A-Za-z%]+)`); len(held) == 0 {
+		t.Error("the page of docs/web.md writes no number with its unit")
+	}
+}
+
+func TestThePageToCopyGivesEachPartItsClass(t *testing.T) {
+	t.Parallel()
+
+	for part, want := range map[string][]string{
+		`<td([^>]*)>`: {` class="type-data"`},
+		`<th([^>]*)>`: {
+			` class="type-label figures"`, ` class="type-label"`, ` class="type-label" scope="row"`,
+		},
+		`class="value"><div([^>]*)>`: {` class="type-claim-3"`},
+	} {
+		if held := attributesIn(examplePage(t), part); !slices.Equal(held, want) {
+			t.Errorf("the page of docs/web.md has %s with %q, want %q", part, held, want)
+		}
 	}
 }
 
@@ -116,6 +178,12 @@ func TestTheWebPageNamesTheRulesOfThePageToCopy(t *testing.T) {
 		t.Error("docs/web.md or its page does not put .type-proof on .result")
 	}
 
+	const others = "h1, table, pre"
+	if !strings.Contains(claims, "names `"+others+"`") ||
+		strings.Count(page, others+" { margin-inline-start: ") != 2 {
+		t.Errorf("docs/web.md or its page does not start %q on the line of the proofs", others)
+	}
+
 	const order = "@layer reset, armorer"
 
 	if got := attributesIn(section, "`(@layer [^`]+)`"); !strings.Contains(page, order+";") ||
@@ -124,31 +192,87 @@ func TestTheWebPageNamesTheRulesOfThePageToCopy(t *testing.T) {
 	}
 }
 
-func (seen sight) check(t *testing.T, got *example) {
+func (seen sight) checkPage(t *testing.T, got *example) {
 	t.Helper()
 
-	lengths := lengthsOf(t, seen.view())
+	start := got.Left + seen.startOfText(t)
+	for part, edge := range got.Starts {
+		if math.Abs(edge-start) > 0.5 {
+			t.Errorf("%+v: %s starts at %.1f px, want %.1f", seen, part, edge, start)
+		}
+	}
 
-	isBeside, apart := math.Abs(got.Indent) > 0.5, pixels(lengths["space.within"])
-	if isBeside != (seen.side == "end") || math.Abs(got.Apart-apart) > 0.5 {
+	if len(got.Proofs) != 3 || slices.Max(got.Proofs)-slices.Min(got.Proofs) > 0.5 {
+		t.Errorf("%+v: the proofs are %v px wide, want three of one width", seen, got.Proofs)
+	}
+
+	if seen.medium == "sheet" {
+		return
+	}
+
+	if got.Over > 0 {
+		t.Errorf("%+v: a long path and a long command make the page %v px wider", seen, got.Over)
+	}
+
+	want := min(pixels(lengthsOf(t, seen.view())["page.widest"]), got.Room)
+	if got.Body != want || math.Abs(2*got.Left+got.Body-got.Room) > 0.5 {
+		t.Errorf("%+v: the page is %v px wide, from %v of %v", seen, got.Body, got.Left, got.Room)
+	}
+}
+
+func (seen sight) checkResults(t *testing.T, got *example) {
+	t.Helper()
+
+	next := pixels(lengthsOf(t, seen.view())["space.next"])
+	if len(got.Results) != 2 || math.Abs(got.Next-next) > 0.5 {
+		t.Fatalf("%+v: %d results, %.1f px apart, want 2 and %v", seen, len(got.Results),
+			got.Next, next)
+	}
+
+	first, second := got.Results[0], got.Results[1]
+	if math.Abs(first.Height-second.Height) > 0.5 {
+		t.Errorf("%+v: of two claims compared one is %.1f px high, the other %.1f", seen,
+			first.Height, second.Height)
+	}
+
+	first.check(t, seen)
+	second.check(t, seen)
+}
+
+func (seen sight) checkTable(t *testing.T, got *example) {
+	t.Helper()
+
+	air := 2 * pixels(lengthsOf(t, seen.view())["space.read-row"])
+	if math.Abs(got.Row-air) > 0.5 {
+		t.Errorf("%+v: a row is %.1f px higher than its lines, want %v", seen, got.Row, air)
+	}
+
+	if got.Rows != seen.isFolded(t) {
+		t.Errorf("%+v: a value stands under its name: %t", seen, got.Rows)
+	}
+
+	if !got.Rows && math.Abs(got.Figure-got.Head) > 0.5 {
+		t.Errorf("%+v: the figures end at %.1f px, their head at %.1f", seen, got.Figure, got.Head)
+	}
+}
+
+func (shown *result) check(t *testing.T, seen sight) {
+	t.Helper()
+
+	apart := pixels(lengthsOf(t, seen.view())["space.within"])
+
+	isBeside := math.Abs(shown.Indent) > 0.5
+	if isBeside != (seen.side == "end") || math.Abs(shown.Apart-apart) > 0.5 {
 		t.Errorf("%+v: a claim is beside its proof: %t, and %.1f px from it, want %v",
-			seen, isBeside, got.Apart, apart)
+			seen, isBeside, shown.Apart, apart)
 	}
 
-	isCentred := math.Abs(got.Above+got.Below) < 0.5
-	isLevel := math.Max(math.Abs(got.Above), math.Abs(got.Below)) < 0.5
+	isCentred := math.Abs(shown.Above+shown.Below) < 0.5
+	isLevel := math.Max(math.Abs(shown.Above), math.Abs(shown.Below)) < 0.5
 
-	if isBeside && !isCentred || seen.medium == "wide" && !isLevel {
+	if isBeside && !isCentred || seen.claims == "wide" && !isLevel {
 		t.Errorf("%+v: a claim starts %.1f px under its proof and ends %.1f px under it",
-			seen, got.Above, got.Below)
-	}
-
-	if air := 2 * pixels(lengths["space.read-row"]); math.Abs(got.Row-air) > 0.5 {
-		t.Errorf("%+v: a row is %.1f px higher than its line, want %v", seen, got.Row, air)
-	}
-
-	if seen.medium != "sheet" && got.Width > float64(seen.width) {
-		t.Errorf("%+v: a long path and a long command make the page %v px wide", seen, got.Width)
+			seen, shown.Above, shown.Below)
 	}
 }
 
@@ -163,7 +287,7 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 		"body": "type.body", "button": "type.label", "h1": "type.title", "pre>code": "type.code",
 		"td:last-child": "type.data", "th[scope]": "type.label", "th:last-child": "type.label",
 	} {
-		for property, value := range shown.drawnStyle(t, path) {
+		for property, value := range shown.forClaims(path, seen.claims).drawnStyle(t, path) {
 			parts[selector+" "+property] = value
 		}
 
@@ -173,15 +297,29 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 	delete(parts, "button color")
 
 	parts[".value text-align"] = seen.side
-	parts["th:last-child text-align"] = "start"
 
-	for _, selector := range []string{
-		".value>:first-child", ".result>:last-child", "td:last-child",
-	} {
+	figures := "end"
+	if seen.isFolded(t) {
+		figures = "start"
+	}
+
+	for _, selector := range []string{"td:last-child", "th:last-child"} {
+		parts[selector+" text-align"] = figures
+	}
+
+	for _, selector := range []string{".result>:last-child", "td:last-child", "dd", "li", "p"} {
 		parts[selector+" text-wrap-style"] = "pretty"
 	}
 
 	return parts
+}
+
+func (seen sight) isFolded(t *testing.T) bool {
+	t.Helper()
+
+	stack := lengthsOf(t, seen.view())["window.stack"]
+
+	return seen.medium != "sheet" && float64(seen.width) < pixels(stack)
 }
 
 func (seen sight) readExample(
@@ -201,7 +339,9 @@ func (seen sight) readExample(
 
 	reading := fmt.Sprintf("readExample(%s)", parts)
 
-	err = opened.Evaluate(string(script), nil)
+	err = opened.Evaluate(string(script)+fmt.Sprintf(
+		"document.documentElement.dataset.context = %q", seen.view().context,
+	), nil)
 	if err == nil && seen.medium == "sheet" {
 		reading = "onPaper"
 		err = errors.Join(
@@ -223,8 +363,25 @@ func (seen sight) readExample(
 	return got
 }
 
+func (seen sight) startOfText(t *testing.T) float64 {
+	t.Helper()
+
+	var start float64
+
+	lengths := lengthsOf(t, seen.view())
+	if seen.medium != "sheet" {
+		start = pixels(lengths["page.margin"])
+	}
+
+	if seen.side == "end" {
+		start += pixels(lengths["page.names"]) + pixels(lengths["space.within"])
+	}
+
+	return start
+}
+
 func (seen sight) view() view {
-	return view{"light", "evidence", seen.medium, "full"}
+	return view{"light", cmp.Or(seen.context, "evidence"), seen.medium, "full"}
 }
 
 func examplePage(t *testing.T) string {

@@ -19,12 +19,12 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   failed run never leaves a half-written one.
 - **It only wires,** and it is the one place of the code that knows the names of our files: the two
   rules, the resolver document, the generated files, the four modifiers, for the style sheet its layer,
-  the media that are a narrow window and paper, its ground, its ink, and what `type.code` and
-  `type.strong` take from the text around them, for the views the address of their schema and the names
-  of the faces, for both the key of our `$extensions`, for the list its opening and its three columns,
-  and for the words their opening and the name of the register. `internal/dtcg` reads and writes tokens,
-  `internal/ramp` derives, `internal/css` writes the style sheet, `internal/views` the views,
-  `internal/roles` the list, `internal/register` the words (principle 12).
+  the media that are a narrow window and paper, the width of each form, its ground, its ink, and what
+  `type.code` and `type.strong` take from the text around them, for the views the address of their
+  schema and the names of the faces, for both the key of our `$extensions`, for the list its opening
+  and its three columns, and for the words their opening and the name of the register. `internal/dtcg`
+  reads and writes tokens, `internal/ramp` derives, `internal/css` writes the style sheet,
+  `internal/views` the views, `internal/roles` the list, `internal/register` the words (principle 12).
 - **The list is made from what the views hold,** by one function, `resolveWithoutMotion`: its
   colours alone, since it leaves out the styles, which are no colour. Its columns are the light and
   the dark theme in the default context, and Brand, each in the default medium. A new group of
@@ -43,10 +43,10 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   later work crosses its own word out. Left out are:
   - the primitives, which no product reads;
   - the motion, `motion.*`, until each file has a form for a time (ADR 0120);
-  - from the style sheet, `window.seam` and `window.stack`: a query reads no custom property, so
-    `docs/web.md` gives their numbers. `window.wide` is not left out: `css.Sheet` takes it as the width
-    of a narrow window, and writes no property for it. A width more is published until it enters
-    the list;
+  - from the style sheet, `window.stack`: a query reads no custom property, so `docs/web.md` gives its
+    number. `window.wide` and `window.seam` are not left out: `css.Sheet` takes the first as the width of a
+    narrow window, the second as the one from which a claim stands beside its proof (ADR 0159), and writes
+    no property for either. A width more is published until it enters the list;
   - from the views, the space whole, `edge.*`, `page.*`, `space.*`, `target.*` and `window.*`, and
     the measures of a drawn result, `data.*` and `mark.*`: they have no form for a length yet (ADR
     0120). This is provisional: `tokens` in the views is made to hold them;

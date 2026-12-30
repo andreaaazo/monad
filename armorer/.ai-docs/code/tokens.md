@@ -54,10 +54,11 @@ tests hold it all, with those of the lengths in `.ai-docs/code/tokens/lengths.md
   `narrow`, one under that; `sheet`, a page of A4 or a web page that is printed;
   `slide` and `cover`, a canvas each, in the colours of a window. It comes after `context`: before it,
   Brand would bring its own states back over it, and the generator refuses that.
-- **`wide` names no file:** the sets hold its values. `narrow` has three lengths and four styles of
-  its own (ADR 0122), and the colours of `wide`. The 75 rem between them are `window.wide`, and stand
-  in words too, in the document, the schema of the views, `README.md` and the changelog:
-  `TestTheWordsSayWhereAWideWindowStarts` holds each to the token.
+- **`wide` names no file:** the sets hold its values. `narrow` has three lengths and four styles of its
+  own (ADR 0122), and the colours of `wide`. A claim beside its proof leaves those styles at
+  `window.seam`, in the style sheet alone (ADR 0159). The 75 rem between the two media are
+  `window.wide`, and stand in words too, in the document, the schema of the views, `README.md` and the
+  changelog: `TestTheWordsSayWhereAWideWindowStarts` holds each to the token.
 - **A medium is one file at most, `medium/<medium>.tokens.json`** (ADR 0078), with the groups of
   every work in it. A name written twice in one file is refused; of two files of one medium the
   format takes the last, and says nothing. From 1.0.0 a renamed medium is the exception: for one

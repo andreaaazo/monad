@@ -6,6 +6,7 @@
 package css
 
 import (
+	"bytes"
 	"errors"
 	"slices"
 	"strings"
@@ -15,7 +16,8 @@ import (
 )
 
 const (
-	keyStyle = 4
+	keyStyle  = 4
+	midLength = 8
 
 	stylesOfASheet = `
   .t-key {
@@ -97,6 +99,14 @@ const (
       letter-spacing: 0.03125em;
     }
 
+    @scope ([data-place]) { .t-sign {
+      color: inherit;
+      font-size: 2rem;
+      letter-spacing: 0.03125em;
+    } }
+  }
+
+  @media screen and (width < 56.5rem) {
     .t-sum-2 {
       font-size: clamp(1em, (1lh + 1cap) / 0.75, 3rem);
 
@@ -104,12 +114,6 @@ const (
         font-size: min(clamp(1em, (1lh + 1cap) / 0.75, 3rem), 100cqi / 0.5);
       }
     }
-
-    @scope ([data-place]) { .t-sign {
-      color: inherit;
-      font-size: 2rem;
-      letter-spacing: 0.03125em;
-    } }
   }
 
   @media print {
@@ -207,6 +211,69 @@ func TestWriteRefusesAnInkThatLetsSomethingThrough(t *testing.T) {
 		`in t.key: the ink "a.ink" is a value with no form in the sheet`)
 }
 
+func TestWriteRefusesAWidthThatNoStyleCanStandBesideFrom(t *testing.T) {
+	t.Parallel()
+
+	const noForm = "b.mid holds a value with no form in the sheet"
+
+	for name, testCase := range map[string]struct {
+		change func(token *dtcg.Token)
+		want   error
+		says   string
+		views  []int
+	}{
+		"a line": {
+			change: func(token *dtcg.Token) { token.Value = dtcg.StrokeStyle("dashed") },
+			want:   ErrForm, says: noForm, views: []int{0, 1},
+		},
+		"zero": {
+			change: func(token *dtcg.Token) { token.Value = dtcg.Dimension{Unit: dtcg.Rem} },
+			want:   ErrForm, says: noForm, views: []int{22, 23},
+		},
+		"another name": {
+			change: func(token *dtcg.Token) { token.Path = "b.middle" },
+			want:   ErrViews, says: `on glass: cave: not one "b.mid" for slit: uneven views`,
+			views: everyView(),
+		},
+		"another length on paper": {
+			change: longer, want: ErrViews, views: []int{8, 9},
+			says: `on leaf: home: not one "b.mid" for slit: uneven views`,
+		},
+		"another length in one narrow view": {
+			change: longer, want: ErrViews, views: []int{20, 21},
+			says: `on slit: cave: not one "b.mid" for slit: uneven views`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			permutations := signs()
+			for _, index := range testCase.views {
+				testCase.change(&permutations[index].Tokens[midLength])
+			}
+
+			checkStyles(t, permutations, testCase.want, testCase.says)
+		})
+	}
+}
+
+func TestWriteAsksNoWidthToStandBesideWithNoFittedStyle(t *testing.T) {
+	t.Parallel()
+
+	want, err := windowed().Write(rooms())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	own := windowed()
+	own.Beside = "b.mid"
+
+	got, err := own.Write(rooms())
+	if err != nil || !bytes.Equal(got, want) {
+		t.Errorf("got %s and %v, want %s", got, err, want)
+	}
+}
+
 func TestWriteRefusesAStyleThatFitsNoBox(t *testing.T) {
 	t.Parallel()
 
@@ -295,8 +362,21 @@ func checkStyles(t *testing.T, permutations []dtcg.Permutation, want error, says
 	}
 }
 
+func everyView() []int {
+	views := make([]int, 0, len(signs()))
+	for index := range signs() {
+		views = append(views, index)
+	}
+
+	return views
+}
+
 func extended(extensions string) styleEdit {
 	return func(token *dtcg.Token, _ *dtcg.Typography) { token.Extensions = []byte(extensions) }
+}
+
+func longer(token *dtcg.Token) {
+	token.Value = dtcg.Dimension{Value: 57, Unit: dtcg.Rem}
 }
 
 func signs() []dtcg.Permutation {
@@ -353,6 +433,7 @@ func signs() []dtcg.Permutation {
 				},
 			},
 			dtcg.Token{Path: "b.far", Value: dtcg.Dimension{Value: 75.5, Unit: dtcg.Rem}},
+			dtcg.Token{Path: "b.mid", Value: dtcg.Dimension{Value: 56.5, Unit: dtcg.Rem}},
 		)
 	}
 
@@ -363,7 +444,7 @@ func styled() *Sheet {
 	own := windowed()
 	own.Extension = "org.example"
 	own.Machine = "t.key"
-	own.Fitted, own.Capital, own.Widest = "t.sum.", 0.75, 0.5
+	own.Fitted, own.Beside, own.Capital, own.Widest = "t.sum.", "b.mid", 0.75, 0.5
 	own.Inner = map[string][]string{
 		"t.key": {"line-height", "font-size"}, "t.sign": {"font-weight"},
 	}

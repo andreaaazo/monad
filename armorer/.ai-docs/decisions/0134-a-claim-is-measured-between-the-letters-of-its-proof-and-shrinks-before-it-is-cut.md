@@ -42,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `text-fit` is marked experimental. When its name or its values change, `@supports` no longer finds it, and the limit holds in place of the shrink: smaller, never cut.
 - Two claims of one class may then have two sizes, if one is too long for its column. `README.md` says which value each class holds in each column, and the check of the pages, the fourth increment of the type foundations, refuses a claim that shrank to its width.
 - Why it wins: it is the only one that meets the three drivers where `text-fit` is, and the first two on every screen, but for the risks below.
-- Details: `.ai-docs/topics/design/type.md`.
+- Details: `.ai-docs/topics/design/type.md`; that the limit without `text-fit` is confirmed, and that the formula of a wide window holds from 56 rem: ADR 0159.
 
 ## Rejected
 
