@@ -26,6 +26,7 @@ RED = ("failure", "timed_out", "cancelled")
 ENDS = (*RED, "success", "skipped", "neutral", None)
 FAILED = "Failed jobs: failure, timed_out, cancelled."
 LABELS = ("ci", "red")
+COMMAND = r"(?<![^\s`(])/[a-z][\w-]*(?![\w/-])"
 UNLISTED = "GitHub did not list its failed jobs."
 BOT = "github-actions"
 MAIN = "CI is red on main"
@@ -468,6 +469,8 @@ class Trial(unittest.TestCase):
             timeout=60,
         )
         self.assertEqual(ended.returncode, status, ended.stderr)
+        for entry in self.github.written:
+            self.assertNotRegex("\n".join(entry), COMMAND)
         return ended.stdout + ended.stderr
 
 
@@ -724,7 +727,7 @@ class MergesTest(Trial):
         body = (
             f"boot failed on main, in {RUN}.{fault}\n\nThe fault is in the "
             "test, in the code or in the runner, and to run the job again only "
-            f"hides it. To find it: `/sre-indaga {RUN}`. Each run where it "
+            f"hides it. What to do for each job: {TABLE}. Each run where it "
             "fails adds a comment: they are the count. A green run does not "
             "close this issue: the pull request with the cure does."
         )

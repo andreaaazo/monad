@@ -307,7 +307,7 @@ count_fault() {
   readonly issues number
 
   write_issue "${number}" "${title}" \
-    "${test} failed on main, in ${run}.${fault}"$'\n\n'"The fault is in the test, in the code or in the runner, and to run the job again only hides it. To find it: \`/sre-indaga ${run}\`. Each run where it fails adds a comment: they are the count. A green run does not close this issue: the pull request with the cure does." \
+    "${test} failed on main, in ${run}.${fault}"$'\n\n'"The fault is in the test, in the code or in the runner, and to run the job again only hides it. What to do for each job: ${failures}. Each run where it fails adds a comment: they are the count. A green run does not close this issue: the pull request with the cure does." \
     "Again, in ${run}.${fault}"
 
   if [[ -n ${number} ]]; then

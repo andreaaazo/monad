@@ -45,17 +45,17 @@ On a red gate of `main`, from the checks of the last 50 merges and their pull re
 - What GitHub hides, or shows after 60 seconds, is not known.
 
 An intermittent test has one issue, `<test> is intermittent`, for every job: each red run
-comments its date, link and lines that say why. Only the pull request of its cure
-closes it, and a later failure opens it again.
+comments its date, link and why. Only the pull request of its cure closes it; a later
+failure opens it again. No issue names a skill (the user decided; `test_alert.py`).
 
 ## How it closes
 
 - A green run closes the issue of its workflow and place, and names itself there (ADR
   0115). Green is `success` for each job that `alert` needs: `Speed judged` too, skipped when
   a speed is not judged, or past the common limits (ADRs 0153, 0160).
-- Not when the issue names a run with a higher id: the CI of an older commit can end green
+- Not when the issue names a higher run id: the CI of an older commit can end green
   after a newer one is red. So a red names merges, never another run.
-- Each run also closes the issues of the pull requests merged or closed.
+- Each run also closes the issues of pull requests merged or closed.
 - The pull request of the fix may close it first (the user decided); a later red opens a
   new issue.
 - When GitHub refuses, `alert` is red and logs the command.
