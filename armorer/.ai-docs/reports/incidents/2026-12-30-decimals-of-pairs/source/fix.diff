@@ -1,0 +1,51 @@
+diff --git a/internal/result/digits.go b/internal/result/digits.go
+index 177ac92..ae853be 100644
+--- a/internal/result/digits.go
++++ b/internal/result/digits.go
+@@ -201,2 +201 @@ func (reading *Reading) takes() bool {
+-	_, runs := reading.numbers()
+-	other, last := *reading, mostPlaces(runs)+oneMore
++	other, last := *reading, reading.mostPlaces()+oneMore
+@@ -290,2 +289,3 @@ func (reading *Reading) setDigits() bool {
+-	levels, runs := reading.numbers()
+-	start := digitsOf(levels, runs)
++	levels, _ := reading.numbers()
++	most := reading.mostPlaces()
++	start := min(digitsOf(levels), most)
+@@ -298 +298 @@ func (reading *Reading) setDigits() bool {
+-	for reading.digits < mostPlaces(runs)+oneMore &&
++	for reading.digits < most+oneMore &&
+@@ -432,2 +432,2 @@ func (reading *Reading) share(verdict *Verdict) (digits int, said bool) {
+-// that two figures show, and none past those of the runs.
+-func digitsOf(levels, runs []*big.Rat) int {
++// that two figures show.
++func digitsOf(levels []*big.Rat) int {
+@@ -452 +452 @@ func digitsOf(levels, runs []*big.Rat) int {
+-	return min(digits, mostPlaces(runs))
++	return digits
+@@ -455 +455,3 @@ func digitsOf(levels, runs []*big.Rat) int {
+-func mostPlaces(runs []*big.Rat) int {
++// MostPlaces gives the most decimals of the runs as they were given. The differences of pairs may
++// have fewer, as 10.9 and 8.9, which are 2 apart.
++func (reading *Reading) mostPlaces() int {
+@@ -457,2 +459,5 @@ func mostPlaces(runs []*big.Rat) int {
+-	for _, run := range runs {
+-		most = max(most, places(run))
++
++	for _, thing := range reading.Result.all() {
++		for _, run := range exact(thing.Runs) {
++			most = max(most, places(run))
++		}
+diff --git a/internal/result/testdata/sentences.jsonl b/internal/result/testdata/sentences.jsonl
+index 8bd70bd..13945c5 100644
+--- a/internal/result/testdata/sentences.jsonl
++++ b/internal/result/testdata/sentences.jsonl
+@@ -110,0 +111,2 @@
++{"name": "pairs of one decimal, whose differences are whole", "of": "outcomes", "runs": "40.9,40.5,40.4|13.9,14.5,14.4", "more": {"kind": "pairs", "statistic": "mean", "conditions": []}, "says": {"page": "While moving, two less one: −26.33 ms, the mean of 3 pairs, from −27.00 to −26.00."}}
++{"name": "pairs of one decimal, whose differences are one whole number", "of": "outcomes", "runs": "10.9,10.5,10.4|8.9,8.5,8.4", "more": {"kind": "pairs", "statistic": "median", "conditions": []}, "says": {"page": "While moving, two less one: −2.0 ms, the median of 3 pairs, each −2.0."}}
+diff --git a/results/testdata/found.jsonl b/results/testdata/found.jsonl
+index 16e7a19..95a7688 100644
+--- a/results/testdata/found.jsonl
++++ b/results/testdata/found.jsonl
+@@ -105,0 +106 @@
++{"name": "the decimals of pairs whose differences are whole", "result": {"better":"less","conditions":[{"long":"with no AES, in a tall wall","short":"no AES"},{"long":"with no AES, in a tall wall","short":"no AES"}],"digits":1,"each":{"many":"runs","one":"run"},"kind":"pairs","measure":"99 reads of 100 under","phrase":"min, in the time to read a file","statistic":"mean","things":[{"name":"9 reads per second","runs":[10.9,10.5,10.4,10.3]},{"code":true,"name":"disko default with LUKS2","runs":[8.9,9.5,9.4,9.3]}],"unit":"hours"}}

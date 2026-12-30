@@ -160,6 +160,7 @@ crit (ADR 0016).
 | --- | --- | --- | --- | --- |
 | every skill | 3 | 0 | 0 | 2026-12-21, `/sistema-progetta`, below |
 | `/ricerca-analizza` | 2 | 0 | 0 | 2026-12-19: a plan asked about participants before saying a plan is a study with people; a landscape of the system's colour started from a deferred application. Phase 1 now says what the mode delivers; Phase 2 respects the recorded scope (`.ai-docs/reports/research/2026-12-19-landscape-chromatic-direction.md`) |
+| `/implementa` | 0 | 1 | 0 | 2026-12-30: the reader of results counted the decimals of the differences of pairs, not those of the runs, and said −1.3 for −1.25. The random test of the unit tests found it, in the check before a push that runs what CI runs. The line that would have caught it waits for the yes of the user (`.ai-docs/reports/incidents/2026-12-30-decimals-of-pairs.md`) |
 | `/sistema-progetta` | 1 | 0 | 0 | 2026-12-21: the report of the colour engine said the rejected solver passes every pair, and left out three constraints it fails, which its own `source/constraints.txt` records. "Role and bar" now asks that each check is reported whole (`.ai-docs/reports/systems/2026-12-21-colour-engine.md`) |
 
 ## Open points

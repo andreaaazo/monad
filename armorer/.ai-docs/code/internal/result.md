@@ -66,11 +66,11 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   and a least are above it; the digits say their own limits at once.
 - **The place is asked for only by a refusal.** It is as long as the file is deep: asked for at
   each value, 210 KB of lists 5,000 deep take 14 s in place of 2 ms.
-- **A number keeps its digits.** `Number` is a `big.Rat`, read from the text of the file: 0.1
-  is one tenth. The two ends are compared on the rounded number, as the schema does: a run of
-  999999999999999.99999 is refused by both. From 1e-12 to under 1e15, in at
-  most 40 characters, so that a file cannot ask for a number of a million digits. The limits are
-  checked before the digits are read. A zero has no exponent, by which it could hide a small one.
+- **A number keeps its value, and no final zero.** `Number` is a `big.Rat`, read from the text of the
+  file: 0.1 is one tenth, and 10.0 is 10 ("Open points"). The two ends are compared on the rounded
+  number, as the schema does: a run of 999999999999999.99999 is refused by both. From 1e-12 to under
+  1e15, in at most 40 characters, so that a file cannot ask for a number of a million digits. The
+  limits are checked before the digits are read. A zero has no exponent, by which it could hide a small one.
 - **The words are checked in one order:** the unit, the texts that nothing fills, those that end a
   sentence with a full stop, the figures of the phrases, the words that compare or count, then the words
   of a canvas (their verb and forms, the two words with their ways, the places, the unit), and last the
@@ -166,6 +166,12 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 
 ## Open points
 
+- **A run typed with a final zero loses it:** 10.0 is read as 10, so the levels of a study whose every
+  run ends so take a decimal less. Pairs of 10.0 and 8.0, 9.0, 9.0, 9.0 are "−1.3" for −1.25, and the
+  general test, which counts the decimals in the same way, sees nothing. Of the 856 published results
+  83 lose a zero, and none gives another difference for it. To keep it as typed is no answer by itself:
+  monados writes a count as 86780.0 fragments. A contract that says that a final zero was measured
+  would settle it, with those pairs as a row of `sentences.jsonl`.
 - **Whose value is "written as 0" is not said:** the levels alone are looked at, and runs of 0.4, 5
   and 5 pass with no decimal. The sentence writes the runs of an outcome and of pairs alone, which
   are looked at. No piece writes each run yet: who draws one says which decimals the runs have.
