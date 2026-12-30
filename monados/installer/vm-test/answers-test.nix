@@ -36,5 +36,6 @@ pkgs.runCommand "test-installer-answers"
       echo 'the ISO carries a repository whose size has no limit' >&2
       exit 1
     fi
-    python3 -B ${test}/answers.py "$SHELL" ${lib.getExe questions} ${image} ${serverImage}
+    python3 -B ${test}/answers.py "$SHELL" ${lib.getExe questions} ${image} ${serverImage} \
+      ${../program/internal/installation/testdata/server.txt}
   ''

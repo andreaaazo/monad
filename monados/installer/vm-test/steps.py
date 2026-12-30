@@ -61,6 +61,7 @@ ANSWERS: Answers = (
 )
 
 COPIED = 900
+DONE = r"Done\. (The log of this installation|Remove the USB stick)"
 CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
 EFIVARS = "/sys/firmware/efi/efivars"
 ECHO = 'echo "installer ended: $?"'
@@ -69,6 +70,7 @@ INSTALL = f"installer install {HOST}; {ECHO}"
 GROUP = r"From your paper, group (\d) of the recovery passphrase"
 KERNEL = r"\[ *\d+\.\d{6}\] .*\n?"
 KEYS = "/persist/keys/sbctl"
+LAST = "BECOMES THE KEY"
 LAST_LINES = 40
 LINKS = "/dev/disk/by-id"
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
@@ -402,7 +404,7 @@ def interrupt(machine: QemuMachine) -> None:
 
 def install(machine: QemuMachine) -> None:
     format_disks(machine)
-    answer(machine, "Done", f'echo "key=[$({KEY})]"', BUILD)
+    answer(machine, DONE, f'echo "key=[$({KEY})]"', BUILD)
     hear(machine, r"key=\[root 400 root 700\]", BUILD)
 
 
@@ -665,7 +667,7 @@ def cut_and_install(
         check_cuts(installer, installed)
     finally:
         installed.crash()
-    follow(installer, "Done", BUILD)
+    follow(installer, DONE, BUILD)
 
 
 def disks_of(machine: QemuMachine, host: str) -> dict:
@@ -726,7 +728,7 @@ def reach_erase(machine: QemuMachine, host: str, answers: Answers = ()) -> str:
     answer(machine, "it would be another password", "us", BUILD)
     give_password(machine, "alice")
     passphrase = keep_passphrase(machine)
-    follow(machine, "BECOMES THE KEY", QUESTION)
+    follow(machine, LAST, QUESTION)
     time.sleep(1)
     return passphrase
 
@@ -739,16 +741,16 @@ def slow_copies(machine: QemuMachine) -> None:
     )
 
 
-def install_pair(machine: QemuMachine) -> str:
+def install_pair(machine: QemuMachine, answers: Answers = ()) -> str:
     mark(machine, OTHER)
     slow_copies(machine)
-    passphrase = reach_erase(machine, "pair")
+    passphrase = reach_erase(machine, "pair", answers)
     machine.send_console("erase\n")
     follow(machine, "disk 1 is left out", BUILD)
     follow(machine, "still copying one disk to the other", BUILD)
     machine.succeed("sysctl --write dev.raid.speed_limit_max=$(cat /run/speed)")
     follow(machine, "The copy is whole", BUILD)
-    follow(machine, "Done", BUILD)
+    follow(machine, DONE, BUILD)
     return passphrase
 
 
@@ -1111,10 +1113,11 @@ def change_key(machine: QemuMachine, paths: dict[str, str]) -> str:
         check=True,
     )
     public = newer.with_name("newer.pub").read_text().strip()
+    iso = json.loads(machine.succeed("cat /etc/installer.json"))
     machine.succeed(
+        f"cp --recursive --no-preserve=mode {iso['repository']} /root/monad",
         f"echo '{{ sshKeys.newer = \"{public}\"; }}'"
         " >/root/monad/monados/people/alice/person.nix",
-        "rm --recursive /root/monad/monados/hosts/pair",
     )
     return str(newer)
 
@@ -1206,9 +1209,12 @@ def repair_pair(
     follow(machine, "Welcome to NixOS", BOOT)
     time.sleep(1)
     answers = serve("rossi/hosts", (QUICK, SLOW))
-    passphrase = reach_erase(machine, "pair", answers)
-    machine.send_console("erase\n")
-    follow(machine, "Done", BUILD)
+    passphrase = install_pair(machine, answers)
+    machine.shutdown()
+
+    machine.start()
+    follow(machine, "Welcome to NixOS", BOOT)
+    time.sleep(1)
     remove_quick(machine)
     change_key(machine, paths)
     repair_alone(machine, passphrase)

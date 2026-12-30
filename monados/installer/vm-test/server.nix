@@ -64,7 +64,7 @@ in
     installer-server = "install_servers(installer, create_machine, sizes, pair, paths)";
   };
 
-  globalTimeout = 25 * 60;
+  globalTimeout = 40 * 60;
 
   qemu.forceAccel = true;
 

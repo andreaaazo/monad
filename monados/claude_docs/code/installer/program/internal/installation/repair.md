@@ -44,8 +44,8 @@ new version of monadOS on the disks in use, as a switch does, and formats nothin
 - `repair_test.go`: the order, one disk out, a version that does not read, each refusal before the yes, a fault at each step.
   `away_test.go`: which disk is out. `rekey_test.go`: a cut at each write of the keys, then the next run, on keys that the
   fake server keeps by slot.
-- `installer-repair`, a piece of `installer-server` (`claude_docs/code/installer/vm-test.md`): a server of two disks loses
-  one, and a key of its person changes. The repair runs as the owner types it. Then four starts: the disk that was away,
+- `installer-repair` (`claude_docs/code/installer/vm-test.md`): a server of two disks loses one, and a key of its person
+  changes. In a new start of the ISO the repair runs as typed. Then four starts: the disk that was away,
   alone, which does not start in 3 minutes, and does once the passphrase is typed; the repaired one alone; both; and the one
   that was away, alone again. In the last three the new version runs, the new key enters and the old one is refused.
 - A server asks for its passphrase on its screen only: its serial console shows nothing, nor does the journal

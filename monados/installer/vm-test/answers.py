@@ -2,16 +2,19 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import ast
 import datetime as dt
 import json
 import os
 import pty
 import queue
+import re
 import select
 import subprocess  # ruff: ignore[S404]  # The program of the questions.
 import sys
 import time
 from contextlib import nullcontext, suppress
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -19,6 +22,7 @@ import steps
 
 KERNEL = "[   11.605633] iTCO_wdt: Found a ICH9 TCO device (Version=2)\n"
 PATIENCE = dt.timedelta(seconds=20)
+QUESTIONS = ("Answer:", "Press Enter", "Type erase")
 QUESTION = r"role\.disk"
 
 WRITTEN = {
@@ -317,10 +321,43 @@ def end(shell: str) -> None:
     expect(told.endswith("installer ended: 1"), wanted=True)
 
 
+def repeated(script: str, screens: str) -> list[str]:
+    parts = re.split(rf"(?<=\n)(?={'|'.join(QUESTIONS)})", screens)
+    waited = set()
+    for node in ast.walk(ast.parse(script)):
+        match node:
+            case ast.Call(
+                func=ast.Name("answer" | "follow" | "hear"),
+                args=[_, ast.Constant(str(words)), *_],
+            ):
+                waited.add(words)
+            case ast.Call(
+                func=ast.Name("answer" | "follow" | "hear"),
+                args=[_, ast.Name(name), *_],
+            ) if name.isupper():
+                waited.add(getattr(steps, name))
+    return [
+        words
+        for words in sorted(waited)
+        if [bool(re.search(words, part)) for part in parts].count(True) > 1
+    ]
+
+
+def wait_for_one_screen(path: str) -> None:
+    screens = Path(path).read_text(encoding="utf-8")
+    script = Path(steps.__file__).read_text(encoding="utf-8")
+    expect([one for one in QUESTIONS if f"\n{one}" not in screens], [])
+    expect(repeated('follow(machine, "Done", BUILD)', screens), ["Done"])
+    expect(repeated(script, screens), [])
+    expect(len(re.findall(steps.LAST, screens)), 1)
+    for last in (screens, "Done. Remove the USB stick and run: reboot"):
+        expect(len(re.findall(steps.DONE, last)), 1)
+
+
 if __name__ == "__main__":
     clock = SimpleNamespace(monotonic=time.monotonic, sleep=lambda _: None)
     with mock.patch.object(steps, "time", clock):
-        shell, questions, workstation, server = sys.argv[1:]
+        shell, questions, workstation, server, screens = sys.argv[1:]
         prepare_workstation([questions, workstation])
         prepare_server([questions, server])
         choose()
@@ -328,6 +365,7 @@ if __name__ == "__main__":
         greet()
         fail(shell)
         end(shell)
+        wait_for_one_screen(screens)
         with mock.patch.object(steps, "LIST", dt.timedelta()):
             refuse("low")
             refuse("twice")
