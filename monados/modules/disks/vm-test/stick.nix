@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib, slices, ... }:
+let
+  servers = import ./server-nodes.nix { inherit lib slices; };
+
+  sizes.a = 5120;
+in
+{
+  name = "disks-stick";
+
+  globalTimeout = 20 * 60;
+
+  qemu.forceAccel = true;
+
+  nodes = {
+    installer = servers.installer sizes;
+
+    monados = {
+      imports = [
+        (servers.server sizes {
+          disks = [
+            {
+              device = "/dev/disk/by-id/virtio-a";
+              type = "nvme";
+              set = "fast";
+            }
+          ];
+          systemSize = 512;
+          partner = null;
+          partnerSize = null;
+          fastStack = "md";
+          alone = true;
+        })
+      ];
+
+      virtualisation.qemu.options = [
+        "-drive if=none,id=shop,format=raw,file=shop"
+        "-device qemu-xhci"
+        "-device usb-storage,drive=shop,serial=shop"
+      ];
+    };
+  };
+
+  testScript = { nodes, ... }: ''
+    ${builtins.readFile ./server.py}
+    made_again(
+        installer,
+        monados,
+        (
+            "${nodes.monados.system.build.diskoScript}",
+            "${nodes.monados.system.build.formatScript}",
+        ),
+        "${servers.stick}",
+    )
+  '';
+}

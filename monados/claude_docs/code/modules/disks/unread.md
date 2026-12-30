@@ -23,7 +23,7 @@ Decision: ADR 0118.
 
 ## Who runs it
 
-- `join` and `replace`: on the disk, before they claim it and before `wipefs`; on a leg that is
+- `join`, `replace` and `stick`: on the disk, before they claim it and before `wipefs` or `sfdisk`; on a leg that is
   open and out of its array, before they look for its superblock.
 - Each disk of every layout, on every declared disk: a format, which writes one disk after
   the other, stops before the first when one does not read.

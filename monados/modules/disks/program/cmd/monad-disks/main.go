@@ -46,7 +46,9 @@ const (
 	keepName  = "keep"
 	keeping   = " is kept: md copies it onto what was set aside, and monad-disks status says how " +
 		"far it is.\nIf that was the system, run nh os switch --continue-on-activation-failure " +
-		"once it says whole: until then an erased disk may not start this server.\n"
+		"once it says whole: until then an erased disk may not start this server.\nIf you made a " +
+		"new key stick after the disks parted, run monad-disks stick again: the disk kept may " +
+		"not know it.\n"
 	lookName    = "look"
 	missingName = "missing-from"
 	openName    = "open-disk"
@@ -65,10 +67,15 @@ const (
 	returnName   = "return-disks"
 	root         = "/"
 	scrubbing    = "scrub is in progress"
-	writeName    = "write-disk"
-	writing      = "--write"
-	unshare      = "unshare"
-	unread       = "A btrfs skips what it cannot read: keep the old disk until monad-disks " +
+	stickName    = "stick"
+	sticking     = " opens the system of this server: leave it in the server.\nRestart once near " +
+		"its screen: if it asks for the recovery passphrase, type it, then run this again with " +
+		"another stick.\nIts older key sticks still open it too, for whoever has one and a disk " +
+		"of this server: destroy those you have, once it restarted by itself.\n"
+	writeName = "write-disk"
+	writing   = "--write"
+	unshare   = "unshare"
+	unread    = "A btrfs skips what it cannot read: keep the old disk until monad-disks " +
 		"status exits 0.\n"
 	older = "A monadOS from before %s was declared starts without it: an older one of the " +
 		"start menu, or one that nh writes once you type monad-boot without. The data of its " +
@@ -83,6 +90,7 @@ const (
        monad-disks replace <old> <new>
        monad-disks look [--write] <disk>
        monad-disks keep <disk>
+       monad-disks stick <USB stick>
        monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
        monad-disks return-disks
@@ -154,17 +162,25 @@ os test, then, over a new connection from another machine, nh os switch, then re
 confirm the version as it says. Until then the server goes back alone to the one before: join,
 replace and keep refuse, and name the command that is missing.
 
-An update, a join, a replace and a keep run one at a time: the second stops at once, and names
-the first. One that ended, however it ended, holds back nothing. Only a monadOS from before this
-check starts all the same: do not switch to one, nor roll back, until the copy ends.
+stick makes a new key stick, when the one that lets the server start alone is broken or lost.
+Name it as /dev/disk/by-id/usb-*. It asks the recovery passphrase, shows what the stick holds,
+and erases it once erase is typed. It writes a new key there, reads it back, then lets it open
+the system. Whatever opened the system before still does: an older stick, until its disks are
+formatted, and the passphrase, also when the power goes halfway: then run it again. A stick that
+opens the system already is left as it is. The server stays in use, and nothing is declared or
+deployed. It needs root and a terminal, and any other key stick of this server pulled out.
+
+An update, a join, a replace, a keep and a stick run one at a time: the second stops at once,
+and names the first. One that ended, however it ended, holds back nothing. Only a monadOS from
+before this check starts all the same: do not switch to one, nor roll back, until the copy ends.
 
 look opens a shell in which a disk that is out of its arrays shows what it holds, as on the day
 it went out, in old/system and old/fast; and the fast data, in fast, while they stay closed. Each
 is read only, and no disk changes: what an opening changes stays in memory, in at most half of
 what is free. One that does not open is named, and the others are shown. Copy a file out of
 there with cp --archive. No other session sees them, and they close with the shell, however it
-ends. It needs root, and the recovery passphrase when the stick is not there. It stops
-read-disks, and says how to go on.
+ends. It needs root, and the recovery passphrase when the stick is not there or a disk that is
+out does not know it. It stops read-disks, and says how to go on.
 
 look --write does it to put a file back in the fast data while they stay closed: in place of fast,
 it shows a copy of them, in copy, to write in. The data themselves stay as they are. On exit it
@@ -214,14 +230,14 @@ the system, under a key that only the memory holds. At its end it opens them, an
 waited for them.
 
 lets-update and missing-from are for the update of a server. lets-update is refused while a
-join, a replace or a keep runs. missing-from prints each disk that a set of a known version holds
-now, and that <version>, the store path of a system, does not declare.
+join, a replace, a keep or a stick runs. missing-from prints each disk that a set of a known
+version holds now, and that <version>, the store path of a system, does not declare.
 
 Exit status: 0 when every set is whole and was read in the last 35 days, the disk is in its
-sets, or the shell of look ended; 1 when a set is not whole; 3 when every set is whole, and a
-scrub or a check is missing, cut or old; 64 for wrong arguments; 65 when the disk, the set or
-the update is refused; 70 when the kernel cannot be read or a step fails; 77 without root; 78
-when this machine declares no server disks.
+sets, the stick opens the system, or the shell of look ended; 1 when a set is not whole; 3 when
+every set is whole, and a scrub or a check is missing, cut or old; 64 for wrong arguments; 65
+when the disk, the stick, the set or the update is refused; 70 when the kernel cannot be read or
+a step fails; 77 without root; 78 when this machine declares no server disks.
 `
 )
 
@@ -298,7 +314,10 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 			})
 		},
 		returnName: func() error { return host.ReturnDisks(ctx, layout) },
-		writeName:  func() error { return host.WriteDisk(ctx, layout, device, words[1]) },
+		stickName: func() error {
+			return alone(host, func() error { return host.MakeStick(ctx, layout, device) })
+		},
+		writeName: func() error { return host.WriteDisk(ctx, layout, device, words[1]) },
 	}[words[0]]
 	changeErr, warned := enter(), ""
 	if refusal := sets.RefusalError(""); errors.As(changeErr, &refusal) {
@@ -313,6 +332,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	if words[0] != replaceName {
 		return map[string]string{
 			joinName: device + joined + warned, keepName: device + keeping,
+			stickName: device + sticking,
 		}[words[0]], exitWhole
 	}
 	text, code = status(host)
@@ -372,7 +392,7 @@ func fits(words []string) bool {
 		checkName: joinWords, closeName: 1, joinName: joinWords, keepName: joinWords,
 		lookName: joinWords,
 		openName: replaceWords, readName: 1, recordName: replaceWords, replaceName: replaceWords,
-		returnName: 1, updateName: 1, writeName: replaceWords,
+		returnName: 1, stickName: joinWords, updateName: 1, writeName: replaceWords,
 	}
 	if len(words) == replaceWords && words[0] == lookName && words[1] == writing {
 		return true

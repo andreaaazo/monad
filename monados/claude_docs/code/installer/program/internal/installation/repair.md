@@ -54,8 +54,6 @@ new version of monadOS on the disks in use, as a switch does, and formats nothin
 ## Open points
 
 - A spare disk that is here loses the older versions at the next start, by `--align`: its start partition is not mounted.
-- An owner whose stick breaks has no command that makes another: next,
-  `claude_docs/reports/designs/2026-12-30-a-new-key-stick-for-a-server.md`, increment 1.
 - A disk that dies during the repair is not named: the cause says the program that failed.
 - With a full store `nixos-install` stops for lack of room, and nothing frees it.
 - The sync of the password is not tested.

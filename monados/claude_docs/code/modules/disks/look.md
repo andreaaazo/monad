@@ -30,8 +30,8 @@ In `program/internal/sets`: `look.go`, with the opening of `opening.md`. Design:
 
 - A part that does not open is named, and the others are shown: a lost block of the fast data in use can keep them from
   opening, just when the old ones are needed (VM).
-- The system opens with the stick, `stickSize` bytes, as in the initrd; when it is away, cryptsetup asks the recovery
-  passphrase on the terminal.
+- The system opens with the stick, `stickSize` bytes, as in the initrd; when it is away, or the disk does not know it
+  (`stick.md`), cryptsetup asks the recovery passphrase on the terminal.
 - The old btrfs and the one in use have the same UUID: the kernel mounts both, under a temporary one (VM).
 - Memory: a key takes at most 1 GiB, and half of the memory of the server (`utils_pbkdf.c`, cryptsetup 2.8.8), one at a
   time. The changes take half of what is free beside it, at most 256 MiB a part; under 16 it refuses. A log to replay

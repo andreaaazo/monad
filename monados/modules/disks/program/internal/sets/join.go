@@ -37,7 +37,9 @@ const (
 	mdadm    = "mdadm"
 	mebibyte = 1 << 20
 	named    = "dm/name"
+	noDisk   = "%s is missing"
 	numbered = "partition"
+	piped    = "--key-file=-"
 	patience = 30 * time.Second
 	pause    = 100 * time.Millisecond
 	readable = "monad-disk-readable"
@@ -192,17 +194,8 @@ func (host *Host) ask(ctx context.Context, layout *Layout, held *disk) (string, 
 	if held.Recovery == "" {
 		return "", nil
 	}
-	typed, askErr := host.types(ctx, "Recovery passphrase of this server:")
-	if askErr != nil {
-		return "", refuse("no passphrase was given: %v", askErr)
-	}
-	_, openErr := host.Run(ctx, typed, cryptsetup, unlock, "--test-passphrase",
-		"--key-file=-", "/dev/"+layout.Sets[system].Array)
-	if openErr != nil {
-		return "", refuse("the passphrase does not open the system of this server: %v", openErr)
-	}
 
-	return typed, nil
+	return host.proves(ctx, layout)
 }
 
 func (host *Host) balance(ctx context.Context, mount string, chunks []string) error {
@@ -222,20 +215,20 @@ func (host *Host) balance(ctx context.Context, mount string, chunks []string) er
 func (host *Host) blank(ctx context.Context, machine *server, stick string, held *disk) error {
 	device := held.Device
 	name, _ := machine.target(device)
-	key, plugged := machine.target("/dev/disk/by-partuuid/" + stick)
+	key, plugged := machine.target(partuuid + stick)
 	if plugged && machine.exists(path.Join(blocks, name, key)) {
 		return refuse("%s is the stick that unlocks this server", device)
 	}
-	if _, readErr := host.Run(ctx, "", readable, device); readErr != nil {
-		return refuse("%s cannot be read, and nothing was written to it: %v", device, readErr)
+	if unread := host.reads(ctx, device); unread != nil {
+		return unread
 	}
 	if machine.startsFrom(held) {
 		return refuse("%s is not blank, %s is mounted from it: if nothing on it counts, run "+
 			"sudo umount %s && %s, then try again", device, held.Start, held.Start,
 			machine.wipe(device))
 	}
-	if claimErr := host.Claim(device); claimErr != nil {
-		return refuse("%s is in use, see lsblk, or cannot be read: %v", device, claimErr)
+	if claimErr := host.claims(device); claimErr != nil {
+		return claimErr
 	}
 	found, searchErr := host.Run(ctx, "", "wipefs", "--noheadings", "--output", "TYPE", device)
 	if searchErr != nil {
@@ -264,6 +257,14 @@ func (host *Host) check(ctx context.Context, machine *server, layout *Layout, he
 	}
 
 	return machine.failure
+}
+
+func (host *Host) claims(device string) error {
+	if claimErr := host.Claim(device); claimErr != nil {
+		return refuse("%s is in use, see lsblk, or cannot be read: %v", device, claimErr)
+	}
+
+	return nil
 }
 
 func (host *Host) each(ctx context.Context, commands [][]string) error {
@@ -406,6 +407,26 @@ func (host *Host) move(ctx context.Context, machine *server, held *part, steps [
 	return nil
 }
 
+func (host *Host) proves(ctx context.Context, layout *Layout) (string, error) {
+	typed, askErr := host.types(ctx, "Recovery passphrase of this server:")
+	if askErr != nil {
+		return "", refuse("no passphrase was given: %v", askErr)
+	}
+	if openErr := host.tries(ctx, layout, typed, piped); openErr != nil {
+		return "", refuse("the passphrase does not open the system of this server: %v", openErr)
+	}
+
+	return typed, nil
+}
+
+func (host *Host) reads(ctx context.Context, device string) error {
+	if _, readErr := host.Run(ctx, "", readable, device); readErr != nil {
+		return refuse("%s cannot be read, and nothing was written to it: %v", device, readErr)
+	}
+
+	return nil
+}
+
 // release stops what has waited since the start for the partitions that the table makes: beside the
 // format, each would work on one of them.
 func (host *Host) release(ctx context.Context, held *disk, parts []*part) error {
@@ -511,6 +532,15 @@ func (host *Host) touch(
 	_, runErr := host.Run(ctx, "", words...)
 
 	return runErr
+}
+
+func (host *Host) tries(ctx context.Context, layout *Layout, given string, key ...string) error {
+	_, openErr := host.Run(ctx, given, slices.Concat(
+		[]string{cryptsetup, unlock, "--test-passphrase"}, key,
+		[]string{"/dev/" + layout.Sets[system].Array},
+	)...)
+
+	return openErr
 }
 
 func (host *Host) types(ctx context.Context, question string, how ...string) (string, error) {
@@ -665,7 +695,7 @@ func (machine *server) owner(
 		)
 	}
 	if _, present := machine.target(device); !present {
-		return nil, nil, refuse("%s is missing", device)
+		return nil, nil, refuse(noDisk, device)
 	}
 
 	return &layout.Disks[place], layout.parts(&layout.Disks[place]), nil

@@ -123,6 +123,18 @@ For a lost PC, a lost password or a start that fails. No disk is erased, and the
 4. Turn Secure Boot on again, and restart. Once you enter the server, bring the branch into
    `stable`: until then, its next update lets the lost key in again.
 
+## The Key Stick of a Server Breaks or Is Lost
+
+At each start the server then asks for the recovery passphrase on its own screen: type it. If it
+stops before it asks, pull the stick out, and start it again.
+
+1. Pull the old stick out, and plug in another USB stick, which is erased.
+2. On the server, find its name with `ls /dev/disk/by-id/usb-*`, the one that does not end with
+   `-part` and a number, and run `sudo monad-disks stick <name>`, with the recovery passphrase at
+   hand.
+3. Leave the new stick there, and restart once near the screen of the server: it asks nothing.
+4. Destroy the old stick: it still opens the disks of the server. So does one that was lost.
+
 ## Read the Files of a Server That Does Not Start
 
 Start its PC, or another one with its disks, from the stick, and run `installer open`: it asks for

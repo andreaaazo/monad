@@ -28,7 +28,8 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/write.md`: a file of an old disk put back in the closed fast data;
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
 - `claude_docs/code/modules/disks/turn.md`: a disk that enters and an update, one at a time;
-- `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs.
+- `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs;
+- `claude_docs/code/modules/disks/stick.md`: the command that makes a new key stick.
 
 ## Files
 
@@ -133,7 +134,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - VM tests, two in `pieces`: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare, unread; `grown.nix`: a third, replaced, each
   cut, the version before; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
-  `halves.nix`, `spares.nix`, `mute.nix`. How they fill a btrfs, and their timing: `disks/room.md`.
+  `halves.nix`, `spares.nix`, `mute.nix`, `stick.nix`. How they fill a btrfs, and their timing: `disks/room.md`.
 - Their servers, and those of `boot` and `update`, come from `server-nodes.nix` with `quick-keys.nix`: the slot of the
   key file is pbkdf2, 1000 rounds, and the recovery one argon2id, since disko gives `luksAddKey` no argument
   (ADR 0143). They do not see how long a key file takes to open at a start, nor the memory it wants.

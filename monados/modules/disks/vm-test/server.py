@@ -20,6 +20,8 @@ FIRST = "empty0.qcow2"
 PULLED = "empty1.qcow2"
 RENEWED = "empty2.qcow2"
 STICK = "empty3.qcow2"
+BROKEN = "empty1.qcow2"
+SHOP = "/dev/disk/by-id/usb-QEMU_QEMU_HARDDISK_shop-0:0"
 
 KEY = "/persist/keys/fast.key"
 FAST = "/persist/fast"
@@ -1000,6 +1002,75 @@ def true_keys(
     if list(made.values()) != [["argon2id"] * 2] * 4:
         message = f"four disks with two argon2id keys each, not {made}"
         raise AssertionError(message)
+
+
+def making(recovery: str) -> str:
+    asks = (
+        f'timeout {WAIT.seconds} sh -c \'until grep -q "Type erase" /run/asks'
+    )
+    return (
+        f"rm --force /run/asks; (echo {recovery}; {asks}; do sleep 0.1; done'"
+        " && echo erase) | script --quiet --return --flush --command"
+        f" 'monad-disks stick {SHOP}' /run/asks"
+    )
+
+
+def lose_stick(machine: QemuMachine) -> None:
+    aside(machine, BROKEN)
+    with (machine.state_dir / "shop").open("wb") as image:
+        image.truncate(64 << 20)
+
+
+def refuse_sticks(machine: QemuMachine, recovery: str, stick: str) -> None:
+    machine.succeed(
+        f"mkfs.vfat -I -n HOLIDAYS {SHOP}",
+        "truncate --size 8M /run/older",
+        f"sgdisk --new=1:0:+1M --partition-guid=1:{stick} /run/older",
+        "losetup --partscan /dev/loop7 /run/older",
+        "udevadm settle",
+    )
+    makes = f"stick {SHOP}"
+    another = "/dev/loop7p1 is on another key stick of this server"
+    refused(machine, asked(makes, recovery), another)
+    machine.succeed("losetup --detach /dev/loop7", "udevadm settle")
+    wrong = "the passphrase does not open the system of this server"
+    refused(machine, asked(makes, "wrong"), wrong)
+    machine.succeed(
+        f"blkid --cache-file /dev/null --match-token LABEL=HOLIDAYS {SHOP}"
+    )
+
+
+def make_stick(machine: QemuMachine, recovery: str) -> None:
+    machine.succeed(making(recovery), "grep HOLIDAYS /run/asks")
+    opens(machine, recovery, "/dev/md/system")
+    kept = DERIVATION.findall(
+        machine.succeed("cryptsetup luksDump /dev/md/system")
+    )
+    if kept != ["pbkdf2", "argon2id", "argon2id"]:
+        message = f"the older key, the passphrase and a new key, not {kept}"
+        raise AssertionError(message)
+    machine.shutdown()
+
+
+def start_alone(machine: QemuMachine) -> None:
+    boot(machine)
+    healthy(machine)
+    left = "nothing was written: this stick opens the system already"
+    refused(machine, asked(f"stick {SHOP}", "none"), left, 0)
+
+
+def made_again(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    recovery = install(installer, machine, scripts, stick)
+    lose_stick(machine)
+    boot(machine, typed=recovery)
+    refuse_sticks(machine, recovery, stick)
+    make_stick(machine, recovery)
+    start_alone(machine)
 
 
 def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:

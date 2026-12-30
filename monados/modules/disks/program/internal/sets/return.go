@@ -339,7 +339,7 @@ func (run *returning) leg(ctx context.Context, name string) (*halves.Leg, error)
 	if readErr != nil {
 		return nil, readErr
 	}
-	content, readErr := run.answer(ctx, copying, "if="+node, "bs=4096", "skip=1", "count=1",
+	content, readErr := run.answer(ctx, copying, "if="+node, "bs=4096", "skip=1", once,
 		direct, quietly)
 	if readErr != nil {
 		return nil, readErr

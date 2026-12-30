@@ -52,6 +52,8 @@ in
       "./modules/boot/vm-test/wide.nix"
       "./modules/disks/program/cmd/monad-disks/join_test.go"
       "./modules/disks/program/cmd/monad-disks/replace_test.go"
+      "./modules/disks/program/cmd/monad-disks/stick_test.go"
+      "./modules/disks/program/internal/sets/stick.go"
       "./modules/disks/server.nix"
       "./modules/disks/tests/format.nix"
       "./modules/disks/vm-test/quick-keys.nix"

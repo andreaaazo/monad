@@ -181,10 +181,7 @@ func (host *Host) parts(
 	name := ofLook + "old-" + held.name()
 	key := []string{"--key-file=" + held.read.Key}
 	if held.read.Key == "" {
-		key = []string{
-			"--key-file=/dev/disk/by-partuuid/" + layout.Stick,
-			"--keyfile-size=" + strconv.Itoa(layout.StickSize),
-		}
+		key = layout.key()
 	}
 	leg, movedErr := machine.node(held.Name)
 	if movedErr != nil {

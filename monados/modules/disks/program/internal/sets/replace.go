@@ -238,7 +238,7 @@ func (run *renewal) finish(ctx context.Context) error {
 	var commands [][]string
 	for _, held := range run.parts {
 		if held.array == "" {
-			reread := []string{"udevadm", "trigger", "--settle", mapped + held.Name}
+			reread := []string{udev, "trigger", "--settle", mapped + held.Name}
 			commands = append(commands, reread)
 		}
 		if held.mount != "" && len(machine.closed(held.mount)) > 0 {

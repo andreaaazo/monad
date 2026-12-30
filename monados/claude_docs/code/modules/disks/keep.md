@@ -13,12 +13,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - In each array where the disk named works, it erases the legs set aside, nothing else. To keep a
   disk set aside, start from it in the menu, and run it there.
-- It takes the turn of `join` and `replace` (`turn.md`): no update runs beside it.
+- It takes the turn of `join` (`turn.md`).
 - Before the question it reads each leg again, as the list of `return-disks` is as old as the start. It refuses:
   - a disk set aside, or beside which nothing is;
   - a leg in use that is faulty or still copied, or an array whose last write before this start is not known, the fast
     data too;
-  - a copy that `look --write` left waiting, or a `look` that is open;
+  - a copy left by `look --write`, or a `look` open;
   - a leg set aside that does not read, has no date, or that the rule of `return.md` lets back;
   - an array that the monthly check reads;
   - a start partition not mounted, when it erases a system: the number on it may be the highest;
@@ -37,11 +37,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   the read is a week old.
 - **When it erases a system, the disks kept take the next starts first.** A disk chosen in the menu runs for one start:
   cut in the copy, the server would start by the ESP of the other half, whose versions are gone.
-  - It writes `kept` in `/run/monad-disks-start`, restarts each `monad-boot-align-<n>` by its name, as a pattern skips
-    the units that ended (`systemctl-util.c`), and waits 5 minutes at most for one more `kept` in the notes
+  - It writes `kept` in `/run/monad-disks-start`, restarts each `monad-boot-align-<n>` by name, as a pattern skips
+    units that ended (`systemctl-util.c`), and waits 5 minutes at most for one more `kept` in the notes
     (`../boot/turn.md`). Else it puts the old word back, and erases nothing.
-- `mdadm --add-spare` erases: it writes a new superblock with no check (`Manage.c:884`), so none is emptied before, and
-  a cut leaves what a disk merely old leaves (`return.md`).
+- `mdadm --add-spare` erases: it writes a new superblock with no check (`Manage.c:884`), and a cut leaves what a disk
+  merely old leaves (`return.md`).
 - From there it ends without its terminal, Ctrl+C too. A step that fails between two legs keeps the turn and the read of
   that array: run it again.
 - Each disk loses its notes as it enters (`start.md`). Last, it starts `monad-disks-read`, which opens the closed fast
@@ -52,6 +52,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The ESP of the disk erased may hold versions of the half that is gone: its unit fails and names them, and it takes no
   turn. `nh os switch --continue-on-activation-failure`, once the copy ends, writes over them.
 - `status` names the sets it would erase, and offers it only when none misses a disk and no copy waits.
+- It says to run `stick` again: the disk kept may not know a newer one (`stick.md`).
 
 ## Tests
 

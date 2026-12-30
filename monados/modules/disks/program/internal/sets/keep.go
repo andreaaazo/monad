@@ -59,8 +59,8 @@ type rival struct {
 // md copies the disks in use over it. When that is the system, their start partitions first take
 // every next start, or one cut halfway would look on the others for versions that are gone.
 func (host *Host) KeepDisk(ctx context.Context, layout *Layout, device string) error {
-	if _, noTerminal := host.Ask(ctx, "tty", "--silent"); noTerminal != nil {
-		return refuse("keep asks before it erases: run it in a terminal")
+	if unseen := host.faces(ctx, "keep asks before it erases"); unseen != nil {
+		return unseen
 	}
 	first, left, refusal := host.judges(ctx, layout, device)
 	if refusal != nil {
@@ -79,6 +79,26 @@ func (host *Host) KeepDisk(ctx context.Context, layout *Layout, device string) e
 	}
 
 	return keepErr
+}
+
+func (host *Host) consents(ctx context.Context) error {
+	if emptyErr := host.Empty(); emptyErr != nil {
+		return emptyErr
+	}
+	typed, askErr := host.types(ctx, "Type "+erase+" to go on:", echoes)
+	if askErr != nil || strings.TrimSpace(typed) != erase {
+		return refuse("nothing was erased: %s was not typed", erase)
+	}
+
+	return nil
+}
+
+func (host *Host) faces(ctx context.Context, asks string) error {
+	if _, noTerminal := host.Ask(ctx, "tty", "--silent"); noTerminal != nil {
+		return refuse("%s: run it in a terminal", asks)
+	}
+
+	return nil
 }
 
 func (host *Host) judges(
@@ -177,15 +197,8 @@ func (run *returning) confirm(ctx context.Context, layout *Layout, left []rival)
 	if run.machine.lacking(layout) {
 		run.Say(incomplete)
 	}
-	if emptyErr := run.Empty(); emptyErr != nil {
-		return emptyErr
-	}
-	typed, askErr := run.types(ctx, "Type "+erase+" to go on:", echoes)
-	if askErr != nil || strings.TrimSpace(typed) != erase {
-		return refuse("nothing was erased: %s was not typed", erase)
-	}
 
-	return nil
+	return run.consents(ctx)
 }
 
 func (run *returning) dated(ctx context.Context, held *part) (last string, refusal error) {
