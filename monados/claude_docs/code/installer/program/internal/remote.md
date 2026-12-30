@@ -64,6 +64,7 @@ Run again while the system in memory runs, `look` and `reach` know its identity 
 
 ## Open points
 
+- A command that stands still on a server whose `sshd` answers has no limit (trial): the person stops it by Ctrl+C.
 - Two runs at once on one machine share their files, and the first may wait for nothing: no lock yet.
 - `/dev/shm` mounted `noexec` would read as a missing `kexec` (inferred).
 - `sshd` on a port other than 22 is not reached. Not tried: a real provider.

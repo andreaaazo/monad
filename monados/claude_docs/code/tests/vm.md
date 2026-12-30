@@ -28,6 +28,9 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 
 - The driver reads the console by line, so a prompt shows late: wait for
   `Starting password query`.
+- A command has the terminal of the driver as its input: one that closes its output before it ends, as `ssh` does,
+  may take the driver's next line, and both wait for ever (trial). So `ssh -n`, or `</dev/null`. `wait_until_*` and
+  `execute` are safe by chance: their `timeout` holds the pipe.
 - The kernel cuts a sentence in two: `test:host` and `test:iso` drop its lines. A slice's
   journald writes the same stamp (`test-instrumentation.nix`): only `hear` of `boot` and
   `asks` of `disks` read past them.

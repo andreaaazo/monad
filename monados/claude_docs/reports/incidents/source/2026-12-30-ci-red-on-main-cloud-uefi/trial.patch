@@ -1,0 +1,67 @@
+--- a/monados/scripts/test/test_slice.py
++++ b/monados/scripts/test/test_slice.py
+@@ -14,6 +14,11 @@
+ MODULE = Path(__file__).resolve().parents[2]
+ CALL = re.compile(r"\b(\w+)\(")
+ RUN = re.compile(r"\b(testScript|passthru\.pieces)\b")
++READS_THE_DRIVER = re.compile(
++    r'^(?! {4}"ssh|.*send_console)'
++    r'.*(?:"|&&|;) ?(?:ssh|\{SSH\}) (?!-n ).*',
++    re.MULTILINE,
++)
+ FILES = sorted(MODULE.glob("**/vm-test/*.py"))
+ LISTS = "".join(
+     it.read_text(encoding="utf-8") for it in MODULE.glob("flake-modules/*.nix")
+@@ -157,6 +162,12 @@
+             with self.subTest(file=str(file.relative_to(MODULE))):
+                 self.assertEqual(bound_again(file), set())
+ 
++    def test_no_ssh_reads_the_next_command_of_the_driver(self) -> None:
++        for file in FILES:
++            with self.subTest(file=str(file.relative_to(MODULE))):
++                text = file.read_text(encoding="utf-8")
++                self.assertEqual(READS_THE_DRIVER.findall(text), [])
++
+     def test_the_list_holds_each_test(self) -> None:
+         self.assertTrue(TESTS)
+         self.assertEqual([it for it in TESTS if f"../{it}" not in LISTS], [])
+--- a/monados/installer/vm-test/cloud.py
++++ b/monados/installer/vm-test/cloud.py
+@@ -19,7 +19,7 @@
+     address: str, system: str, command: str, key: str = "/etc/owner"
+ ) -> str:
+     return (
+-        f"ssh -F none -i {key} -o IdentitiesOnly=yes"
++        f"ssh -n -F none -i {key} -o IdentitiesOnly=yes"
+         " -o ConnectTimeout=3 -o NumberOfPasswordPrompts=0"
+         " -o ServerAliveInterval=2"
+         " -o StrictHostKeyChecking=yes"
+@@ -72,7 +72,7 @@
+     provider.fail("test -e /dev/shm/monados")
+     said = pc.succeed(run("reach alice", shown, "provider"))
+     enter = next(line for line in said.splitlines() if "  ssh -F" in line)
+-    pc.succeed(f"{enter} true")
++    pc.succeed(f"{enter} true </dev/null")
+ 
+ 
+ def check_memory(pc: QemuMachine, address: str) -> None:
+--- a/monados/modules/ssh/vm-test/steps.py
++++ b/monados/modules/ssh/vm-test/steps.py
+@@ -130,7 +130,7 @@
+     key: str = "/etc/key",
+ ) -> list[str]:
+     _, printed = other.execute(
+-        f"ssh {QUIET} -i {key} -b {source} {account} {command!r} 2>&1"
++        f"ssh -n {QUIET} -i {key} -b {source} {account} {command!r} 2>&1"
+     )
+     return [
+         line for line in printed.splitlines() if "Permanently added" not in line
+@@ -385,7 +385,7 @@
+     clients: Clients, address: str
+ ) -> None:
+     account = f"{clients.person}@{address}"
+-    wrong = f"ssh {QUIET} -i /root/another -b {clients.stranger} {account}"
++    wrong = f"ssh -n {QUIET} -i /root/another -b {clients.stranger} {account}"
+     expect_in_during(
+         clients.machine,
+         f"until {wrong}; do :; done",
