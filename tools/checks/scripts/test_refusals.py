@@ -120,6 +120,13 @@ class Row(NamedTuple):
 
 JS = "a.js b.mjs d.jsx e.ts f.mts g.cts h.tsx"
 CJS = '"use strict";\n\n'
+JSON_LEFT_OUT = """
+.mise/locks/a.json b/.mise/locks/a.json
+facter.json b/facter.json
+a.sops.json b/a.sops.json
+armorer/a/testdata/dtcg-2025.10/a.json armorer/tokens/generated/a.json
+biome.json b/biome.json
+"""
 ROWS = (
     Row(
         "check bash",
@@ -139,7 +146,7 @@ ROWS = (
     ),
     Row(
         "check json",
-        {"a.json": '{\n  "a": 1\n}\n'},
+        {"a.json": '{\n  "a": 1\n}\n'} | every(JSON_LEFT_OUT, "{}{}\n"),
         {
             "format": {"a.json": '{"a":1}\n'},
             "noDuplicateObjectKeys": {"a.json": '{\n  "a": 1,\n  "a": 2\n}\n'},
