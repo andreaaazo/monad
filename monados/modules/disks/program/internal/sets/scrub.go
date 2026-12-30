@@ -20,6 +20,7 @@ const (
 	freshness = 35
 	onVolume  = "--file-system"
 	repaired  = "0"
+	tooOld    = ", not in the last %d days"
 	unhealed  = "3"
 )
 
@@ -108,7 +109,7 @@ func (kept *result) says(kind, unit string, now time.Time) (line, step string) {
 		step += ", and when it is cut again read why with sudo journalctl --unit " + unit
 	case kept.Full.IsZero():
 	case age < 0 || age > freshness*day:
-		line += fmt.Sprintf(", not in the last %d days", freshness)
+		line += fmt.Sprintf(tooOld, freshness)
 	case kept.Mismatches > 0:
 		return fmt.Sprintf(
 			"%s by %s, which met %d sectors that differed", line, unit, kept.Mismatches,

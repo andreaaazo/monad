@@ -25,6 +25,8 @@ let
 
   check = "monad-disks-md-check@";
 
+  trying = "monad-disks-try-stick";
+
   returning = "monad-disks-return";
 
   reading = "monad-disks-read";
@@ -134,5 +136,6 @@ in
     spares
     startPartition
     stickSize
+    trying
     ;
 }

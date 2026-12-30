@@ -33,7 +33,7 @@ A restart during a copy cuts it, and an update may restart the server: so `join`
   A `join` still sees it.
 - `check`, `test` and `dry-activate` look too: the last one stops for nothing (accepted). Refused,
   a `nh os switch` typed on the server has moved the system profile: type it again after.
-- `status`, `check-array`, `record-scrub` and `return-disks` take no turn.
+- `status`, `check-array`, `record-scrub`, `try-stick` and `return-disks` take no turn.
 - With no `monad.boot.server`, an account can still stop a `join`: it locks, and a child outlives the
   process that `/proc/locks` names.
 

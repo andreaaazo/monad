@@ -807,7 +807,7 @@ func begins(more ...string) []string {
 
 func given(old, more string) string {
 	return strings.NewReplacer(
-		`{"systemSize"`, `{"stick": "5d4b", "disks": [{`+starting(1)+`}, {`+starting(4)+`,
+		`{"systemSize"`, `{"disks": [{`+starting(1)+`}, {`+starting(4)+`,
 			"table": "--new=2", "format": ["make e"]`+more+`}], "systemSize"`,
 		"/disk/"+old, "/disk/e",
 	).Replace(declared)

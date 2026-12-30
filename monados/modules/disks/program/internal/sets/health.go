@@ -89,6 +89,7 @@ type Layout struct {
 	Sets      map[string]declared `json:"sets"`
 	Look      string              `json:"look"`
 	Stick     string              `json:"stick"`
+	Try       job                 `json:"try"`
 	Disks     []disk              `json:"disks"`
 	StickSize int                 `json:"stickSize"`
 }
@@ -197,6 +198,14 @@ func NameDevice(mount, device string) (name string, size int) {
 	return path.Base(name), size
 }
 
+// ReadAll gives the sets, then the key stick, which opens the system at a start and holds no data.
+func ReadAll(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
+	found, readErr := Read(files, namer, layout, now)
+	stick, stickErr := readStick(files, layout, now)
+
+	return append(found, stick), cmp.Or(readErr, stickErr)
+}
+
 // Read compares each declared set with what the kernel says in files, and with the results
 // of its scrub and of its check.
 func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
@@ -298,10 +307,10 @@ func (machine *server) back(device string, set *declared) bool {
 	})
 }
 
-// called gives the name of a device of the device mapper: none for one that the kernel removes as
-// it is read, which fails with one of these three errors.
-func (machine *server) called(device string) string {
-	content, readErr := fs.ReadFile(machine.files, path.Join(blocks, device, named))
+// called gives what the kernel says of a device in a file, as its name: nothing for one that the
+// kernel removes as it is read, which fails with one of these three errors.
+func (machine *server) called(device, file string) string {
+	content, readErr := fs.ReadFile(machine.files, path.Join(blocks, device, file))
 	for _, gone := range []error{syscall.EINVAL, syscall.ENODEV, syscall.EIO} {
 		if errors.Is(readErr, gone) {
 			return ""
@@ -827,7 +836,7 @@ func look(files fs.FS, namer Namer) *server {
 		machine.silent[device] = start
 	}
 	for _, device := range machine.children(blocks) {
-		if name := machine.called(device.Name()); name != "" {
+		if name := machine.called(device.Name(), named); name != "" {
 			machine.opened[name] = device.Name()
 		}
 	}

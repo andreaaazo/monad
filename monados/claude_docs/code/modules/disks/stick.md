@@ -43,6 +43,7 @@ alone breaks or is lost, it makes another, on the server in use. Design:
 
 ## With the other commands
 
+- It keeps for `status` whether the stick opened the system (`try.md`), a fault while it writes included.
 - It takes the turn of `join` (`turn.md`): no update runs beside it. It does not ask whether a version is on trial, as they
   do: that server may restart by itself, and needs the stick then.
 - `installer repair` writes the stick too, when a key of a person leaves (`installation/repair.md`).
@@ -62,5 +63,4 @@ alone breaks or is lost, it makes another, on the server in use. Design:
 
 - Next, once the user says yes: `stick` closes the older keys (increment 2, one-way). Until then a lost stick opens the
   disks of the server, and each run takes one more slot of LUKS, 32 at most.
-- `status` does not say that a stick is gone or does not open: increment 3.
 - Not tried: a real stick.

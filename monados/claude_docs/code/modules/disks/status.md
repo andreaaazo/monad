@@ -9,6 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The lines of `monad-disks status` under a set that is not whole: `health.go`, and for the half that runs `start.go`,
 in `program/internal/sets/` (ADRs 0108, 0132, 0135, 0144). The words *half* and *leg*: `halves.md`.
 
+The last set, `stick`, is no disk: `try.md`.
+
 ## The order
 
 - From the top: any warning on the start (`start.md`); what became of the files, for a reader who does not know mirrors;

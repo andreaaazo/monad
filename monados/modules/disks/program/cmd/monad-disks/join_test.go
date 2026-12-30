@@ -38,7 +38,7 @@ const (
 	closeLarge  = "dmsetup remove --retry large-4"
 	closeSystem = "dmsetup remove --retry integrity-system-4"
 	convert     = "btrfs balance start -mconvert=raid1c3,soft /persist/large"
-	disks       = `{"stick": "5d4b", "disks": [{"start": "/boot/esp-0"}, {"device": "/disk/e",
+	disks       = `{"disks": [{"start": "/boot/esp-0"}, {"device": "/disk/e",
 		"table": "--new=2", "start": "/boot/esp-4", "partitions": {"esp": "/disk/e-part1"},
 		"format": ["make e"]}], "systemSize"`
 	growFast   = "mdadm --grow /dev/md_fast --raid-devices=3"

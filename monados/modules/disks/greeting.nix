@@ -58,7 +58,7 @@ writeShellApplication {
       1) [[ -n $faults ]] || unknown ;;
       3)
         [[ -z $faults ]] || unknown
-        faults="disks: whole, but not all read in the last 35 days: run monad-disks status to see which"$'\n'
+        faults="disks: whole, but a read or the try of the key stick is late: run monad-disks status to see which"$'\n'
         ;;
       *) unknown ;;
     esac

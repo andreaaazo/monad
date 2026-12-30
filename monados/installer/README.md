@@ -125,8 +125,12 @@ For a lost PC, a lost password or a start that fails. No disk is erased, and the
 
 ## The Key Stick of a Server Breaks or Is Lost
 
-At each start the server then asks for the recovery passphrase on its own screen: type it. If it
-stops before it asks, pull the stick out, and start it again.
+The server tries its stick each month. When the stick does not open it, or is not there, the first
+lines you read as you enter say `stick: not whole`, before a restart needs it. One that was only
+pulled out goes back in, and nothing else is needed.
+
+Without a stick that opens it, the server asks for the recovery passphrase on its own screen at each
+start: type it. If it stops before it asks, pull the stick out, and start it again.
 
 1. Pull the old stick out, and plug in another USB stick, which is erased.
 2. On the server, find its name with `ls /dev/disk/by-id/usb-*`, the one that does not end with

@@ -601,11 +601,13 @@ func repeated(seen []string, line string, prints map[string]string) string {
 
 func keptBy(given string, words []string) map[string]string {
 	file, kept := strings.CutSuffix(words[len(words)-1], ".new")
-	if !kept || !strings.HasSuffix(file, "-read.json") && !strings.HasSuffix(file, "/look.json") {
-		return nil
+	for _, name := range []string{"-read.json", "/look.json", "/stick.json"} {
+		if kept && strings.HasSuffix(file, name) {
+			return map[string]string{file: given}
+		}
 	}
 
-	return map[string]string{file: given}
+	return nil
 }
 
 func stamped(number uint32, places ...uint16) string {

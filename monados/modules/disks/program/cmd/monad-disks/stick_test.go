@@ -43,7 +43,11 @@ func TestStickGivesTheServerANewKey(t *testing.T) {
 	asks := []string{askKey, keyOpens, showStick, stickHolds, untyped, askErase}
 	looks := []string{onTerminal, seesStick}
 	apart := []string{leavesOut("/disk/a"), leavesOut("/disk/b")}
-	usual := slices.Concat(looks, asks, stickWrites())
+	makes := slices.Concat(deadTry(), stickWrites(), keptTry())
+	usual := slices.Concat(looks, asks, makes)
+	opens := slices.Concat([]string{triesStick}, keptTry(), []string{
+		"nothing was written: this stick opens the system already",
+	})
 	for name, test := range map[string]struct {
 		change func(test *trial)
 		want   []string
@@ -52,12 +56,12 @@ func TestStickGivesTheServerANewKey(t *testing.T) {
 		"on one that a cut run left with a key that opens nothing": {func(test *trial) {
 			test.changed["sys/class/block/sdg1/uevent"] = "PARTN=1\nPARTUUID=5d4b"
 			test.fails, test.times = triesStick, 1
-		}, slices.Concat(looks, []string{triesStick, stickKnown}, asks, stickWrites())},
-		"unless the stick opens the system already": {func(test *trial) {
+		}, slices.Concat(looks, []string{triesStick}, deadTry(), []string{stickKnown}, asks,
+			makes)},
+		"unless the stick, said dead, opens the system already": {func(test *trial) {
+			test.changed[results+"stick.json"] = `{"cut": "2026-12-20T12:00:00Z"}`
 			test.changed["sys/class/block/sdg1/uevent"] = "PARTN=1\nPARTUUID=5d4b"
-		}, slices.Concat(looks, []string{
-			triesStick, "nothing was written: this stick opens the system already",
-		})},
+		}, slices.Concat(looks, opens)},
 		"while a version is on trial": {func(test *trial) {
 			test.changed[boots], test.fails = "", asksTrial
 		}, usual},
@@ -69,15 +73,13 @@ func TestStickGivesTheServerANewKey(t *testing.T) {
 			func(test *trial) {
 				test.changed[system+"dev-dm-0/state"] = "faulty"
 				test.gone = []string{system + "dev-dm-1/"}
-			}, slices.Concat(looks, apart, asks, stickWrites()),
+			}, slices.Concat(looks, apart, asks, makes),
 		},
 		"or did not get the one that this stick holds": {func(test *trial) {
 			test.changed["sys/class/block/sdg1/uevent"] = "PARTN=1\nPARTUUID=5d4b"
 			test.changed[system+"dev-dm-0/state"] = "faulty"
 			test.gone = []string{system + "dev-dm-1/"}
-		}, slices.Concat(looks, apart, []string{
-			triesStick, "nothing was written: this stick opens the system already",
-		})},
+		}, slices.Concat(looks, apart, opens)},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -95,11 +97,12 @@ func TestStickGivesTheServerANewKey(t *testing.T) {
 func TestStickEndsItsWritesWhenItsSessionCloses(t *testing.T) {
 	t.Parallel()
 
-	for _, step := range stickWrites() {
+	makes := slices.Concat(deadTry(), stickWrites(), keptTry())
+	for _, step := range makes {
 		made := blankStick()
 		made.cut = step
 		code, text, seen := attempt(t, made)
-		if code != 0 || text != stickOpens || !slices.Equal(seen[8:], stickWrites()) {
+		if code != 0 || text != stickOpens || !slices.Equal(seen[8:], makes) {
 			t.Errorf("closed at %q: run() = %d, %q, %q", step, code, text, seen)
 		}
 	}
@@ -114,7 +117,7 @@ func TestStickLetsNoKeyInThatTheStickDoesNotGiveBack(t *testing.T) {
 		"again, with another stick if it stops here again\n"
 	stops := func(test *trial, last, why string) {
 		code, text, seen := attempt(t, test)
-		ran := stickWrites()[:slices.Index(stickWrites(), last)+1]
+		ran := slices.Concat(deadTry(), stickWrites()[:slices.Index(stickWrites(), last)+1])
 		if code != 70 || text != "monad-disks: "+why+after || !slices.Equal(seen[8:], ran) {
 			t.Errorf("stopped at %q: run() = %d, %q, %q", last, code, text, seen)
 		}
@@ -226,6 +229,13 @@ func TestStickWritesNothingWhenAStepBeforeFails(t *testing.T) {
 			t.Errorf("run() = %d with %q, want 70", code, want)
 		}
 	}
+	for _, step := range deadTry() {
+		unmarked := blankStick()
+		unmarked.fails = step
+		if code := unwritten(t, unmarked, "nothing was erased: a step failed"); code != 70 {
+			t.Errorf("stopped at %q: run() = %d, want 70", step, code)
+		}
+	}
 	for _, step := range []string{seesStick, askKey, keyOpens, showStick, askErase} {
 		closed := blankStick()
 		closed.cut = step
@@ -261,10 +271,10 @@ func TestKeepSaysToMakeAgainAStickThatTheDiskMayNotKnow(t *testing.T) {
 
 func blankStick() *trial {
 	return &trial{
-		asked: "stick /dev/disk/by-id/usb-new",
-		layout: strings.Replace(away().layout, `{"disks"`,
-			`{"stick": "5d4b", "stickSize": 4096, "disks"`, 1),
+		asked:  "stick /dev/disk/by-id/usb-new",
+		layout: away().layout,
 		changed: map[string]string{
+			plugged:                  erased,
 			"dev/disk/by-id/usb-new": "->../../sdg", "sys/class/block/sdg/sdg1": "",
 			"sys/class/block/sdf1/uevent": "PARTN=1\nPARTNAME=PARTUUID=5d4b\nPARTUUID=77aa",
 		},

@@ -25,6 +25,7 @@ const (
 	whyCut   = ", and when it is cut again read why with sudo journalctl --unit "
 
 	fastScrub   = "btrfs-scrub@persist-fast.service"
+	soundStick  = `stick: whole\n  it opened the system on 2026-12-01, and \S+ tries .*\n`
 	largeScrub  = "btrfs-scrub@persist-large.service"
 	systemScrub = "btrfs-scrub@-.service"
 )
@@ -200,7 +201,8 @@ func says(t *testing.T, files fs.FS, code int, want string) {
 	t.Helper()
 
 	host := &sets.Host{Files: files, Namer: named, Ask: nil, Claim: nil, Now: today, Run: nil}
-	if found, status := run(t.Context(), []string{"status"}, host, 1000); status != code ||
+	found, status := run(t.Context(), []string{"status"}, host, 1000)
+	if found = regexp.MustCompile(soundStick).ReplaceAllString(found, ""); status != code ||
 		found != want {
 		t.Errorf("run(status) = %d, %q, want %d, %q", status, found, code, want)
 	}
@@ -218,6 +220,6 @@ func writes(result, file string) []string {
 }
 
 func unscrubbed(text string) string {
-	return regexp.MustCompile(` {2}last full (scrub|check) 2026-12-01 by \S+\n`).
+	return regexp.MustCompile(` {2}last full (scrub|check) 2026-12-01 by \S+\n|`+soundStick).
 		ReplaceAllString(text, "")
 }

@@ -97,6 +97,10 @@ in
       };
       inherit stick;
       stickSize = 4096;
+      try = {
+        unit = "monad-disks-try-stick.service";
+        result = "/var/lib/monad-disks/stick.json";
+      };
       systemSize = 1536;
       partner = null;
       partnerSize = null;

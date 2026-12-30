@@ -38,7 +38,7 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     shown=$'large: not whole\n  /disk/b: the disk is missing\n'
     shut=$'fast: not whole\n  connect each disk that is missing, then run sudo systemctl reboot\nsystem: whole\n'
     unknown=$'disks: not known, for their state did not read. To look, run monad-disks status\n'
-    late=$'disks: whole, but not all read in the last 35 days: run monad-disks status to see which\n'
+    late=$'disks: whole, but a read or the try of the key stick is late: run monad-disks status to see which\n'
     type=$'monad-boot: type:\n  sudo monad-boot confirm it\n'
     restart=$'monad-boot: when the server can restart, type:\n  sudo systemctl reboot\n'
     export BOOT CODE DISKS LEFT
@@ -78,7 +78,12 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     given 0 "" 1 "$faults"
     says "a set that is not whole" "$shown"
     given 0 "" 3 "$whole"
-    says "a scrub that is late" "$late"
+    says "a scrub or a try that is late" "$late"
+    stick=$'stick: not whole\n  it is not plugged in\n'
+    given 0 "" 1 "$whole$stick"
+    says "a key stick that is gone" "$stick"
+    given 0 "" 0 "$whole"$'stick: whole\n  it opened the system\n'
+    says "a key stick that opens the system" $'disks: whole\n'
 
     given 0 "" 1 "$shut"
     asks "run sudo systemctl reboot"
@@ -114,7 +119,7 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     asks "once monad-boot status says that this version stays, run sudo systemctl reboot"
 
     cd ${./program/internal/sets}
-    if grep --no-filename --only-matching '"[^"]*"' check.go health.go restart.go return.go scrub.go start.go |
+    if grep --no-filename --only-matching '"[^"]*"' check.go health.go restart.go return.go scrub.go start.go stick.go |
       grep --ignore-case 'reboot\|restart the' | grep --invert-match 'run sudo systemctl reboot'; then
       echo "the status asks for a restart in other words than those the greeting completes" >&2
       exit 1

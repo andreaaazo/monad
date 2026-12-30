@@ -20,9 +20,16 @@ let
     reading
     results
     returning
+    trying
     ;
 
   program = pkgs.callPackage ./program { };
+
+  monthly = {
+    OnCalendar = "monthly";
+    AccuracySec = "1d";
+    Persistent = true;
+  };
 
   confined = {
     Type = "oneshot";
@@ -120,6 +127,21 @@ in
                 RestrictAddressFamilies = "none";
               };
             };
+            ${trying} = {
+              description = "Try whether the key stick opens the system";
+              restartIfChanged = false;
+              serviceConfig = confined // {
+                ExecStart = "${lib.getExe' program "monad-disks"} try-stick";
+                CapabilityBoundingSet = "";
+                DeviceAllow = [
+                  "/dev/md_system r"
+                  "/dev/disk/by-partuuid/${server.stick} r"
+                ];
+                DevicePolicy = "closed";
+                KillMode = "mixed";
+                RestrictAddressFamilies = "AF_ALG";
+              };
+            };
           }
           // lib.optionalAttrs (!server.alone) {
             ${returning} = {
@@ -148,12 +170,15 @@ in
               };
             };
           };
-          timers.${check} = {
-            description = "Read both copies of each block of %i each month";
-            timerConfig = {
-              OnCalendar = "monthly";
-              AccuracySec = "1d";
-              Persistent = true;
+          timers = {
+            ${check} = {
+              description = "Read both copies of each block of %i each month";
+              timerConfig = monthly;
+            };
+            ${trying} = {
+              description = "Try each month whether the key stick opens the system";
+              wantedBy = [ "timers.target" ];
+              timerConfig = monthly;
             };
           };
           targets.timers.wants = map (array: "${check}${array}.timer") mirrors;

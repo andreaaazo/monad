@@ -36,6 +36,15 @@ in
         })
       ];
 
+      hardware.facter.report = lib.mkForce {
+        version = 1;
+        system = "x86_64-linux";
+        hardware = {
+          cpu = [ { features = [ ]; } ];
+          memory = [ ];
+        };
+      };
+
       virtualisation.qemu.options = [
         "-drive if=none,id=shop,format=raw,file=shop"
         "-device qemu-xhci"

@@ -35,6 +35,7 @@ const (
 	answered  = ", but only once /disk/b gives an answer again: until then it does not end"
 	afterCopy = "connect each disk that is missing, " + meanwhile +
 		"then run sudo systemctl reboot" + dead
+	plugged = "sys/class/block/sdk1/uevent"
 	reached = "connect each disk that is missing, then run sudo systemctl reboot"
 	dead    = "; if one is dead, put a new one in its place: monad-disks --help says how"
 	freed   = " as it is, or take it out and put a new disk in its place: monad-disks --help " +
@@ -67,7 +68,9 @@ const (
 	wroteOn  = " last written Sun Dec 20 08:02:11 2026\n"
 )
 
-const declared = `{"systemSize": 512, "apart": "/var/lib/monad-disks/apart",
+const declared = `{"systemSize": 512, "stick": "5d4b", "stickSize": 4096,
+	"try": {"unit": "monad-disks-try-stick.service",
+		"result": "/var/lib/monad-disks/stick.json"}, "apart": "/var/lib/monad-disks/apart",
 	"mounts": {"fast": "/persist/fast", "large": "/persist/large"}, "sets": {
 		"fast": {"check": {"unit": "monad-disks-md-check@md_fast.service",
 			"result": "/var/lib/monad-disks/md_fast.json"},
@@ -941,8 +944,9 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		"nix/var/nix/profiles/system-7-link":  "->/nix/store/a-server",
 		startedFrom:                           "->/nix/store/a-server",
 		"run/current-system":                  "->/nix/store/a-server",
+		plugged:                               "PARTN=1\nPARTUUID=5d4b",
 	}
-	for _, name := range []string{"fast", "large", "md_fast", "md_system", "system"} {
+	for _, name := range []string{"fast", "large", "md_fast", "md_system", "stick", "system"} {
 		files[results+name+".json"] = scrubbed
 	}
 	for device, held := range []string{

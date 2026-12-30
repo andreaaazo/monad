@@ -44,6 +44,7 @@ let
     spares
     startPartition
     stickSize
+    trying
     ;
 
   program = pkgs.callPackage ./program { };
@@ -152,6 +153,10 @@ let
           btrfsSet "fast";
     }
     // lib.optionalAttrs (large != [ ]) { large = btrfsSet "large"; };
+    try = {
+      unit = "${trying}.service";
+      result = "/var/lib/${results}/stick.json";
+    };
     inherit mounts;
     apart = "/var/lib/${results}/apart";
     notes = config.monad.disks.startNotes;

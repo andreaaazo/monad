@@ -15,6 +15,7 @@
   server,
   serverHost,
   serverWith,
+  stick,
   ...
 }:
 {
@@ -147,6 +148,77 @@
         "monad-disks-md-check@md_system.timer"
         "monad-disks-md-check@md_fast.timer"
       ]
+    ];
+  };
+
+  testTriesTheKeyStickEachMonthWithNoMoreThanItNeeds = {
+    expr = lib.unique (
+      map
+        (
+          built:
+          map
+            (
+              kind:
+              lib.filter (line: !lib.hasPrefix "Environment=" line) (
+                script built.config.systemd.units."monad-disks-try-stick.${kind}".text
+              )
+            )
+            [
+              "service"
+              "timer"
+            ]
+        )
+        [
+          alone
+          (server { })
+          partnered
+        ]
+    );
+    expected = [
+      (map script [
+        ''
+          [Unit]
+          Description=Try whether the key stick opens the system
+          [Service]
+          X-RestartIfChanged=false
+          CapabilityBoundingSet=
+          DeviceAllow=/dev/md_system r
+          DeviceAllow=/dev/disk/by-partuuid/${stick} r
+          DevicePolicy=closed
+          ExecStart=monad-disks try-stick
+          KillMode=mixed
+          LockPersonality=true
+          MemoryDenyWriteExecute=true
+          NoNewPrivileges=true
+          PrivateNetwork=true
+          PrivateTmp=true
+          ProtectClock=true
+          ProtectControlGroups=true
+          ProtectHome=true
+          ProtectHostname=true
+          ProtectKernelLogs=true
+          ProtectKernelModules=true
+          ProtectSystem=strict
+          RestrictAddressFamilies=AF_ALG
+          RestrictNamespaces=true
+          RestrictRealtime=true
+          RestrictSUIDSGID=true
+          StateDirectory=monad-disks
+          SystemCallArchitectures=native
+          SystemCallFilter=@system-service
+          Type=oneshot
+        ''
+        ''
+          [Unit]
+          Description=Try each month whether the key stick opens the system
+          [Timer]
+          AccuracySec=1d
+          OnCalendar=monthly
+          Persistent=true
+          [Install]
+          WantedBy=timers.target
+        ''
+      ])
     ];
   };
 

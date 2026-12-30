@@ -446,8 +446,6 @@ func lookedAt(asked string) *trial {
 func toLook(asked string) *trial {
 	test := toOpen()
 	test.asked = asked
-	test.layout = strings.Replace(test.layout, `{"disks"`,
-		`{"stick": "5d4b", "stickSize": 4096, "disks"`, 1)
 	test.gone = append(test.gone, system+"dev-dm-1/")
 	test.changed["proc/meminfo"] = "MemTotal: 8388608 kB\nMemAvailable: 3145728 kB\n"
 	for _, leg := range []string{"1", "5"} {

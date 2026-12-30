@@ -64,6 +64,8 @@ RAN = "/run/monad-disks-ran"
 APART = "/var/lib/monad-disks/apart"
 RETURN = "monad-disks-return.service"
 READ = "monad-disks-read.service"
+TRY = "monad-disks-try-stick.service"
+UNPLUGGED = "stick: not whole\n  it is not plugged in, or does not read"
 STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
 
 BARRED = "  they stay closed while one of their disks is set aside\n"
@@ -265,6 +267,12 @@ def whole(machine: QemuMachine, array: str) -> None:
         f"grep -qx 0 {state}/degraded && grep -qx idle {state}/sync_action",
         timeout=WAIT,
     )
+
+
+def whole_without_stick(machine: QemuMachine) -> None:
+    alone = "test \"$(grep ': not whole$')\" = 'stick: not whole'"
+    machine.wait_until_succeeds(f"({STATUS} || true) | {alone}", timeout=WAIT)
+    unhealthy(machine, UNPLUGGED)
 
 
 def ends_whole(command: str) -> str:
@@ -676,8 +684,8 @@ def replaced(
     moved = aside(renewed, STICK)
     boot(renewed, typed=recovery)
     written(renewed)
-    healthy(renewed)
     renewed.wait_until_succeeds("mountpoint -q /boot/esp-0", timeout=WAIT)
+    whole_without_stick(renewed)
     split_metadata(renewed)
     merge_metadata(renewed)
     renewed.succeed(f"btrfs balance start --force -s {FAST}")
@@ -1022,6 +1030,8 @@ def lose_stick(machine: QemuMachine) -> None:
 
 
 def refuse_sticks(machine: QemuMachine, recovery: str, stick: str) -> None:
+    unhealthy(machine, UNPLUGGED)
+    machine.fail(start(TRY))
     machine.succeed(
         f"mkfs.vfat -I -n HOLIDAYS {SHOP}",
         "truncate --size 8M /run/older",
@@ -1055,8 +1065,23 @@ def make_stick(machine: QemuMachine, recovery: str) -> None:
 def start_alone(machine: QemuMachine) -> None:
     boot(machine)
     healthy(machine)
+    each_month = f", and {TRY} tries it each month\n"
+    answers(machine, UNSCRUBBED, "stick: whole\n", each_month)
     left = "nothing was written: this stick opens the system already"
     refused(machine, asked(f"stick {SHOP}", "none"), left, 0)
+    machine.succeed("rm /var/lib/monad-disks/stick.json", start(TRY))
+    answers(machine, UNSCRUBBED, "stick: whole\n", each_month)
+
+
+def try_a_dead_stick(machine: QemuMachine, stick: str) -> None:
+    machine.succeed(
+        f"dd if=/dev/urandom of=/dev/disk/by-partuuid/{stick} bs=4096 count=1"
+        f" conv=fsync {QUIET}"
+    )
+    machine.fail(start(TRY))
+    dead = " it did not open the system: before the next restart, run sudo"
+    unhealthy(machine, "stick: not whole\n  on ", dead)
+    greets(machine, "stick: not whole\n  on ")
 
 
 def made_again(
@@ -1071,6 +1096,7 @@ def made_again(
     refuse_sticks(machine, recovery, stick)
     make_stick(machine, recovery)
     start_alone(machine)
+    try_a_dead_stick(machine, stick)
 
 
 def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:
@@ -1342,7 +1368,7 @@ def miss_a_disk(machine: QemuMachine) -> None:
         "\n  never mount them by hand with the option degraded",
     )
     _, large, rest = machine.execute(STATUS)[1].partition("large: not whole\n")
-    greets(machine, large + rest)
+    greets(machine, large + rest.partition("stick: whole\n")[0])
     machine.wait_until_succeeds("test -e /dev/mapper/large-1", timeout=WAIT)
     machine.succeed(
         f"mount -o degraded,subvol=@large /dev/mapper/large-1 {LARGE}"
@@ -1392,9 +1418,12 @@ def scrubbed(
     units = (*SCRUBS.values(), *CHECKS.values())
 
     boot_whole(machine)
-    answers(machine, UNSCRUBBED, *(never(unit) for unit in units))
+    untried = "no try of its key yet: run sudo systemctl start --no-block "
+    never_yet = (never(unit) for unit in units)
+    answers(machine, UNSCRUBBED, f"{untried}{TRY}\n", *never_yet)
     greets(
-        machine, "\ndisks: whole, but not all read in the last 35 days: run "
+        machine,
+        "\ndisks: whole, but a read or the try of the key stick is late: run ",
     )
     machine.succeed("date --set='+40 days'")
     machine.wait_until_succeeds(STATUS, timeout=WAIT)
@@ -1402,11 +1431,11 @@ def scrubbed(
 
     copy(installer, machine)
     boot_whole(machine)
-    machine.succeed(*(start(unit) for unit in units))
-    answers(machine, 0, *(f"by {unit}" for unit in units))
+    machine.succeed(*(start(unit) for unit in (*units, TRY)))
+    answers(machine, 0, f"and {TRY} tries", *(f"by {unit}" for unit in units))
     greets(machine, "\ndisks: whole\n")
     machine.succeed(
-        f"systemd-analyze security --threshold=50 {CHECKS['system']}"
+        f"systemd-analyze security --threshold=50 {CHECKS['system']} {TRY}"
     )
     count_repairs(machine)
     cut_checks(machine)

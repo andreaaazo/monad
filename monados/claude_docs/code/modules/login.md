@@ -13,7 +13,7 @@ One structure, which four slices write. Whoever adds a message reads this first.
    who has not entered, nor again after the login.
 2. **After the login, first the command to type**: `monad-boot stays`, or nothing. A disk may ask for a
    restart, and before that command a restart loses the version.
-3. **Then the disks**, only the sets that are not whole, in the words of `monad-disks status`: the halves,
+3. **Then the disks**, only the sets that are not whole, the key stick too, in the words of `monad-disks status`: the halves,
    the clock and what is left to read are said there. While 2 says a command, a restart of theirs is
    "after the command above".
 4. **Last the facts**, one line, and only what no warning has said: `disks: whole`, once it was read. An

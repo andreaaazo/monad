@@ -295,7 +295,9 @@ def reply() -> None:
 
 
 def greet() -> None:
-    late = "disks: whole, but not all read in the last 35 days: run it"
+    late = (
+        "disks: whole, but a read or the try of the key stick is late: run it"
+    )
     for said, wanted in {
         "disks: whole\r\n[alice@pair:~]$ exit\r\n": ["disks: whole"],
         "exit\r\ndisks: whole\r\n[alice@pair:~]$ ": ["disks: whole"],

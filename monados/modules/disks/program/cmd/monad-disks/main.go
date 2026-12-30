@@ -68,6 +68,7 @@ const (
 	root         = "/"
 	scrubbing    = "scrub is in progress"
 	stickName    = "stick"
+	tryName      = "try-stick"
 	sticking     = " opens the system of this server: leave it in the server.\nRestart once near " +
 		"its screen: if it asks for the recovery passphrase, type it, then run this again with " +
 		"another stick.\nIts older key sticks still open it too, for whoever has one and a disk " +
@@ -98,17 +99,19 @@ const (
        monad-disks open-disk <MiB> <disk>
        monad-disks write-disk <MiB> <disk>
        monad-disks close-disk
+       monad-disks try-stick
        monad-disks lets-update
        monad-disks missing-from <version> <known version>...
 
-status says whether each set of the disks of this server is whole: the system, with the
-start partition of each disk mounted, the fast data and the large data. Under a set that is
-not, it names each disk and what is wrong with it; first, when disks ran one without the other
-or a set is closed, any warning, what became of the files and what to do. For the system it then
-says which disks this start took, why, and when each was last written. It needs no privilege.
-What a disk missed while its btrfs was mounted without it shows only once a read or a scrub
-meets it. Whether a start partition holds the last version, it does not say: systemctl --failed
-names the monad-boot-align-<n> that could not write it.
+status says whether each set of the disks of this server is whole: the system, with the start
+partition of each disk mounted, the fast data and the large data; and whether the key stick is
+there, and opened the system when it was last tried. Under a set that is not, it names each disk
+and what is wrong with it; first, when disks ran one without the other or a set is closed, any
+warning, what became of the files and what to do. For the system it then says which disks this
+start took, why, and when each was last written. It needs no privilege. What a disk missed while
+its btrfs was mounted without it shows only once a read or a scrub meets it. Whether a start
+partition holds the last version, it does not say: systemctl --failed names the
+monad-boot-align-<n> that could not write it.
 
 Disks of a set that ran one without the other may each hold files that the others lack. The
 server goes on with those that status calls in use, and writes nothing on one set aside. look
@@ -210,9 +213,9 @@ sudo monad-disks replace /dev/disk/by-id/none <disk> gives it back. When it stay
 when each disk in use had itself been put in later, or had come back, the journal of
 monad-disks-return says why: leave it as it is, take it out, and replace it with a new one.
 
-check-array, record-scrub, return-disks and read-disks are for the units of the monthly check
-and scrub and of each start, which a person starts instead, by the name that status gives;
-open-disk, write-disk and close-disk are for the unit of look.
+check-array, record-scrub, try-stick, return-disks and read-disks are for the units of the
+monthly check, scrub and try of the key stick, and of each start, which a person starts instead,
+by the name that status gives; open-disk, write-disk and close-disk are for the unit of look.
 return-disks adds again each disk that the start left out, once a disk in use shows that it
 holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
 that is out stays as it is, and it says why. One that is not open waits for a start of the
@@ -234,10 +237,11 @@ join, a replace, a keep or a stick runs. missing-from prints each disk that a se
 version holds now, and that <version>, the store path of a system, does not declare.
 
 Exit status: 0 when every set is whole and was read in the last 35 days, the disk is in its
-sets, the stick opens the system, or the shell of look ended; 1 when a set is not whole; 3 when
-every set is whole, and a scrub or a check is missing, cut or old; 64 for wrong arguments; 65
-when the disk, the stick, the set or the update is refused; 70 when the kernel cannot be read or
-a step fails; 77 without root; 78 when this machine declares no server disks.
+sets, the stick opens the system, or the shell of look ended; 1 when a set is not whole, or the
+stick is gone or does not open; 3 when every set is whole, and a scrub, a check or a try of the
+stick is missing, cut or old; 64 for wrong arguments; 65 when the disk, the stick, the set or
+the update is refused; 70 when the kernel cannot be read or a step fails; 77 without root; 78
+when this machine declares no server disks.
 `
 )
 
@@ -317,6 +321,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 		stickName: func() error {
 			return alone(host, func() error { return host.MakeStick(ctx, layout, device) })
 		},
+		tryName:   func() error { return host.TryStick(ctx, layout) },
 		writeName: func() error { return host.WriteDisk(ctx, layout, device, words[1]) },
 	}[words[0]]
 	changeErr, warned := enter(), ""
@@ -335,7 +340,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 			stickName: device + sticking,
 		}[words[0]], exitWhole
 	}
-	text, code = status(host)
+	text, code = status(host, sets.Read)
 	text += unread + warned
 	if changeErr != nil {
 		return prefix + changeErr.Error() + "\n" + text, exitSoftware
@@ -392,7 +397,7 @@ func fits(words []string) bool {
 		checkName: joinWords, closeName: 1, joinName: joinWords, keepName: joinWords,
 		lookName: joinWords,
 		openName: replaceWords, readName: 1, recordName: replaceWords, replaceName: replaceWords,
-		returnName: 1, stickName: joinWords, updateName: 1, writeName: replaceWords,
+		returnName: 1, stickName: joinWords, tryName: 1, updateName: 1, writeName: replaceWords,
 	}
 	if len(words) == replaceWords && words[0] == lookName && words[1] == writing {
 		return true
@@ -463,7 +468,7 @@ func run(ctx context.Context, words []string, host *sets.Host, user int) (text s
 	case slices.Equal(words, []string{"--help"}):
 		return usage, exitWhole
 	case slices.Equal(words, []string{"status"}):
-		return status(host)
+		return status(host, sets.ReadAll)
 	case len(words) >= replaceWords && words[0] == missingName:
 		return missing(host, words[1], words[2:])
 	case !fits(words):
@@ -517,12 +522,14 @@ func secludes(words []string) error {
 	return syscall.Exec(program, again, os.Environ())
 }
 
-func status(host *sets.Host) (text string, code int) {
+func status(
+	host *sets.Host, read func(fs.FS, sets.Namer, *sets.Layout, time.Time) ([]sets.Set, error),
+) (text string, code int) {
 	layout, layoutErr := sets.Declared(host.Files)
 	if layoutErr != nil {
 		return prefix + layoutErr.Error() + "\n", exitConfig
 	}
-	found, readErr := sets.Read(host.Files, host.Namer, layout, host.Now())
+	found, readErr := read(host.Files, host.Namer, layout, host.Now())
 	if readErr != nil {
 		return prefix + readErr.Error() + "\n", exitSoftware
 	}
