@@ -48,7 +48,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import grown
+    ${builtins.readFile ./grown.py}
     grown(
         installer,
         before,
