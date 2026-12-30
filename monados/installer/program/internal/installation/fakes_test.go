@@ -20,6 +20,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware/firmwaretest"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
@@ -248,6 +249,68 @@ func (fake *programs) tell(run string) ([]byte, error) {
 	}
 
 	return nil, errProgram
+}
+
+type attempt struct {
+	failure   error
+	fake      *programs
+	human     *person
+	variables firmwaretest.Variables
+	paths     Paths
+	keys      string
+	wrong     int
+}
+
+func (tried *attempt) ranOne(program string) bool {
+	return slices.ContainsFunc(tried.fake.ran, func(run string) bool {
+		return strings.HasPrefix(run, program)
+	})
+}
+
+func (tried *attempt) replace(program, before, after string) {
+	tried.fake.answers[program] = strings.Replace(tried.fake.answers[program], before, after, 1)
+}
+
+func (tried *attempt) says(words string) bool {
+	return strings.Contains(strings.Join(tried.human.said, "\n"), words)
+}
+
+func (tried *attempt) system(t *testing.T) fstest.MapFS {
+	t.Helper()
+
+	system, isMap := tried.paths.System.(fstest.MapFS)
+	if !isMap {
+		t.Fatal("the system of the trial is not a map")
+	}
+
+	return system
+}
+
+func install(t *testing.T, changes ...func(tried *attempt)) *attempt {
+	t.Helper()
+
+	tried := prepared(t, changes)
+	tried.failure = installer(tried.fake, tried.human, tried.paths).Install(t.Context(), "trial")
+
+	return tried
+}
+
+func prepared(t *testing.T, changes []func(tried *attempt)) *attempt {
+	t.Helper()
+
+	fake, human, paths := trial(t)
+	write(t, paths.Working+".der", microsoft)
+
+	tried := &attempt{
+		fake: fake, human: human, keys: paths.Target + "/persist/keys/sbctl", paths: paths,
+		variables: firmwaretest.Shipped(t),
+	}
+	for _, change := range changes {
+		change(tried)
+	}
+	tried.variables.Write(tried.system(t))
+
+	return tried
 }
 
 func installer(fake *programs, human *person, paths Paths) *Installation {

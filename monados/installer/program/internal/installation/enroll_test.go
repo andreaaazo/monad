@@ -28,16 +28,6 @@ const (
 	microsoft     = "the key of Microsoft"
 )
 
-type attempt struct {
-	failure   error
-	fake      *programs
-	human     *person
-	variables firmwaretest.Variables
-	paths     Paths
-	keys      string
-	wrong     int
-}
-
 func TestInstallAddsItsKeysToThoseOfTheFirmware(t *testing.T) {
 	t.Parallel()
 
@@ -423,33 +413,6 @@ func entry(t *testing.T, name string) string {
 	t.Helper()
 
 	return firmwaretest.List(firmwaretest.Maker, firmwaretest.Certificate(t, name))
-}
-
-func install(t *testing.T, changes ...func(tried *attempt)) *attempt {
-	t.Helper()
-
-	tried := prepared(t, changes)
-	tried.failure = installer(tried.fake, tried.human, tried.paths).Install(t.Context(), "trial")
-
-	return tried
-}
-
-func prepared(t *testing.T, changes []func(tried *attempt)) *attempt {
-	t.Helper()
-
-	fake, human, paths := trial(t)
-	write(t, paths.Working+".der", microsoft)
-
-	tried := &attempt{
-		fake: fake, human: human, keys: paths.Target + "/persist/keys/sbctl", paths: paths,
-		variables: firmwaretest.Shipped(t),
-	}
-	for _, change := range changes {
-		change(tried)
-	}
-	tried.variables.Write(tried.system(t))
-
-	return tried
 }
 
 func withoutBoot(t *testing.T, fake *programs) {

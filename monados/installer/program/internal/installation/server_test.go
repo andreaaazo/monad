@@ -414,31 +414,6 @@ func (tried *attempt) erasedServer() string {
 	)
 }
 
-func (tried *attempt) says(words string) bool {
-	return strings.Contains(strings.Join(tried.human.said, "\n"), words)
-}
-
-func (tried *attempt) ranOne(program string) bool {
-	return slices.ContainsFunc(tried.fake.ran, func(run string) bool {
-		return strings.HasPrefix(run, program)
-	})
-}
-
-func (tried *attempt) replace(program, before, after string) {
-	tried.fake.answers[program] = strings.Replace(tried.fake.answers[program], before, after, 1)
-}
-
-func (tried *attempt) system(t *testing.T) fstest.MapFS {
-	t.Helper()
-
-	system, isMap := tried.paths.System.(fstest.MapFS)
-	if !isMap {
-		t.Fatal("the system of the trial is not a map")
-	}
-
-	return system
-}
-
 func (tried *attempt) typed(question string) string {
 	var group int
 	if _, scanErr := fmt.Sscanf(question, groupFormat, &group); scanErr == nil {
