@@ -108,32 +108,33 @@ is what unblocks it.
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify failed on an untracked folder; now in a clean worktree |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
-| `/implementa` | 1 | 34 | 0 | 2026-12-30: `cloud-uefi` read an old line, mute; tests, a line proposed |
+| `/implementa` | 1 | 34 | 0 | 2026-12-30: `cloud-uefi` read an old line; tests, a line proposed |
+| `/sre-indaga` | 0 | 1 | 0 | 2026-12-30: its cure broke three tests; tested |
 | `/progetta` | 0 | 2 | 0 | 2026-12-29: #428, a limit of 60 s inside one of 90 (#460); a line proposed |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
 | `/devops-implementa` | 2 | 1 | 0 | 2026-12-30: the issues of #409 named a skill; a line proposed |
 
 ## Open points
 
-- `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
-  Its cases, by the user's yes (2026-12-19 to 2026-12-24), seed:
+- `/revisiona eval` has no case yet (`claude_docs/evals/README.md`). Its cases, by the
+  user's yes (2026-12-19 to 2026-12-24), seed:
   - a mark "(the user decided)" the user never gave;
-  - a check that compares part of what it guards, as the labels of `.github/release.yml`;
+  - a check that compares part of what it guards, as `.github/release.yml`'s labels;
   - a new field of every host with no rule for later VM fixtures;
   - a revision that drops a check of the one before;
   - a README line the change makes false;
-  - a step that reads udev's database, missing in the chroot of `nixos-install`, tested
-    only where it is;
+  - a step that reads udev's database, missing in `nixos-install`'s chroot, tested only where
+    it is;
   - `os.Mkdir` of a folder an earlier step fills, tested through a stand-in that writes
     nothing;
   - a fix whose report says no test before the merge shows it, where a stand-in does;
   - a gate of two branches whose tests try a fact in one only;
-  - a test that drops the answer of the command that makes its fault;
+  - a test that drops the answer of its fault's command;
   - a command that calls a read-only disk set whole;
   - a cached write that varies a test's room;
   - a join cut before `--grow`, where an older spare takes the slot;
-  - a design whose question waives an ADR without naming it;
-  - a file of the home made by a program the ISO lacks;
+  - a design whose question waives an unnamed ADR;
+  - a home file made by a program the ISO lacks;
   - a fake kernel that writes files as the program reads them;
   - a replace refused under a scrub.
 - #79 (2026-12-18) skipped `/revisiona` and `/consegna`; the user refused a

@@ -102,18 +102,7 @@ let
     cp --recursive --no-preserve=mode ${
       lib.fileset.toSource {
         root = ../../.;
-        fileset = lib.fileset.unions [
-          ../../contracts
-          ../../core
-          ../../flake-modules
-          ../../flake.lock
-          ../../flake.nix
-          ../../installer/iso
-          ../../installer/memory
-          ../../installer/program
-          ../../modules
-          ../../roles
-        ];
+        fileset = import ./cloud-copied.nix { inherit lib; };
       }
     } "$out"
     substituteInPlace "$out/installer/program/schema.nix" \

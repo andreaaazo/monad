@@ -4,6 +4,7 @@
 
 {
   inMemory,
+  inputs,
   lib,
   module,
   nixosSystem,
@@ -81,6 +82,7 @@ let
       alice
       example
       inMemory
+      inputs
       lib
       machine
       nixosSystem
@@ -148,6 +150,7 @@ in
   changed = import ./changed-test.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;
   copied = import ../installer/vm-test/copied-test.nix arguments;
+  copies = import ./copies-test.nix arguments;
   core = import ../core/tests.nix arguments;
   desktop = import ../modules/desktop/tests.nix arguments;
   disks = import ../modules/disks/tests arguments;

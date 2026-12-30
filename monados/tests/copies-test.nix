@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{
+  inputs,
+  keyed,
+  lib,
+  ...
+}:
+let
+  flakeOf =
+    source:
+    let
+      flake = (import "${source}/flake.nix").outputs (
+        inputs
+        // {
+          self = flake // {
+            inherit inputs;
+            outPath = "${source}";
+          };
+        }
+      );
+    in
+    flake;
+
+  withHosts =
+    copied:
+    lib.fileset.toSource {
+      root = ../.;
+      fileset = lib.fileset.unions [
+        (import copied { inherit lib; })
+        ../hosts
+        ../people
+      ];
+    };
+
+  updates =
+    (flakeOf (import ../modules/boot/vm-test/source.nix { inherit lib; }))
+    .legacyPackages.x86_64-linux.test-slice.entries;
+
+  next = test: updates.${test}.nodes.monados.system.build.next;
+
+  evaluates = built: lib.hasSuffix ".drv" built.drvPath;
+
+  systemsOf =
+    source:
+    lib.concatMap (
+      host:
+      map evaluates [
+        host.config.system.build.diskoScript
+        host.config.system.build.toplevel
+      ]
+    ) (lib.attrValues (flakeOf source).nixosConfigurations);
+
+  memoryOf =
+    source:
+    let
+      installer = import "${source}/flake-modules/installer.nix" {
+        inherit inputs lib;
+        config.flake = flakeOf source;
+        inMemory = null;
+        offline = null;
+        people = null;
+      };
+    in
+    (installer._module.args.inMemory "alice" { alice.monad.people.alice = keyed; })
+    .config.system.build.memory;
+in
+{
+  testTheCopyOfUpdateCloudHoldsWhatItEvaluates = {
+    expr = evaluates (next "update-cloud");
+    expected = true;
+  };
+
+  testTheCopyOfUpdateRemoteHoldsWhatItEvaluates = {
+    expr = evaluates (next "update-remote").config.system.build.toplevel;
+    expected = true;
+  };
+
+  testTheCopyOfTheInstallerHoldsWhatItEvaluates = {
+    expr = lib.unique (systemsOf (withHosts ../installer/vm-test/copied.nix));
+    expected = [ true ];
+  };
+
+  testTheCopyOfCloudUefiHoldsWhatItEvaluates = {
+    expr =
+      let
+        source = withHosts ../installer/vm-test/cloud-copied.nix;
+      in
+      lib.unique (systemsOf source ++ [ (evaluates (memoryOf source)) ]);
+    expected = [ true ];
+  };
+}

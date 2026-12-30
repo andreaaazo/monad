@@ -13,5 +13,6 @@ lib.fileset.toSource {
     ../../../flake.nix
     ../../../modules
     ../../../roles
+    ../../../tests/limited.nix
   ];
 }

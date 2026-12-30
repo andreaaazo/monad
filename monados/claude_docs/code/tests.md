@@ -17,6 +17,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
+| `copies-test.nix` | each reduced copy of the repo that a test evaluates in a machine holds what it needs |
 | `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
 | `machine.nix` | where `machine` writes its kind, through nixpkgs |
 | `keys.nix` | what may weaken a key (ADR 0143) |

@@ -13,7 +13,7 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 
 | File | What it holds |
 | --- | --- |
-| `installer/vm-test/cloud.nix` | the provider, its panel, and the PC |
+| `installer/vm-test/cloud{,-copied}.nix` | the provider, its panel, and the PC with its repo |
 | `installer/vm-test/cloud-host.nix` | a host of the same role: what the PC needs to build one offline |
 | `installer/vm-test/cloud.py` | the steps |
 | `installer/vm-test/test_cloud.py` | the end of the installation, then the entry, on a false console |
