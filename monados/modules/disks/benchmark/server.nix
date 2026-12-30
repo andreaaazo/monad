@@ -309,7 +309,7 @@ in
   qemu.forceAccel = true;
 
   extraPythonPackages = python: [
-    (python.callPackage ../../../benchmarks { } [
+    (python.callPackage ../../../tests/python.nix { } [
       ../../../benchmarks/history.py
       ./limits.py
       ./losses.py

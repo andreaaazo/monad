@@ -18,7 +18,6 @@ in `claude_docs/topics/release.md`.
 | File | What it holds |
 | --- | --- |
 | `history.py` | when a run opens an entry, and the page with its history |
-| `default.nix` | Python files as a driver's package, types checked |
 | `test_history.py` | the tests of `history.py`, run by `test:unit` |
 | `tests.nix` | the unit tests that hold every list of the benchmarks to `scripts/bench/` |
 | `results/<name>.jsonl` | the history of one benchmark, generated |
@@ -64,7 +63,8 @@ in `claude_docs/topics/release.md`.
 - A rule that needs no machine has its unit tests beside it, in `test_<file>.py`, which
   `test:unit` finds; the test adds `benchmarks/` to its path, since
   `python -I` reads no `PYTHONPATH`.
-- The driver checks the script with ty and Ruff only when it is built, after the merge
+- The driver checks the script with ty and Ruff, and `tests/python.nix` the types of what it
+  imports, with no package but the driver, only when it is built, after the merge
   (pinned source, `driver.nix`): `task check` misses a method that does not exist.
 - The machines take the slices (`nixosModules.slices`), not a host, and the default
   kernel of NixOS, as the hosts today: a kernel chosen for them must come here too.

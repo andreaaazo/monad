@@ -359,7 +359,7 @@ in
   };
 
   extraPythonPackages = python: [
-    (python.callPackage ../../../benchmarks { } [
+    (python.callPackage ../../../tests/python.nix { } [
       ./cable.py
       ./radios.py
     ])
