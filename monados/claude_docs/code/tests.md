@@ -12,7 +12,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 
 | File | What it holds |
 | --- | --- |
-| `builds.nix` | a script runs each `test-*`; which Go builds test |
+| `builds.nix` | a script runs each `test-*`; each Go module is tested whole, shuffled, by one |
 | `default.nix` | builds a machine, or one per role; lists each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
 | `slices.nix` | an off slice sets nothing outside `monad` |
@@ -40,8 +40,10 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 
 - `scripts/test/unit` runs each tracked `test_*.py` but those marked `-check`, `test_refusals.py`,
   TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, nix-unit
-  on pieces of `lib.tests` (ADR 0149), four parts at once (ADR 0114), Go tests
-  shuffled.
+  on pieces of `lib.tests` (ADR 0149), four parts at once (ADR 0114).
+- The Go tests of a program run once, shuffled, in its `test-*` build, with the Go that
+  compiles it. An unchanged one is not tested again on the PC. By hand, with mise's
+  Go: `../tools/checks/scripts/go/test <folder>`.
 - One that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore`.
 - `scripts/secrets/`'s types into its own terminal (ADR 0050).

@@ -28,7 +28,6 @@ let
   };
 
   program = (installer.override { command = "cloud"; }).overrideAttrs {
-    doCheck = true;
     subPackages = [ "cmd/cloud" ];
   };
 in

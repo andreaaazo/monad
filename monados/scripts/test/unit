@@ -48,7 +48,7 @@ readonly -a BUILDS=(
   'test-seal: a cut of the signing of the boot leaves no signed set that starts'
   'test-installer: it does not build, or its tests failed'
   'test-monad-guard: it does not build, or its tests failed'
-  'cloud: it does not build, or its tests failed'
+  'cloud: it does not build'
   'test-installer-shapes: a layout that the installer works out is refused, or its disks are cut otherwise'
   'test-disks-greeting: who enters a server reads that its disks are well when they are not, or waits for a state that hangs'
   'test-installer-answers: the test of the ISO does not answer what its installer asks, or the ISO is past its limit'
@@ -179,8 +179,8 @@ It finds every test_*.py of the repository, but those of a folder whose
 tools/maps, of the check of TOML and of what the linters refuse, which their own
 tasks run. It downloads the inputs of the flake first, or stops there, then
 shuts the network to these tests: only the daemon of Nix still brings what is
-pinned by its hash. It finds each Go module of monados too, and runs its tests in
-a random order, with the Go that mise pins.
+pinned by its hash. The Go tests of monados run in the builds, in a random order,
+with the Go that compiles its programs.
 
 It runs four parts at once. The tests in Nix are cut in pieces of at most
 ${LARGEST_PIECE}, each a process that holds at most ${LARGEST_HEAP} of memory: more tests take more time and
@@ -329,15 +329,6 @@ main() {
   [[ -n ${tests} ]] \
     || die "${EX_CONFIG}" "git tracks no test_*.py in: ${root_dir}"
 
-  local modules
-  modules=$("${git[@]}" -C "${module_dir}" ls-files --full-name -- \
-    ':(glob)**/go.mod' "${LEFT_OUT[@]}") \
-    || die "${EX_UNAVAILABLE}" "git cannot list the Go modules of: ${module_dir}"
-  readonly modules
-
-  [[ -n ${modules} ]] \
-    || die "${EX_CONFIG}" "git tracks no go.mod in: ${module_dir}"
-
   work_dir=$(mktemp --directory)
   readonly work_dir
   export TMPDIR=${work_dir}
@@ -370,13 +361,6 @@ main() {
       env "${OFFLINE[@]}" "${python}/bin/python3" -I -B -m unittest discover \
       --start-directory "${root_dir}/${suite}"
   done <<<"${tests}"
-
-  local module
-  while IFS='' read -r module; do
-    module=${module%/*}
-    start "${module}: its Go tests failed, or did not run" \
-      "${root_dir}/tools/checks/scripts/go/test" "${root_dir}/${module}"
-  done <<<"${modules}"
 
   local -ra nix_tests=(
     env "GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP}"

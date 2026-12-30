@@ -19,26 +19,50 @@ let
     "slice"
   ];
 
-  runsItsTests = name: packages.${name}.doCheck;
+  programs = [
+    "installer"
+    "monad-disks"
+    "monad-guard"
+  ];
+
+  modules = map (file: toString (dirOf file)) (
+    lib.filter (file: baseNameOf file == "go.mod") (
+      lib.filesystem.listFilesRecursive ../.
+    )
+  );
 in
 {
-  testLeavesTheTestsOfTheseProgramsToTheirTestPackage = {
-    expr = lib.genAttrs [
-      "installer"
-      "monad-disks"
-      "monad-guard"
-      "test-installer"
-      "test-monad-disks"
-      "test-monad-guard"
-    ] runsItsTests;
-    expected = {
-      installer = false;
-      monad-disks = false;
-      monad-guard = false;
-      test-installer = true;
-      test-monad-disks = true;
-      test-monad-guard = true;
+  testEachGoModuleIsTestedWholeByOneBuild = {
+    expr = {
+      leftOut = lib.filter (
+        name:
+        let
+          test = packages."test-${name}";
+        in
+        test.subPackages or [ ] != [ ] || test.excludedPackages or [ ] != [ ]
+      ) programs;
+      tested = lib.naturalSort (
+        map (name: toString packages."test-${name}".src) programs
+      );
     };
+    expected = {
+      leftOut = [ ];
+      tested = lib.naturalSort modules;
+    };
+  };
+
+  testLeavesTheTestsOfTheseProgramsToTheirTestPackage = {
+    expr = lib.genAttrs programs (name: {
+      product = packages.${name}.doCheck;
+      test = { inherit (packages."test-${name}") checkFlags doCheck; };
+    });
+    expected = lib.genAttrs programs (_: {
+      product = false;
+      test = {
+        checkFlags = [ "-shuffle=on" ];
+        doCheck = true;
+      };
+    });
   };
 
   testEachTestIsRunByAScript = {

@@ -102,7 +102,11 @@ in
 
         iso = iso.config.system.build.image;
 
-        test-installer = config.packages.installer.overrideAttrs { doCheck = true; };
+        test-installer = config.packages.installer.overrideAttrs {
+          checkFlags = [ "-shuffle=on" ];
+          doCheck = true;
+          src = ../installer/program;
+        };
 
         test-installer-answers = import ../installer/vm-test/answers-test.nix {
           inherit lib pkgs;

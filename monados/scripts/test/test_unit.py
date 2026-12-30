@@ -31,8 +31,6 @@ LEFT_OUT = (
     "tools/checks/scripts/toml",
     "tools/maps/scripts",
 )
-MODULES = ("monados/installer/program", "monados/modules/disks/program")
-OTHERS = ("armorer", "monados/papers/source")
 BUILDS = (
     "test-monad-disks",
     "test-seal",
@@ -77,7 +75,7 @@ NIX = {
     ],
     "nix-unit/2": ["boot.test11"],
 }
-PARTS = {*SUITES, *MODULES, *BUILDS, *NIX}
+PARTS = {*SUITES, *BUILDS, *NIX}
 RUNNER = 16
 FLAGS = "--extra-experimental-features nix-command flakes --flake-registry "
 INPUTS = f"nix {FLAGS} flake prefetch-inputs --no-update-lock-file"
@@ -94,8 +92,6 @@ if [[ ${{part}} == nix ]]; then
   fi
   part=${{part##*#}}
   [[ $* != *' flake prefetch-inputs '* ]] || part=inputs
-elif [[ ${{part}} == test ]]; then
-  part=${{1#'{work}/repo/'}}
 elif [[ $* == *' --attr '* ]]; then
   part=nix-unit/${{!#}}
   if [[ ${{part}} == *.test* ]]; then
@@ -148,15 +144,12 @@ class Trial(unittest.TestCase):
         for name in (*SUITES, *LEFT_OUT):
             self.suite(name)
         self.write("scripts/ci/test_second.py", "")
-        for name in (*MODULES, *OTHERS):
-            self.write(f"{name}/go.mod", "")
         for name in ("monados/papers", "papers"):
             self.write(f"{name}/.gitattributes", "* -check\n")
         attributes = self.work / "git/attributes"
         attributes.parent.mkdir()
         attributes.write_text("* -check\n")
         program = PROGRAM.format(work=self.work)
-        self.write("tools/checks/scripts/go/test", program)
         programs = self.work / "pinned/bin"
         programs.mkdir(parents=True)
         for name in ("nix", "nix-unit"):
@@ -244,7 +237,6 @@ class Unit(Trial):
                 [
                     f"{INPUTS} {flake}",
                     f"{LIST} {tests} --apply",
-                    *(f"test {self.repo}/{module}" for module in MODULES),
                     *(f"{BUILD} {flake}#{build}" for build in BUILDS),
                     *(
                         f"nix-unit {FLAGS} --flake {tests} --attr "
@@ -329,7 +321,7 @@ echo -1 >>'{at}'
         (self.work / "during").write_text(
             f"""after=
 case $part in
-{after}  nix-unit/*) after={max(MODULES)} ;;
+{after}  nix-unit/*) after={max(SUITES)} ;;
   */*) after={BUILDS[-1]} ;;
 esac
 if [[ -n $after ]]; then
@@ -488,25 +480,8 @@ fi
 
     def test_a_new_part_runs_with_no_list_to_change(self) -> None:
         self.suite("monados/modules/new")
-        self.write("monados/new/go.mod", "")
         self.git("add", ".")
-        ran = self.ends(0, set())
-        self.assertIn("monados/modules/new", ran)
-        self.assertIn("monados/new", ran)
-
-    def test_no_go_module_is_refused(self) -> None:
-        self.git("rm", "--quiet", "-r", "--cached", *MODULES)
-        ended = subprocess.run(
-            [self.unit],
-            capture_output=True,
-            check=False,
-            env=self.environment | {"RED": ""},
-            text=True,
-        )
-        self.assertEqual(ended.returncode, 78)
-        self.assertIn(
-            f"git tracks no go.mod in: {self.repo}/monados", ended.stderr
-        )
+        self.assertIn("monados/modules/new", self.ends(0, set()))
 
     def test_each_red_is_named_and_stops_no_other_part(self) -> None:
         for red in ({part} for part in PARTS):

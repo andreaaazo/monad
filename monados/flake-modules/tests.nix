@@ -48,8 +48,14 @@
         inherit (inputs.nixpkgs.lib) nixosSystem;
         inherit (config.flake.nixosModules) slices;
       };
-      test-monad-disks = self'.packages.monad-disks.overrideAttrs { doCheck = true; };
-      test-monad-guard = self'.packages.monad-guard.overrideAttrs { doCheck = true; };
+      test-monad-disks = self'.packages.monad-disks.overrideAttrs {
+        checkFlags = [ "-shuffle=on" ];
+        doCheck = true;
+      };
+      test-monad-guard = self'.packages.monad-guard.overrideAttrs {
+        checkFlags = [ "-shuffle=on" ];
+        doCheck = true;
+      };
       test-scrub-cancel = import ../modules/disks/cancel-test.nix {
         inherit lib pkgs;
       };
