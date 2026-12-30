@@ -1,0 +1,40 @@
+rule | on 6ea91517, outside .ai-docs | with the draft | a test holds
+T1 | README.md, Foundations | docs/type.md, "Take a style, never a size" | no
+T2 | type.name | type.name; the table of the places, "Which style a name takes" | the row and the description share a word
+T3 | type.title | type.title; the table of the places | as T2
+T4 | type.heading | type.heading; the table of the places | as T2
+T5 | part: type.claim.2, "a measured result, or what a slide decides" | docs/type.md, "A claim and its proof" | no
+T6 | part: type.voice, with no "one paragraph" | the same: open, for the user | no
+T7 | type.proof | the same | no
+T8 | type.body | the same | no
+T9 | type.strong | type.strong; the table of the places | as T2
+T10 | type.label | type.label; the table of the places | as T2
+T11 | type.data | the same | no
+T12 | type.code | type.code; the table of the places | as T2
+T13 | README.md, Foundations; type.claim.2, .3, .4 | docs/type.md, "A claim and its proof"; type.claim.2, .3, .4 | the lines of each claim, against its description
+T14 | README.md and docs/web.md | docs/type.md, "A claim and its proof" | no
+T15 | type.claim.2, .3, .4 | the same | TestClaimsAreNeverTallerThanTheirWordsSay
+T16 | part: docs/web.md, for the web; docs/program.md, for a program | docs/type.md, "A claim and its proof" | no
+T17 | part: docs/web.md, for the web; docs/program.md, the one size | docs/type.md, "A claim and its proof" | the 28 rem, against the page to copy
+T18 | no | docs/type.md, "A claim and its proof" | no
+T19 | part: docs/web.md, for the web | docs/type.md, "A claim and its proof" | no
+T20 | part: README.md, "never how large" | docs/type.md, "Take a style, never a size" | no
+T21 | README.md, Foundations; the four primitive.family.* | docs/type.md, the table of the faces; the four primitive.family.* | each style under the face that the tokens give it
+T22 | no | docs/type.md, "Take a style, never a size" | no
+T23 | no | docs/type.md, "A size as it is seen" | the four numbers
+T24 | no | stays inside: the 12 px, as T29 (To decide, 1) | TestTextIsLargeEnoughToRead refuses a style that has them
+T25 | part: page.measure, "the longest line" | docs/type.md, "Set a text" | the three numbers, against a literal
+T26 | no | docs/type.md, "Set a text" | the 1.5, against the limit that the styles keep
+T27 | no | docs/type.md, "Set a text" | no
+T28 | part: docs/web.md, on a link | docs/type.md, "Set a text" | no
+T29 | stays inside | stays inside | TestTextIsLargeEnoughToRead
+T30 | part: docs/web.md, "The sizes follow the text size" | docs/web.md, "Text" | no
+T31 | part: docs/web.md, the page to copy | docs/web.md, "Text", as ADR 0147 changed it | the page to copy, at 320 px and at 200%
+T32 | no | docs/type.md, "Take a style, never a size" | no
+T33 | docs/web.md, "Fonts" | the same | tokens/faces_test.go
+T34 | README.md, Foundations | docs/type.md, "A size as it is seen" | the three numbers, and the two thirds and the third
+T35 | no | docs/type.md, "Set a text"; its elements of HTML in docs/web.md, "Text" | no
+T36 | type.label and type.strong | docs/type.md, "The ink of a style" | each ink of each style, both ways
+T37 | no | docs/type.md, "A claim and its proof" | the figures of each claim, in the signed table of the styles
+T38 | no | docs/type.md, "Set a text" | no
+X17 | no | docs/web.md, "Text" | the 320 px and the 200%, against what the browser is given

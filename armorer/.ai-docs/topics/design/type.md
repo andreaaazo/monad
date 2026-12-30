@@ -216,6 +216,9 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   token can know. On the ground it has 85.4. Accepted by the manager session on 2026-12-25, on the
   user's delegation, as the selected text is; the user confirms it before 1.0.0. A lighter ink for a
   sheet would be a new colour, for `/sistema-progetta`.
+- **May a quotation in `type.voice` have more than one paragraph?** For the user. The signed rule says
+  one, and `space.group` and `space.part` speak of paragraphs in Literata, by ADR 0081. If it may, the
+  description of `type.voice` says so; if not, the words of those two distances change.
 - The insight of the brief of the language is assumed: no hiring manager or technical lead was
   asked how they read. Its task test waits for the user, as every study with people.
 - The insight of the brief of the foundations is assumed too: whoever makes a page would make a
