@@ -132,11 +132,12 @@ use_tool() {
 }
 
 list_files() {
+  local -r folder=${1}
   local path status
 
   GIT_ATTR_NOSYSTEM=1 GIT_LITERAL_PATHSPECS=0 "${git_bin}" -c core.attributesFile=/dev/null \
     ls-files -z --cached --others --exclude-standard \
-    -- ":(literal)${target_dir}" ':(top,exclude,attr:-check)' \
+    -- ":(literal)${folder}" ':(top,exclude,attr:-check)' \
     | LC_ALL=C sort -z -u \
     | while IFS= read -r -d '' path; do
       [[ -f ${path} && ! -L ${path} ]] || continue
@@ -149,6 +150,7 @@ list_files() {
 
 find_files() {
   local -r kind=${1}
+  local -r folder=${2:-${target_dir}}
 
   git_bin=$(type -P git) \
     || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
@@ -157,10 +159,10 @@ find_files() {
   inside_work_tree=$("${git_bin}" rev-parse --is-inside-work-tree) \
     || inside_work_tree=false
   [[ ${inside_work_tree} == true ]] \
-    || die "${EX_USAGE}" "current directory is not inside a usable Git work tree: ${PWD}"
+    || die "${EX_USAGE}" "not inside a usable Git work tree: ${PWD}"
 
   # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
-  mapfile -d '' -t files < <(list_files)
+  mapfile -d '' -t files < <(list_files "${folder}")
   wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: ${target_dir}"
 
   if ((${#files[@]} == 0)); then

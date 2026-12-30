@@ -25,7 +25,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   machine (principle 6).
 - `scripts/check` runs `fmt --check`, then `lint`, of one language, unless the first cannot
   judge a file; GitHub's is `lint` alone. Bash's are shfmt and ShellCheck.
-- `fmt` and `lint` call the steps of `scripts/frame.bash`, or will (ADR 0167).
+- Each, but GitHub's and REUSE's, calls the steps of `scripts/frame.bash` (ADR 0167).
 - Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
   golangci-lint and `go mod tidy -diff`.
 

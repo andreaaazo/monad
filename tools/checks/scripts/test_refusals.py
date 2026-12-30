@@ -322,7 +322,7 @@ class RefusalsTest(unittest.TestCase):
         }
         marked = PAPERS | {":papers/.gitattributes": "* -check\n", "b/a": ""}
         cases = (
-            (PAPERS, (".", ":papers")),
+            (PAPERS | {"b/a": ""}, ("b", "../:papers")),
             (marked, (".", ":papers")),
             (marked, ("b", "../:papers")),
         )
