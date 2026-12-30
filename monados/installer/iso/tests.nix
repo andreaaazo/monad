@@ -254,6 +254,11 @@ in
     expected = "us";
   };
 
+  testJudgesTheDisksOfAServerByTheProgramThatStartsIt = {
+    expr = written.arrays;
+    expected = builtins.unsafeDiscardStringContext server.config.boot.initrd.systemd.extraBin.monad-arrays;
+  };
+
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {

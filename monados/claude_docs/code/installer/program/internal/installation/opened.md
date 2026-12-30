@@ -26,14 +26,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Which disks are used
 
-- `Newest` goes by the events that md counts, never by the clock, which the screen gives as the server's.
-- A copy is used with the newest when each counts the other as present and their events differ by one at
-  most: a power cut falls between two writes.
-- An older copy that never worked alone is left out, and the screen says why. So is a spare, by its name.
-- A copy that worked to its end with a disk that is not here, or does not read, cannot know whether that
-  one went on (`Lacks`): the screen says so and asks, before a disk is opened.
-- It stops at two copies that each worked alone, at the disks of two servers, and at a workstation's
-  beside a server's: the screen lists each disk with what it knows of it.
+- `monad-arrays --newest`, by which a server starts too (`monad.disks.arrays`, ADR 0170), names the copies to use. It
+  reads spares and copies cut halfway too: they may know that another went on.
+- A copy is older, and left out, only when its superblock lists as active one of those used (`return.md`), never by
+  its events.
+- In doubt (exit 65) it stops, and the screen says which copies were last written alone. When the program fails, or
+  names a stranger, it stops with the cause.
+- A copy last written with a disk that is not here, or does not read, cannot know whether that one went on
+  (`Lacks`): the screen asks before a disk is opened.
+- It stops at the disks of two servers, and at a workstation's beside a server's.
 
 ## `installer open`
 
@@ -57,7 +58,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   reads it on its input, so no log holds it.
 - What does not open is named, and the rest is shown. A disk that is away cannot be named, as the large set
   of one is not known: the screen says that what is missing may be there.
-- `monad-disks look` shares the layers, not the code: it reads the layout of a server that runs.
 
 ## The opening of `enroll`
 
@@ -65,3 +65,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   starts them, one alone too: the server takes the other back at its next start (trial).
 - The mounts have `nodiscard`: the server opens a hard disk without discards, and reads no trimmed block.
 - Every exit closes what was opened, the last first. An `enroll` that stops writes nothing.
+
+## Open points
+
+- A disk that is not here, and whose place a spare took, is not asked about: no place in `Array State` is empty.

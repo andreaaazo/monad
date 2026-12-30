@@ -315,6 +315,7 @@ func prepared(t *testing.T, changes []func(tried *attempt)) *attempt {
 
 func installer(fake *programs, human *person, paths Paths) *Installation {
 	return New(&Image{
+		Arrays: "/monad-arrays",
 		Installed: &Installed{
 			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
 			Repository: "/persist/monad",

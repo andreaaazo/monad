@@ -2,9 +2,11 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package main says which legs of an array a start may use together. Each word is a file, a copy
-// of the superblock of a leg: the start may choose among those before the --, and every other
-// leg that it found comes after. It opens those files and nothing else, and prints their names.
+// Package main says which legs of an array may be used together. Each word is a file, a copy of
+// the superblock of a leg. A start may choose among those before the --, and every other leg that
+// it found comes after. With --newest it gives the legs that wrote last, and exits 65 when another
+// one may hold writes that they lack. It opens those files and nothing else, and prints their
+// names.
 //
 //nolint:maintidx // The command line stays linear and explicit.
 package main
@@ -21,22 +23,47 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/halves"
 )
 
-var errUsage = errors.New("usage: monad-arrays <superblock>... -- [<superblock>...]")
+const (
+	exitDoubt   = 65
+	exitFailure = 1
+	newest      = "--newest"
+)
+
+var errUsage = errors.New("usage: monad-arrays --newest <superblock>..., or " +
+	"monad-arrays <superblock>... -- [<superblock>...]")
 
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("monad-arrays: ")
 	if err := run(os.Args[1:], os.Stdout); err != nil {
-		log.Fatal(err)
+		log.Print(err)
+		os.Exit(exitCode(err))
 	}
+}
+
+func exitCode(err error) int {
+	for _, doubt := range []error{halves.ErrApart, halves.ErrStranger, halves.ErrUnsure} {
+		if errors.Is(err, doubt) {
+			return exitDoubt
+		}
+	}
+
+	return exitFailure
 }
 
 func run(words []string, out io.Writer) error {
 	split := slices.Index(words, "--")
-	if split < 0 {
+	isNewest := len(words) > 1 && words[0] == newest
+	if split < 0 && !isNewest {
 		return errUsage
 	}
-	files := slices.Delete(slices.Clone(words), split, split+1)
+	files, choose := words[1:], halves.Newest
+	if !isNewest {
+		files = slices.Delete(slices.Clone(words), split, split+1)
+		choose = func(found []*halves.Leg) ([]*halves.Leg, error) {
+			return halves.Choose(found[:split], found)
+		}
+	}
 	found := make([]*halves.Leg, 0, len(files))
 	for _, file := range files {
 		leg, err := read(file)
@@ -45,7 +72,7 @@ func run(words []string, out io.Writer) error {
 		}
 		found = append(found, leg)
 	}
-	together, err := halves.Choose(found[:split], found)
+	together, err := choose(found)
 	if err != nil {
 		return fmt.Errorf("no answer: %w", err)
 	}

@@ -18,6 +18,7 @@ type Image struct {
 	Installed    *Installed        `json:"installed"`
 	Person       *schema.Field     `json:"person"`
 	Schema       *schema.Field     `json:"schema"`
+	Arrays       string            `json:"arrays"`
 	KeyMap       string            `json:"keyMap"`
 	MicrosoftKEK string            `json:"microsoftKek"`
 	Nixpkgs      string            `json:"nixpkgs"`

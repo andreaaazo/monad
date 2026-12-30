@@ -142,6 +142,7 @@ type job struct {
 	untouched  []machine.Disk
 	reasons    map[*machine.Details]string
 	copies     []*held
+	witnesses  []*held
 	filled     []string
 	starting   []int
 	used       []*held

@@ -147,6 +147,7 @@ func TestEnrollReadsWhatTheISOWrites(t *testing.T) {
 	t.Parallel()
 
 	image, decodeErr := Decode([]byte(`{
+		"arrays": "/monad-arrays",
 		"keyMap": "us",
 		"microsoftKek": "/kek.der",
 		"installed": {
@@ -162,7 +163,7 @@ func TestEnrollReadsWhatTheISOWrites(t *testing.T) {
 			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
 			Mounts: []Mount{{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"}},
 		},
-		KeyMap: "us", MicrosoftKEK: "/kek.der",
+		Arrays: "/monad-arrays", KeyMap: "us", MicrosoftKEK: "/kek.der",
 	}
 	if !reflect.DeepEqual(image, want) {
 		t.Errorf("Decode() = %+v, want %+v", image, want)

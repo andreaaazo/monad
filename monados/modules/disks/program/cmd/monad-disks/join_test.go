@@ -56,7 +56,7 @@ const (
 	partitions = "sgdisk --new=2 /disk/e"
 	mark       = "\xfc\x4e\x2b\xa9"
 	leftOut    = "integrity-system-4 was left out of md_system, and may hold writes that it " +
-		"lacks: restart, and if it stays out compare Array State in mdadm --examine of each disk\n"
+		"lacks: restart, and if it stays out monad-disks status says what to do\n"
 	readable   = "monad-disk-readable /disk/e"
 	readFast   = "monad-disk-readable /dev/dm-9"
 	readSystem = "monad-disk-readable /dev/dm-8"

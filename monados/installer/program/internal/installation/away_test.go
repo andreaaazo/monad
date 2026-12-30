@@ -49,6 +49,7 @@ func out(t *testing.T) map[string]func(server *owned) {
 		},
 		"disk 2: Quick, 1.0 TB, NVMe SSD, nvme-Quick_2": func(server *owned) {
 			server.replace(examineSlow, "110\nArray State : AA", "120\nArray State : A.")
+			server.finds(systemParts, "sda2")
 		},
 		"disk 3: ata-Large_3, not here": func(server *owned) { server.addThird(t) },
 		"disk 3: Large, 1.0 TB, SSD or hard disk, ata-Large_3": func(server *owned) {
@@ -103,7 +104,7 @@ func (machine *owned) plugThird(role string) {
 			{"name": "sdc2", "partlabel": "system-2", "fstype": "DM_integrity"}]},`)
 	machine.fake.answers[udevadm+"/dev/sdc"] = "DEVLINKS=/dev/disk/by-id/ata-Large_3\n"
 	machine.fake.answers["mdadm --examine /dev/mapper/part-sdc2"] = "Array UUID : a\n" +
-		"Update Time : Sat Dec 26 21:47:24 2026\nEvents : 110\nArray State : AA\n" +
+		"Update Time : Sat Dec 26 21:47:24 2026\nEvents : 110\nArray State : AAA ('A')\n" +
 		"Device Role : " + role + "\n"
 }
 

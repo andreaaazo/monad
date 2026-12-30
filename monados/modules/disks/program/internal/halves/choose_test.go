@@ -13,8 +13,8 @@ import (
 )
 
 type start struct {
-	disks        map[*halves.Leg]*disk
-	named, found []*halves.Leg
+	disks                map[*halves.Leg]*disk
+	named, found, spares []*halves.Leg
 }
 
 func newStart(tale *story) *start {
@@ -24,11 +24,16 @@ func newStart(tale *story) *start {
 		if err != nil {
 			panic(err)
 		}
-		if each.super.seat.kind != idle && !tale.toss(4) {
-			made.disks[leg], made.found = each, append(made.found, leg)
+		made.disks[leg] = each
+		switch {
+		case each.super.seat.kind == idle:
+			made.spares = append(made.spares, leg)
+		case !tale.toss(4):
+			made.found = append(made.found, leg)
 			if tale.toss(2) {
 				made.named = append(made.named, leg)
 			}
+		default:
 		}
 	}
 
@@ -83,4 +88,28 @@ func (made *start) last(named []*halves.Leg) *disk {
 	}
 
 	return first
+}
+
+func (made *start) newest() string {
+	newest, err := halves.Newest(slices.Concat(made.found, made.spares))
+	if err != nil {
+		return ""
+	}
+	held, holes := uint64(0), uint64(0)
+	for _, leg := range newest {
+		if each := made.disks[leg]; each.super.seat.kind == whole {
+			held, holes = held|each.data, holes|each.holes
+		}
+	}
+	for _, leg := range made.found {
+		own := made.disks[leg].data &^ held
+		if slices.Contains(newest, leg) {
+			own &^= holes
+		}
+		if own != 0 {
+			return fmt.Sprintf("%v is left out, and holds a write of its own", made.disks[leg])
+		}
+	}
+
+	return made.judge(made.last(made.found), newest)
 }

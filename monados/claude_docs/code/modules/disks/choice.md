@@ -24,6 +24,14 @@ and *leg*: `halves.md`. What the status says of it: `start.md`.
   from others, `version`, `latest` or `mdadm`. `monad.boot.server.choice` reads it: `claude_docs/code/modules/boot/turn.md`.
 - `md_fast` is left to mdadm: with one half it stays closed.
 
+## For the installer
+
+- `monad-arrays --newest <superblock>...` (`monad.disks.arrays`, ADR 0170) starts from the highest counter too, and
+  gives its legs only when every other one, spare or cut, is merely old by the rule of `return.md`
+  (`halves.Newest`): exit 65 when one may hold more, 1 on a fault. One used that could not write some blocks
+  vouches for no other.
+- The start never stops there: it leaves a half out unwritten, and `status` says it. The installer writes, so it stops.
+
 ## Why
 
 - The program judges, since a rule on superblocks in Bash cannot be tried on 140000 stories. Its first draft

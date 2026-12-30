@@ -105,7 +105,7 @@ func (todo *job) refuseWrites(ctx context.Context, disk *machine.Disk) bool {
 }
 
 func (todo *job) openAll(ctx context.Context) error {
-	sets, pickErr := todo.pickSets()
+	sets, pickErr := todo.pickSets(ctx)
 	var used []*held
 	if pickErr == nil {
 		used = append(slices.Concat(sets...), todo.locked...)
@@ -135,12 +135,12 @@ func (todo *job) openAll(ctx context.Context) error {
 	return todo.unlock(ctx, volumes)
 }
 
-func (todo *job) pickSets() (sets [][]*held, failure error) {
+func (todo *job) pickSets(ctx context.Context) (sets [][]*held, failure error) {
 	for _, set := range []string{systemSet, fastSet} {
 		if len(todo.copiesOf(set)) == 0 {
 			continue
 		}
-		copies, pickErr := todo.pick(set)
+		copies, pickErr := todo.pick(ctx, set)
 		if pickErr != nil {
 			return nil, pickErr
 		}

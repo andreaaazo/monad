@@ -22,6 +22,7 @@ const (
 	quickPart    = "/dev/mapper/part-nvme0n1p2"
 	examineQuick = "mdadm --examine " + quickPart
 	examineSlow  = "mdadm --examine /dev/mapper/part-sda2"
+	systemParts  = "sda2 nvme0n1p2"
 	udevadm      = "udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 		" --name="
 )
@@ -31,6 +32,7 @@ func TestEnrollLooksOnMemoryThenOpensTheServerThatWasWrittenLast(t *testing.T) {
 
 	machine := serving(t, func(machine *owned) {
 		machine.replace(examineSlow, "110\nArray State : AA", "120\nArray State : A.")
+		machine.finds(systemParts, "sda2")
 	})
 	if machine.failure != nil || !slices.ContainsFunc(machine.fake.ran, enrolls) {
 		t.Fatalf("Enroll() = %v after %q", machine.failure, machine.fake.ran)
@@ -42,6 +44,11 @@ func TestEnrollLooksOnMemoryThenOpensTheServerThatWasWrittenLast(t *testing.T) {
 		"dmsetup create look-sda2 --table 0 800 snapshot /dev/sda2 /dev/loop7 N 8",
 		"integritysetup open --allow-discards /dev/mapper/look-sda2 part-sda2",
 		"mdadm --examine /dev/mapper/part-sda2",
+		writeKeyRun + "if=/dev/mapper/part-sda2 of=" + machine.superblock("sda2") +
+			" skip=1 iflag=direct",
+		"/monad-arrays --newest " + machine.superblock("sda2") + " " +
+			machine.superblock("nvme0n1p2"),
+		"rm " + machine.superblock("sda2"),
 		"integritysetup close part-sda2", "dmsetup remove look-sda2",
 		"losetup --detach /dev/loop7", "rm " + layer,
 		"integritysetup open --allow-discards /dev/sda2 part-sda2",
@@ -89,29 +96,31 @@ answer no, turn the machine off, connect it, and start again.
 Go on without it?`
 	)
 	for name, trial := range map[string]struct {
-		disk, before, after, told, opened string
-		asks                              bool
+		disk, before, after, told, newest, opened string
+		asks                                      bool
 	}{
 		"both worked to the end": {
-			told: slow + quick + date + left + stick, opened: " " + quickPart,
+			told: slow + quick + date + left + stick, newest: systemParts, opened: " " + quickPart,
 		},
 		"one has no name of its own": {
-			udevadm + "/dev/nvme0n1", "nvme-Quick_2", "wwn-2", slow, " " + quickPart, false,
+			udevadm + "/dev/nvme0n1", "nvme-Quick_2", "wwn-2", slow, systemParts, " " + quickPart,
+			false,
 		},
 		"the server went on without one": {
 			examineSlow, "110\nArray State : AA", "120\nArray State : A.",
-			slow + left + quick + date + older + stick, "", false,
+			slow + left + quick + date + older + stick, "sda2", "", false,
 		},
 		"an old one is here, and the last one is not": {
-			examineQuick, "110", "9", slow + left + quick + date + older + stick, "", true,
+			examineQuick, "110", "9", slow + left + quick + date + older + stick, "sda2", "", true,
 		},
-		"one is not here": {"lsblk", "system-1", "other", slow + left, "", true},
+		"one is not here": {"lsblk", "system-1", "other", slow + left, "none", "", true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			machine := serving(t, func(machine *owned) {
 				machine.replace(cmp.Or(trial.disk, "none"), trial.before, trial.after)
+				machine.finds(systemParts, trial.newest)
 			})
 			start := "mdadm --assemble --run /dev/md/system /dev/mapper/part-sda2" + trial.opened
 			if machine.failure != nil || !slices.Contains(machine.fake.ran, start) {
@@ -140,12 +149,6 @@ func TestEnrollOpensNoServerItCannotTell(t *testing.T) {
 			examineQuick, "ID : a", "ID : b", "     it is of a second server\n",
 			"the disks of two servers are here: turn the machine off, and unplug those of one",
 		},
-		"with two disks that worked alone": {
-			examineQuick, "State : AA", "State : .A", "     last written on 26 December 2026",
-			"two disks of this server went on one without the other: each may hold files that" +
-				" the other lacks. Turn the machine off, unplug the one to leave as it is, and" +
-				" start again",
-		},
 		"with no whole copy": {
 			examineSlow, "Array State", "State", noneReason,
 			"no disk here holds a whole copy of the system of the server",
@@ -170,6 +173,135 @@ func TestEnrollOpensNoServerItCannotTell(t *testing.T) {
 			)
 			machine.checkUnopened(t)
 		})
+	}
+}
+
+func TestEnrollCallsNoDiskOlderWhenItIsInDoubt(t *testing.T) {
+	t.Parallel()
+
+	machine := serving(t, func(machine *owned) {
+		machine.replace(examineQuick, "110\nArray State : AA", "120\nArray State : .A")
+		machine.fake.refusing, machine.fake.failure = "--newest", exitError(65)
+	})
+	const (
+		date = "     last written on 26 December 2026 at 21:47 UTC, by the clock of the server\n"
+		want = "the disks of this server do not tell which of them holds all the newest files:" +
+			" each may hold some that another lacks. To see what one holds, turn the machine off," +
+			" unplug the others, start again, and run installer open, which writes nothing on it." +
+			" To go on, leave unplugged the ones to keep as they are\n"
+	)
+	if !strings.HasPrefix(fmt.Sprint(machine.failure), "open the disk: "+want) {
+		t.Errorf("Enroll() = %v, want %v", machine.failure, want)
+	}
+	machine.checkSaid(t, []string{
+		"nothing erased:\n  none\nNOT TOUCHED:\n" + slowDisk + date + "     its copy of the" +
+			" system was last written together with another disk\n" + quickDisk + date +
+			"     its copy of the system was last written alone, with no other disk\n  the USB",
+	})
+	machine.checkUnopened(t)
+}
+
+func TestEnrollUsesNoDiskWhenNoneSaysWhichIsTheNewest(t *testing.T) {
+	t.Parallel()
+
+	const want = "open the disk: which disks hold the newest files is not known, so none is" +
+		" used. To go on with one alone, turn the machine off, unplug the others, and start" +
+		" again\n"
+	for name, trial := range map[string]struct {
+		change func(machine *owned)
+		cause  string
+	}{
+		"the program is not there": {
+			func(machine *owned) { machine.fake.refusing = "--newest" }, "the program failed",
+		},
+		"the program fails": {func(machine *owned) {
+			machine.fake.refusing, machine.fake.failure = "--newest", exitError(1)
+		}, "exit status"},
+		"a superblock does not read": {
+			func(machine *owned) { machine.fake.refusing = "of=" }, "the program failed",
+		},
+		"the program names no disk": {
+			func(machine *owned) { machine.finds(systemParts, "") },
+			"/monad-arrays: it names no whole copy, or a disk that it was not asked about",
+		},
+		"the program names a disk of its own": {
+			func(machine *owned) { machine.finds(systemParts, "sda2 sdz2") },
+			"/monad-arrays: it names no whole copy, or a disk that it was not asked about",
+		},
+	} {
+		machine := serving(t, trial.change)
+		if !strings.HasPrefix(fmt.Sprint(machine.failure), want+trial.cause) {
+			t.Errorf("when %s, Enroll() = %v", name, machine.failure)
+		}
+		if machine.says("older") {
+			t.Errorf("when %s, Enroll() said %q", name, machine.human.said)
+		}
+		machine.checkSaid(t, []string{
+			"nothing erased:\n  none\n", "the system was last written together with another disk\n",
+		})
+		machine.checkUnopened(t)
+	}
+}
+
+func TestEnrollShowsTheProgramTheDisksWithNoWholeCopyToo(t *testing.T) {
+	t.Parallel()
+
+	const alone = "mdadm --assemble --run /dev/md/system /dev/mapper/part-sda2"
+	for _, role := range []string{
+		"spare", "Active device 1\nRecovery Offset : 8 sectors", "Replacement device 1",
+	} {
+		for newest, want := range map[string]error{
+			"sda2": nil, systemParts: nil, "nvme0n1p2": errStrange, "": errApart,
+		} {
+			machine := serving(t, func(machine *owned) {
+				machine.replace(examineQuick, "Active device 1", role)
+				machine.answersOrDoubts(newest)
+			})
+			isAlone := slices.Contains(machine.fake.ran, alone)
+			if !errors.Is(machine.failure, want) || isAlone != (want == nil) {
+				t.Errorf("%q, %q: Enroll() = %v", role, newest, machine.failure)
+			}
+		}
+	}
+}
+
+func TestEnrollJudgesEachOfThreeCopies(t *testing.T) {
+	t.Parallel()
+
+	machine := serving(t, func(machine *owned) {
+		machine.plugThird("Active device 2")
+		machine.finds("sdc2 "+systemParts, "nvme0n1p2")
+	})
+	told := strings.Join(machine.human.said, "")
+	if strings.Count(told, "its copy of the system is older") != 2 || !slices.Contains(
+		machine.fake.ran, "mdadm --assemble --run /dev/md/system "+quickPart,
+	) {
+		t.Errorf("Enroll() = %v, and says %q", machine.failure, told)
+	}
+}
+
+func TestEnrollAsksNothingOfTheSpareOfAnotherServer(t *testing.T) {
+	t.Parallel()
+
+	machine := serving(t, func(machine *owned) {
+		machine.replace(examineQuick, "Active device 1", "spare")
+		machine.replace(examineQuick, "Array UUID : a", "Array UUID : b")
+	})
+	if machine.failure != nil || machine.ranOne("/monad-arrays") {
+		t.Errorf("Enroll() = %v after %q", machine.failure, machine.fake.ran)
+	}
+}
+
+func TestEnrollOpensALoneCopyThoughNoProgramJudgesIt(t *testing.T) {
+	t.Parallel()
+
+	machine := serving(t, func(machine *owned) {
+		machine.replace("lsblk", "system-1", "other")
+		machine.fake.refusing = "--newest"
+	})
+	if machine.failure != nil ||
+		!machine.ranOne("mdadm --assemble --run /dev/md/system /dev/mapper/part-sda2") {
+		t.Errorf("Enroll() = %v after %q", machine.failure, machine.fake.ran)
 	}
 }
 
@@ -295,6 +427,29 @@ func TestEnrollStopsWhenItIsInterruptedInTheLook(t *testing.T) {
 	}
 }
 
+func (tried *attempt) superblock(part string) string {
+	return tried.paths.Log + ".layers/part-" + part + ".md"
+}
+
+func (tried *attempt) finds(asked, newest string) {
+	files := func(parts string) (named []string) {
+		for part := range strings.FieldsSeq(parts) {
+			named = append(named, tried.superblock(part))
+		}
+
+		return named
+	}
+	run := "/monad-arrays --newest " + strings.Join(files(asked), " ")
+	tried.fake.answers[run] = strings.Join(files(newest), "\n") + "\n"
+}
+
+func (tried *attempt) answersOrDoubts(newest string) {
+	tried.finds(systemParts, newest)
+	if newest == "" {
+		tried.fake.refusing, tried.fake.failure = "--newest", exitError(65)
+	}
+}
+
 func (tried *attempt) checkUnopened(t *testing.T) {
 	t.Helper()
 
@@ -345,6 +500,7 @@ func hold(server *attempt) {
 		"losetup":                "/dev/loop7\n", "blockdev": "800\n", "dmsetup": "",
 		"integritysetup": "", "mdadm --assemble": "", "cryptsetup open": "",
 	})
+	server.finds(systemParts, systemParts)
 	agrees := true
 	server.human.agrees = &agrees
 	for place, run := range []string{examineSlow, examineQuick} {

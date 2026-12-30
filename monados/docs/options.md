@@ -436,6 +436,27 @@ true
 
 
 
+## monad\.disks\.arrays
+
+
+
+The program that says which copies of an array may start together, by the superblock of each, and refuses when one of them may hold what the others lack\. The start of a server asks it, and so does the installer before it opens the disks of one\.
+
+
+
+*Type:*
+absolute path *(read only)*
+
+
+
+*Default:*
+` monad-arrays ` of ` modules/disks/program `
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
 ## monad\.disks\.battery
 
 
@@ -2011,8 +2032,6 @@ true
 
 ## monad\.keyboard\.enable
 
-
-
 Whether to enable the layout of the keyboard, the same at the passphrase of the disk and at the login\.
 
 
@@ -2042,6 +2061,8 @@ true
 
 
 ## monad\.keyboard\.layout
+
+
 
 Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\. A keyboard that ` monad.home.keyboards ` lists has its own in the desktop\.
 

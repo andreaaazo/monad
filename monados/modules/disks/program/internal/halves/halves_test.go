@@ -28,6 +28,15 @@ const (
 	cutCopy = "++OnvZKRgYGhmQECVprPedD5MHnutS8BUy8+KHuca1XCgA+sOK2XDaIZYQI/mOFyIBYHAwHAgaoPrl4AQs" +
 		"HMlVi4U9ba49nmgPBHfOezlnWDVIKUrIHazwVV9x8KHI78e9TAQAxghOsZiYBhFIyCUTAKRsEoGAWjYBSM" +
 		"glEwCkbBiAAA"
+	wentOn = "++OnvZKRgYEBhEHgV8a1BU80BO96M1Yp36vZ7qGRl5+XqmllwIADzJtuks2ApJ/BDM5iYAJiDgYCAK" +
+		"pAAKoPl3r/X7kJ8ubanMXJDsH2W9/vAakUAIovgNovBlX3HwoOPlFvamAgBvz7zwjXNfIAwygYBaNgFIyCUT" +
+		"AKRsEoGAWjYBSMghEBAA=="
+	wentAlone = "++OnvZKRgYEBhEHgV8a1BU80BO96M1Yp36vZ7qGRl5+XqmllwIADzJtuks2ApJ/BDM5iYAJiDgYCAK" +
+		"pAAKoPXT3MtL/tNutLvKczTz8jdPbXr1t+IJUCQPFlUPsloOr+Q8EKU9XrDQyEwf//jHA9IxEwjIJRMApGwS" +
+		"gYBaNgFIyCUTAKRsEoGBEAAA=="
+	tookItsPlace = "++OnvZKRgYEBhEHgV8a1BU80BO96M1Yp36vZ7qGRl5+XqmllwIADzJtuks2ApJ/BDM5iYA" +
+		"JiDgYCAKpAAKoPXT0TlNZYfObir9w71lMnp/q/zQqOAKkUAIovgNovBlX3HwrcVx3Y28BADPj3nxGua+QBhl" +
+		"EwCkbBKBgFo2AUjIJRMApGwSgYBSMCAAA="
 )
 
 type block struct {
@@ -188,14 +197,96 @@ func TestAStartTakesTheHalfThatWroteLastOfTheDisksNamed(t *testing.T) {
 	}
 }
 
+func TestTheNewestIsGivenOnlyWhenNoOtherDiskMayHoldMore(t *testing.T) {
+	t.Parallel()
+
+	first, second, went := leg(0, "0 1").at(9), leg(1, "0 1").at(9), leg(1, "- 1").at(40)
+	spared, spare := leg(0, "0 x 1").at(21), leg(2, "0 x 1").at(21)
+
+	for name, test := range map[string]struct {
+		want  string
+		found []block
+	}{
+		"both to the end":               {"01", []block{first, second}},
+		"cut between their two writes":  {"10", []block{first, second.at(10)}},
+		"while one of them is replaced": {"01", []block{leg(0, "0 1 1"), leg(1, "0 1 1")}},
+		"one alone here":                {"0", []block{went}},
+		"one alone here, bad blocks":    {"0", []block{went.with(9)}},
+
+		"one died, and the other went on":      {"1", []block{first, went}},
+		"one died, the other by one write":     {"1", []block{first, went.at(10)}},
+		"one died, and a spare took its place": {"01", []block{spared, spare, second.at(1)}},
+		"two writes behind":                    {"1", []block{first, second.at(11)}},
+
+		"each went on alone":        {apart, []block{leg(0, "0 -").at(40), went.at(38)}},
+		"the older went on alone":   {apart, []block{first.at(40), went.at(38)}},
+		"each wrote the same times": {apart, []block{leg(0, "0 -").at(40), went}},
+		"one went on beside a spare, then the other alone": {
+			apart, []block{spared, went},
+		},
+		"the same, with the spare too":   {apart, []block{spared, went, spare}},
+		"the same, with the spare alone": {apart, []block{spare, went}},
+		"one went on beside a spare, the other alone before it": {
+			apart, []block{spared.at(60), went, spare.at(60)},
+		},
+		"the other has a number that md gives twice": {
+			apart, []block{leg(0, "0 - 1").at(9), leg(2, "- - 1").at(40)},
+		},
+		"a clone of the same disk": {apart, []block{first, first}},
+
+		"one died, and the other could not write some blocks": {
+			stranger, []block{first, went.with(9)},
+		},
+		"a disk of another array": {stranger, []block{first, second.in("hers")}},
+		"no whole copy": {
+			"no disk named holds a whole copy that no other disk went on from",
+			[]block{leg(1, "0 1").with(3)},
+		},
+		"no disk": {"no disk named holds a whole copy that no other disk went on from", nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			found := make([]*halves.Leg, 0, len(test.found))
+			for _, held := range test.found {
+				found = append(found, read(t, held.bytes()))
+			}
+			newest, reason := halves.Newest(found)
+			if got := said(newest, found, reason); got != test.want {
+				t.Errorf("Newest() = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+func TestDoubtsTheDisksOfASpareThatMdWrote(t *testing.T) {
+	t.Parallel()
+
+	first, left, spare := inflate(t, wentOn), inflate(t, wentAlone), inflate(t, tookItsPlace)
+	for name, test := range map[string]struct {
+		want  string
+		found [][]byte
+	}{
+		"one that worked, and the one alone": {apart, [][]byte{first, left}},
+		"the spare, and the one alone":       {apart, [][]byte{spare, left}},
+		"all of them":                        {apart, [][]byte{first, left, spare}},
+		"the two that worked together":       {"01", [][]byte{first, spare}},
+	} {
+		found := make([]*halves.Leg, 0, len(test.found))
+		for _, content := range test.found {
+			found = append(found, read(t, content))
+		}
+		newest, reason := halves.Newest(found)
+		if got := said(newest, found, reason); got != test.want {
+			t.Errorf("%s: Newest() = %q, want %q", name, got, test.want)
+		}
+	}
+}
+
 func TestReadsACutCopyThatMdWrote(t *testing.T) {
 	t.Parallel()
 
-	written := base64.NewDecoder(base64.StdEncoding, strings.NewReader(cutCopy))
-	content, readErr := io.ReadAll(flate.NewReader(written))
-	if readErr != nil {
-		t.Fatal(readErr)
-	}
+	content := inflate(t, cutCopy)
 	option, reason := halves.Return(read(t, content), []*halves.Leg{read(t, content)})
 	if !errors.Is(reason, halves.ErrStranger) || option != "" {
 		t.Errorf("beside itself: %q, %v", option, reason)
@@ -406,4 +497,16 @@ func signed(content []byte) []byte {
 
 func three(number uint32, places string) block {
 	return block{array: "ours", places: places, features: 1, number: number, size: 3}
+}
+
+func inflate(t *testing.T, packed string) []byte {
+	t.Helper()
+
+	written := base64.NewDecoder(base64.StdEncoding, strings.NewReader(packed))
+	content, readErr := io.ReadAll(flate.NewReader(written))
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+
+	return content
 }

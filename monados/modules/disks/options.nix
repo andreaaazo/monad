@@ -262,6 +262,13 @@ in
       defaultText = lib.literalMD "the program of `modules/disks/readable.nix`";
       description = "The program that reads both ends of each device given to it, and stops with the reason when one does not answer: a device counts as blank only after it. The format runs it before its first write, and the installer before it asks to erase.";
     };
+    arrays = lib.mkOption {
+      type = types.path;
+      readOnly = true;
+      default = lib.getExe' (pkgs.callPackage ./program { }) "monad-arrays";
+      defaultText = lib.literalMD "`monad-arrays` of `modules/disks/program`";
+      description = "The program that says which copies of an array may start together, by the superblock of each, and refuses when one of them may hold what the others lack. The start of a server asks it, and so does the installer before it opens the disks of one.";
+    };
     startChoice = lib.mkOption {
       type = types.path;
       readOnly = true;

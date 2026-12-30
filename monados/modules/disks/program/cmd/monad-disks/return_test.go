@@ -246,6 +246,34 @@ func TestReturnListsTheDisksThatItLeavesAside(t *testing.T) {
 	}))
 }
 
+func TestADiskThatWentOnBesideASpareIsNeverCalledOlder(t *testing.T) {
+	t.Parallel()
+
+	const none, faulty = idle, 0xfffe
+	started := away()
+	started.gone = []string{system + "dev-dm-0/", system + "dev-dm-2/"}
+	started.changed[system+"degraded"] = "1"
+	started.prints[backs+"0"] = superblock
+	started.prints[raw+"0"+block] = written(ourArray, 0, 0, faulty, 1)
+	started.prints[raw+"1"+block] = written(ourArray, 1, none, 1, none)
+	started.prints[raw+"2"+block] = written(ourArray, 2, 0, faulty, 1)
+	code, text, seen := attempt(t, started)
+	listed, isListed := strings.CutSuffix(seen[len(seen)-1], " | tee /"+asideDisks)
+	if code != 0 || !isListed {
+		t.Fatalf("run() = %d, %q, after %q", code, text, seen)
+	}
+
+	answers(t, "status", server(t, map[string]string{
+		asideDisks: listed, whyFile: "latest", system + "degraded": "1",
+		ranFile: "integrity-system-0 /disk/a 1797667200 21\n" +
+			"integrity-system-1 /disk/b 1797672600 41\nintegrity-system-2 /disk/c 1797667200 21\n",
+	}, system+"dev-dm-0/", system+"dev-dm-2/"), 1, "fast: whole\nlarge: whole\nsystem: not whole"+
+		kept+"  leave /disk/a in: it holds files of fast too\n  leave /disk/c in: it holds files "+
+		"of large too\n"+look+keepOne+"b\n  in use: /disk/b"+before+"; taken as the one written "+
+		"most\n"+
+		"  set aside: /disk/a"+lastWrite+"  set aside: /disk/c"+lastWrite+missesOne)
+}
+
 func TestReturnWaitsForThePlaceOfADisk(t *testing.T) {
 	t.Parallel()
 

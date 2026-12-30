@@ -82,7 +82,7 @@ func TestOpenShowsAServerAndWritesNothingOnIt(t *testing.T) {
 }
 
 type unopened struct {
-	refusing, answer, before, after, used, told string
+	refusing, answer, before, after, newest, used, told string
 }
 
 func TestOpenTellsWhatIsLeftOut(t *testing.T) {
@@ -96,6 +96,7 @@ func TestOpenTellsWhatIsLeftOut(t *testing.T) {
 				server.fake.answers[udevadm+"/dev/sdb"] = "DEVLINKS=/dev/disk/by-id/ata-Mine\n"
 				server.fake.refusing = trial.refusing
 				server.replace(cmp.Or(trial.answer, "lsblk"), trial.before, trial.after)
+				server.finds(systemParts, cmp.Or(trial.newest, systemParts))
 			})
 			server.checkOrder(t, []string{
 				"mdadm --assemble --run --readonly /dev/md/" + strings.TrimSpace(trial.used),
@@ -142,11 +143,14 @@ func TestOpenStopsWhenNothingCanBeShown(t *testing.T) {
 func TestOpenOpensNoneOfTwoThatAreNotOne(t *testing.T) {
 	t.Parallel()
 
-	for want, change := range map[error][2]string{
-		errApart: {"State : AA", "State : .A"}, errTwoServers: {"ID : a", "ID : b"},
+	for want, change := range map[error]func(server *attempt){
+		errApart: func(server *attempt) {
+			server.fake.refusing, server.fake.failure = "--newest", exitError(65)
+		},
+		errTwoServers: func(server *attempt) { server.replace(examineQuick, "ID : a", "ID : b") },
 	} {
 		server := attempted(t)
-		server.replace(examineQuick, change[0], change[1])
+		change(server)
 		server.open(t.Context())
 		server.checkSaid(t, []string{readings + "  none\nNOT TOUCHED:\n" + slowDisk, quickDisk})
 		if !errors.Is(server.failure, want) || server.ranOne("mdadm --assemble") {
@@ -154,6 +158,23 @@ func TestOpenOpensNoneOfTwoThatAreNotOne(t *testing.T) {
 		}
 		server.checkClosed(t)
 	}
+}
+
+func TestOpenOpensNothingWhenTheFastDataAreInDoubt(t *testing.T) {
+	t.Parallel()
+
+	server := attempted(t)
+	server.replace("lsblk", "crypto_LUKS", "DM_integrity")
+	server.fake.refusing = "--newest " + server.superblock("sda3")
+	server.fake.failure = exitError(65)
+	server.open(t.Context())
+	server.checkSaid(t, []string{
+		"     its copy of the fast data was last written alone, with no other disk\n",
+	})
+	if !errors.Is(server.failure, errApart) || server.ranOne("mdadm --assemble") {
+		t.Errorf("Open() = %v after %q", server.failure, server.fake.ran)
+	}
+	server.checkClosed(t)
 }
 
 func TestOpenAsksThePassphraseUntilItIsRight(t *testing.T) {
@@ -249,12 +270,16 @@ func leftOuts() map[string]unopened {
 	return map[string]unopened{
 		"nothing": {used: bothParts, told: "NOT TOUCHED:\n  the USB"},
 		"an older copy": {
-			answer: examineSlow, before: "110\nArray State : AA", after: "120\nArray State : A.",
-			used: slowPart, told: "     its copy of the system is older: the server went on",
+			answer: examineSlow,
+			before: "110\nArray State : AA",
+			after:  "120\nArray State : A.",
+			newest: "sda2",
+			used:   slowPart,
+			told:   "     its copy of the system is older: the server went on",
 		},
 		"an older copy, beside large data": {
 			answer: examineQuick, before: "110\nArray State : AA", after: "120\nArray State : .A",
-			used: "system " + quickPart, told: "/fast\n",
+			newest: "nvme0n1p2", used: "system " + quickPart, told: "/fast\n",
 		},
 		"older data": {
 			answer: "lsblk", before: "crypto_LUKS", after: "DM_integrity", used: bothParts,
@@ -323,6 +348,7 @@ func attempted(t *testing.T) *attempt {
 	server.fake.answers["mdadm --examine /dev/mapper/part-sda3"] = strings.Replace(
 		server.fake.answers["mdadm --examine /dev/mapper/part-nvme0n1p3"], "9\n", "3\n", 1,
 	)
+	server.finds("sda3 nvme0n1p3", "nvme0n1p3")
 	server.fake.answers["btrfs device"], server.fake.answers["bash -c"] = "", ""
 	server.fake.answers["btrfs filesystem label /dev/mapper/fast"] = "fast\n"
 	server.fake.answers["btrfs filesystem label /dev/mapper/part-sda3"] = "large\n"

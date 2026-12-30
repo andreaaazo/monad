@@ -1230,7 +1230,7 @@ in
             word = lib.filter (lib.hasPrefix "module.") kernelParams;
             blockdev = builtins.match ".*-(util-linux)-.*/bin/(.*)" extraBin.blockdev;
             answers = baseNameOf extraBin.monad-disk-answers;
-            arrays = baseNameOf extraBin.monad-arrays;
+            arrays = builtins.match ".*-(monad-disks)-.*/bin/(.*)" extraBin.monad-arrays;
           }
         )
         [
@@ -1278,7 +1278,10 @@ in
             "blockdev"
           ];
           answers = "monad-disk-answers";
-          arrays = "monad-arrays";
+          arrays = [
+            "monad-disks"
+            "monad-arrays"
+          ];
         };
         four = [
           (disk "nvme-a" "fast-0 system-0")

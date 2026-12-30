@@ -33,6 +33,7 @@ in
     etc."installer.md".source = ../README.md;
     etc."installer.json".text = builtins.toJSON {
       inherit (config.console) keyMap;
+      inherit (monad.disks) arrays;
       inherit repository revision;
       installed = {
         inherit (monad.boot) keys;

@@ -28,9 +28,12 @@ const (
 	integritysetup = "integritysetup"
 	layerSize      = 256 << 20
 	layers         = ".layers"
+	leftInDoubt    = 65
 	losetup        = "losetup"
 	mapped         = "/dev/mapper/"
 	mdadm          = "mdadm"
+	newestFlag     = "--newest"
+	pastTheCache   = "iflag=direct"
 	lockedKind     = "crypto_LUKS"
 	systemSet      = "system"
 	systemArray    = arrays + systemSet
@@ -57,6 +60,8 @@ another command while it runs: let that one end. Otherwise run reboot, and start
 stick again. The files of a host that are in %s alone are lost then.`
 
 const (
+	aloneFormat   = "     its copy of the %s was last written alone, with no other disk\n"
+	besideFormat  = "     its copy of the %s was last written together with another disk\n"
 	dataReason    = "     its part of the data holds nothing that reads whole\n"
 	noneReason    = "     no whole copy of the system reads on it\n"
 	olderFormat   = "     its copy of the %s is older: the server went on without it\n"
@@ -68,13 +73,17 @@ const (
 )
 
 var (
-	errApart = errors.New("two disks of this server went on one without the other: each may" +
-		" hold files that the other lacks. Turn the machine off, unplug the one to leave as it" +
-		" is, and start again")
+	errApart = errors.New("the disks of this server do not tell which of them holds all the" +
+		" newest files: each may hold some that another lacks. To see what one holds, turn the" +
+		" machine off, unplug the others, start again, and run installer open, which writes" +
+		" nothing on it. To go on, leave unplugged the ones to keep as they are")
 	errNoWhole    = errors.New("no disk here holds a whole copy of the system of the server")
+	errStrange    = errors.New("it names no whole copy, or a disk that it was not asked about")
 	errTwoServers = errors.New(
 		"the disks of two servers are here: turn the machine off, and unplug those of one",
 	)
+	errUnjudged = errors.New("which disks hold the newest files is not known, so none is used. To" +
+		" go on with one alone, turn the machine off, unplug the others, and start again")
 	errWorkstation = errors.New("the disk of a workstation is here beside one of a server: turn" +
 		" the machine off, and unplug the one you do not mean")
 )
@@ -85,6 +94,14 @@ type held struct {
 	machine.Part
 
 	disk *machine.Disk
+}
+
+func (one *held) company() string {
+	if one.IsAlone() {
+		return aloneFormat
+	}
+
+	return besideFormat
 }
 
 func (one *held) layer() string { return "look-" + filepath.Base(one.Device) }
@@ -142,6 +159,9 @@ func (todo *job) readClosed(ctx context.Context) error {
 func (todo *job) leaveOut(ctx context.Context, one *held, readErr error) {
 	unread := fmt.Errorf("%s: %w", one.Device, readErr)
 	todo.log.WarnContext(ctx, "no copy", slog.Any(errorKey, unread))
+	if one.Copy != nil {
+		todo.witnesses = append(todo.witnesses, one)
+	}
 	if one.set() != systemSet {
 		todo.reasons[one.disk.Details] += dataReason
 
@@ -246,7 +266,7 @@ func (todo *job) openPart(ctx context.Context, one *held, device string) error {
 }
 
 func (todo *job) openSystem(ctx context.Context) error {
-	used, pickErr := todo.pick(systemSet)
+	used, pickErr := todo.pick(ctx, systemSet)
 	if stopErr := errors.Join(pickErr, todo.sayDisks(writesText, used)); stopErr != nil {
 		return stopErr
 	}
@@ -269,30 +289,86 @@ func (todo *job) openSystem(ctx context.Context) error {
 	return todo.assemble(ctx, used)
 }
 
-func (todo *job) pick(set string) ([]*held, error) {
+func (todo *job) pick(ctx context.Context, set string) ([]*held, error) {
 	copies := todo.copiesOf(set)
 	if refusal := todo.refuse(copies); refusal != nil {
 		return nil, refusal
 	}
-	found := make([]*mirror.Copy, 0, len(copies))
-	for _, one := range copies {
-		found = append(found, one.Copy)
-	}
-	newest, isSure := mirror.Newest(found)
-	if !isSure {
-		return nil, errApart
+	newest, judgeErr := todo.judge(ctx, copies)
+	if judgeErr != nil {
+		for _, one := range copies {
+			todo.explain(one, one.company())
+		}
+		if errors.Is(judgeErr, errApart) {
+			return nil, judgeErr
+		}
+
+		return nil, errors.Join(errUnjudged, judgeErr)
 	}
 
 	return slices.DeleteFunc(copies, func(one *held) bool {
-		isOlder := one.Copy != newest && !one.With(newest)
+		isOlder := !slices.Contains(newest, one)
 		if isOlder {
-			todo.reasons[one.disk.Details] += fmt.Sprintf(olderFormat, map[string]string{
-				systemSet: systemSet, fastSet: "fast data",
-			}[set])
+			todo.explain(one, olderFormat)
 		}
 
 		return isOlder
 	}), nil
+}
+
+func (todo *job) explain(one *held, format string) {
+	todo.reasons[one.disk.Details] += fmt.Sprintf(format, map[string]string{
+		systemSet: systemSet, fastSet: "fast data",
+	}[one.set()])
+}
+
+// judge asks the program by which a server starts, so that both follow one rule, and shows it the
+// spares and the copies cut halfway too: they may know that the server went on without a whole one.
+// One copy alone needs no judge: it opens even when that program fails.
+func (todo *job) judge(ctx context.Context, copies []*held) ([]*held, error) {
+	asked := slices.Concat(copies, todo.witnessesOf(copies[0]))
+	if len(asked) == 1 {
+		return copies, nil
+	}
+	words := []string{newestFlag}
+	named := make(map[string]*held, len(asked))
+	for _, one := range asked {
+		file := filepath.Join(todo.paths.Log+layers, one.name()+".md")
+		_, copyErr := todo.copyBlock(
+			ctx, "", "if="+mapped+one.name(), "of="+file, "skip=1", pastTheCache,
+		)
+		if copyErr != nil {
+			return nil, copyErr
+		}
+		todo.opened = append(todo.opened, []string{"rm", file})
+		words, named[file] = append(words, file), one
+	}
+
+	printed, askErr := todo.programs.Read(ctx, "", todo.image.Arrays, words...)
+	var ended interface{ ExitCode() int }
+	if errors.As(askErr, &ended) && ended.ExitCode() == leftInDoubt {
+		return nil, errApart
+	}
+	if askErr != nil {
+		return nil, askErr
+	}
+	var newest []*held
+	for file := range strings.FieldsSeq(string(printed)) {
+		newest = append(newest, named[file])
+	}
+	if slices.Contains(newest, nil) || !slices.ContainsFunc(copies, func(one *held) bool {
+		return slices.Contains(newest, one)
+	}) {
+		return nil, fmt.Errorf(stepFormat, todo.image.Arrays, errStrange)
+	}
+
+	return newest, nil
+}
+
+func (todo *job) witnessesOf(whole *held) []*held {
+	return slices.DeleteFunc(slices.Clone(todo.witnesses), func(one *held) bool {
+		return one.Mirror != whole.Mirror
+	})
 }
 
 func (todo *job) copiesOf(set string) []*held {

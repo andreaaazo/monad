@@ -105,19 +105,19 @@ func (todo *job) writeStick(ctx context.Context) error {
 }
 
 func (todo *job) readStick(ctx context.Context) ([]byte, error) {
-	return todo.copyKey(
-		ctx, "", "if="+partitions+todo.plan.Server.Layout.Stick, "iflag=direct",
+	return todo.copyBlock(
+		ctx, "", "if="+partitions+todo.plan.Server.Layout.Stick, pastTheCache,
 	)
 }
 
-func (todo *job) copyKey(ctx context.Context, input string, ends ...string) ([]byte, error) {
+func (todo *job) copyBlock(ctx context.Context, input string, ends ...string) ([]byte, error) {
 	return todo.programs.Read(
 		ctx, input, "dd", append([]string{"bs=4096", "count=1", "status=none"}, ends...)...,
 	)
 }
 
 func (todo *job) writeStickKey(ctx context.Context, partition string, key []byte) error {
-	_, writeErr := todo.copyKey(
+	_, writeErr := todo.copyBlock(
 		ctx, string(key), "of="+partition, "iflag=fullblock", "conv=fsync",
 	)
 	if writeErr != nil {

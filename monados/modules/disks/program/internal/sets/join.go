@@ -589,7 +589,7 @@ func (machine *server) apart(held *part) []string {
 	}
 
 	return []string{fmt.Sprintf("%s was left out of %s, and may hold writes that it lacks: "+
-		"restart, and if it stays out compare Array State in mdadm --examine of each disk",
+		"restart, and if it stays out monad-disks status says what to do",
 		held.Name, held.array)}
 }
 

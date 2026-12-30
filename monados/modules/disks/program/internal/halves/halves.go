@@ -5,7 +5,7 @@
 // Package halves judges a disk that was out of a mirrored array while the others ran: whether
 // it may hold writes that they lack, and how it comes back when it holds none.
 //
-//nolint:maintidx // The superblock and the rule are each one explicit function.
+//nolint:maintidx,wrapcheck // Each rule is one explicit function, and each error says its reason.
 package halves
 
 import (
@@ -125,6 +125,27 @@ func Choose(named, found []*Leg) ([]*Leg, error) {
 	for _, leg := range slices.SortedStableFunc(slices.Values(found), later) {
 		if !slices.ContainsFunc(together, leg.apart) {
 			together = append(together, leg)
+		}
+	}
+
+	return together, nil
+}
+
+// Newest gives the legs that ran together to the end and wrote last, of all those found, the ones
+// being copied and the spares too: these also tell which leg went on. It gives none when another
+// may hold writes that these lack: one is merely old only by its own places, which say that it
+// still ran with one of these when it was last written.
+func Newest(found []*Leg) ([]*Leg, error) {
+	together, err := Choose(found, found)
+	if err != nil {
+		return nil, err
+	}
+	for _, leg := range found {
+		if slices.Contains(together, leg) {
+			continue
+		}
+		if _, err = Return(leg, together); err != nil {
+			return nil, err
 		}
 	}
 

@@ -362,7 +362,8 @@ func keepsEachWrite(
 	var back, left int
 	for seed := range seeds {
 		tale := tell(shape, seed, consult, func(string, ...any) {})
-		tale.fault = cmp.Or(tale.fault, newStart(tale).choose())
+		found := newStart(tale)
+		tale.fault = cmp.Or(tale.fault, found.choose(), found.newest())
 		if tale.fault != "" {
 			tell(shape, seed, consult, t.Logf)
 			t.Fatalf("seed %d: %s", seed, tale.fault)

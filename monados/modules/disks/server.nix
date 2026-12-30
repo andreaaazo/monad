@@ -753,7 +753,7 @@ in
 
               extraBin = {
                 blockdev = lib.getExe' pkgs.util-linux "blockdev";
-                monad-arrays = lib.getExe' program "monad-arrays";
+                monad-arrays = config.monad.disks.arrays;
                 monad-disk-answers = lib.getExe answers;
               };
 
