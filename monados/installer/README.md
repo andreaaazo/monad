@@ -294,6 +294,8 @@ of this repository has said yes to what follows. Say yes to it yourself before y
   help the old copies.
 - Your repository is public, and holds the public half of your SSH key: whoever scans the Internet for
   it finds your server.
+- The server has one disk. If the provider loses it, or you lose the passphrase, every file on it is
+  gone: keep nothing there that is nowhere else.
 - The provider takes its price until you delete the server.
 
 You need no ISO and no stick, but a PC with an Intel or AMD processor, Linux and
@@ -308,12 +310,15 @@ place of these:
 | `<host>`    | the name of the server. A new one gets its folder in `monados/hosts/` by itself |
 | `<address>` | the IP address of the server, on the page of the provider                      |
 
-1. Ask a second factor for your account at the provider, as an app that shows codes.
+1. Ask a second factor for your account at the provider, as an app that shows codes. Find where its page
+   lists who entered the account, and what they did.
 2. In `monados/people/<person>/person.nix`, write the public half of your SSH key, as
    `sshKeys.laptop = "ssh-ed25519 AAAA...";`. When the file is new, copy the one of another person,
    and take its line `placeholder = true;` out.
    Bring nothing into `stable` yet. **No way back** once you do: in a public repository the key stays
-   public. It lets nobody in: its other half, on your PC, does.
+   public. It lets nobody in: its other half, on your PC, does. Write a second one too, as
+   `sshKeys.second`, made as step 4 of [Before the Day](#before-the-day) says, and move its two files to
+   a USB stick away from the PC: with it you still enter the day the PC is lost.
 3. Create the server only now, with your SSH key alone and no password, and open its console. Until
    step 5 ends, whoever has another key or a password of its Linux can change what starts there. If you
    doubt a server, delete it and create another: never mend it.
@@ -372,12 +377,8 @@ say so: restart the server from the page of the provider. When its console asks 
 server is installed: the last one shown before you typed its name opens it, and you go on from step 7.
 Otherwise start the rescue system there, and begin again from step 4.
 
-If one day the console asks for the passphrase after a restart that is not yours, do not type it yet:
-whoever changed what the server starts would read it. Look on the page of the provider who entered
-your account, who restarted the server, and who started its rescue system. When it was the provider,
-type it. In doubt, never type it there: start the rescue system, copy your files out by hand, as the
-end of [this section](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start)
-says, then delete the server, and install another.
+If one day the console asks for the passphrase after a restart that is not yours, type nothing, and
+read [this](#a-server-in-the-cloud-restarted-and-not-by-you) first.
 
 ## A Machine with Secure Boot On Does Not Start
 
@@ -591,6 +592,36 @@ cryptsetup open /dev/disk/by-partlabel/monad-part2 system
 ```bash
 mount --mkdir -o ro,subvol=/ /dev/mapper/system /mnt
 ```
+
+## A Server in the Cloud Restarted, and Not by You
+
+Type nothing on its console yet: whoever changed what it starts would read the passphrase. But a
+server also restarts alone after a fault, and the provider restarts it for its own work.
+
+1. On a PC you trust, open the page of the provider, and read the list of who entered your account, from
+   which address, and of what was done with the server, back to the day you last typed the passphrase. A
+   fault leaves nothing there. When you did each thing yourself, at that time, or the provider says that
+   it did, nobody used your account: type the passphrase, and stop here.
+2. Otherwise, also when the list is missing or too short, first put out whoever may be there. Change the
+   password of the account, and of the mail it writes to. Make the second factor again, close every
+   session, and delete every API token, and each member and SSH key that is not yours. Then ask the
+   provider for what the list lacks. If all of it is yours after all, type the passphrase, and stop
+   here.
+3. When a line is not yours, never type the passphrase on that server again. Take your files from the
+   copy you keep elsewhere.
+4. Delete the server and every copy of its disk, then install another, which gets a new passphrase.
+
+Without a copy elsewhere, your files are on that disk alone. After step 2, and before step 4, you can
+take them out. Start the rescue system anew, also when it runs already, with your SSH key alone, and
+enter it only if its identity is the one on the console. Then open the disk by hand, as the end of
+[this section](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start) says. You
+risk all your files: whoever is still in your account can read the 64 letters as you type, and open
+every copy of the disk, also one they took before. The same holds when nobody can tell you who was
+there, and you type them on the console. Choose if the files are worth it.
+
+If you had already typed the passphrase, they may have read all that the server held. Do step 2, then,
+of [A Server Is Stolen](#a-server-is-stolen-or-someone-got-into-it), steps 2 to 4 of "First, in both
+cases", and all of "If it was stolen".
 
 ## The Key Stick of a Server Breaks or Is Lost
 
