@@ -25,7 +25,11 @@ MEMORY = "Memory in use"
 SETTLES = 180
 WINDOWS = 4
 WINDOW = 30
-READ = "cat /proc/uptime /proc/schedstat /proc/meminfo"
+READ = (
+    "cat /proc/uptime /proc/schedstat /proc/meminfo;"
+    " grep '^ *count:' /proc/zoneinfo"
+)
+PAGE = 4
 CLOCK = "/sys/devices/system/clocksource/clocksource0/current_clocksource"
 TRUE_CLOCK = f"echo tsc >{CLOCK}; grep --quiet --line-regexp tsc {CLOCK}"
 
@@ -46,8 +50,10 @@ machines of 4 processors and 2 GiB; the server alone starts by UEFI, which
 keeps some of them, and has the cards of a real one. They rest for {SETTLES}
 seconds after the server has started whole, then for {WINDOWS} windows of
 {WINDOW} seconds, one sample each. The memory in use is what a program could
-not have. Both read the time from the processor, as a real machine does: the
-clock of the other tests is slow to read, and counts as work.
+not have: the free pages that each processor keeps for itself are not in it,
+though the kernel does not call them available. Both read the time from the
+processor, as a real machine does: the clock of the other tests is slow to
+read, and counts as work.
 
 """
 
@@ -67,11 +73,13 @@ def reading(said: str) -> Reading:
         for name, value, *_ in fields
         if name.endswith(":")
     }
+    spare = PAGE * sum(int(line[1]) for line in fields if line[0] == "count:")
     return Reading(
         uptime=float(uptime.split()[0]),
         worked=sum(int(line[7]) for line in fields if line[0].startswith("cpu"))
         / 1e9,
-        memory=(kibibytes["MemTotal"] - kibibytes["MemAvailable"]) / 1024,
+        memory=(kibibytes["MemTotal"] - kibibytes["MemAvailable"] - spare)
+        / 1024,
     )
 
 

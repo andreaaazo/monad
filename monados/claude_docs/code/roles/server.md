@@ -28,7 +28,7 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 - A benchmark and not `test:host`, which has no plain NixOS beside it, and measures nothing at rest.
 - The plain one has no encryption and no copy, where the spec gives it those of disko: stricter for us, and simple.
 - Limits: 1% of one core; plain NixOS's and 10%, once the two are apart and by 0.2% of a core at least; 256 MiB beyond
-  it with the table of zram at its largest, 136 here.
+  it on any machine, so 136 here: the table of zram takes 8 MiB at 2 GiB, and 128 from 32 GiB up.
 - Why 0.2, beside the spec (the manager, by delegation): plain NixOS rests at 0.22%, so 10% is 0.02, and the windows of
   one machine alone differ by 0.07. It still sees 0.2% more, almost what plain NixOS takes whole.
 - Both read the time from the processor (`tsc`), as a real machine: nixpkgs gives its tests `acpi_pm`, slow to read, and
@@ -36,8 +36,10 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 - It starts once the server is whole, so both rest from the same moment.
 - The processor from `/proc/schedstat`: the time each processor ran a task, in nanoseconds. `/proc/stat` counts by the
   tick, and misses what is shorter.
-- The memory in use: `MemTotal` less `MemAvailable`. What the firmware takes is in neither: UEFI leaves the server 86 MiB
-  less than the BIOS of the plain one (their kernels' first lines).
+- The memory in use: `MemTotal` less `MemAvailable` and less the free pages each processor keeps (`count:` of
+  `/proc/zoneinfo`), which neither counts: they moved the plain one by 14 MiB from a start to the next, 0.3 without
+  them (trial, four starts). What the firmware takes is in neither: UEFI leaves the server 86 MiB less than the BIOS
+  of the plain one (their kernels' first lines).
 
 ## What it costs (S19)
 
@@ -48,7 +50,7 @@ The list is in the description of `monad.host.role.server` (`docs/options.md`), 
 | names over TLS, 82 ms after a silence and not 35 | the user (`claude_docs/code/modules/network.md`) |
 | slower disks, a small read that waits twice as long among them | waits for the user, before the first server (ADRs 0113, 0119) |
 | the clock right after 5.2 s and not 0.3, by NTS | waits for the user |
-| about 110 MiB more in use at rest | waits for the user |
+| about 120 MiB more in use at rest | waits for the user |
 
 ## What it does not stop
 

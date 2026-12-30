@@ -22,6 +22,8 @@ MemTotal:        2048000 kB
 MemFree:         1024000 kB
 MemAvailable:    1536000 kB
 HugePages_Total:       0
+              count:    1000
+              count:    24
 """
 
 MORE_WORK = (
@@ -59,7 +61,7 @@ class ReadingTest(unittest.TestCase):
     ) -> None:
         self.assertEqual(
             measures.reading(SAID),
-            measures.Reading(uptime=200.5, worked=2, memory=500),
+            measures.Reading(uptime=200.5, worked=2, memory=496),
         )
 
     def test_the_work_is_a_share_of_one_core_window_by_window(self) -> None:

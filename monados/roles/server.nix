@@ -28,7 +28,7 @@ in
               - A name looked up after a silence takes 82 ms, not 35: nobody on the network reads it.
               - A clock an hour off is right after 5 seconds, not 0.3: nobody on the network can move it.
 
-              At rest about 110 MiB more of memory stay in use, for the layers of the disks, the clock and what guards the start: on eight disks, beside a NixOS with SSH alone and no encryption.
+              At rest about 120 MiB more of memory stay in use, for the layers of the disks, the clock and what guards the start: on eight disks, beside a NixOS with SSH alone and no encryption.
             '';
             type = lib.types.submodule {
               options = {
