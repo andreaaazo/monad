@@ -84,7 +84,7 @@
       }
     },
     "measure": {
-      "$description": "The longest line of what is read. On a page that proves it starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
+      "$description": "The longest line of what is read. On a page that proves it starts after the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "media": [
@@ -193,7 +193,7 @@
     "$description": "The widths at which a page in a window changes its form. They count the text size of the reader: at 200% a window is half as wide.",
     "$type": "dimension",
     "seam": {
-      "$description": "From this width names and claims stand beside their text and end on the seam, and a claim of three or four lines has its full size. Under it there is one column.",
+      "$description": "From this width names and claims stand beside their text and end on the seam, and a claim of three lines or more has its full size. Under it there is one column.",
       "$value": {
         "unit": "rem",
         "value": 56

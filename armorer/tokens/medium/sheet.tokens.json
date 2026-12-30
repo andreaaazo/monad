@@ -229,7 +229,7 @@
       }
     },
     "measure": {
-      "$description": "The longest line of what is read. On a page that proves it starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
+      "$description": "The longest line of what is read. On a page that proves it starts after the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "media": [

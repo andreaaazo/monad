@@ -57,11 +57,23 @@ func TestThePageOfSpaceSaysWhatTheSeamIs(t *testing.T) {
 	t.Parallel()
 
 	page := strings.Join(strings.Fields(readPage(t, spacePage)), " ")
-	got := attributesIn(page, "the seam, [^`:.]*`([^`]+)`")
+	got := attributesIn(page, "the seam, the half line between a claim and its proof, `([^`]+)`")
 
 	want := tokensThatSay(t, "the two sides of the seam")
 	if len(want) != 1 || !slices.Equal(got, want) {
 		t.Errorf("%s says that the seam is %q, the tokens %q", spacePage, got, want)
+	}
+}
+
+func TestWhatIsReadStartsAfterTheSeam(t *testing.T) {
+	t.Parallel()
+
+	const place = "starts after the seam"
+
+	page := strings.Join(strings.Fields(readPage(t, spacePage)), " ")
+	if got := tokensThatSay(t, place); !strings.Contains(page, place) ||
+		!slices.Equal(got, []string{"page.measure"}) {
+		t.Errorf("%s and %q say what %s, want page.measure too", spacePage, got, place)
 	}
 }
 

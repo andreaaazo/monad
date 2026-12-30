@@ -207,7 +207,7 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   WOFF2 file, so there the three in that format were unpacked first.
 - **A claim is measured on its proof in the box of `docs/web.md`, and in no other:** it takes the least
   of its step, of the letters of its proof and of its column, and shrinks before it is cut (ADR 0134).
-  Outside `.claim` it has its step beside any proof. In a browser without `text-fit` that step is a
+  Outside `.claim-box` it has its step beside any proof. In a browser without `text-fit` that step is a
   ceiling, 71 px in a column of 33 rem and 43 in one of 20: confirmed by the manager session on
   2026-12-30, on the user's delegation (ADR 0159). On the page to copy the tests refuse two claims
   compared with two classes, a claim with no box, one that shrank to its column, one beside more lines

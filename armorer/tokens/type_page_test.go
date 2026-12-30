@@ -82,6 +82,15 @@ func TestThePageOfTypeGivesANameTheStyleOfItsPlace(t *testing.T) {
 	}
 }
 
+func TestTheLastClaimHasNoMostLinesWhereverItIsSaid(t *testing.T) {
+	t.Parallel()
+
+	want := []string{"type.claim.4", "window.seam"}
+	if got := tokensThatSay(t, "(three|four) lines or more"); !slices.Equal(got, want) {
+		t.Errorf("%q leave the lines of a claim open, want %q", got, want)
+	}
+}
+
 func TestThePageOfTypeChoosesAClaimByTheLinesOfItsProof(t *testing.T) {
 	t.Parallel()
 

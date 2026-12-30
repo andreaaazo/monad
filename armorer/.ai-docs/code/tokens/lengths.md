@@ -59,7 +59,8 @@ is, and the table: `.ai-docs/code/tokens/tests.md`. What is left to a review:
 - `docs/web.md` names each property of the sheet, in its table, and no other. It gives the five
   distances from a quarter of a line to four, each name with its words, the two widths of a window,
   how many they are and the side each is for, and the margin of a sheet. In what is not released
-  yet, each property and file that `CHANGELOG.md` names is there;
+  yet, each file that `CHANGELOG.md` names is there, and each property is in the sheet, in the slide or in the
+  cover to copy, or is the old name of one, which none of them holds;
 - **`README.md` and the changelog name the media of a page, the member that lists them, and beside them
   each token that has the list,** `page.*`, `mark.choice` and four groups of the data, and no other: a
   measure of a canvas in that sentence is refused (`TestTheTokensOfAPageAloneAreNamed`, which ADR 0132

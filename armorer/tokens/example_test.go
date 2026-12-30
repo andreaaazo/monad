@@ -183,7 +183,7 @@ func TestThePageToCopyGivesEachPartItsClass(t *testing.T) {
 		`<th([^>]*)>`: {
 			` class="type-label figures"`, ` class="type-label"`, ` class="type-label" scope="row"`,
 		},
-		`class="claim"><div([^>]*)>`: {` class="type-claim-3"`},
+		`class="claim-box"><div([^>]*)>`: {` class="type-claim-3"`},
 	} {
 		if held := attributesIn(examplePage(t), part); !slices.Equal(held, want) {
 			t.Errorf("the page of docs/web.md has %s with %q, want %q", part, held, want)
@@ -209,11 +209,29 @@ func TestThePageToCopyRulesTheClassesItWears(t *testing.T) {
 	}
 }
 
+func TestThePagesToCopyShareNoClassOfTheirOwn(t *testing.T) {
+	t.Parallel()
+
+	ruled := func(page string) []string {
+		rules := strings.Join(attributesIn(page, `(?s)<style>(.*?)</style>`), "")
+
+		return attributesIn(rules, `\.([a-z][a-z0-9-]*)`)
+	}
+
+	for _, name := range []string{"docs/slide.html", "docs/cover.html", "docs/sheet.html"} {
+		for _, class := range ruled(readPage(t, name)) {
+			if slices.Contains(ruled(examplePage(t)), class) {
+				t.Errorf("the page of docs/web.md and %s both rule .%s", name, class)
+			}
+		}
+	}
+}
+
 func TestTheWebPageSaysWhichBoxIsAsTallAsItsRow(t *testing.T) {
 	t.Parallel()
 
 	claims := webPageSection(t, "### A claim beside its proof")
-	said := regexp.MustCompile("`(\\.[a-z]+)` is as tall as its row, by `([a-z-]+: [a-z]+)`").
+	said := regexp.MustCompile("`(\\.[a-z-]+)` is as tall as its row, by `(container-type: size)`").
 		FindStringSubmatch(claims)
 
 	if len(said) == 0 {
@@ -238,8 +256,8 @@ func TestTheWebPageNamesTheRulesOfThePageToCopy(t *testing.T) {
 		}
 	}
 
-	boxes := attributesIn(claims, "`\\.([a-z]+)`")
-	if !slices.Equal(boxes, []string{"claim", "result"}) {
+	boxes := attributesIn(claims, "`\\.([a-z]+(?:-box)?)`")
+	if !slices.Equal(boxes, []string{"claim-box", "result"}) {
 		t.Errorf("docs/web.md speaks of the classes %q, want the two of its page", boxes)
 	}
 
@@ -388,7 +406,7 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 	parts, colors := make(map[string]string), shown.colors()
 
 	for selector, path := range map[string]string{
-		".claim>:first-child": "type.claim.3", ".result>:last-child": "type.proof",
+		".claim-box>:first-child": "type.claim.3", ".result>:last-child": "type.proof",
 		"body": "type.body", "button": "type.label", "h1": "type.title", "pre>code": "type.code",
 		"td:last-child": "type.data", "th[scope]": "type.label", "th:last-child": "type.label",
 	} {
@@ -401,7 +419,7 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 
 	delete(parts, "button color")
 
-	parts[".claim text-align"] = seen.side
+	parts[".claim-box text-align"] = seen.side
 
 	figures := "end"
 	if seen.isFolded(t) {

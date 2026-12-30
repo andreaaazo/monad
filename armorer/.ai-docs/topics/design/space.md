@@ -113,7 +113,7 @@ the 14 px beside a word do not change. A second density waits for a product with
 ### Three compositions
 
 By the task, and by the room the part gets (ADR 0145). **To prove:** claims and names end on the seam, and
-the title starts on it, from a part 53 rem wide, which a window of 56 rem, `window.seam`, gives: the column
+the title starts after it, from a part 53 rem wide, which a window of 56 rem, `window.seam`, gives: the column
 of the claims takes what the half line and the measure leave, from 20 rem to 33 (ADR 0160). **To read and
 to set:** the title starts at the margin, and names end half a line from their text, in 20 rem, when both
 fit. **To work:** a list and what it opens stand side by side from 63.5 rem; under it the pane takes the
@@ -144,7 +144,7 @@ Each says if it is to compare or to act (ADR 0147). To compare: the columns stay
 row in a narrow window, the cut falls between two columns, never in a figure, and is said. To act: name and
 action on one line, the values under it, the head once, "Sort by" and "Choose all" over it; the head never
 covers what takes the focus. A value beside its name comes only when the columns do not fit. On a page that
-proves a table starts on the seam; one that does not fit beside the claims starts at the margin and takes
+proves a table starts after the seam; one that does not fit beside the claims starts at the margin and takes
 the whole width (ADRs 0145 and 0160).
 
 ## The tokens

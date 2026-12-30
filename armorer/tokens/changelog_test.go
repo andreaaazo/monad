@@ -49,9 +49,12 @@ func TestChangelogNamesWhatIsThere(t *testing.T) {
 
 	release := strings.SplitN(changelog(t), "\n## [", 3)[1]
 
-	for _, name := range regexp.MustCompile("`(--[^`]+)`").FindAllStringSubmatch(release, -1) {
-		if !strings.Contains(readSheet(t), " "+name[1]+": ") {
-			t.Errorf("CHANGELOG.md names %s, which the sheet does not hold", name[1])
+	held := readSheet(t) + readPage(t, "docs/slide.html") + readPage(t, "docs/cover.html")
+	replaced := attributesIn(release, "`(--[^`]+)` is now `--")
+
+	for _, name := range attributesIn(release, "`(--[^`]+)`") {
+		if strings.Contains(held, " "+name+": ") == slices.Contains(replaced, name) {
+			t.Errorf("CHANGELOG.md names %s, neither in the sheet or a page nor replaced", name)
 		}
 	}
 

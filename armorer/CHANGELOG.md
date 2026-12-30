@@ -184,10 +184,11 @@ released yet.
   Its values are the same.
 - `space.within-small` is now `space.within-control`, and `--space-within-control` in the style sheet. It
   also says that the edge of a control stands `space.within` from its words. Its values are the same.
-- In `docs/web.md` the class `.highlight` is now `.highlighted`: tools that colour code use the old name.
-- In the page to copy of `docs/web.md` the class `.value` is now `.claim`, as in the slide, the cover and
-  the sheet to copy.
-- In `docs/slide.html` and `docs/cover.html` the property `white-before-9` is now `white-before`, as in
+- In `docs/web.md` the class `.highlight` is now `.highlighted`: tools that colour code give the old name to
+  a whole block. Some give the new one to a line, or to words that were looked for.
+- In the page to copy of `docs/web.md` the class `.value` is now `.claim-box`: in the slide and the
+  sheet to copy, `.value` is the number over a level.
+- In `docs/slide.html` and `docs/cover.html` the property `--white-before-9` is now `--white-before`, as in
   `docs/sheet.html`.
 - `type.claim.4` says that it is for a proof of four lines or more. Its values are the same.
 - In `results/result.schema.json` the member `words` inside `words` is now `direction`: the word of a

@@ -72,7 +72,9 @@ For a result:
 
 ## Critique
 
-- PENDING: this run is at the full level, and its critics are those of `/revisiona`.
+- `.ai-docs/reports/reviews/2026-12-30-names-before-one.md`, by two critics with an empty context, one for each half of the checklist. Neither found a fault in the four names of this ADR.
+- Its strongest finding is on a class renamed in the same change: `.claim`, in the page to copy of `docs/web.md`, was also the row of the claim in the slide, the cover and the sheet. It is now `.claim-box`, and `TestThePagesToCopyShareNoClassOfTheirOwn` holds that no two pages share one.
+- The runner-up, `words.direction` alone, was argued again: it costs one name in place of three, and gives `long` one rule on its full stop. It still loses on driver 3.
 
 ## Consequences
 

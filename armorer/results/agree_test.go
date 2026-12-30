@@ -131,9 +131,11 @@ func (one *edit) refused(t *testing.T, names map[string]error) {
 			one.Name, said.Field, said.Instead, field, one.Says)
 	}
 
-	if one.Want != "empty" && !one.wrote(string(content), said.Found) || !one.quoted(said) {
+	if one.Want != "empty" && !one.wrote(string(content), said.Found) {
 		t.Errorf("%s: nobody wrote %q there", one.Name, said.Found)
 	}
+
+	one.quoted(t, said)
 }
 
 func (one *edit) counts(found string) bool {
@@ -144,14 +146,22 @@ func (one *edit) counts(found string) bool {
 	return found == string(one.To) || err == nil && found == strconv.Itoa(len(list))
 }
 
-// Quoted says whether a refusal of the words shows each one of the list that the case wrote.
-func (one *edit) quoted(said *result.RefusalError) bool {
+// Quoted wants each word of the list that the case wrote in a refusal of the words.
+func (one *edit) quoted(t *testing.T, said *result.RefusalError) {
+	t.Helper()
+
 	list, parts := make([]string, 0), strings.Split(said.Found, ", ")
 
 	err := json.Unmarshal(one.To, &list)
+	if err != nil || said.Field != "/words/direction" {
+		return
+	}
 
-	return err != nil || said.Field != "/words/direction" ||
-		!slices.ContainsFunc(list, func(word string) bool { return !slices.Contains(parts, word) })
+	for _, word := range list {
+		if !slices.Contains(parts, word) {
+			t.Errorf("%s: the refusal quotes %q, and not %q", one.Name, said.Found, word)
+		}
+	}
 }
 
 // Wrote says whether what a refusal found is what the case wrote: at its place, or anywhere in the

@@ -20,10 +20,14 @@ black that a browser puts behind a `<dialog>`: with it `color.border.structure` 
 56.5 to 42.6, under the 45 it needs. The rule says nothing of a veil on the page behind, which waits for
 the user: if one comes, its rule takes the place of this one.
 
-**A class to copy has a name that no known tool uses, and one meaning in all the pages** (2026-12-30).
-`.highlighted`, and not `.highlight`: Pygments gives that one to each block of code, and in forced colours
-the whole block would take the ground of a selection. `.claim` is the box of a claim, as in the slide, the
-cover and the sheet to copy: `.value` is the number over a level of the slide and of the sheet.
+**A class to copy has a name that no tool gives to something else, and one place in all the pages**
+(2026-12-30). `.highlighted`, and not `.highlight`: Pygments gives that one to each block of code, and in
+forced colours the whole block would take the ground of a selection. Shiki gives `highlighted` to a line, and
+Sphinx to the words that were looked for (read at v3.13.0 and v8.2.3): there the rule fits. `.claim-box` is
+the box around a claim, and a name of this page alone: `.claim` is the whole row of the claim in the slide,
+the cover and the sheet to copy, placed on the canvas, and `.value` the number over a level of the slide and
+of the sheet. Joined in one page, two rules of one name would break both without an error (the manager
+session, on the user's delegation, 2026-12-30).
 
 **An `@font-face` of a build is named beside the one that a reader writes:** `next/font` and fontaine write
 one called as our substitutes, "Inter Fallback" and "Inter fallback", and a browser joins the two without
@@ -46,7 +50,8 @@ Two more in `tokens/` hold its classes with no browser. Those that "In forced co
 are those of its rule: all but the ones that "Links and native controls" gives, and none of the sheet. And the
 page to copy wears each class that it rules, and rules each that it wears, the sheet's apart: one `.value` left
 in a rule or on a box changed nothing that a test without a browser saw (tried). The box said to be as tall
-as its row is the one whose rule has that containment.
+as its row is the one whose rule has that containment. And the page rules no class that the slide, the cover
+or the sheet rules too, whatever the two rules say.
 
 ## Open points
 
