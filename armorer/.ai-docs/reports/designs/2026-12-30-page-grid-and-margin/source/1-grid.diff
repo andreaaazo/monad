@@ -1,0 +1,1003 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 7d1bc87..25ccbb9 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -52,11 +52,11 @@ released yet.
+     `space.next`, `space.group`, `space.part`;
+   - the space above and under a row that is only read, in every medium: `space.read-row`;
+   - where the text stands and the size of the box of a choice, for `wide`, `narrow` and `sheet`
+-    alone: `page.margin`, `page.names`, `page.measure`, `page.widest`, `mark.choice`;
++    alone: `page.margin`, `page.names`, `page.claims`, `page.measure`, `page.widest`, `mark.choice`;
+   - the edges: `edge.rest`, `edge.attention`, `edge.pressed`, `edge.current`, `edge.gap`,
+     `edge.disabled`;
+   - the least size of what answers a click or a touch: `target.least`;
+-  - the widths at which a page changes its form: `window.wide`, `window.seam`, `window.stack`.
++  - the widths at which a page changes its form: `window.wide`, `window.seam`.
+     The style sheet has no property for them, and the views hold none of the space and the shape.
+ - The styles of the text, one for each thing a text is, with its face, weight, size, line and
+   spacing: `type.name`, `type.title`, `type.heading`, `type.claim.2`, `type.claim.3`,
+@@ -203,9 +203,15 @@ released yet.
+   program that took it from the font of the system, as 12 pixels, went to `wide` at 900 pixels, and
+   now does at 1200.
+ - `wide`, of the choice `medium`, is a window of 75 rem or more: it was every window. Under that,
+-  take `narrow` in the views. The two have the same colours. In the style sheet `--page-margin`,
+-  `--page-names` and `--page-measure` change with the window by themselves; a page that reads none
+-  of them draws as before.
++  take `narrow` in the views. The two have the same colours. In the style sheet `--page-margin`
++  changes with the window by itself; a page that does not read it draws as before.
++- `page.names` is the column of names, as wide in Evidence and in Brand as in Product. There it was
++  wider in a wide window, and held the claims too: they now have `page.claims`. On a page of yours take
++  the column of `.result` from `docs/web.md` again, or a wide claim gets smaller. `page.measure` is in a
++  narrow window what it is in a wide one: it was longer.
++- In the page to copy of `docs/web.md` the column of the claims takes what the proof leaves, between
++  `page.names` and `page.claims`, in every context. What starts beside it, as a title or a wide table,
++  has less room than before in a window under `window.wide`, and in Product.
+ - `color.text.primary` and `color.text.display` say that the 36 px between them are the size as it
+   is seen: a slide on a window of 1280 px, a cover on a phone. `color.text.disabled` says how
+   light a disabled label may be: weight 500 or heavier. Their values are the same.
+@@ -213,3 +219,5 @@ released yet.
+ ### Removed
+ 
+ - `edge.active` and `edge.off`: "Changed" gives their new names.
++- `window.stack`: a table folds where its own words no longer fit. Write that width in its query, as
++  the page to copy of `docs/web.md` does.
+diff --git a/cmd/generate/main.go b/cmd/generate/main.go
+index 2b541df..d7d9732 100644
+--- a/cmd/generate/main.go
++++ b/cmd/generate/main.go
+@@ -298,7 +298,7 @@ func isLeftOut(file, path, medium string) bool {
+ 	}
+ 	groups := map[string][]string{
+ 		rolesName: append(slices.Clone(inViews), typePrefix),
+-		sheetName: {primitivePrefix, motionPrefix, "window.stack"},
++		sheetName: {primitivePrefix, motionPrefix},
+ 		viewsName: inViews,
+ 	}[file]
+ 
+diff --git a/cmd/generate/main_test.go b/cmd/generate/main_test.go
+index 7e72885..a318781 100644
+--- a/cmd/generate/main_test.go
++++ b/cmd/generate/main_test.go
+@@ -623,25 +623,21 @@ func TestRunLeavesOutTheMotionAndItsChoice(t *testing.T) {
+ 	}
+ }
+ 
+-func TestRunLeavesOutTheLengthsThatAFileHasNoUseFor(t *testing.T) {
++func TestRunLeavesOutTheLengthsThatTheViewsHaveNoUseFor(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	const narrow = "narrow.json"
+ 
+ 	for name, testCase := range map[string]struct {
+ 		left, almost edit
+-		file         string
+ 	}{
+-		"the stack": {
+-			sized(narrow, "window", "stack"), sized(narrow, "window", "stac"), sheetFile,
+-		},
+-		"a datum":   {sized(narrow, "data", "base"), sized(narrow, "datas", "base"), viewsFile},
+-		"a mark":    {sized(narrow, "mark", "base"), sized(narrow, "marks", "base"), viewsFile},
+-		"an edge":   {sized(narrow, "edge", "base"), sized(narrow, "edges", "base"), viewsFile},
+-		"a page":    {sized(narrow, "page", "base"), sized(narrow, "pages", "base"), viewsFile},
+-		"a space":   {sized(narrow, "space", "base"), sized(narrow, "spaces", "base"), viewsFile},
+-		"a target":  {sized(narrow, "target", "base"), sized(narrow, "targets", "base"), viewsFile},
+-		"any width": {sized(narrow, "window", "base"), sized(narrow, "windows", "base"), viewsFile},
++		"a datum":   {sized(narrow, "data", "base"), sized(narrow, "datas", "base")},
++		"a mark":    {sized(narrow, "mark", "base"), sized(narrow, "marks", "base")},
++		"an edge":   {sized(narrow, "edge", "base"), sized(narrow, "edges", "base")},
++		"a page":    {sized(narrow, "page", "base"), sized(narrow, "pages", "base")},
++		"a space":   {sized(narrow, "space", "base"), sized(narrow, "spaces", "base")},
++		"a target":  {sized(narrow, "target", "base"), sized(narrow, "targets", "base")},
++		"any width": {sized(narrow, "window", "base"), sized(narrow, "windows", "base")},
+ 	} {
+ 		without, with, near := colors(), colors(), colors()
+ 		for _, files := range []folder{without, with, near} {
+@@ -654,16 +650,16 @@ func TestRunLeavesOutTheLengthsThatAFileHasNoUseFor(t *testing.T) {
+ 		var want, got bytes.Buffer
+ 
+ 		err := errors.Join(
+-			run([]string{write(t, without), testCase.file}, &want),
+-			run([]string{write(t, with), testCase.file}, &got),
++			run([]string{write(t, without), viewsFile}, &want),
++			run([]string{write(t, with), viewsFile}, &got),
+ 		)
+ 		if err != nil || got.String() != want.String() {
+-			t.Errorf("%s holds %s: %v", testCase.file, name, err)
++			t.Errorf("%s holds %s: %v", viewsFile, name, err)
+ 		}
+ 
+-		err = run([]string{write(t, near), testCase.file}, t.Output())
++		err = run([]string{write(t, near), viewsFile}, t.Output())
+ 		if !errors.Is(err, css.ErrViews) && !errors.Is(err, views.ErrForm) {
+-			t.Errorf("%s leaves out almost %s: %v", testCase.file, name, err)
++			t.Errorf("%s leaves out almost %s: %v", viewsFile, name, err)
+ 		}
+ 	}
+ }
+diff --git a/docs/home_test.go b/docs/home_test.go
+index 2cb1a45..6e645cf 100644
+--- a/docs/home_test.go
++++ b/docs/home_test.go
+@@ -219,7 +219,6 @@ func waits() map[string][]string {
+ 			"target.least",
+ 			"web.md",
+ 			"web.md",
+-			"window.stack",
+ 		},
+ 		index: {
+ 			index,
+diff --git a/docs/web.md b/docs/web.md
+index c4f4dc4..bb42f5b 100644
+--- a/docs/web.md
++++ b/docs/web.md
+@@ -321,10 +321,13 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
+       table { border-spacing: 0; }
+       td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
+       td.type-data, th.figures { text-align: end; }
+-      h1, table, pre { margin-inline-start: calc(var(--page-names) + var(--space-within)); }
++      body {
++        --claims: clamp(var(--page-names), 100% - var(--space-within) - var(--page-measure), var(--page-claims));
++      }
++      h1, table, pre { margin-inline-start: calc(var(--claims) + var(--space-within)); }
+       .result {
+         display: grid;
+-        grid-template-columns: var(--page-names) minmax(0, var(--page-measure));
++        grid-template-columns: var(--claims) minmax(0, var(--page-measure));
+         gap: var(--space-within);
+         align-content: start;
+       }
+@@ -332,7 +335,6 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
+       .value { align-content: center; container-type: size; text-align: end; }
+       .result, table { margin-block: var(--space-group); }
+       .result + .result { margin-block-start: calc(var(--space-next) - var(--space-group)); }
+-      @media screen and (width < 75rem) { .result > :not(.value) { max-width: 32rem; } }
+       @media screen and (width < 56rem) {
+         h1, table, pre { margin-inline-start: 0; }
+         .result { grid-template-columns: minmax(0, var(--page-measure)); }
+@@ -418,9 +420,9 @@ shrinks, and from 56 rem it shrinks beside fewer lines too. Copy the rules of `.
+ whole:
+ 
+ - On a page that proves, all that is read starts on one line: the title, the proof, the table, the
+-  command. Only the claim stands before it. The rule for it names `h1, table, pre`: add what else you
+-  write around the pairs, as an `<h2>` or a `<p>`, and put none of them inside a proof. A `data-context`
+-  goes around them all, since Product has a column of its own.
++  command. Only the claim stands before it, in a column, `--claims`, that takes what the proof leaves.
++  The rule for that line names `h1, table, pre`: add what else you write around the pairs, as an `<h2>`
++  or a `<p>`, and put none of them inside a proof.
+ - `.value` is as tall as its row, by `container-type: size`, so `.result` takes no `align-items`: the box
+   would have no height, and the claim the size of the text. The row starts at the top, by
+   `align-content: start`: stretched by the element around `.result`, it would be taller than the proof,
+@@ -430,23 +432,24 @@ whole:
+ - The claim and its proof are each a `<div>` with no margin: a margin would count as lines of the proof,
+   and a reader may set one on each `<p>`. A `<strong>` stands lower than its proof, and may cover it. The
+   proof is one element: two paragraphs go inside its `<div>`, each in one of its own.
++- `.result` is as wide as the part it stands in, and its column counts on it. In a flex row give it
++  `flex: 1`: it would shrink, and its proof with it.
+ - From 56 rem a claim that does not shrink shares the first line and the last of its proof, whose lines
+   are as wide as in a wide window. Under 56 rem, and on paper, it has one size, less than three lines;
+   under 56 rem its proof is at most 28 rem wide, so that it keeps two.
+-- The pair wants 66 rem of room, and 53 in Product. In a part of the page that has less, as an article or
+-  a card, set `--page-names: 20rem` on that part, down to 53 rem, as [Space and shape](#space-and-shape)
+-  says of a value of your own. Under 53 the claim stands over its proof there too: give that part the
+-  rules that the page has under 56 rem, those of `.result` and of `.value` and the one of what starts on
+-  the line, and take `.type-claim-2`.
++- The pair wants 53 rem of room, and with 66 the column of the claims is as wide as it gets. In a part of
++  the page that has less than 53, as an article or a card, the claim stands over its proof: give that part
++  the rules that the page has under 56 rem, those of `.result` and of `.value` and the one of what starts
++  on the line, and take `.type-claim-2`.
+ - Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`: on a claim
+   that one lets it break on two lines.
+ - Count the lines again after a translation: beside more lines than its number a claim stays small, and
+   nothing says so. A proof of one line has no claim: leave its value in the text or in a table.
+ - Two claims compared have one size: both take the class of the shorter proof. Take a class whose column
+-  holds both values, too: a wider one shrinks, and is then smaller than the other. From
+-  56 rem to 75 every context has the column of Product:
++  holds both values, too: a wider one shrinks, and is then smaller than the other. The column is as
++  narrow as 20 rem in a window of 56, and 33 rem wide in a window of 75:
+ 
+-  | Class | Evidence and Brand | Product |
++  | Class | 33 rem | 20 rem |
+   | --- | --- | --- |
+   | `.type-claim-2` | `+1,234 MiB/s` | `+1,234 MiB/s` |
+   | `.type-claim-3` | `+1,234 MiB/s` | `−7.66 s`, not `123 Mbit/s` |
+@@ -455,8 +458,8 @@ whole:
+ - Write no value wider than `+1,234 MiB/s`, nor longer: 12 characters, with one space. Take a larger unit,
+   or fewer digits.
+ - What shrinks a line is `text-fit`, in Chrome from 150. In a browser with none, as Firefox and Safari, a
+-  claim is at the most 71 px in the column of Evidence and Brand in a wide window, and 43 in that of
+-  Product. There a value wider than the one above may break on two lines, over the text around it.
++  claim is at the most 71 px in a column of 33 rem, and 43 in one of 20. There a value wider
++  than the one above may break on two lines, over the text around it.
+ - Where a browser has no `text-box`, as Firefox before 154 and Safari before 18.2, a claim stands lower
+   than its proof, or higher.
+ 
+@@ -469,23 +472,24 @@ The same file gives the distances, the edges and the place of the text. `space.n
+ | --- | --- |
+ | `--space-within-small`, `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: a quarter of a line between the parts of one control, half a line between those of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
+ | `--space-read-row` | The space above and under the words of a row that is only read. A row that is pressed takes `--target-least`. |
+-| `--page-margin`, `--page-names`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names and claims, the longest line of what is read, and the widest that the page grows with its margins. |
++| `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names, the most that the column of claims takes, the longest line of what is read, and the widest that the page grows with its margins. |
+ | `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | The thickness of a line, which says what happens: at rest, where to look now, held down, and the one that is current, on one side alone. |
+ | `--edge-gap`, `--edge-disabled` | The ground between an edge and the ring of the focus, and the style of the edge of what does not answer: nothing else is dashed. |
+ | `--mark-choice` | The width and height of the box, or of the circle, of a choice. With its word it is one target, never under `--target-least`. |
+ | `--target-least` | The least height and width of what answers a click or a touch, but for a link in a sentence. |
+ 
+-- A narrow window and paper have values of their own, and the properties take them by themselves. A
+-  context changes `--page-names` alone, in product.
++- A narrow window and paper have values of their own, and the properties take them by themselves. No
++  context changes one.
+ - What each is for, and what it is not for, is in its description, in
+   [`tokens/space.tokens.json`](../tokens/space.tokens.json), and that of `--mark-choice` in
+   [`tokens/mark.tokens.json`](../tokens/mark.tokens.json).
+-- A page changes its form at three widths. A media query reads no custom property, so the file
++- A page changes its form at two widths. A media query reads no custom property, so the file
+   holds none for them: write the number, and `screen` before it, as in the rule below. With no
+   `screen` a printed page folds, since a sheet of A4 is narrower than the first width. Under
+-  56 rem, `window.seam`, names and claims stand over their text, in one column. Under 23 rem,
+-  `window.stack`, a value stands over the next one and not beside it. From 75 rem, `window.wide`,
+-  the window is no longer narrow.
++  56 rem, `window.seam`, names and claims stand over their text, in one column. From 75 rem,
++  `window.wide`, the window is no longer narrow.
++- A table folds where its words no longer fit, a value under its name, so each table has a width of its
++  own: 23 rem is that of the page [above](#text). Write the one of yours in its place.
+ - Never change the text size of `html`. The distances would follow it, and the width where a
+   window stops being narrow would not: a media query counts the text size of the browser.
+ - On paper the margin goes on the sheet, `@page { margin: 48px; }`, and the page has none of its
+@@ -494,7 +498,8 @@ The same file gives the distances, the edges and the place of the text. `space.n
+ - The file does not hold the distances of a slide and of a cover yet: they are in
+   [`tokens/medium/`](../tokens/medium/), as [Choose the view](../README.md#choose-the-view) says.
+ 
+-A value of your own goes on the context it is for, inside the query of a wide window:
++A value of your own goes on the context it is for, or on `:root` for every page, inside the query of a
++wide window:
+ 
+ ```css
+ @media screen and (width >= 75rem) {
+@@ -504,10 +509,8 @@ A value of your own goes on the context it is for, inside the query of a wide wi
+ }
+ ```
+ 
+-Outside that query it would win in a narrow window and on paper too, where the page has less room.
+-With no attribute the context is evidence: there set the value on `:root`, inside the same query. A
+-`--page-names` on `:root` does not reach a section with a context, which has its own. Any other of
+-these values reaches the sections inside too, whatever their context.
++Outside that query it would win in a narrow window and on paper too, where the page has less room. It
++reaches the sections inside too, whatever their context.
+ 
+ ## The measures of a result
+ 
+diff --git a/tokens/claim_test.go b/tokens/claim_test.go
+index 4ba9557..4c844a3 100644
+--- a/tokens/claim_test.go
++++ b/tokens/claim_test.go
+@@ -67,9 +67,9 @@ type (
+ 		canFit  bool
+ 	}
+ 	claimSaid struct {
+-		context string
+ 		name    string
+ 		value   string
++		column  float64
+ 		isWhole bool
+ 	}
+ 	claimSight struct {
+@@ -77,6 +77,7 @@ type (
+ 		medium    string
+ 		apart     float64
+ 		read      float64
++		seam      int
+ 		taken     float64
+ 		window    int
+ 		isStacked bool
+@@ -153,9 +154,9 @@ func TestTheWebPageSaysHowWideAValueMayBe(t *testing.T) {
+ 	for _, words := range []string{
+ 		fmt.Sprintf("Write no value wider than %#q, nor longer: %d characters, with one space. ",
+ 			widestClaim, utf8.RuneCountInString(widestClaim)),
+-		fmt.Sprintf("a claim is at the most %d px in the column of Evidence and Brand in a wide "+
+-			"window, and %d in that of Product. ", mostWithoutFit(t, "evidence"),
+-			mostWithoutFit(t, "product")),
++		fmt.Sprintf("a claim is at the most %d px in a column of %v rem, and %d in one of %v. ",
++			mostWithoutFit(t, "page.claims"), widthOf(t, "page.claims"),
++			mostWithoutFit(t, "page.names"), widthOf(t, "page.names")),
+ 	} {
+ 		if !strings.Contains(section, words) {
+ 			t.Errorf("docs/web.md does not say %q", words)
+@@ -172,11 +173,10 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
+ 
+ 	section := webPageSection(t, aboutClaims)
+ 	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+-	names := lengthsOf(t, view{"light", "product", "wide", "full"})["page.names"].Value
++	names, claims := lengths["page.names"].Value, lengths["page.claims"].Value
+ 	seam, wide := lengths["window.seam"].Value, lengths["window.wide"].Value
+-	measure := lengths["page.measure"].Value
+-	pair := math.Ceil(lengths["page.names"].Value + lengths["space.within"].Value + measure)
+-	least := math.Ceil(names + lengths["space.within"].Value + measure)
++	proof := lengths["space.within"].Value + lengths["page.measure"].Value
++	least, most := math.Ceil(names+proof), math.Ceil(claims+proof)
+ 
+ 	for _, words := range []string{
+ 		fmt.Sprintf("- From %v rem a claim that does not shrink shares ", seam),
+@@ -185,11 +185,12 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
+ 		fmt.Sprintf(" Under %v rem, where the claim stands over its proof, `.value` is "+
+ 			"`inline-size`. ", seam),
+ 		fmt.Sprintf(" and from %v rem it shrinks beside fewer lines too. ", seam),
+-		fmt.Sprintf("- The pair wants %v rem of room, and %v in Product. ", pair, least),
+-		fmt.Sprintf(" set `--page-names: %vrem` on that part, down to %v rem, ", names, least),
+-		fmt.Sprintf(" Under %v the claim stands over its proof there too: give that part the "+
+-			"rules that the page has under %v rem, ", least, seam),
+-		fmt.Sprintf(" From %v rem to %v every context has the column of Product: ", seam, wide),
++		fmt.Sprintf("- The pair wants %v rem of room, and with %v the column of the claims is as "+
++			"wide as it gets. ", least, most),
++		fmt.Sprintf(" that has less than %v, as an article or a card, the claim stands over its "+
++			"proof: give that part the rules that the page has under %v rem, ", least, seam),
++		fmt.Sprintf(" The column is as narrow as %v rem in a window of %v, and %v rem wide in a "+
++			"window of %v: ", names, seam, claims, wide),
+ 	} {
+ 		if !strings.Contains(section, words) {
+ 			t.Errorf("docs/web.md does not say %q", words)
+@@ -197,11 +198,11 @@ func TestTheWebPageSaysHowMuchRoomAPairWants(t *testing.T) {
+ 	}
+ 
+ 	said := strings.Join(attributesIn(section, `([0-9.]+) rem`), " ")
+-	if held := fmt.Sprint(stackedProof, least, seam, pair); said != held {
++	if held := fmt.Sprint(names, stackedProof, claims, least, seam); said != held {
+ 		t.Errorf("docs/web.md speaks of %q rem beside a claim, want %q", said, held)
+ 	}
+ 
+-	want := []string{strconv.Itoa(stackedProof), fmt.Sprint(measure)}
++	want := []string{strconv.Itoa(stackedProof)}
+ 
+ 	proofs := attributesIn(examplePage(t), `max-width: ([0-9.]+)rem;`)
+ 	if !slices.Equal(proofs, want) {
+@@ -338,9 +339,9 @@ func (run *claimRun) checkTable(t *testing.T, seen *claimSight, drawn []claim) {
+ 
+ 	for _, said := range claimsInWebPage(t) {
+ 		found := slices.DeleteFunc(slices.Clone(drawn), func(shown claim) bool {
+-			return !seen.shows(&said, &shown)
++			return !seen.shows(t, &said, &shown)
+ 		})
+-		if len(found) == 0 && (seen.medium == "wide" || said.context == "product") {
++		if len(found) == 0 && seen.columnSaid(t) == said.column {
+ 			t.Errorf("docs/web.md speaks of %+v, which no test draws", said)
+ 		}
+ 
+@@ -416,6 +417,7 @@ func (run *claimRun) sights(t *testing.T) []claimSight {
+ 			held = lengths
+ 		}
+ 
++		seen[index].seam = seam
+ 		seen[index].apart = pixels(held["space.within"])
+ 		seen[index].taken = 2 * pixels(held["page.margin"])
+ 		if !seen[index].isStacked {
+@@ -451,17 +453,26 @@ func (run *claimRun) wanted(seen *claimSight, shown *claim) float64 {
+ 	return height * min(1, shown.Column/shown.Natural)
+ }
+ 
++func (seen *claimSight) columnSaid(t *testing.T) float64 {
++	t.Helper()
++
++	switch seen.window {
++	case seen.seam:
++		return widthOf(t, "page.names")
++	default:
++		return widthOf(t, "page.claims")
++	}
++}
++
+ func (seen *claimSight) place(shown *claim) string {
+ 	return fmt.Sprintf("in %s, %d px: %+v", seen.medium, seen.window, *shown)
+ }
+ 
+-func (seen *claimSight) shows(said *claimSaid, shown *claim) bool {
+-	column := shown.Context
+-	if seen.medium == "narrow" {
+-		column = "product"
+-	}
++func (seen *claimSight) shows(t *testing.T, said *claimSaid, shown *claim) bool {
++	t.Helper()
+ 
+-	return column == said.context && shown.Value == said.value && shown.Name == said.name &&
++	return seen.columnSaid(t) == said.column && shown.Value == said.value &&
++		shown.Name == said.name &&
+ 		said.name == "type-claim-"+strconv.Itoa(shown.Lines)
+ }
+ 
+@@ -508,11 +519,13 @@ func claimsInWebPage(t *testing.T) []claimSaid {
+ 	var said []claimSaid
+ 
+ 	for _, row := range rows {
+-		for column, context := range claimContexts() {
+-			for index, value := range strings.Split(row[2+column], ", not ") {
++		for index, path := range []string{"page.claims", "page.names"} {
++			column := widthOf(t, path)
++
++			for place, value := range strings.Split(row[2+index], ", not ") {
+ 				said = append(said, claimSaid{
+-					context: context, name: row[1], value: strings.Trim(value, "`"),
+-					isWhole: index == 0,
++					column: column, name: row[1], value: strings.Trim(value, "`"),
++					isWhole: place == 0,
+ 				})
+ 			}
+ 		}
+@@ -521,10 +534,14 @@ func claimsInWebPage(t *testing.T) []claimSaid {
+ 	return said
+ }
+ 
+-func mostWithoutFit(t *testing.T, context string) int {
++func mostWithoutFit(t *testing.T, path string) int {
+ 	t.Helper()
+ 
+-	column := pixels(lengthsOf(t, view{"light", context, "wide", "full"})["page.names"])
++	return int(widthOf(t, path) * rootSize / widestInEm)
++}
++
++func widthOf(t *testing.T, path string) float64 {
++	t.Helper()
+ 
+-	return int(column / widestInEm)
++	return lengthsOf(t, sight{medium: "wide"}.view())[path].Value
+ }
+diff --git a/tokens/context/product.tokens.json b/tokens/context/product.tokens.json
+index 17d2928..362d475 100644
+--- a/tokens/context/product.tokens.json
++++ b/tokens/context/product.tokens.json
+@@ -1,24 +1,5 @@
+ {
+   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+-  "page": {
+-    "$type": "dimension",
+-    "names": {
+-      "$description": "The column of names and claims, which end on the seam.",
+-      "$extensions": {
+-        "io.github.andreaaazo.armorer": {
+-          "media": [
+-            "wide",
+-            "narrow",
+-            "sheet"
+-          ]
+-        }
+-      },
+-      "$value": {
+-        "unit": "rem",
+-        "value": 20
+-      }
+-    }
+-  },
+   "type": {
+     "$type": "typography",
+     "title": {
+diff --git a/tokens/example_test.go b/tokens/example_test.go
+index cb984a4..88491ae 100644
+--- a/tokens/example_test.go
++++ b/tokens/example_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"path/filepath"
+ 	"regexp"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"testing"
+ 
+@@ -37,6 +38,7 @@ type (
+ 		Room    float64            `json:"room"`
+ 		Row     float64            `json:"row"`
+ 		Rows    bool               `json:"rows"`
++		Table   float64            `json:"table"`
+ 	}
+ 	result struct {
+ 		Above  float64 `json:"above"`
+@@ -59,7 +61,7 @@ func TestThePageToCopyHoldsWithThePackageAlone(t *testing.T) {
+ 
+ 	lengths := lengthsOf(t, sight{medium: "wide"}.view())
+ 	seam, wide := int(pixels(lengths["window.seam"])), int(pixels(lengths["window.wide"]))
+-	stack, widest := int(pixels(lengths["window.stack"])), int(pixels(lengths["page.widest"]))
++	fold, widest := foldOfTheTable(t), int(pixels(lengths["page.widest"]))
+ 	address := fileAddress(t, exampleSite(t))
+ 	opened := openPage(
+ 		t, address, map[string]string{"blink-settings": "preferredColorScheme=1"}, wide,
+@@ -72,13 +74,14 @@ func TestThePageToCopyHoldsWithThePackageAlone(t *testing.T) {
+ 		{medium: "wide", claims: "wide", side: "end", width: widest},
+ 		{medium: "wide", claims: "wide", side: "end", width: widest + 480},
+ 		{medium: "narrow", claims: "wide", side: "end", width: wide - 1},
++		{medium: "narrow", claims: "wide", side: "end", width: (seam + wide) / 2},
+ 		{medium: "narrow", claims: "wide", side: "end", width: seam},
+ 		{medium: "narrow", claims: "narrow", side: "start", width: seam - 1},
+-		{medium: "narrow", claims: "narrow", side: "start", width: stack},
+-		{medium: "narrow", claims: "narrow", side: "start", width: stack - 1},
++		{medium: "narrow", claims: "narrow", side: "start", width: fold},
++		{medium: "narrow", claims: "narrow", side: "start", width: fold - 1},
+ 		{medium: "narrow", claims: "narrow", side: "start", width: 320},
+ 		{medium: "sheet", claims: "sheet", side: "end", width: seam - 1},
+-		{medium: "sheet", claims: "sheet", side: "end", width: stack - 1},
++		{medium: "sheet", claims: "sheet", side: "end", width: fold - 1},
+ 	} {
+ 		err := opened.Open(address, seen.width)
+ 		if err != nil {
+@@ -195,7 +198,7 @@ func TestTheWebPageNamesTheRulesOfThePageToCopy(t *testing.T) {
+ func (seen sight) checkPage(t *testing.T, got *example) {
+ 	t.Helper()
+ 
+-	start := got.Left + seen.startOfText(t)
++	start := got.Left + seen.startOfText(t, got.Room)
+ 	for part, edge := range got.Starts {
+ 		if math.Abs(edge-start) > 0.5 {
+ 			t.Errorf("%+v: %s starts at %.1f px, want %.1f", seen, part, edge, start)
+@@ -251,6 +254,12 @@ func (seen sight) checkTable(t *testing.T, got *example) {
+ 		t.Errorf("%+v: a value stands under its name: %t", seen, got.Rows)
+ 	}
+ 
++	wanted := got.Table + 2*pixels(lengthsOf(t, sight{medium: "narrow"}.view())["page.margin"])
++	if fold := foldOfTheTable(t); seen.width == fold &&
++		(wanted > float64(fold) || wanted <= float64(fold-rootSize)) {
++		t.Errorf("%+v: the table wants a window of %.1f px, and folds under %d", seen, wanted, fold)
++	}
++
+ 	if !got.Rows && math.Abs(got.Figure-got.Head) > 0.5 {
+ 		t.Errorf("%+v: the figures end at %.1f px, their head at %.1f", seen, got.Figure, got.Head)
+ 	}
+@@ -276,6 +285,23 @@ func (shown *result) check(t *testing.T, seen sight) {
+ 	}
+ }
+ 
++func (seen sight) column(t *testing.T, window float64) float64 {
++	t.Helper()
++
++	lengths := lengthsOf(t, seen.view())
++	most := pixels(lengths["page.claims"])
++
++	if seen.medium == "sheet" {
++		return most
++	}
++
++	room := min(window, pixels(lengths["page.widest"])) -
++		2*pixels(lengths["page.margin"]) - pixels(lengths["space.within"]) -
++		pixels(lengths["page.measure"])
++
++	return max(pixels(lengths["page.names"]), min(room, most))
++}
++
+ func (seen sight) exampleParts(t *testing.T) map[string]string {
+ 	t.Helper()
+ 
+@@ -314,12 +340,36 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
+ 	return parts
+ }
+ 
++func TestTheWebPageSaysWhereItsTableFolds(t *testing.T) {
++	t.Parallel()
++
++	want := fmt.Sprintf("so each table has a width of its own: %d rem is that of the page ",
++		foldOfTheTable(t)/rootSize)
++	if !strings.Contains(webPageSection(t, "## Space and shape"), want) {
++		t.Errorf("docs/web.md does not say %q", want)
++	}
++}
++
+ func (seen sight) isFolded(t *testing.T) bool {
+ 	t.Helper()
+ 
+-	stack := lengthsOf(t, seen.view())["window.stack"]
++	return seen.medium != "sheet" && seen.width < foldOfTheTable(t)
++}
++
++func foldOfTheTable(t *testing.T) int {
++	t.Helper()
++
++	folds := attributesIn(examplePage(t), `@media screen and \(width < ([0-9]+)rem\) \{\s+tr `)
++	if len(folds) != 1 {
++		t.Fatalf("the table of docs/web.md folds under %q rem, want one width", folds)
++	}
++
++	width, err := strconv.Atoi(folds[0])
++	if err != nil {
++		t.Fatal(err)
++	}
+ 
+-	return seen.medium != "sheet" && float64(seen.width) < pixels(stack)
++	return width * rootSize
+ }
+ 
+ func (seen sight) readExample(
+@@ -363,7 +413,7 @@ func (seen sight) readExample(
+ 	return got
+ }
+ 
+-func (seen sight) startOfText(t *testing.T) float64 {
++func (seen sight) startOfText(t *testing.T, window float64) float64 {
+ 	t.Helper()
+ 
+ 	var start float64
+@@ -374,7 +424,7 @@ func (seen sight) startOfText(t *testing.T) float64 {
+ 	}
+ 
+ 	if seen.side == "end" {
+-		start += pixels(lengths["page.names"]) + pixels(lengths["space.within"])
++		start += seen.column(t, window) + pixels(lengths["space.within"])
+ 	}
+ 
+ 	return start
+diff --git a/tokens/generated/armorer.css b/tokens/generated/armorer.css
+index 666068a..39bc79b 100644
+--- a/tokens/generated/armorer.css
++++ b/tokens/generated/armorer.css
+@@ -137,9 +137,10 @@
+     --mark-choice: 1.5rem;
+     --mark-node: 1.125rem;
+     --mark-ring: 2px;
++    --page-claims: 33rem;
+     --page-margin: 3.5rem;
+     --page-measure: 32rem;
+-    --page-names: 33rem;
++    --page-names: 20rem;
+     --page-widest: 90rem;
+     --space-group: 3.5rem;
+     --space-next: 1.75rem;
+@@ -150,14 +151,6 @@
+     --target-least: 2.75rem;
+   }
+ 
+-  [data-context] {
+-    --page-names: 33rem;
+-  }
+-
+-  [data-context="product"] {
+-    --page-names: 20rem;
+-  }
+-
+   .type-body {
+     font-family: "Inter", "Inter fallback", sans-serif;
+     font-size: 1.125rem;
+@@ -404,12 +397,6 @@
+   @media screen and (width < 75rem) {
+     :root {
+       --page-margin: 1.125rem;
+-      --page-measure: 36rem;
+-      --page-names: 20rem;
+-    }
+-
+-    [data-context] {
+-      --page-names: 20rem;
+     }
+ 
+     .type-name {
+@@ -472,6 +459,7 @@
+       --data-run-thickness: 5.333px;
+       --data-step-thickness: 1.778px;
+       --mark-node: 12px;
++      --page-claims: 290px;
+       --page-margin: 48px;
+       --page-measure: 395px;
+       --page-names: 290px;
+@@ -483,10 +471,6 @@
+       --space-within-small: 6.25px;
+     }
+ 
+-    [data-context] {
+-      --page-names: 290px;
+-    }
+-
+     .type-body {
+       font-size: 16px;
+       line-height: 1.5625;
+diff --git a/tokens/medium/narrow.tokens.json b/tokens/medium/narrow.tokens.json
+index 5bfe375..bfe8ae6 100644
+--- a/tokens/medium/narrow.tokens.json
++++ b/tokens/medium/narrow.tokens.json
+@@ -17,38 +17,6 @@
+         "unit": "rem",
+         "value": 1.125
+       }
+-    },
+-    "measure": {
+-      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
+-      "$extensions": {
+-        "io.github.andreaaazo.armorer": {
+-          "media": [
+-            "wide",
+-            "narrow",
+-            "sheet"
+-          ]
+-        }
+-      },
+-      "$value": {
+-        "unit": "rem",
+-        "value": 36
+-      }
+-    },
+-    "names": {
+-      "$description": "The column of names and claims, which end on the seam.",
+-      "$extensions": {
+-        "io.github.andreaaazo.armorer": {
+-          "media": [
+-            "wide",
+-            "narrow",
+-            "sheet"
+-          ]
+-        }
+-      },
+-      "$value": {
+-        "unit": "rem",
+-        "value": 20
+-      }
+     }
+   },
+   "type": {
+diff --git a/tokens/medium/sheet.tokens.json b/tokens/medium/sheet.tokens.json
+index 0124126..2baf48f 100644
+--- a/tokens/medium/sheet.tokens.json
++++ b/tokens/medium/sheet.tokens.json
+@@ -196,6 +196,22 @@
+   },
+   "page": {
+     "$type": "dimension",
++    "claims": {
++      "$description": "The most the column of claims takes, which end on the seam of a page that proves.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "px",
++        "value": 290
++      }
++    },
+     "margin": {
+       "$description": "The least distance from the text to the edge of the window or of the sheet.",
+       "$extensions": {
+@@ -213,7 +229,7 @@
+       }
+     },
+     "measure": {
+-      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
++      "$description": "The longest line of what is read. On a page that proves it starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [
+@@ -229,7 +245,7 @@
+       }
+     },
+     "names": {
+-      "$description": "The column of names and claims, which end on the seam.",
++      "$description": "The width of the column of names, which end half a line from their values, and the least of the column of claims.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [
+diff --git a/tokens/space.tokens.json b/tokens/space.tokens.json
+index 4bcf2c8..cea656d 100644
+--- a/tokens/space.tokens.json
++++ b/tokens/space.tokens.json
+@@ -51,6 +51,22 @@
+   "page": {
+     "$description": "Where the text stands in a window or on a printed page. A slide and a cover have none: their composition places their parts.",
+     "$type": "dimension",
++    "claims": {
++      "$description": "The most the column of claims takes, which end on the seam of a page that proves.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "rem",
++        "value": 33
++      }
++    },
+     "margin": {
+       "$description": "The least distance from the text to the edge of the window or of the sheet.",
+       "$extensions": {
+@@ -68,7 +84,7 @@
+       }
+     },
+     "measure": {
+-      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
++      "$description": "The longest line of what is read. On a page that proves it starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [
+@@ -84,7 +100,7 @@
+       }
+     },
+     "names": {
+-      "$description": "The column of names and claims, which end on the seam.",
++      "$description": "The width of the column of names, which end half a line from their values, and the least of the column of claims.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [
+@@ -96,7 +112,7 @@
+       },
+       "$value": {
+         "unit": "rem",
+-        "value": 33
++        "value": 20
+       }
+     },
+     "widest": {
+@@ -176,19 +192,12 @@
+     "$description": "The widths at which a page in a window changes its form. They count the text size of the reader: at 200% a window is half as wide.",
+     "$type": "dimension",
+     "seam": {
+-      "$description": "From this width names and claims stand beside their text and end on the seam, and a claim of three or four lines has its full size. Under it there is one column, and a table folds.",
++      "$description": "From this width names and claims stand beside their text and end on the seam, and a claim of three or four lines has its full size. Under it there is one column.",
+       "$value": {
+         "unit": "rem",
+         "value": 56
+       }
+     },
+-    "stack": {
+-      "$description": "Under this width a value stands over the next one and not beside it, and a dialog keeps half a line inside its edge.",
+-      "$value": {
+-        "unit": "rem",
+-        "value": 23
+-      }
+-    },
+     "wide": {
+       "$description": "From this width the window is the medium wide, with the widest margins. Under it, the medium narrow.",
+       "$value": {
+diff --git a/tokens/space_test.go b/tokens/space_test.go
+index 8659a56..500e46f 100644
+--- a/tokens/space_test.go
++++ b/tokens/space_test.go
+@@ -122,16 +122,15 @@ func TestAPageHoldsItsWidestText(t *testing.T) {
+ 	}
+ }
+ 
+-func TestAWindowStacksThenFoldsThenIsNarrow(t *testing.T) {
++func TestAWindowFoldsBeforeItIsNarrow(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	for _, shown := range views() {
+ 		lengths := lengthsOf(t, shown)
+-		stack, seam, wide := lengths["window.stack"], lengths["window.seam"], lengths["window.wide"]
++		seam, wide := lengths["window.seam"], lengths["window.wide"]
+ 
+-		if stack.Unit != seam.Unit || seam.Unit != wide.Unit ||
+-			stack.Value >= seam.Value || seam.Value >= wide.Value {
+-			t.Errorf("in %+v the widths are %v, %v and %v", shown, stack, seam, wide)
++		if seam.Unit != wide.Unit || seam.Value <= 0 || seam.Value >= wide.Value {
++			t.Errorf("in %+v the widths are %v and %v", shown, seam, wide)
+ 		}
+ 	}
+ }
+@@ -357,34 +356,35 @@ func TestTheWebPageGivesTheMarginOfASheet(t *testing.T) {
+ 	}
+ }
+ 
+-func TestTheWebPageNamesTheLengthThatAContextChanges(t *testing.T) {
++func TestTheColumnOfTheClaimsHoldsTheOneOfTheNames(t *testing.T) {
+ 	t.Parallel()
+ 
+-	changed := make([]string, 0)
+-
+ 	for _, shown := range views() {
+-		usual := view{shown.theme, "evidence", shown.medium, shown.motion}
++		lengths := lengthsOf(t, shown)
+ 
+-		for path, length := range shown.lengths() {
+-			if length != usual.lengths()[path] {
+-				changed = append(changed, propertyName(path)+" in "+shown.context)
+-			}
++		names, claims := lengths["page.names"], lengths["page.claims"]
++		if names.Unit != claims.Unit || names.Value > claims.Value {
++			t.Errorf("in %+v the names take %v, and the claims %v", shown, names, claims)
+ 		}
+ 	}
++}
+ 
+-	slices.Sort(changed)
++func TestNoContextChangesALength(t *testing.T) {
++	t.Parallel()
+ 
+-	page := strings.Join(strings.Fields(readWebPage(t)), " ")
+-	found := regexp.MustCompile("A context changes `(--[a-z-]+)` alone, in ([a-z]+)\\.").
+-		FindAllStringSubmatch(page, -1)
++	for _, shown := range views() {
++		lengths := lengthsOf(t, shown)
++		usual := lengthsOf(t, view{shown.theme, "evidence", shown.medium, shown.motion})
+ 
+-	said := make([]string, 0, len(found))
+-	for _, match := range found {
+-		said = append(said, match[1]+" in "+match[2])
++		for path := range shown.lengths() {
++			if lengths[path] != usual[path] {
++				t.Errorf("%s in %+v is %v, in evidence %v", path, shown, lengths[path], usual[path])
++			}
++		}
+ 	}
+ 
+-	if want := slices.Compact(changed); !slices.Equal(said, want) {
+-		t.Errorf("docs/web.md says that a context changes %q, the tokens change %q", said, want)
++	if !strings.Contains(webPageSection(t, "## Space and shape"), " No context changes one. ") {
++		t.Error("docs/web.md does not say that no context changes a length")
+ 	}
+ }
+ 
+@@ -393,16 +393,12 @@ func (shown view) lengths() map[string]string {
+ 		"edge.attention": "2px", "edge.current": "4px", "edge.disabled": "dashed",
+ 		"edge.gap": "2px", "edge.pressed": "3px", "edge.rest": "1px",
+ 		"mark.choice": "1.5rem",
+-		"page.margin": "3.5rem", "page.measure": "32rem", "page.names": "33rem",
+-		"page.widest": "90rem",
++		"page.claims": "33rem", "page.margin": "3.5rem", "page.measure": "32rem",
++		"page.names": "20rem", "page.widest": "90rem",
+ 		"space.group": "3.5rem", "space.next": "1.75rem", "space.part": "7rem",
+ 		"space.read-row": "0.25rem", "space.within": "0.875rem", "space.within-small": "0.4375rem",
+ 		"target.least": "2.75rem",
+-		"window.seam":  "56rem", "window.stack": "23rem", "window.wide": "75rem",
+-	}
+-
+-	if shown.context == "product" {
+-		lengths["page.names"] = "20rem"
++		"window.seam":  "56rem", "window.wide": "75rem",
+ 	}
+ 
+ 	maps.Copy(lengths, map[string]map[string]string{
+@@ -410,9 +406,10 @@ func (shown view) lengths() map[string]string {
+ 			"space.group": "140px", "space.next": "70px", "space.part": "280px",
+ 			"space.read-row": "10px", "space.within": "35px", "space.within-small": "17.5px",
+ 		},
+-		"narrow": {"page.margin": "1.125rem", "page.measure": "36rem", "page.names": "20rem"},
++		"narrow": {"page.margin": "1.125rem"},
+ 		"sheet": {
+-			"page.margin": "48px", "page.measure": "395px", "page.names": "290px",
++			"page.claims": "290px", "page.margin": "48px", "page.measure": "395px",
++			"page.names":  "290px",
+ 			"space.group": "50px", "space.next": "25px", "space.part": "100px",
+ 			"space.read-row": "3.571px", "space.within": "12.5px", "space.within-small": "6.25px",
+ 		},
+@@ -455,15 +452,14 @@ func (shown view) signedSpaces() map[string]dtcg.Token {
+ func (shown view) textWidth(t *testing.T) dtcg.Dimension {
+ 	t.Helper()
+ 
+-	lengths := lengthsOf(t, shown)
++	lengths, column := lengthsOf(t, shown), "page.claims"
+ 	if shown.medium == "narrow" {
+-		wide := view{shown.theme, shown.context, "wide", shown.motion}
+-		lengths["page.measure"] = lengthsOf(t, wide)["page.measure"]
++		column = "page.names"
+ 	}
+ 
+ 	width := lengths["page.margin"]
+ 
+-	for _, path := range []string{"page.margin", "page.names", "space.within", "page.measure"} {
++	for _, path := range []string{"page.margin", column, "space.within", "page.measure"} {
+ 		if lengths[path].Unit != width.Unit {
+ 			t.Errorf("%s in %+v is %v, page.margin %v", path, shown, lengths[path], width)
+ 		}
+diff --git a/tokens/testdata/browser/example.js b/tokens/testdata/browser/example.js
+index 6e60f81..2a8848f 100644
+--- a/tokens/testdata/browser/example.js
++++ b/tokens/testdata/browser/example.js
+@@ -41,6 +41,15 @@ const measureResult = ({ children }) => {
+   };
+ };
+ 
++const widthOfTable = () => {
++  const free = document.querySelector("table").cloneNode(true);
++  free.style = "position: absolute; margin: 0; width: max-content";
++  document.body.append(free);
++  const { width } = boxOf(free);
++  free.remove();
++  return width;
++};
++
+ const measureTable = () => {
+   const [head, first, second] = document.querySelectorAll("tr");
+   const [name, figure] = first.children;
+@@ -54,6 +63,7 @@ const measureTable = () => {
+     head: lettersOf(head.lastElementChild).right,
+     row: boxOf(second).top - boxOf(first).top - lines,
+     rows,
++    table: widthOfTable(),
+   };
+ };
+ 

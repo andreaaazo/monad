@@ -1,0 +1,501 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 25ccbb9..c93d20d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -53,6 +53,8 @@ released yet.
+   - the space above and under a row that is only read, in every medium: `space.read-row`;
+   - where the text stands and the size of the box of a choice, for `wide`, `narrow` and `sheet`
+     alone: `page.margin`, `page.names`, `page.claims`, `page.measure`, `page.widest`, `mark.choice`;
++  - `page.margin` grows evenly from `window.seam`, where it has the value of a narrow window, to
++    `window.wide`: the style sheet does it by itself;
+   - the edges: `edge.rest`, `edge.attention`, `edge.pressed`, `edge.current`, `edge.gap`,
+     `edge.disabled`;
+   - the least size of what answers a click or a touch: `target.least`;
+diff --git a/cmd/generate/main.go b/cmd/generate/main.go
+index d7d9732..f27b618 100644
+--- a/cmd/generate/main.go
++++ b/cmd/generate/main.go
+@@ -241,6 +241,7 @@ func deriveSheet(dir string) ([]byte, error) {
+ 			"type.strong": append([]string{"font-variant-numeric"}, inner...),
+ 		},
+ 		Fitted: claimPrefix, Beside: "window.seam", Capital: barlowCapital, Widest: widestClaim,
++		Growing: "page.margin",
+ 	}
+ 
+ 	content, err := sheet.Write(permutations)
+diff --git a/cmd/generate/main_test.go b/cmd/generate/main_test.go
+index a318781..0bd3926 100644
+--- a/cmd/generate/main_test.go
++++ b/cmd/generate/main_test.go
+@@ -907,6 +907,8 @@ func colors() folder {
+ 		}, "window": {
+ 			"seam": {"$type": "dimension", "$value": {"value": 30, "unit": "rem"}},
+ 			"wide": {"$type": "dimension", "$value": {"value": 40, "unit": "rem"}}
++		}, "page": {
++			"margin": {"$type": "dimension", "$value": {"value": 3, "unit": "rem"}}
+ 		}}`,
+ 		"light.json": `{"color": {
+ 			"state": {"error": {"$value": "{primitive.dark}"}},
+diff --git a/docs/program.md b/docs/program.md
+index 7997be7..f43a0d2 100644
+--- a/docs/program.md
++++ b/docs/program.md
+@@ -83,5 +83,7 @@ whole: take every member of it, and nothing from another view.
+ - A narrow view holds one size for every claim, 58 px, for a claim that stands over its proof. In a
+   window of 56 rem or more a claim stands beside its proof: there take the whole style of the claim from
+   the wide view, and that one alone.
++- Between 56 rem and 75 `page.margin` goes evenly from its narrow value to its wide one: both are in
++  [`tokens/`](../tokens/), which this file does not hold.
+ - What each style is for, and the other inks that a label or a strong word may take, is in its
+   description, in [`tokens/type.tokens.json`](../tokens/type.tokens.json).
+diff --git a/docs/web.md b/docs/web.md
+index bb42f5b..f6d4102 100644
+--- a/docs/web.md
++++ b/docs/web.md
+@@ -472,7 +472,7 @@ The same file gives the distances, the edges and the place of the text. `space.n
+ | --- | --- |
+ | `--space-within-small`, `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: a quarter of a line between the parts of one control, half a line between those of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
+ | `--space-read-row` | The space above and under the words of a row that is only read. A row that is pressed takes `--target-least`. |
+-| `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names, the most that the column of claims takes, the longest line of what is read, and the widest that the page grows with its margins. |
++| `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The margin of the text, the column of names, the most that the column of claims takes, the longest line of what is read, and the widest that the page grows with its margins. |
+ | `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | The thickness of a line, which says what happens: at rest, where to look now, held down, and the one that is current, on one side alone. |
+ | `--edge-gap`, `--edge-disabled` | The ground between an edge and the ring of the focus, and the style of the edge of what does not answer: nothing else is dashed. |
+ | `--mark-choice` | The width and height of the box, or of the circle, of a choice. With its word it is one target, never under `--target-least`. |
+@@ -492,6 +492,8 @@ The same file gives the distances, the edges and the place of the text. `space.n
+   own: 23 rem is that of the page [above](#text). Write the one of yours in its place.
+ - Never change the text size of `html`. The distances would follow it, and the width where a
+   window stops being narrow would not: a media query counts the text size of the browser.
++- The margin of a window is 1.125 rem up to 56 rem, and grows evenly from there to 3.5 at 75, so that a
++  claim has room beside its proof from the first of the two.
+ - On paper the margin goes on the sheet, `@page { margin: 48px; }`, and the page has none of its
+   own. With `--page-margin` inside the margin of the browser, the text has less room than its
+   measure.
+diff --git a/internal/css/css.go b/internal/css/css.go
+index 8953426..3085fb2 100644
+--- a/internal/css/css.go
++++ b/internal/css/css.go
+@@ -34,7 +34,8 @@ var (
+ 	// ErrFollows says that a context changes both its colors and what the theme does to them.
+ 	ErrFollows = errors.New("follows the theme with colors of its own")
+ 	// ErrForm says that a token holds a type the sheet cannot write, that a value other than a
+-	// color follows the theme, or that Width, Beside, Capital or Widest is not over zero.
++	// color follows the theme, that Width, Beside, Capital or Widest is not over zero, or that a
++	// Growing length and the widths it grows between are not all in one unit.
+ 	ErrForm = errors.New("a value with no form in the sheet")
+ 	// ErrName says that a path or a context has a name the sheet cannot hold.
+ 	ErrName = errors.New("a name of other than a to z, 0 to 9, and single dots and dashes inside")
+@@ -67,7 +68,8 @@ var (
+ // than its box: Capital is the height of its capitals and Widest the width of its longest text,
+ // both as parts of its size. Beside is the path of a length that no property holds either: in a
+ // window under it a Fitted style stands over its text, with its values of a Narrow window, and from
+-// it beside its text, with those of Screen.
++// it beside its text, with those of Screen. Growing is the path of a length that has its value of a
++// Narrow window under Beside, and grows from there to the one of Screen, at Width.
+ type Sheet struct {
+ 	Inner     map[string][]string
+ 	Extension string
+@@ -82,6 +84,7 @@ type Sheet struct {
+ 	Narrow    string
+ 	Width     string
+ 	Beside    string
++	Growing   string
+ 	Paper     string
+ 	Ground    string
+ 	Ink       string
+diff --git a/internal/css/values.go b/internal/css/values.go
+index 6b66bd4..c90e489 100644
+--- a/internal/css/values.go
++++ b/internal/css/values.go
+@@ -40,21 +40,15 @@ func (sheet *Sheet) blocks(held, styles media) ([]block, error) {
+ 		}
+ 	}
+ 
+-	width, err := sheet.takeWidth(held, sheet.Width)
++	widths, err := sheet.takeWidths(held)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
+-	var beside string
+-
+-	if sheet.Fitted != "" {
+-		beside, err = sheet.takeWidth(held, sheet.Beside)
+-		if err != nil {
+-			return nil, err
+-		}
++	beside := under(widths[sheet.Beside])
++	queries := map[string]string{
++		sheet.Narrow: under(widths[sheet.Width]), sheet.Paper: "@media print",
+ 	}
+-
+-	queries := map[string]string{sheet.Narrow: under(width), sheet.Paper: "@media print"}
+ 	blocks := make([]block, 0, 2*len(held))
+ 
+ 	for _, medium := range sheet.drawn() {
+@@ -72,7 +66,7 @@ func (sheet *Sheet) blocks(held, styles media) ([]block, error) {
+ 		}
+ 
+ 		blocks = append(blocks,
+-			block{Query: queries[medium], Rules: rules}, block{Query: under(beside), Rules: fitted})
++			block{Query: queries[medium], Rules: rules}, block{Query: beside, Rules: fitted})
+ 	}
+ 
+ 	return slices.DeleteFunc(blocks, func(own block) bool { return len(own.Rules) == 0 }), nil
+@@ -86,6 +80,27 @@ func (sheet *Sheet) drawn() []string {
+ 	return []string{sheet.Screen, sheet.Narrow, sheet.Paper}
+ }
+ 
++func (sheet *Sheet) grow(held media, from, until string) error {
++	if sheet.Growing == "" {
++		return nil
++	}
++
++	name := property(sheet.Growing)
++
++	for context, shown := range held[sheet.Narrow] {
++		slope, err := slopeOf(held[sheet.Screen][context][name], shown[name], until, from)
++		if err != nil {
++			return fmt.Errorf("%s grows by %w", sheet.Growing, err)
++		}
++
++		shown[name] = fmt.Sprintf(
++			"max(%[1]s, %[1]s + (100vw - %[2]s) * %[3]s)", shown[name], from, slope,
++		)
++	}
++
++	return nil
++}
++
+ func (sheet *Sheet) hold(
+ 	permutations []dtcg.Permutation,
+ 	read func(tokens []dtcg.Token, medium string) (values, error),
+@@ -203,6 +218,24 @@ func (sheet *Sheet) takeWidth(held media, path string) (string, error) {
+ 	return width, nil
+ }
+ 
++func (sheet *Sheet) takeWidths(held media) (map[string]string, error) {
++	widths, names := make(map[string]string), []string{sheet.Width}
++	if sheet.Fitted != "" || sheet.Growing != "" {
++		names = append(names, sheet.Beside)
++	}
++
++	for _, name := range names {
++		width, err := sheet.takeWidth(held, name)
++		if err != nil {
++			return nil, err
++		}
++
++		widths[name] = width
++	}
++
++	return widths, sheet.grow(held, widths[sheet.Beside], widths[sheet.Width])
++}
++
+ func (held media) changed(medium, screen string) []string {
+ 	names := make(map[string]bool)
+ 
+@@ -281,6 +314,21 @@ func number(value float64) string {
+ 	return strconv.FormatFloat(value, 'f', -1, 64)
+ }
+ 
++func slopeOf(lengths ...string) (string, error) {
++	counts := make([]any, 0, len(lengths))
++
++	for _, length := range lengths {
++		count, isRelative := strings.CutSuffix(length, string(dtcg.Rem))
++		if !isRelative {
++			return "", fmt.Errorf("%q, not in %s: %w", length, dtcg.Rem, ErrForm)
++		}
++
++		counts = append(counts, count)
++	}
++
++	return fmt.Sprintf("(%s - %s) / (%s - %s)", counts...), nil
++}
++
+ func text(value dtcg.Value) string {
+ 	//nolint:exhaustive // The rest is refused by name, and nobody makes a pointer to one.
+ 	switch value := value.(type) {
+diff --git a/internal/css/values_test.go b/internal/css/values_test.go
+index 22b0478..23e5825 100644
+--- a/internal/css/values_test.go
++++ b/internal/css/values_test.go
+@@ -477,6 +477,53 @@ func TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow(t *testing.T) {
+ 	}
+ }
+ 
++func TestWriteGrowsALengthFromOneWidthToTheOther(t *testing.T) {
++	t.Parallel()
++
++	const (
++		home = "max(18rem, 18rem + (100vw - 40rem) * (33 - 18) / (75.5 - 40))"
++		cave = "max(16rem, 16rem + (100vw - 40rem) * (20 - 16) / (75.5 - 40))"
++	)
++
++	want := strings.NewReplacer(
++		"      --b-room: 18rem;", "      --b-room: "+home+";",
++		"      --b-room: 16rem;", "      --b-room: "+cave+";",
++	).Replace(valuesOfEachMedium)
++
++	checkValues(t, growing(), seamed(rooms()), want)
++}
++
++func TestWriteRefusesALengthThatCannotGrow(t *testing.T) {
++	t.Parallel()
++
++	for name, testCase := range map[string]struct {
++		change edit
++		want   error
++		says   string
++	}{
++		"no width to grow from": {
++			change: slices.Clone[[]dtcg.Permutation],
++			want:   ErrViews, says: `on glass: cave: not one "b.mid" for slit: uneven views`,
++		},
++		"a width in pixels": {
++			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
++				return widen(dtcg.Dimension{Value: 1208, Unit: dtcg.Pixel})(seamed(permutations))
++			},
++			want: ErrForm,
++			says: `b.room grows by "1208px", not in rem: a value with no form in the sheet`,
++		},
++	} {
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++
++			got, err := growing().Write(testCase.change(rooms()))
++			if !errors.Is(err, testCase.want) || err.Error() != testCase.says || got != nil {
++				t.Errorf("got %s and %v, want %s", got, err, testCase.says)
++			}
++		})
++	}
++}
++
+ func TestWriteRefusesANarrowWindowWithNoWidth(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -580,6 +627,13 @@ func gapOf(blocks []block, query string, selectors ...string) string {
+ 	return last
+ }
+ 
++func growing() *Sheet {
++	own := windowed()
++	own.Beside, own.Growing = "b.mid", "b.room"
++
++	return own
++}
++
+ func rooms() []dtcg.Permutation {
+ 	permutations := choices()
+ 
+@@ -623,6 +677,15 @@ func rooms() []dtcg.Permutation {
+ 	return permutations
+ }
+ 
++func seamed(permutations []dtcg.Permutation) []dtcg.Permutation {
++	for index := range permutations {
++		permutations[index].Tokens = append(permutations[index].Tokens,
++			dtcg.Token{Path: "b.mid", Value: dtcg.Dimension{Value: 40, Unit: dtcg.Rem}})
++	}
++
++	return permutations
++}
++
+ func widen(value dtcg.Value) edit {
+ 	return func(permutations []dtcg.Permutation) []dtcg.Permutation {
+ 		for _, permutation := range permutations {
+diff --git a/tokens/browser_test.go b/tokens/browser_test.go
+index 40ee92d..39b9b4f 100644
+--- a/tokens/browser_test.go
++++ b/tokens/browser_test.go
+@@ -502,6 +502,10 @@ func (shown view) isDark() bool {
+ func (shown view) readLength(property string) string {
+ 	for path, length := range shown.lengths() {
+ 		if propertyName(path) == property {
++			if path == "page.margin" && shown.medium == "narrow" {
++				return "max(1.125rem, 1.125rem + (100vw - 56rem) * (3.5 - 1.125) / (75 - 56))"
++			}
++
+ 			return length
+ 		}
+ 	}
+diff --git a/tokens/example_test.go b/tokens/example_test.go
+index 88491ae..9e20933 100644
+--- a/tokens/example_test.go
++++ b/tokens/example_test.go
+@@ -77,6 +77,7 @@ func TestThePageToCopyHoldsWithThePackageAlone(t *testing.T) {
+ 		{medium: "narrow", claims: "wide", side: "end", width: (seam + wide) / 2},
+ 		{medium: "narrow", claims: "wide", side: "end", width: seam},
+ 		{medium: "narrow", claims: "narrow", side: "start", width: seam - 1},
++		{medium: "narrow", claims: "narrow", side: "start", width: 768},
+ 		{medium: "narrow", claims: "narrow", side: "start", width: fold},
+ 		{medium: "narrow", claims: "narrow", side: "start", width: fold - 1},
+ 		{medium: "narrow", claims: "narrow", side: "start", width: 320},
+@@ -107,22 +108,27 @@ func TestThePageToCopyIsAsWideAsAPhone(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	address := fileAddress(t, exampleSite(t))
++	margins := map[string]string{"16": "18px", "32": "36px"}
+ 
+-	for _, size := range []string{"16", "32"} {
++	for _, size := range slices.Sorted(maps.Keys(margins)) {
+ 		opened := openPage(
+ 			t, address, map[string]string{"blink-settings": "defaultFontSize=" + size}, 0,
+ 		)
+ 
+ 		for _, phone := range []int{390, 320} {
+-			var width int
++			var (
++				margin string
++				width  int
++			)
+ 
+ 			err := errors.Join(
+ 				opened.OpenOnPhone(address, phone),
+ 				opened.Evaluate("document.documentElement.scrollWidth", &width),
++				opened.Evaluate("getComputedStyle(document.body).paddingLeft", &margin),
+ 			)
+-			if err != nil || width != phone {
+-				t.Errorf("with a text of %s px the page is %d px wide on a phone of %d: %v",
+-					size, width, phone, err)
++			if err != nil || width != phone || margin != margins[size] {
++				t.Errorf("with a text of %s px the page is %d px wide on a phone of %d, by %s: %v",
++					size, width, phone, margin, err)
+ 			}
+ 		}
+ 	}
+@@ -296,7 +302,7 @@ func (seen sight) column(t *testing.T, window float64) float64 {
+ 	}
+ 
+ 	room := min(window, pixels(lengths["page.widest"])) -
+-		2*pixels(lengths["page.margin"]) - pixels(lengths["space.within"]) -
++		2*seen.margin(t) - pixels(lengths["space.within"]) -
+ 		pixels(lengths["page.measure"])
+ 
+ 	return max(pixels(lengths["page.names"]), min(room, most))
+@@ -372,6 +378,17 @@ func foldOfTheTable(t *testing.T) int {
+ 	return width * rootSize
+ }
+ 
++func (seen sight) margin(t *testing.T) float64 {
++	t.Helper()
++
++	lengths := lengthsOf(t, sight{medium: "wide"}.view())
++	from, to := pixels(lengths["window.seam"]), pixels(lengths["window.wide"])
++	least := pixels(lengthsOf(t, sight{medium: "narrow"}.view())["page.margin"])
++	grown := min(1, max(0, (float64(seen.width)-from)/(to-from)))
++
++	return least + grown*(pixels(lengths["page.margin"])-least)
++}
++
+ func (seen sight) readExample(
+ 	t *testing.T, opened *browser.Browser, want map[string]string,
+ ) example {
+@@ -420,7 +437,7 @@ func (seen sight) startOfText(t *testing.T, window float64) float64 {
+ 
+ 	lengths := lengthsOf(t, seen.view())
+ 	if seen.medium != "sheet" {
+-		start = pixels(lengths["page.margin"])
++		start = seen.margin(t)
+ 	}
+ 
+ 	if seen.side == "end" {
+diff --git a/tokens/generated/armorer.css b/tokens/generated/armorer.css
+index 39bc79b..b3897c2 100644
+--- a/tokens/generated/armorer.css
++++ b/tokens/generated/armorer.css
+@@ -396,7 +396,7 @@
+ 
+   @media screen and (width < 75rem) {
+     :root {
+-      --page-margin: 1.125rem;
++      --page-margin: max(1.125rem, 1.125rem + (100vw - 56rem) * (3.5 - 1.125) / (75 - 56));
+     }
+ 
+     .type-name {
+diff --git a/tokens/medium/narrow.tokens.json b/tokens/medium/narrow.tokens.json
+index bfe8ae6..5f701de 100644
+--- a/tokens/medium/narrow.tokens.json
++++ b/tokens/medium/narrow.tokens.json
+@@ -3,7 +3,7 @@
+   "page": {
+     "$type": "dimension",
+     "margin": {
+-      "$description": "The least distance from the text to the edge of the window or of the sheet.",
++      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. It grows with the window, up to window.wide.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [
+diff --git a/tokens/medium/sheet.tokens.json b/tokens/medium/sheet.tokens.json
+index 2baf48f..34e4ff7 100644
+--- a/tokens/medium/sheet.tokens.json
++++ b/tokens/medium/sheet.tokens.json
+@@ -213,7 +213,7 @@
+       }
+     },
+     "margin": {
+-      "$description": "The least distance from the text to the edge of the window or of the sheet.",
++      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. It grows with the window, up to window.wide.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [
+diff --git a/tokens/program_test.go b/tokens/program_test.go
+index 45ae1fc..d3976b6 100644
+--- a/tokens/program_test.go
++++ b/tokens/program_test.go
+@@ -270,7 +270,8 @@ func TestThePageOfAProgramNamesWhatOneMeets(t *testing.T) {
+ 	want := []string{
+ 		"devicePixelRatio", "gtk-xft-dpi", "input", "layout.canvas.height", "layout.canvas.width",
+ 		"org.gnome.desktop.interface",
+-		"rem", "rem", "text-scaling-factor", "tokens/medium/", "tokens/type.tokens.json",
++		"page.margin", "rem", "rem", "text-scaling-factor", "tokens/", "tokens/medium/",
++		"tokens/type.tokens.json",
+ 		"type.body", "type.body",
+ 	}
+ 	if got := namesInQuotes(section); !slices.Equal(got, want) {
+diff --git a/tokens/space.tokens.json b/tokens/space.tokens.json
+index cea656d..3282a16 100644
+--- a/tokens/space.tokens.json
++++ b/tokens/space.tokens.json
+@@ -68,7 +68,7 @@
+       }
+     },
+     "margin": {
+-      "$description": "The least distance from the text to the edge of the window or of the sheet.",
++      "$description": "The distance from the text, or from a dialog, to the edge of the window or of the sheet. It grows with the window, up to window.wide.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+           "media": [
+diff --git a/tokens/space_test.go b/tokens/space_test.go
+index 500e46f..10481b2 100644
+--- a/tokens/space_test.go
++++ b/tokens/space_test.go
+@@ -347,6 +347,28 @@ func TestTheWebPageGivesTheWidthsOfAWindow(t *testing.T) {
+ 	}
+ }
+ 
++func TestAWebPageAndAProgramAreToldHowTheMarginGrows(t *testing.T) {
++	t.Parallel()
++
++	narrow, wide := (view{medium: "narrow"}).lengths(), (view{medium: "wide"}).lengths()
++	number := func(length string) string { return strings.TrimSuffix(length, "rem") }
++
++	want := fmt.Sprintf(
++		"- The margin of a window is %s rem up to %s rem, and grows evenly from there to %s at %s",
++		number(narrow["page.margin"]), number(wide["window.seam"]), number(wide["page.margin"]),
++		number(wide["window.wide"]),
++	)
++	if !strings.Contains(webPageSection(t, "## Space and shape"), want) {
++		t.Errorf("docs/web.md does not say %q", want)
++	}
++
++	want = fmt.Sprintf("- Between %s rem and %s `page.margin` goes evenly from its narrow value ",
++		number(wide["window.seam"]), number(wide["window.wide"]))
++	if !strings.Contains(pageOfTheStyles(t), want) {
++		t.Errorf("docs/program.md does not say %q", want)
++	}
++}
++
+ func TestTheWebPageGivesTheMarginOfASheet(t *testing.T) {
+ 	t.Parallel()
+ 

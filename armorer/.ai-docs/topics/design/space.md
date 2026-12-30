@@ -119,8 +119,9 @@ case.
 ### Three compositions
 
 By the task, and by the room the part gets (ADR 0145). **To prove:** claims and names end on the
-seam, and the title starts on it, from a part 53 rem wide: the column of the claims grows from 20
-rem to 33. **To read and to set:** the title starts at the margin, and names end half a line from
+seam, and the title starts on it, from a part 53 rem wide, which a window of 56 rem, `window.seam`,
+gives: the column of the claims takes what the half line and the measure leave, from 20 rem to 33
+(ADR 0160). **To read and to set:** the title starts at the margin, and names end half a line from
 their text, in 20 rem, when both fit. **To work:** a list and what it opens stand side by side from
 63.5 rem; under it the pane takes the place of the list, with the way back and the focus on its
 title. The title of the page is what was measured on it, "24 files", with its proof half a line from
@@ -129,12 +130,14 @@ match it says so. A row never moves under the finger: when an error takes room o
 page scrolls by as much, by itself and not by the browser (ADR 0149). Names end half a line from their values everywhere. Past 90 rem the
 rest is left at the two sides. A group is parted by space and a thin line; a frame is for an object
 chosen, moved or deleted whole. When the text grows, the margins give way before the words. A label
-stands a quarter of a line from its field (ADR 0150). The margin grows with the window, 18 px at 320
-and under, and 56 at 1200, and a name changes place once at most.
+stands a quarter of a line from its field (ADR 0150). The margin is 18 px up to 56 rem of
+window, and grows evenly from there to 56 at 75, so that the proof keeps its whole measure; the page is
+tighter for it from 390 to 895 px, which waits for people (ADR 0160). A name changes place once at most,
+at 56 rem on a page.
 
 Each width at which a part changes form is the sum of what must fit in it, in the table "The widths"
-of the third design, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`; none is a
-token.
+of the third design, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`. None is a token
+but the one of a page, `window.seam` (ADR 0160).
 
 ### What does not answer, and what is only read
 
@@ -152,8 +155,10 @@ columns do not fit.
 
 ## The tokens
 
-As built today. The plan of the third design still adds four, removes `window.seam` and
-`window.stack`, and changes the words of others: its table "The words" holds each one.
+As built today. The plan of the third design still adds three, `page.claims`,
+`color.border.control.disabled` and `color.surface.veil`, removes `window.stack`, and changes the words
+of others: its table "The words" holds each one. The grid and the margin are designed, not built:
+`.ai-docs/reports/designs/2026-12-30-page-grid-and-margin.md` wins there on that plan (ADR 0160).
 
 21 tokens (the user decided 16 of them, ADRs 0083 to 0092; the others are of ADRs 0142, 0144 and
 0150): 20 in `tokens/space.tokens.json`, and in the files of Product and of each medium that changes
@@ -230,7 +235,8 @@ level (the user decided); no form is copied.
 - **To build,** one increment at a time (the user decided the order). Six are built: the reader, the
   writer of a length and of a line, the tokens, the lines with the small distances, the words of the
   colours of a line, and the strength of a colour. The next are pieces 3 and 6 of the third design,
-  which write what a web page takes in `docs/web.md`, then the components; what is left of piece 2,
+  the grid and the margin, one design with two increments
+  (`.ai-docs/reports/designs/2026-12-30-page-grid-and-margin.md`), then the components; what is left of piece 2,
   and piece 5, the veil, wait for the first two questions to the user below. The trial of the third
   round no longer holds where it differs from what is built (ADR 0121):
   - no layer `armorer.medium`: the values stand in `armorer.context`;
@@ -299,7 +305,7 @@ level (the user decided); no form is copied.
   in a narrow window, which the design only refuses; and what the edge of a window behind does under
   the pointer, since the ink a control takes there (ADR 0142) is that of the layer in front (ADR 0143).
 - Motion was drawn on a phone with a margin of 16 px and a dialog 21 px from the window;
-  `page.margin` is 21 there, 18 at 320, and the dialog stands on it. Its lines shrink to the room they
+  `page.margin` is 18 there (ADR 0160), and the dialog stands on it. Its lines shrink to the room they
   find, so the rule holds and its numbers for a phone are measured again.
 - On the cover of the foundations two results stand 70 px apart, as far as the title over
   them and farther than "Monad" under them, 44, against the 140 of ADR 0081; two proofs

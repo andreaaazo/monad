@@ -46,7 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - what counts is the room of the part and not the width of the window. `window.wide` alone stays, for the medium;
   - a group is parted from the next by space and by a thin line. A frame is for an object that is chosen, moved or deleted whole.
 - Why it wins: on the first two drivers. Its cost is that a tool has no single seam: each of its lists of values has its own.
-- Details: `.ai-docs/topics/design/space.md`, "Three compositions".
+- Details: `.ai-docs/topics/design/space.md`, "Three compositions"; that a page has the seam from a window of 56 rem, that its margin grows from there, with no `window.least`, and that `window.seam` stays, which wins on those lines of this ADR: ADR 0160.
 
 ## Rejected
 

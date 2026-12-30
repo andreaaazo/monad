@@ -42,7 +42,7 @@ The signed steps, 58, 98 and 138 px, are a constraint of the user (ADR 0096).
 - **The resolved views do not change:** `narrow` gives a claim one size, 58 px, for a claim over its proof and for one beside it, since a view knows its medium and not its window. `docs/program.md` tells a program with a window from 56 rem to take the style of the claim from the wide view.
 - **The limit of ADR 0134 is confirmed,** on the same delegation: without `text-fit`, as in Firefox and Safari today, a claim is at the most 71 px in the column of Evidence and Brand, and 43 in that of Product and, from 56 to 75 rem, of every context. A property that says how wide the value is, `--claim-width`, was tried and gives 98 px again. It stays out: a public name for ever, and a number written by hand that breaks the value over the text around it when it is too small.
 - Why it wins: it is the only one that meets the three drivers with no name more. It costs a rule for a program, which a page gets by itself.
-- Details: `.ai-docs/topics/design/type.md`, "The route"; the writer: `.ai-docs/code/internal/css.md`.
+- Details: `.ai-docs/topics/design/type.md`, "The route"; the writer: `.ai-docs/code/internal/css.md`; that the column of a claim grows between 56 and 75 rem, which wins on that line of this ADR: ADR 0160.
 
 ## Rejected
 
