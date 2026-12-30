@@ -39,6 +39,26 @@ let
     };
 in
 {
+  testSendsEveryNameToQuad9OverTls = {
+    expr = { inherit ((machine { }).config.services.resolved) enable settings; };
+    expected = {
+      enable = true;
+      settings.Resolve = {
+        DNS = [
+          "9.9.9.9#dns.quad9.net"
+          "149.112.112.112#dns.quad9.net"
+          "2620:fe::fe#dns.quad9.net"
+          "2620:fe::9#dns.quad9.net"
+        ];
+        DNSOverTLS = true;
+        DNSSEC = false;
+        Domains = [ "~." ];
+        LLMNR = false;
+        MulticastDNS = false;
+      };
+    };
+  };
+
   testAnswersOnlyTheWire = {
     expr =
       let

@@ -91,8 +91,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Tests
 
 - `test-seal` cuts after every step and before every rename, and checks which version
-  starts; also damaged files, a disk that keeps a wrong byte, other seals or keys, the exit
-  codes; `entry`, with stand-ins. In memory (`/dev/shm`), since each step syncs.
+  starts; each file synced before its rename; damaged files, a wrong byte, other seals or keys,
+  the exit codes; `entry`, with stand-ins. In memory (`/dev/shm`), since each step syncs.
 - `test:slice` installs from a second VM beside a clone of the ESP signed by the same
   key; then, Secure Boot on and off: each cut after `sync`, the slot of the higher
   serial, an older version through the submenu (`next_entry`), and on, a stale entry. It

@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `tcp.nix` | `bbr` and the send buffer |
 | `time.nix` | chrony, its state, and the servers it takes the time from |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
-| `tests.nix` | unit tests, every opening of the firewall among them |
+| `tests.nix` | unit tests: every opening of the firewall, the DNS |
 | `vm-test/` | `test:slice`, a server whose one cable moves between its cards |
 
 ## How it works

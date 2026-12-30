@@ -41,7 +41,7 @@ new version of monadOS on the disks in use, as a switch does, and formats nothin
 
 ## Tests
 
-- `repair_test.go`: the order, one disk out, a version that does not read, each refusal before the yes, a fault at each step.
+- `repair_test.go`: the order, either disk out, a version that does not read, each refusal before the yes, a fault at each step.
   `away_test.go`: which disk is out. `rekey_test.go`: a cut at each write of the keys, then the next run, on keys that the
   fake server keeps by slot.
 - `installer-repair` (`claude_docs/code/installer/vm-test.md`): a server of two disks loses one, and a key of its person

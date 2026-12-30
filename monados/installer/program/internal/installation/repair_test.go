@@ -107,6 +107,25 @@ func TestRepairReadsEachVersionOnceAndKeepsWhatItWrites(t *testing.T) {
 	}
 }
 
+func TestRepairWritesOnTheSecondDiskWhenTheFirstIsAway(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(server *owned) {
+		server.replace("lsblk", `"sda", "type": "disk"`, `"sda", "type": "rom"`)
+	})
+	if server.failure != nil {
+		t.Fatal(server.failure)
+	}
+	server.checkOrder(t, []string{
+		"mount --mkdir --options umask=0077 /dev/disk/by-id/nvme-Quick_2-part1 " +
+			server.paths.Target + "/boot/esp-1",
+		server.verifies("/boot/esp-1", "monados/a/parameters"),
+	})
+	if strings.Contains(strings.Join(server.fake.ran, "\n"), "ata-Slow_1") {
+		t.Errorf("Repair() used the disk that is away in %q", server.fake.ran)
+	}
+}
+
 func TestRepairLetsNoVersionStartThatLetsALostKeyIn(t *testing.T) {
 	t.Parallel()
 

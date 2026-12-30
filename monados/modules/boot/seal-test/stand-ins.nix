@@ -25,6 +25,11 @@ let
     name = "faulty-disk";
     paths = [
       (pkgs.writeShellScriptBin "mv" ''
+        if ${lib.getExe' pkgs.findutils "find"} "''${@: -2:1}" -type f -printf '%i %T@\n' |
+          ${lib.getExe pkgs.gnugrep} --quiet --invert-match --line-regexp --fixed-strings --file=<(cat "$TMPDIR/.kept"); then
+          echo "mv: ''${*: -2:1} takes its name before it is on the disk" >&2
+          exit 1
+        fi
         if [[ ''${!#} == "''${CUT_AT:-}" ]]; then kill -KILL 0; fi
         if [[ -n ''${CUT:-} ]]; then
           left=$(<"$CUT")
@@ -36,12 +41,13 @@ let
       (pkgs.writeShellScriptBin "sync" ''
         if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
         if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
+        ${lib.getExe' pkgs.findutils "find"} "''${@:2}" -type f -printf '%i %T@\n' >>"$TMPDIR/.kept"
         exec ${pkgs.coreutils}/bin/sync "$@"
       '')
       (pkgs.writeShellScriptBin "dd" ''
         if [[ $* == "if=/dev/part-"?" of=/dev/null bs=1M iflag=direct status=none" ]]; then
           disk=server/''${1##*-}
-          if [[ -e $disk.missed ]]; then mv "$disk.missed" "$disk.read"; fi
+          if [[ -e $disk.missed ]]; then ${pkgs.coreutils}/bin/mv "$disk.missed" "$disk.read"; fi
           [[ ! -e $disk.unread ]]
           exit
         fi
@@ -52,7 +58,7 @@ let
       '')
       (pkgs.writeShellScriptBin "ls" ''
         if [[ $* == "-l --recursive -- server/"? && -e ''${!#}.read ]]; then
-          mv "''${!#}.read" "''${!#}/monados/a/grub.cfg.sig"
+          ${pkgs.coreutils}/bin/mv "''${!#}.read" "''${!#}/monados/a/grub.cfg.sig"
         fi
         exec ${pkgs.coreutils}/bin/ls "$@"
       '')
