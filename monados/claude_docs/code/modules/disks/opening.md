@@ -28,7 +28,7 @@ btrfs mounts only once its log is replayed, `ro` too, and with `rescue=nologrepl
 - Each device is let go as the next one holds it (`--detach`, `remove --deferred`), so the last `umount`, or a kill, closes
   all. Between two steps a kill can leave one, which would hold the data closed: the next opening, the start of the data,
   `join` and `replace` remove it first.
-- The names do not start by `fast-`: a udev rule takes those (`server.nix`).
+- The names do not start by `fast-`: a udev rule takes those (`start.nix`).
 - `--disable-locks`: the unit cannot write `/run/cryptsetup`.
 - LUKS opens once at a time: when `/dev/mapper/fast` stayed open with nothing mounted, the copy is made on it, and it is
   left open.

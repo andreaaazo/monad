@@ -16,7 +16,6 @@ let
   inherit (import ./legs.nix { inherit config lib; })
     active
     check
-    discards
     diskName
     disks
     fast
@@ -81,8 +80,6 @@ let
   stick = "/dev/disk/by-partuuid/${server.stick}";
 
   program = pkgs.callPackage ./program { };
-
-  answers = pkgs.callPackage ./answers.nix { };
 
   kind = lib.findFirst (disk: !slower disk) null active;
 
@@ -281,52 +278,6 @@ let
           [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
         fi
       '';
-    };
-
-  unlock =
-    disk:
-    let
-      name = leg disk;
-      member = partition "data" disk;
-      device = "${utils.escapeSystemdPath member}.device";
-      mapped = utils.escapeSystemdPath "/dev/mapper/${name}";
-      blockdev = "blockdev@${mapped}.target";
-      cryptsetup = "${config.systemd.package}/lib/systemd/systemd-cryptsetup";
-    in
-    lib.nameValuePair "unlock-${name}" {
-      description = "Unlock ${name}, and keep it when its disk dies";
-      requires = [ device ];
-      wants = [ blockdev ];
-      after = [
-        device
-        "cryptsetup-pre.target"
-        "systemd-udevd-kernel.socket"
-        "systemd-udevd.service"
-      ];
-      before = [
-        blockdev
-        "umount.target"
-      ];
-      conflicts = [ "umount.target" ];
-      wantedBy = [
-        "cryptsetup.target"
-        "${mapped}.device"
-      ];
-      restartIfChanged = false;
-      unitConfig = {
-        DefaultDependencies = false;
-        IgnoreOnIsolate = true;
-        RequiresMountsFor = keys.${disk.set};
-      };
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        TimeoutSec = "infinity";
-        KeyringMode = "shared";
-        OOMScoreAdjust = 500;
-        ExecStart = "${cryptsetup} attach ${name} ${member} ${keys.${disk.set}} luks,password-cache=yes";
-        ExecStop = "${cryptsetup} detach ${name}";
-      };
     };
 
   dataContent =
@@ -659,144 +610,55 @@ in
           };
         };
 
-        boot = {
-          kernelParams = [ "module.async_probe=1" ];
-
-          swraid.mdadmConf = ''
-            AUTO -all
-            CREATE names=yes
-            PROGRAM ${lib.getExe' pkgs.util-linux "logger"}
-          '';
-
-          initrd = {
-            availableKernelModules = [
-              "dm_integrity"
-              "usb_storage"
-              "uas"
-            ]
-            ++ import ./cards.nix;
-
-            systemd = {
-              additionalUpstreamUnits = [
-                "integritysetup-pre.target"
-                "integritysetup.target"
-              ];
-
-              storePaths = [
-                "${config.boot.initrd.systemd.package}/lib/systemd/systemd-integritysetup"
-                "${config.boot.initrd.systemd.package}/lib/systemd/system-generators/systemd-integritysetup-generator"
-              ];
-
-              contents."/etc/integritytab".text = lib.concatMapStrings (
-                set:
-                lib.concatMapStrings (disk: ''
-                  ${integrity set disk} ${partition (part set disk) disk} - nofail${lib.optionalString (discards disk) ",allow-discards"}
-                '') members.${set}
-              ) ([ "system" ] ++ lib.optional md "fast");
-
-              extraBin = {
-                blockdev = lib.getExe' pkgs.util-linux "blockdev";
-                monad-arrays = config.monad.disks.arrays;
-                monad-disk-answers = lib.getExe answers;
+        systemd = {
+          services = {
+            "btrfs-scrub@" = {
+              after = [ "${reading}.service" ];
+              restartIfChanged = false;
+              serviceConfig = {
+                ExecStop = lib.mkForce "${lib.getExe (pkgs.callPackage ./cancel.nix { })} %f";
+                ExecStopPost = "${lib.getExe' program "monad-disks"} record-scrub %f \${EXIT_STATUS}";
+                StateDirectory = [ results ];
               };
-
-              services = {
-                systemd-udevd.serviceConfig.TimeoutStopSec = 5;
-
-                monad-arrays = {
-                  description = "Start each array from the disks that ran together";
-                  wantedBy = [ "initrd.target" ];
-                  before = [ "initrd.target" ];
-                  unitConfig.DefaultDependencies = false;
-                  enableStrictShellChecks = true;
-                  serviceConfig = {
-                    Type = "oneshot";
-                    RemainAfterExit = true;
-                    KillMode = "process";
-                    RuntimeDirectory = "monad-arrays";
-                    TimeoutStartSec = 120;
-                  };
-                  script = import ./arrays.nix {
-                    inherit lib;
-                    chosen = config.monad.disks.startChoice;
-                    disks = map (disk: {
-                      inherit (disk) device;
-                      legs = map (set: opened set disk) (setsOf disk);
-                    }) disks;
-                    fast = map (opened "fast") (members.fast or [ ]);
-                    system = map (opened "system") members.system;
-                  };
-                };
+            };
+            ${check} = {
+              description = "Read both copies of each block of %i";
+              restartIfChanged = false;
+              serviceConfig = confined // {
+                ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
+                KillMode = "mixed";
+                PrivateDevices = true;
+                RestrictAddressFamilies = "none";
+              };
+            };
+          }
+          // lib.optionalAttrs (!server.alone) {
+            ${returning} = {
+              description = "Add again the disks that the start left out of their arrays";
+              wantedBy = [ "multi-user.target" ];
+              before = [
+                "systemd-user-sessions.service"
+              ]
+              ++ lib.optional md "systemd-cryptsetup@fast.service";
+              restartIfChanged = false;
+              serviceConfig = adding // {
+                ExecStart = "${lib.getExe' program "monad-disks"} return-disks";
+                RemainAfterExit = true;
+                TimeoutStartSec = 50;
+                RuntimeDirectory = returning;
+                RuntimeDirectoryPreserve = true;
+              };
+            };
+            ${reading} = {
+              description = "Read what the disks in use hold before an old disk comes back";
+              wants = lib.optional md "modprobe@loop.service";
+              after = [ "${returning}.service" ] ++ lib.optional md "modprobe@loop.service";
+              restartIfChanged = false;
+              serviceConfig = reads // {
+                ExecStart = "${lib.getExe' program "monad-disks"} read-disks";
               };
             };
           };
-        };
-
-        systemd = {
-          services =
-            lib.listToAttrs (map unlock (lib.optionals (!md) fast ++ large))
-            // {
-              "btrfs-scrub@" = {
-                after = [ "${reading}.service" ];
-                restartIfChanged = false;
-                serviceConfig = {
-                  ExecStop = lib.mkForce "${lib.getExe (pkgs.callPackage ./cancel.nix { })} %f";
-                  ExecStopPost = "${lib.getExe' program "monad-disks"} record-scrub %f \${EXIT_STATUS}";
-                  StateDirectory = [ results ];
-                };
-              };
-              ${check} = {
-                description = "Read both copies of each block of %i";
-                restartIfChanged = false;
-                serviceConfig = confined // {
-                  ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
-                  KillMode = "mixed";
-                  PrivateDevices = true;
-                  RestrictAddressFamilies = "none";
-                };
-              };
-            }
-            // lib.optionalAttrs (!server.alone) {
-              ${returning} = {
-                description = "Add again the disks that the start left out of their arrays";
-                wantedBy = [ "multi-user.target" ];
-                before = [
-                  "systemd-user-sessions.service"
-                ]
-                ++ lib.optional md "systemd-cryptsetup@fast.service";
-                restartIfChanged = false;
-                serviceConfig = adding // {
-                  ExecStart = "${lib.getExe' program "monad-disks"} return-disks";
-                  RemainAfterExit = true;
-                  TimeoutStartSec = 50;
-                  RuntimeDirectory = returning;
-                  RuntimeDirectoryPreserve = true;
-                };
-              };
-              ${reading} = {
-                description = "Read what the disks in use hold before an old disk comes back";
-                wants = lib.optional md "modprobe@loop.service";
-                after = [ "${returning}.service" ] ++ lib.optional md "modprobe@loop.service";
-                restartIfChanged = false;
-                serviceConfig = reads // {
-                  ExecStart = "${lib.getExe' program "monad-disks"} read-disks";
-                };
-              };
-            }
-            // lib.optionalAttrs md {
-              "systemd-cryptsetup@fast" = {
-                overrideStrategy = "asDropin";
-                restartIfChanged = false;
-                preStart = ''
-                  slots=(/sys/block/md_fast/md/rd*)
-                  read -r expected < /sys/block/md_fast/md/raid_disks
-                  if ((''${#slots[@]} != expected)); then
-                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the one that is out is back or replaced. monad-disks status names it. Then sudo systemctl start ${mounts.fast} default.target opens them." >&2
-                    exit 1
-                  fi
-                '';
-              };
-            };
           timers.${check} = {
             description = "Read both copies of each block of %i each month";
             timerConfig = {
@@ -808,21 +670,10 @@ in
           targets.timers.wants = map (array: "${check}${array}.timer") mirrors;
         };
 
-        services.udev.extraRules = ''
-          SUBSYSTEM=="block", ENV{DM_NAME}=="fast-*|large-*", ENV{ID_FS_USAGE}=="", IMPORT{db}="ID_FS_USAGE"
-        '';
-
         environment.systemPackages = [ program ];
 
         system.preSwitchChecks.monad-disks = "${lib.getExe' program "monad-disks"} lets-update";
 
-        environment.etc = {
-          "monad-disks/layout.json".text = builtins.toJSON layout;
-        }
-        // lib.optionalAttrs md {
-          crypttab.text = ''
-            fast /dev/md/fast ${keys.fast} nofail,password-cache=yes
-          '';
-        };
+        environment.etc."monad-disks/layout.json".text = builtins.toJSON layout;
       };
 }

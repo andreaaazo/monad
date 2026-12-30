@@ -13,6 +13,7 @@
     ./options.nix
     ./root.nix
     ./server.nix
+    ./start.nix
     ./virtual.nix
   ];
 }
