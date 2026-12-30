@@ -20,7 +20,7 @@ ENROLLED = "/root/enrolled.fd"
 ARCHIVE = "/root/keys.tar"
 STICK = "/dev/disk/by-id/virtio-stick"
 ROOTS = "/nix/var/nix/gcroots/monad-boot"
-GAP = 2048
+CORE, GAP = 34, 2048
 SBCTL = "/root/sbctl.conf"
 SECURE_BOOT = (
     "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
@@ -148,7 +148,7 @@ def secure_boot(machine: QemuMachine, mode: str) -> None:
 
 
 def install_server(
-    installer: QemuMachine, server: Server, *prepared: str
+    installer: QemuMachine, server: Server, *prepared: str, first: int = GAP
 ) -> tuple[Path, str]:
     installer.start()
     installer.wait_for_unit("multi-user.target")
@@ -170,7 +170,7 @@ def install_server(
             f" $(findmnt --noheadings --output SOURCE {partition}));"
             " cat /sys/block/$disk/$disk*/start"
         ).split()
-        if min(map(int, starts)) != GAP:
+        if (min(map(int, starts)), int(starts[0])) != (first, GAP):
             message = f"the disk of {partition} has partitions at {starts}"
             raise AssertionError(message)
     keys = make_keys(installer, server)

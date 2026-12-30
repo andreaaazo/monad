@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from steps import (
+    CORE,
     ENROLLED,
     FAULTS,
     HUNG,
@@ -86,7 +87,7 @@ def cloud(
     server: Server,
     build: Build,
 ) -> None:
-    keys, _ = install_server(installer, server, *PERSISTED)
+    keys, _ = install_server(installer, server, *PERSISTED, first=CORE)
     keep(installer.state_dir, machine.state_dir)
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
     client.start()

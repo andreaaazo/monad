@@ -57,6 +57,8 @@ says which (ADR 0183). The menu, the slots and the keys are those of `claude_doc
 - The slice `cloud-bios`: `claude_docs/code/installer/vm-test/cloud-bios.md`. It alone sees `early.cfg`, the
   prefix and `biosdisk` missing: such a core does not start; and `pgp` missing: it starts files with no signature.
 - nix-unit: the option changes the hook, its default does not; the partition.
+- `install_server` of `vm-test/steps.py` reads where the partitions of each new disk start: partition 1 at 2048 on both,
+  and nothing before it at home, whose gap stays free (ADR 0097); in the cloud, partition 3 at 34 (`update-cloud`).
 
 ## Open points
 
