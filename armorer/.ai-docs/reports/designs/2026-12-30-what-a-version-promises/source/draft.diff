@@ -1,0 +1,857 @@
+diff --git a/cmd/generate/main.go b/cmd/generate/main.go
+index f27b618..d44edca 100644
+--- a/cmd/generate/main.go
++++ b/cmd/generate/main.go
+@@ -98,0 +99 @@ var (
++	errOld     = errors.New("an old name, and here no alias of")
+@@ -290,0 +292,28 @@ func deriveViews(dir string) ([]byte, error) {
++func checkOldNames(permutations []dtcg.Permutation) error {
++	named := make(map[string]string)
++
++	for _, permutation := range permutations {
++		for _, token := range permutation.Tokens {
++			if token.Deprecated != "" {
++				named[token.Path] = token.Alias
++			}
++		}
++	}
++
++	for _, permutation := range permutations {
++		standing := make(map[string]string, len(permutation.Tokens))
++		for _, token := range permutation.Tokens {
++			standing[token.Path] = token.Alias
++		}
++
++		for _, old := range slices.Sorted(maps.Keys(named)) {
++			_, isThere := standing[named[old]]
++			if isThere && standing[old] != named[old] {
++				return fmt.Errorf("%s in %v: %w %s", old, permutation.Input, errOld, named[old])
++			}
++		}
++	}
++
++	return nil
++}
++
+@@ -413,0 +443,5 @@ func resolveRoles(dir, file string) (*dtcg.Document, []dtcg.Permutation, error)
++	err = checkOldNames(permutations)
++	if err != nil {
++		return nil, nil, err
++	}
++
+@@ -418 +452,2 @@ func resolveRoles(dir, file string) (*dtcg.Document, []dtcg.Permutation, error)
+-				return isLeftOut(file, token.Path, permutation.Input[mediumName])
++				return isLeftOut(file, token.Path, permutation.Input[mediumName]) ||
++					file == rolesName && token.Deprecated != ""
+diff --git a/cmd/generate/main_test.go b/cmd/generate/main_test.go
+index 0bd3926..e76e8d8 100644
+--- a/cmd/generate/main_test.go
++++ b/cmd/generate/main_test.go
+@@ -49,0 +50,4 @@ const generated = `{
++const oldInk = `"old": {
++	"$value": "{color.state.error}", "$deprecated": "Use {color.state.error}."
++}`
++
+@@ -130,0 +135,15 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
++		{
++			name: "an old name in one theme alone", file: viewsFile, want: errOld,
++			step:   "color.old in map[context:calm medium:narrow theme:dark]: ",
++			change: replace("light.json", `"surface": {`, oldInk+`, "surface": {`),
++		},
++		{
++			name: "an old name with a value of its own on paper", file: sheetFile, want: errOld,
++			step: "color.old in map[context:calm medium:sheet theme:dark]: ",
++			change: func(files folder) {
++				replace("light.json", `"surface": {`, oldInk+`, "surface": {`)(files)
++				replace("dark.json", `"surface": {`, oldInk+`, "surface": {`)(files)
++				replace("sheet.json", `"state": {`, `"old": {"$value": "{primitive.dark}"},
++					"state": {`)(files)
++			},
++		},
+@@ -531,0 +551,2 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
++	replace("light.json", `"surface": {`, oldInk+`, "surface": {`)(files)
++	replace("dark.json", `"surface": {`, oldInk+`, "surface": {`)(files)
+diff --git a/cmd/generate/old_test.go b/cmd/generate/old_test.go
+new file mode 100644
+index 0000000..ff83bae
+--- /dev/null
++++ b/cmd/generate/old_test.go
+@@ -0,0 +1,178 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:godoclint,maintidx // Test names are the specification.
++package main
++
++import (
++	"bytes"
++	"encoding/json/v2"
++	"maps"
++	"os"
++	"path/filepath"
++	"reflect"
++	"regexp"
++	"slices"
++	"strings"
++	"testing"
++)
++
++const tokensFolder = "../../tokens"
++
++type resolved struct {
++	Deprecated map[string]string `json:"deprecated"`
++	Views      []struct {
++		Tokens map[string]any `json:"tokens"`
++	} `json:"views"`
++}
++
++func TestEachNameOfTodayCanBecomeOld(t *testing.T) {
++	t.Parallel()
++
++	dir := t.TempDir()
++
++	err := os.CopyFS(dir, os.DirFS(tokensFolder))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	names, err := filepath.Glob(filepath.Join(dir, "*", "*.tokens.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	above, err := filepath.Glob(filepath.Join(dir, "*.tokens.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	for _, name := range slices.Concat(names, above) {
++		addOldNames(t, name)
++	}
++
++	sheet := regexp.MustCompile(`\n +--[a-z0-9-]+zz: var\(--[a-z0-9-]+\);`).
++		ReplaceAll(generate(t, dir, sheetFile), nil)
++	sheet = regexp.MustCompile(`:is\((\.[a-z0-9-]+), \.[a-z0-9-]+zz\)`).ReplaceAll(sheet, []byte("$1"))
++
++	for file, got := range map[string][]byte{sheetFile: sheet, rolesFile: generate(t, dir, rolesFile)} {
++		if want := generate(t, tokensFolder, file); !bytes.Equal(got, want) {
++			t.Errorf("%s without the old names is not the one of today: %s", file, got)
++		}
++	}
++
++	checkOldViews(t, generate(t, dir, viewsFile), generate(t, tokensFolder, viewsFile))
++}
++
++func addOldNames(t *testing.T, name string) {
++	t.Helper()
++
++	content, err := os.ReadFile(filepath.Clean(name))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	whole := make(map[string]any)
++
++	err = json.Unmarshal(content, &whole)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	for group, inner := range whole {
++		if members, isGroup := inner.(map[string]any); isGroup && group != "primitive" {
++			addOldNamesTo(members, group)
++		}
++	}
++
++	content, err = json.Marshal(whole)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	err = os.WriteFile(name, content, 0o600)
++	if err != nil {
++		t.Fatal(err)
++	}
++}
++
++func addOldNamesTo(group map[string]any, path string) {
++	for _, name := range slices.Collect(maps.Keys(group)) {
++		members, isGroup := group[name].(map[string]any)
++		if !isGroup || strings.HasPrefix(name, "$") {
++			continue
++		}
++
++		target := path + "." + name
++		if _, isToken := members["$value"]; !isToken {
++			addOldNamesTo(members, target)
++
++			if _, isRole := members["$root"]; !isRole {
++				continue
++			}
++		}
++
++		if slices.Contains([]string{
++			"color.surface.page", "color.text.primary", "color.text.display",
++		}, target) {
++			continue
++		}
++
++		alias := target
++		if _, isToken := members["$value"]; !isToken {
++			alias += ".$root"
++		}
++
++		group[name+"zz"] = map[string]any{
++			"$deprecated": "Use {" + target + "}.", "$value": "{" + alias + "}",
++		}
++	}
++}
++
++func checkOldViews(t *testing.T, content, today []byte) {
++	t.Helper()
++
++	var got, want resolved
++
++	for text, into := range map[string]*resolved{string(content): &got, string(today): &want} {
++		err := json.Unmarshal([]byte(text), into)
++		if err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	for index, shown := range want.Views {
++		held := got.Views[index].Tokens
++
++		for name, value := range shown.Tokens {
++			if !reflect.DeepEqual(held[name], value) {
++				t.Errorf("%s holds %v, want %v", name, held[name], value)
++			}
++
++			if words, isOld := got.Deprecated[name+"zz"]; isOld {
++				if words != "Use {"+name+"}." || !reflect.DeepEqual(held[name+"zz"], value) {
++					t.Errorf("the old %s says %q and holds %v", name, words, held[name+"zz"])
++				}
++
++				delete(held, name+"zz")
++			}
++		}
++
++		if len(held) != len(shown.Tokens) || len(got.Deprecated) == 0 {
++			t.Errorf("view %d holds %d names, want %d", index, len(held), len(shown.Tokens))
++		}
++	}
++}
++
++func generate(t *testing.T, dir, file string) []byte {
++	t.Helper()
++
++	output := new(bytes.Buffer)
++
++	err := run([]string{dir, file}, output)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return output.Bytes()
++}
+diff --git a/docs/docs_test.go b/docs/docs_test.go
+index 3a6b13d..20eea70 100644
+--- a/docs/docs_test.go
++++ b/docs/docs_test.go
+@@ -376,0 +377,6 @@ func permutations(t *testing.T) []dtcg.Permutation {
++	for index := range all {
++		all[index].Tokens = slices.DeleteFunc(all[index].Tokens, func(token dtcg.Token) bool {
++			return token.Deprecated != ""
++		})
++	}
++
+diff --git a/internal/css/css.go b/internal/css/css.go
+index f06bbc4..a4f4e59 100644
+--- a/internal/css/css.go
++++ b/internal/css/css.go
+@@ -41,0 +42,3 @@ var (
++	// ErrOld says that a role the sheet itself draws with has an old name: a page that sets the old
++	// one would no longer reach what the sheet draws.
++	ErrOld = errors.New("the sheet draws with it, so no old name can stand for it")
+@@ -114,0 +118,2 @@ type (
++// An old name reads the property in its place wherever that one is written, or is a class beside
++// the one in its place.
+@@ -115,0 +121,5 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
++	permutations, old, err := takeOldNames(permutations)
++	if err != nil {
++		return nil, err
++	}
++
+@@ -132,0 +143,5 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
++	err = old.checkReads(append(styles.inks(), property(sheet.Ground), property(sheet.Ink)))
++	if err != nil {
++		return nil, err
++	}
++
+@@ -142,0 +158,7 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
++	for _, own := range blocks {
++		for index, written := range own.Rules {
++			own.Rules[index].Selector = old.selector(written.Selector)
++			own.Rules[index].Values = old.beside(written.Values)
++		}
++	}
++
+@@ -154,0 +177,4 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
++	for index, own := range sections {
++		sections[index].Roles = old.beside(own.Roles)
++	}
++
+@@ -166 +192 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
+-		Roles: contexts[sheet.Default].declarations(), Printed: printed, Sections: sections,
++		Roles: old.beside(contexts[sheet.Default].declarations()), Printed: old.beside(printed), Sections: sections,
+@@ -276,2 +301,0 @@ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string
+-	paths := make(map[string]string)
+-
+@@ -284,5 +307,0 @@ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string
+-		err = checkProperties(permutation.Tokens, paths)
+-		if err != nil {
+-			return nil, err
+-		}
+-
+@@ -396,3 +415,7 @@ func checkProperties(tokens []dtcg.Token, paths map[string]string) error {
+-		name := property(token.Path)
+-		if other, isTaken := paths[name]; isTaken && other != token.Path {
+-			return fmt.Errorf("%s and %s give %s: %w", other, token.Path, name, ErrProperty)
++		name, path := property(token.Path), token.Path
++		if token.Deprecated != "" {
++			path = token.Alias
++		}
++
++		if other, isTaken := paths[name]; isTaken && other != path {
++			return fmt.Errorf("%s and %s give %s: %w", other, path, name, ErrProperty)
+@@ -401 +424 @@ func checkProperties(tokens []dtcg.Token, paths map[string]string) error {
+-		paths[name] = token.Path
++		paths[name] = path
+diff --git a/internal/css/old.go b/internal/css/old.go
+new file mode 100644
+index 0000000..25a3164
+--- /dev/null
++++ b/internal/css/old.go
+@@ -0,0 +1,106 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package css
++
++import (
++	"fmt"
++	"regexp"
++	"slices"
++	"strings"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++type oldNames map[string][]string
++
++func takeOldNames(permutations []dtcg.Permutation) ([]dtcg.Permutation, oldNames, error) {
++	inUse := slices.Clone(permutations)
++	old := make(oldNames)
++	paths := make(map[string]string)
++
++	for index, permutation := range inUse {
++		err := checkProperties(permutation.Tokens, paths)
++		if err != nil {
++			return nil, nil, err
++		}
++
++		inUse[index].Tokens = nil
++
++		for _, token := range permutation.Tokens {
++			if token.Deprecated == "" {
++				inUse[index].Tokens = append(inUse[index].Tokens, token)
++			} else {
++				old.add(&token)
++			}
++		}
++	}
++
++	return inUse, old, nil
++}
++
++func (old oldNames) add(token *dtcg.Token) {
++	written := property
++	if _, isStyle := token.Value.(dtcg.Typography); isStyle {
++		written = class
++	}
++
++	from, into := written(token.Path), written(token.Alias)
++	if from != into && !slices.Contains(old[into], from) {
++		old[into] = append(old[into], from)
++		slices.Sort(old[into])
++	}
++}
++
++func (old oldNames) beside(values []declaration) []declaration {
++	written := make([]declaration, 0, len(values))
++
++	for _, own := range values {
++		written = append(written, own)
++
++		for _, name := range old[own.Name] {
++			written = append(written, declaration{Name: name, Value: "var(" + own.Name + ")"})
++		}
++	}
++
++	return written
++}
++
++func (old oldNames) checkReads(names []string) error {
++	for _, name := range names {
++		if len(old[name]) > 0 {
++			return fmt.Errorf("%s for %s: %w", old[name][0], name, ErrOld)
++		}
++	}
++
++	return nil
++}
++
++func (old oldNames) selector(text string) string {
++	return regexp.MustCompile(`\.[a-z0-9-]+`).ReplaceAllStringFunc(text, func(name string) string {
++		if len(old[name]) == 0 {
++			return name
++		}
++
++		return ":is(" + name + ", " + strings.Join(old[name], ", ") + ")"
++	})
++}
++
++func (held media) inks() []string {
++	inks := make([]string, 0)
++
++	for _, contexts := range held {
++		for _, shown := range contexts {
++			for _, value := range shown {
++				if ink, isRead := strings.CutPrefix(value, "var("); isRead {
++					inks = append(inks, strings.TrimSuffix(ink, ")"))
++				}
++			}
++		}
++	}
++
++	slices.Sort(inks)
++
++	return slices.Compact(inks)
++}
+diff --git a/internal/css/old_test.go b/internal/css/old_test.go
+new file mode 100644
+index 0000000..84b5727
+--- /dev/null
++++ b/internal/css/old_test.go
+@@ -0,0 +1,99 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,godoclint,maintidx // Test names and literals are the specification.
++package css
++
++import (
++	"errors"
++	"regexp"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++func TestWriteReadsTheNewNameInAnOldOne(t *testing.T) {
++	t.Parallel()
++
++	today, err := growing().Write(seamed(rooms()))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	want := string(today)
++	for target, beside := range map[string]string{
++		"a-ink-hover": "$1--a-hover: var(--a-ink-hover);",
++		"a-mark":      "$1--a-dot: var(--a-mark);$1--a-sign: var(--a-mark);",
++		"b-line":      "$1--b-rule: var(--b-line);",
++		"b-room":      "$1--b-side: var(--b-room);",
++	} {
++		want = regexp.MustCompile(`(\n +)--`+target+`: [^\n]+`).ReplaceAllString(want, "$0"+beside)
++	}
++
++	got, err := growing().Write(withOldNames(seamed(rooms()), map[string]string{
++		"a.hover": "a.ink.hover", "a.sign.$root": "a.mark", "a.dot": "a.mark",
++		"b.rule": "b.line", "b.side": "b.room.$root", "b-gap": "b.gap", "b.wide": "b.far",
++		"b.half": "b.mid",
++	}))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if string(got) != want {
++		t.Errorf("got %s", got)
++	}
++}
++
++func TestWriteGivesAnOldStyleTheRulesOfTheNewOne(t *testing.T) {
++	t.Parallel()
++
++	checkValues(t, styled(), withOldNames(signs(), map[string]string{
++		"t.code": "t.key", "t.mono": "t.key", "t.name.$root": "t.sign.$root", "t.total": "t.sum.2",
++	}), strings.NewReplacer(
++		".t-key", ":is(.t-key, .t-code, .t-mono)", ".t-sign", ":is(.t-sign, .t-name)",
++		".t-sum-2", ":is(.t-sum-2, .t-total)",
++	).Replace(stylesOfASheet))
++}
++
++func TestWriteRefusesAnOldNameThatThePageCannotFollow(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range []struct {
++		want               error
++		name, old, instead string
++	}{
++		{name: "the ground", old: "a.old", instead: "a.ground", want: ErrOld},
++		{name: "the ink", old: "a.old", instead: "a.ink.$root", want: ErrOld},
++		{name: "the ink of a style", old: "a.old", instead: "a.mark", want: ErrOld},
++		{name: "the property of another", old: "b-mid", instead: "b.far", want: ErrProperty},
++	} {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			got, err := styled().Write(withOldNames(
++				signs(), map[string]string{testCase.old: testCase.instead},
++			))
++			if !errors.Is(err, testCase.want) || got != nil {
++				t.Errorf("got %s and %v, want %v", got, err, testCase.want)
++			}
++		})
++	}
++}
++
++func withOldNames(permutations []dtcg.Permutation, named map[string]string) []dtcg.Permutation {
++	for index, permutation := range permutations {
++		for old, target := range named {
++			at := slices.IndexFunc(permutation.Tokens, func(token dtcg.Token) bool {
++				return token.Path == target
++			})
++			permutations[index].Tokens = append(permutations[index].Tokens, dtcg.Token{
++				Path: old, Alias: target, Deprecated: "Use it.", Value: permutation.Tokens[at].Value,
++			})
++		}
++	}
++
++	return permutations
++}
+diff --git a/internal/dtcg/dtcg.go b/internal/dtcg/dtcg.go
+index 83af494..3b75ca2 100644
+--- a/internal/dtcg/dtcg.go
++++ b/internal/dtcg/dtcg.go
+@@ -38 +38,2 @@ type Modifier struct {
+-// names, and nil when it has none.
++// names, and nil when it has none. Deprecated is empty for a name in use. For an old name, which
++// names whole the token in its place, it says which one to take.
+@@ -43,0 +45 @@ type Token struct {
++	Deprecated  string
+diff --git a/internal/dtcg/read.go b/internal/dtcg/read.go
+index 9754ce2..9829963 100644
+--- a/internal/dtcg/read.go
++++ b/internal/dtcg/read.go
+@@ -311,0 +312 @@ func (reader *tokenReader) readToken(node tokenNode) declaredToken {
++	declared.token.Deprecated, _ = readString(node.members[memberDeprecated])
+diff --git a/internal/dtcg/resolve.go b/internal/dtcg/resolve.go
+index 9a964e9..757ad0d 100644
+--- a/internal/dtcg/resolve.go
++++ b/internal/dtcg/resolve.go
+@@ -55,0 +56,7 @@ func follow(merged map[string]declaredToken, start link) (declaredToken, error)
++		if next.token.Deprecated != "" {
++			return declaredToken{}, &Error{
++				Kind: Unsupported, File: current.file, Path: current.path,
++				Detail: "an alias of the old name " + current.target,
++			}
++		}
++
+diff --git a/internal/dtcg/resolve_test.go b/internal/dtcg/resolve_test.go
+index 2c393f2..4598cc6 100644
+--- a/internal/dtcg/resolve_test.go
++++ b/internal/dtcg/resolve_test.go
+@@ -12,0 +13 @@ import (
++	"strings"
+@@ -183,0 +185,38 @@ func TestResolveRefusesAliasWithNoTarget(t *testing.T) {
++func TestResolveGivesAnOldNameTheValueOfTheNewOne(t *testing.T) {
++	t.Parallel()
++
++	const words = "Use {new}."
++
++	files := themed(
++		`{"new":{"$root":`+gray("0.2")+`},"old":{"$value":"{new.$root}","$deprecated":"`+
++			words+`"}}`,
++		`{"new":{"$root":`+gray("0.8")+`}}`,
++	)
++
++	for theme, lightness := range map[string]float64{"light": 0.2, "dark": 0.8} {
++		checkTokens(t, files, Input{"theme": theme}, []Token{
++			grayToken("new.$root", lightness),
++			{
++				Path: "old", Alias: "new.$root", Deprecated: words,
++				Value: Color{Lightness: lightness},
++			},
++		})
++	}
++}
++
++func TestResolveRefusesAnAliasOfAnOldName(t *testing.T) {
++	t.Parallel()
++
++	const old = `"new":%s,"old":{"$value":"{new}","$deprecated":"Use {new}."}`
++
++	for _, leaning := range []string{
++		alias("old"), `{"$value":"{old}","$deprecated":"Use {old}."}`,
++	} {
++		files := oneFile(`{` + strings.Replace(old, "%s", gray("0.1"), 1) + `,"role":` + leaning + `}`)
++		checkResolveRefusal(t, files, nil, &Error{
++			Kind: Unsupported, File: "base.json", Path: "role",
++			Detail: "an alias of the old name old",
++		})
++	}
++}
++
+diff --git a/internal/dtcg/tokens.go b/internal/dtcg/tokens.go
+index 7eb976f..629e9d4 100644
+--- a/internal/dtcg/tokens.go
++++ b/internal/dtcg/tokens.go
+@@ -110,0 +111,8 @@ func (node tokenNode) isAlias() bool {
++func (node tokenNode) isOldName() bool {
++	value, _ := readString(node.members[memberValue])
++	words, _ := readString(node.members[memberDeprecated])
++	target, isAlias := cutBraces(value)
++
++	return isAlias && strings.Contains(words, "{"+strings.TrimSuffix(target, "."+memberRoot)+"}")
++}
++
+@@ -152,0 +161,4 @@ func (reader *tokenReader) checkMembers() {
++
++		if node.has(memberDeprecated) && !node.isOldName() {
++			reader.faults.add(Unsupported, node.path, memberDeprecated)
++		}
+@@ -288 +300 @@ func unsupportedMembers() []string {
+-	return []string{memberDeprecated, memberExtends, memberReference}
++	return []string{memberExtends, memberReference}
+diff --git a/internal/dtcg/tokens_test.go b/internal/dtcg/tokens_test.go
+index 3cfe53f..1d23b67 100644
+--- a/internal/dtcg/tokens_test.go
++++ b/internal/dtcg/tokens_test.go
+@@ -310,0 +311,35 @@ func memberCases() []refusalCase {
++		{
++			name:    "deprecated token with a value of its own",
++			content: memberWith(`"$deprecated":"Use {blue}."`),
++			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
++		},
++		{
++			name:    "old name that says no other",
++			content: `{"red":{"$value":"{blue}","$deprecated":true}}`,
++			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
++		},
++		{
++			name:    "old name that says another than its own",
++			content: `{"red":{"$value":"{blue}","$deprecated":"Use {blue.dark}."}}`,
++			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
++		},
++		{
++			name:    "old name that says another that ends as its own",
++			content: `{"red":{"$value":"{blue}","$deprecated":"Use {dark.blue}."}}`,
++			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
++		},
++		{
++			name:    "deprecated token that says no name between its braces",
++			content: memberWith(`"$deprecated":"Use {}."`),
++			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
++		},
++		{
++			name:    "old name that says the root of a group as its path",
++			content: `{"red":{"$value":"{blue.$root}","$deprecated":"Use {blue.$root}."}}`,
++			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
++		},
++		{
++			name:    "deprecated group",
++			content: `{"reds":{"$deprecated":"Use {blue}."}}`,
++			want:    Error{Kind: Unsupported, Path: "reds", Detail: "$deprecated"},
++		},
+diff --git a/internal/views/views.go b/internal/views/views.go
+index 24f8a87..65bb359 100644
+--- a/internal/views/views.go
++++ b/internal/views/views.go
+@@ -24,0 +25,2 @@ import (
++const root = ".$root"
++
+@@ -80,0 +83 @@ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
++	deprecated := make(map[string]string)
+@@ -94,0 +98,6 @@ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
++
++		for _, token := range permutation.Tokens {
++			if token.Deprecated != "" {
++				deprecated[strings.TrimSuffix(token.Path, root)] = token.Deprecated
++			}
++		}
+@@ -97 +106 @@ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
+-	content, err := json.Marshal(map[string]any{
++	members := map[string]any{
+@@ -99 +108,6 @@ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
+-	})
++	}
++	if len(deprecated) > 0 {
++		members["deprecated"] = deprecated
++	}
++
++	content, err := json.Marshal(members)
+@@ -130 +144 @@ func (file *File) resolved(permutation dtcg.Permutation) (map[string]any, error)
+-		name := strings.TrimSuffix(token.Path, ".$root")
++		name := strings.TrimSuffix(token.Path, root)
+@@ -139,0 +154,6 @@ func (file *File) resolved(permutation dtcg.Permutation) (map[string]any, error)
++	for _, token := range permutation.Tokens {
++		if token.Deprecated != "" {
++			tokens[strings.TrimSuffix(token.Path, root)] = tokens[strings.TrimSuffix(token.Alias, root)]
++		}
++	}
++
+diff --git a/internal/views/views_test.go b/internal/views/views_test.go
+index 31e0485..ca85487 100644
+--- a/internal/views/views_test.go
++++ b/internal/views/views_test.go
+@@ -11,0 +12 @@ import (
++	"maps"
+@@ -159,0 +161,52 @@ func TestWriteGivesTheWholeFile(t *testing.T) {
++func TestWriteGivesAnOldNameWhatTheNewOneGives(t *testing.T) {
++	t.Parallel()
++
++	permutations := choices()
++	for old, target := range map[string]int{"a.old.$root": 1, "a.old.line.$root": 3} {
++		token := permutations[0].Tokens[target]
++		permutations[0].Tokens = append(permutations[0].Tokens, dtcg.Token{
++			Path: old, Alias: token.Path, Deprecated: "Use {" + token.Path + "}.",
++			Value: token.Value,
++		})
++	}
++
++	permutations[0].Tokens = append(permutations[0].Tokens, dtcg.Token{
++		Path: "a.own", Alias: "a.line.$root", Value: permutations[0].Tokens[3].Value,
++		Extensions: jsontext.Value(`{"x.y": {"ink": "a.ground"}}`),
++	})
++
++	content, err := file().Write(permutations)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	var got struct {
++		Deprecated map[string]string `json:"deprecated"`
++		Views      []struct {
++			Tokens map[string]jsontext.Value `json:"tokens"`
++		} `json:"views"`
++	}
++
++	err = json.Unmarshal(content, &got)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if !maps.Equal(got.Deprecated, map[string]string{
++		"a.old": "Use {a.ink.$root}.", "a.old.line": "Use {a.line.$root}.",
++	}) {
++		t.Errorf("got %q", got.Deprecated)
++	}
++
++	tokens := got.Views[0].Tokens
++	if !strings.Contains(string(tokens["a.own"]), `"ink": "a.ground"`) {
++		t.Errorf("a style in use holds %s", tokens["a.own"])
++	}
++
++	for old, target := range map[string]string{"a.old": "a.ink", "a.old.line": "a.line"} {
++		if len(tokens[old]) == 0 || string(tokens[old]) != string(tokens[target]) {
++			t.Errorf("%s holds %s, want %s", old, tokens[old], tokens[target])
++		}
++	}
++}
++
+diff --git a/tokens/armorer.views.schema.json b/tokens/armorer.views.schema.json
+index 76597a6..1005d7f 100644
+--- a/tokens/armorer.views.schema.json
++++ b/tokens/armorer.views.schema.json
+@@ -179,0 +180,12 @@
++    "deprecated": {
++      "additionalProperties": false,
++      "description": "The old names that the views still hold, each with what to take in its place: a name between braces. The next major version drops them. Without this member, no name is old.",
++      "minProperties": 1,
++      "patternProperties": {
++        "^(color|type)(\\.[a-z0-9]+)+$": {
++          "minLength": 1,
++          "type": "string"
++        }
++      },
++      "type": "object"
++    },
+diff --git a/tokens/changelog_test.go b/tokens/changelog_test.go
+index 5d53e79..dfa4dbd 100644
+--- a/tokens/changelog_test.go
++++ b/tokens/changelog_test.go
+@@ -194 +194,3 @@ func TestNewestReleaseSaysWhichNamesStand(t *testing.T) {
+-	want := map[string]bool{"color.a": false, "color.b": true, "color.c": true, "color.d": false}
++	want := map[string]bool{
++		"color.a": false, "color.b": true, "color.c": true, "color.d": false, "color.f": false,
++	}
+@@ -290 +292 @@ func namesInRelease(release string) map[string]bool {
+-		if kind != "### Added" && kind != "### Removed" {
++		if !slices.Contains([]string{"### Added", "### Deprecated", "### Removed"}, kind) {
+@@ -296 +298 @@ func namesInRelease(release string) map[string]bool {
+-			stands[name[1]] = kind != "### Removed" && (standing || !known)
++			stands[name[1]] = kind == "### Added" && (standing || !known)
+diff --git a/tokens/old_test.go b/tokens/old_test.go
+new file mode 100644
+index 0000000..1e56b2e
+--- /dev/null
++++ b/tokens/old_test.go
+@@ -0,0 +1,22 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package tokens
++
++import "testing"
++
++func TestViewsSchemaTakesOldNames(t *testing.T) {
++	t.Parallel()
++
++	resolvedFile().takes(t, []schemaCase{
++		{name: "an old color and an old style", edit: old(members{
++			"color.old": "Use {color.text.primary}.",
++			"type.old":  "Use {type.body}.",
++		})},
++	})
++}
++
++func old(names any) edit {
++	return func(file, _, _ members) { file["deprecated"] = names }
++}
+diff --git a/tokens/tokens_test.go b/tokens/tokens_test.go
+index 64fb818..53336c6 100644
+--- a/tokens/tokens_test.go
++++ b/tokens/tokens_test.go
+@@ -807,0 +808,2 @@ func resolve(t *testing.T, input dtcg.Input) []dtcg.Token {
++	tokens = slices.DeleteFunc(tokens, func(token dtcg.Token) bool { return token.Deprecated != "" })
++
+diff --git a/tokens/views_test.go b/tokens/views_test.go
+index 280d890..0c83acd 100644
+--- a/tokens/views_test.go
++++ b/tokens/views_test.go
+@@ -345,0 +346,5 @@ func TestViewsSchemaRefusesEachFault(t *testing.T) {
++		{name: "no old name in their member", edit: old(members{})},
++		{name: "old names as a list", edit: old([]any{"color.old"})},
++		{name: "an old name of another type", edit: old(members{"edge.old": "Use {edge.new}."})},
++		{name: "an old name with no words", edit: old(members{"color.old": true})},
++		{name: "an old name with an empty text", edit: old(members{"color.old": ""})},
+@@ -433 +438 @@ func TestViewsSchemaDescribesEveryMember(t *testing.T) {
+-		"/description", "/views", "/views/*", "/views/*/input", "/views/*/input/context",
++		"/deprecated", "/description", "/views", "/views/*", "/views/*/input", "/views/*/input/context",

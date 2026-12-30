@@ -62,8 +62,8 @@ changelog".
 - **A medium is one file at most, `medium/<medium>.tokens.json`** (ADR 0078), with the groups of every work
   in it. A name written twice in one file is refused; of two files of one medium the format takes the last,
   and says nothing. From 1.0.0 a renamed medium is the exception: for one major version its two names read
-  the file of the new one, and `TestEachMediumIsOneFile`, which refuses that today, learns the pair with
-  the rename.
+  the file of the new one. `TestEachMediumIsOneFile`, which refuses that today, learns the pair then, and
+  `isUndrawn` of `cmd/generate` the old name, or the style sheet stops: "uneven views" (ADR 0162).
 - Two of the views, a dark sheet in Evidence and in Product, are never printed by a page: on paper a chosen
   dark takes the light scheme (ADR 0040), and a program is told the same: on a sheet, always light (ADR
   0117). They are signed, measured and written as the rest, since each choice has its view; nobody is to

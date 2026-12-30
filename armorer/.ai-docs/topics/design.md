@@ -279,12 +279,11 @@ The file returned no local variables. Its local styles and libraries remain unve
 - Establish how the direction transfers from artwork to information and controls. No new mark is requested.
 - Distinguish who builds with Armorer from who uses each product, when that work begins.
 - Choose how the generated Figma Variables reach the file, and what catches drift (ADR 0008).
-- **Before 1.0.0, the way back from a wrong name, and what a version promises.** An alias marked
-  `$deprecated` (ADR 0011) is refused by the generator for every kind of token, and an alias of a style
-  even with no mark; how the style sheet and the views mark an old name is not decided. And ADR 0011
-  excepts nothing, so 168 `primitive.*` and files of ours would be promised too. One design answers both
-  (findings 1 and 2 of `.ai-docs/reports/reviews/2026-12-30-published-names.md`; the manager session, on
-  the user's delegation); the list of what is promised waits for the user.
+- **Before 1.0.0, the way back from a wrong name,** decided and not built (ADR 0162): until then the
+  generator refuses `$deprecated`. The user must see two things of it: the list of what a version promises,
+  which leaves out names against the letter of their ADR 0011, and that `color.surface.page`,
+  `color.text.primary` and `color.text.display` are final from then on. With the first release after 1.0.0
+  comes the check of when an old name goes (its design, choice 5).
 - Before 1.0.0, what the resolved views make one-way: the yes of the user on `input`, `tokens` and
   the theme of a sheet and of a file, and the choices and types that must enter first (ADR 0117,
   "Consequences").
