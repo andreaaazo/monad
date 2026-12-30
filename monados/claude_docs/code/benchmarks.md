@@ -74,8 +74,9 @@ in `claude_docs/topics/release.md`.
 
 ## The script
 
-- It builds the driver and runs it without a window, outside the Nix build, where a
-  second run would only return the stored result; it stops when `/dev/kvm` is missing.
+- `scripts/measure`, which `scripts/bench/<name>` calls, builds the driver and runs it
+  without a window, outside the Nix build, where a second run would only return the stored
+  result; it stops when `/dev/kvm` is missing.
 - `XDG_RUNTIME_DIR` is a folder of that run: the driver keeps its state there, and two
   runs would share it (pinned source, `test_driver/driver.py`).
 - It copies the history into the folder of the run, where the test adds the new entry and
@@ -121,7 +122,7 @@ in `claude_docs/topics/release.md`.
 
 ## Open points
 
-- Five scripts of `scripts/bench/` repeat 200 lines: weigh a shared part.
+- `scripts/bench/network` and `disks` still repeat `scripts/measure`.
 - The 60 lines of a missed measure may hold only its page, not the reason.
 - "Re-run all jobs" may propose the first attempt's entry: one artifact name.
 - `run.json` does not say what its run lost: a red one renamed by hand enters the history.

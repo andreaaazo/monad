@@ -8,9 +8,10 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+HERE = Path(__file__).resolve().parent
 SCRIPTS = {
     script.name: script.read_text(encoding="utf-8")
-    for script in (Path(__file__).resolve().parent / "bench").iterdir()
+    for script in (HERE / "bench").iterdir()
 }
 DRIVER = """\
 #!/usr/bin/env bash
@@ -18,13 +19,19 @@ if [[ -n ${RUN} ]]; then
   for history in "${3}"/*.jsonl; do
     echo entry >>"${history}"
     echo page >"${history%.jsonl}.md"
-    echo "${RUN}" >"${history%.jsonl}.run.json"
+    folder=${0%/bin/*}
+    echo "${folder##*/benchmark-}" >"${history%.jsonl}.run.json"
     if [[ -n ${SPEED} ]]; then
       echo "${SPEED}" >"${history%.jsonl}.speed"
     fi
   done
 fi
 exit "${STATUS}"
+"""
+NIX = """\
+#!/usr/bin/env bash
+asked=${!#}
+echo "${0%/bin/nix}/${asked##*#}"
 """
 
 
@@ -33,17 +40,23 @@ class KeepingTheRun(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.work = Path(folder.name).resolve()
-        store = self.work / "store"
         self.write("kvm", "")
         self.write("store/bin/git", "#!/usr/bin/env bash\necho 5127031\n")
-        self.write("store/bin/nix", f"#!/usr/bin/env bash\necho '{store}'\n")
-        self.write("store/bin/nixos-test-driver", DRIVER)
+        self.write("store/bin/nix", NIX)
+        self.write("store/nix^out/bin/nix", NIX)
         self.write("monados/docs/benchmarks/page.md", "")
         self.write("monados/flake.lock", "")
+        measure = (HERE / "measure").read_text(encoding="utf-8")
+        scripts = {"measure": measure}
         for name, text in SCRIPTS.items():
-            self.write(f"monados/benchmarks/results/{name}.jsonl", "")
+            self.write(f"monados/benchmarks/results/{name}.jsonl", f"{name}\n")
             self.write(
-                f"monados/scripts/bench/{name}",
+                f"store/nix^out/benchmark-{name}/bin/nixos-test-driver", DRIVER
+            )
+            scripts[f"bench/{name}"] = text
+        for name, text in scripts.items():
+            self.write(
+                f"monados/scripts/{name}",
                 text.replace("/dev/kvm", f"{self.work}/kvm"),
             )
 
@@ -90,19 +103,26 @@ class KeepingTheRun(unittest.TestCase):
         for name in SCRIPTS:
             results = self.work / f"monados/benchmarks/results/{name}.jsonl"
             for status, kept, history, shown in (
-                (1, "run.json.red", "", "page\n"),
-                (0, "run.json", "entry\n", ""),
+                (
+                    1,
+                    "run.json.red",
+                    "",
+                    f"^page\n.* the {name} benchmark failed\n$",
+                ),
+                (0, "run.json", "entry\n", "^$"),
             ):
                 with self.subTest(name, status=status):
                     self.write("kept/run.json", "old")
                     self.write("kept/run.json.red", "old")
                     found, said = self.bench(
-                        name, "--run", "run.json", status=status, run=name
+                        name, "--run", "run.json", status=status, run="run"
                     )
                     self.assertEqual(found, status)
                     self.assertEqual(self.kept(), {kept: name})
-                    self.assertEqual(results.read_text("utf-8"), history)
-                    self.assertTrue(said.startswith(shown), said)
+                    self.assertEqual(
+                        results.read_text("utf-8"), f"{name}\n{history}"
+                    )
+                    self.assertRegex(said, shown)
 
     def test_whether_a_run_judged_its_speed_is_said_beside_it(self) -> None:
         for speed, files in (
@@ -119,7 +139,9 @@ class KeepingTheRun(unittest.TestCase):
                     run="run",
                     speed=speed,
                 )
-                self.assertEqual(self.kept(), {"run.json": "run", **files})
+                self.assertEqual(
+                    self.kept(), {"run.json": "disks-server", **files}
+                )
 
     def test_a_run_that_stops_before_its_last_measure_keeps_none(self) -> None:
         for name in SCRIPTS:
@@ -138,9 +160,27 @@ class KeepingTheRun(unittest.TestCase):
         for name in SCRIPTS:
             for status in (0, 1):
                 with self.subTest(name, status=status):
-                    found, _ = self.bench(name, status=status, run=name)
+                    found, _ = self.bench(name, status=status, run="run")
                     self.assertEqual(found, status)
                     self.assertEqual(self.kept(), {})
+
+    def test_a_benchmark_that_nix_cannot_build_is_named(self) -> None:
+        (self.work / "kept").mkdir()
+        self.write("store/nix^out/bin/nix", "#!/usr/bin/env bash\nexit 3\n")
+        found, said = self.bench("audio", status=0, run="run")
+        self.assertEqual(found, 70)
+        self.assertIn("nix cannot build the audio benchmark", said)
+
+    def test_a_call_that_names_no_benchmark_of_ours_stops(self) -> None:
+        (self.work / "kept").mkdir()
+        for expected, names in (
+            (64, ()),
+            (64, ("audio", "boot")),
+            (78, ("nothing",)),
+        ):
+            with self.subTest(names):
+                found, _ = self.bench("../measure", *names, status=0, run="run")
+                self.assertEqual(found, expected)
 
 
 if __name__ == "__main__":

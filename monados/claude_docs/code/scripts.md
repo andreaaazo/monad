@@ -66,8 +66,8 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 
 ## The template of a script
 
-- Every script follows one template: copy `scripts/flake/check`, or `scripts/docs` for a
-  `--check` mode.
+- Every script, but the callers of `scripts/measure`, follows one template: copy
+  `scripts/flake/check`, or `scripts/docs` for a `--check` mode.
 - Nix is the pinned one of `claude_docs/code/flake.md`; mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, so the global configuration never leaks in.
 - A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.
@@ -86,5 +86,4 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 
 ## Open points
 
-- `scripts/release/choose` is the one script with no task: monadOS Release runs it as a
-  path, so CI runs a command no task names (principle 14).
+- monadOS Release runs `scripts/release/choose` as a path: no task names it (principle 14).
