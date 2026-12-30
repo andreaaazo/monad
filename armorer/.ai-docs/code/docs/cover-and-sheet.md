@@ -47,7 +47,7 @@ page says, in one row and with its tie under it.
 `docs/sheet_test.go` holds what a sheet alone has: its study, by the title of its page, with its day and
 its address, said once over who signs, since both results are of one study; the same words, of another
 study, at the end of the first label; no paragraph that ends with a word alone, tried with a longer one of
-the reader; the height that one result takes from the other, with the last still on
+the reader (that the label of a slide, a cover and a sheet breaks as `type.proof` is in `canvas_test.go`); the height that one result takes from the other, with the last still on
 the bottom margin; a second result that holds, given the parts that the page names; the four lines over
 each result; one title, in the tab and on the page; a row that ends with its drawing.
 

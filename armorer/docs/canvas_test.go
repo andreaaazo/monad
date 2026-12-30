@@ -122,6 +122,24 @@ func TestACanvasTakesItsMeasuresFromTheTokens(t *testing.T) {
 	})
 }
 
+func TestTheLabelOfACanvasBreaksAsItsStyle(t *testing.T) {
+	t.Parallel()
+
+	wrap := regexp.MustCompile(`"wrap":\s*"([a-z]+)"`)
+
+	for _, medium := range []result.Medium{result.Cover, result.Sheet, result.Slide} {
+		held := string(tokensOn(t, medium)["type.proof"].Extensions)
+		label := regexp.MustCompile(`(?s)\n +\.label \{([^}]*)\}`).
+			FindStringSubmatch(read(t, string(medium)+".html"))
+
+		asked := wrap.FindStringSubmatch(held)
+		if label == nil || asked == nil ||
+			!strings.Contains(label[1], " text-wrap-style: "+asked[1]+";") {
+			t.Errorf("the label of %s.html is %q, its style asks for %s", medium, label, held)
+		}
+	}
+}
+
 func TestThePageOfACanvasGivesTheValuesOfItsTokens(t *testing.T) {
 	t.Parallel()
 

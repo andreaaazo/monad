@@ -176,8 +176,6 @@ func (seen *themed) allowedStyles(t *testing.T) map[string]map[string][]string {
 
 		allowed["-webkit-text-fill-color"] = allowed["color"]
 
-		delete(allowed, "text-wrap-style")
-
 		styles[className(path)] = allowed
 	}
 

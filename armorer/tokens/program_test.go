@@ -514,6 +514,19 @@ func TestAProgramIsToldWhichClaimStandsBesideItsProof(t *testing.T) {
 	}
 }
 
+func TestTheSchemaSaysWhatEachValueOfAStyleIs(t *testing.T) {
+	t.Parallel()
+
+	members := []string{"figures", "ligatures", "trim", "wrap"}
+	for name, member := range membersInSchema(t, "style", members...) {
+		for _, value := range valuesOf(member) {
+			if !strings.Contains(member.Description, fmt.Sprintf("%v: ", value)) {
+				t.Errorf("the schema of the views does not say what %v is in %s", value, name)
+			}
+		}
+	}
+}
+
 func valuesOf(member *jsonschema.Schema) []any {
 	if member.Const != nil {
 		return []any{*member.Const}

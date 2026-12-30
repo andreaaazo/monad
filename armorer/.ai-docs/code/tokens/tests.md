@@ -278,7 +278,7 @@ theme, context, medium and motion: there are 60.
   passed: 23 of 40 faults tried did. It asks what `docs/type.md` and "Text" of `docs/web.md` say:
   - one class, its own on what a browser styles by itself, each value of that style, and one of its inks.
     **It starts from the class and not from what is drawn:** a body at 500 is drawn as a label, and an
-    `<h2>` with no class as the text around it. `text-wrap-style`, which the page sets, has its own test;
+    `<h2>` with no class as the text around it;
   - never justified, with a soft hyphen, in capitals by a rule, small ones too, nor underlined out of a
     link; 80 characters a line at the most, no straight quotation mark but in a command. A line is counted
     in its block, and stands in the box of that block, which the style of a claim already trims;

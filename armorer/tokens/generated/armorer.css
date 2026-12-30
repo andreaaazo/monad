@@ -162,7 +162,7 @@
     line-height: 1.5556;
     overflow-wrap: break-word;
     text-box: normal;
-    text-wrap-style: auto;
+    text-wrap-style: pretty;
   }
 
   .type-claim-2 {
@@ -313,7 +313,7 @@
     line-height: 1.5556;
     overflow-wrap: break-word;
     text-box: normal;
-    text-wrap-style: auto;
+    text-wrap-style: pretty;
   }
 
   .type-strong {
@@ -356,7 +356,7 @@
     line-height: 1.5;
     overflow-wrap: break-word;
     text-box: normal;
-    text-wrap-style: auto;
+    text-wrap-style: pretty;
   }
 
   @scope ([data-context]) { .type-title {
@@ -543,5 +543,9 @@
       letter-spacing: 0em;
       line-height: 1.1852;
     } }
+  }
+
+  :is(:read-write, textarea) {
+    text-wrap-style: stable;
   }
 }

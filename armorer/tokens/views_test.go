@@ -258,7 +258,7 @@ func TestViewsSchemaRefusesEachFaultOfAStyle(t *testing.T) {
 		{name: "no figures, written", edit: set("figures", nil)},
 		{name: "other ligatures", edit: set("ligatures", "common")},
 		{name: "another trim", edit: set("trim", "cap")},
-		{name: "another wrap", edit: set("wrap", "pretty")},
+		{name: "another wrap", edit: set("wrap", "stable")},
 	})
 }
 

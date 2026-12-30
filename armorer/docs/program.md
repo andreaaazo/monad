@@ -60,7 +60,7 @@ whole: take every member of it, and nothing from another view.
 | `figures` | `tabular` is the feature `tnum` of the font, `proportional` is `pnum`. Without it, sets neither. |
 | `ligatures` | `none` turns off the features `liga` and `calt`: JetBrains Mono joins its signs with `calt`. Without it, leaves them on, but for `liga` where `letterSpacing` is not 0: there a browser joins no letters, and Qt and Pango do the same by themselves. |
 | `trim` | `cap alphabetic` measures the text from the top of the capitals of its first line to the line that the letters of its last one stand on. Without it, by its lines. |
-| `wrap` | `balance` breaks the text in as many lines as without it, in the narrowest width that keeps them. Without it, fills each line. |
+| `wrap` | `balance` breaks the text in as many lines as without it, in the narrowest width that keeps them. `pretty` does not end a text on a short word alone, where the line before can give it another and no line is added; Chrome takes as short a word under a third of the line. A program that cannot fills each line. Neither is for a text that its reader is writing: there a word already written would change line. Without it, fills each line. |
 
 - A reader may ask the system for a larger text, and a `rem` follows it. For the 1.125 `rem` of
   `type.body` in a window:

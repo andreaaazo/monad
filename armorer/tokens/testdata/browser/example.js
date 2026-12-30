@@ -119,6 +119,25 @@ globalThis.readExample = (parts) => {
       "li",
       "p",
     ].map((name) => wear(name, "", long)),
+    ...[
+      "",
+      "type-title",
+    ].map((name) => {
+      const field = wear("div", name, long);
+      field.contentEditable = "true";
+      field.append(wear("p", "type-body", long));
+      return field;
+    }),
+    ...[
+      "",
+      "type-title",
+    ].map((name) => {
+      const sent = wear("textarea", name, long);
+      sent.cols = 1;
+      sent.disabled = true;
+      return sent;
+    }),
+    wear("textarea", "", long),
   );
   const read = parts.map((part) => {
     const [selector, property] = part.split(" ");

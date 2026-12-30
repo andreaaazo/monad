@@ -24,8 +24,10 @@ const (
 	fontSize  = "font-size"
 	millionth = 1e6
 	none      = "none"
+	pretty    = "pretty"
 	shrink    = "shrink per-line-all"
 	usual     = "normal"
+	wrapStyle = "text-wrap-style"
 )
 
 type (
@@ -287,8 +289,8 @@ func (asked *aspects) list() []aspect {
 			forms: map[string]string{"": usual, "cap alphabetic": "trim-both cap alphabetic"},
 		},
 		{
-			property: "text-wrap-style", asked: asked.Wrap,
-			forms: map[string]string{"": "auto", balance: balance},
+			property: wrapStyle, asked: asked.Wrap,
+			forms: map[string]string{"": "auto", balance: balance, pretty: pretty},
 		},
 	}
 }

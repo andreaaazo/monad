@@ -74,6 +74,13 @@ func (sheet *Sheet) blocks(held, styles media) ([]block, error) {
 			block{Query: queries[medium], Rules: rules}, block{Query: beside, Rules: fitted})
 	}
 
+	if len(styles[sheet.Screen][sheet.Default]) > 0 {
+		blocks = append(blocks, block{Rules: []rule{{
+			Selector: ":is(:read-write, textarea)",
+			Values:   []declaration{{Name: wrapStyle, Value: "stable"}},
+		}}})
+	}
+
 	return slices.DeleteFunc(blocks, func(own block) bool { return len(own.Rules) == 0 }), nil
 }
 

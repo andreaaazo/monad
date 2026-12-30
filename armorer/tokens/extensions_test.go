@@ -88,7 +88,7 @@ func TestExtensionsSchemaRefusesEachFault(t *testing.T) {
 		{"figures": "oldstyle"},
 		{"ligatures": "common"},
 		{"trim": "cap"},
-		{"wrap": "pretty"},
+		{"wrap": "stable"},
 	} {
 		if extensionsOfTokens().validate(t, members{extensionsName: held}) == nil {
 			t.Errorf("the schema takes %v", held)

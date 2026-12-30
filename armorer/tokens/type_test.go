@@ -648,7 +648,7 @@ func signedFaces() []signedFace {
 		},
 		{roles: "heading name", family: barlow, weight: 500},
 		{roles: "title", family: barlow, weight: 500, after: `,"wrap":"balance"`},
-		{roles: "body proof", family: inter, weight: 400},
+		{roles: "body proof", family: inter, weight: 400, after: `,"wrap":"pretty"`},
 		{roles: "data", family: inter, weight: 400, before: `"figures":"tabular",`},
 		{roles: "label", family: inter, weight: 500},
 		{roles: "strong", family: inter, weight: 600},
@@ -656,6 +656,7 @@ func signedFaces() []signedFace {
 			roles:  "voice",
 			family: dtcg.FontFamily{"Literata", "Literata fallback", "serif"},
 			weight: 400,
+			after:  `,"wrap":"pretty"`,
 		},
 		{
 			roles:  "code",

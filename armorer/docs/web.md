@@ -329,7 +329,6 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
           padding: var(--page-margin);
         }
       }
-      p, li, dd, td, .result > :not(.claim-box) { text-wrap-style: pretty; }
       pre { white-space: pre-wrap; }
       table { border-spacing: 0; }
       td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
@@ -386,8 +385,12 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
   yours wins over them: `h1 { font-size: inherit }` in none would draw the title as small as the text,
   and nothing would say so. With a layer of yours beside them it is `@layer reset, armorer, app;`.
 - Keep the line of the `viewport`: without it a phone draws the page wider than its screen, and small.
-- `text-wrap-style: pretty` leaves no word alone on the last line of a paragraph; Firefox ignores it.
-  And `white-space: pre-wrap` breaks a command longer than its line.
+- `.type-body`, `.type-proof` and `.type-voice` leave no short word alone on the last line of a paragraph,
+  and what has no class of its own takes that from the text around it. In Chrome a word is short under a
+  third of the line. Firefox, and Safari before 26, fill each line instead, and inside a `.type-title`
+  they break such a text as the title. In a `<textarea>`, and in any text that its reader is writing, the
+  words already written stay on their line; a text that becomes editable in its place may change its lines
+  as the writing starts and as it ends. `white-space: pre-wrap` breaks a command longer than its line.
 - The classes are `.type-name`, `.type-title`, `.type-heading`, `.type-claim-2`, `.type-claim-3`,
   `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`, `.type-strong`, `.type-label`,
   `.type-data` and `.type-code`. What each is for is in the description of its style, in
@@ -477,8 +480,8 @@ fewer lines too. Copy the rules of `.result` and of `.claim-box` whole:
   the page that has less than 53, as an article or a card, the claim stands over its proof: give that part
   the rules that the page has under 56 rem, those of `.result` and of `.claim-box` and the one of what
   starts on the line, and take `.type-claim-2`.
-- Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`: on a claim
-  that one lets it break on two lines.
+- To break a paragraph of yours in another way write `text-wrap-style`, and not the short `text-wrap`: on
+  a claim that one lets it break on two lines.
 - Count the lines again after a translation: beside more lines than its number a claim stays small, and
   nothing says so.
 - For two claims compared, take a class whose column holds both values: a wider one shrinks, and is then

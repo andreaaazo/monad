@@ -152,7 +152,8 @@
       "$description": "Running text: what explains.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
-          "ink": "color.text.primary"
+          "ink": "color.text.primary",
+          "wrap": "pretty"
         }
       },
       "$value": {
@@ -374,7 +375,8 @@
       "$description": "What a claim rests on: what was measured, on how many samples, in which conditions and with which limits.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
-          "ink": "color.text.primary"
+          "ink": "color.text.primary",
+          "wrap": "pretty"
         }
       },
       "$value": {
@@ -438,7 +440,8 @@
       "$description": "The author in person: a quote, a thesis, an opening, a judgement.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
-          "ink": "color.text.primary"
+          "ink": "color.text.primary",
+          "wrap": "pretty"
         }
       },
       "$value": {

@@ -321,7 +321,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -501,7 +502,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -553,7 +555,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         }
       }
     },
@@ -876,7 +879,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -1037,7 +1041,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -1089,7 +1094,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -1412,7 +1418,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -1573,7 +1580,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -1625,7 +1633,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5238
+          "lineHeight": 1.5238,
+          "wrap": "pretty"
         }
       }
     },
@@ -1948,7 +1957,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -2109,7 +2119,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -2161,7 +2172,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -2484,7 +2496,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -2645,7 +2658,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -2697,7 +2711,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -3020,7 +3035,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -3200,7 +3216,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -3252,7 +3269,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         }
       }
     },
@@ -3575,7 +3593,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -3736,7 +3755,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -3788,7 +3808,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -4111,7 +4132,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -4272,7 +4294,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -4324,7 +4347,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5238
+          "lineHeight": 1.5238,
+          "wrap": "pretty"
         }
       }
     },
@@ -4647,7 +4671,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -4808,7 +4833,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -4860,7 +4886,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -5183,7 +5210,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -5344,7 +5372,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -5396,7 +5425,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -5719,7 +5749,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -5899,7 +5930,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -5951,7 +5983,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         }
       }
     },
@@ -6274,7 +6307,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -6435,7 +6469,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -6487,7 +6522,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -6810,7 +6846,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -6971,7 +7008,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -7023,7 +7061,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5238
+          "lineHeight": 1.5238,
+          "wrap": "pretty"
         }
       }
     },
@@ -7346,7 +7385,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -7507,7 +7547,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -7559,7 +7600,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -7882,7 +7924,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -8043,7 +8086,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -8095,7 +8139,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -8418,7 +8463,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -8598,7 +8644,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -8650,7 +8697,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         }
       }
     },
@@ -8973,7 +9021,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -9134,7 +9183,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -9186,7 +9236,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -9509,7 +9560,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -9670,7 +9722,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -9722,7 +9775,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5238
+          "lineHeight": 1.5238,
+          "wrap": "pretty"
         }
       }
     },
@@ -10045,7 +10099,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -10206,7 +10261,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -10258,7 +10314,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -10581,7 +10638,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -10742,7 +10800,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -10794,7 +10853,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -11117,7 +11177,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -11297,7 +11358,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -11349,7 +11411,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         }
       }
     },
@@ -11672,7 +11735,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -11833,7 +11897,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -11885,7 +11950,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -12208,7 +12274,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -12369,7 +12436,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -12421,7 +12489,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5238
+          "lineHeight": 1.5238,
+          "wrap": "pretty"
         }
       }
     },
@@ -12744,7 +12813,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -12905,7 +12975,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -12957,7 +13028,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -13280,7 +13352,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -13441,7 +13514,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -13493,7 +13567,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -13816,7 +13891,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -13996,7 +14072,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -14048,7 +14125,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.25
+          "lineHeight": 1.25,
+          "wrap": "pretty"
         }
       }
     },
@@ -14371,7 +14449,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -14532,7 +14611,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -14584,7 +14664,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -14907,7 +14988,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -15068,7 +15150,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5625
+          "lineHeight": 1.5625,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -15120,7 +15203,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5238
+          "lineHeight": 1.5238,
+          "wrap": "pretty"
         }
       }
     },
@@ -15443,7 +15527,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -15604,7 +15689,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -15656,7 +15742,8 @@
             "unit": "px",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     },
@@ -15979,7 +16066,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.claim.2": {
           "figures": "proportional",
@@ -16140,7 +16228,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5556
+          "lineHeight": 1.5556,
+          "wrap": "pretty"
         },
         "type.strong": {
           "fontFamily": [
@@ -16192,7 +16281,8 @@
             "unit": "rem",
             "value": 0
           },
-          "lineHeight": 1.5
+          "lineHeight": 1.5,
+          "wrap": "pretty"
         }
       }
     }

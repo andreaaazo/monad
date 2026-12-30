@@ -129,6 +129,9 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   the closed lists of `list`, with the empty one.
 - **`text-wrap-style`, not the short `text-wrap`,** which also says that a text wraps: with it a title on
   a `<pre>` lost its line ends (tried).
+- **`:is(:read-write, textarea)` is `stable`, the last rule and the one with no class** (ADR 0163): `pretty`
+  and `balance` move words already written, and a field that is disabled is no longer `:read-write`. It
+  weighs as a class, so it wins by its place, but not over a `wrap` in a `@scope`: no context has one.
 - **A class is upright,** `font-style: normal`, in an `<em>` or a `<cite>` too: no signed style has an
   italic, and a browser would draw an imitation of one.
 - **`Machine` is the one style that breaks at any letter,** `type.code`: `overflow-wrap: anywhere`, as the

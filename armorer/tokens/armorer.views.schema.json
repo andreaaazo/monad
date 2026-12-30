@@ -156,8 +156,11 @@
           "description": "Where the box of a text ends. cap alphabetic: at the top of the capitals of its first line and at the line that the letters of its last one stand on, with no space over and under them. With no member, the box is as high as the line."
         },
         "wrap": {
-          "const": "balance",
-          "description": "How a text breaks. balance: in as many lines as without it, all of about one length. With no member, each line is filled before the next."
+          "description": "How a text breaks. balance: in as many lines as without it, all of about one length. pretty: with no short word left alone on its last line, where a program can. With no member, each line is filled before the next.",
+          "enum": [
+            "balance",
+            "pretty"
+          ]
         }
       },
       "required": [

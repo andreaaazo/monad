@@ -33,8 +33,10 @@ drawn in the pinned browser with the files of the package alone. The style sheet
   is 52 px, and covers no proof with that spacing either. The pairs stand in a text of another size,
   `.type-heading`, so that `.type-proof` taken off `.result` is seen.
   - **`text-wrap: pretty` on a claim broke it on two lines** (tried, 2026-12-30): it is short for
-    `text-wrap-mode: wrap` too, and a rule in no layer wins over the class. So the page writes
-    `text-wrap-style`.
+    `text-wrap-mode: wrap` too, and a rule in no layer wins over the class. So `docs/web.md` asks
+    for `text-wrap-style`. The page has no such rule since ADR 0163: `dd`, `li`, `p` and `pre` take the
+    break of `<body>`, a figure in `.type-data` none, and a field, an editable box and an editable title
+    are `stable`; `TestThePageToCopyHoldsWithThePackageAlone` reads each.
   - **The box is `container-type: size` wherever the two stand side by side,** and `inline-size` only where
     the claim stands over its proof, since there a box of `size` has no height. The page had it from 75
     rem, as the formula: that number could move with every test green, and with no effect on the page. **It

@@ -31,7 +31,7 @@ const (
     line-height: 1.5;
     overflow-wrap: anywhere;
     text-box: normal;
-    text-wrap-style: auto;
+    text-wrap-style: pretty;
   }
 
   .t-sign {
@@ -138,6 +138,10 @@ const (
       letter-spacing: 0.0025em;
     } }
   }
+
+  :is(:read-write, textarea) {
+    text-wrap-style: stable;
+  }
 }
 `
 )
@@ -165,8 +169,8 @@ func TestWriteRefusesAStyleWithNoForm(t *testing.T) {
 			`{"org.example":{"ink":"a.ink","ligatures":"all"}}`,
 		),
 		`the text-box of "cap" is `: extended(`{"org.example":{"ink":"a.ink","trim":"cap"}}`),
-		`the text-wrap-style of "pretty" is `: extended(
-			`{"org.example":{"ink":"a.ink","wrap":"pretty"}}`,
+		`the text-wrap-style of "stable" is `: extended(
+			`{"org.example":{"ink":"a.ink","wrap":"stable"}}`,
 		),
 		`the family [] is `: func(_ *dtcg.Token, style *dtcg.Typography) {
 			style.FontFamily = nil
@@ -401,8 +405,10 @@ func signs() []dtcg.Permutation {
 		permutations[index].Tokens = append(
 			permutations[index].Tokens,
 			dtcg.Token{
-				Path:       "t.key",
-				Extensions: []byte(`{"org.example":{"ink":"a.ink","ligatures":"none"}}`),
+				Path: "t.key",
+				Extensions: []byte(
+					`{"org.example":{"ink":"a.ink","ligatures":"none","wrap":"pretty"}}`,
+				),
 				Value: dtcg.Typography{
 					FontFamily: dtcg.FontFamily{"Two-Words Mono", "monospace"},
 					FontSize:   dtcg.Dimension{Value: size[0], Unit: unit},

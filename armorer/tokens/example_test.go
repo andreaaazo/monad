@@ -244,6 +244,30 @@ func TestTheWebPageSaysWhichBoxIsAsTallAsItsRow(t *testing.T) {
 	}
 }
 
+func TestAReaderIsToldWhichStylesLeaveNoWordAlone(t *testing.T) {
+	t.Parallel()
+
+	shown, want := view{context: "evidence", medium: "wide"}, make([]string, 0)
+	for path := range shown.signedStyles() {
+		if shown.drawnStyle(t, path)["text-wrap-style"] == "pretty" {
+			want = append(want, className(path))
+		}
+	}
+
+	slices.Sort(want)
+
+	told := regexp.MustCompile("((?:`[a-z.-]+`(?:, | and | ))+)leave no short word alone")
+
+	for name, text := range map[string]string{
+		"docs/web.md": webPageSection(t, "## Text"), "CHANGELOG.md": changelog(t),
+	} {
+		words := told.FindString(strings.Join(strings.Fields(text), " "))
+		if got := attributesIn(words, "`\\.([a-z-]+)`"); !slices.Equal(got, want) {
+			t.Errorf("%s says that %q leave no word alone, want %q", name, got, want)
+		}
+	}
+}
+
 func TestTheWebPageNamesTheRulesOfThePageToCopy(t *testing.T) {
 	t.Parallel()
 
@@ -430,8 +454,15 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
 		parts[selector+" text-align"] = figures
 	}
 
-	for _, selector := range []string{".result>:last-child", "td:last-child", "dd", "li", "p"} {
+	for _, selector := range []string{"dd", "li", "p", "pre"} {
 		parts[selector+" text-wrap-style"] = "pretty"
+	}
+
+	for _, selector := range []string{
+		"[contenteditable]", ".type-title[contenteditable]", "textarea:disabled",
+		".type-title:disabled", "textarea:enabled", "[contenteditable]>.type-body",
+	} {
+		parts[selector+" text-wrap-style"] = "stable"
 	}
 
 	return parts

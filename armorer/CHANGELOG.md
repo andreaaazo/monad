@@ -75,6 +75,9 @@ released yet.
   screen, with the text at 200% too. In the box that this page puts around it, a claim is never taller
   than its proof, nor wider than its column: it shrinks before it is cut. A browser without `text-fit`
   draws a large one smaller. The values of that page are the medians of a recorded study.
+  `.type-body`, `.type-proof` and `.type-voice` leave no short word alone on the last line of a paragraph, where
+  a browser can, and the views say it with `pretty` in `wrap`: a page copies no rule for it. In a field
+  the words already written stay on their line.
 - The measures of a drawn result, which the views do not hold yet:
   - in every medium, the line of a run and the space to the next: `data.run.thickness`,
     `data.run.gap`; the same where runs are many: `data.run-small.thickness`,

@@ -170,13 +170,10 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **All the names together had their one review at the full level, 2026-12-30:**
   `.ai-docs/reports/reviews/2026-12-30-published-names.md`. Not ready for 1.0.0, by its finding 1, the
   way back below. The names that wait for the user, each with an advice, are in its two tables.
-- **The break of a paragraph becomes a value before 1.0.0:** `pretty` of the member `wrap`, in
-  `type.body`, `type.proof` and `type.voice`, and in a field the words stay where they were written (ADR
-  0163). Designed, with its draft, and to be built: `/implementa` on
-  `.ai-docs/reports/designs/2026-12-30-how-a-paragraph-breaks.md`. Until then each page copies
-  `text-wrap-style: pretty`. It moves no line of a proof in the pinned Chrome, nor the number of its
-  claim; Safari was not seen. If the signed pages are made again with the classes, some last lines move:
-  the list is in that report.
+- **A paragraph leaves no short word alone on its last line,** by `pretty` of the member `wrap` in `type.body`,
+  `type.proof` and `type.voice` (ADR 0163, built on 2026-12-30). The user signs the word with 1.0.0. Safari
+  and Firefox were not seen; in the pinned Chrome no proof gains a line. If the signed pages are made again
+  with the classes, some last lines move: `.ai-docs/reports/designs/2026-12-30-how-a-paragraph-breaks.md`.
 - **To build,** by the report of 2026-12-24, in five increments. The reader and the tokens are built
   (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`), and so are the resolved views
   (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`

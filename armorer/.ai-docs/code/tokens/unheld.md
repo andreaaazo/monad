@@ -102,12 +102,15 @@ before, and stay, since each is the only one to see a sentence of its own turned
     `proportional` swapped, and the 40 px of `type.claim.unclear`, which the composition gives;
   - a value moved with its row inside its limits, as the 112 px of that claim to 113, or the line of a
     label, which stands on one line.
+- **What stands around the classes in `testdata/browser/page.html`** has, in each part, a value that no
+  style gives: with `pretty` there, a class silent on its break passed until 2026-12-30.
 - **A style outside a web page** (`.ai-docs/code/docs/program.md`):
   - of the table of `docs/program.md` and of the schema of the views, the words around each name: "half
     above the letters and half below", what the absence of a member means; that JetBrains Mono joins its
     signs with `calt`, the 400 that a toolkit may draw, on which canvas a px is counted, and what is 0
-    or below it. The members that two schemas share are held to be equal, so one wrong word in both
-    passes, but for `liga` and `calt` off;
+    or below it, what `balance` and `pretty` do (the two said one for the other passed, 2026-12-30). The
+    members that two schemas share are held to be equal, so one wrong word in both passes, but for `liga`
+    and `calt` off, and a value with no words at all;
   - what Qt 6.10.2 did in the trials of 2026-12-25, which no test can do again: the weight that it
     reports and does not draw, the 12 or 15 px of the font of a system, and where QML and
     `QTextDocument` put the letters. The numbers beside them are worked out again;
@@ -148,7 +151,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
     `<html>`, that one element has one class, that a text is drawn in another font without the sheet of
     the faces, where the class goes in `<pre><code>`, which elements need one, that a class goes around
     a link, that neither attribute goes on a title and why, from which version a browser has `@scope`
-    and `text-box` and which ignores `pretty`, that `.type-data` goes on cells, what a `::before` and
+    and `text-box`, which fill each line of a paragraph and which word is short, that `.type-data` goes on cells, what a `::before` and
     the HTML of a program do, that no text has a height, that a table folds where its columns no longer
     fit and what may be cut in a narrow window, and the names of the HTML elements. **A test holds** the 320 px and the 200%, at which the
     page to copy is drawn, and the 23 rem where its table folds; what `.type-code` and `.type-strong`
