@@ -44,9 +44,9 @@ type Server interface {
 	// Give leaves the order in the memory of the server, with what the PC built for it.
 	Give(ctx context.Context, order []byte, built ...string) error
 	// Follow has the server do its part of the order, with the person at its terminal. It ends
-	// with ErrErased when it stops after the erase began, and with ErrLost when nobody knows.
+	// with ErrBegun when it stops after it began to write, and with ErrLost when nobody knows.
 	Follow(ctx context.Context, action string) error
-	// Fill copies a system on the new disk of the server.
+	// Fill copies a system on the open disk of the server.
 	Fill(ctx context.Context, system string) error
 	// Leave restarts the server, from its disk.
 	Leave(ctx context.Context) error
@@ -60,15 +60,15 @@ func (installation *Installation) InstallCloud(
 	return installation.forCloud(installAction, host, address, func(todo *job) error {
 		return todo.walk(ctx, append(
 			slices.Insert(
-				todo.cloudFiles(), 1, step{name: "check the server", run: server.Check},
+				todo.cloudFiles(), 1, step{name: checkServerStep, run: server.Check},
 			),
-			todo.still(step{name: "send the installer to the server", run: todo.giveTo(server)}),
+			todo.still(step{name: sendStep, run: todo.giveTo(server)}),
 			step{name: "erase the disk", run: todo.beginOn(server)},
 			step{name: "take the public halves of the keys", run: todo.takeKeys},
-			todo.still(step{name: "copy the system on the disk", run: todo.fillOf(server)}),
+			todo.still(step{name: fillStep, run: todo.fillOf(server)}),
 			step{name: installStep, run: todo.finishOn(server)},
 			step{name: sayNextStep, run: todo.sayInstalled},
-			step{name: "restart the server", run: server.Leave},
+			step{name: restartStep, run: server.Leave},
 		))
 	})
 }

@@ -21,10 +21,8 @@ import (
 )
 
 type server struct {
-	Enter  map[string]string `json:"enter"`
-	Layout *layout.Layout    `json:"layout"`
-	Arrays []string          `json:"arrays"`
-	Mounts []Mount           `json:"mounts"`
+	Layout *layout.Layout `json:"layout"`
+	Arrays []string       `json:"arrays"`
 }
 
 const keyboardQuestion = `

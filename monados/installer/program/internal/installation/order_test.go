@@ -127,7 +127,7 @@ func TestBeginTouchesNothingUntilAllIsRight(t *testing.T) {
 		tried := onCloud(t, (*Installation).Begin, change)
 		failure := fmt.Sprint(tried.failure)
 		if !strings.Contains(failure, strings.TrimRight(told, "\x00")) ||
-			errors.Is(tried.failure, ErrErased) || tried.ranOne("/format") {
+			errors.Is(tried.failure, ErrBegun) || tried.ranOne("/format") {
 			t.Errorf("for %q, Begin() = %v, after %q", told, tried.failure, tried.fake.ran)
 		}
 	}
@@ -162,7 +162,7 @@ func TestBeginAndFinishGoNoFurtherThanAnError(t *testing.T) {
 				tried.fake.watch = func(run string) { isErased = isErased || run == "/format" }
 			})
 			if stop.at != "" && (tried.failure == nil || len(stop.onwards()) != 0) ||
-				tried.failure != nil && errors.Is(tried.failure, ErrErased) != isErased {
+				tried.failure != nil && errors.Is(tried.failure, ErrBegun) != isErased {
 				t.Errorf(
 					"after %q failed, %s() = %v, and went on with %q",
 					stop.at, name, tried.failure, stop.onwards(),
@@ -201,7 +201,7 @@ func TestBeginStopsWhenTheFormatMountedNothing(t *testing.T) {
 	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
 		tried.system(t)[mountTable] = &fstest.MapFile{}
 	})
-	if !errors.Is(tried.failure, ErrErased) || !errors.Is(tried.failure, errNotMounted) ||
+	if !errors.Is(tried.failure, ErrBegun) || !errors.Is(tried.failure, errNotMounted) ||
 		tried.ranOne(ageKeygen) {
 		t.Errorf("Begin() = %v, after %q", tried.failure, tried.fake.ran)
 	}
@@ -275,6 +275,12 @@ func onCloud(t *testing.T, follow act, changes ...func(tried *attempt)) *attempt
 	}
 	decided.Disks, decided.MainDisk, decided.Menu = []string{serverPlace}, "", false
 	decided.Readable, decided.Recovery = "/readable", paths.Target+".recovery"
+	decided.Enter = map[string]string{"laptop": keyOf("N"), "desk": keyOf("K")}
+	decided.Locked = &locked{Name: "system", Start: "monad-part1", System: "monad-part2"}
+	decided.Mounts = []Mount{
+		{Device: "/dev/mapper/system", Options: "subvol=@root", Path: "/"},
+		{Device: "/dev/disk/by-partlabel/monad-part1", Options: "umask=0077", Path: "/boot"},
+	}
 	fake.answers["/readable"] = ""
 	fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
 	fake.answers[udevadm+"/dev/nvme0n1"] = "DEVLINKS=" + serverPlace + "\n"

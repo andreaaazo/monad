@@ -85,15 +85,15 @@ func TestFollowSaysWhetherTheEraseBegan(t *testing.T) {
 		errGone: {false, true}, errPanic: {false, true},
 	} {
 		followErr := within(t, &pc{fails: fails}, address).Follow(t.Context(), "begin")
-		if errors.Is(followErr, installation.ErrErased) != want[0] ||
+		if errors.Is(followErr, installation.ErrBegun) != want[0] ||
 			errors.Is(followErr, installation.ErrLost) != want[1] || !errors.Is(followErr, fails) {
 			t.Errorf("of %v, Follow() = %v", fails, followErr)
 		}
 	}
-	if !strings.HasSuffix(toldErased, " 3") || installation.ExitErased != 3 {
+	if !strings.HasSuffix(toldErased, " 3") || installation.ExitBegun != 3 {
 		t.Errorf(
 			"the server ends with %d, and the PC waits for %q",
-			installation.ExitErased,
+			installation.ExitBegun,
 			toldErased,
 		)
 	}

@@ -80,18 +80,18 @@ func (installation *Installation) Repair(ctx context.Context, host string) error
 			{name: checkHostStep, run: todo.checkHost},
 			{name: evaluateStep, run: todo.evaluate},
 			{name: "check the disks of the host", run: todo.checkPlaces},
-			{name: "compare the keys", run: todo.compareKeys},
+			{name: compareKeysStep, run: todo.compareKeys},
 			{name: "look for the stick of the key", run: todo.findStick},
 			{name: buildStep, run: todo.build},
-			{name: "open the files of the server", run: todo.mountServer},
+			{name: mountServerStep, run: todo.mountServer},
 			{name: loadKeysStep, run: todo.loadKeys},
 			{name: askPasswordStep, run: todo.askPassword},
-			{name: "ask before the repair", run: todo.confirmRepair},
+			{name: confirmRepairStep, run: todo.confirmRepair},
 			{name: writePasswordStep, run: todo.writePassword},
 			{name: installStep, run: todo.installSystem},
 			{name: readStartsStep, run: todo.readRepaired},
 			{name: "give the stick a new key", run: todo.rekey},
-			{name: "retire the versions from before", run: todo.retire},
+			{name: retireStep, run: todo.retire},
 			{name: keepLogStep, run: todo.keepLog},
 			{name: sayNextStep, run: todo.sayRepaired},
 		}
@@ -209,10 +209,10 @@ func (todo *job) checkPlaces(context.Context) error {
 }
 
 func (todo *job) compareKeys(ctx context.Context) error {
-	names := slices.Sorted(maps.Keys(todo.plan.Server.Enter))
+	names := slices.Sorted(maps.Keys(todo.plan.Enter))
 	keys := make([]string, 0, len(names))
 	for _, name := range names {
-		keys = append(keys, todo.plan.Server.Enter[name])
+		keys = append(keys, todo.plan.Enter[name])
 	}
 	entering, enterErr := todo.fingerprints(ctx, keys)
 	known, knownErr := todo.fingerprints(ctx, todo.known)
@@ -252,7 +252,7 @@ func (todo *job) fingerprints(ctx context.Context, keys []string) ([]string, err
 
 func (todo *job) mountServer(ctx context.Context) error {
 	var starts []string
-	for _, mount := range todo.plan.Server.Mounts {
+	for _, mount := range todo.plan.Mounts {
 		options := mount.Options + noDiscard
 		if place := slices.Index(todo.plan.Starts, mount.Path); place >= 0 {
 			if !todo.uses(place) {

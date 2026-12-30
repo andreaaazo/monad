@@ -14,18 +14,55 @@ let
   inherit (config.monad.host) role;
 
   onMain = value: if role ? workstation then value else null;
+
+  inherit (disk.main.content.partitions) start system;
+
+  opened =
+    if role ? server then
+      mdadm.system.content.name
+    else if role ? cloud then
+      system.content.name
+    else
+      null;
 in
 {
   disks = map (name: disk.${name}.device) (builtins.attrNames disk);
+  enter = if opened == null then null else config.monad.ssh.keys;
   format = config.system.build.diskoScript.drvPath;
   group = config.users.groups.${person.group}.gid;
   identity = config.monad.ssh.hostKey;
   key = config.monad.secrets.keyFile;
   keyMap = "${config.console.keyMap}";
   keys = if boot.enable then boot.keys else null;
+  locked =
+    if role ? cloud then
+      {
+        name = opened;
+        start = start.label;
+        system = system.label;
+      }
+    else
+      null;
   log = "${config.monad.persistence.root}/installer.log";
   mainDisk = onMain config.monad.disks.main.device;
   menu = boot.enable && grub.enable;
+  mounts =
+    if opened == null then
+      [ ]
+    else
+      map
+        (mount: {
+          inherit (mount) device;
+          options = builtins.concatStringsSep "," mount.options;
+          path = mount.mountPoint;
+        })
+        (
+          builtins.filter (
+            mount:
+            mount.device == "/dev/mapper/${opened}"
+            || builtins.elem mount.mountPoint boot.server.partitions
+          ) config.system.build.fileSystems
+        );
   name = config.monad.users.name;
   origin = "https://github.com/${config.monad.nix.origin}.git";
   password = person.hashedPasswordFile;
@@ -35,7 +72,7 @@ in
     if role ? server then
       builtins.head mdadm.system.content.additionalKeyFiles
     else if role ? cloud then
-      disk.main.content.partitions.system.content.passwordFile
+      system.content.passwordFile
     else
       null;
   repository = config.monad.nix.repository;
@@ -44,22 +81,7 @@ in
     if role ? server then
       {
         arrays = map (name: "/dev/md/${name}") (builtins.attrNames mdadm);
-        enter = config.monad.ssh.keys;
         layout = config.monad.disks.server;
-        mounts =
-          map
-            (mount: {
-              inherit (mount) device;
-              options = builtins.concatStringsSep "," mount.options;
-              path = mount.mountPoint;
-            })
-            (
-              builtins.filter (
-                mount:
-                mount.device == "/dev/mapper/${mdadm.system.content.name}"
-                || builtins.elem mount.mountPoint boot.server.partitions
-              ) config.system.build.fileSystems
-            );
       }
     else
       null;

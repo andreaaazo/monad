@@ -92,7 +92,7 @@ func TestInstallCloudSaysWhatTheDiskHoldsWhenItStops(t *testing.T) {
 		"nix build": {errProgram, untouched},
 		"give":      {errServer, untouched},
 		"begin":     {errServer, untouched},
-		"begin ":    {ErrErased, erasedThere},
+		"begin ":    {ErrBegun, erasedThere},
 		"begin  ":   {ErrLost, doubt},
 		"cat":       {errProgram, erasedThere},
 		"ssh":       {errProgram, erasedThere},

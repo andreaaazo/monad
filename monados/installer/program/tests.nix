@@ -317,10 +317,15 @@ in
           in
           server
           // {
-            inherit (planned) identity recovery;
+            inherit (planned)
+              enter
+              identity
+              locked
+              recovery
+              ;
             layout = server.layout == host.role.server.disks;
-            mounts = map (mount: "${mount.device} ${mount.path}") server.mounts;
-            inherit (lib.head server.mounts) options;
+            mounts = map (mount: "${mount.device} ${mount.path}") planned.mounts;
+            inherit (lib.head planned.mounts) options;
             readable = planned.readable == lib.getExe built.monad.disks.readable;
           };
       in
@@ -352,6 +357,7 @@ in
           enter.laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "A"}";
           identity = "/persist/keys/ssh_host_ed25519_key";
           layout = true;
+          locked = null;
           mounts = [
             "/dev/mapper/system /"
             "/dev/mapper/system /.snapshots"
@@ -378,6 +384,58 @@ in
         twins = planned [ "/dev/md/system" ] [ "nvme-a" "nvme-b" ];
         workstation = null;
       };
+  };
+
+  testPlansHowTheDiskOfACloudIsOpened = {
+    expr = removeAttrs (onEachRole (
+      config:
+      let
+        planned = plan config;
+      in
+      {
+        inherit (planned) locked password;
+        enter = planned.enter != null && planned.enter == config.monad.ssh.keys;
+        mounts = map (
+          mount: "${mount.device} ${mount.path} ${mount.options}"
+        ) planned.mounts;
+      }
+    )) [ "server" ];
+    expected = {
+      cloud = {
+        enter = true;
+        locked = {
+          name = "system";
+          start = "monad-part1";
+          system = "monad-part2";
+        };
+        password = "/persist/passwords/alice";
+        mounts =
+          let
+            onSystem =
+              path: subvolume: first: last:
+              "/dev/mapper/system ${path} ${first}noatime,compress=zstd:1${last},subvol=@${subvolume}";
+            early = "x-initrd.mount,";
+            safe = ",nosuid,nodev";
+          in
+          [
+            (onSystem "/" "root" early safe)
+            (onSystem "/.snapshots" "snapshots" "" "${safe},noexec")
+            "/dev/disk/by-partlabel/monad-part1 /boot fmask=0177,dmask=0077,noexec,nosuid,nodev,nosymfollow"
+            (onSystem "/nix" "nix" early safe)
+            (onSystem "/persist" "persist" early "${safe},noexec")
+            (onSystem "/persist/cache" "cache" "" "")
+            (onSystem "/persist/fast" "fast" "" safe)
+            (onSystem "/persist/home" "home" early safe)
+            (onSystem "/persist/monad" "monad" "" safe)
+          ];
+      };
+      workstation = {
+        enter = false;
+        locked = null;
+        mounts = [ ];
+        password = "/persist/passwords/alice";
+      };
+    };
   };
 
   testReadsBackEachPartitionThatStartsAMachine = {

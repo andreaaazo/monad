@@ -106,14 +106,14 @@ func execute(ctx context.Context, action, folder string, owner *screen) (err err
 	return installer.Begin(ctx, &order)
 }
 
-// end tells the owner why the run stopped, and the PC, by its code, whether the erase had begun.
+// end tells the owner why the run stopped, and the PC, by its code, whether it had begun to write.
 func end(output io.Writer, failure error) int {
 	if failure == nil {
 		return exitSuccess
 	}
 	code := exitFailure
-	if errors.Is(failure, installation.ErrErased) {
-		code = installation.ExitErased
+	if errors.Is(failure, installation.ErrBegun) {
+		code = installation.ExitBegun
 	}
 
 	return report(output, "\ncloud: "+strings.Map(remote.Plain, failure.Error())+"\n", code)

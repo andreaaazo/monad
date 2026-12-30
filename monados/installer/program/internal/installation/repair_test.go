@@ -199,7 +199,7 @@ func TestRepairStopsBeforeItWrites(t *testing.T) {
 		"the data of this host are invented": func(_ *testing.T, server *owned) {
 			server.fake.answers["nix-instantiate"] = `{"placeholder": true}`
 		},
-		"the disk of this PC is of another host: it holds": func(t *testing.T, server *owned) {
+		"the disk here is of another host: it holds": func(t *testing.T, server *owned) {
 			t.Helper()
 			server.holds(t, "pair-27.05.1")
 		},
@@ -522,28 +522,28 @@ func mending(t *testing.T, change func(server *owned)) *owned {
 		partner := "/dev/disk/by-id/nvme-Quick_2"
 		server.decide(t, func(decided *plan) {
 			decided.Starts, decided.Menu = []string{"/boot/esp-0", "/boot/esp-1"}, false
-			decided.Server = &serverPlan{
-				Enter: map[string]string{
-					"laptop": keyOf("N"), "desk": keyOf("K"), "work": keyOf("W"),
-					"phone": keyOf("P"), "tablet": keyOf("T"),
+			decided.Enter = map[string]string{
+				"laptop": keyOf("N"), "desk": keyOf("K"), "work": keyOf("W"),
+				"phone": keyOf("P"), "tablet": keyOf("T"),
+			}
+			decided.Mounts = []Mount{
+				{Device: "/dev/mapper/system", Options: "subvol=@root", Path: "/"},
+				{
+					Device:  "/dev/disk/by-id/ata-Slow_1-part1",
+					Options: "umask=0077",
+					Path:    "/boot/esp-0",
 				},
+				{
+					Device:  "/dev/disk/by-id/nvme-Quick_2-part1",
+					Options: "umask=0077",
+					Path:    "/boot/esp-1",
+				},
+			}
+			decided.Server = &serverPlan{
 				Layout: &layout.Layout{Partner: &partner, Disks: []layout.Disk{
 					{Device: "/dev/disk/by-id/ata-Slow_1", Set: "fast"},
 					{Device: partner, Set: "none"},
 				}},
-				Mounts: []Mount{
-					{Device: "/dev/mapper/system", Options: "subvol=@root", Path: "/"},
-					{
-						Device:  "/dev/disk/by-id/ata-Slow_1-part1",
-						Options: "umask=0077",
-						Path:    "/boot/esp-0",
-					},
-					{
-						Device:  "/dev/disk/by-id/nvme-Quick_2-part1",
-						Options: "umask=0077",
-						Path:    "/boot/esp-1",
-					},
-				},
 			}
 		})
 		server.human.types = answering(recovery, "it", "repair")

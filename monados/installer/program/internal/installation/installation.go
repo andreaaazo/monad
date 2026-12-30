@@ -53,6 +53,16 @@ const (
 	lookStep          = "look at the disks"
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
+	checkDiskStep     = "check whose disk it is"
+	confirmRepairStep = "ask before the repair"
+	mountServerStep   = "open the files of the server"
+	openDiskStep      = "open the disk"
+	checkServerStep   = "check the server"
+	compareKeysStep   = "compare the keys"
+	fillStep          = "copy the system on the disk"
+	restartStep       = "restart the server"
+	retireStep        = "retire the versions from before"
+	sendStep          = "send the installer to the server"
 	checkMountedStep  = "check the persistence root is mounted"
 	confirmStep       = "ask before erasing"
 	completeHostStep  = "complete the host file"
@@ -214,8 +224,8 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 	return todo.follow(ctx, []step{
 		{name: lookStep, run: todo.lookAtDisks},
 		{name: "find the disk", run: todo.findSystem},
-		{name: "open the disk", run: todo.openDisk},
-		{name: "check whose disk it is", run: todo.checkDisk},
+		{name: openDiskStep, run: todo.openDisk},
+		{name: checkDiskStep, run: todo.checkDisk},
 		{name: checkFirmwareStep, run: todo.checkAgain},
 		{name: enrollKeysStep, run: todo.enrollKeys},
 	})

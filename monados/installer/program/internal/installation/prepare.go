@@ -47,28 +47,38 @@ var planExpression string
 var writeExpression string
 
 type plan struct {
-	Format      string   `json:"format"`
-	Identity    string   `json:"identity"`
-	Key         string   `json:"key"`
-	KeyMap      string   `json:"keyMap"`
-	Keys        *string  `json:"keys"`
-	Server      *server  `json:"server"`
-	Log         string   `json:"log"`
-	MainDisk    string   `json:"mainDisk"`
-	Name        string   `json:"name"`
-	Origin      string   `json:"origin"`
-	Password    string   `json:"password"`
-	Persistence string   `json:"persistence"`
-	Readable    string   `json:"readable"`
-	Recovery    string   `json:"recovery"`
-	Repository  string   `json:"repository"`
-	System      string   `json:"system"`
-	Disks       []string `json:"disks"`
-	Starts      []string `json:"starts"`
-	Reserved    uint64   `json:"reserved"`
-	Group       int      `json:"group"`
-	User        int      `json:"user"`
-	Menu        bool     `json:"menu"`
+	Enter       map[string]string `json:"enter"`
+	Format      string            `json:"format"`
+	Identity    string            `json:"identity"`
+	Key         string            `json:"key"`
+	KeyMap      string            `json:"keyMap"`
+	Keys        *string           `json:"keys"`
+	Locked      *locked           `json:"locked"`
+	Server      *server           `json:"server"`
+	Log         string            `json:"log"`
+	MainDisk    string            `json:"mainDisk"`
+	Name        string            `json:"name"`
+	Origin      string            `json:"origin"`
+	Password    string            `json:"password"`
+	Persistence string            `json:"persistence"`
+	Readable    string            `json:"readable"`
+	Recovery    string            `json:"recovery"`
+	Repository  string            `json:"repository"`
+	System      string            `json:"system"`
+	Disks       []string          `json:"disks"`
+	Mounts      []Mount           `json:"mounts"`
+	Starts      []string          `json:"starts"`
+	Reserved    uint64            `json:"reserved"`
+	Group       int               `json:"group"`
+	User        int               `json:"user"`
+	Menu        bool              `json:"menu"`
+}
+
+// locked says how the disk of a cloud server is told from others, and the name of what it opens.
+type locked struct {
+	Name   string `json:"name"`
+	Start  string `json:"start"`
+	System string `json:"system"`
 }
 
 func (todo *job) checkHost(ctx context.Context) error {

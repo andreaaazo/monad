@@ -108,6 +108,20 @@ func (todo *job) askPassword(ctx context.Context) error {
 }
 
 func (todo *job) build(ctx context.Context) error {
+	if systemErr := todo.buildSystem(ctx); systemErr != nil {
+		return systemErr
+	}
+
+	format, formatErr := todo.buildOne(ctx, todo.plan.Format)
+	if formatErr != nil {
+		return fmt.Errorf("the script of the disks: %w", formatErr)
+	}
+	todo.format = format
+
+	return nil
+}
+
+func (todo *job) buildSystem(ctx context.Context) error {
 	if sayErr := todo.person.Say("\nBuilding " + todo.host + "."); sayErr != nil {
 		return sayErr
 	}
@@ -116,12 +130,7 @@ func (todo *job) build(ctx context.Context) error {
 	if systemErr != nil {
 		return fmt.Errorf("the system: %w", systemErr)
 	}
-
-	format, formatErr := todo.buildOne(ctx, todo.plan.Format)
-	if formatErr != nil {
-		return fmt.Errorf("the script of the disks: %w", formatErr)
-	}
-	todo.system, todo.format = system, format
+	todo.system = system
 
 	return nil
 }
@@ -134,18 +143,26 @@ func (todo *job) chooseAgain() string {
 
 func (todo *job) checkMounted(context.Context) error {
 	root := filepath.Join(todo.paths.Target, todo.plan.Persistence)
-
-	table, readErr := fs.ReadFile(todo.paths.System, mountTable)
-	if readErr != nil {
-		return fmt.Errorf("read the mounts: %w", readErr)
-	}
-	for line := range strings.Lines(string(table)) {
-		if fields := strings.Fields(line); len(fields) > 4 && fields[4] == root {
-			return nil
-		}
+	isMounted, readErr := todo.isMounted(root)
+	if readErr != nil || isMounted {
+		return readErr
 	}
 
 	return fmt.Errorf(notMountedFormat, errNotMounted, root)
+}
+
+func (todo *job) isMounted(root string) (bool, error) {
+	table, readErr := fs.ReadFile(todo.paths.System, mountTable)
+	if readErr != nil {
+		return false, fmt.Errorf("read the mounts: %w", readErr)
+	}
+	for line := range strings.Lines(string(table)) {
+		if fields := strings.Fields(line); len(fields) > 4 && fields[4] == root {
+			return true, nil
+		}
+	}
+
+	return false, nil
 }
 
 func (todo *job) findDisks(ctx context.Context) error {
@@ -194,7 +211,7 @@ func (todo *job) checkStick(ctx context.Context) error {
 	}
 
 	_, verifyErr := todo.programs.Read(
-		ctx, "", nixProgram, "store", "verify", quietFlag, "--recursive", "--no-trust",
+		ctx, "", nixProgram, "store", "verify", quietFlag, recursive, "--no-trust",
 		todo.system, todo.format,
 	)
 	if verifyErr != nil {

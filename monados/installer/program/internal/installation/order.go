@@ -18,13 +18,13 @@ import (
 )
 
 // What a cloud server and its PC agree on: where the PC leaves its order, in the memory of the
-// server, what it may ask, and how a run ends that had begun the erase.
+// server, what it may ask, and how a run ends that had begun to write on the disk.
 const (
 	Handover     = "/run/monados-cloud"
 	OrderFile    = "order.json"
 	BeginAction  = "begin"
 	FinishAction = "finish"
-	ExitErased   = 3
+	ExitBegun    = 3
 	Target       = "/mnt"
 )
 
@@ -37,9 +37,9 @@ The installation asks nothing more: leave this PC on and connected until it says
 Type %[2]s, the name of the server, to go on; anything else stops, and nothing has changed: `
 
 var (
-	// ErrErased says that the disk of a cloud server lost what it held, and that nothing starts
-	// from it yet.
-	ErrErased = errors.New("the erase had begun")
+	// ErrBegun says that a cloud server had begun to write on its disk. In an installation it lost
+	// what it held, and nothing starts from it yet.
+	ErrBegun = errors.New("the server had begun to write on its disk")
 
 	errOutOfMemory = errors.New("the memory of the server ran out")
 	errSmallDisk   = errors.New("the disk is too small for monadOS")
@@ -111,7 +111,7 @@ func (installation *Installation) obey(
 		walkErr = errors.Join(walkErr, errOutOfMemory)
 	}
 	if walkErr != nil && todo.isErasing {
-		return errors.Join(ErrErased, walkErr)
+		return errors.Join(ErrBegun, walkErr)
 	}
 
 	return walkErr

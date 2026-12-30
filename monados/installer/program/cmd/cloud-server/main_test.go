@@ -91,7 +91,7 @@ func TestThePCLearnsWhetherTheEraseHadBegun(t *testing.T) {
 	}
 	for failure, want := range map[error]int{
 		nil: exitSuccess, errors.ErrUnsupported: exitFailure,
-		fmt.Errorf("%w: a step", installation.ErrErased): installation.ExitErased,
+		fmt.Errorf("%w: a step", installation.ErrBegun): installation.ExitBegun,
 	} {
 		var stderr strings.Builder
 		if code := end(&stderr, failure); code != want || (stderr.Len() > 0) != (failure != nil) {

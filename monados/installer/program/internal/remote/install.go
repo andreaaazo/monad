@@ -55,7 +55,7 @@ func (inside *Inside) Follow(ctx context.Context, action string) error {
 	case followErr == nil || strings.HasSuffix(followErr.Error(), toldWhy):
 		return followErr
 	case strings.HasSuffix(followErr.Error(), toldErased):
-		return errors.Join(installation.ErrErased, followErr)
+		return errors.Join(installation.ErrBegun, followErr)
 	default:
 		return errors.Join(installation.ErrLost, followErr)
 	}

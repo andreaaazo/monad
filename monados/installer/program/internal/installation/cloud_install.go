@@ -63,7 +63,7 @@ func (todo *job) beginOn(server Server) func(ctx context.Context) error {
 	return func(ctx context.Context) error {
 		followErr := server.Follow(ctx, BeginAction)
 		switch {
-		case followErr == nil || errors.Is(followErr, ErrErased):
+		case followErr == nil || errors.Is(followErr, ErrBegun):
 			todo.settleCloud(erasedCloudFormat)
 		case errors.Is(followErr, ErrLost):
 			todo.settleCloud(lostFormat)

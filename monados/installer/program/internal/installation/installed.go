@@ -21,6 +21,8 @@ import (
 const (
 	cryptsetup = "cryptsetup"
 	noDiscard  = ",nodiscard"
+	recursive  = "--recursive"
+	unmount    = "umount"
 	profiles   = "nix/var/nix/profiles"
 )
 
@@ -39,7 +41,7 @@ var (
 	errNoSecureBoot = errors.New("this PC has no Secure Boot")
 	errNotPEM       = errors.New("it is not a certificate")
 	errNoSystem     = errors.New("no disk of this PC holds a monadOS")
-	errOtherHost    = errors.New("the disk of this PC is of another host")
+	errOtherHost    = errors.New("the disk here is of another host")
 	errUnchanged    = errors.New("stopped, and the firmware was not changed")
 )
 
@@ -116,7 +118,7 @@ func (todo *job) mount(ctx context.Context, options, device, target string) erro
 		ctx, "", "mount", "--mkdir", "--options", options, device, target,
 	)
 	if mountErr == nil {
-		todo.opened = append(todo.opened, []string{"umount", target})
+		todo.opened = append(todo.opened, []string{unmount, target})
 	}
 
 	return mountErr
