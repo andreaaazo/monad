@@ -26,6 +26,9 @@ installer: not read is never "there is none".
   SATA or NVMe disk the model holds it.
 - A disk is `Open` when a partition of a monadOS on it has a child in `lsblk`: something here holds it.
 
+- `ReadPlaces` reads the disks alone, by their names in `/dev/disk/by-path`, of a machine where only programs run,
+  by SSH: with none of its files, no disk has a `Claim`.
+
 ## What a disk holds (`holds.go`)
 
 - `Holds` names each file system and its label, for the screen before the erase. The label is quoted

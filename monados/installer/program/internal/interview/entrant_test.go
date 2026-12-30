@@ -28,7 +28,7 @@ Compare the number of the key with the one that this command gives there:
   ssh-keygen -l -f ~/.ssh/id_ed25519.pub
 `
 
-	nobodyWords = "role: user: nobody on this USB stick can enter a server:" +
+	nobodyWords = "role: user: nobody here can enter a server:" +
 		` no real person has an SSH key.
 On your PC:
 1. If you have no key, make one: ssh-keygen -t ed25519

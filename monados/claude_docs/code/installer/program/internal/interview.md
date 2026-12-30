@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 `internal/interview/` asks what a file does not say (`claude_docs/code/installer.md`). For a
 server the disks are one question, `role.server.disks`, whose answer is worked out
-(`claude_docs/code/installer/program/internal/layout.md`). No installation reaches it yet:
-`notYet` of `schema.nix` leaves the role out.
+(`claude_docs/code/installer/program/internal/layout.md`). No installation reaches it yet, nor the role cloud:
+`notYet` of `schema.nix` leaves both out.
 
 ## What a server needs (`needs.go`)
 
@@ -35,6 +35,14 @@ server the disks are one question, `role.server.disks`, whose answer is worked o
 - Who is already in `host.nix` is shown with the same numbers, and nothing is asked.
 - Nobody left, no key, or one that cannot be read, stops it before the disks, with the steps: the key in
   `person.nix`, a new ISO. The program writes no key: typed by hand, one would be wrong.
+
+## The disk of a cloud server (`cloud.go`)
+
+- `role.cloud.disk` is asked by the place of the disk, `/dev/disk/by-path/pci-…`, the longest name that the
+  contract takes: a serial number would name the machine in a public file. No kind is asked.
+- One under 40 GB, or with no place of its own on the PCI bus, is named beside the list.
+- A place in `host.nix` stays while such a disk is there. Else the provider moved it: the screen says so, and asks.
+- Who enters is asked as for a server; with nobody, the last step is the same command again, not a new ISO.
 
 ## The kind of a disk (`facts.go`)
 

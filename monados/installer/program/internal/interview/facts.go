@@ -227,7 +227,8 @@ func (interview *Interview) settle(
 }
 
 func (interview *Interview) user(ctx context.Context, asked *question) (any, error) {
-	if asked.known && asked.path != serverUser {
+	enters := asked.path == serverUser || asked.path == cloudUser
+	if asked.known && !enters {
 		return asked.current, nil
 	}
 
@@ -235,7 +236,7 @@ func (interview *Interview) user(ctx context.Context, asked *question) (any, err
 	if readErr != nil {
 		return nil, readErr
 	}
-	if asked.path == serverUser {
+	if enters {
 		return interview.entrant(ctx, asked, people)
 	}
 

@@ -15,6 +15,7 @@ import (
 const (
 	serverRole  = "role.server"
 	serverDisks = serverRole + ".disks"
+	tooSmall    = "a server takes disks of 40 GB or more"
 
 	serverQuestion = "\n" + serverDisks + "\nThe disks of the server." +
 		" Each one is erased whole; the others are not touched.\n" + serialNotice
@@ -109,5 +110,5 @@ func (interview *Interview) wide() (disks []machine.Disk, leftOut string) {
 		}
 	}
 
-	return disks, without("a server takes disks of 40 GB or more", small) + interview.leftOut()
+	return disks, without(tooSmall, small) + interview.leftOut()
 }

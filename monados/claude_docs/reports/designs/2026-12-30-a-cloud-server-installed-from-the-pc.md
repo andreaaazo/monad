@@ -186,7 +186,7 @@ The PC evaluates with no network, as that of `update-cloud`. Only a real server 
 
 | Door | Kind | Migration, backup, test |
 | --- | --- | --- |
-| The first real machine: an expense, a disk erased | one-way, the user's | after the cloud gate. Until then `notYet` refuses the role from the first command that names a host, `prepare` of 3: a Go test sees it; only the slice opens it. 4 cannot be built without it |
+| The first real machine: an expense, a disk erased | one-way, the user's | after the cloud gate. Until then `notYet` refuses the role from the first command that names a host, `prepare` of 3c: a Go test sees it; only the slice opens it. 4 cannot be built without it |
 | The owner's real key in the public repo | one-way, the user's | none: Git keeps it |
 | The passphrase opens every copy of the disk forever | one-way, ADR 0084 | a leak is a new installation |
 
@@ -224,8 +224,10 @@ Each is one commit, green and reverted alone.
 | 2b | The least: `look` says whether the machine is enough, before anything is sent. C4 | `internal/remote` | 350 |
 | 2c | The system in memory for each person of `people/`, with the keys to show; invented data refused | `flake-modules`, `installer/memory` | 150 |
 | 2d | `reach`: the checks of `look`, sending, wait, the impostor. Before it stops the Linux that runs there, it says what it found and has its name typed, with no flag to skip it. C5. Alone, a rescue system: it writes no disk | `installer/program/cmd/cloud`, `internal/remote`, the slice | 950 |
-| 3 | `prepare`: the refusal of `notYet`, with its Go test; report, disk, `host.nix`, evaluation, build; the passphrase, given to `test:host` by `--pre-format-files` | `internal/{machine,interview,installation}`, `modules/disks/virtual.nix`, `core/vm.nix` | 750 |
-| 4 | Never without the `notYet` of 3: it is the first to write a disk. `install`, its section of `README.md`, the lost connection, the first update. C2, C3, C6, C14 | `internal/installation`, `cmd/cloud`, `README.md`, `Taskfile.yml`, the slice | 900 |
+| 3a | The passphrase of the disk, given to `test:host` by `--pre-format-files` | `modules/disks/virtual.nix`, `core/vm.nix` | 110 |
+| 3b | The questions of the role: its disk by its place, who enters | `internal/{machine,interview}` | 450 |
+| 3c | `prepare`: the refusal of `notYet`, with its Go test; report, `host.nix`, evaluation, build. Nothing is written on the server | `internal/{installation,remote}`, `cmd/cloud`, `installer/{iso,memory}`, the slice | 900 |
+| 4 | Never without the `notYet` of 3c: it is the first to write a disk. `install`, its section of `README.md`, the lost connection, the first update. C2, C3, C6, C14 | `internal/installation`, `cmd/cloud`, `README.md`, `Taskfile.yml`, the slice | 900 |
 | 5 | `mend` and its section. C10 | the same | 650 |
 
 If 4 passes the limit, the first update ships alone, before 5. Docs: `installer.md` in each, `roles/cloud.md` in 3 and 4.

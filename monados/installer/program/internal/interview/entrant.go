@@ -30,18 +30,18 @@ On your PC:
 1. If you have no key, make one: ssh-keygen -t ed25519
 2. In monados/people/<your name>/person.nix write the first two words of the .pub file it made,
    between the braces of the file: { sshKeys.laptop = "ssh-ed25519 AAAA..."; }
-3. Build the ISO again, and write it on this stick`
+3. `
+
+	isoStep = "Build the ISO again, and write it on this stick"
+	pcStep  = "Run this command again"
 )
 
 var (
 	errKey    = errors.New("is not an SSH key")
 	errClosed = errors.New(
-		"the person in the host file has no SSH key here, and could not enter the server." +
-			keySteps,
+		"the person in the host file has no SSH key here, and could not enter the server",
 	)
-	errNobody = errors.New(
-		"nobody on this USB stick can enter a server: no real person has an SSH key." + keySteps,
-	)
+	errNobody = errors.New("nobody here can enter a server: no real person has an SSH key")
 )
 
 func (interview *Interview) entrant(
@@ -54,15 +54,15 @@ func (interview *Interview) entrant(
 	if asked.known {
 		position := slices.Index(names, fmt.Sprint(asked.current))
 		if position < 0 {
-			return nil, errClosed
+			return nil, shutOut(errClosed, asked.path)
 		}
 
 		return asked.current, interview.person.Say(
-			"\n" + serverUser + ": " + options[position] + "\n" + entrantNotice,
+			"\n" + asked.path + ": " + options[position] + "\n" + entrantNotice,
 		)
 	}
 	if len(names) == 0 {
-		return nil, errNobody
+		return nil, shutOut(errNobody, asked.path)
 	}
 
 	chosen, askErr := interview.person.Choose(ctx, asked.String()+entrantNotice, options)
@@ -82,6 +82,16 @@ func fingerprint(key string) (string, error) {
 	digest := sha256.Sum256(content)
 
 	return "SHA256:" + base64.RawStdEncoding.EncodeToString(digest[:]), nil
+}
+
+// shutOut adds how a person gets a key in, up to the step that brings it here.
+func shutOut(cause error, path string) error {
+	last := isoStep
+	if path == cloudUser {
+		last = pcStep
+	}
+
+	return fmt.Errorf("%w.%s%s", cause, keySteps, last)
 }
 
 func numbered(people []Person) (names, options []string, err error) {

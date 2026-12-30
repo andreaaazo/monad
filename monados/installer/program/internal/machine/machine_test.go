@@ -97,6 +97,44 @@ func TestReadListsOnlyTheDisksToInstallOn(t *testing.T) {
 	}
 }
 
+func TestReadPlacesNamesEachDiskByItsPlaceAlone(t *testing.T) {
+	t.Parallel()
+
+	const place = "/dev/disk/by-path/pci-0000:00:0"
+	server := programs{
+		links: map[string]string{
+			"vda": "DEVLINKS=/dev/disk/by-id/virtio-1 " + place + "5.0 " + place + "9.0\n",
+			"vdb": "DEVLINKS=" + place + "6.0 " + place + "9.0\n",
+			"vdc": "DEVLINKS=/dev/disk/by-id/ata-3 " + place + "9.0\n",
+		},
+		listing: `{"blockdevices": [
+			{"name": "vda", "type": "disk", "size": 80026361856, "model": "A"},
+			{"name": "vdb", "type": "disk", "size": 80026361856, "model": "B"},
+			{"name": "vdc", "type": "disk", "size": 80026361856, "model": "C"},
+			{"name": "sr0", "type": "rom", "size": 80026361856}]}`,
+	}
+	facts, readErr := ReadPlaces(t.Context(), server)
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	want := []string{
+		"A, 80 GB, SSD or hard disk " + place + "5.0",
+		"B, 80 GB, SSD or hard disk " + place + "6.0",
+	}
+	if found := show(facts.Disks); !slices.Equal(found, want) {
+		t.Errorf("ReadPlaces() found %q, want %q", found, want)
+	}
+	lost := []string{"C, 80 GB, SSD or hard disk /dev/vdc"}
+	if found := show(facts.Unnamed); !slices.Equal(found, lost) {
+		t.Errorf("ReadPlaces() left out %q, want %q", found, lost)
+	}
+
+	server.failing = "lsblk"
+	if _, readErr = ReadPlaces(t.Context(), server); !errors.Is(readErr, errProgram) {
+		t.Errorf("ReadPlaces() = %v, want %v", readErr, errProgram)
+	}
+}
+
 func TestReadKnowsADiskByWhatItHolds(t *testing.T) {
 	t.Parallel()
 

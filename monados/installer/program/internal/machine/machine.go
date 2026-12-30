@@ -10,6 +10,7 @@ package machine
 import (
 	"cmp"
 	"context"
+	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,20 +25,24 @@ import (
 // Links is the folder with the names of a disk that never change.
 const Links = "/dev/disk/by-id"
 
+// Places is the folder with the names of a disk by its place in the machine.
+const Places = "/dev/disk/by-path"
+
 // Medium is where the ISO mounts the USB stick it started from.
 const Medium = "/iso"
 
 const (
-	ataPrefix = "ata-"
-	devices   = "/dev/"
-	gibibyte  = 1 << 30
-	gigabyte  = 1_000_000_000
-	megabyte  = 1_000_000
-	mmcPrefix = "mmc-"
-	nvme      = "nvme"
-	tenths    = 10
-	terabyte  = 1_000_000_000_000
-	wholeDisk = "disk"
+	ataPrefix   = "ata-"
+	devices     = "/dev/"
+	disksFormat = "look for the disks: %w"
+	gibibyte    = 1 << 30
+	gigabyte    = 1_000_000_000
+	megabyte    = 1_000_000
+	mmcPrefix   = "mmc-"
+	nvme        = "nvme"
+	tenths      = 10
+	terabyte    = 1_000_000_000_000
+	wholeDisk   = "disk"
 )
 
 // Disk is a disk of the machine. Its links are the names that no other disk here has,
@@ -121,6 +126,14 @@ type device struct {
 	Size        uint64    `json:"size"`
 }
 
+// search says where the files of the machine are, the label of the medium it started from, and
+// which names of a disk count.
+type search struct {
+	root   fs.FS
+	names  func(link string) bool
+	medium string
+}
+
 type identity struct {
 	number string
 	place  string
@@ -141,8 +154,21 @@ func Read(
 	if partsErr := facts.readParts(root); partsErr != nil {
 		return nil, partsErr //nolint:wrapcheck // The part that failed is already named.
 	}
-	if disksErr := readDisks(ctx, programs, root, facts, medium); disksErr != nil {
-		return nil, fmt.Errorf("look for the disks: %w", disksErr)
+	found := search{medium: medium, names: isLasting, root: root}
+	if disksErr := readDisks(ctx, programs, facts, found); disksErr != nil {
+		return nil, fmt.Errorf(disksFormat, disksErr)
+	}
+
+	return facts, nil
+}
+
+// ReadPlaces reads the disks of the virtual machine where the programs run, each by the names of
+// its place.
+func ReadPlaces(ctx context.Context, programs Reader) (*Facts, error) {
+	facts := &Facts{}
+	found := search{names: isPlace, root: embed.FS{}}
+	if disksErr := readDisks(ctx, programs, facts, found); disksErr != nil {
+		return nil, fmt.Errorf(disksFormat, disksErr)
 	}
 
 	return facts, nil
@@ -289,6 +315,7 @@ func identify(
 	ctx context.Context,
 	programs Reader,
 	listed []*device,
+	names func(link string) bool,
 ) (map[string]identity, error) {
 	identities := make(map[string]identity, len(listed))
 	for _, candidate := range listed {
@@ -309,7 +336,9 @@ func identify(
 			property, value, _ := strings.Cut(strings.TrimSpace(line), "=")
 			switch property {
 			case "DEVLINKS":
-				found.links = strings.Fields(value)
+				found.links = slices.DeleteFunc(strings.Fields(value), func(link string) bool {
+					return !names(link)
+				})
 			case "ID_PATH":
 				found.place = placeOf(value)
 			case "ID_SERIAL_SHORT":
@@ -341,6 +370,8 @@ func isMedium(candidate *device, label string) bool {
 		})
 }
 
+func isPlace(link string) bool { return strings.HasPrefix(link, Places+"/") }
+
 func isHeld(child *device) bool { return isOurs(child) && len(child.Children) > 0 }
 
 func isOurs(child *device) bool {
@@ -367,9 +398,6 @@ func modelOf(candidate *device) string {
 
 func ownLinks(disk string, identities map[string]identity) []string {
 	own := slices.DeleteFunc(slices.Clone(identities[disk].links), func(link string) bool {
-		if !isLasting(link) {
-			return true
-		}
 		for other, claimed := range identities {
 			if other != disk && slices.Contains(claimed.links, link) {
 				return true
@@ -417,7 +445,7 @@ func rank(link string) int {
 }
 
 func readDisks(
-	ctx context.Context, programs Reader, root fs.FS, facts *Facts, medium string,
+	ctx context.Context, programs Reader, facts *Facts, found search,
 ) error {
 	printed, runErr := programs.Read(
 		ctx, "", "lsblk", "--json", "--bytes", "--tree",
@@ -438,20 +466,20 @@ func readDisks(
 	if groupsErr != nil {
 		return fmt.Errorf("list the groups of LVM: %w", groupsErr)
 	}
-	identities, identifyErr := identify(ctx, programs, listed.Devices)
+	identities, identifyErr := identify(ctx, programs, listed.Devices, found.names)
 	if identifyErr != nil {
 		return fmt.Errorf("name the disks: %w", identifyErr)
 	}
 
 	for _, candidate := range listed.Devices {
-		if candidate.Type != wholeDisk || isMedium(candidate, medium) {
+		if candidate.Type != wholeDisk || isMedium(candidate, found.medium) {
 			continue
 		}
 		sets, setsErr := setsOf(candidate, groups)
 		if setsErr != nil {
 			return fmt.Errorf("tell what the disks share: %w", setsErr)
 		}
-		facts.add(root, candidate, identities, sets)
+		facts.add(found.root, candidate, identities, sets)
 	}
 
 	return nil

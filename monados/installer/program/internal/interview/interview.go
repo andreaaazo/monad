@@ -103,6 +103,9 @@ func (interview *Interview) Complete(
 }
 
 func (interview *Interview) answer(ctx context.Context, asked *question) (any, error) {
+	if asked.path == cloudDisk {
+		return interview.place(ctx, asked)
+	}
 	if asked.path == serverDisks {
 		return interview.server(ctx, asked)
 	}
@@ -113,11 +116,7 @@ func (interview *Interview) answer(ctx context.Context, asked *question) (any, e
 	case deviceField:
 		return interview.device(ctx, asked)
 	case releaseField:
-		if !asked.known {
-			return interview.release, nil
-		}
-
-		return asked.current, nil
+		return interview.version(asked), nil
 	case repositoryField:
 		return interview.repository(ctx, asked)
 	case typeField:
@@ -281,6 +280,15 @@ func (interview *Interview) variants(
 	}
 
 	return answers, nil
+}
+
+// version keeps the release that the host file has, and gives the one of the image to a new host.
+func (interview *Interview) version(asked *question) any {
+	if asked.known {
+		return asked.current
+	}
+
+	return interview.release
 }
 
 // String is the question as the person reads it.
