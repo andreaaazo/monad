@@ -150,12 +150,13 @@ with the Go that compiles its programs.
 
 It runs four parts at once. The tests in Nix are cut in pieces of at most
 ${LARGEST_PIECE}, each a process that holds at most ${LARGEST_HEAP} of memory: more tests take more time and
-no more memory. The builds start first, from the longest, and these pieces last,
-so that no long part is left to run alone. The log of a part comes whole when it
-ends, with its seconds; those of the parts that failed come last, then their
-names, the first to fail at the very end. A part that fails stops no other.
-Stopping this script stops every part, and shows the logs of those that had
-failed or still ran.
+no more memory. A test that runs out of it beside others runs again alone, so
+none is red for its neighbours. The builds start first, from the longest, and
+these pieces last, so that no long part is left to run alone. The log of a part
+comes whole when it ends, with its seconds; those of the parts that failed come
+last, then their names, the first to fail at the very end. A part that fails
+stops no other. Stopping this script stops every part, and shows the logs of
+those that had failed or still ran.
 
 CI runs it as two halves, each on a machine of its own: nix, the tests in Nix alone, and
 programs, every other part. With neither it runs both, as a PC does.
@@ -229,6 +230,38 @@ start() {
     >"${work_dir}/${part}" 2>&1 </dev/null &
   set +o monitor
   running[$!]=${part}
+}
+
+test_in_nix() {
+  local -r nix_unit=${1}
+  local -r tests=${2}
+  shift 2
+
+  local -ra run=(
+    env "GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP}"
+    "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${tests}"
+  )
+  local name
+  local -a piece=()
+  for name in "$@"; do
+    piece+=(--attr "${name}")
+  done
+
+  local log
+  log=$(mktemp) || return
+  ! "${run[@]}" "${piece[@]}" 2>&1 | tee -- "${log}" || return 0
+  if (($# < 2)) || ! grep --quiet --line-regexp --fixed-strings 'std::bad_alloc' -- "${log}"; then
+    return 1
+  fi
+
+  local status=0
+  for name in "$@"; do
+    ! grep --quiet --line-regexp --fixed-strings "✅ ${name}" -- "${log}" || continue
+    printf '%s: %s runs again alone: its piece passed %s of memory\n' \
+      "${PROGRAM_NAME}" "${name}" "${LARGEST_HEAP}"
+    "${run[@]}" --attr "${name}" || status=1
+  done
+  return "${status}"
 }
 
 main() {
@@ -306,20 +339,13 @@ main() {
   fi
 
   if [[ ${half} != programs ]]; then
-    local -ra nix_tests=(
-      env "GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP}"
-      "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${flake}#lib.tests"
-    )
-    local -r red="a unit test in Nix failed; std::bad_alloc means that it passed ${LARGEST_HEAP} of memory"
-    local from name
-    local -a names piece
-    mapfile -t names <<<"${listed}"
-    for ((from = 0; from < ${#names[@]}; from += size)); do
-      piece=()
-      for name in "${names[@]:from:size}"; do
-        [[ -z ${name} ]] || piece+=(--attr "${name}")
-      done
-      start "nix-unit/$((from / size + 1)): ${red}" "${nix_tests[@]}" "${piece[@]}"
+    local -r red="a unit test in Nix failed; std::bad_alloc means that it alone passed ${LARGEST_HEAP} of memory"
+    local from
+    local -a names=()
+    [[ -z ${listed} ]] || mapfile -t names <<<"${listed}"
+    for ((from = 0; from == 0 || from < ${#names[@]}; from += size)); do
+      start "nix-unit/$((from / size + 1)): ${red}" \
+        test_in_nix "${nix_unit}" "${flake}#lib.tests" "${names[@]:from:size}"
     done
   fi
 

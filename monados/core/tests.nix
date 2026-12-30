@@ -115,7 +115,32 @@ let
       person = keyed;
     }).config.system.build.vm;
 
-  serverScript = (vm (serverHost { })).text;
+  vms =
+    lib.mapAttrs
+      (
+        _: host:
+        let
+          inherit (vm host) guest text;
+          read = {
+            inherit text;
+            drivers = guest.config.boot.initrd.kernelModules;
+            passwords = map (
+              disk: disk.content.partitions.system.content.passwordFile or null
+            ) (lib.attrValues guest.config.disko.devices.disk);
+          };
+        in
+        lib.deepSeq read read
+      )
+      {
+        cloud = cloudHost { };
+        server = serverHost { };
+        workstation = workstation { };
+      };
+
+  provided = vm: {
+    onScsi = lib.hasInfix " -device scsi-hd," vm.text;
+    qemuDrivers = lib.elem "virtio_balloon" vm.drivers;
+  };
 
   disksOf = (serverHost { }).role.server.disks;
 
@@ -239,34 +264,28 @@ in
     expected = true;
   };
 
-  testGivesTheCloudAloneTheDiskAndTheDriversOfAProvider = {
-    expr =
-      lib.mapAttrs
-        (_: host: {
-          onScsi = lib.hasInfix "-device scsi-hd,drive=main " (vm host).text;
-          qemuDrivers = lib.elem "virtio_balloon" (vm host)
-          .guest.config.boot.initrd.kernelModules;
-        })
-        {
-          cloud = cloudHost { };
-          server = serverHost { };
-          workstation = workstation { };
-        };
-    expected =
-      let
-        home = {
-          onScsi = false;
-          qemuDrivers = true;
-        };
-      in
-      {
-        cloud = {
-          onScsi = true;
-          qemuDrivers = false;
-        };
-        server = home;
-        workstation = home;
-      };
+  testGivesTheCloudTheDiskAndTheDriversOfAProvider = {
+    expr = provided vms.cloud;
+    expected = {
+      onScsi = true;
+      qemuDrivers = false;
+    };
+  };
+
+  testGivesAServerNeitherTheDiskNorTheDriversOfAProvider = {
+    expr = provided vms.server;
+    expected = {
+      onScsi = false;
+      qemuDrivers = true;
+    };
+  };
+
+  testGivesAWorkstationNeitherTheDiskNorTheDriversOfAProvider = {
+    expr = provided vms.workstation;
+    expected = {
+      onScsi = false;
+      qemuDrivers = true;
+    };
   };
 
   testTriesEachHostWithItsMemoryAndItsLock = {
@@ -307,26 +326,11 @@ in
   };
 
   testGivesTheFormatOfTheCloudAloneItsPassphraseInTheVm = {
-    expr =
-      lib.mapAttrs
-        (
-          _: host:
-          let
-            inherit (vm host) guest text;
-            given = found "--pre-format-files ([^ ]+ [^ ]+) " text;
-          in
-          {
-            inherit given;
-            told = found "'(Password of [^']*)'" text;
-            read = map (disk: disk.content.partitions.system.content.passwordFile or null) (
-              lib.attrValues guest.config.disko.devices.disk
-            );
-          }
-        )
-        {
-          cloud = cloudHost { };
-          workstation = workstation { };
-        };
+    expr = lib.mapAttrs (_: vm: {
+      given = found "--pre-format-files ([^ ]+ [^ ]+) " vm.text;
+      told = found "'(Password of [^']*)'" vm.text;
+      read = vm.passwords;
+    }) { inherit (vms) cloud workstation; };
     expected = {
       cloud = {
         given = [
@@ -349,7 +353,7 @@ in
   };
 
   testStartsTheVmOfAServerWithItsStickAndItsKey = {
-    expr = lib.filter (part: lib.hasInfix part serverScript) [
+    expr = lib.filter (part: lib.hasInfix part vms.server.text) [
       "drive=disk-0,serial=disk-0"
       "drive=disk-1,serial=disk-1"
       "drive=stick,serial=stick"

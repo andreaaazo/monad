@@ -538,3 +538,56 @@ fi
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OutOfMemory(Trial):
+    def setUp(self) -> None:
+        super().setUp()
+        self.environment["ALONE"] = ""
+        (self.work / "during").write_text(
+            """falls() {
+  printf '☢️ %s\nstd::bad_alloc\n\n' "$1" >&2
+}
+if [[ $part == nix-unit/* && $# -gt 8 ]]; then
+  printf '✅ audio.test%s\n' 01 03 05
+  falls audio.test02
+  falls boot.test07
+  printf '✅ boot.test%s\n' 08 09 10
+  exit 1
+elif [[ $part == nix-unit/* && ${!#} == *"${ALONE:-none}" ]]; then
+  falls "${!#}"
+  exit 1
+fi
+"""
+        )
+
+    def ran_alone(self) -> list[str]:
+        asked = (self.work / "asked").read_text().splitlines()
+        return sorted(
+            line.rpartition(" ")[2]
+            for line in asked
+            if line.startswith("nix-unit ") and line.count(" --attr ") == 1
+        )
+
+    def test_beside_others_a_nix_test_runs_again_alone(self) -> None:
+        again = ["audio.test02", "audio.test04", "audio.test06", "boot.test07"]
+        self.assertEqual(
+            self.ends(0, set()), sorted([*PARTS, *["nix-unit/1"] * 4])
+        )
+        self.assertEqual(self.ran_alone(), [*again, "boot.test11"])
+
+    def test_alone_a_nix_test_is_red_and_runs_no_more(self) -> None:
+        for alone, red in (("02", "nix-unit/1"), ("11", "nix-unit/2")):
+            with self.subTest(alone):
+                self.environment["ALONE"] = f"test{alone}"
+                self.ends(1, {red})
+                self.assertIn("it alone passed 3G of memory", self.said)
+                again = [name[-2:] for name in self.ran_alone()]
+                self.assertEqual(again.count(alone), 1)
+                for file in ("asked", "ran"):
+                    (self.work / file).unlink()
+
+    def test_with_no_names_it_is_red(self) -> None:
+        self.environment["TESTS_OF_NIX"] = 'throw "broken"'
+        self.environment["ALONE"] = "#lib.tests"
+        self.assertIn("nix-unit/1", self.ends(1, {"nix-unit/1"}))
