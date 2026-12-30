@@ -1,0 +1,127 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{
+  cloudHost,
+  devices,
+  lib,
+  machine,
+  serverHost,
+  ...
+}:
+{
+  testNamesTheDiskOfAProviderByItsPlaceAlone = {
+    expr =
+      lib.filter
+        (name: (machine { }).options.monad.disks.virtual.type.check "/dev/disk/${name}")
+        [
+          "by-id/scsi-0QEMU_QEMU_HARDDISK_12345678"
+          "by-path/ip-192.0.2.7:3260-iscsi-iqn.example-lun-1"
+          "by-path/pci-0000:00:05.0"
+          "by-path/pci-0000:00:05.0-part1"
+          "by-path/pci-0000:00:05.0-scsi-0:0:0:0"
+          "by-path/pci-0000:00:05.0-scsi-0:0:0:0-part2"
+          "by-path/pci-0000:00:1f.2-ata-1"
+          "by-path/pci-0000:00:1f.2-ata-1.0"
+          "by-path/pci-0000:01:00.0-nvme-1"
+          "by-path/pci-0000:01:00.0-sas-0x5000c500a1b2c3d4-lun-0"
+          "by-path/virtio-pci-0000:00:05.0"
+        ];
+    expected = [
+      "by-path/pci-0000:00:05.0"
+      "by-path/pci-0000:00:05.0-scsi-0:0:0:0"
+      "by-path/pci-0000:00:1f.2-ata-1"
+      "by-path/pci-0000:00:1f.2-ata-1.0"
+      "by-path/pci-0000:01:00.0-nvme-1"
+    ];
+  };
+
+  testRefusesAVirtualDiskBesideAnotherLayout = {
+    expr = devices {
+      settings.monad.disks.virtual = "/dev/disk/by-path/pci-0000:00:05.0";
+    };
+    expectedError.msg = "monad.disks.virtual is a layout alone";
+  };
+
+  testEncryptsAllOfAVirtualDiskButItsStart = {
+    expr =
+      let
+        inherit ((machine { host = cloudHost { }; }).config)
+          boot
+          disko
+          fileSystems
+          monad
+          ;
+        inherit (disko.devices.disk.main) content device;
+      in
+      {
+        inherit device;
+        fast = fileSystems.${monad.disks.data.fast}.options;
+        inherit (boot.initrd.luks.devices.system)
+          allowDiscards
+          bypassWorkqueues
+          crypttabExtraOpts
+          keyFile
+          ;
+        found = boot.initrd.luks.devices.system.device;
+        holds = lib.mapAttrs (_: partition: {
+          inherit (partition) label size;
+          code = partition.type;
+          number = partition._index;
+          inherit (partition.content) type;
+        }) content.partitions;
+        unencrypted = lib.mapAttrs (_: fileSystem: fileSystem.device) (
+          lib.filterAttrs (
+            _: fileSystem:
+            lib.hasPrefix "/dev/" fileSystem.device
+            && fileSystem.device != "/dev/mapper/system"
+          ) fileSystems
+        );
+        spinning = lib.any (fileSystem: lib.elem "autodefrag" fileSystem.options) (
+          lib.attrValues fileSystems
+        );
+      };
+    expected = {
+      allowDiscards = false;
+      bypassWorkqueues = false;
+      crypttabExtraOpts = [ "tries=0" ];
+      device = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
+      fast = [
+        "noatime"
+        "compress=zstd:1"
+        "nosuid"
+        "nodev"
+        "subvol=@fast"
+      ];
+      found = "/dev/disk/by-partlabel/monad-part2";
+      holds = {
+        start = {
+          code = "EF00";
+          label = "monad-part1";
+          number = 1;
+          size = "1G";
+          type = "filesystem";
+        };
+        system = {
+          code = "8309";
+          label = "monad-part2";
+          number = 2;
+          size = "100%";
+          type = "luks";
+        };
+      };
+      keyFile = null;
+      spinning = false;
+      unencrypted."/boot" = "/dev/disk/by-partlabel/monad-part1";
+    };
+  };
+
+  testRefusesAVirtualDiskBesideTheDisksOfAServer = {
+    expr = devices {
+      host = serverHost { };
+      settings.monad.disks.virtual = "/dev/disk/by-path/pci-0000:00:05.0";
+    };
+    expectedError.msg = "monad.disks.virtual is a layout alone";
+  };
+}
