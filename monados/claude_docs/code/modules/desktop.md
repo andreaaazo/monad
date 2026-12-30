@@ -53,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   Each is a `mkDefault` of NixOS: a plain value turns it off.
 - Verified in a VM: login, Hyprland, exit to the console, no failed unit, none of the
   programs above. It draws without 3D, which its wiki wants.
-- The unit tests read the portals alone: the rest passes a value to NixOS. The VM test of a host
+- The unit tests read the portals and what `extras.nix` turns off. The VM test of a host
   checks Hyprland with a monitor, no gnome-desktop, one GRUB (`claude_docs/code/tests.md`).
 
 ## When another setting is worth it

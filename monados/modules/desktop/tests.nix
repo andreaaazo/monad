@@ -16,6 +16,25 @@ let
   };
 in
 {
+  testTurnsOffWhatNixosAddsToEveryDesktop = {
+    expr =
+      let
+        inherit ((machine { }).config) fonts programs services;
+      in
+      {
+        autostart = services.xserver.desktopManager.runXdgAutostartIfNone;
+        fonts = fonts.enableDefaultPackages;
+        speech = services.speechd.enable;
+        xwayland = programs.xwayland.enable;
+      };
+    expected = {
+      autostart = false;
+      fonts = false;
+      speech = false;
+      xwayland = false;
+    };
+  };
+
   testBuildsThePortalWithoutTheWallpapers = {
     expr =
       let
