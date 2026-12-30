@@ -3,14 +3,14 @@
 lockfile_version = 5
 
 [[tools.gomplate]]
-version = "5.3.2"
+version = "5.3.3"
 backend = "aqua:hairyhenderson/gomplate"
-specifiers = ["5.3.2"]
+specifiers = ["5.3.3"]
 
 [tools.gomplate."platforms.linux-x64"]
-checksum = "sha256:b0d80e7ba99b8dfb1e480d4449a8f4abd6648c027ec621738e8fe71a0a8df9d8"
-url = "https://github.com/hairyhenderson/gomplate/releases/download/v5.3.2/gomplate_linux-amd64"
-url_api = "https://api.github.com/repos/hairyhenderson/gomplate/releases/assets/904010133"
+checksum = "sha256:8e79f0edc79d4fed2f8cd8f2d7510077a7a68e23068f00696a5b04efd4e76250"
+url = "https://github.com/hairyhenderson/gomplate/releases/download/v5.3.3/gomplate_linux-amd64"
+url_api = "https://api.github.com/repos/hairyhenderson/gomplate/releases/assets/924180519"
 provenance = "github-attestations"
 
 [[tools.python]]
