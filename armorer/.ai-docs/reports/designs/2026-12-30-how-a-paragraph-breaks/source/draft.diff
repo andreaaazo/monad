@@ -1,0 +1,404 @@
+diff --git a/armorer/docs/program.md b/armorer/docs/program.md
+index 51c88a4..3fa2b6f 100644
+--- a/armorer/docs/program.md
++++ b/armorer/docs/program.md
+@@ -60,7 +60,7 @@ whole: take every member of it, and nothing from another view.
+ | `figures` | `tabular` is the feature `tnum` of the font, `proportional` is `pnum`. Without it, sets neither. |
+ | `ligatures` | `none` turns off the features `liga` and `calt`: JetBrains Mono joins its signs with `calt`. Without it, leaves them on, but for `liga` where `letterSpacing` is not 0: there a browser joins no letters, and Qt and Pango do the same by themselves. |
+ | `trim` | `cap alphabetic` measures the text from the top of the capitals of its first line to the line that the letters of its last one stand on. Without it, by its lines. |
+-| `wrap` | `balance` breaks the text in as many lines as without it, in the narrowest width that keeps them. Without it, fills each line. |
++| `wrap` | `balance` breaks the text in as many lines as without it, in the narrowest width that keeps them. `pretty` never ends a text on a single word, where the line before can give it one and no line is added; a program that cannot fills each line. Neither is for a text that its reader is writing: there a word already written would change line. Without it, fills each line. |
+ 
+ - A reader may ask the system for a larger text, and a `rem` follows it. For the 1.125 `rem` of
+   `type.body` in a window:
+diff --git a/armorer/docs/web.md b/armorer/docs/web.md
+index c912604..9982e9b 100644
+--- a/armorer/docs/web.md
++++ b/armorer/docs/web.md
+@@ -329,7 +329,6 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
+           padding: var(--page-margin);
+         }
+       }
+-      p, li, dd, td, .result > :not(.claim-box) { text-wrap-style: pretty; }
+       pre { white-space: pre-wrap; }
+       table { border-spacing: 0; }
+       td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
+@@ -386,8 +385,10 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
+   yours wins over them: `h1 { font-size: inherit }` in none would draw the title as small as the text,
+   and nothing would say so. With a layer of yours beside them it is `@layer reset, armorer, app;`.
+ - Keep the line of the `viewport`: without it a phone draws the page wider than its screen, and small.
+-- `text-wrap-style: pretty` leaves no word alone on the last line of a paragraph; Firefox ignores it.
+-  And `white-space: pre-wrap` breaks a command longer than its line.
++- `.type-body`, `.type-proof` and `.type-voice` leave no word alone on the last line of a paragraph, and
++  what has no class of its own takes that from the text around it. Firefox, and Safari before 26, fill
++  each line instead. In a field, and in any text that its reader is writing, the words already written
++  stay on their line. `white-space: pre-wrap` breaks a command longer than its line.
+ - The classes are `.type-name`, `.type-title`, `.type-heading`, `.type-claim-2`, `.type-claim-3`,
+   `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`, `.type-strong`, `.type-label`,
+   `.type-data` and `.type-code`. What each is for is in the description of its style, in
+@@ -477,8 +478,8 @@ fewer lines too. Copy the rules of `.result` and of `.claim-box` whole:
+   the page that has less than 53, as an article or a card, the claim stands over its proof: give that part
+   the rules that the page has under 56 rem, those of `.result` and of `.claim-box` and the one of what
+   starts on the line, and take `.type-claim-2`.
+-- Write `text-wrap-style` for a paragraph, as the page does, and not the short `text-wrap`: on a claim
+-  that one lets it break on two lines.
++- To break a paragraph of yours in another way write `text-wrap-style`, and not the short `text-wrap`: on
++  a claim that one lets it break on two lines.
+ - Count the lines again after a translation: beside more lines than its number a claim stays small, and
+   nothing says so.
+ - For two claims compared, take a class whose column holds both values: a wider one shrinks, and is then
+diff --git a/armorer/internal/css/styles.go b/armorer/internal/css/styles.go
+index c01dcb9..33e5e39 100644
+--- a/armorer/internal/css/styles.go
++++ b/armorer/internal/css/styles.go
+@@ -24,6 +24,7 @@ const (
+ 	fontSize  = "font-size"
+ 	millionth = 1e6
+ 	none      = "none"
++	pretty    = "pretty"
+ 	shrink    = "shrink per-line-all"
+ 	usual     = "normal"
+ )
+@@ -288,7 +289,7 @@ func (asked *aspects) list() []aspect {
+ 		},
+ 		{
+ 			property: "text-wrap-style", asked: asked.Wrap,
+-			forms: map[string]string{"": "auto", balance: balance},
++			forms: map[string]string{"": "auto", balance: balance, pretty: pretty},
+ 		},
+ 	}
+ }
+diff --git a/armorer/internal/css/styles_test.go b/armorer/internal/css/styles_test.go
+index 4f76a1d..681a2aa 100644
+--- a/armorer/internal/css/styles_test.go
++++ b/armorer/internal/css/styles_test.go
+@@ -31,7 +31,7 @@ const (
+     line-height: 1.5;
+     overflow-wrap: anywhere;
+     text-box: normal;
+-    text-wrap-style: auto;
++    text-wrap-style: pretty;
+   }
+ 
+   .t-sign {
+@@ -138,6 +138,10 @@ const (
+       letter-spacing: 0.0025em;
+     } }
+   }
++
++  :read-write {
++    text-wrap-style: stable;
++  }
+ }
+ `
+ )
+@@ -165,8 +169,8 @@ func TestWriteRefusesAStyleWithNoForm(t *testing.T) {
+ 			`{"org.example":{"ink":"a.ink","ligatures":"all"}}`,
+ 		),
+ 		`the text-box of "cap" is `: extended(`{"org.example":{"ink":"a.ink","trim":"cap"}}`),
+-		`the text-wrap-style of "pretty" is `: extended(
+-			`{"org.example":{"ink":"a.ink","wrap":"pretty"}}`,
++		`the text-wrap-style of "stable" is `: extended(
++			`{"org.example":{"ink":"a.ink","wrap":"stable"}}`,
+ 		),
+ 		`the family [] is `: func(_ *dtcg.Token, style *dtcg.Typography) {
+ 			style.FontFamily = nil
+@@ -402,7 +406,7 @@ func signs() []dtcg.Permutation {
+ 			permutations[index].Tokens,
+ 			dtcg.Token{
+ 				Path:       "t.key",
+-				Extensions: []byte(`{"org.example":{"ink":"a.ink","ligatures":"none"}}`),
++				Extensions: []byte(`{"org.example":{"ink":"a.ink","ligatures":"none","wrap":"pretty"}}`),
+ 				Value: dtcg.Typography{
+ 					FontFamily: dtcg.FontFamily{"Two-Words Mono", "monospace"},
+ 					FontSize:   dtcg.Dimension{Value: size[0], Unit: unit},
+diff --git a/armorer/internal/css/values.go b/armorer/internal/css/values.go
+index 34f8afc..567d1cf 100644
+--- a/armorer/internal/css/values.go
++++ b/armorer/internal/css/values.go
+@@ -74,6 +74,13 @@ func (sheet *Sheet) blocks(held, styles media) ([]block, error) {
+ 			block{Query: queries[medium], Rules: rules}, block{Query: beside, Rules: fitted})
+ 	}
+ 
++	if len(styles[sheet.Screen][sheet.Default]) > 0 {
++		blocks = append(blocks, block{Rules: []rule{{
++			Selector: ":read-write",
++			Values:   []declaration{{Name: "text-wrap-style", Value: "stable"}},
++		}}})
++	}
++
+ 	return slices.DeleteFunc(blocks, func(own block) bool { return len(own.Rules) == 0 }), nil
+ }
+ 
+diff --git a/armorer/tokens/armorer.views.schema.json b/armorer/tokens/armorer.views.schema.json
+index 09026a0..ea18ac1 100644
+--- a/armorer/tokens/armorer.views.schema.json
++++ b/armorer/tokens/armorer.views.schema.json
+@@ -156,8 +156,11 @@
+           "description": "Where the box of a text ends. cap alphabetic: at the top of the capitals of its first line and at the line that the letters of its last one stand on, with no space over and under them. With no member, the box is as high as the line."
+         },
+         "wrap": {
+-          "const": "balance",
+-          "description": "How a text breaks. balance: in as many lines as without it, all of about one length. With no member, each line is filled before the next."
++          "description": "How a text breaks. balance: in as many lines as without it, all of about one length. pretty: with no word alone on its last line, where a program can. With no member, each line is filled before the next.",
++          "enum": [
++            "balance",
++            "pretty"
++          ]
+         }
+       },
+       "required": [
+diff --git a/armorer/tokens/example_test.go b/armorer/tokens/example_test.go
+index fadd7b3..c1c002f 100644
+--- a/armorer/tokens/example_test.go
++++ b/armorer/tokens/example_test.go
+@@ -430,10 +430,14 @@ func (seen sight) exampleParts(t *testing.T) map[string]string {
+ 		parts[selector+" text-align"] = figures
+ 	}
+ 
+-	for _, selector := range []string{".result>:last-child", "td:last-child", "dd", "li", "p"} {
++	for _, selector := range []string{"dd", "li", "p", "pre"} {
+ 		parts[selector+" text-wrap-style"] = "pretty"
+ 	}
+ 
++	for _, selector := range []string{"textarea", "[contenteditable]", ".type-title[contenteditable]"} {
++		parts[selector+" text-wrap-style"] = "stable"
++	}
++
+ 	return parts
+ }
+ 
+diff --git a/armorer/tokens/extensions.schema.json b/armorer/tokens/extensions.schema.json
+index 0e61fb1..bc9b370 100644
+--- a/armorer/tokens/extensions.schema.json
++++ b/armorer/tokens/extensions.schema.json
+@@ -45,8 +45,11 @@
+           "description": "Where the box of a text ends. cap alphabetic: at the top of the capitals of its first line and at the line that the letters of its last one stand on, with no space over and under them. With no member, the box is as high as the line."
+         },
+         "wrap": {
+-          "const": "balance",
+-          "description": "How a text breaks. balance: in as many lines as without it, all of about one length. With no member, each line is filled before the next."
++          "description": "How a text breaks. balance: in as many lines as without it, all of about one length. pretty: with no word alone on its last line, where a program can. With no member, each line is filled before the next.",
++          "enum": [
++            "balance",
++            "pretty"
++          ]
+         }
+       },
+       "type": "object"
+diff --git a/armorer/tokens/extensions_test.go b/armorer/tokens/extensions_test.go
+index a01e294..12f42e9 100644
+--- a/armorer/tokens/extensions_test.go
++++ b/armorer/tokens/extensions_test.go
+@@ -88,7 +88,7 @@ func TestExtensionsSchemaRefusesEachFault(t *testing.T) {
+ 		{"figures": "oldstyle"},
+ 		{"ligatures": "common"},
+ 		{"trim": "cap"},
+-		{"wrap": "pretty"},
++		{"wrap": "stable"},
+ 	} {
+ 		if extensionsOfTokens().validate(t, members{extensionsName: held}) == nil {
+ 			t.Errorf("the schema takes %v", held)
+diff --git a/armorer/tokens/medium/cover.tokens.json b/armorer/tokens/medium/cover.tokens.json
+index 95cea2f..161ab48 100644
+--- a/armorer/tokens/medium/cover.tokens.json
++++ b/armorer/tokens/medium/cover.tokens.json
+@@ -152,7 +152,8 @@
+       "$description": "Running text: what explains.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+@@ -374,7 +375,8 @@
+       "$description": "What a claim rests on: what was measured, on how many samples, in which conditions and with which limits.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+@@ -438,7 +440,8 @@
+       "$description": "The author in person: a quote, a thesis, an opening, a judgement.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+diff --git a/armorer/tokens/medium/sheet.tokens.json b/armorer/tokens/medium/sheet.tokens.json
+index 794bde5..712e159 100644
+--- a/armorer/tokens/medium/sheet.tokens.json
++++ b/armorer/tokens/medium/sheet.tokens.json
+@@ -312,7 +312,8 @@
+       "$description": "Running text: what explains.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+@@ -511,7 +512,8 @@
+       "$description": "What a claim rests on: what was measured, on how many samples, in which conditions and with which limits.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+@@ -575,7 +577,8 @@
+       "$description": "The author in person: a quote, a thesis, an opening, a judgement.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+diff --git a/armorer/tokens/medium/slide.tokens.json b/armorer/tokens/medium/slide.tokens.json
+index 55e6c86..136a587 100644
+--- a/armorer/tokens/medium/slide.tokens.json
++++ b/armorer/tokens/medium/slide.tokens.json
+@@ -152,7 +152,8 @@
+       "$description": "Running text: what explains.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+@@ -351,7 +352,8 @@
+       "$description": "What a claim rests on: what was measured, on how many samples, in which conditions and with which limits.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+@@ -415,7 +417,8 @@
+       "$description": "The author in person: a quote, a thesis, an opening, a judgement.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+diff --git a/armorer/tokens/testdata/browser/example.js b/armorer/tokens/testdata/browser/example.js
+index 8768b1b..5061b1d 100644
+--- a/armorer/tokens/testdata/browser/example.js
++++ b/armorer/tokens/testdata/browser/example.js
+@@ -119,6 +119,15 @@ globalThis.readExample = (parts) => {
+       "li",
+       "p",
+     ].map((name) => wear(name, "", long)),
++    ...[
++      "",
++      "type-title",
++    ].map((name) => {
++      const field = wear("div", name, long);
++      field.contentEditable = "true";
++      return field;
++    }),
++    wear("textarea", "", long),
+   );
+   const read = parts.map((part) => {
+     const [selector, property] = part.split(" ");
+diff --git a/armorer/tokens/texts_test.go b/armorer/tokens/texts_test.go
+index ff04684..dd66e2e 100644
+--- a/armorer/tokens/texts_test.go
++++ b/armorer/tokens/texts_test.go
+@@ -176,8 +176,6 @@ func (seen *themed) allowedStyles(t *testing.T) map[string]map[string][]string {
+ 
+ 		allowed["-webkit-text-fill-color"] = allowed["color"]
+ 
+-		delete(allowed, "text-wrap-style")
+-
+ 		styles[className(path)] = allowed
+ 	}
+ 
+diff --git a/armorer/tokens/type.tokens.json b/armorer/tokens/type.tokens.json
+index 93d35cd..4d42fb6 100644
+--- a/armorer/tokens/type.tokens.json
++++ b/armorer/tokens/type.tokens.json
+@@ -6,7 +6,8 @@
+       "$description": "Running text: what explains.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+@@ -205,7 +206,8 @@
+       "$description": "What a claim rests on: what was measured, on how many samples, in which conditions and with which limits.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+@@ -269,7 +271,8 @@
+       "$description": "The author in person: a quote, a thesis, an opening, a judgement.",
+       "$extensions": {
+         "io.github.andreaaazo.armorer": {
+-          "ink": "color.text.primary"
++          "ink": "color.text.primary",
++          "wrap": "pretty"
+         }
+       },
+       "$value": {
+diff --git a/armorer/tokens/type_test.go b/armorer/tokens/type_test.go
+index fdc057d..02c181b 100644
+--- a/armorer/tokens/type_test.go
++++ b/armorer/tokens/type_test.go
+@@ -648,7 +648,7 @@ func signedFaces() []signedFace {
+ 		},
+ 		{roles: "heading name", family: barlow, weight: 500},
+ 		{roles: "title", family: barlow, weight: 500, after: `,"wrap":"balance"`},
+-		{roles: "body proof", family: inter, weight: 400},
++		{roles: "body proof", family: inter, weight: 400, after: `,"wrap":"pretty"`},
+ 		{roles: "data", family: inter, weight: 400, before: `"figures":"tabular",`},
+ 		{roles: "label", family: inter, weight: 500},
+ 		{roles: "strong", family: inter, weight: 600},
+@@ -656,6 +656,7 @@ func signedFaces() []signedFace {
+ 			roles:  "voice",
+ 			family: dtcg.FontFamily{"Literata", "Literata fallback", "serif"},
+ 			weight: 400,
++			after:  `,"wrap":"pretty"`,
+ 		},
+ 		{
+ 			roles:  "code",
+diff --git a/armorer/tokens/views_test.go b/armorer/tokens/views_test.go
+index c627d87..ac8671a 100644
+--- a/armorer/tokens/views_test.go
++++ b/armorer/tokens/views_test.go
+@@ -258,7 +258,7 @@ func TestViewsSchemaRefusesEachFaultOfAStyle(t *testing.T) {
+ 		{name: "no figures, written", edit: set("figures", nil)},
+ 		{name: "other ligatures", edit: set("ligatures", "common")},
+ 		{name: "another trim", edit: set("trim", "cap")},
+-		{name: "another wrap", edit: set("wrap", "pretty")},
++		{name: "another wrap", edit: set("wrap", "stable")},
+ 	})
+ }
+ 

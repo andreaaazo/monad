@@ -171,13 +171,12 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   `.ai-docs/reports/reviews/2026-12-30-published-names.md`. Not ready for 1.0.0, by its finding 1, the
   way back below. The names that wait for the user, each with an advice, are in its two tables.
 - **The break of a paragraph becomes a value before 1.0.0:** `pretty` of the member `wrap`, in
-  `type.body`, `type.proof` and `type.voice` (the manager session, on the user's delegation, 2026-12-30;
-  finding 3 of that review). The signed pages leave no word alone on a last line, and no token says so:
-  today each page copies `text-wrap-style: pretty`. It touches two published schemas,
-  `tokens/extensions.schema.json` and `tokens/armorer.views.schema.json`; `tokens/type.tokens.json` and
-  the files of `tokens/medium/` that write those styles again; the forms of `internal/css`; and
-  `docs/program.md`. It can move a line of a proof, and so the number of its claim. For `/progetta`,
-  after the way back.
+  `type.body`, `type.proof` and `type.voice`, and in a field the words stay where they were written (ADR
+  0163). Designed, with its draft, and to be built: `/implementa` on
+  `.ai-docs/reports/designs/2026-12-30-how-a-paragraph-breaks.md`. Until then each page copies
+  `text-wrap-style: pretty`. It moves no line of a proof in the pinned Chrome, nor the number of its
+  claim; Safari was not seen. If the signed pages are made again with the classes, some last lines move:
+  the list is in that report.
 - **To build,** by the report of 2026-12-24, in five increments. The reader and the tokens are built
   (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`), and so are the resolved views
   (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`
