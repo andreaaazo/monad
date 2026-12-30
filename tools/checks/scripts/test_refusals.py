@@ -118,6 +118,7 @@ class Row(NamedTuple):
     options: tuple[str, ...] = ()
 
 
+PYTHON = "#!/usr/bin/env python3.15\n"
 JS = "a.js b.mjs d.jsx e.ts f.mts g.cts h.tsx"
 CJS = '"use strict";\n\n'
 JSON_LEFT_OUT = """
@@ -172,6 +173,20 @@ ROWS = (
             "+import os": every("a.py b.pyi", "import sys\nimport os\n"),
             "unused-import": every("a.py b.pyi", "import os\n"),
         },
+    ),
+    Row(
+        "python/fmt",
+        {"a.py": "import os\nimport sys\n"},
+        {
+            "+import os": {"a.py": "import sys\nimport os\n"},
+            "+a = 1": {"no-suffix": f"{PYTHON}a  = 1\n"},
+        },
+        ("--check",),
+    ),
+    Row(
+        "python/lint",
+        {},
+        {"unused-import": {"no-suffix": f"{PYTHON}import os\n"}},
     ),
     Row(
         "check yaml",
@@ -257,7 +272,7 @@ class RefusalsTest(unittest.TestCase):
         files: dict[str, str],
         place: tuple[str, str] = (".", "."),
     ) -> tuple[int, str]:
-        repo = self.work / name
+        repo = self.work / f"{name} & co"
         inside, folder = place
         for path, text in (row.good | files).items():
             file = repo / path

@@ -32,6 +32,7 @@ target_dir=''
 config=''
 tool=''
 files=()
+git_bin=''
 
 on_error() {
   local -r status=${1}
@@ -131,7 +132,6 @@ use_tool() {
 }
 
 list_files() {
-  local -r git_bin=${1}
   local path status
 
   GIT_ATTR_NOSYSTEM=1 GIT_LITERAL_PATHSPECS=0 "${git_bin}" -c core.attributesFile=/dev/null \
@@ -150,7 +150,6 @@ list_files() {
 find_files() {
   local -r kind=${1}
 
-  local git_bin
   git_bin=$(type -P git) \
     || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
 
@@ -161,7 +160,7 @@ find_files() {
     || die "${EX_USAGE}" "current directory is not inside a usable Git work tree: ${PWD}"
 
   # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
-  mapfile -d '' -t files < <(list_files "${git_bin}")
+  mapfile -d '' -t files < <(list_files)
   wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: ${target_dir}"
 
   if ((${#files[@]} == 0)); then
