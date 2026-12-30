@@ -114,6 +114,25 @@ in
       };
   };
 
+  testReadsAnAddressFromTheDiskInTheCloudAlone = {
+    expr = onEachRole (
+      config:
+      lib.mapAttrs (_: file: file.source) (
+        lib.filterAttrs (
+          name: file:
+          lib.hasPrefix "systemd/network/" name
+          && !lib.hasPrefix builtins.storeDir "${file.source}"
+        ) config.environment.etc
+      )
+    );
+    expected = {
+      cloud."systemd/network/50-provider.network" =
+        "/persist/etc/systemd/network/50-provider.network";
+      server = { };
+      workstation = { };
+    };
+  };
+
   testAnswersOnlyTheWire = {
     expr =
       let

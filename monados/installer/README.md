@@ -301,8 +301,8 @@ of this repository has said yes to what follows. Say yes to it yourself before y
 You need no ISO and no stick, but a PC with an Intel or AMD processor, Linux and
 [Nix](https://nixos.org/download), your SSH key on it, and a copy of your repository. The server is a
 virtual one of any provider, on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI or BIOS,
-its address by DHCP and a console on the page of the provider. In each command, put your own words
-in place of these:
+its addresses by DHCP or static on one network card, and a console on the page of the provider. In
+each command, put your own words in place of these:
 
 | Word        | What it is                                                                     |
 | ----------- | ------------------------------------------------------------------------------ |
@@ -333,8 +333,10 @@ in place of these:
    too: the command finds no other.
 
 5. Start a small monadOS in the memory of the server. It first says whether the server is enough, and
-   asks for the identity that its console shows. No disk is touched. If the Linux of the provider does
-   not let it start, start the rescue system on the page of the provider, and type it again:
+   asks for the identity that its console shows. No disk is touched. After `static` and `gateway` it
+   shows the addresses that the server will keep, or `none` with DHCP: compare them with the page of the
+   provider, and stop by Ctrl+C if they differ. If the Linux of the provider does not let it start,
+   start the rescue system on the page of the provider, and type it again:
 
    ```bash
    cloud reach <person> <address>
@@ -557,7 +559,8 @@ key still enters, a lost PC wants only [an update](#update-a-server-without-your
 
 ## Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start
 
-For a lost PC, a forgotten password or a start that fails. No disk is erased, and the files stay. You
+For a lost PC, a forgotten password, a start that fails, or a static address that the provider changed,
+as when you make a server from a copy of its disk. No disk is erased, and the files stay. You
 need the passphrase of the disk: without it nobody opens it. When another key still enters, a lost PC
 wants only [an update](#update-a-server-without-your-pc). If someone may have been `root` on the server,
 do not mend it, which keeps what they left there: delete it, and install another.
@@ -580,7 +583,8 @@ that its console shows. If it shows not even a menu, do
    ```
 
 4. Mend it. It asks for the passphrase of the disk and for a new password, and lists which keys enter
-   and which no more. It writes only after you type `repair`:
+   and which no more. When the server has other static addresses than those that `cloud reach` found, it
+   asks which to leave. It writes only after you type `repair`:
 
    ```bash
    cloud mend <host> <address>

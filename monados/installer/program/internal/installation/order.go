@@ -67,6 +67,7 @@ func (installation *Installation) Begin(ctx context.Context, order *Order) error
 		return []step{
 			{name: lookStep, run: todo.findPlace},
 			{name: "read both ends of the disk", run: todo.readEnds},
+			{name: readNetworkStep, run: todo.readNetwork},
 			{name: askPasswordStep, run: todo.askLongPassword},
 			{name: "give the passphrase", run: todo.givePassphrase},
 			{name: confirmStep, run: todo.confirmCloud},
@@ -75,6 +76,7 @@ func (installation *Installation) Begin(ctx context.Context, order *Order) error
 			{name: writePasswordStep, run: todo.writePassword},
 			{name: writeKeyStep, run: todo.writeKey},
 			{name: writeIdentityStep, run: todo.writeIdentity},
+			{name: writeNetworkStep, run: todo.writeNetwork},
 			{name: makeBootKeysStep, run: todo.makeBootKeys},
 		}
 	})

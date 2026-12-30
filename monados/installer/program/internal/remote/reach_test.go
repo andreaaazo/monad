@@ -45,7 +45,9 @@ type site struct {
 
 	fails  map[string]error
 	sent   map[string]string
+	handed string
 	tree   string
+	again  []string
 	memory []error
 	lasted time.Duration
 	leaves time.Duration
@@ -252,7 +254,7 @@ func (trial *site) Read(
 	if slices.Contains(
 		arguments, "UserKnownHostsFile="+filepath.Join(trial.folder, address, memoryFile),
 	) {
-		return nil, trial.enter(ctx, arguments)
+		return trial.enter(ctx, input, arguments)
 	}
 	printed, readErr := trial.lab.Read(ctx, input, name, arguments...)
 
@@ -271,19 +273,26 @@ func (trial *site) Send(
 	return errors.Join(readErr, enterErr, ctx.Err())
 }
 
-// enter is what ssh says of the system in memory: each try takes an answer, and the last stays.
-func (trial *site) enter(ctx context.Context, arguments []string) error {
+// enter is what ssh says of the system in memory: each try takes an answer, and the last stays, as
+// does what it says of itself.
+func (trial *site) enter(ctx context.Context, input string, arguments []string) ([]byte, error) {
 	trial.calls = append(trial.calls, strings.Join(arguments[len(arguments)-2:], " "))
 	known, readErr := os.ReadFile(filepath.Join(trial.folder, address, memoryFile))
 	if string(known) != address+" "+keyKind+" "+made+"\n" {
-		return fmt.Errorf("%w: %w", errThem, readErr)
+		return nil, fmt.Errorf("%w: %w", errThem, readErr)
+	}
+	if input == readFacts {
+		found := trial.again[0]
+		trial.again = trial.again[min(1, len(trial.again)-1):]
+
+		return []byte(found), ctx.Err()
 	}
 	answer := trial.memory[0]
 	if len(trial.memory) > 1 {
 		trial.memory = trial.memory[1:]
 	}
 
-	return errors.Join(ctx.Err(), answer)
+	return []byte("0\n"), errors.Join(ctx.Err(), answer)
 }
 
 // make is what the programs of the PC make, on the files that the true ones need.
@@ -305,6 +314,9 @@ func (trial *site) make(name, final string, arguments []string) ([]byte, error) 
 	case slices.Contains(arguments, "--format=newc"):
 		folder := strings.TrimPrefix(final, "--directory=")
 		_, statErr := os.Stat(filepath.Join(folder, credential))
+		//nolint:errcheck,gosec // Without static addresses there is none.
+		carried, _ := os.ReadFile(filepath.Join(folder, networkCredential))
+		trial.handed = string(carried)
 
 		return []byte(packed), errors.Join(statErr)
 	default:

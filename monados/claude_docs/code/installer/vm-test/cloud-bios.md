@@ -9,6 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.nix` with `bios = true`, and `by_bios` in
 `cloud.py`. Under test: `claude_docs/code/modules/boot/bios.md`.
 
+- No DHCP server: cloud-init gives the provider static addresses, IPv4 with a gateway outside its network and IPv6 with one
+  of the link. The PC, that gateway, sees `cloud reach` list them, and enters the memory and the server by both families.
 - SeaBIOS starts the provider, whose one disk is on virtio, straight on the PCI bus and with no model: the other
   way providers attach one. Its panel's disk is an IDE CD.
 - The commands of `installer/README.md`, word for word: `cloud reach` says "starts by BIOS", then one installation with

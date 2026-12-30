@@ -38,6 +38,9 @@ if [ -e /sys/kernel/security/lockdown ]; then
 elif [ -e /sys/kernel/security/lsm ] || ! grep -q securityfs /proc/filesystems; then
   echo "lockdown=[none]"
 fi
+echo "addresses=$(ip -json address)"
+echo "routes=$(ip -json route)"
+echo "routes6=$(ip -6 -json route)"
 `
 
 // facts is what a machine says of itself.
@@ -76,6 +79,11 @@ func (read facts) told(address string) string {
 	add("starts   by ", strings.ToUpper(read.one(firmwareFact)))
 	for _, mounted := range read["mounted"] {
 		add("mounted  ", mounted)
+	}
+	if kept, unread := read.network(); unread == nil {
+		for _, line := range kept.told() {
+			add(line, "")
+		}
 	}
 
 	return strings.Join(lines, "\n")

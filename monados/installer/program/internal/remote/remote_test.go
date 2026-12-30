@@ -29,6 +29,10 @@ firmware=uefi
 sealed=0
 closed=0
 lockdown=[none] integrity confidentiality
+addresses=[{"ifname":"lo","addr_info":[{"local":"::1","prefixlen":128,"scope":"host"}]},` +
+		`{"ifname":"eth0","address":"` + mac + `","addr_info":[` + leased + `]}]
+routes=[{"dst":"default","gateway":"192.0.2.1","dev":"eth0","protocol":"dhcp"}]
+routes6=[]
 `
 	failed = "%s: Look() = %v, want %v"
 	last   = "JtpDD3Av4aFE"
@@ -72,7 +76,8 @@ func TestLookSaysWhatRunsThereAndThatItIsEnough(t *testing.T) {
   running  for 26h3m4s
   starts   by UEFI
   mounted  /dev/vda1 on /
-  mounted  /dev/vdb on /\x1b[2Jsrv`, enough}
+  mounted  /dev/vdb on /\x1b[2Jsrv
+  static   none: DHCP gives its addresses`, enough}
 	if !slices.Equal(trial.said, said) {
 		t.Errorf("it says %q, want %q", trial.said, said)
 	}

@@ -156,6 +156,26 @@ in
     expected = [ ];
   };
 
+  testTakesTheStaticAddressesThatTheCommandCarries = {
+    expr = {
+      inherit (config.services.resolved) enable;
+      inherit (config.services.resolved.settings.Resolve) FallbackDNS;
+      inherit (config.systemd.services.systemd-network-generator) wantedBy;
+      hasIP = lib.elem "iproute2" (map lib.getName config.environment.systemPackages);
+      hasUnit = lib.elem "systemd-network-generator.service" config.systemd.additionalUpstreamSystemUnits;
+    };
+    expected = {
+      FallbackDNS = [
+        "9.9.9.9"
+        "2620:fe::fe"
+      ];
+      enable = true;
+      hasIP = true;
+      hasUnit = true;
+      wantedBy = [ "sysinit.target" ];
+    };
+  };
+
   testSpeaksOnTheScreenAndOnTheSerialLine = {
     expr = builtins.filter (
       parameter: builtins.match "console=.*" parameter != null

@@ -55,6 +55,9 @@ func (read facts) check() error {
 	if read.one("closed") != "0" || !strings.Contains(read.one("lockdown"), "[none]") {
 		refusals = append(refusals, errClosed)
 	}
+	if _, networkErr := read.network(); networkErr != nil {
+		refusals = append(refusals, fmt.Errorf("its network: %w", networkErr))
+	}
 
 	return errors.Join(refusals...)
 }

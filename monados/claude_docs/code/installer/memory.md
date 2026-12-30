@@ -17,6 +17,7 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 | `image.nix` | nixpkgs' netboot image, and `system.build.memory`, the four files to send, and `keys`, which `cloud reach` shows |
 | `hardware.nix` | nixos-facter; `lsblk`, `udevadm` and `pvs` are NixOS's |
 | `login.nix` | who enters, and with which identity it answers |
+| `network.nix` | the static addresses of the provider, and Quad9 for names |
 | `tests.nix`, `size-test.nix` | who enters, in nix-unit; its four files, their size and a static `kexec`, in `test:unit` |
 
 ## What is sent
@@ -43,9 +44,27 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
   not start.
 - That archive goes **before** the initrd: after it, the kernel drops it for its alignment (trial).
 
+## Its static addresses
+
+- `network.go` of `internal/remote` reads them by `ip -json`, of the one card with a default route and a global address
+  not of DHCP. What it parsed it writes again, and copies nothing. Two such cards are refused, and a static address with
+  no default route, or one with no gateway of its family.
+- Only the gateways of a family with a static address go in the file, reached by `GatewayOnLink`, since many are outside
+  its network. DHCP stays on for the other family, and for a lease with no end, which looks static.
+- The memory must show each within 30 seconds, no longer `tentative`: the PC enters by one family, which says nothing of
+  the other. Otherwise `reach` restarts the machine, so that no installation follows, and its Linux comes back.
+- The credential `network.network.50-provider`, in the same archive: `systemd-network-generator` makes a file of
+  systemd-networkd of it. NixOS runs that unit in the initrd alone, so `network.nix` adds it. With none, DHCP.
+- `cloud-server` keeps it as `/persist/etc/systemd/network/50-provider.network`, before the server starts from its disk.
+- A static network names no DNS server, and resolved would then ask Cloudflare and Google: it asks Quad9.
+
 Its test, the slice `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
 
 ## Open points
 
 - A provider whose DHCP goes by the client's identifier, not by the MAC, may give it another address: not tried.
+- A static address on a VLAN card, or by a second table of routes beside a default route of DHCP, reads as none or as
+  one of the card below: `cloud reach` shows it, and the owner compares.
+- systemd takes a credential of the same name from the firmware too, so the provider can give one: it is the owner of
+  that machine and of its network.
 - Not tried: a real provider.

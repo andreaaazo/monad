@@ -393,7 +393,7 @@ in
         planned = plan config;
       in
       {
-        inherit (planned) locked password;
+        inherit (planned) locked network password;
         enter = planned.enter != null && planned.enter == config.monad.ssh.keys;
         mounts = map (
           mount: "${mount.device} ${mount.path} ${mount.options}"
@@ -408,6 +408,7 @@ in
           start = "monad-part1";
           system = "monad-part2";
         };
+        network = "/persist/etc/systemd/network/50-provider.network";
         password = "/persist/passwords/alice";
         mounts =
           let
@@ -433,6 +434,7 @@ in
         enter = false;
         locked = null;
         mounts = [ ];
+        network = null;
         password = "/persist/passwords/alice";
       };
     };

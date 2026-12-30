@@ -20,7 +20,9 @@ const (
 	closesDisk = "cryptsetup close system"
 	leavesMenu = "The versions from before still let them in, so they leave the disk now: the" +
 		"\nmenu cannot go back to them.\nType repair"
-	opensDisk = "cryptsetup open --key-file - /dev/nvme0n1p2 system"
+	opensDisk   = "cryptsetup open --key-file - /dev/nvme0n1p2 system"
+	toldNetwork = "  MACAddress 02:00:00:00:00:01\n  Address 192.0.2.7/24\n" +
+		"  Gateway 192.0.2.\\x1b[2J\n"
 )
 
 func TestUnlockOpensTheDiskAndErasesNothing(t *testing.T) {
@@ -198,6 +200,54 @@ func TestAVersionThatDoesNotSayWhereItIsStopsTheRepair(t *testing.T) {
 		if !strings.Contains(fmt.Sprint(server.failure), compareKeysStep+": readlink ") ||
 			server.hasPassword() || server.ranOne("nixos-install") {
 			t.Errorf("it ends with %v, after %q", server.failure, server.fake.ran)
+		}
+	}
+}
+
+func TestUnlockAsksBeforeItChangesTheAddresses(t *testing.T) {
+	t.Parallel()
+
+	const (
+		card  = "02:00:00:00:00:01"
+		none  = "  none: DHCP gives them\n"
+		other = "  MACAddress " + card + "\n  Address 198.51.100.7/32\n"
+	)
+	for name, test := range map[string]struct{ held, found, card, answers, want, asks string }{
+		"DHCP then and now": {},
+		"the same":          {held: oldNetwork, found: oldNetwork, want: oldNetwork},
+		"another": {
+			held: oldNetwork, found: newNetwork, answers: "yes change", want: newNetwork,
+			asks: toldNetwork + "Those that cloud reach found:\n" + other,
+		},
+		"a first one": {
+			found: oldNetwork, answers: "change", want: oldNetwork,
+			asks: none + "Those that cloud reach found:\n" + toldNetwork,
+		},
+		"not wanted": {found: oldNetwork, answers: "keep", asks: none},
+		"hidden":     {held: oldNetwork, card: card, answers: "keep", want: oldNetwork, asks: none},
+		"of another card": {
+			held: oldNetwork, card: "02:00:00:00:00:02", answers: "keep change", asks: none,
+		},
+	} {
+		answers := strings.Fields(test.answers)
+		server := onNetwork(t, test.held, test.found, test.card, &answers)
+		if server.failure != nil || read(t, server.paths.Target+networkFile) != test.want ||
+			len(answers) != 0 || !server.says(test.asks) {
+			t.Errorf("%s: Unlock() = %v, and says %q", name, server.failure, server.human.said)
+		}
+	}
+}
+
+func TestUnlockStopsOnAddressesItCannotReadOrAskAbout(t *testing.T) {
+	t.Parallel()
+
+	for _, held := range []string{networkFile + "/is", networkFile} {
+		server := onOwn(t, (*Installation).Unlock, func(server *owned) {
+			write(t, server.paths.Target+held, oldNetwork)
+			server.human.stop = &fault{at: "type keep"}
+		})
+		if server.failure == nil || errors.Is(server.failure, ErrBegun) || server.hasPassword() {
+			t.Errorf("%s: Unlock() = %v", held, server.failure)
 		}
 	}
 }
@@ -468,4 +518,29 @@ func onOwn(t *testing.T, follow act, changes ...func(server *owned)) *owned {
 	})
 
 	return server
+}
+
+// onNetwork mends a server with this card, whose disk holds these static addresses, where cloud
+// reach found others. It takes these answers when it asks.
+func onNetwork(t *testing.T, held, found, card string, answers *[]string) *owned {
+	t.Helper()
+
+	return onOwn(t, (*Installation).Unlock, func(server *owned) {
+		if held != "" {
+			write(t, server.paths.Target+networkFile, held)
+		}
+		server.reached(t, found)
+		server.system(t)["sys/class/net/eth0/address"] = &fstest.MapFile{Data: []byte(card + "\n")}
+		server.system(t)["sys/class/net/a/address"] = &fstest.MapFile{Mode: fs.ModeDir}
+		types := server.human.types
+		server.human.types = func(question string) string {
+			if !strings.Contains(question, "type keep") {
+				return types(question)
+			}
+			answer := (*answers)[0]
+			*answers = (*answers)[1:]
+
+			return answer
+		}
+	})
 }

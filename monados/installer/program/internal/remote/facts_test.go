@@ -13,6 +13,8 @@ import (
 	"testing/fstest"
 )
 
+const askedOfIP = "addresses=-json address\nroutes=-json route\nroutes6=-6 -json route\n"
+
 func TestTheMachineIsReadAsItIs(t *testing.T) {
 	t.Parallel()
 
@@ -60,7 +62,7 @@ func TestTheMachineIsReadAsItIs(t *testing.T) {
 			t.Fatal(copyErr)
 		}
 		shell := exec.CommandContext(t.Context(), "sh")
-		shell.Stdin = strings.NewReader(
+		shell.Stdin = strings.NewReader("ip() { echo \"$@\"; }\n" +
 			strings.NewReplacer("/proc/", root+"/proc/", "/sys/", root+"/sys/").Replace(readFacts),
 		)
 		var complaints strings.Builder
@@ -68,6 +70,7 @@ func TestTheMachineIsReadAsItIs(t *testing.T) {
 		printed, runErr := shell.Output()
 		_, found, _ := strings.Cut(string(printed), "\nup=")
 		common := good[strings.Index(good, "up=")+3 : strings.Index(good, unknown)]
+		want += askedOfIP
 		if found != common+want || runErr != nil || complaints.Len() != 0 {
 			t.Errorf("it reads %q, %v, %q, want %q", found, runErr, &complaints, common+want)
 		}

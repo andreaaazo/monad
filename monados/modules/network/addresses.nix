@@ -2,12 +2,23 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  options,
+  ...
+}:
 let
   cfg = config.monad.network;
+
+  provided = "systemd/network/50-provider.network";
 in
 {
   config = lib.mkIf cfg.enable {
+    environment.etc = lib.mkIf (
+      cfg.clients == "anywhere" && !options.monad.network.wifi.isDefined
+    ) { ${provided}.source = "${config.monad.persistence.root}/etc/${provided}"; };
+
     hardware.facter.detected.dhcp.enable = false;
 
     networking.useNetworkd = true;

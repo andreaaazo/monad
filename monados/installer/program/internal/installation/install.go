@@ -481,16 +481,21 @@ func (todo *job) writePassword(context.Context) error {
 		return folderErr
 	}
 
+	return replace(file, todo.password, privateFile)
+}
+
+// replace writes a file beside the old one first, so that a cut leaves one of them whole.
+func replace(file string, content []byte, mode fs.FileMode) error {
 	beside := file + ".new"
 	if removeErr := os.RemoveAll(beside); removeErr != nil {
 		return removeErr
 	}
 	//nolint:gosec // The path is the one the configuration of the host gives.
-	written, createErr := os.OpenFile(beside, os.O_CREATE|os.O_EXCL|os.O_WRONLY, privateFile)
+	written, createErr := os.OpenFile(beside, os.O_CREATE|os.O_EXCL|os.O_WRONLY, mode)
 	if createErr != nil {
 		return createErr
 	}
-	_, writeErr := written.Write(todo.password)
+	_, writeErr := written.Write(content)
 	if keepErr := errors.Join(writeErr, written.Sync(), written.Close()); keepErr != nil {
 		return keepErr
 	}

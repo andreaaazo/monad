@@ -10,5 +10,6 @@
     ./hardware.nix
     ./image.nix
     ./login.nix
+    ./network.nix
   ];
 }

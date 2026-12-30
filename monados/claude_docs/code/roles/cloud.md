@@ -35,6 +35,7 @@ at home, less what only the home has.
 - One port, TCP 22, by which the owner works: OpenSSH takes the keys of the person alone, and
   counts who fails by network (`claude_docs/code/modules/ssh.md`). No UDP port.
 - Also the answers of NixOS's firewall to `ping`, and to DHCPv6 from the same link.
+- Its static addresses are on its disk, not in the repo: `installer/memory.md`.
 - Nothing before the disk is open: the initrd has no network.
 
 ## The disk
@@ -47,11 +48,11 @@ at home, less what only the home has.
 - Only the format reads the place. The start finds the partitions by the labels `monad-part1`
   and `monad-part2` (ADR 0085): the end `-part1` is what the boot slice asks.
 - A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with
-  the subvolumes of every machine. Nothing follows it. Partition 3, for BIOS, is before both.
-- One key opens it, the passphrase, read in `/tmp/recovery` (ADR 0164): the format stops before it
+  the usual subvolumes. Nothing follows it. Partition 3, for BIOS, is before both.
+- One passphrase opens it, read in `/tmp/recovery` (ADR 0164): the format stops before it
   writes the table when that is not 64 of its letters.
 - LUKS lets no discard through, so btrfs sends none, and the weekly `fstrim` skips it: only
-  the start partition is trimmed.
+  the start partition is.
 - A copy of the disk shows the header of LUKS, the start files with the name of
   the host, and how much was ever written (C7).
 - Its kind, `virtual`, is neither SSD nor HDD: Linux says some rotate, so btrfs is told `ssd`.
@@ -79,9 +80,9 @@ at home, less what only the home has.
 
 - The installer refuses it (`notYet`) until "Next" and "To decide" of
   `claude_docs/reports/security/2026-12-30-the-cloud-role.md` are met.
-- Static addresses, growth: designed (ADR 0183). No disk of Hyper-V or Xen.
+- Growth: designed (ADR 0183). No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
 - No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
   block.
-- Not tried: a provider, less than 2 GiB.
+- Not tried: a provider.

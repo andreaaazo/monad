@@ -79,6 +79,8 @@ const (
 	sayNextStep       = "say what comes next"
 	writeIdentityStep = "write the identity of the server"
 	writeKeyStep      = "write the machine key"
+	readNetworkStep   = "read the static addresses"
+	writeNetworkStep  = "write the static addresses"
 	writePasswordStep = "write the password"
 	writeReportStep   = "write the hardware report"
 )
@@ -157,6 +159,7 @@ type job struct {
 	role       string
 	microsoft  []byte
 	opened     [][]string
+	network    []byte
 	password   []byte
 	erased     []machine.Disk
 	untouched  []machine.Disk

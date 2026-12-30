@@ -28,11 +28,10 @@ writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`
 ## What it finds (`facts.go`)
 
 - One script, by `sh` as root or by `sudo` with no password, prints a fact a line; Go judges.
-- It shows the name, for how long it runs, BIOS or UEFI, and the mounted disks, but snap's loops, which hid them on
-  an Ubuntu (trial). The machine writes on the owner's terminal as text alone: the facts are quoted,
-  and `Plain` drops the rest from a failure, which holds the words of the machine.
-- What a program prints is read up to 1 MiB, then it is killed: a hostile machine cannot fill the memory
-  of the PC. The limit is of `cloud` alone (`AtMost` of `internal/command`): the installer has none.
+- It shows the name, for how long it runs, BIOS or UEFI, its static addresses, and the mounted disks but snap's loops.
+  The machine writes on the owner's terminal as text alone: the facts are quoted, and `Plain` cleans a failure.
+- What a program prints is read up to 1 MiB, then it is killed: a hostile machine cannot fill the PC's memory
+  (`AtMost` of `internal/command`).
 - cloud-init ends a login as `root` with status 142: the command asks for the user of that Linux.
 
 ## What it must have (`needs.go`)
@@ -40,6 +39,7 @@ writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`
 - The least: x86_64, 1800 MiB seen by Linux, a disk of 40 GB that is not removable, BIOS, or UEFI with Secure
   Boot off, a Linux that lets `kexec` start another (`kexec_load_disabled`, lockdown). It names all that
   is missing at once.
+- Its static addresses, read by `ip -json`: `network.go`, in `claude_docs/code/installer/memory.md`.
 - A fact the machine does not say is refused, never guessed. Not mounted is not "off": BIOS, Secure Boot and
   lockdown count as absent only where their folder is there and holds none.
 
@@ -51,13 +51,13 @@ writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`
    nothing down, and shows the keys that will enter. It has the name of the machine typed; its address,
    when the name is empty, `localhost` or odd. No flag skips it (decided on the user's delegation).
 3. `ssh-keygen` makes the identity of the system in memory, one a run, in the private folder; `cpio` packs
-   it, and the folder loses it at once. Its public half is `memory`, beside `provider`.
+   it with the file of its addresses, and the folder loses both at once. Its public half is `memory`, beside `provider`.
 4. The four files go to `/dev/shm/monados`, for root alone: the archive with the identity before the
    initrd, as `claude_docs/code/installer/memory.md` says.
 5. `kexec-boot`. When it works the ssh dies, by `ServerAliveInterval`. A script that ends started nothing, and
    neither did a lost ssh after which the old identity still lets the PC in: the Linux runs (`errStayed`).
-6. It tries the new identity for 3 minutes. A refused key, a machine that never answers and Ctrl+C have
-   their own words: the way back is a restart from the provider's page.
+6. It tries the new identity for 3 minutes. Each failure has its words: the way back is a restart from the
+   provider's page.
 7. A Linux that stays is cleaned of what was sent, after Ctrl+C too; when that fails, it says what is left.
 
 Run again while the system in memory runs, `look` and `reach` know its identity by `memory`, and say how to enter it.

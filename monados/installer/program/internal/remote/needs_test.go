@@ -36,6 +36,7 @@ func TestEachFactThatAMachineLacksIsRefused(t *testing.T) {
 			"lockdown=none [integrity] confidentiality": errClosed,
 			"lockdown=": errClosed, "": errClosed,
 		},
+		"routes6=[]": {"routes6=": errUnread, "": errUnread},
 	} {
 		for change, want := range changes {
 			refused := parseFacts(strings.Replace(good, line, change, 1)).check()

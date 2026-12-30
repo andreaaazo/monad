@@ -13,11 +13,15 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/installation"
 )
 
 const (
-	extra      = ".extra"
-	credential = extra + "/system_credentials/ssh.identity.cred"
+	extra             = ".extra"
+	credentials       = extra + "/system_credentials/"
+	credential        = credentials + "ssh.identity.cred"
+	networkCredential = credentials + installation.NetworkCredential + ".cred"
 )
 
 const enterFormat = "  ssh -F none -o StrictHostKeyChecking=yes -o UserKnownHostsFile=%s root@%s"
@@ -79,7 +83,12 @@ func (remote *Remote) Reach(ctx context.Context, person, target string) error {
 		return fmt.Errorf(stepFormat, "nothing was sent", askErr)
 	}
 
-	return remote.replace(ctx, provider, tree)
+	kept, networkErr := found.network()
+	if networkErr != nil {
+		return networkErr
+	}
+
+	return remote.replace(ctx, provider, tree, kept)
 }
 
 // agree has the person name the machine whose Linux stops, or its address when it has no name of
@@ -103,9 +112,9 @@ func (remote *Remote) agree(ctx context.Context, address, name, keys string) err
 }
 
 // makeIdentity makes the key of the system in memory, one a run, and the archive that hands it
-// over as a credential of systemd. The key stays in no file of the PC.
+// over as a credential of systemd, with the static addresses. They stay in no file of the PC.
 func (remote *Remote) makeIdentity(
-	ctx context.Context, address string,
+	ctx context.Context, address string, kept *network,
 ) (memory *machine, archive string, err error) {
 	folder := filepath.Join(remote.folder, address)
 	key := filepath.Join(folder, credential)
@@ -135,8 +144,18 @@ func (remote *Remote) makeIdentity(
 	if keepErr != nil {
 		return nil, "", keepErr
 	}
+	listed := extra + "\n" + filepath.Dir(credential) + "\n" + credential + "\n"
+	if kept != nil {
+		listed += networkCredential + "\n"
+		writeErr := os.WriteFile(
+			filepath.Join(folder, networkCredential), []byte(kept.file()), knownMode,
+		)
+		if writeErr != nil {
+			return nil, "", writeErr
+		}
+	}
 	packed, packErr := remote.programs.Read(
-		ctx, extra+"\n"+filepath.Dir(credential)+"\n"+credential+"\n",
+		ctx, listed,
 		"cpio", "--create", "--quiet", "--format=newc", "--owner=+0:+0", "--directory="+folder,
 	)
 
@@ -145,8 +164,10 @@ func (remote *Remote) makeIdentity(
 	}, string(packed), packErr
 }
 
-func (remote *Remote) replace(ctx context.Context, provider *machine, tree string) error {
-	memory, archive, makeErr := remote.makeIdentity(ctx, provider.address)
+func (remote *Remote) replace(
+	ctx context.Context, provider *machine, tree string, kept *network,
+) error {
+	memory, archive, makeErr := remote.makeIdentity(ctx, provider.address, kept)
 	if makeErr != nil {
 		return fmt.Errorf(stepFormat, "make the identity of the system in memory", makeErr)
 	}
@@ -163,6 +184,14 @@ func (remote *Remote) replace(ctx context.Context, provider *machine, tree strin
 	}
 	if startErr := provider.start(ctx, memory); startErr != nil {
 		return fmt.Errorf(stepFormat, "start the system in memory", startErr)
+	}
+	if kept != nil {
+		if settleErr := kept.settle(ctx, memory); settleErr != nil {
+			_, restartErr := memory.read(context.WithoutCancel(ctx), "", restart)
+			failure := errors.Join(settleErr, restartErr)
+
+			return fmt.Errorf(stepFormat, "read its addresses again", failure)
+		}
 	}
 
 	return remote.person.Say(fmt.Sprintf(wholeFormat, memory.known, memory.address))

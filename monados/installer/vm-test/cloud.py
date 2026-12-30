@@ -629,6 +629,19 @@ def check_start(pc: QemuMachine, address: str, *, bios: bool) -> str:
     return run("readlink /run/current-system")
 
 
+def enter_by_both(
+    pc: QemuMachine, address: str, address6: str, system: str, person: str
+) -> None:
+    known = f"/run/monados-cloud/{address}/{system}"
+    other = f"/run/monados-cloud/{address6}/{system}"
+    pc.succeed(
+        f"install -D {known} {other}",
+        f"sed --in-place s/{address}/{address6}/ {other}",
+        ssh(address, system, "true", person=person),
+        ssh(address6, system, "true", person=person),
+    )
+
+
 def unsign(pc: QemuMachine, address: str) -> None:
     signatures = 'find /boot -name "*.sig" -delete'
     sudo = f"echo {HIDDEN} | sudo --stdin --prompt= "
@@ -661,7 +674,13 @@ def install_by_bios(
     open_copy(pc, paths["repository"])
     pc.send_console(f"{shell}\n")
     start_memory(provider, pc, reaches)
-    tells(read_console(pc), "starts   by BIOS")
+    tells(
+        re.sub(r"\r", "", read_console(pc)),
+        "starts   by BIOS\n",
+        f"static   {address}/32\n  static   {paths['address6']}/128\n"
+        "  gateway  172.31.1.1\n  gateway  fe80::1\n",
+    )
+    enter_by_both(pc, address, paths["address6"], "memory", "root")
     passphrase = begin(pc, installs, ON_VIRTIO)
     finish(provider, pc, address)
     return passphrase
@@ -684,6 +703,7 @@ def by_bios(
         unlock(installed, pc, address, passphrase)
         enter(pc, enters)
         check_server(pc, address, (HIDDEN, paper, passphrase))
+        enter_by_both(pc, address, paths["address6"], "installed", "alice")
         pc.succeed(f"cd {WORK} && {adds}")
         damage_the_start(pc, address)
         give_tools(pc, address, paths["tools"])

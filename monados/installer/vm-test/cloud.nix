@@ -52,7 +52,16 @@ let
 
   keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
 
-  address = "192.0.2.2";
+  address = if bios then "198.51.100.7" else "192.0.2.2";
+
+  address6 = "2001:db8:1::7";
+
+  gateways = [
+    "172.31.1.1"
+    "fe80::1"
+  ];
+
+  at = prefixLength: address: { inherit address prefixLength; };
 
   disks = [
     "-drive if=none,id=seed,format=raw,readonly=on,file=${seed}"
@@ -102,7 +111,24 @@ let
             ];
           }}
         ''} user-data
-        genisoimage -joliet -rock -volid cidata -output "$out" meta-data user-data
+        ${lib.optionalString bios ''
+          cp ${
+            hostPkgs.writeText "network-config" (
+              builtins.toJSON {
+                ethernets.eth1 = {
+                  addresses = [
+                    "${address}/32"
+                    "${address6}/128"
+                  ];
+                  gateway4 = lib.head gateways;
+                  gateway6 = lib.last gateways;
+                };
+                version = 2;
+              }
+            )
+          } network-config
+        ''}
+        genisoimage -joliet -rock -volid cidata -output "$out" *-*
       '';
 
   alice = import ../../tests/person.nix // {
@@ -216,11 +242,25 @@ in
       networking = {
         firewall.enable = false;
         interfaces = lib.mkForce {
-          eth1.ipv4.addresses = [
-            {
-              address = "192.0.2.1";
-              prefixLength = 24;
-            }
+          eth1 = lib.mkMerge [
+            { ipv4.addresses = [ (at 24 "192.0.2.1") ]; }
+            (lib.mkIf bios {
+              ipv4 = {
+                addresses = map (at 32) [
+                  "9.9.9.9"
+                  (lib.head gateways)
+                ];
+                routes = [ (at 32 address) ];
+              };
+              ipv6 = {
+                addresses = map (at 128) [
+                  "2001:db8::1"
+                  "2620:fe::fe"
+                  (lib.last gateways)
+                ];
+                routes = [ (at 128 address6) ];
+              };
+            })
           ];
         };
       };
@@ -236,7 +276,7 @@ in
 
       services = {
         dnsmasq = {
-          enable = true;
+          enable = !bios;
           settings = {
             dhcp-ignore-clid = true;
             dhcp-option = "option:dns-server,192.0.2.1";
@@ -275,7 +315,7 @@ in
       inherit (nodes.provider.virtualisation) efi;
       paths = {
         inherit (efi) firmware variables;
-        inherit repository tools;
+        inherit address6 repository tools;
         cloud = lib.getExe opened;
         disks = toString disks;
         emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";

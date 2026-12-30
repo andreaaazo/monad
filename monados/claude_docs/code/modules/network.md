@@ -30,8 +30,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   Wi-Fi; NetworkManager is about 80 MiB more. Its state is in `/var/lib/systemd`, which
   persistence keeps; `networking.useDHCP` stays on.
 - `hardware.facter.detected.dhcp.enable = false`: facter writes one network per card of
-  the report (`40-<name>`), which wins over the general rules of NixOS, so a card listed
-  as `wlan0` would skip `Anonymize` and the metric that puts the cable first.
+  the report (`40-<name>`), which wins over the general, so `wlan0` would skip
+  `Anonymize` and the metric that puts the cable first.
+- In the cloud alone, `clients = "anywhere"` with no `wifi`, a static address:
+  `/persist/etc/systemd/network/50-provider.network`, which wins over DHCP's `99-`.
 - Wi-Fi: iwd. `wheel` controls it through D-Bus (`iwctl`), without `sudo` or polkit
   (pinned source, `iwd-dbus.conf`); without a Wi-Fi card the service stays idle. It is off
   where only the wire answers, or `wifi` is unset (`clients.md`).
@@ -63,20 +65,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   Names in `.local`, such as printers, do not resolve.
 - Time: chrony with NTS, always. Plain NTP is not authenticated: whoever controls the
   network moves the clock, and so which certificates have expired.
-- Four operators, so none decides alone: TimeNL, Netnod, PTB and Cloudflare. PTB never
-  answers through QEMU's network.
+- Four operators, none decides alone: TimeNL, Netnod, PTB (never through QEMU), Cloudflare.
 - NixOS writes `pool`, not `server`, for a name that holds "pool" (`chrony.nix`), so TimeNL
   is `any.time.nl`.
 - `enableMemoryLocking = false`: chronyd holds 13 MiB, not 49 (measured). With memory short its
   pages go to the swap, zram or disk, and it wakes late: a correction overshoots, by 83 ms a
   second at most, until the next (`sys_generic.c`). What it measures stays right: the kernel
   stamps the packets (`ntp_io_linux.c`).
-- The clock of the board stays in UTC: the kernel copies the time to it every 11 minutes
-  (`rtcsync`, which refuses NixOS's `enableRTCTrimming`).
+- The clock of the board stays in UTC, set by the kernel every 11 minutes (`rtcsync`,
+  which refuses NixOS's `enableRTCTrimming`).
 - `/var/lib/chrony` (`roles/tests.nix`) keeps the drift of the clock and the NTS cookies: the
   next boot skips the key exchange.
-- Started without a network, chrony retries after 28 seconds, then twice as long, up to an
-  hour (`ntp_sources.c`).
+- With no network chrony retries after 28 seconds, then twice as long, up to an hour
+  (`ntp_sources.c`).
 - Firewall: nftables, no open port; `ping` gets an answer.
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
   what the machine sends.

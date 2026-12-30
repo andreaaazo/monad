@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -18,7 +19,13 @@ import (
 	"testing/fstest"
 )
 
-const longPassword = "fifteen letters"
+const (
+	longPassword = "fifteen letters"
+	networkFile  = "/persist/etc/systemd/network/50-provider.network"
+	oldNetwork   = "[Match]\nMACAddress=02:00:00:00:00:01\nAddress=192.0.2.7/24\n" +
+		"Gateway=192.0.2.\x1b[2J\n"
+	newNetwork = "[Match]\nMACAddress=02:00:00:00:00:01\nAddress=198.51.100.7/32\n"
+)
 
 const lastOfCloud = `
 ERASED, with every file on it:
@@ -67,6 +74,30 @@ func TestBeginFormatsTheDiskAndMakesTheSecretsThere(t *testing.T) {
 	}
 	if hash := read(t, target+"/persist/passwords/alice"); hash != aHash(43) {
 		t.Errorf("the disk holds the password %q", hash)
+	}
+}
+
+func TestBeginLeavesTheAddressesWhereTheServerReadsThem(t *testing.T) {
+	t.Parallel()
+
+	for _, found := range []string{newNetwork, ""} {
+		tried := onCloud(t, (*Installation).Begin, func(tried *attempt) { tried.reached(t, found) })
+		file := tried.paths.Target + networkFile
+		if tried.failure != nil || read(t, file) != found || modeOf(t, file) != publicFile ||
+			modeOf(t, filepath.Dir(file)) != publicFolder {
+			t.Errorf("Begin() = %v, and the disk holds %q", tried.failure, read(t, file))
+		}
+	}
+}
+
+func TestBeginErasesNothingWhenItCannotReadTheAddresses(t *testing.T) {
+	t.Parallel()
+
+	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
+		tried.system(t)[credentials+NetworkCredential] = &fstest.MapFile{Mode: fs.ModeDir}
+	})
+	if tried.failure == nil || errors.Is(tried.failure, ErrBegun) || tried.ranOne("/format") {
+		t.Errorf("Begin() = %v, after %q", tried.failure, tried.fake.ran)
 	}
 }
 
@@ -308,6 +339,7 @@ func onCloud(t *testing.T, follow act, changes ...func(tried *attempt)) *attempt
 	decided.Readable, decided.Recovery = "/readable", paths.Target+".recovery"
 	decided.Enter = map[string]string{"laptop": keyOf("N"), "desk": keyOf("K")}
 	decided.Locked = &locked{Name: "system", Start: "monad-part1", System: "monad-part2"}
+	decided.Network = networkFile
 	decided.Mounts = []Mount{
 		{Device: "/dev/mapper/system", Options: "subvol=@root", Path: "/"},
 		{Device: "/dev/disk/by-partlabel/monad-part1", Options: "umask=0077", Path: "/boot"},
@@ -348,4 +380,13 @@ func (tried *attempt) answersOnCloud(question string) string {
 	}
 
 	return ""
+}
+
+// reached gives the system in memory the static addresses that cloud reach found.
+func (tried *attempt) reached(t *testing.T, network string) {
+	t.Helper()
+
+	if network != "" {
+		tried.system(t)[credentials+NetworkCredential] = &fstest.MapFile{Data: []byte(network)}
+	}
 }
