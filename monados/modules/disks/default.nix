@@ -14,6 +14,7 @@
     ./root.nix
     ./server.nix
     ./start.nix
+    ./upkeep.nix
     ./virtual.nix
   ];
 }
