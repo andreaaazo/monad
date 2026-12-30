@@ -77,7 +77,7 @@ at home, less what only the home has.
 ## Open points
 
 - The installer refuses it (`notYet`): no real one before the cloud gate of the plan.
-- BIOS, static addresses, a disk of Hyper-V or Xen, which has no place on PCI: 13.
+- BIOS, static addresses, growth: designed (ADR 0183). No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
 - No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
