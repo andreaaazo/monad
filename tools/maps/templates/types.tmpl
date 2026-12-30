@@ -39,6 +39,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- $want := join (coll.Sort ($types | coll.Append "dependencies" | coll.Append "*")) ", " }}
 {{- test.Assert (printf "the categories of .github/release.yml have the labels %s: they must have %s, one for each type of commitlint, one for dependencies and one for *" $have $want) (eq $have $want) }}
 {{- test.Assert "the last category of .github/release.yml is not the one of *: move it last, since it takes each pull request that no category before it took" (eq (index $labels (sub (len $labels) 1)) "*") }}
+{{- $merge := (ds "settings").repository }}
+{{- test.Assert "the squash of .github/settings.json does not take the title of the pull request and no message, squash_merge_commit_title PR_TITLE and squash_merge_commit_message BLANK: CI judges the title alone, so another text would reach main unread" (and (eq $merge.squash_merge_commit_title "PR_TITLE") (eq $merge.squash_merge_commit_message "BLANK")) }}
 {{- $names := coll.Slice }}
 {{- range (ds "settings").labels }}
 {{-   $names = $names | coll.Append .name }}

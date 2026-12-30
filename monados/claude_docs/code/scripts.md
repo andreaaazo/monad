@@ -49,7 +49,8 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
   `../tools/checks/Taskfile.go.yml`; the rest is checked by the root `task check`
   (`claude_docs/topics/ci/checks.md`).
 - The root `verify` adds `lint:commits` to that of each module: what CI runs on a pull
-  request, but `task lint:title` and the changed slices and hosts.
+  request, but `task lint:title`, which alone judges its text, and the changed slices and
+  hosts.
 - Only in the root: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
 - `update` checks each input it is given against the root inputs of `flake.lock`: the
   pinned Nix only warns about an unknown input and exits 0 (trial).

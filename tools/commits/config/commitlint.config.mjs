@@ -46,6 +46,9 @@ export default {
     },
   ],
   rules: {
+    "body-max-line-length": [
+      0,
+    ], // GitHub adds a line with the name and address of each author
     "header-max-length-without-number": [
       2,
       "always",

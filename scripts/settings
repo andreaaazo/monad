@@ -45,8 +45,10 @@ def merge_settings:
   ["allow_auto_merge", "allow_merge_commit", "allow_rebase_merge",
     "allow_squash_merge", "allow_update_branch", "delete_branch_on_merge",
     "squash_merge_commit_message", "squash_merge_commit_title"];
+def hidden_settings:
+  merge_settings - ["squash_merge_commit_message", "squash_merge_commit_title"];
 def readable:
-  del(.actions_policies, .rulesets[].bypass_actors, .repository[merge_settings[]]);
+  del(.actions_policies, .rulesets[].bypass_actors, .repository[hidden_settings[]]);
 '
 
 # shellcheck disable=SC2016 # A program of jq, whose $ names are its own.
@@ -92,13 +94,13 @@ def writes_nothing:
   labels: ([$labels[0][][] | {color, description, name}] | sort_by(.name)),
   private_vulnerability_reporting: $reporting[0].enabled,
   repository: (
-    $repository[0]
+    $repository[0] + $squash[0]
     | {allow_auto_merge, allow_forking, allow_merge_commit, allow_rebase_merge,
       allow_squash_merge, allow_update_branch, default_branch,
       delete_branch_on_merge, has_discussions, has_issues, has_projects, has_wiki,
       security_and_analysis, squash_merge_commit_message,
       squash_merge_commit_title, visibility, web_commit_signoff_required}
-    | if $read_only then del(.[merge_settings[]]) else . end
+    | if $read_only then del(.[hidden_settings[]]) else . end
     | given("the settings of the repository")
   ),
   rulesets: ([$rulesets[] | clean] | sort_by(.name)),
@@ -107,6 +109,15 @@ def writes_nothing:
 }
 | if $read_only then writes_nothing, readable else . end
 '
+
+# shellcheck disable=SC2016 # The variables are those of GraphQL.
+readonly SQUASH_QUERY='
+query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    squash_merge_commit_message: squashMergeCommitMessage
+    squash_merge_commit_title: squashMergeCommitTitle
+  }
+}'
 
 check_only=false
 read_only=false
@@ -145,20 +156,21 @@ its policies, the rulesets, the environments, the immutable releases, the
 labels and the variables. With --check, compare them with the file and change
 nothing, so a setting changed on GitHub without a commit is seen.
 
-It only reads, with GET requests, through the gh and the jq pinned in the root
+It only reads, with GET requests and one GraphQL query, through the gh and the jq pinned in the root
 mise configuration. The repository is GH_REPO, or else the one of this folder.
 Writing the file, and --check alone, need a token that sees every setting:
 the login of the owner on the PC (gh auth login). GitHub shows the Actions
 policies and the bypass lists of the rulesets only to a token that can write
 the administration of the repository, and the merge settings only to one that
-can write its contents. The GitHub App monad-settings, whose token GH_TOKEN is
+can write its contents; but the text of the squash, on which the checks of CI
+rest, GraphQL shows to any. The GitHub App monad-settings, whose token GH_TOKEN is
 in CI, can only read, so it runs --check --read-only.
 
 Options:
   --check      Change nothing: show how the settings on GitHub differ.
   --read-only  With --check, for a token that only reads: leave out the Actions
                policies, the bypass lists of the rulesets and the merge
-               settings, and fail when GitHub shows the token one of them.
+               settings but the text of the squash, and fail when GitHub shows the token one of them.
   -h, --help   Show this help and exit.
 
 Exit status: 0 when the file is written, 69 when a request to GitHub fails,
@@ -277,6 +289,9 @@ main() {
 
   local -r repo='repos/{owner}/{repo}'
   read_api "${repo}" "${work_dir}/repository.json"
+  "${gh_bin}" api graphql -F owner='{owner}' -F name='{repo}' \
+    -f query="${SQUASH_QUERY}" --jq .data.repository >"${work_dir}/squash.json" \
+    || die "${EX_UNAVAILABLE}" 'the query for the text of the squash failed: the error of gh above says why'
   read_api "${repo}/actions/permissions" "${work_dir}/actions.json"
   read_api "${repo}/actions/permissions/workflow" "${work_dir}/workflow.json"
   read_api "${repo}/actions/permissions/fork-pr-contributor-approval" "${work_dir}/fork.json"
@@ -384,6 +399,7 @@ main() {
     --slurpfile reporting "${work_dir}/reporting.json" \
     --slurpfile repository "${work_dir}/repository.json" \
     --slurpfile rulesets "${work_dir}/rulesets.json" \
+    --slurpfile squash "${work_dir}/squash.json" \
     --slurpfile variables "${work_dir}/variables.json" \
     --slurpfile workflow "${work_dir}/workflow.json" \
     --argjson read_only "${read_only}" \
@@ -404,7 +420,7 @@ main() {
     recorded=${work_dir}/recorded.json
     "${jq_bin}" --sort-keys --indent 2 "${HIDDEN} readable" -- "${PAGE}" >"${recorded}" \
       || die "${EX_DATAERR}" "jq cannot read ${PAGE}"
-    printf '%s: compared without the Actions policies, the bypass lists of the rulesets and the merge settings, which a token that only reads cannot see: task settings:check, logged in as the owner, compares them\n' \
+    printf '%s: compared without the Actions policies, the bypass lists of the rulesets and the merge settings but the text of the squash, which a token that only reads cannot see: task settings:check, logged in as the owner, compares them\n' \
       "${PROGRAM_NAME}" >&2
   fi
   readonly recorded

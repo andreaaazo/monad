@@ -30,7 +30,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
 - CI runs the tasks of the root `task verify` in five jobs: Checks, Commits, Lockfiles
   and both Test. Commits has the whole history, so it also runs `history:check` against the commit
-  before (ADR 0073); and `task lint:title`, which needs the title.
+  before (ADR 0073); and `task lint:title` (ADR 0184).
 - An edit of a pull request runs CI again and lints its title; a `Gate` skipped there
   would cover a red
   (`claude_docs/reports/devops/2026-12-27-an-edit-of-a-pull-request-runs-all-of-ci-again.md`).
@@ -142,8 +142,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   commit, and adds the label of its type. With none, it stays green.
 - The type is read from its title by `../tools/commits/scripts/type`, the parse of
   `task lint:title`, called by its path, since this job installs no tool of its module.
-- It reads the title, not the header: `squash_merge_commit_title` is `COMMIT_OR_PR_TITLE`
-  in `../.github/settings.json`, so the header of a single commit may be its own.
+- It reads the title, which the squash takes as the header (ADR 0184).
 - It writes with the `GITHUB_TOKEN` and `pull-requests: write` alone (ADR 0181, the user
   decided; its sweep is not built), through `gh api`: `gh pr edit` also asks for the
   projects, which a token can refuse.

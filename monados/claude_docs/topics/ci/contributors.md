@@ -14,8 +14,8 @@ commits. A part of `claude_docs/topics/ci.md`.
 - `../CONTRIBUTING.md` has one path for all: `origin` is the fork, `upstream` this
   repository. The owner, who cannot fork it, clones it and adds the same `upstream`.
   Rejected: a second page for forks, whose copy drifts.
-- In the browser the message is written before the commit, with no description: a browser
-  cannot amend it, and a line over 100 characters is refused. GitHub signs that commit.
+- In the browser the message GitHub proposes stays, since a browser cannot amend it: the
+  title is right or edited. GitHub signs that commit.
 - `../.github/PULL_REQUEST_TEMPLATE.md` says how to write the title, in a comment that the
   pull request does not show.
 - Each run of CI on a pull request from a fork waits for the owner's approval
@@ -38,13 +38,20 @@ commits. A part of `claude_docs/topics/ci.md`.
 - The formatter sorts the keys of a form, `body` first: so are those of mochajs/mocha,
   whose forms work and label the issue of a stranger (read 2026-12-30).
 
-## Commit messages
+## The title and the messages
 
-- `task lint:commits` lints every commit of the history with commitlint and the rules of
-  `../tools/commits/config/commitlint.config.mjs`. Warnings fail, and a shallow clone is
-  refused.
-- Then it names each commit without a signature that is not in the `main` of `upstream`, or
-  else of `origin`, which in a fork can hold unsigned ones: a fork takes it, and GitHub refuses it only at the merge (`required-signed-commits.md`,
+- A pull request is judged by its title alone (ADR 0184): the squash takes the title and
+  no message.
+- `task lint:commits` lints the message of each commit that `main` holds, with commitlint
+  and the rules of `../tools/commits/config/commitlint.config.mjs`: a change of a rule
+  must fit the history. Warnings fail, and a shallow clone is refused.
+- `main` is that of `upstream`, or else of `origin`, which in a fork can be old or hold
+  unsigned commits. For the others it says how many it did not judge. Before a push to
+  `main` with no pull request, `task lint:commits -- --all` judges every message.
+- No rule reads the length of a body: GitHub can add a `Co-authored-by` for each author, one
+  of 86 characters on #492, and `main` cannot be amended.
+- Then it names each of the others without a signature: a fork takes it, and GitHub refuses
+  it only at the merge (`required-signed-commits.md`,
   github/docs `4810584f`). It reads the header `gpgsig`: `%G?` of git says `N` of a signed
   commit too when `gpg.ssh.allowedSignersFile` is not set (trial).
 - The commit that GitHub makes to test a merge is signed (`git/commits` of a
@@ -65,8 +72,9 @@ commits. A part of `claude_docs/topics/ci.md`.
 
 - No pull request ever came from a fork: the whole path is proved only when an account
   with no access merges a typo, GitGuardian's check included.
-- Commits lints each message, though the squash may keep only the title: from 2027-01-04
-  the squash takes the title and no body, and CI lints the title alone.
+- That the token of `monad-settings` sees the text of the squash by GraphQL, as a user who
+  only reads does, is not proved: the first run of Settings after 2027-01-04 says so.
+- Who merges can still change the text in the box of GitHub: `main` is then red, for good.
 - The types and scopes in "Names" of `../CONTRIBUTING.md` are a copy of commitlint's that
   no check compares.
 - No check holds a form to the schema of GitHub. The five files are valid by the one of

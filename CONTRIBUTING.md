@@ -52,11 +52,11 @@ from [Setup](#setup).
 
 1. Open the file on GitHub, press the pencil, then **Fork this repository**.
 2. Make the change and press **Commit changes...**.
-3. Replace the message that GitHub proposes, such as `Update README.md`, with one written as
-   in [Names](#names): `docs(repo): fix a typo in the guide`. Leave the description empty.
-   The browser cannot change them afterwards: if they are wrong, start again from a new edit.
-4. Press **Propose changes**, then **Create pull request**. Keep the title: it is that
-   message.
+3. Keep the message that GitHub proposes, such as `Update README.md`, and press **Propose
+   changes**.
+4. Write the title of the pull request as in [Names](#names): `docs(repo): fix a typo in the
+   guide`. Then press **Create pull request**. If the title is wrong, press **Edit** beside it:
+   the checks run again.
 
 GitHub signs what you commit in the browser. What happens next is in
 [Until It Merges](#until-it-merges).
@@ -126,7 +126,7 @@ git push --force-with-lease
    ```
 
 2. Commit as you go: `task fmt` formats the repository, `task commit` commits what is
-   staged.
+   staged. Write the messages as you like: only the title of the pull request is checked.
 3. Run `task verify`, then push to your fork:
 
    ```bash
@@ -154,16 +154,15 @@ request, one commit, one topic.
 
 ## Names
 
-Commits and pull request titles follow
+The title of a pull request follows
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), checked by CI:
-`type(scope): subject`. To check a title locally: `PR_TITLE='<title>' task lint:title`.
+`type(scope): subject`. To check it locally: `PR_TITLE='<title>' task lint:title`.
 
 | Part | Rule |
 | --- | --- |
 | `type` | `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `style`, `chore` or `revert` |
 | `scope` | required: `monados`, `armorer`, `checks`, `commits`, `maps`, `monad-yamlfmt`, `mise`, `deps`, `readme`, or `repo` for anything else |
 | `subject` | lowercase, no final punctuation |
-| Description, below the first line | optional: lines of 100 characters at most |
 | Whole line | 92 characters at most: GitHub appends ` (#123)`, and the limit is 100 |
 
 ```text
@@ -172,8 +171,8 @@ feat(monados): Add the network slice.      uppercase letter, final dot
 add the network slice                      no type, no scope
 ```
 
-The squash commit takes the title, or the commit message when there is one commit: both
-must be right. Branches are named `type/short-description`, as `fix/lock-check-message`.
+The merge makes one commit of the pull request, with the title as its whole message. Branches
+are named `type/short-description`, as `fix/lock-check-message`.
 
 ## How the Commands Fit Together
 
@@ -422,7 +421,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | CI job | Run | Usual fix |
 | --- | --- | --- |
 | Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file. `out of memory`: a limit in `monados/scripts/flake/check` |
-| Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | `git commit --amend`, or `git rebase --interactive upstream/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below |
+| Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | the title is edited on GitHub, and the checks run again. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test (Nix), in the CI workflow | `task test:unit:nix` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names. `std::bad_alloc`: the piece of the Nix tests that the log names passed its limit of memory; build fewer machines at once in its tests |
 | Test (programs), in the CI workflow | `task test:unit:programs` | fix the program or the script that the log names last, or its test when the behaviour changed on purpose |

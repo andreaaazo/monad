@@ -88,8 +88,8 @@ rule type-enum of the configuration that PROGRAM --print-config prints, each hav
 category of their own in .github/release.yml, beside one for the label dependencies
 and, last, one for *, each category with that one label and its title alone, but the
 category of each type that Renovate writes, which also leaves out dependencies; that
-the release notes exclude only authors; and that each type has a label in
-.github/settings.json. Then check that each form of .github/ISSUE_TEMPLATE/ sets
+the release notes exclude only authors; that each type has a label in
+.github/settings.json; and that a squash there takes the title and no message. Then check that each form of .github/ISSUE_TEMPLATE/ sets
 needs-triage, feat for an idea or fix, the product its name says, and no other label, each
 of them in .github/settings.json; and that its config.yml turns blank issues off and links
 the private report alone. Then check that every workflow keeps the rules of CI:

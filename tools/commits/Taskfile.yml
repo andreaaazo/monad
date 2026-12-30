@@ -18,8 +18,10 @@ tasks:
     silent: true
   lint:
     cmds:
-      - "{{.SCRIPTS}}/lint ."
-    desc: Lint the commit messages of the whole history with commitlint
+      - "{{.SCRIPTS}}/lint {{.CLI_ARGS}} ."
+    desc: >-
+      Lint the commit messages main holds with commitlint, or every one with --
+      --all, and name the other commits with no signature
     dir: "{{.ROOT_DIR}}"
   lint:title:
     cmds:

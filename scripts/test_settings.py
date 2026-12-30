@@ -20,7 +20,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (".github/settings.json", "mise.lock", "mise.toml", "scripts/settings")
-MERGE = re.compile(r"allow_(?!forking)|delete_|squash_")
+MERGE = re.compile(r"allow_(?!forking)|delete_")
 SECRET = {
     "actions_policies": "sees the Actions policies",
     "repository": "sees the merge settings",
@@ -40,8 +40,15 @@ def answers(has: dict[str, Any]) -> dict[str, object]:
     approval = has["actions"]["fork_pr_contributor_approval"]
     reporting = has["private_vulnerability_reporting"]
     policies, rulesets = has["actions_policies"], has["rulesets"]
+    squash = {k: v for k, v in has["repository"].items() if "squash_m" in k}
+    owner = "allow_merge_commit" in has["repository"]
     found: dict[str, object] = {
-        "": has["repository"],
+        "": {
+            key: value
+            for key, value in has["repository"].items()
+            if owner or key not in squash
+        },
+        "graphql": {"data": {"repository": squash}},
         "actions/permissions": has["actions"],
         "actions/permissions/fork-pr-contributor-approval": {
             "approval_policy": approval
@@ -76,6 +83,13 @@ class Answer(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = unquote(self.path.partition("?")[0])
         name, _, asked = path.removeprefix("/repos/trial/").partition("/")
+        self.answer(name, asked)
+
+    def do_POST(self) -> None:
+        sent = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.answer(str(sent["variables"]["name"]), self.path.strip("/"))
+
+    def answer(self, name: str, asked: str) -> None:
         found = self.server.repositories[int(name)].get(
             asked, HTTPStatus.NOT_FOUND
         )
@@ -188,10 +202,14 @@ class SettingsTest(unittest.TestCase):
             self.assertIn(message, self.ends(65, run))
 
     def test_an_answer_that_is_lost_is_red(self) -> None:
-        for lost in ("", "actions/policies", "vulnerability-alerts"):
+        for lost in (
+            *("", "actions/policies"),
+            *("graphql", "vulnerability-alerts"),
+        ):
             with self.subTest(lost):
                 self.ends(69, self.as_app(lost=lost))
-        has = self.only_reads()
-        del has["repository"]["visibility"]
-        said = self.ends(65, self.check("--read-only", has=has))
-        self.assertIn("did not return the settings of the repository", said)
+        for lost in ("visibility", "squash_merge_commit_title"):
+            has = self.only_reads()
+            del has["repository"][lost]
+            said = self.ends(65, self.check("--read-only", has=has))
+            self.assertIn(f"settings of the repository: {lost}:", said)

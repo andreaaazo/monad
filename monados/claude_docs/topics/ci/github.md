@@ -35,7 +35,8 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
   without its commit turns it red.
 - `--read-only` is for a token that only reads (the user decided). It leaves out of both
   sides what GitHub shows only to a token that writes: the Actions policies, the bypass
-  lists of the rulesets and eight merge settings (`github/docs`).
+  lists of the rulesets and six merge settings (`github/docs`). The two of the squash, on
+  which ADR 0184 rests, GraphQL shows to any reader (trial on cli/cli).
 - It exits 65 when GitHub shows the token one of the three, "the token sees", and when
   GitHub leaves out a setting the token should read, "GitHub did not return": the App
   lacks a permission that reads.
@@ -133,8 +134,8 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
 - `monad-settings` reads Administration, Metadata, Actions, Issues, Variables and
   Rulesets, what the endpoints of `../scripts/settings` need, on this repository only.
 - It writes nothing: no Administration write, and no Contents write, which reached
-  releases, tags, branches and merges for eight merge settings that guard nothing (both
-  the user decided).
+  releases, tags, branches and merges for merge settings that guard nothing (both the user
+  decided).
 - Its token asks no `permission-*`: `create-github-app-token` has no input for Rulesets or
   Variables, so the audit `github-app` of zizmor is ignored on that line. With those
   inputs, a token would prove only what it asked, not what the App holds.

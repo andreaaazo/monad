@@ -124,7 +124,17 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             "do not relock the root and every module",
         ),
     ),
-    ".github/settings.json": (({"labels": []}, "GitHub has no label build"),),
+    ".github/settings.json": (
+        ({"labels": []}, "GitHub has no label build"),
+        (
+            {"repository.squash_merge_commit_title": "COMMIT_OR_PR_TITLE"},
+            "CI judges the title alone",
+        ),
+        (
+            {"repository.squash_merge_commit_message": "PR_BODY"},
+            "CI judges the title alone",
+        ),
+    ),
     ".github/workflows/ci.yml": (
         ({"permissions": GONE}, "ci.yml sets no permissions"),
         ({"permissions.contents": "write"}, "asks contents: write at its top"),

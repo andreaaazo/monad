@@ -72,9 +72,9 @@ class LintTest(unittest.TestCase):
         self.git("update-ref", "HEAD", made)
         return made
 
-    def history(self, **settings: str) -> subprocess.Popen[str]:
+    def history(self, *options: str, **settings: str) -> subprocess.Popen[str]:
         return subprocess.Popen(
-            [SCRIPTS / "lint", self.work],
+            [SCRIPTS / "lint", *options, self.work],
             env=os.environ
             | {"MISE_TRUSTED_CONFIG_PATHS": str(ROOT)}
             | settings,
@@ -127,6 +127,30 @@ class LintTest(unittest.TestCase):
         self.git("update-ref", "refs/remotes/origin/main", pushed)
         self.git("update-ref", "refs/remotes/upstream/main", merged)
         self.ends(65, self.history())
+
+    def test_only_the_messages_main_holds_are_judged(self) -> None:
+        self.git("init", "--quiet")
+        merged = self.commit("fix(repo): merged")
+        self.git("update-ref", "refs/remotes/upstream/main", merged)
+        self.assertNotIn("not judged", self.ends(0, self.history()))
+        wrong = self.commit("Update README.md", merged, SIGNED)
+        said = self.ends(0, self.history())
+        self.assertIn("commits upstream/main does not hold: 1. The", said)
+        self.assertIn("[type-empty]", self.ends(3, self.history("--all")))
+        self.git("update-ref", "refs/remotes/upstream/main", wrong)
+        self.commit("fix(repo): last", wrong, SIGNED)
+        self.assertIn("[type-empty]", self.ends(3, self.history()))
+        self.git("update-ref", "refs/remotes/upstream/main", merged)
+        self.commit("fix(repo): another history")
+        self.assertIn("no commit in common", self.ends(66, self.history()))
+
+    def test_a_long_line_that_github_adds_is_not_judged(self) -> None:
+        self.git("init", "--quiet")
+        author = f"Co-authored-by: {'A' * 60} <{'a' * 60}@example.com>"
+        self.commit(f"fix(repo): a (#7)\n\n{author}", signature=SIGNED)
+        self.ends(0, self.history())
+        self.commit(f"fix(repo): a (#7)\n\n{'a ' * 60}", signature=SIGNED)
+        self.ends(0, self.history())
 
     def test_the_colours_of_the_machine_hide_no_commit(self) -> None:
         self.git("init", "--quiet")

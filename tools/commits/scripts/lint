@@ -42,6 +42,7 @@ title=''
 title_given=false
 number=''
 print_config=false
+every_message=false
 target_dir=''
 
 on_error() {
@@ -58,15 +59,19 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--title TITLE [--number NUMBER] | --print-config] DIRECTORY
+Usage: ${PROGRAM_NAME} [-h | --help] [--all | --title TITLE [--number NUMBER] | --print-config] DIRECTORY
 
-Lint the message of every commit in the history of the project in
-DIRECTORY with commitlint. Warnings count as failures, and a shallow clone
-is refused. Then name each commit without a signature that the branch main of
-the remote upstream, or else of origin, does not hold: GitHub takes it in a
-fork, and refuses it only at the merge.
+Lint with commitlint the message of each commit of the project in DIRECTORY
+that the branch main of the remote upstream, or else of origin, holds: of
+every commit, when there is no such branch. Warnings count as failures, and a
+shallow clone is refused. The message of another commit is not judged, since
+the squash of its pull request keeps the title alone: see --title. Then name
+each of those others without a signature: GitHub takes it in a fork, and
+refuses it only at the merge.
 
 Options:
+  --all            Judge the message of every commit: for those pushed to main with
+                   no pull request, before the push.
   --title TITLE    Lint TITLE, the title of a pull request, instead, as the
                    header of its squash commit: no message is ignored. Then
                    read its type with the script type beside this one, as the
@@ -78,7 +83,7 @@ Options:
                    resolves, with the rules it extends, as JSON.
   -h, --help       Show this help and exit.
 
-Exit status: 0 when every message is valid, 2 on warnings only, 3 on an
+Exit status: 0 when every message judged is valid, 2 on warnings only, 3 on an
 error, 65 when a commit has no signature or the type of TITLE cannot be read.
 EOF
 }
@@ -105,6 +110,11 @@ parse_arguments() {
       -h | --help)
         usage
         exit 0
+        ;;
+
+      --all)
+        every_message=true
+        shift
         ;;
 
       --title)
@@ -164,6 +174,10 @@ validate_arguments() {
     usage_error '--number needs --title'
   fi
 
+  if [[ ${every_message} == true && (${title_given} == true || ${print_config} == true) ]]; then
+    usage_error '--all judges the history: drop --title and --print-config'
+  fi
+
   if [[ -n ${number} && ! ${number} =~ ^[1-9][0-9]*$ ]]; then
     usage_error "not the number of a pull request: ${number}"
   fi
@@ -171,11 +185,6 @@ validate_arguments() {
 
 require_complete_history() {
   local -r project_dir=${1}
-
-  local git_bin
-  git_bin=$(type -P git) \
-    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
-  readonly git_bin
 
   local inside_work_tree
   inside_work_tree=$("${git_bin}" -C "${project_dir}" rev-parse --is-inside-work-tree) \
@@ -195,28 +204,26 @@ require_complete_history() {
   fi
 }
 
-require_signatures() {
+find_main() {
   local -r project_dir=${1}
 
-  local git_bin
-  git_bin=$(type -P git) \
-    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
-  readonly git_bin
-
   local remote
-  local -a merged=()
   for remote in upstream origin; do
     if "${git_bin}" -C "${project_dir}" rev-parse --verify --quiet \
       "refs/remotes/${remote}/main" >/dev/null; then
-      merged=("^refs/remotes/${remote}/main")
-      break
+      printf '%s\n' "${remote}/main"
+      return 0
     fi
   done
-  readonly merged
+}
+
+require_signatures() {
+  local -r project_dir=${1}
+  local -r main_branch=${2}
 
   local history
   history=$("${git_bin}" -C "${project_dir}" log --no-color --no-show-signature \
-    --format=raw HEAD "${merged[@]}") \
+    --format=raw HEAD ${main_branch:+"^refs/remotes/${main_branch}"}) \
     || die "${EX_UNAVAILABLE}" "git cannot read the history of: ${target_dir}"
   readonly history
 
@@ -269,7 +276,7 @@ lint_title() {
 main() {
   parse_arguments "$@"
   validate_arguments
-  readonly title title_given number print_config target_dir
+  readonly title title_given number print_config every_message target_dir
 
   local source_path script_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -324,18 +331,40 @@ main() {
     exit 0
   fi
 
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
   require_complete_history "${project_dir}"
+
+  local main_branch judged
+  main_branch=$(find_main "${project_dir}")
+  judged=HEAD
+  if [[ -n ${main_branch} && ${every_message} == false ]]; then
+    judged=$("${git_bin}" -C "${project_dir}" merge-base HEAD "refs/remotes/${main_branch}") \
+      || die "${EX_NOINPUT}" "HEAD has no commit in common with ${main_branch}: ${target_dir}"
+  fi
+  readonly main_branch judged
+
+  local others
+  others=$("${git_bin}" -C "${project_dir}" rev-list --count "${judged}..HEAD")
+  readonly others
+  if ((others > 0)); then
+    printf "%s: messages not judged, of the commits %s does not hold: %d. The title of their pull request is, by PR_TITLE='<title>' task lint:title. To push them to main with no pull request, judge them first: task lint:commits -- --all\n" \
+      "${PROGRAM_NAME}" "${main_branch}" "${others}"
+  fi
 
   local lint_status=0
   "${mise_bin}" -C "${script_dir}" exec -- "${commitlint_bin}" \
     --config "${config_file}" \
     --cwd "${project_dir}" \
     --strict \
-    --to HEAD \
+    --to "${judged}" \
     || lint_status=$?
   readonly lint_status
 
-  require_signatures "${project_dir}"
+  require_signatures "${project_dir}" "${main_branch}"
 
   if ((lint_status != 0)); then
     exit "${lint_status}"

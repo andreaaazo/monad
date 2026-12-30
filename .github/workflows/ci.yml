@@ -77,7 +77,7 @@ jobs:
         uses: ./.github/actions/setup
         with:
           nix: false
-      - name: Lint the commit messages of the whole history
+      - name: Lint the messages main holds and find a commit with no signature
         run: task lint:commits
       - env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
