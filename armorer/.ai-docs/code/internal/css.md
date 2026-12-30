@@ -265,5 +265,3 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   decides its own.
 - The date and the address that a browser prints in the margins of a Brand document are black
   on Void Black, and the `color` of `@page` does not reach them (tried). `docs/web.md` says so.
-- The audits of the signed foundations read `rgb()` alone, and Chromium gives `oklch()`: the
-  increment that brings them back changes them.

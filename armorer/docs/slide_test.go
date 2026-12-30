@@ -877,9 +877,8 @@ func rolesOfRule(t *testing.T, content, selector string) []string {
 	return slices.Sorted(slices.Values(roles))
 }
 
-// Studied gives a measure of the network as a result, with the words, the rule and the conditions
-// of
-// its register, and the day of its runs.
+// Studied gives a measure of the network, or that of the boot, as a result, with the words, the
+// rule and the conditions of its register, and the day of its runs.
 func studied(t *testing.T, measure string) (whole map[string]any, date string) {
 	t.Helper()
 
@@ -902,10 +901,15 @@ func studied(t *testing.T, measure string) (whole map[string]any, date string) {
 		}
 	)
 
-	parse(t, read(t, "../results/testdata/monados/network.jsonl"), &entry)
+	name, table := "network", "Cable"
+	if measure == asked {
+		name, table = "boot", "Boot"
+	}
+
+	parse(t, read(t, "../results/testdata/monados/"+name+".jsonl"), &entry)
 	parse(t, read(t, "../results/monados.json"), &register)
 
-	study, things := entry.Results["Cable"][measure], make([]any, 0)
+	study, things := entry.Results[table][measure], make([]any, 0)
 
 	for _, thing := range register.Things {
 		if runs := study.Samples[fmt.Sprint(thing["name"])]; runs != nil {
@@ -922,7 +926,7 @@ func studied(t *testing.T, measure string) (whole map[string]any, date string) {
 	return map[string]any{
 		"kind": "things", "measure": measure, "unit": study.Unit, "better": study.Better,
 		"statistic": register.Statistic, "rule": register.Rule, "each": register.Each,
-		"conditions": register.Conditions["network"]["Cable"], "words": register.Words[measure],
+		"conditions": register.Conditions[name][table], "words": register.Words[measure],
 		"things": things,
 	}, day.Format("2 January 2006")
 }

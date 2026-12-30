@@ -89,7 +89,11 @@ its rules, its page to copy and its code run in the pinned browser, and its name
 the data (`.ai-docs/code/tokens/tests.md`, `.ai-docs/code/internal/css.md`, `.ai-docs/code/fonts.md`).
 The test that wants every property known, the one that spells it after its token, and those of a large
 text, of the attributes and of the classes read `README.md` too, so a name written there again is seen.
-What no test holds of it: `.ai-docs/code/tokens/unheld.md`.
+What no test holds of it: `.ai-docs/code/tokens/unheld.md`. `web_test.go` here holds the numbers of its
+page to copy, each with its name, its statistic, its sample and its condition, to the entry of the boot
+copied in `results/testdata/monados/`, as the reader writes them, and never to `../monados/docs/`, where
+a robot writes new ones; and "half the time", within five in a hundred. Its mistakes are made on a small
+page of the test, so other words in the page to copy turn nothing red.
 
 `docs/program.md` is read by `tokens/program_test.go`. What stands before "The styles of the text" is
 held sentence by sentence, as when it was a section of `README.md`

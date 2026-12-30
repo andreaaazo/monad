@@ -1,0 +1,242 @@
+[
+  {
+    "name": "page: size of a paragraph",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <p style=\"font-size:17px\">Measured with task bench:boot, three times on each system.</p>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: line of a paragraph",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <p style=\"line-height:24px\">Measured with task bench:boot, three times on each system.</p>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: weight of a paragraph",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <p style=\"font-weight:500\">Measured with task bench:boot, three times on each system.</p>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: tracking of a paragraph",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <p style=\"letter-spacing:-.02em\">Measured with task bench:boot, three times on each system.</p>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: face of a paragraph",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <p style=\"font-family:Barlow\">Measured with task bench:boot, three times on each system.</p>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: ink of a paragraph",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <p style=\"color:var(--color-text-secondary)\">Measured with task bench:boot, three times on each system.</p>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: a small text, 11 px",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <p style=\"font-size:11px\">Measured with task bench:boot, three times on each system.</p>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: a heading with no class",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <h2>Where the time goes</h2>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: size of every proof",
+    "file": "docs/web.md",
+    "old": ".result > *, .value > * { margin: 0; }",
+    "new": ".result > *, .value > * { margin: 0; }\n      .result > :last-child { font-size: 17px; }"
+  },
+  {
+    "name": "page: size of the second proof alone",
+    "file": "docs/web.md",
+    "old": "<div>with the NixOS default, on",
+    "new": "<div style=\"font-size:17px\">with the NixOS default, on"
+  },
+  {
+    "name": "page: ink of the second proof alone",
+    "file": "docs/web.md",
+    "old": "<div>with the NixOS default, on",
+    "new": "<div style=\"color:var(--color-text-secondary)\">with the NixOS default, on"
+  },
+  {
+    "name": "page: a claim too tall",
+    "file": "docs/web.md",
+    "old": ".value { align-content",
+    "new": ".value > .type-claim-3 { font-size: 170px; }\n      .value { align-content"
+  },
+  {
+    "name": "page: a proof of one line, both",
+    "file": "docs/web.md",
+    "old": "<div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>",
+    "new": "<div>with monados.</div>"
+  },
+  {
+    "name": "page: a proof of two lines beside claim-3",
+    "file": "docs/web.md",
+    "old": "<div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>",
+    "new": "<div>with monados, from the power on to the passphrase of the disk on the screen.</div>"
+  },
+  {
+    "name": "page: a proof of five lines beside claim-3",
+    "file": "docs/web.md",
+    "old": "<div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>",
+    "new": "<div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started. The graphics card has its driver outside the initrd, as on a real machine, and the time goes to the first letter that is drawn on the screen of the machine.</div>"
+  },
+  {
+    "name": "page: a pair of two classes",
+    "file": "docs/web.md",
+    "old": "<div class=\"type-claim-3\">15.20&nbsp;s</div>",
+    "new": "<div class=\"type-claim-2\">15.20&nbsp;s</div>"
+  },
+  {
+    "name": "page: a table too wide",
+    "file": "docs/web.md",
+    "old": "table { border-spacing: 0; }",
+    "new": "table { border-spacing: 0; width: 1500px; }"
+  },
+  {
+    "name": "page: a line of running text too long",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <p style=\"max-width:none\">Measured with task bench:boot, three times on each system, one after the other, on a machine that did nothing else, with the same disk image and the same settings of the firmware in each.</p>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: digits of several widths",
+    "file": "docs/web.md",
+    "old": "td.type-data, th.figures",
+    "new": "td.type-data { font-variant-numeric: proportional-nums; }\n      td.type-data, th.figures"
+  },
+  {
+    "name": "page: digits of the second row alone",
+    "file": "docs/web.md",
+    "old": "<td class=\"type-data\">15.20&nbsp;s",
+    "new": "<td class=\"type-data\" style=\"font-variant-numeric:proportional-nums\">15.20&nbsp;s"
+  },
+  {
+    "name": "page: straight marks in prose",
+    "file": "docs/web.md",
+    "old": "GRUB is not started.</div>",
+    "new": "GRUB is \"not started\".</div>"
+  },
+  {
+    "name": "page: text justified",
+    "file": "docs/web.md",
+    "old": "p, li, dd, td, .result",
+    "new": ".result { text-align: justify; }\n      p, li, dd, td, .result"
+  },
+  {
+    "name": "page: two texts that overlap",
+    "file": "docs/web.md",
+    "old": "    <table>\n      <tr><th class=\"type-label\">System",
+    "new": "    <p style=\"margin:-90px 0 0 36rem\">Measured with task bench:boot.</p>\n    <table>\n      <tr><th class=\"type-label\">System"
+  },
+  {
+    "name": "page: text in capitals",
+    "file": "docs/web.md",
+    "old": "h1, table, pre { margin-inline-start: calc",
+    "new": "th { text-transform: uppercase; }\n      h1, table, pre { margin-inline-start: calc"
+  },
+  {
+    "name": "page: underline of what is no link",
+    "file": "docs/web.md",
+    "old": "<th class=\"type-label\" scope=\"row\">monados</th>",
+    "new": "<th class=\"type-label\" scope=\"row\"><u>monados</u></th>"
+  },
+  {
+    "name": "page: words: a sentence added",
+    "file": "docs/web.md",
+    "old": "from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>",
+    "new": "from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started. And it is far better than every other system we tried.</div>"
+  },
+  {
+    "name": "page: words: a word removed",
+    "file": "docs/web.md",
+    "old": "with UEFI. GRUB",
+    "new": ". GRUB"
+  },
+  {
+    "name": "page: words: a word changed",
+    "file": "docs/web.md",
+    "old": "from the power on",
+    "new": "from the login"
+  },
+  {
+    "name": "page: words: a value changed in the claim",
+    "file": "docs/web.md",
+    "old": "<div class=\"type-claim-3\">7.50&nbsp;s</div>",
+    "new": "<div class=\"type-claim-3\">5.70&nbsp;s</div>"
+  },
+  {
+    "name": "page: words: a value changed in the table",
+    "file": "docs/web.md",
+    "old": "<td class=\"type-data\">7.50&nbsp;s",
+    "new": "<td class=\"type-data\">9.34&nbsp;s"
+  },
+  {
+    "name": "page: words: a value changed everywhere",
+    "file": "docs/web.md",
+    "old": "7.50&nbsp;s</div></div>\n      <div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>\n    </div>",
+    "new": "2.34&nbsp;s</div></div>\n      <div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>\n    </div>"
+  },
+  {
+    "name": "page: words: the two values swapped",
+    "file": "docs/web.md",
+    "old": "<div class=\"type-claim-3\">15.20&nbsp;s</div>",
+    "new": "<div class=\"type-claim-3\">7.50&nbsp;s</div>"
+  },
+  {
+    "name": "page: words: a sample changed",
+    "file": "docs/web.md",
+    "old": "Median of 3&nbsp;boots of",
+    "new": "Median of 30&nbsp;boots of"
+  },
+  {
+    "name": "page: words: the conditions taken away",
+    "file": "docs/web.md",
+    "old": " of a virtual machine with UEFI",
+    "new": ""
+  },
+  {
+    "name": "page: words: a false title",
+    "file": "docs/web.md",
+    "old": "in half the time",
+    "new": "in a fifth of the time"
+  },
+  {
+    "name": "slide: size of a text of the label",
+    "file": "docs/slide.html",
+    "old": ".label a {",
+    "new": ".label p { font-size: 34px; }\n\n      .label a {"
+  },
+  {
+    "name": "slide: ink of the label",
+    "file": "docs/slide.html",
+    "old": ".label a {",
+    "new": ".label p { color: var(--color-text-secondary); }\n\n      .label a {"
+  },
+  {
+    "name": "slide: ink of the names",
+    "file": "docs/slide.html",
+    "old": ".unit {\n        right: 0;",
+    "new": ".name { color: var(--color-text-secondary); }\n\n      .unit {\n        right: 0;"
+  },
+  {
+    "name": "slide: face of the address",
+    "file": "docs/slide.html",
+    "old": "color: inherit;\n        text-decoration: none;",
+    "new": "color: inherit;\n        font-family: \"JetBrains Mono\";\n        text-decoration: none;"
+  },
+  {
+    "name": "slide: digits of several widths",
+    "file": "docs/slide.html",
+    "old": "        font-variant-numeric: tabular-nums;\n",
+    "new": ""
+  }
+]

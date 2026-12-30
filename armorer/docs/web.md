@@ -358,17 +358,17 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
   <body class="type-body">
     <h1 class="type-title">monados asks for the disk passphrase in half the time</h1>
     <div class="result type-proof">
-      <div class="value"><div class="type-claim-3">7.34&nbsp;s</div></div>
+      <div class="value"><div class="type-claim-3">7.50&nbsp;s</div></div>
       <div>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots of a virtual machine with UEFI. GRUB is not started.</div>
     </div>
     <div class="result type-proof">
-      <div class="value"><div class="type-claim-3">15&nbsp;s</div></div>
+      <div class="value"><div class="type-claim-3">15.20&nbsp;s</div></div>
       <div>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu would wait 2&nbsp;seconds more.</div>
     </div>
     <table>
       <tr><th class="type-label">System</th><th class="type-label figures">Passphrase after</th></tr>
-      <tr><th class="type-label" scope="row">monados</th><td class="type-data">7.34&nbsp;s</td></tr>
-      <tr><th class="type-label" scope="row">NixOS default</th><td class="type-data">15&nbsp;s</td></tr>
+      <tr><th class="type-label" scope="row">monados</th><td class="type-data">7.50&nbsp;s</td></tr>
+      <tr><th class="type-label" scope="row">NixOS default</th><td class="type-data">15.20&nbsp;s</td></tr>
     </table>
     <pre><code class="type-code">task bench:boot</code></pre>
   </body>

@@ -272,6 +272,24 @@ theme, context, medium and motion: there are 60.
   of the browser: `.ai-docs/code/tokens/page.md`. It reads the signed sizes once for each
   medium: read again for each pair, they took 80 s of processor in the place of 8, before the files were
   loaded once for all the tests.
+- **`texts_test.go` reads every text of the page to copy, not only the parts that have a name in a
+  test,** in nine sights: wide in each context and in dark, just under 75 rem in Evidence and Product,
+  just under 56, 320 px and paper. Until 2026-12-30 a paragraph added there in any size, face or ink
+  passed: 23 of 40 faults tried did. It asks what `docs/type.md` and "Text" of `docs/web.md` say:
+  - one class, its own on what a browser styles by itself, each value of that style, and one of its inks.
+    **It starts from the class and not from what is drawn:** a body at 500 is drawn as a label, and an
+    `<h2>` with no class as the text around it. `text-wrap-style`, which the page sets, has its own test;
+  - never justified, with a soft hyphen, in capitals by a rule, small ones too, nor underlined out of a
+    link; 80 characters a line at the most, no straight quotation mark but in a command. A line is counted
+    in its block, and stands in the box of that block, which the style of a claim already trims;
+  - in sight: no text on another, hidden, past the left or the top edge, nor changed as it is drawn, as by
+    an `opacity`, a `zoom` or a `transform` around it;
+  - **the mistakes are in the test,** with those that must pass, and each sight has one that no other
+    sees. A page with a fault turns them red too: read the test of the page first;
+  - **some honest texts are refused, since the page has none:** `.type-strong` and `.type-code` inside
+    another size, which take that size; words highlighted in `color.text.inverse`; a straight mark in a
+    `<kbd>` or a `<pre>` with no `<code>`; a `<script>` in the body; words kept for a screen reader alone.
+    The first one that comes gives the test the rule of its page.
 - A missing role would take the ink of the page, as some roles do: the page gives each a red of its own.
 - It reads computed values, in OKLCH with six digits, as Chromium writes them. What a browser does
   after that, as it paints, it cannot see: an imposed dark over a chosen dark, a selection, and the

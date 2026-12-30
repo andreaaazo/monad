@@ -37,7 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - On a narrow window, where the proof stands under the claim, a proof is at most 28 rem wide, and the claim takes the height of two lines at most, and the inner width of the window.
 - A value whose proof has one line is `data` or text, never a claim. Whoever writes adds a condition only when it is true and useful.
 - Why it wins: it is the only one that meets the three drivers. It loses on loudness: a short result is never large.
-- Details: `.ai-docs/topics/design/type.md`, "The route"; that "a narrow window, where the proof stands under the claim" is one under 56 rem: ADR 0159.
+- Details: `.ai-docs/topics/design/type.md`, "The route"; that "a narrow window, where the proof stands under the claim" is one under 56 rem: ADR 0159; the audit in CI, for the page to copy alone, and its words by no test: `.ai-docs/code/tokens/tests.md`, `texts_test.go`.
 
 ## Rejected
 

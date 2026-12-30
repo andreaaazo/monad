@@ -138,10 +138,17 @@ before, and stay, since each is the only one to see a sentence of its own turned
     fit and what may be cut in a narrow window, and the names of the HTML elements. **A test holds** the 320 px and the 200%, at which the
     page to copy is drawn, and the 23 rem where its table folds; what `.type-code` and `.type-strong`
     take, to the sheet both ways, and in which contexts and window a title is larger; the browser, that
-    a label follows its highlight, and the page to copy, drawn as it is written. Of that page nothing
-    holds the space of its title and of its table, its words, the `screen` of its rules for 75 and 23
-    rem, which only a very small sheet would show, and its numbers, which are those of
-    `../monados/docs/benchmarks/boot.md`;
+    a label follows its highlight, and the page to copy, drawn as it is written. Its texts and its
+    numbers are held since 2026-12-30 (`.ai-docs/code/tokens/tests.md`, `texts_test.go`;
+    `.ai-docs/code/docs.md`, `web_test.go`). Of that page nothing holds the space of its title and of
+    its table, the `screen` of its rule for 23 rem, which only a very small sheet would show, and its words,
+    by "Why" above: one taken out or changed, as "from the login" for "from the power
+    on", passes, and so do a number written in letters, words typed in capitals, which look as UEFI
+    does, whether an element says what its class draws, and two lines that cover each other by
+    less than a pixel. Nor is a text seen there that is cut by the height of its box, struck through,
+    with a shadow or an outline, or in an allowed ink that its ground hides; nor a rule for
+    `prefers-color-scheme`, since the test sets `data-theme`, for the widths between 320 and 895 px,
+    or for Brand under 75 rem and Product and Brand on paper;
   - of "A claim beside its proof": from which version a browser has `text-fit`, what one with no
     `text-box` draws, that the lines are counted again after a translation, that the proof is one
     element with a `<div>` for each paragraph, what else a page adds to the rule of the line where the

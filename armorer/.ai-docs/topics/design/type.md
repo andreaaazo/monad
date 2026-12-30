@@ -178,7 +178,15 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`), and so are the resolved views
   (`.ai-docs/code/internal/views.md`). Of the style sheet the faces are built, `fonts/fonts.css`
   (`.ai-docs/code/fonts.md`), and the classes, with the claim that is measured on its proof
-  (`.ai-docs/code/internal/css.md`). Then the check of the pages.
+  (`.ai-docs/code/internal/css.md`), and the check of the pages, for those that Armorer gives to copy:
+  the page of `docs/web.md` (`.ai-docs/code/tokens/tests.md`, `texts_test.go`; `.ai-docs/code/docs.md`,
+  `web_test.go`), the slide, the cover and the sheet. **What a reader makes is checked by nothing,** and
+  the pages of `docs/` say so: a check for them would be a command that opens a browser, which waits for
+  the first component (ADR 0155; the manager session, on the user's delegation, 2026-12-30). Which rules
+  it could read is in `.ai-docs/reports/reviews/2026-12-30-implementation-check-of-the-pages.md`.
+- **No page of `docs/` says that prose takes curly quotation marks,** and a command straight ones, which
+  the user signed on 2026-12-24 (decision 18 of the report). The page to copy is held to it. Whether
+  `docs/type.md` tells it to who makes a page is for the next change of that page.
 - **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the manager
   session on the user's delegation: the names `type.*`, the five members of `$extensions` (`ink`,
   `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the style
@@ -200,9 +208,9 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   of its step, of the letters of its proof and of its column, and shrinks before it is cut (ADR 0134).
   Outside `.value` it has its step beside any proof. In a browser without `text-fit` that step is a
   ceiling, 71 px in a column of 33 rem and 43 in one of 20: confirmed by the manager session on
-  2026-12-30, on the user's delegation (ADR 0159). Until the check of the pages is built, nobody
-  refuses two claims compared with two classes, a claim with no box, one that shrank to its column, one
-  beside more lines than its number, nor a value wider or longer than "+1,234 MiB/s".
+  2026-12-30, on the user's delegation (ADR 0159). On the page to copy the tests refuse two claims
+  compared with two classes, a claim with no box, one that shrank to its column, one beside more lines
+  than its number, and a value wider than "+1,234 MiB/s". On the page of a reader nobody does.
 - **A command breaks inside an option:** `--` ends a line and `boots 3` starts the next, today too. The
   break is only drawn, so what is copied stays whole (inferred). The component of a command keeps each
   option in one piece; what settles it is a browser test on a command longer than its line

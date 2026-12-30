@@ -74,7 +74,7 @@ released yet.
   beside its proof, a table and a command, which start on one line. On a phone it is as wide as the
   screen, with the text at 200% too. In the box that this page puts around it, a claim is never taller
   than its proof, nor wider than its column: it shrinks before it is cut. A browser without `text-fit`
-  draws a large one smaller.
+  draws a large one smaller. The values of that page are the medians of a recorded study.
 - The measures of a drawn result, which the views do not hold yet:
   - in every medium, the line of a run and the space to the next: `data.run.thickness`,
     `data.run.gap`; the same where runs are many: `data.run-small.thickness`,
