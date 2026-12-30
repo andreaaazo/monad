@@ -186,8 +186,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## Open points
 
-- Each half of Test is over the 330 s of ADR 0114 (ADR 0175). Next: less work in one. None is red
-  near its 15 minutes, as a slice is: a task knows no time of its job.
+- In three runs Test (programs) took 316 to 404 s, Test (Nix) 311 to 366, under ADR 0175's model.
+  None is red near its 15 minutes, as a slice is: a task knows no time of its job.
 - Until Label runs, the author of a merged pull request, or who can triage, can change its
   title, and so its label: it only moves in the notes.
 - Labels stays green, and a pull request gets none, when its commit is not the last of a

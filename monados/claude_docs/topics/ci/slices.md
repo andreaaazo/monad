@@ -59,9 +59,7 @@ part of `claude_docs/topics/ci.md`; all of them, after a merge: `claude_docs/top
 
 - Three groups can hold 13 GB (10 seen); status 137 in the list's log, memory over,
   asks for a smaller `GROUP_SIZE`.
-- A change of `scripts/test/slice` or `scripts/test/host` alone runs no such test before the
-  merge; a fault of `test:host -- <host>` shows only at the next changed host.
-- No unit test breaks the last loop of `scripts/test/slice` and `scripts/test/host`, which
-  makes a red machine, or `slice --room`, a red job: Test opens no KVM.
+- A change of `scripts/test/slice` or `scripts/test/host` alone starts no machine before the merge:
+  `scripts/test_calls.py` runs both, and that a red machine is a red job, with a false one.
 - Should an edit cancel long tests often, by the runs of CI cancelled on the same commit, the
   title gets a workflow of its own.

@@ -62,7 +62,7 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
   is `scripts/x --check` when one script does both, as `docs`, `lock` and `secrets/sync`.
 - A script has a test beside it, in Python, when it asks on a terminal, writes what no
   revert brings back (ADR 0050), can refuse a merge (ADR 0073) or can fail with every job
-  green (ADR 0106).
+  green (ADR 0106). `scripts/test_calls.py` runs ten whole.
 
 ## The template of a script
 
