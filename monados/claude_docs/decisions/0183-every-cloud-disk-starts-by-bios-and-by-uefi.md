@@ -18,8 +18,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   number 5: this one wins on it for the cloud alone, with number 3.
 - 0086 keeps UEFI only if BIOS needs code outside the start and the disks. That stops a second way to install: a
   refusal lifted and a check, about 20 lines, are not one. The user asked for Droplets in person, and `README.md`
-  says "by UEFI or BIOS". Past 20 lines, increment 1 stops and asks. It did, at 24 added, 4 of them for the linter,
-  and 10 removed, tests left out: kept by the same session, since the design names each.
+  says "by UEFI or BIOS". Increment 1 asked, at 24 added and 10 removed, tests left out: kept by the same
+  session, since the design names each.
 - The analysis: `claude_docs/reports/designs/2026-12-30-a-cloud-server-by-bios-with-static-addresses.md`.
 
 ## Drivers
@@ -62,7 +62,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Confirmation
 
-- The slice `cloud-bios`, whose disk last starts by UEFI, with increment 1.
+- The slice `cloud-bios`, whose disk last starts by UEFI.
 
 ## Critique
 
@@ -72,7 +72,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Consequences
 
 - One-way from the first real server.
-- By BIOS, who can write the disk replaces the core: the security gate reads it.
+- By BIOS nothing checks the 440 bytes and the core, as by UEFI, where the cloud has no Secure Boot: who writes
+  the disk replaces either. Read by the security gate.
 
 ## Revisit when
 

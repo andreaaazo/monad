@@ -35,7 +35,8 @@ Done. %[1]s has the new version, and restarts now. The log of this repair is kep
 2. Run: ssh %[3]s@%[2]s
    Answer yes only if it shows the identity above.
 3. Bring what you changed for this repair into the branch stable: until then, the next update of
-   %[1]s brings it back as it was, and lets a lost key in again.
+   %[1]s brings it back as it was, and lets a lost key in again. But never an older flake.lock:
+   every machine of yours would go back to older programs. Keep it on a branch of its own.
 `
 
 var errNoHostHere = errors.New("this repository has no such host: take the branch that has it")

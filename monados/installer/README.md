@@ -559,12 +559,14 @@ key still enters, a lost PC wants only [an update](#update-a-server-without-your
 
 For a lost PC, a forgotten password or a start that fails. No disk is erased, and the files stay. You
 need the passphrase of the disk: without it nobody opens it. When another key still enters, a lost PC
-wants only [an update](#update-a-server-without-your-pc). When only a start fails, first restart the
-server on the page of the provider, and choose the older version in the menu that its console shows. If
-it shows not even a menu, the GRUB of an update does not start there: in step 1 also put back
-`monados/flake.lock` as it was before the last two updates, or step 4 finds that GRUB and leaves it. If
-someone may have been `root` on the server, do not mend it, which keeps what they left there: delete it,
-and install another.
+wants only [an update](#update-a-server-without-your-pc). If someone may have been `root` on the server,
+do not mend it, which keeps what they left there: delete it, and install another.
+
+When a start fails, first read [this](#a-server-in-the-cloud-restarted-and-not-by-you), and come back only
+if it says that nobody used your account: whoever broke the start waits for the passphrase, which step 4
+asks too. Then restart the server on the page of the provider, and choose the older version in the menu
+that its console shows. If it shows not even a menu, do
+[these steps](#a-server-in-the-cloud-shows-not-even-a-menu) in place of the ones below.
 
 1. On a PC, in a copy of your repository, on a new branch: in `monados/people/<person>/person.nix`, take
    the lost key out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`.
@@ -601,10 +603,36 @@ cryptsetup open /dev/disk/by-partlabel/monad-part2 system
 mount --mkdir -o ro,subvol=/ /dev/mapper/system /mnt
 ```
 
+## A Server in the Cloud Shows Not Even a Menu
+
+The menu is of GRUB, the program that starts first. An update can bring one that does not start on the
+machines of your provider. The server then needs the one before, until a release has another:
+
+1. First read [this](#a-server-in-the-cloud-restarted-and-not-by-you), and go on only if it says that
+   nobody used your account: whoever broke the start waits for the passphrase, which step 3 asks.
+2. On a PC, in a copy of your repository, make a new branch from `stable`. There put `monados/flake.lock`
+   back as it was before the last two updates, and commit it: with a newer one the next step finds the
+   GRUB that does not start, and leaves it. This branch is for this server alone. Never bring it into
+   `stable`: every machine of yours would go back to older programs, and to the holes closed since.
+3. On this branch, do steps 2 to 4 of
+   [the section above](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start), but
+   leave your SSH key as it is. Of the last words of `cloud mend`, do the first two points, not the third.
+4. From now on the server has older programs, and a port open to the Internet. Let port 22 in only from
+   the networks you use, as step 10 of "Install a Server in the Cloud" says. Do not update it from `stable`
+   while the GRUB there is the one that does not start. In `monados/`, on `stable`, this names it. Write
+   down what it prints today:
+   `nix --extra-experimental-features 'nix-command flakes' eval --raw .#nixosConfigurations.<host>.pkgs.grub2.version`
+5. When a release makes it print something else, do [Update a Server](../README.md#update-a-server) from
+   `stable`, to its end. The server writes the new GRUB only then: restart it once more, with its console
+   open. If it shows the menu, it is back with your other machines: delete the branch. If it does not,
+   begin again from step 3, with that same branch.
+
 ## A Server in the Cloud Restarted, and Not by You
 
 Type nothing on its console yet: whoever changed what it starts would read the passphrase. But a
-server also restarts alone after a fault, and the provider restarts it for its own work.
+server also restarts alone after a fault, and the provider restarts it for its own work. If the server
+does not start at all, do the same, and where these steps say to type the passphrase, go back to the
+section you came from.
 
 1. On a PC you trust, open the page of the provider, and read the list of who entered your account, from
    which address, and of what was done with the server, back to the day you last typed the passphrase. A

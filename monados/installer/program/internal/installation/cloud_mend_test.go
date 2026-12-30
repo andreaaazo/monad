@@ -56,7 +56,7 @@ func TestMendCloudAsksNoQuestionOfTheHostAndErasesNothing(t *testing.T) {
 		"kept there, in /persist/installer.log.",
 		"\n  identity of trial: " + identity + "\n", "Run: ssh alice@" + serverAddress + "\n",
 		"leave the menu that it shows\n   first. When it asks",
-		"into the branch stable: until then",
+		"into the branch stable: until then", "But never an older flake.lock:\n",
 	} {
 		if said := human.said[len(human.said)-1]; !strings.Contains(said, told) {
 			t.Errorf("MendCloud() does not end with %q:\n%s", told, said)
