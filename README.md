@@ -189,7 +189,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > The firmware of the virtual machine then gives up on the USB stick and starts
 > the disk, and the ISO job of the monadOS workflow fails by chance. So
 > `monados/installer/vm-test/machines.nix` starts QEMU through `enosys`, which
-> refuses it `io_uring`, and `steps.py` next to it checks that at each start.
+> refuses it `io_uring`, and `machines.py` next to it checks that at each start.
 > The report is
 > [qemu-project/qemu#4581](https://gitlab.com/qemu-project/qemu/-/work_items/4581),
 > and the proposed fix is
@@ -202,8 +202,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    report. If it is this patch, `aio_poll` in `util/aio-posix.c` calls
 >    `gsource_prepare` before it returns. One green run does not show the fix.
 > 3. In `machines.nix`, leave only the path of QEMU in `emulator`. In
->    `steps.py`, remove the function `start`, and start each machine with its
->    own `start`.
+>    `machines.py`, remove the function `start`, and start each machine with
+>    its own `start`.
 > 4. Check that the ISO job of the monadOS workflow is green.
 > 5. Delete this note.
 

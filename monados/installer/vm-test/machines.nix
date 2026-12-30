@@ -51,7 +51,7 @@ in
   nodes = { };
 
   testScript = ''
-    from steps import main
+    ${builtins.readFile ./machines.py}
     main(create_machine, ${builtins.toJSON paths}, "${revision}")
   '';
 }
