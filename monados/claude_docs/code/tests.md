@@ -48,6 +48,10 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 - When a piece fails, each Nix test that did not pass runs again once, alone, within 2 GB: a red is
   one test by itself, wrong or too large (ADR 0179). One that reads whole VMs takes from each
   what it compares, with `deepSeq`, and lets it go: `vms` of `core/tests.nix`.
+- A Python test finds in PATH the `TOOLS` of `flake.lock`, the machine's mise and `nix`, and nothing
+  else (ADR 0182): one that starts another program is red until the list has it.
+- `../scripts/ci/test_install_mise.py` runs twice, the second time with the machine's curl,
+  `MACHINE_CURL`: before 8.16.0 it is red in CI, and skipped on a PC, which says the version.
 - CI runs it as two jobs, `test:unit:nix` and `test:unit:programs` (ADR 0175); the PC, whole.
 - The Go tests of a program run once, shuffled, in its `test-*` build, with the Go that
   compiles it. An unchanged one is not tested again on the PC. By hand, with mise's

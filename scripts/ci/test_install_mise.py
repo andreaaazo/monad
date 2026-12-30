@@ -6,19 +6,24 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import unittest
+from contextlib import redirect_stderr
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler
+from io import StringIO
 from pathlib import Path
 from socketserver import UnixStreamServer
 from tempfile import TemporaryDirectory
 from threading import Thread
 from typing import NamedTuple, override
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parent / "install-mise"
 MISE = b"#!/bin/sh\necho mise\n"
 OTHER = b"another"
 RETRIES = 6
+TAKES_A_DECIMAL = (8, 16, 0)
 ASSETS = "release-assets.githubusercontent.com"
 OPTIONS = (
     "--fail --silent --show-error --location "
@@ -34,6 +39,10 @@ url=${{!#}}
 exec '{curl}' "${{@:1:$#-1}}" --proto =http --proto-redir =http --noproxy '*' \\
   --retry-delay 0.01 --speed-time 1 --unix-socket '{work}/github' \\
   "http${{url#https}}"
+"""
+OF_A_VERSION = """#!/usr/bin/env bash
+[[ $1 == --version ]] || exit 7
+echo 'curl {version} (x86_64-pc-linux-gnu)'
 """
 
 
@@ -79,6 +88,8 @@ class GitHub(UnixStreamServer):
 
 
 class InstallMiseTest(unittest.TestCase):
+    curl = shutil.which("curl")
+
     def setUp(self) -> None:
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -91,8 +102,7 @@ class InstallMiseTest(unittest.TestCase):
             target=self.github.serve_forever, args=(0.01,), daemon=True
         ).start()
         self.addCleanup(self.github.shutdown)
-        curl = shutil.which("curl")
-        self.program("curl", CURL.format(curl=curl, work=self.work))
+        self.program("curl", CURL.format(curl=self.curl, work=self.work))
         text = SCRIPT.read_text()
         (pin,) = re.findall(r"RELEASE_SHA256=(\w{64})\n", text)
         self.pinned = self.program(
@@ -180,3 +190,72 @@ class InstallMiseTest(unittest.TestCase):
         self.assertIn("sha256 mismatch", self.ends(65, self.pinned))
         self.assertEqual(self.github.asked, 2)
         self.assertEqual(self.installed(), {})
+
+
+class WithTheCurlOfTheMachineTest(InstallMiseTest):
+    @override
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.curl = os.environ.get("MACHINE_CURL")
+        said = ""
+        if cls.curl:
+            said = subprocess.run(
+                [cls.curl, "--version"],
+                capture_output=True,
+                check=True,
+                text=True,
+            ).stdout
+        version = re.match(r"curl (\d+)\.(\d+)\.(\d+)", said)
+        if version and tuple(map(int, version.groups())) >= TAKES_A_DECIMAL:
+            return
+        why = (
+            "install-mise is not tried with the curl of this machine: "
+            f"MACHINE_CURL gives {version[0] if version else 'none'}, "
+            f"and these need {'.'.join(map(str, TAKES_A_DECIMAL))} or newer"
+        )
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            raise AssertionError(why)
+        sys.stderr.write(f"{why}\n")
+        raise unittest.SkipTest(why)
+
+
+def tried(curl: str, ci: str) -> tuple[unittest.TestResult, str]:
+    result, said = unittest.TestResult(), StringIO()
+    tests = unittest.TestLoader().loadTestsFromTestCase(
+        WithTheCurlOfTheMachineTest
+    )
+    environment = {"GITHUB_ACTIONS": ci, "MACHINE_CURL": curl}
+    with patch.dict(os.environ, environment), redirect_stderr(said):
+        tests.run(result)
+    return result, said.getvalue()
+
+
+class TheCurlOfTheMachineTest(unittest.TestCase):
+    def curl(self, version: str) -> str:
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        curl = Path(folder.name) / "curl"
+        curl.write_text(OF_A_VERSION.format(version=version))
+        curl.chmod(0o755)
+        return str(curl)
+
+    def test_one_new_enough_is_the_one_they_run(self) -> None:
+        result, said = tried(self.curl("8.16.0"), "true")
+        self.assertEqual(said, "")
+        self.assertEqual(len(result.failures), result.testsRun)
+        self.assertGreater(result.testsRun, 0)
+
+    def test_an_old_one_is_told_on_a_pc_and_red_in_ci(self) -> None:
+        old = self.curl("8.15.0")
+        for curl, found in ((old, "curl 8.15.0"), ("", "none")):
+            for ci in ("", "true"):
+                with self.subTest(found, ci=ci):
+                    self.is_told(curl, found, ci)
+
+    def is_told(self, curl: str, found: str, ci: str) -> None:
+        result, said = tried(curl, ci)
+        self.assertEqual(result.testsRun, 0)
+        ((_, why),) = result.errors if ci else result.skipped
+        self.assertEqual(len(result.errors), int(bool(ci)))
+        self.assertIn(f"gives {found}, and these need 8.16.0 or newer", why)
+        self.assertEqual(said, "" if ci else f"{why}\n")

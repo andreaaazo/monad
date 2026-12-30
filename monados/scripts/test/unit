@@ -59,6 +59,19 @@ readonly -a LEFT_OUT=(
   ':!tools/maps'
 )
 
+readonly -a TOOLS=(
+  'bashInteractive^out'
+  'coreutils^out'
+  'curl^bin'
+  'diffutils^out'
+  'gawk^out'
+  'gitMinimal^out'
+  'gnugrep^out'
+  'gnused^out'
+  'gnutar^out'
+  'jq^bin'
+)
+
 half=''
 declare -a parts=() began=() took=() failed=()
 declare -A running=()
@@ -149,7 +162,8 @@ It finds every test_*.py of the repository, but those of a folder whose
 tools/maps, of the check of TOML and of what the linters refuse, which their own
 tasks run. It downloads the inputs of the flake first, or stops there, then
 shuts the network to these tests: only the daemon of Nix still brings what is
-pinned by its hash. The Go tests of monados run in the builds, in a random order,
+pinned by its hash. The tests in Python find in PATH the tools that flake.lock pins,
+with mise and the nix of this machine, and no other program. The Go tests of monados run in the builds, in a random order,
 with the Go that compiles its programs.
 
 It runs four parts at once. The tests in Nix are cut in pieces of at most
@@ -174,6 +188,20 @@ Options:
 
 Exit status is 1 when a test fails, and 69 when the inputs do not come.
 EOF
+}
+
+link_the_machine() {
+  local -r folder=${1}
+  local -r pinned_nix=${2}
+
+  mkdir -- "${folder}"
+  local name found
+  for name in mise nix; do
+    found=$(type -P "${name}") \
+      || die "${EX_UNAVAILABLE}" "${name} executable not found in PATH"
+    ln --symbolic -- "${found}" "${folder}/${name}"
+  done
+  ln --symbolic -- "${pinned_nix}/bin/nix-instantiate" "${folder}/nix-instantiate"
 }
 
 parse_arguments() {
@@ -341,6 +369,18 @@ main() {
         --print-build-logs "${flake}#${build%%:*}"
     done
 
+    local tool tools=${work_dir}/machine
+    link_the_machine "${tools}" "${pinned_nix}"
+    for tool in "${TOOLS[@]}"; do
+      use_pinned "${tool}" "path:${MODULE_DIR}"
+      tools+=:${pinned}/bin
+    done
+    readonly tools
+
+    local machine_curl
+    machine_curl=$(type -P curl) || machine_curl=''
+    readonly machine_curl
+
     local -A listed_suites=()
     local test suite
     while IFS='' read -r test; do
@@ -348,7 +388,8 @@ main() {
       [[ -z ${listed_suites[${suite}]-} ]] || continue
       listed_suites[${suite}]=true
       start "${suite}: a test in Python failed" \
-        env "${OFFLINE[@]}" "${python}/bin/python3" -I -B -m unittest discover \
+        env "${OFFLINE[@]}" "PATH=${tools}" "MACHINE_CURL=${machine_curl}" \
+        "${python}/bin/python3" -I -B -m unittest discover \
         --start-directory "${ROOT_DIR}/${suite}"
     done <<<"${tests}"
   fi

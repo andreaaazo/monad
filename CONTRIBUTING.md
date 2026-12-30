@@ -72,7 +72,6 @@ You need Linux on x86_64, not tried on NixOS, and:
 | [Nix](https://nixos.org/download) | 2.18 or newer | its site. With the package of Ubuntu, add yourself to the group `nix-users` |
 | `libatomic.so.1`, for Node.js | any | `libatomic1` |
 | The libraries of Chrome, for the tests of Armorer | any | a desktop has them. If one is missing, Chrome names it, such as `libnss3` |
-| curl, for the tests | 8.16.0 or newer | `curl`, from Ubuntu 26.04. With an older one only the tests of `scripts/ci/test_install_mise.py` fail, and only on your machine: CI has a newer one |
 
 GitHub must know your SSH key. If you have none, `ssh-keygen -t ed25519` makes one. Then add
 `~/.ssh/id_ed25519.pub` to [your account](https://github.com/settings/keys) twice: as an

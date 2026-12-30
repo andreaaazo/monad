@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import itertools
+import json
 import os
 import re
 import shutil
@@ -57,6 +58,19 @@ BUILDS = (
     "test-sizes",
     "test-users-password",
 )
+TOOLS = (
+    "bashInteractive^out",
+    "coreutils^out",
+    "curl^bin",
+    "diffutils^out",
+    "gawk^out",
+    "gitMinimal^out",
+    "gnugrep^out",
+    "gnused^out",
+    "gnutar^out",
+    "jq^bin",
+)
+STARTED = ("bash", "cat", "env", "grep", "mktemp", "sleep", "timeout", "touch")
 AT_ONCE = 4
 TESTS_OF_NIX = """{
   audio = {
@@ -123,7 +137,9 @@ echo "${{part}}" >>'{work}/ran'
 [[ ${{part}} == inputs ]] || source '{work}/during'
 [[ " ${{RED}} " != *" ${{part}} "* ]]
 """
-SUITE = """import os
+SUITE = """import json
+import os
+import shutil
 import subprocess
 import unittest
 
@@ -132,6 +148,14 @@ class Trial(unittest.TestCase):
     def test_trial(self) -> None:
         with open({ran!r}, "a") as ran:
             print({name!r}, file=ran)
+        found = {{
+            name: os.environ[name] for name in ("MACHINE_CURL", "PATH")
+        }} | {{
+            name: os.path.realpath(str(shutil.which(name)))
+            for name in ("mise", "nix", "nix-instantiate")
+        }}
+        with open({found!r}, "w") as file:
+            json.dump(found, file)
         environment = os.environ | {{"part": {name!r}}}
         subprocess.run(["bash", {during!r}], check=True, env=environment)
         self.assertNotIn({name!r}, os.environ["RED"].split())
@@ -166,9 +190,12 @@ class Trial(unittest.TestCase):
         other = "#!/usr/bin/env bash\nexit 3\n"
         for name, text in (
             ("bin/nix", nix),
+            ("bin/curl", other),
+            ("bin/mise", other),
             ("bin/nix-unit", other),
             ("bin/python3", other),
             ("nixpkgs#nix^out/bin/nix", nix),
+            ("nixpkgs#nix^out/bin/nix-instantiate", other),
             ("nixpkgs#nix-unit/bin/nix-unit", nix),
             ("nixpkgs#python3^out/bin/python3", python),
         ):
@@ -176,6 +203,10 @@ class Trial(unittest.TestCase):
             program.parent.mkdir(exist_ok=True, parents=True)
             program.write_text(text)
             program.chmod(0o755)
+        tools = self.work / "nixpkgs#coreutils^out/bin"
+        tools.mkdir(parents=True)
+        for name in STARTED:
+            (tools / name).symlink_to(str(shutil.which(name)))
         self.environment = {
             name: value
             for name, value in os.environ.items()
@@ -200,11 +231,10 @@ class Trial(unittest.TestCase):
         return file
 
     def suite(self, name: str) -> None:
-        ran = str(self.work / "ran")
-        self.write(
-            f"{name}/test_trial.py",
-            SUITE.format(during=str(self.work / "during"), name=name, ran=ran),
-        )
+        files = {
+            file: str(self.work / file) for file in ("during", "found", "ran")
+        }
+        self.write(f"{name}/test_trial.py", SUITE.format(name=name, **files))
 
     def git(self, *arguments: str) -> None:
         git = shutil.which("git")
@@ -263,6 +293,27 @@ class Unit(Trial):
                     ),
                 ]
             ),
+        )
+
+    def test_a_test_finds_the_pinned_tools_and_no_other_program(self) -> None:
+        self.ends(0, set(), "programs")
+        found = json.loads((self.work / "found").read_text())
+        links, *folders = found.pop("PATH").split(":")
+        self.assertEqual(Path(links).name, "machine")
+        self.assertEqual(Path(links).parents[1], self.work / "tmp")
+        self.assertEqual(
+            folders, [f"{self.work}/nixpkgs#{tool}/bin" for tool in TOOLS]
+        )
+        self.assertEqual(
+            found,
+            {
+                "MACHINE_CURL": f"{self.work}/bin/curl",
+                "mise": f"{self.work}/bin/mise",
+                "nix": f"{self.work}/bin/nix",
+                "nix-instantiate": (
+                    f"{self.work}/nixpkgs#nix^out/bin/nix-instantiate"
+                ),
+            },
         )
 
     def test_the_two_halves_are_every_part_and_share_none(self) -> None:
