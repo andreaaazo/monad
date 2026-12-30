@@ -15,6 +15,13 @@ import (
 )
 
 const (
+	stoppedDisk = `This one stopped answering: it was unplugged, or it broke. Check its cable:
+  `
+
+	stoppedFast = stoppedDisk + "Fast, 1.0 TB, NVMe SSD\n     serial number: NVME0N1\n"
+	stoppedWide = stoppedDisk + "Wide, 4.0 TB, hard disk, SATA port 2 of controller 00:17.0\n" +
+		"     serial number: SDA\n"
+
 	noKey = stoppedDisk + "SanDisk Ultra, 32 GB, on USB\n     serial number: SDB\n"
 
 	noMedium = `The USB stick of this ISO is not plugged in any more, and nothing runs without

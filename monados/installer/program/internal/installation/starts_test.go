@@ -23,6 +23,11 @@ import (
 	"time"
 )
 
+const leftOneStart = `
+trial is installed and starts, but not from each of its disks yet. Once it is on, with the copy
+whole, it lets every disk start it.
+` + reached + takeOut + `reboot`
+
 func TestInstallReadsEachStartBackFromTheDisk(t *testing.T) {
 	t.Parallel()
 
