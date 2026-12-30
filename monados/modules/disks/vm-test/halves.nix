@@ -41,7 +41,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import halved
+    ${builtins.readFile ./halves.py}
     halved(
         installer,
         monados,
