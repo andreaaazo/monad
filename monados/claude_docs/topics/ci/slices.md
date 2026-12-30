@@ -20,11 +20,12 @@ part of `claude_docs/topics/ci.md`; all of them, after a merge: `claude_docs/top
 - Both sides are evaluated at once, 3 groups of at most 5 names at a time: whole, they
   take 18 GB of a runner's 16. `GC_INITIAL_HEAP_SIZE` frees no memory before 4 GB.
 - `--read-only` writes nothing to the store, so no test reads back what `builtins.toFile`
-  wrote: `flake:check` refuses it. Rejected: a store in memory, 0.8 GB and 16 s more.
+  wrote: `flake:check` refuses it. Rejected: a store in memory, 0.8 GB more, and slower.
 - A time of the PC does not hold for a runner: this list takes 62 s there, and 70 on
   runners (median).
-- ADR 0158 costs a runner 23 to 27 s, the median of 11 runs.
-- Rejected: keeping the evaluation of `main` for the next pull requests, late for 7 of 10.
+- ADR 0158 costs a runner 23 to 27 s (median).
+- Rejected: keeping the evaluation of `main` for the next pull requests, late for 7 of the last
+  10 that tested something.
 - `../scripts/ci/last-tested` gives both. On a pull request they are `HEAD^`, the first
   parent of the merge commit that GitHub checks out, and `null`: a red it does not change is
   not its own. Rejected: `pull_request.base.sha`, which can be older.

@@ -18,6 +18,7 @@ slice test with the whole role (`nixosModules.default`), as a host has it.
 - The driver of the SAS card is held back until `monad-arrays` says which disks it waits for, and no start may
   miss one.
 - The names of the disks are those udev gives by itself, with no rule of the test.
+- Its report is `vm-test/wide.json`, a file as a host's: CI's list reads none that `builtins.toFile` wrote.
 
 ## What it proves
 
