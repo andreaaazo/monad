@@ -64,7 +64,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import read_closed, read_first
+    ${builtins.readFile ./read.py}
     scripts = (
         "${nodes.monados.system.build.diskoScript}",
         "${nodes.monados.system.build.formatScript}",
