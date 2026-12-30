@@ -643,17 +643,6 @@ func allRoleNames(t *testing.T) []string {
 	return slices.Compact(names)
 }
 
-func changelog(t *testing.T) string {
-	t.Helper()
-
-	content, err := os.ReadFile("../CHANGELOG.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return string(content)
-}
-
 func decodeFile(t *testing.T, name string, target any) {
 	t.Helper()
 

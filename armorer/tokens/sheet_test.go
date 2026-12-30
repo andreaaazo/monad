@@ -18,7 +18,6 @@ import (
 const (
 	property  = `--color-[a-z0-9-]+`
 	sheetFile = "generated/armorer.css"
-	webPage   = "docs/web.md"
 )
 
 func TestTheGuideNamesPropertiesOfTheSheet(t *testing.T) {
@@ -350,35 +349,6 @@ func readSheet(t *testing.T) string {
 	return string(content)
 }
 
-func readGuide(t *testing.T) string {
-	t.Helper()
-
-	return readReadme(t) + readWebPage(t)
-}
-
-func readPage(t *testing.T, name string) string {
-	t.Helper()
-
-	content, err := fs.ReadFile(os.DirFS(".."), name)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return string(content)
-}
-
-func readReadme(t *testing.T) string {
-	t.Helper()
-
-	return readPage(t, "README.md")
-}
-
-func readWebPage(t *testing.T) string {
-	t.Helper()
-
-	return readPage(t, webPage)
-}
-
 func checkWebPageSays(t *testing.T, words string) {
 	t.Helper()
 
@@ -426,17 +396,4 @@ func webPageRules(t *testing.T) string {
 	}
 
 	return strings.Join(rules, "\n")
-}
-
-func attributesIn(text, form string) []string {
-	found := regexp.MustCompile(form).FindAllStringSubmatch(text, -1)
-
-	names := make([]string, 0, len(found))
-	for _, name := range found {
-		names = append(names, name[1])
-	}
-
-	slices.Sort(names)
-
-	return slices.Compact(names)
 }

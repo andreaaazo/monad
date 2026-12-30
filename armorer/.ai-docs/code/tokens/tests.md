@@ -55,6 +55,8 @@ theme, context, medium and motion: there are 60.
   more is seen with no edit of the test. Made from the document, the list would lose a medium with
   it, and every test would stay green.
 - **The lengths:** `.ai-docs/code/tokens/lengths.md`.
+- `pages_test.go` holds no test: it has the functions that the other files read `README.md`, a page of
+  `docs/` or `CHANGELOG.md` with, whole or by a section, an item or the names between backticks.
 - **`extensions_test.go`** holds each token to `extensions.schema.json`, as `schema_test.go` holds the
   other files, with the faults on both ends of each member; the media of the schema to the ones of the
   document; and the members that `CHANGELOG.md` names to those of the schema. The official schemas
@@ -111,7 +113,7 @@ theme, context, medium and motion: there are 60.
   face that a style takes, by a weight of a style; that the code works is a test of `fonts/`.
 - The defaults are a literal (ADR 0025), and no input at all resolves as they do.
 - Every `.tokens.json` in the folder is a source that the document names, and the other way round.
-- **`schemas_test.go` holds each file to the official schema that its `$schema` names** (ADR 0023),
+- **`official_test.go` holds each file to the official schema that its `$schema` names** (ADR 0023),
   so each file must name one, where the reader lets it be absent. The reader is our own reading of
   the format, and the schemas are the one of its authors.
   - **The validator is held too,** since an update of it may change what it does. Each keyword of

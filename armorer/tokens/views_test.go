@@ -12,7 +12,6 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -829,62 +828,6 @@ func membersInSchema(
 	}
 
 	return held.Properties
-}
-
-func numbersTold(t *testing.T, words, form string) []float64 {
-	t.Helper()
-
-	told := regexp.MustCompile(form).FindStringSubmatch(words)
-	if len(told) == 0 {
-		t.Fatalf("no %q in %q", form, words)
-	}
-
-	numbers := make([]float64, 0, len(told))
-
-	for _, text := range told[1:] {
-		number, err := strconv.ParseFloat(text, 64)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		numbers = append(numbers, number)
-	}
-
-	return numbers
-}
-
-func namesInQuotes(words string) []string {
-	found := regexp.MustCompile("`([^`]+)`").FindAllStringSubmatch(words, -1)
-	names := make([]string, 0, len(found))
-
-	for _, name := range found {
-		names = append(names, name[1])
-	}
-
-	slices.Sort(names)
-
-	return names
-}
-
-func webPageSection(t *testing.T, heading string) string {
-	t.Helper()
-
-	return pageSection(t, webPage, heading)
-}
-
-func pageSection(t *testing.T, name, heading string) string {
-	t.Helper()
-
-	_, section, isThere := strings.Cut(inOneSpelling(readPage(t, name)), "\n"+heading+"\n")
-	if !isThere {
-		t.Fatalf("%s has no %q", name, heading)
-	}
-
-	return strings.Join(strings.Fields(strings.SplitN(section, "\n#", 2)[0]), " ")
-}
-
-func inOneSpelling(text string) string {
-	return regexp.MustCompile(`([Cc]olo)u?r`).ReplaceAllString(text, "${1}r")
 }
 
 func resolvedViews(t *testing.T) []resolvedView {

@@ -606,17 +606,6 @@ func otherInks(path string) []string {
 	}[path]
 }
 
-func itemOf(t *testing.T, content, start string) string {
-	t.Helper()
-
-	_, rest, isThere := strings.Cut(content, "\n- "+start)
-	if !isThere {
-		t.Fatalf("no item starts with %q", start)
-	}
-
-	return strings.Join(strings.Fields(regexp.MustCompile(`\n(- |\n)`).Split(rest, 2)[0]), " ")
-}
-
 func lcIn(t *testing.T, theme, context string) func(ink, ground string) float64 {
 	t.Helper()
 
