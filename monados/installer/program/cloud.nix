@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloud-server,
   cpio,
   gitMinimal,
   installer,
@@ -34,9 +35,10 @@ in
 writeShellApplication {
   name = "cloud";
   passthru = { inherit questions; };
-  runtimeEnv.MONADOS_QUESTIONS = writeText "questions.json" (
-    builtins.toJSON questions
-  );
+  runtimeEnv = {
+    MONADOS_QUESTIONS = writeText "questions.json" (builtins.toJSON questions);
+    MONADOS_SERVER = cloud-server;
+  };
   runtimeInputs = [
     cpio
     gitMinimal

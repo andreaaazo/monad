@@ -93,7 +93,7 @@ in
     {
       packages = {
         cloud = pkgs.callPackage ../installer/program/cloud.nix {
-          inherit (config.packages) installer;
+          inherit (config.packages) cloud-server installer;
           inherit (offline.reference) options;
           nixpkgs = inputs.nixpkgs.outPath;
         };

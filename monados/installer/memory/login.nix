@@ -39,6 +39,8 @@ in
     ];
     settings = {
       AllowUsers = [ "root" ];
+      ClientAliveCountMax = 3;
+      ClientAliveInterval = 15;
       KbdInteractiveAuthentication = false;
       PasswordAuthentication = false;
       PermitRootLogin = "prohibit-password";

@@ -41,16 +41,18 @@ type Inside struct {
 	Local
 
 	memory *machine
+	tools  string
 }
 
-// NewInside returns the programs for the server at this address, which Reach entered before.
-func NewInside(programs Local, private, target string) (*Inside, error) {
+// NewInside returns the programs for the server at this address, which Reach entered before. The
+// tools are the path, in the store of the PC, of the command that the server runs.
+func NewInside(programs Local, private, tools, target string) (*Inside, error) {
 	user, address, parseErr := parse(target)
 	if parseErr != nil || user != administrator {
 		return nil, errRootAlone
 	}
 
-	return &Inside{Local: programs, memory: &machine{
+	return &Inside{Local: programs, tools: tools, memory: &machine{
 		programs: programs, address: address, user: administrator,
 		known: filepath.Join(private, address, memoryFile),
 	}}, nil
@@ -62,7 +64,7 @@ func (inside *Inside) Read(
 	ctx context.Context, input, name string, arguments ...string,
 ) ([]byte, error) {
 	switch name {
-	case listProgram, "nixos-facter", setsProgram, linksProgram:
+	case showProgram, keygen, listProgram, "nixos-facter", setsProgram, linksProgram:
 		words := append([]string{name}, arguments...)
 		printed, readErr := inside.memory.read(ctx, input, "exec "+strings.Join(words, " "))
 		if readErr != nil {

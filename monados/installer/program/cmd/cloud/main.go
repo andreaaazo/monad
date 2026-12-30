@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 
@@ -33,6 +34,7 @@ const (
 	mostRead      = 1 << 20
 	privateFolder = "monados-cloud"
 
+	installAction = "install"
 	lookAction    = "look"
 	lookWords     = 2
 	prepareAction = "prepare"
@@ -42,6 +44,7 @@ const (
 	usage = `Usage: cloud look [USER@]ADDRESS
        cloud reach PERSON [USER@]ADDRESS
        cloud prepare HOST ADDRESS
+       cloud install HOST ADDRESS
 
 Works on a cloud server from the PC of its owner. Run it in the folder monados/ of the repository.
 
@@ -53,6 +56,8 @@ Works on a cloud server from the PC of its owner. Run it in the folder monados/ 
   prepare  from that small monadOS read the hardware of the server, write the files of HOST in
            hosts/, asking what is missing, and build its system on this PC; nothing is written on
            the server
+  install  do the same, then ask for the name of HOST, erase the disk of the server and install
+           HOST on it; when it is cut short, it says what the disk holds and what to run
 
   HOST     the name of the server: a folder of hosts/, made when it is new
   PERSON   whose SSH keys enter that small monadOS, as root: a folder of people/
@@ -75,10 +80,10 @@ type screen struct {
 	stdout, stderr io.Writer
 }
 
-// session says where the file with the questions of a host file is, and the private folder of who
-// runs this.
+// session says where the file with the questions of a host file is, the command that the server
+// runs, and the private folder of who runs this.
 type session struct {
-	questions, private string
+	questions, server, private string
 }
 
 func main() {
@@ -90,7 +95,8 @@ func runMain() int {
 	defer stop()
 
 	return run(ctx, os.Args[1:], session{
-		questions: os.Getenv("MONADOS_QUESTIONS"), private: os.Getenv("XDG_RUNTIME_DIR"),
+		questions: os.Getenv("MONADOS_QUESTIONS"), server: os.Getenv("MONADOS_SERVER"),
+		private: os.Getenv("XDG_RUNTIME_DIR"),
 	}, &screen{stdin: os.Stdin, stdout: os.Stdout, stderr: os.Stderr})
 }
 
@@ -100,7 +106,7 @@ func run(ctx context.Context, arguments []string, here session, person *screen) 
 	}
 	isLook := len(arguments) == lookWords && arguments[0] == lookAction
 	isLonger := len(arguments) == reachWords &&
-		(arguments[0] == prepareAction || arguments[0] == reachAction)
+		slices.Contains([]string{installAction, prepareAction, reachAction}, arguments[0])
 	if !isLook && !isLonger {
 		return report(person.stderr, usage, exitUsage)
 	}
@@ -124,13 +130,13 @@ func work(ctx context.Context, arguments []string, here session, person *screen)
 	private := filepath.Join(here.private, privateFolder)
 	cloud := remote.New(owner, programs, private)
 	switch arguments[0] {
-	case prepareAction:
-		inside, addressErr := remote.NewInside(programs, private, arguments[2])
+	case installAction, prepareAction:
+		inside, addressErr := remote.NewInside(programs, private, here.server, arguments[2])
 		if addressErr != nil {
 			return addressErr
 		}
 
-		return prepare(ctx, arguments[1:], here.questions, owner, inside)
+		return enter(ctx, arguments, here.questions, owner, inside)
 	case reachAction:
 		return cloud.Reach(ctx, arguments[1], arguments[2])
 	default:
@@ -139,8 +145,8 @@ func work(ctx context.Context, arguments []string, here session, person *screen)
 }
 
 //nolint:wrapcheck // Each error of the package says all.
-func prepare(
-	ctx context.Context, server []string, questions string,
+func enter(
+	ctx context.Context, arguments []string, questions string,
 	owner *terminal.Terminal, inside *remote.Inside,
 ) error {
 	//nolint:gosec // The package of the command gives the path.
@@ -153,10 +159,15 @@ func prepare(
 		return decodeErr
 	}
 
-	return installation.New(
+	cloud := installation.New(
 		image, installation.Paths{Working: ".."},
 		owner, inside, slog.New(slog.DiscardHandler),
-	).PrepareCloud(ctx, server[0], server[1])
+	)
+	if arguments[0] == installAction {
+		return cloud.InstallCloud(ctx, arguments[1], arguments[2], inside)
+	}
+
+	return cloud.PrepareCloud(ctx, arguments[1], arguments[2])
 }
 
 func report(output io.Writer, message string, code int) int {

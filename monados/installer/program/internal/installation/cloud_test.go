@@ -23,8 +23,9 @@ const (
 	trackedFiles  = hostNix + " monados/hosts/trial/facter.json " + aliceNix
 	addThem       = "Git sees the files of the host now. Until you add them, git commit leaves" +
 		"\nthem out and git stash refuses:\n  git -C .. add " + trackedFiles
-	runAgain = "No disk of the server was touched. Once the cause is gone, run again:\n" +
-		"  cloud prepare trial " + serverAddress
+	touchedNone = "This run touched no disk of the server: what an earlier one left there is" +
+		"\nas it was. Once the cause is gone, run again:\n"
+	runAgain = touchedNone + "  cloud prepare trial " + serverAddress
 )
 
 func TestPrepareCloudRefusesTheRoleUntilItIsInstalled(t *testing.T) {

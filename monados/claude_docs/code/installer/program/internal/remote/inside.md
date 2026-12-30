@@ -12,8 +12,12 @@ hardware of a machine reads those of a server, once `cloud reach` has started th
 - `lsblk`, `udevadm`, `pvs` and `nixos-facter` run in the system in memory, as its root, by the identity that `reach`
   kept: a lost connection or another identity says to run `reach` again.
 - The rest runs on the PC. `nix` is the PC's, with flakes turned on for that command; Git and `nixfmt` come with ours.
+- `cat` and `ssh-keygen` run there too, for the two public things that the installation reads back.
+- What the installation does there is in `install.go`. The person works on the server through `ssh -t`, and the PC keeps
+  none of what passes. The copies are `nix copy` to `ssh-ng://`, unsigned, since root enters: to the store in memory, then,
+  by `remote-program` and `remote-store`, to that of the new disk, through the command that holds the lock.
 - What the server prints is data: read up to 1 MiB, never run, and made text of one line before anything uses it
-  (`plain.go`). The model of a disk can hold what clears a screen, writes the clipboard, or passes for a choice of a menu.
+  (`plain.go`), by `cloud-server` too (`PlainDisks`). The model of a disk can hold what clears a screen, writes the clipboard, or passes for a choice of a menu.
 
 ## Its test
 

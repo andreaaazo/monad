@@ -62,7 +62,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Confirmation
 
-- `cloud-uefi`: an impostor receives nothing, the panel's key is refused. None until increment 2 of the design.
+- `cloud-uefi`: an impostor receives nothing, the panel's key is refused.
 
 ## Critique
 

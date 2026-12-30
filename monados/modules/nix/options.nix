@@ -19,7 +19,7 @@
     };
     origin = lib.mkOption {
       type = lib.types.strMatching "[A-Za-z0-9-]+/[A-Za-z0-9_-]+";
-      description = "Repository on GitHub, as `owner/name`, that holds the hosts of the person: a fork of this one, or this one. `nh os switch` updates the machine from its branch `stable`, and the installer ties the copy on the machine to it.";
+      description = "Repository on GitHub, as `owner/name`, that holds the hosts of the person: a fork of this one, or this one. `nh os switch` updates the machine from its branch `stable`, and the installer ties to it the copy that stays on a machine at home.";
       example = "alice/monad";
     };
     repository = lib.mkOption {

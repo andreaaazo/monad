@@ -59,21 +59,26 @@ func (reached *machine) look(ctx context.Context) (facts, error) {
 	return parseFacts(printed), nil
 }
 
+// options lets no file of the PC change how ssh enters, and no other identity pass.
+func (reached *machine) options() []string {
+	return []string{
+		"-F", "none", "-o", "BatchMode=yes",
+		"-o", "ConnectTimeout=5", "-o", "ServerAliveInterval=5",
+		"-o", "GlobalKnownHostsFile=/dev/null", "-o", "HostKeyAlgorithms=" + keyKind,
+		"-o", "StrictHostKeyChecking=yes", "-o", "UserKnownHostsFile=" + reached.known,
+	}
+}
+
 func (reached *machine) read(ctx context.Context, input, script string) (string, error) {
 	printed, readErr := reached.programs.Read(ctx, input, secureShell, reached.ssh(script)...)
 
 	return string(printed), readErr
 }
 
-// ssh gives the arguments that run a script on the machine: no file of the PC changes them, and
-// no other identity is accepted.
+// ssh gives the arguments that run a script on the machine.
 func (reached *machine) ssh(script string) []string {
-	return []string{
-		"-F", "none", "-o", "BatchMode=yes",
-		"-o", "ConnectTimeout=5", "-o", "ServerAliveInterval=5",
-		"-o", "GlobalKnownHostsFile=/dev/null", "-o", "HostKeyAlgorithms=" + keyKind,
-		"-o", "StrictHostKeyChecking=yes", "-o", "UserKnownHostsFile=" + reached.known,
-		reached.user + "@" + reached.address,
-		reached.become + "sh -c '" + script + "'",
-	}
+	return append(
+		reached.options(),
+		reached.user+"@"+reached.address, reached.become+"sh -c '"+script+"'",
+	)
 }

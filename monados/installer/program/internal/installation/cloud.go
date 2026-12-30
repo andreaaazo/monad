@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
@@ -23,8 +24,9 @@ const readyFormat = `%[1]s is ready in %[2]s, and its system is built on this PC
 No disk of the server was touched.
 %[3]s`
 
-const cloudAgainFormat = `No disk of the server was touched. Once the cause is gone, run again:
-  cloud prepare %s %s`
+const cloudAgainFormat = `This run touched no disk of the server: what an earlier one left there is
+as it was. Once the cause is gone, run again:
+  cloud %s %s %s`
 
 const trackedFormat = `Git sees the files of the host now. Until you add them, git commit leaves
 them out and git stash refuses:
@@ -35,10 +37,58 @@ var (
 	errNoRole  = errors.New("this command prepares a server with the role cloud alone")
 )
 
+// Server is the cloud server that the small monadOS in its memory runs.
+type Server interface {
+	// Check refuses a server that is not enough for monadOS.
+	Check(ctx context.Context) error
+	// Give leaves the order in the memory of the server, with what the PC built for it.
+	Give(ctx context.Context, order []byte, built ...string) error
+	// Follow has the server do its part of the order, with the person at its terminal. It ends
+	// with ErrErased when it stops after the erase began, and with ErrLost when nobody knows.
+	Follow(ctx context.Context, action string) error
+	// Fill copies a system on the new disk of the server.
+	Fill(ctx context.Context, system string) error
+	// Leave restarts the server, from its disk.
+	Leave(ctx context.Context) error
+}
+
+// InstallCloud does what PrepareCloud does, then erases the disk of the server and installs the
+// host on it.
+func (installation *Installation) InstallCloud(
+	ctx context.Context, host, address string, server Server,
+) error {
+	return installation.forCloud(installAction, host, address, func(todo *job) error {
+		return todo.walk(ctx, append(
+			slices.Insert(
+				todo.cloudFiles(), 1, step{name: "check the server", run: server.Check},
+			),
+			step{name: "send the installer to the server", run: todo.giveTo(server)},
+			step{name: "erase the disk", run: todo.beginOn(server)},
+			step{name: "take the public halves of the keys", run: todo.takeKeys},
+			step{name: "copy the system on the disk", run: todo.fillOf(server)},
+			step{name: installStep, run: todo.finishOn(server)},
+			step{name: sayNextStep, run: todo.sayInstalled},
+			step{name: "restart the server", run: server.Leave},
+		))
+	})
+}
+
 // PrepareCloud writes the files of a cloud server in the repository of the PC, from what the
 // programs read there and what the person answers, and builds its system.
-func (installation *Installation) PrepareCloud(
-	ctx context.Context, host, address string,
+func (installation *Installation) PrepareCloud(ctx context.Context, host, address string) error {
+	return installation.forCloud(prepareAction, host, address, func(todo *job) error {
+		if walkErr := todo.walk(ctx, todo.cloudFiles()); walkErr != nil {
+			return walkErr
+		}
+
+		return todo.person.Say(
+			fmt.Sprintf(readyFormat, host, path.Join(hostsFolder, host), todo.kept),
+		)
+	})
+}
+
+func (installation *Installation) forCloud(
+	action, host, address string, run func(todo *job) error,
 ) (err error) {
 	if nameErr := checkName(host); nameErr != nil {
 		return nameErr
@@ -49,11 +99,22 @@ func (installation *Installation) PrepareCloud(
 	}
 	defer func() { err = errors.Join(err, repository.Close()) }()
 
+	there := *installation
+	there.paths.Target = Target
 	todo := &job{
-		Installation: installation, action: prepareAction, host: host, repository: repository,
-		role: cloudRole, state: stateError(fmt.Sprintf(cloudAgainFormat, host, address)),
+		Installation: &there, action: action, address: address, host: host,
+		repository: repository, role: cloudRole,
+		state: stateError(fmt.Sprintf(cloudAgainFormat, action, host, address)),
 	}
-	for _, next := range []step{
+	if runErr := run(todo); runErr != nil {
+		return errors.Join(runErr, todo.state, todo.kept)
+	}
+
+	return nil
+}
+
+func (todo *job) cloudFiles() []step {
+	return []step{
 		{name: checkHostStep, run: todo.checkCloud},
 		{name: lookStep, run: todo.readPlaces},
 		{name: writeReportStep, run: todo.writeReport},
@@ -61,13 +122,7 @@ func (installation *Installation) PrepareCloud(
 		{name: "show the files of the host to Git", run: todo.track},
 		{name: evaluateStep, run: todo.evaluate},
 		{name: buildStep, run: todo.build},
-	} {
-		if stepErr := next.run(ctx); stepErr != nil {
-			return errors.Join(fmt.Errorf(stepFormat, next.name, stepErr), todo.state, todo.kept)
-		}
 	}
-
-	return todo.person.Say(fmt.Sprintf(readyFormat, host, path.Join(hostsFolder, host), todo.kept))
 }
 
 // checkCloud stops until the role may be installed, before it reads anything of the server, and

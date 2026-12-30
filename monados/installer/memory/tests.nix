@@ -33,6 +33,8 @@ in
         ;
       inherit (config.services.openssh.settings)
         AllowUsers
+        ClientAliveCountMax
+        ClientAliveInterval
         KbdInteractiveAuthentication
         PasswordAuthentication
         PermitRootLogin
@@ -60,6 +62,8 @@ in
     };
     expected = {
       AllowUsers = [ "root" ];
+      ClientAliveCountMax = 3;
+      ClientAliveInterval = 15;
       KbdInteractiveAuthentication = false;
       PasswordAuthentication = false;
       PermitRootLogin = "prohibit-password";
@@ -121,6 +125,11 @@ in
 
   testTheCommandKnowsItsQuestions = {
     expr = lib.hasInfix "\nMONADOS_QUESTIONS=" packages.cloud.text;
+    expected = true;
+  };
+
+  testTheCommandGivesTheServerItsProgram = {
+    expr = lib.hasInfix "\nMONADOS_SERVER=${builtins.unsafeDiscardStringContext packages.cloud-server.outPath}\n" packages.cloud.text;
     expected = true;
   };
 

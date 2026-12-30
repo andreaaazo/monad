@@ -1370,7 +1370,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
+Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
 
 
 
@@ -1626,7 +1626,7 @@ positive integer, meaning >0
 
 
 
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
+Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
 
 
 
@@ -1924,7 +1924,7 @@ string matching the pattern \[a-z]{2,}
 
 
 
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
+Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
 
 
 
@@ -2298,7 +2298,7 @@ string matching the pattern \[0-9a-f]{40}
 
 
 
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
+Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
 
 
 

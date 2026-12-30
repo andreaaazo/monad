@@ -34,6 +34,7 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 		"reach " + server:             exitUsage,
 		"reach alice again " + server: exitUsage,
 		"prepare " + server:           exitUsage,
+		"install " + server:           exitUsage,
 		"look trial " + server:        exitUsage,
 	} {
 		var stdout, stderr strings.Builder
@@ -72,7 +73,16 @@ func TestRunSaysWhyItStops(t *testing.T) {
 		}
 	}
 	good := session{private: folder}
-	const prepare = "prepare trial " + server
+	asking := func(questions string) session {
+		return session{private: folder, questions: questions}
+	}
+	const (
+		install = "install trial " + server
+		noCloud = "installs no cloud server yet"
+		prepare = "prepare trial " + server
+
+		rootAlone = "the ADDRESS of the server"
+	)
 	for name, test := range map[string]struct {
 		here            session
 		arguments, told string
@@ -82,11 +92,14 @@ func TestRunSaysWhyItStops(t *testing.T) {
 		"no identity":  {good, "look " + server, "check the identity of the machine: "},
 		"no person":    {good, "reach ../alice " + server, "a folder of people/"},
 		"no nix":       {good, "reach alice " + server, "build the system in memory: "},
-		"a user":       {good, "prepare trial a@" + server, "the ADDRESS of the server"},
+		"a user":       {good, "prepare trial a@" + server, rootAlone},
+		"an admin":     {good, "install trial a@" + server, rootAlone},
 		"no questions": {good, prepare, "read what a host file may say: "},
-		"no schema":    {session{broken, folder}, prepare, "unexpected end of JSON"},
-		"not yet":      {session{later, folder}, prepare, "installs no cloud server yet"},
-		"no reader":    {session{now, folder}, prepare, "read monados/hosts/trial/host.nix"},
+		"no schema":    {asking(broken), prepare, "unexpected end of JSON"},
+		"not yet":      {asking(later), prepare, noCloud},
+		"never yet":    {asking(later), install, noCloud},
+		"no reader":    {asking(now), prepare, "read monados/hosts/trial/host.nix"},
+		"nothing yet":  {asking(now), install, "run again:\n  cloud install trial " + server},
 	} {
 		var stdout, stderr strings.Builder
 		code := run(

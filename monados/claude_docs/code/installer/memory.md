@@ -26,8 +26,9 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 - `kexec-boot` goes on after a load that failed: run it by `bash -e`. When it works, the ssh that ran it hangs for ever
   (trial): give it `ServerAliveInterval`.
 - 349 MiB, by `zstd` at level 6, built in 25 seconds (not a benchmark). Past 450 MiB `test-installer-memory` fails: the
-  format of a server of 2 GB had 608 MiB free at the least (trial), and each MiB more is taken from there.
-- Of the tools of the installation it has those that read the hardware, and `nixos-install`. No firmware: the cards of a virtual machine need none (inferred).
+  installation of a server of 2 GB had 480 MiB free at the least (trial), and each MiB more is taken from there.
+- Of the tools of the installation it has those that read the hardware, and `nixos-install`; `cloud install` sends the
+  others, 231 MiB. No firmware: virtual cards need none.
 - It speaks on the screen and on `ttyS0`: a provider's console shows one or the other.
 
 ## Who enters
@@ -35,7 +36,8 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 - `flake-modules/installer.nix` gives `inMemory <person> <people>`, a system whose root has the `sshKeys` of that person,
   typed by the contract. With no key, or with invented data (`placeholder`), it does not evaluate.
 - `lib.inMemory.<person>` is that system for each folder of `people/`: `cloud reach` builds it.
-- No password, no key from the home, no socket of systemd for SSH: as `claude_docs/code/modules/ssh.md`.
+- No password, no key from the home, no socket of systemd for SSH: as `claude_docs/code/modules/ssh.md`. A dead
+  connection ends within a minute, and with it what it ran.
 - Its own key is made by the PC, one a run, and never in the Nix store, which everyone reads. It is the system credential
   `ssh.identity`, the file `/.extra/system_credentials/ssh.identity.cred` of a small cpio archive. Without it `sshd` does
   not start.

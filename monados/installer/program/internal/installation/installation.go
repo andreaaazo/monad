@@ -135,6 +135,7 @@ type job struct {
 	repository *os.Root
 	state      stateError
 	action     string
+	address    string
 	disk       string
 	format     string
 	host       string
