@@ -104,9 +104,9 @@ func (sheet *Sheet) readValues(tokens []dtcg.Token, _ string) (values, error) {
 	shown := make(values)
 
 	for _, token := range tokens {
-		//nolint:exhaustive // The two that have a form of their own; the rest is read below.
+		//nolint:exhaustive // The three that have a form of their own; the rest is read below.
 		switch token.Value.(type) {
-		case dtcg.Color, dtcg.Typography:
+		case dtcg.Color, dtcg.Translucent, dtcg.Typography:
 			continue
 		default:
 		}

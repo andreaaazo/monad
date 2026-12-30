@@ -24,7 +24,7 @@
     "kind": "Unsupported"
   },
   "format/negative/colors/color-alpha-out-of-range.json": {
-    "feature": "alpha",
+    "feature": "srgb",
     "kind": "Unsupported"
   },
   "format/negative/colors/color-component-out-of-range.json": {
@@ -39,7 +39,7 @@
     "kind": "Unsupported"
   },
   "format/negative/colors/color-hex-with-alpha.json": {
-    "feature": "alpha",
+    "feature": "hex",
     "kind": "Unsupported"
   },
   "format/negative/colors/color-hex-wrong-format.json": {
@@ -76,7 +76,7 @@
     "kind": "InvalidValue"
   },
   "format/negative/colors/color-negative-alpha.json": {
-    "feature": "alpha",
+    "feature": "srgb",
     "kind": "Unsupported"
   },
   "format/negative/colors/color-negative-component.json": {
@@ -217,8 +217,7 @@
     "kind": "Cycle"
   },
   "format/negative/references/color-curly-brace-in-subvalue.json": {
-    "feature": "number",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/references/composite-json-pointer-missing-required.json": {
     "feature": "shadow",
@@ -466,7 +465,7 @@
     "kind": "Unsupported"
   },
   "format/positive/colors/alpha-fully-transparent.json": {
-    "feature": "alpha",
+    "feature": "srgb",
     "kind": "Unsupported"
   },
   "format/positive/colors/display-p3.json": {
@@ -517,7 +516,7 @@
     "kind": "Unsupported"
   },
   "format/positive/colors/srgb-with-alpha.json": {
-    "feature": "alpha",
+    "feature": "srgb",
     "kind": "Unsupported"
   },
   "format/positive/colors/xyz-d50.json": {

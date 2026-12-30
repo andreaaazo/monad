@@ -195,6 +195,18 @@ func TestWriteRefusesAStyleWithNoForm(t *testing.T) {
 	}
 }
 
+func TestWriteRefusesAnInkThatLetsSomethingThrough(t *testing.T) {
+	t.Parallel()
+
+	faint := signs()
+	for _, permutation := range faint {
+		permutation.Tokens[1].Value = dtcg.Translucent{Alpha: 0.5}
+	}
+
+	checkStyles(t, faint, ErrForm,
+		`in t.key: the ink "a.ink" is a value with no form in the sheet`)
+}
+
 func TestWriteRefusesAStyleThatFitsNoBox(t *testing.T) {
 	t.Parallel()
 

@@ -7,8 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # internal/roles
 
 The writer of the list of the roles, `tokens/generated/roles.md`: what each role of colour is for,
-copied from its description, and its HEX in each view that a column names (ADR 0141). It is for a
-person or an agent who chooses a role with no JSON to resolve.
+copied from its description, and its HEX in each view that a column names (ADR 0141), and its
+alpha where it is not whole, as `` `#F3F1F4`, alpha 0.75 ``. It is for a person or an agent who
+chooses a role with no JSON to resolve.
 
 ## How it works
 

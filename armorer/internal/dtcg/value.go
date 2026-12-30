@@ -26,11 +26,12 @@ const (
 )
 
 // Value is the value of a token: a Color, a CubicBezier, a Dimension, a Duration, a FontFamily,
-// a FontWeight, a StrokeStyle, a Transition or a Typography. It is nil when it is not known.
+// a FontWeight, a StrokeStyle, a Transition, a Translucent or a Typography. It is nil when it is
+// not known.
 type Value interface{ kind() string }
 
 type (
-	// Color is a color in OKLCH.
+	// Color is a color in OKLCH that lets nothing through.
 	Color struct {
 		Lightness float64
 		Chroma    float64

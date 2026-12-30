@@ -22,6 +22,7 @@ Nothing checks what your program does with them.
 | --- | --- |
 | `components` | The exact colour, in OKLCH: lightness, chroma, and hue in degrees. |
 | `hex` | The same colour in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH, such as one in Qt. |
+| `alpha` | How much of what is behind it the colour covers, over 0 and under 1, mixed in sRGB. Only a colour that lets something through has it, and neither `components` nor `hex` says it: a program that leaves it out hides what is behind. |
 
 - On a screen, where the reader forces the colours of the system, take those, and none of the
   views: for a slide shown there too. On a sheet, and for a slide or a cover that a program

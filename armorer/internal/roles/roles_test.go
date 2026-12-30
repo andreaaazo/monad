@@ -32,7 +32,7 @@ const written = `Made by hand.
 
 | Role | What it is for | Night | Day | Dusk |
 | --- | --- | --- | --- | --- |
-| ` + "`b`" + ` | A dot. | ` + "`#BF8557` | `#B184FF` | `#000000`" + ` |
+| ` + "`b`" + ` | A dot. | ` + "`#BF8557`, alpha 0.0000001 | `#B184FF` | `#000000`" + ` |
 `
 
 type edit func(permutations []dtcg.Permutation)
@@ -199,7 +199,10 @@ func choices() []dtcg.Permutation {
 					Alias: "c.violet", Value: violet,
 				},
 				{Path: "a.ground.page.wide", Description: "The page.", Value: void},
-				{Path: "b", Description: "A dot.", Value: brown},
+				{
+					Path: "b", Description: "A dot.",
+					Value: dtcg.Translucent{Color: brown, Alpha: 1e-7},
+				},
 			},
 		},
 		{

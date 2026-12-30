@@ -61,11 +61,15 @@ func TestGenerateRefusesWhatItCannotDerive(t *testing.T) {
 	weighed := declared("a.steps.33")
 	weighed[0] = dtcg.Token{Path: "a.dark", Value: dtcg.FontWeight(400)}
 
+	faint := declared("a.steps.33")
+	faint[1].Value = dtcg.Translucent{Color: light(), Alpha: 0.5}
+
 	for _, testCase := range []struct {
 		want   error
 		name   string
 		tokens []dtcg.Token
 	}{
+		{name: "end that lets something through", tokens: faint, want: ErrEnd},
 		{name: "no dark end", tokens: declared("a.steps.33")[1:], want: ErrEnd},
 		{name: "no light end", tokens: declared()[:1], want: ErrEnd},
 		{name: "end declared twice", tokens: twice, want: ErrEnd},

@@ -130,6 +130,11 @@ func TestWriteRefusesWhatTheFileWouldNotHold(t *testing.T) {
 			want: lost,
 		},
 		{
+			name:   "color that lets something through",
+			tokens: []Token{{Path: "a.b", Value: Translucent{Alpha: 0.5}}},
+			want:   lost,
+		},
+		{
 			name:   "value that is no color",
 			tokens: []Token{{Path: "a.b", Value: FontWeight(400)}},
 			want:   lost,

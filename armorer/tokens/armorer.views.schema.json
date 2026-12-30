@@ -6,6 +6,12 @@
       "additionalProperties": false,
       "description": "A color, as the Color module of the Design Tokens format 2025.10 writes it.",
       "properties": {
+        "alpha": {
+          "description": "How much of what is behind it the color covers: 0.75 lets a quarter through. Only a color that lets something through has it, and neither its components nor its hex say it. The color and what is behind it are mixed in sRGB, as a browser does.",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
         "colorSpace": {
           "const": "oklch",
           "description": "The space of the components."

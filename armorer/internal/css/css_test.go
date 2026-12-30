@@ -8,6 +8,7 @@ package css
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
@@ -101,6 +102,53 @@ func TestWriteGivesTheWholeSheet(t *testing.T) {
 
 	if string(got) != written {
 		t.Errorf("got %s", got)
+	}
+}
+
+func TestWriteSaysHowMuchAColorCovers(t *testing.T) {
+	t.Parallel()
+
+	const (
+		cave = "    --a-mark: oklch(0.8 0 0);\n"
+		home = "    --a-mark: light-dark(oklch(0.6 0.1 20), oklch(0.8 0 0));\n"
+		snow = "    --a-mark: oklch(0.6 0.1 20);\n"
+		veil = "    --a-veil: "
+	)
+
+	got, err := sheet().Write(veiled())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := strings.NewReplacer(
+		home, home+veil+"light-dark(oklch(0.9 0 0 / 0.75), oklch(0.9 0 0 / 0.5500001));\n",
+		cave, cave+veil+"oklch(0 0 0 / 0.55);\n",
+		snow, snow+veil+"oklch(1 0 0 / 0.0000001);\n",
+	).Replace(written)
+	if string(got) != want {
+		t.Errorf("got %s", got)
+	}
+}
+
+func TestWriteComparesHowMuchAColorCovers(t *testing.T) {
+	t.Parallel()
+
+	for view, want := range map[int]string{
+		4: "cave follows the theme with colors of its own",
+		8: "home, light on paper: --a-veil takes its color from no other role: " +
+			"no form for it on paper",
+	} {
+		permutations := veiled()
+		veil := &permutations[view].Tokens[4]
+
+		exact, isColor := dtcg.WithAlpha(veil.Value)
+		exact.Alpha /= 2
+		veil.Value = exact
+
+		got, err := sheet().Write(permutations)
+		if !isColor || err == nil || err.Error() != want || got != nil {
+			t.Errorf("got %s and %v, want %s", got, err, want)
+		}
 	}
 }
 
@@ -522,6 +570,31 @@ func revalue(view, token int, value dtcg.Value) edit {
 
 		return permutations
 	}
+}
+
+func veiled() []dtcg.Permutation {
+	permutations := choices()
+
+	for index := range permutations {
+		input := permutations[index].Input
+		veil := dtcg.Translucent{Lightness: 0.9, Alpha: 0.75}
+
+		switch {
+		case input["place"] == "cave":
+			veil = dtcg.Translucent{Alpha: 0.55}
+		case input["place"] == "snow":
+			veil = dtcg.Translucent{Lightness: 1, Alpha: 1e-7}
+		case input["mode"] == "dark":
+			veil.Alpha = 0.5500001
+		default:
+		}
+
+		permutations[index].Tokens = append(
+			permutations[index].Tokens, dtcg.Token{Path: "a.veil", Value: veil},
+		)
+	}
+
+	return permutations
 }
 
 func sheet() *Sheet {

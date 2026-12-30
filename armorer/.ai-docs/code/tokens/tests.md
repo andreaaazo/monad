@@ -143,7 +143,7 @@ theme, context, medium and motion: there are 60.
     grounds off, it does, and its text has 96.7 (2026-12-25). Without that request Chrome darkens the
     words by itself, to 53.4; one that did not would leave them at 7.6.
   - Every colour role of every view has a pair, as a token or as a ground: a new role fails until
-    it has one.
+    it has one, a colour with an `alpha` too, which no pair may name: it takes an exception by name.
   - Fifteen seeded faults change one token in memory, and the test expects exactly the pairs and the
     gaps they break: one that breaks nothing shows that the checks do not refuse too much. Three hold
     the weights: an error at 69.99 for 70, refused as a label alone, one at 59.77 for 60, refused as
@@ -197,8 +197,9 @@ theme, context, medium and motion: there are 60.
     line takes `only` away, so the page of a light system turns dark there: it is what shows that
     the browser does impose dark, and that the test is not asking for nothing;
   - in each one, the 33 roles, the ground and the ink that are drawn, and a native field, dark where
-    it must be. The field is left out of a theme inside Brand, which is not supported: it follows
-    its own section;
+    it must be. A role that is no alias is not read here, and an alias whose colour has an
+    `alpha` is red until `computed` can write one. The field is left out of a theme inside Brand, which
+    is not supported: it follows its own section;
   - in each one, every custom property that is no colour, by name and value, against the signed
     lengths: a property more is refused, as a `--window-seam` that leaked. The window is 1199 px wide
     in two of the four systems and 1200 in the others, the two sides of 75 rem, and paper is read

@@ -106,6 +106,16 @@ const written = `{
             58.81
           ],
           "hex": "#BF8557"
+        },
+        "a.veil": {
+          "alpha": 0.7500001,
+          "colorSpace": "oklch",
+          "components": [
+            0.5,
+            0,
+            0
+          ],
+          "hex": "#636363"
         }
       }
     },
@@ -244,6 +254,11 @@ func TestWriteRefusesAStyleThatItCannotSay(t *testing.T) {
 		refusesTheLine(t, permutations, want)
 	}
 
+	faint := choices()
+	faint[0].Tokens[1].Value = dtcg.Translucent{Lightness: 0.5, Alpha: 0.5}
+
+	refusesTheLine(t, faint, `"a.ink" is no ink: `+noForm)
+
 	permutations := choices()
 	permutations[0].Tokens[3].Value = dtcg.Typography{}
 
@@ -357,10 +372,13 @@ func choices() []dtcg.Permutation {
 		},
 		{
 			Input: dtcg.Input{"mode": "day", "place": "home"},
-			Tokens: []dtcg.Token{{
-				Path:  "a.ground",
-				Value: dtcg.Color{Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
-			}},
+			Tokens: []dtcg.Token{
+				{
+					Path:  "a.ground",
+					Value: dtcg.Color{Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
+				},
+				{Path: "a.veil", Value: dtcg.Translucent{Lightness: 0.5, Alpha: 0.7500001}},
+			},
 		},
 		{
 			Input:  dtcg.Input{"mode": "day", "place": "cave"},

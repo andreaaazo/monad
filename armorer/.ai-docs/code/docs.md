@@ -59,8 +59,10 @@ What no test holds of it: `.ai-docs/code/tokens/unheld.md`.
 
 `docs/program.md` is read by `tokens/views_test.go`. What stands before "The styles of the text" is
 held sentence by sentence, as when it was a section of `README.md`
-(`.ai-docs/code/internal/views.md`). The styles are held by their names and values, both ways, there
-and in the schema of the views:
+(`.ai-docs/code/internal/views.md`). There, each member of a colour in the schema has its row, but for
+`colorSpace`; and the item of `CHANGELOG.md` on the views names each, its two files and the members of a
+view, and nothing else. The styles are held by their names and values, both ways, there and in the
+schema of the views:
 
 - The rows are the members of the schema, the names of each row are a literal, and so are those of
   the text around.

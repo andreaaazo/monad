@@ -37,6 +37,8 @@ before, and stay, since each is the only one to see a sentence of its own turned
     progress bar;
   - a colour word missing from the list of the test of the names;
   - the word of a family: `.ai-docs/code/tokens/rules.md`, "The tests of the families";
+  - what `alpha` means, in the schema of the views and in `CHANGELOG.md`, and that a program which reads
+    `hex` alone hides what is behind; and there, that the list of the roles gives an `alpha`;
   - the words of the two roles of Brand, of the four of a sheet, of the sets and of the primitives.
 - **The measures:** what their words say, as those of the node and of the ring swapped on every canvas;
   and what `README.md` says of them: where the node and the line stand, and the two sums.

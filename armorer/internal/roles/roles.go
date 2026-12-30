@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
@@ -95,6 +96,17 @@ func (page *Page) Write(permutations []dtcg.Permutation) ([]byte, error) {
 	return text, nil
 }
 
+func cellOf(exact dtcg.Translucent) (string, bool) {
+	shown, held := oklch.ToRGB(exact.Color)
+	cell := "`" + shown.Hex() + "`"
+
+	if exact.Alpha != 1 {
+		cell += ", alpha " + strconv.FormatFloat(exact.Alpha, 'f', -1, 64)
+	}
+
+	return cell, held
+}
+
 func (page *Page) rowOf(name string, index int, views [][]dtcg.Token) (string, error) {
 	colors := make([]string, 0, len(views))
 	words := make([]string, 0, len(views))
@@ -108,17 +120,17 @@ func (page *Page) rowOf(name string, index int, views [][]dtcg.Token) (string, e
 			return "", fmt.Errorf(ofName, place, ErrWords)
 		}
 
-		exact, isColor := token.Value.(dtcg.Color)
+		exact, isColor := dtcg.WithAlpha(token.Value)
 		if !isColor {
 			return "", fmt.Errorf("%s holds %w", place, ErrColor)
 		}
 
-		shown, held := oklch.ToRGB(exact)
+		shown, held := cellOf(exact)
 		if !held {
 			return "", fmt.Errorf(ofName, place, ErrGamut)
 		}
 
-		colors = append(colors, "`"+shown.Hex()+"`")
+		colors = append(colors, shown)
 
 		if !slices.Contains(words, token.Description) {
 			words = append(words, token.Description)

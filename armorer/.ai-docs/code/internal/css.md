@@ -70,6 +70,8 @@ colour: a length or a line, as the ones of the space. A *style* is one of the te
   one tag of SPDX for a comment, `SPDX-FileComment` (SPDX 2.3, Annex H): it says that the file
   is generated (ADR 0024).
 - A number is written in its shortest exact form, never with an exponent.
+- A color with an `alpha` has it after a slash, `oklch(0.96 0.0053 313.27 / 0.75)`; a whole one has none.
+  Two that differ in it alone are two colors, so the role is one `light-dark(…, …)`.
 
 ## A value that is no colour
 
@@ -158,7 +160,7 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
 ## What it refuses
 
 - `ErrForm`: a token of another type, as a time of the motion. It has no form here yet, and left out
-  it would be missing from the file with nobody told. A style whose ink is no colour of its view, with a
+  it would be missing from the file with nobody told. A style whose ink is no whole colour of its view, with a
   member of `$extensions` or a word of one that nobody knows, with no face or one whose name asks for
   more than quotes, with a size or a line of 0 or less, or with its size and its spacing in two units.
   A fitted style where `Capital` or `Widest` is not over 0: a division by it would lose the size in

@@ -159,7 +159,7 @@ func (reader *tokenReader) readFontWeight(spot place, value jsontext.Value) Font
 func (reader *tokenReader) readKind(spot place, kind string, value jsontext.Value) reading {
 	switch kind {
 	case typeColor:
-		return reading{value: reader.readColor(spot.path(), value)}
+		return reader.readColor(spot.path(), value)
 	case typeCubicBezier:
 		return reading{value: reader.readCubicBezier(spot, value)}
 	case typeDimension:

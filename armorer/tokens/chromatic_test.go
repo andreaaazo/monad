@@ -56,7 +56,7 @@ func TestOnlyTheColorsOfTheBrandAreWrittenByHand(t *testing.T) {
 	}
 
 	for _, token := range declared {
-		_, isColor := token.Value.(dtcg.Color)
+		_, isColor := dtcg.WithAlpha(token.Value)
 		if isColor && !strings.HasPrefix(token.Path, "primitive.brand.") {
 			t.Errorf("%s is a color written by hand: a rule makes it", token.Path)
 		}
@@ -69,8 +69,8 @@ func TestSignalVioletIsTheOnlyStrongColor(t *testing.T) {
 	violet := signedColors()["primitive.brand.primary"]
 
 	for _, token := range resolve(t, nil) {
-		color, isColor := token.Value.(dtcg.Color)
-		if isColor && color != violet && isStrong(color, violet) {
+		color, isColor := dtcg.WithAlpha(token.Value)
+		if isColor && color.Color != violet && isStrong(color.Color, violet) {
 			t.Errorf("%s has over three quarters of the chroma of Signal Violet", token.Path)
 		}
 	}
@@ -107,12 +107,12 @@ func TestNoRoleTakesAHueOfTheArtwork(t *testing.T) {
 
 	for _, shown := range views() {
 		for _, token := range resolve(t, shown.input()) {
-			color, isColor := token.Value.(dtcg.Color)
+			color, isColor := dtcg.WithAlpha(token.Value)
 			if !isColor || !isRole(token.Path) || token.Path == "color.mark.node" {
 				continue
 			}
 
-			if isOfTheArtwork(token.Alias, color) {
+			if isOfTheArtwork(token.Alias, color.Color) {
 				t.Errorf("%s in %+v takes %+v, %s", token.Path, shown, color, token.Alias)
 			}
 		}

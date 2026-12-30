@@ -89,7 +89,7 @@ type (
 	declaration struct{ Name, Value string }
 	role        struct {
 		alias string
-		color dtcg.Color
+		color dtcg.Translucent
 	}
 	section struct {
 		Context string
@@ -397,7 +397,7 @@ func checkProperties(tokens []dtcg.Token, paths map[string]string) error {
 	return nil
 }
 
-func oklch(color dtcg.Color) string {
+func oklch(color dtcg.Translucent) string {
 	components := []float64{color.Lightness, color.Chroma, color.Hue}
 	numbers := make([]string, 0, len(components))
 
@@ -405,7 +405,12 @@ func oklch(color dtcg.Color) string {
 		numbers = append(numbers, number(component))
 	}
 
-	return "oklch(" + strings.Join(numbers, " ") + ")"
+	shown := strings.Join(numbers, " ")
+	if color.Alpha != 1 {
+		shown += " / " + number(color.Alpha)
+	}
+
+	return "oklch(" + shown + ")"
 }
 
 func printedRoles(screen, paper map[string]themes) ([]declaration, error) {
@@ -441,7 +446,7 @@ func readColors(tokens []dtcg.Token) (view, error) {
 	shown := make(view)
 
 	for _, token := range tokens {
-		color, isColor := token.Value.(dtcg.Color)
+		color, isColor := dtcg.WithAlpha(token.Value)
 		if !isColor {
 			continue
 		}

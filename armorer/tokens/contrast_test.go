@@ -79,7 +79,7 @@ func TestEveryRoleHasPair(t *testing.T) {
 
 	for _, shown := range views() {
 		for _, token := range resolve(t, shown.input()) {
-			_, isColor := token.Value.(dtcg.Color)
+			_, isColor := dtcg.WithAlpha(token.Value)
 			if isColor && isRole(token.Path) && !paired[token.Path] {
 				t.Errorf("%s in %+v has no pair", token.Path, shown)
 			}

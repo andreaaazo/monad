@@ -20,7 +20,7 @@ func TestLoadRefusesTokenFileByItsFault(t *testing.T) {
 		inRed[index].want.Path = "red"
 	}
 
-	for _, testCase := range slices.Concat(nodeCases(), memberCases(), inRed) {
+	for _, testCase := range slices.Concat(nodeCases(), memberCases(), inRed, alphaCases()) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -90,6 +90,59 @@ func TestLoadReadsTokens(t *testing.T) {
 	}
 
 	checkTokens(t, oneFile(content), nil, want)
+}
+
+func TestLoadReadsAColorThatLetsSomethingThrough(t *testing.T) {
+	t.Parallel()
+
+	const content = `{
+		"reds": {
+			"$type": "color",
+			"faint": {"$value": {
+				"alpha": 1e-7, "colorSpace": "oklch", "components": [0.5, 0.1, 20]
+			}},
+			"named": {"$value": "{reds.faint}"},
+			"strong": {"$value": {
+				"alpha": 0.9999999, "colorSpace": "oklch", "components": [0.5, 0.1, 20]
+			}}
+		},
+		"role": {"$value": "{reds.strong}"}
+	}`
+
+	red := Color{Lightness: 0.5, Chroma: 0.1, Hue: 20}
+
+	checkTokens(t, oneFile(content), nil, []Token{
+		{Path: "reds.faint", Value: Translucent{Color: red, Alpha: 1e-7}},
+		{Path: "reds.named", Alias: "reds.faint", Value: Translucent{Color: red, Alpha: 1e-7}},
+		{Path: "reds.strong", Value: Translucent{Color: red, Alpha: 0.9999999}},
+		{Path: "role", Alias: "reds.strong", Value: Translucent{Color: red, Alpha: 0.9999999}},
+	})
+}
+
+func TestWithAlphaTakesColorsAlone(t *testing.T) {
+	t.Parallel()
+
+	red := Color{Lightness: 0.5, Chroma: 0.1, Hue: 20}
+
+	for _, testCase := range []struct {
+		value   Value
+		want    Translucent
+		isColor bool
+	}{
+		{value: red, want: Translucent{Color: red, Alpha: 1}, isColor: true},
+		{
+			value: Translucent{Color: red, Alpha: 0.25},
+			want:  Translucent{Color: red, Alpha: 0.25}, isColor: true,
+		},
+		{value: FontWeight(400)},
+		{value: nil},
+	} {
+		got, isColor := WithAlpha(testCase.value)
+		if got != testCase.want || isColor != testCase.isColor {
+			t.Errorf("%v gives %v, %t; want %v, %t",
+				testCase.value, got, isColor, testCase.want, testCase.isColor)
+		}
+	}
 }
 
 func TestErrorTellsWhereAndWhy(t *testing.T) {
@@ -363,11 +416,6 @@ func valueCases() []refusalCase {
 			want:    Error{Kind: Unsupported, Detail: "display-p3"},
 		},
 		{
-			name:    "opacity",
-			content: colorWith(`{"alpha":1,"colorSpace":"oklch","components":[0.5,0,0]}`),
-			want:    Error{Kind: Unsupported, Detail: "alpha"},
-		},
-		{
 			name:    "fallback",
 			content: colorWith(`{"colorSpace":"oklch","components":[0.5,0,0],"hex":"#636363"}`),
 			want:    Error{Kind: Unsupported, Detail: "hex"},
@@ -398,6 +446,33 @@ func valueCases() []refusalCase {
 			want:    Error{Kind: Unsupported, Detail: "$ref"},
 		},
 	}
+}
+
+func alphaCases() []refusalCase {
+	cases := make([]refusalCase, 0, 11)
+
+	for value, want := range map[string]Error{
+		`0`:                    {Kind: Unsupported, Path: "red.alpha", Detail: "0"},
+		`1`:                    {Kind: Unsupported, Path: "red.alpha", Detail: "1"},
+		`1.0`:                  {Kind: Unsupported, Path: "red.alpha", Detail: "1.0"},
+		`-0.0000001`:           {Kind: Range, Path: "red.alpha", Detail: "-0.0000001"},
+		`1.0000001`:            {Kind: Range, Path: "red.alpha", Detail: "1.0000001"},
+		`1e999`:                {Kind: Range, Path: "red.alpha", Detail: "1e999"},
+		`null`:                 {Kind: MemberType, Path: "red", Detail: "alpha"},
+		`"0.5"`:                {Kind: MemberType, Path: "red", Detail: "alpha"},
+		`"none"`:               {Kind: MemberType, Path: "red", Detail: "alpha"},
+		`"{strengths.half}"`:   {Kind: MemberType, Path: "red", Detail: "alpha"},
+		`{"$ref":"#/a/alpha"}`: {Kind: Unsupported, Path: "red.alpha", Detail: "$ref"},
+	} {
+		cases = append(cases, refusalCase{
+			name: "alpha of " + value, want: want,
+			content: colorWith(
+				`{"alpha":` + value + `,"colorSpace":"oklch","components":[0.5,0,0]}`,
+			),
+		})
+	}
+
+	return cases
 }
 
 func rangeCases() []refusalCase {

@@ -63,8 +63,8 @@ func TestTokensAreDescribedAndInsideSRGB(t *testing.T) {
 
 	for _, shown := range views() {
 		for _, token := range resolve(t, shown.input()) {
-			color, isColor := token.Value.(dtcg.Color)
-			if token.Description == "" || isColor && !oklch.InSRGB(color) {
+			color, isColor := dtcg.WithAlpha(token.Value)
+			if token.Description == "" || isColor && !oklch.InSRGB(color.Color) {
 				t.Errorf("%+v in %+v has no description, or is outside sRGB", token, shown)
 			}
 		}
@@ -237,7 +237,7 @@ func TestEachScreenKeepsTheColorsOfAWideWindow(t *testing.T) {
 		screen := undescribed(resolve(t, window.input()))
 
 		for _, token := range resolve(t, shown.input()) {
-			if _, isColor := token.Value.(dtcg.Color); isColor &&
+			if _, isColor := dtcg.WithAlpha(token.Value); isColor &&
 				token.Value != screen[token.Path].Value {
 				t.Errorf("%s in %+v is not the color of the screen", token.Path, shown)
 			}

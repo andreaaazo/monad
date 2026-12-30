@@ -54,8 +54,8 @@ command that calls it in `.ai-docs/code/cmd.md`.
   never brought back inside (`.ai-docs/topics/design.md`, "Gamut").
 - `Generate`, beside those of `New` and `At`:
   - an end that is not one token with a color of its own (`ErrEnd`). An alias has no value
-    before it resolves, and a token of another type has no color; an end that a theme declares
-    again would have two colors;
+    before it resolves, a token of another type has no color, and one with an `alpha` would lose it;
+    an end that a theme declares again would have two colors;
   - a step whose name is not a plain integer, as `033`, `mid` or `33.hover` (`ErrName`):
     the name is the lightness;
   - no step at all (`ErrNoStep`), which is a mistyped group.

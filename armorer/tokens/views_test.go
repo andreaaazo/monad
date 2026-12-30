@@ -131,6 +131,12 @@ func TestViewsSchemaTakesItsEdges(t *testing.T) {
 		{name: "the most of each number", edit: func(_, _, color members) {
 			color["components"] = []any{1, 5, 359.9999}
 		}},
+		{name: "the least of an alpha", edit: func(_, _, color members) {
+			color["alpha"] = 0.0001
+		}},
+		{name: "the most of an alpha", edit: func(_, _, color members) {
+			color["alpha"] = 0.9999
+		}},
 		{name: "each kind of digit", edit: func(_, _, color members) {
 			color["hex"] = "#09AF5C"
 		}},
@@ -691,6 +697,30 @@ func TestThePageOfAProgramTellsEachMemberOfAStyle(t *testing.T) {
 	}
 }
 
+func TestThePageAndTheChangelogNameEachMemberOfAColor(t *testing.T) {
+	t.Parallel()
+
+	members := slices.Collect(maps.Keys(membersInSchema(t, "color")))
+	page := pageOfTheViews(t)
+
+	want := append([]string{
+		"tokens/generated/armorer.views.json", "tokens/armorer.views.schema.json",
+		"views", "input", "tokens", "hex",
+	}, members...)
+	slices.Sort(want)
+
+	names := namesInQuotes(itemOf(t, changelog(t), "The views of the roles"))
+	if !slices.Equal(names, want) {
+		t.Errorf("CHANGELOG.md names %q for the views, want %q", names, want)
+	}
+
+	for _, member := range members {
+		if member != "colorSpace" && !strings.Contains(page, "| `"+member+"` |") {
+			t.Errorf("docs/program.md does not tell a program the member %s", member)
+		}
+	}
+}
+
 func TestChangelogNamesEachMemberOfAStyle(t *testing.T) {
 	t.Parallel()
 
@@ -779,7 +809,13 @@ func TestViewsSchemaRefusesEachFault(t *testing.T) {
 		{name: "no color space", edit: func(_, _, color members) { delete(color, "colorSpace") }},
 		{name: "no components", edit: func(_, _, color members) { delete(color, "components") }},
 		{name: "no HEX", edit: func(_, _, color members) { delete(color, "hex") }},
-		{name: "a member more of a color", edit: set("alpha", 1)},
+		{name: "a member more of a color", edit: set("opacity", 0.5)},
+		{name: "an alpha of a color that lets nothing through", edit: set("alpha", 1)},
+		{name: "an alpha of a color that is not there", edit: set("alpha", 0)},
+		{name: "an alpha above 1", edit: set("alpha", 1.2)},
+		{name: "an alpha below 0", edit: set("alpha", -0.0001)},
+		{name: "an alpha as text", edit: set("alpha", "0.5")},
+		{name: "an alpha that is null", edit: set("alpha", nil)},
 		{name: "components as text", edit: set("components", "0.5 0.1 20")},
 		{name: "two components", edit: set("components", []any{0.5, 0.1})},
 		{name: "four components", edit: set("components", []any{0.5, 0.1, 20, 1})},
@@ -805,7 +841,8 @@ func TestViewsSchemaDescribesEveryMember(t *testing.T) {
 	t.Parallel()
 
 	resolvedFile().describes(t, []string{
-		"", "/$schema", "/definitions/color", "/definitions/color/colorSpace",
+		"", "/$schema", "/definitions/color", "/definitions/color/alpha",
+		"/definitions/color/colorSpace",
 		"/definitions/color/components", "/definitions/color/components/0",
 		"/definitions/color/components/1", "/definitions/color/components/2",
 		"/definitions/color/hex", "/definitions/length", "/definitions/length/unit",
@@ -1032,6 +1069,10 @@ func TestThePageOfAProgramTellsWhatTheFileCannot(t *testing.T) {
 			"| `components` | The exact color, in OKLCH: lightness, chroma, and hue in degrees. ",
 		"| | `hex` | The same color in sRGB, rounded to 8 bits a channel, for a program that " +
 			"does not take OKLCH, such as one in Qt. ",
+		"| | `alpha` | How much of what is behind it the color covers, over 0 and under 1, " +
+			"mixed in sRGB. ",
+		"Only a color that lets something through has it, and neither `components` nor `hex` " +
+			"says it: a program that leaves it out hides what is behind. ",
 		"| - On a screen, where the reader forces the colors of the system, take those, and none " +
 			"of the views: for a slide shown there too. ",
 		"On a sheet, and for a slide or a cover that a program writes to a file, take those of " +

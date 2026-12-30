@@ -26,7 +26,8 @@ Nothing writes how many they are: a test compares the two.
   So a view that equals another is written too: Brand twice, product as evidence, a narrow window, a
   slide and a cover as a wide one. The file repeats values on purpose, and no hand copies them.
 - **A color is written as the Color module of DTCG writes one** (2025.10): `colorSpace`,
-  `components`, and `hex`, its "fallback value". So no name is invented. The file is not a token
+  `components`, `hex`, its "fallback value", and `alpha` where the color is not whole (ADR 0151): a
+  whole one has none, and `hex` keeps six figures. So no name is invented. The file is not a token
   file: it has no groups, no `$type` and no `$root`, which the name of a role leaves out.
 - **A style is one flat object** (ADR 0135): the five members of the Typography type of DTCG, with
   `ink` and, where the token has them, `figures`, `ligatures`, `trim` and `wrap`, which the token
@@ -52,8 +53,8 @@ Nothing writes how many they are: a test compares the two.
 - `ErrTwice`: two permutations with one input, with that input: a reader would find two views.
 - `ErrForm`: a value with no form in the file, with the name of its token and its view. It is never
   skipped: `cmd/generate` leaves out by name what has no form here yet (`.ai-docs/code/cmd.md`). It is
-  a token of another type, or with no value; and a style with no font, with an ink that is no colour
-  of its view, or with a member in `$extensions` that the writer does not know. That last one stops a
+  a token of another type, or with no value; and a style with no font, with an ink that is no whole
+  colour of its view, or with a member in `$extensions` that the writer does not know. That last one stops a
   sixth member of ours, which would enter the tokens and be missing here in silence.
   - Of two styles with no ink it names the first by name, so the message never depends on a map.
 - `ErrGamut`: a color that sRGB does not hold, with its role and its view. It is never clipped.
@@ -93,7 +94,8 @@ Nothing writes how many they are: a test compares the two.
   new one is refused. Once a product checks the file with an old copy, from 1.0.0, a new value, a new
   modifier (`motion`) and the first token of another type are each a major version, so they come
   before it (ADR 0117). A new role of color, or a new style, is a minor one. A change to its shape
-  takes its line in `CHANGELOG.md`: no test holds this.
+  takes its line in `CHANGELOG.md`: a test holds the names that its two items give, those of the
+  members of a color and of a style among them, and none of the words.
 - It holds the names of the roles by a pattern, not one by one: the table of the tests has them,
   and a second list would be a copy. **The name decides the form:** under `color.` a colour, under
   `type.` a style, and a name of neither is refused. A form that takes one or the other would let a

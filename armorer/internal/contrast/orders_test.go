@@ -244,9 +244,10 @@ func TestMeasureRefusesEachFaultOfAConstraintByName(t *testing.T) {
 
 	const (
 		outside = `contrast: color outside sRGB: "neon"`
-		styled  = `contrast: path that names no color: "text"`
+		styled  = `contrast: path that names no whole color: "text"`
+		through = `contrast: path that names no whole color: "veil"`
 		twice   = `contrast: pair measured twice: "coal"`
-		unnamed = `contrast: path that names no color: "cole"`
+		unnamed = `contrast: path that names no whole color: "cole"`
 	)
 
 	apart := func(tokens ...string) Constraints {
@@ -293,6 +294,18 @@ func TestMeasureRefusesEachFaultOfAConstraintByName(t *testing.T) {
 		{
 			want: ErrPath, name: "ground is a style", text: styled,
 			constraints: fading("text", "coal", "ash"),
+		},
+		{
+			want: ErrPath, name: "one apart lets something through", text: through,
+			constraints: apart("veil", "ash"),
+		},
+		{
+			want: ErrPath, name: "one that fades lets something through", text: through,
+			constraints: fading("sheet", "veil", "ash"),
+		},
+		{
+			want: ErrPath, name: "ground lets something through", text: through,
+			constraints: fading("veil", "coal", "ash"),
 		},
 		{
 			want: ErrPath, name: "first constraint", text: unnamed,
@@ -390,5 +403,6 @@ func greys() []dtcg.Token {
 		{Path: "plum", Value: dtcg.Color{Lightness: 0.6, Chroma: 0.1, Hue: 300}},
 		{Path: "sheet", Value: dtcg.Color{Lightness: 1}},
 		{Path: "text", Value: dtcg.Typography{}},
+		{Path: "veil", Value: dtcg.Translucent{Lightness: 0.8, Alpha: 0.5}},
 	}
 }

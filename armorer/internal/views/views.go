@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package views writes design tokens as JSON, resolved for every choice of contexts: each color
-// in OKLCH, and in HEX for a reader that does not take OKLCH, and each style of text with its ink.
+// in OKLCH, and in HEX for a reader that does not take OKLCH, with its alpha where it lets
+// something through, and each style of text with its ink.
 //
 //nolint:maintidx,wrapcheck // Checks stay linear; every error here already names its cause.
 package views
@@ -48,6 +49,7 @@ type (
 		Wrap      string `json:"wrap,omitzero"`
 	}
 	color struct {
+		Alpha      *float64  `json:"alpha,omitzero"`
 		ColorSpace string    `json:"colorSpace"`
 		Hex        string    `json:"hex"`
 		Components []float64 `json:"components"`
@@ -110,7 +112,7 @@ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
 }
 
 func (file *File) form(value dtcg.Value, extensions jsontext.Value) (any, error) {
-	if exact, isColor := value.(dtcg.Color); isColor {
+	if exact, isColor := dtcg.WithAlpha(value); isColor {
 		return colored(exact)
 	}
 
@@ -137,7 +139,9 @@ func (file *File) resolved(permutation dtcg.Permutation) (map[string]any, error)
 
 	for _, name := range slices.Sorted(maps.Keys(tokens)) {
 		text, isStyle := tokens[name].(style)
-		if _, isColor := tokens[text.Ink].(color); isStyle && !isColor {
+		ink, isColor := tokens[text.Ink].(color)
+
+		if isStyle && (!isColor || ink.Alpha != nil) {
 			return nil, fmt.Errorf(
 				"%s in %v: %q is no ink: %w", name, permutation.Input, text.Ink, ErrForm,
 			)
@@ -171,15 +175,21 @@ func (file *File) styled(text *dtcg.Typography, extensions jsontext.Value) (styl
 	}, nil
 }
 
-func colored(exact dtcg.Color) (color, error) {
-	shown, held := oklch.ToRGB(exact)
+func colored(exact dtcg.Translucent) (color, error) {
+	shown, held := oklch.ToRGB(exact.Color)
 	if !held {
 		return color{}, ErrGamut
 	}
 
-	return color{
+	form := color{
 		ColorSpace: "oklch",
 		Hex:        shown.Hex(),
 		Components: []float64{exact.Lightness, exact.Chroma, exact.Hue},
-	}, nil
+	}
+
+	if exact.Alpha != 1 {
+		form.Alpha = &exact.Alpha
+	}
+
+	return form, nil
 }

@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The reader and the writer of the design tokens: a strict subset of DTCG 2025.10 (ADR 0023).
 It reads a resolver document with the token files it names, resolves them for one choice of
-contexts, and writes a file of colors. It reads nine types: the color, the four of the text,
-how a line is drawn, and the three of a motion.
+contexts, and writes a file of colors. It reads nine types of the format: the color, the four of the
+text, how a line is drawn, and the three of a motion.
 
 | File | What it holds |
 | --- | --- |
@@ -23,13 +23,22 @@ how a line is drawn, and the three of a motion.
 
 ## How it works
 
-- **A token holds one `Value`,** one of nine Go types: `Color`, `CubicBezier`, `Dimension`,
-  `Duration`, `FontFamily`, `FontWeight`, `StrokeStyle`, `Transition`, `Typography`. No other
+- **A token holds one `Value`,** one of ten Go types: `Color`, `CubicBezier`, `Dimension`,
+  `Duration`, `FontFamily`, `FontWeight`, `StrokeStyle`, `Transition`, `Translucent`,
+  `Typography`. No other
   package can write the method that makes one, since it is not exported. A type that embeds one
-  of ours still compiles as a `Value`, and is none of the nine. Who wants a color asks for it,
+  of ours still compiles as a `Value`, and is none of the ten. Who wants a color asks for it,
   `color, isColor := token.Value.(dtcg.Color)`, and must say what happens when it is none: with
   one field for each type, a style read as black in silence, tried on `contrast` and on the
   style sheet. `css`, `contrast` and `ramp` refuse it by name.
+- **A color with an `alpha` is a type of its own, `Translucent`,** and no field of `Color`: with a
+  field, a pair measured on such a ground gave the contrast of a whole one, in silence (tried).
+  - Who asks for a `Color` refuses it: `contrast`, an end of `ramp`, `Write`.
+  - Who can say the alpha asks `WithAlpha`, which gives 1 for a whole color: `css`, `views`, `roles`.
+    Each writes the alpha where it is not 1.
+  - A test that skips what is no `Color` skips it in silence, so those of `tokens/` that look at
+    every color ask `WithAlpha`.
+  - The reader alone keeps the alpha over 0 and under 1: no writer asks again.
 - **`Value` is nil when it is not known,** and only `Declared` gives such a token. `Resolve`
   always gives a value.
 - A `Token` cannot be compared with `==`: the compiler refuses it, for the bytes it holds, and
@@ -93,12 +102,15 @@ how a line is drawn, and the three of a motion.
   equal to the official address of its kind of file. `$defs` is ignored, as the Resolver asks
   (4.5).
 - **Refused as `Unsupported`,** with the name of the feature, whatever is valid DTCG and no file
-  of ours uses: the other types and colour spaces, `alpha`, `hex`, `none`, a font or a weight as
-  a text, a line as an object, a time in seconds, `$deprecated`, `$extends`, the `$extensions`
-  of a group or of a whole file, which `Resolve` has nowhere to give, a `$ref` in a token;
+  of ours uses: the other types and colour spaces, an `alpha` of 0 or 1, with its number in place of
+  a name, `hex`, `none`, a font or a weight as a text, a line as an object, a time in seconds,
+  `$deprecated`, `$extends`, the `$extensions` of a group or of a whole file, which `Resolve` has
+  nowhere to give, a `$ref` in a token;
   tokens, sets and modifiers written inside the document; a set named as a source; members
   beside a `$ref`; an address, a fragment, a pointer to anything but a set or a modifier, or one
   with `~`.
+- **An `alpha` is over 0 and under 1** (ADR 0151), though no file of `tokens/` has one yet. At 1 the
+  color is whole, and says so by having none; at 0 there is no color.
 - **The eight names of a line enter together,** though no file of `tokens/` has a line yet, the
   signed ones use `dashed` alone, and ADR 0023 refuses each unused feature. They are one closed
   list: a reader of `dashed` alone lists the other seven too, to tell a word not used from a
@@ -125,7 +137,7 @@ how a line is drawn, and the three of a motion.
 
 | Type | What is read | What is refused |
 | --- | --- | --- |
-| `color` | OKLCH, three components | a component outside its range: `Range` |
+| `color` | OKLCH, three components, and an `alpha` where it lets something through | a component outside its range, an `alpha` under 0 or over 1: `Range`; an `alpha` of 0 or 1: `Unsupported`; an alias as an `alpha`: `MemberType` |
 | `cubicBezier` | a list of four numbers, `x1`, `y1`, `x2`, `y2` | an x under 0 or over 1: `Range`; more or fewer than four: `InvalidValue` |
 | `dimension` | a `value`, a number, and a `unit`, `px` or `rem` | another unit: `InvalidValue` |
 | `duration` | a `value`, a number, and the `unit` `ms` | the unit `s`: `Unsupported`; any other: `InvalidValue` |
@@ -201,8 +213,8 @@ how a line is drawn, and the three of a motion.
 - A row may not refuse a valid fixture for a fault, nor accept an invalid one. That does
   not make an edited row safe: a fixture whose rule is deleted can fall to another
   `Unsupported`, and a new row would hide it.
-- **What the suite does not prove.** Of its 147 invalid fixtures 72 end on their own fault and
-  75 on a feature outside the subset; of its 103 valid ones 25 are accepted. Its four valid
+- **What the suite does not prove.** Of its 147 invalid fixtures 73 end on their own fault and
+  74 on a feature outside the subset; of its 103 valid ones 25 are accepted. Its four valid
   styles are refused, for a family as a text, and two valid times, in seconds. It holds no
   input. So each rule has a fixture of ours too, with that fault alone.
 - `read_test.go` holds the types of the text and of a line, the aliases of the parts, the type

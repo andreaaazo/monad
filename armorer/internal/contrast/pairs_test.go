@@ -280,32 +280,42 @@ func TestMeasureRefusesEachFaultByName(t *testing.T) {
 	}{
 		{
 			want: ErrPath, name: "token that is none",
-			text:  `contrast: path that names no color: "inc"`,
+			text:  `contrast: path that names no whole color: "inc"`,
 			rules: []Rule{{Token: "inc", On: []string{"sheet"}, Use: Nontext}},
 		},
 		{
 			want: ErrPath, name: "ground that is none",
-			text:  `contrast: path that names no color: "shet"`,
+			text:  `contrast: path that names no whole color: "shet"`,
 			rules: []Rule{{Token: "ink", On: []string{"sheet", "shet"}, Use: Nontext}},
 		},
 		{
 			want: ErrPath, name: "ground that is none before one that is",
-			text:  `contrast: path that names no color: "shet"`,
+			text:  `contrast: path that names no whole color: "shet"`,
 			rules: []Rule{{Token: "ink", On: []string{"shet", "sheet"}, Use: Nontext}},
 		},
 		{
 			want: ErrPath, name: "token that is a style",
-			text:  `contrast: path that names no color: "text"`,
+			text:  `contrast: path that names no whole color: "text"`,
 			rules: []Rule{{Token: "text", On: []string{"sheet"}, Use: Nontext}},
 		},
 		{
 			want: ErrPath, name: "ground that is a style",
-			text:  `contrast: path that names no color: "text"`,
+			text:  `contrast: path that names no whole color: "text"`,
 			rules: []Rule{{Token: "ink", On: []string{"text"}, Use: Nontext}},
 		},
 		{
+			want: ErrPath, name: "token that lets something through",
+			text:  `contrast: path that names no whole color: "veil"`,
+			rules: []Rule{{Token: "veil", On: []string{"sheet"}, Use: Nontext}},
+		},
+		{
+			want: ErrPath, name: "ground that lets something through",
+			text:  `contrast: path that names no whole color: "veil"`,
+			rules: []Rule{{Token: "ink", On: []string{"veil"}, Use: Nontext}},
+		},
+		{
 			want: ErrPath, name: "no token",
-			text:  `contrast: path that names no color: ""`,
+			text:  `contrast: path that names no whole color: ""`,
 			rules: []Rule{{On: []string{"sheet"}, Use: Nontext}},
 		},
 		{
@@ -381,6 +391,7 @@ func someTokens() []dtcg.Token {
 		{Path: "night", Value: dtcg.Color{}},
 		{Path: "sheet", Value: dtcg.Color{Lightness: 1}},
 		{Path: "text", Value: dtcg.Typography{}},
+		{Path: "veil", Value: dtcg.Translucent{Lightness: 1, Alpha: 0.5}},
 	}
 }
 

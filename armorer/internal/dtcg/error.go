@@ -43,7 +43,7 @@ const (
 // Error is every refusal of this package, inside the choice that Permutations names. Path is the
 // path of a token in a token file, with the part of its value when it has parts, the name of a
 // modifier for an input, and a JSON pointer in the resolver document. Detail is what breaks the
-// rule: for Unsupported, the name of the feature.
+// rule: for Unsupported, the name of the feature, or the number of an alpha.
 type Error struct {
 	Err    error
 	Kind   Kind

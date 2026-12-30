@@ -17,26 +17,62 @@ const (
 	floatBits      = 64
 	fullTurn       = 360
 
+	memberAlpha      = "alpha"
 	memberComponents = "components"
 	memberSpace      = "colorSpace"
 	noValue          = "none"
 	spaceOKLCH       = "oklch"
 )
 
-func (reader *tokenReader) readColor(path string, value jsontext.Value) Color {
+// Translucent is a color that lets what is behind it through. Alpha is how much of that it covers,
+// over 0 and under 1 in a token.
+type Translucent struct {
+	Color
+
+	Alpha float64
+}
+
+// WithAlpha gives a color with its alpha, 1 for one that lets nothing through, and tells false for
+// any other value. Who has no form for the alpha asks for a Color, and so refuses a Translucent.
+func WithAlpha(value Value) (Translucent, bool) {
+	if whole, isWhole := value.(Color); isWhole {
+		return Translucent{Color: whole, Alpha: 1}, true
+	}
+
+	shown, isTranslucent := value.(Translucent)
+
+	return shown, isTranslucent
+}
+
+func (reader *tokenReader) readAlpha(path string, value jsontext.Value) float64 {
+	spot := place{owner: path, member: memberAlpha}
+	alpha := reader.readNumber(spot, value)
+
+	switch {
+	case alpha < 0, alpha > 1:
+		reader.faults.add(Range, spot.path(), string(value))
+	case alpha == 0, alpha == 1:
+		reader.faults.add(Unsupported, spot.path(), string(value))
+	default:
+	}
+
+	return alpha
+}
+
+func (reader *tokenReader) readColor(path string, value jsontext.Value) reading {
 	members := make(map[string]jsontext.Value)
 
 	fault := decode(value, &members)
 	if fault != nil {
 		reader.faults.add(fault.Kind, path, fault.Detail)
 
-		return Color{}
+		return reading{}
 	}
 
 	for _, name := range sortedKeys(members) {
 		switch name {
-		case memberComponents, memberSpace:
-		case "alpha", "hex":
+		case memberAlpha, memberComponents, memberSpace:
+		case "hex":
 			reader.faults.add(Unsupported, path, name)
 		default:
 			reader.faults.add(UnknownMember, path, name)
@@ -45,7 +81,14 @@ func (reader *tokenReader) readColor(path string, value jsontext.Value) Color {
 
 	reader.readSpace(path, members)
 
-	return reader.readComponents(path, members)
+	color := reader.readComponents(path, members)
+
+	alpha, found := members[memberAlpha]
+	if !found {
+		return reading{value: color}
+	}
+
+	return reading{value: Translucent{Color: color, Alpha: reader.readAlpha(path, alpha)}}
 }
 
 func (reader *tokenReader) readComponent(path string, value jsontext.Value) float64 {
