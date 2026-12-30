@@ -46,8 +46,10 @@ ENTERED = "journalctl --boot --grep='Accepted publickey'"
 LEFT = 1024 << 10
 LOCK = "/run/monados-cloud/lock"
 PANEL = "/etc/panel"
+FOUND = "/etc/found"
 GIT = "git -c user.name=alice -c user.email=alice@example.org -C /root/monad"
 HIDDEN = "typed-by-its-owner"
+NEWER = "typed-after-the-loss"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 UNLOCKS = 12
 WAITS = dt.timedelta(seconds=20)
@@ -406,6 +408,7 @@ def boot(
     create_machine: Callable[..., QemuMachine],
     provider: QemuMachine,
     paths: dict[str, str],
+    name: str = "installed",
 ) -> QemuMachine:
     disk = provider.state_dir / "provider.qcow2"
     return create_machine(
@@ -416,8 +419,98 @@ def boot(
         f" -drive if=none,id=main,format=qcow2,file={disk} {paths['disks']}"
         ' -netdev vde,id=net,sock="$QEMU_VDE_SOCKET_1"'
         " -device virtio-net-pci,netdev=net,mac=52:54:00:12:01:02",
-        name="installed",
+        name=name,
     )
+
+
+def read_steps(readme: str, title: str, address: str) -> list[str]:
+    words = {"<address>": address, "<host>": "web", "<person>": "alice"}
+    return written(readme, title, words)
+
+
+def rescue(
+    create_machine: Callable[..., QemuMachine],
+    provider: QemuMachine,
+    paths: dict[str, str],
+) -> QemuMachine:
+    disk = provider.state_dir / "provider.qcow2"
+    return create_machine(
+        "QEMU_OPTS='-device scsi-hd,drive=server"
+        f" -drive if=none,id=server,format=qcow2,file={disk}'"
+        f" {paths['provider']}",
+        name="rescue",
+    )
+
+
+def lose_the_key(
+    rescued: QemuMachine, pc: QemuMachine, by_hand: list[str], paper: str
+) -> None:
+    found = " ".join(pc.succeed(f"ssh-keygen -y -f {FOUND}").split()[:2])
+    rescued.wait_for_unit("cloud-final.service")
+    opens, mounts = by_hand
+    rescued.succeed(
+        f"echo '{found}' >/root/.ssh/authorized_keys",
+        f"echo -n {paper.replace(' ', '')} | {opens}",
+        mounts,
+        "test -s /mnt/@persist/installer.log && test -d /mnt/@home",
+        "test -d /mnt/@fast && umount /mnt && cryptsetup close system",
+    )
+    person = f"{WORK}/people/alice/person.nix"
+    pc.succeed(
+        f"install --mode=0400 {FOUND} /root/.ssh/id_ed25519",
+        f"sed --in-place 's|ssh-ed25519 [^\"]*|{found}|' {person}",
+    )
+
+
+def repair(
+    rescued: QemuMachine, pc: QemuMachine, command: str, paper: str
+) -> None:
+    pc.send_console(f"{command}; {ECHO}\n")
+    answer(pc, "from your paper", paper, BUILD)
+    answer(pc, "Password of alice", NEWER, BUILD)
+    reply(pc, NEWER)
+    follow(pc, "leave the disk now", QUESTION)
+    reply(pc, "repair")
+    follow(pc, r"Done\. web has the new version, and restarts now", BUILD)
+    follow(pc, "installer ended: 0", QUESTION)
+    rescued.wait_for_shutdown(COMES_UP)
+
+
+def mend(
+    rescued: QemuMachine, pc: QemuMachine, address: str, readme: str, paper: str
+) -> None:
+    title = (
+        "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not"
+        " Start"
+    )
+    reaches, mends, *by_hand = read_steps(readme, title, address)
+    lose_the_key(rescued, pc, by_hand, paper)
+    start_memory(rescued, pc, reaches)
+    check_refusal(pc, ssh(address, "memory", "true"), "publickey")
+    repair(rescued, pc, mends, paper)
+
+
+def check_mended(
+    pc: QemuMachine, address: str, secrets: tuple[str, ...]
+) -> None:
+    known = "/root/.ssh/known_hosts"
+    pc.succeed(f"install -D {known} /run/monados-cloud/{address}/installed")
+
+    def entry(command: str, key: str = FOUND) -> str:
+        return ssh(address, "installed", command, key, "alice")
+
+    state = pc.succeed(entry("systemctl is-system-running --wait"))
+    differ(state.strip(), "running")
+    check_refusal(pc, entry("true", "/etc/owner"), "publickey")
+    sudo = f"echo {NEWER} | sudo --stdin --prompt= "
+    slots = pc.succeed(entry(f"{sudo}find /boot/monados -name grub.cfg.sig"))
+    differ(len(slots.splitlines()), 1)
+    pc.succeed(
+        entry(holds_none(f"{sudo}grep", secrets, "/persist/installer.log"))
+    )
+    refused = pc.fail(entry(f"{sudo}true && nh os rollback 2>&1"))
+    tells(refused, "No generation older than the current one exists")
+    check_refusal(pc, entry("true", "/etc/owner"), "publickey")
 
 
 def from_memory(
@@ -442,9 +535,8 @@ def from_the_pc(
     paths: dict[str, str],
 ) -> None:
     from_memory(provider, pc, address, paths)
-    words = {"<address>": address, "<host>": "web", "<person>": "alice"}
-    shell, reaches, installs, enters, adds = written(
-        paths["steps"], "Install a Server in the Cloud", words
+    shell, reaches, installs, enters, adds = read_steps(
+        paths["steps"], "Install a Server in the Cloud", address
     )
     open_copy(pc, paths["repository"])
     pc.send_console(f"{shell}\n")
@@ -466,6 +558,15 @@ def from_the_pc(
         )
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], papers[-1])
+    secrets = (NEWER, *secrets)
+    rescued = rescue(create_machine, provider, paths)
+    with running(rescued):
+        mend(rescued, pc, address, paths["steps"], papers[-1])
+    mended = boot(create_machine, provider, paths, "mended")
+    with running(mended, allow_reboot=True):
+        unlock(mended, pc, address, papers[-1].replace(" ", ""))
+        check_mended(pc, address, secrets)
+    pc.succeed(holds_none("grep", secrets, "/nix/.rw-store", "/run"))
     pc.crash()
     search(
         [provider.state_dir / "provider.qcow2", pc.state_dir / "pc.qcow2"],

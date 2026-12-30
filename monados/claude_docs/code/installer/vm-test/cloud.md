@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The slice `cloud-uefi`
 
-A cloud server from its provider's Linux to its first update, by the commands that the owner reads. The code under test:
-`claude_docs/code/installer/memory.md`, `claude_docs/code/installer/program/internal/installation/cloud.md`.
+A cloud server from its provider's Linux to its first update, then the loss of its key, by the commands that the owner
+reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/installation/cloud.md` and `mend.md`.
 
 ## Files
 
@@ -28,15 +28,14 @@ A cloud server from its provider's Linux to its first update, by the commands th
   and the provider's journal has no login. Then another name typed, and nothing is sent. The command it prints enters.
 - The system in memory runs whole, sees the disk and does not mount it, and has 1 GiB left. ssh accepts its new identity
   alone; it refuses the panel's key and offers no password; a port that listens, but for SSH's, does not answer.
-- Then the power goes, as from the panel: the provider's Linux is back, with its files and its identity.
+- Then the power goes: the provider's Linux is back, with its files and identity.
 - Now the commands of `installer/README.md`, word for word, on a terminal of the PC, with the role opened. The cable of
   the PC comes out while the system is copied: the command says that the disk is lost, and the same one, typed again,
   waits for a first run that holds the lock, then ends in "Done". The step reads on to `installer ended`: left
-  there, that line ends the wait of the entry, which types on the same console.
+  there, that line ends the next wait on that console.
 - The server restarts by itself. On a machine with its disk, the panel's still attached, the last passphrase, typed by
   key codes, opens it. `ssh` shows the identity that the PC had said. One key opens the disk; the panel's key and script
   do nothing; no secret is on the two disks, in the log, or in the store of the PC.
-- Then its first update, below.
 - Its firmware starts the provider's kernel directly, not from the disk. It mounts the Nix store of the PC, so a `kexec`
   that is not static would start here, and on no real provider: `size-test.nix` sees that.
 
@@ -45,14 +44,25 @@ A cloud server from its provider's Linux to its first update, by the commands th
 - The commands of `README.md`, "Update a Server", word for word, typed by a user of the PC, on the server that
   `cloud install` left (ADR 0087). Only the repository differs: a clone on the PC in place of GitHub, whose addresses
   `update-remote` types.
-- The new version changes the time zone alone, as an owner would in `host.nix`: the server builds 14 recipes. The
+- The new version changes the time zone alone, in `host.nix`: the server builds 14 recipes. The
   tools that build them, which it would take from the public cache, come from the PC before, some 160 MiB: the root of
-  the server takes them by `nix-store --import`, which asks no signature, in this test alone. A tool that nixpkgs adds to
-  those recipes goes into `tools` of `cloud.nix`, or the server tries to download it.
+  the server takes them by `nix-store --import`, which asks no signature, in this test alone. A new tool of nixpkgs for
+  them goes into `tools` of `cloud.nix`.
 - The server names each next command, also to who enters, starts again from its disk with the passphrase, and runs the
   new version once it is confirmed. No repository is in its store. How it goes back when nobody says yes: `update-cloud`.
 
+## The lost key
+
+- The provider's Linux starts again as its rescue system, the server's disk beside its own: not at the place that
+  `host.nix` names.
+- It opens that disk by the two commands of the README. The server was cut off: Btrfs replays its
+  log, which a disk opened `--readonly` refuses.
+- Then "Give a Server in the Cloud a New SSH Key", word for word: the memory refuses the lost key.
+- After `cloud mend` the same passphrase opens the server. The new key and the new password serve; the lost key is refused,
+  also after `nh os rollback`, which finds no version from before.
+- The PC has no tool to build an image in memory: `cloud.nix` builds one for each key.
+
 ## Open points
 
-- The first update was never run whole outside CI: the build on the server, the switch and the confirm wait for a green
-  `cloud-uefi`.
+- `cloud mend` cut within the copy, or in its last step: tried by hand alone.
+- Never run whole outside CI, and waiting for a green `cloud-uefi`: the first update, and the loss of the key after it.

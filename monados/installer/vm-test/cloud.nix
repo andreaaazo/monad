@@ -85,8 +85,17 @@ let
     sshKeys.laptop = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
   };
 
-  tree =
-    (inMemory "alice" { alice.monad.people = { inherit alice; }; })
+  found = hostPkgs.path + "/nixos/tests/initrd-network-ssh/id_ed25519";
+
+  mended = alice // {
+    sshKeys.laptop = lib.concatStringsSep " " (
+      lib.take 2 (lib.splitString " " (builtins.readFile (found + ".pub")))
+    );
+  };
+
+  memoryOf =
+    person:
+    (inMemory "alice" { alice.monad.people.alice = person; })
     .config.system.build.memory;
 
   repository = hostPkgs.runCommand "repository" { } ''
@@ -129,7 +138,11 @@ in
   qemu.forceAccel = true;
 
   nodes = {
-    provider = {
+    provider = { pkgs, ... }: {
+      boot.supportedFilesystems.btrfs = true;
+
+      environment.systemPackages = [ pkgs.cryptsetup ];
+
       networking = {
         interfaces = lib.mkForce { };
         useNetworkd = true;
@@ -166,6 +179,10 @@ in
     pc = { pkgs, ... }: {
       environment = {
         etc = {
+          found = {
+            mode = "0400";
+            source = found;
+          };
           owner = {
             mode = "0400";
             source = keys.snakeOilEd25519PrivateKey;
@@ -228,7 +245,8 @@ in
           reference.pkgs.nh
           repository
           tools
-          tree
+          (memoryOf alice)
+          (memoryOf mended)
         ]
         ++ closure [ reference ];
         cores = 2;
@@ -248,6 +266,7 @@ in
         cloud = lib.getExe opened;
         disks = toString disks;
         emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
+        provider = "${nodes.provider.system.build.vm}/bin/run-provider-vm";
         steps = "${../README.md}";
         updates = "${builtins.path {
           path = ../../README.md;
