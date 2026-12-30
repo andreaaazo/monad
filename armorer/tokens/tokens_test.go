@@ -16,6 +16,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
@@ -35,6 +36,11 @@ type (
 	sums struct{ axis, core, label, step float64 }
 	view struct{ theme, context, medium, motion string }
 )
+
+//nolint:gochecknoglobals // Every test reads the same files, which none of them changes.
+var loadOnce = sync.OnceValues(func() (*dtcg.Document, error) {
+	return dtcg.Load(".", documentName)
+})
 
 func TestTokensAreTheSignedOnes(t *testing.T) {
 	t.Parallel()
@@ -927,7 +933,7 @@ func isRoleName(name string) bool {
 func load(t *testing.T) *dtcg.Document {
 	t.Helper()
 
-	document, err := dtcg.Load(".", documentName)
+	document, err := loadOnce()
 	if err != nil {
 		t.Fatal(err)
 	}

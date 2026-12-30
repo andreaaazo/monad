@@ -238,5 +238,10 @@ text, how a line is drawn, and the three of a motion.
   from a token that it names: both wait for the first reader of `number`.
 - A ninth name added to the list of the lines is seen by no test, until a file of tokens uses
   it: then the official schema refuses it, in the tests of `tokens/`.
-- Two resolutions of one document at the same time are not tested. `Resolve` changes
-  nothing in the document, and a test holds that two inputs share no list of files.
+- **No check looks for a race.** The tests of `tokens/` load its document once and resolve it at the
+  same time, since `Resolve` changes nothing in it and gives values of its own. A change that gives
+  other tokens afterwards is seen, here and there. One that writes the same value again is not seen in a
+  field; in a map of the tokens Go may stop all the tests of `tokens/`, "fatal error: concurrent map
+  writes", at every run or at random, and names no test. No task runs the race detector: run it by hand on
+  such an error, `go test -race ./tokens`. With the tests that open a browser left out, it found nothing on
+  2026-12-30. A test holds that two inputs share no list of files.

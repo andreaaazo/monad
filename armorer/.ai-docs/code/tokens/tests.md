@@ -265,7 +265,8 @@ theme, context, medium and motion: there are 60.
     system.
 - **`claim_test.go` draws a claim beside its proof** in the page of `docs/web.md`, 108 pairs in 14 runs
   of the browser: `.ai-docs/code/internal/css.md`, "The tests". It reads the signed sizes once for each
-  medium: read again for each pair, they took 80 s of processor in the place of 8.
+  medium: read again for each pair, they took 80 s of processor in the place of 8, before the files were
+  loaded once for all the tests.
 - A missing role would take the ink of the page, as some roles do: the page gives each a red of its own.
 - It reads computed values, in OKLCH with six digits, as Chromium writes them. What a browser does
   after that, as it paints, it cannot see: an imposed dark over a chosen dark, a selection, and the
