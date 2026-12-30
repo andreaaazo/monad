@@ -429,34 +429,6 @@ def refused(
         raise AssertionError(message)
 
 
-def true_keys(
-    installer: QemuMachine,
-    machine: QemuMachine,
-    scripts: tuple[str, str],
-    stick: str,
-) -> None:
-    recovery = install(installer, machine, scripts, stick)
-
-    boot_whole(machine)
-    pull_under_writes(machine, "c", LOGS)
-    declare(machine, "c", "d")
-    machine.succeed(ends_whole(replacing("c", "d", recovery)))
-    healthy(machine)
-    written(machine, LOGS)
-    volumes = machine.succeed(
-        "blkid --cache-file /dev/null --match-token TYPE=crypto_LUKS"
-        " --output device"
-    ).split()
-    opens(machine, recovery, *volumes)
-    made = {
-        each: DERIVATION.findall(machine.succeed(f"cryptsetup luksDump {each}"))
-        for each in volumes
-    }
-    if list(made.values()) != [["argon2id"] * 2] * 4:
-        message = f"four disks with two argon2id keys each, not {made}"
-        raise AssertionError(message)
-
-
 def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:
     expected = {
         f"integrity-{array}-{n}": set(state.split(","))

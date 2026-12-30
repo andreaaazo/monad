@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+from typing import TYPE_CHECKING
+
+from steps import (
+    DERIVATION,
+    LOGS,
+    boot_whole,
+    declare,
+    ends_whole,
+    healthy,
+    install,
+    opens,
+    pull_under_writes,
+    replacing,
+    written,
+)
+
+if TYPE_CHECKING:
+    from test_driver.machine import QemuMachine
+
+
+def true_keys(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    recovery = install(installer, machine, scripts, stick)
+
+    boot_whole(machine)
+    pull_under_writes(machine, "c", LOGS)
+    declare(machine, "c", "d")
+    machine.succeed(ends_whole(replacing("c", "d", recovery)))
+    healthy(machine)
+    written(machine, LOGS)
+    volumes = machine.succeed(
+        "blkid --cache-file /dev/null --match-token TYPE=crypto_LUKS"
+        " --output device"
+    ).split()
+    opens(machine, recovery, *volumes)
+    made = {
+        each: DERIVATION.findall(machine.succeed(f"cryptsetup luksDump {each}"))
+        for each in volumes
+    }
+    if list(made.values()) != [["argon2id"] * 2] * 4:
+        message = f"four disks with two argon2id keys each, not {made}"
+        raise AssertionError(message)

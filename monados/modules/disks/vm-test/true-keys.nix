@@ -45,7 +45,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    from steps import true_keys
+    ${builtins.readFile ./true-keys.py}
     true_keys(
         installer,
         monados,
