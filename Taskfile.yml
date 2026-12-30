@@ -149,6 +149,17 @@ tasks:
       - task: maps:test
       - task: monados:test:unit
     desc: Run the unit tests of the whole repo, without a virtual machine
+  test:unit:nix:
+    cmds:
+      - task: armorer:test:unit
+      - task: monad-yamlfmt:test
+      - task: maps:test
+      - task: monados:test:unit:nix
+    desc: Run the half of test:unit with the tests in Nix, as CI does
+  test:unit:programs:
+    cmds:
+      - task: monados:test:unit:programs
+    desc: Run the other half of test:unit, as CI does
   verify:
     cmds:
       - task: check

@@ -128,7 +128,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"jobs.lock.steps.0.with.ref": "main"}, "it has [ref]"),
         ({"jobs.lock.steps.0.with.repository": "a/b"}, "it has [repository]"),
         *(
-            ({"jobs.test.steps.2.run": run}, "it has [more than one command")
+            ({"jobs.check.steps.2.run": run}, "it has [more than one command")
             for run in (
                 "! task test:unit",
                 "bash +e scripts/test",
@@ -146,7 +146,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"jobs.alert.continue-on-error": GONE}, "in [continue-on-error]"),
         ({"jobs.commits.steps.if.if": GONE}, "it has [], and may have [if]"),
-        ({"jobs.gate.needs.test": GONE}, "the gate of ci.yml needs"),
+        ({"jobs.gate.needs.nix": GONE}, "the gate of ci.yml needs"),
         ({"jobs.gate.if": "${{ success() }}"}, "the gate of ci.yml can be"),
         ({"jobs.gate.if": GONE}, "the gate of ci.yml can be skipped"),
         ({"jobs.gate.continue-on-error": True}, "the gate of ci.yml can be"),
@@ -160,6 +160,14 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         (
             {"jobs.commits.steps.run.run": "true"},
             "the job commits of ci.yml is",
+        ),
+        (
+            {"jobs.nix": GONE, "jobs.gate.needs.nix": GONE},
+            "the job nix of ci.yml is not the one that runs its half",
+        ),
+        (
+            {"jobs.programs.steps.2.run": "task test:unit:nix"},
+            "the job programs of ci.yml is not the one that runs its half",
         ),
         (
             {"jobs.list": GONE, "jobs.gate.needs.list": GONE},
@@ -421,6 +429,15 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             "Taskfile.yml has an ignore_error",
         ),
         ({"tasks.lint.cmds": []}, "no task of Taskfile.yml calls armorer:lint"),
+        *(
+            (edits, "do not run, between them, what test:unit does")
+            for edits in (
+                {"tasks.test:unit.cmds.+": {"task": "maps:docs"}},
+                {"tasks.test:unit:nix.cmds.0": GONE},
+                {"tasks.test:unit:programs.cmds.+": {"task": "maps:test"}},
+                {"tasks.test:unit:programs.if": "false"},
+            )
+        ),
     ),
     CONFIG: (
         ({"rules.type-enum": GONE}, "has no rule type-enum"),
@@ -460,6 +477,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     "monados/Taskfile.yml": (
         ({"tasks.bench:new": {}}, "the benchmarks of the tasks bench:<name>"),
         ({"tasks.bench.cmds.0": GONE}, "the benchmarks of the task bench of"),
+        (
+            {"tasks.test:unit:programs.cmds.0": "true"},
+            "test:unit:programs of monados/Taskfile.yml is not test:unit",
+        ),
     ),
 }
 

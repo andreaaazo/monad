@@ -36,7 +36,7 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 | `outdated` | lists what has a newer release |
 | `history:add`, `history:check` | add a run to the history of a benchmark, or check that no entry is lost (`claude_docs/code/benchmarks.md`) |
 | `verify` | `check`, `history:check`, `lock:check` and `test:unit` |
-| `test:unit`, `test:slice -- [<test>]`, `test:host -- [<host>]`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `test:changed` and `--list`, none (`claude_docs/topics/ci/slices.md`) |
+| `test:unit` and its halves, `test:slice -- [<test>]`, `test:host -- [<host>]`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `test:changed` and `--list`, none (`claude_docs/topics/ci/slices.md`) |
 | `secrets:owner`, `secrets:sync`, `secrets:check` | the key of the owner, and who reads each secret (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
 | `iso:build` | builds the ISO and prints its path (`claude_docs/code/installer.md`) |

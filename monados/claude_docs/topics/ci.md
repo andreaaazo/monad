@@ -27,8 +27,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   each merge; monadOS, monadOS Benchmarks, monadOS Release and monadOS Release Token
   (`claude_docs/topics/release.md`); Labels, below; Renovate and Settings, in their parts.
 - Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
-- CI runs the tasks of the root `task verify` in four jobs: Checks, Commits, Lockfiles and
-  Test. Commits has the whole history, so it also runs `history:check` against the commit
+- CI runs the tasks of the root `task verify` in five jobs: Checks, Commits, Lockfiles
+  and both Test. Commits has the whole history, so it also runs `history:check` against the commit
   before (ADR 0073); and `task lint:title`, which needs the title.
 - An edit of a pull request runs CI again and lints its title; a `Gate` skipped there
   would cover a red
@@ -85,7 +85,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Its key is the sha256 that `cache-key` prints, of `install-mise` and of every
   `mise.toml`, `mise.lock` and dependency lock that Git tracks; it holds `~/.ci` and the
   data of mise.
-- Only Checks, Commits, Lockfiles and Test restore it; only `main` saves it, on a miss: the
+- Only Checks, Commits, Lockfiles and both Test restore it; only `main` saves it, on a miss: the
   entries of pull requests passed the 10 GB of GitHub.
 - A pull request that changes a file of mise installs its tools cold, about 70 seconds
   instead of 20. Rejected: a larger cache, which costs money.
@@ -103,7 +103,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 | Job, workflow | Credential |
 | --- | --- |
-| Checks, Commits, Lockfiles, Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
+| Checks, Commits, Lockfiles, both Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
 | List (CI), Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs |
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
 | Label the merged pull request (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write`, to add a label |
@@ -177,7 +177,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   and wants its rule's message. A rule nothing breaks fails (ADR 0106).
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
-- Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits, Choose, Publish,
+- Each job of monadOS keeps the same rules; both Test, ISO, Measure, Propose, Commits, Choose, Publish,
   Renovate, Compare, each `alert` and those of slices and hosts are compared whole.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
   `inputs.modules == 'true'`.
@@ -186,15 +186,14 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## Open points
 
-- Test is over the 330 s of ADR 0114. Next: a job for monados's unit tests, if 30 pull
-  requests with `monad-guard` save a median minute (7 saved 66 s; the 30 of 2026-12-26, 52),
-  or the other root tasks at once.
+- Each half of Test is over the 330 s of ADR 0114 (ADR 0175). Next: less work in one. None is red
+  near its 15 minutes, as a slice is: a task knows no time of its job.
 - Until Label runs, the author of a merged pull request, or who can triage, can change its
   title, and so its label: it only moves in the notes.
 - Labels stays green, and a pull request gets none, when its commit is not the last of a
   push, or GitHub names it late with no ` (#N)` (not tried).
 - A `run` can still hide its failure by a flag, or in a script of ours.
-- `tools/maps` accepts another key or step in the keyless Checks, Lockfiles and Test, and
+- `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, and
   another `read` at the top of a workflow, but `labels.yml`.
 - The pull requests merged before Labels carry none (the command: `../CONTRIBUTING.md`).
 - Two pinned `gh`: the root `mise.toml`, for `../scripts/ci/alert`, `last-tested` and

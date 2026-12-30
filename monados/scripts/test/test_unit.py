@@ -204,9 +204,9 @@ class Trial(unittest.TestCase):
             self.assertLess(time.monotonic(), late)
             time.sleep(0.05)
 
-    def ends(self, status: int, red: set[str]) -> list[str]:
+    def ends(self, status: int, red: set[str], *half: str) -> list[str]:
         ended = subprocess.run(
-            [self.unit],
+            [self.unit, *half],
             capture_output=True,
             check=False,
             env=self.environment | {"RED": " ".join(red)},
@@ -246,6 +246,30 @@ class Unit(Trial):
                 ]
             ),
         )
+
+    def test_the_two_halves_are_every_part_and_share_none(self) -> None:
+        self.assertEqual(self.ends(0, set(), "nix"), sorted(NIX))
+        (self.work / "ran").unlink()
+        self.environment["TESTS_OF_NIX"] = 'throw "never listed"'
+        self.assertEqual(
+            self.ends(0, set(), "programs"), sorted(PARTS - {*NIX})
+        )
+
+    def test_a_half_that_is_not_one_is_refused(self) -> None:
+        for halves in (["builds"], ["nix", "programs"], ["nix", "nix"]):
+            with self.subTest(halves):
+                ended = subprocess.run(
+                    [self.unit, *halves],
+                    capture_output=True,
+                    check=False,
+                    env=self.environment,
+                    text=True,
+                )
+                self.assertEqual(ended.returncode, 64)
+                self.assertIn(
+                    f"unexpected argument: {halves[-1]}", ended.stderr
+                )
+                self.assertFalse((self.work / "ran").exists())
 
     def test_nix_tests_that_do_not_list_run_whole(self) -> None:
         self.environment["TESTS_OF_NIX"] = 'throw "broken"'

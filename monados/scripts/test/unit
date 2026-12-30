@@ -90,6 +90,7 @@ on_error() {
 
 trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
+half=''
 work_dir=''
 declare -a parts=() began=() took=() failed=()
 declare -A running=()
@@ -153,7 +154,7 @@ trap 'stop 143' TERM
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help]
+Usage: ${PROGRAM_NAME} [-h | --help] [nix | programs]
 
 Run the unit tests: what the types and the assertions accept and refuse, what
 the slices derive from the data of a host, when the history of a benchmark gets
@@ -191,6 +192,9 @@ names, the first to fail at the very end. A part that fails stops no other.
 Stopping this script stops every part, and shows the logs of those that had
 failed or still ran.
 
+CI runs it as two halves, each on a machine of its own: nix, the tests in Nix alone, and
+programs, every other part. With neither it runs both, as a PC does.
+
 Every test is read as CI reads it: only the files that Git tracks. Run git add
 on a new file first.
 
@@ -225,6 +229,13 @@ parse_arguments() {
 
       -*)
         usage_error "unknown option: ${1}"
+        ;;
+
+      nix | programs)
+        [[ -z ${half} ]] \
+          || usage_error "unexpected argument: ${1}"
+        half=${1}
+        shift
         ;;
 
       *)
@@ -271,6 +282,7 @@ start() {
 
 main() {
   parse_arguments "$@"
+  readonly half
 
   local source_path script_dir module_dir root_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -337,46 +349,52 @@ main() {
     "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file
     "${flake}#lib.tests" --apply
   )
-  local listed size=${LARGEST_PIECE}
-  listed=$("${list[@]}" "${TESTS_EXPR}") || {
-    size=1
-    listed=$("${list[@]}" "${GROUPS_EXPR}") || listed=''
-  }
+  local listed='' size=${LARGEST_PIECE}
+  if [[ ${half} != programs ]]; then
+    listed=$("${list[@]}" "${TESTS_EXPR}") || {
+      size=1
+      listed=$("${list[@]}" "${GROUPS_EXPR}") || listed=''
+    }
+  fi
   readonly listed size
 
-  local build
-  for build in "${BUILDS[@]}"; do
-    start "${build}" \
-      "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-      --print-build-logs "${flake}#${build%%:*}"
-  done
-
-  local -A listed_suites=()
-  local test suite
-  while IFS='' read -r test; do
-    suite=${test%/*}
-    [[ -z ${listed_suites[${suite}]-} ]] || continue
-    listed_suites[${suite}]=true
-    start "${suite}: a test in Python failed" \
-      env "${OFFLINE[@]}" "${python}/bin/python3" -I -B -m unittest discover \
-      --start-directory "${root_dir}/${suite}"
-  done <<<"${tests}"
-
-  local -ra nix_tests=(
-    env "GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP}"
-    "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${flake}#lib.tests"
-  )
-  local -r red="a unit test in Nix failed; std::bad_alloc means that it passed ${LARGEST_HEAP} of memory"
-  local from name
-  local -a names piece
-  mapfile -t names <<<"${listed}"
-  for ((from = 0; from < ${#names[@]}; from += size)); do
-    piece=()
-    for name in "${names[@]:from:size}"; do
-      [[ -z ${name} ]] || piece+=(--attr "${name}")
+  if [[ ${half} != nix ]]; then
+    local build
+    for build in "${BUILDS[@]}"; do
+      start "${build}" \
+        "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+        --print-build-logs "${flake}#${build%%:*}"
     done
-    start "nix-unit/$((from / size + 1)): ${red}" "${nix_tests[@]}" "${piece[@]}"
-  done
+
+    local -A listed_suites=()
+    local test suite
+    while IFS='' read -r test; do
+      suite=${test%/*}
+      [[ -z ${listed_suites[${suite}]-} ]] || continue
+      listed_suites[${suite}]=true
+      start "${suite}: a test in Python failed" \
+        env "${OFFLINE[@]}" "${python}/bin/python3" -I -B -m unittest discover \
+        --start-directory "${root_dir}/${suite}"
+    done <<<"${tests}"
+  fi
+
+  if [[ ${half} != programs ]]; then
+    local -ra nix_tests=(
+      env "GC_MAXIMUM_HEAP_SIZE=${LARGEST_HEAP}"
+      "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${flake}#lib.tests"
+    )
+    local -r red="a unit test in Nix failed; std::bad_alloc means that it passed ${LARGEST_HEAP} of memory"
+    local from name
+    local -a names piece
+    mapfile -t names <<<"${listed}"
+    for ((from = 0; from < ${#names[@]}; from += size)); do
+      piece=()
+      for name in "${names[@]:from:size}"; do
+        [[ -z ${name} ]] || piece+=(--attr "${name}")
+      done
+      start "nix-unit/$((from / size + 1)): ${red}" "${nix_tests[@]}" "${piece[@]}"
+    done
+  fi
 
   while ((${#running[@]} > 0)); do
     collect

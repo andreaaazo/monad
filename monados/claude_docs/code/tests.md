@@ -41,6 +41,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 - `scripts/test/unit` runs each tracked `test_*.py` but those marked `-check`, `test_refusals.py`,
   TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, nix-unit
   on pieces of `lib.tests` (ADR 0149), four parts at once (ADR 0114).
+- CI runs it as two jobs, `test:unit:nix` and `test:unit:programs` (ADR 0175); the PC, whole.
 - The Go tests of a program run once, shuffled, in its `test-*` build, with the Go that
   compiles it. An unchanged one is not tested again on the PC. By hand, with mise's
   Go: `../tools/checks/scripts/go/test <folder>`.

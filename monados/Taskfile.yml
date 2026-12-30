@@ -204,6 +204,14 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/test/unit"
     desc: Run the unit tests, without a virtual machine
+  test:unit:nix:
+    cmds:
+      - "{{.SCRIPTS}}/test/unit nix"
+    desc: Run the unit tests written in Nix alone
+  test:unit:programs:
+    cmds:
+      - "{{.SCRIPTS}}/test/unit programs"
+    desc: Run the unit tests of the programs and the scripts alone
   update:
     cmds:
       - "{{.SCRIPTS}}/update {{.CLI_ARGS}}"

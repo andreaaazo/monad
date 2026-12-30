@@ -98,8 +98,9 @@ jobs:
       - hosts
       - list
       - lock
+      - nix
+      - programs
       - slices
-      - test
     runs-on: ubuntu-26.04
     steps:
       - if: >-
@@ -189,6 +190,32 @@ jobs:
         name: Check every lock of the repository
         run: task lock:check
     timeout-minutes: 15
+  nix:
+    name: Test (Nix)
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
+      - name: Run the tests in Nix, and those of armorer and of the tools
+        run: task test:unit:nix
+    timeout-minutes: 15
+  programs:
+    name: Test (programs)
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
+      - name: Run the builds that test, and every test in Python
+        run: task test:unit:programs
+    timeout-minutes: 15
   slices:
     cache-mode: none
     name: VM (slices)
@@ -218,19 +245,6 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.list.outputs.slices) }}
     timeout-minutes: 60
-  test:
-    name: Test
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up the pinned tools and nix
-        uses: ./.github/actions/setup
-      - name: Run the unit tests of the repository
-        run: task test:unit
-    timeout-minutes: 15
 name: CI
 "on":
   pull_request:
