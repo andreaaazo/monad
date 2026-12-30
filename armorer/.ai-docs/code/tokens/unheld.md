@@ -112,12 +112,15 @@ before, and stay, since each is the only one to see a sentence of its own turned
     `color-scheme`;
   - of "Text in a web page", beside the names of the classes, the two links and the 36 px: that a class
     goes on no `<html>`, that one element has one class, that a text is drawn in another font without the
-    sheet of the faces, where the class goes in `<pre><code>`, that neither attribute goes on a title and
-    why, from which version a browser has `@scope`, that nothing measures a claim yet, what a `::before`
-    and the HTML of a program do, that a `<pre>` breaks no word, that no text has a height, and the names
-    of the HTML elements. **A test
-    holds** what `.type-code` and `.type-strong` take, to the sheet both ways, and in which contexts and
-    window a title is larger; the browser, that a label follows its highlight;
+    sheet of the faces, where the class goes in `<pre><code>`, which elements need one, that a class goes
+    around a link, that neither attribute goes on a title and why, from which version a browser has
+    `@scope` and `text-box` and which ignores `pretty`, that nothing measures a claim yet and where to
+    look at one, that `.type-data` goes on cells, what a `::before` and the HTML of a program do, that no
+    text has a height, and the names of the HTML elements. **A test holds** what `.type-code` and
+    `.type-strong` take, to the sheet both ways, and in which contexts and window a title is larger; the
+    browser, that a label follows its highlight, and the page to copy, drawn as it is written. Of that
+    page nothing holds the margins, the space between its parts, its words, and its numbers, which are
+    those of `../monados/docs/benchmarks/boot.md`;
   - of paper, beside what the tests read: that a PDF is a print; that a state colour of a product prints
     as it was set, and wants `light-dark()`, both true in the browser test; what a part sets, its
     `color`, its ink and its four states, and for which medium; that the lines of a PDF go in the

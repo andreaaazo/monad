@@ -35,6 +35,7 @@ const (
 		"take a role."
 	chromaticName      = "generated/chromatic.tokens.json"
 	chromaticRule      = "rules/chromatic.json"
+	codePath           = "type.code"
 	contextName        = "context"
 	coverName          = "cover"
 	darkName           = "dark"
@@ -232,8 +233,8 @@ func deriveSheet(dir string) ([]byte, error) {
 		Default: defaultOf(document, contextName), Screen: defaultOf(document, mediumName),
 		Narrow: narrowName, Width: "window.wide", Paper: paperName,
 		Ground: "color.surface.page", Ink: "color.text.primary",
-		Extension: extensionName, Inner: map[string][]string{
-			"type.code":   append([]string{"font-weight"}, inner...),
+		Extension: extensionName, Machine: codePath, Inner: map[string][]string{
+			codePath:      append([]string{"font-weight"}, inner...),
 			"type.strong": append([]string{"font-variant-numeric"}, inner...),
 		},
 	}

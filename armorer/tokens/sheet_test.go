@@ -61,7 +61,7 @@ func TestSheetSetsNothingElse(t *testing.T) {
 
 	for pattern, want := range map[string]string{
 		`(?m)^ *([a-z][a-z-]*): `: "background-color, color, color-scheme, font-family, " +
-			"font-size, font-variant-ligatures, font-variant-numeric, font-weight, " +
+			"font-size, font-style, font-variant-ligatures, font-variant-numeric, font-weight, " +
 			"letter-spacing, line-height, overflow-wrap, print-color-adjust, text-box, " +
 			"text-wrap-style",
 		`(?m)^ *(.*) !important`: "color-scheme: only dark, color-scheme: only light",
@@ -102,15 +102,7 @@ func TestEachStyleOfAPageHasAClass(t *testing.T) {
 		told  = "`\\.(type-[a-z0-9-]+)`"
 	)
 
-	styles := view{context: "evidence", medium: "wide"}.signedStyles()
-	want := make([]string, 0, len(styles))
-
-	for path := range styles {
-		want = append(want, className(path))
-	}
-
-	slices.Sort(want)
-
+	want := classNames()
 	readme, changes := readReadme(t), changelog(t)
 
 	for place, got := range map[string][]string{
@@ -122,6 +114,25 @@ func TestEachStyleOfAPageHasAClass(t *testing.T) {
 	} {
 		if !slices.Equal(got, want) {
 			t.Errorf("%s names the classes %q, want %q", place, got, want)
+		}
+	}
+}
+
+func TestTwoClassesTakeFromEveryOther(t *testing.T) {
+	t.Parallel()
+
+	lists := regexp.MustCompile(`:is\(([^)]*)\) \.(type-[a-z0-9-]+) \{`).
+		FindAllStringSubmatch(readSheet(t), -1)
+	if len(lists) != 2 {
+		t.Fatalf("%d classes take from the text around them, want 2", len(lists))
+	}
+
+	for _, list := range lists {
+		got := attributesIn(list[1], `\.(type-[a-z0-9-]+)`)
+		want := slices.DeleteFunc(classNames(), func(name string) bool { return name == list[2] })
+
+		if !slices.Equal(got, want) {
+			t.Errorf("%s takes from %q, want %q", list[2], got, want)
 		}
 	}
 }
@@ -293,6 +304,19 @@ func TestSheetOrdersItsLayersAndPrefersLight(t *testing.T) {
 
 func className(path string) string {
 	return strings.TrimPrefix(propertyName(path), "--")
+}
+
+func classNames() []string {
+	styles := view{context: "evidence", medium: "wide"}.signedStyles()
+	names := make([]string, 0, len(styles))
+
+	for path := range styles {
+		names = append(names, className(path))
+	}
+
+	slices.Sort(names)
+
+	return names
 }
 
 func propertyName(path string) string {

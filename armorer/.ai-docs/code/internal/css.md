@@ -115,6 +115,12 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   the closed lists of `list`, with the empty one.
 - **`text-wrap-style`, not the short `text-wrap`,** which also says that a text wraps: with it a title on
   a `<pre>` lost its line ends (tried).
+- **A class is upright,** `font-style: normal`, in an `<em>` or a `<cite>` too: no signed style has an
+  italic, and a browser would draw an imitation of one.
+- **`Machine` is the one style that breaks at any letter,** `type.code`: `overflow-wrap: anywhere`, as the
+  signed pages had it. The others have `break-word`, which leaves a box as wide as its longest word: at
+  320 px a path of 60 characters in a cell made the page 726 px wide (tried, 2026-12-29). A table of
+  words with `anywhere` would break them before it had to.
 - **`Inner` names what a style takes from the text around it inside another class,** by its path:
   `type.code` its size, weight, line and spacing, `type.strong` its size, line, spacing and figures, so
   that a strong number stays in its column. The figures of a `type.code` are those of its face, all as
@@ -182,9 +188,18 @@ In `styles.go` (ADR 0133). It is held, compared and placed as the values are, by
   inside a text that sets every inherited part otherwise. There too a `.type-code` in a title and in a
   `.type-strong`, a `.type-strong` in a voice, in a title and in figures, a class beside a `data-theme`
   on one element, a label on a highlight, in forced colours too, and the size and the ink of a title in
-  every combination of a page with a section. **A class in a class needs a case for each pair that
-  `README.md` advises:** without the command in a strong word, or the strong word in a title, a rule
-  could go with every test green but the literal (tried). Each of the 201 values that the
+  every combination of a page with a section.
+- **The page to copy,** in `tokens/example_test.go`: it saves the page of `README.md` as it is beside the
+  files of the package alone, opens it at six widths, and prints it. Each class is whole beside the
+  reset of the page; the claim is centred on its proof, `space.within` from it, and in a wide window
+  starts and ends with its letters within half a pixel; it folds under `window.seam`, read from the
+  token, and never on paper; a row is a line and twice `space.read-row`; and at 320 px a long path in a
+  cell and a long command make nothing scroll. In a narrow window and on paper the three claims have
+  one size, less than three lines, so there a claim is centred and no more.
+- **A class in a class needs a case for each pair that `README.md` advises:** without the command in a
+  strong word, or the strong word in a title, a rule could go with every test green but the literal
+  (tried). `tokens/sheet_test.go` wants every other class in the list of each of the two, since the
+  browser draws five pairs alone: with the claims out of both lists it was green (tried). Each of the 201 values that the
   classes give was changed in the generated file, and the test named each (2026-12-29).
 
 ## Open points

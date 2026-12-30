@@ -181,8 +181,10 @@ func pageCheck(t *testing.T) string {
 func readmeBlock(t *testing.T, language string) string {
 	t.Helper()
 
-	blocks := regexp.MustCompile("(?s)```"+language+"\n(.*?)```").
-		FindAllStringSubmatch(string(readFile(t, "../README.md")), -1)
+	section := regexp.MustCompile("(?s)\n## Fonts in a web page\n.*?\n## ").
+		FindString(string(readFile(t, "../README.md")))
+
+	blocks := regexp.MustCompile("(?s)```"+language+"\n(.*?)```").FindAllStringSubmatch(section, -1)
 	if len(blocks) != 1 {
 		t.Fatalf("README.md has %d blocks of %s, want the one of the faces", len(blocks), language)
 	}

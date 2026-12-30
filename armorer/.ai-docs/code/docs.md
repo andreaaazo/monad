@@ -76,7 +76,8 @@ sees the same words twice comes with increment 1c.
   1c moves `slide.md` without it, so its test of the values counts 19 of them and not 20.
 - **For increment 1b.** "Text in a web page" is new in `README.md`, and moves with the sections beside
   it (the manager session, on the user's delegation, 2026-12-27). What one style is for is in its
-  description, and not there. "On paper" of `README.md` says C11 again: a state is told by its sign and
+  description, and not there. Its page to copy is read by `tokens/example_test.go`, which finds it by its
+  `<!doctype html>`, and `fonts/faces_test.go` reads the section before it by its heading. "On paper" of `README.md` says C11 again: a state is told by its sign and
   its words. And it says how to set a colour of yours, beside "No product has a colour of its own"
   (C9): the page of the web must say that this is how the sheet behaves, and link to the rule.
 - Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:

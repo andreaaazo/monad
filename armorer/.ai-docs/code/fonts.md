@@ -234,8 +234,8 @@ git fetch --prune origin &&
   files outside the module, so it answers `(cached)` to a new font in `../monados/`. The
   task runs with `-count=1`.
 - **Two open a page in the pinned browser** (`.ai-docs/code/internal/browser.md`), with a copy of this
-  folder beside it. They take the link and the code from `README.md`, and run the code as a module, as
-  it says. One wants it to go on, then draws an `&` with each face: its width and its right edge
+  folder beside it. They take the link and the code from "Fonts in a web page" of `README.md` alone,
+  since "Text in a web page" has a page of its own, and run the code as a module, as it says. One wants it to go on, then draws an `&` with each face: its width and its right edge
   differ in all 24 files, so a missing file, a wrong address and the file of another font are each red
   (tried on the four). The other wants it to stop, with one face at a time out of the sheet, and then
   with files that hold no font: a missing one would prove nothing, since the browser package turns it

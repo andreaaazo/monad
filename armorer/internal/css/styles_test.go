@@ -21,12 +21,13 @@ const (
   .t-key {
     font-family: "Two-Words Mono", monospace;
     font-size: 0.5rem;
+    font-style: normal;
     font-variant-ligatures: none;
     font-variant-numeric: normal;
     font-weight: 400;
     letter-spacing: 0em;
     line-height: 1.5;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     text-box: normal;
     text-wrap-style: auto;
   }
@@ -35,6 +36,7 @@ const (
     color: inherit;
     font-family: "One", serif;
     font-size: 2rem;
+    font-style: normal;
     font-variant-ligatures: normal;
     font-variant-numeric: tabular-nums;
     font-weight: 500;
@@ -49,6 +51,7 @@ const (
     color: var(--a-mark);
     font-family: "One", sans-serif;
     font-size: 3rem;
+    font-style: normal;
     font-variant-ligatures: normal;
     font-variant-numeric: proportional-nums;
     font-weight: 600;
@@ -308,6 +311,7 @@ func signs() []dtcg.Permutation {
 func styled() *Sheet {
 	own := windowed()
 	own.Extension = "org.example"
+	own.Machine = "t.key"
 	own.Inner = map[string][]string{
 		"t.key": {"line-height", "font-size"}, "t.sign": {"font-weight"},
 	}

@@ -60,10 +60,12 @@ var (
 // property holds; without Narrow, Screen is every window. Ground and Ink are the paths of the
 // tokens that draw a section. Extension is the key of $extensions under which a style of text says
 // what the format has no member for. Inner gives, by the path of a style, the CSS properties that
-// it takes from the text around it inside another style.
+// it takes from the text around it inside another style. Machine is the path of the style of what a
+// machine writes, as a command: with no space to break at, it breaks at any letter.
 type Sheet struct {
 	Inner     map[string][]string
 	Extension string
+	Machine   string
 	Layer     string
 	Theme     string
 	Context   string

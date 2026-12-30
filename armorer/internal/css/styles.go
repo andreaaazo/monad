@@ -41,6 +41,14 @@ type (
 	}
 )
 
+func (sheet *Sheet) breakOf(path string) string {
+	if path == sheet.Machine {
+		return "anywhere"
+	}
+
+	return "break-word"
+}
+
 func (sheet *Sheet) innerRules(styles values) []rule {
 	classes := make([]string, 0, len(styles))
 
@@ -121,10 +129,10 @@ func (sheet *Sheet) readStyle(
 		"color":          "var(" + property(asked.Ink) + ")",
 		"font-family":    family,
 		"font-size":      length(size),
+		"font-style":     usual,
 		"font-weight":    number(float64(text.FontWeight)),
 		"letter-spacing": number(math.Round(spacing.Value/size.Value*millionth)/millionth) + "em",
 		"line-height":    number(text.LineHeight),
-		"overflow-wrap":  "break-word",
 	}
 
 	if asked.Ink == sheet.Ink {
@@ -163,6 +171,8 @@ func (sheet *Sheet) readStyles(tokens []dtcg.Token) (values, error) {
 		if err != nil {
 			return nil, fmt.Errorf("in %s: %w", path, err)
 		}
+
+		parts["overflow-wrap"] = sheet.breakOf(path)
 
 		for name, value := range parts {
 			shown[class(path)+" "+name] = value

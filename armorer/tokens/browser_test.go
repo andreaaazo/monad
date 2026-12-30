@@ -445,6 +445,7 @@ func (shown view) drawnStyle(t *testing.T, path string) map[string]string {
 		"color":                  propertyName(asked["ink"]),
 		"font-family":            quoted(style.FontFamily),
 		"font-size":              fmt.Sprintf("%.6gpx", size),
+		"font-style":             "normal",
 		"font-variant-ligatures": cmp.Or(asked["ligatures"], "normal"),
 		"font-variant-numeric": map[string]string{
 			"": "normal", "proportional": "proportional-nums", "tabular": "tabular-nums",
@@ -452,7 +453,7 @@ func (shown view) drawnStyle(t *testing.T, path string) map[string]string {
 		"font-weight":     strconv.Itoa(int(style.FontWeight)),
 		"letter-spacing":  tracking,
 		"line-height":     fmt.Sprintf("%.6gpx", size*style.LineHeight),
-		"overflow-wrap":   "break-word",
+		"overflow-wrap":   cmp.Or(map[string]string{"type.code": "anywhere"}[path], "break-word"),
 		"text-box-edge":   cmp.Or(trim, "auto"),
 		"text-box-trim":   map[string]string{"": "none", "cap alphabetic": "trim-both"}[trim],
 		"text-wrap-style": cmp.Or(asked["wrap"], "auto"),

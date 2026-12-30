@@ -157,7 +157,8 @@ browser imposes a dark theme. Two attributes change that, on `<html>` or on a se
 - Set the ground and the ink of a part together, or neither. Under a ground of your own
   alone, the ink still changes with the theme.
 - Your own rules win over the file, whose rules are in cascade layers. If yours are in
-  layers too, name `armorer` before them, ahead of the link: `@layer armorer, app;`. Only
+  layers too, name `armorer` before them, ahead of the link: `@layer armorer, app;`. A reset
+  of the elements goes before `armorer`: [Text in a web page](#text-in-a-web-page). Only
   the `color-scheme` of the two attributes stays. A role that you set on `:root` does not
   reach a Brand section, which has its own, but for `--color-mark-node`, the same everywhere.
 - A variable of your own that reads a role, such as `--card: var(--color-surface-page)`,
@@ -403,8 +404,66 @@ in the substitutes.
 [`tokens/generated/armorer.css`](tokens/generated/armorer.css) gives each style of the text a class:
 `type.body` is `.type-body`. A page that takes one links two files, this one and
 [`fonts/fonts.css`](fonts/fonts.css). With this one alone each text is drawn in another font, and
-nothing tells you but the code of [Fonts in a web page](#fonts-in-a-web-page).
+nothing tells you but the code of [Fonts in a web page](#fonts-in-a-web-page). This is a whole page,
+to save beside [`fonts/`](fonts/) and [`tokens/`](tokens/):
 
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Boot benchmark</title>
+    <style>@layer reset, armorer;</style>
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="stylesheet" href="tokens/generated/armorer.css">
+    <style>
+      @layer reset {
+        body, h1, h2, p, pre { margin: 0; }
+        button, h1, h2, th { font: inherit; text-align: start; }
+      }
+      @page { margin: 48px; }
+      @media screen { body { padding: var(--page-margin); } }
+      p, li, dd, td { text-wrap: pretty; }
+      pre { white-space: pre-wrap; }
+      table { border-spacing: 0; }
+      td, th { padding: var(--space-read-row) var(--space-next) var(--space-read-row) 0; }
+      .result {
+        display: grid;
+        grid-template-columns: var(--page-names) minmax(0, var(--page-measure));
+        gap: var(--space-within);
+        align-items: center;
+      }
+      .result > :first-child { justify-self: end; }
+      .result, table { margin-block: var(--space-group); }
+      @media screen and (width < 56rem) {
+        .result { grid-template-columns: minmax(0, var(--page-measure)); }
+        .result > :first-child { justify-self: start; }
+      }
+    </style>
+  </head>
+  <body class="type-body">
+    <h1 class="type-title">monados asks for the disk passphrase in half the time</h1>
+    <div class="result">
+      <p class="type-claim-3">7.34 s</p>
+      <p class="type-proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3 boots of a virtual machine with UEFI. GRUB is not started.</p>
+    </div>
+    <table>
+      <tr><th class="type-label">System</th><th class="type-label">Passphrase after</th></tr>
+      <tr><th class="type-label" scope="row">monados</th><td class="type-data">7.34 s</td></tr>
+      <tr><th class="type-label" scope="row">NixOS default</th><td class="type-data">15 s</td></tr>
+    </table>
+    <pre><code class="type-code">task bench:boot</code></pre>
+  </body>
+</html>
+```
+
+- Its reset stands in a layer named before `armorer`. The classes are in a layer too, so that a rule of
+  yours wins over them: `h1 { font-size: inherit }` in none would draw the title as small as the text,
+  and nothing would say so. With a layer of yours beside them it is `@layer reset, armorer, app;`.
+- A claim stands beside its proof, `--space-within` apart, and in a wide window `align-items: center`
+  gives the two one first line and one last.
+- `text-wrap: pretty` leaves no word alone on the last line of a paragraph; Firefox ignores it. And
+  `white-space: pre-wrap` breaks a command longer than its line.
 - The classes are `.type-name`, `.type-title`, `.type-heading`, `.type-claim-2`, `.type-claim-3`,
   `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`, `.type-strong`, `.type-label`,
   `.type-data` and `.type-code`. What each is for is in the description of its style, in
@@ -412,8 +471,11 @@ nothing tells you but the code of [Fonts in a web page](#fonts-in-a-web-page).
 - A class says what a text is, whatever its element: an `<h2>` that names the page takes
   `.type-title`. It sets no margin: the distances are in
   [Space and shape in a web page](#space-and-shape-in-a-web-page).
-- Put `.type-body` on `<body>`, and the rest of the page takes it. Never put a class on `<html>`,
-  where every distance would grow with its size.
+- Put `.type-body` on `<body>`, and each text to which the browser gives no style of its own takes it. A
+  heading, the head of a table, a button, a field, `<pre>` and `<code>` have one: give each its class.
+  A button and a field keep the colour of the browser too, until they take the rules of
+  [Links and native controls](#links-and-native-controls). Never put a class on `<html>`, where every
+  distance would grow with its size.
 - Give an element one class alone: two of them make a third style, which nobody chose. A strong word
   in a command is a `.type-code` inside a `.type-strong`.
 - Inside an element with another class, `.type-code` and `.type-strong` take its size, its line and
@@ -422,8 +484,9 @@ nothing tells you but the code of [Fonts in a web page](#fonts-in-a-web-page).
   gives a face of its own.
 - The class of a text over 36 px sets its colour, `--color-text-display`. Every other takes the colour
   of the text around it, so that a label on a filled button and a strong word in a highlight stay
-  legible. But for its colour, and for what the two classes above take, a class is whole wherever it
-  stands: a heading in a table of figures keeps the figures of its face.
+  legible. On a link the class goes on the element around it, since the rule for a link gives it the
+  colour around. But for its colour, and for what the two classes above take, a class is whole wherever
+  it stands, and upright in an `<em>` or a `<cite>` too.
 - A title is larger in Product and in Brand, in a wide window. The class follows the nearest
   `data-context` above the title, so put that attribute, and `data-theme`, on the page or on a section,
   and never on the title: it would keep the size of the context around it, and its ink could be lost on
@@ -431,12 +494,18 @@ nothing tells you but the code of [Fonts in a web page](#fonts-in-a-web-page).
   title is of the smaller size.
 - The number of a claim is the lines of its proof, and in a wide window its size is the one of that many
   lines. The class measures neither the proof nor the column yet: beside a proof of fewer lines take the
-  class of those, and look that the value stands on one line in its column, its sign too.
+  class of those, and of two claims compared each has the class of its own. Look that the value stands
+  on one line, its sign too: in its column, in a window of 320 px, and with the text at 200%. Where a
+  browser has no `text-box`, as Firefox before 154 and Safari before 18.2, the row of a claim is taller
+  than its proof, and the value stands lower.
+- `.type-data` goes on the cells that hold figures, and not on the table: in the names of the rows,
+  which take `.type-label`, it would space a hyphen as a figure.
 - A `::before` has the style of its element and takes no other. Where a narrow table repeats the name of
   a column in each cell, write it in a `<span class="type-label" aria-hidden="true">` that a wide window
   hides. HTML that a program writes, as from Markdown, gets its classes from that program.
-- The sizes follow the text size of the browser, and a word longer than its line breaks, but not in a
-  `<pre>`. Give no text a height, or it is cut when its reader enlarges it.
+- The sizes follow the text size of the browser, and a word longer than its line breaks. In a table and
+  in a flex row only one in a `.type-code` does: write a path there as one. Give no text a height, or it
+  is cut when its reader enlarges it.
 - No property holds a size, a line or a face: a text takes a style whole.
 
 ## Space and shape in a web page
