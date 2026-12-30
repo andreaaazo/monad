@@ -41,7 +41,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > creates the accounts later, so on the first boot every one of them stays
 > `root:root`, and `monados/modules/persistence/home.nix` sets the owner
 > again with a `systemd-tmpfiles` line for each, in the home and in
-> `/persist` (`persistence-users`). The fix is
+> `/persist` (`persistence-users`). An installation activates the system
+> without accounts too, and each `chown` failed on its screen, so
+> `folders.nix` next to it makes the folders first. The fix is
 > [nix-community/impermanence#334](https://github.com/nix-community/impermanence/pull/334),
 > which creates the directories in a service after userborn, with
 > [nix-community/impermanence#333](https://github.com/nix-community/impermanence/pull/333),
@@ -52,8 +54,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >
 > 1. Wait for the lock file maintenance pull request to bring the merge to
 >    `monados/flake.lock`, or run `task update -- impermanence` in `monados/`.
-> 2. Delete `monados/modules/persistence/home.nix`, and its import in
->    `default.nix` next to it.
+>    It is red, for a `createPersistentStorageDirs` with no text, until step
+>    2 is on its branch.
+> 2. Delete `monados/modules/persistence/home.nix` and `folders.nix`, and
+>    their imports in `default.nix` next to them.
 > 3. impermanence then sets the mode of every listed directory at every boot,
 >    `0755` unless one is given: if a directory needs another mode, such as
 >    `.ssh` at `0700`, make `monad.persistence.users.<name>.directories`

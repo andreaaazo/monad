@@ -15,81 +15,80 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema |
 | `state.nix` | what always survives, the bind mounts, the refused paths, the root where nothing is mounted |
 | `etc.nix` | the read-only `/etc`, the assertions on what it needs, and the machine id |
-| `home.nix` | the workaround for the owners of a home, and the refusal of `home.persistence` |
+| `folders.nix`, `home.nix` | the workarounds for the folders and the owners of a home; the refusal of `home.persistence` |
 | `crashes.nix` | the memory of a crashed program, which is not kept |
 | `tests.nix` | the unit tests of each refusal, the assertions of `/etc`, crashes, the owners of both sides of a home |
-| `vm-test/` | the owners of the home across the first boot, a reboot and two switches; a file and the machine id kept |
+| `vm-test/` | the folders and the machine id across the first boot, a reboot and two switches; `nixos-enter` as an installation runs it |
 
 ## How it works
 
-- `modules/persistence/` is the only user of impermanence, through
-  `environment.persistence.${root}` with `hideMounts`: the other slices say what survives
-  through its options, so impermanence never runs with this slice off.
-- The options: `directories` and `files`, absolute paths, and `users.<name>.directories`,
-  relative to the home, with no `..`.
+- `modules/persistence/` is the only user of impermanence: the other slices say what
+  survives through its options, so impermanence never runs with this slice off.
 - `monad.persistence.root` is `/persist`, read-only, marked `neededForBoot` here: the
   disks slice only mounts there.
-- When nothing is mounted there, a `throw` in `fsType`, not an assertion, names the slice
-  and the path: NixOS reads the file system types first. `mkOptionDefault` lets any
-  layout replace it.
-- With the slice on, `/etc` is read-only (`system.etc.overlay.mutable = false`), and
-  userborn, which the perlless profile of `core/` turns on, keeps `passwd`, `group` and
-  `shadow` in `/var/lib/nixos`.
+- When nothing is mounted there, a `throw` in `fsType`, not an assertion, says so: NixOS
+  reads the file system types first.
+- With the slice on, `/etc` is read-only, and userborn, which `core/` turns on, keeps
+  `passwd`, `group` and `shadow` in `/var/lib/nixos`.
 - Always kept: `/var/lib/nixos`, `/var/lib/systemd`, `/var/log` and `/etc/machine-id`. A
-  slice adds its own: on a server `/var/lib/btrfs` and `/var/lib/monad-disks`, the results of
-  its monthly units, and `/var/lib/monad-boot`. Their timers' stamps are in
-  `/var/lib/systemd`, so one missed while the machine was off starts at the next boot.
+  slice adds its own. The stamps of the timers are in `/var/lib/systemd`, so one missed
+  while the machine was off starts at the next boot.
 - `Coredump.Storage = "none"`: the memory of a crashed program holds passwords, and by
-  default survives a reboot. The journal still gets the stack trace (trial); to debug
-  with `gdb`, set `external` and crash it again.
-- `/etc/machine-id` is bound by a systemd mount in the initrd, from a file under the root
-  that is `uninitialized` until `systemd-machine-id-commit.service` ends: a reboot before
-  it changes the id (trial).
-- impermanence cannot bind it: its `touch` fails on a read-only `/etc`: the id changed at
-  every boot.
-- `directories` and `files` refuse a path in `/etc`, in `/nix` or under the root: in a
-  read-only `/etc` the mount unit fails at boot and the switch exits 4 (trial); `/nix`
-  and the root already survive.
-- A program that keeps state in `/etc` is pointed elsewhere by its own option.
+  default survives a reboot. The journal still gets the stack trace (trial); `gdb` needs
+  `external` and another crash.
+- `/etc/machine-id` is bound by a mount in the initrd, from a file that is `uninitialized`
+  until `systemd-machine-id-commit.service` ends: a reboot before it changes the id
+  (trial).
+- impermanence cannot bind it: its `touch` fails on a read-only `/etc`.
+- `directories` and `files` refuse a path in `/etc`, where the mount unit fails at boot and
+  the switch exits 4 (trial), in `/nix` or under the root, which already survive.
 - A read-only `/etc` needs `systemd-resolved`, a fixed `time.timeZone` and
   `users.mutableUsers = false` (pinned source, `etc-overlay-immutable.nix`). The slice
-  asserts them: they belong to the network slice, the contract and the users slice.
+  asserts them: others own them.
 - A bind mount keeps the flags of its source, so a directory bound from `@persist`
   is `noexec`, `nosuid` and `nodev`; the directories of a home come from `@home`, which
   is not `noexec`.
 - A bind needs no folder made before it, also with impermanence#334: systemd creates the
   missing source and its parents at 0755 before it mounts (pinned source,
   `src/core/mount.c`; not seen in a boot at 262.2).
-- Workaround, by principle 8: impermanence gives a new persistent directory its owner
-  with `chown` by name, in the initrd; userborn creates the accounts later, so on the
-  first boot every directory of a home stays `root:root` for good.
-- The fixes upstream are open pull requests (nix-community/impermanence#223, #333, #334):
-  pinning one would bring unreviewed code.
-- So the slice adds a `systemd-tmpfiles` `d` line (`persistence-users`) for each
-  persisted directory of a home and its parents, with the owner and no mode, so a mode of
-  the user is kept; it runs after `userborn.service`.
-- The lines cover both sides, the home and `/persist/home/<user>`: at every switch
+- Two workarounds, by principle 8: impermanence gives a new directory its owner with
+  `chown` by name, in an activation script; `userborn.service` creates the accounts
+  later. In the chroot of an installation and in the initrd of a first boot each `chown`
+  failed, `root:root` too, and a home stayed of `root` for good.
+- `folders.nix` makes the missing folders before that script, as `root`, whose they are,
+  at the modes impermanence gives; those of a home only until its account exists. It leaves
+  a folder that exists as it is, and with no `/persist` it fails.
+- `nixos-enter` ignores a failed activation: the installation says "Done" under the error
+  (decided by `manager-sessioni-claude`, which the user delegated), since the first boot
+  runs the step again; to reopen if one does not start. `follow` of
+  `installer/vm-test/steps.py` fails on it.
+- The fixes upstream (nix-community/impermanence#223, #333, #334) are open: unreviewed
+  code.
+- `home.nix` adds a `systemd-tmpfiles` `d` line (`persistence-users`) for each directory
+  of a home and its parents, with the owner and no mode, so a mode of the user is kept;
+  it runs after `userborn.service`.
+- They cover both sides, the home and `/persist/home/<user>`: at every switch
   impermanence copies the owner of the second to the first, and with the first alone the
-  second switch gave the home to `root` until the next boot.
-- The VM test needs two switches: the first hides the fault, because its tmpfiles run
-  again.
-- The workaround goes when impermanence merges the fix, by the note at the top of
-  `../README.md`: `home.nix` goes with it, and so does the assertion below.
+  second switch gave the home to `root`: the VM test needs two.
+- Both go when impermanence merges the fix, by the note at the top of `../README.md`, with
+  the assertion below: the evaluation then stops (trial).
 - An assertion refuses `home.persistence`, which impermanence adds to home-manager by
-  itself: with it `.config` stayed of `root` and home-manager failed (trial).
+  itself: home-manager then failed (trial).
 
 ## Rejected
 
 | Option | Why not |
 | --- | --- |
-| The path of `/persist` and its `neededForBoot` in the disks slice | the persistence slice uses the path, so it owns it; the layout only mounts there |
-| `system.nixos-init.enable` | it runs no activation script, and impermanence makes its directories in one; to look at again when it does not |
+| The path of `/persist` in the disks slice | this slice uses it, so it owns it |
+| `system.nixos-init.enable` | it runs no activation script, where impermanence makes its directories |
+| No such script in the chroot | the same errors at the first boot |
+| The accounts made before that script | a copy of `shadow` on the root of the installation |
+| `0:0` in place of `root:root` | parents take it only from an internal option; a home has a name |
 
 ## Open points
 
 - `README.md` wants the journal in memory only ("Volatile Logs"), and no slice sets it:
-  `/var/log` is kept on the disk, on the workstation too. A work of its own.
+  `/var/log` is kept on the disk, on the workstation too.
 - With `/etc` read-only, `systemd-tmpfiles` logs at every boot that it cannot create
   `/etc/credstore` and `/etc/credstore.encrypted` (trial; the unit does not fail).
-- A directory removed from the list keeps its data on `@home`, out of sight: nothing
-  deletes it.
+- A directory removed from the list keeps its data on `@home`, out of sight.

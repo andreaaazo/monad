@@ -338,6 +338,13 @@ def end(shell: str) -> None:
     expect(follow("Done\ninstaller ended: 0"), "went on")
     expect(follow(f"installer ended: 1\n{steps.INSTALL}\nDone"), "went on")
     expect(follow("installer ended: 0\nlogin"), f"{ended}installer ended: 0")
+    failure = "Activation script snippet 'var' failed (1)"
+    for after in ("Done", "Done\ninstaller ended: 0", "installer ended: 1"):
+        expect(
+            follow(f"{failure}\n{after}"),
+            f"the installation shows a failure:\n{failure}",
+        )
+    expect(follow(f"{failure}\n{steps.INSTALL}\nDone"), "went on")
     expect(
         follow("Done\ninstaller ended: 12"),
         f"{ended}Done\ninstaller ended: 12",

@@ -109,4 +109,50 @@ in
       "/persist/home/alice/.local/share/nvim" = "alice";
     };
   };
+
+  testMakesTheFoldersBeforeImpermanenceNamesTheirOwner =
+    let
+      inherit
+        (machine {
+          settings = {
+            monad.persistence = {
+              directories = lib.mkForce [ "/var/lib/a trial" ];
+              files = [
+                "/kept"
+                "/srv/seed/kept"
+              ];
+              users = {
+                alice.directories = lib.mkForce [ ".local/share/nvim" ];
+                root.directories = [ ];
+              };
+            };
+            users.users.alice.home = lib.mkForce "/srv/alice";
+          };
+        })
+        config
+        ;
+      scripts = config.system.activationScripts;
+    in
+    {
+      expr = {
+        inherit (scripts.createPersistentStorageDirs) deps;
+        steps = lib.filter (step: step != "") (
+          lib.splitString "\n" scripts.monad-persistence
+        );
+      };
+      expected = {
+        deps = [
+          "users"
+          "groups"
+          "monad-persistence"
+        ];
+        steps = [
+          "env --chdir=/persist mkdir --parents './var/lib/a trial' ./ ./srv/seed"
+          "if ! getent passwd alice >/dev/null; then"
+          "  env --chdir=/persist mkdir --parents --mode=0700 ./srv/alice"
+          "  env --chdir=/persist mkdir --parents ./srv/alice/.local/share/nvim"
+          "fi"
+        ];
+      };
+    };
 }

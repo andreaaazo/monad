@@ -6,6 +6,7 @@
   imports = [
     ./crashes.nix
     ./etc.nix
+    ./folders.nix
     ./home.nix
     ./options.nix
     ./state.nix

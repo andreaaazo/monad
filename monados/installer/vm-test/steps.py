@@ -110,6 +110,9 @@ def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
 def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
     hear(machine, f"{text}|{ENDED}", timeout)
     log = read_console(machine).rpartition(ECHO)[2]
+    if failed := re.findall(r"Activation script snippet .*", log):
+        message = "\n".join(("the installation shows a failure:", *failed))
+        raise AssertionError(message)
     ended = re.search(ENDED, log)
     if ended and (ended[1] != "0" or not re.search(text, log)):
         lines = log[: ended.end()].splitlines()[-LAST_LINES:]

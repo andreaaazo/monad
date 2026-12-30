@@ -5,6 +5,7 @@
 { lib, slices, ... }:
 let
   directory = "/var/lib/trial";
+  file = "/var/lib/seed/kept";
   person = "alice";
 in
 {
@@ -20,6 +21,7 @@ in
     monad.persistence = {
       enable = true;
       directories = [ directory ];
+      files = [ file ];
       users.${person}.directories = [ ".local/state" ];
     };
 
