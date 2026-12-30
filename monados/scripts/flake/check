@@ -66,8 +66,9 @@ Evaluate every host, the installer ISO and every test in a virtual machine,
 with their assertions. A warning of NixOS is an error. Nothing is built, so
 what only a build can check, such as the name of the time zone, is not checked.
 
-It sees what CI sees: only the files that Git tracks, and an empty store. Run
-git add on a new file first.
+It sees what CI sees: only the files that Git tracks, and an empty store, which
+the evaluation of a test does not write, so a test that reads back a file of
+builtins.toFile is refused. Run git add on a new file first.
 
 Options:
   -h, --help  Show this help and exit.
@@ -195,7 +196,7 @@ main() {
       collect
     done
     GC_MAXIMUM_HEAP_SIZE=${LARGEST_TEST} "${nix[@]}" eval --raw --no-eval-cache --no-update-lock-file \
-      "${flake}#lib.evaluated.\"${name}\".drvPath" >"${work_dir}/${name}" 2>&1 &
+      --read-only "${flake}#lib.evaluated.\"${name}\".drvPath" >"${work_dir}/${name}" 2>&1 &
     running[$!]=${name}
   done <<<"${names}"
   while ((${#running[@]} > 0)); do

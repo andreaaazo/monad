@@ -18,13 +18,13 @@ part of `claude_docs/topics/ci.md`; all of them, after a merge: `claude_docs/top
 - Both sides are folders read through `path:`, that of the commit by `git archive`: read as a
   commit, a host holds its hash, and would change at each pull request.
 - Both sides are evaluated at once, 3 groups of at most 5 names at a time: whole, they
-  take 18 GB of a runner's 16. `--read-only` writes nothing to the store, and
-  `GC_INITIAL_HEAP_SIZE` frees no memory before 4 GB.
-- A time of the PC, even on 4 processors, does not hold for a runner. This list takes 62 s there,
-  and 70 on runners, the median of 13 runs, from 125.
-- ADR 0158 costs a runner 23 to 27 s at equal speed, the median of 11 runs.
-- Rejected: keeping the evaluation of `main` for the next pull requests, late for 7 of the
-  last 10 that tested something.
+  take 18 GB of a runner's 16. `GC_INITIAL_HEAP_SIZE` frees no memory before 4 GB.
+- `--read-only` writes nothing to the store, so no test reads back what `builtins.toFile`
+  wrote: `flake:check` refuses it. Rejected: a store in memory, 0.8 GB and 16 s more.
+- A time of the PC does not hold for a runner: this list takes 62 s there, and 70 on
+  runners (median).
+- ADR 0158 costs a runner 23 to 27 s, the median of 11 runs.
+- Rejected: keeping the evaluation of `main` for the next pull requests, late for 7 of 10.
 - `../scripts/ci/last-tested` gives both. On a pull request they are `HEAD^`, the first
   parent of the merge commit that GitHub checks out, and `null`: a red it does not change is
   not its own. Rejected: `pull_request.base.sha`, which can be older.
@@ -48,7 +48,7 @@ part of `claude_docs/topics/ci.md`; all of them, after a merge: `claude_docs/top
   for the slowest; after the merge one job installs them all: 12.8 minutes on
   a runner, 3.4 of build and 4.5 a host, so one alone at most 8.3.
 - `changed` is a JSON boolean: in an `if`, the string `"false"` is true.
-- These jobs read no cache and install no tool of a module, as those of monadOS (ADR 0057).
+- These jobs read no cache and install no module's tool, as monadOS's (ADR 0057).
 - A pull request that changes a slice waits 14.9 minutes at the median (15 runs), 5 s for one
   of the 40 jobs at once.
 - `tools/maps` compares the three jobs whole, names included, but for their timeout, the steps

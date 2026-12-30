@@ -89,39 +89,6 @@ let
       settings.Manager.DefaultDeviceTimeoutSec = lib.mkForce 90;
     };
   };
-
-  card = driver: { driver_modules = [ driver ]; };
-
-  report = {
-    version = 1;
-    system = "x86_64-linux";
-    virtualisation = "none";
-    hardware = {
-      cpu = lib.genList (_: {
-        features = [ "aes" ];
-        vendor_name = "GenuineIntel";
-      }) 4;
-      memory = [
-        {
-          resources = [
-            {
-              range = 2147483648;
-              type = "phys_mem";
-            }
-          ];
-        }
-      ];
-      network_controller = map card [
-        "e1000e"
-        "virtio_net"
-      ];
-      storage_controller = map card [
-        "ahci"
-        "megaraid_sas"
-        "nvme"
-      ];
-    };
-  };
 in
 {
   name = "server-wide";
@@ -186,12 +153,12 @@ in
         kernelParams = [ "no-kvmclock" ];
       };
 
-      hardware.facter.report = lib.mkForce report;
+      hardware.facter.report = lib.mkForce (lib.importJSON ./wide.json);
 
       monad = {
         host = {
           name = "wide";
-          facter = builtins.toFile "facter.json" (builtins.toJSON report);
+          facter = ./wide.json;
           recipient = secrets + "/key.pub";
           role.server = {
             disks = {

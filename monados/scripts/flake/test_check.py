@@ -173,6 +173,14 @@ class CheckTest(unittest.TestCase):
         for call in calls:
             self.assertIn(STRICT, call)
 
+    def test_no_test_reads_what_its_evaluation_would_write(self) -> None:
+        self.ends()
+        calls = (self.work / "calls").read_text().splitlines()
+        alone = [call for call in calls if call.endswith(".drvPath")]
+        self.assertEqual(len(alone), len(TESTS))
+        for call in alone:
+            self.assertIn(" --read-only ", call)
+
     def test_no_test_is_an_error(self) -> None:
         status, said = self.ends(names=())
         self.assertEqual(status, 70)

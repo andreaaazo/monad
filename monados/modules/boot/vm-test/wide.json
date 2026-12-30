@@ -1,0 +1,72 @@
+{
+  "hardware": {
+    "cpu": [
+      {
+        "features": [
+          "aes"
+        ],
+        "vendor_name": "GenuineIntel"
+      },
+      {
+        "features": [
+          "aes"
+        ],
+        "vendor_name": "GenuineIntel"
+      },
+      {
+        "features": [
+          "aes"
+        ],
+        "vendor_name": "GenuineIntel"
+      },
+      {
+        "features": [
+          "aes"
+        ],
+        "vendor_name": "GenuineIntel"
+      }
+    ],
+    "memory": [
+      {
+        "resources": [
+          {
+            "range": 2147483648,
+            "type": "phys_mem"
+          }
+        ]
+      }
+    ],
+    "network_controller": [
+      {
+        "driver_modules": [
+          "e1000e"
+        ]
+      },
+      {
+        "driver_modules": [
+          "virtio_net"
+        ]
+      }
+    ],
+    "storage_controller": [
+      {
+        "driver_modules": [
+          "ahci"
+        ]
+      },
+      {
+        "driver_modules": [
+          "megaraid_sas"
+        ]
+      },
+      {
+        "driver_modules": [
+          "nvme"
+        ]
+      }
+    ]
+  },
+  "system": "x86_64-linux",
+  "version": 1,
+  "virtualisation": "none"
+}

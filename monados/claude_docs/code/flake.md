@@ -79,10 +79,11 @@ composition root; with them, how every Nix that does work is the pinned one.
   its name. `flake:check` and `test:unit` add `shallow=1`, as CI fetches the last commit only.
 - Each `git+file` of `scripts/` has `exportIgnore=1` (ADR 0159, a test): Nix reads what GitHub's
   archive holds, without `../armorer/.ai-docs`; a needed file marked is an error, by name.
-- `flake:check` runs with `--store 'dummy://?read-only=false'`, an empty store in memory:
-  nothing in the PC's store helps it.
+- `flake:check` has an empty store in memory, `dummy://?read-only=false`: the PC's never
+  helps it.
 - `nix flake check` reads only the names of `legacyPackages`: `flake:check` evaluates each
-  alone, its heap within 2500 MiB (ADR 0158).
+  alone, its heap within 2500 MiB (ADR 0158), `--read-only`, as CI's list
+  (`claude_docs/topics/ci/slices.md`).
 - `docs`, `run`, `test:slice`, `test:host`, `test:changed` and the benchmarks read `path:`.
   For `run` and `test:changed` it is the point: through `path:` the flake has no commit, so
   `system.configurationRevision` is `null`, and no commit alone installs the VM again or
