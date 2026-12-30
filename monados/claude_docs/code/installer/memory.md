@@ -59,6 +59,6 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 ## Open points
 
 - No command makes it for a person of `people/` yet, and nothing refuses a `placeholder` one (ADR 0079): `reach`,
-  increment 2 of `claude_docs/reports/designs/2026-12-30-a-cloud-server-installed-from-the-pc.md`.
+  2c of `claude_docs/reports/designs/2026-12-30-a-cloud-server-installed-from-the-pc.md`.
 - A provider whose DHCP goes by the client's identifier, not by the MAC, may give it another address: not tried.
 - Not tried: a real provider.

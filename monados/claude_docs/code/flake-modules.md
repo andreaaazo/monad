@@ -16,7 +16,7 @@ of the flake, and hold no logic.
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
 | `hosts.nix` | `nixosConfigurations.<name>` for every folder of `hosts/`, and `checks.<system>.<name>` |
-| `installer.nix` | `packages.<system>.installer`, `iso`, `test-iso`, `test-installer-{answers,memory,repository}`; `inMemory`, for the tests |
+| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-iso`, `test-installer-{answers,memory,repository}`; `inMemory`, for the tests |
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloud,
   hostPkgs,
   inMemory,
   lib,
@@ -107,6 +108,7 @@ in
           };
         };
         systemPackages = [
+          cloud
           pkgs.cpio
           pkgs.netcat
         ];

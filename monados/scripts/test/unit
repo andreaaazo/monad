@@ -48,6 +48,7 @@ readonly -a BUILDS=(
   'test-seal: a cut of the signing of the boot leaves no signed set that starts'
   'installer: it does not build, or its tests failed'
   'monad-guard: it does not build, or its tests failed'
+  'cloud: it does not build, or its tests failed'
   'test-installer-shapes: a layout that the installer works out is refused, or its disks are cut otherwise'
   'test-installer-answers: the test of the ISO does not answer what its installer asks, or the ISO is past its limit'
   'test-installer-memory: the system that installs a cloud server does not build, is too large for one of 2 GB, or needs the libraries of Nix'

@@ -83,8 +83,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   ahead: sudo-rs and cryptsetup drop it (trial).
 - `installer-workstation`, in `test:slice`, before the merge: the ISO's modules with no
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
-  right after, the system does, repository and store whole. It fails 15 minutes before
-  `test:iso`. `copied.nix` leaves out the slices' tests but Go's.
+  right after, the system does, repository and store whole. It fails sooner. `copied.nix` leaves
+  out the slices' tests but Go's.
 - They answer a list by its names; `answers.py`, in `test:unit`, gives the same
   answers to the real interview, with the ISO's questions and invented disks.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
@@ -100,6 +100,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | Path | What it holds |
 | --- | --- |
 | `cmd/installer/` | the command, and the paths of the ISO |
+| `cmd/cloud/`, `internal/remote/` | a cloud server, from the PC |
 | `cmd/questions/` | the interview, for `answers.py`; not on the ISO |
 | `internal/command/` | how it runs and logs another program; Ctrl+C spares what nothing cancels |
 | `internal/firmware/` | the keys the firmware holds |
@@ -208,7 +209,7 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
   that Linux is sure of; one already there is kept.
 
 Under `claude_docs/code/installer/program/internal/`: `machine.md`, how it reads the machine;
-`interview.md`, what it asks of a server.
+`interview.md`, what it asks; `remote.md`.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
 (`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key

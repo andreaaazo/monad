@@ -33,6 +33,21 @@ def know(pc: QemuMachine, address: str, system: str, public: str) -> None:
     pc.succeed(f"echo {address} {kind} {key} >/root/{system}")
 
 
+def check_look(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
+    shown = provider.succeed(
+        "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
+    ).strip()
+    pc.succeed("install -D --mode=0400 /etc/owner /root/.ssh/id_ed25519")
+    look = f"XDG_RUNTIME_DIR=/run cloud look {address} 2>&1 <<<"
+    said = pc.succeed(f"{look}'{shown}'")
+    for fact in ("name     provider", " on /\n", "Nothing was written on it."):
+        if fact not in said:
+            raise AssertionError(said)
+    said = pc.fail(f"{look}{'A' * 12}")
+    if "is not the machine of that console" not in said:
+        raise AssertionError(said)
+
+
 def make_identity(pc: QemuMachine, address: str) -> None:
     pc.succeed(
         "ssh-keygen -q -t ed25519 -N '' -C '' -f /root/identity",
@@ -102,6 +117,7 @@ def start_in_memory(
     know(pc, address, "provider", public)
     for key in ("/etc/owner", PANEL):
         pc.wait_until_succeeds(ssh(address, "provider", "true", key), COMES_UP)
+    check_look(provider, pc, address)
     make_identity(pc, address)
     offered = "publickey,password,keyboard-interactive"
     check_refusal(pc, address, "provider", "/root/identity", offered)

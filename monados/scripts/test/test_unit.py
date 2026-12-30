@@ -38,6 +38,7 @@ BUILDS = (
     "test-seal",
     "installer",
     "monad-guard",
+    "cloud",
     "test-installer-shapes",
     "test-installer-answers",
     "test-installer-memory",

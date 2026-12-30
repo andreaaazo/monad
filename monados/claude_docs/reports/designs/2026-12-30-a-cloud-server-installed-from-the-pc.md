@@ -69,7 +69,7 @@ encryption; a disk image from the rescue system, with keys born on the PC.
 - **The case for nixos-anywhere**: it handles `sudo`, waits, copies, mounts; the nine lines of its pull request
   740, open since 2026-11-08, never reviewed, would let ssh check. But our first defence would rest on a patch, and its
   temporary key must enter the system in memory too. It saves few lines: `Plan`, who chose it, reckoned 2950, this
-  design 3650. The patched tool was not tried.
+  design 3650, then 4800 once 2 was written. The patched tool was not tried.
 - **What would reopen it**: 740 or 760 released, C5 held with no patch of ours, and one provider on which ours does not
   start. It was refused at home since it "needs a second PC": here there is one.
 - Upstream fault: the pinned nixpkgs cannot build `netbootRamdisk`. Pull request 603137, merged on 2026-12-21, mends
@@ -220,7 +220,9 @@ Each is one commit, green and reverted alone.
 | # | What | Files | Lines |
 | --- | --- | --- | --- |
 | 1 | The system in memory, its credential, its size; the slice starts it with plain commands, and a restart brings the provider's Linux back. First, its memory on 2 GB | `installer/memory/`, `flake-modules/`, `installer/vm-test/cloud.nix` | 550 |
-| 2 | `reach`: identity, least, sending, wait, the impostor. Before it stops the Linux that runs there, it says what it found and has its name typed, with no flag to skip it. C4, C5. Alone, a rescue system: it writes no disk | `installer/program/cmd/cloud`, `internal/remote`, the slice | 800 |
+| 2a | `look`, an action of its own that only reads: who the machine is, by its identity, and what runs there. C5, reading | `installer/program/cmd/cloud`, `internal/remote`, the slice | 800 |
+| 2b | The least: `look` says whether the machine is enough, before anything is sent. C4 | `internal/remote` | 350 |
+| 2c | `reach`: the checks of `look`, sending, wait, the impostor. Before it stops the Linux that runs there, it says what it found and has its name typed, with no flag to skip it. C5. Alone, a rescue system: it writes no disk | `installer/program/cmd/cloud`, `internal/remote`, the slice | 800 |
 | 3 | `prepare`: the refusal of `notYet`, with its Go test; report, disk, `host.nix`, evaluation, build; the passphrase, given to `test:host` by `--pre-format-files` | `internal/{machine,interview,installation}`, `modules/disks/virtual.nix`, `core/vm.nix` | 750 |
 | 4 | Never without the `notYet` of 3: it is the first to write a disk. `install`, its section of `README.md`, the lost connection, the first update. C2, C3, C6, C14 | `internal/installation`, `cmd/cloud`, `README.md`, `Taskfile.yml`, the slice | 900 |
 | 5 | `mend` and its section. C10 | the same | 650 |

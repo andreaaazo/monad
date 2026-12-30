@@ -134,7 +134,7 @@ gains, in minutes of runners. Level: full, but 8, normal.
 | 9 | What follows an installation: identity on the screen, files in a pull request, repair, a lost PC, the steps: H6, H7, H9 to H11, H13, H20 | two-way | 800 | in the job of 6, 5 |
 | 10 | The cloud role and its placeholder, by UEFI and DHCP: C1, C7, C8, C12, C18, K6, K8 | the name `cloud` (ADR 0083) | 900 | `test:host`, 6 |
 | 11 | The update in the cloud, with no restart, at 2 GB: C9, C13, C17 | two-way | 450 | slice `update-cloud`, 12 |
-| 12 | A cloud server installed from the PC, with no ISO: C2 by UEFI, C3 to C6, C10, C14, half of C11 | two-way; a real machine is the owner's; 4 of its design, which writes a disk, needs the `notYet` of 3 | 3650, in 5 | slice `cloud-uefi`, 12 |
+| 12 | A cloud server installed from the PC, with no ISO: C2 by UEFI, C3 to C6, C10, C14, half of C11 | two-way; a real machine is the owner's; 4 of its design, which writes a disk, needs the `notYet` of 3 | 4800, in 7: 2 is `look`, which only reads, in two, then `reach` | slice `cloud-uefi`, 12 |
 | 13 | The same by BIOS, with static addresses: C2, C11, C16; C15 and C19 are of its gate | two-way | 800 | slice `cloud-bios`, 12 |
 | 14 | A PC with BIOS alone at home: H18, a should | two-way | 500 | an installation, 20 or more |
 

@@ -86,6 +86,18 @@ in
     in
     {
       packages = {
+        cloud = pkgs.writeShellApplication {
+          name = "cloud";
+          runtimeInputs = [ pkgs.openssh ];
+          text =
+            let
+              program =
+                (config.packages.installer.override { command = "cloud"; }).overrideAttrs
+                  { subPackages = [ "cmd/cloud" ]; };
+            in
+            ''exec ${lib.getExe program} "$@"'';
+        };
+
         installer = pkgs.callPackage ../installer/program { };
 
         iso = iso.config.system.build.image;
