@@ -6,18 +6,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # docs
 
-How to use Armorer, for a person or an agent who has only the package (ADR 0141). Nine pages today:
-`docs/colour.md`, `docs/type.md`, `docs/motion.md` and `docs/results.md`, each a subject; `docs/web.md`,
+How to use Armorer, for a person or an agent who has only the package (ADR 0141). Ten pages today:
+`docs/colour.md`, `docs/type.md`, `docs/space.md`, `docs/motion.md` and `docs/results.md`, each a
+subject; `docs/web.md`,
 `docs/program.md`, `docs/slide.md`, `docs/cover.md` and `docs/sheet.md`, each a thing one makes. The
 last three have a page to copy, `docs/slide.html`, `docs/cover.html` and `docs/sheet.html`, each with
 its render beside it. **A page on a canvas says only where it differs from the slide,** and links to it
-for the rest. `README.md`, "Use it", leads to each page. The pages to come, and their order:
-`.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, "Plan", but for one line of it. **What a
-web page takes from the two style sheets is in `docs/web.md` since 2026-12-30,** its distances and its
-edges too, which that plan left in `README.md` until increment 7 (the manager session, on the user's
-delegation). `README.md` sends who draws or prints a slide, a cover or a sheet in a browser to "On
-paper" and to "Fonts" there. So pieces 3 to 6 of the space write there
-(`.ai-docs/topics/design/space.md`), and increment 7 writes `docs/space.md` alone.
+for the rest. `README.md`, "Use it", leads to each page. No page of the plan,
+`.ai-docs/reports/designs/2026-12-25-usage-rules-structure.md`, is to come. **What a web page takes from the
+two style sheets is in `docs/web.md` since 2026-12-30,** its distances and its edges too (the manager
+session, on the user's delegation). `README.md` sends who draws or prints a slide, a cover or a sheet in a
+browser to "On paper" and to "Fonts" there. So what the space still builds writes its properties there
+(`.ai-docs/topics/design/space.md`), and its rules in `docs/space.md`.
 
 **`docs/results.md` has the rules of a drawing and of a claim, and since 2026-12-30 those of the data
 too:** "A result as data" left `README.md` for its section "Write it as data", which says only what
@@ -46,14 +46,33 @@ them, as in `docs/slide.md`. What is not in the page, and where it will go: "Ope
 agreement, with its eight answers:
 `.ai-docs/reports/reviews/2026-12-30-implementation-usage-rules-motion.md`.
 
+**`docs/space.md` has the space and the shape since 2026-12-30,** as short as one reading: what who draws
+decides. The foundations changed after the plan was written (ADRs 0142 to 0160), so the page follows them
+and not the list. Of the list S5, S12, S19, S24, S25 and S26 hold no more, and S1, S10, S16, S18, S27 and
+S28 say something else now. The agreement (the manager session, on the user's delegation):
+
+- **What a component will need stays in `.ai-docs/topics/design/space.md`** until one is built: a menu cut
+  through its letters, the stops of the arrows, the row that never moves under the finger, the forms in
+  forced colours, the widths at which a part changes form, the focus after a removal, what the head of a menu
+  says, a dialog with no "Close", a button that waits, and how a column of a table is sorted, kept in sight
+  or ended.
+- **A line that parts two groups starts from ADR 0080,** which the user decided: space parts them. The page
+  then gives the two cases in which a line is added, one of them of ADR 0145.
+- **One density, X18, is there with its two heights.** X19, that Evidence wins, is for who changes Armorer.
+
+The run, with where each clause of those ADRs is:
+`.ai-docs/reports/reviews/2026-12-30-implementation-usage-rules-space.md`.
+
 ## Where a rule goes
 
 - **One home.** A rule on one thing stands in its description. A rule that joins several stands in a
   page. Any other place links to it, `.ai-docs/` too, which keeps the reason and the rejected
   options.
 - Which rule goes where, by its name in the inventory:
-  `.ai-docs/reports/designs/2026-12-25-usage-rules-structure/source/homes.psv`. Two rows of colour
-  are not out yet: C14 and C38, in "Open points".
+  `.ai-docs/reports/designs/2026-12-25-usage-rules-structure/source/homes.psv`. One row of colour is not
+  out yet, C38, in "Open points", and C14 never will be: a ground may help to tell a state, as the raised
+  one of what is chosen (ADR 0142), and never tells it alone, S20, which is in `docs/space.md`. The plan
+  gave C14 to the user, by ADR 0080: that ADR does not hold it.
 - **No page says** `.ai-docs/`, an ADR, a report or a session: who reads it does not have them.
 - Each page says that nothing checks its rules on the work of its reader.
 - The names of the pages and their headings may change until 1.0.0. The tests see a link of ours
@@ -143,6 +162,21 @@ resolved:
   preference and without; `reduced-motion` and `org.freedesktop.appearance`, read in the settings portal
   1.21.1 of XDG, and asked once on a desktop with GNOME 50. No program was built, and nothing was read
   of Android, iOS, macOS and Windows.
+
+`docs/space.md` is read by `tokens/space_page_test.go`, by the values as they are resolved:
+
+- **each count of lines beside its distance, in every medium and on the whole page,** "two lines,
+  `space.group`": the count that stands nearest before the name. And the two ends of the five distances, by
+  their size;
+- that two texts of one kind stand one line apart in Inter and two in Literata, and on a cover two in Inter
+  too: worked out from 250% of the single line of the face (ADR 0079), the size and the line of
+  `type.body`, `type.proof` and `type.voice` in each view. The single lines, 1.21 and 1.485, are literals;
+- the space between the groups of a label, and over a result of a sheet, by the rules of `docs/slide.html`,
+  `docs/cover.html` and `docs/sheet.html`;
+- the four edges in their order, each a pixel more, and no edge left out; the 44 and the 36 px of a row, in
+  a wide and in a narrow window;
+- the names of seven sentences and of the table of the three tasks, in their order, each by what the
+  description of its token says.
 
 **The ground between the lines of a dialog is the page** (ADR 0143), so `docs/web.md` takes away the
 black that a browser puts behind a `<dialog>`: with it `color.border.structure` goes in light from Lc
@@ -267,8 +301,8 @@ each result; one title, in the tab and on the page; a row that ends with its dra
   The test does not see a rule said again in new words, nor one whose names leave no seven words in a row.
 - **Two descriptions with the same words pass:** some twenty groups of them do so, most on purpose, as the
   series of a chart or a hover and its press. A description is read alone, beside its own token.
-- A paragraph, an item or a table of `docs/colour.md`, `docs/type.md`, `docs/motion.md` and
-  `docs/results.md` that names a token names two or more: a rule on one stands in its description. This
+- A paragraph, an item or a table of `docs/colour.md`, `docs/type.md`, `docs/space.md`, `docs/motion.md`
+  and `docs/results.md` that names a token names two or more: a rule on one stands in its description. This
   is how a row of `docs/colour.md` on the line that parts was found, and joined to the one on the edge.
 - A description names one other token at most, but for the two that the test lists.
 
@@ -287,8 +321,8 @@ but that of the slide; that the address answers on the web; and that its PDF has
 ground and opens the address, tried by hand on 2026-12-30. Of the cover: which of its two kinds a page
 takes, what leaves the label first, that a condition never does, the initials on a wallpaper, which side
 of its level a value takes, first the right and then the left for the number of runs, a white over a run
-larger than the page asks, that its runs are small from nine lanes on, the words that an image needs
-beside it, and the space between the groups of the label (K21, below). Of the results: which form a result
+larger than the page asks, that its runs are small from nine lanes on, and the words that an image
+needs beside it. Of the results: which form a result
 takes, from how many runs on a value is written alone, and all that "Write it as data" says beside its
 lists of words. Of the sheet: on which result the node is, when the words at zero are shorter, that the
 study is under the last result, that the one of the first is a `p` with a commit of its own, and what
@@ -296,27 +330,22 @@ paper keeps with backgrounds and without, with its PDF of one page of A4, tried 
 
 ## Open points
 
-- **C14, "a state has no ground of its own",** waits for the choice of the user on space and shape:
-  ADR 0080 may change. **C38, "equal series take a hue only beside their marker and their name",**
-  waits for the roles of ADR 0131: today no role gives a series a hue, and who read the rule would
-  invent one. Both decided on 2026-12-25 by the session `manager-sessioni-claude`, delegated by the
-  user.
+- **C38, "equal series take a hue only beside their marker and their name",** waits for the roles of ADR
+  0131: today no role gives a series a hue, and who read the rule would invent one. Decided on 2026-12-25
+  by the session `manager-sessioni-claude`, delegated by the user.
 - **X11 and X12,** how a program finds a view and which theme a file takes, are provisional (ADR
   0117). They were public already, and moved as they were.
-- **K21, the space between the groups of a label,** waits for the revision of the space, so no page of a
-  canvas says it, and the test of each counts one value less. `docs/slide.html` and `docs/sheet.html`
-  draw one blank line, `space.next`, and `docs/cover.html` half a line, `space.within`, as the signed
-  ones do.
-- **What `docs/web.md` still says twice,** and which increment takes it away:
-  - its table of the space and of the shape, and the line on the widths of a window, repeat words of
-    nine descriptions (7). The rows are held to the names of the sheet, so a row stays when its
-    words go;
-  - two phrases of that table stand in "Foundations" of `README.md` too: the thickness of a line, which
-    says what happens, and what answers a click or a touch (7);
-  - "On paper" says again that a state is told by its sign and its words, C11, with a link to
-    `docs/colour.md`: on paper its reason is another, and a test holds the sentence whole.
-- **What `README.md` still says again** is in `waits`: "Foundations" repeats some descriptions of the
-  space (7).
+- **What `docs/web.md` still says twice:** "On paper" says again that a state is told by its sign and its
+  words, C11, with a link to `docs/colour.md`: on paper its reason is another, and a test holds the
+  sentence whole.
+- **The table of the page to copy of `docs/web.md` has no line between its two rows,** and `docs/space.md`
+  says that one "can" be needed there: two rows a line apart say nothing false. A longer table has no
+  example yet.
+- **Two items of one line: a line apart, or half?** The description of `space.next` gives two items of a
+  list in Inter one line; ADR 0085, "Risks", says that items of one line keep half. `docs/space.md` speaks
+  of texts longer than a line, and for the others the description stands, as built.
+- **What the user has not signed is public:** the rules of ADRs 0142 to 0151 and 0160 were decided by the
+  manager session on the user's delegation, and `docs/space.md` gives them to who uses Armorer.
 - **Two descriptions name two other tokens:** the pressed primary and destructive actions, which name
   `edge.rest` and `edge.pressed`. No increment has them yet.
 - **Two rules of the text are not in the guide:** T24, 12 px for a byline, since no style has it and the
@@ -325,9 +354,11 @@ paper keeps with backgrounds and without, with its PDF of one page of A4, tried 
   (`.ai-docs/topics/design/type.md`, "Open points").
 - **Three rules of the motion are not in the guide.** What may fade, M6, and the veil behind a dialog
   wait for the user (the open points of `motion.md` and of `space.md` in `.ai-docs/topics/design/`): the
-  first goes in "What moves" of `docs/motion.md`, beside "no word does", the second there and, for its
-  CSS, in `docs/web.md`. The signature of Brand, M23, and the 5 s of M8 wait for a calmer picture (ADR
-  0057): "How they close" then names it as the one that lasts longer.
+  first goes in "What moves" of `docs/motion.md`, beside "no word does", the second there, in "What is in
+  front" of `docs/space.md` and, for its CSS, in `docs/web.md`. The signature of Brand, M23, and the 5 s of
+  M8 wait for a calmer picture (ADR 0057): "How they close" then names it as the one that lasts longer.
+- **How strong the edge of what does not answer is** waits for the user too (the open points of `space.md`
+  there): `docs/space.md` says that it is dashed, and nothing of its strength.
 - **On the runner of CI the picture is not tried yet:** it draws it for the first time when this
   reaches it, and keeps no image of a red run. If it differs there and nowhere else, that test goes
   and the picture stays (the manager session, on the user's delegation). The others hold the

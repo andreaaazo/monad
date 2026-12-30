@@ -172,7 +172,8 @@ code. Here is how the files say them.
 
 ## The space
 
-`.ai-docs/topics/design/space.md` has the language and what each token is for.
+`.ai-docs/topics/design/space.md` has the language and what each token is for, and `docs/space.md` how to
+use them.
 
 - **One set, `space`, holds the five groups,** as in a wide window, before the choices. No context changes
   one (ADR 0160); a narrow window changes `page.margin`, a canvas the six `space.*`, a sheet both groups.

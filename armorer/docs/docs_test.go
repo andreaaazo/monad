@@ -30,6 +30,7 @@ const (
 	folder     = "docs"
 	listName   = "../tokens/generated/roles.md"
 	motionPage = "motion.md"
+	spacePage  = "space.md"
 	structure  = "color.border.structure"
 	typePage   = "type.md"
 )

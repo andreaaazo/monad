@@ -1,0 +1,32 @@
+no fault	docs/space.md	# Space and shape\n	# Space and shape\n
+a line of the token	tokens/space.tokens.json	"value": 1.75\n	"value": 1.8\n
+a line of a cover	tokens/medium/cover.tokens.json	"value": 140\n	"value": 141\n
+the edges out of step	tokens/space.tokens.json	"value": 3\n	"value": 5\n
+the gap of the slide	docs/slide.html	gap: var(--space-next);	gap: 28px;
+the gap of the cover	docs/cover.html	 gap: var(--space-within);	 gap: var(--space-next);
+the gap of the sheet	docs/sheet.html	 gap: var(--space-next);	 gap: var(--space-part);
+over a result	docs/sheet.html	margin-top: var(--space-part);	margin-top: 50px;
+an edge left out	docs/space.md	`edge.attention`, `edge.pressed`, `edge.current`.	`edge.attention`, `edge.pressed`.
+a task left out	docs/space.md	| to work, in a window | A list and what it opens stand side by side. The title starts at the margin. |\n\n- **What counts	\n- **What counts
+a rule on one token	docs/space.md	- **An error is	- `edge.gap` is the ground round a ring.\n- **An error is
+words of a description	docs/space.md	- **An error is	- The ground left between an edge and the ring of the focus.\n- **An error is
+the row of the page	README.md	| any of them, to place its parts and draw their edges | [Space and shape](docs/space.md) |\n| any of them, with text	| any of them, with text
+the old words	docs/web.md	| A line at rest, where	| The thickness of a line, which says what happens: at rest, where
+a property left out	docs/web.md	`--edge-gap`, `--edge-disabled`	`--edge-gap`
+turned: inside	docs/space.md	goes around what is tied, never inside it	goes inside what is tied, never around it
+turned: once	docs/space.md	at least twice the widest	at least once the widest
+turned: a line first	docs/space.md	two groups, before a line does	two groups, after a line does
+turned: round	docs/space.md	Every corner is square	Every corner is round
+turned: a shadow	docs/space.md	No shadow stands	A shadow stands
+turned: the order	docs/space.md	focus, error, chosen	error, focus, chosen
+turned: dashes	docs/space.md	Dashes say nothing else	Dashes also say where to drop
+turned: a ground	docs/space.md	A ground alone never tells	A ground alone always tells
+a count in the table	docs/space.md	end `space.within` before	end two lines, `space.within`, before
+a title in Inter	docs/space.md	paragraphs in Literata	paragraphs in Inter
+turned: two buttons	docs/space.md	Fill one button in each part	Fill one button in each part, or two,
+turned: the ring	docs/space.md	stands outside a control	stands inside a control
+turned: the proof	docs/space.md	and never over the list	or over the list
+turned: Escape	docs/space.md	Enter opens a layer	Escape opens a layer
+turned: a slide has it too	docs/space.md	In a window, that of a program too	On a slide, and in a window
+turned: the bar	docs/space.md	starts at the margin,** in all three	starts with the text,** in all three
+turned: a table to act	docs/space.md	and is never cut	and may be cut

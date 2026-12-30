@@ -88,3 +88,4 @@ whole: take every member of it, and nothing from another view.
 - Which style a text takes, how large a claim may be, and the other inks of a label and of a strong
   word are in [Type](type.md).
 - What moves in a window when something changes, and with which values, is in [Motion](motion.md).
+- What stands where, how far apart, and with which edge, is in [Space and shape](space.md).

@@ -420,9 +420,8 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
   path there as one. Give no text a height, or it is cut when its reader enlarges it.
 - A page works from 320 px, in one column there, and with its text at 200%, with nothing lost. A command
   breaks on more lines, and in a table of words each cell goes under its label. A table of figures keeps
-  its columns while they fit, and then folds, as the one above does under 23 rem. One that is there to
-  compare may be cut at the side instead, between two columns, where a line and a sentence say how many
-  follow: never one with an action in its rows.
+  its columns while they fit, and then folds, as the one above does under 23 rem. One to compare may be
+  cut instead: [Rows and tables](space.md#rows-and-tables).
 - No property holds a size, a line or a face: a text takes a style whole.
 
 ### A claim beside its proof
@@ -500,15 +499,16 @@ The same file gives the distances, the edges and the place of the text. `space.n
 | Properties | What they are for |
 | --- | --- |
 | `--space-within-small`, `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: a quarter of a line between the parts of one control, half a line between those of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
-| `--space-read-row` | The space above and under the words of a row that is only read. A row that is pressed takes `--target-least`. |
-| `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The margin of the text, the column of names where no claim stands, the most that the column of claims takes, the longest line of what is read, and the widest that the page grows with its margins. |
-| `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | The thickness of a line, which says what happens: at rest, where to look now, held down, and the one that is current, on one side alone. |
-| `--edge-gap`, `--edge-disabled` | The ground between an edge and the ring of the focus, and the style of the edge of what does not answer: nothing else is dashed. |
-| `--mark-choice` | The width and height of the box, or of the circle, of a choice. With its word it is one target, never under `--target-least`. |
-| `--target-least` | The least height and width of what answers a click or a touch, but for a link in a sentence. |
+| `--space-read-row` | The space inside a row that is only read, over and under its words. One that is pressed takes `--target-least`. |
+| `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The margin of the text, the column of names where no claim stands, the most that the column of claims takes, the longest line of a text, and the widest that the page grows with its margins. |
+| `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | A line at rest, where to look now, held down, and on one side of what is current. |
+| `--edge-gap`, `--edge-disabled` | The gap before the ring of the focus, and the dashes of what does not answer. |
+| `--mark-choice` | The box or the circle of a choice. With its word it is one target, never under `--target-least`. |
+| `--target-least` | The least size, in height and in width, of what a reader clicks or touches, but for a link in a sentence. |
 
 - A narrow window and paper have values of their own, and the properties take them by themselves. No
   context changes one.
+- Which distance to take, and when to draw a line or a frame, is in [Space and shape](space.md).
 - What each is for, and what it is not for, is in its description, in
   [`tokens/space.tokens.json`](../tokens/space.tokens.json), and that of `--mark-choice` in
   [`tokens/mark.tokens.json`](../tokens/mark.tokens.json).

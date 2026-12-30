@@ -65,6 +65,7 @@ own from [`tokens/medium/`](tokens/medium/).
 | a slide with no result | no page yet: [Foundations](#foundations) |
 | any of them, with a measured result | [A measured result](docs/results.md) |
 | a web page or a program, where something changes | [Motion](docs/motion.md) |
+| any of them, to place its parts and draw their edges | [Space and shape](docs/space.md) |
 | any of them, with text | [Type](docs/type.md) |
 | any of them, in colour | [Colour](docs/colour.md), and the [list of the roles](tokens/generated/roles.md) |
 
@@ -93,11 +94,10 @@ What one role is for is in that list. What one distance, style or measure is for
   `data.step.thickness`, `data.plot.height`, `data.row.height` and `data.group.gap`. A slide, a
   cover and a page of A4 composed whole take these from their composition.
 - The space and the shape are data there too, in
-  [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the distances
-  between two things, counted in blank lines of the text of each medium, and the space above and
-  under a row that is only read; `page.*` where the text stands in a page; `edge.*` the thickness of
-  a line, which says what happens; `target.least` the least size of what answers a click or a touch;
-  and `window.*` the widths at which a page changes its form. `mark.choice`, in
+  [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the distances, `page.*`
+  where the text stands in a page, `edge.*` the lines and the edges, `target.least` the least size of
+  what one clicks or touches, and `window.*` the widths at which a page changes its form. How to use
+  them is in [Space and shape](docs/space.md). `mark.choice`, in
   [`tokens/mark.tokens.json`](tokens/mark.tokens.json), is the size of the box of a choice, and the
   one `mark.*` that is no measure of a canvas. `page.*` and `mark.choice` are for `wide`, `narrow` and
   `sheet` alone: on a slide or a cover the composition places each part, and nothing is chosen. These

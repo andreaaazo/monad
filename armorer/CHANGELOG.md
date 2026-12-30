@@ -127,6 +127,8 @@ released yet.
 - A page in `docs/` on the motion, `docs/motion.md`: what moves in a window and what never does, when the
   three lines come, what a reader sees who asks for less motion, and the values. What `README.md` said
   of it is there now.
+- A page in `docs/` on the space and the shape, `docs/space.md`: how far apart two things stand, when a line
+  or a frame comes, what a control and a layer show, what stands where in a page, and how high a row is.
 - A rule in `docs/web.md`, `dialog::backdrop`: it takes away the black that a browser puts behind a dialog.
 - Two pages more in `docs/`: how to say and to draw a measured result, and a slide that holds one, with
   the slide to copy, `docs/slide.html`, and its picture.

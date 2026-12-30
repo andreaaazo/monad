@@ -22,6 +22,10 @@ a line, with `color.border.layer.front`; pieces 3 and 6, the grid of a page and 
 strength of a colour. Not built: the edge of what does not answer and the veil, both in "Open points", and
 every component.
 
+**How to use it is in `docs/space.md`** since 2026-12-30, for who has only the package: how far apart, when
+a line or a frame comes, what a control shows, what is in front, the three compositions, the rows. Here are
+the reasons, what a component will need, what is not built and what waits for the user.
+
 ## The language
 
 - Proposition: in Monad's work you see what belongs together before you read it. Idea: the gap draws the

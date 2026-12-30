@@ -108,7 +108,7 @@ theme, context, medium and motion: there are 60.
   - a style writes neither a face nor a weight, and the faces are the four of `fonts/fonts.json`.
 - **What a program is told of a style,** in the schema of the views and in `docs/program.md`:
   `.ai-docs/code/docs.md`, "The tests". There, too, what `type_page_test.go` holds of `docs/type.md`,
-  and `motion_page_test.go` of `docs/motion.md`.
+  `motion_page_test.go` of `docs/motion.md`, and `space_page_test.go` of `docs/space.md`.
 - **The faces of a page,** in `faces_test.go`: the families of the tokens, each with its substitute,
   are those of `fonts/fonts.css`, both ways; each style has a face of its weight in each view, by a
   limit tried on literals; `docs/web.md` and `CHANGELOG.md` name the file and the four substitutes,

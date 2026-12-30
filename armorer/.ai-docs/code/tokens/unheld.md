@@ -50,6 +50,15 @@ before, and stay, since each is the only one to see a sentence of its own turned
   asks for `screen` and that a sheet of A4 is why, that the margin of paper is on `@page` alone, that a
   value of a product goes on `:root` too and reaches the sections inside, that one in a query takes a step
   at 75 rem, measured once (2026-12-30), and what happens at that width.
+- **`docs/space.md`,** all its words but for the names, the counts and the heights that a test reads
+  (`.ai-docs/code/docs.md`, "The tests"): twice the widest gap and three levels, that space comes before a
+  line and in which two cases one is added, what has a frame, which three things are round, that no shadow
+  stands outside the artwork, the order of the states, that nothing moves, one filled button, what an error
+  has, that dashes say nothing else, where a menu hangs, the 36 rem and the place of a dialog, which no
+  token has, what each key does, what each of the three forms of a page puts where, the four lines of
+  alignment, what a title counts and where its proof goes, and what a table to compare and one to act do. Nor
+  whether `page.claims` is a most or a least, where the ring of the focus stands, which part holds in a
+  window alone, nor a sentence added that says the contrary of a true one.
 - **A drawn result:** the words of its measures, and in `docs/web.md` what each property is of, what is
   drawn as a border, that a narrow window keeps the values of a wide one
   and no context changes one. And `data.scale.thickness`, and the node and the ring of a window,
