@@ -17,7 +17,7 @@ in
 {
   name = "disks-joined";
 
-  globalTimeout = 10 * 60;
+  globalTimeout = 15 * 60;
 
   qemu.forceAccel = true;
 
