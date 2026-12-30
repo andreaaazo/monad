@@ -50,6 +50,10 @@ read, but no list sees what nobody thought of, as a percent over 100 before a re
   by side to give the difference that was measured, up to one more than those of the runs. Where nothing
   is judged, of things, it wants no more than that takes; elsewhere any more pass, up to the same most.
   The foot and the image have those of the sentence, whatever they are.
+- **Too few decimals of pairs.** The test asks for those that the least level needs of `things` alone, so a
+  reader that counts the decimals of the differences, and not of the runs, is red once in about 160 runs:
+  only where two values side by side then give another difference. Three listed rows hold it, one in
+  `found.jsonl` and two in `internal/result/testdata/sentences.jsonl`.
 - **The words of a refusal,** but for the digits that it asks for: the way out that it gives is
   always tried.
 - **That the words of the register are true:** the 54 that a title can end in stand together to be read,

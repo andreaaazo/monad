@@ -65,23 +65,25 @@ decimals of the two levels. It is `judge.go`, `ends.go`, `digits.go` and `claim.
   than the rule asks, and one gives it: 104.6 and 115.1, not 105 and 115, which are 9.5% apart.
   Where a whole one is found it stays whole, "+13%" from 8 to 9 (decided for the user by the session
   it delegated, `.ai-docs/topics/design/data.md`).
-- **The levels have the decimals of the least one:** none from ten, two under it, more under a tenth, so
-  that two figures show, and never more than the runs have. Then one more where a level that no run holds
-  would lose a figure, unless each share is whole without it and not with it, and the levels show their
-  two figures: 21.25 and 16.25 are 21 and 16, "−24%". Then one more at a time, up to one past those of
-  the runs, while they hide what was measured: a level that reads as none, a difference that who
-  subtracts does not find, the two groups of an outcome that touch, a difference of a pair that reads as
-  none, two values side by side that give another difference. Where none of those does, it takes the most
-  of the fewer ones that do and give the difference that was measured, down to those of the least level:
-  the means 10.25 and 12.25 say "+20%" as 10 and 12, and with one decimal, the most that they take by
-  themselves, "+19%". Past that, or with the wrong `digits` in the data, the refusal says the fewest that
-  would do, looked for from none, and why where they are none: "write 0: whole numbers do not hide it".
-  That can be fewer than the levels take by themselves, as for 4.03 and 6.07, 4 and 6: a person chooses
-  it. It passes over those that make a difference in the unit or in points another than the one that was
-  measured, in as many decimals, unless no others do (`blurs()`): 1.45 and 1.6%, typed with one, are sent
-  to two, and not to 1 and 2%, where a seventh of a point reads as one. In a trend the runs are those of
-  every series, since they stand on one scale, and the levels those of the claims; one that claims
-  nothing has no level, and its values stand for them.
+- **The levels have the decimals of the least one:** none from ten, two under it, more under a tenth,
+  so that two figures show, and never more than the runs have. Those are the runs that were measured,
+  of pairs too, whose differences may have fewer: 10.9 and 8.9 are 2 apart, "−2.0". Then one more where
+  a level that no run holds would lose a figure, unless each share is whole without it and not with it,
+  and the levels show their two figures: 21.25 and 16.25 are 21 and 16, "−24%". Then one more at a
+  time, up to one past those of the runs, while they hide what was measured: a level that reads as
+  none, a difference that who subtracts does not find, the two groups of an outcome that touch, a
+  difference of a pair that reads as none, two values side by side that give another difference. Where
+  none of those does, it takes the most of the fewer ones that do and give the difference that was
+  measured, down to those of the least level: the means 10.25 and 12.25 say "+20%" as 10 and 12, and
+  with one decimal, the most that they take by themselves, "+19%". Past that, or with the wrong
+  `digits` in the data, the refusal says the fewest that would do, looked for from none, and why where
+  they are none: "write 0: whole numbers do not hide it". That can be fewer than the levels take by
+  themselves, as for 4.03 and 6.07, 4 and 6: a person chooses it. It passes over those that make a
+  difference in the unit or in points another than the one that was measured, in as many decimals,
+  unless no others do (`blurs()`): 1.45 and 1.6%, typed with one, are sent to two, and not to 1 and 2%,
+  where a seventh of a point reads as one. In a trend the runs are those of every series, since they
+  stand on one scale, and the levels those of the claims; one that claims nothing has no level, and its
+  values stand for them.
 - **Two values side by side give the difference that was measured, to within a tenth of it,** whatever
   the unit and the verdict (`warps()`, ADR 0153): 27.33 and 27.59 of one run each are not 27 and 28, nor
   are 28.3 and 28.1 both 28. `beside()` says which values stand so, each two that one text writes: the

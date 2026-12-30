@@ -198,8 +198,7 @@ func (reading *Reading) takes() bool {
 		return true
 	}
 
-	_, runs := reading.numbers()
-	other, last := *reading, mostPlaces(runs)+oneMore
+	other, last := *reading, reading.mostPlaces()+oneMore
 
 	for other.digits = range mostDigits + 1 {
 		own := other.digits <= last
@@ -287,15 +286,16 @@ func (reading *Reading) setDigits() bool {
 		return reading.takes()
 	}
 
-	levels, runs := reading.numbers()
-	start := digitsOf(levels, runs)
+	levels, _ := reading.numbers()
+	most := reading.mostPlaces()
+	start := min(digitsOf(levels), most)
 	reading.digits = start
 
 	if reading.needsMore() {
 		reading.digits++
 	}
 
-	for reading.digits < mostPlaces(runs)+oneMore &&
+	for reading.digits < most+oneMore &&
 		(reading.hides() || reading.warps() || reading.strays()) {
 		reading.digits++
 	}
@@ -429,8 +429,8 @@ func (reading *Reading) share(verdict *Verdict) (digits int, said bool) {
 }
 
 // DigitsOf gives two decimals when the least level is under ten, more when it is under a tenth, so
-// that two figures show, and none past those of the runs.
-func digitsOf(levels, runs []*big.Rat) int {
+// that two figures show.
+func digitsOf(levels []*big.Rat) int {
 	least := new(big.Rat)
 
 	for _, stands := range levels {
@@ -449,13 +449,18 @@ func digitsOf(levels, runs []*big.Rat) int {
 		grown.Mul(grown, ten)
 	}
 
-	return min(digits, mostPlaces(runs))
+	return digits
 }
 
-func mostPlaces(runs []*big.Rat) int {
+// MostPlaces gives the most decimals of the runs as they were given. The differences of pairs may
+// have fewer, as 10.9 and 8.9, which are 2 apart.
+func (reading *Reading) mostPlaces() int {
 	most := 0
-	for _, run := range runs {
-		most = max(most, places(run))
+
+	for _, thing := range reading.Result.all() {
+		for _, run := range exact(thing.Runs) {
+			most = max(most, places(run))
+		}
 	}
 
 	return most
