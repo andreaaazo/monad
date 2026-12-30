@@ -8,6 +8,7 @@
   inputs,
   lib,
   offline,
+  people,
   ...
 }:
 let
@@ -39,10 +40,10 @@ in
           {
             _file = toString ./installer.nix;
             _module.args = { inherit person; };
-            monad = { inherit people; };
             nixpkgs.hostPlatform = "x86_64-linux";
           }
-        ];
+        ]
+        ++ lib.attrValues people;
       };
 
     offline = {
@@ -53,6 +54,10 @@ in
       );
     };
   };
+
+  flake.lib.inMemory = lib.mapAttrs (
+    person: _: (inMemory person people).config.system.build.memory
+  ) people;
 
   perSystem =
     {

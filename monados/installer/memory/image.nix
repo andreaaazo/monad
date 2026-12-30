@@ -30,6 +30,9 @@
       config.system.build.kexecTree.entries
       // {
         kexec = lib.getExe' pkgs.pkgsStatic.kexec-tools "kexec";
+        keys = pkgs.writeText "keys" (
+          lib.concatLines config.users.users.root.openssh.authorizedKeys.keys
+        );
       }
     );
     stateVersion = lib.trivial.release;

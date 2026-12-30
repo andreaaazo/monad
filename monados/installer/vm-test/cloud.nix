@@ -49,7 +49,7 @@ let
 
   tree =
     (inMemory "alice" {
-      alice = import ../../tests/person.nix // {
+      alice.monad.people.alice = import ../../tests/person.nix // {
         sshKeys.laptop = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
       };
     }).config.system.build.memory;

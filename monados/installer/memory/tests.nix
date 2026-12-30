@@ -6,19 +6,21 @@
   alice,
   inMemory,
   keyed,
+  lib,
+  packages,
   ...
 }:
 let
   key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBsYWNlaG9sZGVyOiBub2JvZHkgaGFzIHRoaXMga2V5";
 
-  system = inMemory "alice" {
+  start = data: (inMemory "alice" { people.monad.people = data; }).config;
+
+  config = start {
     alice = keyed;
     luke = alice // {
       sshKeys.laptop = key;
     };
   };
-
-  inherit (system) config;
 in
 {
   testLetsInTheOwnerAloneByKeyAlone = {
@@ -71,7 +73,7 @@ in
       ];
       keys = {
         keyFiles = [ ];
-        keys = [ keyed.sshKeys.laptop ];
+        keys = [ "${keyed.sshKeys.laptop} laptop" ];
       };
       firewall = {
         allowedTCPPortRanges = [ ];
@@ -93,8 +95,25 @@ in
   };
 
   testRefusesAnOwnerWithNoKey = {
-    expr = (inMemory "alice" { inherit alice; }).config.system.build.toplevel.type;
+    expr = (start { inherit alice; }).system.build.memory.drvPath;
     expectedError.msg = "Nobody could enter the system in memory: alice has no key";
+  };
+
+  testRefusesAnInventedOwner = {
+    expr =
+      (start {
+        alice = keyed // {
+          placeholder = true;
+        };
+      }).system.build.memory.drvPath;
+    expectedError.msg = "The data of alice are invented";
+  };
+
+  testTheCommandBringsItsPrograms = {
+    expr = lib.all (program: lib.hasInfix "-${program}-" packages.cloud.text) [
+      "openssh"
+    ];
+    expected = true;
   };
 
   testSpeaksOnTheScreenAndOnTheSerialLine = {

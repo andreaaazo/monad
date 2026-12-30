@@ -15,7 +15,7 @@ let
       lib.filterAttrs (_: type: type == "directory") (builtins.readDir folder)
     );
 
-  people = map (
+  people = lib.genAttrs (namesIn ../people) (
     name:
     let
       file = ../people + "/${name}/person.nix";
@@ -24,7 +24,7 @@ let
       _file = toString file;
       monad.people.${name} = import file;
     }
-  ) (namesIn ../people);
+  );
 
   mkHost =
     name:
@@ -48,10 +48,12 @@ let
           system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
         }
       ]
-      ++ people;
+      ++ lib.attrValues people;
     };
 in
 {
+  _module.args = { inherit people; };
+
   flake.nixosConfigurations = lib.genAttrs (namesIn ../hosts) mkHost;
 
   perSystem.checks = lib.mapAttrs (

@@ -14,7 +14,7 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 | File | What it holds |
 | --- | --- |
 | `default.nix` | the modules, three of them of the ISO: network, Nix, `mksquashfs` |
-| `image.nix` | nixpkgs' netboot image, and `system.build.memory`, the four files to send |
+| `image.nix` | nixpkgs' netboot image, and `system.build.memory`, the four files to send, and `keys`, which the person will see |
 | `login.nix` | who enters, and with which identity it answers |
 | `ramdisk.nix` | the workaround for the image that nixpkgs does not build |
 | `tests.nix`, `size-test.nix` | who enters, in nix-unit; its four files, their size and a static `kexec`, in `test:unit` |
@@ -33,7 +33,8 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 ## Who enters
 
 - `flake-modules/installer.nix` gives `inMemory <person> <people>`, a system whose root has the `sshKeys` of that person,
-  typed by the contract. With no key it does not evaluate: nobody could enter.
+  typed by the contract. With no key, or with invented data (`placeholder`), it does not evaluate.
+- `lib.inMemory.<person>` is that system for each folder of `people/`.
 - No password, no key from the home, no socket of systemd for SSH: as `claude_docs/code/modules/ssh.md`.
 - Its own key is made by the PC, one a run, and never in the Nix store, which everyone reads. It is the system credential
   `ssh.identity`, the file `/.extra/system_credentials/ssh.identity.cred` of a small cpio archive. Without it `sshd` does
@@ -58,7 +59,6 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 
 ## Open points
 
-- No command makes it for a person of `people/` yet, and nothing refuses a `placeholder` one (ADR 0079): `reach`,
-  2c of `claude_docs/reports/designs/2026-12-30-a-cloud-server-installed-from-the-pc.md`.
+- No command sends it yet: `reach`, 2d of `claude_docs/reports/designs/2026-12-30-a-cloud-server-installed-from-the-pc.md`.
 - A provider whose DHCP goes by the client's identifier, not by the MAC, may give it another address: not tried.
 - Not tried: a real provider.

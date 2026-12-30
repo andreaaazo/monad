@@ -8,7 +8,9 @@ let
     sshKeys.laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBsYWNlaG9sZGVyOiBub2JvZHkgaGFzIHRoaXMga2V5";
   };
 
-  tree = (inMemory "alice" { inherit alice; }).config.system.build.memory;
+  tree =
+    (inMemory "alice" { alice.monad.people = { inherit alice; }; })
+    .config.system.build.memory;
 in
 pkgs.runCommand "test-installer-memory"
   { nativeBuildInputs = [ pkgs.binutils ]; }
@@ -25,5 +27,6 @@ pkgs.runCommand "test-installer-memory"
       echo "kexec needs the libraries of Nix, which the Linux of a provider does not have."
       exit 1
     fi
+    grep --quiet ' laptop$' keys
     touch "$out"
   ''

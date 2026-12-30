@@ -43,6 +43,6 @@ machine can become a server.
 
 ## Open points
 
-- `cloud reach`, which starts the system in memory, is 2c of
+- `cloud reach`, which starts the system in memory, is 2d of
   `claude_docs/reports/designs/2026-12-30-a-cloud-server-installed-from-the-pc.md`.
 - `sshd` on a port other than 22 is not reached. Not tried: a real provider.

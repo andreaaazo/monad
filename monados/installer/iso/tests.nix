@@ -96,7 +96,7 @@ in
         )
         [
           iso
-          (inMemory "alice" { alice = keyed; })
+          (inMemory "alice" { alice.monad.people.alice = keyed; })
         ];
     expected = [
       true
