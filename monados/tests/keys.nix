@@ -55,7 +55,7 @@ in
       "./modules/disks/program/cmd/monad-disks/stick_test.go"
       "./modules/disks/program/internal/sets/stick.go"
       "./modules/disks/server.nix"
-      "./modules/disks/tests/format.nix"
+      "./modules/disks/tests/layout-file.nix"
       "./modules/disks/vm-test/quick-keys.nix"
       "./modules/disks/vm-test/server.py"
     ];
