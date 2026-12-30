@@ -116,9 +116,9 @@ Of the type (ADRs 0030 and 0094), of space (ADR 0080) and of the data (ADR 0103)
 
 WCAG 3 Editor's Draft of 9 December 2026; contrast by APCA, version 0.1.9 of its base formula; ARC
 Gold, Public Beta Draft of 12 March 2023, with the two colour exchange rules; focus indicators and
-graphical objects at Lc 45 against each adjacent colour (the user decided, ADR 0006). The formula
-is Armorer's own Go, written from its published document and no port of `apca-w3`, which nobody
-opens; the contrast a text needs comes from ARC's table by font size (the user decided, ADR 0034).
+graphical objects at Lc 45 against each adjacent colour (the user decided, ADR 0006); three lines
+miss it on one side, a question for the user in `space.md`. The formula is Armorer's own Go, written
+from its published document and no port of `apca-w3`, which nobody opens; the contrast a text needs comes from ARC's table by font size (the user decided, ADR 0034).
 
 Text (the user decided, ADR 0031), at the size at which a person meets it: 18 px for all that is
 read; 16 px at weight 500 or more for the short text of controls in Product; 12 pt in a page of
@@ -164,8 +164,8 @@ level and the intent, and no form of them is copied.
 Colour: route B, Paper and hairline (the user decided on 2026-12-20, ADR 0007). Idea: ruled in
 blue, written in ink, marked once. The reading surface sits one step under Paper White; Flux
 Blue draws only structure (section rules, chart grids and axes, the cover's frame, the lines at
-rest of ADR 0061; and, decided and not built, those of tables, lists and the bar, ADR 0148); every word is set in inks derived from Void Black, a link too, underlined
-(ADR 0036); Signal Violet is one node with an ink ring and a paper gap, at the joint where a
+rest of ADR 0061, those of tables, lists and the bar, ADR 0148, and the scale of a progress bar);
+every word is set in inks derived from Void Black, a link too, underlined (ADR 0036); Signal Violet is one node with an ink ring and a paper gap, at the joint where a
 rule meets what matters. Selection is a bar of ink (ADR 0142), focus an ink ring; Delete is filled only
 when pressed or in its confirmation; covers sit on Void Black. Palette, pairs and pages: the report's `source/B/`. Criterion
 5 of the brief reads "defined", not "used": no role is defined for one context only, and one may

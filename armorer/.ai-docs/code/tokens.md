@@ -80,7 +80,7 @@ tests hold it all, with those of the lengths in `.ai-docs/code/tokens/lengths.md
 
 ## The pairs
 
-- `contrast.json` holds the 43 signed rules: a role, its grounds, its use and, for a text, its
+- `contrast.json` holds the 44 signed rules: a role, its grounds, its use and, for a text, its
   smallest size and lightest weight. `internal/contrast` measures them, and says how much contrast
   each use needs (`.ai-docs/code/internal/contrast.md`).
 - **The inverse and the states have the weights of the styles that take them** (ADR 0124): the
@@ -102,11 +102,14 @@ tests hold it all, with those of the lengths in `.ai-docs/code/tokens/lengths.md
 
 - `constraints.json` holds the signed gaps, which `internal/contrast` measures. On the page the four
   series lose at least Lc 8 from one to the next, the step is stronger than its runs by at least
-  14, and primary, secondary and placeholder text lose at least 10. The primary action at rest,
-  hovered and pressed differs by at least 0.04 of lightness, any two of them.
+  14, and primary, secondary and placeholder text lose at least 10. The ink round the layer in front is
+  stronger than the grey of a control at rest, which a window behind keeps, by at least 35. The primary
+  action at rest, hovered and pressed differs by at least 0.04 of lightness, any two of them.
 - **Each `least` sits at the smallest signed gap or just under it,** so a small change of a colour
   can break one: the tightest are hover to pressed in dark, 0.04 for 0.04, the step to its runs in
-  light, 14.5 for 14, and series 2 to 3 in dark, 8.7 for 8.
+  light, 14.5 for 14, and series 2 to 3 in dark, 8.7 for 8. The 35 is a judgement and no measure, for
+  37.9 in light: the grey may grow two steps of 0.01 stronger, to `neutral.58` at 35.1; at 36 it could
+  grow one, 36.5, at 37 none (the manager session, on the user's delegation, 2026-12-30).
 - A gap that fails is a question for the user, never a colour to correct (ADR 0024). A gap the user
   wants smaller changes in the file, with its `why`.
 - `why` says what the gap protects, in one sentence. No test reads its words.

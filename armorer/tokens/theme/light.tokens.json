@@ -11,15 +11,15 @@
       },
       "primary": {
         "$root": {
-          "$description": "The fill of the primary action: ink.",
+          "$description": "The fill of the primary action, the accent of a native control and the part that is done of a progress bar: ink.",
           "$value": "{primitive.neutral.20}"
         },
         "hover": {
-          "$description": "The fill of the primary action while hovered: one step toward the page.",
+          "$description": "The fill of the primary action while hovered: one step toward the page. A line of edge.rest stands inside it, in the ink of its words.",
           "$value": "{primitive.neutral.30}"
         },
         "pressed": {
-          "$description": "The fill of the primary action while pressed: one step further toward the page than hover.",
+          "$description": "The fill of the primary action while pressed: one step further toward the page than hover. A line stands inside it, in the ink of its words: of edge.rest under the pointer, of edge.pressed while pressed.",
           "$value": "{primitive.neutral.38}"
         }
       }
@@ -27,11 +27,11 @@
     "border": {
       "control": {
         "$root": {
-          "$description": "The neutral edge of a control, a list row or a table rule at rest.",
+          "$description": "The edge of what can be pressed or typed in, at rest; a window that is behind too, since pressing it brings it in front. Never a line that parts.",
           "$value": "{primitive.neutral.60}"
         },
         "hover": {
-          "$description": "The edge of a control while it is hovered.",
+          "$description": "The edge of a control under the pointer, or of one that has something open.",
           "$value": "{primitive.neutral.20}"
         },
         "pressed": {
@@ -39,8 +39,14 @@
           "$value": "{primitive.neutral.20}"
         }
       },
+      "layer": {
+        "front": {
+          "$description": "The edge of the layer that answers, and of the one it was opened from, and the line under its title.",
+          "$value": "{primitive.neutral.20}"
+        }
+      },
       "structure": {
-        "$description": "Structure: section rules, chart grids and axes, the frame of a cover, and the lines that stay beside an open answer or round a dialog.",
+        "$description": "A line that parts: sections, rows, the head of a table, the bar at the top of a page; the grid and the axes of a chart, the scale of a progress bar, the frame of a cover, and the lines that stay beside an open answer or, outside its own edge, round a dialog. Never what can be pressed.",
         "$value": "{primitive.brand.secondary}"
       }
     },
@@ -130,7 +136,7 @@
     },
     "text": {
       "disabled": {
-        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control also keeps its dashed edge and loses its fill.",
+        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill and keeps its edge, dashed, and its tick or its dot takes this ink.",
         "$value": "{primitive.neutral.52}"
       },
       "display": {
@@ -138,7 +144,7 @@
         "$value": "{primitive.neutral.38}"
       },
       "inverse": {
-        "$description": "Labels on an ink fill or on a state fill, at weight 500 or heavier; highlighted text, at its own weight.",
+        "$description": "Labels on an ink fill or on a state fill, at weight 500 or heavier; highlighted text, at its own weight. The icon and the line inside such a fill take it too.",
         "$value": "{primitive.neutral.99}"
       },
       "placeholder": {

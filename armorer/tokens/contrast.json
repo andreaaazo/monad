@@ -76,7 +76,7 @@
       ],
       "token": "color.text.disabled",
       "use": "nontext",
-      "why": "The icon of a disabled control."
+      "why": "The icon, the tick and the dot of a disabled control."
     },
     {
       "on": [
@@ -105,11 +105,13 @@
     {
       "on": [
         "color.action.primary.$root",
+        "color.action.primary.hover",
+        "color.action.primary.pressed",
         "color.action.destructive.pressed"
       ],
       "token": "color.text.inverse",
       "use": "nontext",
-      "why": "Icons on those fills."
+      "why": "Icons on those fills, and the line inside them that tells the state."
     },
     {
       "on": [
@@ -265,7 +267,7 @@
       ],
       "token": "color.border.structure",
       "use": "nontext",
-      "why": "Rules, grids and axes, and the lines that stay beside an open answer or round a dialog."
+      "why": "A line that parts, and each other line that the role names, against its ground."
     },
     {
       "on": [
@@ -275,7 +277,7 @@
       ],
       "token": "color.border.control.$root",
       "use": "nontext",
-      "why": "The edge of a control or a row against what is next to it."
+      "why": "The edge of a control against what is next to it."
     },
     {
       "on": [
@@ -285,7 +287,7 @@
       ],
       "token": "color.border.control.hover",
       "use": "nontext",
-      "why": "The edge of a control or a row against what is next to it."
+      "why": "The edge of a control against what is next to it."
     },
     {
       "on": [
@@ -295,7 +297,17 @@
       ],
       "token": "color.border.control.pressed",
       "use": "nontext",
-      "why": "The edge of a control or a row against what is next to it."
+      "why": "The edge of a control against what is next to it."
+    },
+    {
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "token": "color.border.layer.front",
+      "use": "nontext",
+      "why": "The edge of the layer in front, against its own ground and the surfaces it covers."
     },
     {
       "on": [

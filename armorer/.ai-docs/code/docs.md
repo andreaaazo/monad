@@ -38,7 +38,8 @@ data:
   fails too.
 - The table of the brand: the roles named where a colour stands are every role that takes it, in
   every view. The ring beside the node is the one exception, by its words.
-- Lc 45 is the `nontext` of `contrast.json`.
+- Lc 45 is the `nontext` of `contrast.json`, and the three numbers of the lines that miss it on one side
+  are measured again in every view.
 - The list of the roles: `.ai-docs/code/internal/roles.md`.
 
 `docs/program.md` is read by `tokens/views_test.go`. What stands before "The styles of the text" is

@@ -13,18 +13,19 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
 | Role | What it is for | Light | Dark | Brand |
 | --- | --- | --- | --- | --- |
 | `color.action.destructive.pressed` | The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. A line inside its edge, in the ink of its words, tells the state: of edge.rest under the pointer, of edge.pressed while pressed. Elsewhere a destructive action at rest is ink with an error edge. | `#773731` | `#EABFB9` | `#EABFB9` |
-| `color.action.primary` | The fill of the primary action: ink. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
-| `color.action.primary.hover` | The fill of the primary action while hovered: one step toward the page. | `#2C2D36` | `#DFDDE1` | `#DFDDE1` |
-| `color.action.primary.pressed` | The fill of the primary action while pressed: one step further toward the page than hover. | `#41414C` | `#D2D0D5` | `#D2D0D5` |
+| `color.action.primary` | The fill of the primary action, the accent of a native control and the part that is done of a progress bar: ink. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
+| `color.action.primary.hover` | The fill of the primary action while hovered: one step toward the page. A line of edge.rest stands inside it, in the ink of its words. | `#2C2D36` | `#DFDDE1` | `#DFDDE1` |
+| `color.action.primary.pressed` | The fill of the primary action while pressed: one step further toward the page than hover. A line stands inside it, in the ink of its words: of edge.rest under the pointer, of edge.pressed while pressed. | `#41414C` | `#D2D0D5` | `#D2D0D5` |
 
 ## `color.border`
 
 | Role | What it is for | Light | Dark | Brand |
 | --- | --- | --- | --- | --- |
-| `color.border.control` | The neutral edge of a control, a list row or a table rule at rest. | `#817F88` | `#9F9DA5` | `#9F9DA5` |
-| `color.border.control.hover` | The edge of a control while it is hovered. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
+| `color.border.control` | The edge of what can be pressed or typed in, at rest; a window that is behind too, since pressing it brings it in front. Never a line that parts. | `#817F88` | `#9F9DA5` | `#9F9DA5` |
+| `color.border.control.hover` | The edge of a control under the pointer, or of one that has something open. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
 | `color.border.control.pressed` | The edge of a control while it is pressed. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
-| `color.border.structure` | Structure: section rules, chart grids and axes, the frame of a cover, and the lines that stay beside an open answer or round a dialog. | `#7883B2` | `#9AA3C5` | `#9AA3C5` |
+| `color.border.layer.front` | The edge of the layer that answers, and of the one it was opened from, and the line under its title. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
+| `color.border.structure` | A line that parts: sections, rows, the head of a table, the bar at the top of a page; the grid and the axes of a chart, the scale of a progress bar, the frame of a cover, and the lines that stay beside an open answer or, outside its own edge, round a dialog. Never what can be pressed. | `#7883B2` | `#9AA3C5` | `#9AA3C5` |
 
 ## `color.data`
 
@@ -73,9 +74,9 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
 
 | Role | What it is for | Light | Dark | Brand |
 | --- | --- | --- | --- | --- |
-| `color.text.disabled` | Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control also keeps its dashed edge and loses its fill. | `#696772` | `#B5B3B9` | `#B5B3B9` |
+| `color.text.disabled` | Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill and keeps its edge, dashed, and its tick or its dot takes this ink. | `#696772` | `#B5B3B9` | `#B5B3B9` |
 | `color.text.display` | Ink for text larger than 36 px as it is seen, on the page: held there at or under Lc 90. | `#41414C` | `#DFDDE1` | `#DFDDE1` |
-| `color.text.inverse` | Labels on an ink fill or on a state fill, at weight 500 or heavier; highlighted text, at its own weight. | `#FDFBFE` | `#121319` | `#121319` |
+| `color.text.inverse` | Labels on an ink fill or on a state fill, at weight 500 or heavier; highlighted text, at its own weight. The icon and the line inside such a fill take it too. | `#FDFBFE` | `#121319` | `#121319` |
 | `color.text.placeholder` | Placeholder text in an empty field: a hint, never a plausible value, and never the only label of its field; non-fluent text by ARC Gold. | `#696772` | `#B5B3B9` | `#B5B3B9` |
 | `color.text.primary` | Ink: body, data, labels and the result, up to 36 px as it is seen; above, color.text.display. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
 | `color.text.secondary` | Secondary ink: axis titles, table heads, ticks, kickers; at weight 500 or heavier. | `#41414C` | `#D2D0D5` | `#D2D0D5` |

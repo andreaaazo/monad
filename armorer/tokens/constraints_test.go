@@ -269,5 +269,6 @@ func signedGaps() []signedGap {
 		{"data.step", "data.series.$root", page, 14, 14.5, 46.9},
 		{"text.primary", "text.secondary", page, 10, 11.4, 18.2},
 		{"text.secondary", "text.placeholder", page, 10, 15.6, 16.8},
+		{"border.layer.front", "border.control.$root", page, 35, 37.9, 46.9},
 	}
 }

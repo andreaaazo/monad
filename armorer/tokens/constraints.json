@@ -41,6 +41,15 @@
         "color.text.placeholder"
       ],
       "why": "What matters is read first, and a hint is never taken for a value."
+    },
+    {
+      "least": 35,
+      "on": "color.surface.page",
+      "tokens": [
+        "color.border.layer.front",
+        "color.border.control.$root"
+      ],
+      "why": "The ink round the layer in front is told from the grey of what is behind it, at rest."
     }
   ]
 }

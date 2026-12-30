@@ -28,7 +28,7 @@ Nothing checks these rules on your work.
 | Colour | Where it stands | Never |
 | --- | --- | --- |
 | Signal Violet | the node alone, `color.mark.node`, inside `color.mark.ring` | a text, a fill, a button, a link |
-| Flux Blue | the lines of structure alone, `color.border.structure` | a text, a link, the edge of a control, `color.border.control` |
+| Flux Blue | the lines that part, and the few others that its role names, `color.border.structure` | a text, a link, the edge of a control, `color.border.control` |
 | Resonance Ember, and every step of copper and of violet | the artwork | a text, a control, a chart |
 
 No colour of the brand means error, warning, success or information.
@@ -43,11 +43,25 @@ crests, and each halo close to its line. Logos, text, icons, controls, states an
   word.
 - **Never take away the ring of focus:** it shows a reader who uses the keyboard where they are.
 
+## Lines and edges
+
+- **A line that parts takes `color.border.structure`,** between two rows as between two sections.
+- **An edge takes `color.border.control`** when the thing can be pressed or typed in. A menu, a dialog
+  or a window in front has `color.border.layer.front`, and so has the window under its menu; a window
+  behind has the grey of a control. The inner side of that ink always meets the ground of the page; the
+  outer one can cross a filled button or a highlight, of the same ink, and is not seen there.
+- **The colour of a line never says alone that a thing can be pressed.** Close its edge on its four
+  sides, or give it a mark, an underline or a sign beside its word. A line that parts stays open, but
+  for the frame of a cover and the outer lines of a dialog.
+
 ## Contrast
 
 Contrast is measured in Lc, by APCA. A text has what the level Gold of ARC asks for its size and
-its weight. The ring of focus, an icon and each part of a drawing have Lc 45 or more against what
-is next to them.
+its weight. The ring of focus, an icon, a line, an edge and each part of a drawing have Lc 45 or
+more against what is next to them. Today a line can have less on one side: the edge of a layer in
+front, down to 0 where it crosses a filled button or a highlight; and the line that something stands
+on, as a run of a chart, or the part that is done of a progress bar, 38.3 in light and 42.9 in dark
+and in Brand.
 
 Each pair in [`tokens/contrast.json`](../tokens/contrast.json) holds, at the size and the weight
 that it gives. What misses at another size, or on white paper, is in

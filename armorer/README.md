@@ -243,7 +243,8 @@ progress {
   nothing else says that it is one.
 - The ring of focus stays the one of the browser, but on `.filled`: there it has the colour of
   the fill and cannot be seen, so the rule draws one with a gap.
-- A button that is held down changes its colours alone here. The lines of `--edge-pressed` and
+- A button that is held down, and a filled one under the pointer, change their colours alone here. The
+  lines that tell those states, of `--edge-pressed` and of `--edge-rest`, and the one of
   `--edge-current` are in no rule yet, since Armorer has no component that draws them.
 - Keep `:root` before `::selection`. Alone, `::selection` paints a section with the colours
   of the page, and in a section of the other theme the selection cannot be seen.
@@ -253,8 +254,11 @@ progress {
   APCA: 104.7 in light, 95.0 in dark and in Brand. It lasts as long as the selection.
 - The edge of a native checkbox, radio button or range takes no colour from a rule, and a
   border or a ground on a progress bar turns it green on grey. Where the edge is too faint,
-  draw your own with `--color-border-control`: a range and a progress bar in both themes, a
-  checkbox and a radio button in a dark one.
+  draw your own: a range in both themes, a checkbox and a radio button in a dark one, with
+  `--color-border-control`; a progress bar in both, as one open line of
+  `--color-border-structure`, as thick as `--edge-rest`, under the part that is done, in
+  `--color-action-primary`: nobody presses it, so it has no closed edge. That part is a ground: keep it
+  in forced colours and on paper, as the next two sections say.
 
 ### In forced colours
 

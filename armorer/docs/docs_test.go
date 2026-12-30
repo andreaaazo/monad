@@ -8,6 +8,7 @@ package docs
 import (
 	"encoding/json/v2"
 	"maps"
+	"math"
 	"os"
 	"path"
 	"path/filepath"
@@ -17,6 +18,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/andreaaazo/monad/armorer/internal/contrast"
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 	"github.com/andreaaazo/monad/armorer/internal/oklch"
 )
@@ -120,6 +122,37 @@ func TestThePageOfColorGivesTheLeastContrast(t *testing.T) {
 	}
 }
 
+func TestThePageOfColorGivesWhatMissesTheLeastContrast(t *testing.T) {
+	t.Parallel()
+
+	page := strings.Join(strings.Fields(pages(t)[colorPage]), " ")
+
+	said := regexp.MustCompile(`down to ([0-9.]+) where it crosses a filled button or a ` +
+		`highlight; .* the part that is done of a progress bar, ` +
+		`([0-9.]+) in light and ([0-9.]+) in dark and in Brand`).FindStringSubmatch(page)
+	if said == nil {
+		t.Fatalf("%s does not say which lines miss the least contrast", colorPage)
+	}
+
+	bars := [4]string{1: said[2], 2: said[3], 3: said[3]}
+
+	const front, fill = "color.border.layer.front", "color.action.primary.$root"
+
+	for _, permutation := range permutations(t) {
+		seen := shownIn(permutation)
+		got := [3]string{said[1], said[1], bars[columnOf(permutation.Input)]}
+		want := [3]string{
+			lc(t, seen, front, fill),
+			lc(t, seen, front, "color.surface.highlight"),
+			lc(t, seen, fill, "color.border.structure"),
+		}
+
+		if got != want {
+			t.Errorf("%s says %q in %v, want %q", colorPage, got, permutation.Input, want)
+		}
+	}
+}
+
 func TestTheListOfTheRolesHoldsEachLookOfAScreen(t *testing.T) {
 	t.Parallel()
 
@@ -181,6 +214,21 @@ func showsItsTarget(t *testing.T, name, words, address string) {
 	if isPath && path.Clean(strings.TrimSuffix(shown, "`")) != target {
 		t.Errorf("%s shows %s and links to %s", name, words, target)
 	}
+}
+
+func lc(t *testing.T, seen map[string]oklch.RGB, shape, ground string) string {
+	t.Helper()
+
+	drawn, isDrawn := seen[shape]
+	under, isUnder := seen[ground]
+
+	if !isDrawn || !isUnder {
+		t.Fatalf("no color of %s or of %s", shape, ground)
+	}
+
+	tenths := math.Round(math.Abs(contrast.Lc(drawn, under)) * 10)
+
+	return strconv.FormatFloat(tenths/10, 'f', -1, 64)
 }
 
 func link() *regexp.Regexp {
@@ -305,4 +353,16 @@ func rowsOf(page string) map[string][4]string {
 	}
 
 	return rows
+}
+
+func shownIn(permutation dtcg.Permutation) map[string]oklch.RGB {
+	seen := make(map[string]oklch.RGB)
+
+	for _, token := range permutation.Tokens {
+		if color, isColor := token.Value.(dtcg.Color); isColor {
+			seen[token.Path], _ = oklch.ToRGB(color)
+		}
+	}
+
+	return seen
 }

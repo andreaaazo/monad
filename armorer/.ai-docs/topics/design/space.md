@@ -17,11 +17,12 @@ all signed by the user. They start from the foundations of the type,
 explicit delegation). The design in force is the third,
 `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`: it makes the 22 fixes of the second
 crit, `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules-2.md`, "ready with
-fixes". **Of its plan, piece 1 is built:** the lines and the small distances, in the tokens
-(`.ai-docs/code/tokens.md`, "The space"), with the words of four colours that piece 2 had:
-`color.action.destructive.pressed`, `color.mark.node`, `color.surface.raised` and `.pressed`. The page,
-the colour of a line, the veil and the margin are still those of "The tokens", and there is no
-component.
+fixes". **Of its plan, piece 1 is built,** the lines and the small distances, in the tokens
+(`.ai-docs/code/tokens.md`, "The space"); **and of piece 2 the words of the colours of a line,** with
+`color.border.layer.front`, after those of `color.action.destructive.pressed`, `color.mark.node`,
+`color.surface.raised` and `.pressed`, which came with piece 1. The page, the veil and the margin are
+still those of "The tokens", and there is no component. What piece 2 says of the edge of what does not
+answer is not built: its question is in "Open points".
 
 ## The language
 
@@ -85,7 +86,10 @@ A line that parts is Flux Blue, `color.border.structure`: rows, the head of a ta
 sections. An edge in grey or ink, `color.border.control`, is of what can be pressed (ADR 0148); the
 ink round the layer in front, and under its title, is a role of its own, `color.border.layer.front`.
 Colour never says it alone: what can be pressed is closed on its four sides, or has a mark, an
-underline or a sign. What opens a list has one arrow after its word (ADR 0147).
+underline or a sign. So the scale of a progress bar, which nobody presses, is one open line of the
+same blue, as the axis of a chart, under the part that is done in ink (the manager session, on the
+user's delegation, 2026-12-30); closed, it would look like a field. What opens a
+list has one arrow after its word (ADR 0147).
 
 ### What covers
 
@@ -147,7 +151,7 @@ columns do not fit.
 
 ## The tokens
 
-As built today. The plan of the third design still adds five, removes `window.seam` and
+As built today. The plan of the third design still adds four, removes `window.seam` and
 `window.stack`, and changes the words of others: its table "The words" holds each one.
 
 21 tokens (the user decided 16 of them, ADRs 0083 to 0092; the others are of ADRs 0142, 0144 and
@@ -222,9 +226,10 @@ level (the user decided); no form is copied.
 
 ## Open points
 
-- **To build,** one increment at a time (the user decided the order). Four are built: the reader, the
-  writer of a length and of a line, the tokens, and the lines with the small distances. The next are
-  pieces 2 to 6 of the third design, then the components. The trial of the
+- **To build,** one increment at a time (the user decided the order). Five are built: the reader, the
+  writer of a length and of a line, the tokens, the lines with the small distances, and the words of
+  the colours of a line. The next are pieces 3 to 6 of the third design, then the
+  components; what is left of piece 2 waits for the question to the user below. The trial of the
   third round no longer holds where it differs from what is built (ADR 0121):
   - no layer `armorer.medium`: the values stand in `armorer.context`;
   - a narrow window is `@media screen and (width < 75rem)`: with no `screen` it reaches A4 too;
@@ -242,6 +247,13 @@ level (the user decided); no form is copied.
   `.ai-docs/reports/reviews/2026-12-30-design-line-colours.md`, finding 5. With none, the dimmest edge
   has 45.6 in light, 47.6 in dark and 48.2 in Brand, for 58.9, 49.1 and 49.8 of a live one:
   `.ai-docs/reports/designs/2026-12-30-line-colours.md`.
+- **For the user: may a line have its Lc 45 on one side alone?** ADR 0006, decided by the user, asks it
+  against each adjacent colour. Three lines miss it on one side, and `docs/colour.md` says so: the edge
+  of a layer in front where it crosses ink, 0 outside and 96 inside; the line of a progress bar under
+  the part that is done, 38.3 in light and 42.9 in dark and Brand; and, since the charts, the line of
+  zero under a single series, 24.2 in light and 0 in dark. The advice is yes: a line is seen when one
+  side tells it. A no costs a thread of the colour of the page round each layer, and one between a line
+  and what stands on it.
 - **A product's own value** goes on its context, inside `@media screen and (width >= 75rem)`:
   `README.md` says so, and the browser test draws its rule. Set outside that query, on
   `:root, [data-context]`, it also beats the narrow window and paper, since a rule with no layer

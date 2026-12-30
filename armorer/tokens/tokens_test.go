@@ -319,7 +319,8 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 	}
 
 	for _, name := range []string{
-		"color.border.control", "color.border.control.hover", "color.data.series.4",
+		"color.border.control", "color.border.control.hover", "color.border.layer.front",
+		"color.data.series.4",
 		"data.group.gap", "data.run-small.thickness", "data.run.gap",
 		"layout.canvas.width", "layout.margin", "mark.node",
 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
@@ -334,6 +335,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 
 	for _, name := range []string{
 		"color.border.control.hover.pressed", "color.border.control.selected",
+		"color.border.layer.behind", "color.border.layer.front.1", "color.border.layer.front.hover",
 		"color.data.series.0", "color.data.series.10", "color.data.series.one",
 		"color.hue.control", "color.border", "color.text.violet", "color.border.control2",
 		"color.surface.raised.selected", "color.state.error.pressed.hover", "colors.border.control",
@@ -906,7 +908,7 @@ func isRoleName(name string) bool {
 
 	return regexp.MustCompile(
 		`^(color\.(action|border|data|focus|mark|state|surface|text)`+
-			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?|`+
+			`\.[a-z]+(\.[1-9])?(\.(front|hover|pressed))?|`+
 			`data\.[a-z]+(-small)?\.(gap|height|thickness)|`+
 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
 			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
@@ -1137,6 +1139,7 @@ func signedRoles() map[string]pins {
 		"color.border.control.$root":       {light: "neutral.60", dark: "neutral.70"},
 		"color.border.control.hover":       {light: "neutral.20", dark: "neutral.95"},
 		"color.border.control.pressed":     {light: "neutral.20", dark: "neutral.95"},
+		"color.border.layer.front":         {light: "neutral.20", dark: "neutral.95"},
 		"color.border.structure":           {light: "brand.secondary", dark: "chromatic.274.72"},
 		"color.data.series.$root":          {light: "neutral.41", dark: "neutral.70"},
 		"color.data.series.1":              {light: "neutral.41", dark: "neutral.86"},
