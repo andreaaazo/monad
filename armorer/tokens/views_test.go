@@ -699,18 +699,6 @@ func TestThePageAndTheChangelogNameEachMemberOfAColor(t *testing.T) {
 	}
 }
 
-func TestChangelogNamesEachMemberOfAStyle(t *testing.T) {
-	t.Parallel()
-
-	want := append(slices.Collect(maps.Keys(membersInSchema(t, "style"))), "tokens")
-	slices.Sort(want)
-
-	item := itemOf(t, changelog(t), "The styles of the text in the same")
-	if got := namesInQuotes(item); !slices.Equal(got, want) {
-		t.Errorf("CHANGELOG.md names %q for a style in the views, want %q", got, want)
-	}
-}
-
 func TestViewsSchemaRefusesEachFault(t *testing.T) {
 	t.Parallel()
 

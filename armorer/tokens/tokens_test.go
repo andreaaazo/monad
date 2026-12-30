@@ -406,140 +406,6 @@ func TestPrimitivesWrittenByHandCarryNoMeasure(t *testing.T) {
 	}
 }
 
-func TestChangelogNamesTheRoles(t *testing.T) {
-	t.Parallel()
-
-	roles := allRoleNames(t)
-	stands := namesThatStand(changelog(t))
-
-	for _, role := range roles {
-		if !stands[role] {
-			t.Errorf("%s has no line in the changelog, or its last one removes it", role)
-		}
-	}
-
-	for name, standing := range stands {
-		if standing && !slices.Contains(roles, name) {
-			t.Errorf("%s is in the changelog, neither a role nor removed", name)
-		}
-	}
-}
-
-func TestChangelogSpeaksOfNamesThatStand(t *testing.T) {
-	t.Parallel()
-
-	if lost := namesThatDoNotStand(changelog(t)); len(lost) > 0 {
-		t.Errorf("the changelog speaks of %q, which do not stand", lost)
-	}
-
-	got := namesThatDoNotStand("# Changelog\n\nIt names `color.g`.\n" +
-		"\n## [3]\n\n### Changed\n\n- `color.d`, `color.c`, `color.a`, `color.b`, `color.e`.\n" +
-		"\n### Added\n\n- `color.c`.\n\n### Removed\n\n- `color.e`.\n" +
-		"\n### Fixed\n\n- `color.f`.\n- The choice `h`: `i`, `j`.\n" +
-		"\n## [2]\n\n### Removed\n\n- `color.b`.\n" +
-		"\n## [1]\n\n### Added\n\n- `color.a`, `color.b`.\n- The choice `h`: `j`.\n")
-	want := []string{"color.d", "color.b", "color.f", "choice.h.i", "color.g"}
-
-	if !slices.Equal(got, want) {
-		t.Errorf("names that do not stand: got %q, want %q", got, want)
-	}
-}
-
-func TestChangelogSaysWhereANarrowWindowStarts(t *testing.T) {
-	t.Parallel()
-
-	want := []string{
-		"Added: The choice `medium`: `wide`, a window of 75 rem or more; `narrow`, a window " +
-			"under 75 rem;",
-		"Changed: `wide`, of the choice `medium`, is a window of 75 rem or more: it was every " +
-			"window. Under that, take `narrow` in the views.",
-	}
-	got := make([]string, 0, len(want))
-
-	for section := range strings.SplitSeq(changelog(t), "\n#") {
-		heading, entries, _ := strings.Cut(section, "\n")
-
-		for entry := range strings.SplitSeq(entries, "\n- ") {
-			entry = strings.Join(strings.Fields(entry), " ")
-			if strings.Contains(entry, "`narrow`") && strings.Contains(entry, " rem") {
-				got = append(got, strings.Trim(heading, "# ")+": "+entry)
-			}
-		}
-	}
-
-	if !slices.EqualFunc(got, want, strings.HasPrefix) {
-		t.Errorf("the changelog says %q, want %q", got, want)
-	}
-}
-
-func TestChangelogNamesTheChoices(t *testing.T) {
-	t.Parallel()
-
-	want := make([]string, 0)
-
-	for _, modifier := range load(t).Modifiers() {
-		for _, name := range modifier.Contexts {
-			want = append(want, "choice."+modifier.Name+"."+name)
-		}
-	}
-
-	slices.Sort(want)
-
-	if got := choicesThatStand(changelog(t)); !slices.Equal(got, want) {
-		t.Errorf("the changelog gives the choices %q, want %q", got, want)
-	}
-}
-
-func TestChangelogNamesTheDefaultOfEachChoice(t *testing.T) {
-	t.Parallel()
-
-	text := strings.Join(strings.Fields(changelog(t)), " ")
-
-	for _, modifier := range load(t).Modifiers() {
-		said := regexp.MustCompile(
-			"- The choice `" + modifier.Name + "`: [^.]*\\. With none made, ([a-z]+)\\.",
-		).FindStringSubmatch(text)
-		if len(said) != 2 || said[1] != modifier.Default {
-			t.Errorf(
-				"the changelog gives %s the default %q, want %s",
-				modifier.Name,
-				said,
-				modifier.Default,
-			)
-		}
-	}
-}
-
-func TestNewestReleaseSaysWhichChoicesStand(t *testing.T) {
-	t.Parallel()
-
-	got := choicesThatStand("# Changelog\n" +
-		"\n## [2]\n\n### Removed\n\n- The choice `a`: `b`.\n" +
-		"\n### Added\n\n- The choice `d-1`: `G`, as `color.e`,\n`f`;\n\n  or `h 2`.\n- Not `i`.\n" +
-		"\n## [1]\n\n### Added\n\n- The choice `a`: `b`, `c`.\n#### Not `j`\n")
-	want := []string{"choice.a.c", "choice.d-1.G", "choice.d-1.f", "choice.d-1.h 2"}
-
-	if !slices.Equal(got, want) {
-		t.Errorf("choices that stand: got %q, want %q", got, want)
-	}
-}
-
-func TestNewestReleaseSaysWhichNamesStand(t *testing.T) {
-	t.Parallel()
-
-	got := namesThatStand("# Changelog\n" +
-		"\n## [2]\n\n### Removed\n\n- `color.a`.\n\n### Added\n\n- `color.b`, for `color.a`.\n" +
-		"\n## [1]\n\n### Added\n\n- `color.a`, `color.c`.\n" +
-		"\n### Changed\n\n- `color.a`, `color.e`.\n" +
-		"\n### Deprecated\n\n- `color.f`.\n" +
-		"\n### Removed\n\n- `color.b`, `color.d`.\n")
-
-	want := map[string]bool{"color.a": false, "color.b": true, "color.c": true, "color.d": false}
-	if !maps.Equal(got, want) {
-		t.Errorf("got %v, want %v", got, want)
-	}
-}
-
 func TestRingIsTheGroundOnDarkAndInkOnPaper(t *testing.T) {
 	t.Parallel()
 
@@ -777,26 +643,6 @@ func allRoleNames(t *testing.T) []string {
 	return slices.Compact(names)
 }
 
-func namesThatDoNotStand(changelog string) []string {
-	lost := make([]string, 0)
-	older := make(map[string]bool)
-
-	releases := strings.Split(choicesByName(changelog), "\n## ")
-	for _, release := range slices.Backward(releases) {
-		here := namesInRelease(release)
-
-		for _, name := range changelogName().FindAllStringSubmatch(release, -1) {
-			if _, named := here[name[1]]; !named && !older[name[1]] {
-				lost = append(lost, name[1])
-			}
-		}
-
-		maps.Copy(older, here)
-	}
-
-	return lost
-}
-
 func changelog(t *testing.T) string {
 	t.Helper()
 
@@ -806,12 +652,6 @@ func changelog(t *testing.T) string {
 	}
 
 	return string(content)
-}
-
-func changelogName() *regexp.Regexp {
-	return regexp.MustCompile(
-		"`((?:choice|color|data|edge|layout|mark|motion|page|space|target|type|window)\\.[^`]+)`",
-	)
 }
 
 func decodeFile(t *testing.T, name string, target any) {
@@ -826,48 +666,6 @@ func decodeFile(t *testing.T, name string, target any) {
 	if err != nil {
 		t.Fatal(err)
 	}
-}
-
-func choicesByName(changelog string) string {
-	entry := regexp.MustCompile("^- The choice `([^`]+)`")
-	word := regexp.MustCompile("`([^`.]+)`")
-	lines := make([]string, 0)
-	choice := ""
-
-	for line := range strings.Lines(changelog) {
-		head := entry.FindStringSubmatch(line)
-
-		switch {
-		case head != nil:
-			choice = head[1]
-			line = strings.TrimPrefix(line, head[0])
-		case strings.ContainsAny(line[:1], "-#"):
-			choice = ""
-		default:
-		}
-
-		if choice != "" {
-			line = word.ReplaceAllString(line, "`choice."+choice+".$1`")
-		}
-
-		lines = append(lines, line)
-	}
-
-	return strings.Join(lines, "")
-}
-
-func choicesThatStand(changelog string) []string {
-	choices := make([]string, 0)
-
-	for name, standing := range namesThatStand(choicesByName(changelog)) {
-		if standing && strings.HasPrefix(name, "choice.") {
-			choices = append(choices, name)
-		}
-	}
-
-	slices.Sort(choices)
-
-	return choices
 }
 
 func colorOf(t *testing.T, value dtcg.Value) dtcg.Color {
@@ -958,41 +756,6 @@ func namesIn(description string) []string {
 		`(color|data|edge|layout|mark|motion|page|space|target|type|window)`+
 			`(\.[a-z0-9]+(-[a-z0-9]+)*)+`,
 	).FindAllString(description, -1)
-}
-
-func namesInRelease(release string) map[string]bool {
-	names := changelogName()
-	stands := make(map[string]bool)
-	kind := ""
-
-	for line := range strings.Lines(release) {
-		if strings.HasPrefix(line, "### ") {
-			kind = strings.TrimSpace(line)
-		}
-
-		if kind != "### Added" && kind != "### Removed" {
-			continue
-		}
-
-		for _, name := range names.FindAllStringSubmatch(line, -1) {
-			standing, known := stands[name[1]]
-			stands[name[1]] = kind != "### Removed" && (standing || !known)
-		}
-	}
-
-	return stands
-}
-
-func namesThatStand(changelog string) map[string]bool {
-	stands := make(map[string]bool)
-
-	for release := range strings.SplitSeq(changelog, "\n## ") {
-		older := namesInRelease(release)
-		maps.Copy(older, stands)
-		stands = older
-	}
-
-	return stands
 }
 
 func objectsOf(root members) []members {

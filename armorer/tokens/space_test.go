@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"maps"
 	"math"
-	"os"
 	"regexp"
 	"slices"
 	"strconv"
@@ -203,20 +202,6 @@ func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
 	}
 }
 
-func TestChangelogCountsTheWindowsOfTheTwoRems(t *testing.T) {
-	t.Parallel()
-
-	wide := lengthsOf(t, view{"light", "evidence", "wide", "full"})["window.wide"].Value
-	want := fmt.Sprintf("system, as 12 pixels, went to `wide` at %v pixels, and now does at %v. ",
-		wide*12, wide*16)
-
-	log := strings.Join(strings.Fields(changelog(t)), " ")
-	if !strings.Contains(log, "In the views, a `rem` is 16 pixels, as CSS counts them, ") ||
-		!strings.Contains(log, want) {
-		t.Errorf("CHANGELOG.md does not say that a rem of 16 pixels changed this: %q", want)
-	}
-}
-
 func TestTheWebPageNamesEachLengthOfTheSheet(t *testing.T) {
 	t.Parallel()
 
@@ -247,25 +232,6 @@ func TestTheGuideSpellsAPropertyAfterItsToken(t *testing.T) {
 	for _, name := range spelt {
 		if name[2] != propertyName(name[1]) {
 			t.Errorf("the guide calls %s %s", name[1], name[2])
-		}
-	}
-}
-
-func TestChangelogNamesWhatIsThere(t *testing.T) {
-	t.Parallel()
-
-	release := strings.SplitN(changelog(t), "\n## [", 3)[1]
-
-	for _, name := range regexp.MustCompile("`(--[^`]+)`").FindAllStringSubmatch(release, -1) {
-		if !strings.Contains(readSheet(t), " "+name[1]+": ") {
-			t.Errorf("CHANGELOG.md names %s, which the sheet does not hold", name[1])
-		}
-	}
-
-	for _, name := range regexp.MustCompile("`(tokens/[^`]*)`").FindAllStringSubmatch(release, -1) {
-		_, err := os.Stat("../" + name[1])
-		if err != nil {
-			t.Errorf("CHANGELOG.md names a file that is not there: %v", err)
 		}
 	}
 }

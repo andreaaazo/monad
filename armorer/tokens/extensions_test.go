@@ -6,10 +6,7 @@
 package tokens
 
 import (
-	"maps"
-	"regexp"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -126,21 +123,6 @@ func TestExtensionsSchemaNamesTheMediaOfTheDocument(t *testing.T) {
 
 	if got := own.Properties["media"].Items.Enum; !slices.Equal(got, want) {
 		t.Errorf("the schema names the media %v, the document %v", got, want)
-	}
-}
-
-func TestChangelogNamesEachMemberOfTheExtensions(t *testing.T) {
-	t.Parallel()
-
-	own := extensionsOfTokens().readSchema(t).Properties[extensionsName]
-	want := slices.Sorted(maps.Keys(own.Properties))
-
-	words := itemOf(t, changelog(t), "The member")
-	got := regexp.MustCompile("`[a-z]+`").FindAllString(words, -1)
-	slices.Sort(got)
-
-	if strings.Join(got, " ") != "`"+strings.Join(want, "` `")+"`" {
-		t.Errorf("CHANGELOG.md names the members %s, the schema %q", got, want)
 	}
 }
 

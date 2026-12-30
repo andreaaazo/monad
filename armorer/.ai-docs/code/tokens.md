@@ -14,7 +14,8 @@ the contrast each must have (ADRs 0024 and 0034), the gaps the roles keep betwee
 a change (ADRs 0059 and 0060), and the styles of the text (ADRs 0093 and 0123). Its parts:
 `.ai-docs/code/tokens/rules.md` has the two rules of the steps, `.ai-docs/code/tokens/tests.md` how the
 tests hold it all, with those of the lengths in `.ai-docs/code/tokens/lengths.md`, and
-`.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the changelog are here, in "The changelog".
+`.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the changelog, `changelog_test.go`, are
+here, in "The changelog".
 
 ## The files
 
@@ -264,9 +265,9 @@ Run them all again after each fix, and never make a test read less to turn it gr
 
 ## The changelog
 
-- `CHANGELOG.md` takes a line for each change to a name, a value or a meaning (ADR 0011). A test
-  holds it to the roles both ways: the newest release that names a role, under "Added" or "Removed",
-  does not remove it, and a name that is no role any more is under "Removed" there.
+- `CHANGELOG.md` takes a line for each change to a name, a value or a meaning (ADR 0011).
+  `changelog_test.go` holds it to the roles both ways: the newest release that names a role, under
+  "Added" or "Removed", does not remove it, and a name that is no role any more is under "Removed" there.
 - **Only "Added" and "Removed" say whether a name stands.** So a role taken out of "Added" is found
   even when another heading names it. Anywhere else a name must stand: its release adds it, or it
   already stood.
