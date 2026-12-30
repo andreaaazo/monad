@@ -171,7 +171,8 @@ class InstallMiseTest(unittest.TestCase):
     def test_a_refusal_with_a_long_wait_is_no_file(self) -> None:
         self.github.replies = (Reply(429, wait="3600"),)
         said = self.ends(69, self.pinned)
-        self.assertIn(f"exit 0, status 429 from {ASSETS}, retries: 0\n", said)
+        self.assertIn(f", status 429 from {ASSETS}, retries: 0\n", said)
+        self.assertEqual(self.github.asked, 1)
         self.assertEqual(self.installed(), {})
 
     def test_other_bytes_after_a_refusal_are_never_tried_again(self) -> None:

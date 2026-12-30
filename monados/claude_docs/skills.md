@@ -111,7 +111,7 @@ is what unblocks it.
 | `/implementa` | 1 | 33 | 0 | 2026-12-30: `disks` typed before the question; a unit test, no line |
 | `/progetta` | 0 | 2 | 0 | 2026-12-29: #428, a limit of 60 s inside one of 90 (#460); a line proposed |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
-| `/devops-implementa` | 0 | 1 | 0 | 2026-12-26: #433's run passed 7800 MiB and lost a worker, unread; a line proposed |
+| `/devops-implementa` | 1 | 1 | 0 | 2026-12-30: a test of #393 held a bug of curl; a line proposed |
 
 ## Open points
 
