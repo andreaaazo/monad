@@ -151,7 +151,7 @@ in
   };
 
   testScript = { nodes, ... }: ''
-    ${builtins.readFile ./steps.py}
+    ${builtins.readFile ./machines.py}
     main(
         installer,
         monados,
