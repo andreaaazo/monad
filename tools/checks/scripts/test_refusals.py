@@ -110,12 +110,12 @@ JS = "a.js b.mjs d.jsx e.ts f.mts g.cts h.tsx"
 CJS = '"use strict";\n\n'
 ROWS = (
     Row(
-        "bash/check",
+        "check bash",
         bash("echo a"),
         {"+echo a": bash("echo  a"), "SC2250": bash(LOOSE)},
     ),
     Row(
-        "js/check",
+        "check js",
         every(JS, "export const a = 1;\n")
         | {"c.cjs": f"{CJS}module.exports = 1;\n"},
         {
@@ -126,7 +126,7 @@ ROWS = (
         },
     ),
     Row(
-        "json/check",
+        "check json",
         {"a.json": '{\n  "a": 1\n}\n'},
         {
             "format": {"a.json": '{"a":1}\n'},
@@ -134,7 +134,7 @@ ROWS = (
         },
     ),
     Row(
-        "nix/check",
+        "check nix",
         every("a.nix", "{ a = 1; }\n"),
         {
             "not formatted": every("a.nix", "{a=1;}\n"),
@@ -144,7 +144,7 @@ ROWS = (
         },
     ),
     Row(
-        "python/check",
+        "check python",
         {"a.py": '"""A."""\n', "b.pyi": "A: int\n"},
         {
             "+A": {"a.py": '"""A."""\n\nA = (1)\n', "b.pyi": "A: (int)\n"},
@@ -232,8 +232,9 @@ class RefusalsTest(unittest.TestCase):
             check=True,
             env=self.environment,
         )
+        script, *language = row.script.split()
         ended = subprocess.run(
-            [SCRIPTS / row.script, *row.options, folder],
+            [SCRIPTS / script, *row.options, *language, folder],
             capture_output=True,
             check=False,
             cwd=repo / inside,
@@ -323,5 +324,7 @@ class RefusalsTest(unittest.TestCase):
             for script in SCRIPTS.glob("*/lint")
             if not (script.parent / "test_check.py").exists()
         }
-        rows = {row.script.partition("/")[0] for row in ROWS}
+        rows = {
+            row.script.removeprefix("check ").partition("/")[0] for row in ROWS
+        }
         self.assertEqual(languages, rows | SERVES_NO_MODULE)

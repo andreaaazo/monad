@@ -23,7 +23,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   archive may hold (ADR 0168).
 - A script runs the tool that `mise -C <module> which` names, never one found on the
   machine (principle 6).
-- Bash is ShellCheck and shfmt.
+- `scripts/check` runs `fmt --check`, then `lint`, of one language, unless the first cannot
+  judge a file. Bash's are shfmt and ShellCheck.
 - Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
   golangci-lint and `go mod tidy -diff`.
 
@@ -60,7 +61,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - `../REUSE.toml` holds the generated files, which a header would put out of line. A new
   generated file goes there. Rejected: a `.license` file next to each.
 - It holds the test suite and the official schemas of the design tokens too, under the license
-  and the holder of their authors: their files may not change by a byte.
+  of their authors: no byte of them may change.
 - `task annotate` touches only the files REUSE finds without a license. It asks first and
   knows a script by its first line: REUSE goes by the name.
 - Its `main` ends with `exit 0`: it may write the header into itself, and Bash would go on
@@ -122,8 +123,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 ## The maps
 
 - `task docs` of the root draws the two maps of `../CONTRIBUTING.md` from the Taskfiles
-  and the workflows, with gomplate and `../tools/maps/templates/`; `docs:check` fails on
-  one not in line, so a new task or workflow needs `task docs` (the user decided).
+  and the workflows, with gomplate; `docs:check` fails on one not in line, so a new task or
+  workflow needs `task docs` (the user decided).
 - In its table of failures the cell of the memory benchmark holds 45 words, past the 25
   of a cell, since `monados/modules/memory/benchmark/measures.py` prints none of its four
   fixes (the user decided, 2026-12-19).
@@ -134,11 +135,9 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   any name, calls each task it shares with the root, but `default` and `verify`.
 - `bootstrap`, `lock` and `outdated` of a module are, byte for byte, those of
   `../tools/checks/` when it has a `flake.nix`, or else of `../tools/maps/` (ADR 0111).
-- The types are the `type-enum` that `--print-config` of `../tools/commits/scripts/lint`
-  prints.
-- Each type has a label in `../.github/settings.json` and a category of
-  `../.github/release.yml` with that one label, beside one for `dependencies` and, last,
-  one for `*`; its `exclude` names only authors.
+- Each type of commitlint's `type-enum` has a label in `../.github/settings.json` and a
+  category of `../.github/release.yml` with that one label, beside one for `dependencies`
+  and, last, one for `*`; its `exclude` names only authors.
 - The category of each type that Renovate writes (`semanticCommitType`) also leaves out
   the label `dependencies`.
 

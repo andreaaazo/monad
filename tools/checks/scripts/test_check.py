@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+CHECK = Path(__file__).resolve().parent / "check"
+TOOL = """#!/usr/bin/env bash
+printf '%s\\n' "${0##*/} $*" >>"${PWD}/ran"
+exit "$(<"${0}.ends")"
+"""
+FMT = "fmt --check -- -a b"
+LINT = "lint -- -a b"
+ENDS = {
+    (0, 0): (0, [FMT, LINT]),
+    (1, 0): (1, [FMT, LINT]),
+    (0, 1): (1, [FMT, LINT]),
+    (1, 1): (1, [FMT, LINT]),
+    (0, 2): (2, [FMT, LINT]),
+    (1, 69): (69, [FMT, LINT]),
+    (2, 0): (2, [FMT]),
+}
+MISUSES = {
+    "missing required argument: LANGUAGE": (),
+    "missing required argument: DIRECTORY": ("a",),
+    "unexpected argument: c": ("a", "b", "c"),
+    "unknown option: --a": ("--a", "a", "b"),
+    "for the language: none": ("none", "b"),
+    "for the language: format": ("format", "b"),
+    "for the language: lint": ("lint", "b"),
+    "for the language: ../scripts/a": ("../scripts/a", "b"),
+}
+
+
+class CheckTest(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.scripts = Path(folder.name) / "scripts"
+        self.scripts.mkdir()
+        shutil.copy(CHECK, self.scripts)
+        for name in ("a/fmt", "a/lint", "format/fmt", "lint/lint"):
+            tool = self.scripts / name
+            tool.parent.mkdir(exist_ok=True)
+            tool.write_text(TOOL)
+            tool.chmod(0o755)
+
+    def ends(self, status: int, *arguments: str) -> str:
+        ended = subprocess.run(
+            [self.scripts / "check", *arguments],
+            capture_output=True,
+            check=False,
+            cwd=self.scripts,
+            text=True,
+        )
+        self.assertEqual(ended.returncode, status, ended.stderr)
+        return ended.stderr
+
+    def test_it_ends_as_the_worse_of_the_two(self) -> None:
+        for (fmt, lint), (status, ran) in ENDS.items():
+            with self.subTest(fmt=fmt, lint=lint):
+                (self.scripts / "a/fmt.ends").write_text(str(fmt))
+                (self.scripts / "a/lint.ends").write_text(str(lint))
+                self.ends(status, "a", "--", "-a b")
+                log = self.scripts / "ran"
+                self.assertEqual(log.read_text().splitlines(), ran)
+                log.unlink()
+
+    def test_a_wrong_call_runs_nothing(self) -> None:
+        for said, arguments in MISUSES.items():
+            with self.subTest(said):
+                self.assertIn(said, self.ends(64, *arguments))
+                self.assertFalse((self.scripts / "ran").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

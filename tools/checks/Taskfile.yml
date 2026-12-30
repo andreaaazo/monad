@@ -9,7 +9,7 @@ includes:
 tasks:
   bash:check:
     cmds:
-      - "{{.SCRIPTS}}/bash/check ."
+      - "{{.SCRIPTS}}/check bash ."
     desc: Check Bash formatting and lint
     dir: "{{.ROOT_DIR}}"
   bash:fmt:
@@ -81,7 +81,7 @@ tasks:
     dir: "{{.ROOT_DIR}}"
   js:check:
     cmds:
-      - "{{.SCRIPTS}}/js/check ."
+      - "{{.SCRIPTS}}/check js ."
     desc: Check JavaScript formatting and lint
     dir: "{{.ROOT_DIR}}"
   js:fmt:
@@ -101,7 +101,7 @@ tasks:
     dir: "{{.ROOT_DIR}}"
   json:check:
     cmds:
-      - "{{.SCRIPTS}}/json/check ."
+      - "{{.SCRIPTS}}/check json ."
     desc: Check JSON formatting and lint
     dir: "{{.ROOT_DIR}}"
   json:fmt:
@@ -153,7 +153,7 @@ tasks:
     dir: "{{.ROOT_DIR}}"
   nix:check:
     cmds:
-      - "{{.SCRIPTS}}/nix/check ."
+      - "{{.SCRIPTS}}/check nix ."
     desc: Check Nix formatting and lint
     dir: "{{.ROOT_DIR}}"
   nix:fmt:
@@ -178,7 +178,7 @@ tasks:
     dir: "{{.ROOT_DIR}}"
   python:check:
     cmds:
-      - "{{.SCRIPTS}}/python/check ."
+      - "{{.SCRIPTS}}/check python ."
     desc: Check Python formatting and lint
     dir: "{{.ROOT_DIR}}"
   python:fmt:
@@ -206,7 +206,7 @@ tasks:
     dir: "{{.ROOT_DIR}}"
   toml:check:
     cmds:
-      - "{{.SCRIPTS}}/toml/check ."
+      - "{{.SCRIPTS}}/check toml ."
       - >-
           "$(mise -C "{{.SCRIPTS}}" which python3)" -I -B -m unittest discover
           --start-directory "{{.SCRIPTS}}/toml"
