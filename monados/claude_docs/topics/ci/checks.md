@@ -148,7 +148,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 - The types and scopes in "Names" of `../CONTRIBUTING.md` are a copy of commitlint's that
   no check compares.
-- The C++ checks of `../tools/checks/` serve no module (principle 10), untested.
+- The C++ checks of `../tools/checks/` serve no module yet and stay (the user decided, 2026-12-30);
+  no test sees them refuse.
 - zizmor's audit `self-repository` is off, unexplained.
 - Each run still downloads Go modules, Nix and the attestations of npm: no red by
   2026-12-25.
