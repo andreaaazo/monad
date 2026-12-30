@@ -110,6 +110,8 @@ type trial struct {
 	leaves  time.Duration
 	size    int
 	times   int
+	pace    time.Duration
+	met     sets.Met
 	ended   bool
 }
 
@@ -718,7 +720,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		}
 		test.waits(ctx, lock, line)
 		if ctx.Err() != nil {
-			return "", ctx.Err()
+			return prints[line], ctx.Err()
 		}
 		late := time.Duration(0)
 		if strings.Contains(line, "--grow") {
@@ -731,8 +733,8 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		return prints[line], nil
 	}
 	text, code = run(ctx, test.words(), &sets.Host{
-		Files: os.DirFS(root), Now: today,
-		Namer: test.names(namer(os.DirFS(root))), Scrub: scrubber(step),
+		Files: os.DirFS(root), Now: test.clock(lock, &seen),
+		Namer: test.names(namer(os.DirFS(root))), Scrub: scrubber(step, test.met),
 		Hand: hander(step), Hide: hider(step),
 		Empty: func() error {
 			_, failure := step(ctx, "", untyped)
@@ -801,6 +803,18 @@ func sayer(lock *sync.Mutex, seen *[]string) func(message ...any) {
 		lock.Lock()
 		defer lock.Unlock()
 		*seen = append(*seen, fmt.Sprint(message...))
+	}
+}
+
+func (test *trial) clock(lock *sync.Mutex, seen *[]string) func() time.Time {
+	return func() time.Time {
+		lock.Lock()
+		defer lock.Unlock()
+		parts := slices.DeleteFunc(slices.Clone(*seen), func(line string) bool {
+			return !strings.HasPrefix(line, "scrub ")
+		})
+
+		return today().Add(time.Duration(len(parts)) * test.pace)
 	}
 }
 

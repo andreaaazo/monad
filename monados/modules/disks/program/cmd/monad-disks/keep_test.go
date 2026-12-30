@@ -492,7 +492,7 @@ func ending(disks string) string {
 // folds puts one line in the place of each whole read, and of what status says.
 func folds(seen []string) []string {
 	begins, reads, _ := openings()
-	place := slices.Concat(reads[:2], []string{"scrub /persist/fast 0 17179869184"}, reads[4:8])
+	place := slices.Concat(reads[:5], []string{"scrub /persist/fast 0 17179869184"}, reads[7:11])
 	system := make([]string, len(place))
 	for at, line := range place {
 		system[at] = strings.NewReplacer("/persist/fast", "/", "fast", "system").Replace(line)

@@ -36,6 +36,7 @@ const (
 	showing  = "/run/monad-disks-read"
 	undo     = "remove"
 	unlock   = "open"
+	sizeOf   = "measure %s: %w"
 	unnamed  = 0x400000
 	unopened = "%s does not open, so it was not read: %w. Not added again, and left as on the " +
 		"day it went out: %s, which may be the only one that still has what it held" + connected +
@@ -69,7 +70,7 @@ type volume struct {
 func Hide(folder string, size int) (file string, letGo func() error, failure error) {
 	volume := &syscall.Statfs_t{}
 	if statErr := syscall.Statfs(folder, volume); statErr != nil {
-		return "", nil, fmt.Errorf("measure %s: %w", folder, statErr)
+		return "", nil, fmt.Errorf(sizeOf, folder, statErr)
 	}
 	//nolint:gosec // No volume holds 8 EiB.
 	if free := int(volume.Bavail) * int(volume.Bsize); free < size {

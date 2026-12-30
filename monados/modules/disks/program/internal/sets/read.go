@@ -46,20 +46,35 @@ type reading struct {
 	held   *part
 	closed *volume
 	moves  chan<- string
+	since  time.Time
 	mount  string
 	waits  string
 	again  string
 	begun  string
+	names  []string
 	used   []string
 	lost   []int
 	size   int
 }
 
+// record is what a read keeps of an array: the disks that it reads, and the old ones that wait; the
+// parts read whole, with their bytes and the time that they took; those that lost a block, with the
+// time that the read that met it began; and whether and why it ended, unless a stop cut it. That of
+// keep names the start that it read in.
 type record struct {
-	Began time.Time `json:"began"`
-	Start string    `json:"start,omitempty"`
-	Disks []string  `json:"disks"`
-	Parts []int     `json:"parts"`
+	Began time.Time     `json:"began"`
+	Moved time.Time     `json:"moved"`
+	Since time.Time     `json:"since,omitzero"`
+	Start string        `json:"start,omitempty"`
+	Disks []string      `json:"disks"`
+	Waits []string      `json:"waits"`
+	Parts []int         `json:"parts"`
+	Lost  []int         `json:"lost,omitempty"`
+	Fault []string      `json:"fault,omitempty"`
+	Read  int           `json:"read,omitzero"`
+	Held  int           `json:"held,omitzero"`
+	Took  time.Duration `json:"took,omitzero"`
+	Ended bool          `json:"ended,omitzero"`
 }
 
 // ReadDisks tries again each disk that had a place in its array. Before the first comes back, it
@@ -152,6 +167,10 @@ func (host *Host) warns(text string) (moves chan<- string, ends func()) {
 	}
 }
 
+func (kept *record) forgets(part int) {
+	kept.Lost = slices.DeleteFunc(kept.Lost, func(lost int) bool { return lost == part })
+}
+
 func (kept *record) next(lost []int) int {
 	part := 0
 	for slices.Contains(kept.Parts, part) || slices.Contains(lost, part) {
@@ -173,14 +192,13 @@ func (run *reading) all(ctx context.Context) error {
 		if failure := cmp.Or(run.machine.failure, swapped, run.left()); failure != nil {
 			return failure
 		}
+		var stepErr error
 		next := run.kept(now).next(run.lost)
 		switch {
 		case !slices.Equal(now, run.used):
-			run.begins(ctx, now)
+			stepErr = run.begins(ctx, now)
 		case next*stretch < run.size:
-			if partErr := run.reads(ctx, next); partErr != nil {
-				return partErr
-			}
+			stepErr = run.reads(ctx, next)
 		case len(run.lost) > 0:
 			return nil
 		default:
@@ -188,28 +206,52 @@ func (run *reading) all(ctx context.Context) error {
 
 			return nil
 		}
+		if stepErr != nil {
+			return stepErr
+		}
 	}
 }
 
-func (run *reading) begins(ctx context.Context, used []string) {
-	parts := (run.size + stretch - 1) / stretch
+func (run *reading) begins(ctx context.Context, used []string) error {
+	kept, parts := run.kept(used), (run.size+stretch-1)/stretch
 	run.Say(fmt.Sprintf(announced, run.held.array, strings.Join(used, joint), run.waits,
-		parts-len(run.kept(used).Parts), parts))
-	run.used = used
+		parts-len(kept.Parts), parts))
+	run.used, kept.Waits, kept.Fault, kept.Ended = used, run.names, nil, false
+	if run.since.IsZero() {
+		run.since = run.Now().UTC()
+	}
 	_, readErr := run.Read(ctx, "", copying, "if=/dev/"+run.held.array, "of=/dev/null", "bs=1M",
 		"count=17", direct, quietly)
-	if readErr != nil {
-		run.lost = append(run.lost, head)
+	switch {
+	case ctx.Err() != nil:
+		return ctx.Err()
+	case readErr != nil:
+		return run.loses(ctx, kept, head)
+	default:
+		kept.forgets(head)
+
+		return run.notes(ctx, kept)
 	}
+}
+
+// ends keeps why no old disk comes back, for who asks how the sets are.
+func (run *reading) ends(ctx context.Context, failure error) error {
+	kept := run.kept(run.machine.inUse(run.held.array))
+	kept.Waits, kept.Ended = run.names, true
+	if failure != nil {
+		kept.Fault = strings.Split(failure.Error(), "\n")
+	}
+
+	return run.notes(ctx, kept)
 }
 
 func (run *reading) kept(used []string) *record {
-	found, now := &record{}, run.Now().UTC()
-	content := run.machine.value("", run.held.read.Result[1:])
-	if json.Unmarshal([]byte(content), found) != nil || !slices.Equal(found.Disks, used) ||
-		(run.begun != "" && found.Start != run.begun) ||
-		now.Before(found.Began) || now.Sub(found.Began) > week {
-		return &record{Began: now, Start: run.begun, Disks: used, Parts: nil}
+	now := run.Now()
+	found := run.machine.recorded(run.held.read, used, now)
+	if found == nil || (run.begun != "" && found.Start != run.begun) {
+		return &record{
+			Began: now.UTC(), Start: run.begun, Disks: used, Lost: slices.Clone(run.lost),
+		}
 	}
 
 	return found
@@ -221,6 +263,13 @@ func (run *reading) left() error {
 	}
 
 	return run.not(errLeft)
+}
+
+func (run *reading) loses(ctx context.Context, kept *record, part int) error {
+	kept.forgets(part)
+	run.lost, kept.Lost = append(run.lost, part), append(kept.Lost, part)
+
+	return run.notes(ctx, kept)
 }
 
 func (run *reading) loss() error {
@@ -235,46 +284,60 @@ func (run *reading) not(reason error) error {
 	return fmt.Errorf(skipped, run.held.array, reason, run.again)
 }
 
+// notes keeps what became of a part, also when a stop came meanwhile.
+func (run *reading) notes(ctx context.Context, kept *record) error {
+	kept.Moved = run.Now().UTC()
+	if len(run.lost) > 0 {
+		kept.Since = run.since
+	}
+
+	return run.keep(context.WithoutCancel(ctx), run.held.read, kept)
+}
+
 func (run *reading) reads(ctx context.Context, part int) error {
-	damaged, readErr := run.scrubs(ctx, part)
+	began := run.Now()
+	met, readErr := run.scrubs(ctx, part)
+	took := run.Now().Sub(began)
 	if run.closed != nil {
-		if fullErr := run.filled(ctx, run.closed); fullErr != nil {
+		if fullErr := run.filled(context.WithoutCancel(ctx), run.closed); fullErr != nil {
 			return run.not(fullErr)
 		}
 	}
 	if errors.Is(readErr, syscall.EIO) || errors.Is(readErr, syscall.EUCLEAN) {
 		run.Say(readErr)
-		damaged, readErr = true, nil
+		met.Damaged, readErr = true, nil
 	}
-	if damaged {
-		run.lost = append(run.lost, part)
+	kept := run.kept(run.used)
+	if met.Damaged {
+		return errors.Join(readErr, run.loses(ctx, kept, part))
 	}
-	if readErr != nil || damaged || run.left() != nil ||
+	if readErr != nil || run.left() != nil ||
 		!slices.Equal(run.used, run.machine.inUse(run.held.array)) {
 		return readErr
 	}
-	kept := run.kept(run.used)
+	kept.forgets(part)
 	kept.Parts = append(kept.Parts, part)
+	kept.Read, kept.Held, kept.Took = kept.Read+met.Read, met.Held, kept.Took+took
 
-	return run.keep(ctx, run.held.read, kept)
+	return run.notes(ctx, kept)
 }
 
-func (run *reading) scrubs(ctx context.Context, part int) (damaged bool, failure error) {
+func (run *reading) scrubs(ctx context.Context, part int) (met Met, failure error) {
 	from := part * stretch
-	damaged, failure = run.Scrub(ctx, run.mount, from, from+stretch)
+	met, failure = run.Scrub(ctx, run.mount, from, from+stretch)
 	if !errors.Is(failure, syscall.EINPROGRESS) {
-		return damaged, failure
+		return met, failure
 	}
 	if _, stopErr := run.Run(ctx, "", systemctl, stop, run.held.scrub.Unit); stopErr != nil {
-		return false, stopErr
+		return Met{}, stopErr
 	}
-	damaged, failure = run.Scrub(ctx, run.mount, from, from+stretch)
+	met, failure = run.Scrub(ctx, run.mount, from, from+stretch)
 	if errors.Is(failure, syscall.EINPROGRESS) {
 		failure = fmt.Errorf("%w: run sudo btrfs scrub cancel %s, then %s", failure, run.mount,
 			run.again)
 	}
 
-	return damaged, failure
+	return met, failure
 }
 
 func (run *reading) whole(ctx context.Context) (sound bool) {
@@ -291,6 +354,9 @@ func (run *reading) whole(ctx context.Context) (sound bool) {
 	}
 	if run.closed != nil {
 		failure = errors.Join(failure, run.closes(ctx))
+	}
+	if ctx.Err() == nil && (failure != nil || len(run.lost) > 0) {
+		failure = errors.Join(failure, run.ends(ctx, failure))
 	}
 	failure = errors.Join(run.loss(), failure)
 	if failure != nil {
@@ -313,12 +379,13 @@ func (run *returning) next(unread []string) *part {
 }
 
 func (run *returning) reading(held *part, moves chan<- string) *reading {
-	disks, mount := make([]string, 0, len(run.old)), cmp.Or(held.mount, "/")
+	disks, names := make([]string, 0, len(run.old)), make([]string, 0, len(run.old))
 	for _, each := range run.old {
 		if each.array == held.array {
-			disks = append(disks, each.Name+" of "+each.Disk)
+			disks, names = append(disks, each.Name+" of "+each.Disk), append(names, each.Name)
 		}
 	}
+	mount := cmp.Or(held.mount, "/")
 	var closed *volume
 	if run.machine.mounted(mount) == nil {
 		mount, closed = showing, run.machine.closedBy(held, opening, showing)
@@ -327,9 +394,25 @@ func (run *returning) reading(held *part, moves chan<- string) *reading {
 
 	return &reading{
 		returning: run, held: held, closed: closed, moves: moves, mount: mount,
-		waits: strings.Join(disks, joint), again: restarts + held.read.Unit, begun: "", used: nil,
-		lost: nil, size: 0,
+		waits: strings.Join(disks, joint), again: restarts + held.read.Unit, begun: "",
+		names: names, since: time.Time{}, used: nil, lost: nil, size: 0,
 	}
+}
+
+// recorded gives what the read of an array kept, unless it is of other disks. After a week no part
+// counts as read any more, and how it ended still holds.
+func (machine *server) recorded(held job, used []string, now time.Time) *record {
+	found := &record{}
+	content := machine.value("", held.Result[1:])
+	if json.Unmarshal([]byte(content), found) != nil || !slices.Equal(found.Disks, used) ||
+		now.Before(found.Began) {
+		return nil
+	}
+	if now.Sub(found.Began) > week {
+		found.Began, found.Parts, found.Read, found.Took = now.UTC(), nil, 0, 0
+	}
+
+	return found
 }
 
 func (machine *server) inUse(array string) []string {

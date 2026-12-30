@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Before a copy erases an old disk, `monad-disks read-disks` reads all that the disks in use hold: a block that no longer
 reads there may read only on the old one (ADR 0139). In `program/internal/sets`: `read.go`, `scrubbing.go`. The fast data,
-closed meanwhile: `opening.md`. Design: `claude_docs/reports/designs/2026-12-26-the-read-before-a-disk-comes-back.md`, its
-increments 1 and 2.
+closed meanwhile: `opening.md`. Design, its increments 1 and 2:
+`claude_docs/reports/designs/2026-12-26-the-read-before-a-disk-comes-back.md`.
 
 ## How it works
 
@@ -23,8 +23,9 @@ increments 1 and 2.
   btrfs, by `BTRFS_IOC_SCRUB` on 16 GiB at a time, with the flag that writes nothing.
 - A part counts once its call ended with nothing lost, and the disks in use are the same before and after: with two,
   md reads from either.
-- The record, `/var/lib/monad-disks/<array>-read.json`, holds the disks, the day and the parts read. Other disks, a
-  day in the future or 7 days void it. A restart reads only what is left, and again each part that lost a block.
+- The record, `/var/lib/monad-disks/<array>-read.json`, holds the disks, the day, the parts read and those that lost a
+  block, and how it ended. Other disks or a day in the future void it; after 7 days all is read again. A restart reads
+  only what is left, and again each part that lost a block.
 - **Lost** is a block with no good copy, or a super block (`uncorrectable_errors`, `super_errors`, `malloc_errors`).
   `unverified_errors` is never set in 6.18. A tree of btrfs with no good copy ends the call instead, with `EIO` or
   `EUCLEAN`: that part is lost too.
@@ -57,8 +58,7 @@ increments 1 and 2.
 ## Open points
 
 - `replace` measures a disk of md once the array runs: too small, it is refused with the read stopped, and its record gone.
-- `status` does not say that a disk waits, nor how much is left (increment 4).
-- The message says that the journal names files, also when only the first 17 MiB did not read, and calls them lost when
-  a stop cuts that read (VM; increment 4).
+- `status` does not say that a disk waits, nor how much is left, though the record holds it (increment 4).
+- The message says that the journal names files, also when only the first 17 MiB did not read (increment 4).
 - The read runs at the priority of any service, while a scrub of the month is idle: its weight on a start is not measured.
 - Not tried: `EIO` of a tree in a VM; `EINPROGRESS` against a scrub of `btrfs` by hand on a real disk; a system of more than one part in a VM.

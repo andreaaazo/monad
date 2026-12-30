@@ -21,9 +21,17 @@ const (
 	scrubStop = 0x941c
 )
 
-// Scrubber reads what the btrfs mounted at mount holds between two places of its first device,
-// and says whether it met a block with no good copy. It ends early once ctx does.
-type Scrubber func(ctx context.Context, mount string, from, until int) (damaged bool, failure error)
+// Met is what a Scrubber met: whether a block has no good copy, the bytes that it read, and those
+// that the whole btrfs holds, each copy counted in both.
+type Met struct {
+	Damaged bool
+	Read    int
+	Held    int
+}
+
+// Scrubber reads what the btrfs mounted at mount holds between two places of its first device, and
+// says what it met. It ends early once ctx does.
+type Scrubber func(ctx context.Context, mount string, from, until int) (met Met, failure error)
 
 // Asked is what the kernel is asked, a btrfs_ioctl_scrub_args: to read the first device between
 // two places, and to write nothing. A bad copy that has a good one waits for the monthly scrub.
@@ -50,11 +58,25 @@ func Damaged(answer *[1024]byte) bool {
 	return met != 0
 }
 
+// Measured adds how many bytes the kernel read, of data and of the trees of btrfs, by the same
+// answer, and how many the whole btrfs holds.
+func Measured(answer *[1024]byte, held *syscall.Statfs_t) Met {
+	const data, trees = 48, 56
+
+	//nolint:gosec // No disk and no volume holds 8 EiB.
+	return Met{
+		Damaged: Damaged(answer),
+		Read: int(binary.NativeEndian.Uint64(answer[data:]) +
+			binary.NativeEndian.Uint64(answer[trees:])),
+		Held: int(held.Blocks-held.Bfree) * int(held.Bsize),
+	}
+}
+
 // ScrubPart is the Scrubber that asks the kernel.
-func ScrubPart(ctx context.Context, mount string, from, until int) (damaged bool, failure error) {
+func ScrubPart(ctx context.Context, mount string, from, until int) (met Met, failure error) {
 	folder, openErr := os.Open(mount) //nolint:gosec // The configuration names it.
 	if openErr != nil {
-		return false, fmt.Errorf("scrub: %w", openErr)
+		return Met{}, fmt.Errorf("scrub: %w", openErr)
 	}
 	answer, ended := Asked(from, until), make(chan syscall.Errno, 1)
 	go func() {
@@ -68,7 +90,12 @@ func ScrubPart(ctx context.Context, mount string, from, until int) (damaged bool
 		failure = fmt.Errorf("scrub %s: %w", mount, reason)
 	}
 
-	return Damaged(answer), errors.Join(failure, folder.Close())
+	held := &syscall.Statfs_t{}
+	if sizeErr := syscall.Fstatfs(int(folder.Fd()), held); sizeErr != nil {
+		failure = errors.Join(failure, fmt.Errorf(sizeOf, mount, sizeErr))
+	}
+
+	return Measured(answer, held), errors.Join(failure, folder.Close())
 }
 
 func awaited(ctx context.Context, folder *os.File, ended <-chan syscall.Errno) syscall.Errno {

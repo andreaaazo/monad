@@ -212,23 +212,27 @@ func TestReadKeepsTheClosedDataAsTheyAre(t *testing.T) {
 		))},
 		"when the copy fills up in the read": {func(test *trial) {
 			test.prints[fills] = "0 4096 snapshot Invalid"
-		}, full, slices.Concat(stays, reads[:4], []string{leaveFast})},
+		}, full, slices.Concat(stays, reads[:7], []string{leaveFast})},
 		"when nothing says whether the copy filled up": {func(test *trial) {
 			test.fails = fills
 		}, unread1 + "a step failed" + tryAgain, slices.Concat(
-			stays, reads[:4], []string{leaveFast},
+			stays, reads[:7], []string{leaveFast},
 		)},
 		"when a block does not read": {func(test *trial) {
 			test.prints[partFast] = "damaged"
 		}, strings.NewReplacer("md_system", "md_fast", "integrity-system", "integrity-fast").
-			Replace(lostBlocks), slices.Concat(stays, reads[:4], []string{leaveFast})},
+			Replace(lostBlocks), slices.Concat(
+			stays, reads[:7], writes(strings.NewReplacer(
+				"system", "fast", "[0]", `null,"lost":[0]`,
+			).Replace(lostNow), "/"+keptFast), []string{leaveFast},
+		)},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			closed := toOpen()
 			test.change(closed)
-			joins(t, closed, 70, failed, slices.Concat(test.want, []string{test.says}))
+			joins(t, closed, 70, failed, endsAs(test.want, "fast", test.says))
 		})
 	}
 	unmounted := toOpen()
@@ -239,7 +243,7 @@ func TestReadKeepsTheClosedDataAsTheyAre(t *testing.T) {
 	_, _, seen := attempt(t, unmounted)
 	if slices.Contains(seen, addOld) || !slices.Contains(seen, unread1+
 		"its data were unmounted meanwhile"+tryAgain) || slices.ContainsFunc(
-		seen, func(line string) bool { return strings.HasSuffix(line, "-read.json.new") },
+		seen, func(line string) bool { return strings.Contains(line, `"parts":[0]`) },
 	) {
 		t.Errorf("run() does %q, want nothing added once the data are unmounted", seen)
 	}
@@ -267,12 +271,19 @@ func TestReadClosesWhatACutOneLeftOpen(t *testing.T) {
 	begins, reads, _ := openings()
 	stopped := toOpen()
 	stopped.cut = partFast
-	joins(t, stopped, 0, "", slices.Concat(begins, reads[:4], []string{
+	joins(t, stopped, 0, "", slices.Concat(begins, reads[:7], []string{
 		leaveFast, "stopped before its end: the next start goes on with it",
 	}))
+	lost := toOpen()
+	lost.cut, lost.prints[partFast] = partFast, "damaged"
+	if _, _, seen = attempt(t, lost); !slices.ContainsFunc(seen, func(line string) bool {
+		return strings.Contains(line, `"parts":null,"lost":[0]}`)
+	}) {
+		t.Errorf("run() does %q, want the block that it lost kept by a stop", seen)
+	}
 	stuck := toOpen()
 	stuck.cut, stuck.fails = partFast, leaveFast
-	joins(t, stuck, 0, "", slices.Concat(begins, reads[:4], []string{
+	joins(t, stuck, 0, "", slices.Concat(begins, reads[:7], []string{
 		leaveFast, "a step failed", "stopped before its end: the next start goes on with it",
 	}))
 	synctest.Test(t, func(t *testing.T) {
@@ -540,7 +551,11 @@ func hider(step sets.Runner) sets.Hider {
 }
 
 func openings() (begins, reads, enters []string) {
-	kept := writes(strings.ReplaceAll(firstRead, "system", "fast"), "/"+keptFast)
+	kept := func(parts string) []string {
+		record := strings.ReplaceAll(firstRead, "system", "fast")
+
+		return writes(strings.Replace(record, "[0]", parts, 1), "/"+keptFast)
+	}
 	judges := []string{
 		backs + "5", backs + "1", raw + "5" + block, raw + "4" + block,
 	}
@@ -551,8 +566,10 @@ func openings() (begins, reads, enters []string) {
 		}), slices.Concat([]string{
 			"reading what md_fast holds on integrity-fast-0 before it adds integrity-fast-1 of " +
 				"/disk/b again: 1 of 1 parts of 16 GiB are left",
-			strings.Replace(headers, "system", "fast", 1), partFast, fills,
-		}, kept, []string{"each block that md_fast holds reads", leaveFast}),
+			strings.Replace(headers, "system", "fast", 1),
+		}, kept("null"), []string{partFast, fills}, kept("[0]"), []string{
+			"each block that md_fast holds reads", leaveFast,
+		}),
 		slices.Concat(judges, []string{"rm --force /" + keptFast}, unchecked("md_fast"),
 			[]string{addOld, "writemostly | tee /sys/block/md_fast/md/dev-dm-5/state"})
 }
