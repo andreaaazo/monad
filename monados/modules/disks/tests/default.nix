@@ -5,17 +5,11 @@
 { lib, ... }@arguments:
 let
   described = arguments // import ./hosts.nix arguments;
+
+  topics = lib.subtractLists [ "default.nix" "hosts.nix" ] (
+    lib.attrNames (builtins.readDir ./.)
+  );
 in
 lib.foldl' lib.attrsets.unionOfDisjoint { } (
-  map (topic: import topic described) [
-    ./bulk.nix
-    ./declared.nix
-    ./format.nix
-    ./layout-file.nix
-    ./slower.nix
-    ./start.nix
-    ./upkeep.nix
-    ./virtual.nix
-    ./workstation.nix
-  ]
+  map (topic: import (./. + "/${topic}") described) topics
 )
