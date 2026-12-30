@@ -17,7 +17,10 @@ import (
 
 const (
 	linksProgram = "udevadm"
+	listProgram  = "lsblk"
+	setsProgram  = "pvs"
 	nixProgram   = "nix"
+	showProgram  = "cat"
 )
 
 var (
@@ -59,18 +62,14 @@ func (inside *Inside) Read(
 	ctx context.Context, input, name string, arguments ...string,
 ) ([]byte, error) {
 	switch name {
-	case "lsblk", "nixos-facter", "pvs", linksProgram:
+	case listProgram, "nixos-facter", setsProgram, linksProgram:
 		words := append([]string{name}, arguments...)
 		printed, readErr := inside.memory.read(ctx, input, "exec "+strings.Join(words, " "))
 		if readErr != nil {
 			return nil, explain(readErr, map[string]error{unreached: errOutside})
 		}
 
-		if name == linksProgram {
-			return []byte(strings.Map(Plain, printed)), nil
-		}
-
-		return plainJSON(printed)
+		return plainWords(name, printed)
 	case nixProgram:
 		arguments = append(experimental(), arguments...)
 	default:

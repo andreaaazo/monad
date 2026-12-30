@@ -102,7 +102,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | Path | What it holds |
 | --- | --- |
 | `cmd/installer/` | the command, and the ISO's paths |
-| `cmd/cloud/`, `internal/remote/` | a cloud server |
+| `cmd/cloud/`, `cmd/cloud-server/`, `internal/remote/` | a cloud server |
 | `cmd/questions/` | the interview, for `answers.py`; not on the ISO |
 | `internal/command/` | how it runs and logs another program; Ctrl+C spares what nothing cancels |
 | `internal/firmware/` | the keys the firmware holds |
@@ -113,7 +113,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to people |
 | `default.nix` | the package of one `command`, `CGO_ENABLED=0`; `test-installer` tests the whole module |
-| `cloud.nix` | the package of `cloud` |
+| `cloud.nix`, `cloud-server.nix` | their packages |
 | `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people` |
 | `tests.nix` | the unit tests of `schema.nix` and the plan |
 

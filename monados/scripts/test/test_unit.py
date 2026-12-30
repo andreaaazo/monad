@@ -38,6 +38,7 @@ BUILDS = (
     "test-installer",
     "test-monad-guard",
     "cloud",
+    "test-cloud-server",
     "test-installer-shapes",
     "test-disks-greeting",
     "test-installer-answers",

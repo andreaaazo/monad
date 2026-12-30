@@ -274,6 +274,24 @@ in
     };
   };
 
+  testPlansWhereEachFormatReadsItsPassphrase = {
+    expr = onEachRole (config: (plan config).recovery);
+    expected = {
+      cloud = "/tmp/recovery";
+      server = "/tmp/recovery";
+      workstation = null;
+    };
+  };
+
+  testPlansWhereEachServerKeepsItsIdentity = {
+    expr = removeAttrs (onEachRole (config: (plan config).identity)) [
+      "workstation"
+    ];
+    expected = lib.genAttrs [ "cloud" "server" ] (
+      _: "/persist/keys/ssh_host_ed25519_key"
+    );
+  };
+
   testPlansWhatAServerNeedsWhateverItsDisks = {
     expr =
       let
@@ -294,14 +312,16 @@ in
                 inherit host;
                 settings.monad.ssh.keys = { inherit laptop; };
               }).config;
-            inherit (plan built) server;
+            planned = plan built;
+            inherit (planned) server;
           in
           server
           // {
+            inherit (planned) identity recovery;
             layout = server.layout == host.role.server.disks;
             mounts = map (mount: "${mount.device} ${mount.path}") server.mounts;
             inherit (lib.head server.mounts) options;
-            readable = server.readable == lib.getExe built.monad.disks.readable;
+            readable = planned.readable == lib.getExe built.monad.disks.readable;
           };
       in
       {

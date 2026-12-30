@@ -124,6 +124,18 @@ in
     expected = true;
   };
 
+  testTheServerGetsWhatTheSystemInMemoryLacks = {
+    expr =
+      lib.all (program: lib.hasInfix "-${program}-" packages.cloud-server.text)
+        [
+          "age"
+          "gnupg"
+          "mkpasswd"
+          "sbctl"
+        ];
+    expected = true;
+  };
+
   testHoldsTheProgramsThatReadTheHardware = {
     expr = lib.subtractLists (map lib.getName config.environment.systemPackages) [
       "lvm2"

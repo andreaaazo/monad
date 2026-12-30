@@ -98,9 +98,17 @@ in
           nixpkgs = inputs.nixpkgs.outPath;
         };
 
+        cloud-server = pkgs.callPackage ../installer/program/cloud-server.nix {
+          inherit (config.packages) installer;
+        };
+
         installer = pkgs.callPackage ../installer/program { };
 
         iso = iso.config.system.build.image;
+
+        test-cloud-server =
+          pkgs.callPackage ../installer/program/cloud-server-test.nix
+            { inherit (config.packages) cloud-server; };
 
         test-installer = config.packages.installer.overrideAttrs {
           checkFlags = [ "-shuffle=on" ];
