@@ -28,22 +28,37 @@ Part: `claude_docs/code/modules/folder/program.md`, what a look does.
   no step more.
 - `monad-folder.service` looks as the person, whose the folder is, each minute after the last one ended (`OnUnitInactiveSec`, which reads no
   clock), and when `/nix/var/nix/profiles` changes, so that a change leaves at once after `nh os switch`.
-- It writes in the folder and in `/var/lib/monad-folder`, `0700`, kept through a reboot. It sees no home: Nix keeps what it fetches in the
-  state. The network is open to it, for the sources of a new lock.
-- 2 GiB and ten minutes at most, and only when the processor rests: a machine takes 630 MiB and 2.4 s, only when the folder changed.
+- **It never fails for systemd.** A unit in state `failed` makes the switch exit 4 (`switch-to-configuration-ng`), and nh then does not
+  keep the new system (4.5.2, `nixos.rs`): a look that says "update this machine first" would forbid the update. So `ExecStart=-`, no
+  limit of starts (five in ten seconds, by default, hit in a VM), `OOMPolicy=continue`, and nine minutes in the program inside the ten of the
+  unit. What went wrong is in `notices.json` and the journal.
+- A switch stops no look (`restartIfChanged`), and a stop kills Nix but lets Git end (`KillMode=mixed`): its locks would stay.
+- It writes in the folder and in `/var/lib/monad-folder`, `0700`, kept through a reboot. It sees no home: what Nix fetches is in
+  `/var/cache/monad-folder`, emptied at each start as the home is. The network is open to it, for the sources of a new lock.
+- 2 GiB at most, and only when the processor rests: a machine takes 630 MiB and 2.4 s, only when the folder changed.
 - `RuntimeDirectoryPreserve`, or the mark of the first look after a start would go at each end, and with it the locks of a Git of the owner.
 - It asserts `monad.nix` with the whole folder, persistence and the users.
+- On a new PC the folder makes another system than the one installed, since `key.pub` joins it after the build: the first state enters the
+  history all the same, then a notice asks for `nh os switch`.
 
 ## The key
 
 - `monad.folder.key`, `/persist/keys/folder_ed25519`, root's alone, made when it is missing: written beside, synced, then renamed.
 - `ssh-agent` of OpenSSH holds it, as the person, since an agent answers only its own user and root (`ssh-agent.c`). Root gives it the key,
-  so no program of the person reads it: not the file, nor the memory of the agent, which cannot be traced (VM test). Such a program can still
-  ask for a signature while it runs.
-- systemd opens the socket, `/run/monad-folder-key/agent`; the look waits for the unit, which has started once it holds the key.
-- A reinstalled machine makes another: the look writes it in `devices/<host>.json`.
+  so no program of the person reads it: not the file, nor the memory of the agent, which cannot be traced (VM test).
+- It lives as long as a look (`StopWhenUnneeded`): a program of the person can ask for a signature only then, and one that empties the agent
+  spoils one look. `Type=forking`: it forks once its socket is there, so the key goes in with no wait.
+- A machine that lost it, or was installed again, makes another: the look writes it in `devices/<host>.json`.
+
+## Rejected
+
+| Option | Why not |
+| --- | --- |
+| A socket of systemd for the agent | a switch stops it before the look; an agent that stays signs for any program, and stays empty once emptied (trial) |
+| The look fails its unit | the switch then keeps no new system |
 
 ## Open points
 
-- A look that fails does it each minute, in the journal and in `systemctl --failed`: until increment 7 nothing else tells.
-- No benchmark: what a minute costs a battery is not measured.
+- Nothing reads `notices.json` to the owner yet: increment 7.
+- No test fetches the sources of a lock inside the sandbox: the flake of the VM has no input. A trial with the same settings did.
+- What a minute costs a battery is not measured.

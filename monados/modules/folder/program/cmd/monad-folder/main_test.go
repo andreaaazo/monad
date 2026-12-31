@@ -23,7 +23,7 @@ func TestTheWholeProgram(t *testing.T) {
 	device.Write("flake.nix", "{ }\n")
 	system := filepath.Join(device.State, "system")
 	err := errors.Join(os.WriteFile(system, nil, files),
-		os.Mkdir(filepath.Join(device.State, "index-1"), folders))
+		os.Mkdir(filepath.Join(device.State, "index-1"), 0o700))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,8 +32,8 @@ func TestTheWholeProgram(t *testing.T) {
 	t.Setenv("PATH", filepath.Dir(stand)+":"+os.Getenv("PATH"))
 
 	given := settings{
-		Agent: device.Agent, Folder: device.Folder, Host: "desk", Kept: system, Run: t.TempDir(),
-		State: device.State,
+		Agent: device.Agent, Cache: t.TempDir(), Folder: device.Folder, Host: "desk", Kept: system,
+		Run: t.TempDir(), State: device.State,
 	}
 	for range 2 {
 		if err = run(t.Context(), []string{write(t, &given), "look"}); err != nil {

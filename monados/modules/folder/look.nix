@@ -39,7 +39,8 @@ in
     ];
 
     environment.etc.${settings}.text = builtins.toJSON {
-      agent = config.systemd.sockets.monad-folder-key.socketConfig.ListenStream;
+      agent = config.systemd.services.monad-folder-key.environment.SSH_AUTH_SOCK;
+      cache = "/var/cache/${run}";
       folder = nix.repository;
       host = config.networking.hostName;
       kept = "${profiles}/system";
@@ -60,6 +61,8 @@ in
         description = "Sign what changed in the owner's folder";
         requires = [ "monad-folder-key.service" ];
         after = [ "monad-folder-key.service" ];
+        restartIfChanged = false;
+        startLimitIntervalSec = 0;
         unitConfig.RequiresMountsFor = [
           cfg.state
           nix.repository
@@ -67,11 +70,15 @@ in
         serviceConfig = {
           CPUSchedulingPolicy = "idle";
           CapabilityBoundingSet = [ "" ];
-          ExecStart = "${lib.getExe' program "monad-folder"} /etc/${settings} look";
+          CacheDirectory = run;
+          CacheDirectoryMode = "0700";
+          ExecStart = "-${lib.getExe' program "monad-folder"} /etc/${settings} look";
           IOSchedulingClass = "idle";
+          KillMode = "mixed";
           LockPersonality = true;
           MemoryMax = "2G";
           NoNewPrivileges = true;
+          OOMPolicy = "continue";
           PrivateDevices = true;
           PrivateTmp = true;
           ProtectClock = true;

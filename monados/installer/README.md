@@ -74,9 +74,10 @@ this page holds its ISO, and its own steps in its notes.
    asks nothing.
 
 A workstation keeps your folder in `/persist/monad`, and is made from it: `nh os switch` takes what you
-changed there, `nh os switch --update` the newest release too. Each change enters the history of the folder
-once the PC keeps it: `git log` there says what changed, when and on which machine. To go back, take the first word
-of a change and type `git restore --source=<change> .`, then `nh os switch`.
+changed there, `nh os switch --update` the newest release too. The folder keeps its history: a change for
+this PC enters it once `nh os switch` keeps it, one for another machine after a minute. Open a terminal in
+`/persist/monad`: `git log --oneline` lists the changes, each after its `<change>`, and the machine that made each is
+in `git log`. To go back, type `git restore --source=<change> .` there, then `nh os switch`.
 
 A person lives once in `people/<name>/`, for all their machines, and `<name>` is their login
 name. For their next machine build a new ISO: an older one asks who they are again. To

@@ -72,8 +72,8 @@ func (history *History) Sign(
 	none := strings.Repeat("0", len(last))
 	moves := fmt.Sprintf("update %s %s %s\nupdate %s %s %s\n",
 		Shared, last, cmp.Or(tips.Shared, none), owned, last, cmp.Or(tips.Own, none))
-	err = history.follow(ctx, last, func() error {
-		_, moveErr := history.git.Output(ctx, []byte(moves), "update-ref", "--stdin")
+	err = history.follow(ctx, last, func(whole context.Context) error {
+		_, moveErr := history.git.Output(whole, []byte(moves), "update-ref", "--stdin")
 
 		return moveErr
 	})
@@ -147,8 +147,14 @@ func (history *History) byHand(ctx context.Context, tips *Tips) (string, error) 
 
 // follow makes the index of the owner the one of the change, if the move succeeds. It
 // holds that index as Git does, by its lock, so that no commit of the owner reads it
-// halfway, and a move that is refused leaves it as it was.
-func (history *History) follow(ctx context.Context, change string, move func() error) error {
+// halfway, and a move that is refused leaves it as it was. A stop waits for its end: cut
+// here, Git would leave its locks to every later look.
+func (history *History) follow(
+	ctx context.Context,
+	change string,
+	move func(whole context.Context) error,
+) error {
+	ctx = context.WithoutCancel(ctx)
 	index := filepath.Join(history.place, indexed)
 
 	held, err := os.OpenFile(index+locked, os.O_CREATE|os.O_EXCL|os.O_WRONLY, ours)
@@ -165,7 +171,7 @@ func (history *History) follow(ctx context.Context, change string, move func() e
 		return readErr
 	}))
 	if err == nil {
-		err = move()
+		err = move(ctx)
 	}
 	if err != nil {
 		return errors.Join(err, os.Remove(index+locked))

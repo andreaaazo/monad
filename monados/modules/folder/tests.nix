@@ -20,7 +20,7 @@ let
       map (
         word:
         let
-          end = builtins.match "([+]?)/nix/store/[^/]+/bin/(.+)" word;
+          end = builtins.match "([-+]*)/nix/store/[^/]+/bin/(.+)" word;
         in
         if end == null then word else lib.concatStrings end
       ) (lib.splitString " " text)
@@ -62,6 +62,7 @@ in
     expr = builtins.fromJSON environment.etc."monad-folder.json".text;
     expected = {
       agent = "/run/monad-folder-key/agent";
+      cache = "/var/cache/monad-folder";
       folder = "/persist/monad";
       host = "example";
       kept = "/nix/var/nix/profiles/system";
@@ -81,7 +82,12 @@ in
         service = systemd.services.monad-folder;
       in
       {
-        inherit (service) after requires;
+        inherit (service)
+          after
+          requires
+          restartIfChanged
+          startLimitIntervalSec
+          ;
         config = service.serviceConfig // {
           ExecStart = withoutStore service.serviceConfig.ExecStart;
         };
@@ -90,11 +96,17 @@ in
     expected = {
       after = [ "monad-folder-key.service" ];
       requires = [ "monad-folder-key.service" ];
+      restartIfChanged = false;
+      startLimitIntervalSec = 0;
       config = confined // {
         CPUSchedulingPolicy = "idle";
-        ExecStart = "monad-folder /etc/monad-folder.json look";
+        CacheDirectory = "monad-folder";
+        CacheDirectoryMode = "0700";
+        ExecStart = "-monad-folder /etc/monad-folder.json look";
         IOSchedulingClass = "idle";
+        KillMode = "mixed";
         MemoryMax = "2G";
+        OOMPolicy = "continue";
         ReadWritePaths = [ "/persist/monad" ];
         RestrictAddressFamilies = [
           "AF_INET"
@@ -149,27 +161,31 @@ in
             name: withoutStore service.serviceConfig.${name}
           );
         environment = service.environment.SSH_AUTH_SOCK;
-        mounts = service.unitConfig.RequiresMountsFor;
-        socket = { inherit (systemd.sockets.monad-folder-key) socketConfig wantedBy; };
+        inherit (service) restartIfChanged startLimitIntervalSec;
+        unitConfig = removeAttrs service.unitConfig [
+          "Description"
+          "StartLimitIntervalSec"
+        ];
       };
     expected = {
       config = confined // {
-        ExecStart = "ssh-agent -D";
-        ExecStartPost = "+ssh-add -q /persist/keys/folder_ed25519";
-        ExecStartPre = "+monad-folder-key /persist/keys/folder_ed25519";
+        ExecStart = "ssh-agent -a /run/monad-folder-key/agent";
+        ExecStartPost = "-+ssh-add -q /persist/keys/folder_ed25519";
+        ExecStartPre = "-+monad-folder-key /persist/keys/folder_ed25519";
         MemoryDenyWriteExecute = true;
         PrivateNetwork = true;
         RestrictAddressFamilies = "AF_UNIX";
+        RuntimeDirectory = "monad-folder-key";
+        RuntimeDirectoryMode = "0700";
+        StandardOutput = "null";
+        Type = "forking";
       };
       environment = "/run/monad-folder-key/agent";
-      mounts = [ "/persist/keys/folder_ed25519" ];
-      socket = {
-        socketConfig = {
-          ListenStream = "/run/monad-folder-key/agent";
-          SocketMode = "0600";
-          SocketUser = "alice";
-        };
-        wantedBy = [ "sockets.target" ];
+      restartIfChanged = false;
+      startLimitIntervalSec = 0;
+      unitConfig = {
+        RequiresMountsFor = [ "/persist/keys/folder_ed25519" ];
+        StopWhenUnneeded = true;
       };
     };
   };
@@ -177,6 +193,19 @@ in
   testAsksForTheFolderWhole = {
     expr = evaluate { settings.monad.nix.folder = lib.mkForce false; };
     expectedError.msg = "monad.folder keeps the history of monad.nix.repository, which holds no whole folder here";
+  };
+
+  testAsksForWhatSurvivesAReboot = {
+    expr =
+      let
+        inherit ((machine (off "persistence")).config) assertions;
+      in
+      lib.any (
+        { assertion, message }:
+        !assertion
+        && lib.hasPrefix "monad.folder loses its history and its key at each start" message
+      ) assertions;
+    expected = true;
   };
 
   testAsksForThePerson = {

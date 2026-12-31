@@ -18,12 +18,14 @@ FLAKE = """{
   };
 }
 """
+AGENT = "/run/monad-folder-key/agent"
 FOLDER = "/persist/monad"
 KEY = "/persist/keys/folder_ed25519"
 OTHER = "hosts/other/host.nix"
 OWN = "hosts/monados/host.nix"
 PROFILE = "/nix/var/nix/profiles/system"
 SHARED = "refs/monad/folder"
+STARTERS = "monad-folder.timer monad-folder.path"
 STATE = "/var/lib/monad-folder"
 UNIT = "monad-folder.service"
 WAITS = (
@@ -47,6 +49,10 @@ class Owner:
         return self.run(f"git -C {FOLDER} {words}")
 
     def look(self) -> None:
+        self.machine.wait_until_fails(
+            f"systemctl show --property=ActiveState {UNIT} | grep activating",
+            timeout=60,
+        )
         self.machine.succeed(f"systemctl start {UNIT}")
 
     def notices(self) -> list[str]:
@@ -70,7 +76,7 @@ def begin(owner: Owner) -> None:
     owner.machine.start()
     owner.machine.wait_for_unit("multi-user.target")
     owner.machine.succeed(
-        "systemctl stop monad-folder.timer",
+        f"systemctl stop {STARTERS}",
         f"nix-env --profile {PROFILE} --set $(readlink /run/current-system)",
     )
     system = owner.machine.succeed("readlink /run/current-system").strip()
@@ -83,15 +89,22 @@ def begin(owner: Owner) -> None:
     owner.expect_given(OTHER, '"one"')
 
 
-def expect_the_key_closed(owner: Owner) -> None:
+def expect_the_key_closed(owner: Owner) -> str:
     owner.machine.succeed(
         f'[ "$(stat --format="%U %a" {KEY})" = "root 600" ]',
         f'[ "$(stat --format="%U %a" {STATE})" = "{owner.person} 700" ]',
+        "systemd-run --unit=holds --property=Requires=monad-folder-key.service"
+        " --property=After=monad-folder-key.service sleep infinity",
     )
-    agent = owner.machine.succeed(
-        "systemctl show --property=MainPID --value monad-folder-key.service"
+    agent = owner.machine.wait_until_succeeds(
+        "pgrep --exact ssh-agent", timeout=30
     ).strip()
-    owner.run(f"! cat {KEY} && ! head --bytes=1 /proc/{agent}/environ")
+    owner.run(f"test -S {AGENT} && ! cat {KEY}")
+    owner.run(
+        f"test -d /proc/{agent} && ! head --bytes=1 /proc/{agent}/environ"
+    )
+    owner.machine.succeed("systemctl stop holds.service")
+    owner.machine.wait_until_fails("pgrep --exact ssh-agent", timeout=30)
     signs = json.loads(owner.run(f"cat {FOLDER}/devices/monados.json"))["signs"]
     owner.run(
         f"echo 'monados namespaces=\"git\" {signs}' >known && "
@@ -102,6 +115,7 @@ def expect_the_key_closed(owner: Owner) -> None:
     if public != signs:
         message = f"the folder names {signs}, and the machine holds {public}"
         raise AssertionError(message)
+    return public
 
 
 def keep_another_system(owner: Owner, system: str) -> None:
@@ -111,11 +125,15 @@ def keep_another_system(owner: Owner, system: str) -> None:
     if owner.notices() != [WAITS]:
         message = f"it says {owner.notices()}"
         raise AssertionError(message)
-    owner.machine.succeed(f"nix-env --profile {PROFILE} --set {system}")
+    owner.machine.succeed(
+        "systemctl start monad-folder.path",
+        f"nix-env --profile {PROFILE} --set {system}",
+    )
     owner.machine.wait_until_succeeds(
         f"git --git-dir={STATE}/history show {SHARED}:{OWN} | grep {system}",
         timeout=60,
     )
+    owner.machine.succeed("systemctl stop monad-folder.path")
 
 
 def look_by_itself(owner: Owner) -> None:
@@ -127,12 +145,31 @@ def look_by_itself(owner: Owner) -> None:
     )
 
 
+def fail_beside_a_switch(owner: Owner) -> None:
+    device = f"{FOLDER}/devices/monados.json"
+    owner.machine.succeed(
+        f"cp {device} /root/device",
+        f'sed --in-place \'s/"version": 1/"version": 2/\' {device}',
+    )
+    owner.look()
+    if "update this machine first" not in " ".join(owner.notices()):
+        message = f"it says {owner.notices()}"
+        raise AssertionError(message)
+    owner.machine.succeed(
+        "/run/current-system/bin/switch-to-configuration test",
+        '[ -z "$(systemctl --failed --quiet --plain)" ]',
+        f"cp --no-preserve=all /root/device {device}",
+        f"systemctl stop {STARTERS}",
+    )
+    owner.look()
+
+
 def cut_the_power(owner: Owner, system: str) -> None:
     owner.machine.crash()
     owner.machine.start()
     owner.machine.wait_for_unit("multi-user.target")
     owner.machine.succeed(
-        "systemctl stop monad-folder.timer",
+        f"systemctl stop {STARTERS}",
         f"nix-env --profile {PROFILE} --set {system}",
     )
 
@@ -158,14 +195,18 @@ def cut_with_git_at_work(owner: Owner, system: str) -> None:
     owner.look()
     owner.look()
     owner.expect_given(OTHER, '"four"')
-    expect_the_key_closed(owner)
 
 
 def main(machine: QemuMachine, person: str, system: str) -> None:
     owner = Owner(machine, person)
     begin(owner)
-    expect_the_key_closed(owner)
+    key = expect_the_key_closed(owner)
     keep_another_system(owner, system)
     look_by_itself(owner)
+    fail_beside_a_switch(owner)
     cut_after_a_change(owner, system)
     cut_with_git_at_work(owner, system)
+    after = expect_the_key_closed(owner)
+    if after != key:
+        message = f"the machine signed with {key}, and signs with {after}"
+        raise AssertionError(message)

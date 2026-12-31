@@ -125,13 +125,34 @@ func TestWithoutANetworkItTriesAgain(t *testing.T) {
 	story.device.Write(bed, "bed 2\n")
 	story.look()
 	story.stand.offline = true
-	if err := story.one.Once(t.Context()); !errors.Is(err, judge.ErrFetch) {
-		t.Fatalf("it says %v", err)
+	for range 2 {
+		story.expect(notice.Unjudged, "A change of the folder waits here for the network: "+
+			"cannot be judged without a network", bed)
 	}
 	story.gives(bed, "bed 1\n")
 	story.stand.offline = false
 	story.quiet()
 	story.gives(bed, "bed 2\n")
+}
+
+// TestAQuietFolderNeedsNoNetwork is a new PC that no cable reaches yet.
+func TestAQuietFolderNeedsNoNetwork(t *testing.T) {
+	t.Parallel()
+
+	story := unseen(t)
+	story.stand.kept = "an older system"
+	story.look()
+	story.stand.offline = true
+	if said := story.look(); len(said) != 1 || said[0].Kind != notice.Unjudged {
+		t.Fatalf("it says %v", said)
+	}
+	story.stand.offline = false
+	story.quiet()
+	if err := os.Remove(filepath.Join(story.device.State, "looked.json")); err != nil {
+		t.Fatal(err)
+	}
+	story.stand.offline = true
+	story.quiet()
 }
 
 // TestWhatDisappearsIsAsked is a machine, a person and a device, put back or meant.
@@ -247,14 +268,12 @@ func TestAKeyBeforeTheFirstChangeNeverLeaves(t *testing.T) {
 	t.Parallel()
 
 	story := unseen(t)
-	story.stand.kept = "an older system"
 	story.look()
 	story.device.Write(bed, "AGE-SECRET-KEY-1ABC\n")
 	story.device.Git("add", "--force", ".")
 	story.device.Git("commit", "--quiet", "--message", "a mistake")
 	story.device.Write(bed, "bed 2\n")
 	story.device.Git("commit", "--quiet", "--all", "--message", "its cure")
-	story.stand.switches()
 	story.look()
 	story.expect(notice.Refused, held+"git update-ref -d HEAD", bed)
 	story.device.Git("update-ref", "-d", "HEAD")
@@ -266,21 +285,24 @@ func TestAKeyBeforeTheFirstChangeNeverLeaves(t *testing.T) {
 	}
 }
 
-// TestTheFirstStateWaitsToo is a folder that this machine never kept.
-func TestTheFirstStateWaitsToo(t *testing.T) {
+// TestTheFirstStateIsTheOneOfTheMachine is a PC just installed: its key joined the folder
+// after it was built, so it keeps another system than the folder makes.
+func TestTheFirstStateIsTheOneOfTheMachine(t *testing.T) {
 	t.Parallel()
 
 	story := unseen(t)
-	story.stand.kept = "an older system"
+	story.stand.kept = "the installed system"
 	story.look()
-	for range 2 {
-		if said := story.look(); len(said) != 1 || said[0].Kind != notice.Waits {
-			t.Fatalf("it says %v", said)
-		}
+	story.quiet()
+	story.gives(person, started)
+	story.expect(notice.Behind,
+		"The folder holds a change that this machine does not run yet. Type: nh os switch")
+	story.device.Write(person, changed)
+	story.look()
+	if said := story.look(); len(said) != 1 || said[0].Kind != notice.Waits {
+		t.Fatalf("it says %v", said)
 	}
-	if given := story.device.Git("for-each-ref"); given != "" {
-		t.Fatalf("the others are given %s", given)
-	}
+	story.gives(person, started)
 }
 
 // TestACommitWhileItLooksWaitsForTheNext is one that nobody judged.

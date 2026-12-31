@@ -31,8 +31,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 7. A private key in a commit by hand stops it, also one that a later commit took away, and before the first change too.
 8. A machine, a person or a device that is gone, or a device that comes, waits for a commit by hand, which says yes. After `git reset` only a
    commit on top of the last change given counts.
-9. Every machine must evaluate, this one among them. Then it leaves when this machine keeps what the folder makes of it, or when it changes
-   nothing for this one.
+9. Every machine must evaluate, this one among them. Then it leaves when this machine keeps what the folder makes of it, when it changes
+   nothing for this one, or when it is the first.
 10. It signs what it judged: `Tips`, read before the files, is the old value of both names, so a commit typed meanwhile stops it.
 
 - A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one: a
@@ -49,7 +49,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The index of the owner follows, held by its lock while the names move, or nothing moves: `git status` never lies.
 - `info/attributes` turns off what a `.gitattributes` of the folder would change in a file, or the state judged is not the one it holds.
 - Each call names its configuration, and reads none of the machine or of the person; `core.fsync=all`, for a power cut.
-- A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`.
+- A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`. A stop waits
+  for Git to end instead.
 
 ## What others may rely on
 
