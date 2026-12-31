@@ -40,6 +40,8 @@ func (interview *Interview) lacks() error {
 	}
 	if len(disks) == 0 {
 		lines = append(lines, "a disk of 40 GB or more: there is none"+leftOut)
+	} else if interview.startsNone(disks) {
+		lines = append(lines, barredNeed+tellBarred(disks)+leftOut)
 	}
 	if len(facts.Wired) == 0 {
 		found := "there is none"

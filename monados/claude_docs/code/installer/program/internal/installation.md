@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How the installer installs a server
 
-`internal/installation/`, for a `server`: what differs from the steps of
-`claude_docs/code/installer.md`.
+`internal/installation/`, for a `server`: what differs from
+`claude_docs/code/installer.md`. By BIOS: `installation/bios.md`.
 
 ## Before the erase
 
@@ -56,7 +56,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 First the cause (`causes.go`): each chosen disk or stick whose `/dev` node is gone (udev removes its
 link later), or that md calls faulty; the ISO's stick gone; memory that ran out (`oom_kill`, or no
 room before the erase); the last two order a new start only when nothing is installed. Then what is left.
-Once a start was read, a server's is judged anew (`countStarts`): the start of each living disk is read
+Once a start was read, a server's is judged anew (`findStarts`): the start of each living disk is read
 past the cache (what Ctrl+C kills had not started: it runs again), or, with the stick out, as before:
 
 | When | What it says |

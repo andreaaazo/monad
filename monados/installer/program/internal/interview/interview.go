@@ -265,6 +265,9 @@ func (interview *Interview) settleRole(
 	if role == serverRole {
 		return interview.lacks()
 	}
+	if role == workstationRole && interview.facts.BIOS {
+		return errBIOS
+	}
 
 	return nil
 }

@@ -56,5 +56,5 @@ func (interview *Interview) fault(current any) (string, error) {
 		return "\n" + noRoom, nil
 	}
 
-	return "", nil
+	return interview.faultByBIOS(disks), nil
 }

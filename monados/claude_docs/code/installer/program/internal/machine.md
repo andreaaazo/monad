@@ -66,6 +66,8 @@ installer: not read is never "there is none".
 - A card with no driver has no disk and no network to show: `DiskCards` and `WiredCards` hold
   the PCI ids of those, by class (`0x01`, `0x0200`).
 
+- Whether BIOS started the machine, and which disks it cannot start (`start.go`): `installation/bios.md`.
+
 ## Open points
 
 - The virtual network card of a server's own management (iDRAC, iLO) counts as a cable.

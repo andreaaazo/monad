@@ -382,7 +382,7 @@ type filled struct {
 	dies, said, told string
 	left, lost       string
 	refusing         string
-	system           []string
+	system, able     []string
 	fails, mute, ran int
 	runs, writes     int
 	isCut, isSlow    bool
@@ -411,6 +411,7 @@ func (test *filled) install(t *testing.T) *attempt {
 			"/dev/disk/by-id/ata-SDA_longer /dev/disk/by-id/ata-SDA",
 		)
 		plugIn(tried.system(t), "ata-SDA_longer")
+		tried.startByBIOS(t, test.able...)
 		tried.fake.watch = func(run string) {
 			if strings.HasPrefix(run, "nixos-install ") {
 				test.writeStarts(t, tried, run)
