@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Budget: 1000 words (the user decided, 2026-12-19)
 
 The slices: one capability each, behind a switch that is off by default. A host never
-turns them on; a role does (`claude_docs/code/roles.md`).
+turns them on; `roles/` does (`claude_docs/code/roles.md`).
 
 ## The slices
 
@@ -41,7 +41,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 ## A capability is a slice
 
 - Code goes to `core/` only when every machine needs it; every other capability is a
-  slice, turned on by a role (the user decided): a server is silent, with no
+  slice, turned on in `roles/` (the user decided): a server is silent, with no
   Bluetooth.
 - The Nix slice is a slice too, even if the store of every machine grows: a server will
   have a structure of its own (the user decided).

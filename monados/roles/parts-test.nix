@@ -42,6 +42,7 @@ let
       [
         ./base.nix
         ./cloud.nix
+        ./host.nix
         ./server.nix
         ../modules/power/server.nix
       ]

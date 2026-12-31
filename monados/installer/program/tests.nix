@@ -25,12 +25,9 @@ let
 
   person = asked options.monad.people.type.nestedTypes.elemType;
 
-  inherit (host.role.fields.workstation.fields)
-    disks
-    hibernation
-    repository
-    user
-    ;
+  inherit (host.role.fields.workstation.fields) disks hibernation;
+
+  inherit (host) repository user;
 
   inherit (person.fields) git;
 
@@ -56,9 +53,11 @@ in
   testAsksOnlyWhatAHostFileMaySay = {
     expr = lib.attrNames host;
     expected = [
+      "repository"
       "role"
       "stateVersion"
       "timeZone"
+      "user"
     ];
   };
 

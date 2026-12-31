@@ -162,8 +162,9 @@ in
 
   testLeavesItsRepositoryToAPlaceholder = {
     expr = evaluate {
-      host = workstation { repository = "example--owner/homelab"; } // {
+      host = workstation { } // {
         placeholder = true;
+        repository = "example--owner/homelab";
       };
     };
     expected = "derivation";

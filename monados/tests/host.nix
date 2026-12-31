@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  repository = "rossi/hosts";
   role = {
     workstation = {
       audio = "saving";
@@ -21,11 +22,10 @@
       keyboard = {
         layout = "us";
       };
-      repository = "rossi/hosts";
-      user = "alice";
       wifi = "saving";
     };
   };
   stateVersion = "26.11";
   timeZone = "Europe/Zurich";
+  user = "alice";
 }

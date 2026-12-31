@@ -82,7 +82,7 @@ func TestNothingStartsForAHostOfSomeoneInventedOrUnreadable(t *testing.T) {
 			write(t, filepath.Join(paths.Working, hostKey), "the key")
 			write(t, filepath.Join(paths.Working, aliceNix), "the person")
 			fake.answers = map[string]string{
-				readNix + "the host": `{"role": {"` + tried.role + `": {"user": "alice"}}}`,
+				readNix + "the host": `{"role": {"` + tried.role + `": {}}, "user": "alice"}`,
 			}
 			if person != "broken" {
 				fake.answers[readNix+"the person"] = person

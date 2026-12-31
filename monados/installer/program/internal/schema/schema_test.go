@@ -12,6 +12,28 @@ import (
 	"testing"
 )
 
+func TestRoleIsTheOneThatTheHostFileNames(t *testing.T) {
+	t.Parallel()
+
+	settings := make(map[string]any)
+	for name, trial := range map[string]struct {
+		role any
+		want string
+	}{
+		"none":        {},
+		"no group":    {role: "server"},
+		"one":         {role: map[string]any{"server": settings}, want: "server"},
+		"no settings": {role: map[string]any{"server": nil}},
+		"more than one": {
+			role: map[string]any{"server": settings, "cloud": settings}, want: "cloud",
+		},
+	} {
+		if role := Role(map[string]any{"role": trial.role}); role != trial.want {
+			t.Errorf("%s: Role() = %q, want %q", name, role, trial.want)
+		}
+	}
+}
+
 func TestFieldReadsEveryKindThatTheISOWrites(t *testing.T) {
 	t.Parallel()
 

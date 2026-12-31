@@ -4,9 +4,9 @@
 
 {
   evaluate,
+  example,
   lib,
   machine,
-  workstation,
   ...
 }:
 let
@@ -29,7 +29,9 @@ let
     let
       inherit
         ((machine {
-          host = workstation { inherit user; };
+          host = example // {
+            inherit user;
+          };
           settings.monad.people = others;
         }).config.monad
         )
@@ -53,8 +55,12 @@ in
   };
 
   testRefusesAHostWhosePersonHasNoFolder = {
-    expr = evaluate { host = workstation { user = "alic"; }; };
-    expectedError.msg = "monad.host.role.workstation.user' is not of type .name of a folder of people/, which holds their person.nix, written as people/luke/person.nix, a string matching the pattern \\[a-z_]\\[a-z0-9_-]\\{0,30}(.|\n)*alic";
+    expr = evaluate {
+      host = example // {
+        user = "alic";
+      };
+    };
+    expectedError.msg = "monad.host.user' is not of type .name of a folder of people/, which holds their person.nix, written as people/luke/person.nix, a string matching the pattern \\[a-z_]\\[a-z0-9_-]\\{0,30}(.|\n)*alic";
   };
 
   testGivesAMachineOnlyThePersonItNames = {

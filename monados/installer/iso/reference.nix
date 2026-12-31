@@ -7,6 +7,7 @@
     name = "reference";
     facter = ./reference.json;
     recipient = null;
+    repository = "reference/monad";
     role.workstation = {
       audio = "fast";
       battery = true;
@@ -26,12 +27,11 @@
       };
       hibernation = true;
       keyboard.layout = "us";
-      repository = "reference/monad";
-      user = "reference";
       wifi = "fast";
     };
     stateVersion = lib.trivial.release;
     timeZone = "UTC";
+    user = "reference";
   };
 
   monad.people.reference = {

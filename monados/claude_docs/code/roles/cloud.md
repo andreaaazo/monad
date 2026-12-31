@@ -13,14 +13,14 @@ at home, less what only the home has.
 
 | File | What it holds |
 | --- | --- |
-| `roles/cloud.nix` | its three settings, and what differs from the server at home |
-| `roles/base.nix` | what both turn on: a value, not a module |
+| `roles/cloud.nix` | its setting, `disk`, and what differs from the server at home |
+| `roles/base.nix` | what only the two servers share |
 | `modules/disks/virtual.nix` | the layout of its one disk |
 | `hosts/lando/` | the placeholder, the example to copy; its report is written by hand after a real one of QEMU |
 
 ## How it works
 
-- `disk`, `repository` and `user` make the whole machine (tests). The submodule is closed: a
+- `disk`, beside what every role has, makes the whole machine (tests). The submodule is closed: a
   stick, a second disk or an address is refused by name.
 - A service is a slice, turned on in `cloud.nix`, or in `base.nix` for both servers. It opens
   its own port; its data go in `monad.disks.data.fast`, `/persist/fast` as at home, here a

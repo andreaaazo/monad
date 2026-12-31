@@ -23,7 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `monad.nix.enable`, turned on by the workstation. A slice and not part of `core/`,
+- `monad.nix.enable`, turned on for every role. A slice and not part of `core/`,
   even if the store of every machine grows (the user decided; the rule is in
   `claude_docs/code/modules.md`).
 - Once a week `nh clean all` empties the store: it keeps the versions of the last 14

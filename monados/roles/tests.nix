@@ -12,6 +12,7 @@
   machine,
   onEachRole,
   serverHost,
+  workstation,
   ...
 }:
 let
@@ -165,14 +166,55 @@ in
     };
   };
 
-  testRefusesAServerThatNamesNoRepository = {
-    expr = evaluate {
-      host = serverHost { } // {
-        role.server = removeAttrs settings [ "repository" ];
-      };
-      person = keyed;
+  testTurnsTheseSlicesOnForEveryRole = {
+    expr = lib.foldl' lib.intersectLists (slicesOf server) (
+      lib.attrValues (onEachRole slicesOf)
+    );
+    expected = [
+      "boot"
+      "disks"
+      "memory"
+      "network"
+      "nix"
+      "persistence"
+      "secrets"
+      "users"
+    ];
+  };
+
+  testLeavesToEachRoleOnlyWhatIsItsOwn = {
+    expr = onEachRole (
+      config: lib.mapAttrs (_: lib.attrNames) config.monad.host.role
+    );
+    expected = {
+      cloud.cloud = [ "disk" ];
+      server.server = [ "disks" ];
+      workstation.workstation = [
+        "audio"
+        "battery"
+        "bluetooth"
+        "desktop"
+        "disks"
+        "hibernation"
+        "keyboard"
+        "wifi"
+      ];
     };
-    expectedError.msg = "monad.host.role.server.repository' was accessed but has no value defined";
+  };
+
+  testRefusesAHostThatNamesNoRepository = {
+    expr = evaluate { host = removeAttrs example [ "repository" ]; };
+    expectedError.msg = "monad.host.repository' was accessed but has no value defined";
+  };
+
+  testRefusesInARoleTheRepositoryOfTheHost = {
+    expr = evaluate { host = workstation { repository = "rossi/hosts"; }; };
+    expectedError.msg = "The option `monad.host.role.workstation.repository' does not exist";
+  };
+
+  testRefusesInARoleThePersonOfTheHost = {
+    expr = evaluate { host = serverHost { user = "alice"; }; };
+    expectedError.msg = "The option `monad.host.role.server.user' does not exist";
   };
 
   testMakesAWholeServerOfItsSettings = {
@@ -236,22 +278,17 @@ in
       inherit (cloud.monad.ssh) keys;
       inherit (cloud.monad.users) name;
       inherit (cloud.system.build.toplevel) type;
-      asks = lib.attrNames cloud.monad.host.role.cloud;
       waysBack = lib.filter (lib.hasPrefix "monad.back=") cloud.boot.kernelParams;
       entersTheSystem = lib.any (
         program: lib.getName program == "util-linux"
       ) cloud.environment.systemPackages;
       lacks = lib.subtractLists (slicesOf cloud) (slicesOf server);
       more = lib.subtractLists (slicesOf server) (slicesOf cloud);
+      rests = cloud.monad.power.server.enable;
       networkBeforeTheDiskIsOpen =
         cloud.boot.initrd.network.enable || cloud.boot.initrd.systemd.network.enable;
     };
     expected = {
-      asks = [
-        "disk"
-        "repository"
-        "user"
-      ];
       bios = true;
       entersTheSystem = true;
       clients = "anywhere";
@@ -261,6 +298,7 @@ in
       more = [ ];
       name = "alice";
       networkBeforeTheDiskIsOpen = false;
+      rests = false;
       origin = "rossi/hosts";
       partitions = [ "/boot" ];
       type = "derivation";

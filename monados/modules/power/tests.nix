@@ -100,10 +100,10 @@ let
         };
       };
       keyboard.layout = "ch";
-      user = "alice";
     };
     stateVersion = "27.05";
     timeZone = "Europe/Zurich";
+    user = "alice";
   };
 
   aLaptop = real {

@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	serverRole  = "role.server"
-	serverDisks = serverRole + ".disks"
+	serverRole  = "server"
+	serverDisks = roleField + "." + serverRole + ".disks"
 	tooSmall    = "a server takes disks of 40 GB or more"
 
 	serverQuestion = "\n" + serverDisks + "\nThe disks of the server." +

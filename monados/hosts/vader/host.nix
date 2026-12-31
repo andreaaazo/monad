@@ -4,6 +4,7 @@
 
 {
   placeholder = true;
+  repository = "andreaaazo/monad";
   role = {
     workstation = {
       audio = "fast";
@@ -32,11 +33,10 @@
       keyboard = {
         layout = "us";
       };
-      repository = "andreaaazo/monad";
-      user = "vader";
       wifi = "fast";
     };
   };
   stateVersion = "27.05";
   timeZone = "Europe/Zurich";
+  user = "vader";
 }
