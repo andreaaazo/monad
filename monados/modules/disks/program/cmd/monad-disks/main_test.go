@@ -528,7 +528,8 @@ system: not whole
 		},
 		"disks that this start found one write apart, copied again and still out": {
 			files: map[string]string{
-				behindFile:                behindB + "integrity-fast-0 /disk/a\nintegrity-system-2 /disk/c\n",
+				behindFile: behindB + "integrity-fast-0 /disk/a\n" +
+					"integrity-system-2 /disk/c\n",
 				ranFile:                   "integrity-fast-0 /disk/a 1797672601 41\n",
 				system + "dev-dm-1/state": "spare",
 			},

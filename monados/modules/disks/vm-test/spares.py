@@ -102,6 +102,7 @@ def stop(machine: QemuMachine, *arrays: str) -> None:
 def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
     held = legs(array, *range(places))
     machine.succeed(
+        f"systemctl stop {READ}",
         f"for leg in /dev/mapper/integrity-{array}-*; do"
         " blkdiscard --force --zeroout $leg; done",
         f"rm --force {APART}",
