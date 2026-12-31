@@ -550,6 +550,7 @@ in
             "Done. The log of this installation" = "until the screen says `Done`:";
             "ERASED, with every file on it" = "Under `ERASED, with every file on it` is";
             "NOT TOUCHED" = "Under `NOT TOUCHED` is";
+            "THE KEY, erased too" = "and the stick that stays with it, are erased whole.";
           };
           "modules/boot/mirror.sh" = {
             "%s is written for good" = "It answers that the version is written for good:";

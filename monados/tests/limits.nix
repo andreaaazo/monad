@@ -45,6 +45,21 @@ in
     expected = [ ];
   };
 
+  testEachTestOfAFolderHasAJob = {
+    expr =
+      let
+        namesOf = map (test: test.config.name);
+        inJobs = lib.concatMap (job: job.tests) (lib.attrValues jobs);
+        inFolders = lib.filter (test: test ? config.globalTimeout) (
+          lib.concatMap (package: lib.attrValues (package.entries or { })) (
+            lib.attrValues packages
+          )
+        );
+      in
+      lib.subtractLists (namesOf inJobs) (namesOf inFolders);
+    expected = [ ];
+  };
+
   testEachJobHasTimeForItsTestsToStandStill = {
     expr = wrong (
       job:

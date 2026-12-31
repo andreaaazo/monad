@@ -20,6 +20,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest import mock
 
+import least
 import steps
 
 if TYPE_CHECKING:
@@ -426,6 +427,28 @@ def launch(shell: str) -> None:
     expect(told, rf"the console never said {steps.BEGAN}")
 
 
+def power_off(path: str) -> None:
+    screens = Path(path).read_text(encoding="utf-8")
+    last = screens[screens.index("\nDone.") :]
+    console = prints(f"{BEGAN}\n{last}\ninstaller ended: 0")
+    typed: list[str] = []
+    console.send_console = typed.append
+    least.power_off(console)
+    expect(typed, ["poweroff\n"])
+
+
+def take_whole(shell: str) -> None:
+    for code, told in {0: "whole", 1: "fast: not whole", 3: "whole"}.items():
+        status = f"monad-disks() {{ echo fast: not whole; return {code}; }}"
+        asked = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
+            [shell, "-c", f"{status}\n{least.WHOLE}"],
+            check=True,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        expect(asked.stdout, f"{told}\n")
+
+
 def tell_runs_apart() -> None:
     typed = steps.RUN.format("cloud install web 192.0.2.2")
     ended = "no Done: the installer ended, after\n\n"
@@ -515,6 +538,8 @@ if __name__ == "__main__":
         end()
         launch(shell)
         tell_runs_apart()
+        power_off(screens)
+        take_whole(shell)
         wait_for_one_screen(screens)
         with mock.patch.object(steps, "LIST", dt.timedelta()):
             refuse("low")

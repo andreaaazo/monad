@@ -189,8 +189,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    report. If it is this patch, `aio_poll` in `util/aio-posix.c` calls
 >    `gsource_prepare` before it returns. One green run does not show the fix.
 > 3. Delete `emulator.nix`, and give `machines.nix` and `least.nix`, which
->    read it, the path of QEMU alone. In `machines.py`, remove the function
->    `start`, and start each machine with its own `start`.
+>    read it, the path of QEMU alone. In `machines.py`, remove the functions
+>    `refuse_io_uring` and `start`, and start each machine with its own
+>    `start`. In `least.py`, remove what calls `refuse_io_uring`.
 > 4. Check that the ISO job of the monadOS workflow is green.
 > 5. Delete this note.
 

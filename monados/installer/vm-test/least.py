@@ -4,12 +4,14 @@
 
 from typing import TYPE_CHECKING
 
+from machines import refuse_io_uring
 from server import enter_server, make_disks, make_server, reach_erase
 from steps import (
     BOOT,
     BUILD,
     CHECKS,
     DONE,
+    ENDED,
     SERIAL_LOGIN,
     follow,
     interview,
@@ -28,13 +30,15 @@ if TYPE_CHECKING:
 LEAST = "least"
 NOBODY = "no real person has an SSH key"
 PERSON_FOLDER = "/root/monad/people/alice"
+WHOLE = (
+    'said=$(monad-disks status) || test $? -eq 3 && echo whole || echo "$said"'
+)
 
 SERVED = {
     CHECKS["state"]: "running",
     CHECKS["failed"]: "0",
     CHECKS["host"]: LEAST,
-    "monad-disks status >/dev/null && echo whole"
-    " || monad-disks status || true": "whole",
+    WHOLE: "whole",
     f"grep --quiet graphics_card /persist/monad/hosts/{LEAST}/facter.json"
     " && echo installed with a card": "installed with a card",
     "cat /sys/bus/pci/devices/*/class | grep --count ^0x03 || true": "0",
@@ -50,6 +54,12 @@ def bring_person(installer: QemuMachine, key: str) -> None:
         f"mkdir --parents {PERSON_FOLDER} && echo"
         f" '{{ sshKeys.laptop = \"{key}\"; }}' >{PERSON_FOLDER}/person.nix",
     )
+
+
+def power_off(installer: QemuMachine) -> None:
+    follow(installer, DONE, BUILD)
+    follow(installer, ENDED, BUILD)
+    reply(installer, "poweroff")
 
 
 def install_least(
@@ -69,12 +79,18 @@ def install_least(
     installed = make_server(installer, create_machine, paths | alone)
     make_disks(installer, sizes)
     with running(installer):
+        refuse_io_uring(installer)
         follow(installer, "Welcome to NixOS", BOOT)
         bring_person(installer, paths["public"])
         reach_erase(installer, LEAST, serve(("QEMU HARDDISK",)))
         reply(installer, "erase")
         follow(installer, "copying path", BUILD)
-        follow(installer, DONE, BUILD)
-        reply(installer, "poweroff")
+        power_off(installer)
         installer.wait_for_shutdown(BOOT)
-    enter_server(installer, installed, paths, SERVED)
+    enter_server(
+        installer,
+        installed,
+        paths,
+        SERVED,
+        lambda _, server, __: refuse_io_uring(server),
+    )
