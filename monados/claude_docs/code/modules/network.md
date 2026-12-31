@@ -18,10 +18,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `firewall.nix` | nftables |
 | `clients.nix` | who gets an answer: `claude_docs/code/modules/network/clients.md` |
 | `tcp.nix` | `bbr` and the send buffer |
-| `time.nix` | chrony, its state, and the servers it takes the time from |
+| `time.nix`, `clocks.json` | chrony, its state, and its servers: `claude_docs/code/modules/network/time.md` |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
 | `tests.nix` | unit tests: every opening of the firewall, the DNS, the time |
-| `vm-test/` | `test:slice`, a server whose one cable moves between its cards |
+| `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards; `clock`, one that lost the time; `internet.nix`, the false Internet, the benchmark's too |
 
 ## How it works
 
@@ -62,21 +62,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   dnsovertls <interface> no`.
 - LLMNR and mDNS are off (the user decided): with them resolved listens on every interface.
   Names in `.local`, such as printers, do not resolve.
-- Time: chrony with NTS, always. With plain NTP who controls the network moves the clock,
-  and so which certificates expired.
-- Four operators, one is enough: TimeNL, Netnod, PTB (never through QEMU), Cloudflare.
-- NixOS writes `pool`, not `server`, for a name that holds "pool" (`chrony.nix`), so TimeNL
-  is `any.time.nl`.
-- `enableMemoryLocking = false`: chronyd holds 13 MiB, not 49 (measured). With memory short its
-  pages go to the swap, zram or disk, and it wakes late: a correction overshoots, by 83 ms a
-  second at most, until the next (`sys_generic.c`). What it measures stays right: the kernel
-  stamps the packets (`ntp_io_linux.c`).
-- The clock of the board stays in UTC, set by the kernel every 11 minutes (`rtcsync`,
-  which refuses NixOS's `enableRTCTrimming`).
-- `/var/lib/chrony` (`roles/tests.nix`) keeps the drift of the clock and the NTS cookies: the
-  next boot skips the key exchange.
-- With no network chrony asks for names after 28 seconds, then doubling, to an hour
-  (`ntp_sources.c`); NTS, to 6 days.
+- Time: chrony, by two operators of four that prove who they are: `claude_docs/code/modules/network/time.md`.
 - Firewall: nftables, no open port; `ping` gets an answer.
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
   what the machine sends.
@@ -85,9 +71,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `task bench:network`, about 25 minutes: more than 10 are the default of iwd, which
   looks for a lost network every 5.
-- By cable: the default of NixOS, the slice, and a third machine that answers as the
-  Internet, behind netem.
-- The certificates of the third are valid from 2020: NTS refuses one not yet valid.
+- By cable: the default of NixOS, the slice, and the false Internet, behind netem. Its
+  certificates last from 2020 to 2100: outside, no name resolves.
 
   | Measure by cable | Setting |
   | --- | --- |
@@ -155,10 +140,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `EnableNetworkConfiguration` of iwd | addresses and routes are of systemd-networkd, one owner for the cable and the Wi-Fi |
 | `IgnoreCarrierLoss` on the Wi-Fi | 90 ms less at each move, but on a repeater with its own DHCP the old address stays and nothing answers (trial) |
 | `SystemdEncrypt` of iwd | its manual calls it highly experimental, with no way back; the disk is already encrypted |
-| ntpd-rs | memory-safe, but 117 seconds to the right time against 5, and 18 MiB against less than one; look again when it is faster |
-| The NTP pool of NixOS | volunteers, without NTS |
-| networkd-dispatcher, to wake chrony when the network comes up | one more daemon, in Python, to shorten a wait during which the clock of the board is right |
-| The clock of the board in local time, for Windows | it breaks with daylight saving time; Windows can be told to use UTC |
 | `fq` as the default qdisc | with `bbr`, the same speed as the default `fq_codel` (trial) |
 | `tcp_rmem` at 16 MiB | it lowers the maximum: the kernel already set about 30 MiB in a VM |
 | `rmem_max` and `wmem_max` at 16 MiB | they bound only the programs that set their own buffer, and none here does |
@@ -173,8 +154,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The IPv6 link-local address keeps the MAC of the network before: iwd changes the MAC
   with the card on, and the kernel does not compute the address again (trial);
   `IPv6LinkLocalAddressGenerationMode = "random"` only adds one.
-- A network that blocks port 4460 or UDP gives no time: the clock of the board holds, with
-  no fallback to plain NTP (trial). Nor is a lost one mended. Only a server says it (`health.md`).
 - The VPN slice is not started: the provider is not chosen, and its key needs a place
   outside the repo.
 - From 150 ms, a silence 100 ms longer opens an entry in 15 runs of 100 (simulated). After

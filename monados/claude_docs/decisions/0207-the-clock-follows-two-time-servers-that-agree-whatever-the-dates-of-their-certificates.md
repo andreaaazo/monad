@@ -13,9 +13,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-A board that lost its clock starts years back, where no certificate is valid yet: no name resolves, no time server is believed, and
-the clock never mends. The design:
-`claude_docs/reports/designs/2026-12-31-the-clock-of-a-machine-that-lost-it.md`. In force once its increment 1 is in `main`.
+A board that lost its clock starts years back, where no certificate is valid: no name resolves, no time server is believed, and
+it never mends. The design:
+`claude_docs/reports/designs/2026-12-31-the-clock-of-a-machine-that-lost-it.md`.
 
 A constraint: every name goes to Quad9 over TLS, always (the user decided).
 
@@ -37,9 +37,9 @@ A constraint: every name goes to Quad9 over TLS, always (the user decided).
 ## Decision
 
 - `nocerttimecheck 1`, `minsources 2`, `maxntsretry 10`, and `networking.hosts` for three of the four servers.
-- It loses on when: chrony 4.9 never looks at the dates again while it runs (`nts_ke_session.c`, `deinit_tls`), whatever its manual says.
-  Accepted: today one live key does as much.
-- Details: `claude_docs/code/modules/network.md`.
+- It loses on when: chrony 4.9 may never look at the dates again while it runs (`nts_ke_session.c`, `deinit_tls`).
+  Accepted: before, one live key did.
+- Details: `claude_docs/code/modules/network/time.md`.
 
 ## Rejected
 
@@ -56,9 +56,10 @@ A constraint: every name goes to Quad9 over TLS, always (the user decided).
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | Two operators' keys, with the network | a start of chronyd away from there mends it | `clock`: one alone moves nothing |
-| An address that moved | two of three suffice; each release compares them | the test of its script |
+| An address that moved | two of three suffice | none yet: increment 2 of the design |
+| IPv6 with a route and no answer | two by IPv4 alone | `clock` |
 | Two moved while the machine was off | the time by hand, once | none: a limit |
-| One operator in reach | the greeting of a server says it | the tests of `modules/health` |
+| One operator in reach | the greeting of a server says it | `clock`, and `test-health-greeting` |
 
 ## Confirmation
 
@@ -66,7 +67,7 @@ A constraint: every name goes to Quad9 over TLS, always (the user decided).
 
 ## Critique
 
-- "After the first correction the dates count again" was false, and a forged one lasts. Accepted: claim gone.
+- Where IPv6 has a route and no answer, two servers took about 40 minutes. Accepted: TimeNL and PTB by IPv4 alone.
 
 ## Consequences
 
