@@ -128,7 +128,7 @@ func TestPrepareGoesOnWithAHostThatIsReal(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := trial(t)
-	write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+	write(t, filepath.Join(carried(paths), hostNix), "the host")
 	fake.answers[readNix+"the host"] = `{"placeholder": false, "stateVersion": "26.11"}`
 	if failure := installer(fake, human, paths).Prepare(t.Context(), "trial"); failure != nil {
 		t.Error(failure)

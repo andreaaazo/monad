@@ -158,11 +158,11 @@ func TestInstallSaysWhyItTouchedNoDisk(t *testing.T) {
 
 	for told, change := range map[string]func(tried *attempt){
 		`ask before erasing: stopped. To choose other disks, remove this file:
-  WORKING/monados/hosts/trial/host.nix`: func(tried *attempt) { tried.human.word = "y" },
+  WORKING/hosts/trial/host.nix`: func(tried *attempt) { tried.human.word = "y" },
 		`check the room on the disk: the main disk is too small: Fast, 1.0 TB, NVMe SSD.
 This host needs 1100 GB for its system, /boot and the swap file, which takes twice
 the RAM with hibernation. To choose other disks, remove this file:
-  WORKING/monados/hosts/trial/host.nix`: func(tried *attempt) {
+  WORKING/hosts/trial/host.nix`: func(tried *attempt) {
 			tried.fake.answers["nix eval"] = strings.Replace(
 				tried.fake.answers["nix eval"], "1048575", "1048576", 1,
 			)
@@ -244,7 +244,7 @@ func TestInstallErasesNoTwinOfADiskThatIsUnplugged(t *testing.T) {
 		"\n2\n1\n" + typedTwice + "no\n": "Everything on these disks will be lost",
 	} {
 		fake, _, paths := trial(t)
-		write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+		write(t, filepath.Join(carried(paths), hostNix), "the host")
 		fake.answers[readNix+"the host"] = `{"role": {"workstation": {"disks": {"main":
 			{"device": "/dev/disk/by-id/nvme-Fast_GONE"}}}}, "stateVersion": "27.05"}`
 
@@ -355,7 +355,7 @@ func TestInstallStopsWhenItCannotCopyTheWholeRepository(t *testing.T) {
 	t.Parallel()
 
 	tried := install(t, func(tried *attempt) {
-		file := tried.paths.Working + ".iso/" + redactFile
+		file := filepath.Join(carried(tried.paths), flakeFile)
 		if modeErr := os.Chmod(file, 0); modeErr != nil {
 			t.Error(modeErr)
 		}
@@ -364,7 +364,8 @@ func TestInstallStopsWhenItCannotCopyTheWholeRepository(t *testing.T) {
 		!strings.HasSuffix(tried.failure.Error(), leftUntouched) {
 		t.Errorf("Install() = %q, want %q", tried.failure, leftUntouched)
 	}
-	if _, statErr := os.Stat(tried.paths.Working); !errors.Is(statErr, fs.ErrNotExist) {
+	_, statErr := os.Stat(filepath.Dir(tried.paths.Working))
+	if !errors.Is(statErr, fs.ErrNotExist) {
 		t.Errorf("a part of the repository stands for the whole: %v", statErr)
 	}
 }
@@ -373,12 +374,12 @@ func TestInstallCopiesTheRepositoryAgainAfterACut(t *testing.T) {
 	t.Parallel()
 
 	tried := install(t, func(tried *attempt) {
-		write(t, tried.paths.Working+".partial/"+redactFile, "cut")
+		write(t, filepath.Dir(tried.paths.Working)+".partial/monados/"+flakeFile, "cut")
 	})
 	if tried.failure != nil {
 		t.Fatal(tried.failure)
 	}
-	if copied := read(t, tried.paths.Working+"/"+redactFile); copied != "report: report" {
+	if copied := read(t, tried.paths.Working+"/"+flakeFile); copied != "the flake" {
 		t.Errorf("the repository holds %q, from the copy that was cut", copied)
 	}
 }
@@ -388,7 +389,7 @@ func TestInstallWritesNoStartWithoutTheWholeRepository(t *testing.T) {
 
 	for told, change := range map[string]func(tried *attempt){
 		"copy the repository: open ": func(tried *attempt) {
-			write(t, tried.paths.Target+"/persist/monad/"+redactFile, "a file")
+			write(t, tried.paths.Target+machineFolder+flakeFile, "a file")
 		},
 		"copy the repository: give it to alice: ": func(tried *attempt) {
 			person := fmt.Sprintf(`"user":%d`, os.Getuid())
