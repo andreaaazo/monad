@@ -18,6 +18,17 @@ let
 
   keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
 
+  second =
+    hostPkgs.runCommand "second"
+      {
+        nativeBuildInputs = [
+          (hostPkgs.python3.withPackages (python: [ python.cryptography ]))
+        ];
+      }
+      ''
+        python3 ${./key.py} >"$out"
+      '';
+
   source = import ./source.nix { inherit lib; };
 
   added = builtins.toFile "next.nix" ''
@@ -28,11 +39,11 @@ let
             folder:
             let
               made = given.machines folder;
-              inherit (made.nixosConfigurations.monados.config.monad.nix) part;
+              inherit (made.nixosConfigurations.monados.config) monad;
             in
             made // {
               nixosConfigurations.monados =
-                self.legacyPackages.x86_64-linux.test-slice.entries.update-remote.nodes.monados.system.build.next part;
+                self.legacyPackages.x86_64-linux.test-slice.entries.update-remote.nodes.monados.system.build.next monad;
             };
         };
       };
@@ -54,7 +65,7 @@ let
     "hosts/monados/key.pub" = ../../secrets/vm-test/key.pub;
     "hosts/other/host.nix" = ../../../tests/host.nix;
     "hosts/other/other.sops.json" = secret;
-    "people/alice/person.nix" = ../../../tests/person.nix;
+    "people/alice/person.nix" = ./person.nix;
     "people/other/person.nix" = ../../../tests/person.nix;
   };
 
@@ -62,25 +73,74 @@ let
 
   older = builtins.hashString "sha1" newest;
 
-  forge =
-    hostPkgs.runCommand "forge" { nativeBuildInputs = [ hostPkgs.openssl ]; }
+  lock = builtins.toJSON {
+    nodes = {
+      monad =
+        let
+          release = {
+            dir = "monados";
+            owner = "andreaaazo";
+            repo = "monad";
+            type = "github";
+          };
+        in
+        {
+          locked = release // {
+            rev = older;
+          };
+          original = release // {
+            ref = "stable";
+          };
+        };
+      root.inputs.monad = "monad";
+    };
+    root = "root";
+    version = 7;
+  };
+
+  certificate =
+    hostPkgs.runCommand "certificate" { nativeBuildInputs = [ hostPkgs.openssl ]; }
       ''
-        mkdir --parents "$out/repos/andreaaazo/monad/commits" "$out/andreaaazo/monad/archive"
-        echo '{"sha":"${newest}","commit":{"tree":{"sha":"${newest}"}}}' \
-          >"$out/repos/andreaaazo/monad/commits/stable"
-        tar --create --gzip --file "$out/andreaaazo/monad/archive/${newest}.tar.gz" \
-          --directory ${repository} --transform 's|^[.]|monad|' .
-        ln --symbolic ${newest}.tar.gz "$out/andreaaazo/monad/archive/${older}.tar.gz"
+        mkdir "$out"
         openssl req -x509 -newkey ed25519 -nodes -days 36500 -subj /CN=github.com \
           -addext subjectAltName=DNS:github.com,DNS:api.github.com \
           -keyout "$out/key" -out "$out/certificate"
       '';
+
+  packages = {
+    inherit ((lib.importJSON ../../../flake.lock).nodes.nixpkgs.locked) narHash rev;
+  };
+
+  nixpkgs = lib.findFirst (
+    source: source == toString hostPkgs.path
+  ) (throw "nixpkgs is not among the sources") sources;
+
+  forge = hostPkgs.runCommand "forge" { } ''
+    mkdir --parents "$out/repos/andreaaazo/monad/commits" "$out/andreaaazo/monad/archive" \
+      "$out/NixOS/nixpkgs/archive"
+    echo '{"sha":"${newest}","commit":{"tree":{"sha":"${newest}"}}}' \
+      >"$out/repos/andreaaazo/monad/commits/stable"
+    tar --create --gzip --file "$out/andreaaazo/monad/archive/${newest}.tar.gz" \
+      --directory ${repository} --transform 's|^[.]|monad|' .
+    ln --symbolic ${newest}.tar.gz "$out/andreaaazo/monad/archive/${older}.tar.gz"
+    tar --create --directory ${builtins.storeDir} ${baseNameOf nixpkgs} \
+      | gzip --fast >"$out/NixOS/nixpkgs/archive/${packages.rev}.tar.gz"
+  '';
+
+  reaches = address: {
+    networking.hosts.${address} = [
+      "api.github.com"
+      "github.com"
+    ];
+    security.pki.certificateFiles = [ "${certificate}/certificate" ];
+  };
 in
 {
   imports = [ ./parts.nix ];
 
   name = lib.mkOverride 40 "update-remote";
   passthru.pieces = lib.mkForce {
+    update-alone = "pc_lost(installer, monados, client, server, remote)";
     update-cut = "pc_off(installer, monados, client, server, remote)";
     update-remote = "by_the_steps(installer, monados, client, server, remote)";
   };
@@ -99,11 +159,32 @@ in
         ...
       }:
       {
+        imports = [ (reaches "192.0.2.1") ];
+
+        environment.etc."monad/flake.lock" =
+          lib.mkIf (!config.monad.nix.part.files ? "flake.lock")
+            {
+              mode = "0444";
+              text = lock;
+            };
+
         monad = {
           boot.server.minutes = 5;
           journal.enable = true;
           nix = {
             enable = true;
+            folder = false;
+            nixpkgs = packages;
+            part = {
+              fields = [ "sshKeys" ];
+              files = {
+                "flake.nix" = ../../../template/flake.nix;
+                "hosts/monados/facter.json" = ../../../installer/iso/reference.json;
+              };
+              hosts.monados = ../../../tests/server.nix;
+              people.alice = ./person.nix;
+            };
+            sources = false;
             tools = false;
           };
           secrets = {
@@ -114,6 +195,7 @@ in
               user = "alice";
             };
           };
+          ssh.keys = lib.mkForce (import ./person.nix).sshKeys;
         };
 
         nix.settings.substituters = lib.mkForce [ ];
@@ -122,12 +204,22 @@ in
 
         system.build = {
           next =
-            part:
+            monad:
             let
               system = extendModules {
                 modules = [
                   {
-                    monad.nix = { inherit part; };
+                    monad = {
+                      nix.part = lib.mapAttrs (_: lib.mkForce) {
+                        inherit (monad.nix.part)
+                          fields
+                          files
+                          hosts
+                          people
+                          ;
+                      };
+                      ssh.keys = lib.mkOverride 40 monad.ssh.keys;
+                    };
 
                     environment.etc.newer.source = pkgs.runCommand "newer" { } ''
                       sleep 15
@@ -141,6 +233,8 @@ in
               inherit (system) config;
               inherit (system._module.args) pkgs;
             };
+
+          downloads = pkgs.closureInfo { rootPaths = sources ++ [ pkgs.age ]; };
 
           tools = pkgs.closureInfo {
             rootPaths = [
@@ -162,6 +256,8 @@ in
       };
 
     client = { pkgs, ... }: {
+      imports = [ (reaches "127.0.0.1") ];
+
       environment = {
         etc.typed.source = ../../../tests/typed.exp;
         systemPackages = [
@@ -170,18 +266,11 @@ in
         ];
       };
 
-      networking.hosts."127.0.0.1" = [
-        "api.github.com"
-        "github.com"
-      ];
-
       nix.settings = {
         experimental-features = [ "flakes" ];
         flake-registry = "";
         substituters = lib.mkForce [ ];
       };
-
-      security.pki.certificateFiles = [ "${forge}/certificate" ];
 
       services.nginx = {
         enable = true;
@@ -189,8 +278,8 @@ in
           onlySSL = true;
           root = "/srv/forge";
           serverAliases = [ "api.github.com" ];
-          sslCertificate = "${forge}/certificate";
-          sslCertificateKey = "${forge}/key";
+          sslCertificate = "${certificate}/certificate";
+          sslCertificateKey = "${certificate}/key";
         };
       };
 
@@ -234,11 +323,20 @@ in
               name = "README.md";
             }
           }",
+          guide="${
+            builtins.path {
+              path = ../../../installer/README.md;
+              name = "guide.md";
+            }
+          }",
           folder="${folder}",
           older="${older}",
           newest="${newest}",
           key="${../../secrets/vm-test/key.txt}",
+          public="${../../secrets/vm-test/key.pub}",
+          second="${second}",
           tools="${nodes.monados.system.build.tools}",
+          downloads="${nodes.monados.system.build.downloads}",
       )
       ${choose config}
     ''

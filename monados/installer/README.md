@@ -7,12 +7,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Installer
 
 > [!WARNING]
-> Install no server for now, at home or in the cloud: their steps below are not whole yet, and the installer refuses
-> both. Your machines and people live in a folder of your own PC: never bring a real one into this public
+> Install no server at home for now: its steps below are not whole yet, and the installer refuses it. Your machines and people live in a folder of your own PC: never bring a real one into this public
 > repository, not even by the `--force` that Git suggests.
 
 Installs any workstation of monados, new or not, without a network. It refuses, before it
-touches a disk, a server, which it cannot install yet, and a host whose `host.nix`, or the
+touches a disk, a server at home, which it cannot install yet, one in the cloud, which
+[your PC installs](#install-a-server-in-the-cloud), and a host whose `host.nix`, or the
 `person.nix` of its person, says `placeholder`: its data are invented. These steps are for the
 ISO of the same version: read them on the branch
 [`stable`](https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md), or on
@@ -40,6 +40,9 @@ this page holds its ISO, and its own steps in its notes.
    nix --extra-experimental-features 'nix-command flakes' flake update --flake path:.
    ```
 
+   If the PC goes off meanwhile, and Nix then says `Could not parse`,
+   [take `flake.lock` back](../README.md#when-something-goes-wrong).
+
    ```bash
    nix --extra-experimental-features 'nix-command flakes' build 'path:.#iso'
    ```
@@ -48,8 +51,9 @@ this page holds its ISO, and its own steps in its notes.
    `iso-<name of the host>` in place of `iso`: it holds the files of that one too.
 2. Write it on a USB stick larger than the ISO, which is erased:
    `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
-   When the PC to install is the one with your folder, copy the folder to another disk too: the stick lacks your
-   other machines and your secrets, and the installation erases them.
+   When the PC to install is the one with your folder, first [copy the folder](#copy-your-folder-to-a-stick) to
+   another stick: this one lacks your other machines and your secrets, and the installation erases them. Once
+   monadOS starts, step 3 of [Start Again on a New PC](#start-again-on-a-new-pc) brings them back.
    Keep the stick: the repairs below start from it. For them, turn Secure Boot off in the firmware,
    with its keys untouched, and on again once you are done: with it on, the firmware refuses the stick.
 3. To have Secure Boot on, before you start from the stick:
@@ -91,6 +95,26 @@ by itself each week, or when you start it in that tab.
 The machines of a fork update from its own `stable`, which it may lack and which nothing there moves. Turn on
 its workflows once, in the same tab; then run `git push origin main:stable`. With no PC, on the site of GitHub
 delete its branch `stable`, and make it again from `main`.
+
+## Copy Your Folder to a Stick
+
+The day the PC is lost, this copy gives the next one all your machines and people: with it alone you install a machine
+again, or mend a server in the cloud. Make it after each machine that you install or mend, and after each key that you
+change. Once there is a first one, each command on your machines says when `hosts/`, `people/` or `flake.nix` changed after
+the last.
+
+Take a USB stick that you keep away from the PC, as the one of your second key. In your folder, with where the stick is
+mounted in place of `<stick>`, as `/run/media/you/KEYS`, in quotes if it has a space:
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- <stick>
+```
+
+It asks for a passphrase twice, then once more to open the copy and compare it with the folder. Take the one of your
+second key, or write a new one on paper: whoever guesses it reads what your machines are made of, and nobody can
+recover it. If it finds a private key in the folder it stops: move that out, since every user of the PC could read it. It
+ends with the name of the copy, `machines-` and the day, and with the older ones to delete: they still hold the keys that
+you took out since.
 
 ## Install a Server
 
@@ -279,24 +303,28 @@ you start. **No way back** marks what nobody can undo.
    on: you enter, and the first lines say `not whole` and which disk is missing. Turn it off again, put the
    same disk back, turn it on, and wait for `disks: whole`.
 10. Bring the files of the server into your folder, as the numbered steps of the photo say: every update is
-    made from them.
+    made from them. Then [copy the folder](#copy-your-folder-to-a-stick) to the stick of the second key.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and
-    no line names a command. The server is ready for your files.
+    no line ends with `type:`. The server is ready for your files.
 
 ### From Then On
 
 - Until a copy of your files is elsewhere, and gave you one back, keep nothing on the server that is
   nowhere else.
 - Once a week, and after each power cut, enter and read the first lines: nothing else tells you that a
-  disk died.
-- Once a month do step 4 of "After" again, and type `df -h`: no disk is near 100%.
+  disk died or is nearly full, that a service failed, or that the clock is wrong. It is well when they
+  say `disks: whole` and `services, clock, space: no fault`.
+- When they name the clock, and the time they show is wrong, type `sudo date --set 'YYYY-MM-DD HH:MM'` with
+  the time of now in it. Then, in any case, `sudo systemctl restart chronyd`, and enter again after a minute: if
+  they still name it, your network blocks the time.
+- Once a month do step 4 of "After" again.
 - If it hangs, and neither the network nor its keyboard wakes it, turn it off and on by its button, and
   write down the day: one hang is the reason to give it a timer that restarts it.
 
 ## Install a Server in the Cloud
 
-Not yet: `cloud` refuses to install one until a security review has passed its role, and the owner
-of this repository has said yes to what follows. Say yes to it yourself before you pay for a server:
+Read these steps to the end before you start. **No way back** marks what nobody can undo. Know what
+you accept, and stop here if one is too much:
 
 - After each restart, also one that the provider makes, the server answers nobody until you type the
   64 letters of its passphrase on its console, on the page of the provider.
@@ -307,12 +335,22 @@ of this repository has said yes to what follows. Say yes to it yourself before y
 - The server has one disk. If the provider loses it, or you lose the passphrase, every file on it is
   gone: keep nothing there that is nowhere else.
 - The provider takes its price until you delete the server.
+- The disk stays divided as the installation does it, to start by BIOS and by UEFI: another way means to
+  install again. Made larger, it never gets smaller again.
+- It never calls you: that something failed, or that it waits for its passphrase, you see only when you
+  enter, or cannot.
+- Everyone on the Internet reaches its port 22. Only your keys enter, but many attackers at once can leave
+  you the console alone.
+- You update it, the day a release comes. An update that goes back takes back the programs, not your data.
+- Nobody has tried a real provider yet: only virtual machines made like theirs.
 
-You need no ISO and no stick, but a PC with an Intel or AMD processor, Linux and
-[Nix](https://nixos.org/download), and your SSH key on it. The server is a virtual one of any provider,
-on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI or BIOS, one network card, its addresses
-by DHCP or static, and a console on the page of the provider. One with a second card that leads to the
-Internet is refused. In each command, put your own words in place of these:
+You need no ISO, but a PC with an Intel or AMD processor, Linux and [Nix](https://nixos.org/download), your
+SSH key on it, and a USB stick that you keep away from it. The server is a virtual one of any provider,
+on x86_64, with 40 GB of disk, a start by UEFI or BIOS, one network card, and its addresses by DHCP or
+static. Take 4 GB of memory: 2 GB are the least, and nobody has tried the update to a whole new NixOS on
+them. The page of the provider must have a console and a rescue system: a cut installation, a lost key and
+a start that fails are mended from there. A server with a second card that leads to the Internet is
+refused. In each command, put your own words in place of these:
 
 | Word        | What it is                                                              |
 | ----------- | ----------------------------------------------------------------------- |
@@ -342,8 +380,8 @@ Internet is refused. In each command, put your own words in place of these:
    ```
 
    If the file is there already, add only that key to it. Write a second one too, as
-   `sshKeys.second`, made as step 4 of [Before the Day](#before-the-day) says, and move its two files to
-   a USB stick away from the PC: with it you still enter the day the PC is lost.
+   `sshKeys.second`, made as step 4 of [Before the Day](#before-the-day) says: with it you still enter the
+   day the PC is lost. It stays on the PC until you have [tried it](#try-it-before-any-file-of-yours).
 3. Create the server only now, with your SSH key alone and no password, and open its console. Until
    step 5 ends, whoever has another key or a password of its Linux can change what starts there. If you
    doubt a server, delete it and create another: never mend it.
@@ -354,6 +392,9 @@ Internet is refused. In each command, put your own words in place of these:
    nix --extra-experimental-features 'nix-command flakes' flake update --flake path:.
    ```
 
+   If the PC goes off meanwhile, and Nix then says `Could not parse`,
+   [take `flake.lock` back](../README.md#when-something-goes-wrong).
+
    Then get the command. It holds until you close the terminal:
 
    ```bash
@@ -361,16 +402,21 @@ Internet is refused. In each command, put your own words in place of these:
    ```
 
    When your key has a passphrase, or a name of its own as `~/.ssh/server`, run `ssh-add <its file>`
-   too: the command finds no other.
+   too: the command finds no other. If it finds no agent, type `eval "$(ssh-agent)"` before it.
 
-5. Start a small monadOS in the memory of the server. It first says whether the server is enough, and
-   asks for the identity that its console shows. No disk is touched. After `static` and `gateway` it
-   shows the addresses that the server will keep, or `none` with DHCP; after `leaves`, what the network
-   gives and the server will not use; after `asks`, what it will still take from DHCP or the routers.
-   Compare them with the page of the provider, and stop by Ctrl+C if they differ, or if DHCP gives there
-   an address that `asks` does not name: the server would never renew it. Then, or if the Linux of the
-   provider does not let it start, start the rescue system on the page of the provider, and type it
-   again:
+5. Start a small monadOS in the memory of the server. No disk is touched. It first asks for the
+   identity that the console of the server shows: a line with `SHA256:` and `(ED25519)`, printed at its
+   first start. When it is gone, start the rescue system on the page of the provider, and log in on its
+   console by the password that the page or the console shows, or, where the console shows a menu, choose
+   its shell. There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line: the
+   command below then works on the rescue system.
+
+   Next it says whether the server is enough. After `static` and `gateway` it shows the addresses that the
+   server will keep, or `none` with DHCP; after `leaves`, what the network gives and the server will not
+   use; after `asks`, what it will still take from DHCP or the routers. Compare them with the page of the
+   provider, and stop by Ctrl+C if they differ, or if DHCP gives there an address that `asks` does not
+   name: the server would never renew it. Then, or if the Linux of the provider does not let it start,
+   start the rescue system on the page of the provider, and type it again:
 
    ```bash
    cloud reach <person> <address>
@@ -379,8 +425,9 @@ Internet is refused. In each command, put your own words in place of these:
 6. Install. It asks what is missing, and builds the system on the PC. Then it shows the passphrase:
    write it on paper, and use it for nothing else. **No way back**: it is never shown again, and
    nothing else opens the disk. Read the last screen, then type the name of the server, you and nobody
-   else. **No way back**: what the disk under `ERASED` held is gone. A long step says each minute that
-   it goes on; Ctrl+C stops it, and says what the disk holds:
+   else. **No way back**: what the disk under `ERASED` held is gone, and the disk stays divided to start
+   by BIOS and by UEFI. A long step says each minute that it goes on; Ctrl+C stops it, and says what the
+   disk holds:
 
    ```bash
    cloud install <host> <address>
@@ -390,7 +437,15 @@ Internet is refused. In each command, put your own words in place of these:
    writes nothing more, type the 64 letters, with no space. Nobody sees them, and a wrong one asks
    again. Letters typed at the menu open a line `grub>`: press Escape, then Enter. If the console
    shows the rescue system, turn that off on the page first, and restart.
-8. Enter the server. Answer `yes` only if you see the identity that step 6 gave, which the console of
+8. If your key has a name of its own, write it in `~/.ssh/config`, which tells it to `ssh` and to each
+   update: what `ssh-add` did ends with your session:
+
+   ```text
+   Host <address>
+     IdentityFile ~/.ssh/server
+   ```
+
+   Then enter the server. Answer `yes` only if you see the identity that step 6 gave, which the console of
    the server shows too. If `ssh` warns that the identification has changed, run
    `ssh-keygen -R <address>` first:
 
@@ -398,8 +453,8 @@ Internet is refused. In each command, put your own words in place of these:
    ssh <person>@<address>
    ```
 
-9. Leave the server. From then on, do [Update a Server](../README.md#update-a-server) the day a release
-   comes: here a hole is open to the whole Internet, not only to the devices of your home.
+9. Leave the server, and [copy your folder](#copy-your-folder-to-a-stick) to a USB stick that you keep away
+   from the PC: every update is made from the folder, and with the PC lost nothing else mends this server.
 10. If you like, and the provider has a firewall on its page, let port 22 in only from the networks you
     use, and let out all that the server starts, which its updates need. A scan of the Internet then
     finds nothing. From another network, or once your own gets a new address, `ssh` does not enter until
@@ -411,8 +466,34 @@ say so: restart the server from the page of the provider. When its console asks 
 server is installed: the last one shown before you typed its name opens it, and you go on from step 7.
 Otherwise start the rescue system there, and begin again from step 4.
 
-If one day the console asks for the passphrase after a restart that is not yours, type nothing, and
-read [this](#a-server-in-the-cloud-restarted-and-not-by-you) first.
+### Try It, before Any File of Yours
+
+1. Enter from the PC with the second key alone:
+
+   ```bash
+   ssh -F none -o IdentitiesOnly=yes -i ~/.ssh/server-second <person>@<address>
+   ```
+
+   It is well when the first lines say `services, clock, space: no fault`, some minutes after the start. If
+   one names a fault, do what it says before you go on. Then leave, and move `server-second` and
+   `server-second.pub` to that same stick.
+2. Try the way back once, while there is nothing to lose. On the page of the provider start the rescue
+   system with your first key, open its console, and do step 5 again, in a new terminal after step 4: it is
+   well when it ends with a command that enters the small monadOS. Then turn the rescue system off on that
+   page, restart the server, type the 64 letters, and enter.
+3. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and no
+   line ends with `type:`. The server is ready for your files.
+
+### From Then On in the Cloud
+
+- Once a week enter, and read the first lines: nothing else tells you that a service failed, that the disk
+  is nearly full or that the clock is wrong. When they name the clock, do what
+  [From Then On](#from-then-on) says of it.
+- When it does not answer, open its console. If it asks for the passphrase after a restart that is not
+  yours, type nothing, and first read [this](#a-server-in-the-cloud-restarted-and-not-by-you).
+- The day a release comes, do [Update a Server](../README.md#update-a-server): here a hole is open to the
+  whole Internet, not only to the devices of your home.
+- When it hangs, restart it from the page of the provider, and write down the day.
 
 ## Give a Server in the Cloud a Larger Disk
 
@@ -480,20 +561,19 @@ asks for the passphrase of the disk, on a server the recovery one, and erases no
 
 ## Update a Server without Your PC
 
-For the day the PC is lost or broken: the server works out the new version by itself. **Nobody has followed
-these steps from end to end yet**: be near the screen and the keyboard of the server. If the new version fails,
-the server goes back alone to the one before.
+For the day the PC is lost or broken, and no other has your folder: the server works out the new version by itself, from
+the files that it is made of, which it keeps in `/etc/monad`. If the new version fails, it goes back alone to the one
+before. With the copy of your folder and a PC with Linux at hand, do
+[Start Again on a New PC](#start-again-on-a-new-pc) in place of these steps.
 
 You need your second key, and a computer with Linux or macOS that you trust: who holds it can read what
-you type, the password of the server too. With no key left, see
-[below](#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start). The words in `<>` are those of
-[Update a Server](../README.md#update-a-server); `<owner/name>` is the repository on GitHub that holds your
-hosts.
+you type, the password of the server too. With no key left, see below, for a server
+[at home](#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start) or
+[in the cloud](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start). The words in `<>` are those of
+[Update a Server](../README.md#update-a-server).
 
-1. If someone may have the PC, first close its sessions, its keys and its tokens in your settings of
-   GitHub. Then take its key out of `sshKeys` in `monados/people/<you>/person.nix`, which the site of
-   GitHub can edit, and bring the change into `stable`, as the end of "Install" says. Until step 8 ends, the
-   lost key may still enter.
+1. If someone may have the PC, and the repository in `flake.nix` is yours, first close the sessions, the keys and the
+   tokens of that PC in your settings of GitHub: with them they can change what your servers install.
 2. Copy the second key to the computer, and enter. Answer `yes` only if the screen of the server shows the
    same identity:
 
@@ -505,20 +585,38 @@ hosts.
    ssh -F none -o IdentitiesOnly=yes -i ~/server-second <person>@<address>
    ```
 
-3. On the server, find the newest version. It is the line `Revision`, the `<commit>` of the next commands:
+3. On the server, make a folder of the files that it is made of. To begin again, also after a power cut, start from
+   here:
 
    ```bash
-   nix flake metadata --refresh 'github:<owner/name>/stable?dir=monados'
+   cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad
    ```
 
-4. Try it. The server fetches what it needs to work it out, for some minutes; you see what changes, and
+   ```bash
+   cd ~/monad
+   ```
+
+4. If someone may have the PC, take its key out. The first command shows the name of each key, to write in place of
+   `<lost>` in the second:
+
+   ```bash
+   cat people/<person>/person.nix
+   ```
+
+   ```bash
+   sed --in-place '/ <lost> = /d' people/<person>/person.nix
+   ```
+
+   Type the first again: the lost key is gone, and the second one is still there. Until step 9 ends, the lost key may
+   still enter.
+5. Try the newest version. The server fetches what it needs to work it out, for some minutes; you see what changes, and
    type your password. Near the end it says that `nh os switch` comes next:
 
    ```bash
-   nh os test 'github:<owner/name>/<commit>?dir=monados'
+   nh os test --update path:.
    ```
 
-5. Within ten minutes leave, enter again, and say yes: the server takes it only from who entered after the
+6. Within ten minutes leave, enter again, and say yes: the server takes it only from who entered after the
    test. It ends with the command that restarts it:
 
    ```bash
@@ -530,17 +628,21 @@ hosts.
    ```
 
    ```bash
-   nh os switch 'github:<owner/name>/<commit>?dir=monados'
+   cd ~/monad
    ```
 
-6. Restart it. First look at the start of the line: it names the server, or the command restarts the
+   ```bash
+   nh os switch path:.
+   ```
+
+7. Restart it. First look at the start of the line: it names the server, or the command restarts the
    computer:
 
    ```bash
    sudo systemctl reboot
    ```
 
-7. Within ten minutes of its return enter again, and type the command of the greeting. It answers that the
+8. Within ten minutes of its return enter again, and type the command of the greeting. It answers that the
    version is written for good:
 
    ```bash
@@ -551,7 +653,7 @@ hosts.
    sudo monad-boot confirm <version>
    ```
 
-8. If someone may have the PC, take away the version before: it still lets the lost key in, and starts again
+9. If someone may have the PC, take away the version before: it still lets the lost key in, and starts again
    when someone chooses it, or when this one fails. **No way back**: until the next update the server has
    nothing to go back to, so first see that all of it works:
 
@@ -563,14 +665,8 @@ hosts.
    sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old
    ```
 
-9. Take away what the server fetched: your repository, with the files of your other machines. The versions it
-   can start stay:
-
-   ```bash
-   sudo nix-collect-garbage
-   ```
-
-10. Leave, take the key off the computer, and sign out of GitHub if you entered it there:
+10. Leave, and take the key off the computer. The folder `~/monad` went with the restart: `/etc/monad` holds the files of
+    the new version:
 
     ```bash
     exit
@@ -581,30 +677,123 @@ hosts.
     ```
 
 If something else happens, the table of [Update a Server](../README.md#when-something-goes-wrong) says what
-it means: where it sends you to step 5 on the PC, type step 5 of here. For your next PC make a new key, as
-step 4 of "Before the Day" says, and bring it into `stable`.
+it means: where it sends you to step 5 on the PC, type step 6 of here, and where it takes `flake.lock` back, step 3. Once
+you have your next PC, go on below.
+
+## Start Again on a New PC
+
+For the day the PC with your folder is lost. The new one is a PC with an Intel or AMD processor, Linux and
+[Nix](https://nixos.org/download), and you need the stick with the [copy](#copy-your-folder-to-a-stick) of the folder
+and the second key. The words in `<>` are those of [Update a Server](../README.md#update-a-server), and `<stick>` is where
+the stick is mounted.
+
+1. If someone may have the PC, and the repository in `flake.nix` is yours, first close the sessions, the keys and the
+   tokens of that PC in your settings of GitHub: with them they can change what your servers install. Until step 7 ends
+   on a server, the lost key may still enter it.
+2. Make the folder. On a PC with monadOS it is there: enter `/persist/monad` in place of this:
+
+   ```bash
+   mkdir ~/machines && cd ~/machines
+   ```
+
+3. Take the copy back, by its passphrase. What the folder already holds stays as it is. After a wrong passphrase `tar` says
+   `This does not look like a tar archive`, and nothing is written: type it again:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt <stick>/machines-<date>.age | tar --extract --skip-old-files
+   ```
+
+4. Lend the second key to this PC, since the servers know no other yet, and make one of its own. If the second command
+   finds no agent, type `eval "$(ssh-agent)"` before it. If the third asks whether to overwrite a file, answer `n`: the
+   key that is there serves:
+
+   ```bash
+   install -m 600 <stick>/server-second ~/server-second
+   ```
+
+   ```bash
+   ssh-add ~/server-second
+   ```
+
+   ```bash
+   ssh-keygen -t ed25519
+   ```
+
+5. The copy may be older than a server, and still let in a key that you took out since. So do this for each server that
+   answers, but never for one that someone got into, and last for the one that you updated last. See the day of its last
+   version. Answer `yes` only if its screen, or its console, shows the same identity:
+
+   ```bash
+   ssh <person>@<address> stat --format=%y /nix/var/nix/profiles/system
+   ```
+
+   If it is not before the day in the name of the copy, bring the files of the server over those of the copy. Each one
+   that they replace stays beside, with `.~1~` at the end of its name, then `.~2~`: the lowest is the one of the copy. If
+   the copy is newer, go on without this: its changes reach the server with the next update.
+
+   ```bash
+   ssh <person>@<address> tar --create --mode=u+w --directory=/etc/monad flake.lock hosts people | tar --extract --backup=numbered --exclude=person.nix flake.lock hosts people
+   ```
+
+   A server that updated itself without the PC has a new day and its old files: when you see in a `.~1~` a change that it
+   never got, put it back. Then delete them all.
+
+   Read which keys enter the server:
+
+   ```bash
+   ssh <person>@<address> cat /etc/monad/people/<person>/person.nix
+   ```
+
+   In your own `people/<person>/person.nix` write under `sshKeys` the one of this PC, the first two words of
+   `~/.ssh/id_ed25519.pub`, and of the others only those that you still have: one that is in the copy alone, or on the
+   server alone, may be one that you took out. Leave the rest of the file as it is, since the server knows only its keys.
+
+   Then enter the server, and write in `hosts/<host>/key.pub` the line that this prints. A server that was never
+   updated does not carry it:
+
+   ```bash
+   sudo nix shell nixpkgs#age --command age-keygen -y /persist/keys/age.txt
+   ```
+
+6. If someone may have the PC, and it ran monadOS, it still reads your secrets: do steps 1 and 2 of "If it was stolen", in
+   [A Server Is Stolen](#a-server-is-stolen-or-someone-got-into-it), with the name of the PC in place of the one of the
+   server. For the key of your secrets take its other copy, the one that was not on the PC.
+7. Do [Update a Server](../README.md#update-a-server) for each. If someone may have the PC, then take away the version
+   before, by the two commands that follow **No way back** in [the section above](#update-a-server-without-your-pc). For a
+   server that no key of yours enters, see below.
+8. Take the second key off this PC, [copy the folder](#copy-your-folder-to-a-stick) to the stick again, and delete the
+   older copy:
+
+   ```bash
+   ssh-add -d ~/server-second; rm ~/server-second
+   ```
 
 ## Give a Server a New SSH Key, or Mend One That Does Not Start
 
 For a lost PC, a lost password or a start that fails. No disk is erased, and the files stay. When another
-key still enters, a lost PC wants only [an update](#update-a-server-without-your-pc).
+key still enters, a lost PC wants only [a new start](#start-again-on-a-new-pc).
 
-1. On a PC, in your folder: in `people/<you>/person.nix`, take the lost key out of `sshKeys` and write
-   the new one, made by `ssh-keygen -t ed25519`.
-2. Do steps 1 and 2 of "Install", with `iso-<name of the host>` in place of `iso`. The stick of the key
-   stays in its place.
+1. On a PC, in your folder, [taken back from its copy](#start-again-on-a-new-pc) if the PC is lost: in
+   `people/<you>/person.nix`, take the lost key out of `sshKeys` and write the new one, made by
+   `ssh-keygen -t ed25519`. With no copy, make the folder by the first two commands of "Install", and write that file as
+   step 5 of [Before the Day](#before-the-day) says, under your name on the server.
+2. Do steps 1 and 2 of "Install", with `iso-<name of the host>` in place of `iso`. When the folder has no such host, as
+   with no copy, leave `iso`: the installer takes the files of the host from its disks. The stick of the key stays in its
+   place.
 3. Connect every disk of the server that still works, turn Secure Boot off as "Install" says for a
    repair, start from the stick of the ISO, and run
    `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
-   lists which keys enter and which no more.
-4. Turn Secure Boot on again, and restart.
+   lists which keys enter and which no more. A folder taken back from an old copy may still hold a key that you
+   had taken out: if one of those that enter is not yours any more, stop, and begin again from step 1.
+4. Turn Secure Boot on again, and restart. If the new key has a name of its own, write it in `~/.ssh/config`,
+   in place of the lost one. Then [copy your folder](#copy-your-folder-to-a-stick) again.
 
 ## Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start
 
 For a lost PC, a forgotten password, a start that fails, or a static address that the provider changed,
 as when you make a server from a copy of its disk. No disk is erased, and the files stay. You
 need the passphrase of the disk: without it nobody opens it. When another key still enters, a lost PC
-wants only [an update](#update-a-server-without-your-pc). If someone may have been `root` on the server,
+wants only [a new start](#start-again-on-a-new-pc). If someone may have been `root` on the server,
 do not mend it, which keeps what they left there: delete it, and install another.
 
 When a start fails, first read [this](#a-server-in-the-cloud-restarted-and-not-by-you), and come back only
@@ -613,10 +802,36 @@ asks too. Then restart the server on the page of the provider, and choose the ol
 that its console shows. If it shows not even a menu, do
 [these steps](#a-server-in-the-cloud-shows-not-even-a-menu) in place of the ones below.
 
-1. On a PC that has the folder of your machines: in its `people/<person>/person.nix`, take the lost key
-   out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`.
-2. On the page of the provider take the lost key out, give the new one, and start the rescue system of
-   the server. Open its console.
+1. On a PC, in the folder of your machines, [taken back from its copy](#start-again-on-a-new-pc) if the PC is lost: in
+   `people/<person>/person.nix`, take the lost key out of `sshKeys` and write the new one, made by
+   `ssh-keygen -t ed25519`; when that has a name of its own, run `ssh-add <its file>`. With no copy, make the folder and
+   that file by step 2 of "Install a Server in the Cloud". If the folder has no `hosts/<host>`, take it from the disk
+   after step 2, as the end of this section says.
+2. When a key is lost, first take it out on the page of the provider, give the new one, and let port 22 in
+   from your network alone, where that page has a firewall. Then, in any case, start the rescue system of the
+   server there, and open its console. When you still have the key with which the server was made, and nobody
+   else has it, go on to step 3.
+
+   The rescue system may let in the keys with which the server was made, the lost one too, and not the new
+   one: whoever has the lost key could change there what step 3 starts, and read the passphrase. So at once
+   write the new key there, in place of every other. Answer `yes` only if you see the identity of that
+   console, read as step 5 of "Install a Server in the Cloud" says, and type the password that the page or
+   the console shows:
+
+   ```bash
+   cat <new key>.pub | ssh -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no root@<address> 'install -D -m 600 /dev/stdin /root/.ssh/authorized_keys'
+   ```
+
+   On that console see who entered. It is well when there is one line, your own of a moment ago. With another
+   one, start the rescue system anew, and begin this step again:
+
+   ```bash
+   journalctl --boot --grep=Accepted
+   ```
+
+   With no firewall, someone who has the key may still have been faster, and have hidden it. If you fear
+   that, do not mend the server: delete it, and install another.
+
 3. Do step 4 of "Install a Server in the Cloud", then start the small monadOS in the memory of the
    server. It asks for the identity that the console shows, now that of the rescue system:
 
@@ -625,14 +840,16 @@ that its console shows. If it shows not even a menu, do
    ```
 
 4. Mend it. It asks for the passphrase of the disk and for a new password, and lists which keys enter
-   and which no more. When the static addresses of the server, or what it asks DHCP and the routers for,
+   and which no more. If one of those that enter is not yours any more, as after an old copy of your folder, stop, and
+   begin again from step 1. When the static addresses of the server, or what it asks DHCP and the routers for,
    are not what `cloud reach` found, it asks which to leave. It writes only after you type `repair`:
 
    ```bash
    cloud mend <host> <address>
    ```
 
-5. Do what its last words say.
+5. Do what its last words say. If the new key has a name of its own, write it in `~/.ssh/config` before you
+   enter, in place of the lost one.
 6. On the page of the provider, delete every copy of the disk made before step 4: one put back lets
    the lost key in again. If you ever need one, mend the server again after it.
 
@@ -648,42 +865,69 @@ cryptsetup open /dev/disk/by-partlabel/monad-part2 system
 mount --mkdir -o ro,subvol=/ /dev/mapper/system /mnt
 ```
 
+The files that the server is made of are on that disk too, for a folder that lacks them or is older. With the disk open,
+type this in the rescue system:
+
+```bash
+mount --mkdir -o ro,subvol=@nix /dev/mapper/system /old/nix
+```
+
+Then this on the PC, in the folder of your machines. Answer `yes` only if it shows the identity of that console. Each file
+that it replaces stays beside, with `.~1~` at the end of its name:
+
+```bash
+ssh -o UserKnownHostsFile=/dev/null root@<address> 'chroot /old /nix/var/nix/profiles/system/sw/bin/tar --create --dereference --mode=u+w --exclude="*.?id" --exclude="*.mode" --directory=/nix/var/nix/profiles/system/etc/monad hosts people' | tar --extract --backup=numbered --exclude=person.nix hosts people
+```
+
+Before `cloud reach`, close the disk in the rescue system:
+
+```bash
+umount /mnt /old/nix; cryptsetup close system
+```
+
 ## A Server in the Cloud Shows Not Even a Menu
+
+**Only steps 2 and 3 were tried, and on a virtual machine alone.** When no file is on the server alone, delete it and install
+another: it is quicker.
 
 The menu is of GRUB, the program that starts first. An update can bring one that does not start on the
 machines of your provider. The server then needs the one before, until a release has another:
 
 1. First read [this](#a-server-in-the-cloud-restarted-and-not-by-you), and go on only if it says that
    nobody used your account: whoever broke the start waits for the passphrase, which step 3 asks.
-2. On a PC, in `monados/` of a copy of your repository, make a new branch from `stable`. List the last
-   changes of `flake.lock`, each with its day:
+2. On a PC, make a second folder for this server alone:
 
    ```bash
-   git log -20 --format='%h %cs %s' -- flake.lock
+   cp --recursive --no-target-directory <folder> ~/older && cd ~/older
    ```
 
-   Take the newest one from before the last two updates of this server, and when in doubt an older one:
-   with a newer one the next step finds the GRUB that does not start, and leaves it. Put it back with the
-   first word of its line, and commit it:
+   On the page of the [releases](https://github.com/andreaaazo/monad/releases) each `<tag>` holds its day, as
+   `monados-20261231` and what follows. Take the newest one from before the last two updates of this server, and when in
+   doubt an older one: with a newer one the next step finds the GRUB that does not start, and leaves it. Write it in the
+   second folder:
 
    ```bash
-   git restore --source=<commit> flake.lock
+   nix --extra-experimental-features 'nix-command flakes' flake lock --override-input monad 'github:andreaaazo/monad/<tag>?dir=monados' path:.
    ```
 
-   This branch is for this server alone. Never bring it into `stable`: every machine of yours would go
-   back to older programs, and to the holes closed since.
-3. On this branch, do steps 2 to 4 of
-   [the section above](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start), but
-   leave your SSH key as it is. Of the last words of `cloud mend`, do the first two points, not the third.
+   If the PC goes off meanwhile, begin this step again. Never update another machine from this folder: it would go back to
+   older programs, and to the holes closed since.
+3. In the second folder, do steps 2 to 4 of
+   [the section above](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start), with your SSH key as
+   it is. Where they send you to step 4 of the installation, leave out `flake update`, which would take the newest
+   release again. Of the last words of `cloud mend`, do the first two points alone.
 4. From now on the server has older programs, and a port open to the Internet. Let port 22 in only from
-   the networks you use, as step 10 of "Install a Server in the Cloud" says. Do not update it from `stable`
-   while the GRUB there is the one that does not start. In `monados/`, on `stable`, this names it. Write
-   down what it prints today:
-   `nix --extra-experimental-features 'nix-command flakes' eval --raw .#nixosConfigurations.<host>.pkgs.grub2.version`
-5. When a release makes it print something else, do [Update a Server](../README.md#update-a-server) from
-   `stable`, to its end. The server writes the new GRUB only then: restart it once more, with its console
-   open. If it shows the menu, it is back with your other machines: delete the branch. If it does not,
-   begin again from step 3, with that same branch.
+   the networks you use, as step 10 of "Install a Server in the Cloud" says. Do not update it from your own folder while
+   the GRUB there is the one that does not start. In your own folder this names it. Write down what it prints today:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' eval --raw 'path:.#nixosConfigurations.<host>.pkgs.grub2.version'
+   ```
+
+5. When an update of your own folder makes it print something else, do
+   [Update a Server](../README.md#update-a-server) from there, to its end. The server writes the new GRUB only then:
+   restart it once more, with its console open. If it shows the menu, it is back with your other machines: delete the
+   second folder. If it does not, begin again from step 3, with that same folder.
 
 ## A Server in the Cloud Restarted, and Not by You
 
@@ -743,8 +987,9 @@ First, in both cases:
 
 1. If you still have the server, pull its network cable out, hold its button until it is off, and type
    nothing on it.
-2. If they may have come by your PC, do all these steps on another one. In your settings of GitHub, close
-   the sessions, the keys and the tokens of that PC: with them they can change what the server installs.
+2. If they may have come by your PC, do all these steps on another one, [started again](#start-again-on-a-new-pc). If
+   the repository in `flake.nix` is yours, close the sessions, the keys and the tokens of that PC in your settings of
+   GitHub: with them they can change what the server installs.
    If it opened your key of the secrets, that one is lost too: in the folder of your machines, see
    `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync --help`.
 3. Make what the server held worthless where it comes from: a token at its service, your password
@@ -764,16 +1009,16 @@ If it was stolen:
 If someone got into it, never run `installer repair` or `cloud mend`, which keep what they may have left there. Until
 step 4 ends, start the server from the stick of the ISO alone: its disks still start their system.
 
-1. Do steps 1 and 2 of "Give a Server a New SSH Key, or Mend One That Does Not Start", from the newest
-   `stable`.
+1. Do steps 1 and 2 of "Give a Server a New SSH Key, or Mend One That Does Not Start". Take no file from the server:
+   those of your folder are the good ones.
 2. In the settings of the firmware, restore the factory keys, also when Secure Boot is off: who was
    `root` can turn it off, and add keys. Then do step 3 of "Install" again.
 3. Start from the stick, and run `installer open`, with the recovery passphrase at hand. Copy out the
    files you need: documents, never a program or a script. Then unplug the disk that you copied them to.
 4. Run `installer install <name of the host>`, which erases the disks, with a new password. Do what its
-   last screen says, but on the branch of step 1: your new SSH key has to reach `stable` too.
-5. Only then write the new value of each secret in its file, on the same branch. Bring it into `stable`,
-   and update the server.
+   last screen says, in the folder of step 1, which has your new SSH key.
+5. Only then write the new value of each secret in its file, and update the server. Then
+   [copy your folder](#copy-your-folder-to-a-stick) again, and delete the older copies.
 
 ## Read the Files of a Server That Does Not Start
 

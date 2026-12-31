@@ -60,16 +60,16 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 
 - The path of a script follows its task: `test:host` is `scripts/test/host`, and `x:check`
   is `scripts/x --check` when one script does both, as `docs` and `lock`. `scripts/secrets/`
-  holds what an owner's folder runs (ADR 0223).
+  and `scripts/copy` run in an owner's folder (ADRs 0223, 0227).
 - A script has a test beside it, in Python, when it asks on a terminal, writes what no
   revert brings back (ADR 0050), can refuse a merge (ADR 0073) or can fail with every job
   green (ADR 0106). `scripts/test_calls.py` runs nine whole.
 
 ## The template of a script
 
-- A script sources `scripts/frame.bash` (ADR 0174): the start, the exit codes, `die`,
-  `usage_error`, and steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
+- A script sources `scripts/frame.bash` (ADR 0174): the start, `die`, steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
   `bootstrap`, `lock`, `bench/`.
+- `scripts/folder.bash` checks an owner's folder (`claude_docs/code/scripts/copy.md`).
 - Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, against the global configuration.
 - A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.

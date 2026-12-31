@@ -1142,6 +1142,38 @@ true
 
 
 
+## monad\.health\.enable
+
+
+
+Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service, a clock that no time server has confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/health/options\.nix](../modules/health/options.nix)
+
+
+
 ## monad\.home\.enable
 
 
@@ -2051,8 +2083,6 @@ string matching the pattern \[a-z]{2,}
 
 ## monad\.memory\.enable
 
-
-
 Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
 
 
@@ -2109,7 +2139,7 @@ null
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, authenticated time, and a firewall with no open port\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, authenticated time, and a firewall with no open port, which lets no ICMP redirect in or out\.
 
 
 
@@ -2138,6 +2168,8 @@ true
 
 
 ## monad\.network\.clients
+
+
 
 Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too, and with no ` wifi ` the machine also takes the static addresses of ` /persist/etc/systemd/network/50-provider.network `, which the installer writes\. The console of the machine never depends on it\.
 

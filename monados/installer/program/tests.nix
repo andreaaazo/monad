@@ -16,7 +16,7 @@ let
 
   withServer = import ./schema.nix {
     inherit lib;
-    notYet = [ "cloud" ];
+    notYet = [ ];
   };
 
   plan = import ./internal/installation/nix/plan.nix;
@@ -66,15 +66,15 @@ in
       offered = lib.attrNames host.role.fields;
     };
     expected = {
-      notYet = [
+      notYet = [ "server" ];
+      offered = [
         "cloud"
-        "server"
+        "workstation"
       ];
-      offered = [ "workstation" ];
     };
   };
 
-  testAsksOnThePCWhatTheISOAsksAndRefusesTheSameRoles = {
+  testAsksOnThePCWhatAHostFileMaySay = {
     expr = { inherit (packages.cloud.questions) person schema; };
     expected = {
       inherit person;

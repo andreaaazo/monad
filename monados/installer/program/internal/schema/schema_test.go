@@ -34,6 +34,30 @@ func TestRoleIsTheOneThatTheHostFileNames(t *testing.T) {
 	}
 }
 
+func TestInstallsTheRolesThatItAsksAlone(t *testing.T) {
+	t.Parallel()
+
+	roles := map[string]*Field{"server": {Kind: Group}}
+	whole := &Field{Fields: map[string]*Field{"role": {Fields: roles, NotYet: []string{"cloud"}}}}
+	empty := &Field{Fields: map[string]*Field{"role": nil}}
+	for name, tried := range map[string]struct {
+		asked *Field
+		role  string
+		want  bool
+	}{
+		"asked":             {asked: whole, role: "server", want: true},
+		"not yet":           {asked: whole, role: "cloud"},
+		"unknown":           {asked: whole, role: "phone"},
+		"no role":           {asked: &Field{}, role: "server"},
+		"a role of nothing": {asked: empty, role: "server"},
+		"no questions":      {role: "server"},
+	} {
+		if found := tried.asked.Installs(tried.role); found != tried.want {
+			t.Errorf("%s: Installs(%q) = %t", name, tried.role, found)
+		}
+	}
+}
+
 func TestFieldReadsEveryKindThatTheISOWrites(t *testing.T) {
 	t.Parallel()
 

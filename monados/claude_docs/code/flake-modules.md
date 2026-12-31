@@ -22,14 +22,14 @@ of the flake, and hold no logic.
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output it does not declare |
 | `secrets.nix` | `secretsOf`: the app `secrets`, and `lib.secrets.plan`, who reads each |
-| `tests.nix` | `lib.tests`, `lib.evaluated`, `test-disk-readable`, `test-disks-{arrays,cards,greeting}`, `test-monad-{disks,guard}`, `test-installer-{shapes,steps}`, `test-limited`, `test-python`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-sizes`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-guard`, the unit tests |
+| `copy.nix` | `copyOf`: the app `copy` (`claude_docs/code/scripts/copy.md`) |
+| `tests.nix` | `lib.tests`, `lib.evaluated`, `test-disk-readable`, `test-disks-{arrays,cards,greeting}`, `test-health-greeting`, `test-monad-{disks,guard}`, `test-installer-{shapes,steps}`, `test-limited`, `test-python`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-sizes`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-guard`, the unit tests |
 
 ## One list of modules
 
-- `nixos-modules.nix` says once what monados is made of, for all that evaluates it (the user decided):
+- `nixos-modules.nix` says once what monados is made of (the user decided):
   - `nixosModules.slices`: the NixOS modules of disko, home-manager, impermanence and
-    sops-nix, and `../modules`. A slice needs it to be built without a host, as the
-    benchmarks do;
+    sops-nix, and `../modules`: a slice with no host, as in the benchmarks;
   - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`,
     `../roles`, and nixpkgs' commit and hash. Every machine is made of it.
 - disko, home-manager, impermanence and sops-nix are frameworks, so the composition root wires
@@ -42,8 +42,8 @@ of the flake, and hold no logic.
 - `lib.machines <folder>` gives the `nixosConfigurations` of the folder of an owner, whose
   `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function. One-way:
   others write that line and paths, with `./.` or `self`.
-- It gives `lib.inMemory.<person>` too (`claude_docs/code/installer/memory.md`), `lib.secrets`, the app `secrets`, and
-  the packages `iso`, `iso-<host>` and `cloud`: its
+- It gives `lib.inMemory.<person>` too (`claude_docs/code/installer/memory.md`), `lib.{copy,secrets}`, the apps `copy` and
+  `secrets`, and the packages `iso`, `iso-<host>` and `cloud`: its
   `flake.lock` pins them. Rejected: `--inputs-from`, with no lock (trial).
 - `scripts/test_folder.py` starts a folder by `nix flake init` and reads it. The
   template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (its `nix/extract.ts`, 44.257.9).
