@@ -55,7 +55,8 @@ of the flake, and hold no logic.
   its `name`, `facter` (a path) and
   `recipient` (the path of `key.pub`, which may not exist yet):
   they follow from the folder, and the contract refuses a host file that sets them
-  (`claude_docs/code/contracts.md`). NixOS reads the report itself.
+  (`claude_docs/code/contracts.md`). It names what the machine carries too, `monad.nix.part`
+  (`claude_docs/code/modules/nix/part.md`).
 - The second also sets `system.configurationRevision` to the commit of monad, never of the folder:
   `nixos-version --json` says it, `-dirty` for changes not committed. So every commit makes another
   version of every machine, and an edit to one host only of that one. Through `path:` monad has no commit, and it

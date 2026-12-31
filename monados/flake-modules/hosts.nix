@@ -30,6 +30,19 @@ let
       }
     );
 
+  filesOf =
+    folder: name:
+    let
+      key = "hosts/${name}/key.pub";
+      places = [
+        "flake.lock"
+        "flake.nix"
+        "hosts/${name}/facter.json"
+      ]
+      ++ lib.optional (builtins.pathExists (folder + "/${key}")) key;
+    in
+    lib.genAttrs places (place: folder + "/${place}");
+
   mkHost =
     folder: name:
     let
@@ -42,15 +55,28 @@ let
           _file = toString (dir + "/host.nix");
           monad.host = import (dir + "/host.nix");
         }
-        {
-          _file = toString ./hosts.nix;
-          monad.host = {
-            inherit name;
-            facter = dir + "/facter.json";
-            recipient = dir + "/key.pub";
-          };
-          system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-        }
+        (
+          { config, ... }:
+          let
+            inherit (config.monad.host) user;
+          in
+          {
+            _file = toString ./hosts.nix;
+            monad = {
+              host = {
+                inherit name;
+                facter = dir + "/facter.json";
+                recipient = dir + "/key.pub";
+              };
+              nix.part = {
+                files = filesOf folder name;
+                hosts.${name} = dir + "/host.nix";
+                people.${user} = folder + "/people/${user}/person.nix";
+              };
+            };
+            system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
+          }
+        )
       ]
       ++ lib.attrValues (peopleOf folder);
     };
