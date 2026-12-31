@@ -29,7 +29,7 @@ Part: `claude_docs/code/modules/folder/program.md`, what a look does.
   clock), and when `/nix/var/nix/profiles` changes, so that a change leaves at once after `nh os switch`.
 - **It never fails for systemd.** A unit in state `failed` makes the switch exit 4 (`switch-to-configuration-ng`), and nh then does not
   keep the new system (4.5.2, `nixos.rs`): a look that says "update this machine first" would forbid the update. So `ExecStart=-`, no
-  limit of starts (five in ten seconds, by default), `OOMPolicy=continue`, and nine minutes in the program inside the ten of the
+  limit of starts on them nor on the socket (five in ten seconds, by default, hit twice in a VM), `OOMPolicy=continue`, and nine minutes in the program inside the ten of the
   unit. What went wrong is in `notices.json` and the journal.
 - A switch stops no look (`restartIfChanged`), and a stop kills Nix but lets Git end (`KillMode=mixed`): its locks would stay.
 - It writes in the folder and in `/var/lib/monad-folder`, `0700`, kept through a reboot. It sees no home: what Nix fetches is in

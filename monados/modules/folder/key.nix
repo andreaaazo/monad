@@ -87,6 +87,7 @@ in
 
       sockets.monad-folder-key = {
         description = "The agent of the owner's folder, in a folder of root";
+        startLimitIntervalSec = 0;
         unitConfig.StopWhenUnneeded = true;
         socketConfig = {
           DirectoryMode = "0755";
@@ -94,6 +95,7 @@ in
           RemoveOnStop = true;
           SocketMode = "0600";
           SocketUser = config.monad.users.name;
+          TriggerLimitIntervalSec = 0;
         };
       };
     };

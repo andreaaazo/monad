@@ -132,16 +132,22 @@ def steal_the_key(owner: Owner) -> None:
         f" -c {shlex.quote(f'ssh-agent -a {THIEF} && {steal}')}"
     )
     owner.machine.wait_until_succeeds(f"test -S {THIEF}", timeout=30)
-    for _ in range(STARTS):
-        owner.look()
+    failed = [
+        said
+        for code, said in (
+            owner.machine.execute(f"systemctl start {UNIT} 2>&1")
+            for _ in range(STARTS)
+        )
+        if code
+    ]
     owner.machine.succeed("systemctl is-active thief.service")
     held = owner.run(f"SSH_AUTH_SOCK={THIEF} ssh-add -L || true")
     if "ssh-ed25519" in held:
         message = f"a program of the person holds the key: {held}"
         raise AssertionError(message)
     owner.machine.succeed("systemctl stop thief.service", f"rm --force {THIEF}")
-    if owner.notices():
-        message = f"beside a thief it says {owner.notices()}"
+    if failed or owner.notices():
+        message = f"beside a thief: {failed}, {owner.notices()}"
         raise AssertionError(message)
 
 

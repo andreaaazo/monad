@@ -174,7 +174,11 @@ in
           "StartLimitIntervalSec"
         ];
         socket = {
-          inherit (systemd.sockets.monad-folder-key) socketConfig wantedBy;
+          inherit (systemd.sockets.monad-folder-key)
+            socketConfig
+            startLimitIntervalSec
+            wantedBy
+            ;
           unneeded = systemd.sockets.monad-folder-key.unitConfig.StopWhenUnneeded;
         };
       };
@@ -205,7 +209,9 @@ in
           RemoveOnStop = true;
           SocketMode = "0600";
           SocketUser = "alice";
+          TriggerLimitIntervalSec = 0;
         };
+        startLimitIntervalSec = 0;
         unneeded = true;
         wantedBy = [ ];
       };
