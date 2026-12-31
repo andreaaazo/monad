@@ -438,8 +438,7 @@ func (machine *server) divides(legs []member) bool {
 }
 
 // eitherWay says that a disk set aside may be a good one, that a cut left behind. It may be a half
-// as
-// well: mdadm, whose words the start wrote down, prints no number of a leg.
+// as well: mdadm, whose words the start wrote down, prints no number of a leg.
 func (machine *server) eitherWay(held *member) string {
 	if _, never := machine.begun.knew(held); never && machine.trails(held) {
 		return maybeGood
