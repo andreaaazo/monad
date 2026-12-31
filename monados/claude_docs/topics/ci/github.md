@@ -53,6 +53,9 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
 - A token of a workflow, or none, reads only the rulesets without their bypass list, the
   environments and the labels (trial): `--read-only` needs `monad-settings`, the rest the
   owner.
+- Who has access is not in the file while the user is alone (the user decided,
+  2026-12-31); the first person with access brings back proposal 5 of
+  `claude_docs/reports/devops/2026-12-30-the-repository-for-many-developers.md`.
 
 ## The settings chosen
 
@@ -65,7 +68,7 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
     (`claude_docs/topics/ci/labels.md`); a type with no label fails `task check`
     (`claude_docs/topics/ci/checks.md`, "The maps");
   - `monados` and `armorer`, for the pull requests and the forms of the issues, and
-    `needs-triage`, for the forms (`claude_docs/topics/ci/contributors.md`); the ten defaults of GitHub, on nothing, went;
+    `needs-triage`, for the forms (`claude_docs/topics/ci/contributors.md`);
   - no rule `code_quality` in `main-branch`: Code Quality is for Team or Enterprise Cloud
     only;
   - `can_admins_bypass: false` on every environment; the REST API has no field for it, so
@@ -97,9 +100,6 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
   (the user decided), so the auto-merge of GitHub does not wait for the review of the
   owner; "For pull requests only" counts only when the App merges by itself. An auto-merge
   that a person turns on again waits for that review (#305, inferred).
-- So Renovate no longer runs again when CI ends on its pull requests: of two opened
-  together, the second falls behind `main`, and the run that the merge of the first starts
-  rebases it (`claude_docs/topics/ci/renovate.md`).
 - Without `side-branches`, any key that writes contents could push to the branch of a pull
   request of a bot, which its auto-merge would merge as that bot without review.
 - The bypasses of `side-branches` are "Always allow", which leaves an entry in the rule
@@ -147,11 +147,12 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
 
 ## Open points
 
+- An organization of GitHub: not now (the user decided, 2026-12-31). Decided before Armorer
+  1.0.0 or the first person with access, whichever comes first, from `/progetta`: GitHub can
+  retire the name `andreaaazo/monad`, so a transfer may have no way back.
 - `monad-events` is in "Evaluate": "Active" once its insights show a week with nothing
   blocked, on 2026-12-23 at the earliest. Until then nothing of ours is known to block
   `pull_request_target`: whether the default of GitHub holds beside it is not verified.
-- The bypass lists, who may move `stable`, skip the review, write a side branch or make a
-  tag, are compared only when the owner runs `task settings:check`.
 - Once `task settings:check` exited 201 with its output hidden, and passed after. If
   Settings turns red with no diff, its log says why.
 - Settings does not compare how long GitHub keeps an artifact, 90 days: set lower, the runs

@@ -37,8 +37,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   would cover a red
   (`claude_docs/reports/devops/2026-12-27-an-edit-of-a-pull-request-runs-all-of-ci-again.md`).
 - A new push to a pull request cancels the CI of the one before. On `main` each commit
-  has its own group, which nothing cancels (the user decided): the ruleset of `stable`
-  wants `Gate` green on the commit released.
+  has its own group, which nothing cancels, not even a newer one (the user decided, and
+  again on 2026-12-31, option B of ADR 0166): the ruleset of `stable` wants `Gate` green on
+  the commit released.
 
 ## The gates
 
