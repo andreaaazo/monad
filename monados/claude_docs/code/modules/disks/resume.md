@@ -42,12 +42,12 @@ numbers above 1 no rule lets it back. The unit, or who types the command again, 
 
 - a person typed the `replace` of the record;
 - it is a spare, of a place and not by declaration;
-- each disk in use was in use as it entered: the record names them, just before the add, by the `Device UUID` that mdadm draws
+- each disk in use was in use as it entered: just before each add the record names them, by the `Device UUID` that mdadm draws
   at each add, as a number is given again;
 - it lists each of them as active, and its bitmap is all marked.
 
 md ends a write only once each disk that it lists knows of one that left: so the new one holds nothing that they lack. In
-1000000 stories 146291 enter with no look at the bitmap, none with the only copy of a write; by numbers alone, 11.
+2000000 stories 120765 enter with no look at the bitmap, none with the only copy of a write; by numbers, 44 in 600000.
 
 ## A place that a spare took
 

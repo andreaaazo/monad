@@ -42,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   each disk in use has a `Device UUID` that the record named just before the add, the new one lists it as active, and its
   bitmap is all marked.
 - **ADR 0035** wants the owner to act before the data are mounted: typing `replace` was that, but for data that miss
-  another disk too. No service sees the mount of the copy, and no unit of the data starts before each copy is whole.
+  another disk too. No service sees the mount of the copy, and the data start after it.
 - Why it wins: driver 1.
 - Details: `claude_docs/code/modules/disks/resume.md`.
 
@@ -52,14 +52,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- | --- | --- |
 | Status quo | 1 | `replace.go` | power never went |
 | btrfs alone | 1 | ADR 0035 | data opened with a disk missing |
-| The new disk enters while its record names no place given | a write | 1 of 800000 stories: the power goes before the word, the source dies, a number given again vouches | md told before it gave a place |
-| It enters by the numbers it lists | a write | 11 of 1000000 stories; by UUID none, of 146291 that enter | no number came twice |
+| The new disk enters while its record names no place given | a write | 1 of 800000 stories: the power goes before the word, then the source dies | md told before it gave a place |
+| It enters by the numbers it lists | a write | 44 of 600000 stories; by UUID none of 2000000, where 120765 enter | no number came twice |
 
 ## Risks
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| It runs beside another change of the disks | the turn of `join`, taken at each try | `resume_test.go` |
+| It runs beside another change of the disks | the turn of `join` | `resume_test.go` |
 | It fails a version on trial | it waits inside itself, with no `Restart=` | `resume_test.go`, nix-unit |
 | The disk was swapped or formatted since | the PARTUUID | `resume_test.go` |
 | The stories are not md | the bitmap, too | `record_test.go`; `disks-spares` |

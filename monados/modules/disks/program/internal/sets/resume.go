@@ -220,7 +220,7 @@ func (run *renewal) unwatched(ctx context.Context) error {
 func (host *Host) vouches(
 	ctx context.Context, layout *Layout, asked *takeover, parts []*part,
 ) []string {
-	if asked.Start == "" || asked.Old == nobody {
+	if asked.Old == nobody {
 		return nil
 	}
 	run, vouched := host.returning(layout, nil), []string(nil)

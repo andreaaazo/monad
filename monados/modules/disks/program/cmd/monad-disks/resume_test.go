@@ -269,6 +269,24 @@ func TestReturnWritesDownWhoIsBesideTheNewDiskItAdds(t *testing.T) {
 	}
 }
 
+func TestReturnWritesDownNobodyBesideAnotherDisk(t *testing.T) {
+	t.Parallel()
+
+	const enters = "mdadm /dev/md_fast --add-spare /dev/dm-10"
+	back := withThird(unplaced())
+	back.asked, back.prints[backs+"8"], back.prints[backs+"9"] = returnName, superblock, superblock
+	back.prints[backs+"10"] = superblock
+	back.prints[bits+"8"], back.prints[bits+"9"] = "", ""
+	back.prints[raw+"5"+block] = ofLeg(0, "7", 0, idle, idle, idle)
+	back.prints[raw+"10"+block] = ofLeg(1, "c", 0, 1, idle, idle)
+	synctest.Test(t, func(t *testing.T) {
+		_, text, seen := attempt(t, back)
+		if !slices.Contains(seen, enters) || strings.Contains(strings.Join(seen, ""), keptCut) {
+			t.Errorf("run() = %q after %q, want %q alone", text, seen, enters)
+		}
+	})
+}
+
 func TestAStartLeavesOutANewDiskThatMayHoldWrites(t *testing.T) {
 	t.Parallel()
 
@@ -300,6 +318,15 @@ func TestAStartLeavesOutANewDiskThatMayHoldWrites(t *testing.T) {
 			test.prints[fast5] = written("another", 2, idle, idle, 1, idle)
 		},
 		"is beside one that does not read": func(test *trial) { test.prints[fast5] = "" },
+		"is beside one that it does not list": func(test *trial) {
+			besideThird(test, "").prints[raw+"10"+block] = ofLeg(0, "5", 0, idle, 1, idle)
+		},
+		"is beside another with blocks that it lacks": func(test *trial) {
+			besideThird(test, "8 16")
+		},
+		"is beside another that does not read": func(test *trial) {
+			besideThird(test, "").prints[raw+"10"+block] = "none"
+		},
 		"is beside one with blocks that it lacks": func(test *trial) {
 			test.changed[fast+"dev-dm-5/bad_blocks"] = "8 16"
 		},
@@ -312,6 +339,10 @@ func TestAStartLeavesOutANewDiskThatMayHoldWrites(t *testing.T) {
 			waitsAMinute(t, left, notNow+leftOutFast)
 		})
 	}
+}
+
+func TestAStartLeavesOutADiskThatNoReplaceGaveAPlace(t *testing.T) {
+	t.Parallel()
 
 	spare := cutVolume()
 	spare.changed["dev/dm-8"], spare.prints = leg(mark), unplaced().prints
@@ -324,7 +355,9 @@ func TestAStartLeavesOutANewDiskThatMayHoldWrites(t *testing.T) {
 	ofNobody.changed[keptCut] = strings.Replace(
 		ofNobody.changed[keptCut], "/disk/a", "/dev/disk/by-id/none", 1,
 	)
-	waitsAMinute(t, ofNobody, notNow+leftOutFast+"\n  "+
+	waitsAMinute(t, ofNobody, notNow+strings.NewReplacer(
+		"system-0", "fast-0", "md_system", "md_fast",
+	).Replace(leftOutSystem())+"  "+
 		strings.TrimSuffix(leftOutSystem(), "\n"))
 }
 
@@ -709,6 +742,17 @@ func restarted(record string) *trial {
 func besideIn(record string) (inFast, inBoth []string) {
 	return append([]string{raw + "5" + block}, writes(besides(record, besideFast), "/"+keptCut)...),
 		append([]string{raw + "1" + block}, writes(besides(record, besideBoth), "/"+keptCut)...)
+}
+
+// besideThird gives the fast data one more disk in use, with these blocks that it could not write.
+func besideThird(test *trial, blocks string) *trial {
+	maps.Copy(withThird(test).changed, map[string]string{
+		fast + "dev-dm-10/state": "in_sync", fast + "dev-dm-10/slot": "0",
+		fast + "dev-dm-10/bad_blocks": blocks,
+	})
+	test.prints[raw+"10"+block] = ofLeg(2, "5", idle, idle, 1, idle)
+
+	return test
 }
 
 func besides(record, names string) string {
