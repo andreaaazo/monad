@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0069. The data of the person live in the host, and others fork the one repo
 
-- Status: Accepted
+- Status: Superseded by 0194
 - Date: 2026-12-24
 - Area: `hosts`, `roles`, `modules/home`, `modules/nix`, `installer/program`
 - Decided by: user
