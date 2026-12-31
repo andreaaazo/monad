@@ -70,11 +70,14 @@ func TestReachStartsTheSystemInMemory(t *testing.T) {
 		root + "sh -c 'id -u'",
 		root + "sh -c 'exec sh -s'",
 		"ssh-keygen ssh.identity.cred",
-		"cpio .extra .extra/system_credentials .extra/system_credentials/ssh.identity.cred ",
+		"cpio .extra .extra/system_credentials .extra/system_credentials/ssh.identity.cred " +
+			".extra/system_credentials/network.network.50-provider.cred ",
 		root + empty,
 		root + leave,
 		root + enter,
 		root + enter,
+		root + "sh -c 'id -u'",
+		root + "sh -c 'exec sh -s'",
 	}
 	if !slices.Equal(trial.calls, want) {
 		t.Errorf("the PC runs\n%s", strings.Join(trial.calls, "\n"))
@@ -222,7 +225,7 @@ func newSite(t *testing.T) *site {
 	trial := &site{
 		lab: newLab(t), fails: map[string]error{leave: errLost},
 		leaves: time.Hour, memory: []error{errAway, nil}, sent: make(map[string]string),
-		tree: t.TempDir(),
+		again: []string{good}, tree: t.TempDir(),
 	}
 	trial.answers = append(trial.answers, named)
 	left := filepath.Join(trial.folder, address, credential)
@@ -314,11 +317,11 @@ func (trial *site) make(name, final string, arguments []string) ([]byte, error) 
 	case slices.Contains(arguments, "--format=newc"):
 		folder := strings.TrimPrefix(final, "--directory=")
 		_, statErr := os.Stat(filepath.Join(folder, credential))
-		//nolint:errcheck,gosec // Without static addresses there is none.
-		carried, _ := os.ReadFile(filepath.Join(folder, networkCredential))
+		//nolint:gosec // The folder is of the test.
+		carried, readErr := os.ReadFile(filepath.Join(folder, networkCredential))
 		trial.handed = string(carried)
 
-		return []byte(packed), errors.Join(statErr)
+		return []byte(packed), errors.Join(statErr, readErr)
 	default:
 		return nil, errThem
 	}

@@ -80,24 +80,27 @@ func TestBeginFormatsTheDiskAndMakesTheSecretsThere(t *testing.T) {
 func TestBeginLeavesTheAddressesWhereTheServerReadsThem(t *testing.T) {
 	t.Parallel()
 
-	for _, found := range []string{newNetwork, ""} {
-		tried := onCloud(t, (*Installation).Begin, func(tried *attempt) { tried.reached(t, found) })
-		file := tried.paths.Target + networkFile
-		if tried.failure != nil || read(t, file) != found || modeOf(t, file) != publicFile ||
-			modeOf(t, filepath.Dir(file)) != publicFolder {
-			t.Errorf("Begin() = %v, and the disk holds %q", tried.failure, read(t, file))
-		}
+	tried := onCloud(t, (*Installation).Begin)
+	file := tried.paths.Target + networkFile
+	if tried.failure != nil || read(t, file) != newNetwork || modeOf(t, file) != publicFile ||
+		modeOf(t, filepath.Dir(file)) != publicFolder {
+		t.Errorf("Begin() = %v, and the disk holds %q", tried.failure, read(t, file))
 	}
 }
 
 func TestBeginErasesNothingWhenItCannotReadTheAddresses(t *testing.T) {
 	t.Parallel()
 
-	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
-		tried.system(t)[credentials+NetworkCredential] = &fstest.MapFile{Mode: fs.ModeDir}
-	})
-	if tried.failure == nil || errors.Is(tried.failure, ErrBegun) || tried.ranOne("/format") {
-		t.Errorf("Begin() = %v, after %q", tried.failure, tried.fake.ran)
+	for _, loses := range []func(system fstest.MapFS){
+		func(system fstest.MapFS) {
+			system[credentials+NetworkCredential] = &fstest.MapFile{Mode: fs.ModeDir}
+		},
+		func(system fstest.MapFS) { delete(system, credentials+NetworkCredential) },
+	} {
+		tried := onCloud(t, (*Installation).Begin, func(tried *attempt) { loses(tried.system(t)) })
+		if tried.failure == nil || errors.Is(tried.failure, ErrBegun) || tried.ranOne("/format") {
+			t.Errorf("Begin() = %v, after %q", tried.failure, tried.fake.ran)
+		}
 	}
 }
 
@@ -351,6 +354,7 @@ func onCloud(t *testing.T, follow act, changes ...func(tried *attempt)) *attempt
 	tried := &attempt{fake: fake, human: human, paths: paths}
 	human.types = tried.answersOnCloud
 	human.secrets = []string{longPassword}
+	tried.reached(t, newNetwork)
 	for _, change := range changes {
 		change(tried)
 	}
@@ -382,11 +386,9 @@ func (tried *attempt) answersOnCloud(question string) string {
 	return ""
 }
 
-// reached gives the system in memory the static addresses that cloud reach found.
+// reached gives the system in memory the network that cloud reach found.
 func (tried *attempt) reached(t *testing.T, network string) {
 	t.Helper()
 
-	if network != "" {
-		tried.system(t)[credentials+NetworkCredential] = &fstest.MapFile{Data: []byte(network)}
-	}
+	tried.system(t)[credentials+NetworkCredential] = &fstest.MapFile{Data: []byte(network)}
 }
