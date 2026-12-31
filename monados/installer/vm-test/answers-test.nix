@@ -34,7 +34,7 @@ pkgs.runCommand "test-installer-answers"
   }
   ''
     installer --help >$out
-    if ! grep --extended-regexp --quiet '"repository":"[^"]+-repository"' ${image}; then
+    if ! grep --extended-regexp --quiet '"code":"path:[^"]+-repository[?]dir=monados' ${image}; then
       echo 'the ISO carries a repository whose size has no limit' >&2
       exit 1
     fi

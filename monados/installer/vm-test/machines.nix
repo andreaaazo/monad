@@ -52,6 +52,6 @@ in
 
   testScript = ''
     ${builtins.readFile ./machines.py}
-    main(create_machine, ${builtins.toJSON paths}, "${revision}")
+    main(create_machine, ${builtins.toJSON paths}, "${toString revision}")
   '';
 }

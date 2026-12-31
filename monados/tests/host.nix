@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
-  repository = "rossi/hosts";
   role = {
     workstation = {
       audio = "saving";

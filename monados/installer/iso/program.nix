@@ -4,6 +4,7 @@
 
 {
   config,
+  data,
   installer,
   lib,
   pkgs,
@@ -24,6 +25,10 @@ let
     nixpkgs = toString pkgs.path;
   };
 
+  code =
+    "path:${repository}?dir=monados"
+    + lib.optionalString (revision != null) "&rev=${revision}";
+
   mount = path: {
     inherit (fileSystems.${path}) device;
     inherit path;
@@ -42,7 +47,8 @@ in
       // {
         inherit (config.console) keyMap;
         inherit (monad.disks) arrays;
-        inherit repository revision;
+        inherit code data;
+        revision = lib.defaultTo "" revision;
         installed = {
           inherit (monad.boot) keys;
           inherit (monad.nix) repository;
@@ -61,7 +67,6 @@ in
     systemPackages = [
       installer
       pkgs.age
-      pkgs.gitMinimal
       pkgs.gnupg
       pkgs.mkpasswd
       pkgs.nixfmt

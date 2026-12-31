@@ -15,6 +15,7 @@ import (
 	"io/fs"
 	"path"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
@@ -29,6 +30,7 @@ const (
 	keyFile      = "key.pub"
 	peopleFolder = "people"
 	personFile   = "person.nix"
+	encrypted    = ".sops.json"
 	publicFile   = 0o644
 	publicFolder = 0o755
 	redactFile   = "contracts/host/redact.nix"
@@ -57,7 +59,6 @@ type plan struct {
 	MainDisk    string            `json:"mainDisk"`
 	Name        string            `json:"name"`
 	Network     string            `json:"network"`
-	Origin      string            `json:"origin"`
 	Password    string            `json:"password"`
 	Persistence string            `json:"persistence"`
 	Readable    string            `json:"readable"`
@@ -150,7 +151,7 @@ func (todo *job) complete(
 	asking := interview.New(
 		todo.person, todo.facts, todo.image.Release, todo.image.Folders,
 		interview.Others{
-			Hosts: todo.hostsOf, People: people,
+			People: people,
 			Real: func(ctx context.Context) ([]interview.Person, error) {
 				return todo.realPeople(ctx, people)
 			},
@@ -208,11 +209,17 @@ func (todo *job) evaluate(ctx context.Context) error {
 		return sayErr
 	}
 
-	printed, evaluateErr := todo.programs.Read(
-		ctx, "", nixProgram, "eval", jsonFlag, "--no-update-lock-file",
-		"path:"+todo.paths.Working+"#nixosConfigurations."+todo.host+".config",
-		"--apply", planExpression,
-	)
+	monad := []string{"--no-update-lock-file"}
+	if todo.image.Code != "" {
+		monad = []string{"--override-input", "monad", todo.image.Code}
+	}
+	printed, evaluateErr := todo.programs.Read(ctx, "", nixProgram, slices.Concat(
+		[]string{"eval", jsonFlag}, monad,
+		[]string{
+			"path:" + todo.paths.Working + "#nixosConfigurations." + todo.host + ".config",
+			"--apply", planExpression,
+		},
+	)...)
 	if evaluateErr != nil {
 		return evaluateErr
 	}
@@ -249,31 +256,6 @@ func (todo *job) formatAnswers(ctx context.Context, answers map[string]any) (str
 	}
 
 	return string(formatted), nil
-}
-
-func (todo *job) hostsOf(ctx context.Context, user string) ([]interview.Host, error) {
-	names, listErr := todo.listFolders(hostsFolder)
-	if listErr != nil {
-		return nil, listErr
-	}
-
-	hosts := make([]interview.Host, 0, len(names))
-	for _, name := range names {
-		host, _, readErr := todo.readFile(ctx, path.Join(hostsFolder, name, hostFile))
-		if errors.Is(readErr, fs.ErrNotExist) {
-			continue
-		}
-		if readErr != nil {
-			return nil, readErr
-		}
-
-		repository := textOf(host, "repository")
-		if repository != "" && textOf(host, userSetting) == user {
-			hosts = append(hosts, interview.Host{Name: name, Repository: repository})
-		}
-	}
-
-	return hosts, nil
 }
 
 func (todo *job) listFolders(parent string) ([]string, error) {

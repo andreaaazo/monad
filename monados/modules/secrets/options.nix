@@ -4,7 +4,7 @@
 
 { config, lib, ... }: {
   options.monad.secrets = {
-    enable = lib.mkEnableOption "the secrets of the repo, encrypted with sops, which this machine decrypts with its own age key";
+    enable = lib.mkEnableOption "the secrets of the people in the folder of the owner, encrypted with sops, which this machine decrypts with its own age key";
     keyFile = lib.mkOption {
       type = lib.types.pathWith {
         absolute = true;
@@ -28,7 +28,7 @@
             options = {
               file = lib.mkOption {
                 type = lib.types.path;
-                description = "The file of the repo, encrypted with sops as JSON, that holds the value under its name. It lies in the folder of a person in `people/`, whose `owner.pub` says who owns it.";
+                description = "The file, encrypted with sops as JSON, that holds the value under its name. It lies in the folder of a person in `people/`, whose `owner.pub` says who owns it.";
               };
               user = lib.mkOption {
                 type = lib.types.str;

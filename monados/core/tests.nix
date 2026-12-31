@@ -4,7 +4,6 @@
 
 {
   cloudHost,
-  evaluate,
   keyed,
   lib,
   machine,
@@ -153,23 +152,6 @@ let
     };
 in
 {
-  testRefusesTheRepositoryOfAPlaceholder = {
-    expr = evaluate {
-      settings.monad.nix.origin = lib.mkForce "example--owner/homelab";
-    };
-    expectedError.msg = "monad.nix.origin is example--owner/homelab, of a placeholder";
-  };
-
-  testLeavesItsRepositoryToAPlaceholder = {
-    expr = evaluate {
-      host = workstation { } // {
-        placeholder = true;
-        repository = "example--owner/homelab";
-      };
-    };
-    expected = "derivation";
-  };
-
   testFormatsADiskOnlyWithArgumentsThatKeepItsKeyStrong = {
     expr =
       lib.mapAttrs

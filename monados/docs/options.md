@@ -1364,22 +1364,6 @@ null or absolute path
 
 
 
-## monad\.host\.repository
-
-
-
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
-
-
-
-*Type:*
-string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
-
-*Declared by:*
- - [roles/host\.nix](../roles/host.nix)
-
-
-
 ## monad\.host\.role
 
 
@@ -1403,7 +1387,7 @@ attribute-tagged union with choices: cloud, server, workstation
 
 
 
-Server on a virtual machine of a provider, whole with ` disk `, ` monad.host.user ` and ` monad.host.repository ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
 
 
 
@@ -1443,7 +1427,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Server at home, whole with ` disks `, ` monad.host.user ` and ` monad.host.repository ` alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
+Server at home, whole with ` disks ` and ` monad.host.user ` alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
 What it costs beside a plain NixOS whose disks have the same encryption and copies, by ` docs/benchmarks/ `; each “up to” is the worst of the runs until December 2026, rounded:
 
@@ -2091,8 +2075,6 @@ string matching the pattern \[a-z]{2,}
 
 ## monad\.memory\.enable
 
-
-
 Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
 
 
@@ -2122,6 +2104,8 @@ true
 
 
 ## monad\.memory\.compressed
+
+
 
 How many GiB of idle memory the RAM holds compressed at most, on a machine without a swap file; ` null ` for as many as the RAM\. The table that finds them again takes 4 MiB of RAM for each of these GiB from the start, used or not\.
 
@@ -2239,6 +2223,30 @@ true
 
 
 
+## monad\.nix\.folder
+
+
+
+Whether ` monad.nix.repository ` holds the whole folder of the owner, with its ` flake.nix `: ` nh os switch --update ` then brings this machine to the newest release\. Without it the machine keeps there the files of its own host alone, ` nh os switch ` has no folder to read, and another PC updates it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
 ## monad\.nix\.nixpkgs\.narHash
 
 
@@ -2287,30 +2295,6 @@ string matching the pattern \[0-9a-f]{40}
 
 
 
-## monad\.nix\.origin
-
-
-
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
-
-
-
-*Type:*
-string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
-
-
-
-*Example:*
-
-```nix
-"alice/monad"
-```
-
-*Declared by:*
- - [modules/nix/options\.nix](../modules/nix/options.nix)
-
-
-
 ## monad\.nix\.part\.fields
 
 
@@ -2341,7 +2325,7 @@ null or (list of string)
 
 
 
-Files that this machine is built from, by their place in the folder of its owner\. ` /etc/monad ` holds them at the same place, as they are, to update the machine from there when that folder is lost\. Every user of the machine reads them: name no secret, and nothing of another machine\.
+Files that this machine is built from, by their place in the folder of its owner\. ` /etc/monad ` holds them at the same place, as they are, to update the machine from there when that folder is lost\. Every user of the machine reads them: name no secret in clear, and nothing of another machine\.
 
 
 
@@ -2437,7 +2421,7 @@ attribute set of absolute path
 
 
 
-Where the repository of this flake is kept, owned by the person who uses the machine, or by ` root ` without ` monad.users `\. The disk layout mounts a file system of its own here, where its scripts can run\.
+Where the machine keeps the folder of its owner, with ` flake.nix `, ` hosts/ ` and ` people/ `, or its own host alone without ` monad.nix.folder `\. It belongs to the person who uses the machine, or to ` root ` without ` monad.users `\. The disk layout mounts a file system of its own here\.
 
 
 
@@ -2914,7 +2898,7 @@ true
 
 
 
-Whether to enable the secrets of the repo, encrypted with sops, which this machine decrypts with its own age key\.
+Whether to enable the secrets of the people in the folder of the owner, encrypted with sops, which this machine decrypts with its own age key\.
 
 
 
@@ -3010,7 +2994,7 @@ attribute set of (submodule)
 
 
 
-The file of the repo, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
+The file, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
 
 
 
