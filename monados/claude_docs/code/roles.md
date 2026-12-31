@@ -47,14 +47,15 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 
 - A role maps its settings to `monad.<slice>.*`, and a module never reads a role. The
   settings are plain data: a bool, an enum, a string, a submodule of them.
-- Each setting of the workstation goes to one option of one slice, as it is, so the role
+- Each setting of the workstation goes to one option of one slice, so the role
   takes the type and the description of that option, `inherit (options.monad.disks.main)
   type description;`: the type is written once, in the slice that uses it, as nixpkgs does
   in `openntpd.nix`. Rejected: the disks slice reading the role.
 - The workstation keeps `~/.ssh` (ADR 0185), turns on audio, bluetooth, desktop, firmware,
   graphics, home, keyboard and power, passes `battery` to the disks, the graphics and the
-  power, `git` and `keyboards` of the person to the home. Which slices use the options of
-  others is in `claude_docs/code/modules.md`.
+  power, `git` and `keyboards` of the person to the home.
+- Each role says in `nix.part.fields` what it reads of the person
+  (`claude_docs/code/modules/nix/part.md`).
 - A group in the role is of options, not a submodule: a missing disk then fails with its
   full path (tested for `battery`).
 - A setting that shapes the disks, as `hibernation` or `holds`, is read when disko
