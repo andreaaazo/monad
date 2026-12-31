@@ -18,14 +18,13 @@ no server, it would let in who has no key.
 
 ## What another machine of the person has (`choices.go`)
 
-- One question in place of six (ADR 0237): a line for each set, all that it writes, then "ask me each".
-- A set gives only what `host.nix` does not say and the role has. One with an unknown value, as a gone time zone,
-  is left out; so is one that answers less than another, as a server's.
+- One question in place of six (ADR 0237): a line for each set, then "ask me each".
+- A set gives only what `host.nix` does not say and the role has. One with an unknown value is left out; so is one
+  that answers less than another.
 - Those of a machine with a battery like this one come first.
-- When one answer is all they give, no list comes: a text, as the time zone, says what Enter alone takes; a choice is
-  asked as before.
+- When one answer is all they give, no list comes: a text says what Enter alone takes.
 - Only an ISO holds them. A host with a value missing or wrong is left out with a warning; a file that is no Nix stops
-  the ISO, by its name.
+  the ISO.
 
 ## What a server needs (`needs.go`)
 
