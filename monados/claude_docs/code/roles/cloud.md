@@ -78,8 +78,8 @@ at home, less what only the home has.
 
 ## Open points
 
-- The installer refuses it (`notYet`) until "Next" and "To decide" of
-  `claude_docs/reports/security/2026-12-30-the-cloud-role.md` are met.
+- The installer refuses it (`notYet`) until the blockers of
+  `claude_docs/reports/reliability/2026-12-31-prr-the-first-cloud-server.md` are gone.
 - No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
