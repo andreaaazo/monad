@@ -19,7 +19,6 @@ CALLS = (
     ("history/add", "boot", "run", "page"),
     ("iso/build",),
     ("lock",),
-    ("outdated",),
     ("run", "vader"),
     ("test/host",),
     ("test/iso",),
@@ -268,15 +267,6 @@ class AskingThePinnedNix(unittest.TestCase):
             lock = self.module / f"{name}.lock"
             self.assertEqual(lock.read_text(encoding="utf-8"), text)
 
-    def test_what_has_a_newer_release_is_listed(self) -> None:
-        self.ends(6, "outdated", MISE="6")
-        self.assert_asked(f"-C {self.module} outdated --bump")
-        self.assertIn("at its newest", self.ends(0, "outdated")[0])
-        self.assertEqual(self.ends(0, "outdated", MOVED="new")[0], "Updated\n")
-        self.ends(69, "outdated", STATUS="3")
-        lock = (self.module / "flake.lock").read_text(encoding="utf-8")
-        self.assertEqual(lock, json.dumps(LOCK))
-
     def test_a_run_goes_to_the_history_of_its_benchmark(self) -> None:
         self.ends(0, "history/add", "boot", "run", "page")
         program, history, page = (
@@ -305,7 +295,7 @@ class AskingThePinnedNix(unittest.TestCase):
         self.assertFalse((self.work / "asked").exists())
 
     def test_a_word_too_many_is_refused(self) -> None:
-        for name in ("docs", "iso/build", "lock", "outdated", "test/iso"):
+        for name in ("docs", "iso/build", "lock", "test/iso"):
             with self.subTest(name):
                 self.assertIn("argument: x\n", self.ends(64, name, "x")[1])
 

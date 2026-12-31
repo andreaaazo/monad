@@ -141,10 +141,6 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/lock --check"
     desc: Check the lockfiles without changing them
-  outdated:
-    cmds:
-      - "{{.SCRIPTS}}/outdated"
-    desc: List the flake inputs and the pinned tools that have a newer release
   release:publish:
     cmds:
       - "{{.SCRIPTS}}/release/publish"

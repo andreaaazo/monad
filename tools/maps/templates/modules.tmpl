@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     end }}
 {{-     $nix := file.Exists (path.Join $module "flake.nix") }}
 {{-     $model := ternary "tools/checks" "tools/maps" $nix }}
-{{-     $copies := coll.Slice "bootstrap" "lock" "outdated" }}
+{{-     $copies := coll.Slice "bootstrap" "lock" }}
 {{-     if $nix }}{{ $copies = $copies | coll.Append "pinned.bash" }}{{ end }}
 {{-     range $copies }}
 {{-       $copy := path.Join $module "scripts" . }}

@@ -171,11 +171,6 @@ tasks:
       - "{{.SCRIPTS}}/nix/lint ."
     desc: Lint Nix files with Deadnix and Statix
     dir: "{{.ROOT_DIR}}"
-  outdated:
-    cmds:
-      - "{{.SCRIPTS}}/outdated"
-    desc: List the pinned tools that have a newer release
-    dir: "{{.ROOT_DIR}}"
   python:check:
     cmds:
       - "{{.SCRIPTS}}/check python ."

@@ -25,7 +25,6 @@ READ = (
     ":(glob)**/mise.toml",
     ":(glob)**/scripts/bootstrap",
     ":(glob)**/scripts/lock",
-    ":(glob)**/scripts/outdated",
     ":(glob)**/scripts/pinned.bash",
 )
 CONFIG = "commits.json"
@@ -512,10 +511,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"rules.type-enum": GONE}, "has no rule type-enum"),
         ({"rules.type-enum.2": []}, "lists no type"),
     ),
-    "armorer/scripts/outdated": (
+    "armorer/scripts/lock": (
         (
             {"readonly EX_USAGE=64": "readonly EX_USAGE=65"},
-            "armorer/scripts/outdated is not tools/maps/scripts/outdated byte",
+            "armorer/scripts/lock is not tools/maps/scripts/lock byte for byte",
         ),
     ),
     "mise.toml": (

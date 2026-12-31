@@ -40,10 +40,6 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/lock --check"
     desc: Check the lockfile without changing it
-  outdated:
-    cmds:
-      - "{{.SCRIPTS}}/outdated"
-    desc: List the pinned tools that have a newer release
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"

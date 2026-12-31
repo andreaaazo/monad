@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-WITHOUT = {"bootstrap", "lock", "outdated"}
+WITHOUT = {"bootstrap", "lock"}
 SCRIPT = """#!/usr/bin/env bash
 source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 usage() { printf 'Usage: %s\\n' "${PROGRAM_NAME}"; }

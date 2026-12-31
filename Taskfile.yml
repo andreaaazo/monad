@@ -110,16 +110,6 @@ tasks:
       - task: maps:lock:check
       - task: monados:lock:check
     desc: Check the lockfiles of the whole repo without changing them
-  outdated:
-    cmds:
-      - "{{.SCRIPTS}}/outdated"
-      - task: checks:outdated
-      - task: armorer:outdated
-      - task: monad-yamlfmt:outdated
-      - task: commits:outdated
-      - task: maps:outdated
-      - task: monados:outdated
-    desc: List the pinned tools of the whole repo that have a newer release
   settings:
     cmds:
       - "{{.SCRIPTS}}/settings"

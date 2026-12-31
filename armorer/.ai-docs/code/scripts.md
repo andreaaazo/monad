@@ -19,7 +19,6 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
 | `generate` | writes the files of `tokens/generated/`: the neutral tokens, the chromatic families, then the style sheet, the resolved views and the list of the roles; then the list of the words of the results, `results/generated/texts.md` |
 | `generate:check` | shows how the first file out of line differs, and changes nothing |
 | `lock`, `lock:check` | bring `mise.lock` in line, moving no pin, or check it |
-| `outdated` | says when Go or the browser has a newer release |
 | `test:unit`; `test`, which runs each `test:<kind>` | the Go tests, two packages of them with the browser, never from the cache and in a random order |
 
 - The names are those of the other modules, and the root task of each name runs the one
@@ -28,7 +27,7 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
   tokens are not documentation. The root has no `generate`: it has only names that every
   module can share, and its `check` already runs the comparison here.
 - There is no `build`: the one program, `cmd/generate`, is run by `go run`.
-- `bootstrap`, `lock` and `outdated` are those of `../tools/maps/scripts/`, byte for byte,
+- `bootstrap` and `lock` are those of `../tools/maps/scripts/`, byte for byte,
   or the root `task check` fails: each module keeps its own, so that it can be read and
   moved alone.
 - `test:unit` runs `../tools/checks/scripts/go/test`, shared with monad-yamlfmt: its own test
@@ -72,7 +71,7 @@ The style sheet is proved in Chrome headless shell, the build of Chrome for Test
 no window (ADR 0039).
 
 - **Pinned** in `mise.toml` by the `http` backend of mise: the address of the package, and the
-  list of Google that says the Stable version, for `outdated` and `lock --bump`. Its SHA-256 is
+  list of Google that says the Stable version, for `lock --bump`. Its SHA-256 is
   in `mise.lock`: with another one the installation stops, and leaves nothing (tried).
 - **Its update** comes from Renovate, by a rule of its own in `../.github/renovate.json`: the
   manager `mise` skips this backend. It has a pull request of its own, so a browser that fails
