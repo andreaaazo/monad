@@ -14,4 +14,5 @@ lib.fileset.unions [
   ../../installer/program
   ../../modules
   ../../roles
+  ../../template
 ]
