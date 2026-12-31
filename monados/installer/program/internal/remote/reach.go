@@ -62,7 +62,7 @@ func (remote *Remote) Reach(ctx context.Context, person, target string) error {
 	printed, buildErr := remote.programs.Read(
 		ctx, "", nixProgram, append(
 			experimental(),
-			"build", "--no-link", "--print-out-paths", ".#lib.inMemory."+person,
+			"build", "--no-link", "--print-out-paths", "path:.#lib.inMemory."+person,
 		)...,
 	)
 	if buildErr != nil {

@@ -170,7 +170,7 @@ func TestInstallStopsBeforeTheEraseWithoutTheKeyOfMicrosoft(t *testing.T) {
 	t.Parallel()
 
 	tried := install(t, func(tried *attempt) {
-		if removeErr := os.Remove(tried.paths.Working + ".der"); removeErr != nil {
+		if removeErr := os.Remove(tried.paths.Target + ".der"); removeErr != nil {
 			t.Error(removeErr)
 		}
 	})
@@ -283,7 +283,7 @@ func TestInstallSaysThatTheSystemIsThereWhenAKeyIsNotEnrolled(t *testing.T) {
 				t.Errorf("Install() ran %q", tried.fake.ran)
 			}
 			tried.checkBackup(t, "1")
-			if read(t, tried.paths.Target+"/persist/monad/"+hostKey) == "" {
+			if read(t, tried.paths.Target+machineFolder+hostKey) == "" {
 				t.Error("the repository was not copied first")
 			}
 		})

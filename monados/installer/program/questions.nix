@@ -16,6 +16,7 @@
     timeZone = "${pkgs.tzdata}/share/zoneinfo";
   };
   person = schema options.monad.people.type.nestedTypes.elemType;
+  redact = builtins.readFile ../../contracts/host/redact.nix;
   release = lib.trivial.release;
   schema = schema options.monad.host.type;
 }

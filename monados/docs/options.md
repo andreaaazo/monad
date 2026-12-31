@@ -1002,7 +1002,7 @@ non-empty (list of absolute path) *(read only)*
 
 
 
-Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
 
 
 
@@ -1226,7 +1226,7 @@ string matching the pattern \[^\[:cntrl:]\[:space:]\<>]+( \[^\[:cntrl:]\[:space:
 
 
 
-Email of the person in their commits\. It is public, in this repository and in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
+Email of the person in their commits\. It is public in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
 
 
 
@@ -1419,7 +1419,7 @@ submodule
 
 
 
-Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
 
 
 
@@ -2311,6 +2311,128 @@ string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
 
 
 
+## monad\.nix\.part\.fields
+
+
+
+Fields of its people that this machine reads: their ` person.nix ` in ` /etc/monad ` holds no other\. ` null ` for all\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Example:*
+
+```nix
+[
+  "sshKeys"
+]
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.files
+
+
+
+Files that this machine is built from, by their place in the folder of its owner\. ` /etc/monad ` holds them at the same place, as they are, to update the machine from there when that folder is lost\. Every user of the machine reads them: name no secret, and nothing of another machine\.
+
+
+
+*Type:*
+attribute set of absolute path
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ "flake.nix" = ./flake.nix; }
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.hosts
+
+
+
+The ` host.nix ` of this machine, by the name of its folder in ` hosts/ `\. ` /etc/monad ` holds its value alone: no comment, and what it imports written in it\.
+
+
+
+*Type:*
+attribute set of absolute path
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ web = ./hosts/web/host.nix; }
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.people
+
+
+
+The ` person.nix ` of each person that this machine is built from, by the name of their folder in ` people/ `\. ` /etc/monad ` holds the value of its ` monad.nix.part.fields ` alone, as for ` monad.nix.part.hosts `\.
+
+
+
+*Type:*
+attribute set of absolute path
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ alice = ./people/alice/person.nix; }
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
 ## monad\.nix\.repository
 
 
@@ -2420,7 +2542,7 @@ string matching the pattern \[^\[:cntrl:]\[:space:]\<>]+( \[^\[:cntrl:]\[:space:
 
 
 
-Email of the person in their commits\. It is public, in this repository and in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
+Email of the person in their commits\. It is public in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
 
 
 
@@ -2476,7 +2598,7 @@ false
 
 
 
-Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: ssh-keygen writes the name of a computer there, and the repository is public\.
+Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: the name here already says which device it is, and ssh-keygen writes the one of a computer there\.
 
 
 
@@ -3000,7 +3122,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: ssh-keygen writes the name of a computer there, and the repository is public\.
+Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: the name here already says which device it is, and ssh-keygen writes the one of a computer there\.
 
 
 

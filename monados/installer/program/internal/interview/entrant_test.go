@@ -33,7 +33,7 @@ Compare the number of the key with the one that this command gives there:
 		` no real person has an SSH key.
 On your PC:
 1. If you have no key, make one: ssh-keygen -t ed25519
-2. In monados/people/<your name>/person.nix write the first two words of the .pub file it made,
+2. In people/<your name>/person.nix write the first two words of the .pub file it made,
    between the braces of the file: { sshKeys.laptop = "ssh-ed25519 AAAA..."; }
 3. Build the ISO again, and write it on this stick`
 )

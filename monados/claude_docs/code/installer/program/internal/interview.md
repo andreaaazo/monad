@@ -44,7 +44,7 @@ it would let in who has no key.
 ## The disk of a cloud server (`cloud.go`)
 
 - `role.cloud.disk` is asked by the place of the disk, `/dev/disk/by-path/pci-…`, the longest name that the
-  contract takes: a serial number would name the machine in a public file. No kind is asked.
+  contract takes: a serial number would name the machine, and nothing needs it. No kind is asked.
 - One under 40 GB, or with no place of its own on the PCI bus, is named beside the list.
 - A place in `host.nix` stays while such a disk is there. Else the provider moved it: the screen says so, and asks.
 - Who enters is asked as for a server; with nobody, the last step is the same command again, not a new ISO.

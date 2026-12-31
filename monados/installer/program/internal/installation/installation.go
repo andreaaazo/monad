@@ -114,7 +114,7 @@ type Installation struct {
 	paths    Paths
 }
 
-// Paths says where the installer works.
+// Paths says where the installer works: Working is the folder that holds hosts/ and people/.
 type Paths struct {
 	System  fs.FS
 	Log     string

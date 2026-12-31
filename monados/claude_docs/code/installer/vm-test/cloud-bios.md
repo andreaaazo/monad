@@ -22,6 +22,9 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
   mounted with `ssd`.
 - The server runs with `graphics=off`: only then SeaBIOS copies the text screen, GRUB's menu included, to the serial
   port, where the test listens.
+- SeaBIOS cuts a word there by chance. GRUB calls the BIOS three times for each letter: where the cursor is, the letter,
+  one place on. When the clock of the BIOS, 18 times a second, ticks before the last, two codes of the cursor come after
+  that letter (`sercon.c`, 1.17.0; trial). `CUTS` of `steps.py` drops them.
 - Before "Update a Server" a page of the half in use is zeroed: after the restart the server runs only if the switch wrote
   a whole core in the other half.
 - That server leaves the table as the format wrote it: the size of partition 2 is a literal. Then `qemu-img` takes the disk
@@ -38,8 +41,3 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
 - Left to `cloud-uefi`: the impostor, the doors of the memory, the cut, the lost key.
 - Its red: "the console never said GNU GRUB" is a disk that BIOS does not start; "does not open its disk", a core that
   finds no menu; "found", with an address of 198.51.100.1xx or `2001:db8:bad:`, a server that asks.
-
-## Open points
-
-- Red by chance, 2 of 40 jobs: GRUB can split its title by a cursor code, `GNU GR`, `ESC[02;36H`, `UB`, and `hear`
-  (`steps.py`) strips only the lines of the kernel, so "the console never said GNU GRUB" though the menu is there.

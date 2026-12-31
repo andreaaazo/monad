@@ -37,7 +37,7 @@ running Linux starts another, starts it in RAM: the disk is free (ADR 0163).
 
 - `flake-modules/installer.nix` gives `inMemory <person> <people>`, a system whose root has the `sshKeys` of that person,
   typed by the contract. With no key, or with invented data (`placeholder`), it does not evaluate.
-- `lib.inMemory.<person>` is that system for each folder of `people/`: `cloud reach` builds it.
+- `lib.machines` gives `lib.inMemory.<person>`, that system for each person of an owner's folder: `cloud reach` builds it.
 - No password, no key from the home, no socket of systemd for SSH: as `claude_docs/code/modules/ssh.md`. A dead
   connection ends within a minute, and with it what it ran.
 - Its own key is made by the PC, one a run, and never in the Nix store, which everyone reads. It is the system credential
@@ -48,14 +48,14 @@ running Linux starts another, starts it in RAM: the disk is free (ADR 0163).
 ## Its network
 
 - `network.go` of `internal/remote` reads it by `ip -json`, of the one card with a default route and a static global
-  address, or with none static, a lease. What it parsed it writes again. Two such cards are refused, and a static address
+  address, or else a lease. What it parsed it writes again. Two such cards are refused, and a static address
   with no default route or no gateway of its family.
 - Only the gateways of a family with a static address go in the file, reached by `GatewayOnLink`, since many are outside
   its network: those by hand, or with none those that DHCP or a router gave (`protocol` of `ip`).
 - Whoever answers first as DHCP or a router takes a server that asks off the Internet (trial). It asks only for a family
   that the network gave: IPv4 with a lease; IPv6 whose addresses all end, since a router gives one to who asks nothing;
   one whose ways out are all given, as a lease with no end, which looks static.
-- The memory must show each static one within 30 seconds, not `tentative`: the PC enters by one family, which
+- The memory must show each static one in 30 seconds, not `tentative`: the PC enters by one family, which
   says nothing of the other. Otherwise `reach` restarts the machine, and its Linux comes back.
 - The credential `network.network.50-provider`: `systemd-network-generator` makes a file of
   systemd-networkd. NixOS runs that unit in the initrd alone, so `network.nix` adds it.
