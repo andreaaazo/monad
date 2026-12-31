@@ -29,6 +29,7 @@ it would let in who has no key.
   | disk | one of 40 GB (`layout.Least`) |
   | network | one card for a cable, with a driver |
 
+- By BIOS a disk that it may start too, and a workstation is refused: `installation/bios.md`.
 - A disk controller with no driver is named beside the disks left out, for a workstation too:
   its disks are missing from the list, not from the machine.
 

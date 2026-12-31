@@ -171,7 +171,7 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
 
 | Before the build | What it does |
 | --- | --- |
-| no `SetupMode` | nothing |
+| no `SetupMode` | nothing; by BIOS, `installation/bios.md` |
 | not in Setup Mode, an empty db or dbx, or a list sbctl loses | gives the steps, if any; goes on, Secure Boot off, only on a yes |
 | in Setup Mode, with "Database Key" or "Key Exchange Key" | gives the steps, and stops |
 | otherwise | enrolls at the end |
@@ -206,8 +206,8 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 - It never asks `battery`, the `stateVersion` of a new host, the release of the ISO, or a `type`
   that Linux is sure of; one already there is kept.
 
-Under `claude_docs/code/installer/program/internal/`: `machine.md`, how it reads the machine;
-`interview.md`, what it asks; `remote.md`, `installation/cloud.md`.
+Under `claude_docs/code/installer/program/internal/`: `machine.md`, what it reads;
+`interview.md`, what it asks; `remote.md`, `installation/`.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
 (`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key

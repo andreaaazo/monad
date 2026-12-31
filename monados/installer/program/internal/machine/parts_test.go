@@ -119,6 +119,8 @@ func tower(changed map[string]*fstest.MapFile) fs.FS {
 		"sys/class/net/wwan0/address":      "\n",
 		"sys/class/net/wwan0/device/x":     "",
 		cards + "0000:00:17.0/driver/bind": "",
+
+		"sys/firmware/efi/fw_platform_size": "64\n",
 	} {
 		system[name] = &fstest.MapFile{Data: []byte(content)}
 	}
