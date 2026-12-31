@@ -31,6 +31,7 @@ KERNEL = "[   11.605633] iTCO_wdt: Found a ICH9 TCO device (Version=2)\n"
 PATIENCE = dt.timedelta(seconds=20)
 QUESTIONS = ("Answer:", "Press Enter", "Type erase")
 QUESTION = r"role\.disk"
+REAL = "alice"
 WAITS = ("answer", "follow", "hear")
 
 WRITTEN = {
@@ -199,9 +200,12 @@ def answer(command: list[str], answers: steps.Answers) -> tuple[dict, str]:
 
 
 def prepare_workstation(command: list[str]) -> None:
-    written, log = answer(command, steps.ANSWERS)
-    expect(written, WRITTEN)
-    expect(log.count("there is nothing with this name"), wanted=2)
+    role, *others = steps.ANSWERS
+    listed = (role, (steps.USER_TITLE, ("someone new",)), *others)
+    for more, answers in (([], steps.ANSWERS), ([REAL], listed)):
+        written, log = answer([*command, *more], answers)
+        expect(written, WRITTEN)
+        expect(log.count("there is nothing with this name"), wanted=2)
 
 
 def prepare_server(command: list[str]) -> None:
@@ -303,6 +307,32 @@ def hear() -> None:
     expect(told, "the console never said never")
 
 
+def read_value() -> None:
+    typed = 'echo "key=[$(cat key)]"'
+    cut = f"{typed}\nkey=[root {KERNEL}400]"
+    for value, wanted in {
+        "root [0-9]+": "went on",
+        "root 40": "key is 'root 400', not 'root 40'",
+    }.items():
+        console = prints(cut)
+        expect(tell(steps.read_value, console, "key", value), wanted)
+    empty = prints(f"{typed}\nkey=[]")
+    expect(
+        tell(steps.read_value, empty, "key", "root"), "key is '', not 'root'"
+    )
+    mute = tell(steps.read_value, prints(typed), "key", "root", dt.timedelta())
+    expect(mute.startswith("the console never said key="), wanted=True)
+
+
+def hear_a_screen_of_the_bios() -> None:
+    title = "GNU GRUB  version 2.14"
+    for edge in range(1, len(title)):
+        moves = f"\x1b[02;{29 + edge}H\x1b[02;{30 + edge}H"
+        console = prints(f"{title[:edge]}{moves}{title[edge:]}\nBooting")
+        steps.hear(console, re.escape(title), PATIENCE)
+        expect(console.last_lines.get(timeout=1), "Booting")
+
+
 def reply() -> None:
     console = prints("Go on?\nDone, as the screen before says\nDone")
     console.send_console = console.last_lines.put
@@ -314,7 +344,7 @@ def reply() -> None:
         steps.answer(console, "Go on", "yes", PATIENCE)
     expect(list(console.last_lines.queue), ["yes\n"])
 
-    ended = f"It failed\ninstaller {KERNEL}ended: 1"
+    ended = f"It failed\ninstaller {KERNEL}en\x1b[02;36Hded: 1"
     try:
         steps.reply(prints(ended), "yes")
     except AssertionError as refusal:
@@ -480,10 +510,12 @@ if __name__ == "__main__":
     with mock.patch.object(steps, "time", clock):
         shell, questions, workstation, server, screens = sys.argv[1:]
         prepare_workstation([questions, workstation])
-        prepare_server([questions, server])
+        prepare_server([questions, server, REAL])
         choose()
         find_titles()
         hear()
+        read_value()
+        hear_a_screen_of_the_bios()
         reply()
         greet()
         fail(shell)

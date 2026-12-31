@@ -87,8 +87,7 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
   to copy: two NVMe disks and a stick that match nothing, and the person `luke`.
 - Its `facter.json` is invented, a common PC: 4 threads, 8 GiB, two NVMe disks, two network
   cards, a graphics card, a screen. Its `key.pub` is thrown away.
-- `repository` may name one not there yet: only `nh os switch` asks for it. The one of `r2d2`,
-  `example--owner/homelab`, is refused elsewhere.
+- The `repository` of `r2d2`, `example--owner/homelab`, is refused elsewhere.
 
 ## lando
 
@@ -96,7 +95,6 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
 
 ## Open points
 
-- The installer, `cloud` (by its own `git add`), `installer/README.md` and the description of `repository` still bring a
-  new host here, which Git refuses: until increments 4, 5 and 9 of ADR 0194's design a warning tops that page,
-  and `notYet` closes `cloud`.
+- The guides of the servers, but for a cloud one's first day and mending, still bring a host here, which Git
+  refuses: until increments 6 and 7 of ADR 0194's design.
 - nixos-facter has not run through the filter on a real machine, only in `test:iso`.

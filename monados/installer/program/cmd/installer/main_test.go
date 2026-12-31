@@ -62,13 +62,13 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 func TestEachActionStartsWithItsOwnStep(t *testing.T) {
 	t.Parallel()
 
-	repository := t.TempDir()
-	folderErr := os.MkdirAll(repository+"/monados/hosts/"+host+"/key.pub/full", 0o700)
+	folder := t.TempDir()
+	folderErr := os.MkdirAll(folder+"/hosts/"+host+"/key.pub/full", 0o700)
 	if folderErr != nil {
 		t.Fatal(folderErr)
 	}
 	image := &installation.Image{
-		Installed: &installation.Installed{}, Repository: repository,
+		Data: folder, Installed: &installation.Installed{},
 	}
 	const look = "look at the disks: "
 	for action, first := range map[string]string{
@@ -82,7 +82,9 @@ func TestEachActionStartsWithItsOwnStep(t *testing.T) {
 			t.Parallel()
 
 			started := installation.New(image, installation.Paths{
-				System: fstest.MapFS{}, Target: t.TempDir(), Working: t.TempDir() + "/monad",
+				System:  fstest.MapFS{},
+				Target:  t.TempDir(),
+				Working: t.TempDir() + "/monad",
 			}, mute{}, mute{}, slog.New(slog.DiscardHandler))
 			told := fmt.Sprint(choose(started, action)(t.Context(), host))
 			isOpen := strings.Contains(told, "again: installer open")

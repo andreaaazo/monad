@@ -24,15 +24,17 @@ let
 in
 pkgs.runCommand "test-installer-answers"
   {
+    NIX_REMOTE = "dummy://";
     nativeBuildInputs = [
       installer
+      pkgs.nix
       pkgs.python3
       questions
     ];
   }
   ''
     installer --help >$out
-    if ! grep --extended-regexp --quiet '"repository":"[^"]+-repository"' ${image}; then
+    if ! grep --extended-regexp --quiet '"code":"path:[^"]+-repository[?]dir=monados' ${image}; then
       echo 'the ISO carries a repository whose size has no limit' >&2
       exit 1
     fi

@@ -3,14 +3,29 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 { inputs, lib, ... }: {
-  testGivesAnOwnerTheirMachinesAndSecretsAlone = {
-    expr = lib.attrNames (
+  testGivesAnOwnerTheirMachinesAndWhatWorksOnThemAlone = {
+    expr = lib.mapAttrs (_: lib.attrNames) (
       (import ../template/flake.nix).outputs { monad = inputs.self; }
     );
+    expected = {
+      apps = [ "x86_64-linux" ];
+      lib = [
+        "inMemory"
+        "secrets"
+      ];
+      nixosConfigurations = [ ];
+      packages = [ "x86_64-linux" ];
+    };
+  };
+
+  testNamesAnIsoForEachHostOfTheFolder = {
+    expr = lib.attrNames (inputs.self.lib.machines ../.).packages.x86_64-linux;
     expected = [
-      "apps"
-      "lib"
-      "nixosConfigurations"
+      "cloud"
+      "iso"
+      "iso-lando"
+      "iso-r2d2"
+      "iso-vader"
     ];
   };
 }

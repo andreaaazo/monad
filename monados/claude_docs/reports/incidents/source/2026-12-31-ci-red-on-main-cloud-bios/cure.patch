@@ -1,0 +1,345 @@
+diff --git a/monados/installer/vm-test/answers.py b/monados/installer/vm-test/answers.py
+index 12ffabf..ca83b39 100644
+--- a/monados/installer/vm-test/answers.py
++++ b/monados/installer/vm-test/answers.py
+@@ -303,6 +303,15 @@ def hear() -> None:
+     expect(told, "the console never said never")
+ 
+ 
++def hear_a_screen_of_the_bios() -> None:
++    title = "GNU GRUB  version 2.14"
++    for edge in range(1, len(title)):
++        moves = f"\x1b[02;{29 + edge}H\x1b[02;{30 + edge}H"
++        console = prints(f"{title[:edge]}{moves}{title[edge:]}\nBooting")
++        steps.hear(console, re.escape(title), PATIENCE)
++        expect(console.last_lines.get(timeout=1), "Booting")
++
++
+ def reply() -> None:
+     console = prints("Go on?\nDone, as the screen before says\nDone")
+     console.send_console = console.last_lines.put
+@@ -484,6 +493,7 @@ if __name__ == "__main__":
+         choose()
+         find_titles()
+         hear()
++        hear_a_screen_of_the_bios()
+         reply()
+         greet()
+         fail(shell)
+diff --git a/monados/installer/vm-test/steps.py b/monados/installer/vm-test/steps.py
+index a56bdcd..ac7dc24 100644
+--- a/monados/installer/vm-test/steps.py
++++ b/monados/installer/vm-test/steps.py
+@@ -54,10 +54,10 @@ ANSWERS: Answers = (
+ )
+ 
+ BEGAN = r"installer began: \d+"
++CUTS = r"\x1b\[\d+;\d+H|\[ *\d+\.\d{6}\] .*\n?"
+ DONE = r"Done\. (The log of this installation|Remove the USB stick)"
+ ENDED = r"installer ended: (\d+)"
+ GROUP = r"From your paper, group (\d) of the passphrase"
+-KERNEL = r"\[ *\d+\.\d{6}\] .*\n?"
+ LAST = "BECOMES THE KEY"
+ LAST_LINES = 40
+ NOTHING = "No bootable option or device was found"
+@@ -95,7 +95,7 @@ def running(
+ 
+ 
+ def read_console(machine: QemuMachine) -> str:
+-    return re.sub(KERNEL, "", machine.get_console_log())
++    return re.sub(CUTS, "", machine.get_console_log())
+ 
+ 
+ def read_run(machine: QemuMachine) -> str:
+@@ -110,7 +110,7 @@ def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
+                 message = f"the console never said {text}"
+                 raise AssertionError(message)
+             with suppress(Empty):
+-                said += re.sub(KERNEL, "", machine.last_lines.get(timeout=1))
++                said += re.sub(CUTS, "", machine.last_lines.get(timeout=1))
+ 
+ 
+ def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
+@@ -146,7 +146,7 @@ def reply(machine: QemuMachine, text: str) -> None:
+     dropped = ""
+     with suppress(Empty):
+         while True:
+-            dropped += re.sub(KERNEL, "", machine.last_lines.get_nowait())
++            dropped += re.sub(CUTS, "", machine.last_lines.get_nowait())
+     if re.search(ENDED, dropped):
+         log = read_run(machine)
+         message = f"no {text!r} typed: the installer ended, after\n{log}"
+diff --git a/monados/modules/disks/vm-test/machines.py b/monados/modules/disks/vm-test/machines.py
+index 13c1370..25e2e9d 100644
+--- a/monados/modules/disks/vm-test/machines.py
++++ b/monados/modules/disks/vm-test/machines.py
+@@ -7,7 +7,7 @@ import shutil
+ from contextlib import suppress
+ from typing import TYPE_CHECKING
+ 
+-from steps import CUT, asks
++from steps import hear
+ 
+ if TYPE_CHECKING:
+     from test_driver.machine import QemuMachine
+@@ -28,7 +28,7 @@ PREVIOUS = f"{TOP}/@previous"
+ NAMED = dt.timedelta(minutes=2)
+ ATTEMPT = dt.timedelta(seconds=5)
+ ATTEMPTS = 24
+-QUESTION = CUT.join([*"Started Forward Password Requests to Plymouth", r"\."])
++QUESTION = "Started Forward Password Requests to Plymouth."
+ UNLOCKED = "Finished Cryptography Setup for system"
+ 
+ BY_ID = "/dev/disk/by-id/virtio"
+@@ -60,11 +60,11 @@ def install(
+ 
+ def start(machine: QemuMachine) -> None:
+     machine.start()
+-    asks(machine, QUESTION)
++    hear(machine, QUESTION)
+     for _ in range(ATTEMPTS):
+         machine.send_chars(f"{TYPED}\n")
+         with suppress(AssertionError):
+-            machine.wait_for_console_text(UNLOCKED, timeout=ATTEMPT)
++            hear(machine, UNLOCKED, ATTEMPT)
+             break
+     else:
+         message = "no passphrase opens the system"
+@@ -117,7 +117,7 @@ def name_the_main_disk(machine: QemuMachine) -> None:
+     machine.shutdown()
+     (machine.state_dir / MAIN).unlink()
+     machine.start()
+-    machine.wait_for_console_text(NOT_FOUND, timeout=NAMED)
++    hear(machine, NOT_FOUND, NAMED)
+     machine.crash()
+ 
+ 
+diff --git a/monados/modules/disks/vm-test/mute.py b/monados/modules/disks/vm-test/mute.py
+index a9130ab..aea1e20 100644
+--- a/monados/modules/disks/vm-test/mute.py
++++ b/monados/modules/disks/vm-test/mute.py
+@@ -14,6 +14,7 @@ from steps import (
+     copied_whole,
+     expect,
+     healthy,
++    hear,
+     install,
+     limit,
+     node,
+@@ -36,7 +37,7 @@ SILENT = (
+ def goes_mute(machine: QemuMachine) -> None:
+     machine.start()
+     limit(machine, **MUTE)
+-    machine.wait_for_console_text(WAITING)
++    hear(machine, WAITING)
+ 
+ 
+ def goes_on(machine: QemuMachine, fault: str) -> None:
+diff --git a/monados/modules/disks/vm-test/steps.py b/monados/modules/disks/vm-test/steps.py
+index 02b6e55..552cc5d 100644
+--- a/monados/modules/disks/vm-test/steps.py
++++ b/monados/modules/disks/vm-test/steps.py
+@@ -39,7 +39,7 @@ TIMER = dt.timedelta(seconds=45)
+ WAIT = dt.timedelta(minutes=5)
+ PROMPT = dt.timedelta(minutes=2)
+ CUT = r"(?:\[ *\d+\.\d{6}\] .*?)?"
+-QUERY = CUT.join("Starting password query on /dev/ttyS0")
++QUERY = "Starting password query on /dev/ttyS0"
+ RECENT = 4000
+ STATUS = "runuser --user nobody -- monad-disks status"
+ ENTER = "echo exit | script --quiet --command 'login -f root' /dev/null"
+@@ -122,12 +122,15 @@ def opens(machine: QemuMachine, recovery: str, *devices: str) -> None:
+     )
+ 
+ 
+-def asks(machine: QemuMachine, query: str = QUERY) -> None:
+-    said, end = "", time.monotonic() + PROMPT.total_seconds()
+-    with machine.nested("waiting for the machine to ask for its passphrase"):
+-        while not re.search(query, said):
++def hear(
++    machine: QemuMachine, sentence: str, timeout: dt.timedelta = PROMPT
++) -> None:
++    wanted = CUT.join(map(re.escape, sentence))
++    said, end = "", time.monotonic() + timeout.total_seconds()
++    with machine.nested(f"waiting for {sentence} on the console"):
++        while not re.search(wanted, said):
+             if time.monotonic() > end:
+-                message = "the machine never asked for its passphrase"
++                message = f"the console never said {sentence}"
+                 raise AssertionError(message)
+             with suppress(Empty):
+                 said = (said + machine.last_lines.get(timeout=1))[-RECENT:]
+@@ -138,7 +141,7 @@ def boot(
+ ) -> None:
+     machine.start()
+     if typed is not None:
+-        asks(machine)
++        hear(machine, QUERY)
+         machine.send_console(f"{typed}\n")
+     machine.wait_for_unit("multi-user.target")
+     if fast:
+diff --git a/monados/modules/disks/vm-test/test_machines.py b/monados/modules/disks/vm-test/test_machines.py
+index bd335b9..ea85c81 100644
+--- a/monados/modules/disks/vm-test/test_machines.py
++++ b/monados/modules/disks/vm-test/test_machines.py
+@@ -2,21 +2,16 @@
+ #
+ # SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+-import re
+ import unittest
+ from contextlib import nullcontext
+ from itertools import count
+ from queue import Empty
+ from types import SimpleNamespace
+-from typing import TYPE_CHECKING
+ from unittest import mock
+ 
+ import machines
+ import steps
+ 
+-if TYPE_CHECKING:
+-    import datetime as dt
+-
+ WATCH = "Started Forward Password Requests to Plymouth Directory Watch."
+ QUESTION = "Started Forward Password Requests to Plymouth."
+ CUT = (
+@@ -45,13 +40,6 @@ class Machine:
+     def send_chars(self, chars: str) -> None:
+         self.done.append(chars)
+ 
+-    def wait_for_console_text(self, regex: str, timeout: dt.timedelta) -> None:
+-        while self.said:
+-            if re.search(regex, self.get(timeout=timeout.seconds)):
+-                return
+-        message = f"{regex} not said in {timeout}"
+-        raise AssertionError(message)
+-
+     def wait_for_unit(self, unit: str) -> None:
+         self.done.append(unit)
+ 
+@@ -85,7 +73,7 @@ class Starting(unittest.TestCase):
+             told = str(refusal)
+         else:
+             told = "nothing"
+-        self.assertEqual(told, "the machine never asked for its passphrase")
++        self.assertEqual(told, f"the console never said {QUESTION}")
+         self.assertEqual(machine.done, ["start", WATCH])
+ 
+ 
+diff --git a/monados/modules/disks/vm-test/test_steps.py b/monados/modules/disks/vm-test/test_steps.py
+new file mode 100644
+index 0000000..db9f354
+--- /dev/null
++++ b/monados/modules/disks/vm-test/test_steps.py
+@@ -0,0 +1,67 @@
++# SPDX-FileCopyrightText: 2026 Andrea Zorzi
++#
++# SPDX-License-Identifier: AGPL-3.0-or-later
++
++import unittest
++from collections import UserList
++from contextlib import nullcontext
++from itertools import count
++from queue import Empty
++from types import SimpleNamespace
++from unittest import mock
++
++import steps
++
++KERNEL = "[    5.210000] usb 1-1: Manufacturer: QEMU"
++SENTENCES = (
++    "Finished Cryptography Setup for system",
++    "Starting password query on /dev/ttyS0",
++    "monad-disks: waiting up to 90 seconds for",
++    "monadOS does not find its disk: /dev/disk/by-id/virtio-main",
++)
++
++
++class Lines(UserList[str]):
++    def get(self, *, timeout: float) -> str:
++        if timeout and self:
++            return self.pop(0)
++        raise Empty
++
++
++def hears(sentence: str, lines: Lines) -> str:
++    console = SimpleNamespace(last_lines=lines, nested=nullcontext)
++    try:
++        steps.hear(console, sentence)
++    except AssertionError as refusal:
++        return str(refusal)
++    return "heard"
++
++
++class Hearing(unittest.TestCase):
++    def setUp(self) -> None:
++        clock = SimpleNamespace(monotonic=count(1000).__next__)
++        patch = mock.patch.object(steps, "time", clock)
++        patch.start()
++        self.addCleanup(patch.stop)
++
++    def test_a_sentence_is_heard_wherever_the_kernel_cuts_it(self) -> None:
++        for sentence in SENTENCES:
++            for edge in range(1, len(sentence) - 1):
++                with self.subTest(sentence=sentence, edge=edge):
++                    lines = Lines(
++                        (f"{sentence[:edge]}{KERNEL}", sentence[edge:], "next")
++                    )
++                    self.assertEqual(hears(sentence, lines), "heard")
++                    self.assertEqual(lines, ["next"])
++
++    def test_a_sentence_that_is_not_said_is_named(self) -> None:
++        for lines in ((), ("in 2m0s: b",), ("in 2m0s", "x", ". [b]")):
++            with self.subTest(lines=lines):
++                self.assertEqual(
++                    hears("in 2m0s. [b]", Lines(lines)),
++                    "the console never said in 2m0s. [b]",
++                )
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/monados/scripts/test/test_slice.py b/monados/scripts/test/test_slice.py
+index 64c6b94..f303356 100644
+--- a/monados/scripts/test/test_slice.py
++++ b/monados/scripts/test/test_slice.py
+@@ -14,11 +14,16 @@ from tempfile import TemporaryDirectory
+ SLICE = Path(__file__).resolve().parent / "slice"
+ MODULE = Path(__file__).resolve().parents[2]
+ CALL = re.compile(r"\b(\w+)\(")
++HEARS = re.compile(r"\.(last_lines|wait_for_console_text)\b")
+ RUN = re.compile(r"\b(testScript|passthru\.pieces)\b")
+ READS_THE_DRIVER = re.compile(
+     r"""(?:(?<!SSH = \(\n {4})["']|&&|;) ?(?:\w+=\S+ )*"""
+     r"(?:ssh|\{SSH\}) (?!-n |').*"
+ )
++READERS = {
++    f"{area}/vm-test/steps.py"
++    for area in ("core", "installer", "modules/boot", "modules/disks")
++}
+ JOBS = {
+     ("ci.yml", "VM (hosts)"): "host",
+     ("ci.yml", "VM (slices)"): "slice",
+@@ -246,6 +251,21 @@ class EachStepRuns(unittest.TestCase):
+             READS_THE_DRIVER.findall(text), ['"ssh {host}")', *reads]
+         )
+ 
++    def test_a_console_is_heard_by_the_steps_that_know_who_cuts_it(
++        self,
++    ) -> None:
++        found = {
++            str(file.relative_to(MODULE)): set(
++                HEARS.findall(file.read_text(encoding="utf-8"))
++            )
++            for file in (*FILES, *MODULE.glob("**/*.nix"))
++            if not file.name.startswith("test_") and file.name != "answers.py"
++        }
++        self.assertEqual(
++            {name: calls for name, calls in found.items() if calls},
++            {name: {"last_lines"} for name in READERS},
++        )
++
+     def test_the_minutes_of_a_job_are_those_that_ci_gives_it(self) -> None:
+         minutes = json.loads(
+             (MODULE / "tests/jobs.json").read_text(encoding="utf-8")

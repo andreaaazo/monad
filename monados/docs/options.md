@@ -1002,7 +1002,7 @@ non-empty (list of absolute path) *(read only)*
 
 
 
-Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
 
 
 
@@ -1368,7 +1368,7 @@ null or absolute path
 
 
 
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
+Repository on GitHub, as ` owner/name `, of the monadOS that this machine runs: ` andreaaazo/monad `, or a fork of it\. An update never reads it: ` flake.nix ` of the folder of the owner says where the next version comes from\.
 
 
 
@@ -1419,7 +1419,7 @@ submodule
 
 
 
-Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
 
 
 
@@ -2239,6 +2239,30 @@ true
 
 
 
+## monad\.nix\.folder
+
+
+
+Whether ` monad.nix.repository ` holds the whole folder of the owner, with its ` flake.nix `: ` nh os switch --update ` then brings this machine to the newest release\. Without it the machine keeps there the files of its own host alone, ` nh os switch ` has no folder to read, and another PC updates it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
 ## monad\.nix\.nixpkgs\.narHash
 
 
@@ -2291,7 +2315,7 @@ string matching the pattern \[0-9a-f]{40}
 
 
 
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
+Repository on GitHub, as ` owner/name `, of the monadOS that this machine runs: ` andreaaazo/monad `, or a fork of it\. An update never reads it: ` flake.nix ` of the folder of the owner says where the next version comes from\.
 
 
 
@@ -2311,11 +2335,133 @@ string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
 
 
 
+## monad\.nix\.part\.fields
+
+
+
+Fields of its people that this machine reads: their ` person.nix ` in ` /etc/monad ` holds no other\. ` null ` for all\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Example:*
+
+```nix
+[
+  "sshKeys"
+]
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.files
+
+
+
+Files that this machine is built from, by their place in the folder of its owner\. ` /etc/monad ` holds them at the same place, as they are, to update the machine from there when that folder is lost\. Every user of the machine reads them: name no secret, and nothing of another machine\.
+
+
+
+*Type:*
+attribute set of absolute path
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ "flake.nix" = ./flake.nix; }
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.hosts
+
+
+
+The ` host.nix ` of this machine, by the name of its folder in ` hosts/ `\. ` /etc/monad ` holds its value alone: no comment, and what it imports written in it\.
+
+
+
+*Type:*
+attribute set of absolute path
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ web = ./hosts/web/host.nix; }
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.people
+
+
+
+The ` person.nix ` of each person that this machine is built from, by the name of their folder in ` people/ `\. ` /etc/monad ` holds the value of its ` monad.nix.part.fields ` alone, as for ` monad.nix.part.hosts `\.
+
+
+
+*Type:*
+attribute set of absolute path
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ alice = ./people/alice/person.nix; }
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
 ## monad\.nix\.repository
 
 
 
-Where the repository of this flake is kept, owned by the person who uses the machine, or by ` root ` without ` monad.users `\. The disk layout mounts a file system of its own here, where its scripts can run\.
+Where the machine keeps the folder of its owner, with ` flake.nix `, ` hosts/ ` and ` people/ `, or its own host alone without ` monad.nix.folder `\. It belongs to the person who uses the machine, or to ` root ` without ` monad.users `\. The disk layout mounts a file system of its own here\.
 
 
 

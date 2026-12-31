@@ -12,10 +12,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the schema: the switch, the repo on GitHub, and the read-only place of its copy |
+| `options.nix` | the schema: the switch, the repo on GitHub, the read-only place of the owner's folder |
 | `cleanup.nix` | what is deleted, when, and what stays; the assertion that GRUB is the boot loader |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
-| `repository.nix` | the owner of the repo, while the users slice is on |
+| `part.nix` | `/etc/monad`, what the machine is built from: `claude_docs/code/modules/nix/part.md` |
+| `repository.nix` | whose the folder is, while the users slice is on |
 | `sources.nix` | where `nixpkgs#…` leads on a server |
 | `tools.nix` | the commands a server leaves out |
 | `updates.nix` | where nh takes a new version of the system from |
@@ -32,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The number of versions is `monad.boot.versions`, 3, or 2 on a server, so the menu never
   lists a deleted one; what a disk of a server holds beside those is a root of the store.
   An assertion refuses another boot loader, whose versions it cannot know (null).
-- A test covers the number given to nh; the whole string ran in a VM (trial).
+- A test covers the number given to nh.
 - A collection missed with the machine off runs at the next boot: the timer is
   `Persistent`, and the persistence slice keeps its date.
 - `buildLogRetention = "14d"`: the collection never deletes the logs of the builds, so
@@ -54,22 +55,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `--ask` waits for a yes; it works as a user in `wheel`, through sudo-rs (trial).
 - Nix calls Git to write a `flake.lock` in a repo: Git is in the home slice
   (`claude_docs/code/modules/home.md`).
-- The repo is in `/persist/monad` (the user decided), not in `/etc/nixos`, which is
+- The owner's folder is in `/persist/monad` (ADR 0196), not in `/etc/nixos`, which is
   read-only. `monad.nix.repository` is read-only: this slice owns the path, and the disk
-  layout mounts `@monad` there.
-- A subvolume of its own because `@persist` is `noexec`, and the scripts of the repo run
-  from it; a unit test holds `noexec` off.
+  layout mounts `@monad` there, a subvolume of its own from when scripts ran from it.
 - It belongs to the person, with mode `0700`: `systemd-tmpfiles` sets both at every boot,
   because disko creates the subvolume as `root`, whose it stays without the users slice:
   the cleanup and the updates do not read it. The installer gives the files inside to the
   person (`claude_docs/code/installer.md`).
-- `programs.nh.flake` is the branch `stable` of `monad.nix.origin`, which each host states
-  (ADR 0069), and not that folder (the user decided). Its type refuses a dot: a pasted
-  `alice/monad.git` fails here, not at the first update. The other version must be named: `nh os test /persist/monad/monados` tries
-  it until the next reboot.
-- How `stable` moves is in `claude_docs/topics/release.md`. A new machine is in it from
-  the first release that has its two files; until then `nh os switch` fails, and changes
-  nothing.
+- `programs.nh.flake` is that folder, by `path:`: in a Git one Nix hides what is not added. `nh os switch` takes what
+  changed in it, `--update` the newest release too: its lock follows `stable`, so releases alone, as the user wanted.
+  `folder = false`, on servers, whose folder is their host alone: null, so `nh os switch` alone stops.
+- `monad.nix.origin` is read by the placeholder's check alone, until it leaves (ADR 0194).
+- How `stable` moves is in `claude_docs/topics/release.md`.
 - Nix remembers for an hour where the branch was (`tarball-ttl`): `--refresh` asks
   again.
 
@@ -85,7 +82,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `keep-outputs` | it keeps build tools too; for offline work |
 | `harmonia-gc` | faster, but it does not choose which versions stay; for a very large store |
 | `beesd` | it deduplicates btrfs all the time, with 1 GiB of memory by default |
-| `nh os switch` from the folder of the repo | it installs whatever branch is checked out there (the user decided) |
 | The machines on `main` | Renovate changes it twice a day, and nothing was installed from it yet (the user decided) |
 | Following the last tag | its name changes each time: it needs a script (the user decided) |
 | Packages one month late, as in Omarchy | fixes are late too; the tests do that work (the user decided) |
@@ -95,6 +91,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Not tested: an installed machine, with the real menu of GRUB.
+- Not tested: the real menu of GRUB.
 - The installer still needs the person: without the users slice its plan stops, before the
   erase, on a missing attribute (`installation/nix/plan.nix`).

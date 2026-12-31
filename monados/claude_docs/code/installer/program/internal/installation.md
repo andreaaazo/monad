@@ -28,15 +28,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   PARTUUID of the layout, 4096 random bytes go to it, and are read back past the cache
   (`iflag=direct`) through the PARTUUID, as at the start. An old stick has it too: two stop it (`blkid`).
 - The format gets the passphrase in `/tmp/recovery`; by `MONAD_RECOVERY_KEPT` the hook draws no other.
-- `/persist/monad` holds this host's folder alone.
+- `/persist/monad/hosts/` holds this host's folder alone.
 - gpg's agent ends at each exit: it would keep `/mnt` from a second format.
 - `ssh-keygen` writes the identity where `monad.ssh.hostKey` reads it, before the first start.
 
 ## The last words (`reach`)
 
 - Each ending with a server that starts gives its identity, the MAC of each wired
-  card, and the `scp` that brings the host's folder to the PC: no key of the forge on the server.
-  `secrets:check` reads what Git tracks, so `git add` comes first.
+  card, and the `scp` that brings the host's files to the owner's folder.
 - No address: the installed server gets another.
 
 ## The copy between two disks (`copies.go`)

@@ -13,10 +13,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-- With the people in a folder of the PC (ADR 0194), `task secrets:owner` and `task secrets:sync` would write a real key in public.
-- The folder has no checkout of monad, no task, no Git and no CI.
+- With the people in a folder of the PC (ADR 0194), with no task, Git or CI, `task secrets:owner` would write a real key in public.
 - It wins on these lines: 0029, "runs `task secrets:sync` on the PC, against `main`" and "refused in CI until it is"; 0028, "a
-  warning, fatal under `abort-on-warn`"; 0076, "`secrets:check` is red on a reader no host declares".
+  warning, fatal under `abort-on-warn`"; 0076, "`secrets:check` is red on a reader no host declares"; 0196, "`iso` holds the people".
 - The design: `claude_docs/reports/designs/2026-12-31-the-real-hosts-outside-the-repository.md`, increment 8.
 
 ## Drivers
@@ -31,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- | --- | --- |
 | Status quo: the tasks here | a real `owner.pub` in public | the code of a checkout | a checkout to keep |
 | **`nix run path:.#secrets`, given by `lib.machines`** | nothing public | the lock of the folder | nothing built |
-| `nix run --inputs-from path:. monad#secrets` | the same | with no lock yet, two releases (trial of increment 4) | the same |
+| `nix run --inputs-from path:. monad#secrets` | the same | with no lock, two releases (trial) | the same |
 | A package with its tools | the same | the lock of the folder | a build on each PC |
 
 ## Decision
@@ -39,9 +38,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Chosen: an app, `owner` and `sync`, that works in the current folder and refuses monad's own code. `sync` reads the plan as it
   runs: with no `owner.pub` it fails, and `owner` cures that.
 - With a key in the folder both refuse to start, since each command of Nix copies the folder into its store.
-- `sync` replaces a file by a rename: no Git brings back one cut in half.
-- `lib.machines` warns at each evaluation of a key that left and still opens a file. It never refuses, or a machine would lose
-  its updates because another left.
+- `sync` replaces a file by a rename, with no Git behind it.
+- `lib.machines` warns at each evaluation of a key that left and still opens a file. It never refuses: a machine
+  keeps its updates when another leaves.
+- An ISO, as the part of a machine, takes no `owner.pub` and no secret: it lacks the other machines, so `sync` there would shut
+  them out.
 - Here `task secrets:check` refuses any secret and any `owner.pub`.
 - Why it wins: driver 1 over the status quo, 2 over `--inputs-from`, 3 over the package.
 - Details: `claude_docs/code/modules/secrets.md`.
@@ -58,7 +59,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- | --- |
 | It writes in a place that is not the folder | it wants `flake.nix`, and refuses `contracts/host` | Python test |
 | A key is refused once Nix has already copied it | the message says it | Python test |
-| `sync` shuts out a host whose `key.pub` is lost | it stops on a key that may be that host's | Nix and Python tests |
+| `sync` shuts out a host whose `key.pub` is lost | it stops on that key | Python test |
 | Nobody runs `sync --check` | the warning, for who left; not for a host that reads less | Python tests |
 
 ## Confirmation
@@ -67,8 +68,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- Two critics. The strongest, of both: `sync` cut the only copy of a secret when its write failed. Accepted.
+- The strongest, of both critics: `sync` cut the only copy of a secret when its write failed. Accepted.
 
 ## Consequences
 
-- `lib.machines` gives `apps` and `lib`, beside the machines.
+- `lib.machines` gives both.

@@ -4,11 +4,14 @@
 
 {
   inMemory,
+  inputs,
+  isoOf,
   keyed,
   lib,
   machine,
   nixosSystem,
   offline,
+  packages,
   ...
 }:
 let
@@ -25,21 +28,36 @@ let
     ];
   };
 
-  program =
-    reference:
+  programOf =
+    revision: reference:
     import ./program.nix {
-      inherit lib reference;
+      inherit lib reference revision;
       inherit (iso) config pkgs;
+      data = "/data";
       installer = null;
-      repository = null;
-      revision = null;
+      repository = "/repository";
       schema = import ../program/schema.nix { inherit lib; };
     };
 
-  written = builtins.fromJSON (
-    builtins.unsafeDiscardStringContext
-      (program (machine { })).environment.etc."installer.json".text
-  );
+  program = programOf null;
+
+  writtenBy =
+    program:
+    builtins.fromJSON (
+      builtins.unsafeDiscardStringContext
+        program.environment.etc."installer.json".text
+    );
+
+  written = writtenBy (program (machine { }));
+
+  carriedOf =
+    folder: hosts:
+    let
+      data = toString (import ./data.nix { inherit folder hosts lib; });
+    in
+    map (file: lib.removePrefix "${data}/" (toString file)) (
+      lib.filesystem.listFilesRecursive data
+    );
 
   pathsOf =
     path: field:
@@ -226,6 +244,77 @@ in
     };
   };
 
+  testCarriesTheFolderWithThePeopleAndTheHostsAskedAlone = {
+    expr = {
+      everyone = carriedOf ../../. [ ];
+      one = carriedOf ../../. [ "lando" ];
+    };
+    expected =
+      let
+        everyone = [
+          ".gitignore"
+          "flake.lock"
+          "flake.nix"
+          "people/luke/person.nix"
+          "people/vader/person.nix"
+        ];
+      in
+      {
+        inherit everyone;
+        one = [
+          ".gitignore"
+          "flake.lock"
+          "flake.nix"
+          "hosts/lando/facter.json"
+          "hosts/lando/host.nix"
+          "hosts/lando/key.pub"
+          "people/luke/person.nix"
+          "people/vader/person.nix"
+        ];
+      };
+  };
+
+  testRefusesAFolderWithoutItsLock = {
+    expr = carriedOf ../../template [ ];
+    expectedError.msg = "has no flake.lock: run in that folder: nix flake update --flake path:.";
+  };
+
+  testSaysWhereTheFolderAndTheCodeAre = {
+    expr =
+      map
+        (revision: {
+          inherit (writtenBy (programOf revision (machine { }))) code data revision;
+        })
+        [
+          null
+          "1234"
+        ];
+    expected = [
+      {
+        code = "path:/repository?dir=monados";
+        data = "/data";
+        revision = "";
+      }
+      {
+        code = "path:/repository?dir=monados&rev=1234";
+        data = "/data";
+        revision = "1234";
+      }
+    ];
+  };
+
+  testCarriesTheReferencesAtTheCommitOfTheHostsItMakes = {
+    expr =
+      let
+        inherit ((isoOf "/data")._module) args;
+      in
+      map (machine: machine.config.system.configurationRevision) [
+        args.reference
+        args.server
+      ];
+    expected = lib.replicate 2 (inputs.self.rev or null);
+  };
+
   testNamesTheStickItStartedFrom = {
     expr = written.volume;
     expected = iso.config.isoImage.volumeID;
@@ -318,6 +407,39 @@ in
     expected = [ ];
   };
 
+  testFiltersTheReportsWithNoFileOfTheRepository = {
+    expr =
+      lib.mapAttrs
+        (
+          _: image:
+          import (builtins.toFile "redact.nix" image.redact) {
+            report = builtins.toJSON {
+              hardware.disk = [
+                {
+                  model = "Fast";
+                  serial = "S7KHNJ0X000000X";
+                }
+              ];
+            };
+          }
+        )
+        {
+          iso = written;
+          pc = packages.cloud.questions;
+        };
+    expected =
+      let
+        filtered = {
+          public.hardware.disk = [ { model = "Fast"; } ];
+          unknown = [ ];
+        };
+      in
+      {
+        iso = filtered;
+        pc = filtered;
+      };
+  };
+
   testAMachineWithoutItsDiskNamesStepsThatTheStickHolds = {
     expr =
       let
@@ -327,7 +449,7 @@ in
         said = lib.last config.boot.initrd.systemd.services.emergency.serviceConfig.ExecStartPre;
         stick = program (machine { });
         steps = builtins.readFile stick.environment.etc."installer.md".source;
-        repository = "/mnt${config.monad.nix.repository}/monados";
+        folder = "/mnt${config.monad.nix.repository}";
         named = lib.replaceStrings [ main.device ] [ "$disk" ];
         mount =
           path:
@@ -351,10 +473,10 @@ in
             "/persist/monad"
           ])
           "mount --mkdir ${named ESP.device} /mnt/boot\n"
-          "nano ${repository}/hosts/<name of the host>/host.nix\n"
+          "nano ${folder}/hosts/<name of the host>/host.nix\n"
           "nixos-install --no-root-password --no-channel-copy \\\n"
           "  --option substituters https://cache.nixos.org \\\n"
-          "  --flake 'path:${repository}#<name of the host>'\n"
+          "  --flake 'path:${folder}#<name of the host>'\n"
         ]) steps;
       };
     expected = {
@@ -368,7 +490,10 @@ in
     expr =
       lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md))
         [
-          "'github:andreaaazo/monad/stable?dir=monados#iso'"
+          "' flake init --template 'github:andreaaazo/monad/stable?dir=monados'\n"
+          "' flake update --flake path:.\n"
+          "' build 'path:.#iso'\n"
+          "`iso-<name of the host>` in place of `iso`"
           "`installer install <name of the host>`."
           "`installer enroll <name of the host>`, which"
           "`installer repair <name of the host>`, with"
