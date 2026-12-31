@@ -14,9 +14,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Context
 
 - A redirect lets a neighbour on the network move the route of a machine through itself. No module
-  turned them off: `accept_redirects` and `send_redirects` were 1 on every card (trial).
+  turned them off: `accept_redirects` and `send_redirects` were 1 on every card, and a forged one
+  moved the route of a server at home and of one in the cloud, IPv4 and IPv6 (trial).
 - ADR 0100 says "redirects refused" of the server at home. That held for networkd alone
-  (`UseRedirect`); the kernel took them. This one wins on that line.
+  (`UseRedirect`); the kernel took them (trial). This one wins on that line.
 - The firewall of NixOS lets in a redirect that quotes an open connection: conntrack calls it
   related, in IPv6 too (`nf_conntrack_proto_icmpv6.c`, 6.18.71).
 - IPv6 has two readers: the kernel (`net/ipv6/route.c`), and networkd, which reads them from a
@@ -33,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Option | Whole | One place | Least |
 | --- | --- | --- | --- |
 | Status quo | no: a redirect moves the route (trial) | no control | nothing |
-| The sysctls alone | no: networkd still takes those of IPv6 (trial); Linux has none for sending in IPv6 | yes | 3 lines |
+| The sysctls alone | no: networkd still takes those of IPv6 (`networkd-ndisc.c`, read); Linux has none for sending in IPv6 | yes | 3 lines |
 | The sysctls, and `UseRedirect` off | received, yes; sent, not in IPv6 | no: each network of networkd, also the file the installer writes, says it | 3 lines, and one per network |
 | **A table of nftables, in and out** | yes: a dropped packet reaches neither reader | yes | one table |
 

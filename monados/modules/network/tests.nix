@@ -137,11 +137,13 @@ in
     expr = onEachRole (
       config:
       let
-        table = config.networking.nftables.tables.redirects;
+        inherit (config.networking) nftables;
+        table = nftables.tables.redirects;
       in
       {
         inherit (table) enable family;
         content = lib.splitString "\n" (lib.trim table.content);
+        loaded = nftables.enable;
       }
     );
     expected =
@@ -161,6 +163,7 @@ in
           ];
           enable = true;
           family = "inet";
+          loaded = true;
         };
       in
       {

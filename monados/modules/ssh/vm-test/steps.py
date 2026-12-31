@@ -275,14 +275,13 @@ def reach_by(
         )
 
 
-def first_hop(server: QemuMachine, card: str, victim: str) -> list[str]:
-    way = server.succeed(f"ip route get {victim} oif {card}")
-    return re.findall(r" via (\S+)", way)
+def way_to(victim: str, card: str) -> str:
+    return f"ip -oneline route get {victim} oif {card}"
 
 
 def forge(
     server: QemuMachine, clients: Clients, card: str, liar: str, victim: str
-) -> bool:
+) -> list[str]:
     other = clients.machine
     ipv4, ipv6 = addresses_of(server, card)
     here, router, target = (
@@ -296,33 +295,48 @@ def forge(
         f"ping -e {ECHO} -I {card} {victim} >/run/ping & echo $! >/run/pinging"
     )
     server.wait_until_succeeds("grep -q time= /run/ping", timeout=WAIT)
-    hop = first_hop(server, card, victim)
+    hops = re.findall(r" via \S+ ", server.succeed(way_to(victim, card)))
     other.succeed(
         f"python3 -c '{FORGE}' {liar} {here} {victim} {router} {target} {ECHO}"
     )
+    return hops
+
+
+def expect_unmoved(
+    server: QemuMachine, clients: Clients, card: str, liar: str, victim: str
+) -> None:
+    hops = forge(server, clients, card, liar, victim)
+    way = way_to(victim, card)
+    server.wait_until_succeeds(f"{way} | grep -q 'mtu 1280'", timeout=WAIT)
+    found = re.findall(r" via \S+ ", server.succeed(way))
+    expect(f"the first hop to {victim}", found, hops)
+    server.succeed("kill $(cat /run/pinging)")
+
+
+def expect_moved(server: QemuMachine, clients: Clients, victim: str) -> None:
+    (hop,) = forge(server, clients, "eth1", victim, victim)
     server.wait_until_succeeds(
-        f"ip route get {victim} oif {card} | grep -q 'mtu 1280'", timeout=WAIT
+        f"{way_to(victim, 'eth1')} | grep -qv '{hop}'", timeout=WAIT
     )
     server.succeed("kill $(cat /run/pinging)")
-    return first_hop(server, card, victim) != hop
 
 
 def redirects_sent(server: QemuMachine, clients: Clients) -> list[bool]:
     other = clients.machine
     here = addresses_of(server)
     counts = [
-        f"nstat --absolute --zeros --noupdate {family}InRedirects"
+        f"nstat --ignore --zeros --noupdate {family}InRedirects"
         " | awk '/InRedirects/ { print $2 }'"
         for family in FAMILIES
     ]
-    before = [other.succeed(count) for count in counts]
+    before = [int(other.succeed(count)) for count in counts]
     for card in CABLES:
         reach_by(card, server, other, here)
         for address, beyond in zip(here, clients.beyond, strict=True):
             other.succeed(f"ip route replace {beyond} via {address} dev eth1")
             other.fail(f"ping -c 1 -W 1 {beyond}")
-    after = [other.succeed(count) for count in counts]
-    return [one != another for one, another in zip(before, after, strict=True)]
+    after = [int(other.succeed(count)) for count in counts]
+    return [one < another for one, another in zip(before, after, strict=True)]
 
 
 def expect_nothing_back_to_a_liar(
@@ -347,8 +361,7 @@ def expect_only_the_cables(
     for card in CABLES:
         for victims in (clients.far, clients.near):
             for liar, victim in zip(clients.far, victims, strict=True):
-                moved = forge(server, clients, card, liar, victim)
-                expect(f"moved, the way to {victim}", moved, expected=False)
+                expect_unmoved(server, clients, card, liar, victim)
     expect_only_the_near(clients, here)
 
 
@@ -514,8 +527,7 @@ def expect_only_the_firewall_stops_redirects(
     expect("sent with no rule, by family", sent, [True, True])
     server.succeed(FORWARD.format(0))
     for far in clients.far:
-        moved = forge(server, clients, "eth1", far, far)
-        expect(f"moved with no rule, the way to {far}", moved, expected=True)
+        expect_moved(server, clients, far)
     server.wait_until_succeeds(
         "ip -6 route show table all proto redirect | grep -q .", timeout=WAIT
     )
